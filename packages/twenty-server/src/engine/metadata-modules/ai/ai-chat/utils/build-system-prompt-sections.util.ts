@@ -49,6 +49,13 @@ export const buildSystemPromptSections = ({
   const referencedSkillsSection =
     buildReferencedSkillsSection(referencedSkills);
 
+  const catalogToolsToList =
+    recordToolStyle === 'generic'
+      ? toolCatalog.filter(
+          (tool) => tool.category !== ToolCategory.DATABASE_CRUD,
+        )
+      : toolCatalog;
+
   const sharedSections: (SystemPromptSection | false)[] = [
     {
       title: 'Assistant Identity',
@@ -85,14 +92,7 @@ export const buildSystemPromptSections = ({
     },
     {
       title: 'Tool Catalog',
-      content: buildToolCatalogSection(
-        recordToolStyle === 'generic'
-          ? toolCatalog.filter(
-              (tool) => tool.category !== ToolCategory.DATABASE_CRUD,
-            )
-          : toolCatalog,
-        preloadedTools,
-      ),
+      content: buildToolCatalogSection(catalogToolsToList, preloadedTools),
     },
     toolCatalog.some(
       (tool) => tool.name === PREVIEW_FRONT_COMPONENT_TOOL_NAME,

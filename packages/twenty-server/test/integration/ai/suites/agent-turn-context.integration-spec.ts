@@ -410,6 +410,7 @@ describe('what an agent turn offers the model (integration)', () => {
       'wait_for_event',
       'Answer what you are asked',
       '### Tool Catalog by Category',
+      'Current date and time:',
     ]) {
       expect(calls[0].systemPrompt).toContain(section);
     }

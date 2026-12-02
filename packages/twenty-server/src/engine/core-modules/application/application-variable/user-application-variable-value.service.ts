@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -40,6 +40,10 @@ type GetEnvVariablesArgs = ApplicationVariableTarget & {
 
 @Injectable()
 export class UserApplicationVariableValueService {
+  private readonly logger = new Logger(
+    UserApplicationVariableValueService.name,
+  );
+
   constructor(
     @InjectWorkspaceScopedRepository(UserApplicationVariableValueEntity)
     private readonly userApplicationVariableValueRepository: WorkspaceScopedRepository<UserApplicationVariableValueEntity>,
@@ -68,6 +72,56 @@ export class UserApplicationVariableValueService {
       userWorkspaceId,
       flatUserApplicationVariables,
     });
+  }
+
+  async findSecretValuesOfAllMembers({
+    workspaceId,
+    applicationId,
+    flatApplicationVariableMaps,
+  }: ApplicationVariableTarget & {
+    flatApplicationVariableMaps?: FlatApplicationVariableMaps;
+  }): Promise<string[]> {
+    const flatSecretUserApplicationVariables = (
+      await this.findFlatUserApplicationVariables({
+        workspaceId,
+        applicationId,
+        flatApplicationVariableMaps,
+      })
+    ).filter(({ isSecret }) => isSecret);
+
+    if (!isNonEmptyArray(flatSecretUserApplicationVariables)) {
+      return [];
+    }
+
+    const { userApplicationVariableValueMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'userApplicationVariableValueMaps',
+      ]);
+
+    return flatSecretUserApplicationVariables.flatMap(({ id }) =>
+      Object.values(
+        userApplicationVariableValueMaps.byApplicationVariableId[id] ?? {},
+      )
+        .filter(isDefined)
+        .flatMap((value) => {
+          // Only used to redact, so one unreadable value must not fail every run in the workspace.
+          try {
+            return [
+              this.applicationVariableService.getDisplayValue({
+                value,
+                workspaceId,
+                isSecret: false,
+              }),
+            ];
+          } catch {
+            this.logger.warn(
+              `Skipped an unreadable value of application variable ${id} in workspace ${workspaceId} while collecting values to redact`,
+            );
+
+            return [];
+          }
+        }),
+    );
   }
 
   async getPublicEnvVariables({

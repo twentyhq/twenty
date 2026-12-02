@@ -69,6 +69,11 @@ export const buildStoredComputedColumnsUpdateStatement = ({
       ? [`AND ${quoteColumn(TARGET_ALIAS, 'deletedAt')} IS NULL`]
       : []),
     `AND (${renderColumns(TARGET_ALIAS)}) IS DISTINCT FROM (${renderColumns(SOURCE_ALIAS)})`,
-    `RETURNING ${quoteColumn(TARGET_ALIAS, 'id')} AS "id"`,
+    `RETURNING ${['id', ...columnNames]
+      .map(
+        (columnName) =>
+          `${quoteColumn(TARGET_ALIAS, columnName)} AS ${escapeIdentifier(columnName)}`,
+      )
+      .join(', ')}`,
   ].join(' ');
 };

@@ -47,12 +47,15 @@ import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-functi
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
 import { ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/allowed-outbound-hosts-env-variable-name.constant';
+import { ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/engine-injected-secret-env-variable-names.constant';
 import { buildAllowedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-allowed-outbound-hosts.util';
 import { buildLogicFunctionErrorLogLine } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-error-log-line.util';
 import { buildLogicFunctionExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-execution-usage.util';
 import { buildLogicFunctionRunMetricEvent } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-run-metric-event.util';
 import { buildWorkflowCodeStepFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-workflow-code-step-flat-logic-function.util';
 import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/is-logic-function-retry-scheduled.util';
+import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
+import { redactError } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-error.util';
 import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
 import { SERVER_ROUTE_PATH } from 'src/engine/core-modules/server-route-trigger/constants/server-route-path.constant';
 import {
@@ -231,7 +234,8 @@ export class LogicFunctionExecutorService {
       return;
     }
 
-    const { flatLogicFunction, flatApplication, env } = warmUpParams;
+    const { flatLogicFunction, flatApplication, env, secretValues } =
+      warmUpParams;
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
     await driver.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
@@ -245,7 +249,7 @@ export class LogicFunctionExecutorService {
       return;
     }
 
-    await driver.warmUp({ flatLogicFunction, env });
+    await driver.warmUp({ flatLogicFunction, env, secretValues });
   }
 
   private async getWarmUpParams({
@@ -257,6 +261,7 @@ export class LogicFunctionExecutorService {
   }): Promise<
     | (LogicFunctionEnsureExecutorUpToDateParams & {
         env: Record<string, string>;
+        secretValues: string[];
       })
     | null
   > {
@@ -268,13 +273,19 @@ export class LogicFunctionExecutorService {
       } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
 
       // The bundle's module scope may read process.env, and real executions reuse the warmed module.
-      const envVariables = await this.getExecutionEnvVariables({
-        workspaceId,
-        flatApplication,
-        flatApplicationVariableMaps,
-      });
+      const { envVariables, secretValues } =
+        await this.getExecutionEnvVariables({
+          workspaceId,
+          flatApplication,
+          flatApplicationVariableMaps,
+        });
 
-      return { flatLogicFunction, flatApplication, env: envVariables };
+      return {
+        flatLogicFunction,
+        flatApplication,
+        env: envVariables,
+        secretValues,
+      };
     } catch (error) {
       this.logger.warn(
         `Skipping warm-up of logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
@@ -389,7 +400,7 @@ export class LogicFunctionExecutorService {
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
-    const envVariables = await this.getExecutionEnvVariables({
+    const { envVariables, secretValues } = await this.getExecutionEnvVariables({
       workspaceId,
       flatApplication,
       flatApplicationVariableMaps,
@@ -398,6 +409,29 @@ export class LogicFunctionExecutorService {
       workspaceDeletionRequestTimestamp,
       withheldServerVariableNames,
     });
+
+    // A warm container can still hold another member's value from an earlier invocation.
+    const getRedactionSecretValues = async (): Promise<string[] | null> => {
+      try {
+        return [
+          ...secretValues,
+          ...(await this.userApplicationVariableValueService.findSecretValuesOfAllMembers(
+            {
+              workspaceId,
+              applicationId: flatApplication.id,
+              flatApplicationVariableMaps,
+            },
+          )),
+        ];
+      } catch (error) {
+        // Withholds the run's output rather than show it partly redacted.
+        this.logger.warn(
+          `Could not read member secret values to redact function ${flatLogicFunction.id} in workspace ${workspaceId}: ${error instanceof Error ? error.name : 'unknown error'}`,
+        );
+
+        return null;
+      }
+    };
 
     const context = await this.buildExecutionContext({
       workspaceId,
@@ -420,16 +454,31 @@ export class LogicFunctionExecutorService {
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
       });
     } catch (error) {
+      const redactionSecretValues = await getRedactionSecretValues();
+      const redactedError = redactError({
+        error,
+        secretValues: redactionSecretValues,
+      });
+
       this.logger.error(
         `Logic function execution failed: ` +
           `functionId=${flatLogicFunction.id}, ` +
           `workspaceId=${workspaceId}, ` +
           `driver=${driver.constructor.name}, ` +
-          `mode=${flatLogicFunction.executionMode}: ` +
-          `${error instanceof Error ? error.message : String(error)}`,
-        error instanceof Error ? error.stack : undefined,
+          `mode=${flatLogicFunction.executionMode}: ${redactedError.message}`,
+        redactedError.stack,
       );
-      throw error;
+      throw redactedError;
+    }
+
+    if (
+      isNonEmptyString(resultLogicFunction.logs) ||
+      isDefined(resultLogicFunction.error)
+    ) {
+      resultLogicFunction = redactLogicFunctionExecuteResult({
+        result: resultLogicFunction,
+        secretValues: await getRedactionSecretValues(),
+      });
     }
 
     await this.handleExecutionResult({
@@ -674,10 +723,12 @@ export class LogicFunctionExecutorService {
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatConnectionProviderMaps',
       ]);
-    const serverVariables =
-      await this.applicationRegistrationVariableService.getServerEnvVariables({
-        applicationRegistrationId: flatApplication.applicationRegistrationId,
-      });
+    const { envVariables: serverVariables, secretKeys: secretServerKeys } =
+      await this.applicationRegistrationVariableService.getServerEnvVariablesWithSecretKeys(
+        {
+          applicationRegistrationId: flatApplication.applicationRegistrationId,
+        },
+      );
     const workspaceVariables =
       await this.applicationVariableService.getServerEnvVariables({
         workspaceId,
@@ -705,7 +756,7 @@ export class LogicFunctionExecutorService {
       additionalClientSecretVariableNames: withheldServerVariableNames,
     });
 
-    return {
+    const envVariables: Record<string, string> = {
       ...variables,
       [DEFAULT_API_URL_NAME]: serverUrl,
       ...(isNonEmptyString(internalServerUrl)
@@ -730,6 +781,29 @@ export class LogicFunctionExecutorService {
               JSON.stringify(allowedOutboundHosts),
           }
         : {}),
+    };
+
+    const secretApplicationVariableKeys = (
+      await this.applicationVariableService.findFlatApplicationVariables({
+        workspaceId,
+        applicationId: flatApplication.id,
+        flatApplicationVariableMaps,
+      })
+    )
+      .filter(({ isSecret }) => isSecret)
+      .map(({ key }) => key);
+
+    const secretKeys = new Set([
+      ...secretServerKeys,
+      ...secretApplicationVariableKeys,
+      ...ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES,
+    ]);
+
+    return {
+      envVariables,
+      secretValues: Object.entries(envVariables)
+        .filter(([key]) => secretKeys.has(key))
+        .map(([, value]) => value),
     };
   }
 
