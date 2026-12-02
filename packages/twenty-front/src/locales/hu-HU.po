@@ -310,12 +310,6 @@ msgstr "{0, plural, one {# objektum} other {# objektum}}"
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, one {# Objektum} other {# Objektumok}}"
 
-#. js-lingui-id: BPBz8e
-#. placeholder {0}: recordReferences.length
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRecordsDetail.tsx
-msgid "{0, plural, one {# record} other {# records}}"
-msgstr "{0, plural, one {# rekord} other {# rekord}}"
-
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
@@ -1167,6 +1161,26 @@ msgstr "{numberOfSelectedItems} munkaterületi tag"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} frissítés előtt"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül {otherRoleCount} szerepkör elolvashatja az összes e-mailjét.} other {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül {otherRoleCount} szerepkör elolvashatja az összes e-mailjét.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül {otherRoleCount} szerepkör láthatja az összes eseményét.} other {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül {otherRoleCount} szerepkör láthatja az összes eseményét.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül a rendszergazdák és további {otherRoleCount} szerepkör elolvashatja az összes e-mailjét.} other {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül a rendszergazdák és további {otherRoleCount} szerepkör elolvashatja az összes e-mailjét.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Határozza meg, mi legyen látható a munkaterület többi felhasználója számára. A rendszergazdák és {otherRoleCount} másik szerepkör az itt megadottaktól függetlenül minden eseményét láthatják.} other {Határozza meg, mi legyen látható a munkaterület többi felhasználója számára. A rendszergazdák és {otherRoleCount} másik szerepkör az itt megadottaktól függetlenül minden eseményét láthatják.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -2017,7 +2031,7 @@ msgstr "A vállalt helyek felett"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
-msgstr ""
+msgstr "Kiemelőszín"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -3981,7 +3995,7 @@ msgstr "Alternatív szöveg"
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
-msgstr ""
+msgstr "Mindig naprakész, de az automatizálások, webhookok és más képletek nem tudják olvasni. Nagy objektumokon az ez szerinti rendezés és szűrés lassú lehet"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4530,10 +4544,25 @@ msgstr "Jóváhagyott hozzáférési tartomány megerősítve"
 msgid "Approved by {teammateDeciderName}"
 msgstr "Jóváhagyta: {teammateDeciderName}"
 
+#. js-lingui-id: CvMQWl
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}, runs once every request is answered"
+msgstr "{teammateDeciderName} jóváhagyta, minden kérés megválaszolása után egyszer fut le"
+
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Jóváhagyott tartományok"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "A jóváhagyott kérések akkor futnak le, ha erre válasz érkezik"
+
+#. js-lingui-id: bT4kG1
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved, runs once every request is answered"
+msgstr "Jóváhagyva, minden kérés megválaszolása után egyszer fut le"
 
 #. js-lingui-id: at3eOk
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -5874,7 +5903,7 @@ msgstr "készítette: {trimmedAuthor}"
 #. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr ""
+msgstr "A Twenty használatával elfogadja a <0>Szolgáltatási feltételeket</0> és az <1>Adatvédelmi irányelveket</1>."
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -7664,7 +7693,7 @@ msgstr "Számítás időpontja"
 #. js-lingui-id: 2UXnEP
 #: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
 msgid "Computed on read, so it has no stored value to index"
-msgstr ""
+msgstr "Olvasáskor számított, ezért nincs indexelhető tárolt értéke"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -10164,7 +10193,7 @@ msgstr "Érték csökkentése"
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Default"
@@ -10216,7 +10245,7 @@ msgstr "Alapértelmezett nézet"
 #. js-lingui-id: aZXWXt
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Defaults for how the workspace looks to everyone in it"
-msgstr ""
+msgstr "A munkaterület megjelenésének alapértelmezett beállításai mindenki számára"
 
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
@@ -10244,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "Határozza meg, mire szolgál ez az eszköz"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Határozza meg, mi lesz látható más felhasználók számára a munkaterületén"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Határozza meg, mi legyen látható a munkaterület többi felhasználója számára. A rendszergazdák az itt megadottaktól függetlenül elolvashatják az összes e-mailjét."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Határozza meg, mi legyen látható a munkaterület többi felhasználója számára. A rendszergazdák az itt megadottaktól függetlenül minden eseményét láthatják."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -11345,7 +11382,7 @@ msgstr "Pontok és vessző"
 #. js-lingui-id: xMRg82
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Double-click to put it back at the top"
-msgstr ""
+msgstr "Kattintson duplán, hogy visszahelyezze felülre"
 
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -11481,7 +11518,7 @@ msgstr "Húzza ide és ejtse le"
 #. js-lingui-id: 85Fz0S
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Drag to move"
-msgstr ""
+msgstr "Húzza az áthelyezéshez"
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -12166,6 +12203,11 @@ msgstr "A szolgáltatónak már átadott e-mailek nem vonhatók vissza. Ezzel le
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "Az e-mailek elküldhetők. Kampányok küldéséhez adja hozzá a leiratkozási rekordot."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "Erről a címről nem küldhetők e-mailek, amíg a fiókot újra nem csatlakoztatja. Válasszon másik címet, vagy csatlakoztassa újra."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -17038,6 +17080,11 @@ msgstr "Intelligencia"
 msgid "Interface"
 msgstr "Felület"
 
+#. js-lingui-id: gRHvJ/
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Interface size for members who have not picked their own"
+msgstr "A felület mérete azoknak a tagoknak, akik nem választottak sajátot"
+
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Internal import setting column"
@@ -17735,6 +17782,7 @@ msgstr "Címkék és szövegek más nyelveken"
 #. js-lingui-id: vXIe7J
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Language"
 msgstr "Nyelv"
 
@@ -17750,7 +17798,7 @@ msgid "Languages without a translation show the source text."
 msgstr "A fordítás nélküli nyelveken a forrásszöveg jelenik meg."
 
 #. js-lingui-id: k7rCa/
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Large"
 msgstr "Nagy"
 
@@ -17765,7 +17813,7 @@ msgid "Large section heading"
 msgstr ""
 
 #. js-lingui-id: ke14uo
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Larger"
 msgstr "Nagyobb"
 
@@ -18231,6 +18279,11 @@ msgstr "{host} használhatja a mikrofonját"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "{host} használhatja a mikrofonját és a kameráját"
+
+#. js-lingui-id: 7zeBl5
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
+msgstr "Engedélyezze a rendszergazdáknak, hogy kiválasszák a munkaterület kiemelőszínét és az alapértelmezett felületi méretezést. Az instance frissítésének befejezése után engedélyezze."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19015,7 +19068,7 @@ msgstr "Levélfiók"
 #. js-lingui-id: s2675d
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Main actions, focus and selection"
-msgstr ""
+msgstr "Fő műveletek, fókusz és kijelölés"
 
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
@@ -20104,7 +20157,7 @@ msgstr "Csevegéseinek áthelyezése ide"
 #. js-lingui-id: G4b/rb
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Move layout customization bar"
-msgstr ""
+msgstr "Elrendezés testreszabási sáv áthelyezése"
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -22073,6 +22126,11 @@ msgstr "Egyik sem"
 msgid "None, only send the message"
 msgstr "Nincs, csak küldje el az üzenetet"
 
+#. js-lingui-id: CsekCi
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
+msgid "Normal"
+msgstr "Normál"
+
 #. js-lingui-id: 1IipHp
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Norwegian"
@@ -22241,6 +22299,11 @@ msgstr "Ehhez a hatókörhöz még semmit sem számoltak"
 #: src/modules/command-menu-item/engine-command/record/single-record/message-campaign/components/CancelMessageCampaignSingleRecordCommand.tsx
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Még semmit sem küldtek ki. A kampány visszakerül a piszkozatai közé, ahol szerkesztheti vagy újra ütemezheti."
+
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Semmi sem fut le, amíg minden kérésre nem válaszolnak"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -23564,6 +23627,11 @@ msgstr "oldalelrendezés"
 msgid "Page layout"
 msgstr "Oldalelrendezés"
 
+#. js-lingui-id: ZsnvvS
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter"
+msgstr "oldalelrendezés-szűrő"
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -24016,7 +24084,7 @@ msgstr "Válasszon egy jövőbeli küldési időpontot."
 #: src/modules/settings/components/SettingsImageInput.tsx
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
-msgstr ""
+msgstr "Válasszon egy legfeljebb {maxSizeInMb} MB méretű négyzet alakú PNG-, JPEG-, GIF- vagy WebP-fájlt."
 
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -24042,6 +24110,11 @@ msgstr "Válasszon Önnek megfelelő időpontot"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Válasszon ki egy küldési címet, vagy állítson be egy munkaterület-tagot változóként"
+
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Válasszon másik címet, vagy kérjen egy munkaterületi rendszergazdától Felhasználói alkalmazások engedélyt a fiók újbóli csatlakoztatásához."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -25183,6 +25256,7 @@ msgstr "Ajánlott"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Újracsatlakozás"
@@ -25404,7 +25478,6 @@ msgstr "rekordok"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
-#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords.tsx
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
@@ -26969,6 +27042,9 @@ msgstr "Hozzon létre egy alkalmazásvázat, regisztrálja ebben a munkaterület
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Scale"
 msgstr "Méretezés"
 
@@ -27471,6 +27547,16 @@ msgstr "Keresés..."
 msgid "Searched {objectLabel}"
 msgstr "{objectLabel} keresve"
 
+#. js-lingui-id: gtEeyq
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records"
+msgstr "Keresett rekordok"
+
+#. js-lingui-id: 3IpZWa
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records for {query}"
+msgstr "Rekordokat keresett erre: {query}"
+
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Searched the help center"
@@ -27508,6 +27594,16 @@ msgstr "{objectLabel} keresése"
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Searching chats..."
 msgstr "Csevegések keresése..."
+
+#. js-lingui-id: WoncUH
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records"
+msgstr "Rekordok keresése"
+
+#. js-lingui-id: 9SyPya
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records for {query}"
+msgstr "Rekordok keresése erre: {query}"
 
 #. js-lingui-id: xrtPMt
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29072,6 +29168,16 @@ msgstr "Hatodik"
 msgid "Size"
 msgstr "Méret"
 
+#. js-lingui-id: H5nubH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface"
+msgstr "A felület mérete"
+
+#. js-lingui-id: UHXOrH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface, or the workspace default"
+msgstr "A felület mérete vagy a munkaterület alapértelmezett mérete"
+
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "sk-..."
@@ -29174,7 +29280,7 @@ msgid "Small section heading"
 msgstr "Rövid szakaszcím"
 
 #. js-lingui-id: OueVS2
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Smaller"
 msgstr "Kisebb"
 
@@ -31278,6 +31384,11 @@ msgstr "Ez a fiók csatlakoztatva van, de még nincs engedélyünk arra, hogy az
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Ez a fiók csatlakoztatva van, de még nincs engedélyünk arra, hogy az Ön nevében e-mail-piszkozatokat készítsünk. Átirányítjuk, hogy jóváhagyja ezt a hozzáférést."
 
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Ez a fiók nincs csatlakoztatva."
+
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
 msgid "This action can return up to {maxRecordsFormatted} records."
@@ -31560,12 +31671,12 @@ msgstr "Ez a fájl nem tekinthető meg előnézetben, mert helyileg van tárolva
 #. js-lingui-id: xrE91h
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file is too large ({fileSize})"
-msgstr ""
+msgstr "Ez a fájl túl nagy ({fileSize})"
 
 #. js-lingui-id: ggrKqL
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file isn't a PNG, JPEG, GIF or WebP"
-msgstr ""
+msgstr "Ez a fájl nem PNG, JPEG, GIF vagy WebP"
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -31853,12 +31964,12 @@ msgstr "Ez a következő érvényesítési szabályokat is deaktiválja: {valida
 #. js-lingui-id: C/OSlv
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
-msgstr ""
+msgstr "Ez a {pageLayoutWidgetTitles} widgetet is elrejti, mert a láthatósági szabálya ezt a mezőt használja."
 
 #. js-lingui-id: dvosTU
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
-msgstr ""
+msgstr "Ez ezeket a widgeteket is elrejti, mert a láthatósági szabályaik ezt a mezőt használják: {pageLayoutWidgetTitles}."
 
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -33949,7 +34060,7 @@ msgstr "Használja API-nkat vagy adja hozzá első {objectLabel} manuálisan"
 #. js-lingui-id: r/pfSh
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
-msgstr ""
+msgstr "A nyílbillentyűkkel rögzítheti egy szélhez, vagy a Home billentyűvel visszahelyezheti felülre"
 
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -33998,6 +34109,11 @@ msgstr "Mikrofon használata"
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
 msgstr "Felhasználva"
+
+#. js-lingui-id: bWCdIw
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Used across the interface for you"
+msgstr "A teljes felületen az Ön számára használatos"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
@@ -34706,7 +34822,7 @@ msgstr "Nem sikerült ellenőriznünk, hogy mely érvényesítési szabályok ha
 #. js-lingui-id: /CQ24S
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "We couldn't check which widgets use this field. This may also hide them."
-msgstr ""
+msgstr "Nem tudtuk ellenőrizni, mely widgetek használják ezt a mezőt. Ez azokat is elrejtheti."
 
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
@@ -34759,7 +34875,7 @@ msgstr "Előfizetéseket értékesítünk tervezőcsapatoknak."
 #. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
-msgstr ""
+msgstr "Támogatjuk a négyzetes PNG-ket, JPEG-eket, GIF-eket és WebP-ket legfeljebb {maxSizeInMb} MB méretig"
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -35465,6 +35581,11 @@ msgstr "Munkaterület"
 msgid "Workspace access is also managed by an application."
 msgstr "A munkaterülethez való hozzáférést egy alkalmazás is kezeli."
 
+#. js-lingui-id: OUOMBl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Workspace appearance"
+msgstr "A munkaterület megjelenése"
+
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Workspace Apps"
@@ -35489,6 +35610,7 @@ msgstr "Munkaterületi kreditek"
 
 #. js-lingui-id: xM1hP9
 #: src/modules/object-core/agents/components/CoreAgentModelCell.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Workspace default"
 msgstr "Munkaterület alapértelmezése"
 

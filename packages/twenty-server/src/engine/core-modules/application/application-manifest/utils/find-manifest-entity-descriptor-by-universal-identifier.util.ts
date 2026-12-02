@@ -147,6 +147,10 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
       ),
     ],
   },
+  pageLayoutFilter: {
+    entityKind: 'page layout filter',
+    getCandidates: () => NO_MANIFEST_CANDIDATES,
+  },
   pageLayoutWidget: {
     entityKind: 'page layout widget',
     getCandidates: (manifest) => [
