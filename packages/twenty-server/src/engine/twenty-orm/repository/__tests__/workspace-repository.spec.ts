@@ -130,10 +130,10 @@ const buildRepository = ({
       recordAccessGroupWrite: {
         isWriteTransactionRequired: jest.fn().mockResolvedValue(false),
         isRecordsBeforeWriteRequired: jest.fn().mockResolvedValue(false),
-        findRelatedRecordsBeforeDelete: jest.fn().mockResolvedValue([]),
+        buildPlanBeforeRecordDeleted: jest.fn().mockResolvedValue([]),
+        persistPlan: jest.fn(),
         recomputeAfterWrite: jest.fn().mockResolvedValue([]),
       },
-      recordAccessGroupQueue: { queueRecompute: jest.fn() },
       recordStock: {
         assertRecordStockAvailable: jest.fn(),
         acquireRecordStock: jest.fn(),
@@ -378,6 +378,9 @@ describe('WorkspaceRepository mutations', () => {
     it('should read the before- and after-image around an update', async () => {
       const { repository, getExecutedStatementKinds } = buildRepository({
         shouldSkipEventEmission: false,
+        statementResultsByKind: {
+          UPDATE: [[{ delivery_id: 'delivery-id' }]],
+        },
       });
 
       await repository.update({ id: 'delivery-id' }, { state: 'SENT' });
