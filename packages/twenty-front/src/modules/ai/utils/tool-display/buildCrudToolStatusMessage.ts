@@ -39,10 +39,13 @@ export const buildCrudToolStatusMessage = ({
   }
 
   const verbs = CRUD_TOOL_STATUS_LABELS[recordToolOperation.operation];
+  // lingui extract crashes on a spread inside an i18n._() object literal
+  const loadingDescriptor = { ...verbs.loading, values: { objectLabel } };
+  const completedDescriptor = { ...verbs.completed, values: { objectLabel } };
 
   return pickStatusLabel({
     isFinished,
-    loadingLabel: i18n._({ ...verbs.loading, values: { objectLabel } }),
-    completedLabel: i18n._({ ...verbs.completed, values: { objectLabel } }),
+    loadingLabel: i18n._(loadingDescriptor),
+    completedLabel: i18n._(completedDescriptor),
   });
 };

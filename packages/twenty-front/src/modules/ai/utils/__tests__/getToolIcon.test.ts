@@ -6,6 +6,7 @@ import {
   IconSearch,
   IconSettingsAutomation,
   IconTool,
+  IconUser,
 } from 'twenty-ui/icon';
 
 import { type ToolDisplayContext } from '@/ai/types/ToolDisplayContext';
@@ -28,7 +29,7 @@ const INDEX_BY_NAME: ToolDisplayContext['indexByName'] = new Map([
   ['app_custom_tool', { category: ToolCategory.LOGIC_FUNCTION, icon: 'IconX' }],
 ]);
 
-const ICONS = { IconSettingsAutomation };
+const ICONS = { IconSettingsAutomation, IconUser };
 
 describe('getToolIcon', () => {
   it('shows the operation of a generic record call', () => {

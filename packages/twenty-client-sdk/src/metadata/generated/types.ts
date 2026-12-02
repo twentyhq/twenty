@@ -14481,6 +14481,9 @@ export default {
             "objectName": [
                 4
             ],
+            "operation": [
+                4
+            ],
             "widgetName": [
                 4
             ],
