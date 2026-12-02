@@ -1,12 +1,11 @@
 import { useSortable } from '@dnd-kit/react/sortable';
 import { styled } from '@linaria/react';
-import { type RefObject, useState } from 'react';
+import { useState } from 'react';
 import { v4 } from 'uuid';
 
 import { RECORD_TABLE_ROW_DND_TYPE } from '@/object-record/record-table/constants/RecordTableRowDndType';
 import { TABLE_Z_INDEX } from '@/object-record/record-table/constants/TableZIndex';
 import { type RecordDragData } from '@/object-record/record-drag/types/RecordDragData';
-import { RecordTableRowSortableElementEffect } from '@/object-record/record-table/record-table-row/components/RecordTableRowSortableElementEffect';
 import { DragDropItemDropTarget } from '@/ui/utilities/drag-and-drop/components/DragDropItemDropTarget';
 import { DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC } from '@/ui/utilities/drag-and-drop/constants/DndKitPluginsWithoutOptimistic';
 
@@ -24,8 +23,8 @@ type RecordTableRowSortableProps = {
   index: number;
   droppableId: string;
   isDragDisabled?: boolean;
-  rowElementRef: RefObject<HTMLDivElement | null>;
-  handleElementRef: RefObject<Element | null>;
+  rowElement: HTMLDivElement | null;
+  handleElement: Element | null;
 };
 
 export const RecordTableRowSortable = ({
@@ -33,8 +32,8 @@ export const RecordTableRowSortable = ({
   index,
   droppableId,
   isDragDisabled,
-  rowElementRef,
-  handleElementRef,
+  rowElement,
+  handleElement,
 }: RecordTableRowSortableProps) => {
   const rowDragData: RecordDragData = {
     droppableId,
@@ -45,7 +44,7 @@ export const RecordTableRowSortable = ({
   // Stable per instance: dnd-kit breaks a row when its id changes while mounted.
   const [sortableId] = useState(() => v4());
 
-  const { ref, isDragSource } = useSortable({
+  const { isDragSource } = useSortable({
     id: sortableId,
     index,
     group: droppableId,
@@ -56,26 +55,23 @@ export const RecordTableRowSortable = ({
     transition: null,
     plugins: DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC,
     feedback: 'clone',
-    handle: handleElementRef,
+    element: rowElement,
+    handle: handleElement,
   });
 
+  if (isDragSource) {
+    return null;
+  }
+
   return (
-    <>
-      <RecordTableRowSortableElementEffect
-        rowElementRef={rowElementRef}
-        setSortableElement={ref}
+    <StyledRowDropTargetSlot>
+      <DragDropItemDropTarget
+        index={index}
+        droppableId={droppableId}
+        orientation="horizontal"
+        compact
+        seamAligned
       />
-      {!isDragSource && (
-        <StyledRowDropTargetSlot>
-          <DragDropItemDropTarget
-            index={index}
-            droppableId={droppableId}
-            orientation="horizontal"
-            compact
-            seamAligned
-          />
-        </StyledRowDropTargetSlot>
-      )}
-    </>
+    </StyledRowDropTargetSlot>
   );
 };

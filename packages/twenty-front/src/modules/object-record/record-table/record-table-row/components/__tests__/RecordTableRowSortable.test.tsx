@@ -1,22 +1,21 @@
 import { DragDropManager } from '@dnd-kit/dom';
 import { DragDropProvider } from '@dnd-kit/react';
 import { render, screen } from '@testing-library/react';
-import { useRef } from 'react';
+import { useState } from 'react';
 
 import { RecordTableRowSortable } from '@/object-record/record-table/record-table-row/components/RecordTableRowSortable';
 
 const RecordTableRowWithSortable = () => {
-  const rowElementRef = useRef<HTMLDivElement>(null);
-  const handleElementRef = useRef<Element>(null);
+  const [rowElement, setRowElement] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div data-testid="row" ref={rowElementRef}>
+    <div data-testid="row" ref={setRowElement}>
       <RecordTableRowSortable
         recordId="record-id"
         index={0}
         droppableId="droppable-id"
-        rowElementRef={rowElementRef}
-        handleElementRef={handleElementRef}
+        rowElement={rowElement}
+        handleElement={null}
       />
     </div>
   );

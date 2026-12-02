@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useContext, useRef } from 'react';
+import { type ReactNode, useContext, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isRecordIdPrimaryDragComponentFamilyState } from '@/object-record/record-drag/states/isRecordIdPrimaryDragComponentFamilyState';
@@ -11,6 +11,8 @@ import { RecordTableTr } from '@/object-record/record-table/record-table-row/com
 import { DRAG_SOURCE_OPACITY } from '@/ui/utilities/drag-and-drop/constants/DragSourceOpacity';
 import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemSortableHandleRefContext';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
+
+const NOT_DRAGGING_ROW_CONTEXT_VALUE = { isDragging: false };
 
 type RecordTableDraggableTrProps = {
   className?: string;
@@ -39,17 +41,13 @@ export const RecordTableDraggableTr = ({
 
   const { recordGroupId } = useContext(RecordGroupContext);
 
-  const rowElementRef = useRef<HTMLDivElement>(null);
-  const handleElementRef = useRef<Element>(null);
-
-  const setHandleElement = useCallback((element: Element | null) => {
-    handleElementRef.current = element;
-  }, []);
+  const [rowElement, setRowElement] = useState<HTMLDivElement | null>(null);
+  const [handleElement, setHandleElement] = useState<Element | null>(null);
 
   return (
     <RecordTableTr
       recordId={recordId}
-      ref={rowElementRef}
+      ref={setRowElement}
       className={className}
       style={{
         opacity:
@@ -63,7 +61,9 @@ export const RecordTableDraggableTr = ({
       onClick={onClick}
     >
       <DragDropItemSortableHandleRefContext.Provider value={setHandleElement}>
-        <RecordTableRowDraggableContextProvider value={{ isDragging: false }}>
+        <RecordTableRowDraggableContextProvider
+          value={NOT_DRAGGING_ROW_CONTEXT_VALUE}
+        >
           {children}
         </RecordTableRowDraggableContextProvider>
       </DragDropItemSortableHandleRefContext.Provider>
@@ -72,15 +72,15 @@ export const RecordTableDraggableTr = ({
           recordId={recordId}
           recordGroupId={recordGroupId}
           isDragDisabled={isDragDisabled}
-          rowElementRef={rowElementRef}
-          handleElementRef={handleElementRef}
+          rowElement={rowElement}
+          handleElement={handleElement}
         />
       ) : (
         <RecordTableRowSortableWithoutRecordGroup
           recordId={recordId}
           isDragDisabled={isDragDisabled}
-          rowElementRef={rowElementRef}
-          handleElementRef={handleElementRef}
+          rowElement={rowElement}
+          handleElement={handleElement}
         />
       )}
     </RecordTableTr>
