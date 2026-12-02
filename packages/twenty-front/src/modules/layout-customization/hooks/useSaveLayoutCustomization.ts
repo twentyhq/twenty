@@ -21,7 +21,6 @@ import { convertPageLayoutDraftToUpdateInput } from '@/page-layout/utils/convert
 import { convertPageLayoutToTabLayouts } from '@/page-layout/utils/convertPageLayoutToTabLayouts';
 import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
@@ -33,9 +32,6 @@ import { logError } from '~/utils/logError';
 export const useSaveLayoutCustomization = () => {
   const { updateOneObjectMetadataItem, refetchCommandMenuItems } =
     useUpdateOneObjectMetadataItem();
-  const [isSaving, setIsSaving] = useAtomState(
-    isLayoutCustomizationSavingState,
-  );
   const store = useStore();
   const { t } = useLingui();
 
@@ -53,7 +49,7 @@ export const useSaveLayoutCustomization = () => {
   const { savePageLayoutWidgetsData } = useSavePageLayoutWidgetsData();
 
   const save = useCallback(async () => {
-    setIsSaving(true);
+    store.set(isLayoutCustomizationSavingState.atom, true);
     try {
       const objectColorEntries = Object.entries(
         store.get(objectColorsDraftState.atom),
@@ -202,7 +198,7 @@ export const useSaveLayoutCustomization = () => {
         children: t`Failed to save layout customization`,
       });
     } finally {
-      setIsSaving(false);
+      store.set(isLayoutCustomizationSavingState.atom, false);
     }
   }, [
     updateOneObjectMetadataItem,
@@ -216,10 +212,9 @@ export const useSaveLayoutCustomization = () => {
     savePageLayoutWidgetsData,
     exitLayoutCustomizationMode,
     enqueueToast,
-    setIsSaving,
     store,
     t,
   ]);
 
-  return { save, isSaving };
+  return { save };
 };

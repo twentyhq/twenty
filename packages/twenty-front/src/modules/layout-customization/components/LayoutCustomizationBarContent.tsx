@@ -24,6 +24,7 @@ import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { LayoutCustomizationBarActions } from '@/layout-customization/components/LayoutCustomizationBarActions';
+import { LayoutCustomizationBarDockingEffect } from '@/layout-customization/components/LayoutCustomizationBarDockingEffect';
 import { LayoutCustomizationBarShape } from '@/layout-customization/components/LayoutCustomizationBarShape';
 import { LayoutCustomizationBarTitle } from '@/layout-customization/components/LayoutCustomizationBarTitle';
 import { LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING } from '@/layout-customization/constants/LayoutCustomizationViewportPadding';
@@ -150,6 +151,7 @@ export const LayoutCustomizationBarContent = () => {
     offsetY,
     maxOffset,
     dockedEdges,
+    isHome,
     isMoving,
     startMoving,
     dockToClosestEdge,
@@ -222,6 +224,13 @@ export const LayoutCustomizationBarContent = () => {
         elementRef={presenceRef}
         onDimensionChange={setViewportSize}
       />
+      <LayoutCustomizationBarDockingEffect
+        offsetX={offsetX}
+        offsetY={offsetY}
+        maxOffset={maxOffset}
+        dockedEdges={dockedEdges}
+        isHome={isHome}
+      />
       {isMeasured && (
         <LayoutCustomizationBarShape
           offsetX={offsetX}
@@ -249,11 +258,15 @@ export const LayoutCustomizationBarContent = () => {
           }}
           onDragStart={startMoving}
           onDragEnd={dockToClosestEdge}
-          style={{ x: offsetX, y: offsetY }}
+          style={{
+            x: offsetX,
+            y: offsetY,
+            visibility: isMeasured ? 'visible' : 'hidden',
+          }}
         >
           <Tooltip
             content={t`Drag to move`}
-            description={t`Double-click to put it back in the corner`}
+            description={t`Double-click to put it back at the top`}
             delay={TooltipDelay.mediumDelay}
           >
             <StyledDragHandle
@@ -271,7 +284,7 @@ export const LayoutCustomizationBarContent = () => {
             </StyledDragHandle>
           </Tooltip>
           <VisuallyHidden id={dragHandleDescriptionId}>
-            {t`Use the arrow keys to dock it to an edge, or Home to put it back in the corner`}
+            {t`Use the arrow keys to dock it to an edge, or Home to put it back at the top`}
           </VisuallyHidden>
           <LayoutCustomizationBarTitle />
           <LayoutCustomizationBarActions />

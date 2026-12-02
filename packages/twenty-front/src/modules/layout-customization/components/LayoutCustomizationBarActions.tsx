@@ -9,7 +9,9 @@ import { useCancelLayoutCustomization } from '@/layout-customization/hooks/useCa
 import { useIsLayoutCustomizationDirty } from '@/layout-customization/hooks/useIsLayoutCustomizationDirty';
 import { useLayoutCustomizationRecordPageObject } from '@/layout-customization/hooks/useLayoutCustomizationRecordPageObject';
 import { useSaveLayoutCustomization } from '@/layout-customization/hooks/useSaveLayoutCustomization';
+import { isLayoutCustomizationSavingState } from '@/layout-customization/states/isLayoutCustomizationSavingState';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const StyledActions = styled.div`
   align-items: center;
@@ -27,7 +29,10 @@ const StyledSeparator = styled.div`
 `;
 
 export const LayoutCustomizationBarActions = () => {
-  const { save, isSaving } = useSaveLayoutCustomization();
+  const { save } = useSaveLayoutCustomization();
+  const isLayoutCustomizationSaving = useAtomStateValue(
+    isLayoutCustomizationSavingState,
+  );
   const { cancel } = useCancelLayoutCustomization();
   const { isDirty } = useIsLayoutCustomizationDirty();
   const { currentPageLayoutId, recordPageLayoutObject } =
@@ -44,9 +49,9 @@ export const LayoutCustomizationBarActions = () => {
       <SaveAndCancelButtons
         onSave={save}
         onCancel={cancel}
-        isSaveDisabled={!isDirty || isSaving}
-        isCancelDisabled={isSaving}
-        isLoading={isSaving}
+        isSaveDisabled={!isDirty || isLayoutCustomizationSaving}
+        isCancelDisabled={isLayoutCustomizationSaving}
+        isLoading={isLayoutCustomizationSaving}
         color="inherit"
         saveIcon={IconCheck}
       />
