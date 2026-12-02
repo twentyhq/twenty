@@ -1293,6 +1293,58 @@ describe('reconcileCallRecorderForCalendarEventIds', () => {
     expect(recallBotCreateCalls()).toHaveLength(1);
   });
 
+  it('replaces a bot booked under a pre-canonical key when the meeting already has one under the new key', async () => {
+    const callRecordingId = computeCallRecordingIdForMeeting(
+      `link:zoom.us/j/123456789:${FUTURE_STARTS_AT}`,
+    );
+    const legacyCallRecordingId = computeCallRecordingIdForMeeting(
+      `link:us02web.zoom.us/j/123456789:${FUTURE_STARTS_AT}`,
+    );
+    const client = buildFakeCoreApiClient({
+      calendarEvents: [
+        buildCalendarEvent({
+          conferenceLink: { primaryLinkUrl: 'https://zoom.us/j/123456789' },
+        }),
+        buildCalendarEvent({
+          id: 'calendar-event-2',
+          iCalUid: 'calendar-event-uid-from-other-channel',
+          conferenceLink: {
+            primaryLinkUrl: 'https://us02web.zoom.us/j/123456789',
+          },
+        }),
+      ],
+      callRecordings: [
+        buildScheduledLegacyCallRecording({
+          id: callRecordingId,
+          externalBotId: 'recall-bot-current',
+        }),
+        buildScheduledLegacyCallRecording({
+          id: legacyCallRecordingId,
+          calendarEventId: 'calendar-event-2',
+        }),
+      ],
+    });
+
+    const result = await reconcileCallRecorderForCalendarEventIds({
+      client,
+      calendarEventIds: ['calendar-event-1', 'calendar-event-2'],
+      now: NOW,
+    });
+
+    expect(result).toEqual([
+      expect.objectContaining({ action: 'UPDATED', callRecordingId }),
+    ]);
+    expect(recallBotDeleteCalls().map(([requestUrl]) => requestUrl)).toEqual([
+      `${RECALL_API_BASE_URL}/bot/recall-bot-legacy/`,
+    ]);
+    expect(recallBotCreateCalls()).toHaveLength(0);
+    expect(
+      client.callRecordings.filter(
+        (callRecording) => callRecording.recordingRequestStatus === 'REQUESTED',
+      ),
+    ).toEqual([expect.objectContaining({ id: callRecordingId })]);
+  });
+
   it('books a bot for each Webex meeting that shared a pre-canonical key', async () => {
     const client = buildFakeCoreApiClient({
       calendarEvents: [

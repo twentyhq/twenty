@@ -999,10 +999,6 @@ const resolveLegacyKeyCallRecordingsByMeetingKey = ({
       meetingPolicyResult.realMeetingKey,
     );
 
-    if (policyManagedCallRecordingsById.has(callRecordingId)) {
-      continue;
-    }
-
     const legacyKeyCallRecordings = findLegacyKeyCallRecordings({
       callRecordingId,
       meetingCalendarEvents: meetingPolicyResult.calendarEventIds
@@ -1035,13 +1031,17 @@ const resolveLegacyKeyCallRecordingsByMeetingKey = ({
       meetingPolicyResult.realMeetingKey,
       {
         supersededCallRecordings,
-        reusableCallRecording: legacyKeyCallRecordings.find(
-          (callRecording) =>
-            !supersededCallRecordings.includes(callRecording) &&
-            callRecording.recordingRequestStatus ===
-              CallRecordingRequestStatus.REQUESTED &&
-            !isUnavailableCallRecordingStatus(callRecording.status),
-        ),
+        reusableCallRecording: policyManagedCallRecordingsById.has(
+          callRecordingId,
+        )
+          ? undefined
+          : legacyKeyCallRecordings.find(
+              (callRecording) =>
+                !supersededCallRecordings.includes(callRecording) &&
+                callRecording.recordingRequestStatus ===
+                  CallRecordingRequestStatus.REQUESTED &&
+                !isUnavailableCallRecordingStatus(callRecording.status),
+            ),
       },
     );
   }
