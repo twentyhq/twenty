@@ -4,7 +4,10 @@ import {
   FIELD_METADATA_FORMULA_EVALUATIONS,
   FORMULA_FIELD_METADATA_TYPES,
 } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import {
+  FeatureFlagKey,
+  type FieldMetadataFormulaEvaluation,
+} from 'twenty-shared/types';
 import {
   getFieldMetadataFormulaEvaluation,
   isDefined,
@@ -31,6 +34,17 @@ import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules
 import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 import { MetadataToolIdentifierService } from 'src/engine/metadata-modules/object-metadata/tools/services/metadata-tool-identifier.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+const FORMULA_EVALUATION_MESSAGES: Record<
+  FieldMetadataFormulaEvaluation,
+  string
+> = {
+  QUERY_TIME: 'The formula is valid. It is computed on every read.',
+  WRITE_TIME:
+    'The formula is valid. It is computed by the write of its record, and reads null on existing records until its backfill reaches them.',
+  STORED:
+    'The formula is valid. It is stored: computed in the background, it reads null until its backfill reaches each record.',
+};
 
 const validateFormulaExpressionInputSchema = z.object({
   objectName: z
@@ -68,7 +82,7 @@ const validateFormulaExpressionInputSchema = z.object({
   },
   icon: 'IconSettings',
   description:
-    'Check a formula field expression against an object without saving anything, with the same checks as create_field_metadata. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, STORED (any formula that aggregates related records) is computed in the background and reads null until its backfill reaches each record.',
+    'Check a formula field expression against an object without saving anything, with the same checks as create_field_metadata. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, WRITE_TIME by the write of its record, STORED (any formula that aggregates related records) in the background; the last two read null until their backfill reaches each record.',
 })
 export class ValidateFormulaExpressionTool extends BaseTool<
   typeof validateFormulaExpressionInputSchema
@@ -176,10 +190,7 @@ export class ValidateFormulaExpressionTool extends BaseTool<
 
     return {
       success: true,
-      message:
-        candidateEvaluation === 'STORED'
-          ? 'The formula is valid. It is stored: computed in the background, it reads null until its backfill reaches each record.'
-          : 'The formula is valid. It is computed on every read.',
+      message: FORMULA_EVALUATION_MESSAGES[candidateEvaluation ?? 'QUERY_TIME'],
       result: { evaluation: candidateEvaluation },
     };
   }

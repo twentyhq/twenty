@@ -4,4 +4,4 @@ import { type FieldMetadataFormula } from 'twenty-shared/types';
 export const keepStoredFormulaEvaluation = (
   evaluation: FieldMetadataFormula['evaluation'],
 ): Pick<FieldMetadataFormula, 'evaluation'> =>
-  evaluation === 'STORED' ? { evaluation } : {};
+  evaluation === 'STORED' || evaluation === 'WRITE_TIME' ? { evaluation } : {};

@@ -366,6 +366,7 @@ import { SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand } from 'src
 import { AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796070784495-add-app-event-trigger-settings-to-logic-function';
 import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796128625635-add-command-menu-item-availability-native-page-key';
 import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
+import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -734,4 +735,5 @@ export const INSTANCE_COMMANDS = [
   AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand,
   AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand,
   BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand,
+  ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
 ];
