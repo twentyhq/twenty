@@ -159,10 +159,7 @@ export class AgentRunPersonaService {
     workspaceId: string;
     agentId: string;
   }): Promise<
-    Pick<
-      ResolvedAgentRunPersona['permissions'],
-      'agentRoleId' | 'explicitObjectGrants'
-    >
+    Pick<ResolvedAgentRunPersona['permissions'], 'explicitObjectGrants'>
   > {
     const agentRoleId = await this.aiAgentRoleService.findAgentRoleId({
       workspaceId,
@@ -170,7 +167,7 @@ export class AgentRunPersonaService {
     });
 
     if (!isDefined(agentRoleId)) {
-      return { agentRoleId: null, explicitObjectGrants: null };
+      return { explicitObjectGrants: null };
     }
 
     const { flatObjectPermissionMaps, flatRoleMaps } =
@@ -184,7 +181,6 @@ export class AgentRunPersonaService {
     });
 
     return {
-      agentRoleId,
       explicitObjectGrants: isDefined(agentRole)
         ? buildRoleExplicitObjectGrants({
             role: agentRole,

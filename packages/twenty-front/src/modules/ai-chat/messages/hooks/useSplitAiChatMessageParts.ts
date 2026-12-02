@@ -1,4 +1,4 @@
-import { isToolUIPart } from 'ai';
+import { getToolName, isToolUIPart } from 'ai';
 import {
   type ExtendedUIMessagePart,
   isNoReplyToolPart,
@@ -7,9 +7,9 @@ import {
 import { splitAiChatMessageParts } from '@/ai-chat/messages/utils/splitAiChatMessageParts';
 import { isHiddenReasoningPart } from '@/ai-chat/thinking-steps/utils/isHiddenReasoningPart';
 import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName';
-import { getEffectiveToolName } from '@/ai-chat/tool-calls/utils/getEffectiveToolName';
 import { shouldToolPartRenderStandalone } from '@/ai-chat/tool-calls/utils/shouldToolPartRenderStandalone';
 import { isHiddenCompleteWorkspaceSetupToolPart } from '@/ai-chat/workspace-setup/utils/isHiddenCompleteWorkspaceSetupToolPart';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
@@ -46,7 +46,8 @@ export const useSplitAiChatMessageParts = () => {
         !(
           hasCodeExecutionData &&
           isToolUIPart(part) &&
-          getEffectiveToolName(part) === 'code_interpreter'
+          unwrapToolInput({ input: part.input, toolName: getToolName(part) })
+            .toolName === 'code_interpreter'
         ),
     );
     const { thinkingSteps, bodyParts, endsWithThinkingStep } =
@@ -57,7 +58,10 @@ export const useSplitAiChatMessageParts = () => {
           shouldToolPartRenderStandalone({
             toolPart: part,
             frontComponentId: frontComponentIdByToolName.get(
-              getEffectiveToolName(part),
+              unwrapToolInput({
+                input: part.input,
+                toolName: getToolName(part),
+              }).toolName,
             ),
             isFrontComponentPreviewEnabled,
           }),

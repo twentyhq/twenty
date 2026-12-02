@@ -33,7 +33,7 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { RUN_AGENT_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/run-agent-job-name.constant';
 import { type AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import { type AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
-import { type AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
+import { type AgentRunContinuationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-continuation.service';
 import { type AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { type AgentRunSettlementService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-settlement.service';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
@@ -614,8 +614,8 @@ describe('agent runs that wait (integration)', () => {
             return allowedMessageIds;
           });
 
-        await getAppProviderByClassName<AgentRunnerService>(
-          'AgentRunnerService',
+        await getAppProviderByClassName<AgentRunContinuationService>(
+          'AgentRunContinuationService',
         ).continue({ workspaceId, threadId, wakeUpId, outcome });
 
         await expectEventually(async () => {
@@ -783,8 +783,8 @@ describe('agent runs that wait (integration)', () => {
           'AgentChatStreamHeartbeatService',
         ).clear(streamId);
 
-        await getAppProviderByClassName<AgentRunnerService>(
-          'AgentRunnerService',
+        await getAppProviderByClassName<AgentRunContinuationService>(
+          'AgentRunContinuationService',
         ).continue({
           workspaceId,
           threadId,
@@ -823,8 +823,8 @@ describe('agent runs that wait (integration)', () => {
               .continuationCompletion,
           ).toBeUndefined();
 
-          await getAppProviderByClassName<AgentRunnerService>(
-            'AgentRunnerService',
+          await getAppProviderByClassName<AgentRunContinuationService>(
+            'AgentRunContinuationService',
           ).continue({
             workspaceId,
             threadId,
@@ -874,8 +874,10 @@ describe('agent runs that wait (integration)', () => {
     const runOnThread = await buildRunOnThread();
     const pendingWakeUpService =
       getAppProviderByClassName<PendingWakeUpService>('PendingWakeUpService');
-    const runner =
-      getAppProviderByClassName<AgentRunnerService>('AgentRunnerService');
+    const continuationService =
+      getAppProviderByClassName<AgentRunContinuationService>(
+        'AgentRunContinuationService',
+      );
     const settlementService =
       getAppProviderByClassName<AgentRunSettlementService>(
         'AgentRunSettlementService',
@@ -951,7 +953,9 @@ describe('agent runs that wait (integration)', () => {
         outcome: { type: 'MESSAGE_RECEIVED' as const },
       };
 
-      await expect(runner.continue(continuation)).rejects.toBe(checkpointError);
+      await expect(continuationService.continue(continuation)).rejects.toBe(
+        checkpointError,
+      );
       expect(await findTurnStatuses(threadId)).toEqual([
         'completed',
         'completed',
@@ -988,7 +992,9 @@ describe('agent runs that wait (integration)', () => {
         .spyOn(pendingWakeUpService, 'claim')
         .mockRejectedValueOnce(claimError);
 
-      await expect(runner.continue(continuation)).rejects.toBe(claimError);
+      await expect(continuationService.continue(continuation)).rejects.toBe(
+        claimError,
+      );
       expect(
         await settlementService.waitFor({
           runId: waitingRun.runId,
@@ -1000,7 +1006,7 @@ describe('agent runs that wait (integration)', () => {
         error: null,
       });
 
-      await runner.continue({
+      await continuationService.continue({
         ...continuation,
         outcome: { type: 'TIME_ELAPSED' },
       });

@@ -367,9 +367,10 @@ import { AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand } from 'sr
 import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796128625635-add-command-menu-item-availability-native-page-key';
 import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
 import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
-import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796214183099-add-face-to-agent';
-import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796214184099-replace-sleepy-assistant-avatar-face';
-import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796214185099-set-marcel-as-default-assistant-profile';
+import { AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796215130356-add-accent-color-and-ui-scale-to-workspace';
+import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796219041099-add-face-to-agent';
+import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796219042099-replace-sleepy-assistant-avatar-face';
+import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796219043099-set-marcel-as-default-assistant-profile';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -739,6 +740,7 @@ export const INSTANCE_COMMANDS = [
   AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand,
   BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand,
   ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
+  AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand,
   AddFaceToAgentFastInstanceCommand,
   ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
   SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,

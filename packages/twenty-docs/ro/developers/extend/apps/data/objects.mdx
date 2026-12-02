@@ -205,7 +205,7 @@ O `formula` face ca un câmp să fie calculat: valoarea sa provine dintr-o expre
   * `WRITE_TIME`: la scrierea înregistrării sale. Înregistrarea salvată, evenimentul său și declanșatoarele sale conțin imediat valoarea. Aceasta citește câmpurile propriei înregistrări și alte formule `WRITE_TIME`: fără relație, fără formulă `STORED`.
   * `STORED`: în fundal, la scurt timp după scrierea înregistrării sau a unei înregistrări asociate, citește. O formulă cu un agregat trebuie să fie `STORED` (altfel eșuează cu `AGGREGATE_IN_LIVE_FORMULA`); o căutare de tip many-to-one poate fi și `QUERY_TIME`.
   * `WRITE_TIME` și `STORED` sunt scrise în coloană: citesc `null` pentru înregistrările existente până când completarea lor retroactivă ajunge la acestea și nu pot citi `now` sau `updatedAt`. O formulă pe care o citesc altele nu poate fi comutată la `QUERY_TIME`, iar una pe care o citesc formulele `WRITE_TIME` trebuie să rămână `WRITE_TIME`.
-  * Dacă este omisă, numai o formulă cu un agregat este stocată, la fiecare sincronizare: scrieți `evaluation: 'WRITE_TIME'` sau `evaluation: 'STORED'` pentru a păstra orice altă formulă scrisă în coloană.
+  * Dacă este omisă, formula este `QUERY_TIME` la fiecare sincronizare, astfel încât o formulă cu o agregare trebuie să specifice `evaluation: 'STORED'`.
 * Un câmp de formulă nu poate fi unic, căutabil sau identificatorul etichetei obiectului.
 
 ```ts
