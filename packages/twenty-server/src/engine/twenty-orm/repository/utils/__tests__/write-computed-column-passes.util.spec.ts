@@ -23,22 +23,22 @@ const buildStatementMock = jest.mocked(
 );
 
 const tableShape = {} as WorkspaceTableShape;
-const firstPass = {
-  name: 'first',
-} as unknown as WorkspaceStoredComputedColumnPass;
-const secondPass = {
-  name: 'second',
-} as unknown as WorkspaceStoredComputedColumnPass;
-const emptyPass = {
-  name: 'empty',
-} as unknown as WorkspaceStoredComputedColumnPass;
+const buildPass = (): WorkspaceStoredComputedColumnPass => ({
+  computedColumnShapes: [],
+  computedLookupShapes: [],
+});
+const firstPass = buildPass();
+const secondPass = buildPass();
+const emptyPass = buildPass();
+const sqlByPass = new Map([
+  [firstPass, 'UPDATE first'],
+  [secondPass, 'UPDATE second'],
+]);
 
 describe('writeComputedColumnPasses', () => {
   beforeEach(() => {
     buildStatementMock.mockImplementation(({ storedComputedColumnPass }) =>
-      storedComputedColumnPass === emptyPass
-        ? undefined
-        : `UPDATE ${(storedComputedColumnPass as unknown as { name: string }).name}`,
+      sqlByPass.get(storedComputedColumnPass),
     );
   });
 
@@ -66,7 +66,10 @@ describe('writeComputedColumnPasses', () => {
       { id: 'two', total: 2 },
     ]);
     expect(executeRaw).toHaveBeenCalledTimes(2);
-    expect(executeRaw).toHaveBeenCalledWith('UPDATE first', {
+    expect(executeRaw).toHaveBeenNthCalledWith(1, 'UPDATE first', {
+      recordIds: ['one', 'two', 'three'],
+    });
+    expect(executeRaw).toHaveBeenNthCalledWith(2, 'UPDATE second', {
       recordIds: ['one', 'two', 'three'],
     });
     expect(buildStatementMock).toHaveBeenCalledWith(
