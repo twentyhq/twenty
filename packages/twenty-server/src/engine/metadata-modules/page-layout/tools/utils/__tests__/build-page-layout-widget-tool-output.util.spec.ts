@@ -735,8 +735,18 @@ describe('buildPageLayoutWidgetToolOutput', () => {
       const { view } = buildVisibleViewOutput();
 
       expect(view?.sorts).toEqual([
-        { fieldName: 'amount', direction: ViewSortDirection.DESC },
-        { fieldName: 'name', direction: ViewSortDirection.ASC },
+        {
+          fieldName: 'amount',
+          direction: ViewSortDirection.DESC,
+          subFieldName: null,
+          relationTargetFieldName: null,
+        },
+        {
+          fieldName: 'name',
+          direction: ViewSortDirection.ASC,
+          subFieldName: null,
+          relationTargetFieldName: null,
+        },
       ]);
     });
 
