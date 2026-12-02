@@ -18,8 +18,9 @@ Zoom invitation beats an auto-added Meet link.
 
 ## How a calendar event becomes a meeting
 
-1. `resolveConferenceLinkUrl`: the event's conference link, else the first
-   joinable link in its location, else in its description.
+1. `resolveConferenceLinkUrl`: the event's conference link, else the link of
+   the highest-precedence platform found in its location, else in its
+   description.
 2. `normalizeConferenceLinkUrl`: the meeting identity of that link.
 3. `computeRealMeetingKey`: the identity plus the start time. Events without a
    link fall back to their iCal UID plus start time, then to their own id.

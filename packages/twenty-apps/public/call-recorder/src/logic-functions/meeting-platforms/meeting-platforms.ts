@@ -5,7 +5,7 @@ import { MICROSOFT_TEAMS_MEETING_PLATFORM } from 'src/logic-functions/meeting-pl
 import { WEBEX_MEETING_PLATFORM } from 'src/logic-functions/meeting-platforms/webex.meeting-platform';
 import { ZOOM_MEETING_PLATFORM } from 'src/logic-functions/meeting-platforms/zoom.meeting-platform';
 
-export const MEETING_PLATFORMS: MeetingPlatform[] = [
+export const MEETING_PLATFORMS: readonly MeetingPlatform[] = [
   ZOOM_MEETING_PLATFORM,
   GOOGLE_MEET_MEETING_PLATFORM,
   MICROSOFT_TEAMS_MEETING_PLATFORM,
