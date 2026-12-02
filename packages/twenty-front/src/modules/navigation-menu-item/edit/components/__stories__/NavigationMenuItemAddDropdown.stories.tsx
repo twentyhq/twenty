@@ -71,10 +71,11 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
     jotaiStore.set(isLayoutCustomizationModeEnabledState.atom, true);
     jotaiStore.set(navigationMenuItemsDraftState.atom, []);
   },
-  render: ({ section }) => (
+  render: ({ section, shouldShowHiddenItems }) => (
     <NavigationMenuItemAddDropdown
       instanceId="workspace-header"
       section={section}
+      shouldShowHiddenItems={shouldShowHiddenItems}
       position={0}
     >
       <LightIconButton aria-label="Add">
@@ -139,5 +140,18 @@ export const FavoritesOfferOnlyNativePagesInAutomations: Story = {
     await expect(
       picker.queryByText(MOCKED_AGENT_LABEL),
     ).not.toBeInTheDocument();
+  },
+};
+
+export const WorkspaceHeaderShowsEveryItemTypeWithoutScrolling: Story = {
+  args: { section: 'workspace', shouldShowHiddenItems: true },
+  play: async ({ canvasElement }) => {
+    const picker = await openAddItemPicker(canvasElement);
+
+    for (const itemType of ['Object', 'Automations', 'Page']) {
+      const item = await picker.findByText(itemType);
+
+      await expect(item.closest('[data-scrollable]')).toBeNull();
+    }
   },
 };

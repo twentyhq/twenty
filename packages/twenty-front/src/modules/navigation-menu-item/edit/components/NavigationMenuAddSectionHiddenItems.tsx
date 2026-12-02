@@ -24,11 +24,13 @@ import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 type NavigationMenuAddSectionHiddenItemsProps = {
   containerId: string | null;
   dropdownId: string;
+  scrollable?: boolean;
 };
 
 export const NavigationMenuAddSectionHiddenItems = ({
   containerId,
   dropdownId,
+  scrollable,
 }: NavigationMenuAddSectionHiddenItemsProps) => {
   const { t } = useLingui();
   const { getIcon } = useIcons();
@@ -116,7 +118,7 @@ export const NavigationMenuAddSectionHiddenItems = ({
   return (
     <>
       <Dropdown.Separator />
-      <Dropdown.Section label={t`Hidden`}>
+      <Dropdown.Section label={t`Hidden`} scrollable={scrollable}>
         {hiddenNavigationMenuItems.map((hiddenNavigationMenuItem) => (
           <NavigationMenuItemSelectableItem
             key={hiddenNavigationMenuItem.id}
