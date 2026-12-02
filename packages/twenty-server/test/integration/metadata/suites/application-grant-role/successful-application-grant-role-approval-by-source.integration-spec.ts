@@ -1,0 +1,238 @@
+import { randomUUID } from 'node:crypto';
+
+import {
+  findApplicationDefaultRoleId,
+  findApplicationGrantRole,
+  findApplicationIdByUniversalIdentifier,
+  findRolePermissionSnapshot,
+} from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
+import { findApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-pending-permissions.util';
+import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
+import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-application-registration-by-universal-identifier.util';
+import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
+import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
+import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { updateAdminApplicationRegistration } from 'test/integration/metadata/suites/application/utils/update-admin-application-registration.util';
+import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+
+jest.setTimeout(240000);
+
+const NARROW_REQUEST: Partial<LegacyCompliantRoleManifest> = {
+  objectPermissions: [
+    {
+      objectUniversalIdentifier: STANDARD_OBJECTS.person.universalIdentifier,
+      canReadObjectRecords: true,
+    },
+  ],
+};
+
+const WIDE_REQUEST: Partial<LegacyCompliantRoleManifest> = {
+  canReadAllObjectRecords: true,
+  objectPermissions: [],
+};
+
+const buildManifest = ({
+  applicationUniversalIdentifier,
+  requestedRoleUniversalIdentifier,
+  request,
+}: {
+  applicationUniversalIdentifier: string;
+  requestedRoleUniversalIdentifier: string;
+  request: Partial<LegacyCompliantRoleManifest>;
+}) =>
+  buildBaseManifest({
+    appId: applicationUniversalIdentifier,
+    roleId: requestedRoleUniversalIdentifier,
+    overrides: {
+      roles: [
+        {
+          universalIdentifier: requestedRoleUniversalIdentifier,
+          label: `Grant approval by source role ${applicationUniversalIdentifier}`,
+          canBeAssignedToUsers: false,
+          canBeAssignedToApiKeys: false,
+          ...request,
+        },
+      ],
+    },
+  });
+
+const expectGrantToMatchRequest = async (applicationId: string) => {
+  const grant = await findApplicationGrantRole({
+    applicationId,
+    workspaceId: SEED_APPLE_WORKSPACE_ID,
+  });
+
+  expect(await findRolePermissionSnapshot(grant!.role.id)).toEqual(
+    await findRolePermissionSnapshot(
+      await findApplicationDefaultRoleId({ applicationId }),
+    ),
+  );
+};
+
+describe('Application grant approval by source', () => {
+  beforeAll(() => {
+    jest.useRealTimers();
+  });
+
+  afterAll(() => {
+    jest.useFakeTimers();
+  });
+
+  describe('a LOCAL application', () => {
+    const applicationUniversalIdentifier = randomUUID();
+    const requestedRoleUniversalIdentifier = randomUUID();
+
+    const sync = (request: Partial<LegacyCompliantRoleManifest>) =>
+      syncApplication({
+        manifest: buildManifest({
+          applicationUniversalIdentifier,
+          requestedRoleUniversalIdentifier,
+          request,
+        }),
+        expectToFail: false,
+      });
+
+    afterAll(async () => {
+      await cleanupApplicationAndAppRegistration({
+        applicationUniversalIdentifier,
+      });
+    });
+
+    it('is never pending: its grant follows a wider request', async () => {
+      await setupApplicationForSync({
+        applicationUniversalIdentifier,
+        name: 'Grant approval LOCAL application',
+        description: 'LOCAL application whose grant follows its request',
+        sourcePath: `test-application-grant-approval-${applicationUniversalIdentifier}`,
+      });
+
+      await sync(NARROW_REQUEST);
+      await sync(WIDE_REQUEST);
+
+      const applicationId = (await findApplicationIdByUniversalIdentifier({
+        universalIdentifier: applicationUniversalIdentifier,
+      }))!;
+
+      expect(await findApplicationPendingPermissions({ applicationId })).toBe(
+        null,
+      );
+      await expectGrantToMatchRequest(applicationId);
+    });
+  });
+
+  describe('tarball applications', () => {
+    const applicationUniversalIdentifiers: string[] = [];
+
+    const uploadAndInstall = async ({
+      applicationUniversalIdentifier,
+      requestedRoleUniversalIdentifier,
+      version,
+      request,
+    }: {
+      applicationUniversalIdentifier: string;
+      requestedRoleUniversalIdentifier: string;
+      version: string;
+      request: Partial<LegacyCompliantRoleManifest>;
+    }) => {
+      const tarball = await createAppTarball({
+        'manifest.json': JSON.stringify(
+          buildManifest({
+            applicationUniversalIdentifier,
+            requestedRoleUniversalIdentifier,
+            request,
+          }),
+        ),
+        'package.json': JSON.stringify({
+          name: `test-application-grant-approval-${applicationUniversalIdentifier}`,
+          version,
+        }),
+      });
+
+      const { errors: uploadErrors } = await uploadAppTarball({
+        tarballBuffer: tarball,
+        universalIdentifier: applicationUniversalIdentifier,
+      });
+
+      expect(uploadErrors).toBeUndefined();
+
+      const { errors: installErrors } = await installApplication({
+        input: { universalIdentifier: applicationUniversalIdentifier, version },
+        expectToFail: false,
+      });
+
+      expect(installErrors).toBeUndefined();
+
+      return (await findApplicationIdByUniversalIdentifier({
+        universalIdentifier: applicationUniversalIdentifier,
+      }))!;
+    };
+
+    afterAll(async () => {
+      for (const applicationUniversalIdentifier of applicationUniversalIdentifiers) {
+        await cleanupApplicationAndAppRegistration({
+          applicationUniversalIdentifier,
+        });
+      }
+    });
+
+    it('copies a wide request into the grant on install', async () => {
+      const applicationUniversalIdentifier = randomUUID();
+
+      applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
+
+      const applicationId = await uploadAndInstall({
+        applicationUniversalIdentifier,
+        requestedRoleUniversalIdentifier: randomUUID(),
+        version: '1.0.0',
+        request: WIDE_REQUEST,
+      });
+
+      expect(await findApplicationPendingPermissions({ applicationId })).toBe(
+        null,
+      );
+      await expectGrantToMatchRequest(applicationId);
+    });
+
+    it('keeps a wider upgrade of a pre-installed application pending', async () => {
+      const applicationUniversalIdentifier = randomUUID();
+      const requestedRoleUniversalIdentifier = randomUUID();
+
+      applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
+
+      await uploadAndInstall({
+        applicationUniversalIdentifier,
+        requestedRoleUniversalIdentifier,
+        version: '1.0.0',
+        request: NARROW_REQUEST,
+      });
+
+      const registration =
+        await findApplicationRegistrationByUniversalIdentifier({
+          universalIdentifier: applicationUniversalIdentifier,
+        });
+
+      await updateAdminApplicationRegistration({
+        id: registration!.id,
+        update: { isPreInstalled: true },
+        expectToFail: false,
+      });
+
+      const applicationId = await uploadAndInstall({
+        applicationUniversalIdentifier,
+        requestedRoleUniversalIdentifier,
+        version: '2.0.0',
+        request: WIDE_REQUEST,
+      });
+
+      expect(
+        await findApplicationPendingPermissions({ applicationId }),
+      ).toMatchObject({ canReadAllObjectRecords: true });
+    });
+  });
+});
