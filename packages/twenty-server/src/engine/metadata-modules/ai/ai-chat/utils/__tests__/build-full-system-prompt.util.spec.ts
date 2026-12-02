@@ -4,8 +4,6 @@ import {
   ToolCategory,
 } from 'twenty-shared/ai';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
-import { WORKSPACE_SETUP_ALTERNATIVE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-chat/constants/workspace-setup-alternative-system-prompt.constant';
-import { WORKSPACE_SETUP_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-chat/constants/workspace-setup-system-prompt.constant';
 import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
 import { type ReferencedSkill } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-referenced-skills-section.util';
 
@@ -30,7 +28,6 @@ const USER_CONTEXT = {
 };
 
 const EVEN_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea410';
-const ODD_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 
 const buildPromptText = (
   ...args: Parameters<typeof buildFullSystemPrompt>
@@ -41,10 +38,7 @@ const buildPromptText = (
   return [sharedSystemPrompt, conversationSystemPrompt].join('\n');
 };
 
-const buildPrompt = (
-  isWorkspaceSetupThread?: boolean,
-  workspaceId = EVEN_WORKSPACE_ID,
-) =>
+const buildPrompt = (isWorkspaceSetupThread?: boolean) =>
   buildPromptText({
     toolCatalog: [],
     skillCatalog: [],
@@ -52,7 +46,7 @@ const buildPrompt = (
     userWorkspaceId: USER_WORKSPACE_ID,
     workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
     userContext: USER_CONTEXT,
-    workspaceId,
+    workspaceId: EVEN_WORKSPACE_ID,
     isWorkspaceSetupThread,
   });
 
@@ -149,15 +143,6 @@ describe('buildFullSystemPrompt', () => {
       'You are a helpful AI assistant integrated into Twenty',
     );
     expect(prompt).not.toContain('A <browsing_context> tag may appear');
-  });
-
-  it('should pick the setup prompt variant from the workspace id', () => {
-    expect(buildPrompt(true, EVEN_WORKSPACE_ID)).toContain(
-      WORKSPACE_SETUP_SYSTEM_PROMPT,
-    );
-    expect(buildPrompt(true, ODD_WORKSPACE_ID)).toContain(
-      WORKSPACE_SETUP_ALTERNATIVE_SYSTEM_PROMPT,
-    );
   });
 
   it('should ignore workspace instructions on setup threads', () => {
