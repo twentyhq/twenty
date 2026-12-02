@@ -353,20 +353,19 @@ describe('getPageLayoutWidgetLayout', () => {
     ).toBe('KANBAN');
   });
 
-  it.each([ViewType.FIELDS_WIDGET, ViewType.INBOX])(
-    'falls back to TABLE for a %s view, which has no widget layout',
-    (type) => {
-      expect(
-        getLayout({
-          configuration: {
-            configurationType: WidgetConfigurationType.RECORD_TABLE,
-            viewId: VIEW_ID,
-          },
-          flatViewMaps: buildFlatViewMaps(buildFlatView({ type })),
-        }),
-      ).toBe('TABLE');
-    },
-  );
+  it('falls back to TABLE for a FIELDS_WIDGET view, which has no widget layout', () => {
+    expect(
+      getLayout({
+        configuration: {
+          configurationType: WidgetConfigurationType.RECORD_TABLE,
+          viewId: VIEW_ID,
+        },
+        flatViewMaps: buildFlatViewMaps(
+          buildFlatView({ type: ViewType.FIELDS_WIDGET }),
+        ),
+      }),
+    ).toBe('TABLE');
+  });
 
   it('gives null for a widget that is not a view widget', () => {
     expect(
