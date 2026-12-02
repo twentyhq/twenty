@@ -31,7 +31,9 @@ import {
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
 import { McpInstructionBuilderService } from 'src/engine/api/mcp/services/mcp-instruction-builder.service';
 import { McpToolExecutorService } from 'src/engine/api/mcp/services/mcp-tool-executor.service';
-import { createGenericRecordTools } from 'src/engine/api/mcp/tools/generic-record-tools.tool';
+import { MCP_RECORD_TOOL_STYLE_BY_MODE } from 'src/engine/api/mcp/constants/mcp-record-tool-style-by-mode.constant';
+import { annotateGenericRecordTools } from 'src/engine/api/mcp/utils/annotate-generic-record-tools.util';
+import { createGenericRecordTools } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import {
   createListObjectMetadataNamesTool,
   LIST_OBJECT_METADATA_NAMES_TOOL_NAME,
@@ -445,16 +447,18 @@ export class McpProtocolService {
         }),
     );
 
-    if (context.toolMode !== 'generic') {
+    if (MCP_RECORD_TOOL_STYLE_BY_MODE[context.toolMode] === 'perObject') {
       return { toolSet, toolContext };
     }
 
     return {
       toolSet: {
-        ...createGenericRecordTools({
-          toolRegistry: this.toolRegistry,
-          context: toolContext,
-        }),
+        ...annotateGenericRecordTools(
+          createGenericRecordTools({
+            toolRegistry: this.toolRegistry,
+            context: toolContext,
+          }),
+        ),
         ...toolSet,
       },
       toolContext,

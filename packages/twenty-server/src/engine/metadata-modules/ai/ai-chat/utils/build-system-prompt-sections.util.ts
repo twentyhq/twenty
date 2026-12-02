@@ -1,6 +1,7 @@
 import {
   DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
   PREVIEW_FRONT_COMPONENT_TOOL_NAME,
+  ToolCategory,
 } from 'twenty-shared/ai';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -30,6 +31,7 @@ export const buildSystemPromptSections = ({
   skillCatalog,
   referencedSkills = [],
   preloadedTools,
+  recordToolStyle,
   uploadedFilesContext,
   workspaceInstructions,
   workspaceSchema = [],
@@ -47,6 +49,13 @@ export const buildSystemPromptSections = ({
   const referencedSkillsSection =
     buildReferencedSkillsSection(referencedSkills);
 
+  const catalogToolsToList =
+    recordToolStyle === 'generic'
+      ? toolCatalog.filter(
+          (tool) => tool.category !== ToolCategory.DATABASE_CRUD,
+        )
+      : toolCatalog;
+
   const sharedSections: (SystemPromptSection | false)[] = [
     {
       title: 'Assistant Identity',
@@ -58,7 +67,7 @@ export const buildSystemPromptSections = ({
     },
     !isWorkspaceSetupThread && {
       title: 'Base Instructions',
-      content: CHAT_SYSTEM_PROMPTS.BASE,
+      content: CHAT_SYSTEM_PROMPTS.BASE(recordToolStyle),
     },
     !isWorkspaceSetupThread && {
       title: 'Browsing Context',
@@ -83,7 +92,7 @@ export const buildSystemPromptSections = ({
     },
     {
       title: 'Tool Catalog',
-      content: buildToolCatalogSection(toolCatalog, preloadedTools),
+      content: buildToolCatalogSection(catalogToolsToList, preloadedTools),
     },
     toolCatalog.some(
       (tool) => tool.name === PREVIEW_FRONT_COMPONENT_TOOL_NAME,

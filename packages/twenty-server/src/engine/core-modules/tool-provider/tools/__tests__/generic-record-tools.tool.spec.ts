@@ -1,10 +1,8 @@
 import { asSchema } from 'ai';
 import { ToolCategory } from 'twenty-shared/ai';
 
-import {
-  createGenericRecordTools,
-  GENERIC_RECORD_TOOL_NAMES,
-} from 'src/engine/api/mcp/tools/generic-record-tools.tool';
+import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-names.constant';
+import { createGenericRecordTools } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
@@ -59,15 +57,6 @@ describe('createGenericRecordTools', () => {
       expect(schema.properties?.objectName).toMatchObject({ type: 'string' });
       expect(JSON.stringify(schema)).not.toContain('"enum":["compan');
     }
-  });
-
-  it('should mark reads read-only and writes as writes', () => {
-    const { tools } = setup();
-
-    expect(tools.find_records.annotations.readOnlyHint).toBe(true);
-    expect(tools.group_records.annotations.readOnlyHint).toBe(true);
-    expect(tools.create_records.annotations.readOnlyHint).toBe(false);
-    expect(tools.delete_records.annotations.readOnlyHint).toBe(false);
   });
 
   it.each([
@@ -167,6 +156,32 @@ describe('createGenericRecordTools', () => {
       });
     },
   );
+
+  it('should pass the output options of its surface to the record operation', async () => {
+    const resolveAndExecuteDatabaseCrud = jest
+      .fn()
+      .mockResolvedValue({ success: true, message: 'ok' });
+    const outputOptions = {
+      shouldAddChatReferences: true,
+      compactOutput: true,
+    };
+    const tools = createGenericRecordTools({
+      toolRegistry: { resolveAndExecuteDatabaseCrud },
+      context: TOOL_CONTEXT,
+      outputOptions,
+    });
+
+    await executeToolFromToolSet(
+      tools,
+      'find_records',
+      { objectName: 'company', select: ['id'] },
+      ToolCategory.DATABASE_CRUD,
+    );
+
+    expect(resolveAndExecuteDatabaseCrud).toHaveBeenCalledWith(
+      expect.objectContaining({ outputOptions }),
+    );
+  });
 
   it('should cap find_records at ten records when no limit is passed', async () => {
     const { call, resolveAndExecuteDatabaseCrud } = setup();
