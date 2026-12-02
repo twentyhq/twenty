@@ -66,7 +66,7 @@ type EmailComposerFieldsProps = {
   // For surfaces without a composer footer of their own.
   onAttachFiles?: () => void;
   appSender?: Pick<AppReplyTarget, 'connectedAccountId' | 'handle'> | null;
-  autoFocusBody?: boolean;
+  shouldAutoFocusBody?: boolean;
 };
 
 export const EmailComposerFields = ({
@@ -74,7 +74,7 @@ export const EmailComposerFields = ({
   contextRecord,
   onAttachFiles,
   appSender,
-  autoFocusBody = false,
+  shouldAutoFocusBody = false,
 }: EmailComposerFieldsProps) => {
   const { t } = useLingui();
   const { uploadEmailImage } = useUploadEmailImage();
@@ -156,7 +156,7 @@ export const EmailComposerFields = ({
           onChange={composerState.setBody}
           profile={INLINE_EMAIL_BODY_EDITOR_PROFILE}
           onImageUpload={uploadEmailImage}
-          autoFocus={autoFocusBody}
+          autoFocus={shouldAutoFocusBody}
         />
       </StyledBody>
       {(composerState.files.length > 0 || isDefined(onAttachFiles)) && (
