@@ -125,6 +125,21 @@ export class ApplicationAuthorizationService {
     });
   }
 
+  async hasActiveAuthorization({
+    userId,
+    applicationId,
+  }: {
+    userId: string;
+    applicationId: string;
+  }): Promise<boolean> {
+    const authorization = await this.findByUserAndApplication({
+      userId,
+      applicationId,
+    });
+
+    return isDefined(authorization) && !isDefined(authorization.revokedAt);
+  }
+
   // Inner join drops authorizations of soft-deleted applications
   async findActiveAuthorizationsForUserWorkspace({
     userId,

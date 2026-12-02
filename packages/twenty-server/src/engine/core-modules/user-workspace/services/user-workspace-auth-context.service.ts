@@ -8,7 +8,9 @@ import { Repository } from 'typeorm';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
+import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import {
   AuthException,
   AuthExceptionCode,
@@ -26,6 +28,7 @@ export class UserWorkspaceAuthContextService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
+    private readonly applicationAuthorizationService: ApplicationAuthorizationService,
   ) {}
 
   async resolveWorkspaceMember({
@@ -160,16 +163,13 @@ export class UserWorkspaceAuthContextService {
           'flatApplicationMaps',
         ]);
       application = flatApplicationMaps.byId[applicationId];
-      // OAuth-only applications have no role and act with the member's role
       if (
         !isDefined(application) ||
-        (!isOAuthOnlyApplication(application) &&
-          !isDefined(
-            await this.applicationGrantRoleLookupService.findGrantRoleId({
-              workspaceId,
-              flatApplication: application,
-            }),
-          ))
+        !(await this.hasApplicationAccess({
+          workspaceId,
+          userId: userWorkspace.userId,
+          application,
+        }))
       ) {
         throw new AuthException(
           'Application no longer has access',
@@ -187,5 +187,30 @@ export class UserWorkspaceAuthContextService {
       workspaceMember,
       userSessionVariant: matchingUserContext?.userSessionVariant ?? 'standard',
     });
+  }
+
+  private async hasApplicationAccess({
+    workspaceId,
+    userId,
+    application,
+  }: {
+    workspaceId: string;
+    userId: string;
+    application: FlatApplication;
+  }): Promise<boolean> {
+    // OAuth-only applications have no role and act with the member's role
+    if (isOAuthOnlyApplication(application)) {
+      return this.applicationAuthorizationService.hasActiveAuthorization({
+        userId,
+        applicationId: application.id,
+      });
+    }
+
+    return isDefined(
+      await this.applicationGrantRoleLookupService.findGrantRoleId({
+        workspaceId,
+        flatApplication: application,
+      }),
+    );
   }
 }
