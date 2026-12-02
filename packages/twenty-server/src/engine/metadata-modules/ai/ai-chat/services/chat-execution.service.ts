@@ -22,8 +22,8 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
-import { type AgentStepLoopInput } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-step-loop.service';
 import {
+  type AgentStepLoopInput,
   type AgentTurn,
   AgentTurnService,
 } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-turn.service';
