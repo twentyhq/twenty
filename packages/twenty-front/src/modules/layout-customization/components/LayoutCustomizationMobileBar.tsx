@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { LayoutCustomizationBarActions } from '@/layout-customization/components/LayoutCustomizationBarActions';
@@ -26,6 +26,7 @@ const StyledBar = styled.div`
 
 export const LayoutCustomizationMobileBar = () => {
   const theme = useTheme();
+  const prefersReducedMotion = useReducedMotion();
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
@@ -38,7 +39,9 @@ export const LayoutCustomizationMobileBar = () => {
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{
-            duration: theme.animation.duration.normal,
+            duration: prefersReducedMotion
+              ? 0
+              : theme.animation.duration.normal,
             ease: 'easeInOut',
           }}
         >
