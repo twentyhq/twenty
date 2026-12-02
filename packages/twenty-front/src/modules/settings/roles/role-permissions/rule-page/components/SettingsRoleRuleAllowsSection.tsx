@@ -1,4 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { SettingsRoleRecordLevelPermissionFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleRecordLevelPermissionFieldsSelect';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
 import {
   SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG,
@@ -10,14 +11,24 @@ import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-per
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getObjectOperationsWithReadDependency } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsWithReadDependency';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
-import { SettingsRoleRuleAllowsFieldsSelect } from '@/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsFieldsSelect';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { type RowLevelPermissionRule } from '~/generated-metadata/graphql';
+
+const FIELDS_SELECT_WIDTH = 200;
+
+const StyledFieldsSelectContainer = styled.div`
+  width: ${FIELDS_SELECT_WIDTH}px;
+
+  &:empty {
+    display: none;
+  }
+`;
 
 type SettingsRoleRuleAllowsSectionProps = {
   roleId: string;
@@ -124,6 +135,7 @@ export const SettingsRoleRuleAllowsSection = ({
             allRecordsOperations.includes(operation);
           const hasFieldsSelect =
             !objectMetadataItem.isSystem &&
+            !isAllowedOnAllRecords &&
             (operation === 'canReadObjectRecords' ||
               operation === 'canUpdateObjectRecords');
 
@@ -147,23 +159,21 @@ export const SettingsRoleRuleAllowsSection = ({
               }
               onChange={() => toggleOperation(operation)}
               adornment={
-                hasFieldsSelect ? (
-                  <SettingsRoleRuleAllowsFieldsSelect
-                    roleId={roleId}
-                    objectMetadataItem={objectMetadataItem}
-                    mode={
-                      operation === 'canReadObjectRecords' ? 'read' : 'update'
-                    }
-                    rowLevelPermissionPredicateGroupId={
-                      isAllowedOnAllRecords ? undefined : rootPredicateGroupId
-                    }
-                    disabled={
-                      !settingsDraftRole.areRecordPermissionsEditable ||
-                      isAllowedOnAllRecords ||
-                      !ruleOperations.includes(operation) ||
-                      !isDefined(rootPredicateGroupId)
-                    }
-                  />
+                hasFieldsSelect && isDefined(rootPredicateGroupId) ? (
+                  <StyledFieldsSelectContainer>
+                    <SettingsRoleRecordLevelPermissionFieldsSelect
+                      roleId={roleId}
+                      objectMetadataItem={objectMetadataItem}
+                      rowLevelPermissionPredicateGroupId={rootPredicateGroupId}
+                      mode={
+                        operation === 'canReadObjectRecords' ? 'read' : 'update'
+                      }
+                      disabled={
+                        !settingsDraftRole.areRecordPermissionsEditable ||
+                        !ruleOperations.includes(operation)
+                      }
+                    />
+                  </StyledFieldsSelectContainer>
                 ) : undefined
               }
             />

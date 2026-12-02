@@ -1,5 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SettingsRolePermissionsObjectFieldsSelect } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect';
+import { SettingsRoleObjectFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleObjectFieldsSelect';
 import { SettingsRolePermissionsObjectOverrideActionContainer } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideActionContainer';
 import { SettingsRolePermissionsObjectOverrideSelectContainer } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideSelectContainer';
 import { OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverridePanelGridTemplateColumns';
@@ -95,7 +95,7 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
       <TableCell padding={`0 0 0 ${themeCssVariables.spacing[2]}`}>
         {hasFieldsSelect && (
           <SettingsRolePermissionsObjectOverrideSelectContainer>
-            <SettingsRolePermissionsObjectFieldsSelect
+            <SettingsRoleObjectFieldsSelect
               roleId={roleId}
               objectMetadataItem={objectMetadataItem}
               mode={operation === 'canReadObjectRecords' ? 'read' : 'update'}
