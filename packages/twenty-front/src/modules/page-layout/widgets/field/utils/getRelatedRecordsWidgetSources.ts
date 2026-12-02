@@ -1,10 +1,12 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type RelatedRecordsWidgetSource } from '@/page-layout/widgets/field/types/RelatedRecordsWidgetSource';
-import { getFieldWidgetAvailableDisplayModes } from '@/page-layout/widgets/field/utils/getFieldWidgetDisplayModeConfig';
 import { getFieldWidgetRelationTraversal } from '@/page-layout/widgets/field/utils/getFieldWidgetRelationTraversal';
 import { getRecordTableWidgetLayoutDefaultFields } from '@/page-layout/widgets/record-table/utils/getRecordTableWidgetLayoutDefaultFields';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  getFieldWidgetAvailableDisplayModes,
+  isDefined,
+} from 'twenty-shared/utils';
 import { FieldDisplayMode } from '~/generated-metadata/graphql';
 
 // System objects (attachments, note targets) come last so a new widget defaults to a business relation.

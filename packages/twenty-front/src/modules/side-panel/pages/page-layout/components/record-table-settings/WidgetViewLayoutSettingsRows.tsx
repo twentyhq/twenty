@@ -3,10 +3,7 @@ import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItem
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useRecordTableWidgetLayoutCallbacks } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetLayoutCallbacks';
 import { useRecordTableWidgetViewForDisplay } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetViewForDisplay';
-import {
-  getRecordTableWidgetLayoutViewType,
-  RECORD_TABLE_WIDGET_LAYOUT_OPTIONS,
-} from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
+import { RECORD_TABLE_WIDGET_LAYOUT_OPTIONS } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { RecordTableCalendarFieldDropdownContent } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableCalendarFieldDropdownContent';
 import { RecordTableCalendarLayoutDropdownContent } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableCalendarLayoutDropdownContent';
 import { RecordTableGroupByDropdownContent } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent';
@@ -16,7 +13,10 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  isDefined,
+  getRecordTableWidgetLayoutViewType,
+} from 'twenty-shared/utils';
 import {
   IconCalendar,
   IconCalendarEvent,

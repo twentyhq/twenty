@@ -1,11 +1,13 @@
 import { type RelatedRecordsWidgetSource } from '@/page-layout/widgets/field/types/RelatedRecordsWidgetSource';
 import { isRelatedRecordsWidgetSourceAvailableForLayout } from '@/page-layout/widgets/field/utils/isRelatedRecordsWidgetSourceAvailableForLayout';
-import { type RecordTableWidgetLayoutViewType } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import {
   getRecordTableWidgetLayoutPickerOptions,
   type RecordTableWidgetLayoutPickerOption,
 } from '@/page-layout/widgets/record-table/utils/getRecordTableWidgetLayoutPickerOptions';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  isNonEmptyArray,
+  type RecordTableWidgetLayoutViewType,
+} from 'twenty-shared/utils';
 import { ViewType } from '~/generated-metadata/graphql';
 
 type LayoutAvailabilitySource = Pick<

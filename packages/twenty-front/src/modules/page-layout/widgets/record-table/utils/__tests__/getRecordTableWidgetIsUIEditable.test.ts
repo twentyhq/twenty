@@ -1,5 +1,5 @@
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
-import { getRecordTableWidgetIsUIEditable } from '@/page-layout/widgets/record-table/utils/getRecordTableWidgetIsUIEditable';
+import { getRecordTableWidgetIsUIEditable } from 'twenty-shared/utils';
 import {
   PageLayoutType,
   WidgetConfigurationType,

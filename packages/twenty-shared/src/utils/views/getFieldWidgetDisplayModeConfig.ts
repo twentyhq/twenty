@@ -1,12 +1,11 @@
-import { FieldMetadataType } from 'twenty-shared/types';
-import { FieldDisplayMode } from '~/generated-metadata/graphql';
+import { FieldDisplayMode, FieldMetadataType, RelationType } from '@/types';
 
 type FieldWidgetFieldTypeConfig = {
   availableDisplayModes: FieldDisplayMode[];
   defaultDisplayMode: FieldDisplayMode;
 };
 
-export const FIELD_WIDGET_CONFIG: Partial<
+const FIELD_WIDGET_CONFIG: Partial<
   Record<FieldMetadataType, FieldWidgetFieldTypeConfig>
 > = {
   [FieldMetadataType.TEXT]: {
@@ -33,4 +32,25 @@ export const FIELD_WIDGET_CONFIG: Partial<
     availableDisplayModes: [FieldDisplayMode.FIELD, FieldDisplayMode.EDITOR],
     defaultDisplayMode: FieldDisplayMode.EDITOR,
   },
+};
+
+export const getFieldWidgetDefaultDisplayMode = (
+  fieldType: FieldMetadataType,
+) =>
+  FIELD_WIDGET_CONFIG[fieldType]?.defaultDisplayMode ?? FieldDisplayMode.FIELD;
+
+export const getFieldWidgetAvailableDisplayModes = (
+  fieldType: FieldMetadataType,
+  relationType?: RelationType | null,
+) => {
+  const availableDisplayModes = FIELD_WIDGET_CONFIG[fieldType]
+    ?.availableDisplayModes ?? [FieldDisplayMode.FIELD];
+
+  if (relationType !== RelationType.ONE_TO_MANY) {
+    return availableDisplayModes.filter(
+      (displayMode) => displayMode !== FieldDisplayMode.TABLE,
+    );
+  }
+
+  return availableDisplayModes;
 };
