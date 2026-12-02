@@ -253,8 +253,36 @@ describe('update_page_layout_widget tool', () => {
 
     expect(result).toMatchObject({
       success: false,
-      error: 'Send fieldDisplayMode and isUIEditable without configuration.',
+      error:
+        'Send fieldDisplayMode and isUIEditable without configuration, type, objectName or objectMetadataId.',
     });
+    expect(
+      deps.pageLayoutWidgetViewToolService.loadContextOrThrow,
+    ).not.toHaveBeenCalled();
+    expect(deps.pageLayoutWidgetService.update).not.toHaveBeenCalled();
+  });
+
+  it.each<{ key: string; value: Record<string, unknown> }>([
+    { key: 'type', value: { type: WidgetType.GRAPH } },
+    { key: 'objectName', value: { objectName: 'opportunity' } },
+    {
+      key: 'objectMetadataId',
+      value: { objectMetadataId: OPPORTUNITY_OBJECT_ID },
+    },
+  ])('refuses isUIEditable sent together with $key', async ({ value }) => {
+    const deps = buildDeps();
+    const tool = await createTool(deps);
+
+    const result = await tool.execute({
+      context: { workspaceId: WORKSPACE_ID },
+      input: tool.inputSchema.parse({
+        widgetId: WIDGET_ID,
+        isUIEditable: false,
+        ...value,
+      }),
+    });
+
+    expect(result).toMatchObject({ success: false });
     expect(
       deps.pageLayoutWidgetViewToolService.loadContextOrThrow,
     ).not.toHaveBeenCalled();

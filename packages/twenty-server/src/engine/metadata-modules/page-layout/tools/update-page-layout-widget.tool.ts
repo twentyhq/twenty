@@ -117,9 +117,14 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
       const hasFieldWidgetSettingsUpdate =
         isDefined(fieldDisplayMode) || isDefined(isUIEditable);
 
-      if (hasFieldWidgetSettingsUpdate && isDefined(configuration)) {
+      if (
+        hasFieldWidgetSettingsUpdate &&
+        [configuration, rest.type, objectName, rest.objectMetadataId].some(
+          isDefined,
+        )
+      ) {
         throw new PageLayoutWidgetException(
-          'Send fieldDisplayMode and isUIEditable without configuration.',
+          'Send fieldDisplayMode and isUIEditable without configuration, type, objectName or objectMetadataId.',
           PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
         );
       }
