@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
@@ -37,12 +37,9 @@ export const useCommandMenuSelectedRecords = ({
   const aiChatThreadParticipants = useAtomStateValue(
     aiChatThreadParticipantsState,
   );
-  const inboxNamesByLegacyName = useAtomStateValue(
-    inboxNamesByLegacyNameSelector,
-  );
   const inboxStatusThreadIds =
     objectMetadataItem?.nameSingular ===
-      inboxNamesByLegacyName.agentChatThread &&
+      StandardObjectNameSingular.AgentChatThread &&
     aiChatThreadParticipants.isLoaded
       ? recordIds
       : [];
