@@ -19,6 +19,7 @@ import { WorkspaceAccentColorPreview } from '@/settings/workspace/components/Wor
 import { WorkspaceInterfaceSection } from '@/settings/workspace/components/WorkspaceInterfaceSection';
 import { WorkspaceLogoUploader } from '@/settings/workspace/components/WorkspaceLogoUploader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Section } from 'twenty-ui/components/layout';
 import {
   IconHistory,
@@ -26,7 +27,10 @@ import {
   IconSettings2,
   IconShield,
 } from 'twenty-ui/icon';
-import { PermissionFlagType } from '~/generated-metadata/graphql';
+import {
+  FeatureFlagKey,
+  PermissionFlagType,
+} from '~/generated-metadata/graphql';
 
 const SETTINGS_GENERAL_TABS_INSTANCE_ID = 'settings-general-tabs';
 
@@ -48,6 +52,9 @@ export const SettingsGeneral = () => {
 
   const isLogConsoleAllowed = useIsLogConsoleAllowed();
   const hasPrivacySettings = useHasPrivacySettings();
+  const isWorkspaceAppearanceEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
+  );
 
   const privacyTabs = hasPrivacySettings
     ? [{ id: GENERAL_TAB_PRIVACY, title: t`Privacy`, Icon: IconShield }]
@@ -86,13 +93,15 @@ export const SettingsGeneral = () => {
 
     return (
       <>
-        <Section.Root>
-          <SettingsPreviewCard
-            hasPreviewGutter={false}
-            isPreviewTitleVisible={false}
-            preview={<WorkspaceAccentColorPreview />}
-          />
-        </Section.Root>
+        {isWorkspaceAppearanceEnabled && (
+          <Section.Root>
+            <SettingsPreviewCard
+              hasPreviewGutter={false}
+              isPreviewTitleVisible={false}
+              preview={<WorkspaceAccentColorPreview />}
+            />
+          </Section.Root>
+        )}
         <Section.Root>
           <Section.Header title={t`Picture`} />
           <WorkspaceLogoUploader />
@@ -104,7 +113,7 @@ export const SettingsGeneral = () => {
           />
           <NameField />
         </Section.Root>
-        <WorkspaceInterfaceSection />
+        {isWorkspaceAppearanceEnabled && <WorkspaceInterfaceSection />}
         {isMultiWorkspaceEnabled && (
           <Section.Root>
             <Section.Header

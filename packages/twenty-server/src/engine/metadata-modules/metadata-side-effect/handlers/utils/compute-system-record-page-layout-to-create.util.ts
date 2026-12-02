@@ -152,6 +152,7 @@ export const computeSystemRecordPageLayoutToCreate = ({
     tabUniversalIdentifiers: pageLayoutTabs.map(
       (tab) => tab.universalIdentifier,
     ),
+    filterUniversalIdentifiers: [],
     isSystemSideEffect: true,
     isFirstTabPinned: true,
     createdAt: now,

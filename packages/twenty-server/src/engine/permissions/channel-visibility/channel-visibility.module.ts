@@ -8,6 +8,8 @@ import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-chan
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { SyncChannelVisibilityRulesJob } from 'src/engine/permissions/channel-visibility/jobs/sync-channel-visibility-rules.job';
 import { ChannelVisibilityRuleSyncListener } from 'src/engine/permissions/channel-visibility/listeners/channel-visibility-rule-sync.listener';
+import { ChannelVisibilityResolver } from 'src/engine/permissions/channel-visibility/resolvers/channel-visibility.resolver';
+import { ChannelVisibilityBypassService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-bypass.service';
 import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
 import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
@@ -33,6 +35,8 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     ChannelVisibilityRuleSyncService,
     ChannelVisibilityRuleSyncListener,
     SyncChannelVisibilityRulesJob,
+    ChannelVisibilityBypassService,
+    ChannelVisibilityResolver,
     ChannelVisibilityRoleWideAccessRevokeService,
   ],
   exports: [

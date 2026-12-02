@@ -125,6 +125,10 @@ export const computeOrderedMigrationActions = (
 
     ...aggregatedOrchestratorActionsReport.pageLayout.update,
 
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilter.delete,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilter.create,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilter.update,
+
     ...aggregatedOrchestratorActionsReport.pageLayoutWidget.delete,
     ...aggregatedOrchestratorActionsReport.pageLayoutWidget.create,
     ...aggregatedOrchestratorActionsReport.pageLayoutWidget.update,

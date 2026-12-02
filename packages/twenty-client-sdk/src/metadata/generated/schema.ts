@@ -342,7 +342,7 @@ export interface AiSystemPromptSection {
     __typename: 'AiSystemPromptSection'
 }
 
-export type AllMetadataName = 'agent' | 'agentChatChannel' | 'agentChatChannelRole' | 'applicationVariable' | 'commandMenuItem' | 'connectionProvider' | 'eventMetadata' | 'fieldMetadata' | 'fieldMetadataOption' | 'fieldPermission' | 'frontComponent' | 'index' | 'logicFunction' | 'mcpServer' | 'messagingProvider' | 'navigationMenuItem' | 'objectMetadata' | 'objectPermission' | 'pageLayout' | 'pageLayoutTab' | 'pageLayoutWidget' | 'permissionFlag' | 'relatedRecordPath' | 'role' | 'rolePermissionFlag' | 'roleTarget' | 'rowLevelPermissionPredicate' | 'rowLevelPermissionPredicateGroup' | 'rowLevelPermissionRule' | 'searchFieldMetadata' | 'settingsMenuItem' | 'skill' | 'timelineActivityType' | 'validationRule' | 'view' | 'viewField' | 'viewFieldGroup' | 'viewFilter' | 'viewFilterGroup' | 'viewGroup' | 'viewSort' | 'webhook' | 'workflow' | 'workflowVersion'
+export type AllMetadataName = 'agent' | 'agentChatChannel' | 'agentChatChannelRole' | 'applicationVariable' | 'commandMenuItem' | 'connectionProvider' | 'eventMetadata' | 'fieldMetadata' | 'fieldMetadataOption' | 'fieldPermission' | 'frontComponent' | 'index' | 'logicFunction' | 'mcpServer' | 'messagingProvider' | 'navigationMenuItem' | 'objectMetadata' | 'objectPermission' | 'pageLayout' | 'pageLayoutFilter' | 'pageLayoutTab' | 'pageLayoutWidget' | 'permissionFlag' | 'relatedRecordPath' | 'role' | 'rolePermissionFlag' | 'roleTarget' | 'rowLevelPermissionPredicate' | 'rowLevelPermissionPredicateGroup' | 'rowLevelPermissionRule' | 'searchFieldMetadata' | 'settingsMenuItem' | 'skill' | 'timelineActivityType' | 'validationRule' | 'view' | 'viewField' | 'viewFieldGroup' | 'viewFilter' | 'viewFilterGroup' | 'viewGroup' | 'viewSort' | 'webhook' | 'workflow' | 'workflowVersion'
 
 export interface Analytics {
     /** Boolean that confirms query was dispatched */
@@ -1223,6 +1223,12 @@ export interface ChannelSyncSuccess {
     __typename: 'ChannelSyncSuccess'
 }
 
+export interface ChannelVisibilityBypassingRoles {
+    isAdminRoleIncluded: Scalars['Boolean']
+    otherRoleCount: Scalars['Int']
+    __typename: 'ChannelVisibilityBypassingRoles'
+}
+
 
 /** Format used to display the chart value */
 export type ChartNumberFormat = 'FULL' | 'SHORT'
@@ -1708,7 +1714,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_WORKSPACE_APPEARANCE_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -3053,6 +3059,7 @@ export interface PageLayout {
     createdAt: Scalars['DateTime']
     defaultTabToFocusOnMobileAndSidePanelId?: Scalars['UUID']
     deletedAt?: Scalars['DateTime']
+    filters: PageLayoutFilter[]
     id: Scalars['UUID']
     isFirstTabPinned: Scalars['Boolean']
     isSystemSideEffect: Scalars['Boolean']
@@ -3064,6 +3071,24 @@ export interface PageLayout {
     updatedAt: Scalars['DateTime']
     __typename: 'PageLayout'
 }
+
+export interface PageLayoutFilter {
+    defaultValue?: PageLayoutFilterDefaultValue
+    icon?: Scalars['String']
+    id: Scalars['UUID']
+    label: Scalars['String']
+    position: Scalars['Float']
+    type: PageLayoutFilterType
+    __typename: 'PageLayoutFilter'
+}
+
+export interface PageLayoutFilterDefaultValue {
+    operand: ViewFilterOperand
+    value: Scalars['String']
+    __typename: 'PageLayoutFilterDefaultValue'
+}
+
+export type PageLayoutFilterType = 'DATE'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -3448,6 +3473,7 @@ export interface Query {
     recordPermissions: RecordPermissionsResult[]
     recordSharing: RecordSharingDTO
     relatedRecordPaths: RelatedRecordPath[]
+    rolesBypassingChannelVisibility: RolesBypassingChannelVisibility
     skill?: Skill
     skills: Skill[]
     timelineActivityTypes: TimelineActivityType[]
@@ -3622,6 +3648,12 @@ export interface RolePermissionFlag {
     id: Scalars['UUID']
     roleId: Scalars['UUID']
     __typename: 'RolePermissionFlag'
+}
+
+export interface RolesBypassingChannelVisibility {
+    calendarEvents: ChannelVisibilityBypassingRoles
+    messages: ChannelVisibilityBypassingRoles
+    __typename: 'RolesBypassingChannelVisibility'
 }
 
 export interface RotateClientSecret {
@@ -5977,6 +6009,13 @@ export interface ChannelSyncSuccessGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ChannelVisibilityBypassingRolesGenqlSelection{
+    isAdminRoleIncluded?: boolean | number
+    otherRoleCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ChatConfigurationGenqlSelection{
     configurationType?: boolean | number
     __typename?: boolean | number
@@ -8083,6 +8122,7 @@ export interface PageLayoutGenqlSelection{
     createdAt?: boolean | number
     defaultTabToFocusOnMobileAndSidePanelId?: boolean | number
     deletedAt?: boolean | number
+    filters?: PageLayoutFilterGenqlSelection
     id?: boolean | number
     isFirstTabPinned?: boolean | number
     isSystemSideEffect?: boolean | number
@@ -8095,6 +8135,26 @@ export interface PageLayoutGenqlSelection{
     __typename?: boolean | number
     __scalar?: boolean | number
 }
+
+export interface PageLayoutFilterGenqlSelection{
+    defaultValue?: PageLayoutFilterDefaultValueGenqlSelection
+    icon?: boolean | number
+    id?: boolean | number
+    label?: boolean | number
+    position?: boolean | number
+    type?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface PageLayoutFilterDefaultValueGenqlSelection{
+    operand?: boolean | number
+    value?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface PageLayoutFilterDefaultValueInput {operand: ViewFilterOperand,value: Scalars['String']}
 
 export interface PageLayoutTabGenqlSelection{
     applicationId?: boolean | number
@@ -8517,6 +8577,7 @@ export interface QueryGenqlSelection{
     recordPermissions?: (RecordPermissionsResultGenqlSelection & { __args: {targets: RecordTargetInput[]} })
     recordSharing?: (RecordSharingDTOGenqlSelection & { __args: {target: RecordTargetInput} })
     relatedRecordPaths?: RelatedRecordPathGenqlSelection
+    rolesBypassingChannelVisibility?: RolesBypassingChannelVisibilityGenqlSelection
     skill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
     skills?: SkillGenqlSelection
     timelineActivityTypes?: TimelineActivityTypeGenqlSelection
@@ -8705,6 +8766,13 @@ export interface RolePermissionFlagGenqlSelection{
     flag?: boolean | number
     id?: boolean | number
     roleId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface RolesBypassingChannelVisibilityGenqlSelection{
+    calendarEvents?: ChannelVisibilityBypassingRolesGenqlSelection
+    messages?: ChannelVisibilityBypassingRolesGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -9296,6 +9364,8 @@ export interface UpdateOneObjectInput {
 /** The id of the object to update */
 id: Scalars['UUID'],update: UpdateObjectPayload}
 
+export interface UpdatePageLayoutFilterInput {defaultValue?: (PageLayoutFilterDefaultValueInput | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
+
 export interface UpdatePageLayoutInput {name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
 export interface UpdatePageLayoutTabInput {icon?: (Scalars['String'] | null),layoutMode?: (PageLayoutTabLayoutMode | null),position?: (Scalars['Float'] | null),title?: (Scalars['String'] | null)}
@@ -9306,7 +9376,7 @@ export interface UpdatePageLayoutWidgetInput {conditionalAvailability?: (Scalars
 
 export interface UpdatePageLayoutWidgetWithIdInput {conditionalAvailability?: (Scalars['JSON'] | null),conditionalAvailabilityExpression?: (Scalars['String'] | null),conditionalDisplay?: (Scalars['JSON'] | null),configuration?: (Scalars['JSON'] | null),id: Scalars['UUID'],objectMetadataId?: (Scalars['UUID'] | null),pageLayoutTabId: Scalars['UUID'],position?: (Scalars['JSON'] | null),title: Scalars['String'],type: WidgetType}
 
-export interface UpdatePageLayoutWithTabsInput {isFirstTabPinned?: (Scalars['Boolean'] | null),name: Scalars['String'],objectMetadataId?: (Scalars['UUID'] | null),tabs: UpdatePageLayoutTabWithWidgetsInput[],type: PageLayoutType}
+export interface UpdatePageLayoutWithTabsInput {filters?: (UpdatePageLayoutFilterInput[] | null),isFirstTabPinned?: (Scalars['Boolean'] | null),name: Scalars['String'],objectMetadataId?: (Scalars['UUID'] | null),tabs: UpdatePageLayoutTabWithWidgetsInput[],type: PageLayoutType}
 
 export interface UpdateRelatedRecordPathInput {id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),isInherent?: (Scalars['Boolean'] | null)}
 
@@ -11013,6 +11083,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ChannelVisibilityBypassingRoles_possibleTypes: string[] = ['ChannelVisibilityBypassingRoles']
+    export const isChannelVisibilityBypassingRoles = (obj?: { __typename?: any } | null): obj is ChannelVisibilityBypassingRoles => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isChannelVisibilityBypassingRoles"')
+      return ChannelVisibilityBypassingRoles_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ChatConfiguration_possibleTypes: string[] = ['ChatConfiguration']
     export const isChatConfiguration = (obj?: { __typename?: any } | null): obj is ChatConfiguration => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isChatConfiguration"')
@@ -12117,6 +12195,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const PageLayoutFilter_possibleTypes: string[] = ['PageLayoutFilter']
+    export const isPageLayoutFilter = (obj?: { __typename?: any } | null): obj is PageLayoutFilter => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilter"')
+      return PageLayoutFilter_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const PageLayoutFilterDefaultValue_possibleTypes: string[] = ['PageLayoutFilterDefaultValue']
+    export const isPageLayoutFilterDefaultValue = (obj?: { __typename?: any } | null): obj is PageLayoutFilterDefaultValue => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilterDefaultValue"')
+      return PageLayoutFilterDefaultValue_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const PageLayoutTab_possibleTypes: string[] = ['PageLayoutTab']
     export const isPageLayoutTab = (obj?: { __typename?: any } | null): obj is PageLayoutTab => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutTab"')
@@ -12417,6 +12511,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isRolePermissionFlag = (obj?: { __typename?: any } | null): obj is RolePermissionFlag => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isRolePermissionFlag"')
       return RolePermissionFlag_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const RolesBypassingChannelVisibility_possibleTypes: string[] = ['RolesBypassingChannelVisibility']
+    export const isRolesBypassingChannelVisibility = (obj?: { __typename?: any } | null): obj is RolesBypassingChannelVisibility => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isRolesBypassingChannelVisibility"')
+      return RolesBypassingChannelVisibility_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -13306,6 +13408,7 @@ export const enumAllMetadataName = {
    objectMetadata: 'objectMetadata' as const,
    objectPermission: 'objectPermission' as const,
    pageLayout: 'pageLayout' as const,
+   pageLayoutFilter: 'pageLayoutFilter' as const,
    pageLayoutTab: 'pageLayoutTab' as const,
    pageLayoutWidget: 'pageLayoutWidget' as const,
    permissionFlag: 'permissionFlag' as const,
@@ -13665,7 +13768,8 @@ export const enumFeatureFlagKey = {
    IS_RECORD_GROUP_TABS_ENABLED: 'IS_RECORD_GROUP_TABS_ENABLED' as const,
    IS_RECORD_LEVEL_SHARING_ENABLED: 'IS_RECORD_LEVEL_SHARING_ENABLED' as const,
    IS_REST_METADATA_API_NEW_FORMAT_DIRECT: 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' as const,
-   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' as const
+   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' as const,
+   IS_WORKSPACE_APPEARANCE_ENABLED: 'IS_WORKSPACE_APPEARANCE_ENABLED' as const
 }
 
 export const enumFieldDisplayMode = {
@@ -13923,6 +14027,10 @@ export const enumOpenRecordIn = {
    RECORD_PAGE: 'RECORD_PAGE' as const,
    SIDE_PANEL: 'SIDE_PANEL' as const,
    SPLIT_VIEW: 'SPLIT_VIEW' as const
+}
+
+export const enumPageLayoutFilterType = {
+   DATE: 'DATE' as const
 }
 
 export const enumPageLayoutTabLayoutMode = {
