@@ -1841,24 +1841,29 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     const computedColumnNames =
       getComputedColumnPassColumnNames(computedColumnPasses);
 
-    // Waits for a concurrent write of these records, so each pass computes from what that write committed
-    await this.executeRaw(
-      `SELECT "id" FROM ${escapeIdentifier(schemaName)}.${escapeIdentifier(
-        tableName,
-      )} WHERE "id" = ANY(:recordIds) ORDER BY "id" FOR UPDATE`,
-      { recordIds },
-    );
-
     const canSkipBeforeImage =
       this.options.shouldSkipEventEmission &&
       !(await this.options.internalContext.recordAccessGroupWrite.isRecordsBeforeWriteRequired(
         this.buildRecordAccessGroupWriteTarget(),
       ));
-    const recordsBefore = canSkipBeforeImage
-      ? []
-      : await this.buildIdsEventSnapshotQueryBuilder(
-          recordIds,
-        ).getMany<ObjectRecord>({ noFormatting: true });
+
+    let recordsBefore: ObjectRecord[] = [];
+
+    // Waits for a concurrent write of these records, so each pass computes from what that write committed
+    if (canSkipBeforeImage) {
+      await this.executeRaw(
+        `SELECT "id" FROM ${escapeIdentifier(schemaName)}.${escapeIdentifier(
+          tableName,
+        )} WHERE "id" = ANY(:recordIds) ORDER BY "id" FOR UPDATE`,
+        { recordIds },
+      );
+    } else {
+      recordsBefore = await this.buildIdsEventSnapshotQueryBuilder(recordIds)
+        .forUpdate()
+        .orderBy('id', 'ASC')
+        .getMany<ObjectRecord>({ noFormatting: true });
+    }
+
     const writtenRecordIds = (
       await this.writeComputedColumnPasses({
         computedColumnPasses,
