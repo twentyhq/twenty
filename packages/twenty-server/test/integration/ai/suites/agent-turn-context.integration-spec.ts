@@ -5,6 +5,9 @@ import { writeFileSync } from 'node:fs';
 import { type LanguageModelV4ToolResultPart } from '@ai-sdk/provider';
 import gql from 'graphql-tag';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
+import { createManyOperation } from 'test/integration/graphql/utils/create-many-operation.util';
+import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
+import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
@@ -274,26 +277,32 @@ describe('what an agent turn offers the model (integration)', () => {
   });
 
   it('lets a chat turn read records with a generic record tool and a relation filter', async () => {
-    const [company] = await global.testDataSource.query(
-      `SELECT c.id, c.name FROM "${schema}"."company" c
-       JOIN "${schema}"."person" p ON p."companyId" = c.id AND p."deletedAt" IS NULL
-       WHERE c."deletedAt" IS NULL
-       GROUP BY c.id, c.name
-       HAVING count(*) BETWEEN 1 AND 50
-         AND (SELECT count(*) FROM "${schema}"."company" sameName
-              WHERE sameName.name = c.name AND sameName."deletedAt" IS NULL) = 1
-       ORDER BY c.name
-       LIMIT 1`,
-    );
-    const companyPeople: { id: string }[] = await global.testDataSource.query(
-      `SELECT id FROM "${schema}"."person" WHERE "companyId" = $1 AND "deletedAt" IS NULL`,
-      [company.id],
-    );
+    // own records: seeded companies and people can be changed by other suites in the shard
+    const companyName = `Turn context company ${randomUUID()}`;
+    const {
+      data: { createOneResponse: company },
+    } = await createOneOperation({
+      objectMetadataSingularName: 'company',
+      input: { name: companyName },
+    });
+    const {
+      data: { createdRecords: companyPeople },
+    } = await createManyOperation({
+      objectMetadataSingularName: 'person',
+      objectMetadataPluralName: 'people',
+      data: [
+        { name: { firstName: 'Ada', lastName: 'Turn' }, companyId: company.id },
+        {
+          name: { firstName: 'Grace', lastName: 'Turn' },
+          companyId: company.id,
+        },
+      ],
+    });
     const companyPersonIds = companyPeople.map(({ id }) => id);
     const toolResults = mockRecordReadingModel({
       objectName: 'person',
       select: ['id'],
-      filter: { company: { name: { eq: company.name } } },
+      filter: { company: { name: { eq: companyName } } },
       limit: 100,
     });
     const threadId = randomUUID();
@@ -326,6 +335,16 @@ describe('what an agent turn offers the model (integration)', () => {
     );
 
     await destroyAgentChatThread({ threadId });
+    for (const recordId of companyPersonIds) {
+      await destroyOneOperation({
+        objectMetadataSingularName: 'person',
+        recordId,
+      });
+    }
+    await destroyOneOperation({
+      objectMetadataSingularName: 'company',
+      recordId: company.id,
+    });
   });
 
   it('offers a runAgent call its agent tools', async () => {
