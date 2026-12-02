@@ -1,15 +1,24 @@
+import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
+import {
+  WorkspaceSurfaceContext,
+  type WorkspaceSurfaceContextValue,
+} from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { type ReactNode, useContext, useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { SplitViewPaneNavigatorProvider } from '@/object-record/record-split-view/components/SplitViewPaneNavigatorProvider';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
-import { useCopySplitViewRecordParentView } from '@/object-record/record-split-view/hooks/useCopySplitViewRecordParentView';
 import { type useSplitViewPaneVisibility } from '@/object-record/record-split-view/hooks/useSplitViewPaneVisibility';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
 import { createSplitViewPaneNavigation } from '@/object-record/record-split-view/utils/createSplitViewPaneNavigation';
-import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
+
+const SECOND_PANE_SURFACE: WorkspaceSurfaceContextValue = {
+  type: 'main',
+  instanceId: SPLIT_VIEW_SECOND_PANE_INSTANCE_ID,
+  ownsRouteLocation: true,
+};
 
 type SplitViewPaneProviderProps = {
   pane: SplitViewPane;
@@ -25,7 +34,7 @@ export const SplitViewPaneProvider = ({
   children,
 }: SplitViewPaneProviderProps) => {
   const appNavigator = useContext(AppNavigatorContext);
-  const copyRecordParentView = useCopySplitViewRecordParentView();
+  const parentSurface = useContext(WorkspaceSurfaceContext);
 
   const paneControls = useMemo(() => {
     if (!isDefined(splitView)) {
@@ -37,7 +46,6 @@ export const SplitViewPaneProvider = ({
         pane,
         splitView,
         appNavigator,
-        copyRecordParentView,
         revealSecondPane: visibility.revealSecondPane,
       });
     const { firstPaneLocation, secondPaneLocation } = splitView.paneLocations;
@@ -49,24 +57,33 @@ export const SplitViewPaneProvider = ({
       prepareNavigation,
       contextValue: {
         pane,
-        isOtherPaneList:
-          matchRecordPagePath(otherPaneLocation.pathname)?.type === 'list',
+        isOtherPaneList: otherPaneLocation.type === 'list',
         isOtherPaneHidden: visibility.hiddenPane === otherPane,
         toggleOtherPane: () => visibility.togglePane(otherPane),
         navigate,
         closeSecondPane,
       },
     };
-  }, [pane, splitView, visibility, appNavigator, copyRecordParentView]);
+  }, [pane, splitView, visibility, appNavigator]);
 
   return (
     <SplitViewPaneNavigatorProvider
       pane={pane}
       prepareNavigation={paneControls?.prepareNavigation}
     >
-      <SplitViewPaneContext.Provider value={paneControls?.contextValue ?? null}>
-        {children}
-      </SplitViewPaneContext.Provider>
+      <WorkspaceSurfaceContext.Provider
+        value={
+          pane === 'second' && isDefined(splitView)
+            ? SECOND_PANE_SURFACE
+            : parentSurface
+        }
+      >
+        <SplitViewPaneContext.Provider
+          value={paneControls?.contextValue ?? null}
+        >
+          {children}
+        </SplitViewPaneContext.Provider>
+      </WorkspaceSurfaceContext.Provider>
     </SplitViewPaneNavigatorProvider>
   );
 };

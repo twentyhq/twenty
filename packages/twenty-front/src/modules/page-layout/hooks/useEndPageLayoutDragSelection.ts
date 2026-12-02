@@ -1,3 +1,4 @@
+import { usePageLayoutSurfaceInstanceId } from '@/page-layout/hooks/usePageLayoutSurfaceInstanceId';
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { pageLayoutDraggedAreaComponentState } from '@/page-layout/states/pageLayoutDraggedAreaComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
@@ -14,6 +15,9 @@ import { isDefined } from 'twenty-shared/utils';
 export const useEndPageLayoutDragSelection = (
   pageLayoutIdFromProps?: string,
 ) => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId(
+    pageLayoutIdFromProps,
+  );
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
     PageLayoutComponentInstanceContext,
     pageLayoutIdFromProps,
@@ -21,7 +25,7 @@ export const useEndPageLayoutDragSelection = (
 
   const pageLayoutSelectedCellsState = useAtomComponentStateCallbackState(
     pageLayoutSelectedCellsComponentState,
-    pageLayoutId,
+    surfaceInstanceId,
   );
   const pageLayoutDraggedAreaState = useAtomComponentStateCallbackState(
     pageLayoutDraggedAreaComponentState,

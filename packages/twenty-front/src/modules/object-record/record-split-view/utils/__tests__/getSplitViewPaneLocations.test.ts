@@ -42,7 +42,7 @@ describe('getSplitViewPaneLocations', () => {
     [
       'two records',
       '/object/company/first-id/split/object/person/second-id',
-      '',
+      '?splitHash=activity',
       '#timeline',
       {
         firstPaneLocation: {
@@ -53,7 +53,7 @@ describe('getSplitViewPaneLocations', () => {
         secondPaneLocation: {
           pathname: '/object/person/second-id',
           search: '',
-          hash: '',
+          hash: '#activity',
         },
       },
     ],
@@ -66,7 +66,7 @@ describe('getSplitViewPaneLocations', () => {
         hash,
       });
 
-      expect(paneLocations).toEqual(expectedPaneLocations);
+      expect(paneLocations).toMatchObject(expectedPaneLocations);
       expect(getSplitViewPath(expectedPaneLocations)).toBe(
         `${pathname}${search}${hash}`,
       );
@@ -88,7 +88,8 @@ describe('getSplitViewPaneLocations', () => {
     const path = getSplitViewPath({
       firstPaneLocation: {
         pathname: '/objects/companies',
-        search: '?viewId=new&split.viewId=stale&filter=a&filter=b',
+        search:
+          '?viewId=new&split.viewId=stale&splitHash=stale&filter=a&filter=b',
         hash: '#list',
       },
       secondPaneLocation: {
@@ -101,6 +102,14 @@ describe('getSplitViewPaneLocations', () => {
     expect(path).toBe(
       '/objects/companies/split/objects/people?viewId=new&filter=a&filter=b&split.viewId=people&split.filter=c&split.filter=d#list',
     );
+  });
+
+  it('preserves escaped path segments across a split URL round trip', () => {
+    const pathname = '/object/company/a%20b/split/object/person/c%2Fd';
+    const panes = getSplitViewPaneLocations({ pathname, search: '', hash: '' });
+    expect(panes?.firstPaneLocation).toMatchObject({ objectRecordId: 'a b' });
+    expect(panes?.secondPaneLocation).toMatchObject({ objectRecordId: 'c/d' });
+    expect(panes && getSplitViewPath(panes)).toBe(pathname);
   });
 
   it('refuses to build a split URL that cannot be opened in pane two', () => {

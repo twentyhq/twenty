@@ -1,4 +1,4 @@
-import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
+import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
 import { RouteContextStoreProviderEffect } from '@/context-store/components/RouteContextStoreProviderEffect';
@@ -50,7 +50,7 @@ const getViewId = ({
 export const RouteContextStoreProvider = () => {
   const location = useLocation();
   const routeObjects = useWorkspaceRouteObjects();
-  const recordPage = getRecordPageForPathname(location.pathname);
+  const recordPage = matchRecordPages(location.pathname)?.first;
   const isCoreWorkflowIndexPage = isMatchingLocation(
     location,
     AppPath.WorkflowIndexPage,

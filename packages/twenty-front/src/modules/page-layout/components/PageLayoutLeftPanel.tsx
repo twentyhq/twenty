@@ -6,7 +6,7 @@ import { usePageLayoutTabWithVisibleWidgetsOrThrow } from '@/page-layout/hooks/u
 import { getScrollWrapperInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getScrollWrapperInstanceIdFromPageLayoutAndRecord';
 import { getTabLayoutMode } from '@/page-layout/utils/getTabLayoutMode';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
-import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
+import { usePageLayoutSurfaceScopedId } from '@/page-layout/hooks/usePageLayoutSurfaceScopedId';
 import { useTargetRecord } from '@/ui/layout/contexts/useTargetRecord';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { styled } from '@linaria/react';
@@ -45,7 +45,7 @@ export const PageLayoutLeftPanel = ({
   const { layoutType } = useLayoutRenderingContext();
   const pinnedTab = usePageLayoutTabWithVisibleWidgetsOrThrow(pinnedLeftTabId);
 
-  const scrollWrapperInstanceId = useWorkspaceSurfaceScopedComponentInstanceId(
+  const scrollWrapperInstanceId = usePageLayoutSurfaceScopedId(
     getScrollWrapperInstanceIdFromPageLayoutAndRecord({
       pageLayoutId,
       layoutType,

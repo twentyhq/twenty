@@ -1,8 +1,7 @@
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
+import { getSplitViewPaneContextStoreInstanceId } from '@/object-record/record-split-view/utils/getSplitViewPaneContextStoreInstanceId';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { currentPageLayoutIdsSelector } from '@/page-layout/states/selectors/currentPageLayoutIdsSelector';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -27,10 +26,9 @@ export const commandMenuEditTargetSelector = createAtomSelector<{
 
     return {
       pane,
-      contextStoreInstanceId:
-        pane === 'second'
-          ? SPLIT_VIEW_SECOND_PANE_INSTANCE_ID
-          : MAIN_CONTEXT_STORE_INSTANCE_ID,
+      contextStoreInstanceId: getSplitViewPaneContextStoreInstanceId(
+        pane ?? 'first',
+      ),
       pageLayoutId: isDefined(pane)
         ? get(currentPageLayoutIdsSelector)[pane]
         : undefined,

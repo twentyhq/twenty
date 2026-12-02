@@ -12,11 +12,15 @@ const prepareNavigation: PrepareSplitViewNavigation = (target) =>
     splitView: {
       paneLocations: {
         firstPaneLocation: {
+          type: 'list',
+          objectNamePlural: 'companies',
           pathname: '/objects/companies',
           search: '',
           hash: '',
         },
         secondPaneLocation: {
+          type: 'list',
+          objectNamePlural: 'people',
           pathname: '/objects/people',
           search: '?viewId=team',
           hash: '',

@@ -1,3 +1,6 @@
+import { useStableCallback } from '@base-ui/utils/useStableCallback';
+import { isNonEmptyString } from '@sniptt/guards';
+import { useStore } from 'jotai';
 import { useCallback, useContext } from 'react';
 import { AppPath, OpenRecordIn } from 'twenty-shared/types';
 import {
@@ -8,17 +11,20 @@ import {
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
+import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { useRevealSplitViewSecondPane } from '@/object-record/record-split-view/hooks/useRevealSplitViewSecondPane';
 import { getRecordBesideListSplitViewPath } from '@/object-record/record-split-view/utils/getRecordBesideListSplitViewPath';
+import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 
 type OpenRecordOptions = {
   openRecordIn: OpenRecordIn;
   recordId: string;
+  parentView?: RecordShowParentView;
   listViewId?: string | null;
   isNewRecord?: boolean;
   resetSidePanelNavigationStack?: boolean;
@@ -27,9 +33,14 @@ type OpenRecordOptions = {
 export const useOpenRecord = (
   objectMetadataItem: EnrichedObjectMetadataItem,
 ) => {
+  const store = useStore();
   const revealSecondPane = useRevealSplitViewSecondPane(objectMetadataItem.id);
-  const appNavigator = useContext(AppNavigatorContext);
-  const splitViewPane = useContext(SplitViewPaneContext);
+  const currentAppNavigator = useContext(AppNavigatorContext);
+  const currentSplitViewPane = useContext(SplitViewPaneContext);
+  const getCurrentNavigation = useStableCallback(() => ({
+    appNavigator: currentAppNavigator,
+    splitViewPane: currentSplitViewPane,
+  }));
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
 
@@ -37,22 +48,36 @@ export const useOpenRecord = (
     ({
       openRecordIn,
       recordId,
+      parentView,
       listViewId,
       isNewRecord,
       resetSidePanelNavigationStack = false,
     }: OpenRecordOptions) => {
+      const setParentViewForInstance = (instanceId: string) => {
+        if (isDefined(parentView)) {
+          store.set(
+            contextStoreRecordShowParentViewComponentState.atomFamily({
+              instanceId,
+            }),
+            parentView,
+          );
+        }
+      };
+
       if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        return (
+        const panelInstanceId =
           openRecordInSidePanel({
             objectNameSingular: objectMetadataItem.nameSingular,
             recordId,
             isNewRecord,
             resetNavigationStack:
               !isInSidePanel && resetSidePanelNavigationStack,
-          }) ?? MAIN_CONTEXT_STORE_INSTANCE_ID
-        );
+          }) ?? MAIN_CONTEXT_STORE_INSTANCE_ID;
+        setParentViewForInstance(panelInstanceId);
+        return;
       }
 
+      const { appNavigator, splitViewPane } = getCurrentNavigation();
       assertIsDefinedOrThrow(appNavigator);
 
       const opensInSplitView = openRecordIn === OpenRecordIn.SPLIT_VIEW;
@@ -61,13 +86,19 @@ export const useOpenRecord = (
         const path = getRecordBesideListSplitViewPath({
           objectMetadataItem,
           objectRecordId: recordId,
-          listViewId,
+          listSearch: isNonEmptyString(listViewId)
+            ? new URLSearchParams({ viewId: listViewId }).toString()
+            : '',
         });
         if (isDefined(path)) {
           revealSecondPane();
-          appNavigator.push(path);
-
-          return SPLIT_VIEW_SECOND_PANE_INSTANCE_ID;
+          appNavigator.push(
+            path,
+            getStateWithSplitViewHistoryState({
+              splitViewHistoryState: { parentViews: { second: parentView } },
+            }),
+          );
+          return;
         }
       }
 
@@ -80,20 +111,19 @@ export const useOpenRecord = (
         opensInSplitView ? undefined : { viewId: listViewId },
       );
       if (isDefined(splitViewPane)) {
-        return splitViewPane.navigate({ path }) === 'second'
-          ? SPLIT_VIEW_SECOND_PANE_INSTANCE_ID
-          : MAIN_CONTEXT_STORE_INSTANCE_ID;
+        splitViewPane.navigate({ path, parentView });
+        return;
       }
 
       appNavigator.push(path);
-      return MAIN_CONTEXT_STORE_INSTANCE_ID;
+      setParentViewForInstance(MAIN_CONTEXT_STORE_INSTANCE_ID);
     },
     [
-      appNavigator,
+      getCurrentNavigation,
+      store,
       isInSidePanel,
       objectMetadataItem,
       openRecordInSidePanel,
-      splitViewPane,
       revealSecondPane,
     ],
   );

@@ -2,14 +2,15 @@ import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-c
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
 import { useResetDraftPageLayoutToPersistedPageLayout } from '@/page-layout/hooks/useResetDraftPageLayoutToPersistedPageLayout';
 import { useSetIsPageLayoutInEditMode } from '@/page-layout/hooks/useSetIsPageLayoutInEditMode';
-import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { getTabListInstanceIdFromPageLayoutId } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutId';
+import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { getWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/utils/getWorkspaceSurfaceScopedComponentInstanceId';
 
 export const CancelDashboardSingleRecordCommand = () => {
-  const { selectedRecords } = useHeadlessCommandContextApi();
+  const { selectedRecords, contextStoreInstanceId, isInSidePanel } =
+    useHeadlessCommandContextApi();
   const selectedRecord = selectedRecords[0];
 
   if (!isDefined(selectedRecord)) {
@@ -20,16 +21,16 @@ export const CancelDashboardSingleRecordCommand = () => {
 
   const pageLayoutId = selectedRecord.pageLayoutId;
 
-  const tabListInstanceId = getTabListInstanceIdFromPageLayoutAndRecord({
-    pageLayoutId: pageLayoutId ?? '',
-    layoutType: PageLayoutType.DASHBOARD,
-    targetRecordIdentifier: {
-      id: selectedRecord.id,
-      targetObjectNameSingular: '',
-    },
+  const tabListInstanceId = getWorkspaceSurfaceScopedComponentInstanceId({
+    componentInstanceId: getTabListInstanceIdFromPageLayoutId(
+      pageLayoutId ?? '',
+    ),
+    scope: 'secondary-surfaces',
+    surfaceType: isInSidePanel ? 'side-panel' : 'main',
+    surfaceInstanceId: contextStoreInstanceId,
   });
 
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { closeSidePanelMenu } = useCloseSidePanelMenu();
 
   const { setIsPageLayoutInEditMode } =
     useSetIsPageLayoutInEditMode(pageLayoutId);

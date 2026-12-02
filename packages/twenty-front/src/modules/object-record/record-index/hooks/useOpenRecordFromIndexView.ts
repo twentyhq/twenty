@@ -4,7 +4,6 @@ import { OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useRecordOpeningDestination } from '@/object-record/hooks/useRecordOpeningDestination';
 import { useOpenRecord } from '@/object-record/hooks/useOpenRecord';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
@@ -71,7 +70,8 @@ export const useOpenRecordFromIndexView = () => {
       const isContextStoreViewOfThisObject =
         store.get(contextStoreCurrentObjectMetadataItemId) ===
         objectMetadataItem.id;
-      const destinationInstanceId = openRecord({
+      openRecord({
+        parentView,
         openRecordIn,
         recordId,
         listViewId: isContextStoreViewOfThisObject
@@ -79,13 +79,6 @@ export const useOpenRecordFromIndexView = () => {
           : undefined,
         resetSidePanelNavigationStack: true,
       });
-
-      store.set(
-        contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: destinationInstanceId,
-        }),
-        parentView,
-      );
     },
     [
       currentRecordFilters,

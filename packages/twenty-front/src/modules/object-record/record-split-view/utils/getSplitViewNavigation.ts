@@ -1,10 +1,11 @@
-import { isNonEmptyString, isString } from '@sniptt/guards';
+import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
+import { isString } from '@sniptt/guards';
 import { createPath, parsePath, resolvePath, type To } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
-import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
+import { getNextSplitViewHistoryState } from '@/object-record/record-split-view/utils/getNextSplitViewHistoryState';
 import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
 import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 
@@ -14,31 +15,24 @@ export const getSplitViewNavigation = ({
   to,
   state,
   shouldStayInPane = false,
+  parentView,
 }: {
   pane: SplitViewPane;
   splitView: SplitViewRoute;
   to: To;
   state?: unknown;
   shouldStayInPane?: boolean;
+  parentView?: RecordShowParentView;
 }) => {
   const fullPageNavigation = {
     to,
     state,
     destinationPane: null,
-    movesSecondPaneRecordToFirst: false,
   };
   const { firstPaneLocation, secondPaneLocation } = paneLocations;
   const currentPaneLocation =
     pane === 'first' ? firstPaneLocation : secondPaneLocation;
   const destination = isString(to) ? parsePath(to) : to;
-  const destinationPathname = isNonEmptyString(destination.pathname)
-    ? destination.pathname
-    : currentPaneLocation.pathname;
-
-  if (!isDefined(matchRecordPagePath(destinationPathname))) {
-    return fullPageNavigation;
-  }
-
   const destinationLocation = resolvePath(
     destination,
     currentPaneLocation.pathname,
@@ -50,7 +44,7 @@ export const getSplitViewNavigation = ({
   const shouldMoveSecondPaneToFirst =
     !staysInCurrentPane &&
     pane === 'second' &&
-    matchRecordPagePath(firstPaneLocation.pathname)?.type === 'list';
+    firstPaneLocation.type === 'list';
 
   const path = getSplitViewPath(
     destinationPane === 'first'
@@ -71,13 +65,18 @@ export const getSplitViewNavigation = ({
     to: path,
     state: getStateWithSplitViewHistoryState({
       state,
-      splitViewHistoryState: shouldMoveSecondPaneToFirst
-        ? { initialListPath: createPath(firstPaneLocation) }
-        : splitViewHistoryState,
+      splitViewHistoryState: getNextSplitViewHistoryState({
+        currentState: splitViewHistoryState,
+        displacedListPath: shouldMoveSecondPaneToFirst
+          ? createPath(firstPaneLocation)
+          : undefined,
+        destinationPane,
+        keepDestinationParentView:
+          staysInCurrentPane ||
+          destinationLocation.pathname === secondPaneLocation.pathname,
+        parentView,
+      }),
     }),
     destinationPane,
-    movesSecondPaneRecordToFirst:
-      shouldMoveSecondPaneToFirst &&
-      matchRecordPagePath(secondPaneLocation.pathname)?.type === 'record',
   };
 };

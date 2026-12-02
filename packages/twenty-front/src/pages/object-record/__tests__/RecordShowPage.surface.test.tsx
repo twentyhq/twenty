@@ -1,8 +1,22 @@
+import { OpenRecordIn } from 'twenty-shared/types';
+import { type To, parsePath } from 'react-router-dom';
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { createSplitViewPaneNavigation } from '@/object-record/record-split-view/utils/createSplitViewPaneNavigation';
+import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { RecordShowPage } from '~/pages/object-record/RecordShowPage';
 import { render, screen } from '@testing-library/react';
 
-let mockObjectMetadataItems = [{ nameSingular: 'person' }];
+let mockObjectMetadataItems: { nameSingular: string; namePlural?: string }[] = [
+  { nameSingular: 'person' },
+];
+let mockLocation: {
+  pathname: string;
+  search: string;
+  hash: string;
+  state: unknown;
+};
+let mockOpenRecordIn: OpenRecordIn;
 let mockParameters = {
   objectNameSingular: 'person',
   objectRecordId: 'record-1',
@@ -20,7 +34,16 @@ let mockRecordResource: {
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useParams: () => mockParameters,
-  Navigate: ({ to }: { to: string }) => <div data-testid="navigate">{to}</div>,
+  useLocation: () => mockLocation,
+  Navigate: ({ to }: { to: To }) => (
+    <div data-testid="navigate">
+      {typeof to === 'string' ? to : to.pathname}
+    </div>
+  ),
+}));
+
+jest.mock('@/object-record/record-index/hooks/useResolveOpenRecordIn', () => ({
+  useResolveOpenRecordIn: () => mockOpenRecordIn,
 }));
 
 jest.mock('@/object-core/utils/findCoreObjectShowPage', () => ({
@@ -132,6 +155,13 @@ jest.mock('@/side-panel/components/SidePanelToggleButton', () => ({
 
 describe('RecordShowPage workspace surface composition', () => {
   beforeEach(() => {
+    mockOpenRecordIn = OpenRecordIn.RECORD_PAGE;
+    mockLocation = {
+      pathname: '/object/person/record-1',
+      search: '',
+      hash: '',
+      state: null,
+    };
     mockObjectMetadataItems = [{ nameSingular: 'person' }];
     mockParameters = {
       objectNameSingular: 'person',
@@ -142,6 +172,53 @@ describe('RecordShowPage workspace surface composition', () => {
       loading: false,
       error: undefined,
     };
+  });
+
+  it('keeps the surviving record open when closing a split and still redirects a direct visit', () => {
+    mockOpenRecordIn = OpenRecordIn.SPLIT_VIEW;
+    mockObjectMetadataItems = [
+      { nameSingular: 'person', namePlural: 'people' },
+    ];
+    const paneLocations = getSplitViewPaneLocations({
+      pathname: '/object/person/record-1/split/object/company/acme',
+      search: '',
+      hash: '',
+    });
+    assertIsDefinedOrThrow(paneLocations);
+
+    const { closeSecondPane } = createSplitViewPaneNavigation({
+      pane: 'second',
+      splitView: { paneLocations, splitViewHistoryState: {} },
+      appNavigator: {
+        push: (to, state) => {
+          const path = typeof to === 'string' ? parsePath(to) : to;
+          mockLocation = {
+            pathname: path.pathname ?? '',
+            search: path.search ?? '',
+            hash: path.hash ?? '',
+            state,
+          };
+        },
+        replace: jest.fn(),
+      },
+      revealSecondPane: jest.fn(),
+    });
+
+    closeSecondPane();
+    const { rerender } = render(<RecordShowPage />);
+    expect(mockLocation.pathname).toBe('/object/person/record-1');
+    expect(screen.getByTestId('record-renderer')).toBeInTheDocument();
+
+    mockLocation = {
+      ...mockLocation,
+      search: '?viewId=team',
+      hash: '#activity',
+      state: null,
+    };
+    rerender(<RecordShowPage />);
+    expect(screen.getByTestId('navigate')).toHaveTextContent(
+      '/objects/people/split/object/person/record-1?viewId=team&splitHash=activity',
+    );
   });
 
   it('delegates core-owned records through the generic core show page', () => {

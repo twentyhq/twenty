@@ -46,7 +46,7 @@ describe('currentPageLayoutIdsSelector', () => {
       'company-layout',
       'company-layout',
     ],
-    ['/object/company/a/split/settings/profile', null, null],
+    ['/object/company/a/split/settings/profile', 'company-layout', null],
     ['/page/inventory', 'inventory', null],
   ] as const)(
     'resolves both pane positions for %s',

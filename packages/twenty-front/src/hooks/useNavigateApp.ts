@@ -1,10 +1,12 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useCallback, useContext } from 'react';
+import { createPath, parsePath } from 'react-router-dom';
 import { type AppPath, type NavigateOptions } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, getAppPath } from 'twenty-shared/utils';
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 
-type NavigateAppOptions = NavigateOptions;
+type NavigateAppOptions = NavigateOptions & { hash?: string };
 
 // Stable across renders so effects can depend on it.
 export const useNavigateApp = () => {
@@ -19,7 +21,10 @@ export const useNavigateApp = () => {
     ) => {
       assertIsDefinedOrThrow(appNavigator);
 
-      const path = getAppPath(to, params, queryParams);
+      const appPath = getAppPath(to, params, queryParams);
+      const path = isNonEmptyString(options?.hash)
+        ? createPath({ ...parsePath(appPath), hash: options.hash })
+        : appPath;
 
       if (options?.replace === true) {
         appNavigator.replace(path, options.state, options);

@@ -1,3 +1,4 @@
+import { usePageLayoutSurfaceInstanceId } from '@/page-layout/hooks/usePageLayoutSurfaceInstanceId';
 import { widgetCardHoveredComponentFamilyState } from '@/page-layout/widgets/states/widgetCardHoveredComponentFamilyState';
 import { WidgetComponentInstanceContext } from '@/page-layout/widgets/states/contexts/WidgetComponentInstanceContext';
 import { useComponentInstanceStateContext } from '@/ui/utilities/state/component-state/hooks/useComponentInstanceStateContext';
@@ -21,6 +22,7 @@ type WidgetCardHeaderHoverRevealProps = {
 export const WidgetCardHeaderHoverReveal = ({
   children,
 }: WidgetCardHeaderHoverRevealProps) => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
   const widgetComponentInstanceId = useComponentInstanceStateContext(
     WidgetComponentInstanceContext,
   );
@@ -29,6 +31,7 @@ export const WidgetCardHeaderHoverReveal = ({
   const widgetCardHovered = useAtomComponentFamilyStateValue(
     widgetCardHoveredComponentFamilyState,
     widgetComponentInstanceId?.instanceId ?? '',
+    surfaceInstanceId,
   );
 
   return (

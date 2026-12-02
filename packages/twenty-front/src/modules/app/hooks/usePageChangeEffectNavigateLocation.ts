@@ -1,4 +1,4 @@
-import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
+import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 import { verifyEmailRedirectPathState } from '@/auth/states/verifyEmailRedirectPathState';
 import { ONBOARDING_PATHS } from '@/auth/constants/OnboardingPaths';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
@@ -210,7 +210,7 @@ export const usePageChangeEffectNavigateLocation = () => {
     isMinimalMetadataReady &&
     isNonEmptyString(objectNamePlural) &&
     !isDefined(objectMetadataItem) &&
-    getRecordPageForPathname(location.pathname)?.type === 'list'
+    matchRecordPages(location.pathname)?.first.type === 'list'
   ) {
     return AppPath.NotFound;
   }

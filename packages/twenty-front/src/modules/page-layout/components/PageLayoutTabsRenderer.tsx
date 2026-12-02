@@ -20,7 +20,7 @@ import { shouldEnableTabEditingFeatures } from '@/page-layout/utils/shouldEnable
 import { shouldPrerenderPageLayoutTab } from '@/page-layout/utils/shouldPrerenderPageLayoutTab';
 import { sortTabsByPosition } from '@/page-layout/utils/sortTabsByPosition';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
-import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
+import { usePageLayoutSurfaceScopedId } from '@/page-layout/hooks/usePageLayoutSurfaceScopedId';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useIsMobile } from 'twenty-ui/utilities';
@@ -146,7 +146,7 @@ export const PageLayoutTabsRenderer = () => {
 
   const activeTabId = useAtomComponentStateValue(activeTabIdComponentState);
 
-  const scrollWrapperInstanceId = useWorkspaceSurfaceScopedComponentInstanceId(
+  const scrollWrapperInstanceId = usePageLayoutSurfaceScopedId(
     getScrollWrapperInstanceIdFromPageLayoutAndRecord({
       pageLayoutId: currentPageLayout.id,
       layoutType,
@@ -155,7 +155,7 @@ export const PageLayoutTabsRenderer = () => {
     }),
   );
 
-  const tabListInstanceId = useWorkspaceSurfaceScopedComponentInstanceId(
+  const tabListInstanceId = usePageLayoutSurfaceScopedId(
     getTabListInstanceIdFromPageLayoutAndRecord({
       pageLayoutId: currentPageLayout.id,
       layoutType,

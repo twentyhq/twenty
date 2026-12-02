@@ -1,10 +1,11 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { type Path } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
+import { SPLIT_VIEW_SECOND_PANE_HASH_SEARCH_PARAM } from '@/object-record/record-split-view/constants/SplitViewSecondPaneHashSearchParam';
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAM_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParamPrefix';
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
-import { getSplitViewPanePathnames } from '@/object-record/record-split-view/utils/getSplitViewPanePathnames';
-import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
+import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 
 const toSearch = (searchParams: URLSearchParams) => {
   const serializedSearchParams = searchParams.toString();
@@ -17,19 +18,22 @@ export const getSplitViewPaneLocations = ({
   search,
   hash,
 }: Path): SplitViewPaneLocations | null => {
-  const pathnames = getSplitViewPanePathnames(pathname);
+  const pages = matchRecordPages(pathname);
 
-  if (
-    !isDefined(pathnames) ||
-    !isDefined(matchRecordPagePath(pathnames.secondPanePathname))
-  ) {
+  if (!isDefined(pages?.second)) {
     return null;
   }
 
   const firstPaneSearchParams = new URLSearchParams();
   const secondPaneSearchParams = new URLSearchParams();
 
-  for (const [key, value] of new URLSearchParams(search)) {
+  const searchParams = new URLSearchParams(search);
+  const secondPaneHash = searchParams.get(
+    SPLIT_VIEW_SECOND_PANE_HASH_SEARCH_PARAM,
+  );
+  searchParams.delete(SPLIT_VIEW_SECOND_PANE_HASH_SEARCH_PARAM);
+
+  for (const [key, value] of searchParams) {
     if (key.startsWith(SPLIT_VIEW_SECOND_PANE_SEARCH_PARAM_PREFIX)) {
       secondPaneSearchParams.append(
         key.slice(SPLIT_VIEW_SECOND_PANE_SEARCH_PARAM_PREFIX.length),
@@ -42,14 +46,14 @@ export const getSplitViewPaneLocations = ({
 
   return {
     firstPaneLocation: {
-      pathname: pathnames.firstPanePathname,
+      ...pages.first,
       search: toSearch(firstPaneSearchParams),
       hash,
     },
     secondPaneLocation: {
-      pathname: pathnames.secondPanePathname,
+      ...pages.second,
       search: toSearch(secondPaneSearchParams),
-      hash: '',
+      hash: isNonEmptyString(secondPaneHash) ? `#${secondPaneHash}` : '',
     },
   };
 };

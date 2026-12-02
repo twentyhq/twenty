@@ -1,4 +1,8 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
+
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { useAvailableComponentInstanceId } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceId';
+import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 
 import { useEnrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation } from '@/command-menu-item/engine-command/hooks/useEnrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation';
 import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
@@ -27,6 +31,10 @@ type MountCommandParams = {
 
 export const useMountCommand = () => {
   const store = useStore();
+  const splitViewPane = useContext(SplitViewPaneContext)?.pane;
+  const viewInstanceId = useAvailableComponentInstanceId(
+    ViewComponentInstanceContext,
+  );
 
   const {
     enrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation,
@@ -54,6 +62,8 @@ export const useMountCommand = () => {
         navigationTargetObjectMetadataId,
         creationTargetObjectMetadataId,
         isInSidePanel,
+        splitViewPane,
+        viewInstanceId,
       });
 
       const commandState = isDefined(frontComponentId)
@@ -83,6 +93,8 @@ export const useMountCommand = () => {
     },
     [
       store,
+      splitViewPane,
+      viewInstanceId,
       enrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation,
     ],
   );

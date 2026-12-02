@@ -10,7 +10,12 @@ export const getStateWithSplitViewHistoryState = ({
   state?: unknown;
   splitViewHistoryState: SplitViewHistoryState;
 }): unknown => {
-  if (!isDefined(splitViewHistoryState.initialListPath)) {
+  if (!Object.values(splitViewHistoryState).some(isDefined)) {
+    if (isPlainObject(state) && SPLIT_VIEW_HISTORY_STATE_KEY in state) {
+      const remainingState = { ...state };
+      delete remainingState[SPLIT_VIEW_HISTORY_STATE_KEY];
+      return remainingState;
+    }
     return state;
   }
 

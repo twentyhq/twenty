@@ -1,4 +1,4 @@
-import { getWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
+import { getWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/utils/getWorkspaceSurfaceScopedComponentInstanceId';
 
 describe('getWorkspaceSurfaceScopedComponentInstanceId', () => {
   it('keeps main-surface component IDs unchanged', () => {

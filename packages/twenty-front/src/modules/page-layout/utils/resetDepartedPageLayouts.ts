@@ -1,6 +1,6 @@
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { currentPageLayoutIdsSelector } from '@/page-layout/states/selectors/currentPageLayoutIdsSelector';
-import { sidePanelDashboardPageLayoutIdsSelector } from '@/page-layout/states/selectors/sidePanelDashboardPageLayoutIdsSelector';
+import { sidePanelDashboardPageLayoutIdSelector } from '@/page-layout/states/selectors/sidePanelDashboardPageLayoutIdSelector';
 import { type getDefaultStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -85,7 +85,7 @@ export const resetDepartedPageLayouts = ({
   const retainedLayoutIds = new Set([
     first,
     second,
-    ...store.get(sidePanelDashboardPageLayoutIdsSelector.atom),
+    store.get(sidePanelDashboardPageLayoutIdSelector.atom),
   ]);
 
   for (const pageLayoutId of new Set(previousLayoutIds)) {

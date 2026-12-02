@@ -1,12 +1,28 @@
 import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
 
 const COMPANY_LIST = {
+  type: 'list' as const,
+  objectNamePlural: 'companies',
   pathname: '/objects/companies',
   search: '?viewId=all',
   hash: '',
 };
-const COMPANY_RECORD = { pathname: '/object/company/a', search: '', hash: '' };
-const PERSON_RECORD = { pathname: '/object/person/b', search: '', hash: '' };
+const COMPANY_RECORD = {
+  type: 'record' as const,
+  objectNameSingular: 'company',
+  objectRecordId: 'a',
+  pathname: '/object/company/a',
+  search: '',
+  hash: '',
+};
+const PERSON_RECORD = {
+  type: 'record' as const,
+  objectNameSingular: 'person',
+  objectRecordId: 'b',
+  pathname: '/object/person/b',
+  search: '',
+  hash: '',
+};
 const DEAL_RECORD = { pathname: '/object/opportunity/c', search: '', hash: '' };
 const CALLER_STATE = { source: 'record-link' };
 const INITIAL_LIST_HISTORY_STATE = {
@@ -14,6 +30,36 @@ const INITIAL_LIST_HISTORY_STATE = {
 };
 
 describe('getSplitViewNavigation', () => {
+  it('removes the previous record view when a link forwards its entry state', () => {
+    const splitViewHistoryState = {
+      parentViews: {
+        second: {
+          parentViewComponentId: 'company-list',
+          parentViewObjectNameSingular: 'company',
+          parentViewFilters: [],
+          parentViewFilterGroups: [],
+          parentViewSorts: [],
+        },
+      },
+    };
+    const state = { ...CALLER_STATE, splitView: splitViewHistoryState };
+    const target = getSplitViewNavigation({
+      pane: 'first',
+      splitView: {
+        paneLocations: {
+          firstPaneLocation: COMPANY_LIST,
+          secondPaneLocation: COMPANY_RECORD,
+        },
+        splitViewHistoryState,
+      },
+      state,
+      to: '/object/company/another-company',
+    });
+
+    expect(target.state).toEqual(CALLER_STATE);
+    expect(state.splitView).toEqual(splitViewHistoryState);
+  });
+
   it.each([
     {
       title: 'opens a pane 1 click in pane 2',
@@ -28,7 +74,6 @@ describe('getSplitViewNavigation', () => {
       expectedNavigation: {
         to: '/objects/companies/split/object/person/b?viewId=all',
         destinationPane: 'second',
-        movesSecondPaneRecordToFirst: false,
         state: CALLER_STATE,
       },
     },
@@ -45,7 +90,6 @@ describe('getSplitViewNavigation', () => {
       expectedNavigation: {
         to: '/object/company/a/split/object/person/b',
         destinationPane: 'second',
-        movesSecondPaneRecordToFirst: true,
         state: { ...CALLER_STATE, splitView: INITIAL_LIST_HISTORY_STATE },
       },
     },
@@ -62,7 +106,6 @@ describe('getSplitViewNavigation', () => {
       expectedNavigation: {
         to: '/object/company/a/split/object/opportunity/c',
         destinationPane: 'second',
-        movesSecondPaneRecordToFirst: false,
         state: { ...CALLER_STATE, splitView: INITIAL_LIST_HISTORY_STATE },
       },
     },
@@ -79,7 +122,6 @@ describe('getSplitViewNavigation', () => {
       expectedNavigation: {
         to: '/objects/companies/split/object/company/d?viewId=all',
         destinationPane: 'second',
-        movesSecondPaneRecordToFirst: false,
         state: CALLER_STATE,
       },
     },
@@ -96,7 +138,6 @@ describe('getSplitViewNavigation', () => {
       expectedNavigation: {
         to: '/objects/companies/split/object/company/a?viewId=mine',
         destinationPane: 'first',
-        movesSecondPaneRecordToFirst: false,
         state: CALLER_STATE,
       },
     },
@@ -114,7 +155,6 @@ describe('getSplitViewNavigation', () => {
       expectedNavigation: {
         to: '/object/company/a/split/objects/companies?viewId=mine&split.viewId=second',
         destinationPane: 'first',
-        movesSecondPaneRecordToFirst: false,
         state: { ...CALLER_STATE, splitView: INITIAL_LIST_HISTORY_STATE },
       },
     },
@@ -132,7 +172,6 @@ describe('getSplitViewNavigation', () => {
       expectedNavigation: {
         to: { pathname: '/settings/profile', hash: '#preferences' },
         destinationPane: null,
-        movesSecondPaneRecordToFirst: false,
         state: CALLER_STATE,
       },
     },

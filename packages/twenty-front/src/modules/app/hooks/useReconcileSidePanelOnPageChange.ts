@@ -2,29 +2,13 @@ import { useStore } from 'jotai';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
-import { getSplitViewPanePathnames } from '@/object-record/record-split-view/utils/getSplitViewPanePathnames';
-import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
+import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 import { useRemovePageFromSidePanelHistory } from '@/side-panel/hooks/useRemovePageFromSidePanelHistory';
 import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
 import {
   type SidePanelNavigationStackItem,
   sidePanelNavigationStackState,
 } from '@/side-panel/states/sidePanelNavigationStackState';
-
-const getPanePathname = ({
-  pathname,
-  pane,
-}: {
-  pathname: string;
-  pane: SplitViewPane;
-}) => {
-  const split = getSplitViewPanePathnames(pathname);
-
-  return pane === 'first'
-    ? (split?.firstPanePathname ?? pathname)
-    : split?.secondPanePathname;
-};
 
 export const useReconcileSidePanelOnPageChange = () => {
   const store = useStore();
@@ -39,31 +23,31 @@ export const useReconcileSidePanelOnPageChange = () => {
     previousPathname: string;
     pathname: string;
   }) => {
-    const recordPage = getRecordPageForPathname(pathname);
+    const previousPages = matchRecordPages(previousPathname);
+    const pages = matchRecordPages(pathname);
     const stack = store.get(sidePanelNavigationStackState.atom);
     const currentPage = stack.at(-1);
     const isEditorTargetOpen = (item: SidePanelNavigationStackItem) => {
       if (item.page === SidePanelPages.CommandMenuEdit) {
         const pane = item.commandMenuEditPane ?? 'first';
-        const editedPathname = getPanePathname({
-          pathname: previousPathname,
-          pane,
-        });
+        const previousPanePath =
+          previousPages?.[pane]?.pathname ??
+          (pane === 'first' ? previousPathname : undefined);
+        const panePath =
+          pages?.[pane]?.pathname ?? (pane === 'first' ? pathname : undefined);
 
-        return (
-          isDefined(editedPathname) &&
-          editedPathname === getPanePathname({ pathname, pane })
-        );
+        return isDefined(previousPanePath) && previousPanePath === panePath;
       }
 
       const target = item.pageLayoutSidePanelTarget?.targetRecordIdentifier;
 
       return (
         isDefined(target) &&
-        isDefined(recordPage) &&
-        Object.values(recordPage.recordShowPages).some(
+        isDefined(pages) &&
+        Object.values(pages).some(
           (page) =>
-            page?.objectRecordId === target.id &&
+            page?.type === 'record' &&
+            page.objectRecordId === target.id &&
             page.objectNameSingular === target.targetObjectNameSingular,
         )
       );

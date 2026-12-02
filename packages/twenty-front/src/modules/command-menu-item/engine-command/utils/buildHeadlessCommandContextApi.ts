@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { isRecordFilterAboutSoftDelete } from '@/object-record/record-filter/utils/isRecordFilterAboutSoftDelete';
 import type { Store } from 'jotai/vanilla/store';
 
@@ -11,7 +12,8 @@ import { computeContextStoreGraphqlFilterFromStore } from '@/context-store/utils
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { getRecordIndexIdForMainContextStore } from '@/object-record/record-index/utils/getRecordIndexIdForMainContextStore';
+import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type EngineComponentKey,
@@ -26,6 +28,8 @@ export const buildHeadlessCommandContextApi = ({
   navigationTargetObjectMetadataId,
   creationTargetObjectMetadataId,
   isInSidePanel,
+  splitViewPane,
+  viewInstanceId,
 }: {
   store: Store;
   contextStoreInstanceId: string;
@@ -34,6 +38,8 @@ export const buildHeadlessCommandContextApi = ({
   navigationTargetObjectMetadataId?: string | null;
   creationTargetObjectMetadataId?: string;
   isInSidePanel?: boolean;
+  splitViewPane?: SplitViewPane;
+  viewInstanceId?: string | null;
 }): HeadlessEngineCommandContextApi => {
   const objectMetadataItemId = store.get(
     contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
@@ -85,12 +91,14 @@ export const buildHeadlessCommandContextApi = ({
   });
 
   const recordIndexId =
-    objectMetadataItem && currentViewId
-      ? getRecordIndexIdFromObjectNamePluralAndViewId(
-          objectMetadataItem.namePlural,
-          currentViewId,
-        )
-      : null;
+    viewInstanceId ??
+    (isDefined(objectMetadataItem) && isNonEmptyString(currentViewId)
+      ? getRecordIndexIdForMainContextStore({
+          objectNamePlural: objectMetadataItem.namePlural,
+          viewId: currentViewId,
+          contextStoreInstanceId,
+        })
+      : null);
 
   return {
     engineComponentKey,
@@ -109,5 +117,6 @@ export const buildHeadlessCommandContextApi = ({
     navigationTargetObjectMetadataId: navigationTargetObjectMetadataId ?? null,
     creationTargetObjectMetadataId,
     isInSidePanel: isInSidePanel ?? false,
+    splitViewPane,
   };
 };

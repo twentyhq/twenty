@@ -1,25 +1,34 @@
-import { matchPath } from 'react-router-dom';
+import { matchRoutes } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-export const matchRecordPagePath = (pathname: string) => {
-  const objectNamePlural = matchPath(AppPath.RecordIndexPage, pathname)?.params
-    .objectNamePlural;
+import { type RecordPage } from '@/object-record/types/RecordPage';
 
-  if (isDefined(objectNamePlural)) {
-    return { type: 'list' as const, objectNamePlural };
+const RECORD_PAGE_ROUTES = [
+  { path: AppPath.RecordIndexPage },
+  { path: AppPath.RecordShowPage },
+];
+
+export const matchRecordPagePath = (pathname: string): RecordPage | null => {
+  const params = matchRoutes(RECORD_PAGE_ROUTES, { pathname })?.[0]?.params;
+
+  if (isDefined(params?.objectNamePlural)) {
+    return {
+      type: 'list',
+      pathname,
+      objectNamePlural: params.objectNamePlural,
+    };
   }
 
-  const recordParams = matchPath(AppPath.RecordShowPage, pathname)?.params;
-
   if (
-    isDefined(recordParams?.objectNameSingular) &&
-    isDefined(recordParams.objectRecordId)
+    isDefined(params?.objectNameSingular) &&
+    isDefined(params.objectRecordId)
   ) {
     return {
-      type: 'record' as const,
-      objectNameSingular: recordParams.objectNameSingular,
-      objectRecordId: recordParams.objectRecordId,
+      type: 'record',
+      pathname,
+      objectNameSingular: params.objectNameSingular,
+      objectRecordId: params.objectRecordId,
     };
   }
 

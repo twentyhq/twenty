@@ -13,18 +13,17 @@ export const createSplitViewPaneNavigation = ({
   splitView,
   appNavigator,
   revealSecondPane,
-  copyRecordParentView,
 }: {
   pane: SplitViewPane;
   splitView: SplitViewRoute;
   appNavigator: AppNavigator | null;
   revealSecondPane: () => void;
-  copyRecordParentView: (fromPane: SplitViewPane) => void;
 }) => {
   const prepareNavigation: PrepareSplitViewNavigation = ({
     to,
     state,
     shouldStayInPane,
+    parentView,
   }) => {
     const target = getSplitViewNavigation({
       pane,
@@ -32,11 +31,8 @@ export const createSplitViewPaneNavigation = ({
       to,
       state,
       shouldStayInPane,
+      parentView,
     });
-
-    if (target.movesSecondPaneRecordToFirst) {
-      copyRecordParentView('second');
-    }
 
     if (!shouldStayInPane && target.destinationPane === 'second') {
       revealSecondPane();
@@ -48,10 +44,15 @@ export const createSplitViewPaneNavigation = ({
   const navigate: SplitViewPaneContextValue['navigate'] = ({
     path,
     shouldStayInPane,
+    parentView,
   }) => {
     assertIsDefinedOrThrow(appNavigator);
 
-    const target = prepareNavigation({ to: path, shouldStayInPane });
+    const target = prepareNavigation({
+      to: path,
+      shouldStayInPane,
+      parentView,
+    });
 
     appNavigator.push(target.to, target.state);
 
@@ -63,11 +64,7 @@ export const createSplitViewPaneNavigation = ({
 
     const target = getSplitViewSecondPaneCloseNavigation(splitView);
 
-    if (target.restoresList) {
-      copyRecordParentView('first');
-    }
-
-    appNavigator.push(target.path);
+    appNavigator.push(target.path, target.state);
   };
 
   return { prepareNavigation, navigate, closeSecondPane };

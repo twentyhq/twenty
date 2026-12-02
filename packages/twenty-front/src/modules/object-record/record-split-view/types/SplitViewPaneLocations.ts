@@ -1,6 +1,9 @@
 import { type Path } from 'react-router-dom';
 
-export type SplitViewPaneLocations = {
-  firstPaneLocation: Path;
-  secondPaneLocation: Path;
-};
+import { type RecordPage } from '@/object-record/types/RecordPage';
+
+export type SplitViewPaneLocations<TLocation extends Path = Path & RecordPage> =
+  {
+    firstPaneLocation: TLocation;
+    secondPaneLocation: TLocation;
+  };

@@ -37,7 +37,7 @@ import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { AppBasePath, AppPath } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
-import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
+import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
 // TODO: break down into smaller functions and / or hooks
@@ -66,10 +66,11 @@ export const PageChangeEffect = () => {
   const pageChangeEffectNavigateLocation =
     usePageChangeEffectNavigateLocation();
 
-  const recordPage = useMemo(
-    () => getRecordPageForPathname(location.pathname),
+  const recordPages = useMemo(
+    () => matchRecordPages(location.pathname),
     [location.pathname],
   );
+  const recordPage = recordPages?.first;
   const recordIndexObjectNamePlural =
     recordPage?.type === 'list' ? recordPage.objectNamePlural : undefined;
 
@@ -202,7 +203,7 @@ export const PageChangeEffect = () => {
       return;
     }
 
-    const previousRecordPage = getRecordPageForPathname(previousLocation);
+    const previousRecordPage = matchRecordPages(previousLocation)?.first;
     const isLeavingRecordIndexPage =
       previousRecordPage?.type === 'list' &&
       previousRecordPage.objectNamePlural !== recordIndexObjectNamePlural;
@@ -420,8 +421,8 @@ export const PageChangeEffect = () => {
     }
 
     if (
-      !isDefined(recordPage) ||
-      (recordPage.type === 'list' && !recordPage.isSplitView)
+      !isDefined(recordPages) ||
+      (recordPages.first.type === 'list' && !isDefined(recordPages.second))
     ) {
       return;
     }
@@ -433,8 +434,10 @@ export const PageChangeEffect = () => {
     }
 
     if (
-      Object.values(recordPage.recordShowPages).some(
-        (page) => page?.objectRecordId === pendingTitleCell.recordId,
+      Object.values(recordPages).some(
+        (page) =>
+          page?.type === 'record' &&
+          page.objectRecordId === pendingTitleCell.recordId,
       )
     ) {
       openNewRecordTitleCell(pendingTitleCell);
@@ -445,6 +448,7 @@ export const PageChangeEffect = () => {
     location,
     previousLocation,
     recordPage,
+    recordPages,
     recordIndexObjectNamePlural,
     contextStoreCurrentViewType,
     resetRecordSelection,

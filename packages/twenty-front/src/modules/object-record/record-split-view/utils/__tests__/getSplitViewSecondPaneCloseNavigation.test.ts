@@ -1,12 +1,28 @@
 import { getSplitViewSecondPaneCloseNavigation } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneCloseNavigation';
 
 const COMPANY_LIST = {
+  type: 'list' as const,
+  objectNamePlural: 'companies',
   pathname: '/objects/companies',
   search: '?viewId=all',
   hash: '',
 };
-const COMPANY_RECORD = { pathname: '/object/company/a', search: '', hash: '' };
-const PERSON_RECORD = { pathname: '/object/person/b', search: '', hash: '' };
+const COMPANY_RECORD = {
+  type: 'record' as const,
+  objectNameSingular: 'company',
+  objectRecordId: 'a',
+  pathname: '/object/company/a',
+  search: '',
+  hash: '',
+};
+const PERSON_RECORD = {
+  type: 'record' as const,
+  objectNameSingular: 'person',
+  objectRecordId: 'b',
+  pathname: '/object/person/b',
+  search: '',
+  hash: '',
+};
 
 describe('getSplitViewSecondPaneCloseNavigation', () => {
   it.each([
@@ -21,7 +37,7 @@ describe('getSplitViewSecondPaneCloseNavigation', () => {
       },
       expected: {
         path: '/objects/companies/split/object/company/a?viewId=all',
-        restoresList: true,
+        state: undefined,
       },
     },
     {
@@ -31,7 +47,10 @@ describe('getSplitViewSecondPaneCloseNavigation', () => {
         secondPaneLocation: PERSON_RECORD,
       },
       splitViewHistoryState: {},
-      expected: { path: '/object/company/a', restoresList: false },
+      expected: {
+        path: '/object/company/a',
+        state: { splitView: { standaloneRecordPathname: '/object/company/a' } },
+      },
     },
     {
       title: 'leaves a list in pane 1 alone',
@@ -42,7 +61,7 @@ describe('getSplitViewSecondPaneCloseNavigation', () => {
       splitViewHistoryState: {
         initialListPath: '/objects/people',
       },
-      expected: { path: '/objects/companies?viewId=all', restoresList: false },
+      expected: { path: '/objects/companies?viewId=all', state: undefined },
     },
   ])('$title', ({ paneLocations, splitViewHistoryState, expected }) => {
     expect(

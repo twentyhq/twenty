@@ -4,11 +4,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 import { SplitViewPaneProvider } from '@/object-record/record-split-view/components/SplitViewPaneProvider';
+import { SplitViewRecordParentViewsEffect } from '@/object-record/record-split-view/components/SplitViewRecordParentViewsEffect';
 import { SplitViewSecondPane } from '@/object-record/record-split-view/components/SplitViewSecondPane';
 import { RECORD_SPLIT_VIEW_LIST_PANE_WIDTH } from '@/object-record/record-split-view/constants/RecordSplitViewListPaneWidth';
 import { useSplitViewPaneVisibility } from '@/object-record/record-split-view/hooks/useSplitViewPaneVisibility';
 import { useSplitViewRoute } from '@/object-record/record-split-view/hooks/useSplitViewRoute';
-import { isSplitViewListBesideRecord } from '@/object-record/record-split-view/utils/isSplitViewListBesideRecord';
 
 const StyledPane = styled.div`
   display: flex;
@@ -38,12 +38,13 @@ type SplitViewProps = {
 export const SplitView = ({ children }: SplitViewProps) => {
   const splitView = useSplitViewRoute();
   const visibility = useSplitViewPaneVisibility(
-    splitView?.paneLocations.firstPaneLocation.pathname,
+    splitView?.paneLocations.firstPaneLocation,
   );
   const isMobile = useIsMobile();
 
   return (
     <>
+      <SplitViewRecordParentViewsEffect isInSplitView={isDefined(splitView)} />
       <StyledPane
         data-is-hidden={
           isDefined(splitView) &&
@@ -52,7 +53,8 @@ export const SplitView = ({ children }: SplitViewProps) => {
         data-is-list-beside-record={
           isDefined(splitView) &&
           visibility.hiddenPane !== 'second' &&
-          isSplitViewListBesideRecord(splitView.paneLocations)
+          splitView.paneLocations.firstPaneLocation.type === 'list' &&
+          splitView.paneLocations.secondPaneLocation.type === 'record'
         }
       >
         <SplitViewPaneProvider

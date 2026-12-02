@@ -8,6 +8,8 @@ import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { type SplitViewPaneContextValue } from '@/object-record/record-split-view/types/SplitViewPaneContextValue';
 import { useFrontComponentExecutionContext } from '@/front-components/hooks/useFrontComponentExecutionContext';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -51,7 +53,6 @@ const mockCloseSidePanelMenu = jest.fn();
 const mockSetCommandMenuItemProgress = jest.fn();
 const mockCopyToClipboardWithoutSuccessToast = jest.fn();
 const mockDirectUploadFile = jest.fn();
-const mockSetRecordPageActiveTabId = jest.fn();
 const mockStorageSet = jest.fn();
 const mockStorageDelete = jest.fn();
 const mockStorageClear = jest.fn();
@@ -151,8 +152,8 @@ jest.mock('twenty-ui/components/feedback', () => ({
   useToast: () => ({ enqueueToast: mockEnqueueToast }),
 }));
 
-jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
-  useSidePanelMenu: () => ({
+jest.mock('@/side-panel/hooks/useCloseSidePanelMenu', () => ({
+  useCloseSidePanelMenu: () => ({
     closeSidePanelMenu: mockCloseSidePanelMenu,
   }),
 }));
@@ -211,17 +212,17 @@ jest.mock(
   { virtual: true },
 );
 
-jest.mock('@/page-layout/utils/setRecordPageActiveTabId', () => ({
-  setRecordPageActiveTabId: (params: unknown) =>
-    mockSetRecordPageActiveTabId(params),
-}));
-
-const renderUseFrontComponentExecutionContext = (
-  params: Omit<
-    Parameters<typeof useFrontComponentExecutionContext>[0],
-    'colorScheme' | 'applicationId'
-  > & { colorScheme?: 'light' | 'dark'; applicationId?: string },
-) =>
+const renderUseFrontComponentExecutionContext = ({
+  splitViewPane = null,
+  ...params
+}: Omit<
+  Parameters<typeof useFrontComponentExecutionContext>[0],
+  'colorScheme' | 'applicationId'
+> & {
+  colorScheme?: 'light' | 'dark';
+  applicationId?: string;
+  splitViewPane?: SplitViewPaneContextValue | null;
+}) =>
   renderHook(
     (parameters) =>
       useFrontComponentExecutionContext({
@@ -231,7 +232,13 @@ const renderUseFrontComponentExecutionContext = (
       }),
     {
       initialProps: params,
-      wrapper: ({ children }) => I18nProvider({ i18n, children }),
+      wrapper: ({ children }) => (
+        <I18nProvider i18n={i18n}>
+          <SplitViewPaneContext.Provider value={splitViewPane}>
+            {children}
+          </SplitViewPaneContext.Provider>
+        </I18nProvider>
+      ),
     },
   );
 
@@ -613,6 +620,35 @@ describe('useFrontComponentExecutionContext', () => {
       expect(mockSetSidePanelSearch).not.toHaveBeenCalled();
     });
 
+    it('opens the command editor for the pane hosting the front component', async () => {
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+        splitViewPane: {
+          pane: 'second',
+          isOtherPaneList: false,
+          isOtherPaneHidden: false,
+          toggleOtherPane: jest.fn(),
+          closeSecondPane: jest.fn(),
+          navigate: jest.fn(),
+        },
+      });
+
+      await act(() =>
+        result.current.frontComponentHostCommunicationApi.openSidePanelPage({
+          page: SidePanelPages.CommandMenuEdit,
+          pageTitle: 'Edit actions',
+          pageIcon: 'IconPencil',
+        }),
+      );
+
+      expect(mockNavigateSidePanel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          page: SidePanelPages.CommandMenuEdit,
+          commandMenuEditPane: 'second',
+        }),
+      );
+    });
+
     it('should reset side panel search state when shouldResetSearchState is true', async () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
@@ -804,7 +840,7 @@ describe('useFrontComponentExecutionContext', () => {
       });
     });
 
-    it('should set the record page active tab when falling back to full-page navigation', async () => {
+    it('passes the requested tab hash to record navigation', async () => {
       mockIsMobile = true;
 
       const { result } = renderUseFrontComponentExecutionContext({
@@ -822,17 +858,11 @@ describe('useFrontComponentExecutionContext', () => {
         );
       });
 
-      expect(mockSetRecordPageActiveTabId).toHaveBeenCalledWith({
-        recordId: 'lead-1',
-        objectNameSingular: 'lead',
-        tabId: 'tab-emails',
-        store: expect.anything(),
-      });
       expect(mockNavigateApp).toHaveBeenCalledWith(
         AppPath.RecordShowPage,
         { objectNameSingular: 'lead', objectRecordId: 'lead-1' },
         undefined,
-        undefined,
+        { hash: 'tab-emails' },
       );
       expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
     });

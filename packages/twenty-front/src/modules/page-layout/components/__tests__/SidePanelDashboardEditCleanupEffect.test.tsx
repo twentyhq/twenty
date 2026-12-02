@@ -10,15 +10,9 @@ import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPage
 import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
-import { getWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 
 const LAYOUT_ID = 'sales-layout';
 const PANEL_ID = 'sales-panel';
-const PANEL_LAYOUT_ID = getWorkspaceSurfaceScopedComponentInstanceId({
-  componentInstanceId: LAYOUT_ID,
-  surfaceType: 'side-panel',
-  surfaceInstanceId: PANEL_ID,
-});
 
 const renderOpenDashboardPanel = (mainPathname: string) => {
   const store = createStore();
@@ -44,10 +38,7 @@ const renderOpenDashboardPanel = (mainPathname: string) => {
       },
     },
   ]);
-  store.set(dashboardPageLayoutIdsInEditModeState.atom, [
-    LAYOUT_ID,
-    PANEL_LAYOUT_ID,
-  ]);
+  store.set(dashboardPageLayoutIdsInEditModeState.atom, [LAYOUT_ID]);
 
   render(
     <Provider store={store}>
@@ -67,14 +58,13 @@ describe('SidePanelDashboardEditCleanupEffect', () => {
     );
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
       LAYOUT_ID,
-      PANEL_LAYOUT_ID,
     ]);
 
     act(() => store.set(isSidePanelOpenedState.atom, false));
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([]);
   });
 
-  it('only clears the panel copy on replacement when a main pane still contains the dashboard', () => {
+  it('preserves the shared dashboard edit while a main pane still contains it', () => {
     const store = renderOpenDashboardPanel(
       '/objects/people/split/object/dashboard/sales',
     );

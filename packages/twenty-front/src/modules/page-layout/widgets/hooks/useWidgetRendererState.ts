@@ -1,3 +1,4 @@
+import { usePageLayoutSurfaceInstanceId } from '@/page-layout/hooks/usePageLayoutSurfaceInstanceId';
 import { usePageLayoutContentContext } from '@/page-layout/contexts/PageLayoutContentContext';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { useDeletePageLayoutWidget } from '@/page-layout/hooks/useDeletePageLayoutWidget';
@@ -19,6 +20,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { WidgetType } from '~/generated-metadata/graphql';
 
 export const useWidgetRendererState = (widget: PageLayoutWidget) => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
   const { deletePageLayoutWidget } = useDeletePageLayoutWidget();
   const { openWidgetSettingsInSidePanel } = useOpenWidgetSettingsInSidePanel();
 
@@ -26,10 +28,12 @@ export const useWidgetRendererState = (widget: PageLayoutWidget) => {
 
   const pageLayoutDraggingWidgetId = useAtomComponentStateValue(
     pageLayoutDraggingWidgetIdComponentState,
+    surfaceInstanceId,
   );
 
   const pageLayoutResizingWidgetId = useAtomComponentStateValue(
     pageLayoutResizingWidgetIdComponentState,
+    surfaceInstanceId,
   );
 
   const pageLayoutEditingWidgetId = useAtomComponentStateValue(
@@ -80,6 +84,7 @@ export const useWidgetRendererState = (widget: PageLayoutWidget) => {
   const setWidgetCardHovered = useSetAtomComponentFamilyState(
     widgetCardHoveredComponentFamilyState,
     widget.id,
+    surfaceInstanceId,
   );
 
   const handleMouseEnter = () => {

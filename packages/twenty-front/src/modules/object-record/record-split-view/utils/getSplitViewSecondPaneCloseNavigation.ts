@@ -3,34 +3,54 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
 import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
+import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
 
 export const getSplitViewSecondPaneCloseNavigation = ({
   paneLocations: { firstPaneLocation },
-  splitViewHistoryState: { initialListPath },
+  splitViewHistoryState: { initialListPath, parentViews },
 }: SplitViewRoute) => {
-  const closeToFirstPane = {
-    path: createPath(firstPaneLocation),
-    restoresList: false,
-  };
+  const path = createPath(firstPaneLocation);
+  if (firstPaneLocation.type !== 'record') {
+    return { path, state: undefined };
+  }
 
-  if (
-    !isDefined(initialListPath) ||
-    matchRecordPagePath(firstPaneLocation.pathname)?.type !== 'record'
-  ) {
-    return closeToFirstPane;
+  const standaloneRecord = {
+    path,
+    state: getStateWithSplitViewHistoryState({
+      splitViewHistoryState: {
+        standaloneRecordPathname: firstPaneLocation.pathname,
+        parentViews: isDefined(parentViews?.first)
+          ? { first: parentViews.first }
+          : undefined,
+      },
+    }),
+  };
+  if (!isDefined(initialListPath)) {
+    return standaloneRecord;
   }
 
   const { pathname = '', search = '', hash = '' } = parsePath(initialListPath);
-
   if (matchRecordPagePath(pathname)?.type !== 'list') {
-    return closeToFirstPane;
+    return standaloneRecord;
   }
 
-  const path = getSplitViewPath({
+  const restoredPath = getSplitViewPath({
     firstPaneLocation: { pathname, search, hash },
     secondPaneLocation: firstPaneLocation,
   });
+  if (!isDefined(restoredPath)) {
+    return standaloneRecord;
+  }
 
-  return isDefined(path) ? { path, restoresList: true } : closeToFirstPane;
+  return {
+    path: restoredPath,
+    state: getStateWithSplitViewHistoryState({
+      splitViewHistoryState: {
+        parentViews: isDefined(parentViews?.first)
+          ? { second: parentViews.first }
+          : undefined,
+      },
+    }),
+  };
 };

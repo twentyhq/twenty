@@ -44860,6 +44860,7 @@ __metadata:
     "@babel/core": "npm:^7.14.5"
     "@babel/preset-typescript": "npm:^7.24.6"
     "@base-ui/react": "npm:^1.9.0"
+    "@base-ui/utils": "npm:0.5.0"
     "@calcom/embed-react": "npm:^1.5.3"
     "@cyntler/react-doc-viewer": "npm:^1.17.0"
     "@dagrejs/dagre": "npm:^1.1.8"

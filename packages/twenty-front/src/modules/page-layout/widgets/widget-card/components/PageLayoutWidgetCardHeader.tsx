@@ -1,3 +1,4 @@
+import { usePageLayoutSurfaceInstanceId } from '@/page-layout/hooks/usePageLayoutSurfaceInstanceId';
 import { type MouseEvent, type ReactNode } from 'react';
 
 import { widgetCardHoveredComponentFamilyState } from '@/page-layout/widgets/states/widgetCardHoveredComponentFamilyState';
@@ -30,13 +31,16 @@ export const PageLayoutWidgetCardHeader = ({
   forbiddenDisplay,
   className,
 }: PageLayoutWidgetCardHeaderProps) => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
   const widgetCardHovered = useAtomComponentFamilyStateValue(
     widgetCardHoveredComponentFamilyState,
     widgetId,
+    surfaceInstanceId,
   );
   const widgetHeaderCount = useAtomComponentFamilyStateValue(
     widgetHeaderCountComponentFamilyState,
     widgetId,
+    surfaceInstanceId,
   );
 
   return (

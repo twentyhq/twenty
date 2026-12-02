@@ -2,7 +2,8 @@ import { matchPath } from 'react-router-dom';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
+import { type RecordPage } from '@/object-record/types/RecordPage';
+import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { dashboardPageLayoutIdFamilySelector } from '@/page-layout/states/selectors/dashboardPageLayoutIdFamilySelector';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
@@ -18,9 +19,9 @@ export const currentPageLayoutIdsSelector = createAtomSelector<
   key: 'currentPageLayoutIdsSelector',
   get: ({ get }) => {
     const pathname = get(currentPageLayoutPathnameState);
-    const recordPage = getRecordPageForPathname(pathname);
+    const pages = matchRecordPages(pathname);
 
-    if (!isDefined(recordPage)) {
+    if (!isDefined(pages)) {
       return {
         first:
           matchPath(AppPath.PageLayoutPage, pathname)?.params.pageLayoutId ??
@@ -29,8 +30,8 @@ export const currentPageLayoutIdsSelector = createAtomSelector<
       };
     }
 
-    const getLayoutId = (page: typeof recordPage.recordShowPages.first) => {
-      if (!isDefined(page)) {
+    const getLayoutId = (page: RecordPage | null) => {
+      if (page?.type !== 'record') {
         return null;
       }
 
@@ -55,8 +56,8 @@ export const currentPageLayoutIdsSelector = createAtomSelector<
     };
 
     return {
-      first: getLayoutId(recordPage.recordShowPages.first),
-      second: getLayoutId(recordPage.recordShowPages.second),
+      first: getLayoutId(pages.first),
+      second: getLayoutId(pages.second),
     };
   },
   areEqual: isDeeplyEqual,
