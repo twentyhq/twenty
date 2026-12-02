@@ -1,5 +1,6 @@
 import { Command } from 'nest-commander';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
@@ -7,7 +8,6 @@ import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { EMPTY_INBOX_RENAME_FLAT_ENTITIES_TO_UPDATE } from 'src/database/commands/upgrade-version-command/2-66/constants/empty-inbox-rename-flat-entities-to-update.constant';
-import { INBOX_OBJECT_NAMING_FEATURE_FLAG_KEY } from 'src/database/commands/upgrade-version-command/2-66/constants/inbox-object-naming-feature-flag-key.constant';
 import { InboxRenameMigrationService } from 'src/database/commands/upgrade-version-command/2-66/services/inbox-rename-migration.service';
 import { type InboxRenameFlatEntitiesToUpdate } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-flat-entities-to-update.type';
 import { type InboxRenameFlatEntityMaps } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-flat-entity-maps.type';
@@ -251,12 +251,12 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
       ['featureFlagsMap'],
     );
 
-    if (featureFlagsMap[INBOX_OBJECT_NAMING_FEATURE_FLAG_KEY]) {
+    if (featureFlagsMap[FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED]) {
       return;
     }
 
     this.logger.log(
-      `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: enabling ${INBOX_OBJECT_NAMING_FEATURE_FLAG_KEY}`,
+      `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: enabling ${FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED}`,
     );
 
     if (isDryRun) {
@@ -264,7 +264,7 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
     }
 
     await this.featureFlagService.enableFeatureFlags(
-      [INBOX_OBJECT_NAMING_FEATURE_FLAG_KEY],
+      [FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED],
       workspaceId,
     );
   }
