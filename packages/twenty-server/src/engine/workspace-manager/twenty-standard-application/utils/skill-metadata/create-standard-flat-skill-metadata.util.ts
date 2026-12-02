@@ -1,4 +1,5 @@
 import { msg } from '@lingui/core/macro';
+import { FORMULA_FIELD_METADATA_TYPES } from 'twenty-shared/constants';
 
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 import { type AllStandardSkillName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-skill-name.type';
@@ -637,6 +638,7 @@ You help users manage their workspace data model by creating, updating, and orga
 - Update object and field properties (labels, descriptions, icons)
 - Manage field settings (required, unique, default values)
 - Create relations between objects
+- Create formula fields, including rollups that aggregate related records
 
 ## Key Concepts
 
@@ -668,6 +670,34 @@ You help users manage their workspace data model by creating, updating, and orga
 - **RATING**: Star ratings
 - **RELATION**: Links to other objects
 - **RICH_TEXT**: Formatted rich text content
+
+## Formula Fields
+
+A formula field computes its value from other fields; records never write it. It is a field of type ${FORMULA_FIELD_METADATA_TYPES.join(', ')} with a top-level \`formula\` property, \`{ expression, currencyCodeExpression, evaluation }\`, next to \`settings\` and never inside it.
+
+- Check every expression with validate_formula_expression before create_field_metadata or update_field_metadata, passing \`fieldName\` when the field exists. Its error says what is wrong: fix the expression and check again
+- Reference fields by name, with dot access for a composite part (\`amount.amountMicros\`, \`name.firstName\`) or a field of a many-to-one related record (\`company.name\`). Text is in single quotes
+- Operators: \`== != < <= > >= + - * / and or not\`, \`value in [a, b]\`, \`a || b\` to join text. Functions: \`if\`, \`coalesce\`, \`concat\`, \`lower\`, \`upper\`, \`roundTo\`, \`min\`, \`max\`, \`isDefined\`, \`isEmpty\`, \`includes\`, \`arrayLength\`, \`dateDiff\`, \`dateAdd\`, \`dateTrunc\`, \`datePart\`, \`isInRelativeDateRange\`, and \`now\` for the current date and time
+- Guard divisions, e.g. \`if(quantity > 0, total / quantity, 0)\`
+- Rollups aggregate a one-to-many relation: \`count(relation, condition?)\`, \`sum(relation.field, condition?)\`, \`avg\`, \`min\`, \`max\`, e.g. \`count(opportunities, opportunities.stage == 'CUSTOMER')\` or \`sum(opportunities.amount.amountMicros)\` on company. Aggregates combine with other operators and functions, e.g. \`if(count(people) > 0, sum(opportunities.amount.amountMicros) / count(people), 0)\`
+- The value must match the field type: a SELECT formula returns one of the field's option values, so create the options with the field; a RATING formula returns 1 to 5
+- A formula field cannot be unique, searchable or the record label
+
+### Evaluation
+
+- Leave \`evaluation\` out for QUERY_TIME, computed on every read. A formula with an aggregate must be STORED
+- QUERY_TIME values are never written, so events, webhooks, workflow triggers and other formulas do not see them. When they must, use WRITE_TIME for a formula reading only its own record, or STORED
+- WRITE_TIME and STORED formulas read null on existing records until their backfill reaches them: do not report that as broken
+
+### CURRENCY formulas
+
+The expression is the amount in micros (1 unit is 1,000,000) and \`currencyCodeExpression\` is required, e.g. \`'EUR'\` or \`amount.currencyCode\`. How the amount displays is set in \`settings\` like any currency field: the default short format shows compact amounts, so exact cents need \`{ "format": "full", "decimals": 2 }\`.
+
+### Updating and reporting
+
+- An update that leaves \`formula\` out keeps it, even when it changes \`settings\`; \`formula: null\` removes it
+- Report what you saved: the expression, its evaluation and the settings you sent. Do not promise a display, such as two decimals, that the settings do not set
+- If a create or update answers that formula fields are not enabled, tell the user they are not available on their workspace yet. Do not retry or put the formula in \`settings\`
 
 ## Best Practices
 
