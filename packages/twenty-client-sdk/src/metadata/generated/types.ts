@@ -4207,7 +4207,7 @@ export default {
         },
         "CreatePageLayoutTabInput": {
             "conditionalAvailability": [
-                353
+                355
             ],
             "layoutMode": [
                 441
@@ -11150,7 +11150,7 @@ export default {
                 579
             ],
             "conditionalAvailability": [
-                353
+                355
             ],
             "createdAt": [
                 234
@@ -15410,7 +15410,7 @@ export default {
         },
         "UpdatePageLayoutTabInput": {
             "conditionalAvailability": [
-                353
+                355
             ],
             "icon": [
                 4
@@ -15430,7 +15430,7 @@ export default {
         },
         "UpdatePageLayoutTabWithWidgetsInput": {
             "conditionalAvailability": [
-                353
+                355
             ],
             "icon": [
                 4
