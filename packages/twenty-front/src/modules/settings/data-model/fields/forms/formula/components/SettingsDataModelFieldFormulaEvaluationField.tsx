@@ -29,7 +29,7 @@ export const SettingsDataModelFieldFormulaEvaluationField = ({
     FieldMetadataFormulaEvaluation,
     string
   > = {
-    QUERY_TIME: t`Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it get slow on large objects`,
+    QUERY_TIME: t`Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects`,
     WRITE_TIME: t`Saved with the record, so automations, webhooks and other formulas read it at once`,
     STORED: isAggregating
       ? t`Aggregates related records, so it is always updated in the background`

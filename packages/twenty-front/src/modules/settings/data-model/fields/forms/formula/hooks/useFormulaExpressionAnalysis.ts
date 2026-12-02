@@ -65,7 +65,7 @@ export const useFormulaExpressionAnalysis = ({
       compilationCache.get(cacheKey) ??
       compileFormulaExpression({ expression, fields, evaluation });
 
-    // Re-inserting keeps the least recently used compilation first, to evict it
+    // Re-inserting moves this entry to the most recently used end; eviction drops the first key
     compilationCache.delete(cacheKey);
 
     if (compilationCache.size >= COMPILATION_CACHE_SIZE) {
