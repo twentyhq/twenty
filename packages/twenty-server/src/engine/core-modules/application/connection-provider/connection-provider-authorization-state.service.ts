@@ -92,10 +92,12 @@ export class ConnectionProviderAuthorizationStateService {
   }
 
   async verifyOrThrow(state: string): Promise<AppOAuthStateJwtPayload> {
-    const signedState =
-      (await this.cacheStorage.get<string>(
-        buildStateReferenceCacheKey(state),
-      )) ?? state;
+    // A signed state carries dots and a reference never does, so the custom flow needs no cache read.
+    const signedState = state.includes('.')
+      ? state
+      : ((await this.cacheStorage.get<string>(
+          buildStateReferenceCacheKey(state),
+        )) ?? state);
     const verified: AppOAuthStateJwtPayload = await this.jwtWrapperService
       .verifyJwtToken(signedState)
       .catch((error: unknown) => {
