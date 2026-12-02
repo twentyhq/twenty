@@ -8,7 +8,6 @@ import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/fla
 
 export type BuildSystemPromptArguments = {
   assistantDisplayName?: string;
-  // the thread's own instructions, placed right after the assistant identity
   instructionSections: SystemPromptSection[];
   toolCatalog: ToolIndexEntry[];
   skillCatalog: FlatSkill[];

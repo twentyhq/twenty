@@ -79,7 +79,6 @@ export type AgentToolset = {
   replacedRecordToolNames: ReadonlySet<string>;
 };
 
-// the registry tools a proposed call may run
 type RegistryReach = {
   toolContext: ToolContext;
   isToolAllowed: (toolName: string) => boolean;
@@ -275,7 +274,6 @@ export class AgentToolsetService {
     }
   }
 
-  // catalog tools are learned and run through learn_tools and execute_tool, except those sent directly
   private buildCatalogToolset({
     toolContext,
     toolCatalog,

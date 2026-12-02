@@ -99,7 +99,6 @@ type ChatExecutionResult = Pick<
   getStreamError: () => unknown;
 };
 
-// everything that sets one kind of chat thread apart, resolved once when its turn starts
 type ChatExecutionProfile = Pick<
   Parameters<AgentTurnService['start']>[0],
   'toolset' | 'toolChoice' | 'shouldStopAfterStep'
