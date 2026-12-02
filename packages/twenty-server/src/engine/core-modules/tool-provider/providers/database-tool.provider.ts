@@ -1,5 +1,6 @@
 import { type I18n } from '@lingui/core';
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 
 import {
   type EffectiveObjectPermissions,
@@ -8,6 +9,25 @@ import {
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { camelToSnakeCase, isDefined } from 'twenty-shared/utils';
 import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
+import { type AggregateOperations } from 'twenty-shared/types';
+import { Repository } from 'typeorm';
+
+import { type ObjectRecordGroupBy } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
+import { CreateManyRecordsService } from 'src/engine/core-modules/record-crud/services/create-many-records.service';
+import { CreateRecordService } from 'src/engine/core-modules/record-crud/services/create-record.service';
+import { DeleteManyRecordsService } from 'src/engine/core-modules/record-crud/services/delete-many-records.service';
+import { DeleteRecordService } from 'src/engine/core-modules/record-crud/services/delete-record.service';
+import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
+import { GroupByRecordsService } from 'src/engine/core-modules/record-crud/services/group-by-records.service';
+import { MergeManyRecordsService } from 'src/engine/core-modules/record-crud/services/merge-many-records.service';
+import { UpdateManyRecordsService } from 'src/engine/core-modules/record-crud/services/update-many-records.service';
+import { UpdateRecordService } from 'src/engine/core-modules/record-crud/services/update-record.service';
+import { UpsertManyRecordsService } from 'src/engine/core-modules/record-crud/services/upsert-many-records.service';
+import { type FindRecordsParams } from 'src/engine/core-modules/record-crud/types/find-records-params.type';
+import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provider/services/record-files-resolver.service';
+import { buildRequiredToolAuthContext } from 'src/engine/core-modules/tool-provider/utils/build-required-tool-auth-context.util';
+import { UserEntity } from 'src/engine/core-modules/user/user.entity';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
@@ -49,21 +69,224 @@ export class DatabaseToolProvider implements ToolProvider {
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly i18nService: I18nService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
+    private readonly findRecordsService: FindRecordsService,
+    private readonly groupByRecordsService: GroupByRecordsService,
+    private readonly createRecordService: CreateRecordService,
+    private readonly createManyRecordsService: CreateManyRecordsService,
+    private readonly updateRecordService: UpdateRecordService,
+    private readonly updateManyRecordsService: UpdateManyRecordsService,
+    private readonly upsertManyRecordsService: UpsertManyRecordsService,
+    private readonly deleteRecordService: DeleteRecordService,
+    private readonly deleteManyRecordsService: DeleteManyRecordsService,
+    private readonly mergeManyRecordsService: MergeManyRecordsService,
+    private readonly recordFilesResolverService: RecordFilesResolverService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>,
   ) {}
 
   async isAvailable(_context: ToolContext): Promise<boolean> {
     return true;
   }
 
-  // Unreachable: database CRUD descriptors are dispatched inline by ToolExecutorService.
-  async executeStaticTool(
-    toolName: string,
-    _args: Record<string, unknown>,
-    _context: ToolContext,
+  async execute(
+    { name, executionRef: ref }: ToolIndexEntry,
+    args: Record<string, unknown>,
+    context: ToolContext,
   ): Promise<ToolOutput> {
-    throw new Error(
-      `DatabaseToolProvider does not emit static-kind descriptors (tool: ${toolName})`,
-    );
+    if (ref.kind !== 'database_crud') {
+      throw new Error(`Expected a database CRUD ref (tool: ${name})`);
+    }
+
+    const authContext =
+      context.authContext ??
+      (await buildRequiredToolAuthContext({
+        context,
+        userRepository: this.userRepository,
+        workspaceCacheService: this.workspaceCacheService,
+      }));
+
+    switch (ref.operation) {
+      case 'find_many': {
+        const { limit, offset, orderBy, select, ...filter } = args;
+
+        return this.findRecordsService.execute({
+          objectName: ref.objectNameSingular,
+          filter,
+          orderBy: orderBy as FindRecordsParams['orderBy'],
+          limit: limit as number | undefined,
+          offset: offset as number | undefined,
+          select: select as string[],
+          shouldBuildEffectiveSelectFields: true,
+          authContext,
+        });
+      }
+
+      case 'find_one': {
+        const { select, id } = args;
+
+        return this.findRecordsService.execute({
+          objectName: ref.objectNameSingular,
+          filter: { id: { eq: id } },
+          limit: 1,
+          select: select as string[],
+          shouldBuildEffectiveSelectFields: isDefined(select),
+          authContext,
+        });
+      }
+
+      case 'create_one': {
+        const { records, notes } =
+          await this.recordFilesResolverService.resolveRecordsInput({
+            objectNameSingular: ref.objectNameSingular,
+            records: [args],
+            workspaceId: context.workspaceId,
+          });
+
+        const output = await this.createRecordService.execute({
+          objectName: ref.objectNameSingular,
+          objectRecord: records[0],
+          authContext,
+          createdBy: context.actorMetadata,
+          slimResponse: true,
+        });
+
+        return this.appendFileResolutionNotes(output, notes);
+      }
+
+      case 'create_many': {
+        const { records, notes } =
+          await this.recordFilesResolverService.resolveRecordsInput({
+            objectNameSingular: ref.objectNameSingular,
+            records: args.records as Record<string, unknown>[],
+            workspaceId: context.workspaceId,
+          });
+
+        const output = await this.createManyRecordsService.execute({
+          objectName: ref.objectNameSingular,
+          objectRecords: records,
+          authContext,
+          createdBy: context.actorMetadata,
+          slimResponse: true,
+        });
+
+        return this.appendFileResolutionNotes(output, notes);
+      }
+
+      case 'update_one': {
+        const { id, ...fields } = args;
+        const objectRecord = Object.fromEntries(
+          Object.entries(fields).filter(([, value]) => value !== undefined),
+        );
+
+        const { records, notes } =
+          await this.recordFilesResolverService.resolveRecordsInput({
+            objectNameSingular: ref.objectNameSingular,
+            records: [objectRecord],
+            workspaceId: context.workspaceId,
+          });
+
+        const output = await this.updateRecordService.execute({
+          objectName: ref.objectNameSingular,
+          objectRecordId: id as string,
+          objectRecord: records[0],
+          authContext,
+          slimResponse: true,
+        });
+
+        return this.appendFileResolutionNotes(output, notes);
+      }
+
+      case 'update_many':
+        return this.updateManyRecordsService.execute({
+          objectName: ref.objectNameSingular,
+          filter: args.filter as Record<string, unknown>,
+          data: args.data as Record<string, unknown>,
+          authContext,
+          slimResponse: true,
+        });
+
+      case 'upsert_many': {
+        const { records, notes } =
+          await this.recordFilesResolverService.resolveRecordsInput({
+            objectNameSingular: ref.objectNameSingular,
+            records: args.records as Record<string, unknown>[],
+            workspaceId: context.workspaceId,
+          });
+
+        const output = await this.upsertManyRecordsService.execute({
+          objectName: ref.objectNameSingular,
+          objectRecords: records,
+          authContext,
+          createdBy: context.actorMetadata,
+          slimResponse: true,
+        });
+
+        return this.appendFileResolutionNotes(output, notes);
+      }
+
+      case 'delete_one':
+        return this.deleteRecordService.execute({
+          objectName: ref.objectNameSingular,
+          objectRecordId: args.id as string,
+          authContext,
+          soft: true,
+        });
+
+      case 'delete_many':
+        return this.deleteManyRecordsService.execute({
+          objectName: ref.objectNameSingular,
+          filter: args.filter as Record<string, unknown>,
+          authContext,
+        });
+
+      case 'merge_many':
+        return this.mergeManyRecordsService.execute({
+          objectName: ref.objectNameSingular,
+          ids: args.ids as string[],
+          conflictPriorityIndex: args.conflictPriorityIndex as number,
+          dryRun: args.dryRun as boolean | undefined,
+          authContext,
+        });
+
+      case 'group_by': {
+        const {
+          groupBy,
+          aggregateOperation,
+          aggregateFieldName,
+          limit: groupByLimit,
+          orderBy: groupByOrderBy,
+          ...groupByFilter
+        } = args;
+
+        return this.groupByRecordsService.execute({
+          objectName: ref.objectNameSingular,
+          groupBy: groupBy as ObjectRecordGroupBy,
+          aggregateOperation: aggregateOperation as
+            | keyof typeof AggregateOperations
+            | undefined,
+          aggregateFieldName: aggregateFieldName as string | undefined,
+          limit: groupByLimit as number | undefined,
+          orderBy: groupByOrderBy as 'ASC' | 'DESC' | undefined,
+          filter: groupByFilter,
+          authContext,
+        });
+      }
+    }
+  }
+
+  private appendFileResolutionNotes(
+    output: ToolOutput,
+    notes: string[],
+  ): ToolOutput {
+    if (notes.length === 0) {
+      return output;
+    }
+
+    return {
+      ...output,
+      message: `${output.message} ${notes.join(' ')}`,
+    };
   }
 
   async generateDescriptors(

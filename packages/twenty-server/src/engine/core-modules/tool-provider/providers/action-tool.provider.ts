@@ -264,8 +264,8 @@ export class ActionToolProvider implements ToolProvider {
     return descriptors;
   }
 
-  async executeStaticTool(
-    toolName: string,
+  async execute(
+    { name: toolName }: ToolIndexEntry,
     args: Record<string, unknown>,
     context: ToolContext,
   ): Promise<ToolOutput> {

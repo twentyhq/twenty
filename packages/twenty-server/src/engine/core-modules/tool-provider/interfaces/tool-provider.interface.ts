@@ -16,14 +16,8 @@ export interface ToolProvider {
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]>;
 
-  // Execute a tool whose descriptor has `executionRef.kind === 'static'` and
-  // `descriptor.category === this.category`. Providers own the execution of
-  // the tools they emit.
-  //
-  // Providers that never emit 'static' descriptors (database CRUD, logic
-  // functions) should throw — the call is unreachable by construction.
-  executeStaticTool(
-    toolName: string,
+  execute(
+    descriptor: ToolIndexEntry,
     args: Record<string, unknown>,
     context: ToolContext,
   ): Promise<ToolOutput>;

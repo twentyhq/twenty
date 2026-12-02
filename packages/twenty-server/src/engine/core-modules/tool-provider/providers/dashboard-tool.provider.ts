@@ -54,8 +54,8 @@ export class DashboardToolProvider implements ToolProvider {
     });
   }
 
-  async executeStaticTool(
-    toolName: string,
+  async execute(
+    { name: toolName }: ToolIndexEntry,
     args: Record<string, unknown>,
     context: ToolContext,
   ): Promise<ToolOutput> {

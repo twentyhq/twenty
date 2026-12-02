@@ -14,7 +14,6 @@ import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-pro
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
-import { type ToolExecutionRef } from 'src/engine/core-modules/tool-provider/types/tool-execution-ref.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { buildMcpToolTargets } from 'src/engine/core-modules/tool-provider/utils/build-mcp-tool-targets.util';
 import { fromMcpToolTargetToToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/from-mcp-tool-target-to-tool-index-entry.util';
@@ -70,28 +69,15 @@ export class McpToolProvider implements ToolProvider {
     });
   }
 
-  // Unreachable: MCP descriptors carry an mcp_server_tool ref, dispatched to executeMcpServerTool.
-  async executeStaticTool(
-    toolName: string,
-    _args: Record<string, unknown>,
-    _context: ToolContext,
+  async execute(
+    { name: toolName, executionRef }: ToolIndexEntry,
+    toolArguments: Record<string, unknown>,
+    context: ToolContext,
   ): Promise<ToolOutput> {
-    throw new Error(
-      `McpToolProvider does not emit static-kind descriptors (tool: ${toolName})`,
-    );
-  }
+    if (executionRef.kind !== 'mcp_server_tool') {
+      throw new Error(`Expected an MCP server tool ref (tool: ${toolName})`);
+    }
 
-  async executeMcpServerTool({
-    toolName,
-    executionRef,
-    toolArguments,
-    context,
-  }: {
-    toolName: string;
-    executionRef: Extract<ToolExecutionRef, { kind: 'mcp_server_tool' }>;
-    toolArguments: Record<string, unknown>;
-    context: ToolContext;
-  }): Promise<ToolOutput> {
     const mcpServer = (await this.findReachableMcpServers(context)).find(
       ({ id }) => id === executionRef.mcpServerId,
     );

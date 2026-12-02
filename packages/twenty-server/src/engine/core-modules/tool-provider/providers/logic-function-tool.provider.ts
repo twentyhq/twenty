@@ -6,6 +6,7 @@ import {
   DEFAULT_TOOL_INPUT_SCHEMA,
 } from 'twenty-shared/logic-function';
 
+import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
@@ -25,21 +26,43 @@ export class LogicFunctionToolProvider implements ToolProvider {
 
   constructor(
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
   ) {}
 
   async isAvailable(_context: ToolContext): Promise<boolean> {
     return true;
   }
 
-  // Unreachable: logic function descriptors are dispatched inline by ToolExecutorService.
-  async executeStaticTool(
-    toolName: string,
-    _args: Record<string, unknown>,
-    _context: ToolContext,
+  async execute(
+    { name, executionRef }: ToolIndexEntry,
+    args: Record<string, unknown>,
+    context: ToolContext,
   ): Promise<ToolOutput> {
-    throw new Error(
-      `LogicFunctionToolProvider does not emit static-kind descriptors (tool: ${toolName})`,
-    );
+    if (executionRef.kind !== 'logic_function') {
+      throw new Error(`Expected a logic function ref (tool: ${name})`);
+    }
+
+    const result = await this.logicFunctionExecutorService.execute({
+      logicFunctionId: executionRef.logicFunctionId,
+      workspaceId: context.workspaceId,
+      payload: args,
+      userId: context.userId,
+      userWorkspaceId: context.userWorkspaceId,
+    });
+
+    if (result.error) {
+      return {
+        success: false,
+        message: 'Logic function execution failed',
+        error: result.error.errorMessage,
+      };
+    }
+
+    return {
+      success: true,
+      message: 'Logic function executed successfully',
+      result: result.data ?? undefined,
+    };
   }
 
   async generateDescriptors(
