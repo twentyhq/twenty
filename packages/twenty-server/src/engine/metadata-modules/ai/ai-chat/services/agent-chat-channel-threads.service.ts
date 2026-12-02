@@ -223,14 +223,10 @@ export class AgentChatChannelThreadsService {
     const workspaceMemberId = isUserAuthContext(authContext)
       ? authContext.workspaceMemberId
       : null;
-    const {
-      table,
-      inboxObjectNamesByLegacyName: { agentChatThread: threadObjectName },
-    } = await this.storageService.getContext(workspaceId);
+    const { table } = this.storageService.getContext(workspaceId);
 
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      const repository =
-        this.workspaceOrmManager.getRepository(threadObjectName);
+      const repository = this.workspaceOrmManager.getRepository('inboxThread');
       const readableThreadQueryBuilder = await repository
         .createQueryBuilder('readableThread')
         .select('"readableThread"."id"', 'id')
