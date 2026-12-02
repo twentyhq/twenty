@@ -3,8 +3,8 @@ import { createStore } from 'jotai';
 import { currentCustomizableRecordPageLayoutSelector } from '@/layout-customization/states/currentCustomizableRecordPageLayoutSelector';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPageLayoutPathnameState';
-import { currentPageLayoutIdsSelector } from '@/page-layout/states/selectors/currentPageLayoutIdsSelector';
+import { currentWorkspacePathnameState } from '@/app/routing/states/currentWorkspacePathnameState';
+import { currentPageLayoutIdsSelector } from '@/app/routing/states/currentPageLayoutIdsSelector';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 
 describe('currentPageLayoutIdsSelector', () => {
@@ -52,7 +52,7 @@ describe('currentPageLayoutIdsSelector', () => {
     'resolves both pane positions for %s',
     (pathname, first, second) => {
       const store = createRecordPageStore();
-      store.set(currentPageLayoutPathnameState.atom, pathname);
+      store.set(currentWorkspacePathnameState.atom, pathname);
 
       expect(store.get(currentPageLayoutIdsSelector.atom)).toEqual({
         first,
@@ -74,7 +74,7 @@ describe('currentPageLayoutIdsSelector', () => {
         __typename: 'Dashboard',
         pageLayoutId: 'sales-layout',
       });
-      store.set(currentPageLayoutPathnameState.atom, pathname);
+      store.set(currentWorkspacePathnameState.atom, pathname);
 
       expect(
         store.get(currentCustomizableRecordPageLayoutSelector.atom)?.id ?? null,
@@ -85,7 +85,7 @@ describe('currentPageLayoutIdsSelector', () => {
   it('resolves a dashboard by record as soon as its data arrives', () => {
     const store = createRecordPageStore();
     store.set(
-      currentPageLayoutPathnameState.atom,
+      currentWorkspacePathnameState.atom,
       '/object/company/a/split/object/dashboard/sales',
     );
 

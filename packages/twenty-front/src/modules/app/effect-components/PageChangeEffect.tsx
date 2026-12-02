@@ -1,6 +1,6 @@
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
 import { useReconcileSidePanelOnPageChange } from '@/app/hooks/useReconcileSidePanelOnPageChange';
-import { updatePageLayoutsForPathname } from '@/page-layout/utils/updatePageLayoutsForPathname';
+import { updatePageLayoutsForPathname } from '@/app/routing/utils/updatePageLayoutsForPathname';
 import { useCloseAnyOpenDropdown } from '@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';

@@ -7,7 +7,7 @@ import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { dashboardPageLayoutIdFamilySelector } from '@/page-layout/states/selectors/dashboardPageLayoutIdFamilySelector';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPageLayoutPathnameState';
+import { currentWorkspacePathnameState } from '@/app/routing/states/currentWorkspacePathnameState';
 import { recordPageLayoutByObjectMetadataIdFamilySelector } from '@/page-layout/states/selectors/recordPageLayoutByObjectMetadataIdFamilySelector';
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
 
@@ -18,7 +18,7 @@ export const currentPageLayoutIdsSelector = createAtomSelector<
 >({
   key: 'currentPageLayoutIdsSelector',
   get: ({ get }) => {
-    const pathname = get(currentPageLayoutPathnameState);
+    const pathname = get(currentWorkspacePathnameState);
     const pages = matchRecordPages(pathname);
 
     if (!isDefined(pages)) {

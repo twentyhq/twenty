@@ -5,8 +5,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { PageLayoutIdContext } from '@/page-layout/contexts/PageLayoutIdContext';
-import { usePageLayoutIdForCommands } from '@/page-layout/hooks/usePageLayoutIdForCommands';
-import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPageLayoutPathnameState';
+import { usePageLayoutIdForCommands } from '@/command-menu-item/hooks/usePageLayoutIdForCommands';
+import { currentWorkspacePathnameState } from '@/app/routing/states/currentWorkspacePathnameState';
 
 describe('usePageLayoutIdForCommands', () => {
   it.each([
@@ -18,7 +18,7 @@ describe('usePageLayoutIdForCommands', () => {
   ] as const)('resolves commands %s', (_, pane, explicitLayoutId, expected) => {
     const store = createStore();
     store.set(
-      currentPageLayoutPathnameState.atom,
+      currentWorkspacePathnameState.atom,
       '/object/dashboard/sales/split/object/dashboard/support',
     );
     store.set(recordStoreFamilyState.atomFamily('sales'), {

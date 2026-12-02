@@ -1,5 +1,5 @@
-import { updatePageLayoutsForPathname } from '@/page-layout/utils/updatePageLayoutsForPathname';
-import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPageLayoutPathnameState';
+import { updatePageLayoutsForPathname } from '@/app/routing/utils/updatePageLayoutsForPathname';
+import { currentWorkspacePathnameState } from '@/app/routing/states/currentWorkspacePathnameState';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
@@ -46,13 +46,13 @@ describe('updatePageLayoutsForPathname', () => {
       defaultTabToFocusOnMobileAndSidePanelId: 'tab-2',
     });
 
-    store.set(currentPageLayoutPathnameState.atom, `/page/${PAGE_LAYOUT_ID}`);
+    store.set(currentWorkspacePathnameState.atom, `/page/${PAGE_LAYOUT_ID}`);
     store.set(dashboardPageLayoutIdsInEditModeState.atom, [PAGE_LAYOUT_ID]);
     store.set(isLayoutCustomizationModeEnabledState.atom, false);
 
     updatePageLayoutsForPathname({ store, pathname: '/home' });
 
-    expect(store.get(currentPageLayoutPathnameState.atom)).toBe('/home');
+    expect(store.get(currentWorkspacePathnameState.atom)).toBe('/home');
     expect(store.get(draftState)).toEqual(
       toDraftPageLayout(persistedPageLayout),
     );
@@ -62,13 +62,13 @@ describe('updatePageLayoutsForPathname', () => {
   it('should not reset page layout edit state when layout customization is active', () => {
     const store = createStore();
 
-    store.set(currentPageLayoutPathnameState.atom, `/page/${PAGE_LAYOUT_ID}`);
+    store.set(currentWorkspacePathnameState.atom, `/page/${PAGE_LAYOUT_ID}`);
     store.set(dashboardPageLayoutIdsInEditModeState.atom, [PAGE_LAYOUT_ID]);
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
 
     updatePageLayoutsForPathname({ store, pathname: '/home' });
 
-    expect(store.get(currentPageLayoutPathnameState.atom)).toBe('/home');
+    expect(store.get(currentWorkspacePathnameState.atom)).toBe('/home');
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
       PAGE_LAYOUT_ID,
     ]);
@@ -89,7 +89,7 @@ describe('updatePageLayoutsForPathname', () => {
     }
 
     store.set(
-      currentPageLayoutPathnameState.atom,
+      currentWorkspacePathnameState.atom,
       '/object/dashboard/sales/split/object/dashboard/support',
     );
     store.set(dashboardPageLayoutIdsInEditModeState.atom, [

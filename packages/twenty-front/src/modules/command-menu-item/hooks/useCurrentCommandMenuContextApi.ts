@@ -17,7 +17,7 @@ import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPe
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/record-filter/states/hasAnySoftDeleteFilterOnView';
 import { getRecordIndexIdForWorkspaceSurface } from '@/object-record/record-index/utils/getRecordIndexIdForWorkspaceSurface';
-import { usePageLayoutIdForCommands } from '@/page-layout/hooks/usePageLayoutIdForCommands';
+import { usePageLayoutIdForCommands } from '@/command-menu-item/hooks/usePageLayoutIdForCommands';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { getWorkspaceFeatureFlagsMap } from '@/workspace/utils/getWorkspaceFeatureFlagsMap';
 import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
@@ -107,7 +107,7 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
 
   const recordIndexId = getRecordIndexIdForWorkspaceSurface({
     objectNamePlural: objectMetadataItem?.namePlural ?? '',
-    viewId: contextStoreCurrentViewId ?? '',
+    viewId: contextStoreCurrentViewId,
     workspaceSurface,
     contextStoreInstanceId,
   });

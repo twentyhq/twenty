@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
+import { type DashboardRecord } from '@/dashboards/types/DashboardRecord';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
 
@@ -11,10 +12,11 @@ export const dashboardPageLayoutIdFamilySelector = createAtomFamilySelector<
   get:
     (recordId) =>
     ({ get }) => {
-      const pageLayoutId: unknown = get(
+      const dashboard: DashboardRecord | null | undefined = get(
         recordStoreFamilyState,
         recordId,
-      )?.pageLayoutId;
+      );
+      const pageLayoutId = dashboard?.pageLayoutId;
 
       return isNonEmptyString(pageLayoutId) ? pageLayoutId : null;
     },

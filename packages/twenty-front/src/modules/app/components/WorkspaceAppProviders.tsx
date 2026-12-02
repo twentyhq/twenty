@@ -10,7 +10,7 @@ import { CORE_RECORD_REFERENCE_FIELDS } from '@/app/constants/CoreRecordReferenc
 import { GotoHotkeysEffectsProvider } from '@/app/effect-components/GotoHotkeysEffectsProvider';
 import { InitializeQueryParamStateEffect } from '@/app/effect-components/InitializeQueryParamStateEffect';
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
-import { SidePanelDashboardEditCleanupEffect } from '@/page-layout/components/SidePanelDashboardEditCleanupEffect';
+import { SidePanelDashboardEditCleanupEffect } from '@/app/effect-components/SidePanelDashboardEditCleanupEffect';
 import { ApplicationsLoadEffect } from '@/applications/components/ApplicationsLoadEffect';
 import { MyConnectedAccountsLoadEffect } from '@/accounts/components/MyConnectedAccountsLoadEffect';
 import { AuthProvider } from '@/auth/components/AuthProvider';

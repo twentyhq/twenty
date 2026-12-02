@@ -49,7 +49,7 @@ jest.mock('@/command-menu-item/states/commandMenuItemsSelector', () => ({
 jest.mock('@/command-menu-item/edit/states/commandMenuItemsDraftState', () => ({
   commandMenuItemsDraftState: {},
 }));
-jest.mock('@/page-layout/hooks/usePageLayoutIdForCommands', () => ({
+jest.mock('@/command-menu-item/hooks/usePageLayoutIdForCommands', () => ({
   usePageLayoutIdForCommands: () => null,
 }));
 

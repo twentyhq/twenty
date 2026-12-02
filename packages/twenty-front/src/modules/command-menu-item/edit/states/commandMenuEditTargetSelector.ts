@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { getSplitViewPaneContextStoreInstanceId } from '@/object-record/record-split-view/utils/getSplitViewPaneContextStoreInstanceId';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { currentPageLayoutIdsSelector } from '@/page-layout/states/selectors/currentPageLayoutIdsSelector';
+import { currentPageLayoutIdsSelector } from '@/app/routing/states/currentPageLayoutIdsSelector';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
 

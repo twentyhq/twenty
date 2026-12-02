@@ -1,5 +1,5 @@
 import { pageLayoutsWithRelationsSelector } from '@/page-layout/states/pageLayoutsWithRelationsSelector';
-import { currentPageLayoutIdsSelector } from '@/page-layout/states/selectors/currentPageLayoutIdsSelector';
+import { currentPageLayoutIdsSelector } from '@/app/routing/states/currentPageLayoutIdsSelector';
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 

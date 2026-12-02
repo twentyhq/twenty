@@ -3,7 +3,7 @@ import { useContext } from 'react';
 
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { PageLayoutIdContext } from '@/page-layout/contexts/PageLayoutIdContext';
-import { currentPageLayoutIdsSelector } from '@/page-layout/states/selectors/currentPageLayoutIdsSelector';
+import { currentPageLayoutIdsSelector } from '@/app/routing/states/currentPageLayoutIdsSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const usePageLayoutIdForCommands = () => {

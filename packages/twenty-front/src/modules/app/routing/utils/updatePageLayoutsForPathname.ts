@@ -1,9 +1,9 @@
 import { type getDefaultStore } from 'jotai';
 
-import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPageLayoutPathnameState';
+import { currentWorkspacePathnameState } from '@/app/routing/states/currentWorkspacePathnameState';
 import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
-import { currentPageLayoutIdsSelector } from '@/page-layout/states/selectors/currentPageLayoutIdsSelector';
-import { resetDepartedPageLayouts } from '@/page-layout/utils/resetDepartedPageLayouts';
+import { currentPageLayoutIdsSelector } from '@/app/routing/states/currentPageLayoutIdsSelector';
+import { resetDepartedPageLayouts } from '@/app/routing/utils/resetDepartedPageLayouts';
 
 export const updatePageLayoutsForPathname = ({
   store,
@@ -12,12 +12,12 @@ export const updatePageLayoutsForPathname = ({
   store: ReturnType<typeof getDefaultStore>;
   pathname: string;
 }) => {
-  if (store.get(currentPageLayoutPathnameState.atom) === pathname) {
+  if (store.get(currentWorkspacePathnameState.atom) === pathname) {
     return;
   }
 
   const previousLayoutIds = store.get(currentPageLayoutIdsSelector.atom);
-  store.set(currentPageLayoutPathnameState.atom, pathname);
+  store.set(currentWorkspacePathnameState.atom, pathname);
 
   resetDepartedPageLayouts({
     store,

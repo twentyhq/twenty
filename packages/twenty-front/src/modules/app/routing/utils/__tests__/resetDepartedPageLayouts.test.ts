@@ -1,12 +1,12 @@
-import { act, render } from '@testing-library/react';
-import { createStore, Provider } from 'jotai';
+import { createStore } from 'jotai';
 import { SidePanelPages } from 'twenty-shared/types';
 import { IconDotsVertical } from 'twenty-ui/icon';
 
-import { updatePageLayoutsForPathname } from '@/page-layout/utils/updatePageLayoutsForPathname';
+import { updatePageLayoutsForPathname } from '@/app/routing/utils/updatePageLayoutsForPathname';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { SidePanelDashboardEditCleanupEffect } from '@/page-layout/components/SidePanelDashboardEditCleanupEffect';
-import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPageLayoutPathnameState';
+import { resetDepartedPageLayouts } from '@/app/routing/utils/resetDepartedPageLayouts';
+import { sidePanelDashboardPageLayoutIdSelector } from '@/side-panel/routing/states/sidePanelDashboardPageLayoutIdSelector';
+import { currentWorkspacePathnameState } from '@/app/routing/states/currentWorkspacePathnameState';
 import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -14,9 +14,9 @@ import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavi
 const LAYOUT_ID = 'sales-layout';
 const PANEL_ID = 'sales-panel';
 
-const renderOpenDashboardPanel = (mainPathname: string) => {
+const openDashboardPanel = (mainPathname: string) => {
   const store = createStore();
-  store.set(currentPageLayoutPathnameState.atom, mainPathname);
+  store.set(currentWorkspacePathnameState.atom, mainPathname);
   store.set(recordStoreFamilyState.atomFamily('sales'), {
     __typename: 'Dashboard',
     id: 'sales',
@@ -40,45 +40,43 @@ const renderOpenDashboardPanel = (mainPathname: string) => {
   ]);
   store.set(dashboardPageLayoutIdsInEditModeState.atom, [LAYOUT_ID]);
 
-  render(
-    <Provider store={store}>
-      <SidePanelDashboardEditCleanupEffect />
-    </Provider>,
-  );
-
   return store;
 };
 
-describe('SidePanelDashboardEditCleanupEffect', () => {
+describe('resetDepartedPageLayouts', () => {
   it('keeps a dashboard edit across main navigation and clears it when the panel closes', () => {
-    const store = renderOpenDashboardPanel('/objects/companies');
+    const store = openDashboardPanel('/objects/companies');
 
-    act(() =>
-      updatePageLayoutsForPathname({ store, pathname: '/objects/people' }),
-    );
+    updatePageLayoutsForPathname({ store, pathname: '/objects/people' });
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
       LAYOUT_ID,
     ]);
 
-    act(() => store.set(isSidePanelOpenedState.atom, false));
+    const previousLayoutId = store.get(
+      sidePanelDashboardPageLayoutIdSelector.atom,
+    );
+    store.set(isSidePanelOpenedState.atom, false);
+    resetDepartedPageLayouts({ store, previousLayoutIds: [previousLayoutId] });
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([]);
   });
 
   it('preserves the shared dashboard edit while a main pane still contains it', () => {
-    const store = renderOpenDashboardPanel(
+    const store = openDashboardPanel(
       '/objects/people/split/object/dashboard/sales',
     );
 
-    act(() =>
-      store.set(sidePanelNavigationStackState.atom, [
-        {
-          page: SidePanelPages.CommandMenuDisplay,
-          pageTitle: 'Actions',
-          pageIcon: IconDotsVertical,
-          pageId: 'actions-panel',
-        },
-      ]),
+    const previousLayoutId = store.get(
+      sidePanelDashboardPageLayoutIdSelector.atom,
     );
+    store.set(sidePanelNavigationStackState.atom, [
+      {
+        page: SidePanelPages.CommandMenuDisplay,
+        pageTitle: 'Actions',
+        pageIcon: IconDotsVertical,
+        pageId: 'actions-panel',
+      },
+    ]);
+    resetDepartedPageLayouts({ store, previousLayoutIds: [previousLayoutId] });
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
       LAYOUT_ID,
     ]);

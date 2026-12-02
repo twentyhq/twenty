@@ -70,7 +70,7 @@ describe('useEnterLayoutCustomizationMode', () => {
     expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(true);
   });
 
-  it('blocks customization when a dashboard is being edited outside the current page', () => {
+  it('blocks customization when any dashboard is in edit mode', () => {
     mockUseHasPermissionFlag.mockReturnValue(true);
     const store = createStore();
     store.set(dashboardPageLayoutIdsInEditModeState.atom, ['dashboard-layout']);

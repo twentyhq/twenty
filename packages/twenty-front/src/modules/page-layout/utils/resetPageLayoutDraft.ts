@@ -1,6 +1,3 @@
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
-import { currentPageLayoutIdsSelector } from '@/page-layout/states/selectors/currentPageLayoutIdsSelector';
-import { sidePanelDashboardPageLayoutIdSelector } from '@/page-layout/states/selectors/sidePanelDashboardPageLayoutIdSelector';
 import { type getDefaultStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -20,7 +17,7 @@ import { convertPageLayoutToTabLayouts } from '@/page-layout/utils/convertPageLa
 import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 
-const resetDepartedPageLayout = ({
+export const resetPageLayoutDraft = ({
   store,
   pageLayoutId,
 }: {
@@ -68,29 +65,4 @@ const resetDepartedPageLayout = ({
     {},
   );
   store.set(pageLayoutEditingWidgetIdComponentState.atomFamily(instance), null);
-};
-
-export const resetDepartedPageLayouts = ({
-  store,
-  previousLayoutIds,
-}: {
-  store: ReturnType<typeof getDefaultStore>;
-  previousLayoutIds: (string | null)[];
-}) => {
-  if (store.get(isLayoutCustomizationModeEnabledState.atom)) {
-    return;
-  }
-
-  const { first, second } = store.get(currentPageLayoutIdsSelector.atom);
-  const retainedLayoutIds = new Set([
-    first,
-    second,
-    store.get(sidePanelDashboardPageLayoutIdSelector.atom),
-  ]);
-
-  for (const pageLayoutId of new Set(previousLayoutIds)) {
-    if (isDefined(pageLayoutId) && !retainedLayoutIds.has(pageLayoutId)) {
-      resetDepartedPageLayout({ store, pageLayoutId });
-    }
-  }
 };

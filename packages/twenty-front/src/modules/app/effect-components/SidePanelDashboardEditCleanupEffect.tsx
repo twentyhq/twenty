@@ -1,8 +1,8 @@
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 
-import { sidePanelDashboardPageLayoutIdSelector } from '@/page-layout/states/selectors/sidePanelDashboardPageLayoutIdSelector';
-import { resetDepartedPageLayouts } from '@/page-layout/utils/resetDepartedPageLayouts';
+import { sidePanelDashboardPageLayoutIdSelector } from '@/side-panel/routing/states/sidePanelDashboardPageLayoutIdSelector';
+import { resetDepartedPageLayouts } from '@/app/routing/utils/resetDepartedPageLayouts';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const SidePanelDashboardEditCleanupEffect = () => {
