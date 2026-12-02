@@ -59,10 +59,6 @@ import {
   type InsertRowValue,
 } from 'src/engine/twenty-orm/sql/utils/build-insert-statement.util';
 import { type ComputedTableSourcePermissions } from 'src/engine/twenty-orm/sql/utils/build-computed-table-source.util';
-import {
-  buildStoredComputedColumnsUpdateStatement,
-  STORED_COMPUTED_COLUMNS_RECORD_IDS_PARAMETER,
-} from 'src/engine/twenty-orm/sql/utils/build-stored-computed-columns-update-statement.util';
 import { type MutationKind } from 'src/engine/twenty-orm/sql/utils/build-mutation-statement.util';
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import {
@@ -96,6 +92,10 @@ import {
   mergeReturnedUpdateTimestamps,
 } from 'src/engine/twenty-orm/repository/utils/update-event-records.util';
 import { canUpdateRecordsInOneStatement } from 'src/engine/twenty-orm/repository/utils/can-update-records-in-one-statement.util';
+import {
+  mergeWrittenComputedColumnValues,
+  writeComputedColumnPasses,
+} from 'src/engine/twenty-orm/repository/utils/write-computed-column-passes.util';
 import { type MutationUpdateValues } from 'src/engine/twenty-orm/query-builder/workspace-mutation-query-builder';
 import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { compileTwentyOrmStatement } from 'src/engine/twenty-orm/utils/compile-twenty-orm-statement.util';
@@ -1705,7 +1705,6 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     ];
   }
 
-  // RETURNING ran before the formulas were computed; a record their passes left out kept the value it read
   private mergeWriteTimeComputedValues({
     records,
     writeTimeComputedRecords,
@@ -1715,27 +1714,13 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     writeTimeComputedRecords: ObjectRecord[];
     columnNames: string[];
   }): ObjectRecord[] {
-    if (writeTimeComputedRecords.length === 0) {
-      return records;
-    }
-
-    const returnedColumnNames = new Set(['id', ...columnNames]);
-    const computedRecordById = new Map(
-      this.formatResult<ObjectRecord[]>(
-        writeTimeComputedRecords.map((writeTimeComputedRecord) =>
-          Object.fromEntries(
-            Object.entries(writeTimeComputedRecord).filter(([columnName]) =>
-              returnedColumnNames.has(columnName),
-            ),
-          ),
-        ),
-      ).map((computedRecord) => [computedRecord.id, computedRecord]),
-    );
-
-    return records.map((record) => ({
-      ...record,
-      ...computedRecordById.get(record.id),
-    }));
+    return mergeWrittenComputedColumnValues({
+      records,
+      writtenComputedRecords: writeTimeComputedRecords,
+      columnNames,
+      formatRecords: (rawRecords) =>
+        this.formatResult<ObjectRecord[]>(rawRecords),
+    });
   }
 
   private async writeWriteTimeComputedColumns(
@@ -1758,38 +1743,15 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     recordIds: string[];
     shouldMaintainUpdatedAt: boolean;
   }): Promise<ObjectRecord[]> {
-    const { tableShape, tableShapeByObjectMetadataId } = this.options;
-    const writtenRecordById = new Map<string, ObjectRecord>();
-
-    if (recordIds.length === 0) {
-      return [];
-    }
-
-    for (const storedComputedColumnPass of computedColumnPasses) {
-      const sql = buildStoredComputedColumnsUpdateStatement({
-        tableShape,
-        storedComputedColumnPass,
-        getTableShape: tableShapeByObjectMetadataId,
-        shouldMaintainUpdatedAt,
-      });
-
-      if (!isDefined(sql)) {
-        continue;
-      }
-
-      const writtenRecords = await this.executeRaw<ObjectRecord>(sql, {
-        [STORED_COMPUTED_COLUMNS_RECORD_IDS_PARAMETER]: recordIds,
-      });
-
-      for (const writtenRecord of writtenRecords) {
-        writtenRecordById.set(writtenRecord.id, {
-          ...writtenRecordById.get(writtenRecord.id),
-          ...writtenRecord,
-        });
-      }
-    }
-
-    return [...writtenRecordById.values()];
+    return writeComputedColumnPasses({
+      tableShape: this.options.tableShape,
+      getTableShape: this.options.tableShapeByObjectMetadataId,
+      computedColumnPasses,
+      recordIds,
+      shouldMaintainUpdatedAt,
+      executeRaw: (sql, parameters) =>
+        this.executeRaw<ObjectRecord>(sql, parameters),
+    });
   }
 
   // For the background job: one statement per pass, written and announced only for the records whose value changes
