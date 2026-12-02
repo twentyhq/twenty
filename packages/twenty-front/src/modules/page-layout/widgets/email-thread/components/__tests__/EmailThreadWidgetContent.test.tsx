@@ -10,9 +10,22 @@ import { type EmailThreadMessageWithSender } from '@/activities/emails/types/Ema
 import { type WidgetCommandMenuItem } from '@/command-menu-item/types/WidgetCommandMenuItem';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { EmailThreadWidgetContent } from '@/page-layout/widgets/email-thread/components/EmailThreadWidgetContent';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
 const THREAD_ID = 'thread-1';
-const MEMBER_ID = 'member-1';
+
+const LAST_MESSAGE: EmailThreadMessageWithSender = {
+  __typename: 'EmailThreadMessage',
+  id: 'message-1',
+  text: 'Hello',
+  receivedAt: null,
+  subject: 'Hello',
+  headerMessageId: '<message-1@mail>',
+  messageThreadId: THREAD_ID,
+  messageParticipants: [],
+  messageThread: { id: THREAD_ID },
+  isDraft: false,
+};
 
 jest.mock('@apollo/client/react', () => ({
   ...jest.requireActual('@apollo/client/react'),
@@ -106,13 +119,13 @@ jest.mock('@/activities/components/CustomResolverFetchMoreLoader', () => ({
 const renderContent = ({ withSavedDraft = false } = {}) => {
   const store = createStore();
 
-  store.set(currentWorkspaceMemberState.atom, {
-    id: MEMBER_ID,
-  } as never);
+  store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
 
   if (withSavedDraft) {
     store.set(
-      emailComposerDraftFamilyState.atomFamily(`${MEMBER_ID}:${THREAD_ID}`),
+      emailComposerDraftFamilyState.atomFamily(
+        `${mockedWorkspaceMemberData.id}:${THREAD_ID}`,
+      ),
       {
         recipientsByFieldId: { to: [], cc: [], bcc: [] },
         subject: 'Re: Hello',
@@ -129,7 +142,7 @@ const renderContent = ({ withSavedDraft = false } = {}) => {
       <I18nProvider i18n={i18n}>
         <EmailThreadWidgetContent
           messages={[]}
-          lastMessage={{ id: 'message-1' } as EmailThreadMessageWithSender}
+          lastMessage={LAST_MESSAGE}
           loading={false}
           onFetchMoreMessages={jest.fn()}
           messageChannelId={null}
