@@ -73,6 +73,14 @@ export class FlatViewFilterGroupValidatorService {
     }
   }
 
+  private getParentOnAnotherViewValidationError(): FlatEntityValidationError<ViewFilterGroupExceptionCode> {
+    return {
+      code: ViewFilterGroupExceptionCode.INVALID_VIEW_FILTER_GROUP_DATA,
+      message: t`Parent view filter group must belong to the same view`,
+      userFriendlyMessage: msg`Parent view filter group must belong to the same view`,
+    };
+  }
+
   validateFlatViewFilterGroupCreation({
     flatEntityToValidate: flatViewFilterGroupToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -148,15 +156,22 @@ export class FlatViewFilterGroupValidatorService {
         flatEntityMaps: remainingFlatEntityMapsToValidate,
       });
 
-      if (
-        !isDefined(referencedParentInOptimistic) &&
-        !isDefined(referencedParentInRemaining)
-      ) {
+      const referencedParentViewFilterGroup =
+        referencedParentInOptimistic ?? referencedParentInRemaining;
+
+      if (!isDefined(referencedParentViewFilterGroup)) {
         validationResult.errors.push({
           code: ViewFilterGroupExceptionCode.VIEW_FILTER_GROUP_NOT_FOUND,
           message: t`Parent view filter group not found`,
           userFriendlyMessage: msg`Parent view filter group not found`,
         });
+      } else if (
+        referencedParentViewFilterGroup.viewUniversalIdentifier !==
+        flatViewFilterGroupToValidate.viewUniversalIdentifier
+      ) {
+        validationResult.errors.push(
+          this.getParentOnAnotherViewValidationError(),
+        );
       }
     }
 
@@ -264,6 +279,14 @@ export class FlatViewFilterGroupValidatorService {
         message: t`Parent view filter group not found`,
         userFriendlyMessage: msg`Parent view filter group not found`,
       });
+    } else if (
+      referencedParentViewFilterGroup.viewUniversalIdentifier !==
+      (flatEntityUpdate.viewUniversalIdentifier ??
+        existingViewFilterGroup.viewUniversalIdentifier)
+    ) {
+      validationResult.errors.push(
+        this.getParentOnAnotherViewValidationError(),
+      );
     }
 
     return validationResult;
