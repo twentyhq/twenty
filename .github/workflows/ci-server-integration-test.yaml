@@ -182,11 +182,11 @@ jobs:
           key: v1-logic-function-yarn-${{ hashFiles('packages/twenty-server/src/engine/core-modules/**/*-dependencies/yarn.lock', 'packages/twenty-server/src/engine/core-modules/application/application-package/constants/yarn-engine/**') }}
           restore-keys: v1-logic-function-yarn-
           path: .cache/logic-function-yarn
-      # The local driver installs dependency layers with the bundled yarn. Filling its
-      # cache here keeps the download out of the tests, where a stalled one fails them.
+      # Tests install dependency layers from this cache: a stalled registry download fails them.
       - name: Fill logic function yarn cache
         id: fill-logic-function-yarn-cache
         continue-on-error: true
+        timeout-minutes: 5
         run: |
           export YARN_GLOBAL_FOLDER="$GITHUB_WORKSPACE/.cache/logic-function-yarn"
           echo "YARN_GLOBAL_FOLDER=$YARN_GLOBAL_FOLDER" >> "$GITHUB_ENV"
