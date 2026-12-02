@@ -7,7 +7,7 @@ import { useDisplaySidePanelFooter } from '@/object-record/record-show/hooks/use
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { PageLayoutRenderer } from '@/page-layout/components/PageLayoutRenderer';
 import { usePageLayoutIdForRecord } from '@/page-layout/hooks/usePageLayoutIdForRecord';
-import { PageLayoutIdContext } from '@/page-layout/states/currentPageLayoutIdState';
+import { PageLayoutIdContext } from '@/page-layout/contexts/PageLayoutIdContext';
 import { LayoutRenderingProvider } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { type TargetRecordIdentifier } from '@/ui/layout/contexts/TargetRecordIdentifier';
 import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';

@@ -11,7 +11,7 @@ import { getIsFirstTabPinned } from '@/page-layout/utils/getIsFirstTabPinned';
 import { getIsSingleWidgetTab } from '@/page-layout/utils/getIsSingleWidgetTab';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { sortTabsByPosition } from '@/page-layout/utils/sortTabsByPosition';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
 import { RegularTabSettingsContent } from '@/side-panel/pages/page-layout/components/RegularTabSettingsContent';
 import { SingleWidgetTabSettingsContent } from '@/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
@@ -35,7 +35,7 @@ export const SidePanelPageLayoutTabSettingsContent = ({
   tabListInstanceId: targetTabListInstanceId,
   recordId,
 }: SidePanelPageLayoutTabSettingsContentProps) => {
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { closeSidePanelMenu } = useCloseSidePanelMenu();
 
   const navigate = useNavigate();
 

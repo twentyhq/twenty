@@ -150,8 +150,8 @@ jest.mock('twenty-ui/components/feedback', () => ({
   useToast: () => ({ enqueueToast: mockEnqueueToast }),
 }));
 
-jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
-  useSidePanelMenu: () => ({
+jest.mock('@/side-panel/hooks/useCloseSidePanelMenu', () => ({
+  useCloseSidePanelMenu: () => ({
     closeSidePanelMenu: mockCloseSidePanelMenu,
   }),
 }));

@@ -16,12 +16,9 @@ import { doesCommandMenuItemMatchSelectionState } from '@/command-menu-item/util
 import { getCommandMenuContextApiForContainerType } from '@/command-menu-item/utils/getCommandMenuContextApiForContainerType';
 import { mergeGlobalRecordCreationCommandMenuItems } from '@/command-menu-item/utils/mergeGlobalRecordCreationCommandMenuItems';
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
-import {
-  currentPageLayoutIdState,
-  PageLayoutIdContext,
-} from '@/page-layout/states/currentPageLayoutIdState';
+import { usePageLayoutIdForCommands } from '@/command-menu-item/hooks/usePageLayoutIdForCommands';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useContext, useMemo } from 'react';
+import { useMemo } from 'react';
 import { isString } from '@sniptt/guards';
 import { evaluateConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 import {
@@ -84,12 +81,7 @@ export const CommandMenuContextProviderContent = ({
   const isLayoutCustomizationAllowedOnCurrentPage =
     useIsLayoutCustomizationAllowedOnCurrentPage();
   const commandMenuItemsDraft = useAtomStateValue(commandMenuItemsDraftState);
-  const currentPageLayoutId = useAtomStateValue(currentPageLayoutIdState);
-  const pageLayoutIdFromContext = useContext(PageLayoutIdContext);
-  const effectivePageLayoutId =
-    pageLayoutIdFromContext === undefined
-      ? currentPageLayoutId
-      : pageLayoutIdFromContext;
+  const effectivePageLayoutId = usePageLayoutIdForCommands();
 
   const commandMenuContextApiForAvailability = useMemo(
     () =>

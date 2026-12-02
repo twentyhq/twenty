@@ -45,7 +45,7 @@ import { useOpenComposeEmailInSidePanel } from '@/side-panel/hooks/useOpenCompos
 import { useOpenFrontComponentInSidePanel } from '@/side-panel/hooks/useOpenFrontComponentInSidePanel';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useOpenRichTextInSidePanel } from '@/side-panel/hooks/useOpenRichTextInSidePanel';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
 import { isPageLayoutSidePanelPage } from '@/side-panel/pages/page-layout/utils/isPageLayoutSidePanelPage';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
@@ -184,7 +184,7 @@ export const useFrontComponentExecutionContext = ({
   const { getIcon } = useIcons();
   const unmountEngineCommand = useUnmountCommand();
   const { enqueueToast } = useToast();
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { closeSidePanelMenu } = useCloseSidePanelMenu();
   const { copyToClipboardWithoutSuccessToast } = useCopyToClipboard();
   const { uploadFile: uploadFileToFilesField } = useDirectFileUpload();
   const { i18n } = useLingui();
@@ -405,11 +405,19 @@ export const useFrontComponentExecutionContext = ({
         );
       }
 
-      navigateSidePanel({
-        page: params.page,
+      const panelHeader = {
         pageTitle: params.pageTitle,
         pageIcon: getIcon(params.pageIcon),
-      });
+      };
+      navigateSidePanel(
+        params.page === SidePanelPages.CommandMenuEdit
+          ? {
+              ...panelHeader,
+              page: params.page,
+              commandMenuEditPane: splitViewPane,
+            }
+          : { ...panelHeader, page: params.page },
+      );
 
       if (params.shouldResetSearchState === true) {
         setSidePanelSearch('');
