@@ -1,9 +1,10 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
 import { AiChatThreadPageContent } from '@/ai-chat/instance/components/AiChatThreadPageContent';
 import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { InboxRecordRouteRedirect } from '@/inbox/components/InboxRecordRouteRedirect';
 import { InboxThreadPageContent } from '@/inbox/components/InboxThreadPageContent';
 import { InboxThreadRecordPage } from '@/inbox/components/InboxThreadRecordPage';
 import { type CoreObjectShowPageProps } from '@/object-core/types/CoreObjectShowPageProps';
@@ -17,6 +18,7 @@ type AiChatThreadRecordViewProps = CoreObjectShowPageProps;
 export const AiChatThreadRecordView = ({
   objectRecordId,
 }: AiChatThreadRecordViewProps) => {
+  const { objectNameSingular } = useParams();
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -34,7 +36,14 @@ export const AiChatThreadRecordView = ({
   }
 
   if (isDefined(inboxRecordRouteObjectNames)) {
-    return <InboxThreadRecordPage threadId={objectRecordId} />;
+    return objectNameSingular === inboxRecordRouteObjectNames.nameSingular ? (
+      <InboxThreadRecordPage threadId={objectRecordId} />
+    ) : (
+      <InboxRecordRouteRedirect
+        threadId={objectRecordId}
+        inboxRecordRouteObjectNames={inboxRecordRouteObjectNames}
+      />
+    );
   }
 
   const aiChatPageRoute = getAiChatPageRoute({
