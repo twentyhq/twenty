@@ -29,15 +29,17 @@ export const getTabsWithVisibleWidgets = ({
       FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
     ] ?? false;
 
-  const tabsAllowedByTheirRule = isWidgetConditionalAvailabilityEnabled
-    ? activeTabs.filter((tab) =>
-        evaluateConditionalEvaluationNode({
-          node: tab.conditionalAvailability,
-          context,
-          fields,
-        }),
-      )
-    : activeTabs;
+  const tabsAllowedByTheirRule = activeTabs.filter((tab) => {
+    if (!isWidgetConditionalAvailabilityEnabled) {
+      return true;
+    }
+
+    return evaluateConditionalEvaluationNode({
+      node: tab.conditionalAvailability,
+      context,
+      fields,
+    });
+  });
 
   const tabsWithFilteredWidgets = tabsAllowedByTheirRule.map((tab) => ({
     ...tab,
