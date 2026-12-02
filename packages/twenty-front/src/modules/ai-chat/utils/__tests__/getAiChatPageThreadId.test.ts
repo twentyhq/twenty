@@ -3,8 +3,8 @@ import { getAiChatPageThreadId } from '@/ai-chat/utils/getAiChatPageThreadId';
 const THREAD_ID = '6f0ea0a8-0d6f-4b0f-9c54-0d2b8a1f4c11';
 const NEW_AI_CHAT_THREAD_ID = '3a4b5c6d-7e8f-4a1b-9c2d-3e4f5a6b7c8d';
 const INBOX_RECORD_ROUTE_OBJECT_NAMES = {
-  nameSingular: 'agentChatThread',
-  namePlural: 'agentChatThreads',
+  nameSingular: 'inboxThread',
+  namePlural: 'inboxThreads',
 };
 
 describe('getAiChatPageThreadId', () => {
@@ -16,7 +16,7 @@ describe('getAiChatPageThreadId', () => {
     ['/inbox/new', NEW_AI_CHAT_THREAD_ID],
     ['/inbox', null],
     ['/objects/companies', null],
-    [`/object/agentChatThread/${THREAD_ID}`, null],
+    [`/object/inboxThread/${THREAD_ID}`, null],
   ])('reads %s as %s', (pathname, expectedThreadId) => {
     expect(
       getAiChatPageThreadId({
@@ -28,9 +28,9 @@ describe('getAiChatPageThreadId', () => {
   });
 
   it.each([
-    [`/object/agentChatThread/${THREAD_ID}`, THREAD_ID],
-    ['/object/agentChatThread/new', NEW_AI_CHAT_THREAD_ID],
-    ['/objects/agentChatThreads', null],
+    [`/object/inboxThread/${THREAD_ID}`, THREAD_ID],
+    ['/object/inboxThread/new', NEW_AI_CHAT_THREAD_ID],
+    ['/objects/inboxThreads', null],
     [`/object/company/${THREAD_ID}`, null],
   ])(
     'reads %s as %s when the inbox is on the thread record routes',

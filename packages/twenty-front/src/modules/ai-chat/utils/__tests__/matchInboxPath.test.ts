@@ -2,20 +2,17 @@ import { matchInboxPath } from '@/ai-chat/utils/matchInboxPath';
 
 const THREAD_ID = '6f0ea0a8-0d6f-4b0f-9c54-0d2b8a1f4c11';
 const INBOX_RECORD_ROUTE_OBJECT_NAMES = {
-  nameSingular: 'agentChatThread',
-  namePlural: 'agentChatThreads',
+  nameSingular: 'inboxThread',
+  namePlural: 'inboxThreads',
 };
 
 describe('matchInboxPath', () => {
   it.each([
     ['/inbox', { threadId: undefined, isRecordRoute: false }],
     [`/inbox/${THREAD_ID}`, { threadId: THREAD_ID, isRecordRoute: false }],
-    ['/objects/agentChatThreads', null],
-    [
-      `/objects/agentChatThreads/split/object/agentChatThread/${THREAD_ID}`,
-      null,
-    ],
-    [`/object/agentChatThread/${THREAD_ID}`, null],
+    ['/objects/inboxThreads', null],
+    [`/objects/inboxThreads/split/object/inboxThread/${THREAD_ID}`, null],
+    [`/object/inboxThread/${THREAD_ID}`, null],
   ])(
     'returns the expected match for %s without record route names',
     (pathname, expectedMatch) => {
@@ -26,17 +23,17 @@ describe('matchInboxPath', () => {
   );
 
   it.each([
-    ['/objects/agentChatThreads', { threadId: undefined, isRecordRoute: true }],
+    ['/objects/inboxThreads', { threadId: undefined, isRecordRoute: true }],
     [
-      `/objects/agentChatThreads/split/object/agentChatThread/${THREAD_ID}`,
+      `/objects/inboxThreads/split/object/inboxThread/${THREAD_ID}`,
       { threadId: THREAD_ID, isRecordRoute: true },
     ],
     [
-      `/object/agentChatThread/${THREAD_ID}/split/objects/agentChatThreads`,
+      `/object/inboxThread/${THREAD_ID}/split/objects/inboxThreads`,
       { threadId: THREAD_ID, isRecordRoute: true },
     ],
     [
-      `/object/agentChatThread/${THREAD_ID}`,
+      `/object/inboxThread/${THREAD_ID}`,
       { threadId: THREAD_ID, isRecordRoute: true },
     ],
     [`/inbox/${THREAD_ID}`, { threadId: THREAD_ID, isRecordRoute: false }],
