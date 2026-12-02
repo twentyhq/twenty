@@ -263,6 +263,7 @@ export { getFieldMetadataFormulaTree } from './formula/getFieldMetadataFormulaTr
 export { getFormulaAggregateCall } from './formula/getFormulaAggregateCall';
 export { getFormulaEvaluationFromBindings } from './formula/getFormulaEvaluationFromBindings';
 export { isFormulaAggregateFunctionName } from './formula/isFormulaAggregateFunctionName';
+export { isFormulaExpressionComputableOnWrite } from './formula/isFormulaExpressionComputableOnWrite';
 export { isFormulaFieldMetadata } from './formula/isFormulaFieldMetadata';
 export { isFormulaFieldMetadataType } from './formula/isFormulaFieldMetadataType';
 export { isQueryTimeFormulaFieldMetadata } from './formula/isQueryTimeFormulaFieldMetadata';
@@ -479,5 +480,7 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
+export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
 export { isWidgetViewType } from './views/isWidgetViewType';
+export { normalizeRecordTableWidgetViewFields } from './views/normalizeRecordTableWidgetViewFields';

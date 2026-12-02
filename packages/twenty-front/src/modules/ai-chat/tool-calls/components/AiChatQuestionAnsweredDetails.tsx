@@ -23,7 +23,7 @@ const StyledQuestionText = styled.p`
   color: ${themeCssVariables.font.color.primary};
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.medium};
-  line-height: 1.4;
+  line-height: ${themeCssVariables.spacing[6]};
   margin: 0;
   min-height: ${themeCssVariables.spacing[6]};
   overflow-wrap: anywhere;
@@ -57,7 +57,7 @@ const StyledOptionLabel = styled.span<{ isSelected: boolean }>`
       : themeCssVariables.font.color.tertiary};
   flex: 1;
   font-size: ${themeCssVariables.font.size.md};
-  line-height: 1.4;
+  line-height: ${themeCssVariables.spacing[6]};
   min-width: 0;
   overflow-wrap: anywhere;
 `;

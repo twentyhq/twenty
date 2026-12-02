@@ -2,9 +2,8 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
-import { isCurrentRecordViewFilter } from '@/page-layout/widgets/record-table/utils/isCurrentRecordViewFilter';
 import { type View } from '@/views/types/View';
-import { isDefined } from 'twenty-shared/utils';
+import { isCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
 import { useLingui } from '@lingui/react/macro';
 
 const PLACEHOLDER_INSTANCE_ID =

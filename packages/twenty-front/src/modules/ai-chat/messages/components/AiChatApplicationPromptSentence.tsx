@@ -18,6 +18,11 @@ export const AiChatApplicationPromptSentence = ({
   switch (triggerDetails.type) {
     case 'CRON':
       return <Trans>Started on schedule</Trans>;
+    case 'APP_EVENT': {
+      const { eventName } = triggerDetails;
+
+      return <Trans>Started by the {eventName} app event</Trans>;
+    }
     case 'DATABASE_EVENT':
       return (
         <AiChatApplicationPromptRecordSentence
