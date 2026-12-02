@@ -1,6 +1,7 @@
 import {
   DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
   PREVIEW_FRONT_COMPONENT_TOOL_NAME,
+  ToolCategory,
 } from 'twenty-shared/ai';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -12,7 +13,7 @@ import { buildSkillCatalogSection } from 'src/engine/metadata-modules/ai/ai-chat
 import { buildUploadedFilesSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-uploaded-files-section.util';
 import { buildUserContextSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-user-context-section.util';
 import { buildWorkspaceInstructionsSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-instructions-section.util';
-import { buildWorkspaceSchemaSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-schema-section.util';
+import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
 import { getWorkspaceSetupSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-workspace-setup-system-prompt.util';
 
 import { type SystemPromptSection } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-section.type';
@@ -30,6 +31,7 @@ export const buildSystemPromptSections = ({
   skillCatalog,
   referencedSkills = [],
   preloadedTools,
+  recordToolStyle,
   uploadedFilesContext,
   workspaceInstructions,
   workspaceSchema = [],
@@ -42,10 +44,17 @@ export const buildSystemPromptSections = ({
   const workspaceInstructionsSection = isWorkspaceSetupThread
     ? ''
     : buildWorkspaceInstructionsSection(workspaceInstructions ?? '');
-  const workspaceSchemaSection = buildWorkspaceSchemaSection(workspaceSchema);
+  const workspaceSchemaSection = buildWorkspaceSchemaCard(workspaceSchema);
   const skillCatalogSection = buildSkillCatalogSection(skillCatalog);
   const referencedSkillsSection =
     buildReferencedSkillsSection(referencedSkills);
+
+  const catalogToolsToList =
+    recordToolStyle === 'generic'
+      ? toolCatalog.filter(
+          (tool) => tool.category !== ToolCategory.DATABASE_CRUD,
+        )
+      : toolCatalog;
 
   const sharedSections: (SystemPromptSection | false)[] = [
     {
@@ -58,7 +67,7 @@ export const buildSystemPromptSections = ({
     },
     !isWorkspaceSetupThread && {
       title: 'Base Instructions',
-      content: CHAT_SYSTEM_PROMPTS.BASE,
+      content: CHAT_SYSTEM_PROMPTS.BASE(recordToolStyle),
     },
     !isWorkspaceSetupThread && {
       title: 'Browsing Context',
@@ -83,7 +92,7 @@ export const buildSystemPromptSections = ({
     },
     {
       title: 'Tool Catalog',
-      content: buildToolCatalogSection(toolCatalog, preloadedTools),
+      content: buildToolCatalogSection(catalogToolsToList, preloadedTools),
     },
     toolCatalog.some(
       (tool) => tool.name === PREVIEW_FRONT_COMPONENT_TOOL_NAME,

@@ -394,7 +394,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "type": "string",
                 },
                 "evaluation": {
-                  "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives STORED for an aggregate and QUERY_TIME otherwise: ask for WRITE_TIME explicitly.",
+                  "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
                   "enum": [
                     "QUERY_TIME",
                     "WRITE_TIME",
@@ -416,7 +416,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "type": "null",
             },
           ],
-          "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. bindings are computed by the server: do not send them. On update, leave it out to keep the formula, or send null to remove it.",
+          "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
           "type": [
             "object",
             "null",
@@ -653,7 +653,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "type": "string",
                 },
                 "evaluation": {
-                  "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives STORED for an aggregate and QUERY_TIME otherwise: ask for WRITE_TIME explicitly.",
+                  "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
                   "enum": [
                     "QUERY_TIME",
                     "WRITE_TIME",
@@ -675,7 +675,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "type": "null",
             },
           ],
-          "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. bindings are computed by the server: do not send them. On update, leave it out to keep the formula, or send null to remove it.",
+          "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
           "type": [
             "object",
             "null",
@@ -867,7 +867,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                         "type": "string",
                       },
                       "evaluation": {
-                        "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives STORED for an aggregate and QUERY_TIME otherwise: ask for WRITE_TIME explicitly.",
+                        "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
                         "enum": [
                           "QUERY_TIME",
                           "WRITE_TIME",
@@ -889,7 +889,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                     "type": "null",
                   },
                 ],
-                "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. bindings are computed by the server: do not send them. On update, leave it out to keep the formula, or send null to remove it.",
+                "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
                 "type": [
                   "object",
                   "null",
@@ -1140,7 +1140,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                         "type": "string",
                       },
                       "evaluation": {
-                        "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives STORED for an aggregate and QUERY_TIME otherwise: ask for WRITE_TIME explicitly.",
+                        "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
                         "enum": [
                           "QUERY_TIME",
                           "WRITE_TIME",
@@ -1162,7 +1162,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                     "type": "null",
                   },
                 ],
-                "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. bindings are computed by the server: do not send them. On update, leave it out to keep the formula, or send null to remove it.",
+                "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
                 "type": [
                   "object",
                   "null",
@@ -1373,7 +1373,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "string",
         },
         "evaluation": {
-          "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives STORED for an aggregate and QUERY_TIME otherwise: ask for WRITE_TIME explicitly.",
+          "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
           "enum": [
             "QUERY_TIME",
             "WRITE_TIME",

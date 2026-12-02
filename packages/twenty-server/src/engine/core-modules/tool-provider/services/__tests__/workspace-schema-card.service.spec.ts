@@ -5,7 +5,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
-import { AiChatWorkspaceSchemaService } from 'src/engine/metadata-modules/ai/ai-chat/services/ai-chat-workspace-schema.service';
+import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
@@ -99,10 +99,10 @@ const buildFindEntry = (objectName: string): ToolIndexEntry => ({
 // only forwarded to the mocked principals resolver
 const AUTH_CONTEXT = { type: 'system' } as WorkspaceAuthContext;
 
-describe('AiChatWorkspaceSchemaService', () => {
+describe('WorkspaceSchemaCardService', () => {
   const resolvePermissionsPrincipals = jest.fn();
   const findUnreadableFields = jest.fn();
-  let service: AiChatWorkspaceSchemaService;
+  let service: WorkspaceSchemaCardService;
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -116,7 +116,7 @@ describe('AiChatWorkspaceSchemaService', () => {
 
     const module = await Test.createTestingModule({
       providers: [
-        AiChatWorkspaceSchemaService,
+        WorkspaceSchemaCardService,
         {
           provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
           useValue: {
@@ -142,7 +142,7 @@ describe('AiChatWorkspaceSchemaService', () => {
       ],
     }).compile();
 
-    service = module.get(AiChatWorkspaceSchemaService);
+    service = module.get(WorkspaceSchemaCardService);
   });
 
   it('should list only the objects the catalog can read and leave out unreadable fields', async () => {

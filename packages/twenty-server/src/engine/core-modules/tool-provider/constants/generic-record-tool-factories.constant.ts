@@ -1,19 +1,17 @@
+import {
+  GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
+  type GenericRecordToolName,
+} from 'twenty-shared/ai';
 import { MUTATION_MAX_MERGE_RECORDS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-import { MCP_DATABASE_CRUD_TOOL_ANNOTATIONS } from 'src/engine/api/mcp/constants/mcp-database-crud-tool-annotations.constant';
-import { type McpAnnotatedTool } from 'src/engine/api/mcp/types/mcp-annotated-tool.type';
-import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 import { FIND_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/find-records-tool-default-limit.constant';
 import { GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-default-limit.constant';
 import { GROUP_BY_RECORDS_TOOL_MAX_DIMENSIONS } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-max-dimensions.constant';
 import { WRITE_RECORDS_TOOL_MAX_RECORDS } from 'src/engine/core-modules/record-crud/constants/write-records-tool-max-records.constant';
-import { type DatabaseCrudOperation } from 'src/engine/core-modules/tool-provider/constants/database-crud-operation.const';
-import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
-import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool-provider/utils/build-invalid-tool-arguments-output.util';
-import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { type GenericRecordToolFactory } from 'src/engine/core-modules/tool-provider/types/generic-record-tool-factory.type';
 
 const FIELD_NAMES_HINT =
   'Call get_field_metadata({ objectName }) for the field names and types of an object.';
@@ -159,14 +157,6 @@ const mergeRecordsInputSchema = z.object({
     ),
 });
 
-type GenericRecordToolFactory = {
-  name: string;
-  create: (args: {
-    toolRegistry: Pick<ToolRegistryService, 'resolveAndExecuteDatabaseCrud'>;
-    context: ToolContext;
-  }) => McpAnnotatedTool;
-};
-
 const defineGenericRecordTool = <
   TSchema extends z.ZodType<{
     objectName: string;
@@ -174,14 +164,12 @@ const defineGenericRecordTool = <
   }>,
 >({
   name,
-  operation,
   description,
   inputSchema,
   argumentNamesReadBesideFilter = [],
   toOperationArguments,
 }: {
-  name: string;
-  operation: DatabaseCrudOperation;
+  name: GenericRecordToolName;
   description: string;
   inputSchema: TSchema;
   // The operation reads these from the same object as the filter fields, so a field sharing a name cannot be filtered
@@ -189,47 +177,49 @@ const defineGenericRecordTool = <
   toOperationArguments: (input: z.infer<TSchema>) => Record<string, unknown>;
 }): GenericRecordToolFactory => ({
   name,
-  create: ({ toolRegistry, context }) => ({
-    description,
-    inputSchema,
-    annotations: MCP_DATABASE_CRUD_TOOL_ANNOTATIONS[operation],
-    execute: async (parameters: unknown): Promise<ToolOutput> => {
-      const parsed = await inputSchema.safeParseAsync(parameters);
+  description,
+  inputSchema,
+  parseCall: async (parameters) => {
+    const parsed = await inputSchema.safeParseAsync(parameters);
 
-      if (!parsed.success) {
-        return buildInvalidToolArgumentsOutput({
+    if (!parsed.success) {
+      return {
+        isValid: false,
+        output: buildInvalidToolArgumentsOutput({
           toolName: name,
           error: parsed.error,
-        });
-      }
+        }),
+      };
+    }
 
-      const unfilterableFieldName = argumentNamesReadBesideFilter.find(
-        (argumentName) => argumentName in (parsed.data.filter ?? {}),
-      );
+    const unfilterableFieldName = argumentNamesReadBesideFilter.find(
+      (argumentName) => argumentName in (parsed.data.filter ?? {}),
+    );
 
-      if (isDefined(unfilterableFieldName)) {
-        return {
+    if (isDefined(unfilterableFieldName)) {
+      return {
+        isValid: false,
+        output: {
           success: false,
           message: `Cannot filter ${name} on "${unfilterableFieldName}"`,
           error: `A field named "${unfilterableFieldName}" cannot be used in the filter of ${name} because it is also an argument of the tool. Filter on another field.`,
-        };
-      }
+        },
+      };
+    }
 
-      return toolRegistry.resolveAndExecuteDatabaseCrud({
-        objectName: parsed.data.objectName,
-        operation,
-        args: toOperationArguments(parsed.data),
-        context,
-      });
-    },
-  }),
+    return {
+      isValid: true,
+      objectName: parsed.data.objectName,
+      operation: GENERIC_RECORD_TOOL_OPERATION_BY_NAME[name],
+      args: toOperationArguments(parsed.data),
+    };
+  },
 });
 
 // Same definitions in every workspace: the object is an argument, so clients that snapshot tools/list stay valid
-const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
+export const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   defineGenericRecordTool({
     name: 'find_records',
-    operation: 'find_many',
     description:
       'Search the records of an object with filters, sorting and pagination. Returns the matching records, a "count" of total matches and a "hasNextPage" flag: when it is true, continue with a higher offset before concluding a record is absent or answering count questions.',
     inputSchema: findRecordsInputSchema,
@@ -242,7 +232,6 @@ const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   }),
   defineGenericRecordTool({
     name: 'group_records',
-    operation: 'group_by',
     description:
       'Group the records of an object by one or two fields and compute an aggregate per group. Use for questions like "how many deals per stage?" or "total revenue by company".',
     inputSchema: groupRecordsInputSchema,
@@ -261,7 +250,6 @@ const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   }),
   defineGenericRecordTool({
     name: 'create_records',
-    operation: 'create_many',
     description:
       'Create one or more records of an object. Returns the created records.',
     inputSchema: createRecordsInputSchema,
@@ -269,7 +257,6 @@ const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   }),
   defineGenericRecordTool({
     name: 'update_record',
-    operation: 'update_one',
     description:
       'Update one record by id. Only the fields passed in data change.',
     inputSchema: updateRecordInputSchema,
@@ -277,7 +264,6 @@ const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   }),
   defineGenericRecordTool({
     name: 'update_records',
-    operation: 'update_many',
     description:
       'Apply the SAME field values to every record matching a filter (e.g. a bulk status change). When each record needs its own values, use upsert_records.',
     inputSchema: updateRecordsInputSchema,
@@ -288,7 +274,6 @@ const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   }),
   defineGenericRecordTool({
     name: 'upsert_records',
-    operation: 'upsert_many',
     description:
       'Insert or update several records, each with its own values. Existing records are matched by id or unique fields and updated; the others are created.',
     inputSchema: createRecordsInputSchema,
@@ -296,7 +281,6 @@ const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   }),
   defineGenericRecordTool({
     name: 'delete_records',
-    operation: 'delete_many',
     description:
       'Soft-delete the records matching a filter. Deleted records are hidden from normal queries and can be restored.',
     inputSchema: deleteRecordsInputSchema,
@@ -304,7 +288,6 @@ const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   }),
   defineGenericRecordTool({
     name: 'merge_records',
-    operation: 'merge_many',
     description: `Merge 2 to ${MUTATION_MAX_MERGE_RECORDS} duplicate records into one, like the Merge action in the app. The record at conflictPriorityIndex is kept, its empty fields are filled from the others, and every linked record is moved to it. The other records are permanently deleted. Call it with dryRun: true first to preview the result.`,
     inputSchema: mergeRecordsInputSchema,
     toOperationArguments: ({ ids, conflictPriorityIndex, dryRun }) => ({
@@ -314,21 +297,3 @@ const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
     }),
   }),
 ];
-
-export const GENERIC_RECORD_TOOL_NAMES = GENERIC_RECORD_TOOL_FACTORIES.map(
-  ({ name }) => name,
-);
-
-export const createGenericRecordTools = ({
-  toolRegistry,
-  context,
-}: {
-  toolRegistry: Pick<ToolRegistryService, 'resolveAndExecuteDatabaseCrud'>;
-  context: ToolContext;
-}): McpToolSet =>
-  Object.fromEntries(
-    GENERIC_RECORD_TOOL_FACTORIES.map(({ name, create }) => [
-      name,
-      create({ toolRegistry, context }),
-    ]),
-  );

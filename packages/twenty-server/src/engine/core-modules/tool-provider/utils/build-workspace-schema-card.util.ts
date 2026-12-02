@@ -2,15 +2,15 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { sanitizePromptContextLine } from 'src/utils/sanitize-prompt-context-line.util';
-import { type WorkspaceSchemaField } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-field.type';
-import { type WorkspaceSchemaObject } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-object.type';
+import { type WorkspaceSchemaField } from 'src/engine/core-modules/tool-provider/types/workspace-schema-field.type';
+import { type WorkspaceSchemaObject } from 'src/engine/core-modules/tool-provider/types/workspace-schema-object.type';
 
 // Objects past this budget are listed by name only, so hundreds of custom objects cannot flood the prompt
 const WORKSPACE_SCHEMA_MAX_CHARACTERS = 16_000;
 const SCHEMA_TEXT_MAX_LENGTH = 100;
 
 const HEADER = `## Workspace Schema
-Objects you can query, with their fields: \`name TYPE\`, relations as \`name → object\` (\`object[]\` for one-to-many), select options as \`TYPE(VALUE|VALUE)\`. Every object also has id, createdAt and updatedAt. Use these exact field names and option values in filters and writes, except relations: write and filter a many-to-one relation through its \`<name>Id\` column (e.g. companyId), and never write a one-to-many relation. Call get_field_metadata only for objects listed by name alone.`;
+Objects you can query, with their fields: \`name TYPE\`, relations as \`name → object\` (\`object[]\` for one-to-many), select options as \`TYPE(VALUE|VALUE)\`. Every object also has id, createdAt and updatedAt. Use these exact field names and option values in filters and writes, except relations: write a many-to-one relation through its \`<name>Id\` column (e.g. companyId), filter it by that column or by a field of the related record one relation deep, and never write a one-to-many relation. Call get_field_metadata only for objects listed by name alone.`;
 
 const formatField = (field: WorkspaceSchemaField): string => {
   if (isDefined(field.relationTargetObjectName)) {
@@ -45,7 +45,7 @@ const formatObject = (object: WorkspaceSchemaObject): string => {
   return `- ${object.nameSingular} (${label}${labelPart}): ${object.fields.map(formatField).join(', ')}`;
 };
 
-export const buildWorkspaceSchemaSection = (
+export const buildWorkspaceSchemaCard = (
   objects: WorkspaceSchemaObject[],
 ): string => {
   if (objects.length === 0) {
