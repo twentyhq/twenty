@@ -2,9 +2,11 @@ import { AiChatTestInstance } from '@/ai-chat/testing/AiChatTestInstance';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { type ToolUIPart } from 'ai';
 import { Provider as JotaiProvider } from 'jotai';
 
+import { type AiChatApprovalReviewEmailDraft } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewEmailDraft';
 import { AiChatToolCallApprovalStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -21,6 +23,14 @@ jest.mock('@/ai/hooks/useToolDisplayContext', () => ({
     indexByName: new Map(),
     objectMetadataItems: [],
   }),
+}));
+
+jest.mock('@/ai-chat/tool-calls/components/AiChatApprovalEmailReview', () => ({
+  AiChatApprovalEmailReview: ({
+    draft,
+  }: {
+    draft: AiChatApprovalReviewEmailDraft;
+  }) => <div>{draft.subject}</div>,
 }));
 
 const renderStatus = (toolPart: Partial<ToolUIPart>) =>
@@ -107,6 +117,43 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
       screen.getByText('Approved, runs once every request is answered'),
     ).toBeInTheDocument();
     expect(screen.getByText('Rename Acme')).toBeInTheDocument();
+  });
+
+  it('shows what a waiting call will run, such as a draft instead of the proposed send', async () => {
+    const user = userEvent.setup();
+    const sendProposal = {
+      toolName: 'send_email',
+      toolLabel: 'Send Email',
+      summary: 'Follow up on the renewal',
+      arguments: { subject: 'Renewal' },
+      template: 'email',
+      alternativeToolNames: ['draft_email'],
+    };
+
+    renderStatus({
+      state: 'output-available',
+      input: { toolName: 'send_email', arguments: {}, summary: 'Follow up' },
+      output: {
+        success: true,
+        result: {
+          status: 'queued',
+          proposal: sendProposal,
+          approvedProposal: {
+            ...sendProposal,
+            toolName: 'draft_email',
+            arguments: { subject: 'Renewal terms' },
+          },
+        },
+      },
+    });
+
+    await user.click(
+      screen.getByRole('button', { name: /Follow up on the renewal/ }),
+    );
+
+    expect(screen.getByText('Draft email')).toBeInTheDocument();
+    expect(screen.getByText('Renewal terms')).toBeInTheDocument();
+    expect(screen.queryByText('Send email')).not.toBeInTheDocument();
   });
 
   it('names the teammate who approved a waiting call', () => {

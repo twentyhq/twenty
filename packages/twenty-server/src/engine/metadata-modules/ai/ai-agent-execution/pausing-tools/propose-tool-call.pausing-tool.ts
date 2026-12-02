@@ -146,6 +146,15 @@ const buildApprovedArguments = (
   return toolArguments;
 };
 
+const buildApprovedProposal = (
+  proposal: ProposedToolCall,
+  approval: Extract<ToolCallApprovalResponse, { decision: 'approve' }>,
+): ProposedToolCall => ({
+  ...proposal,
+  toolName: approval.toolName ?? proposal.toolName,
+  arguments: buildApprovedArguments(proposal, approval.arguments),
+});
+
 const buildApprovalAnswerText = (
   proposal: ProposedToolCall,
   approvedToolName: string,
@@ -243,11 +252,7 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       });
     }
 
-    const approvedProposal: ProposedToolCall = {
-      ...proposal,
-      toolName: approvedToolName,
-      arguments: buildApprovedArguments(proposal, output.arguments),
-    };
+    const approvedProposal = buildApprovedProposal(proposal, output);
 
     // approved calls skip the tool's input validation, and an edit can drop the body
     const parsedEmailArguments =
@@ -354,17 +359,23 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
     }
   },
   // only an approval runs something, so a rejection is never claimed
-  toRunningToolResult: ({ output, input, pendingToolOutput }) =>
-    output.decision === 'approve'
-      ? {
-          success: true,
-          message: 'The user approved the call and it is running.',
-          result: {
-            status: 'running',
-            proposal: readProposal(input, pendingToolOutput).proposal,
-          } satisfies ProposeToolCallToolResult,
-        }
-      : undefined,
+  toRunningToolResult: ({ output, input, pendingToolOutput }) => {
+    if (output.decision !== 'approve') {
+      return undefined;
+    }
+
+    const { proposal } = readProposal(input, pendingToolOutput);
+
+    return {
+      success: true,
+      message: 'The user approved the call and it is running.',
+      result: {
+        status: 'running',
+        proposal,
+        approvedProposal: buildApprovedProposal(proposal, output),
+      } satisfies ProposeToolCallToolResult,
+    };
+  },
   toInterruptedToolResult: (input, runningToolOutput) => ({
     success: false,
     message:
@@ -393,6 +404,8 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
         return undefined;
       }
 
+      const approvedProposal = buildApprovedProposal(proposal, output);
+
       return {
         toolResult: {
           success: true,
@@ -401,11 +414,12 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
           result: {
             status: 'queued',
             proposal,
+            approvedProposal,
           } satisfies ProposeToolCallToolResult,
         },
         answerText: buildApprovalAnswerText(
           proposal,
-          output.toolName ?? proposal.toolName,
+          approvedProposal.toolName,
           output.feedback?.trim(),
         ),
       };

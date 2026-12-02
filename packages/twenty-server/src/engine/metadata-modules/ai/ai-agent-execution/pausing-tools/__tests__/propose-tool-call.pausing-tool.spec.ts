@@ -437,6 +437,39 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       );
     });
 
+    it('shows the edited draft while the approval waits, and keeps the proposal its answer is checked against', () => {
+      const editedArguments = { ...EMAIL_INPUT.arguments, subject: 'Terms' };
+      const approval = {
+        decision: 'approve',
+        toolName: 'draft_email',
+        arguments: editedArguments,
+      };
+      const emailCall = parseEmailCall();
+
+      expect(
+        emailCall.queue?.toQueuedCompletion(approval)?.toolResult,
+      ).toMatchObject({
+        result: {
+          status: 'queued',
+          proposal: {
+            toolName: 'send_email',
+            arguments: EMAIL_INPUT.arguments,
+          },
+          approvedProposal: {
+            toolName: 'draft_email',
+            arguments: editedArguments,
+          },
+        },
+      });
+      expect(emailCall.toRunningToolResult?.(approval)).toMatchObject({
+        result: {
+          status: 'running',
+          proposal: { toolName: 'send_email' },
+          approvedProposal: { toolName: 'draft_email' },
+        },
+      });
+    });
+
     it('refuses a tool the proposal does not offer', () => {
       expect(
         parseEmailCall().validate({

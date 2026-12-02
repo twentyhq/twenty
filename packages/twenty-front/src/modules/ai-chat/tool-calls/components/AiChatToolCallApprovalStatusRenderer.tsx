@@ -25,6 +25,8 @@ import { getToolIcon } from '@/ai/utils/getToolIcon';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const IS_FAILURE_BY_DECIDED_APPROVAL_STATUS = {
+  queued: false,
+  running: false,
   approved: false,
   rejected: false,
   failed: true,
@@ -113,25 +115,30 @@ export const AiChatToolCallApprovalStatusRenderer = ({
 
   if (isDecidedApprovalStatus(status)) {
     const hasFailed = IS_FAILURE_BY_DECIDED_APPROVAL_STATUS[status];
+    const decidedProposal = result.approvedProposal ?? proposal;
     const decidedDetailByStatus: Record<
       DecidedApprovalStatus,
       string | undefined
     > = isDecidedByTeammate
       ? {
+          queued: t`Approved by ${teammateDeciderName}, runs once every request is answered`,
+          running: t`Running...`,
           approved: t`Approved by ${teammateDeciderName}`,
           rejected: t`Rejected by ${teammateDeciderName}`,
           failed: t`Failed, approved by ${teammateDeciderName}`,
           conflict: t`Not run: the record changed after ${teammateDeciderName} approved`,
         }
       : {
+          queued: t`Approved, runs once every request is answered`,
+          running: t`Running...`,
           approved: undefined,
           rejected: t`Rejected`,
           failed: t`Failed`,
           conflict: t`Not run: the record changed`,
         };
     const ToolIcon = getToolIcon({
-      input: proposal.arguments,
-      toolName: proposal.toolName,
+      input: decidedProposal.arguments,
+      toolName: decidedProposal.toolName,
       indexByName,
       icons: getIcons(),
     });
@@ -148,14 +155,14 @@ export const AiChatToolCallApprovalStatusRenderer = ({
             <ToolIcon size={14} />
           )
         }
-        label={getChatReferencePlainText(proposal.summary)}
+        label={getChatReferencePlainText(decidedProposal.summary)}
         detail={decidedDetailByStatus[status]}
-        isActive={false}
+        isActive={status === 'running'}
         isError={hasFailed}
         details={
           <AiChatToolCallApprovalDecidedDetails
             toolCallId={toolPart.toolCallId}
-            result={result}
+            result={{ ...result, proposal: decidedProposal }}
           />
         }
       />
@@ -167,10 +174,6 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     string
   > = {
     pending: t`Waiting for your approval`,
-    queued: isDecidedByTeammate
-      ? t`Approved by ${teammateDeciderName}, runs once every request is answered`
-      : t`Approved, runs once every request is answered`,
-    running: t`Running...`,
     skipped: t`Cancelled`,
   };
 
@@ -178,9 +181,7 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     <AiChatAskStatusRow
       Icon={proposal.template === 'email' ? IconMail : IconTool}
       message={messageByStatus[status]}
-      isShimmering={
-        (isStreaming && status === 'pending') || status === 'running'
-      }
+      isShimmering={isStreaming && status === 'pending'}
     >
       {isNonEmptyString(proposal.summary) && (
         <StyledAiChatAskStatusDetail>
