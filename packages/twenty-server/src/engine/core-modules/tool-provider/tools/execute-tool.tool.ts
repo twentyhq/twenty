@@ -75,7 +75,6 @@ export const createExecuteToolTool = (
     }
 
     return toolRegistry.resolveAndExecute(toolName, args, context, {
-      shouldAddChatReferences: options?.shouldAddChatReferences,
       compactOutput: options?.compactOutput,
       spillLargeOutput: options?.spillLargeOutput,
     });
