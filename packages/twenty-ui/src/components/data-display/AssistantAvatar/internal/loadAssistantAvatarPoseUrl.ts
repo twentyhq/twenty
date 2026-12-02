@@ -6,7 +6,7 @@ const circleUrls = import.meta.glob<string>('./assets/pose-circle*.webp', {
 
 const loaders = import.meta.glob<string>(
   ['./assets/pose-*.webp', '!./assets/pose-circle*.webp'],
-  { import: 'default', query: '?url' },
+  { import: 'default', query: '?url&no-inline' },
 );
 
 export const loadAssistantAvatarPoseUrl = async (path: string) =>
