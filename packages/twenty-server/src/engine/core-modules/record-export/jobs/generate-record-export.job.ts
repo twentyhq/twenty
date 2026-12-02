@@ -1,19 +1,7 @@
-import { Logger } from '@nestjs/common';
-
 import { msg } from '@lingui/core/macro';
-import { Readable } from 'stream';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
-import { type ObjectRecord } from 'twenty-shared/types';
-import {
-  formatRecordExportHeader,
-  formatRecordExportRow,
-  isDefined,
-  isPlainObject,
-} from 'twenty-shared/utils';
+import { formatRecordExportHeader, isDefined } from 'twenty-shared/utils';
 
-import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
-import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
-import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -21,7 +9,6 @@ import { type MessageQueueJobProgressContext } from 'src/engine/core-modules/mes
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import {
   RECORD_EXPORT_MAX_DURATION_MS,
-  RECORD_EXPORT_MAX_FILE_BYTES,
   RECORD_EXPORT_REQUESTER_REFRESH_INTERVAL_MS,
 } from 'src/engine/core-modules/record-export/constants/record-export.constants';
 import { RecordExportException } from 'src/engine/core-modules/record-export/record-export.exception';
@@ -32,25 +19,13 @@ import {
   type RecordExport,
   type RecordExportProgress,
 } from 'src/engine/core-modules/record-export/types/record-export.type';
-import { type CommonRelationsAggregatedValues } from 'src/engine/api/common/types/common-aggregated-values.type';
-import { toRecordExportRow } from 'src/engine/core-modules/record-export/utils/to-record-export-row.util';
-import { graphQLFormatResultFromSelectedFields } from 'src/engine/api/graphql/direct-execution/utils/graphql-format-result-from-selected-fields.util';
 import { getRecordExportLocale } from 'src/engine/core-modules/record-export/utils/get-record-export-locale.util';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
-
-type RecordExportFileProgress = RecordExportProgress & { size: number };
 
 @Processor(MessageQueue.recordExportQueue)
 export class GenerateRecordExportJob {
-  private readonly logger = new Logger(GenerateRecordExportJob.name);
-
   constructor(
     private readonly recordExportWorkspaceService: RecordExportWorkspaceService,
     private readonly recordExportQueryService: RecordExportQueryService,
-    private readonly fileStorageService: FileStorageService,
-    @InjectWorkspaceScopedRepository(FileEntity)
-    private readonly fileRepository: WorkspaceScopedRepository<FileEntity>,
     private readonly i18nService: I18nService,
   ) {}
 
@@ -59,10 +34,9 @@ export class GenerateRecordExportJob {
     recordExport: RecordExport,
     { updateProgress, abortSignal }: MessageQueueJobProgressContext,
   ): Promise<void> {
-    const progress: RecordExportFileProgress = {
+    const progress: RecordExportProgress = {
       processedRecordCount: 0,
       totalRecordCount: null,
-      size: 0,
     };
     let locale: keyof typeof APP_LOCALES = SOURCE_LOCALE;
 
@@ -84,18 +58,17 @@ export class GenerateRecordExportJob {
       });
       progress.totalRecordCount =
         await this.recordExportQueryService.countRecords({ context });
-      await this.writeFile(
+      await this.recordExportWorkspaceService.writeFile({
         recordExport,
-        this.generateCsv({
+        csv: this.generateCsv({
           recordExport,
           context,
           progress,
           signal,
           updateProgress,
         }),
-        progress,
         signal,
-      );
+      });
       await this.recordExportWorkspaceService.assertPermissionsUnchanged(
         recordExport,
       );
@@ -108,15 +81,7 @@ export class GenerateRecordExportJob {
         totalRecordCount: progress.totalRecordCount,
       });
     } catch (error) {
-      await this.fileStorageService
-        .deleteFile(
-          this.recordExportWorkspaceService.getFileResource(recordExport),
-        )
-        .catch(() =>
-          this.logger.warn(
-            `Failed to remove partial export ${recordExport.id}`,
-          ),
-        );
+      await this.recordExportWorkspaceService.removeFile(recordExport);
       await updateProgress({
         processedRecordCount: progress.processedRecordCount,
         totalRecordCount: progress.totalRecordCount,
@@ -130,39 +95,6 @@ export class GenerateRecordExportJob {
       }).catch(() => {});
       throw error;
     }
-  }
-
-  private toRows({
-    context,
-    records,
-    relationAggregatedValues,
-  }: {
-    context: RecordExportQueryContext;
-    records: ObjectRecord[];
-    relationAggregatedValues?: CommonRelationsAggregatedValues;
-  }): Record<string, unknown>[] {
-    const { rowFormat, queryRunnerContext } = context;
-
-    if (!isDefined(rowFormat)) {
-      return records;
-    }
-
-    const nodes = graphQLFormatResultFromSelectedFields({
-      result: { kind: 'records', records, relationAggregatedValues },
-      fieldSelections: rowFormat.fieldSelections,
-      flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
-      flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
-      flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
-    });
-
-    return (Array.isArray(nodes) ? nodes : [])
-      .filter(isPlainObject)
-      .map((node) =>
-        toRecordExportRow({
-          node,
-          connectionResponseKeys: rowFormat.connectionResponseKeys,
-        }),
-      );
   }
 
   private createAbortSignal(
@@ -186,42 +118,6 @@ export class GenerateRecordExportJob {
     ]);
   }
 
-  private async writeFile(
-    recordExport: RecordExport,
-    csv: AsyncIterable<string>,
-    progress: RecordExportFileProgress,
-    signal: AbortSignal,
-  ): Promise<void> {
-    const resource =
-      this.recordExportWorkspaceService.getFileResource(recordExport);
-    const file = await this.fileStorageService.createPendingFile({
-      ...resource,
-      fileId: recordExport.id,
-      size: 0,
-      mimeType: 'application/octet-stream',
-      settings: { isTemporaryFile: true, toDelete: false },
-    });
-    const stream = Readable.from(csv, { signal });
-    try {
-      await this.fileStorageService.writeFileStream({
-        ...resource,
-        stream,
-        mimeType: 'text/csv',
-      });
-      await this.fileRepository.update(
-        recordExport.workspaceId,
-        { id: file.id },
-        {
-          status: FILE_STATUS.UPLOADED,
-          size: progress.size,
-          mimeType: 'text/csv',
-        },
-      );
-    } finally {
-      stream.destroy();
-    }
-  }
-
   private async *generateCsv({
     recordExport,
     context,
@@ -231,13 +127,11 @@ export class GenerateRecordExportJob {
   }: {
     recordExport: RecordExport;
     context: RecordExportQueryContext;
-    progress: RecordExportFileProgress;
+    progress: RecordExportProgress;
     signal: AbortSignal;
     updateProgress: MessageQueueJobProgressContext['updateProgress'];
   }): AsyncGenerator<string> {
-    const header = formatRecordExportHeader(context.columns);
-    progress.size += Buffer.byteLength(header);
-    yield header;
+    yield formatRecordExportHeader(context.columns);
     let after: string | undefined;
     let lastRequesterRefreshAt = Date.now();
 
@@ -267,11 +161,10 @@ export class GenerateRecordExportJob {
           context.queryRunnerContext.authContext,
         );
       }
-      const { results, relationAggregatedValues } =
-        await this.recordExportQueryService.readPage({
-          context,
-          after,
-        });
+      const page = await this.recordExportQueryService.readPage({
+        context,
+        after,
+      });
       await this.recordExportWorkspaceService.assertPermissionsUnchanged(
         recordExport,
       );
@@ -279,32 +172,14 @@ export class GenerateRecordExportJob {
         recordExport,
         signal,
       );
-      for (const record of this.toRows({
-        context,
-        records: results.records,
-        relationAggregatedValues,
-      })) {
-        const row = formatRecordExportRow({
-          columns: context.columns,
-          record,
-        });
-        progress.size += Buffer.byteLength(row);
-        if (progress.size > RECORD_EXPORT_MAX_FILE_BYTES) {
-          throw new RecordExportException(
-            'Export file size limit exceeded',
-            'FILE_SIZE_LIMIT_EXCEEDED',
-            {
-              userFriendlyMessage: msg`The export file is too large. Please export fewer records.`,
-            },
-          );
-        }
+      for (const row of context.formatPage(page)) {
         yield row;
         progress.processedRecordCount++;
       }
-      if (!results.pageInfo.hasNextPage) {
+      if (!page.results.pageInfo.hasNextPage) {
         break;
       }
-      const endCursor = results.pageInfo.endCursor;
+      const endCursor = page.results.pageInfo.endCursor;
       if (!isDefined(endCursor) || endCursor === after) {
         throw new RecordExportException(
           'Export pagination did not advance',

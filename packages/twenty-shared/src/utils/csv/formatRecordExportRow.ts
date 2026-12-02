@@ -3,6 +3,7 @@ import { isDate, isNonEmptyString, isString } from '@sniptt/guards';
 import { AggregateOperations } from '@/types/AggregateOperations';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type RecordExportColumn } from '@/types/RecordExportColumn';
+import { convertCurrencyMicrosToCurrencyAmount } from '@/utils/currency/convertCurrencyMicrosToCurrencyAmount';
 import { formatValueForCSV } from '@/utils/csv/formatValueForCSV';
 import { sanitizeValueForCSVExport } from '@/utils/csv/sanitizeValueForCSVExport';
 import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
@@ -25,12 +26,7 @@ const RATIO_AGGREGATE_OPERATIONS = new Set<`${AggregateOperations}`>([
   AggregateOperations.PERCENTAGE_NOT_EMPTY,
 ]);
 
-type NormalizedColumn = Pick<
-  RecordExportColumn,
-  'type' | 'aggregateOperation' | 'subFieldName'
->;
-
-const isAmountMicros = (column: NormalizedColumn) =>
+const isAmountMicros = (column: RecordExportColumn) =>
   column.type === FieldMetadataType.CURRENCY &&
   (isDefined(column.aggregateOperation)
     ? !COUNT_AGGREGATE_OPERATIONS.has(column.aggregateOperation) &&
@@ -41,7 +37,7 @@ const normalizeValue = ({
   column,
   value,
 }: {
-  column: NormalizedColumn;
+  column: RecordExportColumn;
   value: unknown;
 }): unknown => {
   // A record without related records gets no aggregate back, which counts none of them
@@ -54,7 +50,7 @@ const normalizeValue = ({
   }
 
   if (isAmountMicros(column) && isDefined(value)) {
-    return Number(value) / 1_000_000;
+    return convertCurrencyMicrosToCurrencyAmount(Number(value));
   }
 
   if (isDate(value)) {
@@ -70,87 +66,29 @@ const normalizeValue = ({
   return value;
 };
 
-const readSubFieldValue = ({
-  value,
-  subFieldName,
-}: {
-  value: unknown;
-  subFieldName?: string;
-}): unknown => {
-  if (!isDefined(subFieldName)) {
-    return value;
-  }
-
-  return isPlainObject(value) ? value[subFieldName] : undefined;
-};
-
 const readFieldValue = ({
   column,
   record,
 }: {
   column: RecordExportColumn;
   record: unknown;
-}): unknown =>
-  normalizeValue({
+}): unknown => {
+  const value = isPlainObject(record) ? record[column.fieldName] : undefined;
+
+  return normalizeValue({
     column,
-    value: readSubFieldValue({
-      value: isPlainObject(record) ? record[column.fieldName] : undefined,
-      subFieldName: column.subFieldName,
-    }),
+    value: !isDefined(column.subFieldName)
+      ? value
+      : isPlainObject(value)
+        ? value[column.subFieldName]
+        : undefined,
   });
+};
 
 const isEmptyListItem = (value: unknown) =>
   !isDefined(value) ||
   (isString(value) && !isNonEmptyString(value)) ||
   (Array.isArray(value) && !isNonEmptyArray(value));
-
-const getRelatedRecords = ({
-  record,
-  recordKey,
-}: {
-  record: Record<string, unknown>;
-  recordKey: string;
-}): unknown[] => {
-  const relatedRecords = record[recordKey];
-
-  return Array.isArray(relatedRecords) ? relatedRecords : [];
-};
-
-// A related record empty in every column of its list is left out, and the others keep their position in each cell
-const findListedRecordsByRecordKey = ({
-  columns,
-  record,
-}: {
-  columns: RecordExportColumn[];
-  record: Record<string, unknown>;
-}): Map<string, unknown[]> => {
-  const listColumnsByRecordKey = new Map<string, RecordExportColumn[]>();
-
-  for (const column of columns) {
-    if (isDefined(column.relatedRecordList)) {
-      const { recordKey } = column.relatedRecordList;
-
-      listColumnsByRecordKey.set(recordKey, [
-        ...(listColumnsByRecordKey.get(recordKey) ?? []),
-        column,
-      ]);
-    }
-  }
-
-  return new Map(
-    [...listColumnsByRecordKey].map(([recordKey, listColumns]) => [
-      recordKey,
-      getRelatedRecords({ record, recordKey }).filter((relatedRecord) =>
-        listColumns.some(
-          (listColumn) =>
-            !isEmptyListItem(
-              readFieldValue({ column: listColumn, record: relatedRecord }),
-            ),
-        ),
-      ),
-    ]),
-  );
-};
 
 const toListItemText = (value: unknown): string => {
   if (isEmptyListItem(value)) {
@@ -160,56 +98,108 @@ const toListItemText = (value: unknown): string => {
   return isString(value) ? value : JSON.stringify(value);
 };
 
-const readRelatedRecordListValue = ({
-  column,
-  relatedRecordList: { recordKey, totalCountKey },
-  listedRecords,
-  record,
-}: {
-  column: RecordExportColumn;
-  relatedRecordList: NonNullable<RecordExportColumn['relatedRecordList']>;
-  listedRecords: unknown[];
-  record: Record<string, unknown>;
-}): string => {
-  const totalCount = Number(record[totalCountKey]);
-  // The server caps the related records it returns, so the count of the others ends the cell
-  const leftOutCount = Number.isFinite(totalCount)
-    ? totalCount - getRelatedRecords({ record, recordKey }).length
-    : 0;
+const readConnectionNodes = (connection: unknown): unknown[] =>
+  isPlainObject(connection) && Array.isArray(connection.edges)
+    ? connection.edges.map((edge) =>
+        isPlainObject(edge) ? edge.node : undefined,
+      )
+    : [];
 
-  return [
-    ...listedRecords.map((relatedRecord) =>
-      toListItemText(readFieldValue({ column, record: relatedRecord })),
-    ),
-    ...(leftOutCount > 0 ? [`+${leftOutCount}`] : []),
-  ].join(RELATED_RECORD_LIST_SEPARATOR);
+// The server caps the related records it returns, so the count of the others ends each cell
+const countLeftOutNodes = ({
+  connection,
+  nodeCount,
+}: {
+  connection: unknown;
+  nodeCount: number;
+}) => {
+  const totalCount = isPlainObject(connection)
+    ? Number(connection.totalCount)
+    : NaN;
+
+  return Number.isFinite(totalCount) ? totalCount - nodeCount : 0;
 };
 
-const readColumnValue = ({
-  column,
-  record,
-  listedRecordsByRecordKey,
+// A related record empty in every column of its list is left out, and the others keep their position in each cell
+const readListCells = ({
+  listColumns,
+  connection,
 }: {
-  column: RecordExportColumn;
-  record: Record<string, unknown>;
-  listedRecordsByRecordKey: Map<string, unknown[]>;
-}): unknown => {
-  const { relatedRecordList, relationFieldName } = column;
-
-  if (isDefined(relatedRecordList)) {
-    return readRelatedRecordListValue({
-      column,
-      relatedRecordList,
-      listedRecords:
-        listedRecordsByRecordKey.get(relatedRecordList.recordKey) ?? [],
-      record,
-    });
-  }
-
-  return readFieldValue({
-    column,
-    record: isDefined(relationFieldName) ? record[relationFieldName] : record,
+  listColumns: RecordExportColumn[];
+  connection: unknown;
+}): [RecordExportColumn, string][] => {
+  const nodes = readConnectionNodes(connection);
+  const valuesByNode = nodes
+    .map((node) =>
+      listColumns.map((column) => readFieldValue({ column, record: node })),
+    )
+    .filter((values) => values.some((value) => !isEmptyListItem(value)));
+  const leftOutCount = countLeftOutNodes({
+    connection,
+    nodeCount: nodes.length,
   });
+
+  return listColumns.map((column, columnIndex) => [
+    column,
+    [
+      ...valuesByNode.map((values) => toListItemText(values[columnIndex])),
+      ...(leftOutCount > 0 ? [`+${leftOutCount}`] : []),
+    ].join(RELATED_RECORD_LIST_SEPARATOR),
+  ]);
+};
+
+const groupListColumnsByRelationFieldName = (columns: RecordExportColumn[]) =>
+  columns.reduce((listColumnsByRelationFieldName, column) => {
+    if (
+      column.isRelatedRecordList === true &&
+      isDefined(column.relationFieldName)
+    ) {
+      listColumnsByRelationFieldName.set(column.relationFieldName, [
+        ...(listColumnsByRelationFieldName.get(column.relationFieldName) ?? []),
+        column,
+      ]);
+    }
+
+    return listColumnsByRelationFieldName;
+  }, new Map<string, RecordExportColumn[]>());
+
+// Reads records shaped as findMany returns them: related records under their relation, connections as edges
+export const createRecordExportRowFormatter = (
+  columns: RecordExportColumn[],
+) => {
+  const listColumnsByRelationFieldName =
+    groupListColumnsByRelationFieldName(columns);
+
+  return (record: Record<string, unknown>): string => {
+    const listCellByColumn = new Map<RecordExportColumn, string>(
+      [...listColumnsByRelationFieldName].flatMap(
+        ([relationFieldName, listColumns]) =>
+          readListCells({
+            listColumns,
+            connection: record[relationFieldName],
+          }),
+      ),
+    );
+
+    return (
+      columns
+        .map((column) => {
+          const value =
+            listCellByColumn.get(column) ??
+            readFieldValue({
+              column,
+              record: isDefined(column.relationFieldName)
+                ? record[column.relationFieldName]
+                : record,
+            });
+
+          return formatValueForCSV(
+            isString(value) ? sanitizeValueForCSVExport(value) : value,
+          );
+        })
+        .join(',') + '\n'
+    );
+  };
 };
 
 export const formatRecordExportRow = ({
@@ -218,25 +208,4 @@ export const formatRecordExportRow = ({
 }: {
   columns: RecordExportColumn[];
   record: Record<string, unknown>;
-}): string => {
-  const listedRecordsByRecordKey = findListedRecordsByRecordKey({
-    columns,
-    record,
-  });
-
-  return (
-    columns
-      .map((column) => {
-        const value = readColumnValue({
-          column,
-          record,
-          listedRecordsByRecordKey,
-        });
-
-        return formatValueForCSV(
-          isString(value) ? sanitizeValueForCSVExport(value) : value,
-        );
-      })
-      .join(',') + '\n'
-  );
-};
+}): string => createRecordExportRowFormatter(columns)(record);

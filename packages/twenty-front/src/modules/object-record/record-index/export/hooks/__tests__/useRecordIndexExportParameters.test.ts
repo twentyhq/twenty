@@ -15,13 +15,6 @@ jest.mock(
   }),
 );
 
-jest.mock(
-  '@/object-record/object-options-dropdown/hooks/useObjectOptionsForBoard',
-  () => ({
-    useObjectOptionsForBoard: () => ({ hiddenBoardFields: [] }),
-  }),
-);
-
 describe('useRecordIndexExportParameters', () => {
   const objectMetadataItem = getMockObjectMetadataItemOrThrow('person');
   const name = objectMetadataItem.fields.find(
@@ -88,7 +81,7 @@ describe('useRecordIndexExportParameters', () => {
     });
     expect(result.current).toEqual({
       query:
-        'query ExportRecords($filter: PersonFilterInput, $orderBy: [PersonOrderByInput]) { people(filter: $filter, orderBy: $orderBy) { edges { node { id city name { firstName lastName } } } } }',
+        'query ExportRecords($filter: PersonFilterInput, $orderBy: [PersonOrderByInput]) { people(filter: $filter, orderBy: $orderBy) { edges { node { city name { firstName lastName } } } } }',
       variables: {
         filter: { city: { eq: 'Paris' } },
         orderBy: [{ city: 'AscNullsFirst' }],

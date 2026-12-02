@@ -1,12 +1,12 @@
 import { AggregateOperations } from '@/types/AggregateOperations';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
-import { buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
-import { isDefined } from '@/utils/validation/isDefined';
 import {
-  buildRecordExportFieldsFromSelection,
+  buildRecordExportColumnsFromSelection,
+  mergeRecordExportSelections,
   type RecordExportSelectedField,
   type RecordExportSelection,
-} from '@/utils/csv/buildRecordExportFieldsFromSelection';
+} from '@/utils/csv/buildRecordExportColumnsFromSelection';
+import { isDefined } from '@/utils/validation/isDefined';
 
 const selection = ({
   fieldName,
@@ -37,7 +37,6 @@ const companyFields: Record<string, RecordExportSelectedField> = {
   },
   accountOwner: {
     kind: 'manyToOneRelation',
-    name: 'accountOwner',
     label: 'Account Owner',
     findTargetField: () => undefined,
   },
@@ -53,7 +52,6 @@ const opportunityFields: Record<string, RecordExportSelectedField> = {
   },
   company: {
     kind: 'manyToOneRelation',
-    name: 'company',
     label: 'Company',
     findTargetField: () => undefined,
   },
@@ -82,14 +80,12 @@ const personFields: Record<string, RecordExportSelectedField> = {
   companyId: { kind: 'joinColumn', relationFieldLabel: 'Company' },
   company: {
     kind: 'manyToOneRelation',
-    name: 'company',
     label: 'Company',
     findTargetField: (gqlFieldName) => companyFields[gqlFieldName],
   },
   opportunities: { kind: 'unsupported', label: 'Opportunities' },
   pointOfContactForOpportunities: {
     kind: 'oneToManyRelation',
-    name: 'pointOfContactForOpportunities',
     label: 'Deals',
     findTargetField: (gqlFieldName) => opportunityFields[gqlFieldName],
     findAggregate: (aggregateGqlFieldName) =>
@@ -109,14 +105,12 @@ const personFields: Record<string, RecordExportSelectedField> = {
 };
 
 const buildColumns = (selections: RecordExportSelection[]) =>
-  buildRecordExportColumns(
-    buildRecordExportFieldsFromSelection({
-      selections,
-      findField: (gqlFieldName) => personFields[gqlFieldName],
-    }),
-  );
+  buildRecordExportColumnsFromSelection({
+    selections,
+    findField: (gqlFieldName) => personFields[gqlFieldName],
+  });
 
-describe('buildRecordExportFieldsFromSelection', () => {
+describe('buildRecordExportColumnsFromSelection', () => {
   it('turns the selected fields into columns in selection order', () => {
     expect(
       buildColumns([
@@ -213,15 +207,17 @@ describe('buildRecordExportFieldsFromSelection', () => {
       ]).slice(1),
     ).toEqual([
       {
-        fieldName: 'deals_abcTotalCount',
+        fieldName: 'totalCount',
         label: 'Deals › Count all',
         type: FieldMetadataType.NUMBER,
+        relationFieldName: 'deals_abc',
         aggregateOperation: AggregateOperations.COUNT,
       },
       {
-        fieldName: 'deals_abcSumAmountAmountMicros',
+        fieldName: 'sumAmountAmountMicros',
         label: 'Deals › Sum of Amount',
         type: FieldMetadataType.CURRENCY,
+        relationFieldName: 'deals_abc',
         aggregateOperation: AggregateOperations.SUM,
       },
     ]);
@@ -252,15 +248,14 @@ describe('buildRecordExportFieldsFromSelection', () => {
         fieldName: 'name',
         label: 'Deals › Name',
         type: FieldMetadataType.TEXT,
-        relatedRecordList: {
-          recordKey: 'deals_abc',
-          totalCountKey: 'deals_abcTotalCount',
-        },
+        relationFieldName: 'deals_abc',
+        isRelatedRecordList: true,
       },
       {
-        fieldName: 'deals_abcTotalCount',
+        fieldName: 'totalCount',
         label: 'Deals › Count all',
         type: FieldMetadataType.NUMBER,
+        relationFieldName: 'deals_abc',
         aggregateOperation: AggregateOperations.COUNT,
       },
     ]);
@@ -304,8 +299,8 @@ describe('buildRecordExportFieldsFromSelection', () => {
         }),
       ])
         .slice(1)
-        .map(({ fieldName }) => fieldName),
-    ).toEqual(['deals_openTotalCount', 'deals_wonTotalCount']);
+        .map(({ relationFieldName }) => relationFieldName),
+    ).toEqual(['deals_open', 'deals_won']);
   });
 
   it('orders composite sub-field columns as the query selects them', () => {
@@ -322,6 +317,23 @@ describe('buildRecordExportFieldsFromSelection', () => {
     ).toEqual([
       expect.objectContaining({ subFieldName: 'lastName' }),
       expect.objectContaining({ subFieldName: 'firstName' }),
+    ]);
+  });
+
+  it('exports a files field whole, whatever it selects of each file', () => {
+    expect(
+      buildColumns([
+        selection({
+          fieldName: 'avatarFile',
+          selections: [selection({ fieldName: 'name' })],
+        }),
+      ]).slice(1),
+    ).toEqual([
+      {
+        fieldName: 'avatarFile',
+        label: 'Avatar',
+        type: FieldMetadataType.FILES,
+      },
     ]);
   });
 
@@ -408,25 +420,37 @@ describe('buildRecordExportFieldsFromSelection', () => {
       ],
       'is not a sub-field of',
     ],
-    [
-      [
-        selection({
-          fieldName: 'city',
-          selections: [selection({ fieldName: 'bogus' })],
-        }),
-      ],
-      'is not a sub-field of',
-    ],
-    [
-      [
-        selection({
-          fieldName: 'avatarFile',
-          selections: [selection({ fieldName: 'bogus' })],
-        }),
-      ],
-      'is not a sub-field of',
-    ],
   ])('rejects a selection it cannot export', (selections, message) => {
     expect(() => buildColumns(selections)).toThrow(message);
+  });
+});
+
+describe('mergeRecordExportSelections', () => {
+  it('merges a field selected twice where it first appears, with every sub-selection', () => {
+    expect(
+      mergeRecordExportSelections([
+        selection({
+          fieldName: 'name',
+          selections: [selection({ fieldName: 'lastName' })],
+        }),
+        selection({ fieldName: 'city' }),
+        selection({
+          fieldName: 'name',
+          selections: [
+            selection({ fieldName: 'lastName' }),
+            selection({ fieldName: 'firstName' }),
+          ],
+        }),
+      ]),
+    ).toEqual([
+      selection({
+        fieldName: 'name',
+        selections: [
+          selection({ fieldName: 'lastName' }),
+          selection({ fieldName: 'firstName' }),
+        ],
+      }),
+      selection({ fieldName: 'city' }),
+    ]);
   });
 });

@@ -71,7 +71,6 @@ describe('buildRecordExportSelectedFieldFinder', () => {
   it("labels a morph target's lookup with the morph field's label", () => {
     expect(findField('targetPerson')).toMatchObject({
       kind: 'manyToOneRelation',
-      name: 'targetPerson',
       label: 'Linked to / Person',
     });
   });

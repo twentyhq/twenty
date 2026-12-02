@@ -1,5 +1,4 @@
 import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from '@/constants/CompositeFieldSubFieldLabels';
-import { type AggregateOperations } from '@/types/AggregateOperations';
 import { doNotTranslate } from '@/i18n/do-not-translate';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type RecordExportColumn } from '@/types/RecordExportColumn';
@@ -12,24 +11,43 @@ const FIELD_SUB_FIELD_LABELS: Partial<
   Record<FieldMetadataType, Record<string, string>>
 > = COMPOSITE_FIELD_SUB_FIELD_LABELS;
 
-const findSubFieldEntries = ({
-  subFields,
+export const getRecordExportSubFieldLabels = (type: FieldMetadataType) =>
+  FIELD_SUB_FIELD_LABELS[type];
+
+// A composite field gets one column per sub-field; any other field is one cell
+export const buildRecordExportFieldColumns = ({
+  name,
+  label,
+  type,
+  subFieldLabels,
   subFieldNames,
 }: {
-  subFields: Record<string, string>;
+  name: string;
+  label: string;
+  type: FieldMetadataType;
+  subFieldLabels?: Record<string, string>;
   subFieldNames?: string[];
-}): [string, string][] => {
-  if (!isDefined(subFieldNames)) {
-    return Object.entries(subFields);
+}): RecordExportColumn[] => {
+  const defaultSubFieldLabels = getRecordExportSubFieldLabels(type);
+
+  if (!isDefined(defaultSubFieldLabels)) {
+    return [{ fieldName: name, label, type }];
   }
 
-  const subFieldLabelByName = new Map(Object.entries(subFields));
+  return (subFieldNames ?? Object.keys(defaultSubFieldLabels)).map(
+    (subFieldName) => ({
+      fieldName: name,
+      label: `${label} / ${subFieldLabels?.[subFieldName] ?? defaultSubFieldLabels[subFieldName]}`,
+      type,
+      subFieldName,
+    }),
+  );
+};
 
-  return [...new Set(subFieldNames)].flatMap((subFieldName) => {
-    const subFieldLabel = subFieldLabelByName.get(subFieldName);
-
-    return isDefined(subFieldLabel) ? [[subFieldName, subFieldLabel]] : [];
-  });
+export const RECORD_EXPORT_ID_COLUMN: RecordExportColumn = {
+  fieldName: 'id',
+  label: doNotTranslate('Id'),
+  type: FieldMetadataType.UUID,
 };
 
 export const buildRecordExportColumns = (
@@ -39,88 +57,29 @@ export const buildRecordExportColumns = (
     type: FieldMetadataType;
     relationType?: RelationType;
     subFieldLabels?: Record<string, string>;
-    // Narrows a composite field to these sub-fields, in this order
-    subFieldNames?: string[];
-    relationFieldName?: string;
-    relatedRecordList?: RecordExportColumn['relatedRecordList'];
-    aggregateOperation?: `${AggregateOperations}`;
   }[],
 ): RecordExportColumn[] => [
-  {
-    fieldName: 'id',
-    label: doNotTranslate('Id'),
-    type: FieldMetadataType.UUID,
-  },
+  RECORD_EXPORT_ID_COLUMN,
   ...fields
-    .filter(
-      (field) =>
-        isDefined(field.relationFieldName) ||
-        isDefined(field.relatedRecordList) ||
-        field.name !== 'id',
-    )
+    .filter((field) => field.name !== 'id')
     .flatMap((field): RecordExportColumn[] => {
-      const relationPath = {
-        ...(isDefined(field.relationFieldName) && {
-          relationFieldName: field.relationFieldName,
-        }),
-        ...(isDefined(field.relatedRecordList) && {
-          relatedRecordList: field.relatedRecordList,
-        }),
-      };
-
-      if (isDefined(field.aggregateOperation)) {
-        return [
-          {
-            fieldName: field.name,
-            label: field.label,
-            type: field.type,
-            aggregateOperation: field.aggregateOperation,
-          },
-        ];
-      }
-
       if (
-        field.type === FieldMetadataType.RELATION ||
-        field.type === FieldMetadataType.MORPH_RELATION
+        field.type !== FieldMetadataType.RELATION &&
+        field.type !== FieldMetadataType.MORPH_RELATION
       ) {
-        if (field.relationType !== RelationType.MANY_TO_ONE) {
-          return [];
-        }
-
-        return [
-          {
-            fieldName: computeRelationGqlFieldJoinColumnName(field),
-            label: computeRecordExportJoinColumnLabel({
-              relationFieldLabel: field.label,
-            }),
-            type: FieldMetadataType.UUID,
-            ...relationPath,
-          },
-        ];
+        return buildRecordExportFieldColumns(field);
       }
 
-      const subFields = FIELD_SUB_FIELD_LABELS[field.type];
-
-      if (!isDefined(subFields)) {
-        return [
-          {
-            fieldName: field.name,
-            label: field.label,
-            type: field.type,
-            ...relationPath,
-          },
-        ];
-      }
-
-      return findSubFieldEntries({
-        subFields,
-        subFieldNames: field.subFieldNames,
-      }).map(([subFieldName, label]) => ({
-        fieldName: field.name,
-        label: `${field.label} / ${field.subFieldLabels?.[subFieldName] ?? label}`,
-        type: field.type,
-        subFieldName,
-        ...relationPath,
-      }));
+      return field.relationType === RelationType.MANY_TO_ONE
+        ? [
+            {
+              fieldName: computeRelationGqlFieldJoinColumnName(field),
+              label: computeRecordExportJoinColumnLabel({
+                relationFieldLabel: field.label,
+              }),
+              type: FieldMetadataType.UUID,
+            },
+          ]
+        : [];
     }),
 ];

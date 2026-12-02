@@ -701,6 +701,30 @@ describe('record export lifecycle (integration)', () => {
     expect(response.text.replace(/^\uFEFF/, '')).toBe('Id,Name\n');
   });
 
+  it('writes a single page without queueing a job or holding the workspace slot', async () => {
+    const queue = global.app.get<MessageQueueService>(
+      getQueueToken(MessageQueue.recordExportQueue),
+    );
+    const add = jest.spyOn(queue, 'add');
+    const { connection, events } = subscribe({
+      ...input,
+      filter: { id: { in: companies.slice(0, 2).map(({ id }) => id) } },
+    });
+    try {
+      const recordExport = await nextExport(events);
+      downloadTokens.set(recordExport.id, APPLE_JANE_ADMIN_ACCESS_TOKEN);
+      expect(recordExport).toMatchObject({ progress: 100, errorMessage: null });
+      expect(add).not.toHaveBeenCalled();
+      expect(
+        await cache.get<string>(`{${SEED_APPLE_WORKSPACE_ID}}:active`),
+      ).toBeFalsy();
+      const response = await download(recordExport).expect(200);
+      expect(response.text.replace(/^\uFEFF/, '').split('\n')).toHaveLength(4);
+    } finally {
+      connection.dispose();
+    }
+  });
+
   describe('from a findMany query', () => {
     const token = v4();
     const people = [
@@ -982,10 +1006,10 @@ describe('record export lifecycle (integration)', () => {
     const create = exports.create.bind(exports);
     let failed: RecordExport | undefined;
     jest.spyOn(exports, 'create').mockImplementation(async (parameters) => {
-      const recordExport = await create(parameters);
-      exportIds.add(recordExport.id);
-      failed = recordExport;
-      return recordExport;
+      const result = await create(parameters);
+      exportIds.add(result.recordExport.id);
+      failed = result.recordExport;
+      return result;
     });
     jest
       .spyOn(queue, 'add')
@@ -1031,10 +1055,14 @@ describe('record export lifecycle (integration)', () => {
     const pageGate = new Promise<void>((resolve) => {
       releasePage = resolve;
     });
-    jest.spyOn(reader, 'readPage').mockImplementation(async (args) => {
-      await pageGate;
-      return readPage(args);
-    });
+    // The first read decides the export is too large to write inline, the worker's reads wait
+    jest
+      .spyOn(reader, 'readPage')
+      .mockImplementationOnce(readPage)
+      .mockImplementation(async (args) => {
+        await pageGate;
+        return readPage(args);
+      });
     const subscription = exports.stream({
       parameters: input,
       authContext: requester,
@@ -1167,11 +1195,12 @@ describe('record export lifecycle (integration)', () => {
   it('does not let cancellation of an older export release a newer connection', async () => {
     const ready = await exportToCompletion();
     const requester = await query.resolveRequester(await authorization(ready));
-    const current = await exports.create({
+    const { recordExport: current } = await exports.create({
       parameters: input,
       authContext: requester,
       requestTokenHash: hashUserSessionToken(APPLE_JANE_ADMIN_ACCESS_TOKEN),
     });
+    await exports.acquireSlot(current);
     exportIds.add(current.id);
     await exports.cancel({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -1188,9 +1217,10 @@ describe('record export lifecycle (integration)', () => {
     const create = exports.create.bind(exports);
     let created: RecordExport;
     jest.spyOn(exports, 'create').mockImplementation(async (args) => {
-      created = await create(args);
+      const result = await create(args);
+      created = result.recordExport;
       exportIds.add(created.id);
-      return created;
+      return result;
     });
     jest.spyOn(exports, 'enqueue').mockResolvedValue('not-started');
     const events = await exports.stream({

@@ -1,12 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
-import { TOTAL_COUNT_GQL_FIELD_NAME } from 'twenty-shared/constants';
+import { type RecordExportColumn } from 'twenty-shared/types';
 import {
   buildRecordExportColumns,
-  buildRecordExportFieldsFromSelection,
+  buildRecordExportColumnsFromSelection,
+  createRecordExportRowFormatter,
   CustomError,
   isDefined,
+  isPlainObject,
 } from 'twenty-shared/utils';
 
 import { buildCommonSelectedFields } from 'src/engine/api/graphql/direct-execution/utils/build-common-selected-fields.util';
@@ -21,8 +23,9 @@ import {
   type RecordExportQueryParameters,
 } from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
 import { type RecordExportQueryContext } from 'src/engine/core-modules/record-export/types/record-export-query-context.type';
-import { computeSelectionKey } from 'src/engine/api/graphql/workspace-resolver-builder/utils/compute-selection-key.util';
-import { buildRecordExportRowFormat } from 'src/engine/core-modules/record-export/utils/build-record-export-row-format.util';
+import { graphQLFormatResultFromSelectedFields } from 'src/engine/api/graphql/direct-execution/utils/graphql-format-result-from-selected-fields.util';
+import { type RecordExportPage } from 'src/engine/core-modules/record-export/types/record-export-page.type';
+import { buildRecordExportNodeSelections } from 'src/engine/core-modules/record-export/utils/build-record-export-node-selections.util';
 import { findRecordExportApplicationIds } from 'src/engine/core-modules/record-export/utils/find-record-export-application-ids.util';
 import { buildRecordExportSelectedFieldFinder } from 'src/engine/core-modules/record-export/utils/build-record-export-selected-field-finder.util';
 import { expandMorphRelationExportFields } from 'src/engine/core-modules/record-export/utils/expand-morph-relation-export-fields.util';
@@ -33,7 +36,10 @@ import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { getAggregateOperationLabel } from 'src/engine/utils/get-aggregate-operation-label.util';
 import { getAggregateValueLabel } from 'src/engine/utils/get-aggregate-value-label.util';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
 import { resolveEffectiveTranslatedFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-translated-flat-entity.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -52,12 +58,7 @@ export class RecordExportQueryService {
     authContext,
     shouldIncludeInactiveFields = false,
   }: {
-    parameters:
-      | Pick<
-          RecordExportParameters,
-          'objectMetadataId' | 'fieldMetadataIds' | 'filter' | 'orderBy'
-        >
-      | RecordExportQueryParameters;
+    parameters: RecordExportParameters | RecordExportQueryParameters;
     authContext: WorkspaceAuthContext;
     shouldIncludeInactiveFields?: boolean;
   }): Promise<RecordExportQueryContext> {
@@ -98,13 +99,13 @@ export class RecordExportQueryService {
         graphQLResolverNameMap,
         flatObjectMetadataMaps,
       });
-    // Aliases can select edges and node more than once
-    const nodeSelections = fieldSelections
-      .filter(({ fieldName }) => fieldName === 'edges')
-      .flatMap(({ selections }) =>
-        selections.filter(({ fieldName }) => fieldName === 'node'),
-      )
-      .flatMap(({ selections }) => selections);
+    const { nodeSelections, readNodeSelections } =
+      buildRecordExportNodeSelections({
+        fieldSelections,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+      });
+    const locale = getRecordExportLocale(authContext);
     const getI18nContext =
       await this.applicationTranslationCatalogService.getI18nContextByApplicationId(
         {
@@ -116,108 +117,80 @@ export class RecordExportQueryService {
             flatObjectMetadataMaps,
             flatFieldMetadataMaps,
           }),
-          locale: getRecordExportLocale(authContext),
+          locale,
           workspaceId: authContext.workspace.id,
         },
       );
-    const i18n = this.i18nService.getI18nInstance(
-      getRecordExportLocale(authContext),
-    );
-    const columns = buildRecordExportColumns(
-      this.buildExportFieldsFromSelectionOrThrow({
-        selections: toRecordExportSelections(nodeSelections),
-        findField: buildRecordExportSelectedFieldFinder({
-          flatObjectMetadata,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps,
-          translateField: (field) =>
-            resolveEffectiveTranslatedFlatEntity({
-              metadataName: 'fieldMetadata',
-              flatEntity: field,
-              i18nContext: getI18nContext(field.applicationId),
-            }),
-          labelAggregate: ({ aggregateOperation, aggregateFieldLabel }) =>
-            isDefined(aggregateFieldLabel)
-              ? getAggregateValueLabel({
-                  aggregateOperation,
-                  aggregateFieldLabel,
-                  i18n,
-                })
-              : i18n._(getAggregateOperationLabel(aggregateOperation)),
-        }),
+    const i18n = this.i18nService.getI18nInstance(locale);
+    const columns = this.buildColumnsFromSelectionOrThrow({
+      selections: toRecordExportSelections(nodeSelections),
+      findField: buildRecordExportSelectedFieldFinder({
+        flatObjectMetadata,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        translateField: (field) =>
+          resolveEffectiveTranslatedFlatEntity({
+            metadataName: 'fieldMetadata',
+            flatEntity: field,
+            i18nContext: getI18nContext(field.applicationId),
+          }),
+        labelAggregate: ({ aggregateOperation, aggregateFieldLabel }) =>
+          isDefined(aggregateFieldLabel)
+            ? getAggregateValueLabel({
+                aggregateOperation,
+                aggregateFieldLabel,
+                i18n,
+              })
+            : i18n._(getAggregateOperationLabel(aggregateOperation)),
       }),
-    );
-    const selectedFields = buildCommonSelectedFields({
-      selectionKind: 'connection',
-      fieldSelections,
-      flatObjectMetadata,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
     });
-
-    // A list cell ends with the count of the related records the server left out
-    const listedRelationSelectionKeys = new Set(
-      nodeSelections
-        .filter(({ selections }) =>
-          selections.some(({ fieldName }) => fieldName === 'edges'),
-        )
-        .map(computeSelectionKey),
-    );
+    const formatRow = createRecordExportRowFormatter(columns);
 
     return {
       columns,
-      // The count is read separately, and every row starts with its id
-      selectedFields: {
-        ...selectedFields,
-        fields: { ...selectedFields.fields, id: true },
-        aggregates: [],
-        relations: Object.fromEntries(
-          Object.entries(selectedFields.relations).map(
-            ([relationRecordKey, relation]) => [
-              relationRecordKey,
-              listedRelationSelectionKeys.has(relationRecordKey)
-                ? {
-                    ...relation,
-                    selectedFields: {
-                      ...relation.selectedFields,
-                      aggregates: [
-                        ...new Set([
-                          ...relation.selectedFields.aggregates,
-                          TOTAL_COUNT_GQL_FIELD_NAME,
-                        ]),
-                      ],
-                    },
-                  }
-                : relation,
-            ],
-          ),
-        ),
-      },
-      rowFormat: buildRecordExportRowFormat({
-        nodeSelections,
+      selectedFields: buildCommonSelectedFields({
+        selectionKind: 'record',
+        fieldSelections: readNodeSelections,
         flatObjectMetadata,
+        flatObjectMetadataMaps,
         flatFieldMetadataMaps,
       }),
+      // Rows take the shape findMany returns, which the columns read
+      formatPage: ({ results, relationAggregatedValues }) => {
+        const nodes = graphQLFormatResultFromSelectedFields({
+          result: {
+            kind: 'records',
+            records: results.records,
+            relationAggregatedValues,
+          },
+          fieldSelections: readNodeSelections,
+          flatObjectMetadata,
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps,
+        });
+
+        return (Array.isArray(nodes) ? nodes : [])
+          .filter(isPlainObject)
+          .map(formatRow);
+      },
       filter,
       orderBy,
-      queryRunnerContext: {
+      queryRunnerContext: this.buildQueryRunnerContext({
         authContext,
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
-        objectIdByNameSingular: buildObjectIdByNameMaps(flatObjectMetadataMaps)
-          .idByNameSingular,
-      },
+      }),
     };
   }
 
-  private buildExportFieldsFromSelectionOrThrow(
+  private buildColumnsFromSelectionOrThrow(
     selectionWithFinder: Parameters<
-      typeof buildRecordExportFieldsFromSelection
+      typeof buildRecordExportColumnsFromSelection
     >[0],
-  ) {
+  ): RecordExportColumn[] {
     try {
-      return buildRecordExportFieldsFromSelection(selectionWithFinder);
+      return buildRecordExportColumnsFromSelection(selectionWithFinder);
     } catch (error) {
       if (error instanceof CustomError) {
         throw new BadRequestException(error.message);
@@ -232,10 +205,7 @@ export class RecordExportQueryService {
     authContext,
     shouldIncludeInactiveFields,
   }: {
-    parameters: Pick<
-      RecordExportParameters,
-      'objectMetadataId' | 'fieldMetadataIds' | 'filter' | 'orderBy'
-    >;
+    parameters: RecordExportParameters;
     authContext: WorkspaceAuthContext;
     shouldIncludeInactiveFields: boolean;
   }): Promise<RecordExportQueryContext> {
@@ -307,6 +277,8 @@ export class RecordExportQueryService {
       }
     }
 
+    const formatRow = createRecordExportRowFormatter(columns);
+
     return {
       columns,
       selectedFields: {
@@ -314,16 +286,36 @@ export class RecordExportQueryService {
         aggregates: [],
         relations: {},
       },
+      formatPage: ({ results }) => results.records.map(formatRow),
       filter: parameters.filter,
       orderBy: parameters.orderBy,
-      queryRunnerContext: {
+      queryRunnerContext: this.buildQueryRunnerContext({
         authContext,
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
-        objectIdByNameSingular: buildObjectIdByNameMaps(flatObjectMetadataMaps)
-          .idByNameSingular,
-      },
+      }),
+    };
+  }
+
+  private buildQueryRunnerContext({
+    authContext,
+    flatObjectMetadata,
+    flatObjectMetadataMaps,
+    flatFieldMetadataMaps,
+  }: {
+    authContext: WorkspaceAuthContext;
+    flatObjectMetadata: FlatObjectMetadata;
+    flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  }): RecordExportQueryContext['queryRunnerContext'] {
+    return {
+      authContext,
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      objectIdByNameSingular: buildObjectIdByNameMaps(flatObjectMetadataMaps)
+        .idByNameSingular,
     };
   }
 
@@ -364,7 +356,7 @@ export class RecordExportQueryService {
     context: RecordExportQueryContext;
     after?: string;
     first?: number;
-  }) {
+  }): Promise<RecordExportPage> {
     return withWorkspaceAuthContext(
       context.queryRunnerContext.authContext,
       () =>

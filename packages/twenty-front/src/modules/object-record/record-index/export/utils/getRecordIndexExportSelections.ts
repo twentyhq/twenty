@@ -9,7 +9,6 @@ import { isLookupTargetFieldReadable } from '@/object-record/record-column-looku
 import { type ScopedRelationAlias } from '@/object-record/record-column-scope/types/ScopedRelationAlias';
 import { type RecordField } from '@/object-record/record-field/types/RecordField';
 import { isCanonicalRecordField } from '@/object-record/record-field/utils/isCanonicalRecordField';
-import { getRelationWithArgumentsFromRecordExportSelection } from '@/object-record/record-index/export/utils/getRelationWithArgumentsFromRecordExportSelection';
 import { ViewType } from '@/views/types/ViewType';
 import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from 'twenty-shared/constants';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
@@ -18,6 +17,7 @@ import {
   computeRelationWithArgumentsResponseKey,
   findById,
   isDefined,
+  mergeRecordExportSelections,
   type RecordExportSelection,
 } from 'twenty-shared/utils';
 
@@ -80,7 +80,7 @@ type ExportedScopedRelationAlias = Pick<
 >;
 
 const toScopedRelationSelections = ({
-  relationWithArguments: { relationFieldName, filter, orderBy, first },
+  relationWithArguments,
   relationObjectMetadataItem,
   lookupTarget,
   summary,
@@ -93,69 +93,37 @@ const toScopedRelationSelections = ({
     return [];
   }
 
-  const selection: RecordExportSelection = {
-    fieldName: relationFieldName,
-    arguments: {
-      relationObjectNameSingular: relationObjectMetadataItem.nameSingular,
-      filter,
-      orderBy,
-      first,
-    },
-    selections: isDefined(summary)
-      ? [{ fieldName: summary.aggregateGqlFieldName, selections: [] }]
-      : [
-          {
-            fieldName: 'edges',
-            selections: [
-              {
-                fieldName: 'node',
-                selections: isDefined(listedFieldMetadataItem)
-                  ? [toFieldSelection(listedFieldMetadataItem)]
-                  : [],
-              },
-            ],
-          },
-        ],
-  };
+  const { relationFieldName, filter, orderBy, first } = relationWithArguments;
 
   return [
     {
-      ...selection,
+      fieldName: relationFieldName,
       responseKey: computeRelationWithArgumentsResponseKey(
-        getRelationWithArgumentsFromRecordExportSelection(selection),
+        relationWithArguments,
       ),
+      arguments: {
+        relationObjectNameSingular: relationObjectMetadataItem.nameSingular,
+        filter,
+        orderBy,
+        first,
+      },
+      selections: isDefined(summary)
+        ? [{ fieldName: summary.aggregateGqlFieldName, selections: [] }]
+        : [
+            {
+              fieldName: 'edges',
+              selections: [
+                {
+                  fieldName: 'node',
+                  selections: isDefined(listedFieldMetadataItem)
+                    ? [toFieldSelection(listedFieldMetadataItem)]
+                    : [],
+                },
+              ],
+            },
+          ],
     },
   ];
-};
-
-const getSelectionKey = ({ fieldName, responseKey }: RecordExportSelection) =>
-  responseKey ?? fieldName;
-
-// Fields of the same relation are selected together, where its first column stands
-const addSelection = (
-  selections: RecordExportSelection[],
-  selection: RecordExportSelection,
-): RecordExportSelection[] => {
-  const existingSelection = selections.find(
-    (currentSelection) =>
-      getSelectionKey(currentSelection) === getSelectionKey(selection),
-  );
-
-  if (!isDefined(existingSelection)) {
-    return [...selections, selection];
-  }
-
-  return selections.map((currentSelection) =>
-    currentSelection === existingSelection
-      ? {
-          ...currentSelection,
-          selections: selection.selections.reduce(
-            addSelection,
-            currentSelection.selections,
-          ),
-        }
-      : currentSelection,
-  );
 };
 
 export const getRecordIndexExportSelections = ({
@@ -183,7 +151,7 @@ export const getRecordIndexExportSelections = ({
   viewType?: ViewType;
   groupByFieldMetadataItemId?: string;
 }): RecordExportSelection[] => {
-  // The browser leaves out relations to records the user cannot read, so the export query must too
+  // The table leaves out relations to records the user cannot read, so the export must too
   const isObjectReadable = (objectMetadataItemId: string) =>
     canAccessThroughAllRecordsOrRlsPermission({
       objectRecordsPermissions: getObjectPermissionsForObject(
@@ -193,14 +161,14 @@ export const getRecordIndexExportSelections = ({
       operationType: 'read',
     });
 
-  return [
-    ...recordFields,
-    // A board groups by a field it may hide, which the export still needs
-    ...(viewType === ViewType.KANBAN && isDefined(groupByFieldMetadataItemId)
-      ? [{ fieldMetadataItemId: groupByFieldMetadataItemId }]
-      : []),
-  ]
-    .flatMap((recordField): RecordExportSelection[] => {
+  return mergeRecordExportSelections(
+    [
+      ...recordFields,
+      // A board groups by a field it may hide, which the export still needs
+      ...(viewType === ViewType.KANBAN && isDefined(groupByFieldMetadataItemId)
+        ? [{ fieldMetadataItemId: groupByFieldMetadataItemId }]
+        : []),
+    ].flatMap((recordField): RecordExportSelection[] => {
       const fieldMetadataItem = objectMetadataItem.fields.find(
         findById(recordField.fieldMetadataItemId),
       );
@@ -265,6 +233,6 @@ export const getRecordIndexExportSelections = ({
           ],
         },
       ];
-    })
-    .reduce(addSelection, [{ fieldName: 'id', selections: [] }]);
+    }),
+  );
 };
