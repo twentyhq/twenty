@@ -5,12 +5,12 @@ import {
   type EffectiveObjectPermissions,
   type ObjectPermissionAction,
 } from 'twenty-shared/application';
-import { MUTATION_MAX_MERGE_RECORDS } from 'twenty-shared/constants';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { camelToSnakeCase, isDefined } from 'twenty-shared/utils';
 import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
+import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
@@ -19,16 +19,6 @@ import { resolveEffectiveFieldDescription } from 'src/engine/core-modules/tool-p
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
-import { generateCreateManyRecordInputSchema } from 'src/engine/core-modules/record-crud/utils/generate-create-many-record-input-schema.util';
-import { generateCreateRecordInputSchema } from 'src/engine/core-modules/record-crud/utils/generate-create-record-input-schema.util';
-import { generateUpdateManyRecordInputSchema } from 'src/engine/core-modules/record-crud/utils/generate-update-many-record-input-schema.util';
-import { generateUpdateRecordInputSchema } from 'src/engine/core-modules/record-crud/utils/generate-update-record-input-schema.util';
-import { generateBulkDeleteToolInputSchema } from 'src/engine/core-modules/record-crud/json-schemas/bulk-delete-tool.json-schema';
-import { DELETE_TOOL_INPUT_SCHEMA } from 'src/engine/core-modules/record-crud/json-schemas/delete-tool.json-schema';
-import { FIND_ONE_TOOL_INPUT_SCHEMA } from 'src/engine/core-modules/record-crud/json-schemas/find-one-tool.json-schema';
-import { generateFindToolInputSchema } from 'src/engine/core-modules/record-crud/json-schemas/find-tool.json-schema';
-import { generateGroupByToolInputSchema } from 'src/engine/core-modules/record-crud/json-schemas/group-by-tool.json-schema';
-import { MERGE_MANY_TOOL_INPUT_SCHEMA } from 'src/engine/core-modules/record-crud/json-schemas/merge-many-tool.json-schema';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -39,7 +29,7 @@ import { PrincipalPermissionsReadService } from 'src/engine/permissions/principa
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
-import { RECORDS_TOOL_WIDGET_NAME, ToolCategory } from 'twenty-shared/ai';
+import { type DatabaseCrudOperation, ToolCategory } from 'twenty-shared/ai';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadataOptionMaps } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option-maps.type';
 import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
@@ -200,28 +190,33 @@ export class DatabaseToolProvider implements ToolProvider {
           operationType: 'destroy',
         }));
 
-      if (
-        !canCreateRecords &&
-        !canReadRecords &&
-        !canUpdateRecords &&
-        !canSoftDeleteRecords &&
-        !canDestroyRecords
-      ) {
-        continue;
-      }
-
+      const objectAccess = {
+        canCreateRecords,
+        canReadRecords,
+        canUpdateRecords,
+        canSoftDeleteRecords,
+        canDestroyRecords,
+        canBeManagedByAutomation: canObjectBeManagedByAutomation({
+          nameSingular: flatObject.nameSingular,
+        }),
+        isSystem: flatObject.isSystem,
+      };
       const snakePlural = camelToSnakeCase(flatObject.namePlural);
       const snakeSingular = camelToSnakeCase(flatObject.nameSingular);
+      const availableTools = Object.entries(DATABASE_CRUD_TOOL_SPECS)
+        .filter(([, spec]) => spec.isAvailable(objectAccess))
+        .map(([operation, spec]) => ({
+          operation: operation as DatabaseCrudOperation,
+          spec,
+          name: `${operation}_${spec.isPlural ? snakePlural : snakeSingular}`,
+        }))
+        .filter(({ name }) => !isDefined(toolNames) || toolNames.has(name));
 
-      if (
-        isDefined(toolNames) &&
-        !this.hasMatchingTool(toolNames, snakeSingular, snakePlural)
-      ) {
+      if (availableTools.length === 0) {
         continue;
       }
 
       const fields = resolveFields(flatObject);
-
       const objectMetadata = { ...flatObject, fields };
 
       const [unreadableFieldMetadataIds, nonUpdatableFieldMetadataIds] =
@@ -233,333 +228,61 @@ export class DatabaseToolProvider implements ToolProvider {
             objectQuestion,
           ),
         ]);
-      const canBeManagedByAutomation = canObjectBeManagedByAutomation({
-        nameSingular: objectMetadata.nameSingular,
-      });
 
-      const shouldIncludeSchema = (name: string) =>
-        includeSchemas && (!toolNames || toolNames.has(name));
+      const relationTargetObjectMetadataById = availableTools.some(
+        ({ spec }) => includeSchemas && spec.usesRelationTargets,
+      )
+        ? await resolveRelationTargets(fields)
+        : undefined;
 
-      // Read tools only: a relation filter makes a bulk update or delete easy to aim too wide
-      const relationTargetObjectMetadataById =
-        shouldIncludeSchema(`find_many_${snakePlural}`) ||
-        shouldIncludeSchema(`group_by_${snakePlural}`)
-          ? await resolveRelationTargets(fields)
+      for (const { operation, spec, name } of availableTools) {
+        const inputSchema = includeSchemas
+          ? spec.buildInputSchema({
+              objectMetadata,
+              unreadableFieldMetadataIds,
+              nonUpdatableFieldMetadataIds,
+              relationTargetObjectMetadataById: spec.usesRelationTargets
+                ? relationTargetObjectMetadataById
+                : undefined,
+            })
           : undefined;
 
-      if (canReadRecords) {
-        descriptors.push({
-          name: `find_many_${snakePlural}`,
-          ...getCrudToolLabels(
-            'find_many',
-            flatObject.labelPlural,
-            this.i18nService,
-            context.locale,
-          ),
-          description: `Search for ${objectMetadata.labelPlural} records using flexible filtering criteria. Supports exact matches, pattern matching, ranges, and null checks. Use limit/offset for pagination and orderBy for sorting. Filter fields are top-level arguments — pass each field as its own key (e.g. { id: { eq: "record-id" } }; composite fields take their sub-field: { <field>: { <subField>: { ilike: "%ada%" } } }; relations take a filter on the related record's fields, one relation deep: { <relation>: { name: { ilike: "%acme%" } } }); do NOT wrap them in a "filter" object and do NOT place a bare operator like "ilike"/"eq" at the top level. Combine conditions with and/or/not. Returns an array of matching records with their full data, plus a "count" of total matches and a "hasNextPage" flag. When "hasNextPage" is true, more records match than were returned: continue with a higher offset (or increase the limit) before concluding a record is absent or answering count/enumeration questions.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`find_many_${snakePlural}`) && {
-            inputSchema: generateFindToolInputSchema({
-              objectMetadata,
-              unreadableFieldMetadataIds,
-              relationTargetObjectMetadataById,
-            }),
-          }),
-          executionRef: {
-            kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'find_many',
-          },
-          objectName: objectMetadata.nameSingular,
-          icon: flatObject.icon ?? undefined,
-          operation: 'find_many',
-        });
-
-        descriptors.push({
-          name: `find_one_${snakeSingular}`,
-          ...getCrudToolLabels(
-            'find_one',
-            flatObject.labelSingular,
-            this.i18nService,
-            context.locale,
-          ),
-          description: `Retrieve a single ${objectMetadata.labelSingular} by ID.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`find_one_${snakeSingular}`) && {
-            inputSchema: FIND_ONE_TOOL_INPUT_SCHEMA,
-          }),
-          executionRef: {
-            kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'find_one',
-          },
-          objectName: objectMetadata.nameSingular,
-          icon: flatObject.icon ?? undefined,
-          operation: 'find_one',
-        });
-
-        const groupByName = `group_by_${snakePlural}`;
-        const shouldIncludeGroupBySchema = shouldIncludeSchema(groupByName);
-        const groupBySchema = shouldIncludeGroupBySchema
-          ? generateGroupByToolInputSchema({
-              objectMetadata,
-              unreadableFieldMetadataIds,
-              relationTargetObjectMetadataById,
-            })
-          : null;
-
-        if (!shouldIncludeGroupBySchema || isDefined(groupBySchema)) {
-          descriptors.push({
-            name: groupByName,
-            ...getCrudToolLabels(
-              'group_by',
-              flatObject.labelPlural,
-              this.i18nService,
-              context.locale,
-            ),
-            description: `Group ${objectMetadata.labelPlural} records by one or two fields and compute an aggregate (COUNT, SUM, AVG, MIN, MAX, etc.). Use for questions like "how many deals per stage?" or "total revenue by company". Returns groups with dimension values and aggregate results, ordered by the aggregate value.`,
-            category: ToolCategory.DATABASE_CRUD,
-            ...(isDefined(groupBySchema) && { inputSchema: groupBySchema }),
-            executionRef: {
-              kind: 'database_crud',
-              objectNameSingular: objectMetadata.nameSingular,
-              operation: 'group_by',
-            },
-            objectName: objectMetadata.nameSingular,
-            icon: flatObject.icon ?? undefined,
-            operation: 'group_by',
-          });
+        if (inputSchema === null) {
+          continue;
         }
-      }
 
-      if (canCreateRecords && canBeManagedByAutomation) {
         descriptors.push({
-          name: `create_one_${snakeSingular}`,
+          name,
           ...getCrudToolLabels(
-            'create_one',
-            flatObject.labelSingular,
+            spec.verb,
+            spec.isPlural ? flatObject.labelPlural : flatObject.labelSingular,
             this.i18nService,
             context.locale,
           ),
-          description: `Create a new ${objectMetadata.labelSingular} record. Provide all required fields and any optional fields you want to set. The system will automatically handle timestamps and IDs. Returns the created record with all its data.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`create_one_${snakeSingular}`) && {
-            inputSchema: generateCreateRecordInputSchema({
-              objectMetadata,
-              nonUpdatableFieldMetadataIds,
-            }),
+          description: spec.buildDescription({
+            labelSingular: flatObject.labelSingular,
+            labelPlural: flatObject.labelPlural,
+            snakePlural,
           }),
+          category: ToolCategory.DATABASE_CRUD,
+          ...(isDefined(inputSchema) && { inputSchema }),
           executionRef: {
             kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'create_one',
+            objectNameSingular: flatObject.nameSingular,
+            operation,
           },
-          objectName: objectMetadata.nameSingular,
+          objectName: flatObject.nameSingular,
           icon: flatObject.icon ?? undefined,
-          operation: 'create_one',
-          approval: { template: 'recordCreate' },
-        });
-
-        descriptors.push({
-          name: `create_many_${snakePlural}`,
-          ...getCrudToolLabels(
-            'create_many',
-            flatObject.labelPlural,
-            this.i18nService,
-            context.locale,
-          ),
-          description: `Create multiple ${objectMetadata.labelPlural} records in a single call. Provide an array of records, each containing the required fields. Maximum 20 records per call. Returns the created records.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`create_many_${snakePlural}`) && {
-            inputSchema: generateCreateManyRecordInputSchema({
-              objectMetadata,
-              nonUpdatableFieldMetadataIds,
-            }),
-          }),
-          executionRef: {
-            kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'create_many',
-          },
-          objectName: objectMetadata.nameSingular,
-          icon: flatObject.icon ?? undefined,
-          operation: 'create_many',
-        });
-      }
-
-      if (canUpdateRecords && canBeManagedByAutomation) {
-        descriptors.push({
-          name: `update_one_${snakeSingular}`,
-          ...getCrudToolLabels(
-            'update_one',
-            flatObject.labelSingular,
-            this.i18nService,
-            context.locale,
-          ),
-          description: `Update an existing ${objectMetadata.labelSingular} record. Provide the record ID and only the fields you want to change. Unspecified fields will remain unchanged. Returns the updated record with all current data.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`update_one_${snakeSingular}`) && {
-            inputSchema: generateUpdateRecordInputSchema({
-              objectMetadata,
-              nonUpdatableFieldMetadataIds,
-            }),
-          }),
-          executionRef: {
-            kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'update_one',
-          },
-          objectName: objectMetadata.nameSingular,
-          icon: flatObject.icon ?? undefined,
-          operation: 'update_one',
-          approval: { template: 'recordUpdate' },
-        });
-
-        descriptors.push({
-          name: `update_many_${snakePlural}`,
-          ...getCrudToolLabels(
-            'update_many',
-            flatObject.labelPlural,
-            this.i18nService,
-            context.locale,
-          ),
-          description: `Apply the SAME field values to all ${objectMetadata.labelPlural} records matching a filter. Use when every matched record gets identical changes (e.g. bulk status change). For records that each have different data to update, use upsert_many_${snakePlural} instead. WARNING: Use specific filters to avoid unintended mass updates. Always verify the filter scope with a find query first.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`update_many_${snakePlural}`) && {
-            inputSchema: generateUpdateManyRecordInputSchema({
-              objectMetadata,
-              unreadableFieldMetadataIds,
-              nonUpdatableFieldMetadataIds,
-            }),
-          }),
-          executionRef: {
-            kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'update_many',
-          },
-          objectName: objectMetadata.nameSingular,
-          icon: flatObject.icon ?? undefined,
-          operation: 'update_many',
-        });
-      }
-
-      if (canCreateRecords && canUpdateRecords && canBeManagedByAutomation) {
-        descriptors.push({
-          name: `upsert_many_${snakePlural}`,
-          ...getCrudToolLabels(
-            'upsert_many',
-            flatObject.labelPlural,
-            this.i18nService,
-            context.locale,
-          ),
-          description: `Insert or update multiple ${objectMetadata.labelPlural} records in a single call, where each record has its own individual data. Use this instead of update_many_${snakePlural} when records need different field values. Existing records are matched by unique fields and updated; records with no match are created. Maximum 20 records per call. Returns the upserted records.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`upsert_many_${snakePlural}`) && {
-            inputSchema: generateCreateManyRecordInputSchema({
-              objectMetadata,
-              nonUpdatableFieldMetadataIds,
-            }),
-          }),
-          executionRef: {
-            kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'upsert_many',
-          },
-          objectName: objectMetadata.nameSingular,
-          icon: flatObject.icon ?? undefined,
-          operation: 'upsert_many',
-        });
-      }
-
-      if (canSoftDeleteRecords && canBeManagedByAutomation) {
-        descriptors.push({
-          name: `delete_one_${snakeSingular}`,
-          ...getCrudToolLabels(
-            'delete_one',
-            flatObject.labelSingular,
-            this.i18nService,
-            context.locale,
-          ),
-          description: `Delete a ${objectMetadata.labelSingular} record by marking it as deleted. The record is hidden from normal queries. This is reversible. Use this to remove records.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`delete_one_${snakeSingular}`) && {
-            inputSchema: DELETE_TOOL_INPUT_SCHEMA,
-          }),
-          executionRef: {
-            kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'delete_one',
-          },
-          objectName: objectMetadata.nameSingular,
-          icon: flatObject.icon ?? undefined,
-          operation: 'delete_one',
-          approval: { template: 'recordDelete' },
-        });
-
-        descriptors.push({
-          name: `delete_many_${snakePlural}`,
-          ...getCrudToolLabels(
-            'delete_many',
-            flatObject.labelPlural,
-            this.i18nService,
-            context.locale,
-          ),
-          description: `Soft-delete multiple ${objectMetadata.labelPlural} records matching a filter in a single operation. Deleted records are hidden from normal queries and the operation is reversible. WARNING: Use specific filters to avoid unintended mass deletions.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`delete_many_${snakePlural}`) && {
-            inputSchema: generateBulkDeleteToolInputSchema({
-              objectMetadata,
-              unreadableFieldMetadataIds,
-            }),
-          }),
-          executionRef: {
-            kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'delete_many',
-          },
-          objectName: objectMetadata.nameSingular,
-          icon: flatObject.icon ?? undefined,
-          operation: 'delete_many',
-        });
-      }
-
-      if (
-        canUpdateRecords &&
-        canDestroyRecords &&
-        canBeManagedByAutomation &&
-        !flatObject.isSystem
-      ) {
-        descriptors.push({
-          name: `merge_many_${snakePlural}`,
-          ...getCrudToolLabels(
-            'merge_many',
-            flatObject.labelPlural,
-            this.i18nService,
-            context.locale,
-          ),
-          description: `Merge 2 to ${MUTATION_MAX_MERGE_RECORDS} duplicate ${objectMetadata.labelPlural} records into one, like the Merge action in the app. The record at conflictPriorityIndex is kept: its empty fields are filled from the other records, its values win on conflicting values, multi-value fields (emails, phones, links, arrays) are combined, and every record linked to the other records (notes, tasks, related records) is moved to it. The other records are then permanently deleted, which cannot be undone. Use this instead of copying fields and deleting a record, which loses the linked records. Call it with dryRun: true first to preview the merged record.`,
-          category: ToolCategory.DATABASE_CRUD,
-          ...(shouldIncludeSchema(`merge_many_${snakePlural}`) && {
-            inputSchema: MERGE_MANY_TOOL_INPUT_SCHEMA,
-          }),
-          executionRef: {
-            kind: 'database_crud',
-            objectNameSingular: objectMetadata.nameSingular,
-            operation: 'merge_many',
-          },
-          objectName: objectMetadata.nameSingular,
-          icon: flatObject.icon ?? undefined,
-          operation: 'merge_many',
+          operation,
+          ...(isDefined(spec.approval) && { approval: spec.approval }),
+          ...(isDefined(spec.widgetName) && { widgetName: spec.widgetName }),
+          ...(spec.isReadOnly && { isReadOnly: true }),
+          ...(spec.isDestructive && { isDestructive: true }),
         });
       }
     }
 
-    // group_by answers with aggregates, not the recordReferences the records widget links.
-    return descriptors.map((descriptor) =>
-      descriptor.operation === 'group_by'
-        ? descriptor
-        : { ...descriptor, widgetName: RECORDS_TOOL_WIDGET_NAME },
-    );
+    return descriptors;
   }
 
   private async buildFieldsResolver({
@@ -664,25 +387,5 @@ export class DatabaseToolProvider implements ToolProvider {
 
       return new Map(relationTargetEntries.filter(isDefined));
     };
-  }
-
-  private hasMatchingTool(
-    toolNames: Set<string>,
-    snakeSingular: string,
-    snakePlural: string,
-  ): boolean {
-    return (
-      toolNames.has(`find_many_${snakePlural}`) ||
-      toolNames.has(`find_one_${snakeSingular}`) ||
-      toolNames.has(`group_by_${snakePlural}`) ||
-      toolNames.has(`create_one_${snakeSingular}`) ||
-      toolNames.has(`create_many_${snakePlural}`) ||
-      toolNames.has(`update_one_${snakeSingular}`) ||
-      toolNames.has(`update_many_${snakePlural}`) ||
-      toolNames.has(`delete_one_${snakeSingular}`) ||
-      toolNames.has(`delete_many_${snakePlural}`) ||
-      toolNames.has(`upsert_many_${snakePlural}`) ||
-      toolNames.has(`merge_many_${snakePlural}`)
-    );
   }
 }
