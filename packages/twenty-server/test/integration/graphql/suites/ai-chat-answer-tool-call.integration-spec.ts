@@ -15,7 +15,7 @@ import { type MessageQueueService } from 'src/engine/core-modules/message-queue/
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { buildProposeToolCallPendingOutput } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/propose-tool-call.pausing-tool';
-import { type QueuedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/queued-tool-call-answer.type';
+import { type ToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/tool-call-answer.type';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
 import { type AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
@@ -149,7 +149,8 @@ describe('Answering a chat tool call', () => {
             output: { decision: 'approve' },
             workspaceMemberId: approverWorkspaceMemberId,
             applicationId: null,
-          } satisfies QueuedToolCallAnswer,
+            userSessionVariant: 'standard',
+          } satisfies ToolCallAnswer,
         }),
       ],
     );

@@ -27,7 +27,6 @@ import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/s
 import { AgentChatTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-turn-preflight.service';
 import { AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
 import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
-import { resolveMessageSenderApplicationId } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-message-sender-application-id.util';
 import { mapErrorToStreamError } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-reader.service';
@@ -40,9 +39,9 @@ import {
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { ToolCallCompletionService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-completion.service';
-import { type QueuedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/queued-tool-call-answer.type';
 import { buildToolCallNotPendingException } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/build-tool-call-not-pending-exception.util';
 import { addDecidedByToToolResult } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/add-decided-by-to-tool-result.util';
+import { buildToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/build-tool-call-answer.util';
 
 type AnswerToolCallArgs = {
   threadId: string;
@@ -218,20 +217,19 @@ export class ToolCallAnswerService {
 
       isLastAnswer = awaitingToolParts.length === 1;
 
-      const applicationId = resolveMessageSenderApplicationId({
-        workspaceId,
+      const toolCallAnswer = buildToolCallAnswer({
+        output: validation.output,
         workspaceMemberId: args.workspaceMemberId,
+        workspaceId,
       });
-      const queuedCompletion = pausingToolCall.toQueuedCompletion?.(
+      const queuedCompletion = pausingToolCall.queue?.toQueuedCompletion(
         validation.output,
       );
       const completion =
         queuedCompletion ??
         (await this.toolCallCompletionService.completeAsMember({
           pausingToolCall,
-          output: validation.output,
-          workspaceMemberId: args.workspaceMemberId,
-          applicationId,
+          answer: toolCallAnswer,
           threadId,
           workspaceId,
         }));
@@ -246,14 +244,7 @@ export class ToolCallAnswerService {
         await this.toolCallAnswerRecorderService.claimToolCallAnswerOrThrow({
           threadId,
           partId: toolPart.id,
-          toolOutput: {
-            ...toolResult,
-            queuedAnswer: {
-              output: validation.output,
-              workspaceMemberId: args.workspaceMemberId,
-              applicationId,
-            } satisfies QueuedToolCallAnswer,
-          },
+          toolOutput: { ...toolResult, queuedAnswer: toolCallAnswer },
           workspaceId,
           workspaceMemberId: args.workspaceMemberId,
         });

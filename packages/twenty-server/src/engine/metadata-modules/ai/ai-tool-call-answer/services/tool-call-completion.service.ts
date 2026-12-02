@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
@@ -18,10 +18,13 @@ import { type PausingToolCompletion } from 'src/engine/metadata-modules/ai/ai-ag
 import { parsePausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/parse-pausing-tool-call.util';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
+import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-heartbeat.service';
+import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
 import { ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
+import { type ToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/tool-call-answer.type';
 import { addDecidedByToToolResult } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/add-decided-by-to-tool-result.util';
 import { readQueuedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/read-queued-tool-call-answer.util';
 import {
@@ -31,14 +34,17 @@ import {
 
 type QueuedToolPart = Pick<
   AgentMessagePartWorkspaceEntity,
-  'id' | 'toolName' | 'toolInput' | 'toolOutput'
+  'id' | 'toolCallId' | 'toolName' | 'toolInput' | 'toolOutput'
 >;
 
 @Injectable()
 export class ToolCallCompletionService {
+  private readonly logger = new Logger(ToolCallCompletionService.name);
+
   constructor(
     private readonly toolCallAnswerRecorderService: ToolCallAnswerRecorderService,
     private readonly streamHeartbeatService: AgentChatStreamHeartbeatService,
+    private readonly eventPublisherService: AgentChatEventPublisherService,
     private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
     private readonly actorService: AgentChatActorService,
     private readonly sharingService: AgentChatSharingService,
@@ -48,23 +54,18 @@ export class ToolCallCompletionService {
 
   async completeAsMember({
     pausingToolCall,
-    output,
-    workspaceMemberId,
-    applicationId,
+    answer,
     threadId,
     workspaceId,
   }: {
     pausingToolCall: PausingToolCall;
-    output: Record<string, unknown>;
-    workspaceMemberId: string;
-    applicationId: string | null;
+    answer: ToolCallAnswer;
     threadId: string;
     workspaceId: string;
   }): Promise<PausingToolCompletion> {
     const memberAuthContext = await this.findMemberAuthContext({
       workspaceId,
-      workspaceMemberId,
-      applicationId,
+      answer,
       threadId,
     });
 
@@ -73,7 +74,7 @@ export class ToolCallCompletionService {
         'The member who approved this call, or the application they approved it from, no longer has access, so it was not run.';
 
       return pausingToolCall.complete({
-        output,
+        output: answer.output,
         context: {
           executeTool: async () => ({ success: false, message: error, error }),
         },
@@ -82,7 +83,7 @@ export class ToolCallCompletionService {
 
     return withWorkspaceAuthContext(memberAuthContext, () =>
       pausingToolCall.complete({
-        output,
+        output: answer.output,
         context: this.buildCompletionContext({
           workspaceId,
           userWorkspaceId: memberAuthContext.userWorkspaceId,
@@ -125,7 +126,13 @@ export class ToolCallCompletionService {
       stopHeartbeat();
     }
 
-    await this.streamHeartbeatService.markClaimed(streamId);
+    await this.streamHeartbeatService
+      .markClaimed(streamId)
+      .catch((error: unknown) =>
+        this.logger.warn(
+          `Could not refresh the claim of stream ${streamId} after its queued calls ran: ${formatErrorWithCause(error)}`,
+        ),
+      );
 
     return toolResultsByPartId;
   }
@@ -171,9 +178,7 @@ export class ToolCallCompletionService {
 
     const completion = await this.completeAsMember({
       pausingToolCall,
-      output: queuedAnswer.output,
-      workspaceMemberId: queuedAnswer.workspaceMemberId,
-      applicationId: queuedAnswer.applicationId,
+      answer: queuedAnswer,
       threadId,
       workspaceId,
     });
@@ -192,18 +197,33 @@ export class ToolCallCompletionService {
       resolveMentionForWorkspaceMemberId: null,
     });
 
+    if (isDefined(queuedToolPart.toolCallId)) {
+      await this.eventPublisherService
+        .publish({
+          threadId,
+          workspaceId,
+          event: {
+            type: 'tool-call-resolved',
+            toolCallId: queuedToolPart.toolCallId,
+          },
+        })
+        .catch((error: unknown) =>
+          this.logger.warn(
+            `Could not announce the queued call ${queuedToolPart.toolCallId} on thread ${threadId}: ${formatErrorWithCause(error)}`,
+          ),
+        );
+    }
+
     return completedToolResult;
   }
 
   private async findMemberAuthContext({
     workspaceId,
-    workspaceMemberId,
-    applicationId,
+    answer: { workspaceMemberId, applicationId, userSessionVariant },
     threadId,
   }: {
     workspaceId: string;
-    workspaceMemberId: string;
-    applicationId: string | null;
+    answer: ToolCallAnswer;
     threadId: string;
   }): Promise<UserWorkspaceAuthContext | null> {
     const requestAuthContext = workspaceAuthContextStorage.getStore();
@@ -213,18 +233,21 @@ export class ToolCallCompletionService {
       isUserAuthContext(requestAuthContext) &&
       requestAuthContext.workspace.id === workspaceId &&
       requestAuthContext.workspaceMemberId === workspaceMemberId &&
-      (requestAuthContext.application?.id ?? null) === applicationId
+      (requestAuthContext.application?.id ?? null) === applicationId &&
+      requestAuthContext.userSessionVariant === userSessionVariant
     ) {
       return requestAuthContext;
     }
 
     try {
-      const memberAuthContext =
-        await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
+      const memberAuthContext = {
+        ...(await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
           workspaceId,
           workspaceMemberId,
           applicationId,
-        });
+        })),
+        userSessionVariant,
+      };
 
       await this.sharingService.getCallerWritableThreadOrThrow({
         authContext: memberAuthContext,

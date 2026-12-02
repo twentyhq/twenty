@@ -50,12 +50,12 @@ export class ToolCallAnswerRecorderService {
   }): Promise<
     Pick<
       AgentMessagePartWorkspaceEntity,
-      'id' | 'toolName' | 'toolInput' | 'toolOutput'
+      'id' | 'toolCallId' | 'toolName' | 'toolInput' | 'toolOutput'
     >[]
   > {
     const parts = await this.messagePartRepository.find(workspaceId, {
       where: { messageId },
-      select: ['id', 'toolName', 'toolInput', 'toolOutput'],
+      select: ['id', 'toolCallId', 'toolName', 'toolInput', 'toolOutput'],
       order: { orderIndex: 'ASC' },
     });
 

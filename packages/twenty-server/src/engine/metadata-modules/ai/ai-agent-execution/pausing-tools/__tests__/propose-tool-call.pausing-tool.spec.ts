@@ -316,7 +316,7 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
 
   describe('in a batch', () => {
     it('queues an approval without running anything', () => {
-      const queuedCompletion = parseCall().toQueuedCompletion?.({
+      const queuedCompletion = parseCall().queue?.toQueuedCompletion({
         decision: 'approve',
       });
 
@@ -328,13 +328,13 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
 
     it('does not queue a rejection, which runs nothing', () => {
       expect(
-        parseCall().toQueuedCompletion?.({ decision: 'reject' }),
+        parseCall().queue?.toQueuedCompletion({ decision: 'reject' }),
       ).toBeUndefined();
     });
 
     it('does not queue an approval whose proposal cannot be read back, since it can never run', () => {
       expect(
-        parseCall(null).toQueuedCompletion?.({ decision: 'approve' }),
+        parseCall(null).queue?.toQueuedCompletion({ decision: 'approve' }),
       ).toBeUndefined();
     });
 
@@ -368,7 +368,7 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       const cancelledToolResult = parseCall({
         success: true,
         result: { status: 'queued', proposal: PROPOSAL },
-      }).toCancelledQueuedToolResult?.();
+      }).queue?.toCancelledQueuedToolResult();
 
       expect(cancelledToolResult).toMatchObject({
         result: { status: 'skipped', proposal: PROPOSAL },

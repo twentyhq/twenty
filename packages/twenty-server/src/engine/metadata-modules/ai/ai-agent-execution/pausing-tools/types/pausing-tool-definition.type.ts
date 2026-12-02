@@ -31,13 +31,15 @@ export type PausingToolDefinition<TInput, TOutput> = {
     input: TInput,
     runningToolOutput: unknown,
   ) => Record<string, unknown>;
-  toQueuedCompletion?: (args: {
-    output: TOutput;
-    input: TInput;
-    pendingToolOutput: unknown;
-  }) => PausingToolCompletion | undefined;
-  toCancelledQueuedToolResult?: (args: {
-    input: TInput;
-    queuedToolOutput: unknown;
-  }) => Record<string, unknown>;
+  queue?: {
+    toQueuedCompletion: (args: {
+      output: TOutput;
+      input: TInput;
+      pendingToolOutput: unknown;
+    }) => PausingToolCompletion | undefined;
+    toCancelledQueuedToolResult: (args: {
+      input: TInput;
+      queuedToolOutput: unknown;
+    }) => Record<string, unknown>;
+  };
 };

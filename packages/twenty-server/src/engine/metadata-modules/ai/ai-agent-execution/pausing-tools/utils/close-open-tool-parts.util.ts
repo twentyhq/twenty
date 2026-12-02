@@ -20,7 +20,7 @@ const buildClosedToolOutput = ({
   }
 
   if (status === 'queued') {
-    return pausingToolCall.toCancelledQueuedToolResult?.();
+    return pausingToolCall.queue?.toCancelledQueuedToolResult();
   }
 
   return pausingToolCall.toInterruptedToolResult?.();
