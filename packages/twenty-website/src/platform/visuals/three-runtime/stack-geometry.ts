@@ -33,7 +33,9 @@ export type StackedGeometry = {
 };
 
 // The motion, in the scene's thicknesses and milliseconds.
-const DROP = { height: 3, ms: 600, staggerMs: 40, fromScale: 0.85 };
+// A copy is set down, not thrown: it drops a little over a coin's
+// thickness and keeps its size, so the stack reads as coins laid on it.
+const DROP = { height: 1.5, ms: 420, staggerMs: 30, fromScale: 1 };
 const LEAVE = { height: 5, ms: 260, staggerMs: 14 };
 
 // The site's count-up curve (animated-number.ts): fast in, slow to land.

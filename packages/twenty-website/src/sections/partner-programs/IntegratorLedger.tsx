@@ -4,12 +4,7 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Plural, Trans } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
-import {
-  IconCalendar,
-  IconPercentage,
-  IconRepeat,
-  IconUsers,
-} from '@tabler/icons-react';
+import { IconCalendar, IconRepeat, IconUsers } from '@tabler/icons-react';
 import { type ChangeEvent, type ReactNode, useEffect, useState } from 'react';
 
 import { useAnimatedNumber } from '@/platform/motion';
@@ -74,12 +69,17 @@ const MONEY_MODEL_SETTINGS = {
 // One coin's size in the scene, small enough for the full pile to fit.
 const PILE_COIN_SIZE = { scaleTarget: 0.75 };
 
-// The pile: a wide mound of stacks on a honeycomb, tallest in the middle
-// and running down to a few coins at the rim, all facing the same way. It
-// rises from its ground as the seats grow.
-const PILE_RINGS = 2;
-const PILE_PEAK = 10;
-const PILE_PITCH = 1.2;
+// The pile: a few stacks of coins standing close, of very different
+// heights, the tallest at the back, as coins are stacked on a table. Its
+// width stays a few coins; its height is what grows. Positions in coin
+// widths (x across, z toward the back).
+const PILE_STACKS = [
+  { x: -1.3, z: 0.5, height: 6 },
+  { x: -0.7, z: -0.45, height: 13 },
+  { x: 0.25, z: -0.8, height: 20 },
+  { x: 0.05, z: 0.3, height: 12 },
+  { x: 1.1, z: 0.15, height: 8 },
+] as const;
 
 // A fixed scatter, so the server and the browser draw the same pile.
 const scatter = (seed: number): number => {
@@ -87,50 +87,27 @@ const scatter = (seed: number): number => {
   return value - Math.floor(value);
 };
 
-const PILE_STACKS = Array.from(
-  { length: 2 * PILE_RINGS + 1 },
-  (_, rowIndex) => rowIndex - PILE_RINGS,
-)
-  .flatMap((row) =>
-    Array.from(
-      { length: 2 * PILE_RINGS + 1 },
-      (_, column) => column - PILE_RINGS,
-    )
-      .filter((column) => Math.abs(row + column) <= PILE_RINGS)
-      .map((column, index) => {
-        const x = (column + row / 2) * PILE_PITCH;
-        const z = row * PILE_PITCH * 0.866;
-        const reach = Math.hypot(x, z) / (PILE_RINGS * PILE_PITCH);
-        const seed = (row + 7) * 31 + index;
+// Each coin sits a little off the one under it, as a hand-made stack does.
+const COIN_OFFSET = 0.04;
 
-        return {
-          height: Math.max(
-            1,
-            Math.round(
-              PILE_PEAK * Math.sqrt(1 - 0.85 * reach ** 2) +
-                (scatter(seed) - 0.5) * 2,
-            ),
-          ),
-          x: x + (scatter(seed + 1) - 0.5) * 0.2,
-          z: z + (scatter(seed + 2) - 0.5) * 0.2,
-        };
-      }),
-  )
-  // centre first, so each layer spreads out from the middle
-  .toSorted((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
+// Copies in the order they show: each stack grows in step with its own
+// final height, so at any fill the pile keeps its shape, short stacks
+// beside tall ones, and only grows taller.
+const PILE_PLACEMENTS = PILE_STACKS.flatMap((stack, stackIndex) =>
+  Array.from({ length: stack.height }, (_, level) => {
+    const seed = stackIndex * 97 + level;
 
-// Copies in the order they show: a layer across every stack, then the next
-// one up, so the mound rises as a whole.
-const PILE_PLACEMENTS = Array.from(
-  { length: Math.max(...PILE_STACKS.map((stack) => stack.height)) },
-  (_, level) =>
-    PILE_STACKS.filter((stack) => level < stack.height).map((stack) => ({
-      x: stack.x,
+    return {
+      share: (level + 0.5) / stack.height,
+      x: stack.x + (scatter(seed) - 0.5) * COIN_OFFSET,
       // a coin's box runs a little taller than the coin: close the gap
       y: level * 0.88,
-      z: stack.z,
-    })),
-).flat();
+      z: stack.z + (scatter(seed + 1) - 0.5) * COIN_OFFSET,
+    };
+  }),
+)
+  .toSorted((a, b) => a.share - b.share)
+  .map(({ x, y, z }) => ({ x, y, z }));
 
 // How much of the pile shows: eased, and never under a quarter, so a small
 // book still shows a mound and the pile visibly rises with the seats.
@@ -320,7 +297,6 @@ const LegendFigure = styled.span`
 const FOOTNOTE_ICONS = {
   seats: IconUsers,
   plan: IconCalendar,
-  share: IconPercentage,
   months: IconRepeat,
 } as const;
 
@@ -394,7 +370,6 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
   );
   const shownCommission = useAnimatedNumber(hasEntered ? commission : 0);
   const seatProgress = (seats - minSeats) / (maxSeats - minSeats);
-  const sharePercent = Math.round(commissionRate * 100);
   const currency = new Intl.NumberFormat(i18n.locale, {
     style: 'currency',
     currency: 'USD',
@@ -424,15 +399,6 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
         <Trans>
           <LegendFigure>${seatPricePerMonth} a seat a month</LegendFigure> on
           the Organization plan, billed yearly
-        </Trans>
-      ),
-    },
-    {
-      icon: 'share',
-      text: (
-        <Trans>
-          <LegendFigure>{sharePercent}%</LegendFigure> to you, on Organization
-          and Enterprise plans
         </Trans>
       ),
     },
