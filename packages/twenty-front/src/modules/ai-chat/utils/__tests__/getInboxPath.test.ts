@@ -2,8 +2,8 @@ import { getInboxPath } from '@/ai-chat/utils/getInboxPath';
 
 const THREAD_ID = '6f0ea0a8-0d6f-4b0f-9c54-0d2b8a1f4c11';
 const INBOX_RECORD_ROUTE_OBJECT_NAMES = {
-  nameSingular: 'agentChatThread',
-  namePlural: 'agentChatThreads',
+  nameSingular: 'inboxThread',
+  namePlural: 'inboxThreads',
 };
 
 describe('getInboxPath', () => {
@@ -21,7 +21,7 @@ describe('getInboxPath', () => {
         viewId: 'view-id',
       }),
     ).toBe(
-      `/objects/agentChatThreads/split/object/agentChatThread/${THREAD_ID}?viewId=view-id`,
+      `/objects/inboxThreads/split/object/inboxThread/${THREAD_ID}?viewId=view-id`,
     );
   });
 
@@ -41,6 +41,6 @@ describe('getInboxPath', () => {
         threadId: null,
         inboxRecordRouteObjectNames: INBOX_RECORD_ROUTE_OBJECT_NAMES,
       }),
-    ).toBe('/objects/agentChatThreads');
+    ).toBe('/objects/inboxThreads');
   });
 });

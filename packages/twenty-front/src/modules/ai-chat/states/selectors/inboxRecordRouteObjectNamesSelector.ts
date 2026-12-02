@@ -1,13 +1,12 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
+import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { type InboxRecordRouteObjectNames } from '@/ai-chat/types/InboxRecordRouteObjectNames';
-import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
-import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 import { checkIfFeatureFlagIsEnabledOnWorkspace } from '@/workspace/utils/checkIfFeatureFlagIsEnabledOnWorkspace';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
+import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 // TODO(@bosiraphael): remove with IS_INBOX_VIEWS_ENABLED, inbox threads then always use their object routes
 export const inboxRecordRouteObjectNamesSelector =
@@ -26,11 +25,7 @@ export const inboxRecordRouteObjectNamesSelector =
           currentWorkspace,
         );
       const aiChatThreadObjectMetadataItem = get(
-        objectMetadataItemFamilySelector,
-        {
-          objectName: get(inboxNamesByLegacyNameSelector).agentChatThread,
-          objectNameType: 'singular',
-        },
+        aiChatThreadObjectMetadataItemSelector,
       );
 
       if (!isInboxViewsEnabled || !isDefined(aiChatThreadObjectMetadataItem)) {
