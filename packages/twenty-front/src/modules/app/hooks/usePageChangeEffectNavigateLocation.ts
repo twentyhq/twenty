@@ -1,3 +1,4 @@
+import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 import { verifyEmailRedirectPathState } from '@/auth/states/verifyEmailRedirectPathState';
 import { ONBOARDING_PATHS } from '@/auth/constants/OnboardingPaths';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
@@ -207,9 +208,9 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   if (
     isMinimalMetadataReady &&
-    isMatchingLocation(location, AppPath.RecordIndexPage) &&
     isNonEmptyString(objectNamePlural) &&
-    !isDefined(objectMetadataItem)
+    !isDefined(objectMetadataItem) &&
+    matchRecordPages(location.pathname)?.first.type === 'list'
   ) {
     return AppPath.NotFound;
   }

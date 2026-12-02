@@ -23,7 +23,9 @@ export enum AppPath {
   OpportunitiesPage = '/objects/opportunities',
 
   RecordIndexPage = '/objects/:objectNamePlural',
+  RecordIndexSplitViewPage = '/objects/:objectNamePlural/split/*',
   RecordShowPage = '/object/:objectNameSingular/:objectRecordId',
+  RecordShowSplitViewPage = '/object/:objectNameSingular/:objectRecordId/split/*',
   PageLayoutPage = '/page/:pageLayoutId',
   WorkflowIndexPage = '/workflows',
   WorkflowCoreShowPage = '/workflow/:coreWorkflowId',

@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { useShouldOpenGettingStarted } from '@/getting-started/hooks/useShouldOpenGettingStarted';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
@@ -91,34 +92,50 @@ jest.mock('react-router-dom', () => ({
   useMatches: jest.fn(),
 }));
 
+const RECORD_INDEX_LOCATIONS = [
+  AppPath.RecordIndexPage,
+  AppPath.RecordIndexSplitViewPage,
+];
+
 const setupMockUseLocation = ({
-  loc,
+  appPath,
   objectNamePlural,
   pageLayoutId,
   isMatchedByDedicatedRoute = false,
 }: {
-  loc: AppPath;
+  appPath: AppPath;
   objectNamePlural?: string;
   pageLayoutId?: string;
   isMatchedByDedicatedRoute?: boolean;
 }) => {
-  const pathname =
-    loc === AppPath.RecordIndexPage
-      ? getAppPath(AppPath.RecordIndexPage, {
+  const getPathname = () => {
+    switch (appPath) {
+      case AppPath.RecordIndexPage:
+        return getAppPath(appPath, {
           objectNamePlural: objectNamePlural ?? 'default-object',
-        })
-      : loc === AppPath.PageLayoutPage && pageLayoutId
-        ? getAppPath(AppPath.PageLayoutPage, { pageLayoutId })
-        : loc === AppPath.PageLayoutPage
-          ? '/page-layout'
-          : loc;
+        });
+      case AppPath.RecordIndexSplitViewPage:
+        return getAppPath(appPath, {
+          objectNamePlural: objectNamePlural ?? 'default-object',
+          '*': 'object/company/record-id',
+        });
+      case AppPath.PageLayoutPage:
+        return isNonEmptyString(pageLayoutId)
+          ? getAppPath(appPath, { pageLayoutId })
+          : '/page-layout';
+      default:
+        return appPath;
+    }
+  };
+
+  const pathname = getPathname();
 
   jest.mocked(useMatches).mockReturnValue([
     {
       id: 'route',
       pathname,
       params:
-        loc === AppPath.RecordIndexPage && !isMatchedByDedicatedRoute
+        RECORD_INDEX_LOCATIONS.includes(appPath) && !isMatchedByDedicatedRoute
           ? { objectNamePlural: objectNamePlural ?? 'default-object' }
           : {},
       data: undefined,
@@ -378,6 +395,8 @@ const testCases: {
   { loc: AppPath.RecordShowPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.INVITE_TEAM, res: AppPath.InviteTeam },
   { loc: AppPath.RecordShowPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined },
 
+  { loc: AppPath.RecordIndexSplitViewPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: AppPath.NotFound, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object' },
+
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.PLAN_REQUIRED, res: AppPath.PlanRequired },
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: true, onboardingStatus: OnboardingStatus.COMPLETED, res: getSettingsPath(SettingsPath.Billing) },
   { loc: AppPath.WorkflowIndexPage, isLogged: false, isWorkspaceSuspended: false, onboardingStatus: undefined, res: AppPath.SignInUp },
@@ -489,8 +508,19 @@ const testCases: {
   { loc: AppPath.Verify, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, shouldOpenGettingStartedResult: { shouldOpenGettingStarted: false, isLoading: true }, res: undefined },
 ];
 
+const allTestCases = [
+  ...testCases,
+  ...testCases
+    .filter(({ loc }) => loc === AppPath.RecordShowPage)
+    .flatMap((recordCase) =>
+      [AppPath.RecordIndexSplitViewPage, AppPath.RecordShowSplitViewPage].map(
+        (loc) => ({ ...recordCase, loc }),
+      ),
+    ),
+];
+
 describe('usePageChangeEffectNavigateLocation', () => {
-  it.each(testCases)(
+  it.each(allTestCases)(
     'with location $loc and onboardingStatus $onboardingStatus and isWorkspaceSuspended $isWorkspaceSuspended should return $res`',
     ({
       loc,
@@ -519,14 +549,14 @@ describe('usePageChangeEffectNavigateLocation', () => {
       setupMockIsOnAWorkspace(isOnAWorkspace ?? true);
       setupMockUseQuery(useQueryResult);
       setupMockUseLocation({
-        loc,
+        appPath: loc,
         objectNamePlural: objectNamePluralFromParams,
         pageLayoutId,
         isMatchedByDedicatedRoute,
       });
       setupMockState(
         objectNamePluralFromMetadata ??
-          (loc === AppPath.RecordIndexPage ? 'default-object' : undefined),
+          (RECORD_INDEX_LOCATIONS.includes(loc) ? 'default-object' : undefined),
         verifyEmailRedirectPath,
         returnToPath,
         undefined,
@@ -541,13 +571,14 @@ describe('usePageChangeEffectNavigateLocation', () => {
 
   describe('tests should be exhaustive', () => {
     it('all location, onboarding status and suspended/not suspended workspace activation status should be tested', () => {
-      expect(testCases.length).toEqual(
+      expect(allTestCases.length).toEqual(
         (Object.keys(AppPath).length - UNTESTED_APP_PATHS.length) *
           (Object.keys(OnboardingStatus).length +
             ['isWorkspaceSuspended:true', 'isWorkspaceSuspended:false']
               .length) +
           ['nonExistingObjectInParam', 'existingObjectInParam:false'].length +
           ['nonExistingObjectInParam:metadataNotReady'].length +
+          ['splitView:nonExistingObjectInParam'].length +
           ['dedicatedObjectsRoute'].length +
           ['caseWithRedirectionToVerifyEmailRedirectPath', 'caseWithout']
             .length +
@@ -584,7 +615,7 @@ describe('usePageChangeEffectNavigateLocation — authenticated with no current 
       setupMockIsLogged(true);
       setupMockIsOnAWorkspace(true);
       setupMockUseQuery();
-      setupMockUseLocation({ loc });
+      setupMockUseLocation({ appPath: loc });
       setupMockState(undefined, undefined, undefined, null);
 
       expect(usePageChangeEffectNavigateLocation()).toEqual(AppPath.SignInUp);
@@ -608,7 +639,7 @@ describe('usePageChangeEffectNavigateLocation — suspended workspace settings p
     setupMockIsLogged(true);
     setupMockIsOnAWorkspace(true);
     setupMockUseQuery();
-    setupMockUseLocation({ loc: loc as AppPath });
+    setupMockUseLocation({ appPath: loc as AppPath });
     setupMockState();
 
     expect(usePageChangeEffectNavigateLocation()).toEqual(res);

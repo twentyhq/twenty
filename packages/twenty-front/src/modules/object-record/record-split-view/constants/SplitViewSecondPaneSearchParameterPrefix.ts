@@ -1,0 +1,1 @@
+export const SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX = 'split.';
