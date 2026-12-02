@@ -28,6 +28,7 @@ export const AiChatToolPartRenderer = ({
       <AiChatPausingToolStatusRenderer
         toolPart={toolPart}
         isStreaming={isStreaming}
+        isInThread
       />
     );
   }

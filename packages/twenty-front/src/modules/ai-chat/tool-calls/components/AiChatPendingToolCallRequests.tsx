@@ -111,7 +111,7 @@ export const AiChatPendingToolCallRequests = () => {
       {hasSeveralRequests && (
         <StyledStepper>
           <CountPager
-            aria-label={t`Pending requests`}
+            aria-label={t`Requests`}
             index={currentIndex}
             count={requestCount}
             onIndexChange={selectRequest}
@@ -139,7 +139,6 @@ export const AiChatPendingToolCallRequests = () => {
               <AiChatPausingToolStatusRenderer
                 toolPart={toolCallRequest.toolPart}
                 isStreaming={false}
-                isInRequestStack
               />
             </StyledAiChatAskCard>
           )}

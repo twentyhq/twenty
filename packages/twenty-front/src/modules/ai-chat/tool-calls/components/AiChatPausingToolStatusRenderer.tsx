@@ -9,18 +9,27 @@ import {
 import { AiChatFormStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatFormStatusRenderer';
 import { AiChatQuestionStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer';
 import { AiChatToolCallApprovalStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer';
+import { useIsAiChatToolCallInRequestStack } from '@/ai-chat/tool-calls/hooks/useIsAiChatToolCallInRequestStack';
 
 type AiChatPausingToolStatusRendererProps = {
   toolPart: ToolUIPart | DynamicToolUIPart;
   isStreaming: boolean;
-  isInRequestStack?: boolean;
+  isInThread?: boolean;
 };
 
 export const AiChatPausingToolStatusRenderer = ({
   toolPart,
   isStreaming,
-  isInRequestStack = false,
+  isInThread = false,
 }: AiChatPausingToolStatusRendererProps) => {
+  const isInRequestStack = useIsAiChatToolCallInRequestStack(
+    toolPart.toolCallId,
+  );
+
+  if (isInThread && isInRequestStack) {
+    return null;
+  }
+
   switch (getToolName(toolPart)) {
     case ASK_QUESTION_TOOL_NAME:
     case ASK_QUESTIONS_TOOL_NAME:
@@ -28,7 +37,6 @@ export const AiChatPausingToolStatusRenderer = ({
         <AiChatQuestionStatusRenderer
           toolPart={toolPart}
           isStreaming={isStreaming}
-          isInRequestStack={isInRequestStack}
         />
       );
     case PROPOSE_TOOL_CALL_TOOL_NAME:
@@ -36,7 +44,6 @@ export const AiChatPausingToolStatusRenderer = ({
         <AiChatToolCallApprovalStatusRenderer
           toolPart={toolPart}
           isStreaming={isStreaming}
-          isInRequestStack={isInRequestStack}
         />
       );
     case REQUEST_FORM_TOOL_NAME:
@@ -44,7 +51,6 @@ export const AiChatPausingToolStatusRenderer = ({
         <AiChatFormStatusRenderer
           toolPart={toolPart}
           isStreaming={isStreaming}
-          isInRequestStack={isInRequestStack}
         />
       );
     default:

@@ -3,7 +3,7 @@ import { aiChatThreadIsToolCallInRequestStackFamilySelector } from '@/ai-chat/to
 import { useCurrentAiChatThreadAccess } from '@/ai-chat/threads/hooks/useCurrentAiChatThreadAccess';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 
-export const useIsAiChatToolCallAskedInComposer = (toolCallId: string) => {
+export const useIsAiChatToolCallInRequestStack = (toolCallId: string) => {
   const { threadId } = useAiChatInstanceOrThrow();
   const isInRequestStack = useAtomFamilySelectorValue(
     aiChatThreadIsToolCallInRequestStackFamilySelector,

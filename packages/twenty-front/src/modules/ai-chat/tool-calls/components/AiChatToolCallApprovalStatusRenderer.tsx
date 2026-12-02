@@ -16,7 +16,6 @@ import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMemb
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatToolCallApprovalDecidedDetails } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails';
 import { StyledAiChatAskStatusDetail } from '@/ai-chat/tool-calls/components/StyledAiChatAskStatusDetail';
-import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/useIsAiChatToolCallAskedInComposer';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
@@ -41,26 +40,17 @@ const isDecidedApprovalStatus = (
 export const AiChatToolCallApprovalStatusRenderer = ({
   toolPart,
   isStreaming,
-  isInRequestStack = false,
 }: {
   toolPart: ToolUIPart | DynamicToolUIPart;
   isStreaming: boolean;
-  isInRequestStack?: boolean;
 }) => {
   const { t } = useLingui();
-  const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
-    toolPart.toolCallId,
-  );
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,
   );
   const { indexByName } = useToolDisplayContext();
   const { getIcons } = useIcons();
-
-  if (isAskedInComposer && !isInRequestStack) {
-    return null;
-  }
 
   const output = toolPart.output as
     | { result?: ProposeToolCallToolResult; error?: string }
