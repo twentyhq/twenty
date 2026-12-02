@@ -80,7 +80,6 @@ export const setFormulaFieldTrees = <
     return universalFlatFieldMetadata;
   }
 
-  // Left out, a formula keeps its current evaluation, and a new one is computed on read
   const evaluation: FieldMetadataFormulaEvaluation =
     writtenFormula?.evaluation ??
     getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ??
