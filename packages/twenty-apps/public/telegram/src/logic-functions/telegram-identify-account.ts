@@ -14,7 +14,9 @@ type TelegramIdentifyAccountPayload = IdentifyAccountPayload & {
 
 export const telegramIdentifyAccountHandler = async ({
   idToken,
-}: TelegramIdentifyAccountPayload): Promise<IdentifyAccountResult> => {
+}: TelegramIdentifyAccountPayload): Promise<
+  IdentifyAccountResult & { name?: string }
+> => {
   const { telegramUserId, name, username } =
     readTelegramLoginClaimsOrThrow(idToken);
   const handle = isDefined(username) ? `@${username}` : name;
@@ -22,6 +24,7 @@ export const telegramIdentifyAccountHandler = async ({
   return {
     externalAccountId: telegramUserId,
     ...(isDefined(handle) ? { handle } : {}),
+    ...(isDefined(name) ? { name } : {}),
   };
 };
 

@@ -8,6 +8,8 @@ import {
 } from 'src/constants/telegram-login';
 import {
   TELEGRAM_IDENTIFY_ACCOUNT_UNIVERSAL_IDENTIFIER,
+  TELEGRAM_ON_CONNECT_UNIVERSAL_IDENTIFIER,
+  TELEGRAM_ON_DISCONNECT_UNIVERSAL_IDENTIFIER,
   TELEGRAM_USER_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
@@ -29,5 +31,11 @@ export default defineConnectionProvider({
   },
   identifyAccountLogicFunction: {
     universalIdentifier: TELEGRAM_IDENTIFY_ACCOUNT_UNIVERSAL_IDENTIFIER,
+  },
+  onConnectLogicFunction: {
+    universalIdentifier: TELEGRAM_ON_CONNECT_UNIVERSAL_IDENTIFIER,
+  },
+  onDisconnectLogicFunction: {
+    universalIdentifier: TELEGRAM_ON_DISCONNECT_UNIVERSAL_IDENTIFIER,
   },
 });

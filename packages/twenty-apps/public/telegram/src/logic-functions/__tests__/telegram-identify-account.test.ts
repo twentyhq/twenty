@@ -38,13 +38,18 @@ describe('identifying the Telegram account behind a connection', () => {
       identify(
         buildIdToken({ ...TELEGRAM_CLAIMS, preferred_username: 'jane' }),
       ),
-    ).resolves.toEqual({ externalAccountId: '987654321', handle: '@jane' });
+    ).resolves.toEqual({
+      externalAccountId: '987654321',
+      handle: '@jane',
+      name: 'Jane Doe',
+    });
   });
 
   it('falls back to the name for an account without a username', async () => {
     await expect(identify(buildIdToken(TELEGRAM_CLAIMS))).resolves.toEqual({
       externalAccountId: '987654321',
       handle: 'Jane Doe',
+      name: 'Jane Doe',
     });
   });
 
