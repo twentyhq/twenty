@@ -5,6 +5,7 @@ import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
 
 import { themeCssVariables } from '@ui/theme/themeCssVariables';
 import { useThemeColorScheme } from '@ui/theme/useThemeColorScheme';
+import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 
 import { useMediaQuery } from '@ui/utilities/responsive/hooks/useMediaQuery';
 
@@ -58,7 +59,9 @@ export const AssistantAvatar = ({
   if (isActive && !hasBeenActive) {
     setHasBeenActive(true);
   }
-  const allowsMotion = useMediaQuery('(prefers-reduced-motion: no-preference)');
+  const allowsMotion = useMediaQuery(
+    doNotTranslate('(prefers-reduced-motion: no-preference)'),
+  );
   const isSmall = size <= 16;
   const poseImage = useAssistantAvatarPoseImage(
     shape,
