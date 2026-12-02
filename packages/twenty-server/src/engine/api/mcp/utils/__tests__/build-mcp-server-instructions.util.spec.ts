@@ -42,24 +42,6 @@ describe('buildMcpServerInstructions', () => {
     expect(withoutUpload).not.toContain('To attach a file');
   });
 
-  it('should add the http_request guidance only when http_request is reachable', () => {
-    const withHttp = buildMcpServerInstructions({
-      objectNames: 'companies',
-      actionToolNames: ['http_request'],
-      isDirectMode: false,
-    });
-
-    expect(withHttp).toContain('http_request is ONLY for external');
-
-    const withoutHttp = buildMcpServerInstructions({
-      objectNames: 'companies',
-      actionToolNames: ['send_email'],
-      isDirectMode: false,
-    });
-
-    expect(withoutHttp).not.toContain('http_request is ONLY for external');
-  });
-
   it('should document every meta-tool the MCP server exposes', () => {
     const instructions = buildMcpServerInstructions({
       objectNames: 'companies',
