@@ -6,9 +6,21 @@ import { createOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { createRelationBetweenObjects } from 'test/integration/metadata/suites/object-metadata/utils/create-relation-between-objects.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { getFieldMetadataFormulaEvaluation } from 'twenty-shared/utils';
+
+import { STORED_FORMULA_FIELD_RECORDS_PER_RUN } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-records-per-run.constant';
+import { type RecomputeDirtyStoredFormulaRecordsJob } from 'src/engine/core-modules/stored-formula-field/jobs/recompute-dirty-stored-formula-records.job';
+import { type StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+
+const GADGET_TABLE = `"${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."_lookupFormulaGadget"`;
+const SUPPLIER_TABLE = `"${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."_lookupFormulaSupplier"`;
+// More than two runs' worth, so the records pointing to one parent are resolved over several runs
+const MANY_GADGET_COUNT = STORED_FORMULA_FIELD_RECORDS_PER_RUN * 2 + 1000;
 
 describe('Stored formula fields reading a to-one lookup', () => {
   let regionObjectMetadataId: string;
@@ -298,6 +310,109 @@ describe('Stored formula fields reading a to-one lookup', () => {
     expect(await findDependentValues()).toEqual({
       supplierWeights: [20, 20],
       supplierWeightTotal: 20,
+    });
+  });
+
+  describe('with many records pointing to the looked-up record', () => {
+    const countGadgetsBySupplierWeight = async (): Promise<
+      Record<string, number>
+    > => {
+      const rows: { supplierWeight: number | null; count: number }[] =
+        await global.testDataSource.query(
+          `SELECT "supplierWeight", COUNT(*)::int AS "count" FROM ${GADGET_TABLE}
+           WHERE "supplierId" = $1 AND "deletedAt" IS NULL GROUP BY "supplierWeight"`,
+          [supplierId],
+        );
+
+      return Object.fromEntries(
+        rows.map(({ supplierWeight, count }) => [
+          String(supplierWeight),
+          count,
+        ]),
+      );
+    };
+
+    beforeAll(async () => {
+      await global.testDataSource.query(
+        `INSERT INTO ${GADGET_TABLE} ("id", "supplierId")
+         SELECT gen_random_uuid(), $1 FROM generate_series(1, $2)`,
+        [supplierId, MANY_GADGET_COUNT],
+      );
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should recompute every record pointing to a changed record, over several runs', async () => {
+      await updateRecord({
+        objectName: 'LookupFormulaRegion',
+        id: southRegionId,
+        data: { rate: 2 },
+      });
+      await waitForAllJobsToFinish();
+
+      const [{ regionWeightedCount }] = await global.testDataSource.query(
+        `SELECT "regionWeightedCount" FROM ${SUPPLIER_TABLE} WHERE "id" = $1`,
+        [supplierId],
+      );
+
+      expect(regionWeightedCount).toBe((MANY_GADGET_COUNT + 2) * 2 * 10);
+      expect(await countGadgetsBySupplierWeight()).toEqual({
+        [String(regionWeightedCount)]: MANY_GADGET_COUNT + 2,
+      });
+    });
+
+    it('should resolve again from the start a record marked while its readers are being resolved', async () => {
+      const dirtyRecordService =
+        getAppProviderByClassName<StoredFormulaFieldDirtyRecordService>(
+          'StoredFormulaFieldDirtyRecordService',
+        );
+      const recomputeJob =
+        getAppProviderByClassName<RecomputeDirtyStoredFormulaRecordsJob>(
+          'RecomputeDirtyStoredFormulaRecordsJob',
+        );
+      const jobData = {
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        objectMetadataId: gadgetObjectMetadataId,
+      };
+      const markSupplierChanged = async (regionWeightedCount: number) => {
+        await global.testDataSource.query(
+          `UPDATE ${SUPPLIER_TABLE} SET "regionWeightedCount" = $2 WHERE "id" = $1`,
+          [supplierId, regionWeightedCount],
+        );
+        await dirtyRecordService.markParentRecordsStale({
+          ...jobData,
+          joinColumnName: 'supplierId',
+          parentRecordIds: [supplierId],
+        });
+      };
+
+      await waitForAllJobsToFinish();
+
+      // Keeps the worker from racing the runs driven by hand below
+      const scheduleRecompute = jest
+        .spyOn(dirtyRecordService, 'scheduleRecompute')
+        .mockResolvedValue(undefined);
+
+      await markSupplierChanged(111);
+      await recomputeJob.handle(jobData);
+
+      expect(await countGadgetsBySupplierWeight()).toMatchObject({
+        '111': STORED_FORMULA_FIELD_RECORDS_PER_RUN,
+      });
+
+      await markSupplierChanged(222);
+      scheduleRecompute.mockRestore();
+      await dirtyRecordService.scheduleRecompute({
+        ...jobData,
+        shouldRunAtOnce: true,
+      });
+      await waitForAllJobsToFinish();
+
+      expect(await countGadgetsBySupplierWeight()).toEqual({
+        '222': MANY_GADGET_COUNT + 2,
+      });
     });
   });
 });
