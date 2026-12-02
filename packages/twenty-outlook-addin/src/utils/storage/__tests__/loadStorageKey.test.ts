@@ -17,6 +17,7 @@ const generateKey = () =>
 describe('loadStorageKey', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('creates a key that cannot be exported, then reuses it', async () => {

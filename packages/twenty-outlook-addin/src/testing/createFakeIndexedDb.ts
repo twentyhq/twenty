@@ -24,9 +24,11 @@ export const createFakeIndexedDb = ({
     } = {
       error: null,
       objectStore: () => {
-        const store = stores.get(storeName) ?? new Map<string, unknown>();
+        const store = stores.get(storeName);
 
-        stores.set(storeName, store);
+        if (store === undefined) {
+          throw new DOMException('No such object store', 'NotFoundError');
+        }
 
         return {
           get: (key) => {
