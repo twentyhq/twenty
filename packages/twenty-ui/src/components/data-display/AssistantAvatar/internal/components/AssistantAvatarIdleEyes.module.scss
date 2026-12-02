@@ -28,7 +28,6 @@
   path {
     transform-box: fill-box;
     transform-origin: center;
-    // The far eye narrows as it turns away on the curved surface.
     --eye-slope: 0.32;
     transform: scaleX(calc(1 + var(--eye-slope) * tan(var(--pose-yaw, 0deg))));
   }

@@ -29,7 +29,9 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
 
     const updatePose = (time: number) => {
       frame = undefined;
-      if (!pointer) return;
+      if (!pointer) {
+        return;
+      }
       if (measureTarget) {
         const bounds = avatar.getBoundingClientRect();
         const dx = pointer.x - (bounds.left + bounds.width / 2);
@@ -40,7 +42,6 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
         measureTarget = false;
       }
 
-      // Time-based damping follows the same path at different display refresh rates.
       const elapsed = previousTime === undefined ? 16 : time - previousTime;
       previousTime = time;
       const headStep = -Math.expm1(-elapsed / 65);

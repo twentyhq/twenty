@@ -13,7 +13,11 @@ import AssistantAvatarReference from '/snippets/ui/generated/components/data-dis
 
 Renderiza un personaje de asistente a partir de una forma de cuerpo, cara, color de paleta y tamaño. El componente muestra los valores proporcionados; tu aplicación gestiona la selección y la persistencia.
 
-<StoryEmbed storyId="ui-components-data-display-assistantavatar--display" title="Personaje de asistente junto a su nombre" height={100} />
+<StoryEmbed
+  storyId="ui-components-data-display-assistantavatar--display"
+  title="Personaje de asistente junto a su nombre"
+  height={100}
+/>
 
 ## "Uso"
 
@@ -33,14 +37,14 @@ export const AssistantLabel = () => (
 
 Elige formas independientemente de las expresiones y los colores.
 
-| Propiedad    | Valores                                                                                    | Predeterminado   |
-| ------------ | ------------------------------------------------------------------------------------------ | ---------------- |
-| `shape`      | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`         |
-| `face`       | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`                                  | `predeterminado` |
-| `color`      | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `azul`           |
-| `tamaño`     | `14`, `16`, `20`, `24`, `40` píxeles                                                       | `24`             |
-| `activity` | `static`, `idle`, `busy` | `static` |
-| `followsPointer` | `true`, `false` | `false` |
+| Propiedad        | Valores                                                                                    | Predeterminado |
+| ---------------- | ------------------------------------------------------------------------------------------ | -------------- |
+| `shape`          | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`       |
+| `face`           | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`            | `default`      |
+| `color`          | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `azul`         |
+| `tamaño`         | `14`, `16`, `20`, `24`, `40` píxeles                                                       | `24`           |
+| `activity`       | `static`, `idle`, `busy`                                                                   | `static`       |
+| `followsPointer` | `true`, `false`                                                                            | `false`        |
 
 El cuerpo y la cara usan los tokens de tema de la paleta seleccionada y siguen el tema claro u oscuro circundante. Establece `size` para un personaje cuadrado. Los atributos nativos, los eventos, `className`, `style` y `ref` se aplican al span exterior; los estilos explícitos anulan sus dimensiones y los valores predeterminados de la paleta.
 
@@ -66,11 +70,19 @@ Con `activity="idle"`, el avatar conserva la expresión elegida entre parpadeos,
 import { AssistantAvatar } from 'twenty-ui/components/data-display';
 
 export const AnimatedAssistant = () => (
-  <AssistantAvatar face="happy" activity="idle" aria-label="Workspace assistant" />
+  <AssistantAvatar
+    face="happy"
+    activity="idle"
+    aria-label="Workspace assistant"
+  />
 );
 ```
 
-<StoryEmbed storyId="ui-components-data-display-assistantavatar--idle-faces" title="Animaciones inactivas para cada expresión" height={180} />
+<StoryEmbed
+  storyId="ui-components-data-display-assistantavatar--idle-faces"
+  title="Animaciones inactivas para cada expresión"
+  height={180}
+/>
 
 El valor predeterminado es `static`. Por compatibilidad, `isAnimated` selecciona `idle` si es verdadero y `static` si es falso. Un valor explícito de `activity` tiene prioridad.
 

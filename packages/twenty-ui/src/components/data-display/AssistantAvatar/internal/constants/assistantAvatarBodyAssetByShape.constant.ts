@@ -10,7 +10,6 @@ import hexagon from '../assets/body-hexagon.webp?url';
 import pill from '../assets/body-pill.webp?url';
 import { type AssistantAvatarShape } from '../../types/AssistantAvatarShape';
 
-// Eye depth is measured from the projected eye centers in percent of the avatar size.
 export const ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE = {
   arch: { image: arch, eyeDepth: 29 },
   burst: { image: burst, eyeDepth: 25 },

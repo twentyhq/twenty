@@ -13,7 +13,11 @@ import AssistantAvatarReference from '/snippets/ui/generated/components/data-dis
 
 اعرض شخصية مساعد باستخدام شكل الجسم والوجه ولون لوحة الألوان والحجم. يعرض المكوّن القيم المقدّمة؛ ويتولى تطبيقك الاختيار والحفظ.
 
-<StoryEmbed storyId="ui-components-data-display-assistantavatar--display" title="شخصية المساعد بجانب اسمها" height={100} />
+<StoryEmbed
+  storyId="ui-components-data-display-assistantavatar--display"
+  title="شخصية المساعد بجانب اسمها"
+  height={100}
+/>
 
 ## استخدام
 
@@ -33,14 +37,14 @@ export const AssistantLabel = () => (
 
 اختر الأشكال بشكل مستقل عن التعابير والألوان.
 
-| خاصية        | القيم                                                                                      | الإعداد الافتراضي   |
-| ------------ | ------------------------------------------------------------------------------------------ | ------------------- |
-| `shape`      | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`            |
-| `face`       | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`                                  | `الإعداد الافتراضي` |
-| `اللون`      | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `أزرق`              |
-| `الحجم`      | `14`, `16`, `20`, `24`, `40` بكسل                                                          | `24`                |
-| `activity` | `static`, `idle`, `busy` | `static` |
-| `followsPointer` | `true`, `false` | `false` |
+| خاصية            | القيم                                                                                      | الإعداد الافتراضي |
+| ---------------- | ------------------------------------------------------------------------------------------ | ----------------- |
+| `shape`          | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`          |
+| `face`           | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`            | `default`         |
+| `اللون`          | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `أزرق`            |
+| `الحجم`          | `14`, `16`, `20`, `24`, `40` بكسل                                                          | `24`              |
+| `activity`       | `static`, `idle`, `busy`                                                                   | `static`          |
+| `followsPointer` | `true`, `false`                                                                            | `false`           |
 
 يستخدم الجسم والوجه رموز النسق الخاصة بلوحة الألوان المحددة ويتبعان النسق الفاتح أو الداكن المحيط. عيّن `size` لشخصية مربعة. تستهدف السمات والأحداث الأصلية و`className` و`style` و`ref` عنصر span الخارجي؛ وتتجاوز الأنماط الصريحة أبعاده وإعدادات لوحة الألوان الافتراضية.
 
@@ -66,11 +70,19 @@ export const CustomAssistant = () => (
 import { AssistantAvatar } from 'twenty-ui/components/data-display';
 
 export const AnimatedAssistant = () => (
-  <AssistantAvatar face="happy" activity="idle" aria-label="Workspace assistant" />
+  <AssistantAvatar
+    face="happy"
+    activity="idle"
+    aria-label="Workspace assistant"
+  />
 );
 ```
 
-<StoryEmbed storyId="ui-components-data-display-assistantavatar--idle-faces" title="الرسوم المتحركة في وضع السكون لكل تعبير" height={180} />
+<StoryEmbed
+  storyId="ui-components-data-display-assistantavatar--idle-faces"
+  title="الرسوم المتحركة في وضع السكون لكل تعبير"
+  height={180}
+/>
 
 القيمة الافتراضية هي `static`. للتوافق مع الإصدارات السابقة، تختار الخاصية `isAnimated` حالة `idle` عندما تكون قيمتها صحيحة وحالة `static` عندما تكون خاطئة. تكون الأولوية للقيمة الصريحة للخاصية `activity`.
 

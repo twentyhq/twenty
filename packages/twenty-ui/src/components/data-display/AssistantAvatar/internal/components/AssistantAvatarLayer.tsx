@@ -6,7 +6,6 @@ import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 import { type AssistantAvatarFace } from '../../types/AssistantAvatarFace';
 import styles from './AssistantAvatarLayer.module.scss';
 
-// Each expression occupies five pitch rows in the Blender pose sheet.
 const POSE_ROW = {
   default: '0',
   happy: '5',

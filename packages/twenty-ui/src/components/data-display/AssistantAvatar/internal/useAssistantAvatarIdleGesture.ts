@@ -53,7 +53,9 @@ export const useAssistantAvatarIdleGesture = (
   const [pose, setPose] = useState<IdlePose>(REST);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      return;
+    }
     let timer: number;
     let steps: IdleStep[] = [];
 

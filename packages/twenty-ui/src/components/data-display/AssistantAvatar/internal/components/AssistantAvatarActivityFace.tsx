@@ -28,10 +28,10 @@ export const AssistantAvatarActivityFace = ({
   }
 
   useLayoutEffect(() => {
-    if (!isPulsing || !busyEyesRef.current) return;
+    if (!isPulsing || !busyEyesRef.current) {
+      return;
+    }
 
-    // The pending and streamed headers mount separately. Anchor both eye pulses
-    // to the document clock so replacing the header preserves their phase.
     for (const eye of Array.from(busyEyesRef.current.children)) {
       for (const animation of eye.getAnimations()) {
         animation.startTime = 0;
