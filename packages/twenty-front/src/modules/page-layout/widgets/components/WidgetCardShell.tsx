@@ -72,15 +72,14 @@ export const WidgetCardShell = ({
     isVerticalList &&
     widget.type === WidgetType.IFRAME &&
     !isViewportFillingWidget(widget);
-  const contentPadding = hasSectionedContent
-    ? 'none'
-    : getWidgetCardContentPadding({
-        isEditable,
-        pageLayoutType: currentPageLayout.type,
-        presentation,
-        variant,
-        widgetType: widget.type,
-      });
+  const contentPadding = getWidgetCardContentPadding({
+    hasSectionedContent,
+    isEditable,
+    pageLayoutType: currentPageLayout.type,
+    presentation,
+    variant,
+    widgetType: widget.type,
+  });
 
   const dataTestId =
     widget.type === WidgetType.FIELDS ? 'record-fields-widget' : widget.id;
