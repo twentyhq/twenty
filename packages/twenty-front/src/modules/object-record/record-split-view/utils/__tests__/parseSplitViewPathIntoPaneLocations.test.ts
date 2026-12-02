@@ -1,7 +1,7 @@
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { buildSplitViewPathWithObjectListInFirstPaneAndRecordInSecondPane } from '@/object-record/record-split-view/utils/buildSplitViewPathWithObjectListInFirstPaneAndRecordInSecondPane';
-import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
+import { parseSplitViewPathIntoPaneLocations } from '@/object-record/record-split-view/utils/parseSplitViewPathIntoPaneLocations';
 import { buildSplitViewPathFromPaneLocations } from '@/object-record/record-split-view/utils/buildSplitViewPathFromPaneLocations';
 
 it('round trips a record link with escaped IDs, global parameters and pane-local filters and tabs', () => {
@@ -18,7 +18,7 @@ it('round trips a record link with escaped IDs, global parameters and pane-local
   );
   assertIsDefinedOrThrow(path);
   const url = new URL(path, 'https://example.com');
-  const panes = getSplitViewPaneLocations(url);
+  const panes = parseSplitViewPathIntoPaneLocations(url);
   expect(panes).toEqual({
     firstPaneLocation: {
       type: 'list',
@@ -44,5 +44,5 @@ it('rejects a workspace settings page as a secondary record pane', () => {
   const url = new URL(
     'https://example.com/objects/people/split/settings/profile',
   );
-  expect(getSplitViewPaneLocations(url)).toBeNull();
+  expect(parseSplitViewPathIntoPaneLocations(url)).toBeNull();
 });
