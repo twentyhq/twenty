@@ -5,7 +5,6 @@ import { Button } from 'twenty-ui/primitives/input';
 import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
-import { EMAIL_TOOL_NAMES } from '../../constants/EMAIL_TOOL_NAMES';
 import { OUTLOOK_HANDOFF_FEEDBACK } from '../../constants/OUTLOOK_HANDOFF_FEEDBACK';
 import { formatTargetRecords } from '../../utils/agent-chat/formatTargetRecords';
 import { canOpenEmailProposalInOutlook } from '../../utils/email/openEmailProposalInOutlook';
@@ -83,16 +82,15 @@ const PendingApprovalCard = ({
             })}
           </p>
         )}
-        {EMAIL_TOOL_NAMES.includes(proposal.toolName) &&
-          canOpenEmailProposalInOutlook() && (
-            <div className="approval-card-outlook">
-              <OpenInOutlookButton
-                proposalArguments={proposal.arguments}
-                isDisabled={isAnswerDisabled}
-                onOpened={() => onReject(OUTLOOK_HANDOFF_FEEDBACK)}
-              />
-            </div>
-          )}
+        {proposal.template === 'email' && canOpenEmailProposalInOutlook() && (
+          <div className="approval-card-outlook">
+            <OpenInOutlookButton
+              proposalArguments={proposal.arguments}
+              isDisabled={isAnswerDisabled}
+              onOpened={() => onReject(OUTLOOK_HANDOFF_FEEDBACK)}
+            />
+          </div>
+        )}
       </div>
       <footer className="approval-card-actions">
         <Button
