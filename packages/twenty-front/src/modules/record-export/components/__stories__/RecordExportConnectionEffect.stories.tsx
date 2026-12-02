@@ -30,7 +30,9 @@ const ExportExample = ({
     setError(undefined);
     try {
       await connection.exportRecords({
-        input: { objectMetadataId: 'person', fieldMetadataIds: ['name'] },
+        input: {
+          query: '{ people { edges { node { name { firstName } } } } }',
+        },
         onProgress: setProgress,
       });
     } catch (error) {
@@ -85,7 +87,7 @@ const exportHandler = (finish: 'completed' | 'interrupted' | 'wait') =>
       encoder.encode(
         `event: next\ndata: ${JSON.stringify({
           data: {
-            exportRecords: {
+            exportQueryResults: {
               id: 'export',
               filename: 'person.csv',
               progress,
