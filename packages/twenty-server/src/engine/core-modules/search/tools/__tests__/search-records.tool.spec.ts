@@ -1,5 +1,5 @@
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { type SearchService } from 'src/engine/core-modules/search/services/search.service';
+import { SearchService } from 'src/engine/core-modules/search/services/search.service';
 import { SearchRecordsTool } from 'src/engine/core-modules/search/tools/search-records.tool';
 import { buildToolInputJsonSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/build-tool-input-json-schema-or-throw.util';
 import { type WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -87,6 +87,8 @@ const buildTool = ({
   hasRole?: boolean;
 } = {}) => {
   const searchService = {
+    filterObjectMetadataItems:
+      SearchService.prototype.filterObjectMetadataItems,
     search: jest.fn().mockResolvedValue({
       edges: [
         {

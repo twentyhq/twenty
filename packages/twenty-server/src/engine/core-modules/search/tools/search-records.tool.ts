@@ -1,6 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { SEARCH_RECORDS_TOOL_NAME, ToolCategory } from 'twenty-shared/ai';
-import { OBJECTS_WITH_CHANNEL_VISIBILITY_CONSTRAINTS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -11,7 +10,6 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { buildExplicitObjectPermissionByObjectId } from 'src/engine/core-modules/tool-provider/utils/build-explicit-object-permission-by-object-id.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
@@ -140,22 +138,25 @@ export class SearchRecordsTool extends BaseTool<
         })
       : undefined;
 
-    // Same objects as the search bar; the search service drops channel-constrained objects from an explicit inclusion list
-    const searchableFlatObjects = Object.values(
-      flatObjectMetadataMaps.byUniversalIdentifier,
-    )
-      .filter(isDefined)
+    const searchBarFlatObjects = this.searchService.filterObjectMetadataItems({
+      flatObjectMetadatas: Object.values(
+        flatObjectMetadataMaps.byUniversalIdentifier,
+      ).filter(isDefined),
+      includedObjectNameSingulars: [],
+      excludedObjectNameSingulars: [],
+    });
+
+    // The tool always names the objects it searches, and the service filters a named list differently
+    const searchableFlatObjects = this.searchService
+      .filterObjectMetadataItems({
+        flatObjectMetadatas: searchBarFlatObjects,
+        includedObjectNameSingulars: searchBarFlatObjects.map(
+          ({ nameSingular }) => nameSingular,
+        ),
+        excludedObjectNameSingulars: [],
+      })
       .filter(
         (flatObject) =>
-          flatObject.isSearchable &&
-          resolveEffectiveFlatEntityProperty({
-            metadataName: 'objectMetadata',
-            flatEntity: flatObject,
-            property: 'isActive',
-          }) &&
-          !OBJECTS_WITH_CHANNEL_VISIBILITY_CONSTRAINTS.includes(
-            flatObject.nameSingular as (typeof OBJECTS_WITH_CHANNEL_VISIBILITY_CONSTRAINTS)[number],
-          ) &&
           readableObjectMetadataIds.has(flatObject.id) &&
           (!isDefined(explicitPermissionByObjectId) ||
             (explicitPermissionByObjectId.get(flatObject.id)

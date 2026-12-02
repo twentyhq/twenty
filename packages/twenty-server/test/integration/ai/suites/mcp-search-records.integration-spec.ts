@@ -10,6 +10,7 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
+import { isDefined } from 'twenty-shared/utils';
 
 type SearchRecordsHit = {
   objectName: string;
@@ -178,16 +179,16 @@ describe('search_records MCP tool (integration)', () => {
   });
 
   afterAll(async () => {
-    await deleteRecordsByIds('company', [companyId].filter(Boolean));
-    await deleteRecordsByIds('person', [personId].filter(Boolean));
+    await deleteRecordsByIds('company', [companyId].filter(isDefined));
+    await deleteRecordsByIds('person', [personId].filter(isDefined));
 
-    if (restrictedApiKeyId) {
+    if (isDefined(restrictedApiKeyId)) {
       await testDataSource.query('DELETE FROM core."apiKey" WHERE id = $1', [
         restrictedApiKeyId,
       ]);
     }
 
-    if (restrictedRoleId) {
+    if (isDefined(restrictedRoleId)) {
       await deleteOneRole({
         expectToFail: false,
         input: { idToDelete: restrictedRoleId },
