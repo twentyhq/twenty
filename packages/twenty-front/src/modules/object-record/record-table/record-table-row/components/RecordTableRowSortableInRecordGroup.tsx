@@ -1,4 +1,3 @@
-import { type RefObject } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { RecordTableRowSortable } from '@/object-record/record-table/record-table-row/components/RecordTableRowSortable';
@@ -9,16 +8,16 @@ type RecordTableRowSortableInRecordGroupProps = {
   recordId: string;
   recordGroupId: string;
   isDragDisabled?: boolean;
-  rowElementRef: RefObject<HTMLDivElement | null>;
-  handleElementRef: RefObject<Element | null>;
+  rowElement: HTMLDivElement | null;
+  handleElement: Element | null;
 };
 
 export const RecordTableRowSortableInRecordGroup = ({
   recordId,
   recordGroupId,
   isDragDisabled,
-  rowElementRef,
-  handleElementRef,
+  rowElement,
+  handleElement,
 }: RecordTableRowSortableInRecordGroupProps) => {
   const recordGroupRowIndexOfRecord = useAtomComponentFamilySelectorValue(
     recordGroupRowIndexOfRecordComponentFamilySelector,
@@ -35,8 +34,8 @@ export const RecordTableRowSortableInRecordGroup = ({
       index={recordGroupRowIndexOfRecord}
       droppableId={recordGroupId}
       isDragDisabled={isDragDisabled}
-      rowElementRef={rowElementRef}
-      handleElementRef={handleElementRef}
+      rowElement={rowElement}
+      handleElement={handleElement}
     />
   );
 };

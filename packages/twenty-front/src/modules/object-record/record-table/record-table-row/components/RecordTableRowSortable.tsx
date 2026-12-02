@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/react/sortable';
 import { styled } from '@linaria/react';
-import { type RefObject, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { v4 } from 'uuid';
 
 import { RECORD_TABLE_ROW_DND_TYPE } from '@/object-record/record-table/constants/RecordTableRowDndType';
@@ -16,6 +16,10 @@ const StyledRowDropTargetSlot = styled.div`
   right: 0;
   top: -1px;
   z-index: ${TABLE_Z_INDEX.rowDropLine};
+
+  &[data-first-row='true'] {
+    top: 0;
+  }
 `;
 
 type RecordTableRowSortableProps = {
@@ -23,8 +27,8 @@ type RecordTableRowSortableProps = {
   index: number;
   droppableId: string;
   isDragDisabled?: boolean;
-  rowElementRef: RefObject<HTMLDivElement | null>;
-  handleElementRef: RefObject<Element | null>;
+  rowElement: HTMLDivElement | null;
+  handleElement: Element | null;
 };
 
 export const RecordTableRowSortable = ({
@@ -32,8 +36,8 @@ export const RecordTableRowSortable = ({
   index,
   droppableId,
   isDragDisabled,
-  rowElementRef,
-  handleElementRef,
+  rowElement,
+  handleElement,
 }: RecordTableRowSortableProps) => {
   const rowDragData: RecordDragData = {
     droppableId,
@@ -44,7 +48,7 @@ export const RecordTableRowSortable = ({
   // Stable per instance: dnd-kit breaks a row when its id changes while mounted.
   const [sortableId] = useState(() => v4());
 
-  const { isDragSource } = useSortable({
+  const { ref, handleRef, isDragSource } = useSortable({
     id: sortableId,
     index,
     group: droppableId,
@@ -55,16 +59,22 @@ export const RecordTableRowSortable = ({
     transition: null,
     plugins: DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC,
     feedback: 'clone',
-    element: rowElementRef,
-    handle: handleElementRef,
   });
+
+  useLayoutEffect(() => {
+    ref(rowElement);
+  }, [ref, rowElement]);
+
+  useLayoutEffect(() => {
+    handleRef(handleElement);
+  }, [handleRef, handleElement]);
 
   if (isDragSource) {
     return null;
   }
 
   return (
-    <StyledRowDropTargetSlot>
+    <StyledRowDropTargetSlot data-first-row={index === 0}>
       <DragDropItemDropTarget
         index={index}
         droppableId={droppableId}

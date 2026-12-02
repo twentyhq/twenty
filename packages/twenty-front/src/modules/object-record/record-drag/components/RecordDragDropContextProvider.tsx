@@ -78,10 +78,10 @@ export const RecordDragDropContextProvider = ({
     startRecordDrag(sourceData.recordId, currentSelectedRecordIds);
   };
 
-  const handleDragMove = (
-    event: DragDropProviderDragMoveEvent<DragDropItemData>,
+  const updateDropTargetFromOperation = (
+    operation: DragDropProviderDragMoveEvent<DragDropItemData>['operation'],
   ) => {
-    const { target, position } = event.operation;
+    const { target, position } = operation;
 
     const resolvedDrop = resolveDropFromPointer({
       target,
@@ -164,7 +164,8 @@ export const RecordDragDropContextProvider = ({
           }
         }}
         onDragStart={handleDragStart}
-        onDragMove={handleDragMove}
+        onDragOver={({ operation }) => updateDropTargetFromOperation(operation)}
+        onDragMove={({ operation }) => updateDropTargetFromOperation(operation)}
         onDragEnd={handleDragEnd}
       >
         {children}
