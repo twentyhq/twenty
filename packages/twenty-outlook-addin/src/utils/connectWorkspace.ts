@@ -1,3 +1,5 @@
+import { doNotTranslate } from 'twenty-shared/i18n';
+
 import { type Session } from '../types/Session';
 import { createCodeChallenge } from './createCodeChallenge';
 import { createRandomToken } from './createRandomToken';
@@ -23,6 +25,8 @@ export const connectWorkspace = async (
   const state = createRandomToken();
   const codeChallenge = await createCodeChallenge(codeVerifier);
 
+  let session: Session;
+
   try {
     const response = await openAuthorizationDialog(
       getAuthStartUrl({
@@ -40,7 +44,7 @@ export const connectWorkspace = async (
       discovery,
     });
 
-    const session = await requestTokens({
+    session = await requestTokens({
       issuer,
       clientId,
       tokenEndpoint: discovery.token_endpoint,
@@ -52,14 +56,19 @@ export const connectWorkspace = async (
         code_verifier: codeVerifier,
       },
     });
-
-    await writeStoredSession(session);
-
-    return session;
   } catch (error) {
     // A deleted registration ends on Twenty's Not found page, indistinguishable from a closed dialog
-    await forgetOAuthClientId(issuer).catch(() => undefined);
+    await forgetOAuthClientId(issuer).catch((forgetError: unknown) =>
+      console.warn(
+        doNotTranslate('Could not forget the OAuth client registration'),
+        forgetError,
+      ),
+    );
 
     throw error;
   }
+
+  await writeStoredSession(session);
+
+  return session;
 };

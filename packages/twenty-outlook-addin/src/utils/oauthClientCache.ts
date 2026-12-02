@@ -6,6 +6,7 @@ import {
   readEncryptedItem,
   writeEncryptedItem,
 } from './storage/encryptedStorage';
+import { withStorageLock } from './storage/withStorageLock';
 
 const cachedClientSchema = z.object({
   clientId: z.string().min(1),
@@ -54,21 +55,29 @@ export const cacheOAuthClientId = async ({
   redirectUri: string;
   clientId: string;
 }) => {
-  await writeEncryptedItem({
+  await withStorageLock({
     storageKey: OAUTH_CLIENTS_STORAGE_KEY,
-    value: {
-      ...(await readOAuthClientCache()),
-      [issuer]: { clientId, redirectUri },
+    update: async () =>
+      writeEncryptedItem({
+        storageKey: OAUTH_CLIENTS_STORAGE_KEY,
+        value: {
+          ...(await readOAuthClientCache()),
+          [issuer]: { clientId, redirectUri },
+        },
+      }),
+  });
+};
+
+export const forgetOAuthClientId = (issuer: string) =>
+  withStorageLock({
+    storageKey: OAUTH_CLIENTS_STORAGE_KEY,
+    update: async () => {
+      const { [issuer]: _forgottenClient, ...remainingClients } =
+        await readOAuthClientCache();
+
+      await writeEncryptedItem({
+        storageKey: OAUTH_CLIENTS_STORAGE_KEY,
+        value: remainingClients,
+      });
     },
   });
-};
-
-export const forgetOAuthClientId = async (issuer: string) => {
-  const { [issuer]: _forgottenClient, ...remainingClients } =
-    await readOAuthClientCache();
-
-  await writeEncryptedItem({
-    storageKey: OAUTH_CLIENTS_STORAGE_KEY,
-    value: remainingClients,
-  });
-};

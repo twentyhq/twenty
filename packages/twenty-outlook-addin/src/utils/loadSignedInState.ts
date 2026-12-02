@@ -17,9 +17,10 @@ const getSessionEndedMessage = () =>
 
 export const loadSignedInState = async (): Promise<SessionState> => {
   let session: Session | null = null;
-  const hadStoredSession = isDefined(await readStoredSession());
 
   try {
+    const hadStoredSession = isDefined(await readStoredSession());
+
     session = await getFreshSession();
 
     // A stored session that comes back empty was refused at refresh, so the person is told why

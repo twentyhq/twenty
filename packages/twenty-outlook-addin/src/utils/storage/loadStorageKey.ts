@@ -1,11 +1,5 @@
 import { STORAGE_KEY_DATABASE } from '../../constants/STORAGE_KEY_DATABASE';
 
-const waitForRequest = <TResult>(request: IDBRequest<TResult>) =>
-  new Promise<TResult>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-
 const openDatabase = () =>
   new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(STORAGE_KEY_DATABASE.name, 1);
@@ -16,16 +10,32 @@ const openDatabase = () =>
     request.onerror = () => reject(request.error);
   });
 
-const readStoredKey = async (database: IDBDatabase) => {
-  const storedKey = await waitForRequest(
-    database
+const readStoredKey = (database: IDBDatabase) =>
+  new Promise<CryptoKey | null>((resolve, reject) => {
+    const request = database
       .transaction(STORAGE_KEY_DATABASE.storeName)
       .objectStore(STORAGE_KEY_DATABASE.storeName)
-      .get(STORAGE_KEY_DATABASE.keyName),
-  );
+      .get(STORAGE_KEY_DATABASE.keyName);
 
-  return storedKey instanceof CryptoKey ? storedKey : null;
-};
+    request.onsuccess = () =>
+      resolve(request.result instanceof CryptoKey ? request.result : null);
+    request.onerror = () => reject(request.error);
+  });
+
+// Settles once the transaction commits, so a key is used only after it is stored
+const addKey = (database: IDBDatabase, key: CryptoKey) =>
+  new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(
+      STORAGE_KEY_DATABASE.storeName,
+      'readwrite',
+    );
+
+    transaction
+      .objectStore(STORAGE_KEY_DATABASE.storeName)
+      .add(key, STORAGE_KEY_DATABASE.keyName);
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
+  });
 
 // The key cannot be exported, so a copy of local storage alone cannot be decrypted
 export const loadStorageKey = async (): Promise<CryptoKey> => {
@@ -45,12 +55,7 @@ export const loadStorageKey = async (): Promise<CryptoKey> => {
     );
 
     try {
-      await waitForRequest(
-        database
-          .transaction(STORAGE_KEY_DATABASE.storeName, 'readwrite')
-          .objectStore(STORAGE_KEY_DATABASE.storeName)
-          .add(key, STORAGE_KEY_DATABASE.keyName),
-      );
+      await addKey(database, key);
 
       return key;
     } catch (error) {

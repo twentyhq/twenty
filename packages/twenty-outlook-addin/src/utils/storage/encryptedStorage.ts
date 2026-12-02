@@ -39,7 +39,7 @@ export const writeEncryptedItem = async ({
   );
 };
 
-// Anything unreadable, such as a value written before encryption or under a lost key, reads as absent
+// A value that cannot be decrypted, such as one written before encryption or under a lost key, reads as absent
 export const readEncryptedItem = async (
   storageKey: string,
 ): Promise<unknown> => {
@@ -50,10 +50,13 @@ export const readEncryptedItem = async (
     return null;
   }
 
+  // Outside the try: a key that cannot load is an error, not a missing value
+  const encryptionKey = await getStorageKey();
+
   try {
     const plaintext = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv: fromBase64(encodedIv) },
-      await getStorageKey(),
+      encryptionKey,
       fromBase64(encodedCiphertext),
     );
 
