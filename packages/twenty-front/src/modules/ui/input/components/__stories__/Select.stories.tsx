@@ -301,6 +301,20 @@ export const SingleTabStopAndLabelledPopup: Story = {
   },
 };
 
+export const NamedWithoutVisibleLabel: Story = {
+  args: { ariaLabel: 'Status' },
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', {
+      name: 'Status Option A',
+    });
+    await userEvent.click(trigger);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByRole('dialog', { name: 'Status' }),
+    ).toBeVisible();
+  },
+};
+
 export const DropdownWidthAutoMatchesTrigger: Story = {
   args: { fullWidth: true, dropdownWidthAuto: true },
   parameters: { container: { width: 500 } },

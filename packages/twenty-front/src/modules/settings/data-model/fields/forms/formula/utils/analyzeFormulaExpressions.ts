@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   type FieldMetadataFormulaEvaluation,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 
 import { type FormulaExpressionCompiler } from '@/settings/data-model/fields/forms/formula/types/FormulaExpressionCompiler';
@@ -17,7 +17,7 @@ export const analyzeFormulaExpressions = ({
   formula?: string | null;
   formulaCurrencyCode?: string | null;
   formulaEvaluation?: FieldMetadataFormulaEvaluation | null;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   compile: FormulaExpressionCompiler;
 }) => {
   const expressions = [formula, formulaCurrencyCode].filter(isNonEmptyString);

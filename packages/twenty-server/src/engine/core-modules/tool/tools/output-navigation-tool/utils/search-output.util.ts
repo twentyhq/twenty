@@ -3,13 +3,13 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { SEARCH_OUTPUT_MAX_MATCH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/search-output-max-match-length.constant';
 import { isDefined } from 'twenty-shared/utils';
 
-export type SearchMatch = {
+type SearchMatch = {
   charOffset: number;
   match: string;
   context: string;
 };
 
-export type SearchOutputResult = {
+type SearchOutputResult = {
   matches: SearchMatch[];
   totalMatches: number;
   hasMore: boolean;

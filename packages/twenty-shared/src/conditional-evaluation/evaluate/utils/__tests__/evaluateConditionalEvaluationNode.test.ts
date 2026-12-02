@@ -3,7 +3,7 @@ import { evaluateConditionalEvaluationExpression } from '@/conditional-evaluatio
 import { evaluateConditionalEvaluationNode } from '@/conditional-evaluation/evaluate/utils/evaluateConditionalEvaluationNode';
 import { parseConditionalEvaluationExpression } from '@/conditional-evaluation/expression-to-nodes/utils/parseConditionalEvaluationExpression';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 
 const EXPRESSIONS = [
   'true',
@@ -122,7 +122,7 @@ describe('evaluateConditionalEvaluationNode', () => {
   });
 
   describe('record fields', () => {
-    const FIELDS: ValidationRuleFieldDescriptor[] = [
+    const FIELDS: ExpressionFieldDescriptor[] = [
       {
         name: 'stage',
         type: FieldMetadataType.SELECT,

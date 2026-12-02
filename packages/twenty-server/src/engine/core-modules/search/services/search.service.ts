@@ -42,6 +42,7 @@ import { type RecordsWithObjectMetadataItem } from 'src/engine/core-modules/sear
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
 import { hasCjkCharacters } from 'src/engine/core-modules/search/utils/has-cjk-characters';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
 import { computeCompositeColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-column-name.util';
 import { isCompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/utils/is-composite-field-metadata-type.util';
@@ -75,7 +76,64 @@ export class SearchService {
     private readonly fileUrlService: FileUrlService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
+    private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {}
+
+  async search({
+    workspaceId,
+    searchInput,
+    limit,
+    filter,
+    includedObjectNameSingulars,
+    excludedObjectNameSingulars,
+    after,
+    loaders,
+    locale,
+  }: {
+    workspaceId: string;
+    loaders?: IDataloaders;
+    locale: keyof typeof APP_LOCALES | undefined;
+  } & SearchArgs): Promise<SearchResultConnectionDTO> {
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
+        },
+      );
+
+    const flatObjectMetadatas = Object.values(
+      flatObjectMetadataMaps.byUniversalIdentifier,
+    ).filter(isDefined);
+
+    const filteredObjectMetadataItems = this.filterObjectMetadataItems({
+      flatObjectMetadatas,
+      includedObjectNameSingulars: includedObjectNameSingulars ?? [],
+      excludedObjectNameSingulars: excludedObjectNameSingulars ?? [],
+    });
+
+    const allRecordsWithObjectMetadataItems =
+      await this.getAllRecordsWithObjectMetadataItems({
+        flatObjectMetadatas: filteredObjectMetadataItems,
+        flatFieldMetadataMaps,
+        searchInput,
+        limit,
+        filter,
+        includedObjectNameSingulars,
+        excludedObjectNameSingulars,
+        after,
+      });
+
+    return await this.computeSearchObjectResults({
+      recordsWithObjectMetadataItems: allRecordsWithObjectMetadataItems,
+      flatFieldMetadataMaps,
+      workspaceId,
+      limit,
+      after,
+      loaders,
+      locale,
+    });
+  }
 
   async getAllRecordsWithObjectMetadataItems({
     flatObjectMetadatas,
@@ -778,7 +836,7 @@ export class SearchService {
     workspaceId: string;
     limit: number;
     after?: string;
-    loaders: IDataloaders;
+    loaders?: IDataloaders;
     locale: keyof typeof APP_LOCALES | undefined;
   }): Promise<SearchResultConnectionDTO> {
     const objectLabelSingularByObjectMetadataId = new Map(
