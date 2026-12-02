@@ -4525,9 +4525,19 @@ msgstr ""
 msgid "Approved by {teammateDeciderName}"
 msgstr ""
 
+#. js-lingui-id: CvMQWl
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}, runs once every request is answered"
+msgstr ""
+
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
+msgstr ""
+
+#. js-lingui-id: bT4kG1
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved, runs once every request is answered"
 msgstr ""
 
 #. js-lingui-id: at3eOk
@@ -10159,7 +10169,6 @@ msgstr ""
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
-#: src/modules/settings/experience/components/UiScalePicker.tsx
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Default"
@@ -16997,6 +17006,11 @@ msgstr ""
 msgid "Interface"
 msgstr ""
 
+#. js-lingui-id: gRHvJ/
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Interface size for members who have not picked their own"
+msgstr ""
+
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Internal import setting column"
@@ -17694,6 +17708,7 @@ msgstr ""
 #. js-lingui-id: vXIe7J
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Language"
 msgstr ""
 
@@ -17709,7 +17724,7 @@ msgid "Languages without a translation show the source text."
 msgstr ""
 
 #. js-lingui-id: k7rCa/
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Large"
 msgstr ""
 
@@ -17724,7 +17739,7 @@ msgid "Large section heading"
 msgstr ""
 
 #. js-lingui-id: ke14uo
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Larger"
 msgstr ""
 
@@ -22030,6 +22045,11 @@ msgstr ""
 #. js-lingui-id: ixhAJF
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "None, only send the message"
+msgstr ""
+
+#. js-lingui-id: CsekCi
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
+msgid "Normal"
 msgstr ""
 
 #. js-lingui-id: 1IipHp
@@ -26928,6 +26948,9 @@ msgstr ""
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Scale"
 msgstr ""
 
@@ -27430,6 +27453,16 @@ msgstr ""
 msgid "Searched {objectLabel}"
 msgstr ""
 
+#. js-lingui-id: gtEeyq
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records"
+msgstr ""
+
+#. js-lingui-id: 3IpZWa
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records for {query}"
+msgstr ""
+
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Searched the help center"
@@ -27466,6 +27499,16 @@ msgstr ""
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Searching chats..."
+msgstr ""
+
+#. js-lingui-id: WoncUH
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records"
+msgstr ""
+
+#. js-lingui-id: 9SyPya
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records for {query}"
 msgstr ""
 
 #. js-lingui-id: xrtPMt
@@ -29031,6 +29074,11 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
+#. js-lingui-id: UHXOrH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface, or the workspace default"
+msgstr ""
+
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "sk-..."
@@ -29133,7 +29181,7 @@ msgid "Small section heading"
 msgstr ""
 
 #. js-lingui-id: OueVS2
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Smaller"
 msgstr ""
 
@@ -33958,6 +34006,11 @@ msgstr ""
 msgid "Used"
 msgstr ""
 
+#. js-lingui-id: bWCdIw
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Used across the interface for you"
+msgstr ""
+
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 msgid "Used by"
@@ -35448,6 +35501,7 @@ msgstr ""
 
 #. js-lingui-id: xM1hP9
 #: src/modules/object-core/agents/components/CoreAgentModelCell.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Workspace default"
 msgstr ""
 
