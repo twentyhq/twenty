@@ -198,7 +198,6 @@ export class UserWorkspaceAuthContextService {
     userId: string;
     application: FlatApplication;
   }): Promise<boolean> {
-    // OAuth-only applications have no role and act with the member's role
     if (isOAuthOnlyApplication(application)) {
       return this.applicationAuthorizationService.hasActiveAuthorization({
         userId,
