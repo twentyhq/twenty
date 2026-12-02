@@ -7,6 +7,7 @@ describe('getSplitViewPaneLocations', () => {
       'a list beside a record',
       '/objects/companies/split/object/company/record-id',
       '?viewId=first-view',
+      '',
       {
         firstPaneLocation: {
           pathname: '/objects/companies',
@@ -24,6 +25,7 @@ describe('getSplitViewPaneLocations', () => {
       'two lists',
       '/objects/companies/split/objects/people',
       '?viewId=first-view&split.viewId=second-view',
+      '',
       {
         firstPaneLocation: {
           pathname: '/objects/companies',
@@ -41,11 +43,12 @@ describe('getSplitViewPaneLocations', () => {
       'two records',
       '/object/company/first-id/split/object/person/second-id',
       '',
+      '#timeline',
       {
         firstPaneLocation: {
           pathname: '/object/company/first-id',
           search: '',
-          hash: '',
+          hash: '#timeline',
         },
         secondPaneLocation: {
           pathname: '/object/person/second-id',
@@ -54,18 +57,21 @@ describe('getSplitViewPaneLocations', () => {
         },
       },
     ],
-  ])('reads the panes of %s', (_, pathname, search, expectedPaneLocations) => {
-    const paneLocations = getSplitViewPaneLocations({
-      pathname,
-      search,
-      hash: '',
-    });
+  ])(
+    'reads the panes of %s',
+    (_, pathname, search, hash, expectedPaneLocations) => {
+      const paneLocations = getSplitViewPaneLocations({
+        pathname,
+        search,
+        hash,
+      });
 
-    expect(paneLocations).toEqual(expectedPaneLocations);
-    expect(getSplitViewPath(expectedPaneLocations)).toBe(
-      `${pathname}${search}`,
-    );
-  });
+      expect(paneLocations).toEqual(expectedPaneLocations);
+      expect(getSplitViewPath(expectedPaneLocations)).toBe(
+        `${pathname}${search}${hash}`,
+      );
+    },
+  );
 
   it.each([
     ['a list page', '/objects/companies'],
