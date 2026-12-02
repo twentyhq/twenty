@@ -140,7 +140,7 @@ export class LambdaExecutorManagerService {
             return;
           }
 
-          await this.updateExecutor({ ...refreshedContext, ...executorState });
+          await this.upsertExecutor({ ...refreshedContext, ...executorState });
           await this.clearLambdaExecutorCache(
             refreshedContext.flatLogicFunction,
           );
@@ -280,7 +280,7 @@ export class LambdaExecutorManagerService {
     };
   }
 
-  private async updateExecutor({
+  private async upsertExecutor({
     flatLogicFunction,
     flatApplication,
     lambdaExecutor,
