@@ -1,9 +1,8 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyString } from '@sniptt/guards';
 
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type PageLayoutWidgetViewToolMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-maps.type';
-import { isUsableWidgetFlatView } from 'src/engine/metadata-modules/page-layout/tools/utils/is-usable-widget-flat-view.util';
+import { computeWidgetViewState } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-state.util';
 import { isViewAnchoredToFieldWidgetRelation } from 'src/engine/metadata-modules/page-layout/tools/utils/is-view-anchored-to-field-widget-relation.util';
 
 export const isRestorableFieldWidgetView = ({
@@ -18,22 +17,19 @@ export const isRestorableFieldWidgetView = ({
   >;
   flatEntityMaps: Pick<
     PageLayoutWidgetViewToolMaps,
-    'flatViewMaps' | 'flatViewFilterMaps'
+    | 'flatViewMaps'
+    | 'flatObjectMetadataMaps'
+    | 'flatViewFieldMaps'
+    | 'flatViewFilterMaps'
+    | 'flatViewFilterGroupMaps'
+    | 'flatViewSortMaps'
   >;
-}): boolean => {
-  const storedFlatView = isDefined(storedViewId)
-    ? findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: storedViewId,
-        flatEntityMaps: flatEntityMaps.flatViewMaps,
-      })
-    : undefined;
-
-  return (
-    isUsableWidgetFlatView(storedFlatView) &&
-    isViewAnchoredToFieldWidgetRelation({
-      viewId: storedFlatView.id,
-      relationFlatFieldMetadata,
-      flatViewFilterMaps: flatEntityMaps.flatViewFilterMaps,
-    })
-  );
-};
+}): boolean =>
+  isNonEmptyString(storedViewId) &&
+  computeWidgetViewState({ viewId: storedViewId, flatEntityMaps }).status ===
+    'VISIBLE' &&
+  isViewAnchoredToFieldWidgetRelation({
+    viewId: storedViewId,
+    relationFlatFieldMetadata,
+    flatViewFilterMaps: flatEntityMaps.flatViewFilterMaps,
+  });
