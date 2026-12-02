@@ -251,14 +251,16 @@ describe('Application grant approval by source', () => {
         requestedRoleUniversalIdentifier,
         version: '1.0.0',
         request: {
-          canReadAllObjectRecords: true,
-          objectPermissions: [
-            {
-              objectUniversalIdentifier:
-                STANDARD_OBJECTS.company.universalIdentifier,
-              canReadObjectRecords: false,
-            },
-          ],
+          recordsPermissions: {
+            canReadAllRecords: true,
+            objects: [
+              {
+                objectUniversalIdentifier:
+                  STANDARD_OBJECTS.company.universalIdentifier,
+                canReadAllRecords: false,
+              },
+            ],
+          },
         },
       });
 
@@ -288,7 +290,7 @@ describe('Application grant approval by source', () => {
           applicationUniversalIdentifier,
           requestedRoleUniversalIdentifier,
           version: '2.0.0',
-          request: WIDE_REQUEST,
+          request: { recordsPermissions: { canReadAllRecords: true } },
         });
 
         expect(
