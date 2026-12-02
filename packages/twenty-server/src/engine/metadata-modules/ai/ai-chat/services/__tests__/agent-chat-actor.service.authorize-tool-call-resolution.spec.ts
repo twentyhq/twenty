@@ -2,6 +2,7 @@ import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/appli
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
+import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 
@@ -26,20 +27,24 @@ const INSTALLED_APP = buildApplication(
 // Matches the sibling resolveMessage spec: only the message repository is read here
 const buildService = (
   turnPrompt: { senderApplicationId: string | null } | null,
-) =>
-  new AgentChatActorService(
-    {
-      findOne: jest
-        .fn()
-        .mockResolvedValueOnce({ turnId: 'turn-id' })
-        .mockResolvedValueOnce(turnPrompt),
-    } as never,
-    {} as never,
-    {} as never,
-    {} as never,
-    {} as never,
-    {} as never,
-  );
+) => {
+  const findOne = jest
+    .fn()
+    .mockResolvedValueOnce({ turnId: 'turn-id' })
+    .mockResolvedValueOnce(turnPrompt);
+
+  return {
+    findOne,
+    service: new AgentChatActorService(
+      { findOne } as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    ),
+  };
+};
 
 const buildRequest = ({
   application,
@@ -71,7 +76,7 @@ const authorize = ({
   isResumedByAnswerer?: boolean;
 }) =>
   workspaceAuthContextStorage.run(request, () =>
-    buildService(turnPrompt).authorizeToolCallResolution({
+    buildService(turnPrompt).service.authorizeToolCallResolution({
       workspaceId: WORKSPACE_ID,
       threadId: 'thread-id',
       messageId: 'message-id',
@@ -146,5 +151,37 @@ describe('AgentChatActorService authorizeToolCallResolution', () => {
         request: buildRequest({ application: OAUTH_CLIENT }),
       }),
     ).rejects.toEqual(forbidden);
+  });
+
+  it('reads the turn of the answered message, then the first prompt of that turn', async () => {
+    const { findOne, service } = buildService(null);
+
+    await workspaceAuthContextStorage.run(buildRequest({}), () =>
+      service.authorizeToolCallResolution({
+        workspaceId: WORKSPACE_ID,
+        threadId: 'thread-id',
+        messageId: 'message-id',
+        isResumedByAnswerer: true,
+      }),
+    );
+
+    expect(findOne).toHaveBeenCalledTimes(2);
+    expect(findOne).toHaveBeenNthCalledWith(1, WORKSPACE_ID, {
+      where: {
+        id: 'message-id',
+        threadId: 'thread-id',
+        role: AgentMessageRole.ASSISTANT,
+      },
+      select: ['turnId'],
+    });
+    expect(findOne).toHaveBeenNthCalledWith(2, WORKSPACE_ID, {
+      where: {
+        threadId: 'thread-id',
+        turnId: 'turn-id',
+        role: AgentMessageRole.USER,
+      },
+      select: ['senderApplicationId'],
+      order: { createdAt: 'ASC', id: 'ASC' },
+    });
   });
 });
