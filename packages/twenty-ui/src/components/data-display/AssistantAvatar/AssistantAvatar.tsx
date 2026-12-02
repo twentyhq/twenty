@@ -62,7 +62,7 @@ export const AssistantAvatar = ({
   const isSmall = size <= 16;
   const poseImage = useAssistantAvatarPoseImage(
     shape,
-    isSmall,
+    size <= 24,
     allowsMotion && (hasBeenActive || followsPointer),
   );
   const idlePose = useAssistantAvatarIdleGesture(
