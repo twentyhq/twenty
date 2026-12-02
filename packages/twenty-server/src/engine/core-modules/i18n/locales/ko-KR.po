@@ -1087,7 +1087,7 @@ msgstr "에이전트 \"{label}\"이(가) 보관되었습니다."
 #. js-lingui-id: 53k9lg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
-msgstr ""
+msgstr "에이전트 앱 이벤트 트리거 eventUniversalIdentifier는 UUID여야 합니다"
 
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -3292,7 +3292,7 @@ msgstr "공유할 한 명의 사용자 또는 하나의 역할을 선택하세�
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"
-msgstr ""
+msgstr "워크플로를 시작하는 앱 이벤트 선택"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -4498,11 +4498,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate"
 msgstr "비활성화"
 
-#. js-lingui-id: lPFYWf
+#. js-lingui-id: OWJ8xw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Deactivate Workflow"
-msgstr "워크플로 비활성화"
+msgid "Deactivate Active Version"
+msgstr "활성 버전 비활성화"
+
+#. js-lingui-id: /3lRlI
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Deactivate Active Version"
+msgstr "활성 버전 비활성화"
+
+#. js-lingui-id: 1Elnw6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Deactivate Version"
+msgstr "버전 비활성화"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -7593,7 +7605,7 @@ msgstr "잘못된 수식: {errorMessage}"
 #. js-lingui-id: zd7E0B
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr ""
+msgstr "유효하지 않은 수식: 참조하는 수식과 함께 컴파일할 수 없습니다"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts

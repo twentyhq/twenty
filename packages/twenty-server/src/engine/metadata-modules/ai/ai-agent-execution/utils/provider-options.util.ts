@@ -15,12 +15,20 @@ type CacheModel = Pick<AiModelConfig, 'sdkPackage' | 'modelFamily'>;
 
 const BEDROCK_CACHE_POINT = { cachePoint: { type: 'default' } };
 
+// The call-level breakpoint caches the whole prompt only; this lets conversations share the system prompt
 export const getCacheProviderOptions = (
   model: CacheModel,
-): ProviderOptions | undefined =>
-  supportsBedrockCachePoint(model)
-    ? { bedrock: { ...BEDROCK_CACHE_POINT } }
-    : undefined;
+): ProviderOptions | undefined => {
+  if (supportsBedrockCachePoint(model)) {
+    return { bedrock: { ...BEDROCK_CACHE_POINT } };
+  }
+
+  if (model.sdkPackage === AI_SDK_ANTHROPIC) {
+    return { anthropic: { cacheControl: { type: 'ephemeral' } } };
+  }
+
+  return undefined;
+};
 
 export const getCallLevelProviderOptions = ({
   sdkPackage,

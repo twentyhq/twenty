@@ -57,6 +57,8 @@ export class FlatApplicationVariableValidatorService {
     ).find(
       (variable) =>
         isDefined(variable) &&
+        variable.applicationUniversalIdentifier ===
+          flatApplicationVariable.applicationUniversalIdentifier &&
         variable.key === flatApplicationVariable.key &&
         variable.universalIdentifier !==
           flatApplicationVariable.universalIdentifier,
