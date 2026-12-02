@@ -461,9 +461,10 @@ describe('Stored formula fields', () => {
       objectMetadataId: supplierObjectMetadataId,
     };
 
-    expect(
-      await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(runScope),
-    ).toBe(true);
+    const runToken =
+      await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(runScope);
+
+    expect(runToken).toEqual(expect.any(String));
 
     try {
       await createGadget({
@@ -482,11 +483,61 @@ describe('Stored formula fields', () => {
         gadgetCount: 2,
       });
     } finally {
-      await storedFormulaFieldDirtyRecordService.releaseRecomputeRun(runScope);
+      await storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+        ...runScope,
+        runToken: runToken as string,
+      });
     }
 
     expect(await findSupplier(firstSupplierId)).toMatchObject({
       gadgetCount: 3,
+    });
+  });
+
+  it('should keep a recompute lock that a run which lost it tries to release', async () => {
+    const storedFormulaFieldDirtyRecordService =
+      getAppProviderByClassName<StoredFormulaFieldDirtyRecordService>(
+        'StoredFormulaFieldDirtyRecordService',
+      );
+    const runScope = {
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      objectMetadataId: supplierObjectMetadataId,
+    };
+    const runToken =
+      await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(runScope);
+
+    try {
+      expect(runToken).toEqual(expect.any(String));
+      expect(
+        await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(
+          runScope,
+        ),
+      ).toBeUndefined();
+
+      await storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+        ...runScope,
+        runToken: 'a run whose lock expired',
+      });
+
+      expect(
+        await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(
+          runScope,
+        ),
+      ).toBeUndefined();
+    } finally {
+      await storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+        ...runScope,
+        runToken: runToken as string,
+      });
+    }
+
+    const nextRunToken =
+      await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(runScope);
+
+    expect(nextRunToken).toEqual(expect.any(String));
+    await storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+      ...runScope,
+      runToken: nextRunToken as string,
     });
   });
 
