@@ -13,6 +13,7 @@ import {
   type FlatEntityValidationError,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
+import { type FlatEntityCreationValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-creation-validation-args.type';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 
@@ -73,12 +74,35 @@ export class FlatViewFilterGroupValidatorService {
     }
   }
 
-  private getParentOnAnotherViewValidationError(): FlatEntityValidationError<ViewFilterGroupExceptionCode> {
-    return {
-      code: ViewFilterGroupExceptionCode.INVALID_VIEW_FILTER_GROUP_DATA,
-      message: t`Parent view filter group must belong to the same view`,
-      userFriendlyMessage: msg`Parent view filter group must belong to the same view`,
-    };
+  private getParentOnAnotherViewValidationErrors({
+    parentViewFilterGroupUniversalIdentifier,
+    viewUniversalIdentifier,
+    finalFlatViewFilterGroupMaps,
+  }: {
+    parentViewFilterGroupUniversalIdentifier: string;
+    viewUniversalIdentifier: string;
+    finalFlatViewFilterGroupMaps: MetadataUniversalFlatEntityMaps<'viewFilterGroup'>;
+  }): FlatEntityValidationError<ViewFilterGroupExceptionCode>[] {
+    const finalParentViewFilterGroup = findFlatEntityByUniversalIdentifier({
+      universalIdentifier: parentViewFilterGroupUniversalIdentifier,
+      flatEntityMaps: finalFlatViewFilterGroupMaps,
+    });
+
+    if (
+      !isDefined(finalParentViewFilterGroup) ||
+      finalParentViewFilterGroup.viewUniversalIdentifier ===
+        viewUniversalIdentifier
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        code: ViewFilterGroupExceptionCode.INVALID_VIEW_FILTER_GROUP_DATA,
+        message: t`Parent view filter group must belong to the same view`,
+        userFriendlyMessage: msg`Parent view filter group must belong to the same view`,
+      },
+    ];
   }
 
   validateFlatViewFilterGroupCreation({
@@ -88,7 +112,8 @@ export class FlatViewFilterGroupValidatorService {
       flatViewMaps,
     },
     remainingFlatEntityMapsToValidate,
-  }: UniversalFlatEntityValidationArgs<
+    finalFlatEntityMaps,
+  }: FlatEntityCreationValidationArgs<
     typeof ALL_METADATA_NAME.viewFilterGroup
   >): FailedFlatEntityValidation<'viewFilterGroup', 'create'> {
     const validationResult = getEmptyFlatEntityValidationError({
@@ -156,23 +181,26 @@ export class FlatViewFilterGroupValidatorService {
         flatEntityMaps: remainingFlatEntityMapsToValidate,
       });
 
-      const referencedParentViewFilterGroup =
-        referencedParentInOptimistic ?? referencedParentInRemaining;
-
-      if (!isDefined(referencedParentViewFilterGroup)) {
+      if (
+        !isDefined(referencedParentInOptimistic) &&
+        !isDefined(referencedParentInRemaining)
+      ) {
         validationResult.errors.push({
           code: ViewFilterGroupExceptionCode.VIEW_FILTER_GROUP_NOT_FOUND,
           message: t`Parent view filter group not found`,
           userFriendlyMessage: msg`Parent view filter group not found`,
         });
-      } else if (
-        referencedParentViewFilterGroup.viewUniversalIdentifier !==
-        flatViewFilterGroupToValidate.viewUniversalIdentifier
-      ) {
-        validationResult.errors.push(
-          this.getParentOnAnotherViewValidationError(),
-        );
       }
+
+      validationResult.errors.push(
+        ...this.getParentOnAnotherViewValidationErrors({
+          parentViewFilterGroupUniversalIdentifier:
+            flatViewFilterGroupToValidate.parentViewFilterGroupUniversalIdentifier,
+          viewUniversalIdentifier:
+            flatViewFilterGroupToValidate.viewUniversalIdentifier,
+          finalFlatViewFilterGroupMaps: finalFlatEntityMaps,
+        }),
+      );
     }
 
     return validationResult;
@@ -216,6 +244,7 @@ export class FlatViewFilterGroupValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatViewFilterGroupMaps: optimisticFlatViewFilterGroupMaps,
     },
+    finalFlatEntityMaps,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.viewFilterGroup
   >): FailedFlatEntityValidation<'viewFilterGroup', 'update'> {
@@ -240,6 +269,25 @@ export class FlatViewFilterGroupValidatorService {
       });
 
       return validationResult;
+    }
+
+    const updatedViewFilterGroup = {
+      ...existingViewFilterGroup,
+      ...flatEntityUpdate,
+    };
+
+    if (
+      isDefined(updatedViewFilterGroup.parentViewFilterGroupUniversalIdentifier)
+    ) {
+      validationResult.errors.push(
+        ...this.getParentOnAnotherViewValidationErrors({
+          parentViewFilterGroupUniversalIdentifier:
+            updatedViewFilterGroup.parentViewFilterGroupUniversalIdentifier,
+          viewUniversalIdentifier:
+            updatedViewFilterGroup.viewUniversalIdentifier,
+          finalFlatViewFilterGroupMaps: finalFlatEntityMaps,
+        }),
+      );
     }
 
     const parentViewFilterGroupUniversalIdentifierUpdate =
@@ -279,14 +327,6 @@ export class FlatViewFilterGroupValidatorService {
         message: t`Parent view filter group not found`,
         userFriendlyMessage: msg`Parent view filter group not found`,
       });
-    } else if (
-      referencedParentViewFilterGroup.viewUniversalIdentifier !==
-      (flatEntityUpdate.viewUniversalIdentifier ??
-        existingViewFilterGroup.viewUniversalIdentifier)
-    ) {
-      validationResult.errors.push(
-        this.getParentOnAnotherViewValidationError(),
-      );
     }
 
     return validationResult;
