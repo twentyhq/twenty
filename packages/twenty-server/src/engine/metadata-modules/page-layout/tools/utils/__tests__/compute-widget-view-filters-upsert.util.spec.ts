@@ -838,6 +838,32 @@ describe('computeWidgetViewFiltersUpsert', () => {
       });
     });
 
+    it('refuses the empty value of an existing filter when its operand changes', () => {
+      expect(() =>
+        compute({
+          filters: [
+            {
+              id: USER_FILTER_ID,
+              fieldName: 'stage',
+              operand: ViewFilterOperand.IS,
+              value: '',
+            },
+          ],
+          snapshot: buildSnapshot({
+            viewFilters: [
+              anchorFlatViewFilter,
+              buildFlatViewFilter({
+                id: USER_FILTER_ID,
+                fieldMetadataId: OPPORTUNITY_STAGE_FIELD_ID,
+                operand: ViewFilterOperand.IS_EMPTY,
+                value: '',
+              }),
+            ],
+          }),
+        }),
+      ).toThrow('Filter on "stage" with operand IS needs a value');
+    });
+
     it('refuses to empty the value of an existing filter that has one', () => {
       expect(() =>
         compute({
@@ -890,6 +916,58 @@ describe('computeWidgetViewFiltersUpsert', () => {
         fieldMetadataId: OPPORTUNITY_AMOUNT_FIELD_ID,
         subFieldName: 'amountMicros',
       });
+    });
+  });
+
+  describe('subFieldName', () => {
+    it('refuses a sub-field the composite field does not have', () => {
+      expect(() =>
+        compute({
+          filters: [
+            {
+              fieldName: 'amount',
+              operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+              value: 1000,
+              subFieldName: 'amount',
+            },
+          ],
+        }),
+      ).toThrow('"amount" is not a sub-field of "amount" (CURRENCY)');
+    });
+
+    it('refuses a sub-field on a field that is not composite', () => {
+      expect(() =>
+        compute({
+          filters: [
+            {
+              fieldName: 'stage',
+              operand: ViewFilterOperand.IS,
+              value: ['WON'],
+              subFieldName: 'amountMicros',
+            },
+          ],
+        }),
+      ).toThrow(
+        'subFieldName only applies to composite fields; "stage" is SELECT',
+      );
+    });
+
+    it('checks the sub-field against the relation target field', () => {
+      expect(() =>
+        compute({
+          filters: [
+            {
+              fieldName: 'company',
+              operand: ViewFilterOperand.CONTAINS,
+              value: 'Acme',
+              relationTargetFieldName: 'name',
+              subFieldName: 'firstName',
+            },
+          ],
+        }),
+      ).toThrow(
+        'subFieldName only applies to composite fields; "name" is TEXT',
+      );
     });
   });
 

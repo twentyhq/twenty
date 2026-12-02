@@ -1,3 +1,4 @@
+import { COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES } from 'twenty-shared/constants';
 import { FieldMetadataType } from 'twenty-shared/types';
 import {
   convertViewFilterValueToString,
@@ -78,20 +79,47 @@ const validateFilterGroupsOrThrow = (
   }
 };
 
-const resolveRelationTargetFieldMetadataId = ({
+const validateSubFieldNameOrThrow = ({
+  subFieldName,
+  flatFieldMetadata,
+}: {
+  subFieldName: string;
+  flatFieldMetadata: Pick<FlatFieldMetadata, 'name' | 'type'>;
+}) => {
+  const [, compositeSubFieldNames] =
+    Object.entries(COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES).find(
+      ([compositeFieldType]) => compositeFieldType === flatFieldMetadata.type,
+    ) ?? [];
+
+  if (!isDefined(compositeSubFieldNames)) {
+    throw buildInvalidViewDataException(
+      `subFieldName only applies to composite fields; "${flatFieldMetadata.name}" is ${flatFieldMetadata.type}.`,
+    );
+  }
+
+  const subFieldNames = Object.keys(compositeSubFieldNames);
+
+  if (!subFieldNames.includes(subFieldName)) {
+    throw buildInvalidViewDataException(
+      `"${subFieldName}" is not a sub-field of "${flatFieldMetadata.name}" (${flatFieldMetadata.type}). Candidates: ${subFieldNames.join(', ')}.`,
+    );
+  }
+};
+
+const resolveRelationTargetFlatFieldMetadata = ({
   filter,
   flatFieldMetadata,
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
 }: {
-  filter: WidgetViewFilterInput;
+  filter: Pick<WidgetViewFilterInput, 'fieldName' | 'relationTargetFieldName'>;
   flatFieldMetadata: Pick<
     FlatFieldMetadata,
     'type' | 'relationTargetObjectMetadataId'
   >;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-}): string | undefined => {
+}): FlatFieldMetadata | undefined => {
   if (!isDefined(filter.relationTargetFieldName)) {
     return undefined;
   }
@@ -115,7 +143,7 @@ const resolveRelationTargetFieldMetadataId = ({
     fieldName: filter.relationTargetFieldName,
     flatObjectMetadata: relationTargetFlatObjectMetadata,
     flatFieldMetadataMaps,
-  }).id;
+  });
 };
 
 export const computeWidgetViewFiltersUpsert = ({
@@ -160,10 +188,10 @@ export const computeWidgetViewFiltersUpsert = ({
   const existingFilterGroupIds = new Set(
     snapshot.viewFilterGroups.map((viewFilterGroup) => viewFilterGroup.id),
   );
-  const userFilterValueById = new Map(
+  const userViewFilterById = new Map(
     snapshot.viewFilters
       .filter((viewFilter) => !isCurrentRecordViewFilter(viewFilter))
-      .map((viewFilter) => [viewFilter.id, viewFilter.value]),
+      .map((viewFilter) => [viewFilter.id, viewFilter]),
   );
   const filterGroupIdByKey = new Map(
     filterGroups.map((filterGroup) => [
@@ -188,14 +216,15 @@ export const computeWidgetViewFiltersUpsert = ({
         );
       }
 
-      const existingFilterId =
-        isDefined(filter.id) && userFilterValueById.has(filter.id)
-          ? filter.id
-          : undefined;
+      const existingViewFilter = isDefined(filter.id)
+        ? userViewFilterById.get(filter.id)
+        : undefined;
+      const existingFilterId = existingViewFilter?.id;
 
       const shouldKeepExistingEmptyValue =
-        isDefined(existingFilterId) &&
-        isEmptyFilterValue(userFilterValueById.get(existingFilterId));
+        isDefined(existingViewFilter) &&
+        existingViewFilter.operand === filter.operand &&
+        isEmptyFilterValue(existingViewFilter.value);
 
       if (
         isRecordFilterOperandExpectingValue(filter.operand) &&
@@ -207,13 +236,21 @@ export const computeWidgetViewFiltersUpsert = ({
         );
       }
 
-      const relationTargetFieldMetadataId =
-        resolveRelationTargetFieldMetadataId({
+      const relationTargetFlatFieldMetadata =
+        resolveRelationTargetFlatFieldMetadata({
           filter,
           flatFieldMetadata,
           flatObjectMetadataMaps,
           flatFieldMetadataMaps,
         });
+
+      if (isDefined(filter.subFieldName)) {
+        validateSubFieldNameOrThrow({
+          subFieldName: filter.subFieldName,
+          flatFieldMetadata:
+            relationTargetFlatFieldMetadata ?? flatFieldMetadata,
+        });
+      }
 
       const groupKey = filter.filterGroupId;
       const viewFilterGroupId = isDefined(groupKey)
@@ -245,7 +282,8 @@ export const computeWidgetViewFiltersUpsert = ({
         viewFilterGroupId: viewFilterGroupId ?? null,
         positionInViewFilterGroup,
         subFieldName: filter.subFieldName ?? null,
-        relationTargetFieldMetadataId: relationTargetFieldMetadataId ?? null,
+        relationTargetFieldMetadataId:
+          relationTargetFlatFieldMetadata?.id ?? null,
       };
     },
   );

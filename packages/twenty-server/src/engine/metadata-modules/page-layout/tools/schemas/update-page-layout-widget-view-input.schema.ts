@@ -13,6 +13,8 @@ import {
 const widgetViewFilterInputSchema = z.object({
   id: z
     .string()
+    .trim()
+    .min(1)
     .optional()
     .describe(
       'Filter id from get_page_layout_widget to keep that filter; omit for a new one',
