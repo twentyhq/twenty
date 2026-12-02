@@ -1427,6 +1427,66 @@ describe('reconcileCallRecorderForCalendarEventIds', () => {
     expect(recallBotCreateCalls()).toHaveLength(0);
   });
 
+  it.each([
+    [
+      'was not recorded and has no bot',
+      { status: 'NOT_RECORDED', externalBotId: null },
+    ],
+    ['failed', { status: 'FAILED', externalBotId: 'recall-bot-current' }],
+  ])(
+    'keeps a bot booked under a pre-canonical key while the new-key recording %s',
+    async (_label, currentCallRecordingState) => {
+      const callRecordingId = computeCallRecordingIdForMeeting(
+        `link:zoom.us/j/123456789:${FUTURE_STARTS_AT}`,
+      );
+      const legacyCallRecordingId = computeCallRecordingIdForMeeting(
+        `link:us02web.zoom.us/j/123456789:${FUTURE_STARTS_AT}`,
+      );
+      const client = buildFakeCoreApiClient({
+        calendarEvents: [
+          buildCalendarEvent({
+            conferenceLink: { primaryLinkUrl: 'https://zoom.us/j/123456789' },
+          }),
+          buildCalendarEvent({
+            id: 'calendar-event-2',
+            iCalUid: 'calendar-event-uid-from-other-channel',
+            conferenceLink: {
+              primaryLinkUrl: 'https://us02web.zoom.us/j/123456789',
+            },
+          }),
+        ],
+        callRecordings: [
+          {
+            ...buildScheduledLegacyCallRecording({ id: callRecordingId }),
+            ...currentCallRecordingState,
+          },
+          buildScheduledLegacyCallRecording({
+            id: legacyCallRecordingId,
+            calendarEventId: 'calendar-event-2',
+          }),
+        ],
+      });
+
+      await reconcileCallRecorderForCalendarEventIds({
+        client,
+        calendarEventIds: ['calendar-event-1', 'calendar-event-2'],
+        now: NOW,
+      });
+
+      expect(recallBotDeleteCalls()).toHaveLength(0);
+      expect(
+        client.callRecordings.find(
+          (callRecording) => callRecording.id === legacyCallRecordingId,
+        ),
+      ).toEqual(
+        expect.objectContaining({
+          recordingRequestStatus: 'REQUESTED',
+          externalBotId: 'recall-bot-legacy',
+        }),
+      );
+    },
+  );
+
   it('books a bot for each Webex meeting that shared a pre-canonical key', async () => {
     const client = buildFakeCoreApiClient({
       calendarEvents: [

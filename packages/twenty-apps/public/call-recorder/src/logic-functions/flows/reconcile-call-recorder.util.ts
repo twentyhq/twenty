@@ -998,6 +998,8 @@ const resolveLegacyKeyCallRecordingsByMeetingKey = ({
     const callRecordingId = computeCallRecordingIdForMeeting(
       meetingPolicyResult.realMeetingKey,
     );
+    const currentCallRecording =
+      policyManagedCallRecordingsById.get(callRecordingId);
 
     const legacyKeyCallRecordings = findLegacyKeyCallRecordings({
       callRecordingId,
@@ -1018,6 +1020,8 @@ const resolveLegacyKeyCallRecordingsByMeetingKey = ({
       getUniqueSortedIds(meetingPolicyResult.requestingCalendarEventIds)[0],
     )?.startsAt;
     const canReplaceBookedBots =
+      (isUndefined(currentCallRecording) ||
+        holdsBookedRecallBot(currentCallRecording)) &&
       !isUndefined(meetingStartsAt) &&
       !isRecallBotJoinWithinSettingsUpdateCutoff({
         joinAt: computeRecallBotJoinAt(meetingStartsAt),
@@ -1031,9 +1035,7 @@ const resolveLegacyKeyCallRecordingsByMeetingKey = ({
       meetingPolicyResult.realMeetingKey,
       {
         supersededCallRecordings,
-        reusableCallRecording: policyManagedCallRecordingsById.has(
-          callRecordingId,
-        )
+        reusableCallRecording: !isUndefined(currentCallRecording)
           ? undefined
           : legacyKeyCallRecordings.find(
               (callRecording) =>
@@ -1117,6 +1119,12 @@ const collectCanceledMeetingCallRecordings = ({
           }
         : callRecording,
     );
+
+const holdsBookedRecallBot = (callRecording: CallRecordingRecord): boolean =>
+  callRecording.recordingRequestStatus ===
+    CallRecordingRequestStatus.REQUESTED &&
+  !isUndefined(callRecording.externalBotId) &&
+  !isUnavailableCallRecordingStatus(callRecording.status);
 
 const isCancellableCallRecording = (
   callRecording: CallRecordingRecord,
