@@ -28,6 +28,10 @@ export const useNavigationDrawerTabOverflow = ({
 
   const handleSwitcherDimensionChange = useCallback(
     ({ width }: { width: number }) => {
+      if (!isExpanded) {
+        return;
+      }
+
       setSwitcherWidth(width);
 
       if (isDefined(switcherRef.current)) {
@@ -36,7 +40,7 @@ export const useNavigationDrawerTabOverflow = ({
         );
       }
     },
-    [],
+    [isExpanded],
   );
 
   const isSettingsTabShown =

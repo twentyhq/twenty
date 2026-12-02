@@ -1,6 +1,6 @@
-import { getAvailableRoleLabel } from '@/object-core/agents/utils/getAvailableRoleLabel';
+import { getAvailableLabel } from '~/utils/getAvailableLabel';
 
-describe('getAvailableRoleLabel', () => {
+describe('getAvailableLabel', () => {
   it.each([
     [[], 'Untitled agent Agent Role'],
     [['Untitled agent Agent Role'], 'Untitled agent Agent Role 2'],
@@ -9,10 +9,10 @@ describe('getAvailableRoleLabel', () => {
       'Untitled agent Agent Role 3',
     ],
   ])(
-    'picks a label no other role uses when %j are taken',
+    'picks a label nothing else uses when %j are taken',
     (takenLabels, expectedLabel) => {
       expect(
-        getAvailableRoleLabel({
+        getAvailableLabel({
           label: 'Untitled agent Agent Role',
           takenLabels,
         }),
