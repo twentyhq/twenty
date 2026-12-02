@@ -1,0 +1,172 @@
+import { isCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
+
+import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
+import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
+import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import {
+  PageLayoutWidgetException,
+  PageLayoutWidgetExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
+import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
+import { type PageLayoutWidgetDetails } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-details.type';
+import { getFieldWidgetDisplayModeOptions } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-widget-display-mode-options.util';
+
+const buildInvalidWidgetDataException = (message: string) =>
+  new PageLayoutWidgetException(
+    message,
+    PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+  );
+
+const assertFieldDisplayModeAllowedOrThrow = ({
+  fieldDisplayMode,
+  context,
+}: {
+  fieldDisplayMode: FieldDisplayMode;
+  context: Pick<
+    PageLayoutWidgetDetails,
+    'widget' | 'view' | 'flatFieldMetadataMaps'
+  >;
+}) => {
+  const { widget: flatWidget, view, flatFieldMetadataMaps } = context;
+
+  if (
+    !isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.FIELD,
+    )
+  ) {
+    throw buildInvalidWidgetDataException(
+      'fieldDisplayMode only applies to Related Records and field widgets (type FIELD).',
+    );
+  }
+
+  const { configuration } = flatWidget;
+
+  if (
+    isDefined(configuration.nestedRelationFieldMetadataId) &&
+    fieldDisplayMode !== FieldDisplayMode.TABLE
+  ) {
+    throw buildInvalidWidgetDataException(
+      'Nested relation widgets only support the embedded view layouts; fieldDisplayMode must be TABLE.',
+    );
+  }
+
+  const fieldWidgetDisplayModeOptions = getFieldWidgetDisplayModeOptions({
+    fieldMetadataId: configuration.fieldMetadataId,
+    flatFieldMetadataMaps,
+  });
+
+  if (!isDefined(fieldWidgetDisplayModeOptions)) {
+    throw buildInvalidWidgetDataException(
+      `The field shown by widget "${flatWidget.title}" no longer exists.`,
+    );
+  }
+
+  const { flatFieldMetadata, availableDisplayModes } =
+    fieldWidgetDisplayModeOptions;
+
+  if (
+    !isDefined(configuration.nestedRelationFieldMetadataId) &&
+    !availableDisplayModes.includes(fieldDisplayMode)
+  ) {
+    throw buildInvalidWidgetDataException(
+      `Field "${flatFieldMetadata.name}" (${flatFieldMetadata.type}) can be displayed as: ${availableDisplayModes.join(', ')}.`,
+    );
+  }
+
+  if (
+    fieldDisplayMode !== FieldDisplayMode.TABLE ||
+    isDefined(configuration.nestedRelationFieldMetadataId)
+  ) {
+    return;
+  }
+
+  if (
+    isDefined(view) &&
+    configuration.fieldDisplayMode === FieldDisplayMode.TABLE
+  ) {
+    return;
+  }
+
+  const targetFieldId = flatFieldMetadata.relationTargetFieldMetadataId;
+  const hasRecordScope =
+    isDefined(targetFieldId) &&
+    view?.viewFilters?.some(
+      (filter) =>
+        isCurrentRecordViewFilter(filter) &&
+        (filter.relationTargetFieldMetadataId ?? filter.fieldMetadataId) ===
+          targetFieldId,
+    );
+
+  if (!hasRecordScope) {
+    throw buildInvalidWidgetDataException(
+      `Widget "${flatWidget.title}" has no embedded view to show. Ask the user to pick Layout > Table once in Edit Layout.`,
+    );
+  }
+};
+
+const assertIsUIEditableAllowedOrThrow = ({
+  fieldDisplayMode,
+  flatWidget,
+}: {
+  fieldDisplayMode: FieldDisplayMode | undefined;
+  flatWidget: PageLayoutWidgetDetails['widget'];
+}) => {
+  if (
+    isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.RECORD_TABLE,
+    )
+  ) {
+    return;
+  }
+
+  if (
+    !isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.FIELD,
+    )
+  ) {
+    throw buildInvalidWidgetDataException(
+      'isUIEditable only applies to Related Records (FIELD) and record table widgets.',
+    );
+  }
+
+  const targetFieldDisplayMode =
+    fieldDisplayMode ?? flatWidget.configuration.fieldDisplayMode;
+
+  if (targetFieldDisplayMode !== FieldDisplayMode.TABLE) {
+    throw buildInvalidWidgetDataException(
+      `isUIEditable only applies to a Related Records widget showing its embedded view (fieldDisplayMode TABLE); widget "${flatWidget.title}" is ${targetFieldDisplayMode}.`,
+    );
+  }
+};
+
+export const computeFieldWidgetConfigurationUpdate = ({
+  fieldDisplayMode,
+  isUIEditable,
+  context,
+}: {
+  fieldDisplayMode: FieldDisplayMode | undefined;
+  isUIEditable: boolean | undefined;
+  context: Pick<
+    PageLayoutWidgetDetails,
+    'widget' | 'view' | 'flatFieldMetadataMaps'
+  >;
+}): AllPageLayoutWidgetConfiguration => {
+  const { widget: flatWidget } = context;
+
+  if (isDefined(fieldDisplayMode)) {
+    assertFieldDisplayModeAllowedOrThrow({ fieldDisplayMode, context });
+  }
+
+  if (isDefined(isUIEditable)) {
+    assertIsUIEditableAllowedOrThrow({ fieldDisplayMode, flatWidget });
+  }
+
+  return {
+    ...flatWidget.configuration,
+    ...(isDefined(fieldDisplayMode) && { fieldDisplayMode }),
+    ...(isDefined(isUIEditable) && { isUIEditable }),
+  };
+};

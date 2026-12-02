@@ -86,6 +86,12 @@ const expectWidgetViewUpdateToFail = async ({
   });
 };
 
+const updateWidget = (toolArguments: Record<string, unknown>) =>
+  runPageLayoutTool<object>({
+    toolName: 'update_page_layout_widget',
+    toolArguments,
+  });
+
 const toFieldVisibility = ({
   fieldName,
   isVisible,
@@ -335,6 +341,49 @@ describe('MCP page layout tools (integration)', () => {
         filters: [],
       },
       viewUnavailableReason: null,
+    });
+  });
+
+  it('should show the widget on mobile only, then to everyone', async () => {
+    expect(
+      await updateWidget({
+        widgetId: relatedRecordsWidgetId,
+        visibility: { device: 'MOBILE' },
+      }),
+    ).toBeDefined();
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: {
+        visibility: { mode: 'CONDITIONS', device: 'MOBILE', roles: [] },
+      },
+    });
+
+    await updateWidget({ widgetId: relatedRecordsWidgetId, visibility: null });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: { visibility: { mode: 'EVERYONE' } },
+    });
+  });
+
+  it('should show the widget as cards, then restore its embedded view', async () => {
+    await updateWidget({
+      widgetId: relatedRecordsWidgetId,
+      fieldDisplayMode: FieldDisplayMode.CARD,
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: { layout: 'CARD' },
+      view: null,
+    });
+
+    await updateWidget({
+      widgetId: relatedRecordsWidgetId,
+      fieldDisplayMode: FieldDisplayMode.TABLE,
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: { layout: 'KANBAN' },
+      view: { layout: 'KANBAN', isScopedToCurrentRecord: true },
     });
   });
 

@@ -12,6 +12,10 @@ import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout
 import { UpdatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool';
 import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
+import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { PageLayoutWidgetToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-widget-tool.service';
 
 const WORKSPACE_ID = '20202020-aaaa-4d02-bf25-6aeccf7ea419';
 const WIDGET_ID = '20202020-ffff-4d02-bf25-6aeccf7ea419';
@@ -51,16 +55,30 @@ const buildDeps = () => ({
       ]),
     }),
   },
+  featureFlagService: {
+    isFeatureEnabled: jest.fn().mockResolvedValue(false),
+  },
+  workspaceManyOrAllFlatEntityMapsCacheService: {
+    getOrRecomputeManyOrAllFlatEntityMaps: jest
+      .fn()
+      .mockResolvedValue({ flatRoleMaps: createEmptyFlatEntityMaps() }),
+  },
 });
 
 const createTool = async (deps: ReturnType<typeof buildDeps>) => {
   const module = await Test.createTestingModule({
     providers: [
       UpdatePageLayoutWidgetTool,
+      { provide: PageLayoutWidgetToolService, useValue: {} },
       { provide: PageLayoutToolService, useValue: deps.pageLayoutToolService },
       {
         provide: PageLayoutWidgetService,
         useValue: deps.pageLayoutWidgetService,
+      },
+      { provide: FeatureFlagService, useValue: deps.featureFlagService },
+      {
+        provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
+        useValue: deps.workspaceManyOrAllFlatEntityMapsCacheService,
       },
     ],
   }).compile();
