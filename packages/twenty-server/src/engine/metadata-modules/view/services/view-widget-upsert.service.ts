@@ -1,3 +1,4 @@
+import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 import { Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
@@ -5,9 +6,7 @@ import {
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewSortDirection,
-  ViewType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -75,13 +74,6 @@ const EMPTY_SORT_OPS = {
   sortsToRemove: [] as FlatViewSort[],
 };
 
-const ALLOWED_WIDGET_VIEW_TYPES: ViewType[] = [
-  ViewType.TABLE_WIDGET,
-  ViewType.KANBAN_WIDGET,
-  ViewType.LIST_WIDGET,
-  ViewType.CALENDAR_WIDGET,
-];
-
 @Injectable()
 export class ViewWidgetUpsertService {
   constructor(
@@ -95,9 +87,11 @@ export class ViewWidgetUpsertService {
   async upsertViewWidget({
     input,
     workspaceId,
+    expectedViewId,
   }: {
     input: UpsertViewWidgetInput;
     workspaceId: string;
+    expectedViewId?: string;
   }): Promise<ViewEntity> {
     const { widgetId } = input;
 
@@ -134,18 +128,22 @@ export class ViewWidgetUpsertService {
         },
       );
 
-    const widget = findFlatEntityByIdInFlatEntityMaps({
+    const storedWidget = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: widgetId,
       flatEntityMaps: flatPageLayoutWidgetMaps,
     });
 
-    if (!isDefined(widget)) {
+    if (!isDefined(storedWidget)) {
       throw new ViewException(
         t`Record table widget not found`,
         ViewExceptionCode.VIEW_WIDGET_NOT_FOUND,
       );
     }
 
+    const widget = resolveEffectiveFlatEntity({
+      metadataName: 'pageLayoutWidget',
+      flatEntity: storedWidget,
+    });
     const isRecordTableWidget = isFlatPageLayoutWidgetConfigurationOfType(
       widget,
       WidgetConfigurationType.RECORD_TABLE,
@@ -169,7 +167,10 @@ export class ViewWidgetUpsertService {
         ? widget.configuration.viewId
         : undefined;
 
-    if (!isDefined(viewId)) {
+    if (
+      !isDefined(viewId) ||
+      (isDefined(expectedViewId) && viewId !== expectedViewId)
+    ) {
       throw new ViewException(
         t`Record table widget has no associated view`,
         ViewExceptionCode.VIEW_WIDGET_NOT_FOUND,
@@ -200,7 +201,7 @@ export class ViewWidgetUpsertService {
     if (isDefined(input.view)) {
       if (
         isDefined(input.view.type) &&
-        !ALLOWED_WIDGET_VIEW_TYPES.includes(input.view.type)
+        !isRecordTableWidgetViewType(input.view.type)
       ) {
         throw new ViewException(
           t`Widget views must use a widget view type`,

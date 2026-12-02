@@ -349,6 +349,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
         'list_record_page_layouts',
         'place_front_component',
         'update_page_layout_widget',
+        'update_page_layout_widget_view',
       ]);
     });
 

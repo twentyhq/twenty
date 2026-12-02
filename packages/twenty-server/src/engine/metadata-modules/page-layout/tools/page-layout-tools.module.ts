@@ -15,6 +15,7 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
 import { PageLayoutWidgetToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-widget-tool.service';
+import { UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 
 @Module({
@@ -35,6 +36,7 @@ import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
     AddPageLayoutWidgetTool,
     AddPageLayoutTabTool,
     GetPageLayoutWidgetTool,
+    UpdatePageLayoutWidgetViewTool,
     PageLayoutToolService,
     PageLayoutWidgetToolService,
   ],

@@ -6,7 +6,6 @@ import { destroyOnePageLayoutWidget } from 'test/integration/metadata/suites/pag
 import { updateOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/update-one-page-layout-widget.util';
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
-import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
@@ -16,13 +15,16 @@ import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
   ViewFilterOperand,
+  ViewSortDirection,
   ViewType,
   WidgetType,
 } from 'twenty-shared/types';
 
-import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
+import { findOneView } from 'test/integration/metadata/suites/view/utils/find-one-view.util';
+import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
 
 const NAME_PREFIX = 'MCP page layout tools';
 const CURRENT_RECORD_FILTER_VALUE =
@@ -59,13 +61,53 @@ const getWidget = (widgetId: string) =>
     toolArguments: { widgetId },
   });
 
+const updateWidgetView = (toolArguments: Record<string, unknown>) =>
+  runPageLayoutTool<PageLayoutWidgetToolOutput>({
+    toolName: 'update_page_layout_widget_view',
+    toolArguments,
+  });
+
+const expectWidgetViewUpdateToFail = async ({
+  toolArguments,
+  errorSubstring,
+}: {
+  toolArguments: Record<string, unknown>;
+  errorSubstring: string;
+}) => {
+  expect(
+    await executeToolThroughMcp({
+      toolName: 'update_page_layout_widget_view',
+      toolArguments,
+    }),
+  ).toMatchObject({
+    success: false,
+    message: 'Failed to execute update_page_layout_widget_view',
+    error: expect.stringContaining(errorSubstring),
+  });
+};
+
+const toFieldVisibility = ({
+  fieldName,
+  isVisible,
+}: Pick<
+  NonNullable<PageLayoutWidgetToolOutput['view']>['fields'][number],
+  'fieldName' | 'isVisible'
+>) => ({
+  fieldName,
+  isVisible,
+});
+
 describe('MCP page layout tools (integration)', () => {
   let pageLayoutId: string;
   let pageLayoutTabId: string;
   let viewId: string;
+  let plainKanbanViewId: string;
   let relatedRecordsWidgetId: string;
   let cardWidgetId: string;
+  let plainKanbanWidgetId: string;
+  let accountOwnerWidgetId: string;
   let inactiveWidgetId: string;
+  let stageFieldMetadataId: string;
 
   beforeAll(async () => {
     const companyObjectMetadataId = await findObjectMetadataIdByName('company');
@@ -75,7 +117,11 @@ describe('MCP page layout tools (integration)', () => {
       objectMetadataId: companyObjectMetadataId,
       fieldName: 'opportunities',
     });
-    const stageFieldMetadataId = await findFieldMetadataIdByName({
+    const accountOwnerFieldMetadataId = await findFieldMetadataIdByName({
+      objectMetadataId: companyObjectMetadataId,
+      fieldName: 'accountOwner',
+    });
+    stageFieldMetadataId = await findFieldMetadataIdByName({
       objectMetadataId: opportunityObjectMetadataId,
       fieldName: 'stage',
     });
@@ -124,6 +170,19 @@ describe('MCP page layout tools (integration)', () => {
         value: CURRENT_RECORD_FILTER_VALUE,
       },
     });
+
+    const { data: plainKanbanViewData } = await createOneView({
+      expectToFail: false,
+      input: {
+        name: `${NAME_PREFIX} opportunities pipeline`,
+        objectMetadataId: opportunityObjectMetadataId,
+        icon: 'IconLayoutKanban',
+        type: ViewType.KANBAN,
+        mainGroupByFieldMetadataId: stageFieldMetadataId,
+      },
+    });
+
+    plainKanbanViewId = plainKanbanViewData.createView.id;
 
     const createFieldWidget = async ({
       title,
@@ -177,9 +236,22 @@ describe('MCP page layout tools (integration)', () => {
       fieldMetadataId: opportunitiesFieldMetadataId,
       fieldDisplayMode: FieldDisplayMode.CARD,
     });
+    plainKanbanWidgetId = await createFieldWidget({
+      title: `${NAME_PREFIX} opportunities pipeline`,
+      row: 2,
+      fieldMetadataId: opportunitiesFieldMetadataId,
+      fieldDisplayMode: FieldDisplayMode.TABLE,
+      widgetViewId: plainKanbanViewId,
+    });
+    accountOwnerWidgetId = await createFieldWidget({
+      title: `${NAME_PREFIX} account owner card`,
+      row: 3,
+      fieldMetadataId: accountOwnerFieldMetadataId,
+      fieldDisplayMode: FieldDisplayMode.CARD,
+    });
     inactiveWidgetId = await createFieldWidget({
       title: `${NAME_PREFIX} inactive cards`,
-      row: 2,
+      row: 4,
       fieldMetadataId: opportunitiesFieldMetadataId,
       fieldDisplayMode: FieldDisplayMode.CARD,
     });
@@ -194,6 +266,8 @@ describe('MCP page layout tools (integration)', () => {
     for (const widgetId of [
       relatedRecordsWidgetId,
       cardWidgetId,
+      plainKanbanWidgetId,
+      accountOwnerWidgetId,
       inactiveWidgetId,
     ]) {
       await destroyOnePageLayoutWidget({
@@ -201,7 +275,9 @@ describe('MCP page layout tools (integration)', () => {
         input: { id: widgetId },
       });
     }
-    await destroyOneView({ expectToFail: false, viewId });
+    for (const createdViewId of [viewId, plainKanbanViewId]) {
+      await destroyOneView({ expectToFail: false, viewId: createdViewId });
+    }
     await destroyOnePageLayoutTab({
       expectToFail: false,
       input: { id: pageLayoutTabId },
@@ -242,7 +318,9 @@ describe('MCP page layout tools (integration)', () => {
   });
 
   it('should read the embedded view without listing its record scope filter', async () => {
-    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+    const result = await getWidget(relatedRecordsWidgetId);
+    expect(result.widget.configuration).not.toHaveProperty('viewId');
+    expect(result).toMatchObject({
       widget: {
         id: relatedRecordsWidgetId,
         pageObjectName: 'company',
@@ -260,6 +338,262 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
+  it('should hide one field when view.fields is sent back with isVisible toggled', async () => {
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      fields: [
+        { fieldName: 'name' },
+        { fieldName: 'amount' },
+        { fieldName: 'closeDate', isVisible: false },
+        { fieldName: 'stage' },
+      ],
+    });
+
+    const { view } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(view);
+    expect(view.fields.map(toFieldVisibility)).toEqual([
+      { fieldName: 'name', isVisible: true },
+      { fieldName: 'amount', isVisible: true },
+      { fieldName: 'closeDate', isVisible: false },
+      { fieldName: 'stage', isVisible: true },
+    ]);
+
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      fields: view.fields.map((field) =>
+        field.fieldName === 'amount' ? { ...field, isVisible: false } : field,
+      ),
+    });
+
+    const { view: updatedView } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(updatedView);
+    expect(updatedView.fields.map(toFieldVisibility)).toEqual([
+      { fieldName: 'name', isVisible: true },
+      { fieldName: 'amount', isVisible: false },
+      { fieldName: 'closeDate', isVisible: false },
+      { fieldName: 'stage', isVisible: true },
+    ]);
+  });
+
+  it('should keep sorts in the order sent and require clearing them before a reorder', async () => {
+    const closeDateDescending = {
+      fieldName: 'closeDate',
+      direction: ViewSortDirection.DESC,
+    };
+    const nameAscending = {
+      fieldName: 'name',
+      direction: ViewSortDirection.ASC,
+    };
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, sorts: [] });
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      sorts: [closeDateDescending, nameAscending],
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { sorts: [closeDateDescending, nameAscending] },
+    });
+
+    await expectWidgetViewUpdateToFail({
+      toolArguments: {
+        widgetId: relatedRecordsWidgetId,
+        sorts: [nameAscending, closeDateDescending],
+      },
+      errorSubstring: 'send sorts [] first',
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { sorts: [closeDateDescending, nameAscending] },
+    });
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, sorts: [] });
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      sorts: [nameAscending, closeDateDescending],
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { sorts: [nameAscending, closeDateDescending] },
+    });
+  });
+
+  it('applies fields, filters and sorts together and preserves the record scope', async () => {
+    const { view } = await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      fields: [{ fieldName: 'name' }, { fieldName: 'stage' }],
+      filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'sample' }],
+      sorts: [{ fieldName: 'name', direction: 'ASC' }],
+    });
+    expect(view).toMatchObject({
+      isScopedToCurrentRecord: true,
+      filters: [
+        expect.objectContaining({ fieldName: 'name', value: 'sample' }),
+      ],
+      sorts: [expect.objectContaining({ fieldName: 'name', direction: 'ASC' })],
+    });
+    expect(
+      view?.fields
+        .filter(({ isVisible }) => isVisible)
+        .map(({ fieldName }) => fieldName),
+    ).toEqual(['name', 'stage']);
+  });
+
+  it('should switch the embedded view to LIST and keep its group-by and record scope', async () => {
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      layout: 'LIST',
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: { layout: 'LIST' },
+      view: {
+        layout: 'LIST',
+        mainGroupByFieldName: 'stage',
+        isScopedToCurrentRecord: true,
+      },
+    });
+  });
+
+  it('should report no change when the embedded view already has the requested layout', async () => {
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'update_page_layout_widget_view',
+        toolArguments: { widgetId: relatedRecordsWidgetId, layout: 'LIST' },
+      }),
+    ).toMatchObject({
+      success: true,
+      message: expect.stringContaining('No changes'),
+      result: { widget: { layout: 'LIST' } },
+    });
+  });
+
+  it('should refuse to change the view of a widget that has no embedded view', async () => {
+    await expectWidgetViewUpdateToFail({
+      toolArguments: { widgetId: cardWidgetId, layout: 'TABLE' },
+      errorSubstring: 'CARD mode',
+    });
+  });
+
+  it('should refuse upsert_complete_view on a widget view and name the widget', async () => {
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'upsert_complete_view',
+        toolArguments: { id: viewId, name: `${NAME_PREFIX} renamed` },
+      }),
+    ).toMatchObject({
+      success: false,
+      message: 'Failed to execute upsert_complete_view',
+      error: expect.stringContaining(relatedRecordsWidgetId),
+    });
+  });
+
+  it('should replace the user filters and keep the record scope', async () => {
+    expect(
+      await updateWidgetView({
+        widgetId: relatedRecordsWidgetId,
+        filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+      }),
+    ).toMatchObject({
+      view: {
+        isScopedToCurrentRecord: true,
+        filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+      },
+    });
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, filters: [] });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { isScopedToCurrentRecord: true, filters: [] },
+    });
+  });
+
+  it('should refuse to edit a regular KANBAN view shown by a widget and leave it unchanged', async () => {
+    expect(await getWidget(plainKanbanWidgetId)).toMatchObject({
+      widget: { id: plainKanbanWidgetId, layout: 'KANBAN' },
+      view: null,
+      viewUnavailableReason: expect.stringContaining('regular view'),
+    });
+
+    await expectWidgetViewUpdateToFail({
+      toolArguments: {
+        widgetId: plainKanbanWidgetId,
+        layout: 'TABLE',
+        mainGroupByFieldName: null,
+      },
+      errorSubstring: 'regular view',
+    });
+
+    const { data } = await findOneView({
+      viewId: plainKanbanViewId,
+      expectToFail: false,
+    });
+
+    expect(data.getView).toMatchObject({
+      id: plainKanbanViewId,
+      type: ViewType.KANBAN,
+      mainGroupByFieldMetadataId: stageFieldMetadataId,
+    });
+  });
+
+  it('should give no view reason for a field that can only be shown inline and refuse to edit its view', async () => {
+    expect(await getWidget(accountOwnerWidgetId)).toMatchObject({
+      widget: { layout: 'CARD', fieldName: 'accountOwner' },
+      view: null,
+      viewUnavailableReason: null,
+    });
+
+    await expectWidgetViewUpdateToFail({
+      toolArguments: { widgetId: accountOwnerWidgetId, layout: 'TABLE' },
+      errorSubstring: 'no embedded view',
+    });
+  });
+
+  it('should accept view.filters sent back unchanged with their null keys next to a new filter', async () => {
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+    });
+
+    const { view } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(view);
+    expect(view.filters).toEqual([
+      expect.objectContaining({
+        fieldName: 'name',
+        operand: 'CONTAINS',
+        value: 'acme',
+        subFieldName: null,
+        relationTargetFieldName: null,
+        filterGroupId: null,
+      }),
+    ]);
+
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      filters: [...view.filters, { fieldName: 'amount', operand: 'IS_EMPTY' }],
+    });
+
+    const { view: updatedView } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(updatedView);
+    expect(updatedView.isScopedToCurrentRecord).toBe(true);
+    expect(updatedView.filters).toHaveLength(2);
+    expect(updatedView.filters).toEqual(
+      expect.arrayContaining([
+        ...view.filters,
+        expect.objectContaining({
+          fieldName: 'amount',
+          operand: 'IS_EMPTY',
+          value: '',
+        }),
+      ]),
+    );
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, filters: [] });
+  });
   it('refuses to read an inactive widget by id', async () => {
     const output = await executeToolThroughMcp({
       toolName: 'get_page_layout_widget',

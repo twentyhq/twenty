@@ -25,7 +25,7 @@ const getPageLayoutWidgetSchema = z.object({
   isReadOnly: true,
   description: `Read a widget's configuration, visibility and embedded view. Find its widgetId with list_record_page_layouts or get_dashboard.
 View field names refer to view.objectName. Extra columns carry extraColumnId. isScopedToCurrentRecord identifies the system filter that links related records to the open record.
-Edit the widget with update_page_layout_widget.`,
+Edit the widget with update_page_layout_widget and the embedded view with update_page_layout_widget_view.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_READ_ACCESS_POLICY,
   icon: 'IconAppWindow',
