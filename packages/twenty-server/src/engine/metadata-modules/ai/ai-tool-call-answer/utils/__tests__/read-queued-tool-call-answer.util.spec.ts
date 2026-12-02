@@ -80,6 +80,16 @@ describe('readQueuedToolCallAnswer', () => {
         },
       },
     ],
+    [
+      'a session named after an object property',
+      {
+        queuedAnswer: {
+          output: { decision: 'approve' },
+          workspaceMemberId: 'member-1',
+          userSessionVariant: 'toString',
+        },
+      },
+    ],
   ])('returns null for %s', (_label, toolOutput) => {
     expect(readQueuedToolCallAnswer(toolOutput)).toBeNull();
   });

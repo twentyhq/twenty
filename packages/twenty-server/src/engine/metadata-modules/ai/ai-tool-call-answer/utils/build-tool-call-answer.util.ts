@@ -1,29 +1,41 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { resolveMessageSenderApplicationId } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-message-sender-application-id.util';
+import { type UserSessionVariant } from 'src/engine/core-modules/auth/types/user-session-variant.type';
 import { type ToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/tool-call-answer.type';
+
+type AnsweringRequestAuthContext = {
+  workspace: { id: string };
+  workspaceMemberId: string;
+  userSessionVariant: UserSessionVariant;
+  application?: { id: string };
+};
 
 export const buildToolCallAnswer = ({
   output,
   workspaceMemberId,
   workspaceId,
+  requestAuthContext,
 }: Pick<ToolCallAnswer, 'output' | 'workspaceMemberId'> & {
   workspaceId: string;
+  requestAuthContext: AnsweringRequestAuthContext | undefined;
 }): ToolCallAnswer => {
-  const requestAuthContext = workspaceAuthContextStorage.getStore();
+  if (
+    !isDefined(requestAuthContext) ||
+    requestAuthContext.workspace.id !== workspaceId ||
+    requestAuthContext.workspaceMemberId !== workspaceMemberId
+  ) {
+    return {
+      output,
+      workspaceMemberId,
+      applicationId: null,
+      userSessionVariant: 'standard',
+    };
+  }
 
   return {
     output,
     workspaceMemberId,
-    applicationId: resolveMessageSenderApplicationId({
-      workspaceId,
-      workspaceMemberId,
-    }),
-    userSessionVariant:
-      isDefined(requestAuthContext) && isUserAuthContext(requestAuthContext)
-        ? requestAuthContext.userSessionVariant
-        : 'standard',
+    applicationId: requestAuthContext.application?.id ?? null,
+    userSessionVariant: requestAuthContext.userSessionVariant,
   };
 };

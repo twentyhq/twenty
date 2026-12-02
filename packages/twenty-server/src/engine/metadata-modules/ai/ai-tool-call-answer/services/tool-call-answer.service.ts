@@ -217,10 +217,15 @@ export class ToolCallAnswerService {
 
       isLastAnswer = awaitingToolParts.length === 1;
 
+      const requestAuthContext = workspaceAuthContextStorage.getStore();
       const toolCallAnswer = buildToolCallAnswer({
         output: validation.output,
         workspaceMemberId: args.workspaceMemberId,
         workspaceId,
+        requestAuthContext:
+          isDefined(requestAuthContext) && isUserAuthContext(requestAuthContext)
+            ? requestAuthContext
+            : undefined,
       });
       const queuedCompletion = pausingToolCall.queue?.toQueuedCompletion(
         validation.output,

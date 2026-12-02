@@ -1,18 +1,19 @@
-import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { isNonEmptyString, isString } from '@sniptt/guards';
+import { isPlainObject } from 'twenty-shared/utils';
 
 import { type UserSessionVariant } from 'src/engine/core-modules/auth/types/user-session-variant.type';
 import { type ToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/tool-call-answer.type';
 
-const USER_SESSION_VARIANT_BY_NAME: Record<
-  UserSessionVariant,
-  UserSessionVariant
-> = {
-  standard: 'standard',
-  serverImpersonated: 'serverImpersonated',
-  workspaceImpersonated: 'workspaceImpersonated',
-  playground: 'playground',
+const USER_SESSION_VARIANTS: Record<UserSessionVariant, true> = {
+  standard: true,
+  serverImpersonated: true,
+  workspaceImpersonated: true,
+  playground: true,
 };
+
+const isUserSessionVariant = (value: unknown): value is UserSessionVariant =>
+  isString(value) &&
+  Object.prototype.hasOwnProperty.call(USER_SESSION_VARIANTS, value);
 
 export const readQueuedToolCallAnswer = (
   toolOutput: unknown,
@@ -21,20 +22,13 @@ export const readQueuedToolCallAnswer = (
     return null;
   }
 
-  const {
-    output,
-    workspaceMemberId,
-    applicationId,
-    userSessionVariant: storedUserSessionVariant,
-  } = toolOutput.queuedAnswer;
-  const userSessionVariant = Object.values(USER_SESSION_VARIANT_BY_NAME).find(
-    (variant) => variant === storedUserSessionVariant,
-  );
+  const { output, workspaceMemberId, applicationId, userSessionVariant } =
+    toolOutput.queuedAnswer;
 
   if (
     !isPlainObject(output) ||
     !isNonEmptyString(workspaceMemberId) ||
-    !isDefined(userSessionVariant)
+    !isUserSessionVariant(userSessionVariant)
   ) {
     return null;
   }
