@@ -2,8 +2,8 @@ import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  type ValidationRuleErrorCode,
-  type ValidationRuleErrorParams,
+  type ExpressionErrorCode,
+  type ExpressionErrorParams,
 } from 'twenty-shared/types';
 
 export const getValidationRuleErrorMessage = ({
@@ -11,8 +11,8 @@ export const getValidationRuleErrorMessage = ({
   errorParams,
   errorMessage,
 }: {
-  errorCode?: ValidationRuleErrorCode;
-  errorParams?: ValidationRuleErrorParams;
+  errorCode?: ExpressionErrorCode;
+  errorParams?: ExpressionErrorParams;
   errorMessage: string;
 }): string => {
   const argumentCount = errorParams?.argumentCount ?? 0;

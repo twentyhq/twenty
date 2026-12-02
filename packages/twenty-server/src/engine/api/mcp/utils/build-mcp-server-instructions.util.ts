@@ -84,7 +84,7 @@ export const buildMcpServerInstructions = ({
     `  Informational dashboard questions ("what is a dashboard?") are NOT build requests — answer directly, do not load skill.`,
     ``,
     `Route by intent:`,
-    `  Named entity ("Acme company")   → find_many_{objects} to resolve id first, then operate on id`,
+    `  Named entity ("Acme company")   → search_records to resolve id first, then operate on id`,
     `  Retrieve records                → find_many_{objects} (default limit: 10, always report total count)`,
     `  Single record by id             → find_one_{object}`,
     `  Analytics / grouped metrics     → group_by_{objects} (COUNT, SUM, AVG, MIN, MAX)`,

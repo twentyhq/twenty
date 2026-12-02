@@ -37,17 +37,17 @@ const SETUP_THREAD_ID = buildWorkspaceSetupChatThreadId({
 });
 const WORKSPACE_INSTRUCTIONS_TEXT = 'Always answer in bullet points.';
 
-const USER_MESSAGE = {
+const USER_MESSAGE: ExtendedUIMessage = {
   id: 'user-message',
   role: 'user',
   parts: [{ type: 'text', text: 'Hello' }],
-} as ExtendedUIMessage;
-const ASSISTANT_MESSAGE = {
+};
+const ASSISTANT_MESSAGE: ExtendedUIMessage = {
   id: 'assistant-message',
   role: 'assistant',
   parts: [{ type: 'text', text: 'Hi' }],
-} as ExtendedUIMessage;
-const SETUP_COMPLETION_MESSAGE = {
+};
+const SETUP_COMPLETION_MESSAGE: ExtendedUIMessage = {
   id: 'setup-completion-message',
   role: 'assistant',
   parts: [
@@ -59,7 +59,7 @@ const SETUP_COMPLETION_MESSAGE = {
       output: { success: true, message: 'Setup marked as finished.' },
     },
   ],
-} as unknown as ExtendedUIMessage;
+};
 
 const WORKSPACE = {
   id: WORKSPACE_ID,

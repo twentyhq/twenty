@@ -1,6 +1,6 @@
-import { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from '@/constants/ValidationRulePreviousVariableName';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from '@/constants/ExpressionPreviousVariableName';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { isDefined } from '@/utils/validation/isDefined';
 
 // A field that no longer exists prints as an identifier no field can take, so the expression reports it as unknown
@@ -10,7 +10,7 @@ const toMissingFieldName = (universalIdentifier: string) =>
 export const buildExpressionFieldPrinter = ({
   fields,
 }: {
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): ((fieldNode: ExpressionFieldNode) => string) => {
   const fieldByUniversalIdentifier = new Map(
     fields.map((field) => [field.universalIdentifier, field]),
@@ -23,7 +23,7 @@ export const buildExpressionFieldPrinter = ({
     isPreviousValue,
   }) => {
     const previousSegment = isPreviousValue
-      ? VALIDATION_RULE_PREVIOUS_VARIABLE_NAME
+      ? EXPRESSION_PREVIOUS_VARIABLE_NAME
       : undefined;
 
     if (!isDefined(relationFieldUniversalIdentifier)) {

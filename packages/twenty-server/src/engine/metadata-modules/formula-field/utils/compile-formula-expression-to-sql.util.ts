@@ -18,7 +18,10 @@ import { FORMULA_SQL_MAX_LENGTH } from 'src/engine/metadata-modules/formula-fiel
 import { FormulaSqlCompilationException } from 'src/engine/metadata-modules/formula-field/exceptions/formula-sql-compilation.exception';
 import { type FormulaSqlAggregationSource } from 'src/engine/metadata-modules/formula-field/types/formula-sql-aggregation-source.type';
 import { type FormulaSqlValue } from 'src/engine/metadata-modules/formula-field/types/formula-sql-value.type';
-import { compileFormulaSqlAggregateOrThrow } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-sql-aggregate.util';
+import {
+  compileFormulaSqlAggregateOrThrow,
+  type FormulaSqlAggregate,
+} from 'src/engine/metadata-modules/formula-field/utils/compile-formula-sql-aggregate.util';
 import { compileFormulaSqlMembershipOrThrow } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-sql-membership.util';
 import { compileFormulaSqlFunctionOrThrow } from 'src/engine/metadata-modules/formula-field/utils/formula-sql-functions.util';
 import {
@@ -101,14 +104,18 @@ const compileAggregateOrThrow = ({
     });
   }
 
+  const aggregate: FormulaSqlAggregate =
+    aggregateCall.functionName === 'count'
+      ? { functionName: 'count' }
+      : {
+          functionName: aggregateCall.functionName,
+          aggregatedValue: compileNodeOrThrow({ node: relationNode, context }),
+        };
+
   return compileFormulaSqlAggregateOrThrow({
-    functionName: aggregateCall.functionName,
+    aggregate,
     relationFieldName: aggregateCall.relationName,
     aggregationSource,
-    aggregatedValue:
-      aggregateCall.functionName === 'count'
-        ? undefined
-        : compileNodeOrThrow({ node: relationNode, context }),
     condition: isDefined(conditionNode)
       ? compileNodeOrThrow({ node: conditionNode, context })
       : undefined,

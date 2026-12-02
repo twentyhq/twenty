@@ -486,6 +486,24 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
     },
     application: null,
   },
+  pageLayoutFilter: {
+    workspace: null,
+    pageLayout: {
+      metadataName: 'pageLayout',
+      foreignKey: 'pageLayoutId',
+      inverseOneToManyProperty: 'filters',
+      isNullable: false,
+      universalForeignKey: 'pageLayoutUniversalIdentifier',
+    },
+    fieldMetadata: {
+      metadataName: 'fieldMetadata',
+      foreignKey: 'fieldMetadataId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'fieldMetadataUniversalIdentifier',
+    },
+    application: null,
+  },
   pageLayoutWidget: {
     workspace: null,
     pageLayoutTab: {

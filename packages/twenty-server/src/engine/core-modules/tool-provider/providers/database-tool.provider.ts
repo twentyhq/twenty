@@ -46,7 +46,7 @@ import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { buildExplicitObjectPermissionByObjectId } from 'src/engine/core-modules/tool-provider/utils/build-explicit-object-permission-by-object-id.util';
-import { getDatabaseCrudToolFlatObjects } from 'src/engine/metadata-modules/ai/ai-agent/utils/get-database-crud-tool-flat-objects.util';
+import { getDatabaseCrudToolFlatObjects } from 'src/engine/core-modules/tool-provider/utils/get-database-crud-tool-flat-objects.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
@@ -461,7 +461,7 @@ export class DatabaseToolProvider implements ToolProvider {
         ]);
 
       const relationTargetObjectMetadataById = availableTools.some(
-        ({ spec }) => includeSchemas && spec.usesRelationTargets,
+        ({ spec }) => includeSchemas && spec.shouldResolveRelationTargets,
       )
         ? await resolveRelationTargets(fields)
         : undefined;
@@ -472,9 +472,10 @@ export class DatabaseToolProvider implements ToolProvider {
               objectMetadata,
               unreadableFieldMetadataIds,
               nonUpdatableFieldMetadataIds,
-              relationTargetObjectMetadataById: spec.usesRelationTargets
-                ? relationTargetObjectMetadataById
-                : undefined,
+              relationTargetObjectMetadataById:
+                spec.shouldResolveRelationTargets
+                  ? relationTargetObjectMetadataById
+                  : undefined,
             })
           : undefined;
 

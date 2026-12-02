@@ -43,19 +43,25 @@ const assertAggregatedValueOrThrow = ({
   return aggregatedValue;
 };
 
+export type FormulaSqlAggregate =
+  | { functionName: 'count' }
+  | {
+      functionName: Exclude<FormulaAggregateFunctionName, 'count'>;
+      aggregatedValue: FormulaSqlValue;
+    };
+
 export const compileFormulaSqlAggregateOrThrow = ({
-  functionName,
+  aggregate,
   relationFieldName,
   aggregationSource,
-  aggregatedValue,
   condition,
 }: {
-  functionName: FormulaAggregateFunctionName;
+  aggregate: FormulaSqlAggregate;
   relationFieldName: string;
   aggregationSource: FormulaSqlAggregationSource;
-  aggregatedValue?: FormulaSqlValue;
   condition?: FormulaSqlValue;
 }): FormulaSqlValue => {
+  const { functionName } = aggregate;
   const alias = getFormulaSqlAggregateAlias(relationFieldName);
   const conditionSql = isDefined(condition)
     ? ` AND (${
@@ -68,7 +74,7 @@ export const compileFormulaSqlAggregateOrThrow = ({
     : '';
   const fromSql = `FROM ${aggregationSource.tableSql} AS ${escapeIdentifier(alias)} WHERE ${quoteColumn(alias, aggregationSource.joinColumnName)} = ${quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, 'id')} AND ${quoteColumn(alias, 'deletedAt')} IS NULL${conditionSql}`;
 
-  if (functionName === 'count') {
+  if (aggregate.functionName === 'count') {
     return {
       sql: `(SELECT COUNT(*)::numeric ${fromSql})`,
       type: 'number',
@@ -76,16 +82,7 @@ export const compileFormulaSqlAggregateOrThrow = ({
     };
   }
 
-  if (!isDefined(aggregatedValue)) {
-    throw new FormulaSqlCompilationException({
-      message: `${functionName}() needs a field of the related records`,
-    });
-  }
-
-  const { sql, type } = assertAggregatedValueOrThrow({
-    functionName,
-    aggregatedValue,
-  });
+  const { sql, type } = assertAggregatedValueOrThrow(aggregate);
 
   return {
     sql: `(SELECT ${functionName.toUpperCase()}(${sql}) ${fromSql})`,

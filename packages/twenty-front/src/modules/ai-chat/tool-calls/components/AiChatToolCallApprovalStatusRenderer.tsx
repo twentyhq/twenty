@@ -167,6 +167,9 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     string
   > = {
     pending: t`Waiting for your approval`,
+    queued: isDecidedByTeammate
+      ? t`Approved by ${teammateDeciderName}, runs once every request is answered`
+      : t`Approved, runs once every request is answered`,
     running: t`Running...`,
     skipped: t`Cancelled`,
   };

@@ -1,13 +1,13 @@
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type WidgetVisibilityContext } from '@/page-layout/types/WidgetVisibilityContext';
 import { filterVisibleWidgets } from '@/page-layout/utils/filterVisibleWidgets';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 
 type GetTabsWithVisibleWidgetsParams = {
   tabs: PageLayoutTab[];
   isEditMode: boolean;
   context: WidgetVisibilityContext;
-  fields?: ValidationRuleFieldDescriptor[];
+  fields?: ExpressionFieldDescriptor[];
 };
 
 export const getTabsWithVisibleWidgets = ({

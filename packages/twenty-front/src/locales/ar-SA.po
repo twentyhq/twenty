@@ -310,12 +310,6 @@ msgstr "{0, plural, zero {لا كائنات} one {كائن واحد} two {كائ
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, zero {# كائن} one {# كائن} two {# كائنان} few {# كائنات} many {# كائنًا} other {# كائن}}"
 
-#. js-lingui-id: BPBz8e
-#. placeholder {0}: recordReferences.length
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRecordsDetail.tsx
-msgid "{0, plural, one {# record} other {# records}}"
-msgstr "{0, plural, zero {لا سجلات} one {سجل واحد} two {سجلان} few {# سجلات} many {# سجلًا} other {# سجل}}"
-
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
@@ -1167,6 +1161,26 @@ msgstr "{numberOfSelectedItems} من أعضاء مساحة العمل"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} قبل التحديث"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, zero {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} one {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} two {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دوران قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} few {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} أدوار قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} many {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دورًا قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} other {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, zero {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور رؤية جميع أحداثك، مهما اخترت هنا.} one {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور رؤية جميع أحداثك، مهما اخترت هنا.} two {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دوران رؤية جميع أحداثك، مهما اخترت هنا.} few {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} أدوار رؤية جميع أحداثك، مهما اخترت هنا.} many {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دورًا رؤية جميع أحداثك، مهما اخترت هنا.} other {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور رؤية جميع أحداثك، مهما اخترت هنا.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, zero {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} one {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} two {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دوران آخران قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} few {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} أدوار أخرى قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} many {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دورًا آخر قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} other {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, zero {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دورًا آخر رؤية جميع أحداثك، مهما كان اختيارك هنا.} one {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر رؤية جميع أحداثك، مهما كان اختيارك هنا.} two {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دوران آخران رؤية جميع أحداثك، مهما كان اختيارك هنا.} few {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} أدوار أخرى رؤية جميع أحداثك، مهما كان اختيارك هنا.} many {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دورًا آخر رؤية جميع أحداثك، مهما كان اختيارك هنا.} other {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر رؤية جميع أحداثك، مهما كان اختيارك هنا.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -2013,6 +2027,12 @@ msgstr "حول تطبيقك"
 msgid "Above the commitment"
 msgstr "فوق الالتزام"
 
+#. js-lingui-id: lBdPxu
+#: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Accent color"
+msgstr "لون التمييز"
+
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "Accepted and signed DPAs for this workspace, with their template version and date."
@@ -2076,6 +2096,7 @@ msgid "Account Deletion"
 msgstr "حذف الحساب"
 
 #. js-lingui-id: pd81Qb
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 msgid "Account Owner"
 msgstr "مالك الحساب"
@@ -3974,7 +3995,7 @@ msgstr "نص بديل"
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
-msgstr ""
+msgstr "محدَّث دائمًا، لكن لا يمكن للأتمتة وويب هوكس والصيغ الأخرى قراءته. قد يكون الفرز والتصفية بناءً عليه بطيئين في الكائنات الكبيرة"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4523,10 +4544,25 @@ msgstr "تم التحقق من نطاق الوصول الموافق عليه"
 msgid "Approved by {teammateDeciderName}"
 msgstr "تمت الموافقة بواسطة {teammateDeciderName}"
 
+#. js-lingui-id: CvMQWl
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}, runs once every request is answered"
+msgstr "تمت الموافقة بواسطة {teammateDeciderName}، ويُشغَّل مرة واحدة بعد الإجابة عن كل طلب"
+
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "النطاقات المعتمدة"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "تُنفَّذ الطلبات المعتمدة بمجرد الرد على هذا الطلب"
+
+#. js-lingui-id: bT4kG1
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved, runs once every request is answered"
+msgstr "تمت الموافقة، ويُشغَّل مرة واحدة بعد الإجابة عن كل طلب"
 
 #. js-lingui-id: at3eOk
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -5867,7 +5903,7 @@ msgstr "بواسطة {trimmedAuthor}"
 #. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr ""
+msgstr "باستخدام Twenty، فإنك توافق على <0>شروط الخدمة</0> و<1>سياسة الخصوصية</1>."
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -7657,7 +7693,7 @@ msgstr "حُسب في"
 #. js-lingui-id: 2UXnEP
 #: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
 msgid "Computed on read, so it has no stored value to index"
-msgstr ""
+msgstr "يُحتسب عند القراءة، لذا لا توجد له قيمة مخزنة للفهرسة"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -8825,6 +8861,7 @@ msgid "create"
 msgstr "إنشاء"
 
 #. js-lingui-id: hYgDIe
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -10156,7 +10193,7 @@ msgstr "تقليل القيمة"
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Default"
@@ -10205,6 +10242,11 @@ msgstr "القيمة الافتراضية"
 msgid "Default View"
 msgstr "العرض الافتراضي"
 
+#. js-lingui-id: aZXWXt
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Defaults for how the workspace looks to everyone in it"
+msgstr "الإعدادات الافتراضية لمظهر مساحة العمل لجميع من فيها"
+
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Defaults to the step name"
@@ -10231,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "حدد ما تفعله هذه الأداة"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "حدد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة العمل الخاصة بك"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين قراءة جميع رسائل بريدك الإلكتروني، مهما كان اختيارك هنا."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين رؤية جميع أحداثك، مهما كان اختيارك هنا."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -11254,6 +11304,7 @@ msgstr "لا يحتوي على"
 #: src/modules/object-record/record-form/components/RecordFormLinksFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
 msgid "Domain"
@@ -11331,7 +11382,7 @@ msgstr "النقاط والفاصلة"
 #. js-lingui-id: xMRg82
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Double-click to put it back at the top"
-msgstr ""
+msgstr "انقر نقرًا مزدوجًا لإعادته إلى الأعلى"
 
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -11467,7 +11518,7 @@ msgstr "اسحب وأفلت هنا"
 #. js-lingui-id: 85Fz0S
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Drag to move"
-msgstr ""
+msgstr "اسحب للنقل"
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -12152,6 +12203,11 @@ msgstr "لا يمكن استرجاع رسائل البريد الإلكترون�
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "يمكن إرسال رسائل البريد الإلكتروني. أضف سجل إلغاء الاشتراك لإرسال الحملات."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "لا يمكن إرسال رسائل البريد الإلكتروني من هذا العنوان حتى إعادة ربط الحساب. اختر عنوانًا آخر أو أعد ربطه."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -17019,9 +17075,15 @@ msgstr "الذكاء"
 
 #. js-lingui-id: GfnKOF
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Interface"
 msgstr "الواجهة"
+
+#. js-lingui-id: gRHvJ/
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Interface size for members who have not picked their own"
+msgstr "حجم الواجهة للأعضاء الذين لم يختاروا حجمهم الخاص"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -17720,6 +17782,7 @@ msgstr "التسميات والنصوص بلغات أخرى"
 #. js-lingui-id: vXIe7J
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Language"
 msgstr "اللغة"
 
@@ -17735,7 +17798,7 @@ msgid "Languages without a translation show the source text."
 msgstr "تعرض اللغات التي لا تحتوي على ترجمة النص المصدر."
 
 #. js-lingui-id: k7rCa/
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Large"
 msgstr "كبير"
 
@@ -17750,7 +17813,7 @@ msgid "Large section heading"
 msgstr "عنوان قسم كبير"
 
 #. js-lingui-id: ke14uo
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Larger"
 msgstr "أكبر"
 
@@ -18216,6 +18279,11 @@ msgstr "السماح لـ {host} باستخدام الميكروفون"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "السماح لـ {host} باستخدام الميكروفون والكاميرا"
+
+#. js-lingui-id: 7zeBl5
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
+msgstr "اسمح للمسؤولين باختيار لون التمييز لمساحة العمل ومقياس الواجهة الافتراضي. فعّل ذلك بعد اكتمال ترقية المثيل."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -18996,6 +19064,11 @@ msgstr "يمكن لنظام macOS حظر الإشعارات حتى عندما ي
 #: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
 msgid "Mail Account"
 msgstr "حساب البريد"
+
+#. js-lingui-id: s2675d
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Main actions, focus and selection"
+msgstr "الإجراءات الرئيسية والتركيز والتحديد"
 
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
@@ -20084,7 +20157,7 @@ msgstr "نقل محادثاته إلى"
 #. js-lingui-id: G4b/rb
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Move layout customization bar"
-msgstr ""
+msgstr "نقل شريط تخصيص التخطيط"
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -20294,6 +20367,7 @@ msgstr "غير متاح"
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
 #: src/modules/settings/workspace/components/NameField.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -22052,6 +22126,11 @@ msgstr "لا شيء"
 msgid "None, only send the message"
 msgstr "لا شيء، أرسل الرسالة فقط"
 
+#. js-lingui-id: CsekCi
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
+msgid "Normal"
+msgstr "عادي"
+
 #. js-lingui-id: 1IipHp
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Norwegian"
@@ -22220,6 +22299,11 @@ msgstr "لم يُحتسب شيء ضمن هذا النطاق بعد"
 #: src/modules/command-menu-item/engine-command/record/single-record/message-campaign/components/CancelMessageCampaignSingleRecordCommand.tsx
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "لم يُرسل شيء بعد. ستعود الحملة إلى مسوداتك ويمكنك تحريرها أو جدولة إرسالها مجددًا."
+
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "لن يتم تشغيل أي شيء حتى تتم الإجابة عن كل طلب"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -23543,6 +23627,11 @@ msgstr "تخطيط الصفحة"
 msgid "Page layout"
 msgstr "تخطيط الصفحة"
 
+#. js-lingui-id: ZsnvvS
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter"
+msgstr ""
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -23995,7 +24084,7 @@ msgstr "اختر وقت إرسال في المستقبل."
 #: src/modules/settings/components/SettingsImageInput.tsx
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
-msgstr ""
+msgstr "اختر ملف PNG أو JPEG أو GIF أو WebP مربعًا بحجم يصل إلى {maxSizeInMb} ميغابايت."
 
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -24021,6 +24110,11 @@ msgstr "اختر وقتًا يناسبك"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "اختر عنوانًا للإرسال منه أو اضبط عضوًا من مساحة العمل كمتغير"
+
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "اختر عنوانًا آخر، أو اطلب من مسؤول مساحة العمل صلاحية تطبيقات المستخدمين لإعادة ربط هذا الحساب."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -25162,6 +25256,7 @@ msgstr "مُوصى به"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "إعادة الاتصال"
@@ -25383,7 +25478,6 @@ msgstr "السجلات"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
-#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords.tsx
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
@@ -26948,6 +27042,9 @@ msgstr "أنشئ هيكلًا لتطبيق، وسجّله في مساحة الع
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Scale"
 msgstr "مقياس"
 
@@ -27450,6 +27547,16 @@ msgstr "بحث..."
 msgid "Searched {objectLabel}"
 msgstr "تم البحث عن {objectLabel}"
 
+#. js-lingui-id: gtEeyq
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records"
+msgstr "السجلات التي تم البحث عنها"
+
+#. js-lingui-id: 3IpZWa
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records for {query}"
+msgstr "تم البحث عن سجلات لـ {query}"
+
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Searched the help center"
@@ -27487,6 +27594,16 @@ msgstr "جارٍ البحث عن {objectLabel}"
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Searching chats..."
 msgstr "جارٍ البحث في المحادثات..."
+
+#. js-lingui-id: WoncUH
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records"
+msgstr "جارٍ البحث في السجلات"
+
+#. js-lingui-id: 9SyPya
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records for {query}"
+msgstr "جارٍ البحث في السجلات عن {query}"
 
 #. js-lingui-id: xrtPMt
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29051,6 +29168,16 @@ msgstr "سادس"
 msgid "Size"
 msgstr "الحجم"
 
+#. js-lingui-id: H5nubH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface"
+msgstr "حجم الواجهة"
+
+#. js-lingui-id: UHXOrH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface, or the workspace default"
+msgstr "حجم الواجهة، أو الإعداد الافتراضي لمساحة العمل"
+
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "sk-..."
@@ -29153,7 +29280,7 @@ msgid "Small section heading"
 msgstr "عنوان قسم صغير"
 
 #. js-lingui-id: OueVS2
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Smaller"
 msgstr "أصغر"
 
@@ -31257,6 +31384,11 @@ msgstr "هذا الحساب متصل، ولكن لا نملك حتى الآن إ
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "هذا الحساب متصل، ولكن لا نملك حتى الآن إذن لصياغة رسائل البريد الإلكتروني نيابةً عنك. ستتم إعادة توجيهك للموافقة على هذا الإذن."
 
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "هذا الحساب غير متصل."
+
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
 msgid "This action can return up to {maxRecordsFormatted} records."
@@ -31539,12 +31671,12 @@ msgstr "لا يمكن معاينة هذا الملف لأنه مستضاف مح�
 #. js-lingui-id: xrE91h
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file is too large ({fileSize})"
-msgstr ""
+msgstr "هذا الملف كبير جدًا ({fileSize})"
 
 #. js-lingui-id: ggrKqL
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file isn't a PNG, JPEG, GIF or WebP"
-msgstr ""
+msgstr "هذا الملف ليس بصيغة PNG أو JPEG أو GIF أو WebP"
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -31828,6 +31960,16 @@ msgstr "سيؤدي هذا أيضًا إلى إلغاء تنشيط قاعدة ا�
 #: src/modules/validation-rules/utils/getFieldRemovalValidationRulesWarning.ts
 msgid "This will also deactivate these validation rules: {validationRuleNames}."
 msgstr "سيؤدي هذا أيضًا إلى إلغاء تنشيط قواعد التحقق هذه: {validationRuleNames}."
+
+#. js-lingui-id: C/OSlv
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
+msgstr "سيؤدي هذا أيضًا إلى إخفاء الأداة {pageLayoutWidgetTitles}، لأن قاعدة ظهورها تستخدم هذا الحقل."
+
+#. js-lingui-id: dvosTU
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
+msgstr "سيؤدي هذا أيضًا إلى إخفاء هذه الأدوات، لأن قواعد ظهورها تستخدم هذا الحقل: {pageLayoutWidgetTitles}."
 
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -33918,7 +34060,7 @@ msgstr "استخدم واجهة برمجة التطبيقات لدينا أو أ
 #. js-lingui-id: r/pfSh
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
-msgstr ""
+msgstr "استخدم مفاتيح الأسهم لإرسائه عند حافة، أو مفتاح Home لإعادته إلى الأعلى"
 
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -33967,6 +34109,11 @@ msgstr "استخدم الميكروفون"
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
 msgstr "مستخدم"
+
+#. js-lingui-id: bWCdIw
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Used across the interface for you"
+msgstr "مستخدم في جميع أنحاء الواجهة لك"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
@@ -34672,6 +34819,11 @@ msgstr "تعذّر الوصول إلى سجل الحزم للتحقّق من إ�
 msgid "We couldn't check which validation rules use this field. This may also deactivate them."
 msgstr "تعذر علينا التحقق من قواعد التحقق التي تستخدم هذا الحقل. قد يؤدي ذلك أيضًا إلى إلغاء تنشيطها."
 
+#. js-lingui-id: /CQ24S
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "We couldn't check which widgets use this field. This may also hide them."
+msgstr "لم نتمكن من التحقق من الأدوات التي تستخدم هذا الحقل. قد يؤدي هذا أيضًا إلى إخفائها."
+
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
 #: src/modules/settings/billing/hooks/useSubmitSubscriptionPayment.ts
@@ -34723,7 +34875,7 @@ msgstr "نبيع الاشتراكات لفِرق التصميم."
 #. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
-msgstr ""
+msgstr "ندعم صور PNG وJPEG وGIF وWebP المربعة حتى {maxSizeInMb} ميغابايت"
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -35429,6 +35581,11 @@ msgstr "مساحة العمل"
 msgid "Workspace access is also managed by an application."
 msgstr "تُدار صلاحية الوصول إلى مساحة العمل أيضًا بواسطة تطبيق."
 
+#. js-lingui-id: OUOMBl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Workspace appearance"
+msgstr "مظهر مساحة العمل"
+
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Workspace Apps"
@@ -35453,6 +35610,7 @@ msgstr "أرصدة مساحة العمل"
 
 #. js-lingui-id: xM1hP9
 #: src/modules/object-core/agents/components/CoreAgentModelCell.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Workspace default"
 msgstr "الإعداد الافتراضي لمساحة العمل"
 

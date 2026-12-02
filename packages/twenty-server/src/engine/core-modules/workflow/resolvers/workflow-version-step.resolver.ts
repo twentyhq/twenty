@@ -130,7 +130,7 @@ export class WorkflowVersionStepResolver {
       workspaceId,
     });
 
-    if (!account) {
+    if (!account || isDefined(account.archivedAt)) {
       return null;
     }
 

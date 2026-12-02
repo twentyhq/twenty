@@ -368,7 +368,9 @@ import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from '
 import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
 import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
 import { AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796215130356-add-accent-color-and-ui-scale-to-workspace';
-import { AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796222134628-add-is-collapsed-by-default-to-view-field-group';
+import { RelaxLogicFunctionRuntimeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796215820355-relax-logic-function-runtime';
+import { AddPageLayoutFilterFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796236839707-add-page-layout-filter';
+import { AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796241784506-add-is-collapsed-by-default-to-view-field-group';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -739,5 +741,7 @@ export const INSTANCE_COMMANDS = [
   BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand,
   ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
   AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand,
+  RelaxLogicFunctionRuntimeFastInstanceCommand,
+  AddPageLayoutFilterFastInstanceCommand,
   AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand,
 ];

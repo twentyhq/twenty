@@ -232,13 +232,6 @@ export class CreateCompleteDashboardTool extends BaseTool<
           message: `Dashboard created with ${createdWidgets.length} widgets. ${widgetErrors.length} widget(s) failed.`,
           result,
           widgetErrors,
-          recordReferences: [
-            {
-              objectNameSingular: 'dashboard',
-              recordId: dashboardId,
-              displayName: parameters.title,
-            },
-          ],
         };
 
         return partialOutput;
@@ -248,13 +241,6 @@ export class CreateCompleteDashboardTool extends BaseTool<
         success: true,
         message: `Dashboard "${parameters.title}" created with ${createdWidgets.length} widgets`,
         result,
-        recordReferences: [
-          {
-            objectNameSingular: 'dashboard',
-            recordId: dashboardId,
-            displayName: parameters.title,
-          },
-        ],
       };
     } catch (error) {
       return {
