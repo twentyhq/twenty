@@ -83,10 +83,7 @@ export class AgentRunContinuationService {
     private readonly turnRecorderService: AgentTurnRecorderService,
   ) {}
 
-  // Picks a suspended run up where it paused once its wake-up resolved, holding its conversation.
-  // The wake-up is removed only once the run went on and its caller has the outcome, so a job that
-  // died or failed midway finds it again, and a pause the run made again replaced it with another
-  // id, so each pause goes on once
+  // the wake-up is removed only once the caller has the outcome, so a job that died midway finds it again
   async continue(jobData: ContinueAgentRunJobData): Promise<void> {
     const { workspaceId, threadId, wakeUpId, outcome, parkId } = jobData;
 
@@ -481,7 +478,6 @@ export class AgentRunContinuationService {
 
     let result: AgentRunnerResult;
 
-    // a run that cannot go on is settled rather than left paused
     try {
       if ((await handler.getWaitingState({ workspaceId, caller })) === 'GONE') {
         await this.agentRunSuspensionService.closeAwaitedCalls({
@@ -574,7 +570,6 @@ export class AgentRunContinuationService {
         isAwaitingAnswer,
         streamId: stream.claim.streamId,
       });
-      // handled here instead of thrown, so the interrupted turn is failed here as a thrown error would be
       await this.streamRecoveryService.release({
         ...stream.claim,
         turnError: mapErrorToStreamError(error),

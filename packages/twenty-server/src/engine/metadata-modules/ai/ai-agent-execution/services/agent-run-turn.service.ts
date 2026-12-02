@@ -515,6 +515,11 @@ export class AgentRunTurnService {
       authContext: runAuthContext,
       application: getAuthContextApplication(runAuthContext),
       actorMetadata,
+      excludedToolNames: new Set([
+        ...OUTPUT_NAVIGATION_TOOL_NAMES,
+        ...AGENT_RUN_EXCLUDED_TOOL_NAMES,
+        ...additionalExcludedToolNames,
+      ]),
       ...(isDefined(authContext) && isUserAuthContext(authContext)
         ? {
             userId: authContext.user.id,
@@ -522,12 +527,6 @@ export class AgentRunTurnService {
           }
         : {}),
     };
-    const excludedToolNames = [
-      ...OUTPUT_NAVIGATION_TOOL_NAMES,
-      ...AGENT_RUN_EXCLUDED_TOOL_NAMES,
-      ...additionalExcludedToolNames,
-    ];
-
     const isScoped = isDefined(persona.permissions.scope);
 
     // open-ended agents reach too many tools to send them all; a few granted ones are cheaper sent than learned
@@ -536,7 +535,6 @@ export class AgentRunTurnService {
           type: 'catalog',
           toolContext,
           categories: OPEN_ENDED_AGENT_REGISTRY_TOOL_CATEGORIES,
-          excludedToolNames,
         }
       : {
           type: 'granted',
@@ -544,10 +542,9 @@ export class AgentRunTurnService {
           explicitObjectGrants: persona.permissions.explicitObjectGrants,
           categories: PRELOADED_AGENT_REGISTRY_TOOL_CATEGORIES,
           isToolOffered: ({ name, category }) =>
-            !excludedToolNames.includes(name) &&
-            (!isScoped ||
-              category === ToolCategory.DATABASE_CRUD ||
-              SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name)),
+            !isScoped ||
+            category === ToolCategory.DATABASE_CRUD ||
+            SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name),
         };
   }
 }

@@ -215,8 +215,7 @@ export class AgentRunSuspensionService {
     });
   }
 
-  // shown once the run let go of its conversation, so a caller that sees it waiting can answer it.
-  // A record of the run, not its outcome, so a failure to show it must not fail the run
+  // a record of the run, not its outcome, so a failure to show it must not fail the run
   async showSuspension({
     workspaceId,
     caller,
