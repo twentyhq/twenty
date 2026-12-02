@@ -1,4 +1,4 @@
-import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
+import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
 import {
   compileFormulaExpression,
   getFieldMetadataFormulaCurrencyCodeExpression,
@@ -23,7 +23,7 @@ const buildTree = ({
 }: {
   expression: string;
   bindings: Record<string, string>;
-  fields: ExpressionFieldDescriptor[];
+  fields: ValidationRuleFieldDescriptor[];
 }) => {
   const currentExpression = renameLegacyExpressionToCurrentFieldNames({
     expression,
@@ -86,9 +86,7 @@ export const buildFormulaFieldTreeConversions = ({
           universalFlatObjectMetadata,
           universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
           universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
-        }).filter(
-          (formulaFieldDescriptor) => formulaFieldDescriptor.name !== name,
-        )
+        }).filter((formulaFieldDescriptor) => formulaFieldDescriptor.name !== name)
       : [];
     const bindings = getLegacyFormulaFieldBindings({ formula });
     const tree = buildTree({ expression, bindings, fields });

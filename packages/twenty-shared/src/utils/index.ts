@@ -144,6 +144,7 @@ export { resolveExpressionFieldReferences } from './expression/resolveExpression
 export { resolveExpressionIdentifierPath } from './expression/resolveExpressionIdentifierPath';
 export { roundExpressionNumber } from './expression/roundExpressionNumber';
 export { tokenizeExpression } from './expression/tokenizeExpression';
+export { tokenizeValidationRuleExpression } from './expression/tokenizeValidationRuleExpression';
 export { extractAndSanitizeObjectStringFields } from './extractAndSanitizeObjectStringFields';
 export { computeMorphRelationGqlFieldName } from './fieldMetadata/compute-morph-relation-gql-field-name';
 export {
