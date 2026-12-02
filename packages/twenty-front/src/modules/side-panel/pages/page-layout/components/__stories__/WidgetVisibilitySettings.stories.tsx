@@ -1,4 +1,3 @@
-import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayoutWidget';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import {
   makeDraft,
@@ -59,7 +58,6 @@ const WidgetVisibilitySettingsStory = () => {
     pageLayoutDraftComponentState,
     PAGE_LAYOUT_ID,
   );
-  const { updatePageLayoutWidget } = useUpdatePageLayoutWidget(PAGE_LAYOUT_ID);
   const widget = pageLayoutDraft.tabs[0]?.widgets[0];
 
   if (!isDefined(widget)) {
@@ -70,9 +68,7 @@ const WidgetVisibilitySettingsStory = () => {
     <WidgetVisibilitySettings
       pageLayoutId={PAGE_LAYOUT_ID}
       target={widget}
-      onConditionalAvailabilityUpdate={(conditionalAvailability) =>
-        updatePageLayoutWidget(widget.id, { conditionalAvailability })
-      }
+      metadataName="pageLayoutWidget"
     />
   );
 };

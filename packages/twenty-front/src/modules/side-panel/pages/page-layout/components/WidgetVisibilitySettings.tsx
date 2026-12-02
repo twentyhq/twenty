@@ -4,16 +4,22 @@ import { useConditionalAvailabilityFilterFields } from '@/conditional-availabili
 import { convertConditionalAvailabilityNodeToFilterGroup } from '@/conditional-availability/filter-builder/nodes-to-filters/utils/convertConditionalAvailabilityNodeToFilterGroup';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
 import { createEmptyConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/createEmptyConditionalAvailabilityFilter';
+import { useUpdatePageLayoutTab } from '@/page-layout/hooks/useUpdatePageLayoutTab';
+import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayoutWidget';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
+import { getWidgetConditionalAvailabilityUpdate } from '@/side-panel/pages/page-layout/utils/getWidgetConditionalAvailabilityUpdate';
 import { Select } from '@/ui/input/components/Select';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import {
+  type ConditionalEvaluationMetadataName,
+  type ConditionalEvaluationNode,
+} from 'twenty-shared/conditional-evaluation';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined } from 'twenty-shared/utils';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 import { IconEye, IconEyeX } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { v4 } from 'uuid';
@@ -32,17 +38,17 @@ const StyledText = styled.div`
 type WidgetVisibilitySettingsProps = {
   pageLayoutId: string;
   target: Pick<PageLayoutWidget, 'id' | 'conditionalAvailability'>;
-  onConditionalAvailabilityUpdate: (
-    conditionalAvailability: ConditionalEvaluationNode | null,
-  ) => void;
+  metadataName: ConditionalEvaluationMetadataName;
 };
 
 export const WidgetVisibilitySettings = ({
   pageLayoutId,
   target,
-  onConditionalAvailabilityUpdate,
+  metadataName,
 }: WidgetVisibilitySettingsProps) => {
   const { t } = useLingui();
+  const { updatePageLayoutTab } = useUpdatePageLayoutTab(pageLayoutId);
+  const { updatePageLayoutWidget } = useUpdatePageLayoutWidget(pageLayoutId);
   const pageLayoutDraft = useAtomComponentStateValue(
     pageLayoutDraftComponentState,
     pageLayoutId,
@@ -66,12 +72,30 @@ export const WidgetVisibilitySettings = ({
       ? 'CUSTOM_RULE'
       : 'EVERYONE';
 
+  const updateConditionalAvailability = (
+    conditionalAvailability: ConditionalEvaluationNode | null,
+  ) => {
+    switch (metadataName) {
+      case 'pageLayoutTab':
+        updatePageLayoutTab(target.id, { conditionalAvailability });
+        return;
+      case 'pageLayoutWidget':
+        updatePageLayoutWidget(
+          target.id,
+          getWidgetConditionalAvailabilityUpdate({ conditionalAvailability }),
+        );
+        return;
+      default:
+        assertUnreachable(metadataName);
+    }
+  };
+
   const handleWidgetVisibilityChange = (
     nextWidgetVisibility: 'EVERYONE' | 'CUSTOM_RULE',
   ) => {
     if (nextWidgetVisibility === 'EVERYONE') {
       setDefaultFilterGroup(null);
-      onConditionalAvailabilityUpdate(null);
+      updateConditionalAvailability(null);
 
       return;
     }
@@ -89,7 +113,7 @@ export const WidgetVisibilitySettings = ({
   const handleFilterSettingsUpdate = (
     filterSettings: ConditionalAvailabilityFilterGroup,
   ) => {
-    onConditionalAvailabilityUpdate(
+    updateConditionalAvailability(
       convertConditionalAvailabilityFilterOrGroupToNode({
         filterOrGroup: filterSettings,
       }),
