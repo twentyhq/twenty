@@ -502,6 +502,22 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
+export {
+  getFieldWidgetDefaultDisplayMode,
+  getFieldWidgetAvailableDisplayModes,
+  isDisplayModeValidForFieldType,
+} from './views/getFieldWidgetDisplayModeConfig';
+export type {
+  RecordTableWidgetLayoutViewType,
+  RecordTableWidgetLayout,
+} from './views/getRecordTableWidgetLayout';
+export {
+  RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES,
+  getRecordTableWidgetLayoutViewType,
+  RECORD_TABLE_WIDGET_LAYOUTS,
+  getRecordTableWidgetLayout,
+  isRecordTableWidgetViewType,
+} from './views/getRecordTableWidgetLayout';
 export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
 export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
