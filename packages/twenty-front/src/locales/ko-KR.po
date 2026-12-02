@@ -23630,7 +23630,7 @@ msgstr "페이지 레이아웃"
 #. js-lingui-id: ZsnvvS
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout filter"
-msgstr ""
+msgstr "페이지 레이아웃 필터"
 
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
