@@ -45,6 +45,7 @@ export const LayoutCustomizationBarShape = ({
         barSize={barSize}
         maxOffset={maxOffset}
         dockedEdges={dockedEdges}
+        isMoving={isLiquid}
       />
     </StyledShapeLayer>
   </>

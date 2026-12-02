@@ -14,6 +14,7 @@ type UseLayoutCustomizationBarCornerRoundnessParams = {
   offsetY: MotionValue<number>;
   maxOffset: { x: number; y: number };
   corner: LayoutCustomizationBarCorner;
+  isMoving: boolean;
 };
 
 export const useLayoutCustomizationBarCornerRoundness = ({
@@ -21,6 +22,7 @@ export const useLayoutCustomizationBarCornerRoundness = ({
   offsetY,
   maxOffset,
   corner,
+  isMoving,
 }: UseLayoutCustomizationBarCornerRoundnessParams) => {
   const prefersReducedMotion = useReducedMotion();
 
@@ -36,6 +38,8 @@ export const useLayoutCustomizationBarCornerRoundness = ({
 
   return useSpring(
     roundness,
-    prefersReducedMotion ? { duration: 0 } : { stiffness: 900, damping: 60 },
+    prefersReducedMotion || !isMoving
+      ? { duration: 0 }
+      : { stiffness: 900, damping: 60 },
   );
 };

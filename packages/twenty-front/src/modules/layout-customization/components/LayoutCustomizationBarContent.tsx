@@ -163,7 +163,15 @@ export const LayoutCustomizationBarContent = () => {
     gutter: LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING,
   });
 
+  const [isPositioned, setIsPositioned] = useState(false);
+
   const isMeasured = viewportSize.width > 0 && barSize.width > 0;
+
+  const handleDock = useCallback(() => {
+    if (isMeasured) {
+      setIsPositioned(true);
+    }
+  }, [isMeasured]);
 
   const handleBarResize = useCallback(() => {
     const bar = barRef.current;
@@ -224,14 +232,7 @@ export const LayoutCustomizationBarContent = () => {
         elementRef={presenceRef}
         onDimensionChange={setViewportSize}
       />
-      <LayoutCustomizationBarDockingEffect
-        offsetX={offsetX}
-        offsetY={offsetY}
-        maxOffset={maxOffset}
-        dockedEdges={dockedEdges}
-        isHome={isHome}
-      />
-      {isMeasured && (
+      {isPositioned && (
         <LayoutCustomizationBarShape
           offsetX={offsetX}
           offsetY={offsetY}
@@ -241,6 +242,14 @@ export const LayoutCustomizationBarContent = () => {
           isLiquid={isMoving}
         />
       )}
+      <LayoutCustomizationBarDockingEffect
+        offsetX={offsetX}
+        offsetY={offsetY}
+        maxOffset={maxOffset}
+        dockedEdges={dockedEdges}
+        isHome={isHome}
+        onDock={handleDock}
+      />
       <MotionConfig transformPagePoint={removeInterfaceZoomFromPagePoint}>
         <StyledBar
           ref={barRef}
@@ -261,7 +270,7 @@ export const LayoutCustomizationBarContent = () => {
           style={{
             x: offsetX,
             y: offsetY,
-            visibility: isMeasured ? 'visible' : 'hidden',
+            visibility: isPositioned ? 'visible' : 'hidden',
           }}
         >
           <Tooltip

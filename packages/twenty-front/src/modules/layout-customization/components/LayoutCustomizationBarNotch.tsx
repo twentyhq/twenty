@@ -112,6 +112,7 @@ type LayoutCustomizationBarNotchProps = {
   barSize: LayoutCustomizationBarDimensions;
   maxOffset: { x: number; y: number };
   dockedEdges: LayoutCustomizationBarEdge[];
+  isMoving: boolean;
 };
 
 export const LayoutCustomizationBarNotch = ({
@@ -120,8 +121,9 @@ export const LayoutCustomizationBarNotch = ({
   barSize,
   maxOffset,
   dockedEdges,
+  isMoving,
 }: LayoutCustomizationBarNotchProps) => {
-  const cornerParams = { offsetX, offsetY, maxOffset };
+  const cornerParams = { offsetX, offsetY, maxOffset, isMoving };
   const topLeftRoundness = useLayoutCustomizationBarCornerRoundness({
     ...cornerParams,
     corner: 'topLeft',

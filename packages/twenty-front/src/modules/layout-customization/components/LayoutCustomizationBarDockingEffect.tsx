@@ -1,5 +1,5 @@
 import { type MotionValue } from 'framer-motion';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
 import { getLayoutCustomizationBarDockedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarDockedOffset';
@@ -11,6 +11,7 @@ type LayoutCustomizationBarDockingEffectProps = {
   maxOffset: { x: number; y: number };
   dockedEdges: LayoutCustomizationBarEdge[];
   isHome: boolean;
+  onDock: () => void;
 };
 
 export const LayoutCustomizationBarDockingEffect = ({
@@ -19,8 +20,9 @@ export const LayoutCustomizationBarDockingEffect = ({
   maxOffset,
   dockedEdges,
   isHome,
+  onDock,
 }: LayoutCustomizationBarDockingEffectProps) => {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (dockedEdges.length === 0) {
       return;
     }
@@ -36,7 +38,8 @@ export const LayoutCustomizationBarDockingEffect = ({
 
     offsetX.set(docked.x);
     offsetY.set(docked.y);
-  }, [maxOffset.x, maxOffset.y, dockedEdges, isHome, offsetX, offsetY]);
+    onDock();
+  }, [maxOffset.x, maxOffset.y, dockedEdges, isHome, offsetX, offsetY, onDock]);
 
   return null;
 };
