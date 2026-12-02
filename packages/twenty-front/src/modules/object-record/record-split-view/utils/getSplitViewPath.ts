@@ -1,0 +1,82 @@
+import { isNonEmptyString } from '@sniptt/guards';
+import { createPath, type Path } from 'react-router-dom';
+import { AppPath } from 'twenty-shared/types';
+import { getAppPath, isDefined } from 'twenty-shared/utils';
+
+import { SPLIT_VIEW_SECOND_PANE_HASH_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneHashSearchParameter';
+import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
+import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
+import { type RecordPage } from '@/object-record/types/RecordPage';
+import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
+
+const LEADING_HASH = /^#/;
+const LEADING_SLASHES = /^\/+/;
+
+const getSplitPathname = ({
+  firstPaneRoute,
+  secondPaneSplat,
+}: {
+  firstPaneRoute: RecordPage;
+  secondPaneSplat: string;
+}) => {
+  if (firstPaneRoute.type === 'list') {
+    return getAppPath(AppPath.RecordIndexSplitViewPage, {
+      objectNamePlural: firstPaneRoute.objectNamePlural,
+      '*': secondPaneSplat,
+    });
+  }
+  return getAppPath(AppPath.RecordShowSplitViewPage, {
+    objectNameSingular: firstPaneRoute.objectNameSingular,
+    objectRecordId: firstPaneRoute.objectRecordId,
+    '*': secondPaneSplat,
+  });
+};
+
+export const getSplitViewPath = ({
+  firstPaneLocation,
+  secondPaneLocation,
+}: SplitViewPaneLocations<Path>) => {
+  const firstPaneRoute = matchRecordPagePath(firstPaneLocation.pathname);
+  const secondPaneSplat = secondPaneLocation.pathname.replace(
+    LEADING_SLASHES,
+    '',
+  );
+
+  if (
+    !isDefined(firstPaneRoute) ||
+    !isDefined(matchRecordPagePath(`/${secondPaneSplat}`))
+  ) {
+    return null;
+  }
+
+  const searchParams = new URLSearchParams();
+
+  for (const [key, value] of new URLSearchParams(firstPaneLocation.search)) {
+    if (
+      key !== SPLIT_VIEW_SECOND_PANE_HASH_SEARCH_PARAMETER &&
+      !key.startsWith(SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX)
+    ) {
+      searchParams.append(key, value);
+    }
+  }
+
+  for (const [key, value] of new URLSearchParams(secondPaneLocation.search)) {
+    searchParams.append(
+      `${SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX}${key}`,
+      value,
+    );
+  }
+
+  if (isNonEmptyString(secondPaneLocation.hash)) {
+    searchParams.set(
+      SPLIT_VIEW_SECOND_PANE_HASH_SEARCH_PARAMETER,
+      secondPaneLocation.hash.replace(LEADING_HASH, ''),
+    );
+  }
+
+  return createPath({
+    pathname: getSplitPathname({ firstPaneRoute, secondPaneSplat }),
+    search: searchParams.toString(),
+    hash: firstPaneLocation.hash,
+  });
+};
