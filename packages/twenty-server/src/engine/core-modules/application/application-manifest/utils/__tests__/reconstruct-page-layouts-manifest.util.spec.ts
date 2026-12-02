@@ -794,8 +794,27 @@ describe('reconstructPageLayoutsManifest', () => {
                 MISSING_UID,
             },
           }),
+          buildFlatPageLayout({
+            pageLayoutManifest: {
+              ...PET_PAGE_MANIFEST,
+              universalIdentifier: 'conditional-default-tab-page',
+              objectUniversalIdentifier: undefined,
+              defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
+                'conditional-default-tab',
+            },
+          }),
         ],
         pageLayoutTabs: [
+          buildFlatPageLayoutTab({
+            pageLayoutTabManifest: {
+              universalIdentifier: 'conditional-default-tab',
+              title: 'Home',
+              position: 10,
+            },
+            pageLayoutUniversalIdentifier: 'conditional-default-tab-page',
+            conditionalAvailability:
+              buildDeviceConditionalEvaluationNode('MOBILE'),
+          }),
           buildFlatPageLayoutTab({
             pageLayoutTabManifest: {
               universalIdentifier: ENGINE_TAB_UID,
@@ -827,6 +846,9 @@ describe('reconstructPageLayoutsManifest', () => {
       'page layout whose default tab is not exported',
     );
     expect(reasonOf(coverage, 'missing-default-tab-page')).toBe(
+      'page layout whose default tab is not exported',
+    );
+    expect(reasonOf(coverage, 'conditional-default-tab-page')).toBe(
       'page layout whose default tab is not exported',
     );
   });

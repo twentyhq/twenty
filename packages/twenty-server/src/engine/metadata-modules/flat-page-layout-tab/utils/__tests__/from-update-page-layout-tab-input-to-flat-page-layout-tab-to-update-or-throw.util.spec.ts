@@ -87,6 +87,20 @@ describe('fromUpdatePageLayoutTabInputToFlatPageLayoutTabToUpdateOrThrow', () =>
       expect(updatedTab.conditionalAvailability).toBeNull();
     });
 
+    it('keeps the stored tree when the update leaves it out', () => {
+      const updatedTab = updateTab({
+        existingTab: buildTab({
+          applicationUniversalIdentifier:
+            WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+          conditionalAvailability: DEVICE_IS_MOBILE,
+        }),
+        update: { title: 'Renamed' },
+      });
+
+      expect(updatedTab.title).toBe('Renamed');
+      expect(updatedTab.conditionalAvailability).toEqual(DEVICE_IS_MOBILE);
+    });
+
     it('stores the tree of a tab another application owns as a workspace override', () => {
       const updatedTab = updateTab({
         existingTab: buildTab({}),
