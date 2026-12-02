@@ -100,9 +100,11 @@ export const DragDropItemSortableCell = ({
   orientation,
   type,
 }: DragDropItemSortableCellProps) => {
-  const { source: dragSource } = useDragOperation();
-  const transitionWithoutSlide =
-    dragSource?.id === id ? SORTABLE_DRAG_SOURCE_TRANSITION : null;
+  const dragOperation = useDragOperation();
+  const dragSourceTransition =
+    !hasTransition && dragOperation.source?.id === id
+      ? SORTABLE_DRAG_SOURCE_TRANSITION
+      : null;
 
   const { handleRef, ref, isDragging, isDragSource } = useSortable({
     id,
@@ -120,7 +122,7 @@ export const DragDropItemSortableCell = ({
       ...(isDefined(orientation) ? { orientation } : {}),
     },
     disabled,
-    transition: hasTransition ? SORTABLE_TRANSITION : transitionWithoutSlide,
+    transition: hasTransition ? SORTABLE_TRANSITION : dragSourceTransition,
     plugins: DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC,
     modifiers: [
       ...(restrictMovementTo === 'x' ? [RestrictToHorizontalAxis] : []),
