@@ -12,11 +12,13 @@ export const readQueuedToolCallAnswer = (
 
   const { output, workspaceMemberId, applicationId } = toolOutput.queuedAnswer;
 
-  return isPlainObject(output) && isNonEmptyString(workspaceMemberId)
-    ? {
-        output,
-        workspaceMemberId,
-        applicationId: isNonEmptyString(applicationId) ? applicationId : null,
-      }
-    : null;
+  if (!isPlainObject(output) || !isNonEmptyString(workspaceMemberId)) {
+    return null;
+  }
+
+  return {
+    output,
+    workspaceMemberId,
+    applicationId: isNonEmptyString(applicationId) ? applicationId : null,
+  };
 };

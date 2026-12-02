@@ -18,6 +18,7 @@ import { type PausingToolCompletion } from 'src/engine/metadata-modules/ai/ai-ag
 import { parsePausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/parse-pausing-tool-call.util';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
+import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-heartbeat.service';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
 import { ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
@@ -40,6 +41,7 @@ export class ToolCallCompletionService {
     private readonly streamHeartbeatService: AgentChatStreamHeartbeatService,
     private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
     private readonly actorService: AgentChatActorService,
+    private readonly sharingService: AgentChatSharingService,
     private readonly agentActorContextService: AgentActorContextService,
     private readonly toolRegistryService: ToolRegistryService,
   ) {}
@@ -63,6 +65,7 @@ export class ToolCallCompletionService {
       workspaceId,
       workspaceMemberId,
       applicationId,
+      threadId,
     });
 
     if (!isDefined(memberAuthContext)) {
@@ -196,10 +199,12 @@ export class ToolCallCompletionService {
     workspaceId,
     workspaceMemberId,
     applicationId,
+    threadId,
   }: {
     workspaceId: string;
     workspaceMemberId: string;
     applicationId: string | null;
+    threadId: string;
   }): Promise<UserWorkspaceAuthContext | null> {
     const requestAuthContext = workspaceAuthContextStorage.getStore();
 
@@ -213,15 +218,31 @@ export class ToolCallCompletionService {
       return requestAuthContext;
     }
 
-    return this.userWorkspaceAuthContextService
-      .resolveWorkspaceMember({ workspaceId, workspaceMemberId, applicationId })
-      .catch((error: unknown) => {
-        if (error instanceof AuthException) {
-          return null;
-        }
+    try {
+      const memberAuthContext =
+        await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
+          workspaceId,
+          workspaceMemberId,
+          applicationId,
+        });
 
-        throw error;
+      await this.sharingService.getCallerWritableThreadOrThrow({
+        authContext: memberAuthContext,
+        threadId,
       });
+
+      return memberAuthContext;
+    } catch (error) {
+      if (
+        error instanceof AuthException ||
+        (error instanceof AiException &&
+          error.code === AiExceptionCode.THREAD_NOT_FOUND)
+      ) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 
   private buildCompletionContext({

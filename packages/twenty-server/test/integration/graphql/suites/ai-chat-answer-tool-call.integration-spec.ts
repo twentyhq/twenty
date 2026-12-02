@@ -18,6 +18,7 @@ import { buildProposeToolCallPendingOutput } from 'src/engine/metadata-modules/a
 import { type QueuedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/queued-tool-call-answer.type';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
+import { type AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { type AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { type AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
@@ -38,6 +39,8 @@ const getAgentChatThreadService = () =>
   getAppProviderByClassName<AgentChatThreadService>('AgentChatThreadService');
 const getToolRegistryService = () =>
   getAppProviderByClassName<ToolRegistryService>('ToolRegistryService');
+const getSharingService = () =>
+  getAppProviderByClassName<AgentChatSharingService>('AgentChatSharingService');
 
 const workspaceId = SEED_APPLE_WORKSPACE_ID;
 const schema = getWorkspaceSchemaName(workspaceId);
@@ -523,6 +526,15 @@ describe('Answering a chat tool call', () => {
   });
 
   it('runs each queued approval as the member who approved it', async () => {
+    expect(
+      await getSharingService().shareThreadWithMembers({
+        workspaceId,
+        workspaceMemberId,
+        threadId,
+        memberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      }),
+    ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
+
     await pauseOnProposal('approved-by-jony', 'approved-by-jane');
     await queueApprovalOf({
       toolCallId: 'approved-by-jony',
@@ -557,6 +569,32 @@ describe('Answering a chat tool call', () => {
     expect(await readToolCallResult('approved-by-jony')).toMatchObject({
       status: 'approved',
       decidedByWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+
+    executeTool.mockRestore();
+  });
+
+  it('does not run a queued approval whose approver cannot write to the chat', async () => {
+    await pauseOnProposal('approved-by-guest', 'approved-after-guest');
+    await queueApprovalOf({
+      toolCallId: 'approved-by-guest',
+      approverWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
+    });
+
+    const executeTool = mockToolExecution();
+
+    const last = await decideOn({
+      toolCallId: 'approved-after-guest',
+      decision: 'approve',
+    });
+
+    expect(last.body.errors).toBeUndefined();
+    expect(
+      executeTool.mock.calls.map(([, toolArguments]) => toolArguments),
+    ).toEqual([{ name: 'approved-after-guest' }]);
+    expect(await readToolCallResult('approved-by-guest')).toMatchObject({
+      status: 'failed',
+      decidedByWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
     });
 
     executeTool.mockRestore();
