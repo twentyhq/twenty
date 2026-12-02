@@ -67,9 +67,9 @@ describe('buildWorkspaceSchemaCard', () => {
     expect(section).not.toContain('- workspaceMember (');
   });
 
-  it('should tell the model to write many-to-one relations through their id column', () => {
+  it('should tell the model how to write and filter many-to-one relations', () => {
     expect(buildWorkspaceSchemaCard([COMPANY])).toContain(
-      'write and filter a many-to-one relation through its `<name>Id` column',
+      'write a many-to-one relation through its `<name>Id` column',
     );
   });
 

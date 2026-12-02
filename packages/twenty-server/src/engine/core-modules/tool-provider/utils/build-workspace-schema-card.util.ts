@@ -10,7 +10,7 @@ const WORKSPACE_SCHEMA_MAX_CHARACTERS = 16_000;
 const SCHEMA_TEXT_MAX_LENGTH = 100;
 
 const HEADER = `## Workspace Schema
-Objects you can query, with their fields: \`name TYPE\`, relations as \`name → object\` (\`object[]\` for one-to-many), select options as \`TYPE(VALUE|VALUE)\`. Every object also has id, createdAt and updatedAt. Use these exact field names and option values in filters and writes, except relations: write and filter a many-to-one relation through its \`<name>Id\` column (e.g. companyId), and never write a one-to-many relation. Call get_field_metadata only for objects listed by name alone.`;
+Objects you can query, with their fields: \`name TYPE\`, relations as \`name → object\` (\`object[]\` for one-to-many), select options as \`TYPE(VALUE|VALUE)\`. Every object also has id, createdAt and updatedAt. Use these exact field names and option values in filters and writes, except relations: write a many-to-one relation through its \`<name>Id\` column (e.g. companyId), filter it by that column or by a field of the related record one relation deep, and never write a one-to-many relation. Call get_field_metadata only for objects listed by name alone.`;
 
 const formatField = (field: WorkspaceSchemaField): string => {
   if (isDefined(field.relationTargetObjectName)) {

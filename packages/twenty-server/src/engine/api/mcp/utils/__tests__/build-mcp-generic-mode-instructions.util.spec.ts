@@ -13,6 +13,7 @@ describe('buildMcpGenericModeInstructions', () => {
   it('should send the model to the workspace schema before anything else', () => {
     const instructions = buildMcpGenericModeInstructions();
 
+    expect(instructions).toContain('get_workspace_schema()');
     expect(instructions.indexOf('get_workspace_schema()')).toBeLessThan(
       instructions.indexOf('find_records'),
     );
