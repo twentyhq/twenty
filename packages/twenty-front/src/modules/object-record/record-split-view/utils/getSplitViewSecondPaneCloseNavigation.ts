@@ -2,7 +2,7 @@ import { createPath, parsePath } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
-import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
+import { parseSplitViewPageFromPanePathname } from '@/app/routing/split-view/utils/parseSplitViewPageFromPanePathname';
 import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 
@@ -44,7 +44,7 @@ export const getSplitViewSecondPaneCloseNavigation = ({
   }
 
   const { pathname = '', search = '', hash = '' } = parsePath(initialListPath);
-  if (matchRecordPagePath(pathname)?.type !== 'list') {
+  if (parseSplitViewPageFromPanePathname(pathname)?.type !== 'list') {
     return standaloneRecord;
   }
 
