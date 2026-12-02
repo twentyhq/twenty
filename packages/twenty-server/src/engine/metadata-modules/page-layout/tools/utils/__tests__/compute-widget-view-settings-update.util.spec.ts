@@ -200,11 +200,6 @@ const computeUpdate = ({
         namePlural: 'opportunities',
         fieldIds: opportunityFields.map(({ id }) => id),
       }),
-      activeViewFields: [],
-      inactiveViewFields: [],
-      viewFilters: [],
-      viewFilterGroups: [],
-      viewSorts: [],
     },
     flatFieldMetadataMaps: buildFlatFieldMetadataMaps([
       ...opportunityFields,
