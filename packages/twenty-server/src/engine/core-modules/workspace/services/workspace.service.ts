@@ -524,6 +524,29 @@ export class WorkspaceService {
       }
     }
 
+    const isUpdatingAppearance =
+      isDefined(payload.accentColor) || isDefined(payload.uiScale);
+
+    if (isUpdatingAppearance) {
+      await this.assertFeatureIsEnabledOrThrow({
+        featureFlagKey: FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
+        workspaceId: workspace.id,
+        userFriendlyMessage: msg`Workspace appearance is not enabled for this workspace.`,
+      });
+
+      const isAppearanceColumnHidden = !isDefined(workspace.accentColor);
+
+      if (isAppearanceColumnHidden) {
+        throw new PermissionsException(
+          PermissionsExceptionMessage.PERMISSION_DENIED,
+          PermissionsExceptionCode.PERMISSION_DENIED,
+          {
+            userFriendlyMessage: msg`Workspace appearance is not available until the upgrade has completed.`,
+          },
+        );
+      }
+    }
+
     if (
       isDefined(payload.subdomain) &&
       workspace.subdomain !== payload.subdomain
