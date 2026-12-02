@@ -42,6 +42,8 @@ export const updatePageLayoutWidgetViewInputSchema = z
         ViewCalendarLayout.MONTH,
       ])
       .optional()
-      .describe('Edit Layout "Calendar view", CALENDAR only; defaults to MONTH'),
+      .describe(
+        'Edit Layout "Calendar view", CALENDAR only; omitted keeps the current layout (MONTH if the view has none)',
+      ),
   })
   .strict();
