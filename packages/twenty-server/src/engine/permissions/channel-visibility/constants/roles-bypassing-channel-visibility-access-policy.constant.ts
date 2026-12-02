@@ -1,6 +1,6 @@
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 
-export const ROLES_READING_ALL_RECORDS_ACCESS_POLICY: AccessPolicy = {
+export const ROLES_BYPASSING_CHANNEL_VISIBILITY_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
       standard: true,

@@ -1,7 +1,7 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 
-@ObjectType('RolesReadingAllRecords')
-export class RolesReadingAllRecordsDTO {
+@ObjectType('ChannelVisibilityBypassingRoles')
+export class ChannelVisibilityBypassingRolesDTO {
   @Field(() => Boolean)
   isAdminRoleIncluded: boolean;
 

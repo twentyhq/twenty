@@ -1,9 +1,9 @@
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
-import { type RolesReadingAllRecordsDTO } from 'src/engine/permissions/channel-visibility/dtos/roles-reading-all-records.dto';
+import { type ChannelVisibilityBypassingRolesDTO } from 'src/engine/permissions/channel-visibility/dtos/channel-visibility-bypassing-roles.dto';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
-export const computeRolesReadingAllRecords = ({
+export const computeRolesBypassingChannelVisibility = ({
   flatRoles,
   rolesPermissions,
   objectMetadataId,
@@ -14,13 +14,13 @@ export const computeRolesReadingAllRecords = ({
   >[];
   rolesPermissions: Record<string, RoleRecordsPermissions>;
   objectMetadataId: string;
-}): RolesReadingAllRecordsDTO => {
-  const rolesReadingAllRecords = flatRoles.filter(
+}): ChannelVisibilityBypassingRolesDTO => {
+  const rolesBypassingChannelVisibility = flatRoles.filter(
     ({ id, canBeAssignedToUsers }) =>
       canBeAssignedToUsers &&
       rolesPermissions[id]?.objects[objectMetadataId]?.canReadAllRecords,
   );
-  const isAdminRoleIncluded = rolesReadingAllRecords.some(
+  const isAdminRoleIncluded = rolesBypassingChannelVisibility.some(
     ({ universalIdentifier }) =>
       universalIdentifier === ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
   );
@@ -28,6 +28,6 @@ export const computeRolesReadingAllRecords = ({
   return {
     isAdminRoleIncluded,
     otherRoleCount:
-      rolesReadingAllRecords.length - (isAdminRoleIncluded ? 1 : 0),
+      rolesBypassingChannelVisibility.length - (isAdminRoleIncluded ? 1 : 0),
   };
 };

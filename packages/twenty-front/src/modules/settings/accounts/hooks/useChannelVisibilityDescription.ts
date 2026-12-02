@@ -2,25 +2,24 @@ import { useQuery } from '@apollo/client/react';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 
-import { GET_ROLES_READING_ALL_CHANNEL_RECORDS } from '@/settings/accounts/graphql/queries/getRolesReadingAllChannelRecords';
-import { type RolesReadingAllChannelRecordsQuery } from '~/generated-metadata/graphql';
+import { GET_ROLES_BYPASSING_CHANNEL_VISIBILITY } from '@/settings/accounts/graphql/queries/getRolesBypassingChannelVisibility';
+import { type RolesBypassingChannelVisibilityQuery } from '~/generated-metadata/graphql';
 
 export const useChannelVisibilityDescription = (
   channelKind: 'message' | 'calendar',
 ): string => {
   const { t } = useLingui();
-  const { data } = useQuery<RolesReadingAllChannelRecordsQuery>(
-    GET_ROLES_READING_ALL_CHANNEL_RECORDS,
+  const { data } = useQuery<RolesBypassingChannelVisibilityQuery>(
+    GET_ROLES_BYPASSING_CHANNEL_VISIBILITY,
     { fetchPolicy: 'cache-and-network' },
   );
 
   const isMessageChannel = channelKind === 'message';
-  const rolesReadingAllRecords = isMessageChannel
-    ? data?.rolesReadingAllMessages
-    : data?.rolesReadingAllCalendarEvents;
-  const isAdminRoleIncluded =
-    rolesReadingAllRecords?.isAdminRoleIncluded ?? false;
-  const otherRoleCount = rolesReadingAllRecords?.otherRoleCount ?? 0;
+  const bypassingRoles = isMessageChannel
+    ? data?.rolesBypassingChannelVisibility.messages
+    : data?.rolesBypassingChannelVisibility.calendarEvents;
+  const isAdminRoleIncluded = bypassingRoles?.isAdminRoleIncluded ?? false;
+  const otherRoleCount = bypassingRoles?.otherRoleCount ?? 0;
 
   if (isAdminRoleIncluded && otherRoleCount > 0 && isMessageChannel) {
     return plural(otherRoleCount, {

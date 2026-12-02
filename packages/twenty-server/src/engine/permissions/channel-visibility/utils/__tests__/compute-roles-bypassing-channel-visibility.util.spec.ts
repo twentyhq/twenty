@@ -1,5 +1,5 @@
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
-import { computeRolesReadingAllRecords } from 'src/engine/permissions/channel-visibility/utils/compute-roles-reading-all-records.util';
+import { computeRolesBypassingChannelVisibility } from 'src/engine/permissions/channel-visibility/utils/compute-roles-bypassing-channel-visibility.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const OBJECT_METADATA_ID = 'object-metadata-id';
@@ -47,10 +47,10 @@ const ADMIN_ROLE = buildRole({
   universalIdentifier: ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
 });
 
-describe('computeRolesReadingAllRecords', () => {
+describe('computeRolesBypassingChannelVisibility', () => {
   it('should report no role when no role reads all the records of the object', () => {
     expect(
-      computeRolesReadingAllRecords({
+      computeRolesBypassingChannelVisibility({
         flatRoles: [ADMIN_ROLE, buildRole({ id: 'member' })],
         rolesPermissions: buildRolesPermissions({
           admin: false,
@@ -63,7 +63,7 @@ describe('computeRolesReadingAllRecords', () => {
 
   it('should report the admin role apart from the other roles', () => {
     expect(
-      computeRolesReadingAllRecords({
+      computeRolesBypassingChannelVisibility({
         flatRoles: [
           ADMIN_ROLE,
           buildRole({ id: 'member' }),
@@ -83,7 +83,7 @@ describe('computeRolesReadingAllRecords', () => {
 
   it('should count roles when the admin role does not read all records', () => {
     expect(
-      computeRolesReadingAllRecords({
+      computeRolesBypassingChannelVisibility({
         flatRoles: [
           ADMIN_ROLE,
           buildRole({ id: 'support' }),
@@ -101,7 +101,7 @@ describe('computeRolesReadingAllRecords', () => {
 
   it('should leave out roles that cannot be assigned to users', () => {
     expect(
-      computeRolesReadingAllRecords({
+      computeRolesBypassingChannelVisibility({
         flatRoles: [buildRole({ id: 'apiKey', canBeAssignedToUsers: false })],
         rolesPermissions: buildRolesPermissions({ apiKey: true }),
         objectMetadataId: OBJECT_METADATA_ID,
