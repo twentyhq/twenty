@@ -565,4 +565,27 @@ describe('useEmailComposerState', () => {
     expect(result.current.connectedAccountId).toBe('account-2');
     expect(result.current.fromHandle).toBeUndefined();
   });
+
+  it.each([
+    { defaultInReplyTo: '<message-1@mail>', isReply: true },
+    { defaultInReplyTo: undefined, isReply: false },
+  ])(
+    'is a reply only when it answers a message ($defaultInReplyTo)',
+    ({ defaultInReplyTo, isReply }) => {
+      const { result } = renderHook(
+        () =>
+          useEmailComposerState({
+            connectedAccountId: 'account-1',
+            defaultInReplyTo,
+          }),
+        {
+          wrapper: ({ children }: { children: ReactNode }) => (
+            <MockedProvider mocks={[]}>{children}</MockedProvider>
+          ),
+        },
+      );
+
+      expect(result.current.isReply).toBe(isReply);
+    },
+  );
 });

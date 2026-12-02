@@ -39,7 +39,6 @@ type EmailThreadComposerProps = {
   replyContext: ReplyContextReady;
   isInSidePanel: boolean;
   isComposerOpen: boolean;
-  autoFocusBody: boolean;
   onComposerOpen: (replyMode: EmailReplyMode) => void;
   onComposerClose: () => void;
   replyMode: EmailReplyMode;
@@ -52,7 +51,6 @@ export const EmailThreadComposer = ({
   replyContext,
   isInSidePanel,
   isComposerOpen,
-  autoFocusBody,
   onComposerOpen,
   onComposerClose,
   replyMode,
@@ -212,7 +210,6 @@ export const EmailThreadComposer = ({
             composerState={composerState}
             appSender={appReplyTarget}
             onAttachFiles={isInSidePanel ? undefined : openAttachmentPicker}
-            autoFocusBody={autoFocusBody}
           />
         </StyledComposerContainer>
       )}
