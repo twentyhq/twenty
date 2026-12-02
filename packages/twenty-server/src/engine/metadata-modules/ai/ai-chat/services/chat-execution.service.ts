@@ -30,6 +30,7 @@ import {
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
 import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { AGENT_CHAT_KEEPALIVE_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-keepalive-interval-ms.constant';
+import { AI_CHAT_RECORD_TOOL_STYLE } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-record-tool-style.constant';
 import { AI_CHAT_EXCLUDED_TOOL_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-excluded-tool-names.const';
 import { AI_CHAT_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-stream-function-id.constant';
 import { AI_CHAT_TOOL_NAMES_TO_PRELOAD } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-tool-names-to-preload.const';
@@ -227,7 +228,7 @@ export class ChatExecutionService {
             sanitizeMessagePartsForModel({
               messages: preparedMessages,
               directlyCallableToolNames: new Set(Object.keys(toolset.tools)),
-              perObjectRecordToolNames: toolset.perObjectRecordToolNames,
+              replacedRecordToolNames: toolset.replacedRecordToolNames,
             }),
           ),
         );
@@ -273,6 +274,7 @@ export class ChatExecutionService {
             toolCatalog: toolset.toolCatalog,
             ...skillContext,
             preloadedTools: toolset.directToolNames,
+            recordToolStyle: AI_CHAT_RECORD_TOOL_STYLE,
             uploadedFilesContext: executionProfile.hasFileTools
               ? {
                   uploadedFiles: collectUploadedFileReferences(messages),
@@ -400,6 +402,7 @@ export class ChatExecutionService {
         registryAccess: {
           type: 'assistant',
           toolContext,
+          recordToolStyle: AI_CHAT_RECORD_TOOL_STYLE,
           excludedToolNames: canAttachConversationToRecords
             ? AI_CHAT_EXCLUDED_TOOL_NAMES
             : new Set([

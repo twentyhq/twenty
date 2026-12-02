@@ -12,6 +12,8 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
+import { type RecordToolStyle } from 'src/engine/core-modules/tool-provider/types/record-tool-style.type';
+import { buildRecordToolSurface } from 'src/engine/core-modules/tool-provider/utils/build-record-tool-surface.util';
 import {
   createExecuteToolTool,
   createLearnToolsTool,
@@ -22,10 +24,7 @@ import {
 } from 'src/engine/core-modules/tool-provider/tools';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
-import {
-  createGenericRecordTools,
-  parseGenericRecordToolCall,
-} from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
+import { parseGenericRecordToolCall } from 'src/engine/core-modules/tool-provider/utils/parse-generic-record-tool-call.util';
 import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
 import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
 import { resolveProposedToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/resolve-proposed-tool-call.util';
@@ -46,6 +45,7 @@ export type AgentRegistryAccess =
       toolContext: ToolContext;
       excludedToolNames: ReadonlySet<string>;
       preloadedToolNames: string[];
+      recordToolStyle: RecordToolStyle;
     }
   // calls stay within the catalog shown when the turn started, so a tool added since is out of reach
   | {
@@ -53,6 +53,7 @@ export type AgentRegistryAccess =
       toolContext: ToolContext;
       categories: readonly ToolCategory[];
       excludedToolNames: readonly string[];
+      recordToolStyle: RecordToolStyle;
     }
   | {
       type: 'granted';
@@ -80,7 +81,7 @@ export type AgentToolset = {
   directToolNames: string[];
   offeredPausingToolNames: string[];
   // per-object record tools the generic record tools replace, empty where they are not offered
-  perObjectRecordToolNames: ReadonlySet<string>;
+  replacedRecordToolNames: ReadonlySet<string>;
 };
 
 type RegistryToolset = {
@@ -88,7 +89,7 @@ type RegistryToolset = {
   metaTools: ToolSet;
   toolCatalog: ToolIndexEntry[];
   isToolAllowed: (toolName: string) => boolean;
-  perObjectRecordToolNames: ReadonlySet<string>;
+  replacedRecordToolNames: ReadonlySet<string>;
 };
 
 const NO_TOOL_NAMES: ReadonlySet<string> = new Set();
@@ -116,7 +117,7 @@ export class AgentToolsetService {
       metaTools,
       toolCatalog,
       isToolAllowed,
-      perObjectRecordToolNames,
+      replacedRecordToolNames,
     } = await this.buildRegistryToolset(registryAccess);
 
     const resolveProposal = async (
@@ -186,7 +187,7 @@ export class AgentToolsetService {
       toolCatalog,
       directToolNames: Object.keys(sentTools),
       offeredPausingToolNames: Object.keys(pausingTools),
-      perObjectRecordToolNames,
+      replacedRecordToolNames,
     };
   }
 
@@ -199,7 +200,7 @@ export class AgentToolsetService {
         metaTools: {},
         toolCatalog: [],
         isToolAllowed: () => false,
-        perObjectRecordToolNames: NO_TOOL_NAMES,
+        replacedRecordToolNames: NO_TOOL_NAMES,
       };
     }
 
@@ -222,24 +223,22 @@ export class AgentToolsetService {
         );
         const isToolAllowed = (toolName: string) =>
           !excludedToolNames.has(toolName);
-        const perObjectRecordToolNames = new Set(
-          toolCatalog
-            .filter((entry) => entry.category === ToolCategory.DATABASE_CRUD)
-            .map((entry) => entry.name),
-        );
         const chatOutputOptions = {
           shouldAddChatReferences: true,
           compactOutput: true,
           spillLargeOutput: true,
         };
+        const { recordTools, replacedToolNames } = buildRecordToolSurface({
+          style: registryAccess.recordToolStyle,
+          toolCatalog,
+          toolRegistry: this.toolRegistry,
+          context: toolContext,
+          outputOptions: chatOutputOptions,
+        });
 
         return {
           directTools: {
-            ...createGenericRecordTools({
-              toolRegistry: this.toolRegistry,
-              context: toolContext,
-              outputOptions: chatOutputOptions,
-            }),
+            ...recordTools,
             ...(await this.toolRegistry.getToolsByName(
               preloadedToolNames.filter(isToolAllowed),
               toolContext,
@@ -247,12 +246,10 @@ export class AgentToolsetService {
             )),
           },
           metaTools: {
-            // records are reached through the generic record tools, which are always loaded
             ...this.buildMetaTools({
               toolContext,
               isToolAllowed: (toolName) =>
-                isToolAllowed(toolName) &&
-                !perObjectRecordToolNames.has(toolName),
+                isToolAllowed(toolName) && !replacedToolNames.has(toolName),
               shouldAddChatReferences: true,
             }),
             [LOAD_SKILL_TOOL_NAME]: createLoadSkillTool(
@@ -269,7 +266,7 @@ export class AgentToolsetService {
           },
           toolCatalog,
           isToolAllowed,
-          perObjectRecordToolNames,
+          replacedRecordToolNames: replacedToolNames,
         };
       }
       case 'catalog': {
@@ -289,17 +286,24 @@ export class AgentToolsetService {
         );
         const isToolAllowed = (toolName: string) =>
           catalogToolNames.has(toolName);
+        const { recordTools, replacedToolNames } = buildRecordToolSurface({
+          style: registryAccess.recordToolStyle,
+          toolCatalog,
+          toolRegistry: this.toolRegistry,
+          context: toolContext,
+        });
 
         return {
-          directTools: {},
+          directTools: recordTools,
           metaTools: this.buildMetaTools({
             toolContext,
-            isToolAllowed,
+            isToolAllowed: (toolName) =>
+              isToolAllowed(toolName) && !replacedToolNames.has(toolName),
             shouldAddChatReferences: false,
           }),
           toolCatalog,
           isToolAllowed,
-          perObjectRecordToolNames: NO_TOOL_NAMES,
+          replacedRecordToolNames: replacedToolNames,
         };
       }
       case 'granted': {
@@ -322,7 +326,7 @@ export class AgentToolsetService {
           metaTools: {},
           toolCatalog: [],
           isToolAllowed,
-          perObjectRecordToolNames: NO_TOOL_NAMES,
+          replacedRecordToolNames: NO_TOOL_NAMES,
         };
       }
     }

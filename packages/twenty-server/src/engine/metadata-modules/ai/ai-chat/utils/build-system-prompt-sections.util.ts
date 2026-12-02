@@ -31,6 +31,7 @@ export const buildSystemPromptSections = ({
   skillCatalog,
   referencedSkills = [],
   preloadedTools,
+  recordToolStyle,
   uploadedFilesContext,
   workspaceInstructions,
   workspaceSchema = [],
@@ -59,7 +60,7 @@ export const buildSystemPromptSections = ({
     },
     !isWorkspaceSetupThread && {
       title: 'Base Instructions',
-      content: CHAT_SYSTEM_PROMPTS.BASE,
+      content: CHAT_SYSTEM_PROMPTS.BASE(recordToolStyle),
     },
     !isWorkspaceSetupThread && {
       title: 'Browsing Context',
@@ -84,11 +85,12 @@ export const buildSystemPromptSections = ({
     },
     {
       title: 'Tool Catalog',
-      // records go through the always-loaded generic record tools, not per-object tools
       content: buildToolCatalogSection(
-        toolCatalog.filter(
-          (tool) => tool.category !== ToolCategory.DATABASE_CRUD,
-        ),
+        recordToolStyle === 'generic'
+          ? toolCatalog.filter(
+              (tool) => tool.category !== ToolCategory.DATABASE_CRUD,
+            )
+          : toolCatalog,
         preloadedTools,
       ),
     },

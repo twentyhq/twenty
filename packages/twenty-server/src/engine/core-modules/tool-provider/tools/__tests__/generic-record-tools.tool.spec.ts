@@ -1,10 +1,8 @@
 import { asSchema } from 'ai';
 import { ToolCategory } from 'twenty-shared/ai';
 
-import {
-  createGenericRecordTools,
-  GENERIC_RECORD_TOOL_NAMES,
-} from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
+import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-names.constant';
+import { createGenericRecordTools } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 

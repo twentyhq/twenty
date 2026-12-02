@@ -40,7 +40,6 @@ const getCategoryLabel = (category: ToolCategory): string => {
   }
 };
 
-// Deprecated with the per-object record tools (twentyhq/core-team-issues#3229)
 const buildDatabaseCrudCatalogSection = (
   tools: ToolIndexEntry[],
   preloadedSet: Set<string>,

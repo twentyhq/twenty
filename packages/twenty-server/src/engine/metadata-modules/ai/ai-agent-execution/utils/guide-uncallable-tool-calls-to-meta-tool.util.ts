@@ -10,21 +10,21 @@ import {
   EXECUTE_TOOL_TOOL_NAME,
   LEARN_TOOLS_TOOL_NAME,
 } from 'src/engine/core-modules/tool-provider/tools';
-import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
+import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-names.constant';
 
 type ToolCallGuidanceContext = {
   directlyCallableToolNames: ReadonlySet<string>;
   // per-object names are matched exactly: metadata tools share their prefixes (create_many_object_metadata)
-  perObjectRecordToolNames: ReadonlySet<string>;
+  replacedRecordToolNames: ReadonlySet<string>;
 };
 
 const buildMetaToolGuidance = ({
   toolName,
   directlyCallableToolNames,
-  perObjectRecordToolNames,
+  replacedRecordToolNames,
 }: ToolCallGuidanceContext & { toolName: string }): string => {
   if (
-    perObjectRecordToolNames.has(toolName) &&
+    replacedRecordToolNames.has(toolName) &&
     GENERIC_RECORD_TOOL_NAMES.every((name) =>
       directlyCallableToolNames.has(name),
     )
@@ -47,7 +47,7 @@ export const guideUncallableToolCallsToMetaTool = <
 >({
   parts,
   directlyCallableToolNames,
-  perObjectRecordToolNames,
+  replacedRecordToolNames,
 }: ToolCallGuidanceContext & { parts: TPart[] }): TPart[] =>
   parts.map((part) => {
     if (!isToolUIPart(part) || part.state !== 'output-error') {
@@ -62,6 +62,6 @@ export const guideUncallableToolCallsToMetaTool = <
 
     return {
       ...part,
-      errorText: `${part.errorText ?? ''}${buildMetaToolGuidance({ toolName, directlyCallableToolNames, perObjectRecordToolNames })}`,
+      errorText: `${part.errorText ?? ''}${buildMetaToolGuidance({ toolName, directlyCallableToolNames, replacedRecordToolNames })}`,
     };
   });

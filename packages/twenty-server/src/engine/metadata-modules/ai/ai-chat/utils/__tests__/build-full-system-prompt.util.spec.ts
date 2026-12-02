@@ -48,6 +48,7 @@ const buildPrompt = (
     toolCatalog: [],
     skillCatalog: [],
     preloadedTools: [],
+    recordToolStyle: 'generic',
     userWorkspaceId: USER_WORKSPACE_ID,
     workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
     userContext: USER_CONTEXT,
@@ -85,6 +86,7 @@ describe('buildFullSystemPrompt', () => {
       toolCatalog: [previewTool],
       skillCatalog: [],
       preloadedTools: [],
+      recordToolStyle: 'generic',
       userWorkspaceId: USER_WORKSPACE_ID,
       workspaceId: EVEN_WORKSPACE_ID,
     });
@@ -103,6 +105,7 @@ describe('buildFullSystemPrompt', () => {
       referencedSkills: [REFERENCED_SKILL],
       assistantDisplayName,
       preloadedTools: [],
+      recordToolStyle: 'generic',
       userWorkspaceId: USER_WORKSPACE_ID,
       workspaceId: EVEN_WORKSPACE_ID,
     });
@@ -174,6 +177,7 @@ describe('buildFullSystemPrompt', () => {
         toolCatalog: [],
         skillCatalog: [],
         preloadedTools: [],
+        recordToolStyle: 'generic',
         userWorkspaceId: USER_WORKSPACE_ID,
         workspaceId: EVEN_WORKSPACE_ID,
         canAttachConversationToRecords,
@@ -195,6 +199,7 @@ describe('buildFullSystemPrompt', () => {
         skillCatalog: [],
         referencedSkills: [REFERENCED_SKILL],
         preloadedTools: [],
+        recordToolStyle: 'generic',
         userWorkspaceId: `${firstName}-user-workspace-id`,
         workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
         userContext: { ...USER_CONTEXT, firstName },
@@ -223,6 +228,7 @@ describe('buildFullSystemPrompt', () => {
         toolCatalog: [],
         skillCatalog: [],
         preloadedTools: [],
+        recordToolStyle: 'generic',
         userWorkspaceId: USER_WORKSPACE_ID,
         workspaceId: EVEN_WORKSPACE_ID,
         workspaceSchema: [
@@ -238,6 +244,42 @@ describe('buildFullSystemPrompt', () => {
     expect(sharedSystemPrompt).toContain('## Workspace Schema');
     expect(sharedSystemPrompt).toContain('- company (Companies)');
     expect(conversationSystemPrompt).not.toContain('## Workspace Schema');
+  });
+
+  it('should match the record tool guidance and catalog to the record tool style', () => {
+    const findManyPeopleTool: ToolIndexEntry = {
+      name: 'find_many_people',
+      label: 'Find people',
+      description: 'Find people',
+      category: ToolCategory.DATABASE_CRUD,
+      objectName: 'person',
+      operation: 'find_many',
+      executionRef: {
+        kind: 'database_crud',
+        objectNameSingular: 'person',
+        operation: 'find_many',
+      },
+    };
+    const buildForStyle = (recordToolStyle: 'generic' | 'perObject') =>
+      buildPromptText({
+        toolCatalog: [findManyPeopleTool],
+        skillCatalog: [],
+        preloadedTools: [],
+        recordToolStyle,
+        userWorkspaceId: USER_WORKSPACE_ID,
+        workspaceId: EVEN_WORKSPACE_ID,
+      });
+
+    const genericPrompt = buildForStyle('generic');
+    const perObjectPrompt = buildForStyle('perObject');
+
+    expect(genericPrompt).toContain('Record tools are always loaded');
+    expect(genericPrompt).not.toContain('`find_many_{object}`');
+    expect(perObjectPrompt).toContain(
+      'you still MUST call `learn_tools` first to learn the tool schema',
+    );
+    expect(perObjectPrompt).not.toContain('Record tools are always loaded');
+    expect(perObjectPrompt).toContain('`find_many_{object}`');
   });
 
   it('should end by scoping actions to the current participant', () => {
