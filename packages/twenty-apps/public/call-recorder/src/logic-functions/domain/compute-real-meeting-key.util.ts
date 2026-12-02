@@ -18,10 +18,10 @@ export const computeRealMeetingKey = ({
   iCalUid,
   startsAt,
 }: ComputeRealMeetingKeyInput): string => {
-  const normalizedConferenceLink = normalizeConferenceLinkUrl(
+  const normalizedConferenceLink = normalizeConferenceLinkUrl({
     conferenceLinkUrl,
     description,
-  );
+  });
 
   if (!isUndefined(normalizedConferenceLink)) {
     return `link:${normalizedConferenceLink}:${startsAt ?? ''}`;

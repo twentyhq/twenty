@@ -3,10 +3,13 @@ import { isDefined } from 'twenty-sdk/utils';
 import { MEETING_PLATFORMS } from 'src/logic-functions/meeting-platforms/meeting-platforms';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
-export const normalizeConferenceLinkUrl = (
-  conferenceLinkUrl: unknown,
-  description?: string,
-): string | undefined => {
+export const normalizeConferenceLinkUrl = ({
+  conferenceLinkUrl,
+  description,
+}: {
+  conferenceLinkUrl: unknown;
+  description?: string;
+}): string | undefined => {
   if (!isNonEmptyString(conferenceLinkUrl)) {
     return undefined;
   }
@@ -31,10 +34,10 @@ export const normalizeConferenceLinkUrl = (
   }
 
   for (const { identifyMeeting } of MEETING_PLATFORMS) {
-    const meetingIdentity = identifyMeeting?.(
-      { hostAndPath, query },
+    const meetingIdentity = identifyMeeting?.({
+      conferenceLink: { hostAndPath, query },
       description,
-    );
+    });
 
     if (isDefined(meetingIdentity)) {
       return meetingIdentity;
