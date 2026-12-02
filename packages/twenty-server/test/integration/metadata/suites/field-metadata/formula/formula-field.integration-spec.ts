@@ -8,6 +8,7 @@ import { createRelationBetweenObjects } from 'test/integration/metadata/suites/o
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 const SUPPLIER_NAME_SINGULAR = 'formulaSupplier';
 const GADGET_NAME_SINGULAR = 'formulaGadget';
@@ -37,7 +38,7 @@ const createFormulaField = ({
       type,
       objectMetadataId,
       isLabelSyncedWithName: false,
-      formula: { expression, ...(evaluation ? { evaluation } : {}) },
+      formula: { expression, ...(isDefined(evaluation) ? { evaluation } : {}) },
       ...(isUnique ? { isUnique } : {}),
     },
     gqlFields: 'id formula',

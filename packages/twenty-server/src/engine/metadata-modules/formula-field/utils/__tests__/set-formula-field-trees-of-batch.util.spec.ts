@@ -1,4 +1,7 @@
-import { FieldMetadataType } from 'twenty-shared/types';
+import {
+  type FieldMetadataFormula,
+  FieldMetadataType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
@@ -36,7 +39,9 @@ const DOUBLED_COUNT_TREE = setFormulaFieldTrees({
   universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
 }).formula?.tree;
 
-const setBatchFormulaTrees = (gadgetCountFormula: Record<string, unknown>) => {
+const setBatchFormulaTrees = (
+  gadgetCountFormula: Pick<FieldMetadataFormula, 'expression' | 'evaluation'>,
+) => {
   const [doubledCount] = setFormulaFieldTreesOfBatch({
     existingUniversalFlatFieldMetadataMaps:
       FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
