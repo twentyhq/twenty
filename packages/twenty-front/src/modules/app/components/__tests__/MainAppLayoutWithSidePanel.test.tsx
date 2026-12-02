@@ -83,7 +83,10 @@ const MainSurfaceRoutes = () =>
   useRoutes([
     {
       element: <MainAppLayoutWithSidePanel />,
-      children: getWorkspaceRouteObjectsForSurface(routeObjects, 'main'),
+      children: getWorkspaceRouteObjectsForSurface({
+        routeObjects,
+        surface: 'main',
+      }),
     },
   ]);
 

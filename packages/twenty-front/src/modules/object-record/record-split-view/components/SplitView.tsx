@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useContext } from 'react';
+import { type ReactNode, useContext, useMemo } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
@@ -55,7 +55,10 @@ export const SplitView = ({ children }: SplitViewProps) => {
   const isMobile = useIsMobile();
   const appNavigator = useContext(AppNavigatorContext);
 
-  const paneLocations = getSplitViewPaneLocations(location);
+  const paneLocations = useMemo(
+    () => getSplitViewPaneLocations(location),
+    [location],
+  );
   const firstPaneObjectName = isDefined(paneLocations)
     ? getSplitViewPaneObjectName(paneLocations.firstPaneLocation.pathname)
     : null;
@@ -69,10 +72,13 @@ export const SplitView = ({ children }: SplitViewProps) => {
     firstPaneObjectMetadataItem?.id ?? '',
   );
 
-  const getPaneContextValue = (
-    pane: SplitViewPane,
-    splitViewPaneLocations: SplitViewPaneLocations,
-  ): SplitViewPaneContextValue => {
+  const getPaneContextValue = ({
+    pane,
+    splitViewPaneLocations,
+  }: {
+    pane: SplitViewPane;
+    splitViewPaneLocations: SplitViewPaneLocations;
+  }): SplitViewPaneContextValue => {
     const otherPane = getOtherPane(pane);
     const isOtherPaneHidden = hiddenPane === otherPane;
 
@@ -128,7 +134,10 @@ export const SplitView = ({ children }: SplitViewProps) => {
           <SplitViewPaneContext.Provider
             value={
               isDefined(paneLocations)
-                ? getPaneContextValue('first', paneLocations)
+                ? getPaneContextValue({
+                    pane: 'first',
+                    splitViewPaneLocations: paneLocations,
+                  })
                 : null
             }
           >
@@ -139,10 +148,10 @@ export const SplitView = ({ children }: SplitViewProps) => {
       {isDefined(paneLocations) && (
         <StyledPane data-is-hidden={!isMobile && hiddenPane === 'second'}>
           <SplitViewSecondPane
-            splitViewPaneContextValue={getPaneContextValue(
-              'second',
-              paneLocations,
-            )}
+            splitViewPaneContextValue={getPaneContextValue({
+              pane: 'second',
+              splitViewPaneLocations: paneLocations,
+            })}
           />
         </StyledPane>
       )}

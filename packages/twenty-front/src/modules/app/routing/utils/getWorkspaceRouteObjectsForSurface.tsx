@@ -43,13 +43,17 @@ const getWorkspaceRouteObjects = (
     ];
   });
 
-// One context store provider per surface: the main one sits above its routes, while the side panel
-// remounts per location, so its provider lives inside the routed tree.
-export const getWorkspaceRouteObjectsForSurface = (
-  routeObjects: WorkspaceRouteObject[],
-  surface: WorkspaceSurfaceType,
+// The main router provides the route context store above its routes, while trees rendered from their
+// own location (the side panel, the split view's second pane) need it inside the routed tree.
+export const getWorkspaceRouteObjectsForSurface = ({
+  routeObjects,
+  surface,
   shouldProvideRouteContextStore = surface === 'side-panel',
-) =>
+}: {
+  routeObjects: WorkspaceRouteObject[];
+  surface: WorkspaceSurfaceType;
+  shouldProvideRouteContextStore?: boolean;
+}) =>
   getWorkspaceRouteObjects(
     routeObjects,
     surface,

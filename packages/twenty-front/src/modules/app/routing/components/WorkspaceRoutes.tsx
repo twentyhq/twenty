@@ -20,11 +20,11 @@ export const WorkspaceRoutes = ({
 
   const surfaceRouteObjects = useMemo(
     () =>
-      getWorkspaceRouteObjectsForSurface(
+      getWorkspaceRouteObjectsForSurface({
         routeObjects,
-        workspaceSurface.type,
+        surface: workspaceSurface.type,
         shouldProvideRouteContextStore,
-      ),
+      }),
     [routeObjects, workspaceSurface.type, shouldProvideRouteContextStore],
   );
 

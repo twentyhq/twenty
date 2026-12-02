@@ -124,10 +124,10 @@ const createWorkspaceAppRouter = ({
                   children: [
                     {
                       element: <MainAppLayoutWithSidePanel />,
-                      children: getWorkspaceRouteObjectsForSurface(
-                        workspaceRouteObjects,
-                        'main',
-                      ),
+                      children: getWorkspaceRouteObjectsForSurface({
+                        routeObjects: workspaceRouteObjects,
+                        surface: 'main',
+                      }),
                     },
                   ],
                 },
