@@ -20,6 +20,7 @@ export const crossEntityTransversalValidation = ({
   orchestratorActionsReport,
   fromFlatFieldMetadataMaps,
   fromFlatFieldMetadataOptionMaps,
+  workspaceFlatIndexMaps,
   buildOptions,
 }: {
   optimisticUniversalFlatMaps: AllUniversalFlatEntityMaps;
@@ -35,6 +36,7 @@ export const crossEntityTransversalValidation = ({
   fromFlatFieldMetadataOptionMaps:
     | MetadataUniversalFlatEntityMaps<'fieldMetadataOption'>
     | undefined;
+  workspaceFlatIndexMaps?: MetadataUniversalFlatEntityMaps<'index'>;
 }): OrchestratorFailureReport => {
   const crossEntityFailureReport = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
 
@@ -74,6 +76,7 @@ export const crossEntityTransversalValidation = ({
   const { fieldMetadata: fieldMetadataComputedOnReadIndex } =
     validateFieldMetadataComputedOnReadNotIndexedCrossEntity({
       fromFlatFieldMetadataMaps,
+      workspaceFlatIndexMaps,
       optimisticUniversalFlatMaps,
       orchestratorActionsReport,
     });

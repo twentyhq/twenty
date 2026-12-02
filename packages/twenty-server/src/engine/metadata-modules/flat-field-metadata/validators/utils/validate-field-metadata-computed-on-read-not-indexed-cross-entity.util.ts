@@ -13,21 +13,28 @@ import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/wo
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 
-// Reads go through the on-read expression, so the column and its index would go stale and unused.
-// Checked on the final state so a migration can delete the index and switch the formula together.
+// Final state, so one migration can drop the index too; workspace-wide, as an app build only holds its own
 export const validateFieldMetadataComputedOnReadNotIndexedCrossEntity = ({
   fromFlatFieldMetadataMaps,
+  workspaceFlatIndexMaps,
   optimisticUniversalFlatMaps: { flatFieldMetadataMaps, flatIndexMaps },
   orchestratorActionsReport,
 }: {
   fromFlatFieldMetadataMaps:
     | MetadataUniversalFlatEntityMaps<'fieldMetadata'>
     | undefined;
+  workspaceFlatIndexMaps?: Pick<
+    MetadataUniversalFlatEntityMaps<'index'>,
+    'byUniversalIdentifier'
+  >;
   optimisticUniversalFlatMaps: Pick<
     AllUniversalFlatEntityMaps,
     'flatFieldMetadataMaps' | 'flatIndexMaps'
   >;
-  orchestratorActionsReport: Pick<OrchestratorActionsReport, 'fieldMetadata'>;
+  orchestratorActionsReport: Pick<
+    OrchestratorActionsReport,
+    'fieldMetadata' | 'index'
+  >;
 }): Pick<OrchestratorFailureReport, 'fieldMetadata'> => {
   const validationErrors: Pick<OrchestratorFailureReport, 'fieldMetadata'> = {
     fieldMetadata: [],
@@ -55,9 +62,20 @@ export const validateFieldMetadataComputedOnReadNotIndexedCrossEntity = ({
     return validationErrors;
   }
 
-  const flatIndexes = Object.values(flatIndexMaps.byUniversalIdentifier).filter(
-    isDefined,
+  const deletedIndexUniversalIdentifiers = new Set(
+    orchestratorActionsReport.index.delete.map(
+      ({ universalIdentifier }) => universalIdentifier,
+    ),
   );
+  const flatIndexes = Object.values({
+    ...workspaceFlatIndexMaps?.byUniversalIdentifier,
+    ...flatIndexMaps.byUniversalIdentifier,
+  })
+    .filter(isDefined)
+    .filter(
+      ({ universalIdentifier }) =>
+        !deletedIndexUniversalIdentifiers.has(universalIdentifier),
+    );
 
   for (const flatFieldMetadata of fieldsSwitchedToComputedOnRead) {
     const indexNames = flatIndexes

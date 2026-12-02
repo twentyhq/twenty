@@ -50,18 +50,27 @@ describe('Indexes on formula fields', () => {
     return id;
   };
 
-  const updateFormula = (
-    fieldMetadataId: string,
-    formula: { expression: string; evaluation: FieldMetadataFormulaEvaluation },
-    expectToFail: boolean,
-  ) =>
+  const updateFormula = ({
+    fieldMetadataId,
+    formula,
+    expectToFail,
+  }: {
+    fieldMetadataId: string;
+    formula: { expression: string; evaluation: FieldMetadataFormulaEvaluation };
+    expectToFail: boolean;
+  }) =>
     updateOneFieldMetadata({
       expectToFail,
       input: { idToUpdate: fieldMetadataId, updatePayload: { formula } },
       gqlFields: 'id',
     });
 
-  const createIndex = async (fieldMetadataId: string) => {
+  const createIndex = async (
+    fieldMetadataId: string,
+  ): Promise<{
+    index?: { id: string; name: string };
+    errors?: unknown[];
+  }> => {
     await waitForDeferredWorkspaceOperationsOrThrow();
 
     const response = await makeMetadataApiRequest({
@@ -83,10 +92,10 @@ describe('Indexes on formula fields', () => {
       },
     });
 
+    await waitForDeferredWorkspaceOperationsOrThrow();
+
     return {
-      index: response.body.data?.createOneIndex as
-        | { id: string; name: string }
-        | undefined,
+      index: response.body.data?.createOneIndex,
       errors: response.body.errors,
     };
   };
@@ -220,14 +229,14 @@ describe('Indexes on formula fields', () => {
         'Pricey',
       ]);
 
-      await updateFormula(
+      await updateFormula({
         fieldMetadataId,
-        {
+        formula: {
           expression: 'price * 10',
           evaluation: evaluation === 'STORED' ? 'WRITE_TIME' : 'STORED',
         },
-        false,
-      );
+        expectToFail: false,
+      });
       await waitForAllJobsToFinish();
 
       expect(await findPhysicalIndexDefinition(index!.name)).toContain(
@@ -264,21 +273,21 @@ describe('Indexes on formula fields', () => {
     });
     const { index } = await createIndex(fieldMetadataId);
 
-    const { errors } = await updateFormula(
+    const { errors } = await updateFormula({
       fieldMetadataId,
-      { expression: 'price * 3', evaluation: 'QUERY_TIME' },
-      true,
-    );
+      formula: { expression: 'price * 3', evaluation: 'QUERY_TIME' },
+      expectToFail: true,
+    });
 
     expect(JSON.stringify(errors)).toContain(
       'Delete the indexes on this formula',
     );
 
     await deleteIndex(index!.id);
-    await updateFormula(
+    await updateFormula({
       fieldMetadataId,
-      { expression: 'price * 3', evaluation: 'QUERY_TIME' },
-      false,
-    );
+      formula: { expression: 'price * 3', evaluation: 'QUERY_TIME' },
+      expectToFail: false,
+    });
   });
 });

@@ -32,6 +32,13 @@ export const buildIndexableSelectOptions = ({
     const compositeType = compositeTypeDefinitions.get(
       field.type as FieldMetadataType,
     );
+    const isComputedOnReadFormula = isQueryTimeFormulaFieldMetadata(field);
+    const availability = {
+      disabled: isComputedOnReadFormula,
+      description: isComputedOnReadFormula
+        ? computedOnReadFormulaDescription
+        : undefined,
+    };
 
     if (isDefined(compositeType)) {
       // Composite parent — emit one option per sub-property. The parent
@@ -41,20 +48,16 @@ export const buildIndexableSelectOptions = ({
         Icon: getIcon(field.icon),
         label: `${field.label} > ${getCompositeSubFieldLabel(field.type as CompositeFieldType, property.name as CompositeFieldSubFieldName)}`,
         value: encodeIndexableOptionValue(field.id, property.name),
+        ...availability,
       }));
     }
-
-    const isComputedOnReadFormula = isQueryTimeFormulaFieldMetadata(field);
 
     return [
       {
         Icon: getIcon(field.icon),
         label: field.label,
         value: encodeIndexableOptionValue(field.id, null),
-        disabled: isComputedOnReadFormula,
-        description: isComputedOnReadFormula
-          ? computedOnReadFormulaDescription
-          : undefined,
+        ...availability,
       },
     ];
   });
