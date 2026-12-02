@@ -3,6 +3,7 @@ import {
   type ViewFieldRelationScope,
 } from 'twenty-shared/types';
 import {
+  getViewLayoutFromViewType,
   isCurrentRecordViewFilter,
   isDefined,
   isNonEmptyArray,
@@ -23,11 +24,23 @@ import {
 } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
 import { type WidgetViewSnapshot } from 'src/engine/metadata-modules/page-layout/tools/types/widget-view-snapshot.type';
 import { canPageLayoutWidgetHaveEmbeddedView } from 'src/engine/metadata-modules/page-layout/tools/utils/can-page-layout-widget-have-embedded-view.util';
-import { getFieldNameById } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-name-by-id.util';
 import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
-import { getRecordTableWidgetLayoutFromViewType } from 'src/engine/metadata-modules/page-layout/tools/utils/get-record-table-widget-layout-from-view-type.util';
 import { getWidgetViewUnavailableReason } from 'src/engine/metadata-modules/page-layout/tools/utils/get-widget-view-unavailable-reason.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+
+const findFieldName = ({
+  fieldMetadataId,
+  flatFieldMetadataMaps,
+}: {
+  fieldMetadataId: string | null | undefined;
+  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+}): string | null =>
+  isDefined(fieldMetadataId)
+    ? (findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: fieldMetadataId,
+        flatEntityMaps: flatFieldMetadataMaps,
+      })?.name ?? null)
+    : null;
 
 const getIsUIEditable = ({
   flatWidget,
@@ -62,8 +75,7 @@ const getIsUIEditable = ({
 const buildWidgetOutput = (
   context: PageLayoutWidgetViewToolContext,
 ): PageLayoutWidgetToolWidgetOutput => {
-  const { flatWidget, pageLayout, widgetViewIdResolution, flatEntityMaps } =
-    context;
+  const { flatWidget, pageLayout, flatEntityMaps } = context;
   const { flatFieldMetadataMaps } = flatEntityMaps;
 
   const fieldConfiguration = isFlatPageLayoutWidgetConfigurationOfType(
@@ -84,14 +96,13 @@ const buildWidgetOutput = (
     pageObjectName: pageLayout.flatObjectMetadata?.nameSingular ?? null,
     layout: getPageLayoutWidgetLayout({
       flatWidget,
-      widgetViewIdResolution,
       flatViewMaps: flatEntityMaps.flatViewMaps,
     }),
-    fieldName: getFieldNameById({
+    fieldName: findFieldName({
       fieldMetadataId: fieldConfiguration?.fieldMetadataId,
       flatFieldMetadataMaps,
     }),
-    nestedRelationFieldName: getFieldNameById({
+    nestedRelationFieldName: findFieldName({
       fieldMetadataId: fieldConfiguration?.nestedRelationFieldMetadataId,
       flatFieldMetadataMaps,
     }),
@@ -168,7 +179,7 @@ const buildViewOutput = ({
 }): PageLayoutWidgetToolViewOutput => {
   const { flatView, flatObjectMetadata } = snapshot;
   const toFieldName = (fieldMetadataId: string | null | undefined) =>
-    getFieldNameById({ fieldMetadataId, flatFieldMetadataMaps });
+    findFieldName({ fieldMetadataId, flatFieldMetadataMaps });
 
   const anchorFilters = snapshot.viewFilters.filter(isCurrentRecordViewFilter);
   const userFilters = sortByPositionInViewFilterGroup(
@@ -179,7 +190,7 @@ const buildViewOutput = ({
 
   return {
     objectName: flatObjectMetadata.nameSingular,
-    layout: getRecordTableWidgetLayoutFromViewType(flatView.type) ?? 'TABLE',
+    layout: getViewLayoutFromViewType(flatView.type),
     mainGroupByFieldName: toFieldName(flatView.mainGroupByFieldMetadataId),
     shouldHideEmptyGroups: flatView.shouldHideEmptyGroups,
     calendarFieldName: toFieldName(flatView.calendarFieldMetadataId),

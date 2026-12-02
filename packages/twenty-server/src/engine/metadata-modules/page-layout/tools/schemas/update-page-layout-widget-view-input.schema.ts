@@ -1,8 +1,6 @@
 import { ViewCalendarLayout } from 'twenty-shared/types';
 import { z } from 'zod';
 
-import { RECORD_TABLE_WIDGET_LAYOUTS } from 'src/engine/metadata-modules/page-layout/tools/constants/record-table-widget-layouts.constant';
-
 const widgetViewFieldInputSchema = z.object({
   fieldName: z.string().trim().min(1).describe('Field name on view.objectName'),
   isVisible: z
@@ -34,7 +32,7 @@ export const updatePageLayoutWidgetViewInputSchema = z
         'Widget id from list_record_page_layouts (record pages) or get_dashboard (dashboards)',
       ),
     layout: z
-      .enum(RECORD_TABLE_WIDGET_LAYOUTS)
+      .enum(['TABLE', 'KANBAN', 'LIST', 'CALENDAR'])
       .optional()
       .describe('Edit Layout "Layout" of the embedded view'),
     mainGroupByFieldName: z

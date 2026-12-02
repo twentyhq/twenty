@@ -8,8 +8,6 @@ import {
 } from 'twenty-shared/types';
 
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
-import { type PageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-layout.type';
-import { type RecordTableWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/types/record-table-widget-layout.type';
 import { type ViewFilterValue } from 'src/engine/metadata-modules/view-filter/types/view-filter-value.type';
 
 export type PageLayoutWidgetToolWidgetOutput = Pick<
@@ -19,7 +17,7 @@ export type PageLayoutWidgetToolWidgetOutput = Pick<
   pageLayoutId: string;
   pageLayoutType: PageLayoutType;
   pageObjectName: string | null;
-  layout: PageLayoutWidgetLayout | null;
+  layout: string | null;
   fieldName: string | null;
   nestedRelationFieldName: string | null;
   isUIEditable: boolean | null;
@@ -53,7 +51,7 @@ export type PageLayoutWidgetToolColumnRelationScopeOutput = {
 
 export type PageLayoutWidgetToolViewOutput = {
   objectName: string;
-  layout: RecordTableWidgetLayout;
+  layout: string;
   mainGroupByFieldName: string | null;
   shouldHideEmptyGroups: boolean;
   calendarFieldName: string | null;

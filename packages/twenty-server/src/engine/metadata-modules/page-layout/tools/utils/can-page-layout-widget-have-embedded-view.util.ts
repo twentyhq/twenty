@@ -8,24 +8,29 @@ import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout
 
 export const canPageLayoutWidgetHaveEmbeddedView = ({
   flatWidget,
-  widgetViewIdResolution,
+  widgetViewState,
   flatEntityMaps,
 }: Pick<
   PageLayoutWidgetViewToolContext,
-  'flatWidget' | 'widgetViewIdResolution' | 'flatEntityMaps'
+  'flatWidget' | 'widgetViewState' | 'flatEntityMaps'
 >): boolean => {
-  if (widgetViewIdResolution.status === 'NOT_VIEW_WIDGET') {
-    return false;
+  if (
+    isDefined(widgetViewState) ||
+    isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.RECORD_TABLE,
+    )
+  ) {
+    return true;
   }
 
   if (
-    widgetViewIdResolution.status === 'VIEW_BACKED' ||
     !isFlatPageLayoutWidgetConfigurationOfType(
       flatWidget,
       WidgetConfigurationType.FIELD,
     )
   ) {
-    return true;
+    return false;
   }
 
   if (isDefined(flatWidget.configuration.nestedRelationFieldMetadataId)) {
