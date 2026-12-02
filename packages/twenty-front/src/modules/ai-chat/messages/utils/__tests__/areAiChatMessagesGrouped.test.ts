@@ -46,7 +46,7 @@ describe('areAiChatMessagesGrouped', () => {
   it.each([
     {
       description: 'groups replies from the same agent in a row',
-      agentId: null,
+      agentId: 'agent',
       expected: true,
     },
     {
@@ -57,7 +57,7 @@ describe('areAiChatMessagesGrouped', () => {
   ])('$description', ({ agentId, expected }) => {
     expect(
       areAiChatMessagesGrouped({
-        previousMessage: { role: 'assistant', metadata: { agentId: null } },
+        previousMessage: { role: 'assistant', metadata: { agentId: 'agent' } },
         message: { role: 'assistant', metadata: { agentId } },
       }),
     ).toBe(expected);

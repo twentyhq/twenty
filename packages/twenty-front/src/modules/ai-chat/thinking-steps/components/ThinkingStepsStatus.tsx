@@ -17,7 +17,7 @@ export const ThinkingStepsStatus = ({
   label,
 }: ThinkingStepsStatusProps) => (
   <>
-    <StyledSeparator>·</StyledSeparator>
+    <StyledSeparator aria-hidden>·</StyledSeparator>
     <ThinkingStepsSummaryIndicator labelKey={labelKey} label={label} />
   </>
 );

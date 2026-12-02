@@ -7,6 +7,10 @@ import { isPlainObject } from '@/utils/typeguard/isPlainObject';
 const isStructuredRequestAnswer = (message: AgentMessageRow): boolean =>
   message.role === 'user' &&
   message.parts.some((part) => {
+    if (part.type !== 'text') {
+      return false;
+    }
+
     const twentyMetadata = part.providerMetadata?.twenty;
 
     return (

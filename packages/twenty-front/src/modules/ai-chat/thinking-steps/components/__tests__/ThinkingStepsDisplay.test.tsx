@@ -425,6 +425,9 @@ describe('ThinkingStepsDisplay', () => {
     expect(
       screen.getByText('Conversations cannot be attached to task records'),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b/),
+    ).toBeNull();
   });
 
   it('should show the record of a tool step in its row', async () => {

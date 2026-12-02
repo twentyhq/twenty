@@ -21,7 +21,7 @@ export const AiChatMessageWaitingStatus = ({
   label,
 }: AiChatMessageWaitingStatusProps) => (
   <StyledWaitingStatus>
-    <StyledSeparator>·</StyledSeparator>
+    <StyledSeparator aria-hidden>·</StyledSeparator>
     <Text render={<span />} size="md" color="tertiary" truncate>
       {label}
     </Text>
