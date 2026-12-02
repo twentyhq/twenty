@@ -1,8 +1,9 @@
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { type InboxRecordRouteObjectNames } from '@/ai-chat/types/InboxRecordRouteObjectNames';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
 import { checkIfFeatureFlagIsEnabledOnWorkspace } from '@/workspace/utils/checkIfFeatureFlagIsEnabledOnWorkspace';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -24,17 +25,21 @@ export const inboxRecordRouteObjectNamesSelector =
           FeatureFlagKey.IS_INBOX_VIEWS_ENABLED,
           currentWorkspace,
         );
-      const aiChatThreadObjectMetadataItem = get(
-        aiChatThreadObjectMetadataItemSelector,
+      const inboxThreadObjectMetadataItem = get(
+        objectMetadataItemFamilySelector,
+        {
+          objectName: StandardObjectNameSingular.AgentChatThread,
+          objectNameType: 'singular',
+        },
       );
 
-      if (!isInboxViewsEnabled || !isDefined(aiChatThreadObjectMetadataItem)) {
+      if (!isInboxViewsEnabled || !isDefined(inboxThreadObjectMetadataItem)) {
         return null;
       }
 
       return {
-        nameSingular: aiChatThreadObjectMetadataItem.nameSingular,
-        namePlural: aiChatThreadObjectMetadataItem.namePlural,
+        nameSingular: inboxThreadObjectMetadataItem.nameSingular,
+        namePlural: inboxThreadObjectMetadataItem.namePlural,
       };
     },
   });
