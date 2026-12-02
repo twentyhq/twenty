@@ -10,7 +10,6 @@ import {
 } from 'src/engine/core-modules/record-crud/exceptions/record-crud.exception';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type CreateManyRecordsParams } from 'src/engine/core-modules/record-crud/types/create-many-records-params.type';
-import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
@@ -27,15 +26,11 @@ export class CreateManyRecordsService {
     const { objectName, objectRecords, authContext, shareWith } = params;
 
     try {
-      const {
-        queryRunnerContext,
-        selectedFields,
-        flatObjectMetadata,
-        flatFieldMetadataMaps,
-      } = await this.commonApiContextBuilder.build({
-        authContext,
-        objectName,
-      });
+      const { queryRunnerContext, selectedFields, flatObjectMetadata } =
+        await this.commonApiContextBuilder.build({
+          authContext,
+          objectName,
+        });
 
       if (
         !canObjectBeManagedByAutomation({
@@ -78,15 +73,6 @@ export class CreateManyRecordsService {
         result: params.slimResponse
           ? createdRecords.map((record) => ({ id: record.id }))
           : createdRecords,
-        recordReferences: createdRecords.map((record) => ({
-          objectNameSingular: objectName,
-          recordId: record.id,
-          displayName: getRecordDisplayName(
-            record,
-            flatObjectMetadata,
-            flatFieldMetadataMaps,
-          ),
-        })),
       };
     } catch (error) {
       if (error instanceof RecordCrudException) {

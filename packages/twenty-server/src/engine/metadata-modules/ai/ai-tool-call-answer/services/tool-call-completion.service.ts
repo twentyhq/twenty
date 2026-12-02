@@ -288,15 +288,10 @@ export class ToolCallCompletionService {
           threadId,
         });
 
-        return this.toolRegistryService.resolveAndExecute(
-          toolName,
-          args,
-          {
-            ...(await toolContext),
-            approvedToolName: toolName,
-          },
-          { shouldAddChatReferences: true },
-        );
+        return this.toolRegistryService.resolveAndExecute(toolName, args, {
+          ...(await toolContext),
+          approvedToolName: toolName,
+        });
       },
     };
   }
