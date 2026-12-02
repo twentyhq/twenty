@@ -11,13 +11,11 @@ export class AddPageLayoutFilterFastInstanceCommand implements FastInstanceComma
     await queryRunner.query('CREATE UNIQUE INDEX "IDX_1dd0ec139674dd86e19fea6336" ON "core"."pageLayoutFilter" ("workspaceId", "universalIdentifier") ');
     await queryRunner.query('CREATE INDEX "IDX_PAGE_LAYOUT_FILTER_FIELD_METADATA_ID" ON "core"."pageLayoutFilter" ("fieldMetadataId") ');
     await queryRunner.query('CREATE INDEX "IDX_PAGE_LAYOUT_FILTER_PAGE_LAYOUT_ID" ON "core"."pageLayoutFilter" ("pageLayoutId") ');
-    await queryRunner.query('CREATE INDEX "IDX_PAGE_LAYOUT_FILTER_WORKSPACE_ID_PAGE_LAYOUT_ID" ON "core"."pageLayoutFilter" ("workspaceId", "pageLayoutId") WHERE ("deletedAt" IS NULL)');
     await queryRunner.query('CREATE INDEX "IDX_PAGE_LAYOUT_FILTER_APPLICATION_ID" ON "core"."pageLayoutFilter" ("applicationId") ');
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query('DROP INDEX "core"."IDX_PAGE_LAYOUT_FILTER_APPLICATION_ID"');
-    await queryRunner.query('DROP INDEX "core"."IDX_PAGE_LAYOUT_FILTER_WORKSPACE_ID_PAGE_LAYOUT_ID"');
     await queryRunner.query('DROP INDEX "core"."IDX_PAGE_LAYOUT_FILTER_PAGE_LAYOUT_ID"');
     await queryRunner.query('DROP INDEX "core"."IDX_PAGE_LAYOUT_FILTER_FIELD_METADATA_ID"');
     await queryRunner.query('DROP INDEX "core"."IDX_1dd0ec139674dd86e19fea6336"');

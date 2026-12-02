@@ -35,11 +35,6 @@ export type PageLayoutFilterOverrides = {
   upgradeCommandName: ADD_PAGE_LAYOUT_FILTER_UPGRADE_COMMAND_NAME,
 })
 @Index('IDX_PAGE_LAYOUT_FILTER_APPLICATION_ID', ['applicationId'])
-@Index(
-  'IDX_PAGE_LAYOUT_FILTER_WORKSPACE_ID_PAGE_LAYOUT_ID',
-  ['workspaceId', 'pageLayoutId'],
-  { where: '"deletedAt" IS NULL' },
-)
 @Index('IDX_PAGE_LAYOUT_FILTER_PAGE_LAYOUT_ID', ['pageLayoutId'])
 @Index('IDX_PAGE_LAYOUT_FILTER_FIELD_METADATA_ID', ['fieldMetadataId'])
 export class PageLayoutFilterEntity
