@@ -32,6 +32,7 @@ import { AgentRunPendingWakeUpHandlerService } from 'src/engine/metadata-modules
 import { AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import { AgentRunSettlementService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-settlement.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
+import { AgentRunContinuationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-continuation.service';
 import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
 import { AgentFileLoaderService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-loader.service';
 import { AgentFilePartService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-part.service';
@@ -101,6 +102,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AiGenerateService,
     AgentRunSettlementService,
     AgentRunnerService,
+    AgentRunContinuationService,
     AgentFileLoaderService,
     AgentFilePartService,
     AgentFileRejectionService,
