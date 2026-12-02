@@ -1,6 +1,8 @@
+import { isUndefined } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { MEETING_PLATFORMS } from 'src/logic-functions/meeting-platforms/meeting-platforms';
+import { parseConferenceLinkUrl } from 'src/logic-functions/meeting-platforms/parse-conference-link-url.util';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
 export const normalizeConferenceLinkUrl = (
@@ -10,32 +12,19 @@ export const normalizeConferenceLinkUrl = (
     return undefined;
   }
 
-  const [withoutFragment] = conferenceLinkUrl
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, '')
-    .replace(/^www\./, '')
-    .split('#');
-  const queryStartIndex = withoutFragment.indexOf('?');
-  const hostAndPath = (
-    queryStartIndex === -1
-      ? withoutFragment
-      : withoutFragment.slice(0, queryStartIndex)
-  ).replace(/\/+$/, '');
-  const query =
-    queryStartIndex === -1 ? '' : withoutFragment.slice(queryStartIndex + 1);
+  const conferenceLink = parseConferenceLinkUrl(conferenceLinkUrl);
 
-  if (!isNonEmptyString(hostAndPath)) {
+  if (isUndefined(conferenceLink)) {
     return undefined;
   }
 
   for (const { identifyMeeting } of MEETING_PLATFORMS) {
-    const meetingIdentity = identifyMeeting?.({ hostAndPath, query });
+    const meetingIdentity = identifyMeeting?.(conferenceLink);
 
     if (isDefined(meetingIdentity)) {
       return meetingIdentity;
     }
   }
 
-  return hostAndPath;
+  return conferenceLink.hostAndPath;
 };
