@@ -16,6 +16,7 @@ export const getSidePanelHistoryChangeForNavigation = ({
   const previousPages =
     parseSplitViewPagesFromWorkspacePathname(previousPathname);
   const pages = parseSplitViewPagesFromWorkspacePathname(pathname);
+  const visiblePages = isDefined(pages) ? Object.values(pages) : [];
   const currentPage = stack.at(-1);
   const isEditorTargetOpen = (item: SidePanelNavigationStackItem) => {
     if (item.page === SidePanelPages.CommandMenuEdit) {
@@ -33,8 +34,7 @@ export const getSidePanelHistoryChangeForNavigation = ({
 
     return (
       isDefined(target) &&
-      isDefined(pages) &&
-      Object.values(pages).some(
+      visiblePages.some(
         (page) =>
           page?.type === 'record' &&
           page.objectRecordId === target.id &&

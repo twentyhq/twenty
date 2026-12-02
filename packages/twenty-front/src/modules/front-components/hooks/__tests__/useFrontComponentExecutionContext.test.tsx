@@ -231,26 +231,26 @@ const renderUseFrontComponentExecutionContext = (
       }),
     {
       initialProps: params,
-      wrapper: ({ children }) => (
-        <I18nProvider i18n={i18n}>
-          <SplitViewPaneContext.Provider
-            value={
-              params.pane
-                ? {
-                    pane: params.pane,
-                    isOtherPaneList: false,
-                    isOtherPaneHidden: false,
-                    toggleOtherPane: undefined,
-                    navigate: jest.fn(),
-                    closeSecondPane: jest.fn(),
-                  }
-                : null
+      wrapper: ({ children }) => {
+        const paneContext = params.pane
+          ? {
+              pane: params.pane,
+              isOtherPaneList: false,
+              isOtherPaneHidden: false,
+              toggleOtherPane: undefined,
+              navigate: jest.fn(),
+              closeSecondPane: jest.fn(),
             }
-          >
-            {children}
-          </SplitViewPaneContext.Provider>
-        </I18nProvider>
-      ),
+          : null;
+
+        return (
+          <I18nProvider i18n={i18n}>
+            <SplitViewPaneContext.Provider value={paneContext}>
+              {children}
+            </SplitViewPaneContext.Provider>
+          </I18nProvider>
+        );
+      },
     },
   );
 
