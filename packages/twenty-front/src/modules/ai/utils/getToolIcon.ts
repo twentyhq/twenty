@@ -2,6 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent, IconTool } from 'twenty-ui/icon';
 
+import { NATIVE_TOOL_ICONS } from '@/ai/constants/NativeToolIcons';
 import { RECORD_TOOL_OPERATION_ICONS } from '@/ai/constants/RecordToolOperationIcons';
 import { type ToolDisplayContext } from '@/ai/types/ToolDisplayContext';
 import { type ToolInput } from '@/ai/types/ToolInput';
@@ -31,5 +32,9 @@ export const getToolIcon = ({
 
   const indexIconName = indexByName.get(unwrappedToolCall.toolName)?.icon;
 
-  return (isNonEmptyString(indexIconName) && icons[indexIconName]) || IconTool;
+  return (
+    (isNonEmptyString(indexIconName) && icons[indexIconName]) ||
+    NATIVE_TOOL_ICONS[unwrappedToolCall.toolName] ||
+    IconTool
+  );
 };

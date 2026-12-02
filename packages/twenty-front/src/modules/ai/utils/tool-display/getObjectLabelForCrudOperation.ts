@@ -4,7 +4,6 @@ import { type RecordToolOperation } from '@/ai/types/RecordToolOperation';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { isDefined } from 'twenty-shared/utils';
 
-// generic record tools accept the object name in its singular or plural form
 export const getObjectLabelForCrudOperation = ({
   operation,
   objectName,

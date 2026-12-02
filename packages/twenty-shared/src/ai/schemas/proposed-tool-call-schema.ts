@@ -8,8 +8,7 @@ const proposedToolCallBaseSchema = z.object({
   alternativeToolNames: z.array(z.string()).optional(),
 });
 
-// Resolved by the server when the call is proposed: the card picks its template from it, and
-// currentValues holds the fields an update changes as they were, so a later edit can be detected.
+// currentValues snapshots the changed fields at proposal time, so a later edit can be detected
 export const proposedToolCallSchema = z.discriminatedUnion('template', [
   proposedToolCallBaseSchema.extend({
     template: z.literal('recordCreate'),

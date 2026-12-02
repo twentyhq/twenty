@@ -1,5 +1,6 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import {
+  IconBook2,
   IconPencil,
   IconPlus,
   IconSearch,
@@ -75,6 +76,17 @@ describe('getToolIcon', () => {
         icons: ICONS,
       }),
     ).toBe(IconSettingsAutomation);
+  });
+
+  it('shows the icon of a runtime tool that is not in the tool index', () => {
+    expect(
+      getToolIcon({
+        input: {},
+        toolName: 'learn_tools',
+        indexByName: INDEX_BY_NAME,
+        icons: ICONS,
+      }),
+    ).toBe(IconBook2);
   });
 
   it('falls back to the tool icon for an unknown icon or tool', () => {

@@ -6,5 +6,4 @@ import {
 export const isDatabaseCrudOperation = (
   value: unknown,
 ): value is DatabaseCrudOperation =>
-  typeof value === 'string' &&
-  (DATABASE_CRUD_OPERATIONS as readonly string[]).includes(value);
+  DATABASE_CRUD_OPERATIONS.some((operation) => operation === value);

@@ -11,7 +11,6 @@ const GenericRecordToolInputSchema = z.object({
   objectName: z.string().min(1),
 });
 
-// generic record tools name their object in the input, per-object tools in the tool index
 export const getRecordToolOperation = ({
   toolName,
   toolInput,
