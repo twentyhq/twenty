@@ -2,14 +2,14 @@ import {
   type RecordGqlFields,
   type RecordGqlOperationOrderBy,
 } from 'twenty-shared/types';
-import { isPlainObject } from 'twenty-shared/utils';
+import { deepMerge, isPlainObject } from 'twenty-shared/utils';
 
 import { isOrderByDirection } from '@/object-record/graphql/utils/isOrderByDirection';
 
 export const extractOrderByFieldNames = (
   orderBy: RecordGqlOperationOrderBy,
 ): RecordGqlFields => {
-  const gqlFields: RecordGqlFields = {
+  let gqlFields: RecordGqlFields = {
     id: true,
   };
 
@@ -27,7 +27,9 @@ export const extractOrderByFieldNames = (
             subFields[subFieldName] = true;
           }
         }
-        gqlFields[fieldName] = subFields;
+        if (Object.keys(subFields).length > 0) {
+          gqlFields = deepMerge(gqlFields, { [fieldName]: subFields });
+        }
       }
     }
   }

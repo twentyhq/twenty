@@ -20,7 +20,7 @@ export const useNavigateToParentRecordIndex = ({
 }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const parentView = useAtomComponentStateValue(
+  const contextStoreRecordShowParentView = useAtomComponentStateValue(
     contextStoreRecordShowParentViewComponentState,
   );
   const setLastShowPageRecordId = useSetAtomComponentState(
@@ -30,8 +30,9 @@ export const useNavigateToParentRecordIndex = ({
   return useStableCallback(() => {
     const urlViewId = searchParams.get('viewId');
     const parentViewId =
-      parentView?.parentViewObjectNameSingular === objectNameSingular
-        ? parentView.parentViewId
+      contextStoreRecordShowParentView?.parentViewObjectNameSingular ===
+      objectNameSingular
+        ? contextStoreRecordShowParentView.parentViewId
         : undefined;
     const indexPath = getAppPath(
       AppPath.RecordIndexPage,

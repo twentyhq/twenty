@@ -14,12 +14,12 @@ export const getRecordPositionInView = ({
   record,
   previous,
   countBefore,
-  countAfter,
+  totalCount,
 }: {
   record: PaginatedRecord;
   previous: RecordPosition | null;
   countBefore?: number;
-  countAfter?: number;
+  totalCount?: number;
 }): RecordPosition | null => {
   const cached =
     previous?.objectRecordId === record.objectRecordId &&
@@ -27,11 +27,13 @@ export const getRecordPositionInView = ({
       ? previous
       : null;
 
-  if (!isDefined(countBefore) || !isDefined(countAfter)) {
+  if (!isDefined(countBefore) || !isDefined(totalCount)) {
     return cached;
   }
 
-  const totalCount = countBefore + 1 + countAfter;
+  if (countBefore >= totalCount) {
+    return null;
+  }
   if (cached?.rankInView === countBefore && cached.totalCount === totalCount) {
     return cached;
   }

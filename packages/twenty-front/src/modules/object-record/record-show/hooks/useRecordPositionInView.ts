@@ -10,24 +10,28 @@ export const useRecordPositionInView = (record: {
   objectRecordId: string;
 }) => {
   const getQueryOptions = useRecordPaginationQueryOptions(record);
-  const beforeQuery = getQueryOptions('previous').countQuery;
-  const afterQuery = getQueryOptions('next').countQuery;
-  const before = useFindManyRecords(beforeQuery);
-  const after = useFindManyRecords(afterQuery);
+  const { countBeforeQuery, listQuery, isPositionUnsupported } =
+    getQueryOptions('previous');
+  const before = useFindManyRecords(countBeforeQuery);
+  const list = useFindManyRecords({
+    ...listQuery,
+    skip: countBeforeQuery.skip,
+    fetchPolicy: 'network-only',
+  });
 
   const [cached, setCached] =
     useState<ReturnType<typeof getRecordPositionInView>>(null);
   const hasCounts =
-    !beforeQuery.skip &&
+    !countBeforeQuery.skip &&
     !before.loading &&
-    !after.loading &&
+    !list.loading &&
     !isDefined(before.error) &&
-    !isDefined(after.error);
+    !isDefined(list.error);
   const position = getRecordPositionInView({
     record,
-    previous: cached,
+    previous: isPositionUnsupported ? null : cached,
     countBefore: hasCounts ? before.totalCount : undefined,
-    countAfter: hasCounts ? after.totalCount : undefined,
+    totalCount: hasCounts ? list.totalCount : undefined,
   });
 
   if (position !== cached) {

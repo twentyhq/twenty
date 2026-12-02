@@ -6,7 +6,7 @@ it('keeps the previous complete position only for the same record', () => {
     record,
     previous: null,
     countBefore: 2,
-    countAfter: 2,
+    totalCount: 5,
   });
   expect(position).toEqual({ ...record, rankInView: 2, totalCount: 5 });
   expect(

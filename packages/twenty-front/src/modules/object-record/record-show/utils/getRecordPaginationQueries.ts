@@ -1,3 +1,4 @@
+import { canCountRecordsBeforeCursor } from '@/object-record/record-show/utils/canCountRecordsBeforeCursor';
 import { computeCursorArgFilter } from '@/object-record/graphql/utils/computeCursorArgFilter';
 import { reverseOrderBy } from '@/object-record/graphql/utils/reverseOrderBy';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
@@ -40,6 +41,9 @@ export const getRecordPaginationQueries = ({
   );
 
   const isForwardPagination = direction === 'next';
+  const cursorDirection: QueryCursorDirection = isForwardPagination
+    ? 'after'
+    : 'before';
   const listQuery = {
     objectNameSingular,
     orderBy: isForwardPagination ? orderBy : reverseOrderBy(orderBy),
@@ -48,16 +52,21 @@ export const getRecordPaginationQueries = ({
     limit: 1,
     withSoftDeleted,
   };
-  const cursorFilter = isDefined(currentRecord)
-    ? computeCursorArgFilter({
-        orderBy,
-        cursorRecordValues: currentRecord,
-        isForwardPagination,
-      })
-    : undefined;
+  const isPositionUnsupported =
+    isDefined(currentRecord) &&
+    !canCountRecordsBeforeCursor({ orderBy, record: currentRecord });
+  const cursorFilter =
+    isDefined(currentRecord) && !isPositionUnsupported
+      ? computeCursorArgFilter({
+          orderBy,
+          cursorRecordValues: currentRecord,
+          isForwardPagination: false,
+        })
+      : undefined;
 
   return {
     isCurrentRecordLoading,
+    isPositionUnsupported,
     listQuery,
     adjacentQuery: {
       ...listQuery,
@@ -66,17 +75,10 @@ export const getRecordPaginationQueries = ({
         isCurrentRecordLoading ||
         !isDefined(currentRecord) ||
         !isDefined(cursor),
-      cursorFilter: isDefined(cursor)
-        ? {
-            cursor,
-            cursorDirection: (isForwardPagination
-              ? 'after'
-              : 'before') satisfies QueryCursorDirection,
-          }
-        : undefined,
+      cursorFilter: isDefined(cursor) ? { cursor, cursorDirection } : undefined,
       fetchPolicy: 'no-cache' as const,
     },
-    countQuery: {
+    countBeforeQuery: {
       ...listQuery,
       filter: combineFilters(
         [parentViewFilter, cursorFilter].filter(isDefined),

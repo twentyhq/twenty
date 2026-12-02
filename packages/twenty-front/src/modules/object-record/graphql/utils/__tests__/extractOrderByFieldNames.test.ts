@@ -34,6 +34,7 @@ describe('extractOrderByFieldNames', () => {
     const orderBy: RecordGqlOperationOrderBy = [
       {
         name: { firstName: 'AscNullsFirst', meta: { source: 'AscNullsFirst' } },
+        owner: { name: { firstName: 'AscNullsFirst' } },
       },
     ];
 
