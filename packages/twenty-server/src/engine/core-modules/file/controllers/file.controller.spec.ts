@@ -26,6 +26,7 @@ import {
 } from 'src/engine/core-modules/file/file.exception';
 import { FileApiExceptionFilter } from 'src/engine/core-modules/file/filters/file-api-exception.filter';
 import { FileByIdGuard } from 'src/engine/core-modules/file/guards/file-by-id.guard';
+import { PRESIGNED_URL_NO_STORE_CACHE_CONTROL } from 'src/engine/core-modules/file/interfaces/file-folder.interface';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
@@ -155,7 +156,11 @@ describe('FileController', () => {
       expect(mockResponse.redirect).toHaveBeenCalledWith(
         'https://s3.example.com/file?signed=abc',
       );
-      expect(mockResponse.setHeader).not.toHaveBeenCalled();
+      expect(mockResponse.setHeader).toHaveBeenCalledTimes(1);
+      expect(mockResponse.setHeader).toHaveBeenCalledWith(
+        'Cache-Control',
+        PRESIGNED_URL_NO_STORE_CACHE_CONTROL,
+      );
     });
 
     it('should stream with headers when no presigned URL (local driver)', async () => {
@@ -554,7 +559,7 @@ describe('FileController', () => {
   });
 
   describe('getPublicAssets', () => {
-    it('should 302 redirect when presigned URL is available', async () => {
+    it('should 302 redirect with a no-store Cache-Control so the redirect cannot outlive the presigned URL', async () => {
       jest
         .spyOn(fileService, 'getFilePresignedUrlOrStreamByPath')
         .mockResolvedValue({
@@ -587,7 +592,11 @@ describe('FileController', () => {
       expect(mockResponse.redirect).toHaveBeenCalledWith(
         'https://s3.example.com/public-asset/logo.png?signed=abc',
       );
-      expect(mockResponse.setHeader).not.toHaveBeenCalled();
+      expect(mockResponse.setHeader).toHaveBeenCalledTimes(1);
+      expect(mockResponse.setHeader).toHaveBeenCalledWith(
+        'Cache-Control',
+        PRESIGNED_URL_NO_STORE_CACHE_CONTROL,
+      );
     });
 
     it('should stream with headers when no presigned URL (local driver)', async () => {
