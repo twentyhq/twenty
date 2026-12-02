@@ -2,8 +2,9 @@ import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { ViewFilterGroupExceptionCode } from 'src/engine/metadata-modules/view-filter-group/exceptions/view-filter-group.exception';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
@@ -101,6 +102,56 @@ export class FlatViewFilterGroupValidatorService {
         code: ViewFilterGroupExceptionCode.INVALID_VIEW_FILTER_GROUP_DATA,
         message: t`Parent view filter group must belong to the same view`,
         userFriendlyMessage: msg`Parent view filter group must belong to the same view`,
+      },
+    ];
+  }
+
+  private getChildrenLeftOnPreviousViewValidationErrors({
+    existingViewFilterGroup,
+    viewUniversalIdentifier,
+    finalFlatViewFilterGroupMaps,
+  }: {
+    existingViewFilterGroup: Pick<
+      MetadataUniversalFlatEntity<'viewFilterGroup'>,
+      | 'universalIdentifier'
+      | 'childViewFilterGroupUniversalIdentifiers'
+      | 'viewFilterUniversalIdentifiers'
+    >;
+    viewUniversalIdentifier: string;
+    finalFlatViewFilterGroupMaps: MetadataUniversalFlatEntityMaps<'viewFilterGroup'>;
+  }): FlatEntityValidationError<ViewFilterGroupExceptionCode>[] {
+    const isChildViewFilterGroupLeftBehind =
+      existingViewFilterGroup.childViewFilterGroupUniversalIdentifiers.some(
+        (childViewFilterGroupUniversalIdentifier) => {
+          const finalChildViewFilterGroup = findFlatEntityByUniversalIdentifier(
+            {
+              universalIdentifier: childViewFilterGroupUniversalIdentifier,
+              flatEntityMaps: finalFlatViewFilterGroupMaps,
+            },
+          );
+
+          return (
+            isDefined(finalChildViewFilterGroup) &&
+            finalChildViewFilterGroup.parentViewFilterGroupUniversalIdentifier ===
+              existingViewFilterGroup.universalIdentifier &&
+            finalChildViewFilterGroup.viewUniversalIdentifier !==
+              viewUniversalIdentifier
+          );
+        },
+      );
+
+    if (
+      !isChildViewFilterGroupLeftBehind &&
+      !isNonEmptyArray(existingViewFilterGroup.viewFilterUniversalIdentifiers)
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        code: ViewFilterGroupExceptionCode.INVALID_VIEW_FILTER_GROUP_DATA,
+        message: t`View filter group cannot move to another view while it has filters or child groups on its current view`,
+        userFriendlyMessage: msg`View filter group cannot move to another view while it has filters or child groups on its current view`,
       },
     ];
   }
@@ -287,6 +338,17 @@ export class FlatViewFilterGroupValidatorService {
         ...this.getParentOnAnotherViewValidationErrors({
           parentViewFilterGroupUniversalIdentifier:
             updatedViewFilterGroup.parentViewFilterGroupUniversalIdentifier,
+          viewUniversalIdentifier:
+            updatedViewFilterGroup.viewUniversalIdentifier,
+          finalFlatViewFilterGroupMaps: finalFlatEntityMaps,
+        }),
+      );
+    }
+
+    if ('viewUniversalIdentifier' in flatEntityUpdate) {
+      validationResult.errors.push(
+        ...this.getChildrenLeftOnPreviousViewValidationErrors({
+          existingViewFilterGroup,
           viewUniversalIdentifier:
             updatedViewFilterGroup.viewUniversalIdentifier,
           finalFlatViewFilterGroupMaps: finalFlatEntityMaps,

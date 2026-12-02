@@ -99,21 +99,13 @@ export class FlatViewFieldValidatorService {
         flatViewField: updatedFlatViewField,
         buildOptions,
       }),
+      ...validateFlatViewFieldGroupBelongsToView({
+        flatViewField: updatedFlatViewField,
+        existingFlatViewField,
+        flatViewFieldGroupMaps,
+        buildOptions,
+      }),
     );
-
-    if (
-      'viewFieldGroupUniversalIdentifier' in flatEntityUpdate ||
-      'universalOverrides' in flatEntityUpdate ||
-      'viewUniversalIdentifier' in flatEntityUpdate
-    ) {
-      validationResult.errors.push(
-        ...validateFlatViewFieldGroupBelongsToView({
-          flatViewField: updatedFlatViewField,
-          flatViewFieldGroupMaps,
-          buildOptions,
-        }),
-      );
-    }
 
     const flatFieldMetadata = findFlatEntityByUniversalIdentifier({
       universalIdentifier:

@@ -9,24 +9,26 @@ import { type UniversalFlatViewField } from 'src/engine/workspace-manager/worksp
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 
-export const validateFlatViewFieldGroupBelongsToView = ({
+type FlatViewFieldGroupReference = Pick<
+  UniversalFlatViewField,
+  | 'viewUniversalIdentifier'
+  | 'viewFieldGroupUniversalIdentifier'
+  | 'applicationUniversalIdentifier'
+  | 'universalOverrides'
+>;
+
+type ViewFieldGroupBuildOptions = Pick<
+  WorkspaceMigrationValidationBuildOptions,
+  'workspaceCustomApplicationUniversalIdentifier'
+>;
+
+const getViewFieldGroupUniversalIdentifiers = ({
   flatViewField,
-  flatViewFieldGroupMaps,
   buildOptions,
 }: {
-  flatViewField: Pick<
-    UniversalFlatViewField,
-    | 'viewUniversalIdentifier'
-    | 'viewFieldGroupUniversalIdentifier'
-    | 'applicationUniversalIdentifier'
-    | 'universalOverrides'
-  >;
-  flatViewFieldGroupMaps: MetadataUniversalFlatEntityMaps<'viewFieldGroup'>;
-  buildOptions: Pick<
-    WorkspaceMigrationValidationBuildOptions,
-    'workspaceCustomApplicationUniversalIdentifier'
-  >;
-}): FlatEntityValidationError<ViewExceptionCode>[] => {
+  flatViewField: FlatViewFieldGroupReference;
+  buildOptions: ViewFieldGroupBuildOptions;
+}): string[] => {
   const effectiveViewFieldGroupUniversalIdentifier =
     resolveEffectiveUniversalFlatEntityProperty({
       metadataName: 'viewField',
@@ -38,27 +40,55 @@ export const validateFlatViewFieldGroupBelongsToView = ({
       },
     });
 
-  const viewFieldGroupUniversalIdentifiers = new Set(
-    [
-      flatViewField.viewFieldGroupUniversalIdentifier,
-      effectiveViewFieldGroupUniversalIdentifier,
-    ].filter(isDefined),
-  );
+  return [
+    flatViewField.viewFieldGroupUniversalIdentifier,
+    effectiveViewFieldGroupUniversalIdentifier,
+  ].filter(isDefined);
+};
 
-  const isViewFieldGroupOnAnotherView = [
-    ...viewFieldGroupUniversalIdentifiers,
-  ].some((viewFieldGroupUniversalIdentifier) => {
-    const flatViewFieldGroup = findFlatEntityByUniversalIdentifier({
-      universalIdentifier: viewFieldGroupUniversalIdentifier,
-      flatEntityMaps: flatViewFieldGroupMaps,
+export const validateFlatViewFieldGroupBelongsToView = ({
+  flatViewField,
+  existingFlatViewField,
+  flatViewFieldGroupMaps,
+  buildOptions,
+}: {
+  flatViewField: FlatViewFieldGroupReference;
+  existingFlatViewField?: FlatViewFieldGroupReference;
+  flatViewFieldGroupMaps: MetadataUniversalFlatEntityMaps<'viewFieldGroup'>;
+  buildOptions: ViewFieldGroupBuildOptions;
+}): FlatEntityValidationError<ViewExceptionCode>[] => {
+  const unchangedViewFieldGroupUniversalIdentifiers =
+    isDefined(existingFlatViewField) &&
+    existingFlatViewField.viewUniversalIdentifier ===
+      flatViewField.viewUniversalIdentifier
+      ? getViewFieldGroupUniversalIdentifiers({
+          flatViewField: existingFlatViewField,
+          buildOptions,
+        })
+      : [];
+
+  const isViewFieldGroupOnAnotherView = getViewFieldGroupUniversalIdentifiers({
+    flatViewField,
+    buildOptions,
+  })
+    .filter(
+      (viewFieldGroupUniversalIdentifier) =>
+        !unchangedViewFieldGroupUniversalIdentifiers.includes(
+          viewFieldGroupUniversalIdentifier,
+        ),
+    )
+    .some((viewFieldGroupUniversalIdentifier) => {
+      const flatViewFieldGroup = findFlatEntityByUniversalIdentifier({
+        universalIdentifier: viewFieldGroupUniversalIdentifier,
+        flatEntityMaps: flatViewFieldGroupMaps,
+      });
+
+      return (
+        isDefined(flatViewFieldGroup) &&
+        flatViewFieldGroup.viewUniversalIdentifier !==
+          flatViewField.viewUniversalIdentifier
+      );
     });
-
-    return (
-      isDefined(flatViewFieldGroup) &&
-      flatViewFieldGroup.viewUniversalIdentifier !==
-        flatViewField.viewUniversalIdentifier
-    );
-  });
 
   if (!isViewFieldGroupOnAnotherView) {
     return [];
