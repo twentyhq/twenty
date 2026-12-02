@@ -33,7 +33,7 @@ export const AssistantAvatarActivityFace = ({
     }
 
     for (const eye of Array.from(busyEyesRef.current.children)) {
-      for (const animation of eye.getAnimations()) {
+      for (const animation of eye.getAnimations?.() ?? []) {
         animation.startTime = 0;
       }
     }
