@@ -65,7 +65,7 @@ const renderAnalysis = (values: SettingsDataModelFieldFormulaFormValues) =>
   renderAnalysisHook(values).result.current.analysis;
 
 describe('useFormulaExpressionAnalysis', () => {
-  it('should analyze the watched form values', () => {
+  it('should force background computation for an aggregate in the watched form values', () => {
     const analysis = renderAnalysis({
       formula: 'count(people)',
       formulaEvaluation: 'QUERY_TIME',
@@ -73,6 +73,7 @@ describe('useFormulaExpressionAnalysis', () => {
 
     expect(analysis.hasFormula).toBe(true);
     expect(analysis.isAggregating).toBe(true);
+    expect(analysis.isComputableOnSave).toBe(false);
     expect(analysis.evaluation).toBe('STORED');
   });
 
