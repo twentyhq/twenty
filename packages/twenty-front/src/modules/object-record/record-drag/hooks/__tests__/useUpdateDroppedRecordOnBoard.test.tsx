@@ -28,17 +28,6 @@ jest.mock('@/object-record/record-form/hooks/useCompleteRecordUpdate', () => ({
   }),
 }));
 
-const mockTriggerRecordBoardInitialQuery = jest.fn();
-
-jest.mock(
-  '@/object-record/record-board/hooks/useTriggerRecordBoardInitialQuery',
-  () => ({
-    useTriggerRecordBoardInitialQuery: () => ({
-      triggerRecordBoardInitialQuery: mockTriggerRecordBoardInitialQuery,
-    }),
-  }),
-);
-
 type UpdateOneRecord = ContextType<
   typeof RecordBoardContext
 >['updateOneRecord'];
@@ -98,7 +87,6 @@ const renderUpdateDroppedRecordOnBoard = (updateOneRecord: UpdateOneRecord) => {
 describe('useUpdateDroppedRecordOnBoard', () => {
   beforeEach(() => {
     resetJotaiStore();
-    mockTriggerRecordBoardInitialQuery.mockClear();
 
     jotaiStore.set(
       recordGroupIdsComponentState.atomFamily({ instanceId }),
@@ -145,7 +133,7 @@ describe('useUpdateDroppedRecordOnBoard', () => {
     );
   });
 
-  it('should keep the card in the target lane without reloading the board when the update succeeds', async () => {
+  it('should move the card to the target lane and send one update', async () => {
     const updateOneRecord: jest.MockedFunction<UpdateOneRecord> = jest.fn();
     updateOneRecord.mockResolvedValue({});
     const result = renderUpdateDroppedRecordOnBoard(updateOneRecord);
@@ -165,10 +153,9 @@ describe('useUpdateDroppedRecordOnBoard', () => {
     expect(getLaneRecordIds('new-group')).toEqual(['a', 'c']);
     expect(getLaneRecordIds('meeting-group')).toEqual(['d', 'b']);
     expect(getRecord('b')).toMatchObject({ stage: 'MEETING', position: 2 });
-    expect(mockTriggerRecordBoardInitialQuery).not.toHaveBeenCalled();
   });
 
-  it('should reload the board from the server when the update fails', async () => {
+  it('should rethrow the error when the update is refused', async () => {
     const updateError = new Error('User does not have permission.');
     const updateOneRecord: jest.MockedFunction<UpdateOneRecord> = jest.fn();
     updateOneRecord.mockRejectedValue(updateError);
@@ -182,10 +169,5 @@ describe('useUpdateDroppedRecordOnBoard', () => {
         ),
       ).rejects.toBe(updateError),
     );
-
-    expect(mockTriggerRecordBoardInitialQuery).toHaveBeenCalledTimes(1);
-    expect(mockTriggerRecordBoardInitialQuery).toHaveBeenCalledWith({
-      shouldResetScroll: false,
-    });
   });
 });

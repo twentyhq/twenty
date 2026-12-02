@@ -1,7 +1,6 @@
 import { useStore } from 'jotai';
 
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
-import { useTriggerRecordBoardInitialQuery } from '@/object-record/record-board/hooks/useTriggerRecordBoardInitialQuery';
 import { useCompleteRecordUpdate } from '@/object-record/record-form/hooks/useCompleteRecordUpdate';
 import { extractRecordPositions } from '@/object-record/record-drag/utils/extractRecordPositions';
 import { recordGroupDefinitionsComponentSelector } from '@/object-record/record-group/states/selectors/recordGroupDefinitionsComponentSelector';
@@ -35,9 +34,6 @@ export const useUpdateDroppedRecordOnBoard = () => {
   );
 
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
-
-  const { triggerRecordBoardInitialQuery } =
-    useTriggerRecordBoardInitialQuery();
 
   const updateDroppedRecordOnBoard = useCallback(
     async (
@@ -186,16 +182,10 @@ export const useUpdateDroppedRecordOnBoard = () => {
         ],
       });
 
-      try {
-        await updateOneRecord({
-          idToUpdate: recordId,
-          updateOneRecordInput,
-        });
-      } catch (error) {
-        triggerRecordBoardInitialQuery({ shouldResetScroll: false });
-
-        throw error;
-      }
+      await updateOneRecord({
+        idToUpdate: recordId,
+        updateOneRecordInput,
+      });
     },
     [
       completeRecordUpdate,
@@ -203,7 +193,6 @@ export const useUpdateDroppedRecordOnBoard = () => {
       recordIndexRecordIdsByGroupCallbackFamilyState,
       selectFieldMetadataItem,
       store,
-      triggerRecordBoardInitialQuery,
       upsertRecordsInStore,
       updateOneRecord,
     ],
