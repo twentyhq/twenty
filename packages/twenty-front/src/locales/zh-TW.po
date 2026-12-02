@@ -1438,7 +1438,7 @@ msgstr "{storedToolName}（您無法使用）"
 #. js-lingui-id: NE1omc
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
 msgid "{tabLabel} tab actions"
-msgstr ""
+msgstr "{tabLabel} 分頁操作"
 
 #. js-lingui-id: VfeUjs
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
@@ -3865,7 +3865,7 @@ msgstr "允許 {applicationName} 存取媒體？"
 #. js-lingui-id: 42cV18
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow metadata access"
-msgstr ""
+msgstr "允許存取中繼資料"
 
 #. js-lingui-id: pf6MGm
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -3900,7 +3900,7 @@ msgstr "允許此瀏覽器將新的收件匣訊息顯示為通知"
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
-msgstr ""
+msgstr "允許此預覽讀取工作區中繼資料，例如欄位名稱和選項嗎？該元件可以將該資料傳送至外部服務。"
 
 #. js-lingui-id: JBjv4v
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -3954,7 +3954,7 @@ msgstr "已在此區段中"
 #. js-lingui-id: HAcLtF
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
-msgstr ""
+msgstr "也可從應用程式中的任何位置透過指令選單 ({commandMenuShortcut}) 或使用 {logConsoleShortcut} 存取。"
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -10736,7 +10736,7 @@ msgstr "拒絕"
 #. js-lingui-id: 54JiGG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
-msgstr ""
+msgstr "拒絕存取"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14873,7 +14873,7 @@ msgstr "在 X 上追蹤我們"
 #. js-lingui-id: 2LsdFn
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
-msgstr ""
+msgstr "追蹤工作區中發生的情況：記錄變更、應用程式日誌、Webhook 呼叫、安全性事件和使用情況。"
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -18562,7 +18562,7 @@ msgstr "列表"
 #. js-lingui-id: A/ArJw
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Live metadata access was not granted for this preview."
-msgstr ""
+msgstr "尚未授予此預覽即時中繼資料存取權。"
 
 #. js-lingui-id: C5bVie
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -18804,7 +18804,7 @@ msgstr "記錄一筆新交易（公司、金額、階段、預計結案）。詳
 #. js-lingui-id: qLzdcJ
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Log console"
-msgstr ""
+msgstr "日誌主控台"
 
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
@@ -20021,7 +20021,7 @@ msgstr "更多 प्रतिक्रिया"
 #. js-lingui-id: IG1VEv
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 msgid "More tabs"
-msgstr ""
+msgstr "更多分頁"
 
 #. js-lingui-id: 7D4pqg
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -22725,7 +22725,7 @@ msgstr "只有可管理應用程式的成員才能授予存取權。請洽詢您
 #. js-lingui-id: PnIXht
 #: src/modules/ai-chat/tool-calls/utils/fetchFrontComponentPreviewMetadataQueryOrThrow.ts
 msgid "Only Metadata API queries are available in previews."
-msgstr ""
+msgstr "預覽中僅提供 Metadata API 查詢。"
 
 #. js-lingui-id: G+ijJ2
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -24316,8 +24316,7 @@ msgstr "防止用戶將相同的數值指定給不同的記錄"
 
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
-#: src/modules/settings/data-model/components/SettingsDataModelPreviewFormCard.tsx
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectSettingsFormCard.tsx
+#: src/modules/settings/components/SettingsPreviewCard.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx

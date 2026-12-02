@@ -25,6 +25,7 @@ import {
   type LogicFunctionExecuteResult,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
+  type LogicFunctionEnsureExecutorUpToDateParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -55,9 +56,7 @@ import { buildWorkflowCodeStepFlatLogicFunction } from 'src/engine/core-modules/
 import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/is-logic-function-retry-scheduled.util';
 import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
 import { redactError } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-error.util';
-import { redactSecretValues } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-secret-values.util';
 import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
-import { LogicFunctionPrebuiltInstallService } from 'src/engine/core-modules/logic-function/logic-function-prebuilt-install/logic-function-prebuilt-install.service';
 import { SERVER_ROUTE_PATH } from 'src/engine/core-modules/server-route-trigger/constants/server-route-path.constant';
 import {
   ThrottlerExceptionCode,
@@ -73,7 +72,6 @@ import { resolveWorkspaceMemberIdForUser } from 'src/engine/core-modules/user/ut
 import { isWorkspaceSuspended } from 'src/engine/core-modules/workspace/utils/is-workspace-suspended.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -137,7 +135,6 @@ export class LogicFunctionExecutorService {
 
   constructor(
     private readonly logicFunctionDriverFactory: LogicFunctionDriverFactory,
-    private readonly logicFunctionPrebuiltInstallService: LogicFunctionPrebuiltInstallService,
     private readonly logicFunctionExecutionThrottleService: LogicFunctionExecutionThrottleService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -220,7 +217,7 @@ export class LogicFunctionExecutorService {
     });
   }
 
-  // Best-effort: a failed warm-up only costs the first real execution a cold start.
+  // Executor update failures reach the warm-up job so it retries them, throttled installs included.
   async warmUp({
     workspaceId,
     logicFunctionId,
@@ -228,16 +225,52 @@ export class LogicFunctionExecutorService {
     workspaceId: string;
     logicFunctionId: string;
   }): Promise<void> {
-    let warmUpSecretValues: string[] = [];
+    const warmUpParams = await this.getWarmUpParams({
+      workspaceId,
+      logicFunctionId,
+    });
 
+    if (!isDefined(warmUpParams)) {
+      return;
+    }
+
+    const { flatLogicFunction, flatApplication, env, secretValues } =
+      warmUpParams;
+    const driver = this.logicFunctionDriverFactory.getCurrentDriver();
+
+    await driver.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+
+    // Checked right before the invoke: ensuring the executor can take minutes.
+    if (
+      await this.applicationStopService.isApplicationStopped(
+        flatApplication.universalIdentifier,
+      )
+    ) {
+      return;
+    }
+
+    await driver.warmUp({ flatLogicFunction, env, secretValues });
+  }
+
+  private async getWarmUpParams({
+    workspaceId,
+    logicFunctionId,
+  }: {
+    workspaceId: string;
+    logicFunctionId: string;
+  }): Promise<
+    | (LogicFunctionEnsureExecutorUpToDateParams & {
+        env: Record<string, string>;
+        secretValues: string[];
+      })
+    | null
+  > {
     try {
       const {
         flatApplication,
         flatLogicFunction,
         flatApplicationVariableMaps,
       } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
-
-      await this.assertApplicationNotStopped(flatApplication);
 
       // The bundle's module scope may read process.env, and real executions reuse the warmed module.
       const { envVariables, secretValues } =
@@ -247,19 +280,19 @@ export class LogicFunctionExecutorService {
           flatApplicationVariableMaps,
         });
 
-      warmUpSecretValues = secretValues;
-
-      await this.logicFunctionDriverFactory
-        .getCurrentDriver()
-        .warmUp({ flatLogicFunction, env: envVariables, secretValues });
+      return {
+        flatLogicFunction,
+        flatApplication,
+        env: envVariables,
+        secretValues,
+      };
     } catch (error) {
       this.logger.warn(
-        `Failed to warm up logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
-          redactSecretValues({
-            text: error instanceof Error ? error.message : String(error),
-            secretValues: warmUpSecretValues,
-          }),
+        `Skipping warm-up of logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
+          `${error instanceof Error ? error.message : String(error)}`,
       );
+
+      return null;
     }
   }
 
@@ -408,17 +441,6 @@ export class LogicFunctionExecutorService {
     });
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
-
-    if (
-      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
-    ) {
-      await this.logicFunctionPrebuiltInstallService.ensurePrebuiltBundleInstalled(
-        {
-          flatLogicFunction,
-          flatApplication,
-        },
-      );
-    }
 
     let resultLogicFunction: LogicFunctionExecuteResult;
 
