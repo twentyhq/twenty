@@ -9,4 +9,5 @@ export type Tool = {
   inputSchema: FlexibleSchema<unknown>;
   execute(input: ToolInput, context: ToolExecutionContext): Promise<ToolOutput>;
   isReadOnly?: boolean;
+  isOpenWorld?: boolean;
 };

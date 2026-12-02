@@ -24,4 +24,6 @@ export type ToolIndexEntry = {
   isDestructive?: boolean;
   // Changes nothing, so MCP clients see readOnlyHint and can skip confirmation
   isReadOnly?: boolean;
+  // Reaches beyond the workspace, so MCP clients see openWorldHint even on a read
+  isOpenWorld?: boolean;
 };

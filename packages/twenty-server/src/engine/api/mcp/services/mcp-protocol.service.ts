@@ -10,19 +10,19 @@ import {
   type ServerContext,
 } from '@modelcontextprotocol/server';
 import * as Sentry from '@sentry/node';
-import { type ToolSet } from 'ai';
-import { ToolCategory } from 'twenty-shared/ai';
+import {
+  GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
+  type GenericRecordToolName,
+  ToolCategory,
+} from 'twenty-shared/ai';
 import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
-import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
-import { MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS } from 'src/engine/api/mcp/constants/mcp-closed-world-read-only-tool-annotations.constant';
 import { MCP_EXCLUDED_TOOL_NAMES } from 'src/engine/api/mcp/constants/mcp-excluded-tool-names.constant';
 import { MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES } from 'src/engine/api/mcp/constants/mcp-generic-mode-listed-tool-categories.constant';
 import { MCP_METHODS_RETURNING_INSTRUCTIONS } from 'src/engine/api/mcp/constants/mcp-methods-returning-instructions.constant';
 import { MCP_RESULT_CACHE_HINTS } from 'src/engine/api/mcp/constants/mcp-result-cache-hints.constant';
 import { MCP_SERVER_CAPABILITIES } from 'src/engine/api/mcp/constants/mcp-server-capabilities.constant';
-import { MCP_EXECUTE_TOOL_ANNOTATIONS } from 'src/engine/api/mcp/constants/mcp-execute-tool-annotations.constant';
-import { MCP_OPEN_WORLD_READ_ONLY_TOOL_ANNOTATIONS } from 'src/engine/api/mcp/constants/mcp-open-world-read-only-tool-annotations.constant';
 import { MCP_PROGRESS_NOTIFICATION_METHOD } from 'src/engine/api/mcp/constants/mcp-progress-notification.constant';
 import { MCP_SERVER_INFO } from 'src/engine/api/mcp/constants/mcp-server-info.constant';
 import {
@@ -31,8 +31,6 @@ import {
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
 import { McpInstructionBuilderService } from 'src/engine/api/mcp/services/mcp-instruction-builder.service';
 import { McpToolExecutorService } from 'src/engine/api/mcp/services/mcp-tool-executor.service';
-import { MCP_RECORD_TOOL_STYLE_BY_MODE } from 'src/engine/api/mcp/constants/mcp-record-tool-style-by-mode.constant';
-import { annotateGenericRecordTools } from 'src/engine/api/mcp/utils/annotate-generic-record-tools.util';
 import { createGenericRecordTools } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import {
   createGetWorkspaceSchemaTool,
@@ -48,10 +46,10 @@ import {
 } from 'src/engine/api/mcp/tools/list-skills.tool';
 import { type McpAnnotatedTool } from 'src/engine/api/mcp/types/mcp-annotated-tool.type';
 import { type McpCoreQueryContext } from 'src/engine/api/mcp/types/mcp-core-query-context.type';
-import { type McpToolAnnotations } from 'src/engine/api/mcp/types/mcp-tool-annotations.type';
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 import { buildJsonRpcError } from 'src/engine/api/mcp/utils/build-json-rpc-error.util';
-import { getMcpRegistryToolAnnotations } from 'src/engine/api/mcp/utils/get-mcp-registry-tool-annotations.util';
+import { getMcpToolAnnotations } from 'src/engine/api/mcp/utils/get-mcp-tool-annotations.util';
+import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
 import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -59,6 +57,7 @@ import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handl
 import { COMMON_PRELOAD_TOOLS } from 'src/engine/core-modules/tool-provider/constants/common-preload-tools.const';
 import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
+import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import {
   createLearnToolsTool,
   LEARN_TOOLS_TOOL_NAME,
@@ -83,26 +82,7 @@ import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { handleException } from 'src/engine/utils/global-exception-handler.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-const MCP_PRELOADED_TOOL_ANNOTATIONS: Record<string, McpToolAnnotations> = {
-  search_help_center: MCP_OPEN_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
-};
-
-const annotatePreloadedMcpTools = (toolSet: ToolSet): McpToolSet =>
-  Object.fromEntries(
-    Object.entries(toolSet).map(
-      ([name, toolDefinition]): [string, McpAnnotatedTool] => {
-        const annotations = MCP_PRELOADED_TOOL_ANNOTATIONS[name];
-
-        if (!isDefined(annotations)) {
-          throw new Error(
-            `Missing MCP annotations for preloaded tool "${name}"`,
-          );
-        }
-
-        return [name, { ...toolDefinition, annotations }];
-      },
-    ),
-  );
+const READ_ONLY_TOOL_ANNOTATIONS = getMcpToolAnnotations({ isReadOnly: true });
 
 @Injectable()
 export class McpProtocolService {
@@ -188,13 +168,16 @@ export class McpProtocolService {
       actorMetadata,
     };
 
-    const preloadedTools = await this.toolRegistry.getToolsByName(
-      COMMON_PRELOAD_TOOLS,
+    const preloadedTools = this.annotateRegistryTools(
+      await this.toolRegistry.getDescriptorsByName(
+        COMMON_PRELOAD_TOOLS,
+        toolContext,
+      ),
       toolContext,
     );
 
     const toolSet: McpToolSet = {
-      ...annotatePreloadedMcpTools(preloadedTools),
+      ...preloadedTools,
       [GET_TOOL_CATALOG_TOOL_NAME]: {
         ...createGetToolCatalogTool(this.toolRegistry, workspace.id, {
           userId: options?.userId,
@@ -203,13 +186,13 @@ export class McpProtocolService {
           authContext: options?.authContext,
           application: options?.application,
         }),
-        annotations: MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
+        annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [EXECUTE_TOOL_TOOL_NAME]: {
         ...createExecuteToolTool(this.toolRegistry, toolContext, {
           isToolAllowed: (toolName) => !MCP_EXCLUDED_TOOL_NAMES.has(toolName),
         }),
-        annotations: MCP_EXECUTE_TOOL_ANNOTATIONS,
+        annotations: getMcpToolAnnotations({}),
       },
       [LOAD_SKILL_TOOL_NAME]: {
         ...createLoadSkillTool(
@@ -223,7 +206,7 @@ export class McpProtocolService {
             return allSkills.map((skill) => skill.name);
           },
         ),
-        annotations: MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
+        annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [GET_WORKSPACE_SCHEMA_TOOL_NAME]: {
         ...createGetWorkspaceSchemaTool(async () =>
@@ -244,24 +227,24 @@ export class McpProtocolService {
             }),
           ),
         ),
-        annotations: MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
+        annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LIST_OBJECT_METADATA_NAMES_TOOL_NAME]: {
         ...createListObjectMetadataNamesTool(
           this.flatEntityMapsCacheService,
           workspace.id,
         ),
-        annotations: MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
+        annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LIST_SKILLS_TOOL_NAME]: {
         ...createListSkillsTool(this.skillService, workspace.id),
-        annotations: MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
+        annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LEARN_TOOLS_TOOL_NAME]: {
         ...createLearnToolsTool(this.toolRegistry, toolContext, {
           isToolAllowed: (toolName) => !MCP_EXCLUDED_TOOL_NAMES.has(toolName),
         }),
-        annotations: MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
+        annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
     };
 
@@ -406,23 +389,16 @@ export class McpProtocolService {
       ...nativeTools
     } = toolSet;
 
-    switch (context.toolMode) {
-      case 'direct':
-        return this.mcpToolExecutorService.handleToolsListing({
-          ...(await this.buildAnnotatedRegistryTools({ toolContext })),
-          ...nativeTools,
-        });
-      case 'generic':
-        return this.mcpToolExecutorService.handleToolsListing({
-          ...(await this.buildAnnotatedRegistryTools({
-            toolContext,
-            categories: MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES,
-          })),
-          ...nativeTools,
-        });
-      default:
-        return assertUnreachable(context.toolMode);
-    }
+    return this.mcpToolExecutorService.handleToolsListing({
+      ...(await this.listRegistryTools({
+        toolContext,
+        categories:
+          context.toolMode === 'generic'
+            ? MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES
+            : undefined,
+      })),
+      ...nativeTools,
+    });
   }
 
   private async handleToolsCall({
@@ -475,25 +451,34 @@ export class McpProtocolService {
         }),
     );
 
-    if (MCP_RECORD_TOOL_STYLE_BY_MODE[context.toolMode] === 'perObject') {
+    if (context.toolMode !== 'generic') {
       return { toolSet, toolContext };
     }
 
-    return {
-      toolSet: {
-        ...annotateGenericRecordTools(
-          createGenericRecordTools({
-            toolRegistry: this.toolRegistry,
-            context: toolContext,
-          }),
+    const genericRecordTools = Object.entries(
+      createGenericRecordTools({
+        toolRegistry: this.toolRegistry,
+        context: toolContext,
+      }),
+    ).map(([name, tool]): [string, McpAnnotatedTool] => [
+      name,
+      {
+        ...tool,
+        annotations: getMcpToolAnnotations(
+          DATABASE_CRUD_TOOL_SPECS[
+            GENERIC_RECORD_TOOL_OPERATION_BY_NAME[name as GenericRecordToolName]
+          ],
         ),
-        ...toolSet,
       },
+    ]);
+
+    return {
+      toolSet: { ...Object.fromEntries(genericRecordTools), ...toolSet },
       toolContext,
     };
   }
 
-  private buildAnnotatedRegistryTools({
+  private listRegistryTools({
     toolContext,
     categories,
   }: {
@@ -502,29 +487,36 @@ export class McpProtocolService {
   }): Promise<McpToolSet> {
     return Sentry.startSpan(
       { name: 'mcp list registry tools', op: 'mcp.tools', onlyIfParent: true },
-      async () => {
-        const descriptors = await this.toolRegistry.getCatalog(toolContext, {
-          excludeTools: MCP_EXCLUDED_TOOL_NAMES,
-          includeSchemas: true,
-          categories,
-        });
-
-        const registryTools = this.toolRegistry.hydrateToolSet(
-          descriptors,
+      async () =>
+        this.annotateRegistryTools(
+          await this.toolRegistry.getCatalog(toolContext, {
+            excludeTools: MCP_EXCLUDED_TOOL_NAMES,
+            includeSchemas: true,
+            categories,
+          }),
           toolContext,
-        );
+        ),
+    );
+  }
 
-        return Object.fromEntries(
-          descriptors.map((descriptor): [string, McpAnnotatedTool] => [
-            descriptor.name,
-            {
-              ...registryTools[descriptor.name],
-              title: descriptor.label,
-              annotations: getMcpRegistryToolAnnotations(descriptor),
-            },
-          ]),
-        );
-      },
+  private annotateRegistryTools(
+    descriptors: ToolDescriptor[],
+    toolContext: ToolProviderContext,
+  ): McpToolSet {
+    const registryTools = this.toolRegistry.hydrateToolSet(
+      descriptors,
+      toolContext,
+    );
+
+    return Object.fromEntries(
+      descriptors.map((descriptor): [string, McpAnnotatedTool] => [
+        descriptor.name,
+        {
+          ...registryTools[descriptor.name],
+          title: descriptor.label,
+          annotations: getMcpToolAnnotations(descriptor),
+        },
+      ]),
     );
   }
 }
