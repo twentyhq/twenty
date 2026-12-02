@@ -1059,7 +1059,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       updatedColumns: insertedColumns,
     });
 
-    await this.assertCreatedRecordsMatchRowLevelPermissions(
+    await this.assertCreatedRecordsMatchRowLevelPermissionsOrThrow(
       this.formatResult<ObjectRecord[]>(formattedRecords),
     );
 
@@ -1080,7 +1080,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     const writeTimeComputedRecords =
       await this.writeWriteTimeComputedColumns(insertedIds);
 
-    await this.assertCreatedRecordsMatchRowLevelPermissions(
+    await this.assertCreatedRecordsMatchRowLevelPermissionsOrThrow(
       this.formatResult<ObjectRecord[]>(
         await this.findRecordsWithWriteTimeComputedColumns(
           writeTimeComputedRecords.map(mapById),
@@ -2317,7 +2317,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     );
   }
 
-  private async assertCreatedRecordsMatchRowLevelPermissions(
+  private async assertCreatedRecordsMatchRowLevelPermissionsOrThrow(
     records: ObjectRecord[],
   ): Promise<void> {
     if (this.options.shouldBypassPermissionChecks || records.length === 0) {

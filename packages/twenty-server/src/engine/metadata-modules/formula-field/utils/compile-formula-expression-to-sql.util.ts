@@ -102,13 +102,18 @@ const compileAggregateOrThrow = ({
   }
 
   return compileFormulaSqlAggregateOrThrow({
-    functionName: aggregateCall.functionName,
+    aggregate:
+      aggregateCall.functionName === 'count'
+        ? { functionName: 'count' }
+        : {
+            functionName: aggregateCall.functionName,
+            aggregatedValue: compileNodeOrThrow({
+              node: relationNode,
+              context,
+            }),
+          },
     relationFieldName: aggregateCall.relationName,
     aggregationSource,
-    aggregatedValue:
-      aggregateCall.functionName === 'count'
-        ? undefined
-        : compileNodeOrThrow({ node: relationNode, context }),
     condition: isDefined(conditionNode)
       ? compileNodeOrThrow({ node: conditionNode, context })
       : undefined,

@@ -6,6 +6,7 @@ import { type ValidationRuleFunctionName } from 'twenty-shared/types';
 import {
   isValidationRuleFunctionName,
   relativeDateFilterDirectionSchema,
+  type RelativeDateFilterUnit,
   relativeDateFilterUnitSchema,
 } from 'twenty-shared/utils';
 
@@ -145,7 +146,7 @@ const compileRelativeDateRange = ({
   date: FormulaSqlValue;
   direction: string;
   amountSql: string;
-  unit: string;
+  unit: RelativeDateFilterUnit;
 }): string => {
   const timestamp = toUtcTimestamp(date);
   const periodStart = buildFormulaSqlPeriodStart({
