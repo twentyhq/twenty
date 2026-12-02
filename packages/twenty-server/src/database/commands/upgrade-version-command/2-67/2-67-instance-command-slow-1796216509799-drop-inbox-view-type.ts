@@ -20,32 +20,7 @@ export class DropInboxViewTypeSlowInstanceCommand implements SlowInstanceCommand
       ) SELECT DISTINCT "workspaceId" FROM converted`,
     );
 
-    const convertedOverrideRows: WorkspaceIdRow[] = await dataSource.query(
-      `WITH converted AS (
-        UPDATE "core"."view"
-          SET "overrides" = (
-            SELECT jsonb_object_agg(
-              "authoredOverride"."key",
-              CASE
-                WHEN "authoredOverride"."value"->>'type' = 'INBOX'
-                  THEN jsonb_set("authoredOverride"."value", '{type}', '"LIST"')
-                ELSE "authoredOverride"."value"
-              END
-            )
-            FROM jsonb_each("overrides") AS "authoredOverride"
-          )
-          WHERE jsonb_path_exists("overrides", '$.*.type ? (@ == "INBOX")')
-          RETURNING "workspaceId"
-      ) SELECT DISTINCT "workspaceId" FROM converted`,
-    );
-
-    const workspaceIds = new Set(
-      [...convertedRows, ...convertedOverrideRows].map(
-        ({ workspaceId }) => workspaceId,
-      ),
-    );
-
-    for (const workspaceId of workspaceIds) {
+    for (const { workspaceId } of convertedRows) {
       await this.workspaceCacheService.flush(workspaceId, ['flatViewMaps']);
     }
   }
