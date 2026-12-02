@@ -1,5 +1,7 @@
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
-import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
+import { useReconcileSidePanelOnPageChange } from '@/app/hooks/useReconcileSidePanelOnPageChange';
+import { updatePageLayoutsForPathname } from '@/page-layout/utils/updatePageLayoutsForPathname';
+import { useCloseAnyOpenDropdown } from '@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
@@ -7,13 +9,9 @@ import { isAppEffectRedirectEnabledState } from '@/auth/states/isAppEffectRedire
 import { useReturnToPath } from '@/auth/hooks/useReturnToPath';
 import { useIsOnAuthOrOnboardingPage } from '@/auth/hooks/useIsOnAuthOrOnboardingPage';
 import { isLogConsoleFullScreenState } from '@/log-console/states/isLogConsoleFullScreenState';
-import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { SIDE_PANEL_PATH_SEARCH_PARAM } from '@/side-panel/routing/constants/SidePanelPathSearchParam';
 import { isWorkspaceLocationAvailableOnSurface } from '@/app/routing/utils/isWorkspaceLocationAvailableOnSurface';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
-import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
-import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
@@ -33,16 +31,13 @@ import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useRes
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { useStore } from 'jotai';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
-import { AppBasePath, AppPath, SidePanelPages } from 'twenty-shared/types';
+import { AppBasePath, AppPath } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
-import { getPageLayoutIdForLocation } from '@/app/utils/getPageLayoutIdForLocation';
-import { getRecordIndexObjectNamePluralFromPathname } from '@/app/utils/getRecordIndexObjectNamePluralFromPathname';
-import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
+import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
 import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
 // TODO: break down into smaller functions and / or hooks
@@ -71,8 +66,12 @@ export const PageChangeEffect = () => {
   const pageChangeEffectNavigateLocation =
     usePageChangeEffectNavigateLocation();
 
+  const recordPage = useMemo(
+    () => getRecordPageForPathname(location.pathname),
+    [location.pathname],
+  );
   const recordIndexObjectNamePlural =
-    getRecordIndexObjectNamePluralFromPathname(location.pathname);
+    recordPage?.type === 'list' ? recordPage.objectNamePlural : undefined;
 
   // TODO: make useResetRecordSelection accept an empty recordIndexId, then drop StandardObjectNamePlural.Person
   const objectNamePlural =
@@ -100,18 +99,17 @@ export const PageChangeEffect = () => {
   const { deactivateBoardCard } = useActiveRecordBoardCard(recordIndexId);
   const { unfocusBoardCard } = useFocusedRecordBoardCard(recordIndexId);
 
-  const { executeTasksOnAnyLocationChange } =
-    useExecuteTasksOnAnyLocationChange();
+  const { closeAnyOpenDropdown } = useCloseAnyOpenDropdown();
 
   const isAppEffectRedirectEnabled = useAtomStateValue(
     isAppEffectRedirectEnabledState,
   );
 
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { reconcileSidePanelOnPageChange } =
+    useReconcileSidePanelOnPageChange();
   const { continueAiChatPageInSidePanel } = useContinueAiChatPageInSidePanel();
   const { openWorkspaceSetupChatInSidePanel } =
     useOpenWorkspaceSetupChatInSidePanel();
-  const { removePageFromSidePanelHistory } = useSidePanelHistory();
 
   const { saveReturnToPath, getReturnToPath, clearReturnToPath } =
     useReturnToPath();
@@ -142,44 +140,24 @@ export const PageChangeEffect = () => {
             openWorkspaceSetupChatInSidePanel(location)));
 
       if (!hasRoutedSidePanelTarget && !isAskAiOpenedInSidePanel) {
-        const currentPage = store.get(sidePanelPageInfoSelector.atom).page;
-        const shouldKeepSidePanelOpen =
-          currentPage === SidePanelPages.AskAI ||
-          currentPage === SidePanelPages.RoutedPage;
-
-        if (!shouldKeepSidePanelOpen) {
-          closeSidePanelMenu();
-        } else {
-          // Leaving a page ends the layout edit it hosted, so its page layout
-          // pages must not be reachable again through the panel history
-          store
-            .get(sidePanelNavigationStackState.atom)
-            .filter((navigationItem) =>
-              isDefined(navigationItem.pageLayoutSidePanelTarget),
-            )
-            .forEach(({ pageId }) => removePageFromSidePanelHistory(pageId));
-        }
+        reconcileSidePanelOnPageChange({
+          previousPathname: previousLocation,
+          pathname: location.pathname,
+        });
       }
 
       setPreviousLocation(location.pathname);
-      executeTasksOnAnyLocationChange();
+      closeAnyOpenDropdown();
+      updatePageLayoutsForPathname({ store, pathname: location.pathname });
       store.set(isLogConsoleFullScreenState.atom, false);
-
-      const newPageLayoutId = getPageLayoutIdForLocation({
-        location,
-        store,
-      });
-
-      store.set(currentPageLayoutIdState.atom, newPageLayoutId);
     }
   }, [
     location,
     previousLocation,
-    executeTasksOnAnyLocationChange,
+    closeAnyOpenDropdown,
     store,
     hasRoutedSidePanelTarget,
-    closeSidePanelMenu,
-    removePageFromSidePanelHistory,
+    reconcileSidePanelOnPageChange,
     continueAiChatPageInSidePanel,
     workspaceRouteObjects,
     openWorkspaceSetupChatInSidePanel,
@@ -224,12 +202,10 @@ export const PageChangeEffect = () => {
       return;
     }
 
-    const previousRecordIndexObjectNamePlural =
-      getRecordIndexObjectNamePluralFromPathname(previousLocation);
-
+    const previousRecordPage = getRecordPageForPathname(previousLocation);
     const isLeavingRecordIndexPage =
-      isDefined(previousRecordIndexObjectNamePlural) &&
-      previousRecordIndexObjectNamePlural !== recordIndexObjectNamePlural;
+      previousRecordPage?.type === 'list' &&
+      previousRecordPage.objectNamePlural !== recordIndexObjectNamePlural;
 
     if (isLeavingRecordIndexPage) {
       resetRecordSelection();
@@ -244,83 +220,29 @@ export const PageChangeEffect = () => {
       }
     }
 
-    const openNewRecordTitleCellOfRecords = (
-      objectRecordIds: Array<string | undefined>,
-    ) => {
-      const newRecordTitleCellToOpen = store.get(
-        newRecordTitleCellToOpenState.atom,
-      );
-
-      if (!isDefined(newRecordTitleCellToOpen)) {
-        return;
-      }
-
-      if (objectRecordIds.includes(newRecordTitleCellToOpen.recordId)) {
-        openNewRecordTitleCell(newRecordTitleCellToOpen);
-      }
-
-      store.set(newRecordTitleCellToOpenState.atom, null);
-    };
-
-    const resetFocusStackToRecordShowPage = () => {
-      if (store.get(isSidePanelOpenedState.atom)) {
-        return;
-      }
-
-      resetFocusStackToFocusItem({
-        focusStackItem: {
-          focusId: PageFocusId.RecordShowPage,
-          componentInstance: {
-            componentType: FocusComponentType.PAGE,
-            componentInstanceId: PageFocusId.RecordShowPage,
-          },
-          globalHotkeysConfig: {
-            enableGlobalHotkeysWithModifiers: true,
-            enableGlobalHotkeysConflictingWithKeyboard: true,
-          },
-        },
-      });
-    };
-
-    const openNewRecordTitleCellOfSplitViewPanes = () => {
-      const splitViewPaneLocations = getSplitViewPaneLocations(location);
-
-      openNewRecordTitleCellOfRecords(
-        [
-          splitViewPaneLocations?.firstPaneLocation.pathname,
-          splitViewPaneLocations?.secondPaneLocation.pathname,
-        ].map(
-          (panePathname) =>
-            matchPath(AppPath.RecordShowPage, panePathname ?? '')?.params
-              .objectRecordId,
-        ),
-      );
-    };
-
     switch (true) {
-      case isMatchingLocation(location, AppPath.RecordIndexSplitViewPage): {
-        resetFocusStackToRecordIndex();
-        openNewRecordTitleCellOfSplitViewPanes();
-        break;
-      }
-      case isMatchingLocation(location, AppPath.RecordShowSplitViewPage): {
-        resetFocusStackToRecordShowPage();
-        openNewRecordTitleCellOfSplitViewPanes();
-        break;
-      }
-      case isMatchingLocation(location, AppPath.RecordIndexPage) ||
+      case recordPage?.type === 'list' ||
         isMatchingLocation(location, AppPath.WorkflowIndexPage) ||
         isMatchingLocation(location, AppPath.AgentIndexPage): {
         resetFocusStackToRecordIndex();
         break;
       }
-      case isMatchingLocation(location, AppPath.RecordShowPage): {
-        resetFocusStackToRecordShowPage();
-
-        openNewRecordTitleCellOfRecords([
-          matchPath(AppPath.RecordShowPage, location.pathname)?.params
-            .objectRecordId,
-        ]);
+      case recordPage?.type === 'record': {
+        if (!store.get(isSidePanelOpenedState.atom)) {
+          resetFocusStackToFocusItem({
+            focusStackItem: {
+              focusId: PageFocusId.RecordShowPage,
+              componentInstance: {
+                componentType: FocusComponentType.PAGE,
+                componentInstanceId: PageFocusId.RecordShowPage,
+              },
+              globalHotkeysConfig: {
+                enableGlobalHotkeysWithModifiers: true,
+                enableGlobalHotkeysConflictingWithKeyboard: true,
+              },
+            },
+          });
+        }
         break;
       }
       case isMatchingLocation(location, AppPath.AiChatInbox): {
@@ -496,9 +418,33 @@ export const PageChangeEffect = () => {
         break;
       }
     }
+
+    if (
+      !isDefined(recordPage) ||
+      (recordPage.type === 'list' && !recordPage.isSplitView)
+    ) {
+      return;
+    }
+
+    const pendingTitleCell = store.get(newRecordTitleCellToOpenState.atom);
+
+    if (!isDefined(pendingTitleCell)) {
+      return;
+    }
+
+    if (
+      Object.values(recordPage.recordShowPages).some(
+        (page) => page?.objectRecordId === pendingTitleCell.recordId,
+      )
+    ) {
+      openNewRecordTitleCell(pendingTitleCell);
+    }
+
+    store.set(newRecordTitleCellToOpenState.atom, null);
   }, [
     location,
     previousLocation,
+    recordPage,
     recordIndexObjectNamePlural,
     contextStoreCurrentViewType,
     resetRecordSelection,

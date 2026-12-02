@@ -26,7 +26,7 @@ import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
   PageLayoutTestWrapper,
 } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutDraggingWidgetIdComponentState } from '@/page-layout/states/pageLayoutDraggingWidgetIdComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
@@ -339,9 +339,9 @@ const renderWidgetOnPage = ({
       pageLayoutData,
     );
     jotaiStore.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       isInEditMode,
     );
 
@@ -1359,9 +1359,9 @@ export const WithManyToOneRelationFieldWidget: Story = {
       pageLayoutData,
     );
     jotaiStore.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       false,
     );
     jotaiStore.set(
@@ -1481,9 +1481,9 @@ export const WithOneToManyRelationFieldWidget: Story = {
       pageLayoutData,
     );
     jotaiStore.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       false,
     );
     jotaiStore.set(
@@ -1596,9 +1596,9 @@ export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
       pageLayoutData,
     );
     jotaiStore.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       false,
     );
     jotaiStore.set(
@@ -2148,9 +2148,9 @@ export const Catalog: CatalogStory<Story, typeof WidgetRenderer> = {
       pageLayoutData,
     );
     jotaiStore.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       isInEditMode,
     );
 

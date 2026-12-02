@@ -1,7 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { useContext } from 'react';
-import { matchPath } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import {
@@ -24,17 +22,12 @@ export const SplitViewOtherPaneToggle = () => {
     return null;
   }
 
-  const otherPaneLocation =
-    splitViewPane.pane === 'first'
-      ? splitViewPane.paneLocations.secondPaneLocation
-      : splitViewPane.paneLocations.firstPaneLocation;
-
-  const isOtherPaneList = isDefined(
-    matchPath(AppPath.RecordIndexPage, otherPaneLocation.pathname),
-  );
-
-  const hiddenLabel = isOtherPaneList ? t`Show list` : t`Show record`;
-  const shownLabel = isOtherPaneList ? t`Hide list` : t`Hide record`;
+  const hiddenLabel = splitViewPane.isOtherPaneList
+    ? t`Show list`
+    : t`Show record`;
+  const shownLabel = splitViewPane.isOtherPaneList
+    ? t`Hide list`
+    : t`Hide record`;
   const label = splitViewPane.isOtherPaneHidden ? hiddenLabel : shownLabel;
 
   const [HiddenIcon, ShownIcon] =

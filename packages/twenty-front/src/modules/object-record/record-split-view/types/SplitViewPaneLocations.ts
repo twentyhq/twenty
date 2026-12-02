@@ -1,6 +1,6 @@
-import { type SplitViewPaneLocation } from '@/object-record/record-split-view/types/SplitViewPaneLocation';
+import { type Path } from 'react-router-dom';
 
 export type SplitViewPaneLocations = {
-  firstPaneLocation: SplitViewPaneLocation;
-  secondPaneLocation: SplitViewPaneLocation;
+  firstPaneLocation: Path;
+  secondPaneLocation: Path;
 };
