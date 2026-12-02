@@ -1,6 +1,7 @@
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { act, renderHook } from '@testing-library/react';
-import { createStore } from 'jotai';
+import { createStore, Provider } from 'jotai';
+import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { type ReactNode } from 'react';
 import { pageLayoutSelectedCellsComponentState } from '@/page-layout/states/pageLayoutSelectedCellsComponentState';
 import {
@@ -10,6 +11,40 @@ import {
 import { useChangePageLayoutDragSelection } from '@/page-layout/hooks/useChangePageLayoutDragSelection';
 
 describe('useChangePageLayoutDragSelection', () => {
+  it('updates the selection on the rendered surface of a shared dashboard', () => {
+    const store = createStore();
+    const layout = {
+      instanceId: 'sales',
+      surfaceInstanceId: 'sales-second-pane',
+    };
+    const { result } = renderHook(useChangePageLayoutDragSelection, {
+      wrapper: ({ children }) => (
+        <Provider store={store}>
+          <PageLayoutComponentInstanceContext.Provider value={layout}>
+            {children}
+          </PageLayoutComponentInstanceContext.Provider>
+        </Provider>
+      ),
+    });
+
+    act(() => result.current.changePageLayoutDragSelection('cell-1', true));
+
+    expect(
+      store.get(
+        pageLayoutSelectedCellsComponentState.atomFamily({
+          instanceId: layout.surfaceInstanceId,
+        }),
+      ),
+    ).toEqual(new Set(['cell-1']));
+    expect(
+      store.get(
+        pageLayoutSelectedCellsComponentState.atomFamily({
+          instanceId: layout.instanceId,
+        }),
+      ),
+    ).toEqual(new Set());
+  });
+
   it('should add cell to selection when selected is true', () => {
     const store = createStore();
     store.set(
@@ -21,9 +56,7 @@ describe('useChangePageLayoutDragSelection', () => {
 
     const { result } = renderHook(
       () => ({
-        changeDragSelection: useChangePageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        changeDragSelection: useChangePageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -64,9 +97,7 @@ describe('useChangePageLayoutDragSelection', () => {
 
     const { result } = renderHook(
       () => ({
-        changeDragSelection: useChangePageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        changeDragSelection: useChangePageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -99,9 +130,7 @@ describe('useChangePageLayoutDragSelection', () => {
   it('should handle adding same cell multiple times', () => {
     const { result } = renderHook(
       () => ({
-        changeDragSelection: useChangePageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        changeDragSelection: useChangePageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -142,9 +171,7 @@ describe('useChangePageLayoutDragSelection', () => {
 
     const { result } = renderHook(
       () => ({
-        changeDragSelection: useChangePageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        changeDragSelection: useChangePageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -173,14 +200,11 @@ describe('useChangePageLayoutDragSelection', () => {
   });
 
   it('should return a function', () => {
-    const { result } = renderHook(
-      () => useChangePageLayoutDragSelection(PAGE_LAYOUT_TEST_INSTANCE_ID),
-      {
-        wrapper: ({ children }: { children: ReactNode }) => (
-          <PageLayoutTestWrapper>{children}</PageLayoutTestWrapper>
-        ),
-      },
-    );
+    const { result } = renderHook(() => useChangePageLayoutDragSelection(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <PageLayoutTestWrapper>{children}</PageLayoutTestWrapper>
+      ),
+    });
 
     expect(typeof result.current.changePageLayoutDragSelection).toBe(
       'function',

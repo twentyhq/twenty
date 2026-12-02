@@ -60,25 +60,35 @@ describe('resetDepartedPageLayouts', () => {
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([]);
   });
 
-  it('preserves the shared dashboard edit while a main pane still contains it', () => {
-    const store = openDashboardPanel(
-      '/objects/people/split/object/dashboard/sales',
-    );
+  it.each([
+    {
+      pathname: '/objects/people/split/object/dashboard/sales',
+      retained: [LAYOUT_ID],
+    },
+    { pathname: '/objects/people', retained: [] },
+  ])(
+    'retains only visible dashboard edits when replacing the panel at $pathname',
+    ({ pathname, retained }) => {
+      const store = openDashboardPanel(pathname);
 
-    const previousLayoutId = store.get(
-      sidePanelDashboardPageLayoutIdSelector.atom,
-    );
-    store.set(sidePanelNavigationStackState.atom, [
-      {
-        page: SidePanelPages.CommandMenuDisplay,
-        pageTitle: 'Actions',
-        pageIcon: IconDotsVertical,
-        pageId: 'actions-panel',
-      },
-    ]);
-    resetDepartedPageLayouts({ store, previousLayoutIds: [previousLayoutId] });
-    expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
-      LAYOUT_ID,
-    ]);
-  });
+      const previousLayoutId = store.get(
+        sidePanelDashboardPageLayoutIdSelector.atom,
+      );
+      store.set(sidePanelNavigationStackState.atom, [
+        {
+          page: SidePanelPages.CommandMenuDisplay,
+          pageTitle: 'Actions',
+          pageIcon: IconDotsVertical,
+          pageId: 'actions-panel',
+        },
+      ]);
+      resetDepartedPageLayouts({
+        store,
+        previousLayoutIds: [previousLayoutId],
+      });
+      expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual(
+        retained,
+      );
+    },
+  );
 });

@@ -3,14 +3,12 @@ import { PageLayoutInitializationQueryEffect } from '@/page-layout/components/Pa
 import { PageLayoutRecordPageCustomizationSessionRegistrationEffect } from '@/page-layout/components/PageLayoutRecordPageCustomizationSessionRegistrationEffect';
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { RecordTableWidgetViewDraftsInitializationEffect } from '@/page-layout/widgets/record-table/components/RecordTableWidgetViewDraftsInitializationEffect';
-import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
+import { getPageLayoutRendererInstanceIds } from '@/page-layout/utils/getPageLayoutRendererInstanceIds';
 import { PageLayoutSidePanelTargetProvider } from '@/side-panel/pages/page-layout/components/PageLayoutSidePanelTargetProvider';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
-import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { TabListComponentInstanceContext } from '@/ui/layout/tab-list/states/contexts/TabListComponentInstanceContext';
 import { type ReactNode } from 'react';
-import { PageLayoutType } from '~/generated-metadata/graphql';
-import { usePageLayoutSurfaceScopedId } from '@/page-layout/hooks/usePageLayoutSurfaceScopedId';
 
 type PageLayoutRendererProviderProps = {
   pageLayoutId: string;
@@ -23,24 +21,19 @@ export const PageLayoutRendererProvider = ({
 }: PageLayoutRendererProviderProps) => {
   const { targetRecordIdentifier, layoutType } = useLayoutRenderingContext();
 
-  const scopedPageLayoutId =
-    useWorkspaceSurfaceScopedComponentInstanceId(pageLayoutId);
-  const pageLayoutComponentInstanceId =
-    layoutType === PageLayoutType.DASHBOARD ? pageLayoutId : scopedPageLayoutId;
-  const surfaceInstanceId = usePageLayoutSurfaceScopedId(pageLayoutId);
-
-  const tabListInstanceId = usePageLayoutSurfaceScopedId(
-    getTabListInstanceIdFromPageLayoutAndRecord({
+  const surface = useWorkspaceSurface();
+  const { pageLayoutInstanceId, surfaceInstanceId, tabListInstanceId } =
+    getPageLayoutRendererInstanceIds({
       pageLayoutId,
       layoutType,
       targetRecordIdentifier,
-    }),
-  );
+      surface,
+    });
 
   return (
     <PageLayoutComponentInstanceContext.Provider
       value={{
-        instanceId: pageLayoutComponentInstanceId,
+        instanceId: pageLayoutInstanceId,
         surfaceInstanceId,
       }}
     >
@@ -50,7 +43,7 @@ export const PageLayoutRendererProvider = ({
         }}
       >
         <PageLayoutSidePanelTargetProvider
-          pageLayoutId={pageLayoutComponentInstanceId}
+          pageLayoutId={pageLayoutInstanceId}
           targetRecordIdentifier={targetRecordIdentifier}
           tabListInstanceId={tabListInstanceId}
         >

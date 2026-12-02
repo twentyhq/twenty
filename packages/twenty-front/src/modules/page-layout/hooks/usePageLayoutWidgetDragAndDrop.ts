@@ -25,15 +25,10 @@ type DragStartEvent = DragDropProviderDragStartEvent<PageLayoutWidgetDndData>;
 type DragMoveEvent = DragDropProviderDragMoveEvent<PageLayoutWidgetDndData>;
 type DragEndEvent = DragDropProviderDragEndEvent<PageLayoutWidgetDndData>;
 
-export const usePageLayoutWidgetDragAndDrop = (
-  pageLayoutIdFromProps?: string,
-) => {
-  const surfaceInstanceId = usePageLayoutSurfaceInstanceId(
-    pageLayoutIdFromProps,
-  );
+export const usePageLayoutWidgetDragAndDrop = () => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
     PageLayoutComponentInstanceContext,
-    pageLayoutIdFromProps,
   );
 
   const pageLayoutDraftState = useAtomComponentStateCallbackState(

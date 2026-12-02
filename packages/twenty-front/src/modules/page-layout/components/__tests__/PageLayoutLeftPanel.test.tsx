@@ -1,3 +1,4 @@
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { PageLayoutLeftPanel } from '@/page-layout/components/PageLayoutLeftPanel';
 import { render, screen } from '@testing-library/react';
 import { type ReactNode } from 'react';
@@ -43,7 +44,9 @@ jest.mock('@/ui/layout/contexts/LayoutRenderingContext', () => ({
 jest.mock('@/ui/layout/hooks/useWorkspaceSurface', () => ({
   useWorkspaceSurface: () => ({
     type: mockIsInSidePanel ? 'side-panel' : 'main',
-    instanceId: mockIsInSidePanel ? 'side-panel' : 'main',
+    instanceId: mockIsInSidePanel
+      ? 'side-panel'
+      : MAIN_CONTEXT_STORE_INSTANCE_ID,
   }),
 }));
 

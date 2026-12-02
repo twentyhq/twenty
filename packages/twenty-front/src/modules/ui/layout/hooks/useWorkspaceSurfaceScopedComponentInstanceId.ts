@@ -10,7 +10,6 @@ export const useWorkspaceSurfaceScopedComponentInstanceId = (
 
   return getWorkspaceSurfaceScopedComponentInstanceId({
     componentInstanceId,
-    surfaceType: workspaceSurface.type,
     surfaceInstanceId: workspaceSurface.instanceId,
   });
 };

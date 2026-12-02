@@ -1,3 +1,5 @@
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
 import { getWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/utils/getWorkspaceSurfaceScopedComponentInstanceId';
 
 describe('getWorkspaceSurfaceScopedComponentInstanceId', () => {
@@ -5,15 +7,23 @@ describe('getWorkspaceSurfaceScopedComponentInstanceId', () => {
     expect(
       getWorkspaceSurfaceScopedComponentInstanceId({
         componentInstanceId: 'table',
-        surfaceType: 'main',
-        surfaceInstanceId: 'main',
+        surfaceInstanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
       }),
     ).toBe('table');
   });
 
+  it('separates instances of the same record in two main panes', () => {
+    const componentInstanceId = 'record-show-sales';
+    expect(
+      getWorkspaceSurfaceScopedComponentInstanceId({
+        componentInstanceId,
+        surfaceInstanceId: SPLIT_VIEW_SECOND_PANE_INSTANCE_ID,
+      }),
+    ).toBe(`${componentInstanceId}-${SPLIT_VIEW_SECOND_PANE_INSTANCE_ID}`);
+  });
+
   it('scopes reusable component IDs once per side-panel instance', () => {
     const args = {
-      surfaceType: 'side-panel' as const,
       surfaceInstanceId: 'panel-1',
     };
 
@@ -35,7 +45,6 @@ describe('getWorkspaceSurfaceScopedComponentInstanceId', () => {
     expect(
       getWorkspaceSurfaceScopedComponentInstanceId({
         componentInstanceId: 'panel-1',
-        surfaceType: 'side-panel',
         surfaceInstanceId: 'panel-1',
       }),
     ).toBe('panel-1');
@@ -45,7 +54,6 @@ describe('getWorkspaceSurfaceScopedComponentInstanceId', () => {
     expect(
       getWorkspaceSurfaceScopedComponentInstanceId({
         componentInstanceId: '',
-        surfaceType: 'side-panel',
         surfaceInstanceId: 'panel-1',
       }),
     ).toBe('');

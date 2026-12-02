@@ -29,9 +29,7 @@ describe('useStartPageLayoutDragSelection', () => {
 
     const { result } = renderHook(
       () => ({
-        startDragSelection: useStartPageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        startDragSelection: useStartPageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -58,14 +56,11 @@ describe('useStartPageLayoutDragSelection', () => {
   });
 
   it('should return a function', () => {
-    const { result } = renderHook(
-      () => useStartPageLayoutDragSelection(PAGE_LAYOUT_TEST_INSTANCE_ID),
-      {
-        wrapper: ({ children }: { children: ReactNode }) => (
-          <PageLayoutTestWrapper>{children}</PageLayoutTestWrapper>
-        ),
-      },
-    );
+    const { result } = renderHook(() => useStartPageLayoutDragSelection(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <PageLayoutTestWrapper>{children}</PageLayoutTestWrapper>
+      ),
+    });
 
     expect(typeof result.current.startPageLayoutDragSelection).toBe('function');
   });
@@ -75,9 +70,7 @@ describe('useStartPageLayoutDragSelection', () => {
 
     const { result } = renderHook(
       () => ({
-        startDragSelection: useStartPageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        startDragSelection: useStartPageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,

@@ -15,12 +15,13 @@ import { usePageLayoutRenderableTabs } from '@/page-layout/hooks/usePageLayoutRe
 import { PageLayoutMainContent } from '@/page-layout/PageLayoutMainContent';
 import { pageLayoutPrerenderedTabIdsComponentState } from '@/page-layout/states/pageLayoutPrerenderedTabIdsComponentState';
 import { getScrollWrapperInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getScrollWrapperInstanceIdFromPageLayoutAndRecord';
-import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
+import { TabListComponentInstanceContext } from '@/ui/layout/tab-list/states/contexts/TabListComponentInstanceContext';
+import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { shouldEnableTabEditingFeatures } from '@/page-layout/utils/shouldEnableTabEditingFeatures';
 import { shouldPrerenderPageLayoutTab } from '@/page-layout/utils/shouldPrerenderPageLayoutTab';
 import { sortTabsByPosition } from '@/page-layout/utils/sortTabsByPosition';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
-import { usePageLayoutSurfaceScopedId } from '@/page-layout/hooks/usePageLayoutSurfaceScopedId';
+import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useIsMobile } from 'twenty-ui/utilities';
@@ -146,7 +147,7 @@ export const PageLayoutTabsRenderer = () => {
 
   const activeTabId = useAtomComponentStateValue(activeTabIdComponentState);
 
-  const scrollWrapperInstanceId = usePageLayoutSurfaceScopedId(
+  const scrollWrapperInstanceId = useWorkspaceSurfaceScopedComponentInstanceId(
     getScrollWrapperInstanceIdFromPageLayoutAndRecord({
       pageLayoutId: currentPageLayout.id,
       layoutType,
@@ -155,12 +156,8 @@ export const PageLayoutTabsRenderer = () => {
     }),
   );
 
-  const tabListInstanceId = usePageLayoutSurfaceScopedId(
-    getTabListInstanceIdFromPageLayoutAndRecord({
-      pageLayoutId: currentPageLayout.id,
-      layoutType,
-      targetRecordIdentifier,
-    }),
+  const tabListInstanceId = useAvailableComponentInstanceIdOrThrow(
+    TabListComponentInstanceContext,
   );
 
   const addTabStrategy = usePageLayoutAddTabStrategy({

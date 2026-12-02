@@ -79,9 +79,7 @@ describe('useEndPageLayoutDragSelection', () => {
 
       const { result } = renderHook(
         () => ({
-          endDragSelection: useEndPageLayoutDragSelection(
-            PAGE_LAYOUT_TEST_INSTANCE_ID,
-          ),
+          endDragSelection: useEndPageLayoutDragSelection(),
           selectedCells: useAtomComponentStateValue(
             pageLayoutSelectedCellsComponentState,
             PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -131,9 +129,7 @@ describe('useEndPageLayoutDragSelection', () => {
 
     const { result } = renderHook(
       () => ({
-        endDragSelection: useEndPageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        endDragSelection: useEndPageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -169,9 +165,7 @@ describe('useEndPageLayoutDragSelection', () => {
 
     const { result } = renderHook(
       () => ({
-        endDragSelection: useEndPageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        endDragSelection: useEndPageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -203,14 +197,11 @@ describe('useEndPageLayoutDragSelection', () => {
   });
 
   it('should return a function', () => {
-    const { result } = renderHook(
-      () => useEndPageLayoutDragSelection(PAGE_LAYOUT_TEST_INSTANCE_ID),
-      {
-        wrapper: ({ children }: { children: ReactNode }) => (
-          <PageLayoutTestWrapper>{children}</PageLayoutTestWrapper>
-        ),
-      },
-    );
+    const { result } = renderHook(() => useEndPageLayoutDragSelection(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <PageLayoutTestWrapper>{children}</PageLayoutTestWrapper>
+      ),
+    });
 
     expect(typeof result.current.endPageLayoutDragSelection).toBe('function');
   });
@@ -225,9 +216,7 @@ describe('useEndPageLayoutDragSelection', () => {
 
     const { result } = renderHook(
       () => ({
-        endDragSelection: useEndPageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        endDragSelection: useEndPageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -259,9 +248,7 @@ describe('useEndPageLayoutDragSelection', () => {
 
     const { result } = renderHook(
       () => ({
-        endDragSelection: useEndPageLayoutDragSelection(
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
-        ),
+        endDragSelection: useEndPageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
           PAGE_LAYOUT_TEST_INSTANCE_ID,

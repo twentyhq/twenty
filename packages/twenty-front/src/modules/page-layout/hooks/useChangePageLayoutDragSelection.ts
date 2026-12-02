@@ -4,12 +4,8 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { pageLayoutSelectedCellsComponentState } from '@/page-layout/states/pageLayoutSelectedCellsComponentState';
 
-export const useChangePageLayoutDragSelection = (
-  pageLayoutIdFromProps?: string,
-) => {
-  const surfaceInstanceId = usePageLayoutSurfaceInstanceId(
-    pageLayoutIdFromProps,
-  );
+export const useChangePageLayoutDragSelection = () => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
 
   const pageLayoutSelectedCellsState = useAtomComponentStateCallbackState(
     pageLayoutSelectedCellsComponentState,

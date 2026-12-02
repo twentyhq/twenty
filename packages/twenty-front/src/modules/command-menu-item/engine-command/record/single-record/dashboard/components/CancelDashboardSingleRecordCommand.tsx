@@ -4,29 +4,29 @@ import { useResetDraftPageLayoutToPersistedPageLayout } from '@/page-layout/hook
 import { useSetIsPageLayoutInEditMode } from '@/page-layout/hooks/useSetIsPageLayoutInEditMode';
 import { getTabListInstanceIdFromPageLayoutId } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutId';
 import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyString } from '@sniptt/guards';
+import { type DashboardRecord } from '@/dashboards/types/DashboardRecord';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { CustomError } from 'twenty-shared/utils';
 import { getWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/utils/getWorkspaceSurfaceScopedComponentInstanceId';
 
 export const CancelDashboardSingleRecordCommand = () => {
-  const { selectedRecords, contextStoreInstanceId, isInSidePanel } =
+  const { selectedRecords, contextStoreInstanceId } =
     useHeadlessCommandContextApi();
-  const selectedRecord = selectedRecords[0];
+  const dashboard: DashboardRecord | undefined = selectedRecords[0];
+  const pageLayoutId = dashboard?.pageLayoutId;
 
-  if (!isDefined(selectedRecord)) {
-    throw new Error(
-      doNotTranslate('Selected record is required to cancel dashboard'),
+  if (!isNonEmptyString(pageLayoutId)) {
+    throw new CustomError(
+      doNotTranslate(
+        'A selected dashboard with a page layout is required to cancel editing.',
+      ),
+      'DASHBOARD_PAGE_LAYOUT_ID_REQUIRED',
     );
   }
 
-  const pageLayoutId = selectedRecord.pageLayoutId;
-
   const tabListInstanceId = getWorkspaceSurfaceScopedComponentInstanceId({
-    componentInstanceId: getTabListInstanceIdFromPageLayoutId(
-      pageLayoutId ?? '',
-    ),
-    scope: 'secondary-surfaces',
-    surfaceType: isInSidePanel ? 'side-panel' : 'main',
+    componentInstanceId: getTabListInstanceIdFromPageLayoutId(pageLayoutId),
     surfaceInstanceId: contextStoreInstanceId,
   });
 

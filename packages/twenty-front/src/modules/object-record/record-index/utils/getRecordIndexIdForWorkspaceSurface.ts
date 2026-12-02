@@ -41,7 +41,6 @@ export const getRecordIndexIdForWorkspaceSurface = ({
       viewId,
       contextStoreInstanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
     }),
-    surfaceType: workspaceSurface.type,
     surfaceInstanceId: workspaceSurface.instanceId,
   });
 };

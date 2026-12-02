@@ -12,15 +12,10 @@ import { useCallback } from 'react';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useEndPageLayoutDragSelection = (
-  pageLayoutIdFromProps?: string,
-) => {
-  const surfaceInstanceId = usePageLayoutSurfaceInstanceId(
-    pageLayoutIdFromProps,
-  );
+export const useEndPageLayoutDragSelection = () => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
     PageLayoutComponentInstanceContext,
-    pageLayoutIdFromProps,
   );
 
   const pageLayoutSelectedCellsState = useAtomComponentStateCallbackState(
