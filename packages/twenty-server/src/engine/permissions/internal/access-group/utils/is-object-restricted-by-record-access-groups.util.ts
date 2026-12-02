@@ -11,7 +11,7 @@ import { isObjectRestrictedByRlsRule } from 'src/engine/permissions/internal/rls
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/utils/temporary-exclude-permission-storage-object.util';
 
-export const isObjectUsingRecordAccessGroups = ({
+export const isObjectRestrictedByRecordAccessGroups = ({
   rolesPermissions,
   flatObjectMetadataMaps,
   resolvedRelatedRecordPaths,

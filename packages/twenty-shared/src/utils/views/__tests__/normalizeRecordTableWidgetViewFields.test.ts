@@ -1,4 +1,4 @@
-import { normalizeRecordTableWidgetViewFields } from '@/page-layout/widgets/record-table/utils/normalizeRecordTableWidgetViewFields';
+import { normalizeRecordTableWidgetViewFields } from '@/utils/views/normalizeRecordTableWidgetViewFields';
 
 describe('normalizeRecordTableWidgetViewFields', () => {
   it('should keep the label identifier view field visible and before every other view field', () => {

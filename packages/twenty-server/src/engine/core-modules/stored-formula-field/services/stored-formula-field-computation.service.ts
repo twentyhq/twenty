@@ -25,7 +25,8 @@ type RecomputeRecordsParameters = {
   flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
   recordIds: string[];
   shouldSkipEventEmission: boolean;
-  formulaFieldMetadataIds: string[];
+  // Left out, every formula written to a column, so a run also repairs one an older run overwrote
+  formulaFieldMetadataIds?: string[];
   batchSize: number;
 };
 
@@ -53,22 +54,9 @@ export class StoredFormulaFieldComputationService {
         return;
       }
 
-      const backgroundFormulaFieldMetadataIds = this.findCompiledFormulaFields({
-        workspaceId,
-        flatObjectMetadata,
-      })
-        .filter(({ evaluation }) => evaluation === 'STORED')
-        .map(({ flatFieldMetadata }) => flatFieldMetadata.id);
-
-      // A formula computed on write is current after every write; only background formulas go stale
-      if (!isNonEmptyArray(backgroundFormulaFieldMetadataIds)) {
-        return;
-      }
-
       await this.recomputeRecordsInBatches({
         flatObjectMetadata,
         recordIds,
-        formulaFieldMetadataIds: backgroundFormulaFieldMetadataIds,
         batchSize: STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
         shouldSkipEventEmission: false,
       });

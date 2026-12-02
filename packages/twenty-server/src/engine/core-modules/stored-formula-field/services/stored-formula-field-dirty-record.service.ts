@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyArray } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -10,7 +9,6 @@ import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decora
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { POP_DIRTY_RECORDS_INTO_PROCESSING_SCRIPT } from 'src/engine/core-modules/stored-formula-field/constants/pop-dirty-records-into-processing-script.constant';
-import { RELEASE_RECOMPUTE_RUN_SCRIPT } from 'src/engine/core-modules/stored-formula-field/constants/release-recompute-run-script.constant';
 import { RECOMPUTE_DIRTY_STORED_FORMULA_RECORDS_JOB_NAME } from 'src/engine/core-modules/stored-formula-field/constants/recompute-dirty-stored-formula-records-job-name.constant';
 import { STORED_FORMULA_FIELD_RECOMPUTE_RUN_TTL_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-run-ttl-ms.constant';
 import { STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-debounce-ms.constant';
@@ -124,43 +122,40 @@ export class StoredFormulaFieldDirtyRecordService {
     );
   }
 
-  // Keeps a stalled job's rerun from taking back the ids its still-running first worker holds.
-  // Returns the run's token, which only releases this run's lock, or undefined when another run holds it.
+  // Keeps a stalled job's rerun from taking back the ids its still-running first worker holds
   async acquireRecomputeRun({
     workspaceId,
     objectMetadataId,
   }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<string | undefined> {
-    const runToken = v4();
-    const isAcquired = await this.cacheStorageService.setIfAbsent(
-      this.getKey({
+    const runToken = await this.cacheStorageService.acquireLock({
+      key: this.getKey({
         prefix: 'recompute-running',
         workspaceId,
         objectMetadataId,
       }),
-      runToken,
-      STORED_FORMULA_FIELD_RECOMPUTE_RUN_TTL_MS,
-    );
+      ttl: STORED_FORMULA_FIELD_RECOMPUTE_RUN_TTL_MS,
+    });
 
-    return isAcquired ? runToken : undefined;
+    return isDefined(runToken) ? runToken : undefined;
   }
 
   async releaseRecomputeRun({
     workspaceId,
     objectMetadataId,
     runToken,
-  }: RecomputeDirtyStoredFormulaRecordsJobData & {
+  }: Pick<
+    RecomputeDirtyStoredFormulaRecordsJobData,
+    'workspaceId' | 'objectMetadataId'
+  > & {
     runToken: string;
   }): Promise<void> {
-    await this.cacheStorageService.runScript<number>({
-      script: RELEASE_RECOMPUTE_RUN_SCRIPT,
-      keys: [
-        this.getKey({
-          prefix: 'recompute-running',
-          workspaceId,
-          objectMetadataId,
-        }),
-      ],
-      args: [JSON.stringify(runToken)],
+    await this.cacheStorageService.releaseLock({
+      key: this.getKey({
+        prefix: 'recompute-running',
+        workspaceId,
+        objectMetadataId,
+      }),
+      ownerToken: runToken,
     });
   }
 

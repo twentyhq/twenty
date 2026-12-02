@@ -1,6 +1,6 @@
-import { FieldMetadataType } from '~/generated-metadata/graphql';
+import { FieldMetadataType } from '@/types';
 
-export const SORTABLE_FIELD_METADATA_TYPES = [
+export const SORTABLE_FIELD_METADATA_TYPES: FieldMetadataType[] = [
   FieldMetadataType.DATE_TIME,
   FieldMetadataType.DATE,
   FieldMetadataType.NUMBER,
