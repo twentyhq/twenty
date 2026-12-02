@@ -16,7 +16,7 @@ const toSearch = (searchParams: URLSearchParams) => {
     : '';
 };
 
-export const parseSplitViewPathIntoPaneLocations = ({
+export const parseSplitViewPaneLocationsFromPath = ({
   pathname,
   search,
   hash,

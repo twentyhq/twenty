@@ -1,7 +1,7 @@
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { buildSplitViewPathWithListFirstAndRecordSecond } from '@/object-record/record-split-view/utils/buildSplitViewPathWithListFirstAndRecordSecond';
-import { parseSplitViewPathIntoPaneLocations } from '@/object-record/record-split-view/utils/parseSplitViewPathIntoPaneLocations';
+import { parseSplitViewPaneLocationsFromPath } from '@/object-record/record-split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { buildSplitViewPathFromPaneLocations } from '@/object-record/record-split-view/utils/buildSplitViewPathFromPaneLocations';
 
 it('round trips a record link with escaped IDs, global parameters and pane-local filters and tabs', () => {
@@ -16,7 +16,7 @@ it('round trips a record link with escaped IDs, global parameters and pane-local
   });
   assertIsDefinedOrThrow(path);
   const url = new URL(path, 'https://example.com');
-  const panes = parseSplitViewPathIntoPaneLocations(url);
+  const panes = parseSplitViewPaneLocationsFromPath(url);
   expect(panes).toEqual({
     firstPaneLocation: {
       type: 'list',
@@ -55,7 +55,7 @@ it('preserves pane query parameters with names similar to the fragment key', () 
 
   const url = new URL(path, 'https://example.com');
   expect(url.searchParams.get('split.urlFragment')).toBe('activity');
-  expect(parseSplitViewPathIntoPaneLocations(url)).toMatchObject({
+  expect(parseSplitViewPaneLocationsFromPath(url)).toMatchObject({
     firstPaneLocation: { search: '?secondPaneUrlFragment=list-value' },
     secondPaneLocation: {
       search: '?urlFragment=record-value&urlFragment=another-value',
@@ -68,5 +68,5 @@ it('rejects a workspace settings page as a secondary record pane', () => {
   const url = new URL(
     'https://example.com/objects/people/split/settings/profile',
   );
-  expect(parseSplitViewPathIntoPaneLocations(url)).toBeNull();
+  expect(parseSplitViewPaneLocationsFromPath(url)).toBeNull();
 });

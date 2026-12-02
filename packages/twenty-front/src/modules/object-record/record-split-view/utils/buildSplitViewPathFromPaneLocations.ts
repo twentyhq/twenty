@@ -13,7 +13,7 @@ import { parseSplitViewPageFromPanePathname } from '@/object-record/record-split
 const LEADING_HASH = /^#/;
 const LEADING_SLASHES = /^\/+/;
 
-const computeSplitViewPathname = ({
+const buildSplitViewPathname = ({
   firstPaneRoute,
   secondPanePathnameWithoutLeadingSlashes,
 }: {
@@ -77,7 +77,7 @@ export const buildSplitViewPathFromPaneLocations = ({
   }
 
   return createPath({
-    pathname: computeSplitViewPathname({
+    pathname: buildSplitViewPathname({
       firstPaneRoute,
       secondPanePathnameWithoutLeadingSlashes,
     }),
