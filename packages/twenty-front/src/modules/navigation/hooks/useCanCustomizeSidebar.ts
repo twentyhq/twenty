@@ -3,7 +3,7 @@ import { useIsMobile } from 'twenty-ui/utilities';
 
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
 import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNavigationDrawerTab';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isSidebarCustomizationAllowedOnPage } from '@/navigation/utils/isSidebarCustomizationAllowedOnPage';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
@@ -16,8 +16,8 @@ import {
 export const useCanCustomizeSidebar = () => {
   const isMobile = useIsMobile();
   const { pathname } = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
@@ -35,7 +35,7 @@ export const useCanCustomizeSidebar = () => {
       pathname,
       activeNavigationDrawerTab,
       isLayoutCustomizationAllowedOnCurrentPage,
-      inboxRecordRouteObjectNames,
+      shouldUseInboxRecordRoutes,
     })
   );
 };

@@ -1,18 +1,14 @@
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
-import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { fieldsWidgetEditorModeDraftComponentState } from '@/page-layout/states/fieldsWidgetEditorModeDraftComponentState';
 import { fieldsWidgetGroupsDraftComponentState } from '@/page-layout/states/fieldsWidgetGroupsDraftComponentState';
 import { fieldsWidgetUngroupedFieldsDraftComponentState } from '@/page-layout/states/fieldsWidgetUngroupedFieldsDraftComponentState';
 import { hasInitializedFieldsWidgetGroupsDraftComponentState } from '@/page-layout/states/hasInitializedFieldsWidgetGroupsDraftComponentState';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
-import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
-import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { PageLayoutType } from '~/generated-metadata/graphql';
 
 export const useSetIsPageLayoutInEditMode = (pageLayoutIdFromProps: string) => {
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
@@ -20,85 +16,53 @@ export const useSetIsPageLayoutInEditMode = (pageLayoutIdFromProps: string) => {
     pageLayoutIdFromProps,
   );
 
-  const isDashboardInEditModeState = useAtomComponentStateCallbackState(
-    isDashboardInEditModeComponentState,
-    pageLayoutId,
-  );
-
-  const fieldsWidgetGroupsDraftState = useAtomComponentStateCallbackState(
-    fieldsWidgetGroupsDraftComponentState,
-    pageLayoutId,
-  );
-
-  const fieldsWidgetUngroupedFieldsDraftState =
-    useAtomComponentStateCallbackState(
-      fieldsWidgetUngroupedFieldsDraftComponentState,
-      pageLayoutId,
-    );
-
-  const fieldsWidgetEditorModeDraftState = useAtomComponentStateCallbackState(
-    fieldsWidgetEditorModeDraftComponentState,
-    pageLayoutId,
-  );
-
-  const hasInitializedFieldsWidgetGroupsDraftState =
-    useAtomComponentStateCallbackState(
-      hasInitializedFieldsWidgetGroupsDraftComponentState,
-      pageLayoutId,
-    );
-
-  const pageLayoutEditingWidgetIdState = useAtomComponentStateCallbackState(
-    pageLayoutEditingWidgetIdComponentState,
-    pageLayoutId,
-  );
-
   const store = useStore();
 
   const setIsPageLayoutInEditMode = useCallback(
     (value: boolean) => {
+      const dashboardEditMode =
+        isDashboardInEditModeFamilySelector.selectorFamily(pageLayoutId);
       const isLayoutCustomizationModeEnabled = store.get(
         isLayoutCustomizationModeEnabledState.atom,
       );
 
-      const pageLayoutPersisted = store.get(
-        pageLayoutPersistedComponentState.atomFamily({
-          instanceId: pageLayoutId,
-        }),
-      );
-
-      const isDashboardPageLayout =
-        pageLayoutPersisted?.type === PageLayoutType.DASHBOARD;
-
-      if (value && isLayoutCustomizationModeEnabled && isDashboardPageLayout) {
+      if (
+        value &&
+        (isLayoutCustomizationModeEnabled || store.get(dashboardEditMode))
+      ) {
         return;
       }
 
-      if (value) {
-        store.set(pageLayoutEditingWidgetIdState, null);
-        store.set(fieldsWidgetGroupsDraftState, {});
-        store.set(fieldsWidgetUngroupedFieldsDraftState, {});
-        store.set(fieldsWidgetEditorModeDraftState, {});
-        store.set(hasInitializedFieldsWidgetGroupsDraftState, {});
-      } else {
-        store.set(pageLayoutEditingWidgetIdState, null);
-      }
-
-      store.set(isDashboardInEditModeState, value);
+      const instance = { instanceId: pageLayoutId };
+      store.set(
+        pageLayoutEditingWidgetIdComponentState.atomFamily(instance),
+        null,
+      );
 
       if (value) {
-        store.set(currentPageLayoutIdState.atom, pageLayoutId);
+        store.set(
+          fieldsWidgetGroupsDraftComponentState.atomFamily(instance),
+          {},
+        );
+        store.set(
+          fieldsWidgetUngroupedFieldsDraftComponentState.atomFamily(instance),
+          {},
+        );
+        store.set(
+          fieldsWidgetEditorModeDraftComponentState.atomFamily(instance),
+          {},
+        );
+        store.set(
+          hasInitializedFieldsWidgetGroupsDraftComponentState.atomFamily(
+            instance,
+          ),
+          {},
+        );
       }
+
+      store.set(dashboardEditMode, value);
     },
-    [
-      isDashboardInEditModeState,
-      fieldsWidgetGroupsDraftState,
-      fieldsWidgetUngroupedFieldsDraftState,
-      fieldsWidgetEditorModeDraftState,
-      hasInitializedFieldsWidgetGroupsDraftState,
-      pageLayoutEditingWidgetIdState,
-      pageLayoutId,
-      store,
-    ],
+    [pageLayoutId, store],
   );
 
   return { setIsPageLayoutInEditMode };

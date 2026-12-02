@@ -1,11 +1,6 @@
 import { matchInboxPath } from '@/ai-chat/utils/matchInboxPath';
 
 const THREAD_ID = '6f0ea0a8-0d6f-4b0f-9c54-0d2b8a1f4c11';
-const INBOX_RECORD_ROUTE_OBJECT_NAMES = {
-  nameSingular: 'inboxThread',
-  namePlural: 'inboxThreads',
-};
-
 describe('matchInboxPath', () => {
   it.each([
     ['/inbox', { threadId: undefined, isRecordRoute: false }],
@@ -17,7 +12,7 @@ describe('matchInboxPath', () => {
     'returns the expected match for %s without record route names',
     (pathname, expectedMatch) => {
       expect(
-        matchInboxPath({ pathname, inboxRecordRouteObjectNames: null }),
+        matchInboxPath({ pathname, shouldUseInboxRecordRoutes: false }),
       ).toEqual(expectedMatch);
     },
   );
@@ -46,7 +41,7 @@ describe('matchInboxPath', () => {
       expect(
         matchInboxPath({
           pathname,
-          inboxRecordRouteObjectNames: INBOX_RECORD_ROUTE_OBJECT_NAMES,
+          shouldUseInboxRecordRoutes: true,
         }),
       ).toEqual(expectedMatch);
     },

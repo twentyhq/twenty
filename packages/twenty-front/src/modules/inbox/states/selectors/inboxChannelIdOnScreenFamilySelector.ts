@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
@@ -21,7 +21,7 @@ export const inboxChannelIdOnScreenFamilySelector = createAtomFamilySelector<
   get:
     ({ contextStoreInstanceId, surfaceContextStoreInstanceId }) =>
     ({ get }) => {
-      if (!isDefined(get(inboxRecordRouteObjectNamesSelector))) {
+      if (!get(shouldUseInboxRecordRoutesSelector)) {
         return get(inboxSelectedChannelViewSelector)?.channelId ?? null;
       }
 

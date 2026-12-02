@@ -2,12 +2,10 @@ import { SelectControl } from '@/ui/input/components/SelectControl';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { COMMAND_MENU_DROPDOWN_CLICK_OUTSIDE_ID } from '@/command-menu-item/constants/CommandMenuDropdownClickOutsideId';
 import { useSelectFirstRecordForEditMode } from '@/command-menu-item/edit/hooks/useSelectFirstRecordForEditMode';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { mainContextStoreHasSelectedRecordsSelector } from '@/context-store/states/selectors/mainContextStoreHasSelectedRecordsSelector';
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconSquareCheck, IconSquareX } from 'twenty-ui/icon';
@@ -16,23 +14,20 @@ const DROPDOWN_ID = 'command-menu-edit-record-selection-dropdown';
 
 type CommandMenuItemEditRecordSelectionDropdownProps = {
   isRecordPage?: boolean;
+  isNoneSelected: boolean;
 };
 
 export const CommandMenuItemEditRecordSelectionDropdown = ({
   isRecordPage = false,
+  isNoneSelected,
 }: CommandMenuItemEditRecordSelectionDropdownProps) => {
   const { t } = useLingui();
 
-  const mainContextStoreHasSelectedRecords = useAtomStateValue(
-    mainContextStoreHasSelectedRecordsSelector,
+  const contextStoreInstanceId = useContextStoreInstanceId();
+  const selectFirstRecordForEditMode = useSelectFirstRecordForEditMode(
+    contextStoreInstanceId,
   );
-
-  const { selectFirstRecordForEditMode } = useSelectFirstRecordForEditMode();
-  const { resetRecordIndexSelection } = useResetRecordIndexSelection(
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
-  );
-
-  const isNoneSelected = !mainContextStoreHasSelectedRecords;
+  const { resetRecordIndexSelection } = useResetRecordIndexSelection();
 
   const handleSelectRecords = () => {
     if (isNoneSelected) {
@@ -70,7 +65,7 @@ export const CommandMenuItemEditRecordSelectionDropdown = ({
         >
           <Dropdown.OptionItem
             selected={isNoneSelected}
-            onSelect={resetRecordIndexSelection}
+            onSelect={() => resetRecordIndexSelection(contextStoreInstanceId)}
             startIcon={<SelectOptionIcon Icon={IconSquareX} />}
           >
             {t`No record selected`}

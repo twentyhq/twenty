@@ -19,7 +19,6 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   AppPath,
   ObjectOpenRecordIn,
-  StandardObjectNameSingular,
   SidePanelPages,
 } from 'twenty-shared/types';
 import {
@@ -30,7 +29,6 @@ import {
 import { Button } from 'twenty-ui/primitives/input';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { v4 as uuidv4 } from 'uuid';
 import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';

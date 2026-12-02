@@ -8,7 +8,7 @@ import { useLoadInboxThreadList } from '@/inbox/hooks/useLoadInboxThreadList';
 import { inboxSelectedThreadListSourceState } from '@/inbox/states/inboxSelectedThreadListSourceState';
 import { inboxThreadListFamilyState } from '@/inbox/states/inboxThreadListFamilyState';
 import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isInboxPath } from '~/utils/isInboxPath';
 
 export const useRefreshShownInboxThreadList = () => {
@@ -29,8 +29,8 @@ export const useRefreshShownInboxThreadList = () => {
       !isRecentThreadListLoaded ||
       !isInboxPath({
         pathname: pathname,
-        inboxRecordRouteObjectNames: store.get(
-          inboxRecordRouteObjectNamesSelector.atom,
+        shouldUseInboxRecordRoutes: store.get(
+          shouldUseInboxRecordRoutesSelector.atom,
         ),
       })
     ) {

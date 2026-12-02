@@ -1,39 +1,29 @@
 import { matchPath } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
+import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { type InboxRecordRouteObjectNames } from '@/ai-chat/types/InboxRecordRouteObjectNames';
+import { INBOX_THREAD_OBJECT_NAME_PLURAL } from '@/ai-chat/constants/InboxThreadObjectNamePlural';
 import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
+import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 
 type InboxPathMatch = {
   threadId: string | undefined;
   isRecordRoute: boolean;
 };
 
-const matchInboxRecordRoute = ({
-  pathname,
-  inboxRecordRouteObjectNames,
-}: {
-  pathname: string;
-  inboxRecordRouteObjectNames: InboxRecordRouteObjectNames;
-}): InboxPathMatch | null => {
-  const recordShowMatch = matchPath(AppPath.RecordShowPage, pathname);
+const matchInboxRecordRoute = (pathname: string): InboxPathMatch | null => {
+  const recordPage = matchRecordPagePath(pathname);
 
   if (
-    recordShowMatch?.params.objectNameSingular ===
-    inboxRecordRouteObjectNames.nameSingular
+    recordPage?.type === 'record' &&
+    recordPage.objectNameSingular === StandardObjectNameSingular.AgentChatThread
   ) {
-    return {
-      threadId: recordShowMatch.params.objectRecordId,
-      isRecordRoute: true,
-    };
+    return { threadId: recordPage.objectRecordId, isRecordRoute: true };
   }
 
-  const recordIndexMatch = matchPath(AppPath.RecordIndexPage, pathname);
-
   if (
-    recordIndexMatch?.params.objectNamePlural ===
-    inboxRecordRouteObjectNames.namePlural
+    recordPage?.type === 'list' &&
+    recordPage.objectNamePlural === INBOX_THREAD_OBJECT_NAME_PLURAL
   ) {
     return { threadId: undefined, isRecordRoute: true };
   }
@@ -43,10 +33,10 @@ const matchInboxRecordRoute = ({
 
 export const matchInboxPath = ({
   pathname,
-  inboxRecordRouteObjectNames,
+  shouldUseInboxRecordRoutes,
 }: {
   pathname: string;
-  inboxRecordRouteObjectNames: InboxRecordRouteObjectNames | null;
+  shouldUseInboxRecordRoutes: boolean;
 }): InboxPathMatch | null => {
   const legacyInboxMatch = matchPath(AppPath.AiChatInbox, pathname);
 
@@ -54,7 +44,7 @@ export const matchInboxPath = ({
     return { threadId: legacyInboxMatch.params.threadId, isRecordRoute: false };
   }
 
-  if (!isDefined(inboxRecordRouteObjectNames)) {
+  if (!shouldUseInboxRecordRoutes) {
     return null;
   }
 
@@ -72,12 +62,7 @@ export const matchInboxPath = ({
     : [pathname];
 
   const inboxRecordRouteMatches = panePathnames
-    .map((panePathname) =>
-      matchInboxRecordRoute({
-        pathname: panePathname,
-        inboxRecordRouteObjectNames,
-      }),
-    )
+    .map(matchInboxRecordRoute)
     .filter(isDefined);
 
   if (!isNonEmptyArray(inboxRecordRouteMatches)) {

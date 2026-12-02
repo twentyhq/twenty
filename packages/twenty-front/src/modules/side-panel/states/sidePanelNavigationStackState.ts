@@ -1,3 +1,4 @@
+import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
 import { type PageLayoutSidePanelPage } from '@/side-panel/pages/page-layout/types/PageLayoutSidePanelPage';
 import { type PageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/types/PageLayoutSidePanelTarget';
@@ -37,7 +38,16 @@ export type SidePanelNavigationStackItem =
     })
   | PageLayoutSidePanelNavigationStackItem
   | (SidePanelNavigationStackItemBase & {
-      page: NonPageLayoutPurposeBuiltSidePanelPage;
+      page: SidePanelPages.CommandMenuEdit;
+      commandMenuEditPane?: SplitViewPane;
+      routedLocation?: never;
+      pageLayoutSidePanelTarget?: never;
+    })
+  | (SidePanelNavigationStackItemBase & {
+      page: Exclude<
+        NonPageLayoutPurposeBuiltSidePanelPage,
+        SidePanelPages.CommandMenuEdit
+      >;
       routedLocation?: never;
       pageLayoutSidePanelTarget?: never;
     });

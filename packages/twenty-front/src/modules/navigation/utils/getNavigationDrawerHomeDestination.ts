@@ -1,13 +1,12 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { type InboxRecordRouteObjectNames } from '@/ai-chat/types/InboxRecordRouteObjectNames';
 import { isAiModePath } from '~/utils/isAiModePath';
 import { isSettingsPath } from '~/utils/isSettingsPath';
 
 type GetNavigationDrawerHomeDestinationParams = {
   memorizedUrl: string | null | undefined;
   defaultHomePagePath: string;
-  inboxRecordRouteObjectNames: InboxRecordRouteObjectNames | null;
+  shouldUseInboxRecordRoutes: boolean;
 };
 
 // A memorized url can point into another mode when modes were chained (e.g. settings opened from chat), and
@@ -15,7 +14,7 @@ type GetNavigationDrawerHomeDestinationParams = {
 export const getNavigationDrawerHomeDestination = ({
   memorizedUrl,
   defaultHomePagePath,
-  inboxRecordRouteObjectNames,
+  shouldUseInboxRecordRoutes,
 }: GetNavigationDrawerHomeDestinationParams) => {
   if (!isNonEmptyString(memorizedUrl)) {
     return defaultHomePagePath;
@@ -26,7 +25,7 @@ export const getNavigationDrawerHomeDestination = ({
   return isSettingsPath(pathname) ||
     isAiModePath({
       pathname: pathname,
-      inboxRecordRouteObjectNames: inboxRecordRouteObjectNames,
+      shouldUseInboxRecordRoutes,
     })
     ? defaultHomePagePath
     : memorizedUrl;

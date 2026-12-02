@@ -4,7 +4,7 @@ import { useOpenAiChatThread } from '@/ai-chat/hooks/useOpenAiChatThread';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { aiChatComposerShouldFocusFamilyState } from '@/ai-chat/states/composer/aiChatComposerShouldFocusFamilyState';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isAiModePath } from '~/utils/isAiModePath';
 
 type UseSwitchToNewAiChatParams = {
@@ -25,8 +25,8 @@ export const useSwitchToNewAiChat = ({
       shouldOpenInFullPage ||
       isAiModePath({
         pathname: window.location.pathname,
-        inboxRecordRouteObjectNames: store.get(
-          inboxRecordRouteObjectNamesSelector.atom,
+        shouldUseInboxRecordRoutes: store.get(
+          shouldUseInboxRecordRoutesSelector.atom,
         ),
       });
 

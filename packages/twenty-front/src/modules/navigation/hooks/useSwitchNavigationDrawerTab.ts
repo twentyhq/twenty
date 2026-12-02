@@ -29,14 +29,14 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isAiModePath } from '~/utils/isAiModePath';
 
 export const useSwitchNavigationDrawerTab = () => {
   const isMobile = useIsMobile();
   const location = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
   const navigate = useNavigate();
   const navigateSettings = useNavigateSettings();
@@ -46,7 +46,7 @@ export const useSwitchNavigationDrawerTab = () => {
   const isSettingsPage = useIsSettingsPage();
   const isAiModePage = isAiModePath({
     pathname: location.pathname,
-    inboxRecordRouteObjectNames: inboxRecordRouteObjectNames,
+    shouldUseInboxRecordRoutes,
   });
 
   const navigationMemorizedUrl = useAtomStateValue(navigationMemorizedUrlState);
@@ -79,7 +79,7 @@ export const useSwitchNavigationDrawerTab = () => {
     destinationPath: getNavigationDrawerHomeDestination({
       memorizedUrl: getExpandedAiChatReturnLocation(location.state),
       defaultHomePagePath,
-      inboxRecordRouteObjectNames,
+      shouldUseInboxRecordRoutes,
     }),
   });
 
@@ -99,7 +99,7 @@ export const useSwitchNavigationDrawerTab = () => {
         getNavigationDrawerHomeDestination({
           memorizedUrl: navigationMemorizedUrl,
           defaultHomePagePath,
-          inboxRecordRouteObjectNames,
+          shouldUseInboxRecordRoutes,
         }),
         { replace: true },
       );

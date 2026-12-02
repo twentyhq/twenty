@@ -107,16 +107,27 @@ const setupMockUseLocation = ({
   pageLayoutId?: string;
   isMatchedByDedicatedRoute?: boolean;
 }) => {
-  const pathname =
-    loc === AppPath.RecordIndexPage
-      ? getAppPath(AppPath.RecordIndexPage, {
+  const getPathname = () => {
+    switch (loc) {
+      case AppPath.RecordIndexPage:
+        return getAppPath(loc, {
           objectNamePlural: objectNamePlural ?? 'default-object',
-        })
-      : loc === AppPath.PageLayoutPage && pageLayoutId
-        ? getAppPath(AppPath.PageLayoutPage, { pageLayoutId })
-        : loc === AppPath.PageLayoutPage
-          ? '/page-layout'
-          : loc;
+        });
+      case AppPath.RecordIndexSplitViewPage:
+        return getAppPath(loc, {
+          objectNamePlural: objectNamePlural ?? 'default-object',
+          '*': 'object/company/record-id',
+        });
+      case AppPath.PageLayoutPage:
+        return pageLayoutId
+          ? getAppPath(loc, { pageLayoutId })
+          : '/page-layout';
+      default:
+        return loc;
+    }
+  };
+
+  const pathname = getPathname();
 
   jest.mocked(useMatches).mockReturnValue([
     {
