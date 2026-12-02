@@ -5,6 +5,9 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type PageLayoutWidgetDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto';
 import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -34,6 +37,30 @@ type RecordPageLayoutResult = Pick<PageLayoutDTO, 'id' | 'name'> & {
       fieldName: string | null;
     })[];
   })[];
+};
+
+const getWidgetFieldName = ({
+  widget,
+  flatFieldMetadataMaps,
+}: {
+  widget: Pick<FlatPageLayoutWidget, 'configuration'>;
+  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+}): string | null => {
+  if (
+    !isFlatPageLayoutWidgetConfigurationOfType(
+      widget,
+      WidgetConfigurationType.FIELD,
+    )
+  ) {
+    return null;
+  }
+
+  return (
+    findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: widget.configuration.fieldMetadataId,
+      flatEntityMaps: flatFieldMetadataMaps,
+    })?.name ?? null
+  );
 };
 
 const listRecordPageLayoutsSchema = z.object({
@@ -126,16 +153,10 @@ export class ListRecordPageLayoutsTool extends BaseTool<
                           flatWidget: widget,
                           flatViewMaps,
                         }),
-                        fieldName: isFlatPageLayoutWidgetConfigurationOfType(
+                        fieldName: getWidgetFieldName({
                           widget,
-                          WidgetConfigurationType.FIELD,
-                        )
-                          ? (findFlatEntityByIdInFlatEntityMaps({
-                              flatEntityId:
-                                widget.configuration.fieldMetadataId,
-                              flatEntityMaps: flatFieldMetadataMaps,
-                            })?.name ?? null)
-                          : null,
+                          flatFieldMetadataMaps,
+                        }),
                       })) ?? [],
                 })) ?? [],
           })),
