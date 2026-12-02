@@ -249,6 +249,7 @@ describe('View tools', () => {
       authContext: {
         type: 'user',
         userSessionVariant: 'standard',
+        userWorkspaceId,
       } as UserWorkspaceAuthContext,
       actorMetadata: workspaceMemberId
         ? {
@@ -797,7 +798,7 @@ describe('View tools', () => {
         expect(result).toMatchObject({ name: 'Updated Name' });
       });
 
-      it('should let a Views holder update another users unlisted view', async () => {
+      it('should treat another users unlisted view as missing for a Views holder', async () => {
         const existingView = {
           ...mockView,
           isPrivate: true,
@@ -805,25 +806,22 @@ describe('View tools', () => {
         };
 
         viewService.findById.mockResolvedValue(existingView as any);
-        viewService.updateOne.mockResolvedValue({
-          ...existingView,
-          name: 'Updated Name',
-        } as any);
 
         const tools = buildViewTools({
           workspaceId: mockWorkspaceId,
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        const { result } = await tools.update_view.execute({
-          id: mockViewId,
-          name: 'Updated Name',
-        });
-
-        expect(result).toMatchObject({ name: 'Updated Name' });
+        await expect(
+          tools.update_view.execute({
+            id: mockViewId,
+            name: 'Updated Name',
+          }),
+        ).rejects.toThrow(`View with id ${mockViewId} not found`);
+        expect(viewService.updateOne).not.toHaveBeenCalled();
       });
 
-      it('should reject updating another users unlisted view without the Views permission', async () => {
+      it('should treat another users unlisted view as missing without the Views permission', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
         const existingView = {
@@ -844,7 +842,7 @@ describe('View tools', () => {
             id: mockViewId,
             name: 'Updated Name',
           }),
-        ).rejects.toThrow('You do not have permission to modify this view');
+        ).rejects.toThrow(`View with id ${mockViewId} not found`);
       });
 
       it('should throw error when view not found', async () => {
@@ -1119,7 +1117,7 @@ describe('View tools', () => {
         ).not.toHaveBeenCalled();
       });
 
-      it('should reject updating another users unlisted view without the Views permission', async () => {
+      it('should treat another users unlisted view as missing without the Views permission', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
         const existingView = {
@@ -1140,7 +1138,7 @@ describe('View tools', () => {
             id: mockViewId,
             name: 'Updated',
           }),
-        ).rejects.toThrow('You do not have permission to modify this view');
+        ).rejects.toThrow(`View with id ${mockViewId} not found`);
       });
     });
 
@@ -1195,7 +1193,7 @@ describe('View tools', () => {
         expect(viewService.deleteOne).not.toHaveBeenCalled();
       });
 
-      it('should reject deleting another users unlisted view without the Views permission', async () => {
+      it('should treat another users unlisted view as missing on delete', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
         const existingView = {
@@ -1215,7 +1213,7 @@ describe('View tools', () => {
           tools.delete_view.execute({
             id: mockViewId,
           }),
-        ).rejects.toThrow('You do not have permission to modify this view');
+        ).rejects.toThrow(`View with id ${mockViewId} not found`);
       });
     });
 
@@ -1258,7 +1256,7 @@ describe('View tools', () => {
         expect(result).toMatchObject({ direction: ViewSortDirection.DESC });
       });
 
-      it('should reject updating a sort on another users unlisted view without the Views permission', async () => {
+      it('should treat a sort on another users unlisted view as missing', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
         viewService.findById.mockResolvedValue({
@@ -1277,7 +1275,7 @@ describe('View tools', () => {
             id: mockViewSortId,
             direction: ViewSortDirection.DESC,
           }),
-        ).rejects.toThrow('You do not have permission to modify this view');
+        ).rejects.toThrow(`View with id ${mockViewId} not found`);
         expect(viewSortService.updateOne).not.toHaveBeenCalled();
       });
 
@@ -1328,7 +1326,7 @@ describe('View tools', () => {
               },
             ],
           }),
-        ).rejects.toThrow('You do not have permission to modify this view');
+        ).rejects.toThrow(`View with id ${mockOtherUsersViewId} not found`);
         expect(viewSortService.createOne).not.toHaveBeenCalled();
       });
     });

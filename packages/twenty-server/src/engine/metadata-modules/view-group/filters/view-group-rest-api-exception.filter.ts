@@ -47,6 +47,7 @@ export class ViewGroupRestApiExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof ViewGroupException) {
       switch (exception.code) {
+        case ViewGroupExceptionCode.VIEW_NOT_FOUND:
         case ViewGroupExceptionCode.VIEW_GROUP_NOT_FOUND:
           return this.httpExceptionHandlerService.handleError(
             exception as CustomException,

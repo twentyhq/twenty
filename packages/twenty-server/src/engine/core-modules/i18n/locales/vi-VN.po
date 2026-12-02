@@ -1087,7 +1087,7 @@ msgstr "Tác tử \"{label}\" đã được lưu trữ."
 #. js-lingui-id: 53k9lg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
-msgstr ""
+msgstr "eventUniversalIdentifier của trình kích hoạt sự kiện ứng dụng Agent phải là UUID"
 
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -3292,7 +3292,7 @@ msgstr "Chọn một người hoặc một vai trò để chia sẻ cùng."
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"
-msgstr ""
+msgstr "Chọn sự kiện ứng dụng bắt đầu quy trình làm việc"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -4498,11 +4498,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate"
 msgstr "Hủy kích hoạt"
 
-#. js-lingui-id: lPFYWf
+#. js-lingui-id: OWJ8xw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Deactivate Workflow"
-msgstr "Hủy kích hoạt Quy trình làm việc"
+msgid "Deactivate Active Version"
+msgstr "Vô hiệu hóa phiên bản đang hoạt động"
+
+#. js-lingui-id: /3lRlI
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Deactivate Active Version"
+msgstr "Hủy kích hoạt phiên bản đang hoạt động"
+
+#. js-lingui-id: 1Elnw6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Deactivate Version"
+msgstr "Hủy kích hoạt phiên bản"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -6459,6 +6471,11 @@ msgstr "Thành viên cũ"
 msgid "Formula fields are not enabled for this workspace"
 msgstr "Các trường công thức không được bật cho không gian làm việc này"
 
+#. js-lingui-id: OXW0/Q
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
+msgstr ""
+
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
@@ -7593,7 +7610,7 @@ msgstr "Công thức không hợp lệ: {errorMessage}"
 #. js-lingui-id: zd7E0B
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr ""
+msgstr "Công thức không hợp lệ: không thể biên dịch cùng với các công thức mà nó đọc"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -16986,10 +17003,10 @@ msgstr "Hành động quyền của trường bị vô hiệu hóa không xác �
 msgid "Unknown disabled object permission action"
 msgstr "Thao tác quyền đối tượng bị vô hiệu hóa không xác định"
 
-#. js-lingui-id: YCrqll
+#. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr "Cách đánh giá công thức không xác định: sử dụng QUERY_TIME hoặc STORED"
+msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr ""
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

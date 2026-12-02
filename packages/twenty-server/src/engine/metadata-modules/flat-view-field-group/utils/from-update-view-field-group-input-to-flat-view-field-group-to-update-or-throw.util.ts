@@ -6,6 +6,8 @@ import {
 } from 'twenty-shared/utils';
 
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
+import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { FLAT_VIEW_FIELD_GROUP_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-view-field-group/constants/flat-view-field-group-editable-properties.constant';
 import { type FlatViewFieldGroupMaps } from 'src/engine/metadata-modules/flat-view-field-group/types/flat-view-field-group-maps.type';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
@@ -24,11 +26,13 @@ export const fromUpdateViewFieldGroupInputToFlatViewFieldGroupToUpdateOrThrow =
     flatViewFieldGroupMaps,
     callerApplicationUniversalIdentifier,
     workspaceCustomApplicationUniversalIdentifier,
+    flatViewMaps,
   }: {
     updateViewFieldGroupInput: UpdateViewFieldGroupInput;
     flatViewFieldGroupMaps: FlatViewFieldGroupMaps;
     callerApplicationUniversalIdentifier: string;
     workspaceCustomApplicationUniversalIdentifier: string;
+    flatViewMaps: FlatViewMaps;
   }): UniversalFlatViewFieldGroup => {
     const { id: viewFieldGroupToUpdateId } =
       trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties(
@@ -42,7 +46,15 @@ export const fromUpdateViewFieldGroupInputToFlatViewFieldGroupToUpdateOrThrow =
         flatEntityMaps: flatViewFieldGroupMaps,
       });
 
-    if (!isDefined(existingFlatViewFieldGroupToUpdate)) {
+    if (
+      !isDefined(existingFlatViewFieldGroupToUpdate) ||
+      !isDefined(
+        findFlatViewVisibleToCaller({
+          viewId: existingFlatViewFieldGroupToUpdate.viewId,
+          flatViewMaps,
+        }),
+      )
+    ) {
       throw new ViewFieldGroupException(
         t`View field group to update not found`,
         ViewFieldGroupExceptionCode.VIEW_FIELD_GROUP_NOT_FOUND,

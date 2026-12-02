@@ -168,6 +168,15 @@ describe('provider-options.util', () => {
       });
     });
 
+    it('marks the system prompt as a cache breakpoint for Anthropic models', () => {
+      expect(
+        getCacheProviderOptions({
+          sdkPackage: AI_SDK_ANTHROPIC,
+          modelFamily: ModelFamily.CLAUDE,
+        }),
+      ).toEqual({ anthropic: { cacheControl: { type: 'ephemeral' } } });
+    });
+
     it('returns no cache point for Bedrock models that do not support it', () => {
       expect(
         getCacheProviderOptions({

@@ -122,9 +122,11 @@ describe('unlisted view broadcast recipients (integration)', () => {
   });
 
   afterAll(async () => {
-    for (const viewId of [unlistedViewId, workspaceViewId]) {
-      await destroyOneView({ viewId });
-    }
+    await destroyOneView({
+      viewId: unlistedViewId,
+      token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
+    });
+    await destroyOneView({ viewId: workspaceViewId });
 
     await emitter.drain();
   });

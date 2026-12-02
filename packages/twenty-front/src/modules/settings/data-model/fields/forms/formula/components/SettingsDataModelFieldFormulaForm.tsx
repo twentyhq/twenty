@@ -89,7 +89,7 @@ export const SettingsDataModelFieldFormulaForm = ({
             onChange={(expression) => {
               onChange(expression);
 
-              // An aggregate is always stored, so the form never sends it as live
+              // An aggregate is always computed in the background, so the form never sends it otherwise
               if (
                 getFormulaExpressionEvaluation({ expression, fields }) ===
                 'STORED'

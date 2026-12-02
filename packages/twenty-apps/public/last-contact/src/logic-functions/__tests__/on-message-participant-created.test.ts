@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { queryMock, mutationMock } = vi.hoisted(() => ({
+const { queryMock, mutationMock, enqueueJobsMock } = vi.hoisted(() => ({
   queryMock: vi.fn(),
   mutationMock: vi.fn(),
+  enqueueJobsMock: vi.fn(),
+}));
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  enqueueJobs: enqueueJobsMock,
 }));
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: vi.fn(function () {
@@ -10,6 +15,7 @@ vi.mock('twenty-client-sdk/core', () => ({
   }),
 }));
 
+import applyInteractions from '../apply-interactions';
 import onMessageParticipantCreated from '../on-message-participant-created';
 
 const PERSON_ID = '11111111-1111-1111-1111-111111111111';
@@ -17,9 +23,20 @@ const MESSAGE_ID = '22222222-2222-2222-2222-222222222222';
 const MEMBER_ID = '33333333-3333-3333-3333-333333333333';
 const RECEIVED_AT = '2026-06-10T09:00:00.000Z';
 
-const handler = onMessageParticipantCreated.config.handler as (
+const enqueueHandler = onMessageParticipantCreated.config.handler as (
   batch: unknown,
 ) => Promise<void>;
+const applyHandler = applyInteractions.config.handler as (
+  payload: unknown,
+) => Promise<void>;
+
+const handler = async (batch: unknown): Promise<void> => {
+  await enqueueHandler(batch);
+
+  for (const [{ jobs }] of [...enqueueJobsMock.mock.calls]) {
+    await applyHandler(jobs[0].payload);
+  }
+};
 
 const buildPage = (nodes: Record<string, unknown>[]) => ({
   edges: nodes.map((node) => ({ node })),
@@ -40,6 +57,8 @@ beforeEach(() => {
   queryMock.mockReset();
   mutationMock.mockReset();
   mutationMock.mockResolvedValue({});
+  enqueueJobsMock.mockReset();
+  enqueueJobsMock.mockResolvedValue({ enqueued: true });
 });
 
 describe('on-message-participant-created definition', () => {

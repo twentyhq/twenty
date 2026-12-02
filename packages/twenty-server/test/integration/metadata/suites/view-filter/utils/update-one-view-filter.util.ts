@@ -12,6 +12,7 @@ export const updateOneViewFilter = async ({
   input,
   gqlFields,
   expectToFail,
+  token,
 }: PerformMetadataQueryParams<UpdateViewFilterInput>): CommonResponseBody<{
   updateViewFilter: ViewFilterDTO;
 }> => {
@@ -20,7 +21,7 @@ export const updateOneViewFilter = async ({
     gqlFields,
   });
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

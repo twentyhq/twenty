@@ -15,10 +15,9 @@ export type MessageParticipantEventRecord = {
   messageId?: string | null;
 };
 
-export const applyMessageParticipantEvents = async (
-  client: CoreApiClient,
+export const collectMessageParticipantLinks = (
   events: { properties: { after: MessageParticipantEventRecord } }[],
-): Promise<void> => {
+): MessageParticipantLink[] => {
   const linkByKey = new Map<string, MessageParticipantLink>();
 
   for (const event of events) {
@@ -29,7 +28,7 @@ export const applyMessageParticipantEvents = async (
     }
   }
 
-  await applyMessageInteractions(client, [...linkByKey.values()]);
+  return [...linkByKey.values()];
 };
 
 export const applyMessageInteractions = async (

@@ -6,6 +6,8 @@ import {
 
 import { type FlatViewFilterMaps } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
+import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { type DestroyViewFilterInput } from 'src/engine/metadata-modules/view-filter/dtos/inputs/destroy-view-filter.input';
 import {
   ViewFilterException,
@@ -16,9 +18,11 @@ import { type UniversalFlatViewFilter } from 'src/engine/workspace-manager/works
 export const fromDestroyViewFilterInputToFlatViewFilterOrThrow = ({
   destroyViewFilterInput,
   flatViewFilterMaps,
+  flatViewMaps,
 }: {
   destroyViewFilterInput: DestroyViewFilterInput;
   flatViewFilterMaps: FlatViewFilterMaps;
+  flatViewMaps: FlatViewMaps;
 }): UniversalFlatViewFilter => {
   const { id: viewFilterId } = extractAndSanitizeObjectStringFields(
     destroyViewFilterInput,
@@ -30,7 +34,15 @@ export const fromDestroyViewFilterInputToFlatViewFilterOrThrow = ({
     flatEntityMaps: flatViewFilterMaps,
   });
 
-  if (!isDefined(existingFlatViewFilterToDestroy)) {
+  if (
+    !isDefined(existingFlatViewFilterToDestroy) ||
+    !isDefined(
+      findFlatViewVisibleToCaller({
+        viewId: existingFlatViewFilterToDestroy.viewId,
+        flatViewMaps,
+      }),
+    )
+  ) {
     throw new ViewFilterException(
       t`View filter to destroy not found`,
       ViewFilterExceptionCode.VIEW_FILTER_NOT_FOUND,

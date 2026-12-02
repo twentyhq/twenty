@@ -47,6 +47,7 @@ export class ViewFilterRestApiExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof ViewFilterException) {
       switch (exception.code) {
+        case ViewFilterExceptionCode.VIEW_NOT_FOUND:
         case ViewFilterExceptionCode.VIEW_FILTER_NOT_FOUND:
           return this.httpExceptionHandlerService.handleError(
             exception as CustomException,

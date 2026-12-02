@@ -47,6 +47,7 @@ export class ViewFieldRestApiExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof ViewFieldException) {
       switch (exception.code) {
+        case ViewFieldExceptionCode.VIEW_NOT_FOUND:
         case ViewFieldExceptionCode.VIEW_FIELD_NOT_FOUND:
           return this.httpExceptionHandlerService.handleError(
             exception as CustomException,

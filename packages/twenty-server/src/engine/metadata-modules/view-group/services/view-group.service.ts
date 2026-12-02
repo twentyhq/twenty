@@ -87,6 +87,20 @@ export class ViewGroupService {
         },
       );
 
+    if (
+      createViewGroupInputs.some(
+        ({ viewId }) =>
+          !isDefined(findFlatViewVisibleToCaller({ viewId, flatViewMaps })),
+      )
+    ) {
+      throw new ViewGroupException(
+        generateViewGroupExceptionMessage(
+          ViewGroupExceptionMessageKey.VIEW_NOT_FOUND,
+        ),
+        ViewGroupExceptionCode.VIEW_NOT_FOUND,
+      );
+    }
+
     const flatViewGroupsToCreate = createViewGroupInputs.map(
       (createViewGroupInput) => {
         const mainGroupByFieldMetadataId = findFlatEntityByIdInFlatEntityMaps({
@@ -187,11 +201,11 @@ export class ViewGroupService {
         },
       );
 
-    const { flatViewGroupMaps: existingFlatViewGroupMaps } =
+    const { flatViewGroupMaps: existingFlatViewGroupMaps, flatViewMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewGroupMaps'],
+          flatMapsKeys: ['flatViewGroupMaps', 'flatViewMaps'],
         },
       );
 
@@ -199,6 +213,7 @@ export class ViewGroupService {
       (updateViewGroupInput) =>
         fromUpdateViewGroupInputToFlatViewGroupToUpdateOrThrow({
           flatViewGroupMaps: existingFlatViewGroupMaps,
+          flatViewMaps,
           updateViewGroupInput,
         }),
     );
@@ -272,11 +287,11 @@ export class ViewGroupService {
         },
       );
 
-    const { flatViewGroupMaps: existingFlatViewGroupMaps } =
+    const { flatViewGroupMaps: existingFlatViewGroupMaps, flatViewMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewGroupMaps'],
+          flatMapsKeys: ['flatViewGroupMaps', 'flatViewMaps'],
         },
       );
 
@@ -284,6 +299,7 @@ export class ViewGroupService {
       fromDestroyViewGroupInputToFlatViewGroupOrThrow({
         destroyViewGroupInput,
         flatViewGroupMaps: existingFlatViewGroupMaps,
+        flatViewMaps,
       });
 
     const existingFlatViewGroup = findFlatEntityByUniversalIdentifierOrThrow({

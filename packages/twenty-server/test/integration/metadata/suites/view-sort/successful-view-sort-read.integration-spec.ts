@@ -218,6 +218,7 @@ describe('View Sort read should succeed', () => {
       await destroyOneView({
         viewId: unlistedView.viewId,
         expectToFail: false,
+        token,
       });
     }
   });
