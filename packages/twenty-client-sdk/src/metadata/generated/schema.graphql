@@ -417,6 +417,7 @@ enum AllMetadataName {
   objectMetadata
   objectPermission
   pageLayout
+  pageLayoutFilter
   pageLayoutTab
   pageLayoutWidget
   permissionFlag

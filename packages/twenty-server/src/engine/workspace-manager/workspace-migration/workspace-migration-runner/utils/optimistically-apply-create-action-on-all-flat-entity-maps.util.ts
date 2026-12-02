@@ -77,6 +77,7 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
     case 'pageLayout':
     case 'pageLayoutWidget':
     case 'pageLayoutTab':
+    case 'pageLayoutFilter':
     case 'commandMenuItem':
     case 'frontComponent':
     case 'navigationMenuItem':

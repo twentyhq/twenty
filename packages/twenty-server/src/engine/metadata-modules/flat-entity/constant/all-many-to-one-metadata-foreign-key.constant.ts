@@ -265,6 +265,16 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     },
     application: null,
   },
+  pageLayoutFilter: {
+    workspace: null,
+    pageLayout: {
+      foreignKey: 'pageLayoutId',
+    },
+    fieldMetadata: {
+      foreignKey: 'fieldMetadataId',
+    },
+    application: null,
+  },
   pageLayoutWidget: {
     workspace: null,
     pageLayoutTab: {
