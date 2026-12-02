@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type PrivatableReference } from 'src/engine/core-modules/application/application-manifest/types/privatable-reference.type';
 import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
@@ -19,7 +19,7 @@ export const findPrivateReference = ({
     const universalIdentifier = getUniversalIdentifier(flatEntity);
 
     if (
-      isNonEmptyString(universalIdentifier) &&
+      isDefined(universalIdentifier) &&
       privateUniversalIdentifiersByMetadataName[metadataName].has(
         universalIdentifier,
       )

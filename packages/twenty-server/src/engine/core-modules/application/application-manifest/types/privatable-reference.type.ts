@@ -2,5 +2,7 @@ import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-per
 
 export type PrivatableReference = {
   metadataName: PrivatableMetadataName;
-  getUniversalIdentifier: (flatEntity: Record<string, unknown>) => unknown;
+  getUniversalIdentifier: (
+    flatEntity: Record<string, unknown>,
+  ) => string | undefined;
 };

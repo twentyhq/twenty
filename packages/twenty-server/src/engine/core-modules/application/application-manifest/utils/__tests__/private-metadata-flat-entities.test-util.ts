@@ -21,6 +21,7 @@ import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-targe
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
+import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
 const SYNCABLE = {
@@ -220,11 +221,11 @@ export const viewNavigationMenuItem = (
 const PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER =
   'page-layout-tab-universal-identifier';
 
-export const RECORD_TABLE_WIDGET_UNIVERSAL_IDENTIFIER =
+const RECORD_TABLE_WIDGET_UNIVERSAL_IDENTIFIER =
   'page-layout-widget-universal-identifier';
 
 export const recordTableWidgetOn = (
-  flatView: FlatView,
+  flatView: Pick<FlatView, 'id' | 'universalIdentifier'>,
 ): FlatPageLayoutWidget => ({
   ...fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
     pageLayoutWidgetManifest: normalizePageLayoutTabManifestOrThrow({
@@ -261,6 +262,27 @@ export const recordTableWidgetOn = (
     viewId: flatView.id,
   },
   overrides: null,
+});
+
+export const fieldWidgetOn = (
+  flatView: Pick<FlatView, 'id' | 'universalIdentifier'>,
+): FlatPageLayoutWidget => ({
+  ...recordTableWidgetOn(flatView),
+  id: 'field-widget-id',
+  universalIdentifier: 'field-widget-universal-identifier',
+  type: WidgetType.FIELD,
+  universalConfiguration: {
+    configurationType: WidgetConfigurationType.FIELD,
+    fieldMetadataId: 'field-metadata-universal-identifier',
+    fieldDisplayMode: FieldDisplayMode.VIEW,
+    viewId: flatView.universalIdentifier,
+  },
+  configuration: {
+    configurationType: WidgetConfigurationType.FIELD,
+    fieldMetadataId: 'field-metadata-id',
+    fieldDisplayMode: FieldDisplayMode.VIEW,
+    viewId: flatView.id,
+  },
 });
 
 export const buildAllFlatEntityMaps = ({

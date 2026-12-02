@@ -1,11 +1,11 @@
 import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import {
   buildAllFlatEntityMaps,
+  fieldWidgetOn,
   NAVIGATION_MENU_ITEM,
   PRIVATE_AGENT,
   PRIVATE_VIEW,
   PRIVATE_WORKFLOW,
-  RECORD_TABLE_WIDGET_UNIVERSAL_IDENTIFIER,
   recordTableWidgetOn,
   ROLE_TARGET,
   SHARED_VIEW,
@@ -121,22 +121,30 @@ describe('validateManifestDoesNotReferencePrivateMetadataOrThrow', () => {
     ]);
   });
 
-  it('reports a widget configured with a private view as not found', () => {
-    const report = findFailureReport(
-      buildAllFlatEntityMaps({
-        pageLayoutWidgets: [recordTableWidgetOn(PRIVATE_VIEW)],
-      }),
-    );
+  it.each([
+    { widgetType: 'RECORD_TABLE', widgetOn: recordTableWidgetOn },
+    { widgetType: 'FIELD', widgetOn: fieldWidgetOn },
+  ])(
+    'reports a $widgetType widget configured with a private view as not found',
+    ({ widgetOn }) => {
+      const widget = widgetOn(PRIVATE_VIEW);
 
-    expect(report?.pageLayoutWidget).toEqual([
-      notFoundFailure({
-        metadataName: 'pageLayoutWidget',
-        universalIdentifier: RECORD_TABLE_WIDGET_UNIVERSAL_IDENTIFIER,
-        referencedMetadataName: 'view',
-        referencedUniversalIdentifier: PRIVATE_VIEW.universalIdentifier,
-      }),
-    ]);
-  });
+      const report = findFailureReport(
+        buildAllFlatEntityMaps({
+          pageLayoutWidgets: [widget],
+        }),
+      );
+
+      expect(report?.pageLayoutWidget).toEqual([
+        notFoundFailure({
+          metadataName: 'pageLayoutWidget',
+          universalIdentifier: widget.universalIdentifier,
+          referencedMetadataName: 'view',
+          referencedUniversalIdentifier: PRIVATE_VIEW.universalIdentifier,
+        }),
+      ]);
+    },
+  );
 
   it('leaves a manifest entity that reuses a private identifier to the uniqueness validation', () => {
     const report = findFailureReport(
@@ -153,7 +161,10 @@ describe('validateManifestDoesNotReferencePrivateMetadataOrThrow', () => {
       buildAllFlatEntityMaps({
         views: [SHARED_VIEW],
         navigationMenuItems: [viewNavigationMenuItem(SHARED_VIEW)],
-        pageLayoutWidgets: [recordTableWidgetOn(SHARED_VIEW)],
+        pageLayoutWidgets: [
+          recordTableWidgetOn(SHARED_VIEW),
+          fieldWidgetOn(SHARED_VIEW),
+        ],
       }),
     );
 

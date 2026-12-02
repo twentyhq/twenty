@@ -1,6 +1,7 @@
 import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import {
   buildAllFlatEntityMaps,
+  fieldWidgetOn,
   PRIVATE_AGENT,
   PRIVATE_VIEW,
   PRIVATE_WORKFLOW,
@@ -113,18 +114,24 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
     expect(result.flatNavigationMenuItemMaps.byUniversalIdentifier).toEqual({});
   });
 
-  it('removes a widget configured with a private view', () => {
-    const result = removePrivateMetadata({
-      applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
-        pageLayoutWidgets: [recordTableWidgetOn(PRIVATE_VIEW)],
-      }),
-      existingAllFlatEntityMaps: buildAllFlatEntityMaps({
-        views: [PRIVATE_VIEW],
-      }),
-    });
+  it.each([
+    { widgetType: 'RECORD_TABLE', widgetOn: recordTableWidgetOn },
+    { widgetType: 'FIELD', widgetOn: fieldWidgetOn },
+  ])(
+    'removes a $widgetType widget configured with a private view',
+    ({ widgetOn }) => {
+      const result = removePrivateMetadata({
+        applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
+          pageLayoutWidgets: [widgetOn(PRIVATE_VIEW)],
+        }),
+        existingAllFlatEntityMaps: buildAllFlatEntityMaps({
+          views: [PRIVATE_VIEW],
+        }),
+      });
 
-    expect(result.flatPageLayoutWidgetMaps.byUniversalIdentifier).toEqual({});
-  });
+      expect(result.flatPageLayoutWidgetMaps.byUniversalIdentifier).toEqual({});
+    },
+  );
 
   it('removes a private workflow and its versions', () => {
     const result = removePrivateMetadata({
@@ -143,7 +150,10 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
       agents: [SHARED_AGENT],
       views: [SHARED_VIEW],
       navigationMenuItems: [viewNavigationMenuItem(SHARED_VIEW)],
-      pageLayoutWidgets: [recordTableWidgetOn(SHARED_VIEW)],
+      pageLayoutWidgets: [
+        recordTableWidgetOn(SHARED_VIEW),
+        fieldWidgetOn(SHARED_VIEW),
+      ],
     });
 
     expect(removePrivateMetadata({ applicationAllFlatEntityMaps })).toBe(
