@@ -11,6 +11,8 @@ import { UI_SCALE_ICONS } from '@/ui/theme/constants/UiScaleIcons';
 import { UI_SCALE_MULTIPLIERS } from '@/ui/theme/constants/UiScaleMultipliers';
 import { type UiScale } from '@/ui/theme/types/UiScale';
 import { type UiScaleStep } from '@/ui/theme/types/UiScaleStep';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const MEMBER_UI_SCALES = UI_SCALE_VALUES.filter(
   (uiScale): uiScale is Exclude<UiScale, 'Default'> => uiScale !== 'Default',
@@ -18,9 +20,12 @@ const MEMBER_UI_SCALES = UI_SCALE_VALUES.filter(
 
 export const useUiScaleSelectOptions = (workspaceUiScale: WorkspaceUiScale) => {
   const { t } = useLingui();
+  const isWorkspaceAppearanceEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
+  );
 
   const labels: Record<UiScaleStep, string> = {
-    Default: t`Workspace default`,
+    Default: isWorkspaceAppearanceEnabled ? t`Workspace default` : t`Default`,
     Smaller: t`Smaller`,
     Normal: t`Normal`,
     Large: t`Large`,

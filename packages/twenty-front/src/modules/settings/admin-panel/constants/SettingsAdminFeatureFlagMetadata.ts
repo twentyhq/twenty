@@ -90,4 +90,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Logic function egress proxy`,
     description: msg`Send logic function traffic through the egress proxy, which only connects each run to the hosts its app declared.`,
   },
+  [FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED]: {
+    label: msg`Workspace appearance`,
+    description: msg`Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes.`,
+  },
 };
