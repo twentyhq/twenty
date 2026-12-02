@@ -1,6 +1,6 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
-import { existsSync, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import { join } from 'path';
 import { Readable } from 'stream';
 import { type ReadableStream } from 'stream/web';
@@ -14,10 +14,12 @@ import { toIframeMediaPermissions } from 'src/engine/core-modules/application/ut
 import { ClientConfigService } from 'src/engine/core-modules/client-config/services/client-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { DOCUMENT_CONTENT_SECURITY_POLICY_DIRECTIVES } from 'src/engine/core-modules/frontend/constants/document-content-security-policy-directives.constant';
+import { FRONTEND_PATH } from 'src/engine/core-modules/frontend/constants/frontend-path.constant';
 import { buildIframeMediaPermissionsPolicy } from 'src/engine/core-modules/frontend/utils/build-iframe-media-permissions-policy.util';
 import { fitIframeMediaPermissionsToPolicySizeLimit } from 'src/engine/core-modules/frontend/utils/fit-iframe-media-permissions-to-policy-size-limit.util';
 import { getActiveApplicationIframeMediaPermissions } from 'src/engine/core-modules/frontend/utils/get-active-application-iframe-media-permissions.util';
 import { isFrontendDocumentRequest } from 'src/engine/core-modules/frontend/utils/is-frontend-document-request.util';
+import { isFrontendServedByServer } from 'src/engine/core-modules/frontend/utils/is-frontend-served-by-server.util';
 import { renderFrontendHtml } from 'src/engine/core-modules/frontend/utils/render-frontend-html.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -34,30 +36,27 @@ export class FrontendService {
   private readonly template: string | undefined;
   private readonly indexUrl: string | undefined;
 
+  readonly frontPath = FRONTEND_PATH;
+
   constructor(
     private readonly clientConfigService: ClientConfigService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    @Inject('FRONTEND_PATH') readonly frontPath: string,
     twentyConfigService: TwentyConfigService,
   ) {
     this.indexUrl = twentyConfigService.get('FRONTEND_INDEX_URL');
 
-    if (isDefined(this.indexUrl)) {
+    if (isDefined(this.indexUrl) || !this.isEnabled) {
       return;
     }
 
-    const indexPath = join(this.frontPath, 'index.html');
+    this.template = readFileSync(join(this.frontPath, 'index.html'), 'utf8');
 
-    if (existsSync(indexPath)) {
-      this.template = readFileSync(indexPath, 'utf8');
-
-      this.validateTemplate(this.template);
-    }
+    this.validateTemplate(this.template);
   }
 
   get isEnabled(): boolean {
-    return isDefined(this.template) || isDefined(this.indexUrl);
+    return isFrontendServedByServer(this.indexUrl);
   }
 
   private validateTemplate(template: string): void {
