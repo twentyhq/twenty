@@ -10,11 +10,19 @@
   }
 
   .highlight {
-    stop-color: color-mix(in srgb, var(--assistant-avatar-face-color), white 6%);
+    stop-color: color-mix(
+      in srgb,
+      var(--assistant-avatar-face-color),
+      white 6%
+    );
   }
 
   .shade {
-    stop-color: color-mix(in srgb, var(--assistant-avatar-face-color), black 28%);
+    stop-color: color-mix(
+      in srgb,
+      var(--assistant-avatar-face-color),
+      black 28%
+    );
   }
 
   path {
