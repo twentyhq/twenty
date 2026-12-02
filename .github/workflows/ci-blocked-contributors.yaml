@@ -24,15 +24,15 @@ jobs:
       (github.event_name != 'issue_comment' || github.event.issue.pull_request) &&
       (github.event_name == 'pull_request' || github.event.sender.type != 'Bot')
     concurrency:
-      group: blocked-contributors-${{ github.event.pull_request.number || github.event.issue.number }}
+      group: blocked-contributors-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           sparse-checkout: |
-            .nvmrc
-            packages/twenty-server/scripts/check-blocked-contributors.ts
+            /.nvmrc
+            /packages/twenty-server/scripts/check-blocked-contributors.ts
           sparse-checkout-cone-mode: false
 
       - name: Setup Node
