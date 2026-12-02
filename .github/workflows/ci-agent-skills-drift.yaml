@@ -10,6 +10,7 @@ name: CI Agent Skills Drift
 
 on:
   pull_request:
+    branches: [main]
 
 permissions:
   contents: read

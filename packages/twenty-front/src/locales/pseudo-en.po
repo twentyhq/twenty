@@ -460,7 +460,7 @@ msgstr ""
 
 #. js-lingui-id: Zo6POu
 #. placeholder {0}: recordPageLayoutObject.labelPlural
-#: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
+#: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
 msgid "{0} layout edition"
 msgstr ""
 
@@ -2008,6 +2008,12 @@ msgstr ""
 msgid "Above the commitment"
 msgstr ""
 
+#. js-lingui-id: lBdPxu
+#: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Accent color"
+msgstr ""
+
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "Accepted and signed DPAs for this workspace, with their template version and date."
@@ -2071,6 +2077,7 @@ msgid "Account Deletion"
 msgstr ""
 
 #. js-lingui-id: pd81Qb
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 msgid "Account Owner"
 msgstr ""
@@ -3966,9 +3973,9 @@ msgstr ""
 msgid "Alt text"
 msgstr ""
 
-#. js-lingui-id: W5Krfk
+#. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
+msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
 msgstr ""
 
 #. js-lingui-id: Lz58MZ
@@ -4081,11 +4088,6 @@ msgstr ""
 msgid "An event emitted by this agent's app"
 msgstr ""
 
-#. js-lingui-id: CKXJCD
-#: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
-msgid "An export field is no longer available."
-msgstr ""
-
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
 msgid "An exported \"main\" arrow function is required."
@@ -4117,7 +4119,6 @@ msgid "An unexpected error occurred"
 msgstr ""
 
 #. js-lingui-id: HZFm5R
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
 #: src/utils/date-utils.ts
 msgid "and"
@@ -5865,9 +5866,9 @@ msgstr ""
 msgid "by {trimmedAuthor}"
 msgstr ""
 
-#. js-lingui-id: 8Pfllj
+#. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-msgid "By using Twenty, you agree to the"
+msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
 msgstr ""
 
 #. js-lingui-id: 7l+dLC
@@ -7626,7 +7627,7 @@ msgid "Computation"
 msgstr ""
 
 #. js-lingui-id: LzmTuU
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
 msgstr ""
 
@@ -7636,23 +7637,28 @@ msgid "Compute the value"
 msgstr ""
 
 #. js-lingui-id: Y+aLgd
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. Leave empty to enter values by hand."
 msgstr ""
 
 #. js-lingui-id: 5uQ2yY
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. The formula must return a number from 1 to 5. Leave empty to rate by hand."
 msgstr ""
 
 #. js-lingui-id: egFQhc
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. The formula must return one of the option values, in quotes. Leave empty to pick values by hand."
 msgstr ""
 
 #. js-lingui-id: BglnOD
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
+msgstr ""
+
+#. js-lingui-id: 2UXnEP
+#: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
+msgid "Computed on read, so it has no stored value to index"
 msgstr ""
 
 #. js-lingui-id: wpT1VN
@@ -8821,6 +8827,7 @@ msgid "create"
 msgstr ""
 
 #. js-lingui-id: hYgDIe
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -10201,6 +10208,11 @@ msgstr ""
 msgid "Default View"
 msgstr ""
 
+#. js-lingui-id: aZXWXt
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Defaults for how the workspace looks to everyone in it"
+msgstr ""
+
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Defaults to the step name"
@@ -11250,6 +11262,7 @@ msgstr ""
 #: src/modules/object-record/record-form/components/RecordFormLinksFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
 msgid "Domain"
@@ -11322,6 +11335,11 @@ msgstr ""
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
 msgid "Dots and comma"
+msgstr ""
+
+#. js-lingui-id: xMRg82
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Double-click to put it back at the top"
 msgstr ""
 
 #. js-lingui-id: SBTQRZ
@@ -11453,6 +11471,11 @@ msgstr ""
 #. js-lingui-id: XKUtpI
 #: src/modules/activities/files/components/DropZone.tsx
 msgid "Drag and Drop Here"
+msgstr ""
+
+#. js-lingui-id: 85Fz0S
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Drag to move"
 msgstr ""
 
 #. js-lingui-id: T/PLYo
@@ -13462,21 +13485,6 @@ msgstr ""
 msgid "Explore your data"
 msgstr ""
 
-#. js-lingui-id: GS+Mus
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export"
-msgstr ""
-
-#. js-lingui-id: Whzf47
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({exportedCount})"
-msgstr ""
-
-#. js-lingui-id: 85QrFr
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({percentageValue}%)"
-msgstr ""
-
 #. js-lingui-id: 2KAI4N
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Export CSV"
@@ -14944,15 +14952,15 @@ msgid "Forms are meant for manual triggers"
 msgstr ""
 
 #. js-lingui-id: lpxWKi
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr ""
 
 #. js-lingui-id: 2eN5Wv
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Formula currency"
 msgstr ""
 
@@ -16984,6 +16992,7 @@ msgstr ""
 
 #. js-lingui-id: GfnKOF
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Interface"
 msgstr ""
@@ -18042,7 +18051,7 @@ msgid "Layout All Access"
 msgstr ""
 
 #. js-lingui-id: W4nIBb
-#: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
+#: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
 msgid "Layout customization"
 msgstr ""
 
@@ -18960,6 +18969,11 @@ msgstr ""
 #. js-lingui-id: MsaCqr
 #: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
 msgid "Mail Account"
+msgstr ""
+
+#. js-lingui-id: s2675d
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Main actions, focus and selection"
 msgstr ""
 
 #. js-lingui-id: 6Dd2PM
@@ -20046,6 +20060,11 @@ msgstr ""
 msgid "Move its chats to"
 msgstr ""
 
+#. js-lingui-id: G4b/rb
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Move layout customization bar"
+msgstr ""
+
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions.ts
@@ -20254,6 +20273,7 @@ msgstr ""
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
 #: src/modules/settings/workspace/components/NameField.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -23951,6 +23971,12 @@ msgstr ""
 msgid "Pick a send time in the future."
 msgstr ""
 
+#. js-lingui-id: Taz9VV
+#: src/modules/settings/components/SettingsImageInput.tsx
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
+msgstr ""
+
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Pick a starting point, then make it yours"
@@ -24492,7 +24518,6 @@ msgstr ""
 
 #. js-lingui-id: LcET2C
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Privacy Policy"
 msgstr ""
 
@@ -24796,7 +24821,7 @@ msgid "Quote"
 msgstr ""
 
 #. js-lingui-id: 4JbV5W
-#: src/modules/ai/utils/tool-display/buildGenericToolStatusMessage.ts
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Ran {label}"
 msgstr ""
 
@@ -26679,7 +26704,7 @@ msgid "Running"
 msgstr ""
 
 #. js-lingui-id: n6uObz
-#: src/modules/ai/utils/tool-display/buildGenericToolStatusMessage.ts
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Running {label}"
 msgstr ""
 
@@ -26837,7 +26862,6 @@ msgstr ""
 
 #. js-lingui-id: 8tM8+a
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
-#: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save as draft"
 msgstr ""
 
@@ -28150,7 +28174,6 @@ msgstr ""
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
-#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr ""
@@ -30535,7 +30558,6 @@ msgstr ""
 
 #. js-lingui-id: xowcRf
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Terms of Service"
 msgstr ""
 
@@ -30743,7 +30765,7 @@ msgid "The conversation has been compacted"
 msgstr ""
 
 #. js-lingui-id: Ah78wz
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "The currency of the computed amount: a code in quotes such as \"USD\", or the currency code of another field."
 msgstr ""
 
@@ -31494,6 +31516,16 @@ msgstr ""
 msgid "This file cannot be previewed because it is hosted locally."
 msgstr ""
 
+#. js-lingui-id: xrE91h
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file is too large ({fileSize})"
+msgstr ""
+
+#. js-lingui-id: ggrKqL
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file isn't a PNG, JPEG, GIF or WebP"
+msgstr ""
+
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
 msgid "This file type cannot be previewed. Please download the file to view it."
@@ -31775,6 +31807,16 @@ msgstr ""
 #. js-lingui-id: nEFDDt
 #: src/modules/validation-rules/utils/getFieldRemovalValidationRulesWarning.ts
 msgid "This will also deactivate these validation rules: {validationRuleNames}."
+msgstr ""
+
+#. js-lingui-id: C/OSlv
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
+msgstr ""
+
+#. js-lingui-id: dvosTU
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
 msgstr ""
 
 #. js-lingui-id: DF2voz
@@ -33863,6 +33905,11 @@ msgstr ""
 msgid "Use our API or add your first {objectLabel} manually"
 msgstr ""
 
+#. js-lingui-id: r/pfSh
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
+msgstr ""
+
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
@@ -34615,6 +34662,11 @@ msgstr ""
 msgid "We couldn't check which validation rules use this field. This may also deactivate them."
 msgstr ""
 
+#. js-lingui-id: /CQ24S
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "We couldn't check which widgets use this field. This may also hide them."
+msgstr ""
+
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
 #: src/modules/settings/billing/hooks/useSubmitSubscriptionPayment.ts
@@ -34663,9 +34715,9 @@ msgstr ""
 msgid "We sell subscriptions to design teams."
 msgstr ""
 
-#. js-lingui-id: id6ein
+#. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
-msgid "We support your square PNGs, JPEGs and GIFs under 10MB"
+msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
 msgstr ""
 
 #. js-lingui-id: QbhLXt

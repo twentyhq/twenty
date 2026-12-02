@@ -2,6 +2,7 @@ name: CI Front Component Renderer
 
 on:
   pull_request:
+    branches: [main]
   merge_group:
 
 permissions:

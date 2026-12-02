@@ -11652,6 +11652,9 @@ export default {
             ]
         },
         "PublicWorkspaceData": {
+            "accentColor": [
+                4
+            ],
             "authBypassProviders": [
                 103
             ],
@@ -11665,6 +11668,9 @@ export default {
                 580
             ],
             "logo": [
+                4
+            ],
+            "uiScale": [
                 4
             ],
             "workspaceUrls": [
@@ -14498,6 +14504,9 @@ export default {
             "objectName": [
                 4
             ],
+            "operation": [
+                4
+            ],
             "widgetName": [
                 4
             ],
@@ -16040,6 +16049,9 @@ export default {
             ]
         },
         "UpdateWorkspaceInput": {
+            "accentColor": [
+                4
+            ],
             "aiAdditionalInstructions": [
                 4
             ],
@@ -16135,6 +16147,9 @@ export default {
             ],
             "trashRetentionDays": [
                 9
+            ],
+            "uiScale": [
+                4
             ],
             "workspaceDiscoverability": [
                 734
@@ -17701,6 +17716,9 @@ export default {
             ]
         },
         "Workspace": {
+            "accentColor": [
+                4
+            ],
             "activationStatus": [
                 729
             ],
@@ -17853,6 +17871,9 @@ export default {
             ],
             "trashRetentionDays": [
                 9
+            ],
+            "uiScale": [
+                4
             ],
             "updatedAt": [
                 234

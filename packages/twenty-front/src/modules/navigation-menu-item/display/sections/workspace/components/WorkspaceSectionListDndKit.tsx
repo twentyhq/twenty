@@ -31,13 +31,10 @@ const StyledList = styled.div`
   flex-direction: column;
 `;
 
-const StyledListItemRow = styled.div<{ isSeparatedFromPreviousRow: boolean }>`
+const StyledListItemRow = styled.div<{ topSpacing: string }>`
   display: flex;
   flex-direction: column;
-  padding-top: ${({ isSeparatedFromPreviousRow }) =>
-    isSeparatedFromPreviousRow
-      ? themeCssVariables.spacing[3]
-      : themeCssVariables.betweenSiblingsGap};
+  padding-top: ${({ topSpacing }) => topSpacing};
 `;
 
 export const WorkspaceSectionListDndKit = ({
@@ -94,36 +91,55 @@ export const WorkspaceSectionListDndKit = ({
     );
   };
 
+  const getRowTopSpacing = (index: number) => {
+    if (index === 0) {
+      return isRenderedAsSection(filteredItems[index])
+        ? '0'
+        : themeCssVariables.betweenSiblingsGap;
+    }
+
+    if (isRenderedAsSection(filteredItems[index])) {
+      return themeCssVariables.spacing[3];
+    }
+
+    return isRenderedAsSection(filteredItems[index - 1])
+      ? `calc(${themeCssVariables.spacing[3]} + ${themeCssVariables.betweenSiblingsGap})`
+      : themeCssVariables.betweenSiblingsGap;
+  };
+
   return (
     <StyledList>
-      {filteredItems.map((item, index) => (
-        <StyledListItemRow
-          key={item.id}
-          isSeparatedFromPreviousRow={
-            index > 0 &&
-            (isRenderedAsSection(item) ||
-              isRenderedAsSection(filteredItems[index - 1]))
-          }
-        >
-          <NavigationMenuItemOrphanDropTarget
-            index={index}
-            compact
-            droppableId={listDroppableId}
-            parentId={containerId ?? null}
-          />
-          <NavigationMenuItemSortableItem
-            id={item.id}
-            index={index}
-            group={listDroppableId}
-            disabled={
-              !isLayoutCustomizationModeEnabled || workspaceDropDisabled
-            }
-          >
-            {renderListEntry({ item, index })}
-          </NavigationMenuItemSortableItem>
-        </StyledListItemRow>
-      ))}
-      <StyledListItemRow isSeparatedFromPreviousRow={false}>
+      {filteredItems.map((item, index) => {
+        const row = (
+          <StyledListItemRow key={item.id} topSpacing={getRowTopSpacing(index)}>
+            <NavigationMenuItemOrphanDropTarget
+              index={index}
+              compact
+              droppableId={listDroppableId}
+              parentId={containerId ?? null}
+            />
+            <NavigationMenuItemSortableItem
+              id={item.id}
+              index={index}
+              group={listDroppableId}
+              disabled={
+                !isLayoutCustomizationModeEnabled || workspaceDropDisabled
+              }
+            >
+              {renderListEntry({ item, index })}
+            </NavigationMenuItemSortableItem>
+          </StyledListItemRow>
+        );
+
+        return isRenderedAsSection(item) ? (
+          <div key={item.id} data-navigation-menu-section-row>
+            {row}
+          </div>
+        ) : (
+          row
+        );
+      })}
+      <StyledListItemRow topSpacing={themeCssVariables.betweenSiblingsGap}>
         <NavigationMenuItemDroppableSlot
           droppableId={listDroppableId}
           index={orphanAppendDndIndex}
