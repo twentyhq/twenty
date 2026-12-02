@@ -60,6 +60,32 @@ describe('computeRealMeetingKey', () => {
     expect(fromFirstAttendee).toBe(fromSecondAttendee);
   });
 
+  it.each(['https://us02web.zoom.us/j/123?pwd=abc', 'https://zoom.us/j/123'])(
+    'keys the Zoom link %s by its meeting id',
+    (conferenceLinkUrl) => {
+      expect(computeRealMeetingKey(buildInput({ conferenceLinkUrl }))).toBe(
+        `link:zoom.us/j/123:${STARTS_AT}`,
+      );
+    },
+  );
+
+  it('produces distinct keys for two Webex meetings on the same site at the same time', () => {
+    expect(
+      computeRealMeetingKey(
+        buildInput({
+          conferenceLinkUrl: 'https://acme.webex.com/acme/j.php?MTID=m111',
+        }),
+      ),
+    ).not.toBe(
+      computeRealMeetingKey(
+        buildInput({
+          calendarEventId: 'calendar-event-2',
+          conferenceLinkUrl: 'https://acme.webex.com/acme/j.php?MTID=m222',
+        }),
+      ),
+    );
+  });
+
   it('falls back to the iCal uid when the link is blank', () => {
     expect(
       computeRealMeetingKey(buildInput({ conferenceLinkUrl: '   ' })),
