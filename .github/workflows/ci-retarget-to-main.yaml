@@ -37,4 +37,9 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           gh pr close "$PR_NUMBER"
-          gh pr reopen "$PR_NUMBER"
+          for attempt in 1 2 3 4 5; do
+            gh pr reopen "$PR_NUMBER" && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "::error::PR #$PR_NUMBER was closed but could not be reopened; reopen it manually."
+          exit 1
