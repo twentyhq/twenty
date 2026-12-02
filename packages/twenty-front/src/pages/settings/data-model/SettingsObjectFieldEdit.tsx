@@ -24,6 +24,7 @@ import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model
 import { usePageLayoutWidgetsReadingField } from '@/page-layout/hooks/usePageLayoutWidgetsReadingField';
 import { getFieldRemovalPageLayoutWidgetsWarning } from '@/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning';
 import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
+import { getFieldDeactivationConfirmationSubtitle } from '@/settings/data-model/utils/getFieldDeactivationConfirmationSubtitle';
 import { SettingsTranslationsCard } from '@/settings/translations/components/SettingsTranslationsCard';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -149,9 +150,10 @@ export const SettingsObjectFieldEdit = () => {
     pageLayoutWidgetsReadingField,
     arePageLayoutWidgetsLoaded,
   });
-  const deactivationWarning = [validationRulesWarning, pageLayoutWidgetsWarning]
-    .filter(isDefined)
-    .join(' ');
+  const deactivationWarning = getFieldDeactivationConfirmationSubtitle({
+    validationRulesWarning,
+    pageLayoutWidgetsWarning,
+  });
 
   const isReverseJunctionRelation =
     resolveJunctionConfig({
