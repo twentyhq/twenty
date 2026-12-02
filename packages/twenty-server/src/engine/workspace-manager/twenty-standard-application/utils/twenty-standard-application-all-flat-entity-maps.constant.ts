@@ -104,6 +104,7 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
     dependencyFlatEntityMaps: {
       flatFieldMetadataMaps,
       flatObjectMetadataMaps,
+      flatPageLayoutWidgetMaps: createEmptyFlatEntityMaps(),
     },
     now,
     standardObjectMetadataRelatedEntityIds,

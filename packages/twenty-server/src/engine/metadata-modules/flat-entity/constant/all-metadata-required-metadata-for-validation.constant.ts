@@ -26,6 +26,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   view: {
     fieldMetadata: true,
     objectMetadata: true,
+    pageLayoutWidget: true,
   },
   viewField: {
     view: true,
@@ -113,6 +114,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     frontComponent: true,
     fieldMetadata: true,
     commandMenuItem: true,
+    view: true,
   },
   rowLevelPermissionPredicate: {
     fieldMetadata: true,

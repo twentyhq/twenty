@@ -8,8 +8,10 @@ import {
 } from 'twenty-shared/types';
 import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 
+import { validatePageLayoutWidgetViewReference } from 'src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-page-layout-widget-view-reference.util';
 import { validateTabViewportConstraints } from 'src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-tab-viewport-constraints.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { getViewUniversalIdentifierFromWidgetUniversalConfiguration } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/get-view-universal-identifier-from-widget-universal-configuration.util';
 import { FlatPageLayoutWidgetTypeValidatorService } from 'src/engine/metadata-modules/flat-page-layout-widget/services/flat-page-layout-widget-type-validator.service';
 import { PageLayoutTabExceptionCode } from 'src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception';
 import { PageLayoutWidgetExceptionCode } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
@@ -164,6 +166,24 @@ export class FlatPageLayoutWidgetValidatorService {
       );
     }
 
+    if (
+      getViewUniversalIdentifierFromWidgetUniversalConfiguration(
+        previousEffectiveWidget.universalConfiguration,
+      ) !==
+      getViewUniversalIdentifierFromWidgetUniversalConfiguration(
+        effectiveWidget.universalConfiguration,
+      )
+    ) {
+      validationResult.errors.push(
+        ...validatePageLayoutWidgetViewReference({
+          universalConfiguration: effectiveWidget.universalConfiguration,
+          flatViewMaps:
+            optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatViewMaps,
+          authContext: buildOptions.authContext,
+        }),
+      );
+    }
+
     return validationResult;
   }
 
@@ -296,6 +316,14 @@ export class FlatPageLayoutWidgetValidatorService {
     validationResult.errors.push(
       ...validatePageLayoutWidgetConditionalAvailability({
         conditionalAvailability: effectiveWidget.conditionalAvailability,
+      }),
+    );
+    validationResult.errors.push(
+      ...validatePageLayoutWidgetViewReference({
+        universalConfiguration: effectiveWidget.universalConfiguration,
+        flatViewMaps:
+          optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatViewMaps,
+        authContext: buildOptions.authContext,
       }),
     );
 
