@@ -88,6 +88,9 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
     const resetPose = () => {
       pointer = undefined;
       previousTime = undefined;
+      targetTurn = targetPitch = 0;
+      turn = pitch = 0;
+      gazeTurn = gazePitch = 0;
       if (frame !== undefined) {
         view.cancelAnimationFrame(frame);
         frame = undefined;
