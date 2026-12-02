@@ -1,17 +1,18 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
+import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { findTeamsMemberConversationReference } from 'src/features/chat/logic-functions/data/find-teams-member-conversation-reference';
 import { type TeamsPostMessageInput } from 'src/features/chat/logic-functions/types/teams-post-message-input.type';
 import { type TeamsPostMessageResult } from 'src/features/chat/logic-functions/types/teams-post-message-result.type';
-import { fetchCurrentWorkspaceIdOrThrow } from 'src/features/chat/logic-functions/utils/fetch-current-workspace-id-or-throw';
 import { isTeamsChatEnabled } from 'src/features/chat/logic-functions/utils/is-teams-chat-enabled';
 import { sendTeamsMessage } from 'src/features/chat/logic-functions/utils/send-teams-message';
 import { toErrorMessage } from 'src/utils/to-error-message';
 
 export const teamsPostMessageHandler = async (
   parameters: TeamsPostMessageInput,
+  context: Pick<LogicFunctionExecutionContext, 'workspaceId'>,
 ): Promise<TeamsPostMessageResult> => {
   if (!isTeamsChatEnabled()) {
     return {
@@ -39,7 +40,7 @@ export const teamsPostMessageHandler = async (
     const reference = await findTeamsMemberConversationReference({
       client,
       workspaceMemberId,
-      workspaceId: await fetchCurrentWorkspaceIdOrThrow(),
+      workspaceId: context.workspaceId,
     });
 
     if (!isDefined(reference)) {
