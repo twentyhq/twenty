@@ -1,7 +1,6 @@
-import { contextStoreNumberOfSelectedRecordsComponentState } from '@/context-store/states/contextStoreNumberOfSelectedRecordsComponentState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
-import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
+import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { mainRecordIndexIdComponentSelector } from '@/object-record/record-index/states/selectors/mainRecordIndexIdComponentSelector';
+import { useResetRecordSelectionAtIndex } from '@/object-record/record-selection/hooks/useResetRecordSelectionAtIndex';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
 import { recordIndexAllRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
@@ -10,28 +9,31 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useCommandMenuEditRecordSelection = () => {
+export const useSelectFirstRecordForEditMode = (
+  contextStoreInstanceId: string,
+) => {
   const store = useStore();
-  const contextStoreInstanceId = useContextStoreInstanceId();
-  const contextStoreNumberOfSelectedRecords = useAtomComponentStateValue(
-    contextStoreNumberOfSelectedRecordsComponentState,
-    contextStoreInstanceId,
-  );
-  const { recordIndexId, resetRecordIndexSelection } =
-    useResetRecordIndexSelection(contextStoreInstanceId);
+  const resetRecordSelectionAtIndex = useResetRecordSelectionAtIndex();
 
-  const selectFirstRecordForEditMode = useCallback(() => {
-    if (!isDefined(recordIndexId)) {
+  return useCallback(() => {
+    const scope = { instanceId: contextStoreInstanceId };
+    const currentViewId = store.get(
+      contextStoreCurrentViewIdComponentState.atomFamily(scope),
+    );
+    const recordIndexId = store.get(
+      mainRecordIndexIdComponentSelector.selectorFamily(scope),
+    );
+
+    if (!isDefined(currentViewId) || !isDefined(recordIndexId)) {
       return;
     }
 
-    resetRecordIndexSelection();
+    resetRecordSelectionAtIndex(recordIndexId);
 
     const viewType = store.get(
       recordIndexViewTypeState.atomFamily({ instanceId: recordIndexId }),
     );
 
-    // Calendar keeps its own selection over its own records
     if (viewType !== ViewType.TABLE && viewType !== ViewType.KANBAN) {
       return;
     }
@@ -55,11 +57,5 @@ export const useCommandMenuEditRecordSelection = () => {
       }),
       true,
     );
-  }, [store, recordIndexId, resetRecordIndexSelection]);
-
-  return {
-    selectFirstRecordForEditMode,
-    resetRecordIndexSelection,
-    isNoneSelected: contextStoreNumberOfSelectedRecords === 0,
-  };
+  }, [store, contextStoreInstanceId, resetRecordSelectionAtIndex]);
 };

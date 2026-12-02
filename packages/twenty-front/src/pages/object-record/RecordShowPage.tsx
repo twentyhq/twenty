@@ -10,6 +10,7 @@ import { useRecordOpeningDestination } from '@/object-record/hooks/useRecordOpen
 import { RecordShowPageContent } from '@/object-record/record-show/components/RecordShowPageContent';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { getRecordBesideListSplitViewPath } from '@/object-record/record-split-view/utils/getRecordBesideListSplitViewPath';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 
 export const RecordShowPage = () => {
@@ -19,9 +20,8 @@ export const RecordShowPage = () => {
     '*': splitViewSecondPanePathname,
   } = useParams();
   const splitViewPane = useContext(SplitViewPaneContext);
-  const { openRecordIn, isInSidePanel } = useRecordOpeningDestination(
-    objectNameSingular ?? '',
-  );
+  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
+  const openRecordIn = useRecordOpeningDestination(objectNameSingular ?? '');
   const { objectMetadataItems } = useObjectMetadataItems();
   const routeObjectMetadataItem = objectMetadataItems.find(
     (objectMetadataItem) =>

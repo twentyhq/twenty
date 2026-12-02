@@ -5,8 +5,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
 import { getSplitViewPanePathnames } from '@/object-record/record-split-view/utils/getSplitViewPanePathnames';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { useRemovePageFromSidePanelHistory } from '@/side-panel/hooks/useRemovePageFromSidePanelHistory';
+import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
 import {
   type SidePanelNavigationStackItem,
   sidePanelNavigationStackState,
@@ -28,8 +28,9 @@ const getPanePathname = ({
 
 export const useReconcileSidePanelOnPageChange = () => {
   const store = useStore();
-  const { closeSidePanelMenu } = useSidePanelMenu();
-  const { removePageFromSidePanelHistory } = useSidePanelHistory();
+  const { removePageFromSidePanelHistory } =
+    useRemovePageFromSidePanelHistory();
+  const { closeSidePanelMenu } = useCloseSidePanelMenu();
 
   const reconcileSidePanelOnPageChange = ({
     previousPathname,

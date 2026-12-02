@@ -1,25 +1,19 @@
 import { useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { useRevealSplitViewSecondPane } from '@/object-record/record-split-view/hooks/useRevealSplitViewSecondPane';
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
-import { type SplitViewState } from '@/object-record/record-split-view/types/SplitViewState';
-import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
-import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
+import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 
-export const useSplitViewState = (): SplitViewState | null => {
-  const { pathname, search, hash, state: locationState } = useLocation();
-  const paneLocations = useMemo(
-    () => getSplitViewPaneLocations({ pathname, search, hash }),
-    [pathname, search, hash],
-  );
-  const firstPaneRoute = isDefined(paneLocations)
-    ? matchRecordPagePath(paneLocations.firstPaneLocation.pathname)
+export const useSplitViewPaneVisibility = (
+  firstPanePathname: string | undefined,
+) => {
+  const firstPaneRoute = isDefined(firstPanePathname)
+    ? matchRecordPagePath(firstPanePathname)
     : null;
   const firstPaneObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
@@ -42,24 +36,13 @@ export const useSplitViewState = (): SplitViewState | null => {
     firstPaneObjectMetadataId,
   );
 
-  return useMemo<SplitViewState | null>(() => {
-    if (!isDefined(paneLocations)) {
-      return null;
-    }
-
-    return {
-      paneLocations,
-      splitViewHistoryState: getSplitViewHistoryState(locationState),
+  return useMemo(
+    () => ({
       hiddenPane,
-      togglePane: (pane) =>
+      togglePane: (pane: SplitViewPane) =>
         setHiddenPane((currentPane) => (currentPane === pane ? null : pane)),
       revealSecondPane,
-    };
-  }, [
-    paneLocations,
-    locationState,
-    hiddenPane,
-    setHiddenPane,
-    revealSecondPane,
-  ]);
+    }),
+    [hiddenPane, setHiddenPane, revealSecondPane],
+  );
 };

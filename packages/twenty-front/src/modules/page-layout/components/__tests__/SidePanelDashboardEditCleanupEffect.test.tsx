@@ -1,9 +1,9 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { SidePanelPages } from 'twenty-shared/types';
 import { IconDotsVertical } from 'twenty-ui/icon';
 
-import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
+import { updatePageLayoutsForPathname } from '@/page-layout/utils/updatePageLayoutsForPathname';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { SidePanelDashboardEditCleanupEffect } from '@/page-layout/components/SidePanelDashboardEditCleanupEffect';
 import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPageLayoutPathnameState';
@@ -49,27 +49,22 @@ const renderOpenDashboardPanel = (mainPathname: string) => {
     PANEL_LAYOUT_ID,
   ]);
 
-  const { result } = renderHook(useExecuteTasksOnAnyLocationChange, {
-    wrapper: ({ children }) => (
-      <Provider store={store}>
-        <SidePanelDashboardEditCleanupEffect />
-        {children}
-      </Provider>
-    ),
-  });
+  render(
+    <Provider store={store}>
+      <SidePanelDashboardEditCleanupEffect />
+    </Provider>,
+  );
 
-  return {
-    store,
-    navigateMain: result.current.executeTasksOnAnyLocationChange,
-  };
+  return store;
 };
 
 describe('SidePanelDashboardEditCleanupEffect', () => {
   it('keeps a dashboard edit across main navigation and clears it when the panel closes', () => {
-    const { store, navigateMain } =
-      renderOpenDashboardPanel('/objects/companies');
+    const store = renderOpenDashboardPanel('/objects/companies');
 
-    act(() => navigateMain('/objects/people'));
+    act(() =>
+      updatePageLayoutsForPathname({ store, pathname: '/objects/people' }),
+    );
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
       LAYOUT_ID,
       PANEL_LAYOUT_ID,
@@ -80,7 +75,7 @@ describe('SidePanelDashboardEditCleanupEffect', () => {
   });
 
   it('only clears the panel copy on replacement when a main pane still contains the dashboard', () => {
-    const { store } = renderOpenDashboardPanel(
+    const store = renderOpenDashboardPanel(
       '/objects/people/split/object/dashboard/sales',
     );
 

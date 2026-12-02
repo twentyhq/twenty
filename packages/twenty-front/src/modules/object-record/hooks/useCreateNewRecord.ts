@@ -1,3 +1,4 @@
+import { OpenRecordIn } from 'twenty-shared/types';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -8,13 +9,14 @@ import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFie
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
+import { useRecordOpeningDestination } from '@/object-record/hooks/useRecordOpeningDestination';
 import { useOpenRecord } from '@/object-record/hooks/useOpenRecord';
 import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type OnRecordCreated } from '@/object-record/types/OnRecordCreated';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
 
 type UseCreateNewRecordProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -29,9 +31,12 @@ export const useCreateNewRecord = ({
 }: UseCreateNewRecordProps) => {
   const store = useStore();
 
-  const { openRecord, opensInSidePanel } = useOpenRecord(objectMetadataItem);
+  const openRecord = useOpenRecord(objectMetadataItem);
+  const openRecordIn = useRecordOpeningDestination(
+    objectMetadataItem.nameSingular,
+  );
 
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { closeSidePanelMenu } = useCloseSidePanelMenu();
 
   const { createOneRecord } = useCreateOneRecord({
     objectNameSingular: objectMetadataItem.nameSingular,
@@ -116,7 +121,7 @@ export const useCreateNewRecord = ({
         );
 
       if (
-        !opensInSidePanel &&
+        openRecordIn !== OpenRecordIn.SIDE_PANEL &&
         shouldOpenLabelIdentifierInEditMode &&
         isDefined(labelIdentifierFieldMetadataItem)
       ) {
@@ -126,11 +131,12 @@ export const useCreateNewRecord = ({
         });
       }
 
-      if (!opensInSidePanel) {
+      if (openRecordIn !== OpenRecordIn.SIDE_PANEL) {
         closeSidePanelMenu();
       }
 
       openRecord({
+        openRecordIn,
         recordId,
         isNewRecord: shouldOpenLabelIdentifierInEditMode,
       });
@@ -143,7 +149,7 @@ export const useCreateNewRecord = ({
       createAndStoreRecord,
       store,
       openRecord,
-      opensInSidePanel,
+      openRecordIn,
       objectMetadataItem,
       closeSidePanelMenu,
       requestRecordCreation,

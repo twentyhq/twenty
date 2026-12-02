@@ -35,8 +35,8 @@ jest.mock('@/object-record/record-index/contexts/RecordIndexContext', () => ({
 jest.mock('@/side-panel/hooks/useOpenRecordInSidePanel', () => ({
   useOpenRecordInSidePanel: () => ({ openRecordInSidePanel: jest.fn() }),
 }));
-jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
-  useSidePanelMenu: () => ({ closeSidePanelMenu: jest.fn() }),
+jest.mock('@/side-panel/hooks/useCloseSidePanelMenu', () => ({
+  useCloseSidePanelMenu: () => ({ closeSidePanelMenu: jest.fn() }),
 }));
 
 const SecondPane = ({ children }: { children: ReactNode }) => {
@@ -51,6 +51,8 @@ const SecondPane = ({ children }: { children: ReactNode }) => {
         splitView={{
           paneLocations,
           splitViewHistoryState: getSplitViewHistoryState(location.state),
+        }}
+        visibility={{
           hiddenPane: null,
           revealSecondPane: jest.fn(),
           togglePane: jest.fn(),

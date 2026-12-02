@@ -7,10 +7,5 @@ export const useRecordOpeningDestination = (objectNameSingular: string) => {
   const preferredDestination = useResolveOpenRecordIn(objectNameSingular);
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
 
-  return {
-    openRecordIn: isInSidePanel
-      ? OpenRecordIn.SIDE_PANEL
-      : preferredDestination,
-    isInSidePanel,
-  };
+  return isInSidePanel ? OpenRecordIn.SIDE_PANEL : preferredDestination;
 };

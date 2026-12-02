@@ -3,7 +3,7 @@ import { createPath, parsePath, resolvePath, type To } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { type SplitViewState } from '@/object-record/record-split-view/types/SplitViewState';
+import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
 import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
 import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
@@ -16,7 +16,7 @@ export const getSplitViewNavigation = ({
   shouldStayInPane = false,
 }: {
   pane: SplitViewPane;
-  splitView: Pick<SplitViewState, 'paneLocations' | 'splitViewHistoryState'>;
+  splitView: SplitViewRoute;
   to: To;
   state?: unknown;
   shouldStayInPane?: boolean;

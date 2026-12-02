@@ -1,4 +1,4 @@
-import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
+import { updatePageLayoutsForPathname } from '@/page-layout/utils/updatePageLayoutsForPathname';
 import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPageLayoutPathnameState';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
@@ -11,34 +11,13 @@ import {
 } from '@/page-layout/testing/pageLayoutDraftFixtures';
 import { type PageLayout } from '@/page-layout/types/PageLayout';
 import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
-import { act, renderHook } from '@testing-library/react';
-import { createStore, Provider as JotaiProvider } from 'jotai';
-import { type ReactNode } from 'react';
-
-const mockCloseAnyOpenDropdown = jest.fn();
-
-jest.mock('@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown', () => ({
-  useCloseAnyOpenDropdown: () => ({
-    closeAnyOpenDropdown: mockCloseAnyOpenDropdown,
-  }),
-}));
+import { createStore } from 'jotai';
 
 const PAGE_LAYOUT_ID = 'test-page-layout-id';
 
-const getWrapper =
-  (store = createStore()) =>
-  ({ children }: { children: ReactNode }) => (
-    <JotaiProvider store={store}>{children}</JotaiProvider>
-  );
-
-describe('useExecuteTasksOnAnyLocationChange', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
+describe('updatePageLayoutsForPathname', () => {
   it('should reset page layout edit state when layout customization is inactive', () => {
     const store = createStore();
-    const wrapper = getWrapper(store);
     const persistedPageLayout: PageLayout = {
       ...makeDraft([makeTab('tab-1', []), makeTab('tab-2', [], 1)]),
       id: PAGE_LAYOUT_ID,
@@ -71,15 +50,8 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
     store.set(dashboardPageLayoutIdsInEditModeState.atom, [PAGE_LAYOUT_ID]);
     store.set(isLayoutCustomizationModeEnabledState.atom, false);
 
-    const { result } = renderHook(() => useExecuteTasksOnAnyLocationChange(), {
-      wrapper,
-    });
+    updatePageLayoutsForPathname({ store, pathname: '/home' });
 
-    act(() => {
-      result.current.executeTasksOnAnyLocationChange('/home');
-    });
-
-    expect(mockCloseAnyOpenDropdown).toHaveBeenCalledTimes(1);
     expect(store.get(currentPageLayoutPathnameState.atom)).toBe('/home');
     expect(store.get(draftState)).toEqual(
       toDraftPageLayout(persistedPageLayout),
@@ -89,21 +61,13 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
 
   it('should not reset page layout edit state when layout customization is active', () => {
     const store = createStore();
-    const wrapper = getWrapper(store);
 
     store.set(currentPageLayoutPathnameState.atom, `/page/${PAGE_LAYOUT_ID}`);
     store.set(dashboardPageLayoutIdsInEditModeState.atom, [PAGE_LAYOUT_ID]);
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
 
-    const { result } = renderHook(() => useExecuteTasksOnAnyLocationChange(), {
-      wrapper,
-    });
+    updatePageLayoutsForPathname({ store, pathname: '/home' });
 
-    act(() => {
-      result.current.executeTasksOnAnyLocationChange('/home');
-    });
-
-    expect(mockCloseAnyOpenDropdown).toHaveBeenCalledTimes(1);
     expect(store.get(currentPageLayoutPathnameState.atom)).toBe('/home');
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
       PAGE_LAYOUT_ID,
@@ -134,14 +98,9 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
       'layout-opened-from-index',
     ]);
 
-    const { result } = renderHook(() => useExecuteTasksOnAnyLocationChange(), {
-      wrapper: getWrapper(store),
-    });
-
-    act(() => {
-      result.current.executeTasksOnAnyLocationChange(
-        '/object/dashboard/support/split/objects/people',
-      );
+    updatePageLayoutsForPathname({
+      store,
+      pathname: '/object/dashboard/support/split/objects/people',
     });
 
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([

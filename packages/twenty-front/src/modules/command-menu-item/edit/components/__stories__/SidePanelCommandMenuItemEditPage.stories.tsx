@@ -1,3 +1,5 @@
+import { CommandMenuContextProvider } from '@/command-menu-item/contexts/CommandMenuContextProvider';
+import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { COMMAND_MENU_DROPDOWN_CLICK_OUTSIDE_ID } from '@/command-menu-item/constants/CommandMenuDropdownClickOutsideId';
 import { SidePanelCommandMenuItemEditPage } from '@/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
@@ -95,7 +97,12 @@ const meta: Meta<typeof SidePanelCommandMenuItemEditPage> = {
       return (
         <>
           <RecordIndexSelectionListener />
-          <Story />
+          <CommandMenuContextProvider
+            displayType="listItem"
+            containerType={CommandMenuItemContainerType.CommandMenuList}
+          >
+            <Story />
+          </CommandMenuContextProvider>
         </>
       );
     },

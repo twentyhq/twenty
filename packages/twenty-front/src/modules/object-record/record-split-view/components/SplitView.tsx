@@ -6,7 +6,8 @@ import { useIsMobile } from 'twenty-ui/utilities';
 import { SplitViewPaneProvider } from '@/object-record/record-split-view/components/SplitViewPaneProvider';
 import { SplitViewSecondPane } from '@/object-record/record-split-view/components/SplitViewSecondPane';
 import { RECORD_SPLIT_VIEW_LIST_PANE_WIDTH } from '@/object-record/record-split-view/constants/RecordSplitViewListPaneWidth';
-import { useSplitViewState } from '@/object-record/record-split-view/hooks/useSplitViewState';
+import { useSplitViewPaneVisibility } from '@/object-record/record-split-view/hooks/useSplitViewPaneVisibility';
+import { useSplitViewRoute } from '@/object-record/record-split-view/hooks/useSplitViewRoute';
 import { isSplitViewListBesideRecord } from '@/object-record/record-split-view/utils/isSplitViewListBesideRecord';
 
 const StyledPane = styled.div`
@@ -35,30 +36,42 @@ type SplitViewProps = {
 };
 
 export const SplitView = ({ children }: SplitViewProps) => {
-  const splitView = useSplitViewState();
+  const splitView = useSplitViewRoute();
+  const visibility = useSplitViewPaneVisibility(
+    splitView?.paneLocations.firstPaneLocation.pathname,
+  );
   const isMobile = useIsMobile();
 
   return (
     <>
       <StyledPane
         data-is-hidden={
-          isDefined(splitView) && (isMobile || splitView.hiddenPane === 'first')
+          isDefined(splitView) &&
+          (isMobile || visibility.hiddenPane === 'first')
         }
         data-is-list-beside-record={
           isDefined(splitView) &&
-          splitView.hiddenPane !== 'second' &&
+          visibility.hiddenPane !== 'second' &&
           isSplitViewListBesideRecord(splitView.paneLocations)
         }
       >
-        <SplitViewPaneProvider pane="first" splitView={splitView}>
+        <SplitViewPaneProvider
+          pane="first"
+          splitView={splitView}
+          visibility={visibility}
+        >
           {children}
         </SplitViewPaneProvider>
       </StyledPane>
       {isDefined(splitView) && (
         <StyledPane
-          data-is-hidden={!isMobile && splitView.hiddenPane === 'second'}
+          data-is-hidden={!isMobile && visibility.hiddenPane === 'second'}
         >
-          <SplitViewPaneProvider pane="second" splitView={splitView}>
+          <SplitViewPaneProvider
+            pane="second"
+            splitView={splitView}
+            visibility={visibility}
+          >
             <SplitViewSecondPane
               location={splitView.paneLocations.secondPaneLocation}
             />

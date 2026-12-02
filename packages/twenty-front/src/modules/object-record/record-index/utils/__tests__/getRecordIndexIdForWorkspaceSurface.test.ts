@@ -27,6 +27,20 @@ describe('getRecordIndexIdForWorkspaceSurface', () => {
     expect(secondPaneListId).toBe('split-view-second-pane-people-everyone');
   });
 
+  it('keeps a routed side panel separate from the main list', () => {
+    expect(
+      getRecordIndexIdForWorkspaceSurface({
+        ...list,
+        workspaceSurface: {
+          type: 'side-panel',
+          instanceId: 'side-panel-page-1',
+          ownsRouteLocation: true,
+        },
+        contextStoreInstanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+      }),
+    ).toBe('people-everyone-side-panel-page-1');
+  });
+
   it('lets a side panel read the list from the context store it targets', () => {
     const workspaceSurface = {
       type: 'side-panel' as const,

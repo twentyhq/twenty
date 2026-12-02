@@ -4,7 +4,7 @@ import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { type PrepareSplitViewNavigation } from '@/object-record/record-split-view/types/PrepareSplitViewNavigation';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type SplitViewPaneContextValue } from '@/object-record/record-split-view/types/SplitViewPaneContextValue';
-import { type SplitViewState } from '@/object-record/record-split-view/types/SplitViewState';
+import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
 import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
 import { getSplitViewSecondPaneCloseNavigation } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneCloseNavigation';
 
@@ -12,11 +12,13 @@ export const createSplitViewPaneNavigation = ({
   pane,
   splitView,
   appNavigator,
+  revealSecondPane,
   copyRecordParentView,
 }: {
   pane: SplitViewPane;
-  splitView: SplitViewState;
+  splitView: SplitViewRoute;
   appNavigator: AppNavigator | null;
+  revealSecondPane: () => void;
   copyRecordParentView: (fromPane: SplitViewPane) => void;
 }) => {
   const prepareNavigation: PrepareSplitViewNavigation = ({
@@ -37,7 +39,7 @@ export const createSplitViewPaneNavigation = ({
     }
 
     if (!shouldStayInPane && target.destinationPane === 'second') {
-      splitView.revealSecondPane();
+      revealSecondPane();
     }
 
     return target;

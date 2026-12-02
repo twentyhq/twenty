@@ -1,9 +1,6 @@
-import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
-import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
-import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { useCommandMenuSelectedRecords } from '@/command-menu-item/hooks/useCommandMenuSelectedRecords';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
 import { getCommandMenuContextApiObjectPermissions } from '@/command-menu-item/utils/getCommandMenuContextApiObjectPermissions';
@@ -19,9 +16,6 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/record-filter/states/hasAnySoftDeleteFilterOnView';
-import { recordPermissionsByRecordIdFamilySelector } from '@/object-record/record-sharing/states/recordPermissionsByRecordIdFamilySelector';
-import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
-import { recordStoreRecordsSelector } from '@/object-record/record-store/states/selectors/recordStoreRecordsSelector';
 import { getRecordIndexIdForWorkspaceSurface } from '@/object-record/record-index/utils/getRecordIndexIdForWorkspaceSurface';
 import { usePageLayoutIdForCommands } from '@/page-layout/hooks/usePageLayoutIdForCommands';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
@@ -33,21 +27,16 @@ import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { isNonEmptyArray } from '@sniptt/guards';
 import {
   ContextStorePageType,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import { isDefined, resolveObjectMetadataLabel } from 'twenty-shared/utils';
-import { useLocation } from 'react-router-dom';
-
-import { isInboxPath } from '~/utils/isInboxPath';
 
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const contextStoreInstanceId = useContextStoreInstanceId();
-  const location = useLocation();
 
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
@@ -76,72 +65,22 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const recordIds =
     contextStoreTargetedRecordsRule.mode === 'selection'
       ? contextStoreTargetedRecordsRule.selectedRecordIds
-      : undefined;
-
-  const favoriteRecordIds =
-    !isNonEmptyArray(recordIds) || !isDefined(objectMetadataItem)
-      ? []
-      : recordIds.filter((recordId) =>
-          navigationMenuItems?.some(
-            (item) =>
-              item.targetRecordId === recordId &&
-              item.targetObjectMetadataId === objectMetadataItem.id,
-          ),
-        );
-
-  const storedSelectedRecords = useAtomFamilySelectorValue(
-    recordStoreRecordsSelector,
-    { recordIds: recordIds ?? [] },
-  );
-
-  const recordPermissionsByRecordId = useAtomFamilySelectorValue(
-    recordPermissionsByRecordIdFamilySelector,
-    {
-      objectMetadataId: objectMetadataItem?.id ?? '',
-      recordIds: recordIds ?? [],
-    },
-  );
-
-  // A chat's read and done state belongs to the member, not to the record,
-  // so the inbox commands read it from here. They stay hidden until the
-  // member state loads rather than offering the wrong half of a pair
-  const aiChatThreadParticipants = useAtomStateValue(
-    aiChatThreadParticipantsState,
-  );
-  const inboxNamesByLegacyName = useAtomStateValue(
-    inboxNamesByLegacyNameSelector,
-  );
-  const inboxStatusThreadIds =
-    objectMetadataItem?.nameSingular ===
-      inboxNamesByLegacyName.agentChatThread &&
-    aiChatThreadParticipants.isLoaded
-      ? (recordIds ?? [])
       : [];
-  const inboxSelectedChannelView = useAtomStateValue(
-    inboxSelectedChannelViewSelector,
-  );
-  const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
-    inboxThreadStatusByThreadIdFamilySelector,
-    {
-      threadIds: inboxStatusThreadIds,
-      // Every menu on the inbox page, the open chat's included, files the
-      // chats of the channel on screen for the channel
-      channelId: isInboxPath(location.pathname)
-        ? (inboxSelectedChannelView?.channelId ?? null)
-        : null,
-    },
-  );
 
-  // Records shared below the role's access level carry their own permissions, which availability expressions read per record
-  const selectedRecords = storedSelectedRecords.map((record): ObjectRecord => ({
-    ...record,
-    ...(isDefined(recordPermissionsByRecordId[record.id]) && {
-      recordPermissions: recordPermissionsByRecordId[record.id],
-    }),
-    ...(isDefined(inboxThreadStatusByThreadId[record.id]) && {
-      inboxStatus: inboxThreadStatusByThreadId[record.id],
-    }),
-  }));
+  const favoriteRecordIds = isDefined(objectMetadataItem)
+    ? recordIds.filter((recordId) =>
+        navigationMenuItems?.some(
+          (item) =>
+            item.targetRecordId === recordId &&
+            item.targetObjectMetadataId === objectMetadataItem.id,
+        ),
+      )
+    : [];
+
+  const selectedRecords = useCommandMenuSelectedRecords({
+    recordIds,
+    objectMetadataItem,
+  });
 
   const currentPageLayoutId = usePageLayoutIdForCommands();
 

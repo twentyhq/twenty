@@ -1,14 +1,14 @@
 import { createPath, parsePath } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type SplitViewState } from '@/object-record/record-split-view/types/SplitViewState';
+import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
 import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
 
 export const getSplitViewSecondPaneCloseNavigation = ({
   paneLocations: { firstPaneLocation },
   splitViewHistoryState: { initialListPath },
-}: Pick<SplitViewState, 'paneLocations' | 'splitViewHistoryState'>) => {
+}: SplitViewRoute) => {
   const closeToFirstPane = {
     path: createPath(firstPaneLocation),
     restoresList: false,

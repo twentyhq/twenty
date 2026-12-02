@@ -1,7 +1,9 @@
 import { SelectControl } from '@/ui/input/components/SelectControl';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { COMMAND_MENU_DROPDOWN_CLICK_OUTSIDE_ID } from '@/command-menu-item/constants/CommandMenuDropdownClickOutsideId';
-import { useCommandMenuEditRecordSelection } from '@/command-menu-item/edit/hooks/useCommandMenuEditRecordSelection';
+import { useSelectFirstRecordForEditMode } from '@/command-menu-item/edit/hooks/useSelectFirstRecordForEditMode';
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
+import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useLingui } from '@lingui/react/macro';
@@ -12,18 +14,20 @@ const DROPDOWN_ID = 'command-menu-edit-record-selection-dropdown';
 
 type CommandMenuItemEditRecordSelectionDropdownProps = {
   isRecordPage?: boolean;
+  isNoneSelected: boolean;
 };
 
 export const CommandMenuItemEditRecordSelectionDropdown = ({
   isRecordPage = false,
+  isNoneSelected,
 }: CommandMenuItemEditRecordSelectionDropdownProps) => {
   const { t } = useLingui();
 
-  const {
-    isNoneSelected,
-    selectFirstRecordForEditMode,
-    resetRecordIndexSelection,
-  } = useCommandMenuEditRecordSelection();
+  const contextStoreInstanceId = useContextStoreInstanceId();
+  const selectFirstRecordForEditMode = useSelectFirstRecordForEditMode(
+    contextStoreInstanceId,
+  );
+  const { resetRecordIndexSelection } = useResetRecordIndexSelection();
 
   const handleSelectRecords = () => {
     if (isNoneSelected) {
@@ -61,7 +65,7 @@ export const CommandMenuItemEditRecordSelectionDropdown = ({
         >
           <Dropdown.OptionItem
             selected={isNoneSelected}
-            onSelect={resetRecordIndexSelection}
+            onSelect={() => resetRecordIndexSelection(contextStoreInstanceId)}
             startIcon={<SelectOptionIcon Icon={IconSquareX} />}
           >
             {t`No record selected`}

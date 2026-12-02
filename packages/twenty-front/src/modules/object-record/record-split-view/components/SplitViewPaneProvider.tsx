@@ -5,20 +5,23 @@ import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { SplitViewPaneNavigatorProvider } from '@/object-record/record-split-view/components/SplitViewPaneNavigatorProvider';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { useCopySplitViewRecordParentView } from '@/object-record/record-split-view/hooks/useCopySplitViewRecordParentView';
+import { type useSplitViewPaneVisibility } from '@/object-record/record-split-view/hooks/useSplitViewPaneVisibility';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { type SplitViewState } from '@/object-record/record-split-view/types/SplitViewState';
+import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
 import { createSplitViewPaneNavigation } from '@/object-record/record-split-view/utils/createSplitViewPaneNavigation';
 import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 
 type SplitViewPaneProviderProps = {
   pane: SplitViewPane;
-  splitView: SplitViewState | null;
+  splitView: SplitViewRoute | null;
+  visibility: ReturnType<typeof useSplitViewPaneVisibility>;
   children: ReactNode;
 };
 
 export const SplitViewPaneProvider = ({
   pane,
   splitView,
+  visibility,
   children,
 }: SplitViewPaneProviderProps) => {
   const appNavigator = useContext(AppNavigatorContext);
@@ -35,6 +38,7 @@ export const SplitViewPaneProvider = ({
         splitView,
         appNavigator,
         copyRecordParentView,
+        revealSecondPane: visibility.revealSecondPane,
       });
     const { firstPaneLocation, secondPaneLocation } = splitView.paneLocations;
     const otherPane = pane === 'first' ? 'second' : 'first';
@@ -47,13 +51,13 @@ export const SplitViewPaneProvider = ({
         pane,
         isOtherPaneList:
           matchRecordPagePath(otherPaneLocation.pathname)?.type === 'list',
-        isOtherPaneHidden: splitView.hiddenPane === otherPane,
-        toggleOtherPane: () => splitView.togglePane(otherPane),
+        isOtherPaneHidden: visibility.hiddenPane === otherPane,
+        toggleOtherPane: () => visibility.togglePane(otherPane),
         navigate,
         closeSecondPane,
       },
     };
-  }, [pane, splitView, appNavigator, copyRecordParentView]);
+  }, [pane, splitView, visibility, appNavigator, copyRecordParentView]);
 
   return (
     <SplitViewPaneNavigatorProvider

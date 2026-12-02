@@ -1,6 +1,7 @@
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
 import { useReconcileSidePanelOnPageChange } from '@/app/hooks/useReconcileSidePanelOnPageChange';
-import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
+import { updatePageLayoutsForPathname } from '@/page-layout/utils/updatePageLayoutsForPathname';
+import { useCloseAnyOpenDropdown } from '@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
@@ -98,8 +99,7 @@ export const PageChangeEffect = () => {
   const { deactivateBoardCard } = useActiveRecordBoardCard(recordIndexId);
   const { unfocusBoardCard } = useFocusedRecordBoardCard(recordIndexId);
 
-  const { executeTasksOnAnyLocationChange } =
-    useExecuteTasksOnAnyLocationChange();
+  const { closeAnyOpenDropdown } = useCloseAnyOpenDropdown();
 
   const isAppEffectRedirectEnabled = useAtomStateValue(
     isAppEffectRedirectEnabledState,
@@ -147,13 +147,14 @@ export const PageChangeEffect = () => {
       }
 
       setPreviousLocation(location.pathname);
-      executeTasksOnAnyLocationChange(location.pathname);
+      closeAnyOpenDropdown();
+      updatePageLayoutsForPathname({ store, pathname: location.pathname });
       store.set(isLogConsoleFullScreenState.atom, false);
     }
   }, [
     location,
     previousLocation,
-    executeTasksOnAnyLocationChange,
+    closeAnyOpenDropdown,
     store,
     hasRoutedSidePanelTarget,
     reconcileSidePanelOnPageChange,
