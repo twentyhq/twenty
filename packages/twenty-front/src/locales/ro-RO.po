@@ -465,7 +465,7 @@ msgstr "{0} KB"
 
 #. js-lingui-id: Zo6POu
 #. placeholder {0}: recordPageLayoutObject.labelPlural
-#: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
+#: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
 msgid "{0} layout edition"
 msgstr "Editare dispunere pentru {0}"
 
@@ -3971,10 +3971,10 @@ msgstr "De asemenea, disponibil de oriunde din aplicație, din meniul de comenzi
 msgid "Alt text"
 msgstr "Text alternativ"
 
-#. js-lingui-id: W5Krfk
+#. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
-msgstr "Întotdeauna actualizată, dar automatizările, webhookurile și alte formule nu o pot citi"
+msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
+msgstr ""
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4117,7 +4117,6 @@ msgid "An unexpected error occurred"
 msgstr "A apărut o eroare neașteptată"
 
 #. js-lingui-id: HZFm5R
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
 #: src/utils/date-utils.ts
 msgid "and"
@@ -5865,10 +5864,10 @@ msgstr "de {author}"
 msgid "by {trimmedAuthor}"
 msgstr "de {trimmedAuthor}"
 
-#. js-lingui-id: 8Pfllj
+#. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-msgid "By using Twenty, you agree to the"
-msgstr "Folosind Twenty, sunteți de acord cu"
+msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr ""
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -7626,7 +7625,7 @@ msgid "Computation"
 msgstr "Calcul"
 
 #. js-lingui-id: LzmTuU
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
 msgstr "Calculează suma din alte câmpuri, în micros: 1 unitate este 1.000.000. Lasă necompletat pentru a introduce valori manual."
 
@@ -7636,17 +7635,17 @@ msgid "Compute the value"
 msgstr "Calculați valoarea"
 
 #. js-lingui-id: Y+aLgd
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. Leave empty to enter values by hand."
 msgstr "Calculează acest câmp din alte câmpuri. Lasă necompletat pentru a introduce valori manual."
 
 #. js-lingui-id: 5uQ2yY
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. The formula must return a number from 1 to 5. Leave empty to rate by hand."
 msgstr "Calculează acest câmp din alte câmpuri. Formula trebuie să returneze un număr de la 1 la 5. Lasă necompletat pentru a evalua manual."
 
 #. js-lingui-id: egFQhc
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. The formula must return one of the option values, in quotes. Leave empty to pick values by hand."
 msgstr "Calculează acest câmp din alte câmpuri. Formula trebuie să returneze una dintre valorile opțiunilor, între ghilimele. Lasă necompletat pentru a selecta valori manual."
 
@@ -7654,6 +7653,11 @@ msgstr "Calculează acest câmp din alte câmpuri. Formula trebuie să returneze
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
 msgstr "Calculat la"
+
+#. js-lingui-id: 2UXnEP
+#: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
+msgid "Computed on read, so it has no stored value to index"
+msgstr ""
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -11324,6 +11328,11 @@ msgstr "Editarea câmpului {fieldLabel} s-a încheiat"
 msgid "Dots and comma"
 msgstr "Puncte și virgulă"
 
+#. js-lingui-id: xMRg82
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Double-click to put it back at the top"
+msgstr ""
+
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "down to fields"
@@ -11454,6 +11463,11 @@ msgstr "Doar schițe. Tu revizuiești și trimiți."
 #: src/modules/activities/files/components/DropZone.tsx
 msgid "Drag and Drop Here"
 msgstr "Glisați și plasați aici"
+
+#. js-lingui-id: 85Fz0S
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Drag to move"
+msgstr ""
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -14965,15 +14979,15 @@ msgid "Forms are meant for manual triggers"
 msgstr "Formularele sunt destinate declanșatoarelor manuale"
 
 #. js-lingui-id: lpxWKi
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "Formulă"
 
 #. js-lingui-id: 2eN5Wv
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Formula currency"
 msgstr "Moneda formulei"
 
@@ -18063,7 +18077,7 @@ msgid "Layout All Access"
 msgstr "Acces complet la aspect"
 
 #. js-lingui-id: W4nIBb
-#: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
+#: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
 msgid "Layout customization"
 msgstr "Personalizarea aspectului"
 
@@ -20066,6 +20080,11 @@ msgstr "Mutați în jos"
 #: src/modules/inbox/components/NavigationDrawerInboxChannelActionsDropdown.tsx
 msgid "Move its chats to"
 msgstr "Mută conversațiile sale în"
+
+#. js-lingui-id: G4b/rb
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Move layout customization bar"
+msgstr ""
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -23972,6 +23991,12 @@ msgstr "Alegeți o dată"
 msgid "Pick a send time in the future."
 msgstr "Alege un moment de trimitere în viitor."
 
+#. js-lingui-id: Taz9VV
+#: src/modules/settings/components/SettingsImageInput.tsx
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
+msgstr ""
+
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Pick a starting point, then make it yours"
@@ -24513,7 +24538,6 @@ msgstr "Confidențialitate"
 
 #. js-lingui-id: LcET2C
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Privacy Policy"
 msgstr "Politica de confidențialitate"
 
@@ -24817,7 +24841,7 @@ msgid "Quote"
 msgstr "Citat"
 
 #. js-lingui-id: 4JbV5W
-#: src/modules/ai/utils/tool-display/buildGenericToolStatusMessage.ts
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Ran {label}"
 msgstr "S-a rulat {label}"
 
@@ -26700,7 +26724,7 @@ msgid "Running"
 msgstr "Se execută"
 
 #. js-lingui-id: n6uObz
-#: src/modules/ai/utils/tool-display/buildGenericToolStatusMessage.ts
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Running {label}"
 msgstr "Se rulează {label}"
 
@@ -26858,7 +26882,6 @@ msgstr "Salvează agentul"
 
 #. js-lingui-id: 8tM8+a
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
-#: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save as draft"
 msgstr "Salvează ca schiță"
 
@@ -28171,7 +28194,6 @@ msgstr "Trimiteți campania"
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
-#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr "Trimite email"
@@ -30556,7 +30578,6 @@ msgstr "Termeni / Confidențialitate"
 
 #. js-lingui-id: xowcRf
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Terms of Service"
 msgstr "Termeni și Condiții"
 
@@ -30764,7 +30785,7 @@ msgid "The conversation has been compacted"
 msgstr "Conversația a fost compactată"
 
 #. js-lingui-id: Ah78wz
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "The currency of the computed amount: a code in quotes such as \"USD\", or the currency code of another field."
 msgstr "Moneda sumei calculate: un cod între ghilimele, cum ar fi \"USD\", sau codul monedei dintr-un alt câmp."
 
@@ -31514,6 +31535,16 @@ msgstr "Această funcționalitate face parte din planul Organization"
 #: src/modules/activities/files/components/DocumentViewer.tsx
 msgid "This file cannot be previewed because it is hosted locally."
 msgstr "Acest fișier nu poate fi previzualizat deoarece este găzduit local."
+
+#. js-lingui-id: xrE91h
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file is too large ({fileSize})"
+msgstr ""
+
+#. js-lingui-id: ggrKqL
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file isn't a PNG, JPEG, GIF or WebP"
+msgstr ""
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -33884,6 +33915,11 @@ msgstr "Folosiți doar litere, numere, caractere de subliniere, puncte sau crati
 msgid "Use our API or add your first {objectLabel} manually"
 msgstr "Utilizează API-ul nostru sau adaugă primul tău {objectLabel} manual"
 
+#. js-lingui-id: r/pfSh
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
+msgstr ""
+
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
@@ -34684,10 +34720,10 @@ msgstr "Potrivim după aceste câmpuri. Dacă un {0} există deja, îl actualiz�
 msgid "We sell subscriptions to design teams."
 msgstr "Vindem abonamente echipelor de design."
 
-#. js-lingui-id: id6ein
+#. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
-msgid "We support your square PNGs, JPEGs and GIFs under 10MB"
-msgstr "Suportăm PNG-uri pătrate, JPEG-uri și GIF-uri sub 10MB"
+msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
+msgstr ""
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx

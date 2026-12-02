@@ -3,7 +3,7 @@ import { isNonEmptyString, isObject } from '@sniptt/guards';
 import {
   EXECUTE_TOOL_TOOL_NAME,
   type ExecuteToolInput,
-} from 'src/engine/core-modules/tool-provider/tools';
+} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 
 const hasExecuteToolName = (
   input: unknown,

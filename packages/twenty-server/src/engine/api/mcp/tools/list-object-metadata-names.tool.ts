@@ -8,9 +8,9 @@ import { type WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/me
 export const LIST_OBJECT_METADATA_NAMES_TOOL_NAME =
   'list_object_metadata_names';
 
-export const listObjectMetadataNamesInputSchema = z.object({});
+const listObjectMetadataNamesInputSchema = z.object({});
 
-export type ListObjectMetadataNamesResult = {
+type ListObjectMetadataNamesResult = {
   objectNames: string[];
   message: string;
 };

@@ -4,6 +4,7 @@ on:
   workflow_call:
 
   pull_request:
+    branches: [main]
     types: [labeled, synchronize, opened, reopened]
 
   # Manual QA Scout run against an already-merged PR (executes on main).

@@ -21,7 +21,10 @@ import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fiel
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
 import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
+import { usePageLayoutWidgetsReadingField } from '@/page-layout/hooks/usePageLayoutWidgetsReadingField';
+import { getFieldRemovalPageLayoutWidgetsWarning } from '@/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning';
 import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
+import { getFieldDeactivationConfirmationSubtitle } from '@/settings/data-model/utils/getFieldDeactivationConfirmationSubtitle';
 import { SettingsTranslationsCard } from '@/settings/translations/components/SettingsTranslationsCard';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -136,6 +139,20 @@ export const SettingsObjectFieldEdit = () => {
   const validationRulesWarning = getFieldRemovalValidationRulesWarning({
     validationRulesReadingField,
     hasFailedToLoad: hasValidationRulesFailedToLoad,
+  });
+
+  const { pageLayoutWidgetsReadingField, arePageLayoutWidgetsLoaded } =
+    usePageLayoutWidgetsReadingField({
+      fieldUniversalIdentifier:
+        fieldMetadataItem?.universalIdentifier ?? fieldMetadataItem?.id,
+    });
+  const pageLayoutWidgetsWarning = getFieldRemovalPageLayoutWidgetsWarning({
+    pageLayoutWidgetsReadingField,
+    arePageLayoutWidgetsLoaded,
+  });
+  const deactivationWarning = getFieldDeactivationConfirmationSubtitle({
+    validationRulesWarning,
+    pageLayoutWidgetsWarning,
   });
 
   const isReverseJunctionRelation =
@@ -318,7 +335,10 @@ export const SettingsObjectFieldEdit = () => {
       return;
     }
 
-    if (isDefined(validationRulesWarning)) {
+    if (
+      isDefined(validationRulesWarning) ||
+      isDefined(pageLayoutWidgetsWarning)
+    ) {
       openDialog(deactivateFieldModalId);
 
       return;
@@ -532,7 +552,7 @@ export const SettingsObjectFieldEdit = () => {
       <ConfirmationDialog
         dialogId={deactivateFieldModalId}
         title={t`Deactivate ${fieldLabel} field?`}
-        subtitle={validationRulesWarning ?? ''}
+        subtitle={deactivationWarning}
         confirmButtonText={t`Deactivate`}
         onConfirmClick={confirmDeactivate}
         onClose={() => closeDialog(deactivateFieldModalId)}
@@ -545,6 +565,7 @@ export const SettingsObjectFieldEdit = () => {
             objectLabel,
             validationRulesWarning,
             validationRulesReadingField,
+            pageLayoutWidgetsWarning,
           })}
           confirmButtonText={t`Delete`}
           confirmationValue="yes"

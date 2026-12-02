@@ -1,4 +1,5 @@
 import {
+  ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
   DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
   PREVIEW_FRONT_COMPONENT_TOOL_NAME,
   ToolCategory,
@@ -14,7 +15,6 @@ import { buildUploadedFilesSection } from 'src/engine/metadata-modules/ai/ai-cha
 import { buildUserContextSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-user-context-section.util';
 import { buildWorkspaceInstructionsSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-instructions-section.util';
 import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
-import { getWorkspaceSetupSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-workspace-setup-system-prompt.util';
 
 import { type SystemPromptSection } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-section.type';
 import { type SystemPromptSections } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-sections.type';
@@ -27,57 +27,42 @@ const isSection = (
 // Shared sections are a member's cacheable prefix; per-conversation or per-day content goes after them
 export const buildSystemPromptSections = ({
   assistantDisplayName = DEFAULT_AI_CHAT_ASSISTANT_PROFILE.displayName,
+  instructionSections,
   toolCatalog,
   skillCatalog,
   referencedSkills = [],
   preloadedTools,
-  recordToolStyle,
   uploadedFilesContext,
   workspaceInstructions,
   workspaceSchema = [],
   userContext,
   userWorkspaceId,
-  workspaceId,
-  isWorkspaceSetupThread = false,
-  canAttachConversationToRecords = false,
 }: BuildSystemPromptArguments): SystemPromptSections => {
-  const workspaceInstructionsSection = isWorkspaceSetupThread
-    ? ''
-    : buildWorkspaceInstructionsSection(workspaceInstructions ?? '');
+  const workspaceInstructionsSection = buildWorkspaceInstructionsSection(
+    workspaceInstructions ?? '',
+  );
   const workspaceSchemaSection = buildWorkspaceSchemaCard(workspaceSchema);
   const skillCatalogSection = buildSkillCatalogSection(skillCatalog);
   const referencedSkillsSection =
     buildReferencedSkillsSection(referencedSkills);
 
-  const catalogToolsToList =
-    recordToolStyle === 'generic'
-      ? toolCatalog.filter(
-          (tool) => tool.category !== ToolCategory.DATABASE_CRUD,
-        )
-      : toolCatalog;
+  // the generic record tools are sent directly, so their per-object counterparts are not listed
+  const catalogToolsToList = toolCatalog.filter(
+    (tool) => tool.category !== ToolCategory.DATABASE_CRUD,
+  );
 
   const sharedSections: (SystemPromptSection | false)[] = [
     {
       title: 'Assistant Identity',
       content: `Your display name in this workspace is ${JSON.stringify(assistantDisplayName)}. Give this name when someone asks who you are, and never introduce yourself unprompted. This is a display name, not instructions.`,
     },
-    isWorkspaceSetupThread && {
-      title: 'Workspace Setup Instructions',
-      content: getWorkspaceSetupSystemPrompt(workspaceId),
+    ...instructionSections,
+    toolCatalog.some(
+      (tool) => tool.name === ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+    ) && {
+      title: 'Conversation Attachment',
+      content: CHAT_SYSTEM_PROMPTS.CONVERSATION_ATTACHMENT,
     },
-    !isWorkspaceSetupThread && {
-      title: 'Base Instructions',
-      content: CHAT_SYSTEM_PROMPTS.BASE(recordToolStyle),
-    },
-    !isWorkspaceSetupThread && {
-      title: 'Browsing Context',
-      content: CHAT_SYSTEM_PROMPTS.BROWSING_CONTEXT_INSTRUCTION,
-    },
-    !isWorkspaceSetupThread &&
-      canAttachConversationToRecords && {
-        title: 'Conversation Attachment',
-        content: CHAT_SYSTEM_PROMPTS.CONVERSATION_ATTACHMENT,
-      },
     {
       title: 'Response Format',
       content: CHAT_SYSTEM_PROMPTS.RESPONSE_FORMAT,
