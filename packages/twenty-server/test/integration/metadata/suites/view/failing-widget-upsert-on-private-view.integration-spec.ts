@@ -9,9 +9,12 @@ import { createViewWithChildren } from 'test/integration/metadata/suites/view/ut
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { upsertViewWidget } from 'test/integration/metadata/suites/view/utils/upsert-view-widget.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { PageLayoutTabLayoutMode, WidgetType } from 'twenty-shared/types';
 
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const GRID_POSITION = {
   layoutMode: PageLayoutTabLayoutMode.GRID as const,
@@ -19,6 +22,27 @@ const GRID_POSITION = {
   column: 0,
   rowSpan: 1,
   columnSpan: 1,
+};
+
+const turnIntoFieldsWidget = async ({
+  widgetId,
+  viewId,
+}: {
+  widgetId: string;
+  viewId: string;
+}) => {
+  await global.testDataSource.query(
+    `UPDATE core."pageLayoutWidget"
+     SET type = $2, configuration = jsonb_build_object('configurationType', $2::text, 'viewId', $3::text)
+     WHERE id = $1`,
+    [widgetId, WidgetConfigurationType.FIELDS, viewId],
+  );
+
+  await getAppProviderByClassName<WorkspaceCacheService>(
+    'WorkspaceCacheService',
+  ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+    'flatPageLayoutWidgetMaps',
+  ]);
 };
 
 const countViewChildren = async (viewId: string) => {
@@ -84,18 +108,23 @@ describe('Widget upserts on another member private view should fail', () => {
       expectToFail: false,
       input: {
         title: 'Fields on a private view',
-        type: WidgetType.FIELDS,
+        type: WidgetType.RECORD_TABLE,
         pageLayoutTabId,
         objectMetadataId,
         position: GRID_POSITION,
         configuration: {
-          configurationType: WidgetConfigurationType.FIELDS,
+          configurationType: WidgetConfigurationType.RECORD_TABLE,
           viewId: privateViewId,
         },
       },
     });
 
     fieldsWidgetId = fieldsWidgetData.createPageLayoutWidget.id;
+
+    await turnIntoFieldsWidget({
+      widgetId: fieldsWidgetId,
+      viewId: privateViewId,
+    });
   });
 
   afterAll(async () => {
