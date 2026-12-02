@@ -89,7 +89,12 @@ export type PageLayoutWidgetToolViewOutput = {
     logicalOperator: ViewFilterGroupLogicalOperator;
     parentFilterGroupId: string | null;
   }[];
-  sorts: { fieldName: string; direction: ViewSortDirection }[];
+  sorts: {
+    fieldName: string;
+    direction: ViewSortDirection;
+    subFieldName: string | null;
+    relationTargetFieldName: string | null;
+  }[];
 };
 
 export type PageLayoutWidgetToolOutput = {

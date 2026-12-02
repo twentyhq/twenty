@@ -22,10 +22,13 @@ const getDevice = (
     isEqual(node, buildDeviceConditionalEvaluationNode(device)),
   );
 
-const getRoleLabel = (
-  node: ConditionalEvaluationNode,
-  flatRoleMaps: FlatEntityMaps<FlatRole>,
-): string | undefined => {
+const getRoleLabel = ({
+  node,
+  flatRoleMaps,
+}: {
+  node: ConditionalEvaluationNode;
+  flatRoleMaps: FlatEntityMaps<FlatRole>;
+}): string | undefined => {
   if (
     node.type !== 'COMPARISON' ||
     node.right.type !== 'LITERAL' ||
@@ -43,17 +46,20 @@ const getRoleLabel = (
   return flatRole?.canBeAssignedToUsers ? flatRole.label : undefined;
 };
 
-const getRoleLabels = (
-  node: ConditionalEvaluationNode,
-  flatRoleMaps: FlatEntityMaps<FlatRole>,
-): string[] | undefined => {
+const getRoleLabels = ({
+  node,
+  flatRoleMaps,
+}: {
+  node: ConditionalEvaluationNode;
+  flatRoleMaps: FlatEntityMaps<FlatRole>;
+}): string[] | undefined => {
   const roleNodes =
     node.type === 'GROUP' && node.logicalOperator === 'OR'
       ? node.children
       : [node];
 
   const roleLabels = roleNodes
-    .map((roleNode) => getRoleLabel(roleNode, flatRoleMaps))
+    .map((roleNode) => getRoleLabel({ node: roleNode, flatRoleMaps }))
     .filter(isDefined);
 
   return isNonEmptyArray(roleNodes) && roleLabels.length === roleNodes.length
@@ -61,17 +67,20 @@ const getRoleLabels = (
     : undefined;
 };
 
-const getConditions = (
-  node: ConditionalEvaluationNode,
-  flatRoleMaps: FlatEntityMaps<FlatRole>,
-): { device: ConditionalEvaluationDevice | null; roles: string[] } | null => {
+const getConditions = ({
+  node,
+  flatRoleMaps,
+}: {
+  node: ConditionalEvaluationNode;
+  flatRoleMaps: FlatEntityMaps<FlatRole>;
+}): { device: ConditionalEvaluationDevice | null; roles: string[] } | null => {
   const device = getDevice(node);
 
   if (isDefined(device)) {
     return { device, roles: [] };
   }
 
-  const roles = getRoleLabels(node, flatRoleMaps);
+  const roles = getRoleLabels({ node, flatRoleMaps });
 
   if (isDefined(roles)) {
     return { device: null, roles };
@@ -93,7 +102,7 @@ const getConditions = (
     ? getDevice(deviceChild)
     : undefined;
   const childRoles = isDefined(roleChild)
-    ? getRoleLabels(roleChild, flatRoleMaps)
+    ? getRoleLabels({ node: roleChild, flatRoleMaps })
     : undefined;
 
   return isDefined(childDevice) && isDefined(childRoles)
@@ -132,7 +141,10 @@ export const getPageLayoutWidgetVisibility = ({
     return { mode: 'EVERYONE' };
   }
 
-  const conditions = getConditions(conditionalAvailability, flatRoleMaps);
+  const conditions = getConditions({
+    node: conditionalAvailability,
+    flatRoleMaps,
+  });
 
   return isDefined(conditions)
     ? { mode: 'CONDITIONS', ...conditions }

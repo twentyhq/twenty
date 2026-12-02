@@ -119,21 +119,23 @@ const buildColumnRelationScopeOutput = ({
   filters: relationScope.filters.flatMap((filter) => {
     const fieldName = toFieldName(filter.fieldMetadataId);
 
-    return isDefined(fieldName)
-      ? [
-          {
-            id: filter.id,
-            fieldName,
-            operand: filter.operand,
-            value: filter.value,
-            subFieldName: filter.subFieldName ?? null,
-            relationTargetFieldName: toFieldName(
-              filter.relationTargetFieldMetadataId,
-            ),
-            filterGroupId: filter.filterGroupId ?? null,
-          },
-        ]
-      : [];
+    if (!isDefined(fieldName)) {
+      return [];
+    }
+
+    return [
+      {
+        id: filter.id,
+        fieldName,
+        operand: filter.operand,
+        value: filter.value,
+        subFieldName: filter.subFieldName ?? null,
+        relationTargetFieldName: toFieldName(
+          filter.relationTargetFieldMetadataId,
+        ),
+        filterGroupId: filter.filterGroupId ?? null,
+      },
+    ];
   }),
   filterGroups: relationScope.filterGroups.map((filterGroup) => ({
     id: filterGroup.id,
@@ -143,18 +145,20 @@ const buildColumnRelationScopeOutput = ({
   sorts: relationScope.sorts.flatMap((sort) => {
     const fieldName = toFieldName(sort.fieldMetadataId);
 
-    return isDefined(fieldName)
-      ? [
-          {
-            fieldName,
-            direction: sort.direction,
-            subFieldName: sort.subFieldName ?? null,
-            relationTargetFieldName: toFieldName(
-              sort.relationTargetFieldMetadataId,
-            ),
-          },
-        ]
-      : [];
+    if (!isDefined(fieldName)) {
+      return [];
+    }
+
+    return [
+      {
+        fieldName,
+        direction: sort.direction,
+        subFieldName: sort.subFieldName ?? null,
+        relationTargetFieldName: toFieldName(
+          sort.relationTargetFieldMetadataId,
+        ),
+      },
+    ];
   }),
   limit: relationScope.limit ?? null,
   aggregateOperation: relationScope.aggregateOperation ?? null,
@@ -234,21 +238,23 @@ const buildViewOutput = ({
     filters: userFilters.flatMap((viewFilter) => {
       const fieldName = toFieldName(viewFilter.fieldMetadataId);
 
-      return isDefined(fieldName)
-        ? [
-            {
-              id: viewFilter.id,
-              fieldName,
-              operand: viewFilter.operand,
-              value: viewFilter.value,
-              subFieldName: viewFilter.subFieldName,
-              relationTargetFieldName: toFieldName(
-                viewFilter.relationTargetFieldMetadataId,
-              ),
-              filterGroupId: viewFilter.viewFilterGroupId,
-            },
-          ]
-        : [];
+      if (!isDefined(fieldName)) {
+        return [];
+      }
+
+      return [
+        {
+          id: viewFilter.id,
+          fieldName,
+          operand: viewFilter.operand,
+          value: viewFilter.value,
+          subFieldName: viewFilter.subFieldName,
+          relationTargetFieldName: toFieldName(
+            viewFilter.relationTargetFieldMetadataId,
+          ),
+          filterGroupId: viewFilter.viewFilterGroupId,
+        },
+      ];
     }),
     filterGroups: sortByPositionInViewFilterGroup(
       snapshot.viewFilterGroups,
@@ -260,9 +266,20 @@ const buildViewOutput = ({
     sorts: snapshot.viewSorts.flatMap((viewSort) => {
       const fieldName = toFieldName(viewSort.fieldMetadataId);
 
-      return isDefined(fieldName)
-        ? [{ fieldName, direction: viewSort.direction }]
-        : [];
+      if (!isDefined(fieldName)) {
+        return [];
+      }
+
+      return [
+        {
+          fieldName,
+          direction: viewSort.direction,
+          subFieldName: viewSort.subFieldName ?? null,
+          relationTargetFieldName: toFieldName(
+            viewSort.relationTargetFieldMetadataId,
+          ),
+        },
+      ];
     }),
   };
 };
