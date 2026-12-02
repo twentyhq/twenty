@@ -2008,6 +2008,12 @@ msgstr ""
 msgid "Above the commitment"
 msgstr ""
 
+#. js-lingui-id: lBdPxu
+#: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Accent color"
+msgstr ""
+
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "Accepted and signed DPAs for this workspace, with their template version and date."
@@ -2071,6 +2077,7 @@ msgid "Account Deletion"
 msgstr ""
 
 #. js-lingui-id: pd81Qb
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 msgid "Account Owner"
 msgstr ""
@@ -8820,6 +8827,7 @@ msgid "create"
 msgstr ""
 
 #. js-lingui-id: hYgDIe
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -10200,6 +10208,11 @@ msgstr ""
 msgid "Default View"
 msgstr ""
 
+#. js-lingui-id: aZXWXt
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Defaults for how the workspace looks to everyone in it"
+msgstr ""
+
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Defaults to the step name"
@@ -11249,6 +11262,7 @@ msgstr ""
 #: src/modules/object-record/record-form/components/RecordFormLinksFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
 msgid "Domain"
@@ -16978,6 +16992,7 @@ msgstr ""
 
 #. js-lingui-id: GfnKOF
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Interface"
 msgstr ""
@@ -18956,6 +18971,11 @@ msgstr ""
 msgid "Mail Account"
 msgstr ""
 
+#. js-lingui-id: s2675d
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Main actions, focus and selection"
+msgstr ""
+
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 msgid "Maintenance"
@@ -20253,6 +20273,7 @@ msgstr ""
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
 #: src/modules/settings/workspace/components/NameField.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -31788,6 +31809,16 @@ msgstr ""
 msgid "This will also deactivate these validation rules: {validationRuleNames}."
 msgstr ""
 
+#. js-lingui-id: C/OSlv
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
+msgstr ""
+
+#. js-lingui-id: dvosTU
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
+msgstr ""
+
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
@@ -34629,6 +34660,11 @@ msgstr ""
 #. js-lingui-id: LCtrdC
 #: src/modules/validation-rules/utils/getFieldRemovalValidationRulesWarning.ts
 msgid "We couldn't check which validation rules use this field. This may also deactivate them."
+msgstr ""
+
+#. js-lingui-id: /CQ24S
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "We couldn't check which widgets use this field. This may also hide them."
 msgstr ""
 
 #. js-lingui-id: h4KC4F
