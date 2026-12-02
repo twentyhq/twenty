@@ -34,6 +34,26 @@ jobs:
         .github/actions/test-twenty-app/**
         .github/workflows/ci-server.yaml
 
+  # Translation-only PRs still build and typecheck the catalogs, nothing heavier.
+  non-translation-changed-files-check:
+    if: github.event_name != 'merge_group'
+    uses: ./.github/workflows/changed-files.yaml
+    with:
+      files: |
+        package.json
+        yarn.lock
+        packages/twenty-server/**
+        packages/twenty-front/src/generated/**
+        packages/twenty-front/src/generated-metadata/**
+        packages/twenty-front/src/generated-admin/**
+        packages/twenty-client-sdk/**
+        packages/twenty-emails/**
+        packages/twenty-shared/**
+        .github/actions/spawn-twenty-server/**
+        .github/actions/test-twenty-app/**
+        .github/workflows/ci-server.yaml
+        !packages/twenty-server/src/engine/core-modules/i18n/locales/**
+
   upgrade-changed-files-check:
     if: github.event_name != 'merge_group'
     uses: ./.github/workflows/changed-files.yaml
@@ -285,8 +305,8 @@ jobs:
           path: .cache/jest/packages/twenty-server
 
   server-integration-test:
-    needs: [changed-files-check, pick-runner]
-    if: needs.changed-files-check.outputs.any_changed == 'true'
+    needs: [non-translation-changed-files-check, pick-runner]
+    if: needs.non-translation-changed-files-check.outputs.any_changed == 'true'
     permissions:
       actions: read
       contents: read
@@ -306,8 +326,8 @@ jobs:
       skip: ${{ needs.upgrade-changed-files-check.outputs.any_changed != 'true' }}
 
   discover-public-apps:
-    needs: changed-files-check
-    if: needs.changed-files-check.outputs.any_changed == 'true'
+    needs: non-translation-changed-files-check
+    if: needs.non-translation-changed-files-check.outputs.any_changed == 'true'
     uses: ./.github/workflows/discover-apps.yaml
     with:
       scope: public
@@ -350,6 +370,7 @@ jobs:
     needs:
       [
         changed-files-check,
+        non-translation-changed-files-check,
         pick-runner,
         server-build,
         server-lint-typecheck,
