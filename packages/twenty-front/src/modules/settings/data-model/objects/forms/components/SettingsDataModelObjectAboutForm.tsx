@@ -77,7 +77,7 @@ export const SettingsDataModelObjectAboutForm = ({
   const navigateSettings = useNavigateSettings();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
 
-  const isLabelSyncedWithName = watch('isLabelSyncedWithName');
+  const isLabelSyncedWithName = watch('isLabelSyncedWithName') ?? true;
   const labelSingular = watch('labelSingular');
   const labelPlural = watch('labelPlural');
   const isStandardObject =
