@@ -44,10 +44,10 @@ export interface WorkspaceInternalContext {
     RecordAccessGroupWriteService,
     | 'isWriteTransactionRequired'
     | 'isRecordsBeforeWriteRequired'
-    | 'findRelatedRecordsBeforeDelete'
+    | 'buildPlanBeforeRecordDeleted'
     | 'recomputeAfterWrite'
+    | 'persistPlan'
   >;
-  recordAccessGroupQueue: Pick<RecordAccessGroupWriteService, 'queueRecompute'>;
   recordStock: Pick<
     WorkspaceRecordStockService,
     'assertRecordStockAvailable' | 'acquireRecordStock' | 'releaseRecordStock'
