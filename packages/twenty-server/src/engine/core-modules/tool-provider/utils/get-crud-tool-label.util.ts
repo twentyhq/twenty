@@ -8,12 +8,17 @@ type CrudToolLabel = {
   label: string;
 };
 
-export const getCrudToolLabels = (
-  verb: MessageDescriptor,
-  objectLabel: string,
-  i18nService: I18nService,
-  locale?: keyof typeof APP_LOCALES,
-): CrudToolLabel => {
+export const getCrudToolLabels = ({
+  verb,
+  objectLabel,
+  i18nService,
+  locale,
+}: {
+  verb: MessageDescriptor;
+  objectLabel: string;
+  i18nService: I18nService;
+  locale?: keyof typeof APP_LOCALES;
+}): CrudToolLabel => {
   const i18n = i18nService.getI18nInstance(locale ?? SOURCE_LOCALE);
   const object = translateToolLabel(
     objectLabel,

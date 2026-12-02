@@ -33,7 +33,10 @@ import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
 import { getCrudToolLabels } from 'src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util';
 import { resolveEffectiveFieldDescription } from 'src/engine/core-modules/tool-provider/utils/resolve-effective-field-description.util';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
@@ -57,6 +60,10 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { type RelationTargetObjectMetadataById } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
+
+const DATABASE_CRUD_TOOL_SPEC_ENTRIES = Object.entries(
+  DATABASE_CRUD_TOOL_SPECS,
+);
 
 @Injectable()
 export class DatabaseToolProvider implements ToolProvider {
@@ -89,12 +96,12 @@ export class DatabaseToolProvider implements ToolProvider {
     return true;
   }
 
-  async execute(
-    { name, executionRef: ref }: ToolIndexEntry,
-    args: Record<string, unknown>,
-    context: ToolContext,
-  ): Promise<ToolOutput> {
-    if (ref.kind !== 'database_crud') {
+  async execute({
+    descriptor: { name, executionRef },
+    args,
+    context,
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
+    if (executionRef.kind !== 'database_crud') {
       throw new Error(`Expected a database CRUD ref (tool: ${name})`);
     }
 
@@ -106,12 +113,12 @@ export class DatabaseToolProvider implements ToolProvider {
         workspaceCacheService: this.workspaceCacheService,
       }));
 
-    switch (ref.operation) {
+    switch (executionRef.operation) {
       case 'find_many': {
         const { limit, offset, orderBy, select, ...filter } = args;
 
         return this.findRecordsService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           filter,
           orderBy: orderBy as FindRecordsParams['orderBy'],
           limit: limit as number | undefined,
@@ -126,7 +133,7 @@ export class DatabaseToolProvider implements ToolProvider {
         const { select, id } = args;
 
         return this.findRecordsService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           filter: { id: { eq: id } },
           limit: 1,
           select: select as string[],
@@ -138,13 +145,13 @@ export class DatabaseToolProvider implements ToolProvider {
       case 'create_one': {
         const { records, notes } =
           await this.recordFilesResolverService.resolveRecordsInput({
-            objectNameSingular: ref.objectNameSingular,
+            objectNameSingular: executionRef.objectNameSingular,
             records: [args],
             workspaceId: context.workspaceId,
           });
 
         const output = await this.createRecordService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           objectRecord: records[0],
           authContext,
           createdBy: context.actorMetadata,
@@ -157,13 +164,13 @@ export class DatabaseToolProvider implements ToolProvider {
       case 'create_many': {
         const { records, notes } =
           await this.recordFilesResolverService.resolveRecordsInput({
-            objectNameSingular: ref.objectNameSingular,
+            objectNameSingular: executionRef.objectNameSingular,
             records: args.records as Record<string, unknown>[],
             workspaceId: context.workspaceId,
           });
 
         const output = await this.createManyRecordsService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           objectRecords: records,
           authContext,
           createdBy: context.actorMetadata,
@@ -181,13 +188,13 @@ export class DatabaseToolProvider implements ToolProvider {
 
         const { records, notes } =
           await this.recordFilesResolverService.resolveRecordsInput({
-            objectNameSingular: ref.objectNameSingular,
+            objectNameSingular: executionRef.objectNameSingular,
             records: [objectRecord],
             workspaceId: context.workspaceId,
           });
 
         const output = await this.updateRecordService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           objectRecordId: id as string,
           objectRecord: records[0],
           authContext,
@@ -199,7 +206,7 @@ export class DatabaseToolProvider implements ToolProvider {
 
       case 'update_many':
         return this.updateManyRecordsService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           filter: args.filter as Record<string, unknown>,
           data: args.data as Record<string, unknown>,
           authContext,
@@ -209,13 +216,13 @@ export class DatabaseToolProvider implements ToolProvider {
       case 'upsert_many': {
         const { records, notes } =
           await this.recordFilesResolverService.resolveRecordsInput({
-            objectNameSingular: ref.objectNameSingular,
+            objectNameSingular: executionRef.objectNameSingular,
             records: args.records as Record<string, unknown>[],
             workspaceId: context.workspaceId,
           });
 
         const output = await this.upsertManyRecordsService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           objectRecords: records,
           authContext,
           createdBy: context.actorMetadata,
@@ -227,7 +234,7 @@ export class DatabaseToolProvider implements ToolProvider {
 
       case 'delete_one':
         return this.deleteRecordService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           objectRecordId: args.id as string,
           authContext,
           soft: true,
@@ -235,14 +242,14 @@ export class DatabaseToolProvider implements ToolProvider {
 
       case 'delete_many':
         return this.deleteManyRecordsService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           filter: args.filter as Record<string, unknown>,
           authContext,
         });
 
       case 'merge_many':
         return this.mergeManyRecordsService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           ids: args.ids as string[],
           conflictPriorityIndex: args.conflictPriorityIndex as number,
           dryRun: args.dryRun as boolean | undefined,
@@ -260,7 +267,7 @@ export class DatabaseToolProvider implements ToolProvider {
         } = args;
 
         return this.groupByRecordsService.execute({
-          objectName: ref.objectNameSingular,
+          objectName: executionRef.objectNameSingular,
           groupBy: groupBy as ObjectRecordGroupBy,
           aggregateOperation: aggregateOperation as
             | keyof typeof AggregateOperations
@@ -426,8 +433,9 @@ export class DatabaseToolProvider implements ToolProvider {
       };
       const snakePlural = camelToSnakeCase(flatObject.namePlural);
       const snakeSingular = camelToSnakeCase(flatObject.nameSingular);
-      const availableTools = Object.entries(DATABASE_CRUD_TOOL_SPECS)
-        .filter(([, spec]) => spec.isAvailable(objectAccess))
+      const availableTools = DATABASE_CRUD_TOOL_SPEC_ENTRIES.filter(
+        ([, spec]) => spec.isAvailable(objectAccess),
+      )
         .map(([operation, spec]) => ({
           operation: operation as DatabaseCrudOperation,
           spec,
@@ -476,12 +484,14 @@ export class DatabaseToolProvider implements ToolProvider {
 
         descriptors.push({
           name,
-          ...getCrudToolLabels(
-            spec.verb,
-            spec.isPlural ? flatObject.labelPlural : flatObject.labelSingular,
-            this.i18nService,
-            context.locale,
-          ),
+          ...getCrudToolLabels({
+            verb: spec.verb,
+            objectLabel: spec.isPlural
+              ? flatObject.labelPlural
+              : flatObject.labelSingular,
+            i18nService: this.i18nService,
+            locale: context.locale,
+          }),
           description: spec.buildDescription({
             labelSingular: flatObject.labelSingular,
             labelPlural: flatObject.labelPlural,
@@ -498,7 +508,6 @@ export class DatabaseToolProvider implements ToolProvider {
           icon: flatObject.icon ?? undefined,
           operation,
           ...(isDefined(spec.approval) && { approval: spec.approval }),
-          ...(isDefined(spec.widgetName) && { widgetName: spec.widgetName }),
           ...(spec.isReadOnly && { isReadOnly: true }),
           ...(spec.isDestructive && { isDestructive: true }),
         });

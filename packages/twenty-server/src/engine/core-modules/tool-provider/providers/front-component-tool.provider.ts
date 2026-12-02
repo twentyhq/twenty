@@ -4,7 +4,10 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { AI_FRONT_COMPONENT_TOOL_SERVICE_TOKEN } from 'src/engine/core-modules/tool-provider/constants/ai-front-component-tool-service.token';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
@@ -49,11 +52,11 @@ export class FrontComponentToolProvider implements ToolProvider {
     });
   }
 
-  async execute(
-    { name: toolName }: ToolIndexEntry,
-    args: Record<string, unknown>,
-    context: ToolContext,
-  ): Promise<ToolOutput> {
+  async execute({
+    descriptor: { name: toolName },
+    args,
+    context,
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
     return executeToolFromToolSet(
       await this.buildToolSet(context),
       toolName,

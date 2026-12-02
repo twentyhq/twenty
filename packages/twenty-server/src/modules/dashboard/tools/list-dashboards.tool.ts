@@ -42,9 +42,10 @@ export class ListDashboardsTool extends BaseTool<typeof listDashboardsSchema> {
 
       const dashboards =
         await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-          const repo = this.workspaceOrmManager.getRepository('dashboard');
+          const repository =
+            this.workspaceOrmManager.getRepository('dashboard');
 
-          return repo.find({ take: limit, order: { position: 'ASC' } });
+          return repository.find({ take: limit, order: { position: 'ASC' } });
         }, context.authContext);
 
       const dashboardList = dashboards.map((d) => ({

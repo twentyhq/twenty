@@ -1,5 +1,5 @@
 import { type MessageDescriptor } from '@lingui/core';
-import { type ToolApproval, type ToolWidgetName } from 'twenty-shared/ai';
+import { type ToolApproval } from 'twenty-shared/ai';
 
 import { type ObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/object-metadata-for-tool-schema.type';
 import { type RelationTargetObjectMetadataById } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
@@ -27,8 +27,6 @@ export type DatabaseCrudToolSpec = {
   isReadOnly?: true;
   isDestructive?: true;
   approval?: ToolApproval;
-  // group_by answers with aggregates, not the recordReferences the records widget links
-  widgetName?: ToolWidgetName;
   // Read tools only: a relation filter makes a bulk update or delete easy to aim too wide
   usesRelationTargets?: true;
   isAvailable: (access: DatabaseCrudObjectAccess) => boolean;

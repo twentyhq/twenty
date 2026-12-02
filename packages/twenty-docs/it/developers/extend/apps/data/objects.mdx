@@ -206,7 +206,7 @@ Una `formula` rende un campo calcolato: il suo valore deriva da un'espressione s
   * `WRITE_TIME`: alla scrittura del relativo record. Il record salvato, il relativo evento e i relativi trigger includono subito il valore. Legge i campi del proprio record e altre formule `WRITE_TIME`: nessuna relazione, nessuna formula `STORED`.
   * `STORED`: in background, poco dopo una scrittura del record o di un record correlato, effettua la lettura. Una formula con un aggregato deve essere `STORED` (altrimenti non riesce con `AGGREGATE_IN_LIVE_FORMULA`); una lookup molti-a-uno può anche essere `QUERY_TIME`.
   * `WRITE_TIME` e `STORED` vengono scritti nella colonna: restituiscono `null` sui record esistenti finché il relativo backfill non li raggiunge e non possono leggere `now` o `updatedAt`. Una formula letta da altre non può essere modificata in `QUERY_TIME` e una letta da formule `WRITE_TIME` deve rimanere `WRITE_TIME`.
-  * Se omessa, viene archiviata, a ogni sincronizzazione, solo una formula con un aggregato: scrivi `evaluation: 'WRITE_TIME'` o `evaluation: 'STORED'` per mantenere qualsiasi altra formula scritta nella colonna.
+  * Se omessa, la formula è `QUERY_TIME` a ogni sincronizzazione, pertanto una formula con un aggregato deve indicare `evaluation: 'STORED'`.
 * Un campo formula non può essere univoco, ricercabile né l'identificatore dell'etichetta dell'oggetto.
 
 ```ts

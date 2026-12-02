@@ -12,7 +12,6 @@ import {
 import * as Sentry from '@sentry/node';
 import {
   GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
-  type GenericRecordToolName,
   ToolCategory,
 } from 'twenty-shared/ai';
 import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
@@ -50,6 +49,7 @@ import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 import { buildJsonRpcError } from 'src/engine/api/mcp/utils/build-json-rpc-error.util';
 import { getMcpToolAnnotations } from 'src/engine/api/mcp/utils/get-mcp-tool-annotations.util';
 import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
+import { GENERIC_RECORD_TOOL_FACTORIES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-factories.constant';
 import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -169,13 +169,13 @@ export class McpProtocolService {
       excludedToolNames: MCP_EXCLUDED_TOOL_NAMES,
     };
 
-    const preloadedTools = this.annotateRegistryTools(
-      await this.toolRegistry.getDescriptorsByName(
-        COMMON_PRELOAD_TOOLS,
-        toolContext,
-      ),
+    const preloadedTools = this.annotateRegistryTools({
+      descriptors: await this.toolRegistry.getDescriptorsByName({
+        names: COMMON_PRELOAD_TOOLS,
+        context: toolContext,
+      }),
       toolContext,
-    );
+    });
 
     const toolSet: McpToolSet = {
       ...preloadedTools,
@@ -439,22 +439,23 @@ export class McpProtocolService {
       return { toolSet, toolContext };
     }
 
-    const genericRecordTools = Object.entries(
-      createGenericRecordTools({
-        toolRegistry: this.toolRegistry,
-        context: toolContext,
-      }),
-    ).map(([name, tool]): [string, McpAnnotatedTool] => [
-      name,
-      {
-        ...tool,
-        annotations: getMcpToolAnnotations(
-          DATABASE_CRUD_TOOL_SPECS[
-            GENERIC_RECORD_TOOL_OPERATION_BY_NAME[name as GenericRecordToolName]
-          ],
-        ),
-      },
-    ]);
+    const genericRecordToolSet = createGenericRecordTools({
+      toolRegistry: this.toolRegistry,
+      context: toolContext,
+    });
+    const genericRecordTools = GENERIC_RECORD_TOOL_FACTORIES.map(
+      ({ name }): [string, McpAnnotatedTool] => [
+        name,
+        {
+          ...genericRecordToolSet[name],
+          annotations: getMcpToolAnnotations(
+            DATABASE_CRUD_TOOL_SPECS[
+              GENERIC_RECORD_TOOL_OPERATION_BY_NAME[name]
+            ],
+          ),
+        },
+      ],
+    );
 
     return {
       toolSet: { ...Object.fromEntries(genericRecordTools), ...toolSet },
@@ -472,20 +473,23 @@ export class McpProtocolService {
     return Sentry.startSpan(
       { name: 'mcp list registry tools', op: 'mcp.tools', onlyIfParent: true },
       async () =>
-        this.annotateRegistryTools(
-          await this.toolRegistry.getCatalog(toolContext, {
+        this.annotateRegistryTools({
+          descriptors: await this.toolRegistry.getCatalog(toolContext, {
             includeSchemas: true,
             categories,
           }),
           toolContext,
-        ),
+        }),
     );
   }
 
-  private annotateRegistryTools(
-    descriptors: ToolDescriptor[],
-    toolContext: ToolContext,
-  ): McpToolSet {
+  private annotateRegistryTools({
+    descriptors,
+    toolContext,
+  }: {
+    descriptors: ToolDescriptor[];
+    toolContext: ToolContext;
+  }): McpToolSet {
     const registryTools = this.toolRegistry.hydrateToolSet(
       descriptors,
       toolContext,

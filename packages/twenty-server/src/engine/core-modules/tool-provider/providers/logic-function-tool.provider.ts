@@ -9,7 +9,10 @@ import {
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
 import { ToolCategory } from 'twenty-shared/ai';
@@ -33,11 +36,11 @@ export class LogicFunctionToolProvider implements ToolProvider {
     return true;
   }
 
-  async execute(
-    { name, executionRef }: ToolIndexEntry,
-    args: Record<string, unknown>,
-    context: ToolContext,
-  ): Promise<ToolOutput> {
+  async execute({
+    descriptor: { name, executionRef },
+    args,
+    context,
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
     if (executionRef.kind !== 'logic_function') {
       throw new Error(`Expected a logic function ref (tool: ${name})`);
     }

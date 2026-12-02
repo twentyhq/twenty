@@ -12,7 +12,10 @@ import { EMAIL_TOOL_APPROVALS } from 'src/engine/core-modules/tool-provider/cons
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ActionToolLabel } from 'src/engine/core-modules/tool-provider/types/action-tool-label.type';
 import { translateToolLabel } from 'src/engine/core-modules/tool-provider/utils/translate-tool-label.util';
@@ -264,11 +267,11 @@ export class ActionToolProvider implements ToolProvider {
     return descriptors;
   }
 
-  async execute(
-    { name: toolName }: ToolIndexEntry,
-    args: Record<string, unknown>,
-    context: ToolContext,
-  ): Promise<ToolOutput> {
+  async execute({
+    descriptor: { name: toolName },
+    args,
+    context,
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
     const tool = this.toolMap.get(toolName);
 
     if (!tool) {
@@ -314,7 +317,7 @@ export class ActionToolProvider implements ToolProvider {
         : humanizeToolName(toolId),
       description: tool.description,
       category: ToolCategory.ACTION,
-      icon: 'IconPlayerPlay',
+      icon: labels?.icon ?? 'IconPlayerPlay',
       ...(includeSchemas && {
         inputSchema: toToolJsonSchema(tool.inputSchema as z.ZodType),
       }),

@@ -1,8 +1,7 @@
 import { type McpToolAnnotations } from 'src/engine/api/mcp/types/mcp-tool-annotations.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 
-// Writes are not flagged destructive, or clients would prompt on every call (roles gate them anyway);
-// directory reviews (ChatGPT) require it on overwrite and delete tools, even undoable ones
+// Only overwrite/delete tools are destructive: directory reviews require it, and flagging every write would prompt on each call
 export const getMcpToolAnnotations = ({
   isReadOnly = false,
   isDestructive = false,

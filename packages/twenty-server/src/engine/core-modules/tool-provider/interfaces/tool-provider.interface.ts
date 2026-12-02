@@ -6,6 +6,12 @@ import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
+export type ToolProviderExecuteArgs = {
+  descriptor: ToolIndexEntry;
+  args: Record<string, unknown>;
+  context: ToolContext;
+};
+
 export interface ToolProvider {
   readonly category: ToolCategory;
 
@@ -16,9 +22,5 @@ export interface ToolProvider {
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]>;
 
-  execute(
-    descriptor: ToolIndexEntry,
-    args: Record<string, unknown>,
-    context: ToolContext,
-  ): Promise<ToolOutput>;
+  execute(executeArgs: ToolProviderExecuteArgs): Promise<ToolOutput>;
 }

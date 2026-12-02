@@ -184,16 +184,19 @@ export class ToolRegistryService {
     options?: ToolOutputTransformOptions,
   ): Promise<ToolSet> {
     return this.hydrateToolSet(
-      await this.getDescriptorsByName(names, context),
+      await this.getDescriptorsByName({ names, context }),
       context,
       options,
     );
   }
 
-  async getDescriptorsByName(
-    names: string[],
-    context: ToolContext,
-  ): Promise<ToolDescriptor[]> {
+  async getDescriptorsByName({
+    names,
+    context,
+  }: {
+    names: string[];
+    context: ToolContext;
+  }): Promise<ToolDescriptor[]> {
     const catalog = await this.getCatalog(context);
     const nameSet = new Set(names);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));

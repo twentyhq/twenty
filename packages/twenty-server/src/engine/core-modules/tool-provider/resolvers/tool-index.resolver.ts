@@ -35,15 +35,25 @@ class ToolIndexEntryDTO {
   objectName?: string;
 
   @Field({ nullable: true })
-  icon?: string;
+  operation?: string;
 
   @Field({ nullable: true })
+  icon?: string;
+
+  @Field({
+    nullable: true,
+    deprecationReason:
+      'No longer set: a tool call renders with its frontComponentId, if any.',
+  })
   widgetName?: string;
 
   @Field({ nullable: true })
   frontComponentId?: string;
 
-  @Field(() => graphqlTypeJson, { nullable: true })
+  @Field(() => graphqlTypeJson, {
+    nullable: true,
+    deprecationReason: 'Use getToolInputSchema instead.',
+  })
   inputSchema?: object;
 }
 

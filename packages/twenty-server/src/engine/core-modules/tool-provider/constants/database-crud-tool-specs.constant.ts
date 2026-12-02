@@ -1,8 +1,5 @@
 import { msg } from '@lingui/core/macro';
-import {
-  type DatabaseCrudOperation,
-  RECORDS_TOOL_WIDGET_NAME,
-} from 'twenty-shared/ai';
+import { type DatabaseCrudOperation } from 'twenty-shared/ai';
 import { MUTATION_MAX_MERGE_RECORDS } from 'twenty-shared/constants';
 
 import { generateBulkDeleteToolInputSchema } from 'src/engine/core-modules/record-crud/json-schemas/bulk-delete-tool.json-schema';
@@ -23,7 +20,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
   DatabaseCrudToolSpec
 > = {
   find_many: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Search`,
     isPlural: true,
     isReadOnly: true,
@@ -43,7 +39,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       }),
   },
   find_one: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Find`,
     isPlural: false,
     isReadOnly: true,
@@ -72,7 +67,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       }),
   },
   create_one: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Create`,
     isPlural: false,
     approval: { template: 'recordCreate' },
@@ -87,7 +81,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       }),
   },
   create_many: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Create`,
     isPlural: true,
     isAvailable: ({ canCreateRecords, canBeManagedByAutomation }) =>
@@ -101,7 +94,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       }),
   },
   update_one: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Update`,
     isPlural: false,
     isDestructive: true,
@@ -117,7 +109,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       }),
   },
   update_many: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Update`,
     isPlural: true,
     isDestructive: true,
@@ -137,7 +128,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       }),
   },
   upsert_many: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Upsert`,
     isPlural: true,
     isDestructive: true,
@@ -155,7 +145,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       }),
   },
   delete_one: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Delete`,
     isPlural: false,
     isDestructive: true,
@@ -167,7 +156,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     buildInputSchema: () => DELETE_TOOL_INPUT_SCHEMA,
   },
   delete_many: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Delete`,
     isPlural: true,
     isDestructive: true,
@@ -182,7 +170,6 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       }),
   },
   merge_many: {
-    widgetName: RECORDS_TOOL_WIDGET_NAME,
     verb: msg`Merge`,
     isPlural: true,
     isDestructive: true,

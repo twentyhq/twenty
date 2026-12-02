@@ -99,6 +99,6 @@ export class ToolExecutorService {
       return buildToolNotAvailableOutput(descriptor.name);
     }
 
-    return provider.execute(descriptor, args, context);
+    return provider.execute({ descriptor, args, context });
   }
 }

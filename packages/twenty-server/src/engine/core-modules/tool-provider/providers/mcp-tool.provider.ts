@@ -11,7 +11,10 @@ import { isDefined } from 'twenty-shared/utils';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
@@ -69,11 +72,11 @@ export class McpToolProvider implements ToolProvider {
     });
   }
 
-  async execute(
-    { name: toolName, executionRef }: ToolIndexEntry,
-    toolArguments: Record<string, unknown>,
-    context: ToolContext,
-  ): Promise<ToolOutput> {
+  async execute({
+    descriptor: { name: toolName, executionRef },
+    args: toolArguments,
+    context,
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
     if (executionRef.kind !== 'mcp_server_tool') {
       throw new Error(`Expected an MCP server tool ref (tool: ${toolName})`);
     }
