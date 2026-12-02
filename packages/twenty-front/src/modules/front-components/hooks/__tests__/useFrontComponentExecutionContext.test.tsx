@@ -6,6 +6,7 @@ import { act, renderHook } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
 import { type AppLocale } from 'twenty-shared/translations';
 import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
@@ -232,7 +233,7 @@ const renderUseFrontComponentExecutionContext = (
     {
       initialProps: params,
       wrapper: ({ children }) => {
-        const paneContext = params.pane
+        const paneContext = isDefined(params.pane)
           ? {
               pane: params.pane,
               isOtherPaneList: false,
