@@ -1,4 +1,4 @@
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -20,12 +20,12 @@ export class RecomputeDirtyStoredFormulaRecordsJob {
   async handle(
     jobData: RecomputeDirtyStoredFormulaRecordsJobData,
   ): Promise<void> {
-    const isRunAcquired =
+    const runToken =
       await this.storedFormulaFieldDirtyRecordService.acquireRecomputeRun(
         jobData,
       );
 
-    if (!isRunAcquired) {
+    if (!isDefined(runToken)) {
       await this.storedFormulaFieldDirtyRecordService.scheduleRecompute(
         jobData,
       );
@@ -33,18 +33,31 @@ export class RecomputeDirtyStoredFormulaRecordsJob {
       return;
     }
 
+    let hasMoreDirtyRecords = false;
+
     try {
-      await this.recomputeNextDirtyRecords(jobData);
+      hasMoreDirtyRecords = await this.recomputeNextDirtyRecords(jobData);
     } finally {
-      await this.storedFormulaFieldDirtyRecordService.releaseRecomputeRun(
-        jobData,
-      );
+      try {
+        await this.storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+          ...jobData,
+          runToken,
+        });
+      } finally {
+        // After the release, so the next run does not find the lock held; also when the release fails
+        if (hasMoreDirtyRecords) {
+          await this.storedFormulaFieldDirtyRecordService.scheduleRecompute({
+            ...jobData,
+            shouldRunAtOnce: true,
+          });
+        }
+      }
     }
   }
 
   private async recomputeNextDirtyRecords(
     jobData: RecomputeDirtyStoredFormulaRecordsJobData,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const recordIds =
       await this.storedFormulaFieldDirtyRecordService.popDirtyRecordIds({
         ...jobData,
@@ -52,7 +65,7 @@ export class RecomputeDirtyStoredFormulaRecordsJob {
       });
 
     if (!isNonEmptyArray(recordIds)) {
-      return;
+      return false;
     }
 
     try {
@@ -76,10 +89,6 @@ export class RecomputeDirtyStoredFormulaRecordsJob {
       recordIds,
     });
 
-    if (recordIds.length === STORED_FORMULA_FIELD_RECORDS_PER_RUN) {
-      await this.storedFormulaFieldDirtyRecordService.scheduleRecompute(
-        jobData,
-      );
-    }
+    return recordIds.length === STORED_FORMULA_FIELD_RECORDS_PER_RUN;
   }
 }

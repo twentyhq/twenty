@@ -365,11 +365,13 @@ export class ToolRegistryService {
     operation,
     args,
     context,
+    outputOptions,
   }: {
     objectName: string;
     operation: DatabaseCrudOperation;
     args: Record<string, unknown>;
     context: ToolContext;
+    outputOptions?: ToolOutputTransformOptions;
   }): Promise<ToolOutput> {
     return this.executeOrBuildFailure({
       toolName: operation,
@@ -391,6 +393,7 @@ export class ToolRegistryService {
               entry: lookup.entry,
               args,
               fullContext,
+              options: outputOptions,
             });
           case 'operationNotAvailable':
             return {
