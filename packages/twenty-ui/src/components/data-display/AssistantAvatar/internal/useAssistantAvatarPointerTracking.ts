@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
+
 export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
   const avatarRef = useRef<HTMLSpanElement>(null);
 
@@ -11,7 +13,9 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
       return;
     }
 
-    const motion = view.matchMedia('(prefers-reduced-motion: no-preference)');
+    const motion = view.matchMedia(
+      doNotTranslate('(prefers-reduced-motion: no-preference)'),
+    );
     let pointer: { x: number; y: number } | undefined;
     let frame: number | undefined;
     let previousTime: number | undefined;

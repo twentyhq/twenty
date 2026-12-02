@@ -1,5 +1,7 @@
+import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
+
 // Matching control points run clockwise around each baked eye so CSS can interpolate its outline.
-export const ASSISTANT_AVATAR_EYE_PATHS = {
+export const ASSISTANT_AVATAR_EYE_PATHS = doNotTranslate({
   default: {
     left: 'M37 65Q36 63 37 61 37 60 38 58 38 56 39 55 40 54 42 53 43 52 45 52 47 51 48 52 50 52 52 53 53 54 54 55 55 56 56 58 57 59 57 61 57 63 57 65 57 67 56 68 55 69 54 70 53 71 51 72 50 72 48 73 47 73 45 73 43 72 42 72 40 71 39 70 38 69 38 68 37 66 37 65Z',
     right:
@@ -37,4 +39,4 @@ export const ASSISTANT_AVATAR_EYE_PATHS = {
     right:
       'M71 59Q70 56 71 53 71 50 73 48 74 46 77 47 79 48 81 50 82 52 83 55 84 57 86 57 88 56 89 54 90 51 92 50 94 48 97 49 99 50 100 53 100 56 100 59 99 62 98 64 96 66 95 68 93 70 91 71 88 72 87 74 85 76 83 75 80 74 79 72 77 70 76 68 74 66 73 64 71 62 71 59Z',
   },
-} as const;
+} as const);

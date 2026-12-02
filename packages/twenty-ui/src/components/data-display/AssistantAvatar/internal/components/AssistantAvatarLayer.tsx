@@ -1,6 +1,8 @@
 import { clsx } from 'clsx';
 import { type CSSProperties } from 'react';
 
+import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
+
 import { type AssistantAvatarFace } from '../../types/AssistantAvatarFace';
 import styles from './AssistantAvatarLayer.module.scss';
 
@@ -9,9 +11,9 @@ const POSE_ROW = {
   default: '0',
   happy: '5',
   wink: '10',
-  surprised: 'var(--assistant-avatar-surprised-row, 15)',
+  surprised: doNotTranslate('var(--assistant-avatar-surprised-row, 15)'),
   sleepy: '20',
-  love: 'var(--assistant-avatar-love-row, 25)',
+  love: doNotTranslate('var(--assistant-avatar-love-row, 25)'),
   left: '40',
   right: '45',
 } as const;
@@ -38,10 +40,11 @@ export const AssistantAvatarLayer = ({
       '--front-eye-image': `url("${asset}")`,
       '--expression-row': POSE_ROW[row],
       ...(eye && {
-        clipPath:
+        clipPath: doNotTranslate(
           eye === 'left'
             ? 'inset(0 calc(100% - var(--pose-midline, 50%)) 0 0)'
             : 'inset(0 0 0 var(--pose-midline, 50%))',
+        ),
       }),
     };
     return (
