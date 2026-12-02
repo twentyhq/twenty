@@ -168,8 +168,19 @@ export const useAgentChat = () => {
   );
 
   const subscribeToThread = useCallback(
-    async (threadId: string) => {
+    async ({
+      threadId,
+      chatGeneration,
+    }: {
+      threadId: string;
+      chatGeneration: number;
+    }) => {
       const session = await requireFreshSession();
+
+      // Installing it after a switch would feed this thread's events into the newly opened chat
+      if (chatGeneration !== chatGenerationRef.current) {
+        return;
+      }
 
       await new Promise<void>((resolve, reject) => {
         let isSettled = false;
@@ -216,7 +227,7 @@ export const useAgentChat = () => {
     const chatGeneration = chatGenerationRef.current;
     const threadId = threadIdRef.current ?? (await createChatThread());
 
-    // A conversation opened meanwhile keeps its own thread; the caller drops this one
+    // Returned without being stored or subscribed: a conversation opened meanwhile keeps its own thread
     if (chatGeneration !== chatGenerationRef.current) {
       return threadId;
     }
@@ -224,7 +235,7 @@ export const useAgentChat = () => {
     threadIdRef.current = threadId;
 
     if (!isDefined(unsubscribeRef.current)) {
-      await subscribeToThread(threadId);
+      await subscribeToThread({ threadId, chatGeneration });
     }
 
     return threadId;

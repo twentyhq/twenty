@@ -61,6 +61,7 @@ const api = vi.hoisted(() => ({
   subscribe: vi.fn(),
   readOpenEmail: vi.fn(),
   fetchAddinChats: vi.fn(),
+  requireFreshSession: vi.fn(),
 }));
 
 vi.mock('../../../utils/agent-chat/fetchAddinChats', () => ({
@@ -89,7 +90,7 @@ vi.mock('../../../utils/email/readOpenEmail', () => ({
   readOpenEmail: api.readOpenEmail,
 }));
 vi.mock('../../../utils/requireFreshSession', () => ({
-  requireFreshSession: async () => ({ issuer: 'https://acme.twenty.com' }),
+  requireFreshSession: api.requireFreshSession,
 }));
 
 const openEmail: OpenEmail = {
@@ -157,6 +158,9 @@ const sendChunks = (chunks: Record<string, unknown>[]) => {
 describe('AssistantTab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    api.requireFreshSession.mockResolvedValue({
+      issuer: 'https://acme.twenty.com',
+    });
     api.createChatThread.mockResolvedValue('thread-1');
     api.sendChatMessage.mockResolvedValue({
       queued: false,
@@ -644,6 +648,62 @@ describe('AssistantTab', () => {
 
     expect(api.sendChatMessage).not.toHaveBeenCalled();
     expect(api.createChatThread).not.toHaveBeenCalled();
+  });
+
+  it('does not listen to a chat left while its connection was starting', async () => {
+    let finishSessionCheck: (session: { issuer: string }) => void = () => {};
+
+    api.fetchAddinChats.mockResolvedValue({
+      threads: [
+        {
+          id: 'thread-9',
+          title: 'Weekly report',
+          lastMessageText: null,
+          lastActivityAt: null,
+          isDirectMessage: false,
+          subject: null,
+        },
+        {
+          id: 'thread-8',
+          title: 'Board prep',
+          lastMessageText: null,
+          lastActivityAt: null,
+          isDirectMessage: false,
+          subject: null,
+        },
+      ],
+      endCursor: null,
+      hasNextPage: false,
+    });
+    api.requireFreshSession.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishSessionCheck = resolve;
+      }),
+    );
+
+    render(<AssistantTabWithChat />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Chat history' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Weekly report/ }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Chat history' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Board prep/ }),
+    );
+    await waitFor(() =>
+      expect(api.subscribe).toHaveBeenCalledWith(
+        expect.objectContaining({ threadId: 'thread-8' }),
+      ),
+    );
+
+    await act(async () =>
+      finishSessionCheck({ issuer: 'https://acme.twenty.com' }),
+    );
+
+    expect(api.subscribe).not.toHaveBeenCalledWith(
+      expect.objectContaining({ threadId: 'thread-9' }),
+    );
   });
 
   it('remembers a chat it starts, with the email it is about', async () => {
