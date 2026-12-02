@@ -275,17 +275,16 @@ export const NavigationMenuItemAddDropdownContent = ({
                 </Dropdown.Section>
               </Fragment>
             ))}
+          {shouldShowHiddenItems && step === 'main' && !isSearchingAllItems && (
+            <NavigationMenuAddSectionHiddenItems
+              containerId={targetTabId}
+              dropdownId={dropdownId}
+            />
+          )}
           {!isNonEmptyArray(items) && (
             <Dropdown.Empty>{emptyMessage}</Dropdown.Empty>
           )}
         </Dropdown.Section>
-        {shouldShowHiddenItems && isItemTypeList && (
-          <NavigationMenuAddSectionHiddenItems
-            containerId={targetTabId}
-            dropdownId={dropdownId}
-            scrollable
-          />
-        )}
       </Dropdown.Page>
     </>
   );

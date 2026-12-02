@@ -3,8 +3,10 @@ import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconPlus } from 'twenty-ui/icon';
+import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { NavigationMenuItemAddDropdown } from '@/navigation-menu-item/edit/components/NavigationMenuItemAddDropdown';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -19,6 +21,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 const MOCKED_AGENT_LABEL = 'Lead scorer';
+const HIDDEN_FOLDER_NAME = 'Archived projects';
 
 const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
   title: 'Modules/NavigationMenuItem/NavigationMenuItemAddDropdown',
@@ -145,11 +148,45 @@ export const FavoritesOfferOnlyNativePagesInAutomations: Story = {
 
 export const WorkspaceHeaderShowsEveryItemTypeWithoutScrolling: Story = {
   args: { section: 'workspace', shouldShowHiddenItems: true },
+  beforeEach: () => {
+    const navigationMenuItemsAtom = metadataStoreState.atomFamily(
+      'navigationMenuItems',
+    );
+    const previousNavigationMenuItems = jotaiStore.get(navigationMenuItemsAtom);
+
+    jotaiStore.set(navigationMenuItemsAtom, {
+      current: [
+        {
+          id: '20202020-0000-4000-8000-000000000003',
+          type: NavigationMenuItemType.FOLDER,
+          name: HIDDEN_FOLDER_NAME,
+          isActive: false,
+          parentId: null,
+          userWorkspaceId: null,
+          position: 0,
+        },
+      ],
+      draft: [],
+      status: 'up-to-date',
+    } as never);
+
+    return () =>
+      jotaiStore.set(navigationMenuItemsAtom, previousNavigationMenuItems);
+  },
   play: async ({ canvasElement }) => {
     const picker = await openAddItemPicker(canvasElement);
 
-    for (const itemType of ['Object', 'Automations', 'Page']) {
-      const item = await picker.findByText(itemType);
+    for (const label of [
+      'Object',
+      'View',
+      'Record',
+      'Folder',
+      'Link',
+      'Automations',
+      'Page',
+      HIDDEN_FOLDER_NAME,
+    ]) {
+      const item = await picker.findByText(label);
 
       await expect(item.closest('[data-scrollable]')).toBeNull();
     }
