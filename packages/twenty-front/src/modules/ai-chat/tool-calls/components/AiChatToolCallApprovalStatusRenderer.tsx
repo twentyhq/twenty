@@ -7,6 +7,7 @@ import {
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { IconAlertTriangle, IconMail, IconTool } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
@@ -19,6 +20,7 @@ import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/u
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
+import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
 import { getToolIcon } from '@/ai/utils/getToolIcon';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -51,6 +53,8 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,
   );
+  const { indexByName } = useToolDisplayContext();
+  const { getIcons } = useIcons();
 
   if (isAskedInComposer) {
     return null;
@@ -125,7 +129,12 @@ export const AiChatToolCallApprovalStatusRenderer = ({
           failed: t`Failed`,
           conflict: t`Not run: the record changed`,
         };
-    const ToolIcon = getToolIcon(proposal.toolName);
+    const ToolIcon = getToolIcon({
+      input: proposal.arguments,
+      toolName: proposal.toolName,
+      indexByName,
+      icons: getIcons(),
+    });
 
     return (
       <ThinkingStepRowLayout
@@ -158,6 +167,9 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     string
   > = {
     pending: t`Waiting for your approval`,
+    queued: isDecidedByTeammate
+      ? t`Approved by ${teammateDeciderName}, runs once every request is answered`
+      : t`Approved, runs once every request is answered`,
     running: t`Running...`,
     skipped: t`Cancelled`,
   };

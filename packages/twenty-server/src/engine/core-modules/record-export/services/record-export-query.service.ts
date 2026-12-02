@@ -1,6 +1,6 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
-import { t } from '@lingui/core/macro';
+import { msg } from '@lingui/core/macro';
 import { type RecordExportColumn } from 'twenty-shared/types';
 import {
   buildRecordExportColumns,
@@ -193,7 +193,9 @@ export class RecordExportQueryService {
       return buildRecordExportColumnsFromSelection(selectionWithFinder);
     } catch (error) {
       if (error instanceof CustomError) {
-        throw new BadRequestException(error.message);
+        throw new RecordExportException(error.message, 'INVALID_QUERY', {
+          userFriendlyMessage: msg`The export query selects fields that cannot be exported.`,
+        });
       }
 
       throw error;
@@ -225,8 +227,10 @@ export class RecordExportQueryService {
       });
 
       if (field.objectMetadataId !== flatObjectMetadata.id) {
-        throw new BadRequestException(
-          t`An export field is no longer available.`,
+        throw new RecordExportException(
+          'An export field is no longer available.',
+          'INVALID_QUERY',
+          { userFriendlyMessage: msg`An export field is no longer available.` },
         );
       }
 
@@ -251,7 +255,11 @@ export class RecordExportQueryService {
       !shouldIncludeInactiveFields &&
       fields.some((field) => !field.isActive)
     ) {
-      throw new BadRequestException(t`An export field is no longer available.`);
+      throw new RecordExportException(
+        'An export field is no longer available.',
+        'INVALID_QUERY',
+        { userFriendlyMessage: msg`An export field is no longer available.` },
+      );
     }
     const columns = buildRecordExportColumns(
       expandMorphRelationExportFields({

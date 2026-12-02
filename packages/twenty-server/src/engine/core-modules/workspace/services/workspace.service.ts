@@ -155,6 +155,8 @@ export class WorkspaceService {
     customDomain: PermissionFlagType.WORKSPACE,
     displayName: PermissionFlagType.WORKSPACE,
     logo: PermissionFlagType.WORKSPACE,
+    accentColor: PermissionFlagType.WORKSPACE,
+    uiScale: PermissionFlagType.WORKSPACE,
     trashRetentionDays: PermissionFlagType.WORKSPACE,
     eventLogRetentionDays: PermissionFlagType.SECURITY,
     inviteHash: PermissionFlagType.WORKSPACE_MEMBERS,
@@ -658,7 +660,7 @@ export class WorkspaceService {
             storedAiDataPolicy: workspace.aiDataPolicy,
           }),
         }),
-        ...(payload.customDomain === null
+        ...(payload.customDomain === null || customDomainRegistered
           ? { isCustomDomainEnabled: false }
           : {}),
         ...(payload.logo === null ? { logoFileId: null } : {}),

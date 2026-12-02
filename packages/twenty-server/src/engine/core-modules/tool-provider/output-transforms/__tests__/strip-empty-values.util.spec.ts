@@ -106,13 +106,6 @@ describe('stripEmptyValues', () => {
         ],
         count: 1,
       },
-      recordReferences: [
-        {
-          objectNameSingular: 'company',
-          recordId: 'abc-123',
-          displayName: 'Acme Corp',
-        },
-      ],
     };
 
     expect(stripEmptyValues(toolOutput)).toEqual({
@@ -131,13 +124,6 @@ describe('stripEmptyValues', () => {
         ],
         count: 1,
       },
-      recordReferences: [
-        {
-          objectNameSingular: 'company',
-          recordId: 'abc-123',
-          displayName: 'Acme Corp',
-        },
-      ],
     });
   });
 

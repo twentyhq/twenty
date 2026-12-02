@@ -1,4 +1,7 @@
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import {
+  STANDARD_OBJECTS,
+  type StandardObjectDefinition,
+} from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -201,17 +204,12 @@ const buildFieldsWidgetConfiguration = ({
 
   const viewId = views[recordPageFieldsViewName]?.id ?? null;
 
-  // @ts-expect-error ignore
-  const viewDefinition = STANDARD_OBJECTS[objectName].views?.[
-    recordPageFieldsViewName
-  ] as
-    | {
-        universalIdentifier: string;
-        viewFieldGroups?: Record<string, { universalIdentifier: string }>;
-      }
-    | undefined;
+  const objectDefinition: StandardObjectDefinition =
+    STANDARD_OBJECTS[objectName];
 
-  const viewUniversalIdentifier = viewDefinition?.universalIdentifier ?? null;
+  const viewUniversalIdentifier =
+    objectDefinition.views?.[recordPageFieldsViewName]?.universalIdentifier ??
+    null;
 
   return {
     configuration: {

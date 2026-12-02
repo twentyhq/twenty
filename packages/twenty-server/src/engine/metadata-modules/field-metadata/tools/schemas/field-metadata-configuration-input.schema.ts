@@ -5,7 +5,7 @@ import {
   FORMULA_CURRENCY_CODE_EXPRESSION_DESCRIPTION,
   FORMULA_EVALUATION_DESCRIPTION,
   FORMULA_DESCRIPTION,
-  FORMULA_EXPRESSION_DESCRIPTION,
+  FORMULA_EXPRESSION_TO_SAVE_DESCRIPTION,
 } from 'src/engine/metadata-modules/field-metadata/tools/constants/formula-description.constant';
 import { SELECT_OPTIONS_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/select-options-description.constant';
 
@@ -42,7 +42,7 @@ export const fieldMetadataOptionsInputSchema = z
 
 export const fieldMetadataFormulaInputSchema = z
   .object({
-    expression: z.string().describe(FORMULA_EXPRESSION_DESCRIPTION),
+    expression: z.string().describe(FORMULA_EXPRESSION_TO_SAVE_DESCRIPTION),
     currencyCodeExpression: z
       .string()
       .optional()

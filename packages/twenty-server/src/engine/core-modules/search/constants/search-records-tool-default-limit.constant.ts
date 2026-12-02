@@ -1,0 +1,1 @@
+export const SEARCH_RECORDS_TOOL_DEFAULT_LIMIT = 10;

@@ -2,6 +2,7 @@ import { useSaveCommandMenuItemsDraft } from '@/command-menu-item/edit/hooks/use
 import { useCommandMenuItemsDraftState } from '@/command-menu-item/hooks/useCommandMenuItemsDraftState';
 import { useExitLayoutCustomizationMode } from '@/layout-customization/hooks/useExitLayoutCustomizationMode';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
+import { isLayoutCustomizationSavingState } from '@/layout-customization/states/isLayoutCustomizationSavingState';
 import { objectColorsDraftState } from '@/layout-customization/states/objectColorsDraftState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
@@ -22,7 +23,7 @@ import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -31,7 +32,6 @@ import { logError } from '~/utils/logError';
 export const useSaveLayoutCustomization = () => {
   const { updateOneObjectMetadataItem, refetchCommandMenuItems } =
     useUpdateOneObjectMetadataItem();
-  const [isSaving, setIsSaving] = useState(false);
   const store = useStore();
   const { t } = useLingui();
 
@@ -49,7 +49,7 @@ export const useSaveLayoutCustomization = () => {
   const { savePageLayoutWidgetsData } = useSavePageLayoutWidgetsData();
 
   const save = useCallback(async () => {
-    setIsSaving(true);
+    store.set(isLayoutCustomizationSavingState.atom, true);
     try {
       const objectColorEntries = Object.entries(
         store.get(objectColorsDraftState.atom),
@@ -198,7 +198,7 @@ export const useSaveLayoutCustomization = () => {
         children: t`Failed to save layout customization`,
       });
     } finally {
-      setIsSaving(false);
+      store.set(isLayoutCustomizationSavingState.atom, false);
     }
   }, [
     updateOneObjectMetadataItem,
@@ -216,5 +216,5 @@ export const useSaveLayoutCustomization = () => {
     t,
   ]);
 
-  return { save, isSaving };
+  return { save };
 };
