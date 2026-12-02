@@ -47,14 +47,12 @@ export const AssistantAvatar = ({
     if (!avatar || !wasPulsingOnMount.current) {
       return;
     }
-    // The pending header and streamed message mount separately. Start both at the same pose.
     const time = avatar.ownerDocument.timeline?.currentTime;
     if (typeof time === 'number') {
       avatar.style.setProperty('--assistant-avatar-head-delay', `${-time}ms`);
     }
   }, [avatarRef]);
   const isActive = activity !== 'static';
-  // Keep the loaded layers through the return to rest, even on a quick re-entry.
   const [hasBeenActive, setHasBeenActive] = useState(isActive);
   if (isActive && !hasBeenActive) {
     setHasBeenActive(true);
@@ -63,9 +61,10 @@ export const AssistantAvatar = ({
     doNotTranslate('(prefers-reduced-motion: no-preference)'),
   );
   const isSmall = size <= 16;
+  const usesSmallPose = size <= 24;
   const poseImage = useAssistantAvatarPoseImage(
     shape,
-    size <= 24,
+    usesSmallPose,
     allowsMotion && (hasBeenActive || followsPointer),
   );
   const idlePose = useAssistantAvatarIdleGesture(

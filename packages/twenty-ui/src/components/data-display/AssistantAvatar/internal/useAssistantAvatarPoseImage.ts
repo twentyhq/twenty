@@ -9,14 +9,19 @@ const loaded = new Map<string, string>();
 const pending = new Map<string, Promise<void>>();
 
 const loadPose = async (path: string) => {
-  if (loaded.has(path)) return;
+  if (loaded.has(path)) {
+    return;
+  }
   const existing = pending.get(path);
-  if (existing) return existing;
+  if (existing) {
+    return existing;
+  }
 
   const promise = loadAssistantAvatarPoseUrl(path)
     .then(async (url) => {
-      if (!url)
+      if (!url) {
         throw new Error(doNotTranslate(`Missing avatar pose sheet at ${path}`));
+      }
 
       const image = new Image();
       image.src = url;
@@ -30,23 +35,25 @@ const loadPose = async (path: string) => {
 
 export const useAssistantAvatarPoseImage = (
   shape: AssistantAvatarShape,
-  isSmall: boolean,
+  usesSmallPose: boolean,
   enabled: boolean,
 ) => {
   const [, rerender] = useReducer((count: number) => count + 1, 0);
-  const path = `./assets/pose-${shape}${isSmall ? '-small' : ''}.webp`;
+  const path = `./assets/pose-${shape}${usesSmallPose ? '-small' : ''}.webp`;
   const poseImage = enabled ? loaded.get(path) : undefined;
 
   useEffect(() => {
-    if (!enabled || poseImage) return;
+    if (!enabled || poseImage) {
+      return;
+    }
     let active = true;
     void loadPose(path)
       .then(() => {
-        if (active) rerender();
+        if (active) {
+          rerender();
+        }
       })
-      .catch(() => {
-        // The front artwork stays visible if the pose artwork cannot load.
-      });
+      .catch(() => undefined);
     return () => {
       active = false;
     };

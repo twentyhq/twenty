@@ -37,14 +37,14 @@ export const AssistantLabel = () => (
 
 Choose shapes independently from expressions and colors.
 
-| Prop         | Values                                                                                     | Default   |
-| ------------ | ------------------------------------------------------------------------------------------ | --------- |
-| `shape`      | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`  |
-| `face`       | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`                                  | `default` |
-| `color`      | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `blue`    |
-| `size`       | `14`, `16`, `20`, `24`, `40` pixels                                                        | `24`      |
-| `activity` | `static`, `idle`, `busy` | `static` |
-| `followsPointer` | `true`, `false` | `false` |
+| Prop             | Values                                                                                     | Default   |
+| ---------------- | ------------------------------------------------------------------------------------------ | --------- |
+| `shape`          | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`  |
+| `face`           | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`            | `default` |
+| `color`          | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `blue`    |
+| `size`           | `14`, `16`, `20`, `24`, `40` pixels                                                        | `24`      |
+| `activity`       | `static`, `idle`, `busy`                                                                   | `static`  |
+| `followsPointer` | `true`, `false`                                                                            | `false`   |
 
 The body and face use the selected palette's theme tokens and follow the surrounding light or dark theme. Set `size` for a square character. Native attributes, events, `className`, `style`, and `ref` target the outer span; explicit styles override its dimensions and palette defaults.
 
@@ -70,7 +70,11 @@ With `activity="idle"`, the avatar holds its chosen face between occasional blin
 import { AssistantAvatar } from 'twenty-ui/components/data-display';
 
 export const AnimatedAssistant = () => (
-  <AssistantAvatar face="happy" activity="idle" aria-label="Workspace assistant" />
+  <AssistantAvatar
+    face="happy"
+    activity="idle"
+    aria-label="Workspace assistant"
+  />
 );
 ```
 

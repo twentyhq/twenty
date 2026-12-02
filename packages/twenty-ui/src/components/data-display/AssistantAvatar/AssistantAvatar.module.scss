@@ -18,7 +18,6 @@
     inset: 0;
     background-color: var(--assistant-avatar-shade-color);
     opacity: 0.32;
-    // Alpha holds the silhouette. Luminance holds the Blender shading.
     mask: inherit;
     mask-mode: luminance;
   }
@@ -88,7 +87,6 @@
   @supports (mask-position: calc(round(nearest, 1deg / 9deg, 1) * 10%) center) {
     .turns {
       container-type: size;
-      // Keep the head on one timeline as expressions and tool labels change.
       animation:
         headTurn 6.4s cubic-bezier(0.35, 0, 0.2, 1) infinite,
         verticalGlance 10.7s ease-in-out infinite;
@@ -155,7 +153,6 @@
         --assistant-avatar-pointer-weight: 1;
       }
 
-      // The sheet starts with five full-height body rows, then cropped eye rows.
       --pose-image: var(--assistant-avatar-turn-image);
       --frame-turn: round(nearest, var(--turn), 1);
       --frame-pitch: round(nearest, var(--pitch), 9deg);
@@ -164,8 +161,6 @@
         translateZ(calc(var(--assistant-avatar-eye-depth) * 1cqw));
       --pose-row: calc(2 + var(--frame-pitch) / 9deg);
       --pose-x: calc(50% + var(--frame-turn) * 10%);
-      // Keep the eyes travelling between baked views. Each bake already includes
-      // the position and foreshortening at its own camera angle.
       --eye-offset-x: calc(
         (sin(var(--turn) * 6deg) - sin(var(--frame-turn) * 6deg)) *
           var(--assistant-avatar-eye-depth) * 1cqw
