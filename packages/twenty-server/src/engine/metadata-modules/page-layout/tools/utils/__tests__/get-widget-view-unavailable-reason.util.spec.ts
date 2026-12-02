@@ -25,7 +25,6 @@ import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type PageLayoutWidgetConfigurationTypeSettings } from 'src/engine/metadata-modules/page-layout-widget/types/page-layout-widget-configuration.type';
-import { resolveWidgetViewId } from 'src/engine/metadata-modules/page-layout-widget/utils/resolve-widget-view-id.util';
 import {
   type PageLayoutWidgetViewToolContext,
   type WidgetViewState,
@@ -317,7 +316,6 @@ const buildContext = ({
     flatObjectMetadata: companyFlatObjectMetadata,
     ...pageLayout,
   },
-  widgetViewIdResolution: resolveWidgetViewId(flatWidget),
   widgetViewState,
   flatEntityMaps: {
     flatPageLayoutWidgetMaps: createEmptyFlatEntityMaps(),
