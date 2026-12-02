@@ -140,12 +140,14 @@ export const SettingsObjectFieldEdit = () => {
     hasFailedToLoad: hasValidationRulesFailedToLoad,
   });
 
-  const { pageLayoutWidgetsReadingField } = usePageLayoutWidgetsReadingField({
-    fieldUniversalIdentifier:
-      fieldMetadataItem?.universalIdentifier ?? fieldMetadataItem?.id,
-  });
+  const { pageLayoutWidgetsReadingField, arePageLayoutWidgetsLoaded } =
+    usePageLayoutWidgetsReadingField({
+      fieldUniversalIdentifier:
+        fieldMetadataItem?.universalIdentifier ?? fieldMetadataItem?.id,
+    });
   const pageLayoutWidgetsWarning = getFieldRemovalPageLayoutWidgetsWarning({
     pageLayoutWidgetsReadingField,
+    arePageLayoutWidgetsLoaded,
   });
   const deactivationWarning = [validationRulesWarning, pageLayoutWidgetsWarning]
     .filter(isDefined)

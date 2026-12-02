@@ -5,6 +5,7 @@ describe('getFieldRemovalPageLayoutWidgetsWarning', () => {
     expect(
       getFieldRemovalPageLayoutWidgetsWarning({
         pageLayoutWidgetsReadingField: [],
+        arePageLayoutWidgetsLoaded: true,
       }),
     ).toBeUndefined();
   });
@@ -13,6 +14,7 @@ describe('getFieldRemovalPageLayoutWidgetsWarning', () => {
     expect(
       getFieldRemovalPageLayoutWidgetsWarning({
         pageLayoutWidgetsReadingField: [{ title: 'Tasks' }],
+        arePageLayoutWidgetsLoaded: true,
       }),
     ).toBe(
       'This will also hide the widget Tasks, because its visibility rule uses this field.',
@@ -23,9 +25,21 @@ describe('getFieldRemovalPageLayoutWidgetsWarning', () => {
     expect(
       getFieldRemovalPageLayoutWidgetsWarning({
         pageLayoutWidgetsReadingField: [{ title: 'Tasks' }, { title: 'Notes' }],
+        arePageLayoutWidgetsLoaded: true,
       }),
     ).toBe(
       'This will also hide these widgets, because their visibility rules use this field: Tasks, Notes.',
+    );
+  });
+
+  it('should warn that widgets could not be checked when they are not loaded', () => {
+    expect(
+      getFieldRemovalPageLayoutWidgetsWarning({
+        pageLayoutWidgetsReadingField: [],
+        arePageLayoutWidgetsLoaded: false,
+      }),
+    ).toBe(
+      "We couldn't check which widgets use this field. This may also hide them.",
     );
   });
 });

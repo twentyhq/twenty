@@ -4,9 +4,15 @@ import { isNonEmptyArray } from 'twenty-shared/utils';
 
 export const getFieldRemovalPageLayoutWidgetsWarning = ({
   pageLayoutWidgetsReadingField,
+  arePageLayoutWidgetsLoaded,
 }: {
   pageLayoutWidgetsReadingField: Pick<PageLayoutWidget, 'title'>[];
+  arePageLayoutWidgetsLoaded: boolean;
 }): string | undefined => {
+  if (!arePageLayoutWidgetsLoaded) {
+    return t`We couldn't check which widgets use this field. This may also hide them.`;
+  }
+
   if (!isNonEmptyArray(pageLayoutWidgetsReadingField)) {
     return undefined;
   }
