@@ -42,11 +42,10 @@ const parentViewSchema = z.object({
   parentViewSorts: z.array(
     recordSortSchema.extend({
       id: z.string(),
-      subFieldName: subFieldNameSchema,
       relationTargetFieldMetadataId: z.string().nullish(),
     }),
   ),
-});
+}) satisfies z.ZodType<RecordShowParentView>;
 
 export const isRecordShowParentView = (
   value: unknown,

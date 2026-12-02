@@ -1,6 +1,10 @@
 import 'jest-fetch-mock';
 import { createMemoryRouter } from 'react-router-dom';
-import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
+import {
+  FieldMetadataType,
+  ViewFilterOperand,
+  ViewSortDirection,
+} from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
@@ -15,7 +19,14 @@ it('restores both parent lists and their filters across Back, Forward and Close'
     parentViewComponentId: 'company-list',
     parentViewObjectNameSingular: 'company',
     parentViewFilterGroups: [],
-    parentViewSorts: [],
+    parentViewSorts: [
+      {
+        id: 'rank',
+        fieldMetadataId: 'company-score',
+        direction: ViewSortDirection.DESC,
+        subFieldName: 'rank',
+      },
+    ],
     parentViewFilters: [
       {
         id: 'owners',
