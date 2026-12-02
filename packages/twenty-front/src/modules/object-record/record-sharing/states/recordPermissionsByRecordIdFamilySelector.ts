@@ -7,12 +7,16 @@ import { type RecordPermissionsDto } from '~/generated-metadata/graphql';
 export const recordPermissionsByRecordIdFamilySelector =
   createAtomFamilySelector<
     Record<string, RecordPermissionsDto>,
-    { objectMetadataId: string; recordIds: string[] }
+    { objectMetadataId: string | undefined; recordIds: string[] }
   >({
     key: 'recordPermissionsByRecordIdFamilySelector',
     get:
       ({ objectMetadataId, recordIds }) =>
       ({ get }) => {
+        if (!isDefined(objectMetadataId)) {
+          return {};
+        }
+
         const permissionsByRecordId: Record<string, RecordPermissionsDto> = {};
 
         for (const recordId of recordIds) {

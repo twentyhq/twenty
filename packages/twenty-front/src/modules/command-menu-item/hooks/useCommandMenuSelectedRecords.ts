@@ -31,7 +31,7 @@ export const useCommandMenuSelectedRecords = ({
   const recordPermissionsByRecordId = useAtomFamilySelectorValue(
     recordPermissionsByRecordIdFamilySelector,
     {
-      objectMetadataId: objectMetadataItem?.id ?? '',
+      objectMetadataId: objectMetadataItem?.id,
       recordIds,
     },
   );
@@ -48,13 +48,15 @@ export const useCommandMenuSelectedRecords = ({
   const inboxSelectedChannelView = useAtomStateValue(
     inboxSelectedChannelViewSelector,
   );
+  const inboxChannelId =
+    isInboxPath(location.pathname) && isDefined(inboxSelectedChannelView)
+      ? inboxSelectedChannelView.channelId
+      : null;
   const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
     inboxThreadStatusByThreadIdFamilySelector,
     {
       threadIds: inboxStatusThreadIds,
-      channelId: isInboxPath(location.pathname)
-        ? (inboxSelectedChannelView?.channelId ?? null)
-        : null,
+      channelId: inboxChannelId,
     },
   );
 
