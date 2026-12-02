@@ -44,23 +44,29 @@ const getAnimatedKeyframes = (element: HTMLElement) =>
 describe('animateNavigationMenuRowsChange', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    HTMLElement.prototype.animate = jest.fn(
-      () =>
-        ({
-          id: '',
-          playState: 'running',
-          pause: jest.fn(),
-          play: jest.fn(),
-        }) as unknown as Animation,
-    );
-    HTMLElement.prototype.getAnimations = jest.fn(() => []);
-    document.getAnimations = jest.fn(() => []);
+    Object.defineProperty(HTMLElement.prototype, 'animate', {
+      configurable: true,
+      value: jest.fn(() => ({
+        id: '',
+        playState: 'running',
+        pause: jest.fn(),
+        play: jest.fn(),
+      })),
+    });
+    Object.defineProperty(HTMLElement.prototype, 'getAnimations', {
+      configurable: true,
+      value: jest.fn(() => []),
+    });
+    Object.defineProperty(document, 'getAnimations', {
+      configurable: true,
+      value: jest.fn(() => []),
+    });
     jest
       .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       .mockImplementation(function (this: HTMLElement) {
         const siblings = Array.from(this.parentElement?.children ?? []);
 
-        return { top: siblings.indexOf(this) * ROW_HEIGHT_IN_PX } as DOMRect;
+        return new DOMRect(0, siblings.indexOf(this) * ROW_HEIGHT_IN_PX, 0, 0);
       });
     jest
       .spyOn(window, 'requestAnimationFrame')

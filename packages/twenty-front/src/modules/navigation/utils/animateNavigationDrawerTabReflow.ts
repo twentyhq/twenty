@@ -1,7 +1,25 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { NAVIGATION_DRAWER_TAB_REFLOW_ANIMATION_ID } from '@/navigation/constants/NavigationDrawerTabReflowAnimationId';
 import { type NavigationDrawerTabCell } from '@/navigation/types/NavigationDrawerTabCell';
 import { type NavigationDrawerTabPosition } from '@/navigation/types/NavigationDrawerTabPosition';
+
+const stopReflowAndGetRemainingOffset = (element: HTMLElement) => {
+  const visualPosition = element.getBoundingClientRect();
+
+  for (const animation of element.getAnimations()) {
+    if (animation.id === NAVIGATION_DRAWER_TAB_REFLOW_ANIMATION_ID) {
+      animation.cancel();
+    }
+  }
+
+  const layoutPosition = element.getBoundingClientRect();
+
+  return {
+    left: visualPosition.left - layoutPosition.left,
+    top: visualPosition.top - layoutPosition.top,
+  };
+};
 
 export const animateNavigationDrawerTabReflow = ({
   tabCells,
@@ -26,19 +44,24 @@ export const animateNavigationDrawerTabReflow = ({
       continue;
     }
 
-    const offsetX = previousPosition.left - element.offsetLeft;
-    const offsetY = previousPosition.top - element.offsetTop;
+    const remainingOffset = stopReflowAndGetRemainingOffset(element);
+    const offsetX =
+      previousPosition.left - element.offsetLeft + remainingOffset.left;
+    const offsetY =
+      previousPosition.top - element.offsetTop + remainingOffset.top;
 
     if (offsetX === 0 && offsetY === 0) {
       continue;
     }
 
-    element.animate(
+    const animation = element.animate(
       [
         { transform: `translate(${offsetX}px, ${offsetY}px)` },
         { transform: 'translate(0, 0)' },
       ],
       timing,
     );
+
+    animation.id = NAVIGATION_DRAWER_TAB_REFLOW_ANIMATION_ID;
   }
 };
