@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { getRelationAggregateRecordKey } from '@/object-record/cache/utils/getRelationAggregateRecordKey';
 import { useContext } from 'react';
 
 import { PreComputedChipGeneratorsContext } from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
@@ -10,7 +11,7 @@ import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 import { TOTAL_COUNT_GQL_FIELD_NAME } from 'twenty-shared/constants';
 import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecordFieldValue';
-import { getRelationAggregateRecordKey, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { assertFieldMetadata } from '@/object-record/record-field/ui/types/guards/assertFieldMetadata';

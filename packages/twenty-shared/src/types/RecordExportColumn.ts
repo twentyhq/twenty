@@ -6,8 +6,9 @@ export type RecordExportColumn = {
   label: string;
   type: FieldMetadataType;
   subFieldName?: string;
+  // The value is read from the related record, or the connection, the record holds under this key
   relationFieldName?: string;
-  // The record holds a list of related records under recordKey, joined into one cell
-  relatedRecordList?: { recordKey: string; totalCountKey: string };
+  // The connection's records are joined into one cell
+  isRelatedRecordList?: boolean;
   aggregateOperation?: `${AggregateOperations}`;
 };

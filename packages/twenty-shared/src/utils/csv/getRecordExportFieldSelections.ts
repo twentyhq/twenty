@@ -1,7 +1,7 @@
 import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from '@/constants/CompositeFieldSubFieldLabels';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
-import { type RecordExportSelection } from '@/utils/csv/buildRecordExportFieldsFromSelection';
+import { type RecordExportSelection } from '@/utils/csv/buildRecordExportColumnsFromSelection';
 import {
   computeMorphRelationGqlFieldJoinColumnName,
   computeRelationGqlFieldJoinColumnName,

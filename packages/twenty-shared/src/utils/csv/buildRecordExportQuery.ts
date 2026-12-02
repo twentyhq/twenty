@@ -1,8 +1,9 @@
 import { doNotTranslate } from '@/i18n/do-not-translate';
 import {
+  getRecordExportSelectionKey,
   type RecordExportRelationArguments,
   type RecordExportSelection,
-} from '@/utils/csv/buildRecordExportFieldsFromSelection';
+} from '@/utils/csv/buildRecordExportColumnsFromSelection';
 import { CustomError } from '@/utils/errors/CustomError';
 import { capitalize } from '@/utils/strings/capitalize';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -15,12 +16,6 @@ type RelationArgumentVariable = {
     RecordExportRelationArguments['filter' | 'orderBy' | 'first']
   >;
 };
-
-const getSelectionKey = ({
-  fieldName,
-  responseKey,
-}: Pick<RecordExportSelection, 'fieldName' | 'responseKey'>) =>
-  responseKey ?? fieldName;
 
 // Arguments go in as variables because some filter values are enums, which inline JSON cannot express
 const getRelationArgumentVariables = (
@@ -36,7 +31,7 @@ const getRelationArgumentVariables = (
   const { relationObjectNameSingular, filter, orderBy, first } =
     selection.arguments;
   const typeName = capitalize(relationObjectNameSingular);
-  const variablePrefix = getSelectionKey(selection);
+  const variablePrefix = getRecordExportSelectionKey(selection);
 
   const toVariable = ({
     argumentName,
