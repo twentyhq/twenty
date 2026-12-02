@@ -5,6 +5,7 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { computeThemeFromCss } from './internal/computeThemeFromCss';
 import { getAccentCssVariables } from './internal/getAccentCssVariables';
+import { getAccentThemeTokens } from './internal/getAccentThemeTokens';
 import { getThemeContext } from './internal/getThemeContext';
 import { getThemeScopeContext } from './internal/getThemeScopeContext';
 import { resolveExplicitTheme } from './internal/resolveExplicitTheme';
@@ -43,8 +44,22 @@ export const ThemeProvider = ({
         : undefined,
     [providedTheme],
   );
-  const explicitTheme =
+  const inheritedExplicitTheme =
     resolvedProvidedTheme ?? parentThemeContext.explicitTheme;
+  const explicitTheme = React.useMemo(
+    () =>
+      isDefined(inheritedExplicitTheme) && isDefined(resolvedAccentColor)
+        ? {
+            ...inheritedExplicitTheme,
+            accent: getAccentThemeTokens({
+              theme: inheritedExplicitTheme,
+              accentColor: resolvedAccentColor,
+              colorScheme,
+            }),
+          }
+        : inheritedExplicitTheme,
+    [inheritedExplicitTheme, resolvedAccentColor, colorScheme],
+  );
   const hasExplicitTheme = isDefined(explicitTheme);
 
   const wrapperRef = React.useRef<HTMLDivElement>(null);

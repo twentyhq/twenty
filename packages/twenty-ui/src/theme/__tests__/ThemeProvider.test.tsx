@@ -234,3 +234,20 @@ it('refreshes a nested provider theme when the outer accent changes', () => {
     document.documentElement.style.getPropertyValue('--t-accent-accent9'),
   ).toBe('var(--t-color-blue9)');
 });
+
+it('gives an explicit theme the accent palette it is asked for', () => {
+  render(
+    <ThemeProvider
+      colorScheme="light"
+      applyToRoot={false}
+      theme={THEME_LIGHT}
+      accentColor="red"
+    >
+      <AccentReadout />
+    </ThemeProvider>,
+  );
+
+  expect(screen.getByLabelText('Accent')).toHaveTextContent(
+    THEME_LIGHT.color.red9,
+  );
+});
