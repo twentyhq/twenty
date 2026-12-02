@@ -38,22 +38,23 @@ export class RecomputeDirtyStoredFormulaRecordsJob {
     try {
       hasMoreDirtyRecords = await this.recomputeNextDirtyRecords(jobData);
     } finally {
-      await this.storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
-        ...jobData,
-        runToken,
-      });
-    }
-
-    // Queued once the lock is free, so the next run does not find it held and wait a debounce for nothing
-    if (hasMoreDirtyRecords) {
-      await this.storedFormulaFieldDirtyRecordService.scheduleRecompute({
-        ...jobData,
-        shouldRunAtOnce: true,
-      });
+      try {
+        await this.storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+          ...jobData,
+          runToken,
+        });
+      } finally {
+        // After the release, so the next run does not find the lock held; also when the release fails
+        if (hasMoreDirtyRecords) {
+          await this.storedFormulaFieldDirtyRecordService.scheduleRecompute({
+            ...jobData,
+            shouldRunAtOnce: true,
+          });
+        }
+      }
     }
   }
 
-  // Returns whether dirty records are left for another run
   private async recomputeNextDirtyRecords(
     jobData: RecomputeDirtyStoredFormulaRecordsJobData,
   ): Promise<boolean> {
