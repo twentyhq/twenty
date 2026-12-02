@@ -1,19 +1,9 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
-import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
+import { isRecordShowParentView } from '@/object-record/record-split-view/utils/isRecordShowParentView';
 import { SPLIT_VIEW_HISTORY_STATE_KEY } from '@/object-record/record-split-view/constants/SplitViewHistoryStateKey';
 import { type SplitViewHistoryState } from '@/object-record/record-split-view/types/SplitViewHistoryState';
-
-const isRecordShowParentView = (
-  value: unknown,
-): value is RecordShowParentView =>
-  isPlainObject(value) &&
-  isNonEmptyString(value.parentViewComponentId) &&
-  isNonEmptyString(value.parentViewObjectNameSingular) &&
-  Array.isArray(value.parentViewFilters) &&
-  Array.isArray(value.parentViewFilterGroups) &&
-  Array.isArray(value.parentViewSorts);
 
 export const getSplitViewHistoryState = (
   locationState: unknown,
