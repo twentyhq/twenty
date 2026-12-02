@@ -217,6 +217,29 @@ describe('buildFullSystemPrompt', () => {
     );
   });
 
+  it('should put the workspace schema in the shared prompt', () => {
+    const { sharedSystemPrompt, conversationSystemPrompt } =
+      buildFullSystemPrompt({
+        toolCatalog: [],
+        skillCatalog: [],
+        preloadedTools: [],
+        userWorkspaceId: USER_WORKSPACE_ID,
+        workspaceId: EVEN_WORKSPACE_ID,
+        workspaceSchema: [
+          {
+            nameSingular: 'company',
+            labelPlural: 'Companies',
+            isSystem: false,
+            fields: [],
+          },
+        ],
+      });
+
+    expect(sharedSystemPrompt).toContain('## Workspace Schema');
+    expect(sharedSystemPrompt).toContain('- company (Companies)');
+    expect(conversationSystemPrompt).not.toContain('## Workspace Schema');
+  });
+
   it('should end by scoping actions to the current participant', () => {
     expect(buildPrompt(false)).toMatch(
       /\n\nThis conversation can have multiple participants\. .*workspace membership user-workspace-id;.*$/,
