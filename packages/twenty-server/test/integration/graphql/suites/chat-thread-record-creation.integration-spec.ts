@@ -78,11 +78,23 @@ describe('Record API chat creation initializes personal inbox state', () => {
     );
   };
 
+  const insertUnownedThread = async (assigneeId: string | null = null) => {
+    const threadId = context.registerThread();
+
+    await global.testDataSource.query(
+      `INSERT INTO "${context.schema}"."inboxThread" (id, title, "assigneeId") VALUES ($1, 'Unowned', $2)`,
+      [threadId, assigneeId],
+    );
+
+    return threadId;
+  };
+
   const expectCreatorInboxState = async (threadId: string) => {
     const thread = await context.readThread(threadId);
     const participants = await context.readParticipants(threadId);
 
     expect(thread.workspaceMemberId).toBe(context.workspaceMemberId);
+    expect(thread.assigneeId).toBe(context.workspaceMemberId);
     expect(thread.lastActivityAt).toEqual(expect.anything());
     expect(participants).toEqual([
       expect.objectContaining({
@@ -157,12 +169,80 @@ describe('Record API chat creation initializes personal inbox state', () => {
       threadIds: [threadId],
     });
 
-    expect((await context.readThread(threadId)).workspaceMemberId).toBe(
-      context.workspaceMemberId,
-    );
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: context.workspaceMemberId,
+    });
     expect(await context.readParticipants(threadId)).toEqual(
       participantsBefore,
     );
+  });
+
+  it('keeps the assignee of an unowned chat the record API gives its creator', async () => {
+    const threadId = await insertUnownedThread(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    );
+    const authContext = await context.sharingService.getAuthContextOrThrow({
+      workspaceId: context.workspaceId,
+      workspaceMemberId: context.workspaceMemberId,
+    });
+
+    await context.threadService.assignCreatedThreadsToCreator({
+      authContext,
+      threadIds: [threadId],
+    });
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+  });
+
+  it('assigns a new channel chat to its creator', async () => {
+    const threadId = await context.createChannelThread();
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      channelId: expect.any(String),
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: context.workspaceMemberId,
+    });
+  });
+
+  it('assigns a chat a run opens or continues to the member it runs for', async () => {
+    const openedThreadId = context.registerThread();
+    const unownedThreadId = await insertUnownedThread();
+
+    for (const threadId of [openedThreadId, unownedThreadId]) {
+      await context.threadService.claimThreadForRun({
+        workspaceId: context.workspaceId,
+        workspaceMemberId: context.workspaceMemberId,
+        threadId,
+        title: 'Run',
+      });
+
+      expect(await context.readThread(threadId)).toMatchObject({
+        workspaceMemberId: context.workspaceMemberId,
+        assigneeId: context.workspaceMemberId,
+      });
+    }
+  });
+
+  it('keeps the assignee of an unowned chat a run claims', async () => {
+    const threadId = await insertUnownedThread(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    );
+
+    await context.threadService.claimThreadForRun({
+      workspaceId: context.workspaceId,
+      workspaceMemberId: context.workspaceMemberId,
+      threadId,
+      title: 'Run',
+    });
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
   });
 
   it('initializes the same creator inbox state through createChatThread', async () => {

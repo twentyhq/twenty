@@ -39,7 +39,7 @@ const { threadId } = await sendInboxMessage({
 
 Key points:
 
-- `workspaceMemberIds` lists the members who receive the conversation, at least one unless you [post to a channel](#posting-to-a-channel). The first member of a new conversation owns it, and the others follow it as participants. A later send under the same key that lists new members adds them; members it leaves out keep the conversation.
+- `workspaceMemberIds` lists the members who receive the conversation, at least one unless you [post to a channel](#posting-to-a-channel). The first member of a new conversation owns it and is assigned to it, and the others follow it as participants. A later send under the same key that lists new members adds them; members it leaves out keep the conversation.
 - `threadKey` picks the conversation for this app, shared by every member it is sent to. A new key starts a conversation titled `title`; a key you used before adds the message to that conversation.
 - `idempotencyKey` identifies the message within the conversation. Sending again with the same keys writes nothing new, so retries and concurrent runs never duplicate a message.
 - `text` is markdown, and can carry [mentions and record references](#mentions-and-record-references). A member it mentions is notified, even when they are not in `workspaceMemberIds`.

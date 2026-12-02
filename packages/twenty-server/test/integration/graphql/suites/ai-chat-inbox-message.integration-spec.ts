@@ -215,7 +215,7 @@ describe('Sending an inbox message as an application', () => {
 
   it('opens a conversation for the member that starts with the application message', async () => {
     const [thread] = await global.testDataSource.query(
-      `SELECT title, "workspaceMemberId", "pendingQuestionMessageId"
+      `SELECT title, "workspaceMemberId", "assigneeId", "pendingQuestionMessageId"
        FROM "${schema}"."inboxThread" WHERE id = $1`,
       [threadId],
     );
@@ -224,6 +224,7 @@ describe('Sending an inbox message as an application', () => {
     expect(thread).toMatchObject({
       title: input.title,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
     });
     expect(messages).toEqual([
       expect.objectContaining({
@@ -293,6 +294,40 @@ describe('Sending an inbox message as an application', () => {
         [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
       ),
     ).toEqual([{ isSubscribed: true }]);
+  });
+
+  it('gives a new conversation to the first member listed, as its owner and assignee', async () => {
+    const response = await sendInboxMessage(applicationToken, {
+      workspaceMemberIds: [
+        WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      ],
+      threadKey: `inbox-thread-${uuidv4()}`,
+      toolCall: null,
+    });
+
+    expect(response.body.errors).toBeUndefined();
+
+    const sharedThreadId = response.body.data.sendInboxMessage.threadId;
+
+    try {
+      expect(
+        await global.testDataSource.query(
+          `SELECT "workspaceMemberId", "assigneeId" FROM "${schema}"."inboxThread" WHERE id = $1`,
+          [sharedThreadId],
+        ),
+      ).toEqual([
+        {
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+          assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+      ]);
+    } finally {
+      await destroyAgentChatThread({
+        threadId: sharedThreadId,
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+    }
   });
 
   it('refuses a member who cannot have the conversation', async () => {

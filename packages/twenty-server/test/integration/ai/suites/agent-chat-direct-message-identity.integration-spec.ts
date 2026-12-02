@@ -22,6 +22,7 @@ type DirectMessageIdentity = {
   directMessageFirstWorkspaceMemberId: string | null;
   directMessageSecondWorkspaceMemberId: string | null;
   workspaceMemberId: string | null;
+  assigneeId: string | null;
   isAssistantParticipant: boolean;
   channelId: string | null;
   title: string | null;
@@ -70,6 +71,7 @@ describe('Canonical direct message identity', () => {
         '"directMessageFirstWorkspaceMemberId"',
         '"directMessageSecondWorkspaceMemberId"',
         '"workspaceMemberId"',
+        '"assigneeId"',
         '"isAssistantParticipant"',
         '"channelId"',
         'title',
@@ -178,6 +180,7 @@ describe('Canonical direct message identity', () => {
       directMessageFirstWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       directMessageSecondWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       workspaceMemberId: null,
+      assigneeId: null,
       isAssistantParticipant: false,
       channelId: null,
       title: null,

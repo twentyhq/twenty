@@ -474,6 +474,7 @@ export class AgentChatSharingService {
           id: threadId,
           title: args.title ?? null,
           workspaceMemberId: authContext.workspaceMemberId,
+          assigneeId: authContext.workspaceMemberId,
           ...(isDefined(args.channelId) ? { channelId: args.channelId } : {}),
         });
         await this.privateRecordSystemWriteService.setRecordsPrivacy({
@@ -578,6 +579,7 @@ export class AgentChatSharingService {
           `WITH claimed_thread AS (
              UPDATE ${table('agentChatThread')}
              SET "workspaceMemberId" = $2,
+                 "assigneeId" = COALESCE("assigneeId", $2),
                  "lastActivityAt" = COALESCE("lastActivityAt", clock_timestamp())
              WHERE id = $1
                AND "workspaceMemberId" IS NULL

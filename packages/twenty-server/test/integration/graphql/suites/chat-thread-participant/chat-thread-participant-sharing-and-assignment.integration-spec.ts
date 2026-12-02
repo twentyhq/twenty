@@ -334,6 +334,9 @@ describe('Chat thread participant sharing, subscription and assignment through t
 
   it('keeps an unsubscribed chat done through new activity', async () => {
     const threadId = await createTestThread();
+
+    await assign(threadId, null);
+
     const unsubscribed = await runInboxAction('UNSUBSCRIBE', threadId);
 
     expect(unsubscribed.body.errors).toBeUndefined();
@@ -372,6 +375,7 @@ describe('Chat thread participant sharing, subscription and assignment through t
   it('follows the chat again for a member who reopens, snoozes or writes in it', async () => {
     const threadId = await createTestThread();
 
+    await assign(threadId, null);
     await runInboxAction('UNSUBSCRIBE', threadId);
     await runInboxAction('MOVE_TO_INBOX', threadId);
 
@@ -502,6 +506,30 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ).toMatchObject({ isSubscribed: true });
   });
 
+  it('assigns a new chat to its creator, who cannot unsubscribe until unassigned', async () => {
+    const threadId = await createTestThread();
+
+    expect(await readAssigneeId(threadId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    );
+
+    const refusedResponse = await runInboxAction('UNSUBSCRIBE', threadId);
+
+    expect(refusedResponse.body.errors[0].extensions.code).toBe('CONFLICT');
+    expect(await findMyParticipant(threadId)).toMatchObject({
+      isSubscribed: true,
+    });
+
+    await assign(threadId, null);
+
+    const unsubscribedResponse = await runInboxAction('UNSUBSCRIBE', threadId);
+
+    expect(unsubscribedResponse.body.errors).toBeUndefined();
+    expect(await findMyParticipant(threadId)).toMatchObject({
+      isSubscribed: false,
+    });
+  });
+
   it('refuses to unsubscribe the assignee', async () => {
     const threadId = await createTestThread();
 
@@ -529,7 +557,9 @@ describe('Chat thread participant sharing, subscription and assignment through t
     );
 
     expect(response.body.errors[0].extensions.code).toBe('NOT_FOUND');
-    expect(await readAssigneeId(threadId)).toBeNull();
+    expect(await readAssigneeId(threadId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    );
   });
 
   it('refuses an assignee who cannot reply when the caller cannot share the chat', async () => {
@@ -549,6 +579,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
     );
 
     expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
-    expect(await readAssigneeId(threadId)).toBeNull();
+    expect(await readAssigneeId(threadId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    );
   });
 });

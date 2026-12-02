@@ -321,15 +321,24 @@ export class AgentChatThreadService {
     const participantObjectMetadata =
       await this.sharingService.getParticipantObjectMetadata(workspaceId);
 
-    const { generatedMaps: assignedThreads } =
+    const ownerCriteria = {
+      id: In(threadsBefore.map(({ id }) => id)),
+      ...unassignedThreadCriteria,
+    };
+    const { generatedMaps: threadsAssignedToCreator } =
       await this.threadRepository.update(
         workspaceId,
-        {
-          id: In(threadsBefore.map(({ id }) => id)),
-          ...unassignedThreadCriteria,
-        },
-        { workspaceMemberId },
+        { ...ownerCriteria, assigneeId: IsNull() },
+        { workspaceMemberId, assigneeId: workspaceMemberId },
       );
+    const { generatedMaps: threadsKeepingTheirAssignee } =
+      await this.threadRepository.update(workspaceId, ownerCriteria, {
+        workspaceMemberId,
+      });
+    const assignedThreads = [
+      ...threadsAssignedToCreator,
+      ...threadsKeepingTheirAssignee,
+    ];
 
     if (!isNonEmptyArray(assignedThreads)) {
       return;
