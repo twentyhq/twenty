@@ -1,42 +1,50 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getObjectFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { type FieldPermission } from '~/generated-metadata/graphql';
 
-const buildField = (id: string, overrides: Record<string, unknown> = {}) => ({
+const buildField = ({
+  id,
+  ...overrides
+}: Pick<FieldMetadataItem, 'id'> &
+  Partial<FieldMetadataItem>): FieldMetadataItem => ({
   id,
   name: id,
   label: id,
+  universalIdentifier: id,
   type: FieldMetadataType.TEXT,
+  createdAt: '',
+  updatedAt: '',
   isNullable: true,
   isUIEditable: true,
   isSystem: false,
   ...overrides,
 });
 
-const OBJECT_METADATA_ITEM = {
-  labelIdentifierFieldMetadataId: 'name',
-  fields: [
-    buildField('name'),
-    buildField('city'),
-    buildField('createdBy', { isUIEditable: false }),
-  ],
-} as unknown as Pick<
+const OBJECT_METADATA_ITEM: Pick<
   EnrichedObjectMetadataItem,
   'fields' | 'labelIdentifierFieldMetadataId'
->;
+> = {
+  labelIdentifierFieldMetadataId: 'name',
+  fields: [
+    buildField({ id: 'name' }),
+    buildField({ id: 'city' }),
+    buildField({ id: 'createdBy', isUIEditable: false }),
+  ],
+};
 
-const buildFieldPermission = (
-  fieldMetadataId: string,
-  overrides: Partial<FieldPermission>,
-) =>
-  ({
-    id: `permission-${fieldMetadataId}`,
-    fieldMetadataId,
-    objectMetadataId: 'object',
-    roleId: 'role',
-    ...overrides,
-  }) as FieldPermission;
+const buildFieldPermission = ({
+  fieldMetadataId,
+  ...overrides
+}: Pick<FieldPermission, 'fieldMetadataId'> &
+  Partial<FieldPermission>): FieldPermission => ({
+  id: `permission-${fieldMetadataId}`,
+  fieldMetadataId,
+  objectMetadataId: 'object',
+  roleId: 'role',
+  ...overrides,
+});
 
 describe('getObjectFieldsSelectState', () => {
   it('allows every field and locks the label identifier and read-only fields when seeing', () => {
@@ -59,7 +67,10 @@ describe('getObjectFieldsSelectState', () => {
       getObjectFieldsSelectState({
         objectMetadataItem: OBJECT_METADATA_ITEM,
         fieldPermissions: [
-          buildFieldPermission('city', { canReadFieldValue: false }),
+          buildFieldPermission({
+            fieldMetadataId: 'city',
+            canReadFieldValue: false,
+          }),
         ],
         mode: 'update',
       });
@@ -75,7 +86,10 @@ describe('getObjectFieldsSelectState', () => {
     const { allowedFieldIds } = getObjectFieldsSelectState({
       objectMetadataItem: OBJECT_METADATA_ITEM,
       fieldPermissions: [
-        buildFieldPermission('name', { canReadFieldValue: false }),
+        buildFieldPermission({
+          fieldMetadataId: 'name',
+          canReadFieldValue: false,
+        }),
       ],
       mode: 'read',
     });

@@ -1,6 +1,7 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
@@ -83,7 +84,7 @@ export const getRecordLevelPermissionFieldsSelectState = ({
       mode,
     });
 
-    if (roleWideLockedReason !== undefined) {
+    if (isDefined(roleWideLockedReason)) {
       lockedReasonByFieldId[field.id] = roleWideLockedReason;
       continue;
     }
@@ -98,7 +99,7 @@ export const getRecordLevelPermissionFieldsSelectState = ({
 
     const lockedReason = getLockedReason({ field, fieldPermission, mode });
 
-    if (lockedReason !== undefined) {
+    if (isDefined(lockedReason)) {
       lockedReasonByFieldId[field.id] = lockedReason;
     }
   }

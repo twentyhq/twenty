@@ -1,23 +1,24 @@
+import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
 import { getRoleWithUpsertedRecordLevelPermissionFieldPermission } from '@/settings/roles/role-permissions/field-permissions/utils/getRoleWithUpsertedRecordLevelPermissionFieldPermission';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { type FieldPermission } from '~/generated-metadata/graphql';
 
-const buildFieldPermission = (overrides: Partial<FieldPermission>) =>
-  ({
-    id: 'field-permission-1',
-    fieldMetadataId: 'field-1',
-    objectMetadataId: 'object-1',
-    roleId: 'role-1',
-    rowLevelPermissionPredicateGroupId: 'predicate-group-1',
-    canReadFieldValue: false,
-    ...overrides,
-  }) as FieldPermission;
+const buildFieldPermission = (
+  overrides: Partial<FieldPermission>,
+): FieldPermission => ({
+  id: 'field-permission-1',
+  fieldMetadataId: 'field-1',
+  objectMetadataId: 'object-1',
+  roleId: 'role-1',
+  rowLevelPermissionPredicateGroupId: 'predicate-group-1',
+  canReadFieldValue: false,
+  ...overrides,
+});
 
-const ROLE = {
+const ROLE: RoleWithPartialMembers = {
+  ...DEFAULT_SETTINGS_DRAFT_ROLE,
   id: 'role-1',
-  fieldPermissions: [],
-  rowLevelPermissionFieldPermissions: [],
-} as unknown as RoleWithPartialMembers;
+};
 
 describe('getRoleWithUpsertedRecordLevelPermissionFieldPermission', () => {
   it('adds the field permission to the record-level list only', () => {

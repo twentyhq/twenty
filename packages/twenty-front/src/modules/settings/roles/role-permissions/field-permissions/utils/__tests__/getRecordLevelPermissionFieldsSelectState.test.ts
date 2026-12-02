@@ -1,39 +1,47 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getRecordLevelPermissionFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { type FieldPermission } from '~/generated-metadata/graphql';
 
-const buildField = (id: string, overrides: Record<string, unknown> = {}) => ({
+const buildField = ({
+  id,
+  ...overrides
+}: Pick<FieldMetadataItem, 'id'> &
+  Partial<FieldMetadataItem>): FieldMetadataItem => ({
   id,
   name: id,
   label: id,
+  universalIdentifier: id,
   type: FieldMetadataType.TEXT,
+  createdAt: '',
+  updatedAt: '',
   isNullable: true,
   isUIEditable: true,
   isSystem: false,
   ...overrides,
 });
 
-const OBJECT_METADATA_ITEM = {
+const OBJECT_METADATA_ITEM: Pick<EnrichedObjectMetadataItem, 'fields'> = {
   fields: [
-    buildField('city'),
-    buildField('email'),
-    buildField('name', { isNullable: false }),
-    buildField('target', { type: FieldMetadataType.MORPH_RELATION }),
+    buildField({ id: 'city' }),
+    buildField({ id: 'email' }),
+    buildField({ id: 'name', isNullable: false }),
+    buildField({ id: 'target', type: FieldMetadataType.MORPH_RELATION }),
   ],
-} as unknown as Pick<EnrichedObjectMetadataItem, 'fields'>;
+};
 
-const buildFieldPermission = (
-  fieldMetadataId: string,
-  overrides: Partial<FieldPermission>,
-) =>
-  ({
-    id: `permission-${fieldMetadataId}`,
-    fieldMetadataId,
-    objectMetadataId: 'object',
-    roleId: 'role',
-    ...overrides,
-  }) as FieldPermission;
+const buildFieldPermission = ({
+  fieldMetadataId,
+  ...overrides
+}: Pick<FieldPermission, 'fieldMetadataId'> &
+  Partial<FieldPermission>): FieldPermission => ({
+  id: `permission-${fieldMetadataId}`,
+  fieldMetadataId,
+  objectMetadataId: 'object',
+  roleId: 'role',
+  ...overrides,
+});
 
 describe('getRecordLevelPermissionFieldsSelectState', () => {
   it('locks required fields and morph relations, which the server rejects on a record-level permission', () => {
@@ -42,7 +50,10 @@ describe('getRecordLevelPermissionFieldsSelectState', () => {
         objectMetadataItem: OBJECT_METADATA_ITEM,
         roleFieldPermissions: [],
         recordLevelPermissionFieldPermissions: [
-          buildFieldPermission('city', { canReadFieldValue: false }),
+          buildFieldPermission({
+            fieldMetadataId: 'city',
+            canReadFieldValue: false,
+          }),
         ],
         mode: 'read',
       });
@@ -59,7 +70,10 @@ describe('getRecordLevelPermissionFieldsSelectState', () => {
       getRecordLevelPermissionFieldsSelectState({
         objectMetadataItem: OBJECT_METADATA_ITEM,
         roleFieldPermissions: [
-          buildFieldPermission('email', { canReadFieldValue: false }),
+          buildFieldPermission({
+            fieldMetadataId: 'email',
+            canReadFieldValue: false,
+          }),
         ],
         recordLevelPermissionFieldPermissions: [],
         mode: 'read',
