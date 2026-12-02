@@ -533,18 +533,6 @@ export class WorkspaceService {
         workspaceId: workspace.id,
         userFriendlyMessage: msg`Workspace appearance is not enabled for this workspace.`,
       });
-
-      const isAppearanceColumnHidden = !isDefined(workspace.accentColor);
-
-      if (isAppearanceColumnHidden) {
-        throw new PermissionsException(
-          PermissionsExceptionMessage.PERMISSION_DENIED,
-          PermissionsExceptionCode.PERMISSION_DENIED,
-          {
-            userFriendlyMessage: msg`Workspace appearance is not available until the upgrade has completed.`,
-          },
-        );
-      }
     }
 
     if (
