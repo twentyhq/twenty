@@ -254,7 +254,7 @@ export const AiChatQuestionCard = ({
           />
         )
       }
-      contentVariant="boxedFlush"
+      contentVariant="list"
       actions={
         <>
           {isDefined(onSkip) && (
