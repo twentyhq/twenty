@@ -363,6 +363,10 @@ import { DropAgentChatChannelViewsFastInstanceCommand } from 'src/database/comma
 import { AddApplicationAllowedOutboundHostsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796050306510-add-application-allowed-outbound-hosts';
 import { AddSplitViewObjectOpenRecordInFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796051028339-add-split-view-object-open-record-in';
 import { SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796055516864-set-logic-function-runtime-default-to-nodejs26';
+import { AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796070784495-add-app-event-trigger-settings-to-logic-function';
+import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796128625635-add-command-menu-item-availability-native-page-key';
+import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
+import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
 import { AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796077628222-add-conditional-availability-to-page-layout-tab';
 
 export const INSTANCE_COMMANDS = [
@@ -729,5 +733,9 @@ export const INSTANCE_COMMANDS = [
   AddApplicationAllowedOutboundHostsFastInstanceCommand,
   AddSplitViewObjectOpenRecordInFastInstanceCommand,
   SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand,
+  AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand,
+  AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand,
+  BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand,
+  ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
   AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand,
 ];

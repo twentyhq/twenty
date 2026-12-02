@@ -1008,6 +1008,59 @@ export const ToolsOnlyTurn: Story = {
   },
 };
 
+const mockApplicationPromptMessage: ExtendedUIMessage = {
+  id: 'msg-application-prompt',
+  role: 'user',
+  parts: [
+    {
+      type: 'text',
+      text: 'You were started by the "company.updated" event on 1 company record(s).',
+      providerMetadata: {
+        twenty: {
+          agentTrigger: {
+            agentId: 'agent-id',
+            instructions: 'Keep the company name in sync with its domain.',
+            type: 'DATABASE_EVENT',
+            eventName: 'company.updated',
+            objectNameSingular: 'company',
+            records: [
+              {
+                objectNameSingular: 'company',
+                recordId: '20202020-3ec3-4fe3-8997-b76aa0bfa408',
+                displayName: 'Acme',
+              },
+            ],
+          },
+        },
+      },
+    },
+  ],
+  metadata: { createdAt: MOCKED_DATE, senderApplicationId: 'application' },
+};
+
+export const ApplicationPrompt: Story = {
+  decorators: [MemoryRouterDecorator],
+  parameters: {
+    isInboxEnabled: true,
+    messages: [mockApplicationPromptMessage, mockNamedAssistantMessage],
+  },
+  render: () => (
+    <StyledConversationContainer>
+      <AiChatMessage messageId={mockApplicationPromptMessage.id} />
+      <AiChatMessage messageId={mockNamedAssistantMessage.id} />
+    </StyledConversationContainer>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText('Acme')).toBeVisible();
+    await expect(canvas.getByText(/was updated/)).toBeVisible();
+    await expect(
+      canvas.queryByText(/You were started by/),
+    ).not.toBeInTheDocument();
+  },
+};
+
 export const MultiplayerConversation: Story = {
   parameters: {
     isInboxEnabled: true,

@@ -25,6 +25,7 @@ import {
   type LogicFunctionExecuteResult,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
+  type LogicFunctionEnsureExecutorUpToDateParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -46,13 +47,16 @@ import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-functi
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
 import { ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/allowed-outbound-hosts-env-variable-name.constant';
+import { ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/engine-injected-secret-env-variable-names.constant';
 import { buildAllowedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-allowed-outbound-hosts.util';
 import { buildLogicFunctionErrorLogLine } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-error-log-line.util';
 import { buildLogicFunctionExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-execution-usage.util';
 import { buildLogicFunctionRunMetricEvent } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-run-metric-event.util';
 import { buildWorkflowCodeStepFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-workflow-code-step-flat-logic-function.util';
 import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/is-logic-function-retry-scheduled.util';
-import { LogicFunctionPrebuiltInstallService } from 'src/engine/core-modules/logic-function/logic-function-prebuilt-install/logic-function-prebuilt-install.service';
+import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
+import { redactError } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-error.util';
+import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
 import { SERVER_ROUTE_PATH } from 'src/engine/core-modules/server-route-trigger/constants/server-route-path.constant';
 import {
   ThrottlerExceptionCode,
@@ -68,7 +72,6 @@ import { resolveWorkspaceMemberIdForUser } from 'src/engine/core-modules/user/ut
 import { isWorkspaceSuspended } from 'src/engine/core-modules/workspace/utils/is-workspace-suspended.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -115,9 +118,9 @@ type ExecutionArgs = {
   payload: object;
   userId?: string;
   userWorkspaceId?: string;
-  executionMode?: LogicFunctionExecutionMode;
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
+  withheldServerVariableNames?: string[];
 };
 
 type ExecutionAdmissionOptions = {
@@ -132,7 +135,6 @@ export class LogicFunctionExecutorService {
 
   constructor(
     private readonly logicFunctionDriverFactory: LogicFunctionDriverFactory,
-    private readonly logicFunctionPrebuiltInstallService: LogicFunctionPrebuiltInstallService,
     private readonly logicFunctionExecutionThrottleService: LogicFunctionExecutionThrottleService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -189,10 +191,10 @@ export class LogicFunctionExecutorService {
     payload: object;
     userId?: string;
     userWorkspaceId?: string;
-    executionMode?: LogicFunctionExecutionMode;
     workspaceDeletionRequestTimestamp?: string;
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
+    withheldServerVariableNames?: string[];
   } & ExecutionAdmissionOptions): Promise<LogicFunctionExecuteResult> {
     const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
       await this.getFlatEntitiesOrThrow({
@@ -215,7 +217,7 @@ export class LogicFunctionExecutorService {
     });
   }
 
-  // Best-effort: a failed warm-up only costs the first real execution a cold start.
+  // Executor update failures reach the warm-up job so it retries them, throttled installs included.
   async warmUp({
     workspaceId,
     logicFunctionId,
@@ -223,6 +225,46 @@ export class LogicFunctionExecutorService {
     workspaceId: string;
     logicFunctionId: string;
   }): Promise<void> {
+    const warmUpParams = await this.getWarmUpParams({
+      workspaceId,
+      logicFunctionId,
+    });
+
+    if (!isDefined(warmUpParams)) {
+      return;
+    }
+
+    const { flatLogicFunction, flatApplication, env, secretValues } =
+      warmUpParams;
+    const driver = this.logicFunctionDriverFactory.getCurrentDriver();
+
+    await driver.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+
+    // Checked right before the invoke: ensuring the executor can take minutes.
+    if (
+      await this.applicationStopService.isApplicationStopped(
+        flatApplication.universalIdentifier,
+      )
+    ) {
+      return;
+    }
+
+    await driver.warmUp({ flatLogicFunction, env, secretValues });
+  }
+
+  private async getWarmUpParams({
+    workspaceId,
+    logicFunctionId,
+  }: {
+    workspaceId: string;
+    logicFunctionId: string;
+  }): Promise<
+    | (LogicFunctionEnsureExecutorUpToDateParams & {
+        env: Record<string, string>;
+        secretValues: string[];
+      })
+    | null
+  > {
     try {
       const {
         flatApplication,
@@ -230,23 +272,27 @@ export class LogicFunctionExecutorService {
         flatApplicationVariableMaps,
       } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
 
-      await this.assertApplicationNotStopped(flatApplication);
-
       // The bundle's module scope may read process.env, and real executions reuse the warmed module.
-      const envVariables = await this.getExecutionEnvVariables({
-        workspaceId,
-        flatApplication,
-        flatApplicationVariableMaps,
-      });
+      const { envVariables, secretValues } =
+        await this.getExecutionEnvVariables({
+          workspaceId,
+          flatApplication,
+          flatApplicationVariableMaps,
+        });
 
-      await this.logicFunctionDriverFactory
-        .getCurrentDriver()
-        .warmUp({ flatLogicFunction, env: envVariables });
+      return {
+        flatLogicFunction,
+        flatApplication,
+        env: envVariables,
+        secretValues,
+      };
     } catch (error) {
       this.logger.warn(
-        `Failed to warm up logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
+        `Skipping warm-up of logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
           `${error instanceof Error ? error.message : String(error)}`,
       );
+
+      return null;
     }
   }
 
@@ -350,18 +396,42 @@ export class LogicFunctionExecutorService {
     payload,
     userId,
     userWorkspaceId,
-    executionMode,
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
+    withheldServerVariableNames,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
-    const envVariables = await this.getExecutionEnvVariables({
+    const { envVariables, secretValues } = await this.getExecutionEnvVariables({
       workspaceId,
       flatApplication,
       flatApplicationVariableMaps,
       userId,
       userWorkspaceId,
       workspaceDeletionRequestTimestamp,
+      withheldServerVariableNames,
     });
+
+    // A warm container can still hold another member's value from an earlier invocation.
+    const getRedactionSecretValues = async (): Promise<string[] | null> => {
+      try {
+        return [
+          ...secretValues,
+          ...(await this.userApplicationVariableValueService.findSecretValuesOfAllMembers(
+            {
+              workspaceId,
+              applicationId: flatApplication.id,
+              flatApplicationVariableMaps,
+            },
+          )),
+        ];
+      } catch (error) {
+        // Withholds the run's output rather than show it partly redacted.
+        this.logger.warn(
+          `Could not read member secret values to redact function ${flatLogicFunction.id} in workspace ${workspaceId}: ${error instanceof Error ? error.name : 'unknown error'}`,
+        );
+
+        return null;
+      }
+    };
 
     const context = await this.buildExecutionContext({
       workspaceId,
@@ -371,18 +441,6 @@ export class LogicFunctionExecutorService {
     });
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
-
-    const effectiveExecutionMode =
-      executionMode ?? flatLogicFunction.executionMode;
-
-    if (effectiveExecutionMode === LogicFunctionExecutionMode.PREBUILT) {
-      await this.logicFunctionPrebuiltInstallService.ensurePrebuiltBundleInstalled(
-        {
-          flatLogicFunction,
-          flatApplication,
-        },
-      );
-    }
 
     let resultLogicFunction: LogicFunctionExecuteResult;
 
@@ -394,19 +452,33 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        forceExecutionMode: effectiveExecutionMode,
       });
     } catch (error) {
+      const redactionSecretValues = await getRedactionSecretValues();
+      const redactedError = redactError({
+        error,
+        secretValues: redactionSecretValues,
+      });
+
       this.logger.error(
         `Logic function execution failed: ` +
           `functionId=${flatLogicFunction.id}, ` +
           `workspaceId=${workspaceId}, ` +
           `driver=${driver.constructor.name}, ` +
-          `mode=${effectiveExecutionMode}: ` +
-          `${error instanceof Error ? error.message : String(error)}`,
-        error instanceof Error ? error.stack : undefined,
+          `mode=${flatLogicFunction.executionMode}: ${redactedError.message}`,
+        redactedError.stack,
       );
-      throw error;
+      throw redactedError;
+    }
+
+    if (
+      isNonEmptyString(resultLogicFunction.logs) ||
+      isDefined(resultLogicFunction.error)
+    ) {
+      resultLogicFunction = redactLogicFunctionExecuteResult({
+        result: resultLogicFunction,
+        secretValues: await getRedactionSecretValues(),
+      });
     }
 
     await this.handleExecutionResult({
@@ -591,6 +663,7 @@ export class LogicFunctionExecutorService {
     userId,
     userWorkspaceId,
     workspaceDeletionRequestTimestamp,
+    withheldServerVariableNames,
   }: {
     workspaceId: string;
     flatApplication: FlatApplication;
@@ -598,6 +671,7 @@ export class LogicFunctionExecutorService {
     userId?: string;
     userWorkspaceId?: string;
     workspaceDeletionRequestTimestamp?: string;
+    withheldServerVariableNames?: string[];
   }) {
     // Two tokens so a handler can choose per call which access it acts with.
     const hasTriggeringPerson = isDefined(userId) && isDefined(userWorkspaceId);
@@ -645,10 +719,16 @@ export class LogicFunctionExecutorService {
       ],
     });
 
-    const serverVariables =
-      await this.applicationRegistrationVariableService.getServerEnvVariables({
-        applicationRegistrationId: flatApplication.applicationRegistrationId,
-      });
+    const { flatConnectionProviderMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatConnectionProviderMaps',
+      ]);
+    const { envVariables: serverVariables, secretKeys: secretServerKeys } =
+      await this.applicationRegistrationVariableService.getServerEnvVariablesWithSecretKeys(
+        {
+          applicationRegistrationId: flatApplication.applicationRegistrationId,
+        },
+      );
     const workspaceVariables =
       await this.applicationVariableService.getServerEnvVariables({
         workspaceId,
@@ -665,11 +745,19 @@ export class LogicFunctionExecutorService {
             ? userWorkspaceId
             : undefined,
       });
+    const variables = removeOAuthClientSecretVariables({
+      variables: {
+        ...serverVariables,
+        ...workspaceVariables,
+        ...userVariables,
+      },
+      flatConnectionProviderMaps,
+      applicationId: flatApplication.id,
+      additionalClientSecretVariableNames: withheldServerVariableNames,
+    });
 
-    return {
-      ...serverVariables,
-      ...workspaceVariables,
-      ...userVariables,
+    const envVariables: Record<string, string> = {
+      ...variables,
       [DEFAULT_API_URL_NAME]: serverUrl,
       ...(isNonEmptyString(internalServerUrl)
         ? { [DEFAULT_INTERNAL_API_URL_NAME]: internalServerUrl }
@@ -693,6 +781,29 @@ export class LogicFunctionExecutorService {
               JSON.stringify(allowedOutboundHosts),
           }
         : {}),
+    };
+
+    const secretApplicationVariableKeys = (
+      await this.applicationVariableService.findFlatApplicationVariables({
+        workspaceId,
+        applicationId: flatApplication.id,
+        flatApplicationVariableMaps,
+      })
+    )
+      .filter(({ isSecret }) => isSecret)
+      .map(({ key }) => key);
+
+    const secretKeys = new Set([
+      ...secretServerKeys,
+      ...secretApplicationVariableKeys,
+      ...ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES,
+    ]);
+
+    return {
+      envVariables,
+      secretValues: Object.entries(envVariables)
+        .filter(([key]) => secretKeys.has(key))
+        .map(([, value]) => value),
     };
   }
 

@@ -2,7 +2,7 @@
 
 **Every Fathom recording, transcript, and summary, right inside your CRM.**
 
-## ✨ What you get
+## What you get
 
 - **Fathom transcripts, summaries, and action items saved when available**
 - **Recording video, or audio for audio-only calls, on the same record**
@@ -11,12 +11,12 @@
 - **Your last 31 days imported the moment you connect**
 - **Built for AI & automation**
 
-## 💳 Billing
+## Billing
 
 **Free to run**: no per-seat, per-recording or per-import charge. AI actions use
 AI credits based on the model's token usage.
 
-## 📌 Heads up
+## Heads up
 
 - **Everything you import is shared with your workspace.** Transcripts,
   summaries, and media land on Call Recording records that every member with
