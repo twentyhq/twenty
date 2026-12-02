@@ -282,7 +282,6 @@ export class LambdaExecutorManagerService {
     );
   }
 
-  // A bundle installed with an older executor counts as missing, so its reinstall brings the current one.
   private async isPrebuiltBundleInstalled(
     flatLogicFunction: ExecutableFlatLogicFunction,
   ): Promise<boolean> {
