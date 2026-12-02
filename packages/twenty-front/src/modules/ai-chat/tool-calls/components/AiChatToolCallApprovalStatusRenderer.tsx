@@ -7,16 +7,22 @@ import {
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { IconAlertTriangle, IconMail, IconTool } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatToolCallApprovalDecidedDetails } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails';
 import { StyledAiChatAskStatusDetail } from '@/ai-chat/tool-calls/components/StyledAiChatAskStatusDetail';
 import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/useIsAiChatToolCallAskedInComposer';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
+import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
+import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
 import { getToolIcon } from '@/ai/utils/getToolIcon';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const IS_FAILURE_BY_DECIDED_APPROVAL_STATUS = {
   approved: false,
@@ -43,6 +49,12 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
     toolPart.toolCallId,
   );
+  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const currentWorkspaceMembers = useAtomStateValue(
+    currentWorkspaceMembersState,
+  );
+  const { indexByName } = useToolDisplayContext();
+  const { getIcons } = useIcons();
 
   if (isAskedInComposer) {
     return null;
@@ -86,20 +98,43 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     );
   }
 
-  const { status, proposal } = result;
+  const { status, proposal, decidedByWorkspaceMemberId } = result;
+  const isDecidedByTeammate =
+    isDefined(decidedByWorkspaceMemberId) &&
+    decidedByWorkspaceMemberId !== currentWorkspaceMember?.id;
+  const teammateDeciderName = isDecidedByTeammate
+    ? getAiChatSenderLabel({
+        sender: currentWorkspaceMembers.find(
+          (member) => member.id === decidedByWorkspaceMemberId,
+        ),
+        isCurrentWorkspaceMember: false,
+      })
+    : undefined;
 
   if (isDecidedApprovalStatus(status)) {
     const hasFailed = IS_FAILURE_BY_DECIDED_APPROVAL_STATUS[status];
     const decidedDetailByStatus: Record<
       DecidedApprovalStatus,
       string | undefined
-    > = {
-      approved: undefined,
-      rejected: t`Rejected`,
-      failed: t`Failed`,
-      conflict: t`Not run: the record changed`,
-    };
-    const ToolIcon = getToolIcon(proposal.toolName);
+    > = isDecidedByTeammate
+      ? {
+          approved: t`Approved by ${teammateDeciderName}`,
+          rejected: t`Rejected by ${teammateDeciderName}`,
+          failed: t`Failed, approved by ${teammateDeciderName}`,
+          conflict: t`Not run: the record changed after ${teammateDeciderName} approved`,
+        }
+      : {
+          approved: undefined,
+          rejected: t`Rejected`,
+          failed: t`Failed`,
+          conflict: t`Not run: the record changed`,
+        };
+    const ToolIcon = getToolIcon({
+      input: proposal.arguments,
+      toolName: proposal.toolName,
+      indexByName,
+      icons: getIcons(),
+    });
 
     return (
       <ThinkingStepRowLayout
@@ -132,6 +167,9 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     string
   > = {
     pending: t`Waiting for your approval`,
+    queued: isDecidedByTeammate
+      ? t`Approved by ${teammateDeciderName}, runs once every request is answered`
+      : t`Approved, runs once every request is answered`,
     running: t`Running...`,
     skipped: t`Cancelled`,
   };

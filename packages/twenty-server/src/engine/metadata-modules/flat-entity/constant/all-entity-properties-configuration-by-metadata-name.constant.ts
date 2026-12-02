@@ -814,6 +814,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: true,
       universalProperty: undefined,
     },
+    appEventTriggerSettings: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
     createdAt: {
       toCompare: false,
       toStringify: false,
@@ -826,11 +831,6 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
     },
     builtHandlerPath: {
       toCompare: true,
-      toStringify: false,
-      universalProperty: undefined,
-    },
-    runtime: {
-      toCompare: false,
       toStringify: false,
       universalProperty: undefined,
     },

@@ -2,7 +2,7 @@ import {
   FieldMetadataType,
   type FormulaFieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 
 import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-reference-resolver-from-descriptors.util';
@@ -14,13 +14,13 @@ const toDescriptor = ({
 }: {
   name: string;
   type: FieldMetadataType;
-}): ValidationRuleFieldDescriptor => ({
+}): ExpressionFieldDescriptor => ({
   name,
   type,
   universalIdentifier: `${name}-uid`,
 });
 
-const FIELDS: ValidationRuleFieldDescriptor[] = [
+const FIELDS: ExpressionFieldDescriptor[] = [
   toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
   toDescriptor({ name: 'price', type: FieldMetadataType.NUMBER }),
   toDescriptor({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),

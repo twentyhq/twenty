@@ -1521,6 +1521,12 @@ export type ChannelSyncSuccess = {
   success: Scalars['Boolean']['output'];
 };
 
+export type ChannelVisibilityBypassingRoles = {
+  __typename?: 'ChannelVisibilityBypassingRoles';
+  isAdminRoleIncluded: Scalars['Boolean']['output'];
+  otherRoleCount: Scalars['Int']['output'];
+};
+
 /** Format used to display the chart value */
 export enum ChartNumberFormat {
   FULL = 'FULL',
@@ -2698,6 +2704,18 @@ export enum EventLogTable {
   WORKSPACE_EVENT = 'WORKSPACE_EVENT'
 }
 
+export type EventMetadata = {
+  __typename?: 'EventMetadata';
+  applicationId: Scalars['UUID']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  icon?: Maybe<Scalars['String']['output']>;
+  id: Scalars['UUID']['output'];
+  label: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  schema: Scalars['JSON']['output'];
+  universalIdentifier: Scalars['UUID']['output'];
+};
+
 export type EventSubscription = {
   __typename?: 'EventSubscription';
   eventStreamId: Scalars['String']['output'];
@@ -2711,6 +2729,11 @@ export type ExecuteOneLogicFunctionInput = {
   id: Scalars['UUID']['input'];
   /** Payload in JSON format */
   payload: Scalars['JSON']['input'];
+};
+
+export type ExportQueryResultsInput = {
+  query: Scalars['String']['input'];
+  variables?: InputMaybe<Scalars['JSON']['input']>;
 };
 
 export type FeatureFlag = {
@@ -2738,7 +2761,8 @@ export enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED',
+  IS_WORKSPACE_APPEARANCE_ENABLED = 'IS_WORKSPACE_APPEARANCE_ENABLED'
 }
 
 export type Field = {
@@ -6305,11 +6329,13 @@ export type PublicImapSmtpCaldavConnectionParameters = {
 
 export type PublicWorkspaceData = {
   __typename?: 'PublicWorkspaceData';
+  accentColor?: Maybe<Scalars['String']['output']>;
   authBypassProviders?: Maybe<AuthBypassProviders>;
   authProviders: AuthProviders;
   displayName?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   logo?: Maybe<Scalars['String']['output']>;
+  uiScale?: Maybe<Scalars['String']['output']>;
   workspaceUrls: WorkspaceUrls;
 };
 
@@ -6382,6 +6408,7 @@ export type Query = {
   findManyAgents: Array<Agent>;
   findManyApplicationRegistrations: Array<ApplicationRegistration>;
   findManyApplications: Array<Application>;
+  findManyEventMetadata: Array<EventMetadata>;
   findManyLogicFunctions: Array<LogicFunction>;
   findManyMarketplaceApps: Array<MarketplaceApp>;
   findManyPublicDomains: Array<PublicDomain>;
@@ -6472,6 +6499,7 @@ export type Query = {
   recordPermissions: Array<RecordPermissionsResult>;
   recordSharing: RecordSharingDto;
   relatedRecordPaths: Array<RelatedRecordPath>;
+  rolesBypassingChannelVisibility: RolesBypassingChannelVisibility;
   skill?: Maybe<Skill>;
   skills: Array<Skill>;
   timelineActivityTypes: Array<TimelineActivityType>;
@@ -7258,6 +7286,12 @@ export type RolePermissionFlag = {
   roleId: Scalars['UUID']['output'];
 };
 
+export type RolesBypassingChannelVisibility = {
+  __typename?: 'RolesBypassingChannelVisibility';
+  calendarEvents: ChannelVisibilityBypassingRoles;
+  messages: ChannelVisibilityBypassingRoles;
+};
+
 export type RotateClientSecret = {
   __typename?: 'RotateClientSecret';
   clientSecret: Scalars['String']['output'];
@@ -7707,6 +7741,8 @@ export type SubdomainAvailabilityDto = {
 export type Subscription = {
   __typename?: 'Subscription';
   eventLogsLive?: Maybe<Array<EventLogRecord>>;
+  exportQueryResults: RecordExport;
+  /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
   exportRecords: RecordExport;
   logicFunctionLogs: LogicFunctionLogs;
   onAgentChatEvent: AgentChatEvent;
@@ -7717,6 +7753,11 @@ export type Subscription = {
 export type SubscriptionEventLogsLiveArgs = {
   fieldFilters?: InputMaybe<Array<EventLogFieldFilterInput>>;
   table: EventLogTable;
+};
+
+
+export type SubscriptionExportQueryResultsArgs = {
+  input: ExportQueryResultsInput;
 };
 
 
@@ -7829,10 +7870,13 @@ export type ToolIndexEntry = {
   description: Scalars['String']['output'];
   frontComponentId?: Maybe<Scalars['String']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
+  /** @deprecated Use getToolInputSchema instead. */
   inputSchema?: Maybe<Scalars['JSON']['output']>;
   label: Scalars['String']['output'];
   name: Scalars['String']['output'];
   objectName?: Maybe<Scalars['String']['output']>;
+  operation?: Maybe<Scalars['String']['output']>;
+  /** @deprecated No longer set: a tool call renders with its frontComponentId, if any. */
   widgetName?: Maybe<Scalars['String']['output']>;
 };
 
@@ -8509,6 +8553,7 @@ export type UpdateWorkspaceIframeMediaPermissionsInput = {
 };
 
 export type UpdateWorkspaceInput = {
+  accentColor?: InputMaybe<Scalars['String']['input']>;
   aiAdditionalInstructions?: InputMaybe<Scalars['String']['input']>;
   aiAgentModelTier?: InputMaybe<AiModelTier>;
   aiChatAssistantProfile?: InputMaybe<AiChatAssistantProfileInput>;
@@ -8541,6 +8586,7 @@ export type UpdateWorkspaceInput = {
   logo?: InputMaybe<Scalars['String']['input']>;
   subdomain?: InputMaybe<Scalars['String']['input']>;
   trashRetentionDays?: InputMaybe<Scalars['Float']['input']>;
+  uiScale?: InputMaybe<Scalars['String']['input']>;
   workspaceDiscoverability?: InputMaybe<WorkspaceDiscoverability>;
 };
 
@@ -9376,6 +9422,7 @@ export type WorkflowVersionConfiguration = {
 
 export type Workspace = {
   __typename?: 'Workspace';
+  accentColor: Scalars['String']['output'];
   activationStatus: WorkspaceActivationStatus;
   aiAdditionalInstructions?: Maybe<Scalars['String']['output']>;
   aiAgentModelTier: AiModelTier;
@@ -9429,6 +9476,7 @@ export type Workspace = {
   metadataVersion: Scalars['Float']['output'];
   subdomain: Scalars['String']['output'];
   trashRetentionDays: Scalars['Float']['output'];
+  uiScale: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   viewFields?: Maybe<Array<ViewField>>;
   viewFilterGroups?: Maybe<Array<ViewFilterGroup>>;

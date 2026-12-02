@@ -1,3 +1,4 @@
+import { validateFieldMetadataComputedOnReadNotIndexedCrossEntity } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util';
 import { validateFieldMetadataDefaultValueOptionCrossEntity } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-default-value-option-cross-entity.util';
 import { validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util';
 import { validateNavigationMenuItemPageLayoutReferenceCrossEntity } from 'src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-page-layout-reference-cross-entity.util';
@@ -11,17 +12,15 @@ import {
 import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
-import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
-import { type UniversalFlatViewField } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-field.type';
 import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 import { validateUniversalIdentifierCrossEntityUniquenessThroughReportMutation } from 'src/engine/workspace-manager/workspace-migration/utils/validate-universal-identifier-cross-entity-uniqueness-through-report-mutation.util';
 
 export const crossEntityTransversalValidation = ({
   optimisticUniversalFlatMaps,
   orchestratorActionsReport,
-  preDeletionFlatViewFieldMaps,
   fromFlatFieldMetadataMaps,
   fromFlatFieldMetadataOptionMaps,
+  workspaceFlatIndexMaps,
   buildOptions,
 }: {
   optimisticUniversalFlatMaps: AllUniversalFlatEntityMaps;
@@ -31,13 +30,13 @@ export const crossEntityTransversalValidation = ({
     | 'workspaceCustomApplicationUniversalIdentifier'
   >;
   orchestratorActionsReport: OrchestratorActionsReport;
-  preDeletionFlatViewFieldMaps: UniversalFlatEntityMaps<UniversalFlatViewField>;
   fromFlatFieldMetadataMaps:
     | MetadataUniversalFlatEntityMaps<'fieldMetadata'>
     | undefined;
   fromFlatFieldMetadataOptionMaps:
     | MetadataUniversalFlatEntityMaps<'fieldMetadataOption'>
     | undefined;
+  workspaceFlatIndexMaps?: MetadataUniversalFlatEntityMaps<'index'>;
 }): OrchestratorFailureReport => {
   const crossEntityFailureReport = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
 
@@ -49,7 +48,6 @@ export const crossEntityTransversalValidation = ({
   const { viewField } = validateViewFieldLabelIdentifierCrossEntity({
     optimisticUniversalFlatMaps,
     deletedViewFieldActions: orchestratorActionsReport.viewField.delete,
-    preDeletionFlatViewFieldMaps,
   });
 
   const { permissionFlag } = validatePermissionFlagNotInUseCrossEntity({
@@ -75,6 +73,14 @@ export const crossEntityTransversalValidation = ({
         buildOptions.workspaceCustomApplicationUniversalIdentifier,
     });
 
+  const { fieldMetadata: fieldMetadataComputedOnReadIndex } =
+    validateFieldMetadataComputedOnReadNotIndexedCrossEntity({
+      fromFlatFieldMetadataMaps,
+      workspaceFlatIndexMaps,
+      optimisticUniversalFlatMaps,
+      orchestratorActionsReport,
+    });
+
   const { navigationMenuItem } =
     validateNavigationMenuItemPageLayoutReferenceCrossEntity({
       optimisticUniversalFlatMaps,
@@ -88,6 +94,7 @@ export const crossEntityTransversalValidation = ({
   crossEntityFailureReport.fieldMetadata.push(
     ...fieldMetadata,
     ...fieldMetadataDefaultValue,
+    ...fieldMetadataComputedOnReadIndex,
   );
 
   validateUniversalIdentifierCrossEntityUniquenessThroughReportMutation({

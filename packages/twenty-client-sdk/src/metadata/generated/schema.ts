@@ -1223,6 +1223,12 @@ export interface ChannelSyncSuccess {
     __typename: 'ChannelSyncSuccess'
 }
 
+export interface ChannelVisibilityBypassingRoles {
+    isAdminRoleIncluded: Scalars['Boolean']
+    otherRoleCount: Scalars['Int']
+    __typename: 'ChannelVisibilityBypassingRoles'
+}
+
 
 /** Format used to display the chart value */
 export type ChartNumberFormat = 'FULL' | 'SHORT'
@@ -1682,6 +1688,18 @@ export interface EventLogRecord {
 
 export type EventLogTable = 'APPLICATION_LOG' | 'OBJECT_EVENT' | 'PAGEVIEW' | 'USAGE_EVENT' | 'WORKSPACE_EVENT'
 
+export interface EventMetadata {
+    applicationId: Scalars['UUID']
+    description?: Scalars['String']
+    icon?: Scalars['String']
+    id: Scalars['UUID']
+    label: Scalars['String']
+    name: Scalars['String']
+    schema: Scalars['JSON']
+    universalIdentifier: Scalars['UUID']
+    __typename: 'EventMetadata'
+}
+
 export interface EventSubscription {
     eventStreamId: Scalars['String']
     metadataEvents: MetadataEvent[]
@@ -1696,7 +1714,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_WORKSPACE_APPEARANCE_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -3266,11 +3284,13 @@ export interface PublicImapSmtpCaldavConnectionParameters {
 }
 
 export interface PublicWorkspaceData {
+    accentColor?: Scalars['String']
     authBypassProviders?: AuthBypassProviders
     authProviders: AuthProviders
     displayName?: Scalars['String']
     id: Scalars['UUID']
     logo?: Scalars['String']
+    uiScale?: Scalars['String']
     workspaceUrls: WorkspaceUrls
     __typename: 'PublicWorkspaceData'
 }
@@ -3343,6 +3363,7 @@ export interface Query {
     findManyAgents: Agent[]
     findManyApplicationRegistrations: ApplicationRegistration[]
     findManyApplications: Application[]
+    findManyEventMetadata: EventMetadata[]
     findManyLogicFunctions: LogicFunction[]
     findManyMarketplaceApps: MarketplaceApp[]
     findManyPublicDomains: PublicDomain[]
@@ -3433,6 +3454,7 @@ export interface Query {
     recordPermissions: RecordPermissionsResult[]
     recordSharing: RecordSharingDTO
     relatedRecordPaths: RelatedRecordPath[]
+    rolesBypassingChannelVisibility: RolesBypassingChannelVisibility
     skill?: Skill
     skills: Skill[]
     timelineActivityTypes: TimelineActivityType[]
@@ -3607,6 +3629,12 @@ export interface RolePermissionFlag {
     id: Scalars['UUID']
     roleId: Scalars['UUID']
     __typename: 'RolePermissionFlag'
+}
+
+export interface RolesBypassingChannelVisibility {
+    calendarEvents: ChannelVisibilityBypassingRoles
+    messages: ChannelVisibilityBypassingRoles
+    __typename: 'RolesBypassingChannelVisibility'
 }
 
 export interface RotateClientSecret {
@@ -3857,6 +3885,8 @@ export interface SubdomainAvailabilityDTO {
 
 export interface Subscription {
     eventLogsLive?: EventLogRecord[]
+    exportQueryResults: RecordExport
+    /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
     exportRecords: RecordExport
     logicFunctionLogs: LogicFunctionLogs
     onAgentChatEvent: AgentChatEvent
@@ -3927,10 +3957,13 @@ export interface ToolIndexEntry {
     description: Scalars['String']
     frontComponentId?: Scalars['String']
     icon?: Scalars['String']
+    /** @deprecated Use getToolInputSchema instead. */
     inputSchema?: Scalars['JSON']
     label: Scalars['String']
     name: Scalars['String']
     objectName?: Scalars['String']
+    operation?: Scalars['String']
+    /** @deprecated No longer set: a tool call renders with its frontComponentId, if any. */
     widgetName?: Scalars['String']
     __typename: 'ToolIndexEntry'
 }
@@ -4498,6 +4531,7 @@ export interface WorkflowVersionConfiguration {
 }
 
 export interface Workspace {
+    accentColor: Scalars['String']
     activationStatus: WorkspaceActivationStatus
     aiAdditionalInstructions?: Scalars['String']
     aiAgentModelTier: AiModelTier
@@ -4551,6 +4585,7 @@ export interface Workspace {
     metadataVersion: Scalars['Float']
     subdomain: Scalars['String']
     trashRetentionDays: Scalars['Float']
+    uiScale: Scalars['String']
     updatedAt: Scalars['DateTime']
     viewFields?: ViewField[]
     viewFilterGroups?: ViewFilterGroup[]
@@ -5955,6 +5990,13 @@ export interface ChannelSyncSuccessGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ChannelVisibilityBypassingRolesGenqlSelection{
+    isAdminRoleIncluded?: boolean | number
+    otherRoleCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ChatConfigurationGenqlSelection{
     configurationType?: boolean | number
     __typename?: boolean | number
@@ -6616,6 +6658,19 @@ export interface EventLogRecordGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface EventMetadataGenqlSelection{
+    applicationId?: boolean | number
+    description?: boolean | number
+    icon?: boolean | number
+    id?: boolean | number
+    label?: boolean | number
+    name?: boolean | number
+    schema?: boolean | number
+    universalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface EventSubscriptionGenqlSelection{
     eventStreamId?: boolean | number
     metadataEvents?: MetadataEventGenqlSelection
@@ -6630,6 +6685,8 @@ export interface ExecuteOneLogicFunctionInput {
 id: Scalars['UUID'],
 /** Payload in JSON format */
 payload: Scalars['JSON']}
+
+export interface ExportQueryResultsInput {query: Scalars['String'],variables?: (Scalars['JSON'] | null)}
 
 export interface FeatureFlagGenqlSelection{
     key?: boolean | number
@@ -8294,11 +8351,13 @@ export interface PublicImapSmtpCaldavConnectionParametersGenqlSelection{
 }
 
 export interface PublicWorkspaceDataGenqlSelection{
+    accentColor?: boolean | number
     authBypassProviders?: AuthBypassProvidersGenqlSelection
     authProviders?: AuthProvidersGenqlSelection
     displayName?: boolean | number
     id?: boolean | number
     logo?: boolean | number
+    uiScale?: boolean | number
     workspaceUrls?: WorkspaceUrlsGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -8381,6 +8440,7 @@ export interface QueryGenqlSelection{
     findManyAgents?: AgentGenqlSelection
     findManyApplicationRegistrations?: ApplicationRegistrationGenqlSelection
     findManyApplications?: ApplicationGenqlSelection
+    findManyEventMetadata?: EventMetadataGenqlSelection
     findManyLogicFunctions?: LogicFunctionGenqlSelection
     findManyMarketplaceApps?: (MarketplaceAppGenqlSelection & { __args?: {universalIdentifiers?: (Scalars['String'][] | null)} })
     findManyPublicDomains?: PublicDomainGenqlSelection
@@ -8477,6 +8537,7 @@ export interface QueryGenqlSelection{
     recordPermissions?: (RecordPermissionsResultGenqlSelection & { __args: {targets: RecordTargetInput[]} })
     recordSharing?: (RecordSharingDTOGenqlSelection & { __args: {target: RecordTargetInput} })
     relatedRecordPaths?: RelatedRecordPathGenqlSelection
+    rolesBypassingChannelVisibility?: RolesBypassingChannelVisibilityGenqlSelection
     skill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
     skills?: SkillGenqlSelection
     timelineActivityTypes?: TimelineActivityTypeGenqlSelection
@@ -8665,6 +8726,13 @@ export interface RolePermissionFlagGenqlSelection{
     flag?: boolean | number
     id?: boolean | number
     roleId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface RolesBypassingChannelVisibilityGenqlSelection{
+    calendarEvents?: ChannelVisibilityBypassingRolesGenqlSelection
+    messages?: ChannelVisibilityBypassingRolesGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8977,6 +9045,8 @@ export interface SubdomainAvailabilityDTOGenqlSelection{
 
 export interface SubscriptionGenqlSelection{
     eventLogsLive?: (EventLogRecordGenqlSelection & { __args: {fieldFilters?: (EventLogFieldFilterInput[] | null), table: EventLogTable} })
+    exportQueryResults?: (RecordExportGenqlSelection & { __args: {input: ExportQueryResultsInput} })
+    /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
     exportRecords?: (RecordExportGenqlSelection & { __args: {input: CreateRecordExportInput} })
     logicFunctionLogs?: (LogicFunctionLogsGenqlSelection & { __args: {input: LogicFunctionLogsInput} })
     onAgentChatEvent?: (AgentChatEventGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), runId?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
@@ -9048,10 +9118,13 @@ export interface ToolIndexEntryGenqlSelection{
     description?: boolean | number
     frontComponentId?: boolean | number
     icon?: boolean | number
+    /** @deprecated Use getToolInputSchema instead. */
     inputSchema?: boolean | number
     label?: boolean | number
     name?: boolean | number
     objectName?: boolean | number
+    operation?: boolean | number
+    /** @deprecated No longer set: a tool call renders with its frontComponentId, if any. */
     widgetName?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -9343,7 +9416,7 @@ export interface UpdateWorkspaceAllowedEmbeddingOriginsInput {operation: Scalars
 
 export interface UpdateWorkspaceIframeMediaPermissionsInput {camera: Scalars['Boolean'],microphone: Scalars['Boolean'],origin: Scalars['String']}
 
-export interface UpdateWorkspaceInput {aiAdditionalInstructions?: (Scalars['String'] | null),aiAgentModelTier?: (AiModelTier | null),aiChatAssistantProfile?: (AiChatAssistantProfileInput | null),aiChatDirectMessageAssistantMode?: (AiChatAssistantMode | null),aiChatInboxAssistantMode?: (AiChatAssistantMode | null),aiChatModelTier?: (AiModelTier | null),aiDataPolicy?: (AiDataPolicyInput | null),aiEvaluationModelId?: (Scalars['String'] | null),aiModelIdByTier?: (Scalars['JSON'] | null),allowImpersonation?: (Scalars['Boolean'] | null),customDomain?: (Scalars['String'] | null),defaultRoleId?: (Scalars['UUID'] | null),displayName?: (Scalars['String'] | null),editableProfileFields?: (Scalars['String'][] | null),eventLogRetentionDays?: (Scalars['Float'] | null),inviteHash?: (Scalars['String'] | null),isAutoModelSelectionEnabled?: (Scalars['Boolean'] | null),isCampaignClickTrackingEnabled?: (Scalars['Boolean'] | null),isCampaignOpenTrackingEnabled?: (Scalars['Boolean'] | null),isGoogleAuthBypassEnabled?: (Scalars['Boolean'] | null),isGoogleAuthEnabled?: (Scalars['Boolean'] | null),isInternalImportEnabled?: (Scalars['Boolean'] | null),isInternalMessagesImportEnabled?: (Scalars['Boolean'] | null),isMicrosoftAuthBypassEnabled?: (Scalars['Boolean'] | null),isMicrosoftAuthEnabled?: (Scalars['Boolean'] | null),isPasswordAuthBypassEnabled?: (Scalars['Boolean'] | null),isPasswordAuthEnabled?: (Scalars['Boolean'] | null),isPublicInviteLinkEnabled?: (Scalars['Boolean'] | null),isTwoFactorAuthenticationEnforced?: (Scalars['Boolean'] | null),logo?: (Scalars['String'] | null),subdomain?: (Scalars['String'] | null),trashRetentionDays?: (Scalars['Float'] | null),workspaceDiscoverability?: (WorkspaceDiscoverability | null)}
+export interface UpdateWorkspaceInput {accentColor?: (Scalars['String'] | null),aiAdditionalInstructions?: (Scalars['String'] | null),aiAgentModelTier?: (AiModelTier | null),aiChatAssistantProfile?: (AiChatAssistantProfileInput | null),aiChatDirectMessageAssistantMode?: (AiChatAssistantMode | null),aiChatInboxAssistantMode?: (AiChatAssistantMode | null),aiChatModelTier?: (AiModelTier | null),aiDataPolicy?: (AiDataPolicyInput | null),aiEvaluationModelId?: (Scalars['String'] | null),aiModelIdByTier?: (Scalars['JSON'] | null),allowImpersonation?: (Scalars['Boolean'] | null),customDomain?: (Scalars['String'] | null),defaultRoleId?: (Scalars['UUID'] | null),displayName?: (Scalars['String'] | null),editableProfileFields?: (Scalars['String'][] | null),eventLogRetentionDays?: (Scalars['Float'] | null),inviteHash?: (Scalars['String'] | null),isAutoModelSelectionEnabled?: (Scalars['Boolean'] | null),isCampaignClickTrackingEnabled?: (Scalars['Boolean'] | null),isCampaignOpenTrackingEnabled?: (Scalars['Boolean'] | null),isGoogleAuthBypassEnabled?: (Scalars['Boolean'] | null),isGoogleAuthEnabled?: (Scalars['Boolean'] | null),isInternalImportEnabled?: (Scalars['Boolean'] | null),isInternalMessagesImportEnabled?: (Scalars['Boolean'] | null),isMicrosoftAuthBypassEnabled?: (Scalars['Boolean'] | null),isMicrosoftAuthEnabled?: (Scalars['Boolean'] | null),isPasswordAuthBypassEnabled?: (Scalars['Boolean'] | null),isPasswordAuthEnabled?: (Scalars['Boolean'] | null),isPublicInviteLinkEnabled?: (Scalars['Boolean'] | null),isTwoFactorAuthenticationEnforced?: (Scalars['Boolean'] | null),logo?: (Scalars['String'] | null),subdomain?: (Scalars['String'] | null),trashRetentionDays?: (Scalars['Float'] | null),uiScale?: (Scalars['String'] | null),workspaceDiscoverability?: (WorkspaceDiscoverability | null)}
 
 export interface UpdateWorkspaceMemberSettingsInput {update: Scalars['JSON'],workspaceMemberId: Scalars['UUID']}
 
@@ -9935,6 +10008,7 @@ export interface WorkflowVersionConfigurationGenqlSelection{
 }
 
 export interface WorkspaceGenqlSelection{
+    accentColor?: boolean | number
     activationStatus?: boolean | number
     aiAdditionalInstructions?: boolean | number
     aiAgentModelTier?: boolean | number
@@ -9988,6 +10062,7 @@ export interface WorkspaceGenqlSelection{
     metadataVersion?: boolean | number
     subdomain?: boolean | number
     trashRetentionDays?: boolean | number
+    uiScale?: boolean | number
     updatedAt?: boolean | number
     viewFields?: ViewFieldGenqlSelection
     viewFilterGroups?: ViewFilterGroupGenqlSelection
@@ -10966,6 +11041,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ChannelVisibilityBypassingRoles_possibleTypes: string[] = ['ChannelVisibilityBypassingRoles']
+    export const isChannelVisibilityBypassingRoles = (obj?: { __typename?: any } | null): obj is ChannelVisibilityBypassingRoles => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isChannelVisibilityBypassingRoles"')
+      return ChannelVisibilityBypassingRoles_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ChatConfiguration_possibleTypes: string[] = ['ChatConfiguration']
     export const isChatConfiguration = (obj?: { __typename?: any } | null): obj is ChatConfiguration => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isChatConfiguration"')
@@ -11322,6 +11405,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isEventLogRecord = (obj?: { __typename?: any } | null): obj is EventLogRecord => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isEventLogRecord"')
       return EventLogRecord_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const EventMetadata_possibleTypes: string[] = ['EventMetadata']
+    export const isEventMetadata = (obj?: { __typename?: any } | null): obj is EventMetadata => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isEventMetadata"')
+      return EventMetadata_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -12362,6 +12453,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isRolePermissionFlag = (obj?: { __typename?: any } | null): obj is RolePermissionFlag => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isRolePermissionFlag"')
       return RolePermissionFlag_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const RolesBypassingChannelVisibility_possibleTypes: string[] = ['RolesBypassingChannelVisibility']
+    export const isRolesBypassingChannelVisibility = (obj?: { __typename?: any } | null): obj is RolesBypassingChannelVisibility => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isRolesBypassingChannelVisibility"')
+      return RolesBypassingChannelVisibility_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -13610,7 +13709,8 @@ export const enumFeatureFlagKey = {
    IS_RECORD_GROUP_TABS_ENABLED: 'IS_RECORD_GROUP_TABS_ENABLED' as const,
    IS_RECORD_LEVEL_SHARING_ENABLED: 'IS_RECORD_LEVEL_SHARING_ENABLED' as const,
    IS_REST_METADATA_API_NEW_FORMAT_DIRECT: 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' as const,
-   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' as const
+   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' as const,
+   IS_WORKSPACE_APPEARANCE_ENABLED: 'IS_WORKSPACE_APPEARANCE_ENABLED' as const
 }
 
 export const enumFieldDisplayMode = {
