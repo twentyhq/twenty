@@ -41,13 +41,18 @@ export const NavigationMenuSectionModeTransitionEffect = ({
   );
 
   useLayoutEffect(() => {
+    if (isEditable) {
+      return;
+    }
+
+    const renderedHeightAtom =
+      navigationMenuSectionRenderedHeightFamilyState.atomFamily(sectionId);
     const listElement = containerElement.parentElement;
-    const previousHeight = store.get(
-      navigationMenuSectionRenderedHeightFamilyState.atomFamily(sectionId),
-    );
+    const previousHeight = store.get(renderedHeightAtom);
+
+    store.set(renderedHeightAtom, null);
 
     if (
-      isEditable ||
       shouldReduceMotion === true ||
       !isDefined(listElement) ||
       !isDefined(previousHeight)

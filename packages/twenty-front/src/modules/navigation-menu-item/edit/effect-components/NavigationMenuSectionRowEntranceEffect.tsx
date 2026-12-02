@@ -22,10 +22,12 @@ export const NavigationMenuSectionRowEntranceEffect = ({
   const duration = theme.animation.duration.normal;
 
   useLayoutEffect(() => {
+    const renderedHeightAtom =
+      navigationMenuSectionRenderedHeightFamilyState.atomFamily(sectionId);
     const rowElement = containerElement.firstElementChild;
-    const previousSectionHeight = store.get(
-      navigationMenuSectionRenderedHeightFamilyState.atomFamily(sectionId),
-    );
+    const previousSectionHeight = store.get(renderedHeightAtom);
+
+    store.set(renderedHeightAtom, null);
 
     if (
       shouldReduceMotion === true ||
