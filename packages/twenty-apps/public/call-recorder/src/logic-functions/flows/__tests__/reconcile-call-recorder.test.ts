@@ -68,6 +68,7 @@ type CalendarEventNode = {
   endsAt?: string | null;
   iCalUid?: string | null;
   conferenceLink?: { primaryLinkUrl?: string | null } | null;
+  description?: string | null;
   callRecorderPreference?: string | null;
   calendarChannelEventAssociations?: {
     edges: { node: { calendarChannelId: string } }[];
@@ -319,6 +320,29 @@ const buildScheduledLegacyCallRecording = ({
   calendarEventId,
   externalBotId,
 });
+
+const TEAMS_MEETING_IDENTITY =
+  'teams.microsoft.com/l/meetup-join/19%3ameeting_zmfrzvrocmvhzelk%40thread.v2/0';
+
+const buildTeamsMeetingCalendarCopies = (): CalendarEventNode[] => {
+  const meetupJoinLink =
+    'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZmFrZVRocmVhZElk%40thread.v2/0?context=%7b%7d';
+  const shortLink =
+    'https://teams.microsoft.com/meet/12345678901234?p=passcode';
+  const description = `Join: ${shortLink}\nSystem reference<${meetupJoinLink}>`;
+
+  return [
+    buildCalendarEvent({
+      conferenceLink: { primaryLinkUrl: meetupJoinLink },
+      description,
+    }),
+    buildCalendarEvent({
+      id: 'calendar-event-2',
+      conferenceLink: { primaryLinkUrl: shortLink },
+      description,
+    }),
+  ];
+};
 
 const buildMemberVariables = ({
   userWorkspaceId,
@@ -1343,6 +1367,64 @@ describe('reconcileCallRecorderForCalendarEventIds', () => {
         (callRecording) => callRecording.recordingRequestStatus === 'REQUESTED',
       ),
     ).toEqual([expect.objectContaining({ id: callRecordingId })]);
+  });
+
+  it('books one bot for a Teams meeting whose calendar copies carry its long and short links', async () => {
+    const client = buildFakeCoreApiClient({
+      calendarEvents: buildTeamsMeetingCalendarCopies(),
+    });
+
+    const result = await reconcileCallRecorderForCalendarEventIds({
+      client,
+      calendarEventIds: ['calendar-event-1', 'calendar-event-2'],
+      now: NOW,
+    });
+
+    expect(result).toEqual([
+      expect.objectContaining({
+        action: 'CREATED',
+        callRecordingId: computeCallRecordingIdForMeeting(
+          `link:${TEAMS_MEETING_IDENTITY}:${FUTURE_STARTS_AT}`,
+        ),
+      }),
+    ]);
+    expect(recallBotCreateCalls()).toHaveLength(1);
+  });
+
+  it('cancels the short-link bot of a Teams meeting booked before its copies shared a key', async () => {
+    const callRecordingId = computeCallRecordingIdForMeeting(
+      `link:${TEAMS_MEETING_IDENTITY}:${FUTURE_STARTS_AT}`,
+    );
+    const client = buildFakeCoreApiClient({
+      calendarEvents: buildTeamsMeetingCalendarCopies(),
+      callRecordings: [
+        buildScheduledLegacyCallRecording({
+          id: callRecordingId,
+          externalBotId: 'recall-bot-outlook-copy',
+        }),
+        buildScheduledLegacyCallRecording({
+          id: computeCallRecordingIdForMeeting(
+            `link:teams.microsoft.com/meet/12345678901234:${FUTURE_STARTS_AT}`,
+          ),
+          calendarEventId: 'calendar-event-2',
+          externalBotId: 'recall-bot-google-copy',
+        }),
+      ],
+    });
+
+    const result = await reconcileCallRecorderForCalendarEventIds({
+      client,
+      calendarEventIds: ['calendar-event-1', 'calendar-event-2'],
+      now: NOW,
+    });
+
+    expect(result).toEqual([
+      expect.objectContaining({ action: 'UPDATED', callRecordingId }),
+    ]);
+    expect(recallBotDeleteCalls().map(([requestUrl]) => requestUrl)).toEqual([
+      `${RECALL_API_BASE_URL}/bot/recall-bot-google-copy/`,
+    ]);
+    expect(recallBotCreateCalls()).toHaveLength(0);
   });
 
   it('books a bot for each Webex meeting that shared a pre-canonical key', async () => {

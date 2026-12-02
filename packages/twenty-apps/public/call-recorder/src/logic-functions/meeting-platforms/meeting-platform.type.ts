@@ -4,5 +4,6 @@ export type MeetingPlatform = {
   joinUrlPattern: RegExp;
   identifyMeeting?: (
     conferenceLink: NormalizedConferenceLink,
+    description: string | undefined,
   ) => string | undefined;
 };

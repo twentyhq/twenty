@@ -5,6 +5,7 @@ import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.
 
 export const normalizeConferenceLinkUrl = (
   conferenceLinkUrl: unknown,
+  description?: string,
 ): string | undefined => {
   if (!isNonEmptyString(conferenceLinkUrl)) {
     return undefined;
@@ -30,7 +31,10 @@ export const normalizeConferenceLinkUrl = (
   }
 
   for (const { identifyMeeting } of MEETING_PLATFORMS) {
-    const meetingIdentity = identifyMeeting?.({ hostAndPath, query });
+    const meetingIdentity = identifyMeeting?.(
+      { hostAndPath, query },
+      description,
+    );
 
     if (isDefined(meetingIdentity)) {
       return meetingIdentity;

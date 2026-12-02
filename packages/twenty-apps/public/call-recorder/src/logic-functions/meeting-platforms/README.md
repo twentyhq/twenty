@@ -9,8 +9,11 @@ meeting. Each platform has one file here.
   An event without a matching link gets no bot.
 - `identifyMeeting` (optional): the meeting's identity, for platforms where one
   meeting has several spellings of its link, such as Zoom subdomains or the
-  Webex `MTID` query parameter. Without it, the identity is the link without
-  its protocol, `www.`, query string, fragment and trailing slash.
+  Webex `MTID` query parameter. It also receives the event's description: a
+  Teams short link (`/meet/<id>`) shares nothing with the meeting's long link,
+  so Teams reads the thread id from the long link in the invitation text.
+  Without it, the identity is the link without its protocol, `www.`, query
+  string, fragment and trailing slash.
 
 `MEETING_PLATFORMS` is ordered by precedence: when a location or description
 links to several platforms, the first platform in the list wins, so a pasted

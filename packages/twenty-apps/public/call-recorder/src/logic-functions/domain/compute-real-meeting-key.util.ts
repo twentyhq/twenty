@@ -6,6 +6,7 @@ import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.
 type ComputeRealMeetingKeyInput = {
   calendarEventId: string;
   conferenceLinkUrl: unknown;
+  description?: string;
   iCalUid: string | undefined;
   startsAt: string | undefined;
 };
@@ -13,11 +14,14 @@ type ComputeRealMeetingKeyInput = {
 export const computeRealMeetingKey = ({
   calendarEventId,
   conferenceLinkUrl,
+  description,
   iCalUid,
   startsAt,
 }: ComputeRealMeetingKeyInput): string => {
-  const normalizedConferenceLink =
-    normalizeConferenceLinkUrl(conferenceLinkUrl);
+  const normalizedConferenceLink = normalizeConferenceLinkUrl(
+    conferenceLinkUrl,
+    description,
+  );
 
   if (!isUndefined(normalizedConferenceLink)) {
     return `link:${normalizedConferenceLink}:${startsAt ?? ''}`;

@@ -86,6 +86,29 @@ describe('computeRealMeetingKey', () => {
     );
   });
 
+  it('gives the Outlook and Google copies of a Teams meeting the same key', () => {
+    const meetupJoinLink =
+      'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZmFrZVRocmVhZElk%40thread.v2/0?context=%7b%7d';
+    const description = `Join: https://teams.microsoft.com/meet/12345678901234?p=passcode\nSystem reference<${meetupJoinLink}>`;
+    const expectedKey = `link:teams.microsoft.com/l/meetup-join/19%3ameeting_zmfrzvrocmvhzelk%40thread.v2/0:${STARTS_AT}`;
+
+    expect(
+      computeRealMeetingKey(
+        buildInput({ conferenceLinkUrl: meetupJoinLink, description }),
+      ),
+    ).toBe(expectedKey);
+    expect(
+      computeRealMeetingKey(
+        buildInput({
+          calendarEventId: 'calendar-event-2',
+          conferenceLinkUrl:
+            'https://teams.microsoft.com/meet/12345678901234?p=passcode',
+          description,
+        }),
+      ),
+    ).toBe(expectedKey);
+  });
+
   it('falls back to the iCal uid when the link is blank', () => {
     expect(
       computeRealMeetingKey(buildInput({ conferenceLinkUrl: '   ' })),
