@@ -22,6 +22,7 @@ import { fromPageLayoutWidgetConfigurationToUniversalConfiguration } from 'src/e
 import { fromPageLayoutWidgetOverridesToUniversalOverrides } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/from-page-layout-widget-overrides-to-universal-overrides.util';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 import { reconstructFlatPageLayoutWithTabsAndWidgets } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
+import { PageLayoutFilterService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter.service';
 import { UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/update-page-layout-tab-with-widgets.input';
 import { UpdatePageLayoutWidgetWithIdInput } from 'src/engine/metadata-modules/page-layout-widget/dtos/inputs/update-page-layout-widget-with-id.input';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -62,6 +63,7 @@ export class PageLayoutUpdateService {
     private readonly applicationService: ApplicationService,
     private readonly dashboardSyncService: DashboardSyncService,
     private readonly viewService: ViewService,
+    private readonly pageLayoutFilterService: PageLayoutFilterService,
   ) {}
 
   async updatePageLayoutWithTabs({
@@ -109,7 +111,15 @@ export class PageLayoutUpdateService {
         { workspaceId },
       );
 
-    const { tabs, ...updateData } = input;
+    const { tabs, filters, ...updateData } = input;
+    const pageLayoutFilterOperations = isDefined(filters)
+      ? await this.pageLayoutFilterService.computeOperations({
+          pageLayout: existingPageLayout,
+          workspaceId,
+          workspaceCustomApplication: workspaceCustomFlatApplication,
+          filters,
+        })
+      : undefined;
 
     const flatPageLayoutToUpdate: FlatPageLayout = {
       ...existingPageLayout,
@@ -193,6 +203,9 @@ export class PageLayoutUpdateService {
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
           allFlatEntityOperationByMetadataName: {
+            ...(isDefined(pageLayoutFilterOperations) && {
+              pageLayoutFilter: pageLayoutFilterOperations,
+            }),
             pageLayout: {
               flatEntityToCreate: [],
               flatEntityToDelete: [],

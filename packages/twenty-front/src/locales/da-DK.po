@@ -310,12 +310,6 @@ msgstr "{0, plural, one {# objekt} other {# objekter}}"
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, one {# objekt} other {# objekter}}"
 
-#. js-lingui-id: BPBz8e
-#. placeholder {0}: recordReferences.length
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRecordsDetail.tsx
-msgid "{0, plural, one {# record} other {# records}}"
-msgstr "{0, plural, one {# post} other {# poster}}"
-
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
@@ -1167,6 +1161,26 @@ msgstr "{numberOfSelectedItems} arbejdsområdemedlemmer"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} før opdatering"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Angiv, hvad der skal være synligt for andre brugere i dit arbejdsområde. {otherRoleCount} rolle kan læse alle dine e-mails, uanset hvad du vælger her.} other {Angiv, hvad der skal være synligt for andre brugere i dit arbejdsområde. {otherRoleCount} roller kan læse alle dine e-mails, uanset hvad du vælger her.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Angiv, hvad der skal være synligt for andre brugere i dit arbejdsområde. {otherRoleCount} rolle kan se alle dine begivenheder, uanset hvad du vælger her.} other {Angiv, hvad der skal være synligt for andre brugere i dit arbejdsområde. {otherRoleCount} roller kan se alle dine begivenheder, uanset hvad du vælger her.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Angiv, hvad der skal være synligt for andre brugere i dit arbejdsområde. Administratorer og {otherRoleCount} anden rolle kan læse alle dine e-mails, uanset hvad du vælger her.} other {Angiv, hvad der skal være synligt for andre brugere i dit arbejdsområde. Administratorer og {otherRoleCount} andre roller kan læse alle dine e-mails, uanset hvad du vælger her.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Angiv, hvad der vil være synligt for andre brugere i dit arbejdsområde. Administratorer og {otherRoleCount} anden rolle kan se alle dine begivenheder, uanset hvad du vælger her.} other {Angiv, hvad der vil være synligt for andre brugere i dit arbejdsområde. Administratorer og {otherRoleCount} andre roller kan se alle dine begivenheder, uanset hvad du vælger her.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -2017,7 +2031,7 @@ msgstr "Over forpligtelsen"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
-msgstr ""
+msgstr "Accentfarve"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -3981,7 +3995,7 @@ msgstr "Alt-tekst"
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
-msgstr ""
+msgstr "Altid opdateret, men automatiseringer, webhooks og andre formler kan ikke læse det. Sortering og filtrering efter det kan være langsom på store objekter"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4530,10 +4544,25 @@ msgstr "Godkendt adgangsdomæne valideret"
 msgid "Approved by {teammateDeciderName}"
 msgstr "Godkendt af {teammateDeciderName}"
 
+#. js-lingui-id: CvMQWl
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}, runs once every request is answered"
+msgstr "Godkendt af {teammateDeciderName}, kører, når alle anmodninger er besvaret"
+
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Godkendte domæner"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Godkendte anmodninger køres, når denne er besvaret"
+
+#. js-lingui-id: bT4kG1
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved, runs once every request is answered"
+msgstr "Godkendt, kører, når alle anmodninger er besvaret"
 
 #. js-lingui-id: at3eOk
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -5874,7 +5903,7 @@ msgstr "af {trimmedAuthor}"
 #. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr ""
+msgstr "Ved at bruge Twenty accepterer du <0>servicevilkårene</0> og <1>privatlivspolitikken</1>."
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -7664,7 +7693,7 @@ msgstr "Beregnet kl."
 #. js-lingui-id: 2UXnEP
 #: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
 msgid "Computed on read, so it has no stored value to index"
-msgstr ""
+msgstr "Beregnes ved læsning, så den har ingen gemt værdi at indeksere"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -10164,7 +10193,7 @@ msgstr "Reducer værdi"
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Default"
@@ -10216,7 +10245,7 @@ msgstr "Standardvisning"
 #. js-lingui-id: aZXWXt
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Defaults for how the workspace looks to everyone in it"
-msgstr ""
+msgstr "Standardindstillinger for, hvordan arbejdsområdet ser ud for alle i det"
 
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
@@ -10244,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "Definer, hvad dette værktøj gør"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Definér hvad der vil være synligt for andre brugere i dit arbejdsområde"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Angiv, hvad der vil være synligt for andre brugere i dit arbejdsområde. Administratorer kan læse alle dine e-mails, uanset hvad du vælger her."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Angiv, hvad der vil være synligt for andre brugere i dit arbejdsområde. Administratorer kan se alle dine begivenheder, uanset hvad du vælger her."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -11345,7 +11382,7 @@ msgstr "Punktummer og komma"
 #. js-lingui-id: xMRg82
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Double-click to put it back at the top"
-msgstr ""
+msgstr "Dobbeltklik for at placere den øverst igen"
 
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -11481,7 +11518,7 @@ msgstr "Træk og slip her"
 #. js-lingui-id: 85Fz0S
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Drag to move"
-msgstr ""
+msgstr "Træk for at flytte"
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -12166,6 +12203,11 @@ msgstr "E-mails, der allerede er overgivet til udbyderen, kan ikke tilbagekaldes
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "E-mails kan sendes. Tilføj afmeldingsposten for at sende kampagner."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "Der kan ikke sendes e-mails fra denne adresse, før kontoen er genforbundet. Vælg en anden adresse, eller genforbind den."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -17038,6 +17080,11 @@ msgstr "Intelligens"
 msgid "Interface"
 msgstr "Grænseflade"
 
+#. js-lingui-id: gRHvJ/
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Interface size for members who have not picked their own"
+msgstr "Grænsefladestørrelse for medlemmer, der ikke har valgt deres egen"
+
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Internal import setting column"
@@ -17735,6 +17782,7 @@ msgstr "Etiketter og tekst på andre sprog"
 #. js-lingui-id: vXIe7J
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Language"
 msgstr "Sprog"
 
@@ -17750,7 +17798,7 @@ msgid "Languages without a translation show the source text."
 msgstr "Sprog uden en oversættelse viser kildeteksten."
 
 #. js-lingui-id: k7rCa/
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Large"
 msgstr "Stor"
 
@@ -17765,7 +17813,7 @@ msgid "Large section heading"
 msgstr "Stort afsnit overskrift"
 
 #. js-lingui-id: ke14uo
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Larger"
 msgstr "Større"
 
@@ -18231,6 +18279,11 @@ msgstr "Lad {host} bruge din mikrofon"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Lad {host} bruge din mikrofon og dit kamera"
+
+#. js-lingui-id: 7zeBl5
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
+msgstr "Lad administratorer vælge arbejdsområdets accentfarve og standardgrænsefladeskalering. Aktivér, når instansopgraderingen er fuldført."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19015,7 +19068,7 @@ msgstr "Mailkonto"
 #. js-lingui-id: s2675d
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Main actions, focus and selection"
-msgstr ""
+msgstr "Primære handlinger, fokus og markering"
 
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
@@ -20104,7 +20157,7 @@ msgstr "Flyt dens chats til"
 #. js-lingui-id: G4b/rb
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Move layout customization bar"
-msgstr ""
+msgstr "Flyt bjælken til layouttilpasning"
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -22073,6 +22126,11 @@ msgstr "Ingen"
 msgid "None, only send the message"
 msgstr "Ingen, send kun beskeden"
 
+#. js-lingui-id: CsekCi
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
+msgid "Normal"
+msgstr "Normal"
+
 #. js-lingui-id: 1IipHp
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Norwegian"
@@ -22241,6 +22299,11 @@ msgstr "Intet er endnu talt med i dette omfang"
 #: src/modules/command-menu-item/engine-command/record/single-record/message-campaign/components/CancelMessageCampaignSingleRecordCommand.tsx
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Intet er sendt endnu. Kampagnen vender tilbage til dine kladder, og du kan redigere eller planlægge den igen."
+
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Intet køres, før alle anmodninger er besvaret"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -23564,6 +23627,11 @@ msgstr "sidelayout"
 msgid "Page layout"
 msgstr "Sidelayout"
 
+#. js-lingui-id: ZsnvvS
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter"
+msgstr "sidelayoutfilter"
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -24016,7 +24084,7 @@ msgstr "Vælg et afsendelsestidspunkt i fremtiden."
 #: src/modules/settings/components/SettingsImageInput.tsx
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
-msgstr ""
+msgstr "Vælg en kvadratisk PNG, JPEG, GIF eller WebP på op til {maxSizeInMb} MB."
 
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -24042,6 +24110,11 @@ msgstr "Vælg et tidspunkt, der passer dig"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Vælg en adresse at sende fra, eller angiv et arbejdsområdemedlem som variabel"
+
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Vælg en anden adresse, eller bed en administrator for arbejdsområdet om tilladelsen Brugerapps til at genforbinde denne konto."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -25183,6 +25256,7 @@ msgstr "Anbefalet"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Genopret forbindelsen"
@@ -25404,7 +25478,6 @@ msgstr "poster"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
-#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords.tsx
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
@@ -26969,6 +27042,9 @@ msgstr "Opret skelet for en app, registrer den i dette arbejdsområde, og synkro
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Scale"
 msgstr "Skalering"
 
@@ -27471,6 +27547,16 @@ msgstr "Søg..."
 msgid "Searched {objectLabel}"
 msgstr "Søgte {objectLabel}"
 
+#. js-lingui-id: gtEeyq
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records"
+msgstr "Søgte poster"
+
+#. js-lingui-id: 3IpZWa
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records for {query}"
+msgstr "Søgte poster efter {query}"
+
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Searched the help center"
@@ -27508,6 +27594,16 @@ msgstr "Søger {objectLabel}"
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Searching chats..."
 msgstr "Søger efter chats..."
+
+#. js-lingui-id: WoncUH
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records"
+msgstr "Søger efter poster"
+
+#. js-lingui-id: 9SyPya
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records for {query}"
+msgstr "Søger efter poster for {query}"
 
 #. js-lingui-id: xrtPMt
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29072,6 +29168,16 @@ msgstr "Sjette"
 msgid "Size"
 msgstr "Størrelse"
 
+#. js-lingui-id: H5nubH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface"
+msgstr "Grænsefladens størrelse"
+
+#. js-lingui-id: UHXOrH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface, or the workspace default"
+msgstr "Størrelse på grænsefladen eller arbejdsområdets standardindstilling"
+
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "sk-..."
@@ -29174,7 +29280,7 @@ msgid "Small section heading"
 msgstr ""
 
 #. js-lingui-id: OueVS2
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Smaller"
 msgstr "Mindre"
 
@@ -31278,6 +31384,11 @@ msgstr "Denne konto er tilknyttet, men vi har endnu ikke tilladelse til at opret
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Denne konto er tilknyttet, men vi har endnu ikke tilladelse til at oprette e-mail-kladder på dine vegne. Du bliver omdirigeret for at godkende denne adgang."
 
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Denne konto er afbrudt."
+
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
 msgid "This action can return up to {maxRecordsFormatted} records."
@@ -31562,12 +31673,12 @@ msgstr ""
 #. js-lingui-id: xrE91h
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file is too large ({fileSize})"
-msgstr ""
+msgstr "Denne fil er for stor ({fileSize})"
 
 #. js-lingui-id: ggrKqL
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file isn't a PNG, JPEG, GIF or WebP"
-msgstr ""
+msgstr "Denne fil er ikke en PNG, JPEG, GIF eller WebP"
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -31855,12 +31966,12 @@ msgstr "Dette deaktiverer også disse valideringsregler: {validationRuleNames}."
 #. js-lingui-id: C/OSlv
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
-msgstr ""
+msgstr "Dette skjuler også widgetten {pageLayoutWidgetTitles}, fordi dens synlighedsregel bruger dette felt."
 
 #. js-lingui-id: dvosTU
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
-msgstr ""
+msgstr "Dette skjuler også disse widgets, fordi deres synlighedsregler bruger dette felt: {pageLayoutWidgetTitles}."
 
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -33951,7 +34062,7 @@ msgstr "Brug vores API eller tilføj din første {objectLabel} manuelt"
 #. js-lingui-id: r/pfSh
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
-msgstr ""
+msgstr "Brug piletasterne til at fastgøre den til en kant, eller Home for at placere den øverst igen"
 
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -34000,6 +34111,11 @@ msgstr "Brug din mikrofon"
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
 msgstr "Brugt"
+
+#. js-lingui-id: bWCdIw
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Used across the interface for you"
+msgstr "Bruges på tværs af grænsefladen for dig"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
@@ -34708,7 +34824,7 @@ msgstr "Vi kunne ikke kontrollere, hvilke valideringsregler der bruger dette fel
 #. js-lingui-id: /CQ24S
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "We couldn't check which widgets use this field. This may also hide them."
-msgstr ""
+msgstr "Vi kunne ikke kontrollere, hvilke widgets der bruger dette felt. Dette kan også skjule dem."
 
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
@@ -34761,7 +34877,7 @@ msgstr "Vi sælger abonnementer til designteams."
 #. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
-msgstr ""
+msgstr "Vi understøtter dine kvadratiske PNG'er, JPEG'er, GIF'er og WebP'er på op til {maxSizeInMb} MB"
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -35467,6 +35583,11 @@ msgstr "Arbejdsområde"
 msgid "Workspace access is also managed by an application."
 msgstr "Adgang til arbejdsområdet administreres også af en applikation."
 
+#. js-lingui-id: OUOMBl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Workspace appearance"
+msgstr "Arbejdsområdets udseende"
+
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Workspace Apps"
@@ -35491,6 +35612,7 @@ msgstr "Arbejdsområdets kreditter"
 
 #. js-lingui-id: xM1hP9
 #: src/modules/object-core/agents/components/CoreAgentModelCell.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Workspace default"
 msgstr "Standard for arbejdsområde"
 

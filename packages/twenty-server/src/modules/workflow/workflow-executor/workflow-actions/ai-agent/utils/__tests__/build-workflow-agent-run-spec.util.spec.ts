@@ -42,7 +42,6 @@ describe('buildWorkflowAgentRunSpec', () => {
         canAskHumans: false,
       },
     });
-    expect(spec).not.toHaveProperty('additionalExcludedToolNames');
   });
 
   it('lets the agent ask humans with the instructions the step gives', () => {

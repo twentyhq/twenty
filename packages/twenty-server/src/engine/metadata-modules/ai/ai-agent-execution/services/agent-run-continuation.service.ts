@@ -32,7 +32,6 @@ import { readAgentRunSuspensionOrThrow } from 'src/engine/metadata-modules/ai/ai
 import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
 import { AgentChatReplyContinuationPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-reply-continuation-policy.service';
 import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
-import { AgentChatWaitingRunService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-waiting-run.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -78,23 +77,13 @@ export class AgentRunContinuationService {
     private readonly pendingWakeUpService: PendingWakeUpService,
     private readonly streamRecoveryService: AgentChatStreamRecoveryService,
     private readonly eventPublisherService: AgentChatEventPublisherService,
-    private readonly waitingRunService: AgentChatWaitingRunService,
     private readonly agentRunPersonaService: AgentRunPersonaService,
     private readonly turnRecorderService: AgentTurnRecorderService,
   ) {}
 
   // the wake-up is removed only once the caller has the outcome, so a job that died midway finds it again
   async continue(jobData: ContinueAgentRunJobData): Promise<void> {
-    const { workspaceId, threadId, wakeUpId, outcome, parkId } = jobData;
-
-    if (
-      !(await this.waitingRunService.shouldRunLegacyParkedCopy({
-        threadId,
-        parkId,
-      }))
-    ) {
-      return;
-    }
+    const { workspaceId, threadId, wakeUpId, outcome } = jobData;
 
     const wakeUp = await this.pendingWakeUpService.find({
       workspaceId,

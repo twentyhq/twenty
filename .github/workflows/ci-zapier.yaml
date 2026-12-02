@@ -2,7 +2,7 @@ name: CI Zapier
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'v[0-9]+.[0-9]+']
 
 permissions:
   contents: read
