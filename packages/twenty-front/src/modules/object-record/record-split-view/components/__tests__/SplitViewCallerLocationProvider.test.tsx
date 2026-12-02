@@ -16,7 +16,7 @@ import { SplitViewPaneProvider } from '@/object-record/record-split-view/compone
 import { useSplitViewRoute } from '@/object-record/record-split-view/hooks/useSplitViewRoute';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
-const Subject = createContext<ReactNode>(null);
+const TestChildrenContext = createContext<ReactNode>(null);
 const FirstPane = () => (
   <SplitViewPaneProvider
     pane="first"
@@ -26,7 +26,7 @@ const FirstPane = () => (
       togglePane: undefined,
     }}
   >
-    {useContext(Subject)}
+    {useContext(TestChildrenContext)}
   </SplitViewPaneProvider>
 );
 
@@ -52,9 +52,9 @@ it('keeps canonical hrefs and caller state across pane pushes, query replacement
     }),
     {
       wrapper: ({ children }) => (
-        <Subject.Provider value={children}>
+        <TestChildrenContext.Provider value={children}>
           <RouterProvider router={router} />
-        </Subject.Provider>
+        </TestChildrenContext.Provider>
       ),
     },
   );
