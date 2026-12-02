@@ -1,39 +1,11 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   type FieldMetadataFormulaEvaluation,
-  type ValidationRuleCompilationResult,
   type ValidationRuleFieldDescriptor,
 } from 'twenty-shared/types';
-import { getFormulaEvaluationFromBindings } from 'twenty-shared/utils';
 
-export type FormulaExpressionCompiler = (args: {
-  expression: string;
-  evaluation?: FieldMetadataFormulaEvaluation;
-}) => ValidationRuleCompilationResult;
-
-export const isAggregatingFormulaExpression = ({
-  expression,
-  fields,
-  compile,
-}: {
-  expression: string;
-  fields: ValidationRuleFieldDescriptor[];
-  compile: FormulaExpressionCompiler;
-}): boolean => {
-  if (!isNonEmptyString(expression)) {
-    return false;
-  }
-
-  const compilation = compile({ expression });
-
-  return (
-    compilation.isValid &&
-    getFormulaEvaluationFromBindings({
-      bindings: compilation.bindings,
-      fields,
-    }) === 'STORED'
-  );
-};
+import { type FormulaExpressionCompiler } from '@/settings/data-model/fields/forms/formula/types/FormulaExpressionCompiler';
+import { isAggregatingFormulaExpression } from '@/settings/data-model/fields/forms/formula/utils/isAggregatingFormulaExpression';
 
 export const analyzeFormulaExpressions = ({
   formula,

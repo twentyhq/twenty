@@ -30,11 +30,15 @@ const SettingsDataModelFieldFormulaFormWithAnalysis = ({
 }: {
   objectMetadataItem: EnrichedObjectMetadataItem;
 }) => {
-  const analysis = useFormulaExpressionAnalysis({ objectMetadataItem });
+  const { fields, editorFields, compileExpression, isAggregatingExpression } =
+    useFormulaExpressionAnalysis({ objectMetadataItem });
 
   return (
     <SettingsDataModelFieldFormulaForm
-      analysis={analysis}
+      fields={fields}
+      editorFields={editorFields}
+      compileExpression={compileExpression}
+      isAggregatingExpression={isAggregatingExpression}
       name="formula"
       ariaLabel="Formula"
     />

@@ -36,7 +36,16 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
   existingFieldMetadataId,
 }: SettingsDataModelFieldFormulaSectionContentProps) => {
   const { t } = useLingui();
-  const analysis = useFormulaExpressionAnalysis({
+  const {
+    fields,
+    editorFields,
+    compileExpression,
+    isAggregatingExpression,
+    hasFormula,
+    isAggregating,
+    isComputableOnSave,
+    evaluation,
+  } = useFormulaExpressionAnalysis({
     objectMetadataItem,
     existingFieldMetadataId,
   });
@@ -49,7 +58,10 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
           description={getFormulaSectionDescription(fieldType)}
         />
         <SettingsDataModelFieldFormulaForm
-          analysis={analysis}
+          fields={fields}
+          editorFields={editorFields}
+          compileExpression={compileExpression}
+          isAggregatingExpression={isAggregatingExpression}
           name="formula"
           ariaLabel={t`Formula`}
         />
@@ -61,13 +73,21 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
             description={t`The currency of the computed amount: a code in quotes such as "USD", or the currency code of another field.`}
           />
           <SettingsDataModelFieldFormulaForm
-            analysis={analysis}
+            fields={fields}
+            editorFields={editorFields}
+            compileExpression={compileExpression}
+            isAggregatingExpression={isAggregatingExpression}
             name="formulaCurrencyCode"
             ariaLabel={t`Formula currency`}
           />
         </Section.Root>
       )}
-      <SettingsDataModelFieldFormulaEvaluationField analysis={analysis} />
+      <SettingsDataModelFieldFormulaEvaluationField
+        hasFormula={hasFormula}
+        isAggregating={isAggregating}
+        isComputableOnSave={isComputableOnSave}
+        evaluation={evaluation}
+      />
     </>
   );
 };

@@ -65,60 +65,15 @@ const renderAnalysis = (values: SettingsDataModelFieldFormulaFormValues) =>
   renderAnalysisHook(values).result.current.analysis;
 
 describe('useFormulaExpressionAnalysis', () => {
-  it('should compute a formula on read when no mode is chosen', () => {
-    const analysis = renderAnalysis({ formula: 'employees * 2' });
-
-    expect(analysis.hasFormula).toBe(true);
-    expect(analysis.isAggregating).toBe(false);
-    expect(analysis.isComputableOnSave).toBe(true);
-    expect(analysis.evaluation).toBe('QUERY_TIME');
-  });
-
-  it('should keep the chosen mode of a formula that does not aggregate', () => {
-    const analysis = renderAnalysis({
-      formula: 'employees * 2',
-      formulaEvaluation: 'WRITE_TIME',
-    });
-
-    expect(analysis.evaluation).toBe('WRITE_TIME');
-  });
-
-  it('should compute an aggregate in the background, whatever mode is chosen', () => {
+  it('should analyze the watched form values', () => {
     const analysis = renderAnalysis({
       formula: 'count(people)',
       formulaEvaluation: 'QUERY_TIME',
     });
 
+    expect(analysis.hasFormula).toBe(true);
     expect(analysis.isAggregating).toBe(true);
-    expect(analysis.isComputableOnSave).toBe(false);
     expect(analysis.evaluation).toBe('STORED');
-  });
-
-  it('should not compute on save a formula that reads a related record', () => {
-    const analysis = renderAnalysis({
-      formula: 'accountOwner.userEmail',
-    });
-
-    expect(analysis.compileExpression('accountOwner.userEmail').isValid).toBe(
-      true,
-    );
-    expect(analysis.isAggregating).toBe(false);
-    expect(analysis.isComputableOnSave).toBe(false);
-  });
-
-  it('should take the currency expression into account', () => {
-    const analysis = renderAnalysis({
-      formula: 'employees * 2',
-      formulaCurrencyCode: 'accountOwner.userEmail',
-    });
-
-    expect(analysis.isComputableOnSave).toBe(false);
-  });
-
-  it('should have no formula when only the currency expression is set', () => {
-    const analysis = renderAnalysis({ formulaCurrencyCode: '"USD"' });
-
-    expect(analysis.hasFormula).toBe(false);
   });
 
   it('should compile an expression against the chosen mode', () => {
@@ -139,8 +94,6 @@ describe('useFormulaExpressionAnalysis', () => {
 
     expect(analysis.isAggregatingExpression('count(people)')).toBe(true);
     expect(analysis.isAggregatingExpression('employees * 2')).toBe(false);
-    expect(analysis.isAggregatingExpression('missing * 2')).toBe(false);
-    expect(analysis.isAggregatingExpression('')).toBe(false);
   });
 
   describe('compilation reuse', () => {

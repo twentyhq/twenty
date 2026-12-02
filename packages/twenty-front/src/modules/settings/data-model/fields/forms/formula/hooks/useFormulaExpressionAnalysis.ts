@@ -15,12 +15,10 @@ import {
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
-import {
-  analyzeFormulaExpressions,
-  type FormulaExpressionCompiler,
-  isAggregatingFormulaExpression,
-} from '@/settings/data-model/fields/forms/formula/utils/analyzeFormulaExpressions';
+import { type FormulaExpressionCompiler } from '@/settings/data-model/fields/forms/formula/types/FormulaExpressionCompiler';
+import { analyzeFormulaExpressions } from '@/settings/data-model/fields/forms/formula/utils/analyzeFormulaExpressions';
 import { buildFormulaFieldEditorInputs } from '@/settings/data-model/fields/forms/formula/utils/buildFormulaFieldEditorInputs';
+import { isAggregatingFormulaExpression } from '@/settings/data-model/fields/forms/formula/utils/isAggregatingFormulaExpression';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 
 const COMPILATION_CACHE_SIZE = 16;

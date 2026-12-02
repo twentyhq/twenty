@@ -28,13 +28,19 @@ export type SettingsDataModelFieldFormulaFormValues = z.infer<
 >;
 
 type SettingsDataModelFieldFormulaFormProps = {
-  analysis: FormulaExpressionAnalysis;
+  fields: FormulaExpressionAnalysis['fields'];
+  editorFields: FormulaExpressionAnalysis['editorFields'];
+  compileExpression: FormulaExpressionAnalysis['compileExpression'];
+  isAggregatingExpression: FormulaExpressionAnalysis['isAggregatingExpression'];
   name: 'formula' | 'formulaCurrencyCode';
   ariaLabel: string;
 };
 
 export const SettingsDataModelFieldFormulaForm = ({
-  analysis,
+  fields,
+  editorFields,
+  compileExpression,
+  isAggregatingExpression,
   name,
   ariaLabel,
 }: SettingsDataModelFieldFormulaFormProps) => {
@@ -49,18 +55,18 @@ export const SettingsDataModelFieldFormulaForm = ({
         <Card.Root fullWidth>
           <ValidationRuleExpressionEditor
             value={value ?? ''}
-            fields={analysis.fields}
-            editorFields={analysis.editorFields}
+            fields={fields}
+            editorFields={editorFields}
             onChange={(expression) => {
               onChange(expression);
 
               // An aggregate is always computed in the background, so the form never sends it otherwise
-              if (analysis.isAggregatingExpression(expression)) {
+              if (isAggregatingExpression(expression)) {
                 setValue('formulaEvaluation', 'STORED', { shouldDirty: true });
               }
             }}
             compileExpression={({ expression }) =>
-              analysis.compileExpression(expression)
+              compileExpression(expression)
             }
             functionDefinitions={FORMULA_FUNCTION_DEFINITIONS}
             keywordDefinitions={FORMULA_KEYWORD_DEFINITIONS}

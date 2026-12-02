@@ -7,18 +7,20 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
-import { type FormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
 import { Select } from '@/ui/input/components/Select';
 
 type SettingsDataModelFieldFormulaEvaluationFieldProps = {
-  analysis: Pick<
-    FormulaExpressionAnalysis,
-    'hasFormula' | 'isAggregating' | 'isComputableOnSave' | 'evaluation'
-  >;
+  hasFormula: boolean;
+  isAggregating: boolean;
+  isComputableOnSave: boolean;
+  evaluation: FieldMetadataFormulaEvaluation;
 };
 
 export const SettingsDataModelFieldFormulaEvaluationField = ({
-  analysis: { hasFormula, isAggregating, isComputableOnSave, evaluation },
+  hasFormula,
+  isAggregating,
+  isComputableOnSave,
+  evaluation,
 }: SettingsDataModelFieldFormulaEvaluationFieldProps) => {
   const { t } = useLingui();
   const { setValue } =
