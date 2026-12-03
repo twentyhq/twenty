@@ -76,9 +76,12 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
         ],
 }));
 
-jest.mock('@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue', () => ({
-  useAtomFamilyStateValue: () => ({ status: 'up-to-date' }),
-}));
+jest.mock(
+  '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue',
+  () => ({
+    useAtomFamilySelectorValue: () => true,
+  }),
+);
 
 jest.mock('@/context-store/components/RouteContextStoreProviderEffect', () => ({
   RouteContextStoreProviderEffect: ({
