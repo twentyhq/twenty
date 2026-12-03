@@ -34,7 +34,7 @@ export const getForwardedEmailBody = (message: {
       isDefined(message.receivedAt)
         ? formatDate(
             message.receivedAt,
-            doNotTranslate('EEE, MMM d, yyyy, HH:mm'),
+            doNotTranslate('EEE, MMM d, yyyy, HH:mm xxx'),
           )
         : '',
     ],

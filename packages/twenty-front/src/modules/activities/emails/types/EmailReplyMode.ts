@@ -1,1 +1,1 @@
-export type EmailReplyMode = 'reply' | 'replyAll' | 'forward';
+export type EmailReplyMode = 'reply' | 'replyAll';

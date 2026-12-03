@@ -31,7 +31,7 @@ describe('getForwardedEmailBody', () => {
         '',
         '---------- Forwarded message ---------',
         'From: Alice <alice@example.com>',
-        'Date: Tue, Dec 1, 2026, 09:30',
+        'Date: Tue, Dec 1, 2026, 09:30 +00:00',
         'Subject: Billing question',
         'To: marketing@company.com',
         '',

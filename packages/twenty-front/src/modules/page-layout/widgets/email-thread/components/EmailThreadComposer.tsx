@@ -20,7 +20,6 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   IconArrowBackUp,
   IconArrowBackUpDouble,
-  IconArrowForwardUp,
   IconPaperclip,
   IconSend,
   IconX,
@@ -50,6 +49,7 @@ type EmailThreadComposerProps = {
   draftPrefill?: EmailDraftPrefill | null;
   draftKey?: string;
   appReplyTarget?: AppReplyTarget | null;
+  forwardCommandMenuItem?: WidgetCommandMenuItem | null;
 };
 
 export const EmailThreadComposer = ({
@@ -63,6 +63,7 @@ export const EmailThreadComposer = ({
   draftPrefill,
   draftKey,
   appReplyTarget,
+  forwardCommandMenuItem,
 }: EmailThreadComposerProps) => {
   const { t } = useLingui();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
@@ -85,14 +86,7 @@ export const EmailThreadComposer = ({
   const replyAllRecipients =
     replyMode === 'replyAll' ? replyContext.replyAll : null;
 
-  const forwardedEmail = replyMode === 'forward' ? replyContext.forward : null;
-
-  // A forward starts a new conversation, so it never goes through the thread's app channel.
-  const composerAppReplyTarget = isDefined(forwardedEmail)
-    ? null
-    : appReplyTarget;
-
-  const replySenderConnectedAccountId = isDefined(composerAppReplyTarget)
+  const replySenderConnectedAccountId = isDefined(appReplyTarget)
     ? replyContext.connectedAccountId
     : getReplySenderConnectedAccountId({
         threadConnectedAccountId: replyContext.connectedAccountId,
@@ -102,16 +96,11 @@ export const EmailThreadComposer = ({
   const composerState = useEmailComposerState({
     connectedAccountId: replySenderConnectedAccountId,
     draftPrefill,
-    defaultTo: isDefined(forwardedEmail)
-      ? ''
-      : (replyAllRecipients?.to ?? replyContext.to),
+    defaultTo: replyAllRecipients?.to ?? replyContext.to,
     defaultCc: replyAllRecipients?.cc,
-    defaultSubject: forwardedEmail?.subject ?? replyContext.subject,
-    defaultBody: forwardedEmail?.body,
-    defaultInReplyTo: isDefined(forwardedEmail)
-      ? undefined
-      : replyContext.inReplyTo,
-    appReplyTarget: composerAppReplyTarget,
+    defaultSubject: replyContext.subject,
+    defaultInReplyTo: replyContext.inReplyTo,
+    appReplyTarget,
     draftKey,
     onSent: handleReplySent,
   });
@@ -131,20 +120,8 @@ export const EmailThreadComposer = ({
   const widgetCommandMenuItems = useMemo((): WidgetCommandMenuItem[] => {
     if (!isComposerOpen) {
       const canReplyAll = isDefined(replyContext.replyAll);
-
-      const forwardCommandMenuItems: WidgetCommandMenuItem[] = isDefined(
-        replyContext.forward,
-      )
-        ? [
-            {
-              id: 'forward',
-              label: t`Forward`,
-              Icon: IconArrowForwardUp,
-              onClick: () => onComposerOpen('forward'),
-              replacedEngineComponentKey:
-                EngineComponentKey.REPLY_TO_EMAIL_THREAD,
-            },
-          ]
+      const forwardCommandMenuItems = isDefined(forwardCommandMenuItem)
+        ? [forwardCommandMenuItem]
         : [];
 
       const replyCommandMenuItem: WidgetCommandMenuItem = {
@@ -176,7 +153,7 @@ export const EmailThreadComposer = ({
 
     const cancelReplyCommandMenuItem: WidgetCommandMenuItem = {
       id: 'cancel-reply',
-      label: replyMode === 'forward' ? t`Cancel forward` : t`Cancel reply`,
+      label: t`Cancel reply`,
       Icon: IconX,
       isPinned: !isInSidePanel,
       onClick: () => {
@@ -216,9 +193,8 @@ export const EmailThreadComposer = ({
   }, [
     isComposerOpen,
     isInSidePanel,
-    replyMode,
+    forwardCommandMenuItem,
     replyContext.replyAll,
-    replyContext.forward,
     handleSend,
     canSendReply,
     onComposerOpen,
@@ -252,10 +228,9 @@ export const EmailThreadComposer = ({
         <StyledComposerContainer>
           <EmailComposerFields
             composerState={composerState}
-            appSender={composerAppReplyTarget}
+            appSender={appReplyTarget}
             onAttachFiles={isInSidePanel ? undefined : openAttachmentPicker}
             shouldAutoFocusBody={shouldAutoFocusBody}
-            bodyAutoFocusPosition={isDefined(forwardedEmail) ? 'start' : 'end'}
           />
         </StyledComposerContainer>
       )}

@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { CustomResolverFetchMoreLoader } from '@/activities/components/CustomResolverFetchMoreLoader';
 import { EmailThreadMessage } from '@/activities/emails/components/EmailThreadMessage';
 import { useComposerDraft } from '@/activities/emails/hooks/useComposerDraft';
+import { useForwardEmailCommandMenuItem } from '@/activities/emails/hooks/useForwardEmailCommandMenuItem';
 import { useReplyContext } from '@/activities/emails/hooks/useReplyContext';
 import { type EmailDraftPrefill } from '@/activities/emails/types/EmailDraftPrefill';
 import { type EmailReplyMode } from '@/activities/emails/types/EmailReplyMode';
@@ -11,6 +12,7 @@ import { emailComposerDraftFamilyState } from '@/activities/emails/states/emailC
 import { getEmailDraftPrefillFromMessage } from '@/activities/emails/utils/getEmailDraftPrefillFromMessage';
 import { WidgetRelationsHeader } from '@/page-layout/widgets/components/WidgetRelationsHeader';
 import { EmailThreadComposer } from '@/page-layout/widgets/email-thread/components/EmailThreadComposer';
+import { EmailThreadComposerCommandMenuItemsEffect } from '@/page-layout/widgets/email-thread/components/EmailThreadComposerCommandMenuItemsEffect';
 import { EmailThreadIntermediaryMessages } from '@/page-layout/widgets/email-thread/components/EmailThreadIntermediaryMessages';
 import { getAppReplyTarget } from '@/activities/emails/utils/getAppReplyTarget';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -86,12 +88,21 @@ export const EmailThreadWidgetContent = ({
     (message: EmailThreadMessageWithSender) => {
       setClickedDraftPrefill(getEmailDraftPrefillFromMessage(message));
       setComposerIntent('opened');
-      setReplyMode('reply');
     },
     [],
   );
 
   const canReply = isDefined(replyContext) && !replyContext.loading;
+
+  const forwardCommandMenuItem = useForwardEmailCommandMenuItem({
+    messages,
+    threadConnectedAccountId: canReply ? replyContext.connectedAccountId : null,
+  });
+
+  const forwardOnlyCommandMenuItems = useMemo(
+    () => (isDefined(forwardCommandMenuItem) ? [forwardCommandMenuItem] : []),
+    [forwardCommandMenuItem],
+  );
 
   const appReplyTarget = getAppReplyTarget({
     replyContext,
@@ -115,16 +126,6 @@ export const EmailThreadWidgetContent = ({
     (isDefined(trailingDraft)
       ? getEmailDraftPrefillFromMessage(trailingDraft)
       : null);
-  const isForwarding = replyMode === 'forward';
-  const composerDraftPrefill = isForwarding ? null : draftPrefill;
-  const forwardDraftKey = isDefined(emailComposerDraftKey)
-    ? `${emailComposerDraftKey}:forward`
-    : undefined;
-  const replyDraftKey = isDefined(draftPrefill)
-    ? undefined
-    : emailComposerDraftKey;
-  const composerDraftKey = isForwarding ? forwardDraftKey : replyDraftKey;
-
   const isComposerOpen =
     composerIntent === 'opened' ||
     (composerIntent === null &&
@@ -157,9 +158,9 @@ export const EmailThreadWidgetContent = ({
           onLastRowVisible={onFetchMoreMessages}
         />
       </StyledWidgetScrollContainer>
-      {canReply && (
+      {canReply ? (
         <EmailThreadComposer
-          key={`${composerDraftPrefill?.messageId ?? targetRecord.id}-${replyMode}`}
+          key={`${draftPrefill?.messageId ?? targetRecord.id}-${replyMode}`}
           replyContext={replyContext}
           isInSidePanel={isInSidePanel}
           isComposerOpen={isComposerOpen}
@@ -167,10 +168,18 @@ export const EmailThreadWidgetContent = ({
           onComposerOpen={handleComposerOpen}
           onComposerClose={handleComposerClose}
           replyMode={replyMode}
-          draftPrefill={composerDraftPrefill}
-          draftKey={composerDraftKey}
+          draftPrefill={draftPrefill}
+          draftKey={isDefined(draftPrefill) ? undefined : emailComposerDraftKey}
           appReplyTarget={appReplyTarget}
+          forwardCommandMenuItem={forwardCommandMenuItem}
         />
+      ) : (
+        isDefined(forwardCommandMenuItem) && (
+          <EmailThreadComposerCommandMenuItemsEffect
+            commandMenuItems={forwardOnlyCommandMenuItems}
+            isInSidePanel={isInSidePanel}
+          />
+        )
       )}
     </StyledWidgetContentContainer>
   );
