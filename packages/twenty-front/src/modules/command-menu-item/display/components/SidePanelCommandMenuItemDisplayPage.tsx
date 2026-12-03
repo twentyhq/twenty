@@ -23,7 +23,7 @@ import { getCommandMenuItemSectionPreview } from '@/command-menu-item/utils/getC
 import { groupCommandMenuItems } from '@/command-menu-item/utils/groupCommandMenuItems';
 import { getCommandMenuItemNavigationPaths } from '@/command-menu-item/utils/getCommandMenuItemNavigationPaths';
 import { groupCommandMenuItemsBySection } from '@/command-menu-item/utils/groupCommandMenuItemsBySection';
-import { removeCommandMenuSectionHeadingPrefix } from '@/command-menu-item/utils/removeCommandMenuSectionHeadingPrefix';
+import { getCommandMenuItemLabelWithoutSectionHeading } from '@/command-menu-item/utils/getCommandMenuItemLabelWithoutSectionHeading';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { CoreObjectsCommands } from '@/object-core/commands/components/CoreObjectsCommands';
@@ -479,9 +479,11 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
             section === 'GO_TO' && isSettingsSearchEnabled
               ? {
                   ...item,
-                  label: removeCommandMenuSectionHeadingPrefix({
-                    label: item.label,
+                  label: getCommandMenuItemLabelWithoutSectionHeading({
+                    section,
                     sectionHeading: getSectionHeading(section),
+                    commandMenuItem: item,
+                    objectMetadataItems,
                   }),
                 }
               : item
