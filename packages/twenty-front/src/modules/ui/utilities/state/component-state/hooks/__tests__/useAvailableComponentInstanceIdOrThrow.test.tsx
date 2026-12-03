@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { type ReactNode } from 'react';
 
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { RecordFieldListComponentInstanceContext } from '@/object-record/record-field-list/states/contexts/RecordFieldListComponentInstanceContext';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { useAvailableComponentInstanceId } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceId';
@@ -25,7 +25,7 @@ const buildWrapper =
         instanceId:
           surfaceType === 'side-panel'
             ? 'side-panel-page'
-            : MAIN_CONTEXT_STORE_INSTANCE_ID,
+            : INITIAL_PANE_PAGE_INSTANCE_ID,
         ownsRouteLocation: surfaceType === 'main',
       }}
     >

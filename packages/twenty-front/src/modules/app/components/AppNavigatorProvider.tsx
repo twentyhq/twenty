@@ -1,10 +1,16 @@
+import { useStore } from 'jotai';
 import { type ReactNode, useMemo } from 'react';
-import { type DataRouter } from 'react-router-dom';
+import {
+  type DataRouter,
+  type NavigateOptions,
+  type To,
+} from 'react-router-dom';
 
 import {
   type AppNavigator,
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
+import { preparePanePageNavigation } from '@/pane-page/utils/preparePanePageNavigation';
 
 type AppNavigatorProviderProps = {
   router: DataRouter;
@@ -15,13 +21,35 @@ export const AppNavigatorProvider = ({
   router,
   children,
 }: AppNavigatorProviderProps) => {
-  const appNavigator = useMemo<AppNavigator>(
-    () => ({
-      push: (to, state) => router.navigate(to, { state }),
-      replace: (to, state) => router.navigate(to, { replace: true, state }),
-    }),
-    [router],
-  );
+  const store = useStore();
+
+  const appNavigator = useMemo<AppNavigator>(() => {
+    const navigate = (
+      to: To,
+      state: unknown,
+      options: NavigateOptions | undefined,
+      replace: boolean,
+    ) => {
+      const destinationPanePageInstanceId = preparePanePageNavigation({
+        store,
+        to,
+        panePageInstanceId: options?.panePageInstanceId,
+      });
+
+      void router.navigate(to, {
+        replace,
+        state,
+        preventScrollReset: options?.preventScrollReset,
+      });
+
+      return destinationPanePageInstanceId;
+    };
+
+    return {
+      push: (to, state, options) => navigate(to, state, options, false),
+      replace: (to, state, options) => navigate(to, state, options, true),
+    };
+  }, [router, store]);
 
   return (
     <AppNavigatorContext.Provider value={appNavigator}>

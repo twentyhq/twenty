@@ -1,4 +1,7 @@
-import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
+import {
+  type AppNavigator,
+  AppNavigatorContext,
+} from '@/app/contexts/AppNavigatorContext';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
@@ -15,6 +18,7 @@ import {
   type To,
   UNSAFE_NavigationContext,
 } from 'react-router-dom';
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 const getPathFromTo = (to: To) =>
   typeof to === 'string' ? to : createPath(to);
@@ -26,6 +30,7 @@ export const SidePanelRouteNavigatorProvider = ({
 }) => {
   const parentNavigationContext = useContext(UNSAFE_NavigationContext);
   const parentNavigator = parentNavigationContext.navigator;
+  const parentAppNavigator = useContext(AppNavigatorContext);
   const routeObjects = useWorkspaceRouteObjects();
   const store = useStore();
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
@@ -34,7 +39,7 @@ export const SidePanelRouteNavigatorProvider = ({
   const { goBackFromSidePanel, navigateSidePanelHistory } =
     useSidePanelHistory();
 
-  const navigator = useMemo<Navigator>(() => {
+  const navigator = useMemo<Navigator & AppNavigator>(() => {
     const navigate = (
       method: 'push' | 'replace',
       to: To,
@@ -52,7 +57,7 @@ export const SidePanelRouteNavigatorProvider = ({
           .get(sidePanelNavigationStackState.atom)
           .at(-1);
 
-        openRoutedPageInSidePanel({
+        return openRoutedPageInSidePanel({
           path,
           state,
           replaceCurrent: method === 'replace',
@@ -60,14 +65,16 @@ export const SidePanelRouteNavigatorProvider = ({
             currentNavigationItem?.routedFlowStateScopeId ??
             currentNavigationItem?.pageId,
         });
-        return;
       }
+
+      assertIsDefinedOrThrow(parentAppNavigator);
 
       void closeSidePanelMenu();
       if (path.startsWith('/settings')) {
         openSettingsMenu();
       }
-      parentNavigator[method](to, state, options);
+
+      return parentAppNavigator[method](to, state, options);
     };
 
     return {
@@ -103,6 +110,7 @@ export const SidePanelRouteNavigatorProvider = ({
     navigateSidePanelHistory,
     openRoutedPageInSidePanel,
     openSettingsMenu,
+    parentAppNavigator,
     parentNavigator,
     routeObjects,
     store,

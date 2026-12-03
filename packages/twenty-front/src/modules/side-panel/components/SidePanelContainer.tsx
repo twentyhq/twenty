@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
 import { SIDE_PANEL_COMPONENT_INSTANCE_ID } from '@/side-panel/constants/SidePanelComponentInstanceId';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
@@ -24,9 +24,11 @@ type SidePanelContainerProps = {
 };
 
 export const SidePanelContainer = ({ children }: SidePanelContainerProps) => {
+  const panePagePointers = useAtomStateValue(panePagePointersSelector);
+
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    panePagePointers.main,
   );
 
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
@@ -38,7 +40,7 @@ export const SidePanelContainer = ({ children }: SidePanelContainerProps) => {
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    panePagePointers.main,
   );
 
   const recordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
@@ -49,7 +51,7 @@ export const SidePanelContainer = ({ children }: SidePanelContainerProps) => {
   return (
     <RecordComponentInstanceContextsWrapper componentInstanceId={recordIndexId}>
       <ContextStoreComponentInstanceContext.Provider
-        value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+        value={{ instanceId: panePagePointers.main }}
       >
         <CommandMenuComponentInstanceContext.Provider
           value={{ instanceId: SIDE_PANEL_COMPONENT_INSTANCE_ID }}

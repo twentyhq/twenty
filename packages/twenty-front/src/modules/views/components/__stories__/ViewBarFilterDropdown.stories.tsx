@@ -15,7 +15,7 @@ import {
   ViewFilterOperand,
 } from 'twenty-shared/types';
 
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { currentRecordFieldsComponentState } from '@/object-record/record-field/states/currentRecordFieldsComponentState';
 import { type RecordField } from '@/object-record/record-field/types/RecordField';
@@ -54,7 +54,7 @@ const meta: Meta<typeof ViewBarFilterDropdown> = {
 
       const setContextStoreCurrentViewId = useSetAtomComponentState(
         contextStoreCurrentViewIdComponentState,
-        MAIN_CONTEXT_STORE_INSTANCE_ID,
+        INITIAL_PANE_PAGE_INSTANCE_ID,
       );
 
       const columns = useMemo(

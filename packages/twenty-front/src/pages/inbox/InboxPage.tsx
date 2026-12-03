@@ -28,7 +28,7 @@ import { useLoadInboxThreadList } from '@/inbox/hooks/useLoadInboxThreadList';
 import { inboxSelectedThreadListSourceState } from '@/inbox/states/inboxSelectedThreadListSourceState';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { isSidePanelItemShowingAiChat } from '@/ai-chat/utils/isSidePanelItemShowingAiChat';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
 import { RecordSelectionRecordIdsEffect } from '@/object-record/record-selection/components/RecordSelectionRecordIdsEffect';
 import { RecordSelectionComponentInstanceContext } from '@/object-record/record-selection/states/contexts/RecordSelectionComponentInstanceContext';
 import { selectedRecordIdsComponentSelector } from '@/object-record/record-selection/states/selectors/selectedRecordIdsComponentSelector';
@@ -94,6 +94,8 @@ const InboxPageContent = () => {
   const { navigateToInboxThread } = useNavigateToInboxThread();
   const selectThread = (nextThreadId: string | null) =>
     navigateToInboxThread({ threadId: nextThreadId });
+
+  const panePagePointers = useAtomStateValue(panePagePointersSelector);
 
   const isSelectionShown = selectedRecordIds.length > 0;
 
@@ -163,7 +165,7 @@ const InboxPageContent = () => {
       />
       {isSelectionShown && !isThreadShown && (
         <InboxSelectionToContextStoreEffect
-          contextStoreInstanceId={MAIN_CONTEXT_STORE_INSTANCE_ID}
+          contextStoreInstanceId={panePagePointers.main}
         />
       )}
       <InboxCommandMenuScope>

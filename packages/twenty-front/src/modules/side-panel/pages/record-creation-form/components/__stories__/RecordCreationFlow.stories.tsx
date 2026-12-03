@@ -4,7 +4,7 @@ import { CommandMenuContextProvider } from '@/command-menu-item/contexts/Command
 import { CommandMenuItemRenderer } from '@/command-menu-item/display/components/CommandMenuItemRenderer';
 import { CommandRunner } from '@/command-menu-item/engine-command/components/CommandRunner';
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
@@ -140,7 +140,7 @@ const RecordCreationFlow = ({ commandOrigin }: RecordCreationFlowProps) => {
       replaceDraft('commandMenuItems', [template]);
       store.set(
         contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+          instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
         }),
         commandOrigin === 'task'
           ? getMockObjectMetadataItemOrThrow('task').id
@@ -148,7 +148,7 @@ const RecordCreationFlow = ({ commandOrigin }: RecordCreationFlowProps) => {
       );
       store.set(
         contextStoreCurrentViewIdComponentState.atomFamily({
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+          instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
         }),
         undefined,
       );
@@ -177,7 +177,7 @@ const RecordCreationFlow = ({ commandOrigin }: RecordCreationFlowProps) => {
     >
       <RecordCreationFormProvider>
         <ContextStoreComponentInstanceContext.Provider
-          value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+          value={{ instanceId: INITIAL_PANE_PAGE_INSTANCE_ID }}
         >
           <RecordCreationFlowContent commandOrigin={commandOrigin} />
           <CommandRunner />

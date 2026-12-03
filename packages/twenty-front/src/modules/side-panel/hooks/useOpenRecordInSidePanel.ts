@@ -75,7 +75,7 @@ export const useOpenRecordInSidePanel = () => {
         closeSidePanelMenu();
 
         // Main outlet on purpose: on mobile the panel is the viewport being escaped
-        navigate(
+        return navigate(
           AppPath.RecordShowPage,
           {
             objectNameSingular,
@@ -84,8 +84,6 @@ export const useOpenRecordInSidePanel = () => {
           undefined,
           { surface: 'main' },
         );
-
-        return null;
       }
 
       const navigationStack = store.get(sidePanelNavigationStackState.atom);
@@ -162,7 +160,7 @@ export const useOpenRecordInSidePanel = () => {
         }
       }
 
-      // Callers seeding state for the record need the panel page's own context store instance
+      // Callers seeding state for the record need the destination page's own context store instance
       return pageComponentInstanceId;
     },
     [

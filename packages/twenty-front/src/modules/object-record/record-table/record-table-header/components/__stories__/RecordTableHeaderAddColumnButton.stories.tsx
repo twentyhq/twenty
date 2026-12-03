@@ -1,5 +1,5 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import {
   useRecordTableContextOrThrow,
@@ -73,7 +73,7 @@ const meta: Meta<typeof AddColumnStory> = {
     onCreateManyViewFields.mockClear();
     jotaiStore.set(
       contextStoreCurrentViewIdComponentState.atomFamily({
-        instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
       }),
       companyView?.id,
     );

@@ -2,7 +2,7 @@ import { type Decorator } from '@storybook/react-vite';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
@@ -53,13 +53,13 @@ export const AdvancedFilterViewDecorator: Decorator = (Story) => {
     setTestViewsInMetadataStore(store, [view]);
     store.set(
       contextStoreCurrentViewIdComponentState.atomFamily({
-        instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
       }),
       view.id,
     );
     store.set(
       contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
-        instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
       }),
       objectMetadataItem.id,
     );
@@ -105,7 +105,7 @@ export const AdvancedFilterViewDecorator: Decorator = (Story) => {
 
   return (
     <ContextStoreComponentInstanceContext.Provider
-      value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+      value={{ instanceId: INITIAL_PANE_PAGE_INSTANCE_ID }}
     >
       <RecordIndexContextProvider
         value={{

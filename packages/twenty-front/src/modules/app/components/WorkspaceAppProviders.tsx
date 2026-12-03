@@ -18,8 +18,6 @@ import { CaptchaProvider } from '@/captcha/components/CaptchaProvider';
 import { RequestFreshCaptchaTokenEffect } from '@/captcha/components/RequestFreshCaptchaTokenEffect';
 import { CommandMenuConfirmationModalManager } from '@/command-menu-item/confirmation-modal/components/CommandMenuConfirmationModalManager';
 import { CommandRunner } from '@/command-menu-item/engine-command/components/CommandRunner';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { ErrorMessageEffect } from '@/error-handler/components/ErrorMessageEffect';
 import { PromiseRejectionEffect } from '@/error-handler/components/PromiseRejectionEffect';
 import { FrontComponentRendererPreloadEffect } from '@/front-components/components/FrontComponentRendererPreloadEffect';
@@ -31,6 +29,7 @@ import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/u
 import { RecordCreationFormProvider } from '@/object-record/record-form/components/RecordCreationFormProvider';
 import { RecordUpdateFormProvider } from '@/object-record/record-form/components/RecordUpdateFormProvider';
 import { CompanyEnrichmentOnboardingEffect } from '@/onboarding/effect-components/CompanyEnrichmentOnboardingEffect';
+import { PanePageProvider } from '@/pane-page/components/PanePageProvider';
 import { ApolloAdminProvider } from '@/settings/admin-panel/apollo/components/ApolloAdminProvider';
 import { EndTrialAfterPaymentMethodGater } from '@/settings/billing/components/EndTrialAfterPaymentMethodGater';
 import { SSEProvider } from '@/sse-db-event/components/SSEProvider';
@@ -63,9 +62,7 @@ export const WorkspaceAppProviders = () => {
                   <MyConnectedAccountsLoadEffect />
                   <UserThemeProviderEffect />
                   <UserUiScaleProviderEffect />
-                  <ContextStoreComponentInstanceContext.Provider
-                    value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
-                  >
+                  <PanePageProvider panePagePointer="main">
                     <AppToaster />
                     <ErrorMessageEffect />
                     <AiChatProvider>
@@ -96,7 +93,7 @@ export const WorkspaceAppProviders = () => {
                         </DialogManager>
                       </DialogComponentInstanceContext.Provider>
                     </AiChatProvider>
-                  </ContextStoreComponentInstanceContext.Provider>
+                  </PanePageProvider>
                   <SupportChatEffect />
                   <InitializeQueryParamStateEffect />
                   <TrackPageViewEffect />

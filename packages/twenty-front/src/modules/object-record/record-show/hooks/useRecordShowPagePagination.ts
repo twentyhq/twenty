@@ -3,11 +3,12 @@ import { useState } from 'react';
 import {
   parsePath,
   useLocation,
-  useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router-dom';
 
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
@@ -18,7 +19,6 @@ import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
-import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useQueryVariablesFromParentView } from '@/views/hooks/useQueryVariablesFromParentView';
 import {
   AppPath,
@@ -27,6 +27,7 @@ import {
 } from 'twenty-shared/types';
 import { combineFilters, getAppPath, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useRecordShowPagePagination = (
   propsObjectNameSingular: string,
@@ -38,7 +39,8 @@ export const useRecordShowPagePagination = (
   } = useParams();
 
   const store = useStore();
-  const navigate = useNavigate();
+  const navigateApp = useNavigateApp();
+  const contextStoreInstanceId = useContextStoreInstanceId();
   const location = useLocation();
   const { navigateSidePanelHistory } = useSidePanelHistory();
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
@@ -48,10 +50,6 @@ export const useRecordShowPagePagination = (
     workspaceSurface.ownsRouteLocation;
   const [searchParams] = useSearchParams();
   const viewIdQueryParam = searchParams.get('viewId');
-
-  const setLastShowPageRecordId = useSetAtomComponentState(
-    lastShowPageRecordIdState,
-  );
 
   const objectNameSingular = propsObjectNameSingular || paramObjectNameSingular;
   const objectRecordId = propsObjectRecordId || paramObjectRecordId;
@@ -187,17 +185,27 @@ export const useRecordShowPagePagination = (
   const recordBefore = recordsBefore[0];
   const recordAfter = recordsAfter[0];
 
-  // oxlint-disable-next-line twenty/no-navigate-prefer-link
   const navigateToRecord = (targetRecordId: string) => {
-    const destinationPath = `${getAppPath(
+    const destinationPageInstanceId = navigateApp(
       AppPath.RecordShowPage,
       { objectNameSingular, objectRecordId: targetRecordId },
       { viewId: viewIdQueryParam },
-    )}${location.hash}`;
+      { replace: ownsSidePanelRoute, hash: location.hash },
+    );
 
-    navigate(
-      destinationPath,
-      ownsSidePanelRoute ? { replace: true } : undefined,
+    if (!isDefined(destinationPageInstanceId)) {
+      return;
+    }
+
+    store.set(
+      contextStoreRecordShowParentViewComponentState.atomFamily({
+        instanceId: destinationPageInstanceId,
+      }),
+      store.get(
+        contextStoreRecordShowParentViewComponentState.atomFamily({
+          instanceId: contextStoreInstanceId,
+        }),
+      ),
     );
   };
 
@@ -278,8 +286,22 @@ export const useRecordShowPagePagination = (
       return;
     }
 
-    navigate(indexPath);
-    setLastShowPageRecordId(objectRecordId);
+    const destinationPageInstanceId = navigateApp(
+      AppPath.RecordIndexPage,
+      { objectNamePlural: objectMetadataItem.namePlural },
+      { viewId: viewIdQueryParam },
+    );
+
+    if (!isDefined(destinationPageInstanceId)) {
+      return;
+    }
+
+    store.set(
+      lastShowPageRecordIdState.atomFamily({
+        instanceId: destinationPageInstanceId,
+      }),
+      objectRecordId,
+    );
   };
 
   const rankInView = isDefined(totalCountBefore) ? totalCountBefore : -1;

@@ -2,7 +2,7 @@ import { type Decorator } from '@storybook/react-vite';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { ObjectSortDropdownComponentInstanceContext } from '@/object-record/object-sort-dropdown/states/context/ObjectSortDropdownComponentInstanceContext';
@@ -38,7 +38,7 @@ export const SortViewDecorator: Decorator = (Story, { parameters }) => {
     setTestViewsInMetadataStore(store, [view]);
     store.set(
       contextStoreCurrentViewIdComponentState.atomFamily({
-        instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
       }),
       view.id,
     );

@@ -1,7 +1,6 @@
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
@@ -13,6 +12,7 @@ import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useOpenRecordFromIndexView = () => {
@@ -59,55 +59,57 @@ export const useOpenRecordFromIndexView = () => {
         parentViewSorts,
       };
 
-      // Related lists read this from their own surface's store, so set it on the destination.
-      const setParentViewOn = (instanceId: string) =>
+      // Related lists read this from their own page's store, so set it on the destination.
+      const setParentViewOn = (instanceId: string | null) => {
+        if (!isDefined(instanceId)) {
+          return;
+        }
+
         store.set(
           contextStoreRecordShowParentViewComponentState.atomFamily({
             instanceId,
           }),
           parentView,
         );
+      };
 
       if (workspaceSurface.type === 'side-panel') {
-        const destinationSurfaceInstanceId = openRecordInSidePanel({
-          recordId,
-          objectNameSingular,
-          resetNavigationStack: false,
-        });
-
         setParentViewOn(
-          destinationSurfaceInstanceId ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
+          openRecordInSidePanel({
+            recordId,
+            objectNameSingular,
+            resetNavigationStack: false,
+          }),
         );
 
         return;
       }
 
       if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        const sidePanelPageInstanceId = openRecordInSidePanel({
-          recordId,
-          objectNameSingular,
-          resetNavigationStack: true,
-        });
-
         setParentViewOn(
-          sidePanelPageInstanceId ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
+          openRecordInSidePanel({
+            recordId,
+            objectNameSingular,
+            resetNavigationStack: true,
+          }),
         );
-      } else {
-        setParentViewOn(MAIN_CONTEXT_STORE_INSTANCE_ID);
 
-        const isSidePanelAiChat =
-          store.get(sidePanelPageInfoSelector.atom).page ===
-          SidePanelPages.AskAI;
+        return;
+      }
 
-        if (!isSidePanelAiChat) {
-          closeSidePanelMenu();
-        }
+      const isSidePanelAiChat =
+        store.get(sidePanelPageInfoSelector.atom).page === SidePanelPages.AskAI;
 
+      if (!isSidePanelAiChat) {
+        closeSidePanelMenu();
+      }
+
+      setParentViewOn(
         navigate(AppPath.RecordShowPage, {
           objectNameSingular,
           objectRecordId: recordId,
-        });
-      }
+        }),
+      );
     },
     [
       currentRecordFilters,

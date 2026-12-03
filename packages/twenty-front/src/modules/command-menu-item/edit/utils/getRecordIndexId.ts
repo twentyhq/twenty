@@ -1,23 +1,25 @@
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
 import type { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 
 export const getRecordIndexId = (
   store: ReturnType<typeof useStore>,
 ): string | null => {
+  const instanceId = store.get(panePagePointersSelector.atom).main;
+
   const objectMetadataItemId = store.get(
     contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
-      instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+      instanceId,
     }),
   );
 
   const viewId = store.get(
     contextStoreCurrentViewIdComponentState.atomFamily({
-      instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+      instanceId,
     }),
   );
 

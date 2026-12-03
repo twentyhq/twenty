@@ -1,5 +1,5 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { RecordGroupTabs } from '@/object-record/record-group/components/RecordGroupTabs';
 import { RecordGroupTabsPortalProvider } from '@/object-record/record-group/components/RecordGroupTabsPortalProvider';
 import { recordGroupDefinitionFamilyState } from '@/object-record/record-group/states/recordGroupDefinitionFamilyState';
@@ -111,7 +111,7 @@ const seedGroupedTableState = () => {
     jotaiStore.set(
       recordIndexAggregateDisplayValueForGroupValueComponentFamilyState.atomFamily(
         {
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+          instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
           familyKey: { groupValue: recordGroup.value ?? '' },
         },
       ),

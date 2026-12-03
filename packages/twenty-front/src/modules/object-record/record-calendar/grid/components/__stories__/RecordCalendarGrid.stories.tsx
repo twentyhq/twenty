@@ -10,7 +10,7 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { RecordCalendarContextProvider } from '@/object-record/record-calendar/contexts/RecordCalendarContext';
 import { RecordCalendarGrid } from '@/object-record/record-calendar/grid/components/RecordCalendarGrid';
@@ -52,7 +52,7 @@ const meta: Meta<typeof RecordCalendarGrid> = {
 
       const setContextStoreCurrentViewId = useSetAtomComponentState(
         contextStoreCurrentViewIdComponentState,
-        MAIN_CONTEXT_STORE_INSTANCE_ID,
+        INITIAL_PANE_PAGE_INSTANCE_ID,
       );
 
       const columns = useMemo(

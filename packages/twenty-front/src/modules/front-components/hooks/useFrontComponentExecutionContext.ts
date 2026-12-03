@@ -34,8 +34,6 @@ import { currentUserState } from '@/auth/states/currentUserState';
 import { useCommandMenuConfirmationModal } from '@/command-menu-item/confirmation-modal/hooks/useCommandMenuConfirmationModal';
 import { useUnmountCommand } from '@/command-menu-item/engine-command/hooks/useUnmountEngineCommand';
 import { commandMenuItemProgressFamilyState } from '@/command-menu-item/states/commandMenuItemProgressFamilyState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
@@ -201,27 +199,6 @@ export const useFrontComponentExecutionContext = ({
     queryParams,
     options,
   ) => {
-    if (to === AppPath.RecordShowPage) {
-      const targetObjectNameSingular = (
-        params as { objectNameSingular?: string | null } | undefined
-      )?.objectNameSingular;
-
-      const parentViewAtom =
-        contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
-        });
-
-      const parentView = store.get(parentViewAtom);
-
-      if (
-        isDefined(parentView) &&
-        isDefined(targetObjectNameSingular) &&
-        parentView.parentViewObjectNameSingular !== targetObjectNameSingular
-      ) {
-        store.set(parentViewAtom, undefined);
-      }
-    }
-
     navigateApp(
       to as AppPath,
       params as Parameters<typeof navigateApp>[1],

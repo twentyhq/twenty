@@ -6,8 +6,6 @@ import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -56,26 +54,12 @@ export const useNavigateToRecordPageFromSidePanel = () => {
           ? currentRoutedPath
           : `${recordPath}#${encodeURIComponent(fallbackTabId)}`;
 
-      const panelParentViewState = isDefined(sidePanelPageInstanceId)
-        ? contextStoreRecordShowParentViewComponentState.atomFamily({
-            instanceId: sidePanelPageInstanceId,
-          })
-        : undefined;
-      const parentView = isDefined(panelParentViewState)
-        ? store.get(panelParentViewState)
-        : undefined;
-
-      store.set(
-        contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
-        }),
-        isDefined(parentView) &&
-          parentView.parentViewObjectNameSingular === objectNameSingular
-          ? parentView
+      navigate(destinationPath, {
+        surface: 'main',
+        panePageInstanceId: isExpandingCurrentRoutedRecord
+          ? sidePanelPageInstanceId
           : undefined,
-      );
-
-      navigate(destinationPath, { surface: 'main' });
+      });
 
       if (isDefined(sidePanelPageInstanceId)) {
         const baseCommandMenuInstanceId =

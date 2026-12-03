@@ -1,7 +1,7 @@
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { contextStoreNumberOfSelectedRecordsComponentState } from '@/context-store/states/contextStoreNumberOfSelectedRecordsComponentState';
 import { ApolloCoreClientContext } from '@/object-metadata/contexts/ApolloCoreClientContext';
 import { UpdateMultipleRecordsContainer } from '@/object-record/record-update-multiple/components/UpdateMultipleRecordsContainer';
@@ -59,7 +59,7 @@ const mockApolloCoreClient = new ApolloClient({
 const SelectedRecordsSeedDecorator: Decorator = (Story) => {
   const setNumberOfSelectedRecords = useSetAtomComponentState(
     contextStoreNumberOfSelectedRecordsComponentState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    INITIAL_PANE_PAGE_INSTANCE_ID,
   );
 
   useEffect(() => {
@@ -98,11 +98,11 @@ const meta: Meta<typeof UpdateMultipleRecordsContainer> = {
   ],
   args: {
     objectNameSingular: 'company',
-    contextStoreInstanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+    contextStoreInstanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
   },
   parameters: {
     contextStore: {
-      componentInstanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+      componentInstanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
     },
   },
 };

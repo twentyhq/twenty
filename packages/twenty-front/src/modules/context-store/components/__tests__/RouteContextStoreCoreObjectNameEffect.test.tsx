@@ -3,14 +3,14 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type CommandMenuCoreObjectName } from 'twenty-shared/types';
 
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 
 const getMainContextStoreCoreObjectName = () =>
   jotaiStore.get(
     contextStoreCurrentCoreObjectNameComponentState.atomFamily({
-      instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+      instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
     }),
   );
 

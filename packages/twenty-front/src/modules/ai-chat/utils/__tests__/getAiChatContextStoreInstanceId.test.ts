@@ -1,5 +1,4 @@
 import { getAiChatContextStoreInstanceId } from '@/ai-chat/utils/getAiChatContextStoreInstanceId';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 
 describe('getAiChatContextStoreInstanceId', () => {
   it('should follow the side panel when the chat takes the whole page', () => {
@@ -8,6 +7,7 @@ describe('getAiChatContextStoreInstanceId', () => {
         isOnAiChatPage: true,
         isSidePanelOpened: true,
         currentSidePanelPageId: 'side-panel-page-1',
+        mainContextStoreInstanceId: 'main-pane-page',
       }),
     ).toBe('side-panel-page-1');
   });
@@ -18,8 +18,9 @@ describe('getAiChatContextStoreInstanceId', () => {
         isOnAiChatPage: false,
         isSidePanelOpened: true,
         currentSidePanelPageId: 'side-panel-page-1',
+        mainContextStoreInstanceId: 'main-pane-page',
       }),
-    ).toBe(MAIN_CONTEXT_STORE_INSTANCE_ID);
+    ).toBe('main-pane-page');
   });
 
   it('should follow the main page when the chat page has no side panel open', () => {
@@ -28,7 +29,8 @@ describe('getAiChatContextStoreInstanceId', () => {
         isOnAiChatPage: true,
         isSidePanelOpened: false,
         currentSidePanelPageId: undefined,
+        mainContextStoreInstanceId: 'main-pane-page',
       }),
-    ).toBe(MAIN_CONTEXT_STORE_INSTANCE_ID);
+    ).toBe('main-pane-page');
   });
 });

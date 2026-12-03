@@ -36,7 +36,7 @@ import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatTh
 import { inboxLayoutState } from '@/inbox/states/inboxLayoutState';
 import { initializeNewAiChatStory } from '@/inbox/testing/initializeNewAiChatStory';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { getRecordConnectionFromRecords } from '@/object-record/cache/utils/getRecordConnectionFromRecords';
@@ -140,7 +140,7 @@ const InboxRouteDecorator: Decorator = (Story) => (
       initialEntries={[getAppPath(AppPath.AiChatInbox, { threadId: null })]}
     >
       <ContextStoreComponentInstanceContext.Provider
-        value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+        value={{ instanceId: INITIAL_PANE_PAGE_INSTANCE_ID }}
       >
         <MemoryRouterAppNavigatorProvider>
           <StyledInboxStory>

@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { contextStoreNumberOfSelectedRecordsComponentState } from '@/context-store/states/contextStoreNumberOfSelectedRecordsComponentState';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
@@ -29,7 +29,7 @@ const renderEffect = (selectedCoreWorkflows: CoreWorkflow[]) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <JotaiProvider store={store}>
       <ContextStoreComponentInstanceContext.Provider
-        value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+        value={{ instanceId: INITIAL_PANE_PAGE_INSTANCE_ID }}
       >
         {children}
       </ContextStoreComponentInstanceContext.Provider>
@@ -46,12 +46,12 @@ const renderEffect = (selectedCoreWorkflows: CoreWorkflow[]) => {
   const readSelection = () => ({
     targetedRecordsRule: store.get(
       contextStoreTargetedRecordsRuleComponentState.atomFamily({
-        instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
       }),
     ),
     numberOfSelectedRecords: store.get(
       contextStoreNumberOfSelectedRecordsComponentState.atomFamily({
-        instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
       }),
     ),
   });

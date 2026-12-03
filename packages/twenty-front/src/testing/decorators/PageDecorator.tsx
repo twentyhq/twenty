@@ -21,8 +21,8 @@ import { MockedMetadataLoadEffect } from '~/testing/decorators/MockedMetadataLoa
 import { mockedApolloClient } from '~/testing/mockedApolloClient';
 
 import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
+import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
+import { PanePageProvider } from '@/pane-page/components/PanePageProvider';
 import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { WorkspaceProviderEffect } from '@/workspace/components/WorkspaceProviderEffect';
@@ -101,9 +101,7 @@ const Providers = () => {
               <WorkspaceProviderEffect />
               <UserContextProvider>
                 <ApolloCoreClientMockedProvider>
-                  <ContextStoreComponentInstanceContext.Provider
-                    value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
-                  >
+                  <PanePageProvider panePagePointer="main">
                     <PreComputedChipGeneratorsProvider>
                       <FullHeightStorybookLayout>
                         <HelmetProvider>
@@ -116,7 +114,7 @@ const Providers = () => {
                       </FullHeightStorybookLayout>
                     </PreComputedChipGeneratorsProvider>
                     <RouteContextStoreProvider />
-                  </ContextStoreComponentInstanceContext.Provider>
+                  </PanePageProvider>
                 </ApolloCoreClientMockedProvider>
               </UserContextProvider>
             </ClientConfigProvider>
@@ -192,6 +190,7 @@ export const PageDecorator: Decorator<{
 
   return (
     <AppNavigatorProvider router={router}>
+      <PanePageHistoryEffect router={router} />
       <RouterProvider useTransitions={false} router={router} />
     </AppNavigatorProvider>
   );

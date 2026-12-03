@@ -4,7 +4,7 @@ import { type ReactNode } from 'react';
 import { ContextStorePageType } from 'twenty-shared/types';
 
 import { useAiChatSuggestedPromptsContext } from '@/ai-chat/suggested-prompts/hooks/useAiChatSuggestedPromptsContext';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
@@ -35,7 +35,7 @@ const setMainContextStore = ({
   viewType?: ContextStoreViewType | null;
   objectNameSingular?: string;
 }) => {
-  const instanceId = MAIN_CONTEXT_STORE_INSTANCE_ID;
+  const instanceId = INITIAL_PANE_PAGE_INSTANCE_ID;
 
   jotaiStore.set(
     contextStoreCurrentPageTypeComponentState.atomFamily({ instanceId }),
@@ -114,7 +114,7 @@ describe('useAiChatSuggestedPromptsContext', () => {
     setMainContextStore({ pageType: ContextStorePageType.Record });
     jotaiStore.set(
       contextStoreCurrentCoreObjectNameComponentState.atomFamily({
-        instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
       }),
       'workflow',
     );

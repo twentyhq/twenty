@@ -1,0 +1,100 @@
+import { createStore } from 'jotai';
+import { NavigationType } from 'react-router-dom';
+
+import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { preparePanePageNavigation } from '@/pane-page/utils/preparePanePageNavigation';
+import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
+
+const buildRouterState = ({
+  locationKey,
+  pathname,
+  historyAction,
+}: {
+  locationKey: string;
+  pathname: string;
+  historyAction: NavigationType;
+}) => ({
+  historyAction,
+  location: { key: locationKey, pathname, search: '', hash: '', state: null },
+});
+
+const listRouterState = buildRouterState({
+  locationKey: 'location-1',
+  pathname: '/objects/people',
+  historyAction: NavigationType.Pop,
+});
+
+describe('syncPanePageHistoryWithRouterState', () => {
+  it('should bind a pushed entry to the prepared page and find pages again on back', () => {
+    const store = createStore();
+
+    syncPanePageHistoryWithRouterState({ store, routerState: listRouterState });
+
+    expect(store.get(panePagePointersSelector.atom).main).toBe(
+      INITIAL_PANE_PAGE_INSTANCE_ID,
+    );
+
+    const recordPanePageInstanceId = preparePanePageNavigation({
+      store,
+      to: '/object/person/1',
+    });
+
+    syncPanePageHistoryWithRouterState({
+      store,
+      routerState: buildRouterState({
+        locationKey: 'location-2',
+        pathname: '/object/person/1',
+        historyAction: NavigationType.Push,
+      }),
+    });
+
+    expect(recordPanePageInstanceId).not.toBe(INITIAL_PANE_PAGE_INSTANCE_ID);
+    expect(store.get(panePagePointersSelector.atom)).toEqual({
+      first: recordPanePageInstanceId,
+      second: null,
+      main: recordPanePageInstanceId,
+    });
+
+    syncPanePageHistoryWithRouterState({ store, routerState: listRouterState });
+
+    expect(store.get(panePagePointersSelector.atom).main).toBe(
+      INITIAL_PANE_PAGE_INSTANCE_ID,
+    );
+  });
+
+  it('should keep the page when only the search or hash changes', () => {
+    const store = createStore();
+
+    syncPanePageHistoryWithRouterState({ store, routerState: listRouterState });
+
+    expect(preparePanePageNavigation({ store, to: '?viewId=view-1' })).toBe(
+      INITIAL_PANE_PAGE_INSTANCE_ID,
+    );
+  });
+
+  it('should ignore a prepared page when the router lands on another pathname', () => {
+    const store = createStore();
+
+    syncPanePageHistoryWithRouterState({ store, routerState: listRouterState });
+
+    const preparedPanePageInstanceId = preparePanePageNavigation({
+      store,
+      to: '/object/person/1',
+    });
+
+    syncPanePageHistoryWithRouterState({
+      store,
+      routerState: buildRouterState({
+        locationKey: 'location-2',
+        pathname: '/not-found',
+        historyAction: NavigationType.Push,
+      }),
+    });
+
+    const { main } = store.get(panePagePointersSelector.atom);
+
+    expect(main).not.toBe(preparedPanePageInstanceId);
+    expect(main).not.toBe(INITIAL_PANE_PAGE_INSTANCE_ID);
+  });
+});
