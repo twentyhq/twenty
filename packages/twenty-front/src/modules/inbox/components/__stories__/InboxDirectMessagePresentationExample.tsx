@@ -1,7 +1,8 @@
 import { styled } from '@linaria/react';
 import { createStore, Provider } from 'jotai';
 import { useState } from 'react';
-import { IconHash, IconMessage } from 'twenty-ui/icon';
+import { LightIconButton } from 'twenty-ui/components/input';
+import { IconHash, IconMessage, IconPlus } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { onlineWorkspaceMemberIdsState } from '@/tab-presence/states/onlineWorkspaceMemberIdsState';
@@ -28,6 +29,7 @@ const StyledSidebar = styled.div`
 type InboxDirectMessagePresentationExampleProps = {
   onSelectThread: (threadId: string) => void;
   onSelectSuggestedMember: (workspaceMemberId: string) => void;
+  onNewDirectMessage: () => void;
   directMessages?: InboxDirectMessageSidebarItem[];
   suggestedMembers?: InboxDirectMessageMember[];
   onlineWorkspaceMemberIds?: string[];
@@ -36,6 +38,7 @@ type InboxDirectMessagePresentationExampleProps = {
 export const InboxDirectMessagePresentationExample = ({
   onSelectThread,
   onSelectSuggestedMember,
+  onNewDirectMessage,
   directMessages = INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE.directMessages,
   suggestedMembers = [],
   onlineWorkspaceMemberIds,
@@ -70,7 +73,15 @@ export const InboxDirectMessagePresentationExample = ({
           }}
           suggestedMembers={suggestedMembers}
           onSelectSuggestedMember={onSelectSuggestedMember}
-          headerAction={null}
+          headerAction={
+            <LightIconButton
+              emphasis="subtle"
+              aria-label="New direct message"
+              onClick={onNewDirectMessage}
+            >
+              <IconPlus />
+            </LightIconButton>
+          }
         />
         <CollapsibleNavigationDrawerSection
           sectionId="stories/direct-messages/recent"

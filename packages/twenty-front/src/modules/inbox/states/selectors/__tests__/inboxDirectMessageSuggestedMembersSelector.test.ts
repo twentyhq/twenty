@@ -103,4 +103,12 @@ describe('inboxDirectMessageSuggestedMembersSelector', () => {
 
     expect(getSuggestedNames(store)).toEqual(['Karim']);
   });
+
+  it('suggests no one to the only member of a workspace', () => {
+    const store = setUpStore([]);
+
+    store.set(currentWorkspaceMembersState.atom, [mockedWorkspaceMemberData]);
+
+    expect(getSuggestedNames(store)).toEqual([]);
+  });
 });

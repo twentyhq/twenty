@@ -13,6 +13,7 @@ const meta = {
   args: {
     onSelectThread: fn(),
     onSelectSuggestedMember: fn(),
+    onNewDirectMessage: fn(),
   },
 } satisfies Meta<typeof InboxDirectMessagePresentationExample>;
 
@@ -107,6 +108,9 @@ export const SuggestedMembers: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByRole('button', { name: 'Nora' })).toBeVisible();
+    await expect(
+      await canvas.findAllByRole('img', { name: 'Online' }),
+    ).toHaveLength(1);
     await expect(canvas.getByRole('button', { name: 'Yuki' })).toBeVisible();
     await expect(
       canvas.queryByRole('button', { name: 'Show more' }),
@@ -116,5 +120,16 @@ export const SuggestedMembers: Story = {
     await expect(args.onSelectSuggestedMember).toHaveBeenCalledTimes(1);
     await expect(args.onSelectSuggestedMember).toHaveBeenCalledWith('sam');
     await expect(args.onSelectThread).not.toHaveBeenCalled();
+  },
+};
+
+export const NewDirectMessageButton: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'New direct message' }),
+    );
+    await expect(args.onNewDirectMessage).toHaveBeenCalledTimes(1);
   },
 };

@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { useOpenAiChatThread } from '@/ai-chat/hooks/useOpenAiChatThread';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
-import { aiChatNewThreadRecipientFieldShouldFocusState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusState';
+import { aiChatNewThreadRecipientFieldShouldFocusFamilyState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { aiChatComposerShouldFocusFamilyState } from '@/ai-chat/states/composer/aiChatComposerShouldFocusFamilyState';
 import { isAiModePath } from '~/utils/isAiModePath';
@@ -52,7 +52,12 @@ export const useSwitchToNewAiChat = ({
     openAiChatThread({ threadId: newAiChatThreadId, shouldOpenInFullPage });
 
     if (directMessageWorkspaceMemberIds?.length === 0) {
-      store.set(aiChatNewThreadRecipientFieldShouldFocusState.atom, true);
+      store.set(
+        aiChatNewThreadRecipientFieldShouldFocusFamilyState.atomFamily({
+          threadId: newAiChatThreadId,
+        }),
+        true,
+      );
     } else {
       store.set(
         aiChatComposerShouldFocusFamilyState.atomFamily({

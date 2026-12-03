@@ -11,17 +11,20 @@ export class BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand im
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
   async runDataMigration(dataSource: DataSource): Promise<void> {
-    const updatedRows: WorkspaceIdRow[] = await dataSource.query(
-      `WITH updated AS (
-        UPDATE "core"."navigationMenuItem"
-          SET "visibleItemLimit" = 10
-          WHERE "builtInSectionKey" = 'aiChatDirectMessages'
-            AND "visibleItemLimit" IS NULL
-          RETURNING "workspaceId"
-      ) SELECT DISTINCT "workspaceId" FROM updated`,
+    await dataSource.query(
+      `UPDATE "core"."navigationMenuItem"
+        SET "visibleItemLimit" = 10
+        WHERE "builtInSectionKey" = 'aiChatDirectMessages'
+          AND "visibleItemLimit" IS NULL`,
     );
 
-    for (const { workspaceId } of updatedRows) {
+    const directMessagesSectionRows: WorkspaceIdRow[] = await dataSource.query(
+      `SELECT DISTINCT "workspaceId"
+        FROM "core"."navigationMenuItem"
+        WHERE "builtInSectionKey" = 'aiChatDirectMessages'`,
+    );
+
+    for (const { workspaceId } of directMessagesSectionRows) {
       await this.workspaceCacheService.flush(workspaceId, [
         'flatNavigationMenuItemMaps',
       ]);
