@@ -51,7 +51,9 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { type FlatObjectPermissionMaps } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission-maps.type';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatPageLayoutTabMaps } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab-maps.type';
+import { type FlatPageLayoutFilterMaps } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter-maps.type';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
+import { type FlatPageLayoutFilter } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter.type';
 import { type FlatPageLayoutWidgetMaps } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget-maps.type';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { type FlatPageLayoutMaps } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout-maps.type';
@@ -127,6 +129,7 @@ import { type UniversalFlatNavigationMenuItem } from 'src/engine/workspace-manag
 import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-metadata.type';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
 import { type UniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-tab.type';
+import { type UniversalFlatPageLayoutFilter } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter.type';
 import { type UniversalFlatPageLayoutWidget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-widget.type';
 import { type UniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout.type';
 import { type UniversalFlatPermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-permission-flag.type';
@@ -291,6 +294,14 @@ import {
   type UniversalDeletePageLayoutTabAction,
   type UniversalUpdatePageLayoutTabAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
+import {
+  type FlatCreatePageLayoutFilterAction,
+  type FlatDeletePageLayoutFilterAction,
+  type FlatUpdatePageLayoutFilterAction,
+  type UniversalCreatePageLayoutFilterAction,
+  type UniversalDeletePageLayoutFilterAction,
+  type UniversalUpdatePageLayoutFilterAction,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter/types/workspace-migration-page-layout-filter-action.type';
 import {
   type FlatCreatePageLayoutWidgetAction,
   type FlatDeletePageLayoutWidgetAction,
@@ -917,6 +928,22 @@ export type AllFlatEntityTypesByMetadataName = {
     flatEntity: FlatPageLayoutTab;
     universalFlatEntity: UniversalFlatPageLayoutTab;
     entity: MetadataEntity<'pageLayoutTab'>;
+  };
+  pageLayoutFilter: {
+    flatEntityMaps: FlatPageLayoutFilterMaps;
+    universalActions: {
+      create: UniversalCreatePageLayoutFilterAction;
+      update: UniversalUpdatePageLayoutFilterAction;
+      delete: UniversalDeletePageLayoutFilterAction;
+    };
+    flatActions: {
+      create: FlatCreatePageLayoutFilterAction;
+      update: FlatUpdatePageLayoutFilterAction;
+      delete: FlatDeletePageLayoutFilterAction;
+    };
+    flatEntity: FlatPageLayoutFilter;
+    universalFlatEntity: UniversalFlatPageLayoutFilter;
+    entity: MetadataEntity<'pageLayoutFilter'>;
   };
   frontComponent: {
     flatEntityMaps: FlatFrontComponentMaps;

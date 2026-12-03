@@ -111,6 +111,7 @@ export const MainNavigationDrawerSidebarTab = ({
   const tabButton = (
     <MainNavigationDrawerTab
       ref={sortableHandleRef}
+      data-navigation-drawer-tab-key={tab.id}
       Icon={getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT)}
       label={tabLabel}
       isActive={isActive}

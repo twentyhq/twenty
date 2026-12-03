@@ -20,6 +20,7 @@ export const MainNavigationDrawerAddTabButton = ({
 
   return (
     <MainNavigationDrawerTab
+      data-navigation-drawer-tab-key="add-tab"
       Icon={IconPlus}
       label={t`Add tab`}
       isActive={false}

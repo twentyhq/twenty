@@ -7,7 +7,7 @@ import ts from 'typescript';
 const POLICY_CHECKED_CALL_SITES = [
   'engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn.service.ts',
   'engine/metadata-modules/ai/ai-agent-execution/services/agent-turn.service.ts',
-  'engine/metadata-modules/ai/ai-agent/utils/repair-tool-call.util.ts',
+  'engine/metadata-modules/ai/ai-agent-execution/utils/repair-tool-call.util.ts',
   'engine/metadata-modules/ai/ai-chat/services/agent-title-generation.service.ts',
   'engine/metadata-modules/ai/ai-evaluation/services/native-evaluation.runner.ts',
   'engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts',

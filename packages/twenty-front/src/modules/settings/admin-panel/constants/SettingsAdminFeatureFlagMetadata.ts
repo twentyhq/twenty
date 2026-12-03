@@ -86,4 +86,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
   },
+  [FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED]: {
+    label: msg`Workspace appearance`,
+    description: msg`Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes.`,
+  },
 };

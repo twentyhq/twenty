@@ -1,17 +1,11 @@
-import {
-  type ConnectedAccountEmailFields,
-  EmailOperation,
-} from 'twenty-shared/types';
-import { canConnectedAccountPerformEmailOperation } from 'twenty-shared/utils';
+import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
+import { filterConnectedAccountsAbleToSendEmail } from '@/accounts/utils/filterConnectedAccountsAbleToSendEmail';
+import { type ConnectedAccountEmailFields } from 'twenty-shared/types';
 
 export const findFirstConnectedAccountAbleToSendEmail = <
-  TConnectedAccount extends ConnectedAccountEmailFields,
+  TConnectedAccount extends ConnectedAccountEmailFields &
+    Pick<ConnectedAccount, 'archivedAt'>,
 >(
   connectedAccounts: TConnectedAccount[],
 ): TConnectedAccount | null =>
-  connectedAccounts.find((connectedAccount) =>
-    canConnectedAccountPerformEmailOperation({
-      connectedAccount,
-      operation: EmailOperation.SEND,
-    }),
-  ) ?? null;
+  filterConnectedAccountsAbleToSendEmail(connectedAccounts)[0] ?? null;
