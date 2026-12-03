@@ -31,7 +31,7 @@ import {
 import { NavigationMenuItemAccessService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-access.service';
 import { NavigationMenuItemRecordIdentifierService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-record-identifier.service';
 import { PermissionsException } from 'src/engine/permissions/permissions.exception';
-import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
+import { buildStandardFlatNavigationMenuItemMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/navigation-menu-item/build-standard-flat-navigation-menu-item-maps.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -593,24 +593,22 @@ export class NavigationMenuItemService {
         { workspaceId },
       );
 
-    const { flatNavigationMenuItemMaps } =
+    const { flatNavigationMenuItemMaps, flatViewMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatNavigationMenuItemMaps'],
+          flatMapsKeys: ['flatNavigationMenuItemMaps', 'flatViewMaps'],
         },
       );
 
     const now = new Date().toISOString();
-    const {
-      allFlatEntityMaps: {
-        flatNavigationMenuItemMaps: standardFlatNavigationMenuItemMaps,
-      },
-    } = computeTwentyStandardApplicationAllFlatEntityMaps({
-      now,
-      workspaceId,
-      twentyStandardApplicationId: twentyStandardFlatApplication.id,
-    });
+    const standardFlatNavigationMenuItemMaps =
+      buildStandardFlatNavigationMenuItemMaps({
+        now,
+        workspaceId,
+        twentyStandardApplicationId: twentyStandardFlatApplication.id,
+        dependencyFlatEntityMaps: { flatViewMaps },
+      });
 
     const { flatEntityToDelete, flatEntityToUpdate } =
       computeNavigationMenuHomeResetOperations({
