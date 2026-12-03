@@ -1,5 +1,4 @@
 import { isDefined } from 'twenty-shared/utils';
-import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -7,6 +6,7 @@ import { INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT } from '@/inbox/constants/Inb
 import { inboxDirectMessageSidebarItemsSelector } from '@/inbox/states/selectors/inboxDirectMessageSidebarItemsSelector';
 import { inboxRecentThreadsLoadingSelector } from '@/inbox/states/selectors/inboxRecentThreadsLoadingSelector';
 import { type InboxDirectMessageMember } from '@/inbox/types/InboxDirectMessageMember';
+import { getInboxDirectMessageMember } from '@/inbox/utils/getInboxDirectMessageMember';
 import { onlineWorkspaceMemberIdsState } from '@/tab-presence/states/onlineWorkspaceMemberIdsState';
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -39,12 +39,7 @@ export const inboxDirectMessageSuggestedMembersSelector = createAtomSelector<
         ({ id }) =>
           id !== currentWorkspaceMemberId && !directMessagePeerIds.has(id),
       )
-      .map((workspaceMember) => ({
-        workspaceMemberId: workspaceMember.id,
-        name: getWorkspaceMemberNameOrEmail(workspaceMember),
-        avatarUrl: workspaceMember.avatarUrl,
-        email: workspaceMember.userEmail,
-      }))
+      .map(getInboxDirectMessageMember)
       .sort(
         (memberA, memberB) =>
           Number(onlineWorkspaceMemberIds.has(memberB.workspaceMemberId)) -

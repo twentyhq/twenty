@@ -1,6 +1,4 @@
-import { Avatar } from 'twenty-ui/primitives/data-display';
-
-import { AiChatMemberPresence } from '@/ai-chat/threads/components/AiChatMemberPresence';
+import { InboxDirectMessageAvatar } from '@/inbox/components/InboxDirectMessageAvatar';
 import { type InboxDirectMessageMember } from '@/inbox/types/InboxDirectMessageMember';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 
@@ -16,15 +14,12 @@ export const NavigationDrawerInboxSuggestedDirectMessageItem = ({
   <NavigationDrawerItem
     label={member.name}
     Icon={
-      <AiChatMemberPresence workspaceMemberId={member.workspaceMemberId}>
-        <Avatar
-          name={member.name}
-          src={member.avatarUrl}
-          colorSeed={member.workspaceMemberId}
-          shape="circle"
-          size="md"
-        />
-      </AiChatMemberPresence>
+      <InboxDirectMessageAvatar
+        workspaceMemberId={member.workspaceMemberId}
+        name={member.name}
+        avatarUrl={member.avatarUrl}
+        colorSeed={member.workspaceMemberId}
+      />
     }
     onClick={() => onSelect(member.workspaceMemberId)}
     triggerEvent="CLICK"

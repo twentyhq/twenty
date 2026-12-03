@@ -1,12 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import {
-  type MouseEvent,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type MouseEvent, useId, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { FormFieldRow } from 'twenty-ui/components/input';
@@ -17,12 +11,12 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
 import { ChatRecipientChip } from '@/chat/components/ChatRecipientChip';
+import { AiChatNewThreadRecipientFieldFocusEffect } from '@/ai-chat/composer/components/AiChatNewThreadRecipientFieldFocusEffect';
 import { AiChatNewThreadRecipientPicker } from '@/ai-chat/composer/components/AiChatNewThreadRecipientPicker';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { useAiChatNewThreadRecipientSuggestions } from '@/ai-chat/composer/hooks/useAiChatNewThreadRecipientSuggestions';
 import { aiChatChannelFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatChannelFamilySelector';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
-import { aiChatNewThreadRecipientFieldShouldFocusState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { AutocompleteRoot } from '@/ui/input/components/AutocompleteRoot';
@@ -36,7 +30,6 @@ import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentTyp
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
@@ -123,21 +116,6 @@ export const AiChatNewThreadRecipientField = () => {
     });
   };
 
-  const [
-    aiChatNewThreadRecipientFieldShouldFocus,
-    setAiChatNewThreadRecipientFieldShouldFocus,
-  ] = useAtomState(aiChatNewThreadRecipientFieldShouldFocusState);
-
-  useLayoutEffect(() => {
-    if (!aiChatNewThreadRecipientFieldShouldFocus) {
-      return;
-    }
-
-    setAiChatNewThreadRecipientFieldShouldFocus(false);
-    focusAddRecipientsInput();
-    openSuggestions();
-  });
-
   const handleAddRecipientsInputFocus = () => {
     pushFocusItemToFocusStack({
       focusId: addRecipientsInputFocusId,
@@ -186,6 +164,12 @@ export const AiChatNewThreadRecipientField = () => {
       onValueChange={handleSearchChange}
       onClose={handleSuggestionsClose}
     >
+      <AiChatNewThreadRecipientFieldFocusEffect
+        onFocusRequested={() => {
+          focusAddRecipientsInput();
+          openSuggestions();
+        }}
+      />
       <FormFieldRow aria-label={t`Recipients`} contentPaddingInline={0}>
         <Autocomplete.InputGroup
           render={<StyledRecipients onMouseDown={handleRecipientsMouseDown} />}
