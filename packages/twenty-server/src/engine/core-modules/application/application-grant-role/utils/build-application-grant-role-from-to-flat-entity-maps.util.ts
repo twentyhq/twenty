@@ -5,13 +5,11 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 import { v4, v5 } from 'uuid';
 
-import { addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-legacy-row-level-permission-rule-grants-to-grant-role-object-permissions.util';
 import { type ApplicationGrantRoleFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-flat-entity-maps.type';
 import { type ApplicationGrantRoleMetadataName } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-metadata-name.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { computeApplicationGrantRoleLabel } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-label.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
@@ -45,12 +43,7 @@ type BuildApplicationGrantRoleFromToFlatEntityMapsArgs = {
     | undefined;
   workspaceCustomApplicationUniversalIdentifier: string;
   flatEntityMaps: ApplicationGrantRoleFlatEntityMaps;
-  // Optional for the 2.57 backfill command, which ran before app channels existed
-  flatAgentChatChannelRoleMaps?: AllFlatEntityMaps['flatAgentChatChannelRoleMaps'];
-  // Optional for the 2.57 backfill command, which ran before rules existed
-  flatRowLevelPermissionRuleMaps?: AllFlatEntityMaps['flatRowLevelPermissionRuleMaps'];
-  // What to write instead of a copy of the requested role, while an approval is pending
-  approvedPermissions?: GrantRolePermissions;
+  grantPermissions: GrantRolePermissions;
   now: string;
 };
 
@@ -197,8 +190,8 @@ const findObjectPermissionUniversalIdentifierByObjectUniversalIdentifier = ({
   );
 
 // Reuses the identifier of the row it replaces, so a sync updates permissions in place
-const buildApprovedGrantRolePermissionUniversalFlatEntityMaps = ({
-  approvedPermissions,
+const buildGrantRolePermissionUniversalFlatEntityMaps = ({
+  grantPermissions,
   requestedFlatRole,
   existingGrantRole,
   flatEntityMaps,
@@ -206,7 +199,7 @@ const buildApprovedGrantRolePermissionUniversalFlatEntityMaps = ({
   owner,
   toCopyUniversalIdentifier,
 }: {
-  approvedPermissions: GrantRolePermissions;
+  grantPermissions: GrantRolePermissions;
   requestedFlatRole: FlatRole;
   existingGrantRole: BuildApplicationGrantRoleFromToFlatEntityMapsArgs['existingGrantRole'];
   flatEntityMaps: ApplicationGrantRoleFlatEntityMaps;
@@ -263,7 +256,7 @@ const buildApprovedGrantRolePermissionUniversalFlatEntityMaps = ({
 
   return {
     flatObjectPermissionMaps: toUniversalFlatEntityMaps(
-      approvedPermissions.objectPermissions.map((objectPermission) => ({
+      grantPermissions.objectPermissions.map((objectPermission) => ({
         ...owner,
         universalIdentifier: toObjectPermissionUniversalIdentifier(
           objectPermission.objectMetadataUniversalIdentifier,
@@ -285,7 +278,7 @@ const buildApprovedGrantRolePermissionUniversalFlatEntityMaps = ({
       )
         .filter(isDefined)
         .filter((flatRolePermissionFlag) =>
-          approvedPermissions.permissionFlagUniversalIdentifiers.includes(
+          grantPermissions.permissionFlagUniversalIdentifiers.includes(
             flatRolePermissionFlag.permissionFlagUniversalIdentifier,
           ),
         ),
@@ -299,9 +292,7 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
   existingGrantRole,
   workspaceCustomApplicationUniversalIdentifier,
   flatEntityMaps,
-  flatAgentChatChannelRoleMaps,
-  flatRowLevelPermissionRuleMaps,
-  approvedPermissions,
+  grantPermissions,
   now,
 }: BuildApplicationGrantRoleFromToFlatEntityMapsArgs): ApplicationGrantRoleUniversalFlatEntityMaps &
   Partial<GrantRoleAgentChatChannelRoleUniversalFlatEntityMaps> => {
@@ -351,19 +342,8 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
       flatRole: requestedFlatRole,
       flatEntityMaps,
       mappers: {
-        objectPermission: (source) => ({
-          ...owner,
-          universalIdentifier: toCopyUniversalIdentifier(
-            source.universalIdentifier,
-          ),
-          objectMetadataUniversalIdentifier:
-            source.objectMetadataUniversalIdentifier,
-          canReadObjectRecords: source.canReadObjectRecords ?? null,
-          canCreateObjectRecords: source.canCreateObjectRecords ?? null,
-          canUpdateObjectRecords: source.canUpdateObjectRecords ?? null,
-          canSoftDeleteObjectRecords: source.canSoftDeleteObjectRecords ?? null,
-          canDestroyObjectRecords: source.canDestroyObjectRecords ?? null,
-        }),
+        // Written from the grant permissions below
+        objectPermission: () => undefined,
         fieldPermission: (source) =>
           isDefined(source.rowLevelPermissionPredicateGroupUniversalIdentifier)
             ? undefined
@@ -405,18 +385,7 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
           workspaceCustomApplicationUniversalIdentifier,
         description: requestedFlatRole.description,
         icon: requestedFlatRole.icon,
-        canUpdateAllSettings: requestedFlatRole.canUpdateAllSettings,
-        canAccessAllTools: requestedFlatRole.canAccessAllTools,
-        canAccessAllAgentChatChannels:
-          requestedFlatRole.canAccessAllAgentChatChannels,
-        canReadAllObjectRecords: requestedFlatRole.canReadAllObjectRecords,
-        canCreateAllObjectRecords: requestedFlatRole.canCreateAllObjectRecords,
-        canUpdateAllObjectRecords: requestedFlatRole.canUpdateAllObjectRecords,
-        canSoftDeleteAllObjectRecords:
-          requestedFlatRole.canSoftDeleteAllObjectRecords,
-        canDestroyAllObjectRecords:
-          requestedFlatRole.canDestroyAllObjectRecords,
-        ...approvedPermissions?.role,
+        ...grantPermissions.role,
         isEditable: false,
         isSystemSideEffect: false,
         canBeAssignedToUsers: false,
@@ -448,58 +417,20 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
       },
     ]),
     ...rolePermissionUniversalFlatEntityMaps,
-    ...(isDefined(approvedPermissions)
-      ? buildApprovedGrantRolePermissionUniversalFlatEntityMaps({
-          approvedPermissions,
-          requestedFlatRole,
-          existingGrantRole,
-          flatEntityMaps,
-          requestedRoleFlatRolePermissionFlagMaps:
-            rolePermissionUniversalFlatEntityMaps.flatRolePermissionFlagMaps,
-          owner,
-          toCopyUniversalIdentifier,
-        })
-      : {
-          flatObjectPermissionMaps: toUniversalFlatEntityMaps(
-            addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions({
-              grantRoleFlatObjectPermissions: Object.values(
-                rolePermissionUniversalFlatEntityMaps.flatObjectPermissionMaps
-                  .byUniversalIdentifier,
-              ).filter(isDefined),
-              requestedRoleFlatRowLevelPermissionRules:
-                requestedFlatRole.rowLevelPermissionRuleUniversalIdentifiers
-                  .map(
-                    (ruleUniversalIdentifier) =>
-                      flatRowLevelPermissionRuleMaps?.byUniversalIdentifier[
-                        ruleUniversalIdentifier
-                      ],
-                  )
-                  .filter(isDefined),
-              buildGrantRoleFlatObjectPermission: ({
-                objectMetadataUniversalIdentifier,
-                grants,
-              }) => ({
-                ...owner,
-                universalIdentifier: toCopyUniversalIdentifier(
-                  getObjectPermissionUniversalIdentifier({
-                    applicationUniversalIdentifier:
-                      requestedFlatRole.applicationUniversalIdentifier,
-                    roleUniversalIdentifier:
-                      requestedFlatRole.universalIdentifier,
-                    objectUniversalIdentifier:
-                      objectMetadataUniversalIdentifier,
-                  }),
-                ),
-                objectMetadataUniversalIdentifier,
-                ...grants,
-              }),
-            }),
-          ),
-        }),
+    ...buildGrantRolePermissionUniversalFlatEntityMaps({
+      grantPermissions,
+      requestedFlatRole,
+      existingGrantRole,
+      flatEntityMaps,
+      requestedRoleFlatRolePermissionFlagMaps:
+        rolePermissionUniversalFlatEntityMaps.flatRolePermissionFlagMaps,
+      owner,
+      toCopyUniversalIdentifier,
+    }),
   };
 };
 
-// From is the current grant, to is the grant matching the requested role: the builder diffs them
+// From is the current grant, to is the grant holding grantPermissions: the builder diffs them
 export const buildApplicationGrantRoleFromToFlatEntityMaps = (
   args: BuildApplicationGrantRoleFromToFlatEntityMapsArgs,
 ): FromToAllUniversalFlatEntityMaps => {

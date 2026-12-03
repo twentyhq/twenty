@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { ROLE_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/role-permission-columns.constant';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
@@ -15,7 +16,12 @@ export const fromFlatRoleToGrantRolePermissions = ({
   flatObjectPermissionMaps: UniversalFlatEntityMaps<FlatObjectPermission>;
   flatRolePermissionFlagMaps: UniversalFlatEntityMaps<FlatRolePermissionFlag>;
 }): GrantRolePermissions => ({
-  role: flatRole,
+  role: Object.fromEntries(
+    ROLE_PERMISSION_COLUMNS.map((roleColumn) => [
+      roleColumn,
+      flatRole[roleColumn],
+    ]),
+  ) as GrantRolePermissions['role'],
   objectPermissions: flatRole.objectPermissionUniversalIdentifiers
     .map(
       (universalIdentifier) =>
