@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-sdk/utils';
 
+import { WHATSAPP_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/whatsapp-owner-name-request-timeout-milliseconds.constant';
 import { getWhatsappUserName } from 'src/logic-functions/utils/get-whatsapp-user-name.util';
 import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
@@ -14,11 +15,11 @@ export const getWhatsappAccountOwnerName = async (
     return account.name;
   }
 
-  // The name is only a label: a failed or rate limited profile read must not fail the linking
+  // The name is only a label: a failed, slow or rate limited profile read must not fail the linking
   const profile = await getUnipileUser({
     accountId: account.id,
     userId: 'me',
-    deadlineAtMs: Date.now(),
+    deadlineAtMs: Date.now() + WHATSAPP_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS,
   }).catch(() => undefined);
 
   const profileName = isDefined(profile)
