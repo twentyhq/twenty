@@ -8,9 +8,13 @@ import { matchPath, useLocation } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { NavigationLink } from '@/ui/input/components/NavigationLink';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
+import { SETTINGS_BILLING_TAB_ID } from '@/settings/billing/constants/SettingsBillingTabId';
 import { TabButton } from 'twenty-ui/components/navigation';
-import { IconColorSwatch, IconCreditCard, IconGauge } from 'twenty-ui/icon';
+import { IconColorSwatch, IconGauge } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
+
+const BILLING_TAB = SETTINGS_BILLING_PAGE.tabs[SETTINGS_BILLING_TAB_ID];
 
 const StyledTabBar = styled.div`
   display: flex;
@@ -41,9 +45,9 @@ export const SettingsBillingTabBar = () => {
 
   const tabs = [
     {
-      id: 'billing',
-      title: t`Billing`,
-      Icon: IconCreditCard,
+      id: SETTINGS_BILLING_TAB_ID,
+      title: t(BILLING_TAB.label),
+      Icon: BILLING_TAB.Icon,
       path: billingPath,
       permissionFlag: PermissionFlagType.BILLING,
     },
