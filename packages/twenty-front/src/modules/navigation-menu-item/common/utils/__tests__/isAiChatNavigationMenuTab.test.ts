@@ -26,7 +26,7 @@ const TAB = {
   builtInSectionKey: null,
 };
 
-const isInboxSectionAvailable = (builtInSectionKey: string) =>
+const isAvailableWithoutInbox = (builtInSectionKey: string) =>
   !['aiChatChannels', 'aiChatDirectMessages'].includes(builtInSectionKey);
 
 describe('isAiChatNavigationMenuTab', () => {
@@ -40,7 +40,7 @@ describe('isAiChatNavigationMenuTab', () => {
           buildSection({ position: 1, builtInSectionKey: 'aiChatRecents' }),
         ],
         navigationMenuItemsWithHidden: [],
-        isBuiltInSectionAvailable: isInboxSectionAvailable,
+        isBuiltInSectionAvailable: isAvailableWithoutInbox,
       }),
     ).toBe(true);
   });
@@ -55,7 +55,7 @@ describe('isAiChatNavigationMenuTab', () => {
           buildSection({ position: 1, builtInSectionKey: 'aiChatRecents' }),
         ],
         navigationMenuItemsWithHidden: [],
-        isBuiltInSectionAvailable: isInboxSectionAvailable,
+        isBuiltInSectionAvailable: isAvailableWithoutInbox,
       }),
     ).toBe(false);
   });
@@ -73,7 +73,7 @@ describe('isAiChatNavigationMenuTab', () => {
           }),
         ],
         navigationMenuItemsWithHidden: [],
-        isBuiltInSectionAvailable: isInboxSectionAvailable,
+        isBuiltInSectionAvailable: isAvailableWithoutInbox,
       }),
     ).toBe(false);
   });
@@ -94,7 +94,7 @@ describe('isAiChatNavigationMenuTab', () => {
           buildSection({ position: 1, builtInSectionKey: 'aiChatRecents' }),
         ],
         navigationMenuItemsWithHidden: [],
-        isBuiltInSectionAvailable: isInboxSectionAvailable,
+        isBuiltInSectionAvailable: isAvailableWithoutInbox,
       }),
     ).toBe(false);
   });
@@ -107,7 +107,7 @@ describe('isAiChatNavigationMenuTab', () => {
         navigationMenuItemsWithHidden: [
           buildSection({ position: 0, builtInSectionKey: 'aiChatRecents' }),
         ],
-        isBuiltInSectionAvailable: isInboxSectionAvailable,
+        isBuiltInSectionAvailable: isAvailableWithoutInbox,
       }),
     ).toBe(true);
   });
