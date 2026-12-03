@@ -310,11 +310,11 @@ msgstr "{0, plural, one {# објекат} few {# објекта} other {# об�
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, one {# Објекат} few {# Објекта} other {# Објеката}}"
 
-#. js-lingui-id: BPBz8e
-#. placeholder {0}: recordReferences.length
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRecordsDetail.tsx
-msgid "{0, plural, one {# record} other {# records}}"
-msgstr "{0, plural, one {# запис} few {# записа} other {# записа}}"
+#. js-lingui-id: 9coNnw
+#. placeholder {0}: rules.length
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
+msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
+msgstr "{0, plural, one {# дозвола на нивоу записа} few {# дозволе на нивоу записа} other {# дозвола на нивоу записа}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -513,12 +513,6 @@ msgstr "{0} су се одјавили од ове теме"
 msgid "{0} retries"
 msgstr "{0} покушаја поново"
 
-#. js-lingui-id: nrONSU
-#. placeholder {0}: rules.length
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
-msgid "{0} rules"
-msgstr "{0} правила"
-
 #. js-lingui-id: fvImQM
 #. placeholder {0}: formatNumber(numberOfSelectedRecords)
 #. placeholder {0}: formatNumber(selectedThreadCount)
@@ -654,14 +648,9 @@ msgid "{aggregateLabel} of {fieldLabel}"
 msgstr "{aggregateLabel} од {fieldLabel}"
 
 #. js-lingui-id: zEkduP
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{allowedFieldCount} of {fieldCount}"
 msgstr "{allowedFieldCount} од {fieldCount}"
-
-#. js-lingui-id: LoDOIo
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-msgid "{allowedFieldCount} of {fieldCount} fields"
-msgstr "{allowedFieldCount} од {fieldCount} поља"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -908,6 +897,11 @@ msgstr "{failedCount, plural, one {# неуспео радни простор} f
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
 msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} веза захтева радњу} few {{failingConnectionCount} {providerDisplayName} везе захтевају радњу} other {{failingConnectionCount} {providerDisplayName} веза захтева радњу}}"
+
+#. js-lingui-id: ExPsmk
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
+msgid "{fieldCount, plural, one {{allowedFieldCount} of # field} other {{allowedFieldCount} of # fields}}"
+msgstr "{fieldCount, plural, one {{allowedFieldCount} од # поља} few {{allowedFieldCount} од # поља} other {{allowedFieldCount} од # поља}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -1167,6 +1161,26 @@ msgstr "{numberOfSelectedItems, plural, one {# члан радног прост�
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} пре ажурирања"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloga može da čita sve vaše e-poruke, bez obzira na to šta ovde odaberete.} few {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloge mogu da čitaju sve vaše e-poruke, bez obzira na to šta ovde odaberete.} other {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloga može da čita sve vaše e-poruke, bez obzira na to šta ovde odaberete.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloga može da vidi sve vaše događaje, bez obzira na to šta ovde odaberete.} few {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloge mogu da vide sve vaše događaje, bez obzira na to šta ovde odaberete.} other {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloga može da vidi sve vaše događaje, bez obzira na to šta ovde odaberete.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori i {otherRoleCount} druga uloga mogu da čitaju sve vaše e-poruke, bez obzira na to šta ovde odaberete.} few {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori i {otherRoleCount} druge uloge mogu da čitaju sve vaše e-poruke, bez obzira na to šta ovde odaberete.} other {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori i {otherRoleCount} drugih uloga mogu da čitaju sve vaše e-poruke, bez obzira na to šta ovde odaberete.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Одредите шта ће бити видљиво другим корисницима у вашем радном простору. Администратори и {otherRoleCount} друга улога могу да виде све ваше догађаје, без обзира на то шта овде изаберете.} few {Одредите шта ће бити видљиво другим корисницима у вашем радном простору. Администратори и {otherRoleCount} друге улоге могу да виде све ваше догађаје, без обзира на то шта овде изаберете.} other {Одредите шта ће бити видљиво другим корисницима у вашем радном простору. Администратори и {otherRoleCount} других улога могу да виде све ваше догађаје, без обзира на то шта овде изаберете.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -1309,6 +1323,11 @@ msgstr "{roleLabel} већ види сваки {objectLabelSingular}"
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentConfirmationModal.tsx
 msgid "{roleTargetName} will be assigned to the \"{newRoleName}\" role."
 msgstr "{roleTargetName} ће бити додељен у улогу \"{newRoleName}\"."
+
+#. js-lingui-id: GxEzql
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
+msgid "{ruleCount, plural, one {through # record-level permission} other {through # record-level permissions}}"
+msgstr "{ruleCount, plural, one {преко # дозволе на нивоу записа} few {преко # дозволе на нивоу записа} other {преко # дозвола на нивоу записа}}"
 
 #. js-lingui-id: uqrFkj
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
@@ -2017,7 +2036,7 @@ msgstr "Изнад обавезе"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
-msgstr ""
+msgstr "Боја акцента"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -3155,6 +3174,7 @@ msgstr "Администратори"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Advanced"
@@ -3169,6 +3189,11 @@ msgstr "Напредно шифровање"
 #: src/modules/views/components/ViewBarFilterDropdownAdvancedFilterButton.tsx
 msgid "Advanced filter"
 msgstr "Напредни филтер"
+
+#. js-lingui-id: miuPUc
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
+msgid "Advanced objects"
+msgstr "Напредни објекти"
 
 #. js-lingui-id: x4BdSX
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
@@ -3651,8 +3676,8 @@ msgid "All failed jobs have been retried"
 msgstr "Сви неуспели послови су поново покренути"
 
 #. js-lingui-id: 3xugyj
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 msgid "All fields"
 msgstr "Сва поља"
@@ -3978,14 +4003,20 @@ msgstr "Такође је доступно било где у апликациј
 msgid "Alt text"
 msgstr "Алтернативни текст"
 
+#. js-lingui-id: 1t1TlJ
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+msgid "Always editable"
+msgstr "Увек може да се уређује"
+
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
-msgstr ""
+msgstr "Увек ажурирано, али аутоматизације, веб-хукови и друге формуле не могу да га читају. Сортирање и филтрирање по њему може бити споро на великим објектима"
 
 #. js-lingui-id: Lz58MZ
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Always visible"
 msgstr "Увек видљиво"
 
@@ -4530,10 +4561,25 @@ msgstr "Потврђен одобрен приступни домен"
 msgid "Approved by {teammateDeciderName}"
 msgstr "Одобрио/ла је {teammateDeciderName}"
 
+#. js-lingui-id: CvMQWl
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}, runs once every request is answered"
+msgstr "Одобрио/ла је {teammateDeciderName}, покреће се када се одговори на сваки захтев"
+
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Одобрени домени"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Одобрени захтеви ће се извршити када се одговори на овај захтев"
+
+#. js-lingui-id: bT4kG1
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved, runs once every request is answered"
+msgstr "Одобрено, покреће се када се одговори на сваки захтев"
 
 #. js-lingui-id: at3eOk
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -5874,7 +5920,7 @@ msgstr "од {trimmedAuthor}"
 #. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr ""
+msgstr "Коришћењем Twenty, слажете се са <0>Условима коришћења</0> и <1>Политиком приватности</1>."
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -6128,14 +6174,25 @@ msgid "Campaign unscheduled and back in your drafts"
 msgstr "Отказано је заказивање кампање и враћена је у ваше нацрте"
 
 #. js-lingui-id: AnhtKd
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
 msgid "Can't be edited"
 msgstr "Не може се уређивати"
 
+#. js-lingui-id: c8FRJA
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+msgid "Can't be edited on any record"
+msgstr "Не може да се уређује ни у једном запису"
+
 #. js-lingui-id: XccYlu
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen"
 msgstr "Не може се видети"
+
+#. js-lingui-id: yw/XIn
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+msgid "Can't be seen on any record"
+msgstr "Не може да се види ни у једном запису"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -7338,6 +7395,11 @@ msgstr "Скупи {heading}"
 msgid "Collapse all sections"
 msgstr "Скупи све одељке"
 
+#. js-lingui-id: 7mhWJL
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Collapse by default"
+msgstr ""
+
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Collapse card"
@@ -7664,7 +7726,7 @@ msgstr "Израчунато у"
 #. js-lingui-id: 2UXnEP
 #: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
 msgid "Computed on read, so it has no stored value to index"
-msgstr ""
+msgstr "Израчунава се при читању, па нема сачувану вредност за индексирање"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -9817,6 +9879,7 @@ msgstr "Свакодневно, чува се 30 дана"
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 #: src/modules/settings/profile/components/DeleteWorkspace.tsx
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -10164,7 +10227,7 @@ msgstr "Смањи вредност"
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Default"
@@ -10216,7 +10279,7 @@ msgstr "Подразумевани приказ"
 #. js-lingui-id: aZXWXt
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Defaults for how the workspace looks to everyone in it"
-msgstr ""
+msgstr "Подразумевана подешавања изгледа радног простора за све његове кориснике"
 
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
@@ -10244,11 +10307,19 @@ msgid "Define what this tool does"
 msgstr "Дефинишите шта овај алат ради"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Дефинишите шта ће бити видљиво другим корисницима у вашем радном простору"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Одредите шта ће бити видљиво другим корисницима у вашем радном простору. Администратори могу да прочитају све ваше е-поруке, без обзира на то шта овде изаберете."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Одредите шта ће бити видљиво другим корисницима у вашем радном простору. Администратори могу да виде све ваше догађаје, без обзира на то шта овде изаберете."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -10555,6 +10626,11 @@ msgstr "Обришите или пренесите ову регистрациј
 msgid "Delete Record"
 msgstr "Брисање записа"
 
+#. js-lingui-id: 2Zfr1T
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "Delete record-level permission"
+msgstr "Избриши дозволу на нивоу записа"
+
 #. js-lingui-id: Ptdfm4
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
 msgid "Delete Related {relationObjectLabelSingular}"
@@ -10579,11 +10655,6 @@ msgstr "Трајно избришите улогу"
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorTableHandleMenu.tsx
 msgid "Delete row"
 msgstr "Обриши ред"
-
-#. js-lingui-id: 39Aq/E
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
-msgid "Delete rule"
-msgstr "Обриши правило"
 
 #. js-lingui-id: rvJGTw
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
@@ -11345,7 +11416,7 @@ msgstr "Тачке и запета"
 #. js-lingui-id: xMRg82
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Double-click to put it back at the top"
-msgstr ""
+msgstr "Двапут кликните да бисте је вратили на врх"
 
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -11481,7 +11552,7 @@ msgstr "Превуците и отпустите овде"
 #. js-lingui-id: 85Fz0S
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Drag to move"
-msgstr ""
+msgstr "Превуците да бисте преместили"
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -12166,6 +12237,11 @@ msgstr "Е-поруке које су већ предате добављачу �
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "Имејлови се могу слати. Додајте запис за одјаву да бисте слали кампање."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "Е-поруке се не могу слати са ове адресе док се налог поново не повеже. Изаберите другу адресу или га поново повежите."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -13396,6 +13472,11 @@ msgstr "Прошири {heading}"
 msgid "Expand all sections"
 msgstr "Прошири све одељке"
 
+#. js-lingui-id: z8oOD1
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Expand by default"
+msgstr ""
+
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Expand card"
@@ -14440,7 +14521,7 @@ msgstr "Дозволе на нивоу поља"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetFieldDropdownContent.tsx
@@ -14492,12 +14573,12 @@ msgid "Fields shown in each view, and their order"
 msgstr "Поља приказана у сваком приказу и њихов редослед"
 
 #. js-lingui-id: RWZvyt
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "Fields to edit"
 msgstr "Поља за уређивање"
 
 #. js-lingui-id: YsJAML
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "Fields to see"
 msgstr "Поља за преглед"
 
@@ -17038,6 +17119,11 @@ msgstr "Интелигенција"
 msgid "Interface"
 msgstr "Интерфејс"
 
+#. js-lingui-id: gRHvJ/
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Interface size for members who have not picked their own"
+msgstr "Величина интерфејса за чланове који нису изабрали сопствену"
+
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Internal import setting column"
@@ -17735,6 +17821,7 @@ msgstr "Ознаке и текст на другим језицима"
 #. js-lingui-id: vXIe7J
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Language"
 msgstr "Језик"
 
@@ -17750,7 +17837,7 @@ msgid "Languages without a translation show the source text."
 msgstr "Језици без превода приказују изворни текст."
 
 #. js-lingui-id: k7rCa/
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Large"
 msgstr "Велико"
 
@@ -17765,7 +17852,7 @@ msgid "Large section heading"
 msgstr ""
 
 #. js-lingui-id: ke14uo
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Larger"
 msgstr "Веће"
 
@@ -18231,6 +18318,11 @@ msgstr "Дозволите да {host} користи ваш микрофон"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Дозволите да {host} користи ваш микрофон и камеру"
+
+#. js-lingui-id: 7zeBl5
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
+msgstr "Омогућите администраторима да изаберу акцентну боју простора за рад и подразумевану размеру интерфејса. Омогућите након завршетка надоградње инстанце."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19015,7 +19107,7 @@ msgstr "Имејл налог"
 #. js-lingui-id: s2675d
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Main actions, focus and selection"
-msgstr ""
+msgstr "Главне радње, фокус и избор"
 
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
@@ -19422,7 +19514,6 @@ msgstr "ја"
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 #: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "Me"
@@ -19990,15 +20081,10 @@ msgstr ""
 #. js-lingui-id: 2FYpfJ
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
 #: src/modules/ui/layout/tab-list/components/TabMoreButton.tsx
 msgid "More"
 msgstr "Још"
-
-#. js-lingui-id: G2I8i7
-#. placeholder {0}: hiddenFieldsWithOffsetGlobalIndex.length
-#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
-msgid "More ({0})"
-msgstr "Још ({0})"
 
 #. js-lingui-id: 5iROXL
 #: src/modules/ui/layout/details/components/DetailMessageCard.tsx
@@ -20104,7 +20190,7 @@ msgstr "Премести његове четове у"
 #. js-lingui-id: G4b/rb
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Move layout customization bar"
-msgstr ""
+msgstr "Преместите траку за прилагођавање распореда"
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -20709,6 +20795,12 @@ msgstr "Нови објекат"
 msgid "New Password"
 msgstr "Нова лозинка"
 
+#. js-lingui-id: b7dIer
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "New record-level permission"
+msgstr "Нова дозвола на нивоу записа"
+
 #. js-lingui-id: ywJUqq
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
 msgid "New rollover limit"
@@ -20716,8 +20808,6 @@ msgstr "Нови лимит за пренос"
 
 #. js-lingui-id: yBF5J5
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "New rule"
 msgstr "Ново правило"
 
@@ -20801,7 +20891,6 @@ msgid "Newsletters"
 msgstr "Билтени"
 
 #. js-lingui-id: hXzOVo
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision.tsx
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
@@ -20867,11 +20956,6 @@ msgstr "Следећи пар"
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
 msgid "Next period"
 msgstr "Следећи период"
-
-#. js-lingui-id: jdU2p1
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
-msgid "Next question"
-msgstr "Следеће питање"
 
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -21155,7 +21239,7 @@ msgid "No compatible fields"
 msgstr "Нема компатибилних поља"
 
 #. js-lingui-id: RY3VxI
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRuleRow.tsx
 msgid "No condition"
 msgstr "Без услова"
 
@@ -21334,7 +21418,7 @@ msgid "No field configured"
 msgstr "Нема подешеног поља"
 
 #. js-lingui-id: gRHpoy
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "No fields"
 msgstr "Нема поља"
 
@@ -21347,7 +21431,7 @@ msgstr ""
 
 #. js-lingui-id: VEYHd4
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
@@ -22073,6 +22157,11 @@ msgstr "Ништа"
 msgid "None, only send the message"
 msgstr "Ништа, само пошаљи поруку"
 
+#. js-lingui-id: CsekCi
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
+msgid "Normal"
+msgstr "Нормално"
+
 #. js-lingui-id: 1IipHp
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Norwegian"
@@ -22241,6 +22330,11 @@ msgstr "Још ништа није урачунато у овај опсег"
 #: src/modules/command-menu-item/engine-command/record/single-record/message-campaign/components/CancelMessageCampaignSingleRecordCommand.tsx
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Још ништа није послато. Кампања се враћа у ваше нацрте и можете је поново уредити или заказати."
+
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Ништа се неће извршити док се не одговори на сваки захтев"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -23564,6 +23658,16 @@ msgstr "распоред странице"
 msgid "Page layout"
 msgstr "Распоред странице"
 
+#. js-lingui-id: ZsnvvS
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter"
+msgstr "филтер распореда странице"
+
+#. js-lingui-id: rnAW8M
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter binding"
+msgstr ""
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -24016,7 +24120,7 @@ msgstr "Изаберите будуће време слања."
 #: src/modules/settings/components/SettingsImageInput.tsx
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
-msgstr ""
+msgstr "Изаберите квадратни PNG, JPEG, GIF или WebP до {maxSizeInMb} MB."
 
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -24042,6 +24146,11 @@ msgstr "Изаберите време које вам одговара"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Изаберите адресу са које желите да шаљете или подесите члана радног простора као променљиву"
+
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Изаберите другу адресу или затражите од администратора радног простора дозволу за корисничке апликације да бисте поново повезали овај налог."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -24401,7 +24510,6 @@ msgid "Preview of the page recipients see when they unsubscribe"
 msgstr "Преглед странице коју примаоци виде када се одјаве"
 
 #. js-lingui-id: DHhJ7s
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 #: src/modules/settings/components/layout/SettingsWizardStepBar.tsx
@@ -24807,7 +24915,6 @@ msgid "Question skipped"
 msgstr "Питање је прескочено"
 
 #. js-lingui-id: enzGAL
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Questions"
 msgstr "Питања"
@@ -25183,6 +25290,7 @@ msgstr "Препоручено"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Поново повежи"
@@ -25357,10 +25465,22 @@ msgstr "Текст записа"
 msgid "Record Type"
 msgstr "Тип записа"
 
-#. js-lingui-id: VQ4KjL
+#. js-lingui-id: Sn+a2t
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
-msgid "Record-level filter"
-msgstr "Филтер на нивоу записа"
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "Record-level permission"
+msgstr "Дозвола на нивоу записа"
+
+#. js-lingui-id: GFEOJU
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Record-level permissions"
+msgstr "Дозволе на нивоу записа"
+
+#. js-lingui-id: RDaN0y
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Record-level permissions only add access, and this role already has full access to {objectLabelPlural}"
+msgstr "Дозволе на нивоу записа само додају приступ, а ова улога већ има потпун приступ за {objectLabelPlural}"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -25404,7 +25524,6 @@ msgstr "записи"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
-#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords.tsx
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
@@ -25818,6 +25937,11 @@ msgstr "Уклони везу"
 msgid "Remove logo"
 msgstr "Уклони лого"
 
+#. js-lingui-id: PVDbdV
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
+msgid "Remove Me value"
+msgstr "Уклони вредност Ја"
+
 #. js-lingui-id: iW2ZAl
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionRow.tsx
 msgid "Remove media access for {origin}"
@@ -25935,6 +26059,11 @@ msgstr "Уклоните приступ порукама и календару �
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 msgid "Remove this provider and disconnect all its models"
 msgstr "Уклоните овог провајдера и искључите све његове моделе"
+
+#. js-lingui-id: ygfVA+
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "Remove this record-level permission from the role."
+msgstr "Уклони ову дозволу на нивоу записа из улоге."
 
 #. js-lingui-id: XrlYG5
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -26207,11 +26336,6 @@ msgstr "Ресетујте на Ada"
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Reset to default"
 msgstr "Врати на подразумевано"
-
-#. js-lingui-id: 14xBUx
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-msgid "Reset to static value"
-msgstr "Ресетуј на статичну вредност"
 
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -26621,16 +26745,6 @@ msgstr "група предиката дозвола на нивоу реда"
 msgid "row level permission rule"
 msgstr "правило дозвола на нивоу реда"
 
-#. js-lingui-id: m9LWSX
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
-msgid "Row-level permission"
-msgstr "Дозвола на нивоу реда"
-
-#. js-lingui-id: Wdh41P
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-msgid "Row-level permissions"
-msgstr "Дозволе на нивоу реда"
-
 #. js-lingui-id: xPaeO2
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 msgid "Row-level security"
@@ -26650,11 +26764,6 @@ msgstr "Редови и колоне"
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Ruby"
 msgstr "Рубин"
-
-#. js-lingui-id: oAN4H/
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
-msgid "Rule"
-msgstr "Правило"
 
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -26969,6 +27078,9 @@ msgstr "Направите основу за апликацију, регист�
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Scale"
 msgstr "Величина интерфејса"
 
@@ -27316,8 +27428,8 @@ msgstr "метаподаци поља за претрагу"
 #: src/modules/object-record/record-column-lookup/components/RecordTableLookupTargetFieldSelectMenu.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
@@ -27471,6 +27583,16 @@ msgstr "Претрага..."
 msgid "Searched {objectLabel}"
 msgstr "Претражено {objectLabel}"
 
+#. js-lingui-id: gtEeyq
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records"
+msgstr "Претражени записи"
+
+#. js-lingui-id: 3IpZWa
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records for {query}"
+msgstr "Претражени записи за {query}"
+
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Searched the help center"
@@ -27508,6 +27630,16 @@ msgstr "Претраживање {objectLabel}"
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Searching chats..."
 msgstr "Претрага четова..."
+
+#. js-lingui-id: WoncUH
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records"
+msgstr "Претраживање записа"
+
+#. js-lingui-id: 9SyPya
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records for {query}"
+msgstr "Претраживање записа за {query}"
 
 #. js-lingui-id: xrtPMt
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29072,6 +29204,16 @@ msgstr "Шести"
 msgid "Size"
 msgstr "Величина"
 
+#. js-lingui-id: H5nubH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface"
+msgstr "Величина интерфејса"
+
+#. js-lingui-id: UHXOrH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface, or the workspace default"
+msgstr "Величина интерфејса или подразумевана вредност радног простора"
+
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "sk-..."
@@ -29174,7 +29316,7 @@ msgid "Small section heading"
 msgstr ""
 
 #. js-lingui-id: OueVS2
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Smaller"
 msgstr "Мање"
 
@@ -31278,6 +31420,11 @@ msgstr "Овај налог је повезан, али још увек нема
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Овај налог је повезан, али још увек немамо дозволу да у ваше име креирамо нацрте имејлова. Бићете преусмерени да одобрите овај приступ."
 
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Овај налог није повезан."
+
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
 msgid "This action can return up to {maxRecordsFormatted} records."
@@ -31560,12 +31707,12 @@ msgstr "Ову датотеку није могуће прегледати је�
 #. js-lingui-id: xrE91h
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file is too large ({fileSize})"
-msgstr ""
+msgstr "Ова датотека је превелика ({fileSize})"
 
 #. js-lingui-id: ggrKqL
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file isn't a PNG, JPEG, GIF or WebP"
-msgstr ""
+msgstr "Ова датотека није PNG, JPEG, GIF или WebP"
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -31853,12 +32000,12 @@ msgstr "Овим ће се такође деактивирати следећа 
 #. js-lingui-id: C/OSlv
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
-msgstr ""
+msgstr "Ово ће такође сакрити виџет {pageLayoutWidgetTitles}, јер његово правило видљивости користи ово поље."
 
 #. js-lingui-id: dvosTU
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
-msgstr ""
+msgstr "Ово ће такође сакрити ове виџете, јер њихова правила видљивости користе ово поље: {pageLayoutWidgetTitles}."
 
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -31922,16 +32069,6 @@ msgstr "три"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Three columns side by side"
 msgstr "Три колоне једна поред друге"
-
-#. js-lingui-id: JayY0v
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
-msgid "through {ruleCount} rules"
-msgstr "путем {ruleCount} правила"
-
-#. js-lingui-id: AbJpHn
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
-msgid "through 1 rule"
-msgstr "путем 1 правила"
 
 #. js-lingui-id: kkDQ8m
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -33949,7 +34086,7 @@ msgstr "Користите наш API или ручно додајте први 
 #. js-lingui-id: r/pfSh
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
-msgstr ""
+msgstr "Користите тастере са стрелицама да бисте је причврстили уз ивицу или Home да бисте је вратили на врх"
 
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -33998,6 +34135,11 @@ msgstr "Користите свој микрофон"
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
 msgstr "Искоришћено"
+
+#. js-lingui-id: bWCdIw
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Used across the interface for you"
+msgstr "Користи се широм интерфејса за вас"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
@@ -34706,7 +34848,7 @@ msgstr "Нисмо могли да проверимо која правила в
 #. js-lingui-id: /CQ24S
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "We couldn't check which widgets use this field. This may also hide them."
-msgstr ""
+msgstr "Нисмо могли да проверимо који виџети користе ово поље. Ово их такође може сакрити."
 
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
@@ -34759,7 +34901,7 @@ msgstr "Продајемо претплате тимовима за дизајн
 #. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
-msgstr ""
+msgstr "Подржавамо ваше квадратне PNG, JPEG, GIF и WebP фајлове величине до {maxSizeInMb} MB"
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -34960,10 +35102,10 @@ msgstr "Добродошли, {workspaceName}."
 msgid "What {applicationName} adds to your workspace"
 msgstr "Шта {applicationName} додаје вашем радном простору"
 
-#. js-lingui-id: 256yw5
+#. js-lingui-id: N9rwbF
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
-msgid "What {roleLabel} can do on {objectLabelPlural} matching this rule."
-msgstr "Шта {roleLabel} може да ради са {objectLabelPlural} који одговарају овом правилу."
+msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
+msgstr "Шта {roleLabel} може да ради са {objectLabelPlural} који одговарају овој дозволи на нивоу записа."
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -35129,11 +35271,11 @@ msgstr "Где се сервер налази"
 msgid "Whether this model supports chain-of-thought reasoning"
 msgstr "Да ли овај модел подржава ланчано резоновање"
 
-#. js-lingui-id: 5WnHkc
+#. js-lingui-id: ++N1P6
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Which {objectLabelPlural} this rule applies to. Me is the person viewing."
-msgstr "На које се {objectLabelPlural} примењује ово правило. Ја сам особа која прегледа."
+msgid "Which {objectLabelPlural} this record-level permission applies to. Me is the person viewing."
+msgstr "На које се {objectLabelPlural} ова дозвола на нивоу записа примењује. Ја је особа која прегледа."
 
 #. js-lingui-id: UbN9B0
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
@@ -35465,6 +35607,11 @@ msgstr "Радни простор"
 msgid "Workspace access is also managed by an application."
 msgstr "Приступом радном простору такође управља апликација."
 
+#. js-lingui-id: OUOMBl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Workspace appearance"
+msgstr "Изглед простора за рад"
+
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Workspace Apps"
@@ -35489,6 +35636,7 @@ msgstr "Кредити радног простора"
 
 #. js-lingui-id: xM1hP9
 #: src/modules/object-core/agents/components/CoreAgentModelCell.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Workspace default"
 msgstr "Подразумевано за радни простор"
 

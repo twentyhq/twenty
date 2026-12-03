@@ -43,7 +43,7 @@ msgid "\"{fieldName}\" received an invalid value."
 msgstr "Недопустимое значение для «{fieldName}»."
 
 #. js-lingui-id: fx2IXJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "\"{name}\" cannot be used in this visibility restriction"
 msgstr "«{name}» нельзя использовать в этом ограничении видимости"
 
@@ -268,6 +268,12 @@ msgstr "Панель управления"
 msgid "A database event trigger in this application is invalid."
 msgstr "Триггер события базы данных в этом приложении недействителен."
 
+#. js-lingui-id: ePuBKW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A date filter cannot have a source field"
+msgstr "У фильтра даты не может быть исходного поля"
+
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -294,6 +300,16 @@ msgstr "Произошла ошибка менеджера DNS."
 msgid "A field with this name already exists."
 msgstr "Поле с таким именем уже существует."
 
+#. js-lingui-id: wsGP6b
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "A filter binding cannot be moved to another filter or widget"
+msgstr ""
+
+#. js-lingui-id: FEJqdp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter cannot be moved to another page layout"
+msgstr "Фильтр нельзя переместить в другой макет страницы"
+
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "A formula cannot read its own value, directly or through other formulas"
@@ -302,7 +318,7 @@ msgstr "Формула не может считывать собственное
 #. js-lingui-id: +dWILy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
-msgstr ""
+msgstr "Формула, вычисляемая при чтении, не может быть проиндексирована. Сначала вычислите её при сохранении или в фоновом режиме."
 
 #. js-lingui-id: 01ujS8
 #: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
@@ -495,6 +511,11 @@ msgstr "Связь «один-ко-многим» поддерживает то�
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-page-layout-reference-cross-entity.util.ts
 msgid "A page layout navigation menu item can only point to a standalone page"
 msgstr "Пункт меню навигации макета страницы может указывать только на отдельную страницу"
+
+#. js-lingui-id: VNDAe8
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
+msgstr "Макет страницы с фильтрами не может стать макетом страницы типа {pageLayoutType}"
 
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -2958,7 +2979,7 @@ msgstr "Не может быть более одной активной верс
 #. js-lingui-id: JsRMVQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
-msgstr ""
+msgstr "Невозможно проиндексировать поле формулы {fieldName}: оно вычисляется при чтении, поэтому не имеет сохранённого значения"
 
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
@@ -3284,10 +3305,47 @@ msgctxt "fieldMetadata.description"
 msgid "Chats tied to the opportunity"
 msgstr "Чаты, связанные с возможностью"
 
+#. js-lingui-id: DV0ojP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a chart or record table."
+msgstr ""
+
+#. js-lingui-id: NvuLLS
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a date or date-time field."
+msgstr ""
+
+#. js-lingui-id: lCaBzt
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a valid part of the field."
+msgstr ""
+
+#. js-lingui-id: LSi09r
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active field from the widget's object."
+msgstr ""
+
+#. js-lingui-id: it28xQ
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active field on the related record."
+msgstr ""
+
+#. js-lingui-id: pBTyRI
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active filter on this layout."
+msgstr ""
+
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "Choose an active tab and a widget position matching its layout mode."
 msgstr "Выберите активную вкладку и позицию виджета, соответствующую его режиму макета."
+
+#. js-lingui-id: 4fbUaG
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active widget on this layout."
+msgstr ""
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -3303,6 +3361,12 @@ msgstr "Выберите одного человека или одну роль,
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"
 msgstr "Выберите событие приложения, запускающее рабочий процесс"
+
+#. js-lingui-id: 3amuX+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Choose the date field on each widget binding"
+msgstr "Выберите поле даты в каждой привязке виджета"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -4395,6 +4459,11 @@ msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "Создание панели управления"
 
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr "Фильтры панели управления отключены для этого рабочего пространства."
+
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Dashboard not found."
@@ -4775,7 +4844,7 @@ msgstr "Удалить {objectLabel}"
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
-msgstr ""
+msgstr "Удалите индексы этой формулы, прежде чем вычислять её при чтении"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -6369,6 +6438,17 @@ msgstr "Файлы, прикреплённые к сообщению"
 msgid "Files field is not supported for unique fields"
 msgstr "Поле Files не поддерживается для уникальных полей"
 
+#. js-lingui-id: dI5BVJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "Filter binding not found"
+msgstr ""
+
+#. js-lingui-id: rhr0z0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filter label is required"
+msgstr "Требуется метка фильтра"
+
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-select-option-error.util.ts
@@ -6399,6 +6479,11 @@ msgstr "Значение фильтра недопустимо для этого
 #: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Фильтрация или упорядочивание через эту связь не поддерживается."
+
+#. js-lingui-id: cImqt9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filters can only be added to dashboards and standalone pages"
+msgstr "Фильтры можно добавлять только на панели мониторинга и автономные страницы"
 
 #. js-lingui-id: KujtjC
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -6484,7 +6569,7 @@ msgstr "Бывший участник"
 #. js-lingui-id: 9g4Ru/
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
-msgstr ""
+msgstr "Поле формулы {fieldName} не может вычисляться при чтении, пока оно индексируется: {indexNamesText}"
 
 #. js-lingui-id: Ngac6o
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7623,14 +7708,9 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "Недопустимый фильтр: используйте \"{joinColumnName}\" для фильтрации по этому связанному полю"
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Недопустимая формула: {errorMessage}"
-
-#. js-lingui-id: zd7E0B
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr "Недопустимая формула: её не удалось скомпилировать вместе с формулами, которые она считывает"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7822,6 +7902,11 @@ msgstr "Недействительный ключ Organization."
 #: src/engine/metadata-modules/page-layout/exceptions/page-layout.exception.ts
 msgid "Invalid page layout data."
 msgstr "Недопустимые данные макета страницы."
+
+#. js-lingui-id: ubOy9D
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Invalid page layout filter data."
+msgstr "Недопустимые данные фильтра макета страницы."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -8183,7 +8268,7 @@ msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expe
 msgstr "Недопустимый viewUniversalIdentifier для виджета полей \"{widgetTitle}\". Ожидался корректный UUID"
 
 #. js-lingui-id: PwvY87
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Invalid visibility restriction: {untranslatedErrorMessage}"
 msgstr "Недопустимое ограничение видимости: {untranslatedErrorMessage}"
 
@@ -11035,6 +11120,35 @@ msgctxt "fieldMetadata.description"
 msgid "Owner, sharing rule or application that granted the access"
 msgstr "Владелец, правило общего доступа или приложение, предоставившие доступ"
 
+#. js-lingui-id: WS2BHO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter label is required"
+msgstr "Требуется метка фильтра макета страницы"
+
+#. js-lingui-id: UpZAoJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter not found"
+msgstr "Фильтр макета страницы не найден"
+
+#. js-lingui-id: gTF2ou
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Page layout filter not found."
+msgstr "Фильтр макета страницы не найден."
+
+#. js-lingui-id: Lexeir
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter page layout cannot be changed after creation"
+msgstr "Макет страницы фильтра макета страницы нельзя изменить после создания"
+
+#. js-lingui-id: fMwiEQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
+msgstr "Фильтры макета страницы не поддерживаются в макетах страниц типа {pageLayoutType}"
+
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11042,6 +11156,8 @@ msgid "Page Layout ID"
 msgstr "ID компоновки страницы"
 
 #. js-lingui-id: ZKtamk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
@@ -12412,6 +12528,11 @@ msgstr "Удалённые объекты пока не поддерживают
 msgctxt "commandMenuItem.label"
 msgid "Remove from Favorites"
 msgstr "Убрать из избранного"
+
+#. js-lingui-id: UEx3Vw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "Remove the filters before changing this page to a type that does not support them"
+msgstr "Удалите фильтры, прежде чем менять тип этой страницы на тип, не поддерживающий их"
 
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts
@@ -14782,7 +14903,7 @@ msgstr "Для запроса экспорта требуется значени
 #. js-lingui-id: vNCkSv
 #: src/engine/core-modules/record-export/services/record-export-query.service.ts
 msgid "The export query selects fields that cannot be exported."
-msgstr ""
+msgstr "Запрос на экспорт выбирает поля, которые нельзя экспортировать."
 
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -17990,12 +18111,12 @@ msgid "ViewId is required to create a view sort."
 msgstr "ViewId требуется для создания сортировки отображения."
 
 #. js-lingui-id: 6TF7+T
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "Не удалось прочитать ограничение видимости"
 
 #. js-lingui-id: N6vpsk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction has too many conditions"
 msgstr "Ограничение видимости содержит слишком много условий"
 
@@ -18657,6 +18778,11 @@ msgstr "Рабочее пространство"
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 msgid "Workspace {workspaceId} is not found."
 msgstr "Рабочее пространство {workspaceId} не найдено."
+
+#. js-lingui-id: bXO2zY
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "Workspace appearance is not enabled for this workspace."
+msgstr "Внешний вид рабочего пространства не включен для этого рабочего пространства."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

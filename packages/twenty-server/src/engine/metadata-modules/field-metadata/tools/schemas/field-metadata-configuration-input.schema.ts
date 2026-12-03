@@ -7,6 +7,7 @@ import {
   FORMULA_DESCRIPTION,
   FORMULA_EXPRESSION_TO_SAVE_DESCRIPTION,
 } from 'src/engine/metadata-modules/field-metadata/tools/constants/formula-description.constant';
+import { FIELD_SETTINGS_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/field-settings-description.constant';
 import { SELECT_OPTIONS_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/select-options-description.constant';
 
 const fieldMetadataOptionInputSchema = z.looseObject({
@@ -62,4 +63,4 @@ export const fieldMetadataSettingsInputSchema = z
   .nullable()
   .meta({ type: ['object', 'null'] })
   .optional()
-  .describe('Field settings');
+  .describe(FIELD_SETTINGS_DESCRIPTION);

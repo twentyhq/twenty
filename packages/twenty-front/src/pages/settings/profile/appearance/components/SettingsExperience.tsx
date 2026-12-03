@@ -7,6 +7,7 @@ import { FormatPreferencesSettings } from '@/settings/experience/components/Form
 import { OpenRecordInPreferencePicker } from '@/settings/experience/components/OpenRecordInPreferencePicker';
 import { SettingsExperienceNotificationsSection } from '@/settings/experience/components/SettingsExperienceNotificationsSection';
 import { UiScalePicker } from '@/settings/experience/components/UiScalePicker';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
@@ -14,10 +15,14 @@ import { Section } from 'twenty-ui/components/layout';
 import { IconLanguage, IconTextSize } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { SettingsAppearance } from '~/pages/settings/profile/appearance/components/SettingsAppearance';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { LocalePicker } from '~/pages/settings/profile/appearance/components/LocalePicker';
 
 export const SettingsExperience = () => {
   const { t } = useLingui();
+  const isWorkspaceAppearanceEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
+  );
 
   return (
     <SettingsPageLayout
@@ -51,7 +56,11 @@ export const SettingsExperience = () => {
               <SettingsOptionCardContentSelect
                 Icon={IconTextSize}
                 title={t`Scale`}
-                description={t`Size of the interface, or the workspace default`}
+                description={
+                  isWorkspaceAppearanceEnabled
+                    ? t`Size of the interface, or the workspace default`
+                    : t`Size of the interface`
+                }
               >
                 <UiScalePicker />
               </SettingsOptionCardContentSelect>

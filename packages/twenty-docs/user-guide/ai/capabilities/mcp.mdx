@@ -105,8 +105,8 @@ Ask your AI assistant to interact with your CRM:
 
 Once connected, the MCP server lists the same tools in every workspace:
 
-- **Record tools** take the object as an argument: `find_records`, `group_records`, `create_records`, `update_record`, `update_records`, `upsert_records`, `delete_records` and `merge_records`. For example, `find_records({ objectName: "company", select: ["name"] })`.
-- **Discovery tools** tell the assistant what your workspace contains: `list_object_metadata_names` for objects and `get_field_metadata` for the fields of an object.
+- **Record tools** take the object as an argument: `find_records`, `group_records`, `create_records`, `update_record`, `update_records`, `upsert_records`, `delete_records` and `merge_records`. For example, `find_records({ objectName: "company", select: ["name"] })`. To find a record by name, `search_records` searches every object you can read at once, as the search bar does: `search_records({ query: "acme" })`.
+- **Discovery tools** tell the assistant what your workspace contains: `get_workspace_schema` describes every object you can read, with its fields, relations and select values, in one call. `list_object_metadata_names` lists objects and `get_field_metadata` the fields of one object.
 - **Metadata tools** to read and change the data model, such as `get_object_metadata` or `create_field_metadata`.
 - **Every other built-in tool**, each listed with its input schema: workflows, dashboards, views, navigation, webhooks, roles, agents, front components, and email, calendar and file tools.
 - **Skills and help**: `list_skills`, `load_skills` and `search_help_center`.
@@ -129,6 +129,8 @@ Connect to `/mcp?mode=meta` to list only a few meta-tools, which reach every too
 
 1. **`learn_tools`** — get the input schema for specific tools
 2. **`execute_tool`** — run a tool
+
+Meta mode also lists `get_workspace_schema`, `search_records` and the skills and help tools directly.
 
 Record operation names follow a grammar, so an assistant can build them without a discovery call: `find_many_companies`, `find_one_person`, `update_one_opportunity`. If a name is wrong, `learn_tools` reports it under `notFound` along with the closest matching names.
 

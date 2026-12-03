@@ -418,6 +418,8 @@ enum AllMetadataName {
   objectMetadata
   objectPermission
   pageLayout
+  pageLayoutFilter
+  pageLayoutFilterBinding
   pageLayoutTab
   pageLayoutWidget
   permissionFlag
@@ -1419,6 +1421,11 @@ type ChannelSyncSuccess {
   success: Boolean!
 }
 
+type ChannelVisibilityBypassingRoles {
+  isAdminRoleIncluded: Boolean!
+  otherRoleCount: Int!
+}
+
 """Format used to display the chart value"""
 enum ChartNumberFormat {
   FULL
@@ -1922,6 +1929,7 @@ input CreatePageLayoutInput {
 }
 
 input CreatePageLayoutTabInput {
+  conditionalAvailability: JSON
   layoutMode: PageLayoutTabLayoutMode = GRID
   pageLayoutId: UUID!
   position: Float
@@ -2011,6 +2019,7 @@ input CreateValidationRuleInput {
 
 input CreateViewFieldGroupInput {
   id: UUID
+  isCollapsedByDefault: Boolean = false
   isVisible: Boolean = true
   name: String!
   position: Float = 0
@@ -2380,9 +2389,6 @@ enum EngineComponentKey {
   EDIT_RECORD_PAGE_LAYOUT
   EMAIL_BLOCK_SETTINGS
   EMAIL_PAGE_STYLE
-  EXPORT_FROM_RECORD_INDEX
-  EXPORT_FROM_RECORD_SHOW
-  EXPORT_MULTIPLE_RECORDS
   EXPORT_RECORDS
   EXPORT_VIEW
   FRONT_COMPONENT_RENDERER
@@ -2624,6 +2630,7 @@ enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
+  IS_WORKSPACE_APPEARANCE_ENABLED
 }
 
 type Field {
@@ -4239,6 +4246,7 @@ type PageLayout {
   createdAt: DateTime!
   defaultTabToFocusOnMobileAndSidePanelId: UUID
   deletedAt: DateTime
+  filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
   isSystemSideEffect: Boolean!
@@ -4250,8 +4258,32 @@ type PageLayout {
   updatedAt: DateTime!
 }
 
+type PageLayoutFilter {
+  defaultValue: PageLayoutFilterDefaultValue
+  icon: String
+  id: UUID!
+  label: String!
+  position: Float!
+  type: PageLayoutFilterType!
+}
+
+type PageLayoutFilterDefaultValue {
+  operand: ViewFilterOperand!
+  value: String!
+}
+
+input PageLayoutFilterDefaultValueInput {
+  operand: ViewFilterOperand!
+  value: String!
+}
+
+enum PageLayoutFilterType {
+  DATE
+}
+
 type PageLayoutTab {
   applicationId: UUID!
+  conditionalAvailability: JSON
   createdAt: DateTime!
   deletedAt: DateTime
   icon: String
@@ -4685,6 +4717,7 @@ type Query {
   recordPermissions(targets: [RecordTargetInput!]!): [RecordPermissionsResult!]!
   recordSharing(target: RecordTargetInput!): RecordSharingDTO!
   relatedRecordPaths: [RelatedRecordPath!]!
+  rolesBypassingChannelVisibility: RolesBypassingChannelVisibility!
   skill(id: UUID!): Skill
   skills: [Skill!]!
   timelineActivityTypes: [TimelineActivityType!]!
@@ -4882,6 +4915,11 @@ type RolePermissionFlag {
   flag: String!
   id: UUID!
   roleId: UUID!
+}
+
+type RolesBypassingChannelVisibility {
+  calendarEvents: ChannelVisibilityBypassingRoles!
+  messages: ChannelVisibilityBypassingRoles!
 }
 
 type RotateClientSecret {
@@ -5801,6 +5839,15 @@ input UpdateOneObjectInput {
   update: UpdateObjectPayload!
 }
 
+input UpdatePageLayoutFilterInput {
+  defaultValue: PageLayoutFilterDefaultValueInput
+  icon: String
+  id: UUID!
+  label: String!
+  position: Float!
+  type: PageLayoutFilterType!
+}
+
 input UpdatePageLayoutInput {
   name: String
   objectMetadataId: UUID
@@ -5808,6 +5855,7 @@ input UpdatePageLayoutInput {
 }
 
 input UpdatePageLayoutTabInput {
+  conditionalAvailability: JSON
   icon: String
   layoutMode: PageLayoutTabLayoutMode
   position: Float
@@ -5815,6 +5863,7 @@ input UpdatePageLayoutTabInput {
 }
 
 input UpdatePageLayoutTabWithWidgetsInput {
+  conditionalAvailability: JSON
   icon: String
   id: UUID!
   layoutMode: PageLayoutTabLayoutMode = GRID
@@ -5850,6 +5899,7 @@ input UpdatePageLayoutWidgetWithIdInput {
 }
 
 input UpdatePageLayoutWithTabsInput {
+  filters: [UpdatePageLayoutFilterInput!]
   isFirstTabPinned: Boolean
   name: String!
   objectMetadataId: UUID
@@ -5944,6 +5994,7 @@ input UpdateViewFieldGroupInput {
 }
 
 input UpdateViewFieldGroupInputUpdates {
+  isCollapsedByDefault: Boolean
   isVisible: Boolean
   name: String
   position: Float
@@ -6144,6 +6195,7 @@ input UpsertFieldsWidgetFieldInput {
 input UpsertFieldsWidgetGroupInput {
   fields: [UpsertFieldsWidgetFieldInput!]!
   id: UUID!
+  isCollapsedByDefault: Boolean
   isVisible: Boolean!
   name: String!
   position: Float!
@@ -6635,6 +6687,7 @@ type ViewFieldGroup {
   createdAt: DateTime!
   id: UUID!
   isActive: Boolean!
+  isCollapsedByDefault: Boolean!
   isOverridden: Boolean! @deprecated(reason: "isOverridden is deprecated")
   isVisible: Boolean!
   name: String!

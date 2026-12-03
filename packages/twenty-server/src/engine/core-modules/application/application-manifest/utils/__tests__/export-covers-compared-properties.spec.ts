@@ -711,7 +711,11 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: {},
     workspaceLocalProperties: ['isActive', 'overrides'],
-    knownGaps: PAGE_LAYOUT_KIND_GAPS,
+    knownGaps: {
+      ...PAGE_LAYOUT_KIND_GAPS,
+      conditionalAvailability:
+        'no manifest slot; a tab carrying one is written without it',
+    },
   },
   {
     metadataName: 'pageLayoutWidget',

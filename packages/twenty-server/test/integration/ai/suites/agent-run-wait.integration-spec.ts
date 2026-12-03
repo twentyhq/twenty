@@ -50,8 +50,6 @@ import { type AgentChatReplyContinuationPolicyService } from 'src/engine/metadat
 import { type AgentChatStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-heartbeat.service';
 import { type AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { type AgentChatWaitingRunService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-waiting-run.service';
-import { type RedisClientService } from 'src/engine/core-modules/redis-client/redis-client.service';
 import { type StreamAgentChatJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-agent-chat-job.types';
 import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -1510,28 +1508,5 @@ describe('agent runs that wait (integration)', () => {
     } finally {
       await destroyAgentChatThread({ threadId });
     }
-  });
-
-  it('runs a delayed copy the previous release parked in Redis only when no release woke it', async () => {
-    const threadId = randomUUID();
-    const parkId = randomUUID();
-    const waitingRunService =
-      getAppProviderByClassName<AgentChatWaitingRunService>(
-        'AgentChatWaitingRunService',
-      );
-
-    await getAppProviderByClassName<RedisClientService>('RedisClientService')
-      .getClient()
-      .hset(`agent-chat-parked-runs:${threadId}`, parkId, '{}');
-
-    expect(
-      await waitingRunService.shouldRunLegacyParkedCopy({ threadId, parkId }),
-    ).toBe(true);
-    expect(
-      await waitingRunService.shouldRunLegacyParkedCopy({ threadId, parkId }),
-    ).toBe(false);
-    expect(
-      await waitingRunService.shouldRunLegacyParkedCopy({ threadId }),
-    ).toBe(true);
   });
 });

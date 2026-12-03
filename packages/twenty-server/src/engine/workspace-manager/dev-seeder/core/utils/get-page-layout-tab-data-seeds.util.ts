@@ -36,6 +36,7 @@ export const getPageLayoutTabFlatEntitySeeds = ({
     isSystemSideEffect: false,
     icon: null,
     layoutMode: PageLayoutTabLayoutMode.GRID,
+    conditionalAvailability: null,
     overrides: null,
     createdAt: now,
     updatedAt: now,

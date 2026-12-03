@@ -21,6 +21,8 @@ export const ALL_METADATA_NAME = {
   pageLayout: 'pageLayout',
   pageLayoutWidget: 'pageLayoutWidget',
   pageLayoutTab: 'pageLayoutTab',
+  pageLayoutFilter: 'pageLayoutFilter',
+  pageLayoutFilterBinding: 'pageLayoutFilterBinding',
   commandMenuItem: 'commandMenuItem',
   navigationMenuItem: 'navigationMenuItem',
   rolePermissionFlag: 'rolePermissionFlag',

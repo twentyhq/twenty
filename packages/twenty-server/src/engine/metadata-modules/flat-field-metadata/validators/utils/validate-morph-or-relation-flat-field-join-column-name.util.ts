@@ -2,6 +2,7 @@ import { RelationType } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
+import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { type MorphOrRelationFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/types/morph-or-relation-field-metadata-type.type';
 import { type MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-and-related-flat-entity-maps-for-validation.type';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
@@ -35,18 +36,6 @@ export const validateMorphOrRelationFlatFieldJoinColumName = ({
 
   switch (universalFlatFieldMetadata.universalSettings.relationType) {
     case RelationType.MANY_TO_ONE: {
-      if (
-        !isDefined(universalFlatFieldMetadata.universalSettings.joinColumnName)
-      ) {
-        errors.push({
-          code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-          message:
-            'Many to one field metadata should carry the join column name in its settings',
-        });
-
-        return errors;
-      }
-
       const universalFlatObjectMetadata = findFlatEntityByUniversalIdentifier({
         universalIdentifier:
           universalFlatFieldMetadata.objectMetadataUniversalIdentifier,
@@ -64,24 +53,25 @@ export const validateMorphOrRelationFlatFieldJoinColumName = ({
 
       errors.push(
         ...validateFlatFieldMetadataNameAvailability({
-          name: universalFlatFieldMetadata.universalSettings.joinColumnName,
+          name: computeMorphOrRelationFieldJoinColumnName({
+            name: universalFlatFieldMetadata.name,
+          }),
           universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
-          universalFlatObjectMetadata,
+          universalFlatObjectMetadata: {
+            ...universalFlatObjectMetadata,
+            fieldUniversalIdentifiers:
+              universalFlatObjectMetadata.fieldUniversalIdentifiers.filter(
+                (fieldUniversalIdentifier) =>
+                  fieldUniversalIdentifier !==
+                  universalFlatFieldMetadata.universalIdentifier,
+              ),
+          },
           buildOptions,
         }),
       );
       break;
     }
     case RelationType.ONE_TO_MANY: {
-      if (
-        isDefined(universalFlatFieldMetadata.universalSettings.joinColumnName)
-      ) {
-        errors.push({
-          code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-          message:
-            'One to many field metadata should not carry the join column name in its settings',
-        });
-      }
       break;
     }
     default: {
