@@ -20,7 +20,6 @@ const validateMorphRelationHead = ({
   if (
     isDefined(head.relationTargetFieldMetadataUniversalIdentifier) ||
     isDefined(head.relationTargetObjectMetadataUniversalIdentifier) ||
-    isDefined(head.universalSettings?.joinColumnName) ||
     ![RelationType.MANY_TO_ONE, RelationType.ONE_TO_MANY].includes(
       head.universalSettings?.relationType,
     )
@@ -28,7 +27,7 @@ const validateMorphRelationHead = ({
     errors.push({
       code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
       message:
-        'A morph relation head must define a relation type without a physical target or join column',
+        'A morph relation head must define a relation type without a physical target',
       userFriendlyMessage: msg`Invalid morph relation field`,
     });
   }
