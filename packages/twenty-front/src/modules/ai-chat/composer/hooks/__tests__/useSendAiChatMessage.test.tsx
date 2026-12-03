@@ -575,7 +575,7 @@ describe('useSendAiChatMessage', () => {
     expect(readPersistedDrafts()).toEqual({ [THREAD_ID]: '' });
   });
 
-  it('requests an assistant reply for an Ada mention in a direct message', async () => {
+  it('requests an assistant reply for a Marcel mention in a direct message', async () => {
     const result = renderAiChat({
       persistedDrafts: {
         [DIRECT_MESSAGE_THREAD_ID]:
@@ -619,7 +619,7 @@ describe('useSendAiChatMessage', () => {
     expect(sentShouldAssistantReply).not.toHaveBeenCalled();
   });
 
-  it('creates an inbox chat with Ada selected by default', async () => {
+  it('creates an inbox chat with Marcel selected by default', async () => {
     const result = renderAiChat({
       persistedDrafts: {
         [THREAD_ID]: serializePlainTextAsAdvancedTextEditorDocument('Hello'),
@@ -677,7 +677,7 @@ describe('useSendAiChatMessage', () => {
     ).toEqual(AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS);
   });
 
-  it('keeps the draft without sending when Ada is removed and no recipients remain', async () => {
+  it('keeps the draft without sending when Marcel is removed and no recipients remain', async () => {
     const draft = serializePlainTextAsAdvancedTextEditorDocument('Hello');
     const recipients = {
       channelId: null,
@@ -958,13 +958,13 @@ describe('useSendAiChatMessage', () => {
     expect(result.current.currentAiChatThread).toBeNull();
   });
 
-  it('sends a typed Ada mention independently of recipient selection', async () => {
+  it('sends a typed Marcel mention independently of recipient selection', async () => {
     const result = renderAiChat({
       persistedDrafts: {
         [THREAD_ID]: serializeMentionTagAsAdvancedTextEditorDocument({
           objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
           recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-          label: 'Ada',
+          label: 'Marcel',
         }),
       },
       sendChatMessageOutcomes: ['sent'],

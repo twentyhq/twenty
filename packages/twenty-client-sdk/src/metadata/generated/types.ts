@@ -189,6 +189,9 @@ export default {
             "avatarColor": [
                 4
             ],
+            "avatarFace": [
+                4
+            ],
             "avatarShape": [
                 4
             ],
@@ -3588,6 +3591,9 @@ export default {
         },
         "CreateAgentInput": {
             "avatarColor": [
+                4
+            ],
+            "avatarFace": [
                 4
             ],
             "avatarShape": [
@@ -14855,6 +14861,9 @@ export default {
         },
         "UpdateAgentInput": {
             "avatarColor": [
+                4
+            ],
+            "avatarFace": [
                 4
             ],
             "avatarShape": [

@@ -2,7 +2,7 @@ import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { type AiChatAssistantProfile } from 'twenty-shared/ai';
 
-export const SETTINGS_AI_ASSISTANT_COLOR_LABELS = {
+export const AI_CHAT_ASSISTANT_AVATAR_COLOR_LABELS = {
   blue: msg`Blue`,
   sky: msg`Sky`,
   turquoise: msg`Turquoise`,

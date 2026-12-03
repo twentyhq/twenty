@@ -29,6 +29,7 @@ const StyledShowMoreSuggestionsTrigger = styled.div`
 
 type AiChatNewThreadRecipientPickerProps = {
   isAssistantSuggested: boolean;
+  isAssistantHighlighted: boolean;
   suggestedWorkspaceMembers: PartialWorkspaceMember[];
   suggestedChannels: AiChatChannel[];
   hasMoreSuggestions: boolean;
@@ -38,6 +39,7 @@ type AiChatNewThreadRecipientPickerProps = {
 
 export const AiChatNewThreadRecipientPicker = ({
   isAssistantSuggested,
+  isAssistantHighlighted,
   suggestedWorkspaceMembers,
   suggestedChannels,
   hasMoreSuggestions,
@@ -78,7 +80,11 @@ export const AiChatNewThreadRecipientPicker = ({
         {isAssistantSuggested && (
           <Autocomplete.Item
             value={AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID}
-            startIcon={<AiChatAssistantAvatar />}
+            startIcon={
+              <AiChatAssistantAvatar
+                activity={isAssistantHighlighted ? 'idle' : 'static'}
+              />
+            }
             onClick={() => {
               setAiChatComposerNewThreadRecipients((current) => ({
                 ...current,

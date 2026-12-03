@@ -20,6 +20,7 @@ const appAgent: FlatAgent = {
   icon: 'IconRobot',
   avatarColor: null,
   avatarShape: null,
+  avatarFace: null,
   description: 'Finds things',
   prompt: 'Research the company',
   modelId: 'auto',

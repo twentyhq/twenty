@@ -10,6 +10,7 @@ export const AGENT_FRAGMENT = gql`
     icon
     avatarColor
     avatarShape
+    avatarFace
     prompt
     modelId
     responseFormat

@@ -12,6 +12,7 @@ export type SuggestionMenuProps<TItem> = {
   range: Range;
   getItemKey: (item: TItem) => string;
   renderItem: (props: SuggestionMenuItemRenderProps<TItem>) => ReactNode;
+  highlightOnHover?: boolean;
   selectedItemPreview?: SuggestionMenuSelectedItemPreview<TItem>;
   getItemSection?: (item: TItem) => SuggestionMenuSection;
   onKeyDown?: (

@@ -3,7 +3,7 @@ import { DEFAULT_AI_CHAT_ASSISTANT_PROFILE } from '@/ai/constants/default-ai-cha
 import { getAiChatAssistantProfileSchema } from '@/ai/schemas/get-ai-chat-assistant-profile-schema';
 
 describe('getAiChatAssistantProfileSchema', () => {
-  it('accepts the complete Ada reset configuration', () => {
+  it('accepts the complete Marcel reset configuration', () => {
     expect(
       getAiChatAssistantProfileSchema().parse(
         DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
@@ -68,7 +68,12 @@ describe('getAiChatAssistantProfileSchema', () => {
     { avatarColor: null },
     { avatarColor: 'violet' },
     { avatarFace: null },
+    { avatarFace: 'thinking' },
+    { avatarFace: 'working' },
+    { avatarFace: 'idle' },
+    { avatarFace: 'error' },
     { avatarFace: 'angry' },
+    { avatarFace: 'sleepy' },
     { isAvatarAnimated: null },
     { isAvatarAnimated: 'true' },
   ])('rejects an invalid update %j', (update) => {

@@ -34,6 +34,7 @@ export const useCoreAgentSectionContexts = () => {
             agentId={currentCoreAgent.id}
             avatarColor={currentCoreAgent.avatarColor}
             avatarShape={currentCoreAgent.avatarShape}
+            avatarFace={currentCoreAgent.avatarFace}
             size={16}
           />
         ),

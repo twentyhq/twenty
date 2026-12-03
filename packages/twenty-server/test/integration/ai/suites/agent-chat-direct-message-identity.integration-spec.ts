@@ -252,7 +252,7 @@ describe('Canonical direct message identity', () => {
     expect(deletedIdentity).toMatchObject({ deletedAt: expect.anything() });
   });
 
-  it('retains the human pair after Ada joins and a member becomes unavailable', async () => {
+  it('retains the human pair after Marcel joins and a member becomes unavailable', async () => {
     const threadId = await getOrCreate();
 
     await global.testDataSource

@@ -36,7 +36,7 @@ describe('Chat participation through the authenticated API', () => {
     jest.restoreAllMocks();
   });
 
-  it('defaults a new direct chat to Ada and starts a reply', async () => {
+  it('defaults a new direct chat to Marcel and starts a reply', async () => {
     const threadId = context.registerThread();
     const response = await sendChatParticipationMessage({ threadId });
 
@@ -95,7 +95,7 @@ describe('Chat participation through the authenticated API', () => {
       evaluationCalls: 1,
     },
   ])(
-    'applies saved DM mode $mode when Ada mention is $isAssistantMentioned',
+    'applies saved DM mode $mode when Marcel mention is $isAssistantMentioned',
     async ({ mode, isAssistantMentioned, shouldReply, evaluationCalls }) => {
       models.enableEvaluation();
       const saved = await makeMetadataApiRequest(
@@ -237,7 +237,7 @@ describe('Chat participation through the authenticated API', () => {
     expect(turn).toEqual({ status: AgentTurnStatus.COMPLETED });
   });
 
-  it('answers an Ada-only chat despite both Never settings and client opt-outs', async () => {
+  it('answers a Marcel-only chat despite both Never settings and client opt-outs', async () => {
     await context.setAssistantModes({
       aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
       aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
@@ -312,7 +312,7 @@ describe('Chat participation through the authenticated API', () => {
       recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.SCOTT,
     },
   ])(
-    'refuses a first send without Ada in a $threadState thread when no picked person can reply',
+    'refuses a first send without Marcel in a $threadState thread when no picked person can reply',
     async ({ hasExistingThread, recipientWorkspaceMemberId }) => {
       const threadId = hasExistingThread
         ? await context.createThread()
@@ -544,7 +544,7 @@ describe('Chat participation through the authenticated API', () => {
     );
   });
 
-  it('keeps Ada excluded for a cached client that omits the mention signal', async () => {
+  it('keeps Marcel excluded for a cached client that omits the mention signal', async () => {
     const threadId = await context.createThread(false);
 
     await addJonyAsParticipant(threadId);

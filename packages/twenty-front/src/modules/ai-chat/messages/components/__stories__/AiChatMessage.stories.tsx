@@ -537,7 +537,7 @@ const MOCK_CONFIGURED_ASSISTANT_PROFILE: AiChatAssistantProfile = {
 };
 
 const ASSISTANT_MENTION =
-  '[[record:agentChatAssistant:agentChatAssistant:Ada]]';
+  '[[record:agentChatAssistant:agentChatAssistant:Marcel]]';
 const RENAMED_ASSISTANT_MENTION =
   '[[record:agentChatAssistant:agentChatAssistant:Scout Bot: [support] 100%]]';
 
@@ -1001,7 +1001,7 @@ export const ToolsOnlyTurn: Story = {
     await expect(
       await canvas.findByRole('button', { name: /worked for 9s/i }),
     ).toBeVisible();
-    await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Marcel')).not.toBeInTheDocument();
     await expect(
       canvas.queryByRole('separator', { name: 'New' }),
     ).not.toBeInTheDocument();
@@ -1077,7 +1077,7 @@ export const MultiplayerConversation: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByText('Marco Rossi')).toBeVisible();
-    await expect(await canvas.findByText('Ada')).toBeVisible();
+    await expect(await canvas.findByText('Marcel')).toBeVisible();
     const unreadSeparator = canvas.getByRole('separator', { name: 'New' });
     await expect(unreadSeparator).toBeVisible();
     await expect(unreadSeparator).toHaveAttribute(
@@ -1275,7 +1275,7 @@ export const SenderFallbacks: Story = {
     await expect(await canvas.findByText('Former member')).toBeVisible();
     await expect(canvas.getByText('Unknown sender')).toBeVisible();
     await expect(canvas.getByText('Marco Rossi')).toBeVisible();
-    await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Marcel')).not.toBeInTheDocument();
   },
 };
 
@@ -1334,6 +1334,9 @@ export const ConfiguredAssistantIdentity: Story = {
                 __typename: 'Agent',
                 id: CUSTOM_AGENT_ID,
                 label: 'Sales assistant',
+                avatarShape: 'gem',
+                avatarColor: 'turquoise',
+                avatarFace: null,
               },
             },
           });

@@ -6,8 +6,8 @@ describe('getAiChatAssistantMentionSearchResults', () => {
   it('offers the assistant when its name is typed', () => {
     expect(
       getAiChatAssistantMentionSearchResults({
-        query: 'AD',
-        assistantDisplayName: 'Ada',
+        query: 'MAR',
+        assistantDisplayName: 'Marcel',
         objectLabelSingular: 'Assistant',
         objectLabelPlural: 'Teammates',
       }),
@@ -18,7 +18,7 @@ describe('getAiChatAssistantMentionSearchResults', () => {
     expect(
       getAiChatAssistantMentionSearchResults({
         query: 'jane',
-        assistantDisplayName: 'Ada',
+        assistantDisplayName: 'Marcel',
         objectLabelSingular: 'Assistant',
         objectLabelPlural: 'Teammates',
       }),

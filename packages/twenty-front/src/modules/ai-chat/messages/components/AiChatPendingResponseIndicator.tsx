@@ -51,7 +51,7 @@ export const AiChatPendingResponseIndicator = () => {
   }
 
   return (
-    <StyledPendingResponseWrapper>
+    <StyledPendingResponseWrapper role="status">
       <AiChatThinkingPlaceholder
         hasPendingAuthorHeader={
           isAiChatInboxEnabled && !isLastVisibleMessageFromAssistant

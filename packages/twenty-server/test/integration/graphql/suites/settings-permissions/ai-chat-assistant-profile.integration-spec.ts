@@ -161,7 +161,7 @@ describe('workspace assistant profile settings', () => {
     }
   });
 
-  it('resets every profile field to Ada defaults and reads them back', async () => {
+  it('resets every profile field to Marcel defaults and reads them back', async () => {
     const response = await makeMetadataApiRequest(
       resetWorkspaceAssistantProfileQueryFactory(),
       APPLE_JONY_MEMBER_ACCESS_TOKEN,

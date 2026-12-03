@@ -157,7 +157,7 @@ describe('Private text direct messages', () => {
     return threadId;
   };
 
-  it('reuses one private pair and restores it on reply or reopen without running Ada', async () => {
+  it('reuses one private pair and restores it on reply or reopen without running Marcel', async () => {
     const threadId = await openDirectMessage();
 
     expect(
@@ -491,7 +491,7 @@ describe('Private text direct messages', () => {
     }
   });
 
-  it('shows Ada an attachment she cannot read as a placeholder, without file tool instructions', async () => {
+  it('shows Marcel an attachment it cannot read as a placeholder, without file tool instructions', async () => {
     const models = configureChatParticipationModels();
     const isCodeInterpreterEnabled = jest
       .spyOn(

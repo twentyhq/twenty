@@ -3,7 +3,7 @@ import { type AiChatAssistantProfile } from '@/ai/types/AiChatAssistantProfile';
 
 export const DEFAULT_AI_CHAT_ASSISTANT_PROFILE = {
   displayName: AGENT_CHAT_ASSISTANT_NAME,
-  avatarShape: 'circle',
+  avatarShape: 'hexagon',
   avatarColor: 'blue',
   avatarFace: 'default',
   isAvatarAnimated: true,

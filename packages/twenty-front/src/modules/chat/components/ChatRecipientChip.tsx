@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
+import { isFunction } from '@sniptt/guards';
+import { type ReactNode, useState } from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconX } from 'twenty-ui/icon';
 import { Chip } from 'twenty-ui/primitives/data-display';
@@ -12,34 +13,24 @@ const StyledRecipient = styled.div`
   display: inline-flex;
   max-width: 100%;
   min-width: 0;
-  position: relative;
-
-  &:hover [data-recipient-removal],
-  &:focus-within [data-recipient-removal] {
-    opacity: 1;
-    pointer-events: auto;
-  }
 `;
 
 const StyledRemoveAction = styled.span`
+  border-bottom-right-radius: ${themeCssVariables.border.radius.smRound};
+  border-top-right-radius: ${themeCssVariables.border.radius.smRound};
+  corner-shape: round;
   display: inline-flex;
+  margin-right: calc(-1 * ${themeCssVariables.spacing[1]});
+  overflow: hidden;
 
-  @media (hover: hover) {
-    backdrop-filter: ${themeCssVariables.blur.light};
-    border-bottom-right-radius: ${themeCssVariables.border.radius.smRound};
-    border-top-right-radius: ${themeCssVariables.border.radius.smRound};
-    corner-shape: round;
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    right: 0;
-    top: 0;
+  &:has(:focus-visible) {
+    overflow: visible;
   }
 `;
 
 type ChatRecipientChipProps = {
   label: string;
-  avatar: ReactNode;
+  avatar: ReactNode | ((isHovered: boolean) => ReactNode);
   onRemove: () => void;
   disabled?: boolean;
 };
@@ -51,16 +42,25 @@ export const ChatRecipientChip = ({
   disabled = false,
 }: ChatRecipientChipProps) => {
   const { t } = useLingui();
+  const [isHovered, setIsHovered] = useState(false);
+  const hasHoverPreview = isFunction(avatar);
 
   return (
-    <StyledRecipient>
+    <StyledRecipient
+      onPointerEnter={
+        hasHoverPreview
+          ? (event) => setIsHovered(event.pointerType !== 'touch')
+          : undefined
+      }
+      onPointerLeave={hasHoverPreview ? () => setIsHovered(false) : undefined}
+    >
       <Chip
         size="sm"
         variant="soft"
         maxWidth={RECIPIENT_MAX_WIDTH}
-        startElement={avatar}
+        startElement={hasHoverPreview ? avatar(isHovered) : avatar}
         endElement={
-          <StyledRemoveAction data-recipient-removal="">
+          <StyledRemoveAction>
             <LightIconButton
               size="xs"
               emphasis="subtle"

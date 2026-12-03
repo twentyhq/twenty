@@ -11,6 +11,7 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
 import { ChatRecipientChip } from '@/chat/components/ChatRecipientChip';
+import { AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID } from '@/ai-chat/composer/constants/AiChatAssistantRecipientSuggestionId';
 import { AiChatNewThreadRecipientPicker } from '@/ai-chat/composer/components/AiChatNewThreadRecipientPicker';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { useAiChatNewThreadRecipientSuggestions } from '@/ai-chat/composer/hooks/useAiChatNewThreadRecipientSuggestions';
@@ -62,6 +63,7 @@ export const AiChatNewThreadRecipientField = () => {
   const addRecipientsInputFocusId = `${suggestionsDropdownId}-input`;
   const addRecipientsInputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
+  const [isAssistantHighlighted, setIsAssistantHighlighted] = useState(false);
   const [searchWhenSuggestionsClosed, setSearchWhenSuggestionsClosed] =
     useState('');
   const isDropdownOpen = useAtomComponentStateValue(
@@ -129,6 +131,7 @@ export const AiChatNewThreadRecipientField = () => {
   };
 
   const handleSuggestionsClose = () => {
+    setIsAssistantHighlighted(false);
     setSearchWhenSuggestionsClosed(search);
   };
 
@@ -162,6 +165,11 @@ export const AiChatNewThreadRecipientField = () => {
       openOnInputClick
       onValueChange={handleSearchChange}
       onClose={handleSuggestionsClose}
+      onItemHighlightedByUser={(id) =>
+        setIsAssistantHighlighted(
+          id === AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID,
+        )
+      }
     >
       <FormFieldRow aria-label={t`Recipients`} contentPaddingInline={0}>
         <Autocomplete.InputGroup
@@ -170,7 +178,12 @@ export const AiChatNewThreadRecipientField = () => {
           {recipients.isAssistantParticipant && (
             <ChatRecipientChip
               label={assistantName}
-              avatar={<AiChatAssistantAvatar size={14} />}
+              avatar={(isHovered) => (
+                <AiChatAssistantAvatar
+                  size={14}
+                  activity={isHovered ? 'idle' : 'static'}
+                />
+              )}
               onRemove={() => {
                 focusAddRecipientsInput();
                 setRecipients((current) => ({
@@ -241,6 +254,7 @@ export const AiChatNewThreadRecipientField = () => {
       </FormFieldRow>
       <AiChatNewThreadRecipientPicker
         isAssistantSuggested={isAssistantSuggested}
+        isAssistantHighlighted={isAssistantHighlighted}
         suggestedWorkspaceMembers={suggestedWorkspaceMembers}
         suggestedChannels={suggestedChannels}
         hasMoreSuggestions={hasMoreSuggestions}

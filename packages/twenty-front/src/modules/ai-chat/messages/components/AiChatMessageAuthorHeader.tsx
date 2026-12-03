@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { type AssistantAvatarProps } from 'twenty-ui/components/data-display';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 
 import { AiChatMessageAuthorAvatar } from '@/ai-chat/messages/components/AiChatMessageAuthorAvatar';
@@ -14,7 +15,7 @@ type AiChatMessageAuthorHeaderProps = {
   metadata: ExtendedUIMessage['metadata'];
   createdAt?: Date | string;
   status?: ReactNode;
-  isAvatarAnimated?: boolean;
+  activity?: AssistantAvatarProps['activity'];
 };
 
 export const AiChatMessageAuthorHeader = ({
@@ -23,7 +24,7 @@ export const AiChatMessageAuthorHeader = ({
   metadata,
   createdAt,
   status,
-  isAvatarAnimated,
+  activity,
 }: AiChatMessageAuthorHeaderProps) => {
   const aiChatMessageAuthorLookup = useAtomStateValue(
     aiChatMessageAuthorLookupSelector,
@@ -40,7 +41,7 @@ export const AiChatMessageAuthorHeader = ({
           avatar={
             <AiChatMessageAuthorAvatar
               author={resolvedAuthor}
-              isAnimated={isAvatarAnimated}
+              activity={activity}
             />
           }
           name={resolvedAuthor.name}

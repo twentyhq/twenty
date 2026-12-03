@@ -25,6 +25,8 @@ import {
 } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { normalizeSearchText } from 'twenty-ui/utilities';
 
+import { useAgentPickerPreview } from '@/object-core/agents/hooks/useAgentPickerPreview';
+
 const VIEW_OBJECT_PAGE = 'view-object';
 
 type Step = NavigationMenuItemAddStep;
@@ -57,6 +59,7 @@ export const NavigationMenuItemAddDropdownContent = ({
   onClose,
 }: NavigationMenuItemAddDropdownContentProps) => {
   const { t } = useLingui();
+  const { previewId, previewEvents } = useAgentPickerPreview();
   const setSelectedNavigationMenuItemIdInEditMode = useSetAtomState(
     selectedNavigationMenuItemIdInEditModeState,
   );
@@ -261,7 +264,13 @@ export const NavigationMenuItemAddDropdownContent = ({
           placeholder={step === 'record' ? t`Search records...` : t`Search...`}
         />
         <Dropdown.Separator />
-        <Dropdown.Section scrollable={!isItemTypeList}>
+        <Dropdown.Section
+          scrollable={!isItemTypeList}
+          onPointerMove={previewEvents.onPointerMove}
+          onPointerLeave={previewEvents.onPointerLeave}
+          onFocus={previewEvents.onFocus}
+          onBlur={previewEvents.onBlur}
+        >
           {groups
             .filter((group) => isNonEmptyArray(group.items))
             .map((group, index) => (
@@ -277,6 +286,7 @@ export const NavigationMenuItemAddDropdownContent = ({
                   {group.items.map((item) => (
                     <NavigationMenuItemSelectableItem
                       key={item.id}
+                      isPreviewed={previewId === item.id}
                       item={item}
                     />
                   ))}

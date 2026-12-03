@@ -191,10 +191,10 @@ export const InboxNewChat: Story = {
     });
 
     await userEvent.click(
-      await focusRecipientRemoval({ recipients, label: 'Ada' }),
+      await focusRecipientRemoval({ recipients, label: 'Marcel' }),
     );
     await expect(
-      within(recipients).queryByRole('button', { name: 'Remove Ada' }),
+      within(recipients).queryByRole('button', { name: 'Remove Marcel' }),
     ).not.toBeInTheDocument();
     await expect(
       jotaiStore.get(
@@ -225,7 +225,7 @@ export const InboxNewChat: Story = {
     const janeOption = await body.findByRole('option', { name: /Jane Doe/ });
 
     await expect(
-      body.queryByRole('option', { name: 'Ada' }),
+      body.queryByRole('option', { name: 'Marcel' }),
     ).not.toBeInTheDocument();
     await waitFor(() => expect(janeOption).toHaveAttribute('data-highlighted'));
     await userEvent.keyboard('{Enter}');
@@ -233,8 +233,8 @@ export const InboxNewChat: Story = {
     await expect(addRecipients).toHaveValue('');
     await expect(addRecipients).toHaveFocus();
     await userEvent.click(addRecipients);
-    await userEvent.click(await body.findByRole('option', { name: 'Ada' }));
-    await expect(within(recipients).getByText('Ada')).toBeVisible();
+    await userEvent.click(await body.findByRole('option', { name: 'Marcel' }));
+    await expect(within(recipients).getByText('Marcel')).toBeVisible();
     await userEvent.type(addRecipients, 'Nobody');
     await waitFor(() =>
       expect(body.getByText('No recipients found')).toBeVisible(),
@@ -268,7 +268,7 @@ export const InboxNewChat: Story = {
     jotaiStore.set(isSendingMessageAtom, false);
     await focusRecipientRemoval({
       recipients: await canvas.findByRole('group', { name: 'Recipients' }),
-      label: 'Ada',
+      label: 'Marcel',
     });
   },
 };
