@@ -20,6 +20,7 @@ import {
   handleFlatFieldMetadataUpdateSideEffect,
 } from 'src/engine/metadata-modules/flat-field-metadata/utils/handle-flat-field-metadata-update-side-effect.util';
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
+import { syncJoinColumnNameWithRenamedField } from 'src/engine/metadata-modules/flat-field-metadata/utils/sync-join-column-name-with-renamed-field.util';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 
 type FromUpdateFieldInputToFlatFieldMetadataArgs = {
@@ -101,16 +102,26 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
     };
   }
 
-  const { flatFieldMetadataFromTo, relatedFlatFieldMetadatasFromTo } =
-    computeFlatFieldToUpdateAndRelatedFlatFieldToUpdate({
-      flatFieldMetadataMaps,
-      flatFieldMetadataOptionMaps,
-      flatObjectMetadata,
-      fromFlatFieldMetadata: existingFlatFieldMetadataToUpdate,
-      rawUpdateFieldInput,
-      isSystemBuild,
-      workspaceCustomApplicationUniversalIdentifier,
-    });
+  const {
+    flatFieldMetadataFromTo: computedFlatFieldMetadataFromTo,
+    relatedFlatFieldMetadatasFromTo: computedRelatedFlatFieldMetadatasFromTo,
+  } = computeFlatFieldToUpdateAndRelatedFlatFieldToUpdate({
+    flatFieldMetadataMaps,
+    flatFieldMetadataOptionMaps,
+    flatObjectMetadata,
+    fromFlatFieldMetadata: existingFlatFieldMetadataToUpdate,
+    rawUpdateFieldInput,
+    isSystemBuild,
+    workspaceCustomApplicationUniversalIdentifier,
+  });
+
+  const flatFieldMetadataFromTo = syncJoinColumnNameWithRenamedField(
+    computedFlatFieldMetadataFromTo,
+  );
+  const relatedFlatFieldMetadatasFromTo =
+    computedRelatedFlatFieldMetadatasFromTo.map(
+      syncJoinColumnNameWithRenamedField,
+    );
 
   const { flatFieldMetadatasToCreate, flatIndexMetadatasToCreate } =
     isFlatFieldMetadataOfType(
