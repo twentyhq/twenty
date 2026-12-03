@@ -1,31 +1,31 @@
-import { type ALL_OBJECTS_SWITCH_BY_OBJECT_PERMISSION_ACTION } from 'src/engine/core-modules/application/application-grant-role/constants/all-objects-switch-by-object-permission-action.constant';
-import { type APPLICATION_GRANT_ROLE_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-switches.constant';
+import {
+  type AllRecordsPermissionsManifest,
+  type ObjectRecordsPermissionsManifest,
+} from 'twenty-shared/application';
 
-export type ObjectPermissionAction =
-  keyof typeof ALL_OBJECTS_SWITCH_BY_OBJECT_PERMISSION_ACTION;
+import { type APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-settings-switches.constant';
 
-export type ApplicationGrantRoleSwitch =
-  (typeof APPLICATION_GRANT_ROLE_SWITCHES)[number];
+export type RecordsPermissionAction = keyof AllRecordsPermissionsManifest;
 
-// null inherits the matching "all objects" switch
-export type ApplicationGrantRoleObjectPermission = Record<
-  ObjectPermissionAction,
-  boolean | null
+export type ApplicationGrantRoleSettingsSwitch =
+  (typeof APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES)[number];
+
+// An action left out inherits the role-level value
+export type ApplicationGrantRoleObjectRecordsPermissions = Pick<
+  ObjectRecordsPermissionsManifest,
+  'objectUniversalIdentifier' | RecordsPermissionAction
 >;
 
-export type ApplicationGrantRolePermissions = {
-  switches: Record<ApplicationGrantRoleSwitch, boolean>;
-  objectPermissionByObjectUniversalIdentifier: Partial<
-    Record<string, ApplicationGrantRoleObjectPermission>
-  >;
+export type ApplicationGrantRolePermissions = Record<
+  ApplicationGrantRoleSettingsSwitch,
+  boolean
+> & {
+  recordsPermissions: Required<AllRecordsPermissionsManifest> & {
+    objects: ApplicationGrantRoleObjectRecordsPermissions[];
+  };
   permissionFlagUniversalIdentifiers: string[];
 };
 
-export type ApplicationGrantRolePendingPermissions = {
-  switches: ApplicationGrantRoleSwitch[];
-  objectPermissions: {
-    objectUniversalIdentifier: string;
-    actions: ObjectPermissionAction[];
-  }[];
-  permissionFlagUniversalIdentifiers: string[];
-};
+// Same shape, where each true value waits for an approval
+export type ApplicationGrantRolePendingPermissions =
+  ApplicationGrantRolePermissions;

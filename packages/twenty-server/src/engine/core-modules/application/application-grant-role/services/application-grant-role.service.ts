@@ -13,6 +13,7 @@ import { computeApplicationGrantRolePendingPermissions } from 'src/engine/core-m
 import { computeApprovedApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-approved-application-grant-role-permissions.util';
 import { fromApplicationGrantRolePendingPermissionsToDto } from 'src/engine/core-modules/application/application-grant-role/utils/from-application-grant-role-pending-permissions-to-dto.util';
 import { fromFlatRoleToApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-application-grant-role-permissions.util';
+import { hasApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/has-application-grant-role-pending-permissions.util';
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
 import {
   ApplicationException,
@@ -175,12 +176,7 @@ export class ApplicationGrantRoleService {
       ownObjectUniversalIdentifiers,
     });
 
-    const hasPendingPermissions =
-      pendingPermissions.switches.length > 0 ||
-      pendingPermissions.objectPermissions.length > 0 ||
-      pendingPermissions.permissionFlagUniversalIdentifiers.length > 0;
-
-    return hasPendingPermissions
+    return hasApplicationGrantRolePendingPermissions(pendingPermissions)
       ? fromApplicationGrantRolePendingPermissionsToDto({
           pendingPermissions,
           flatObjectMetadataMaps,

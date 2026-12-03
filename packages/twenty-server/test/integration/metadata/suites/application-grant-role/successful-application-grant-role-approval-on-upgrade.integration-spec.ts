@@ -284,15 +284,17 @@ describe('Application grant approval on upgrade', () => {
     });
 
     expect(pendingPermissions).toMatchObject({
-      canReadAllObjectRecords: false,
-      objectPermissions: [
-        {
-          objectUniversalIdentifier:
-            STANDARD_OBJECTS.company.universalIdentifier,
-          canReadObjectRecords: true,
-          canUpdateObjectRecords: false,
-        },
-      ],
+      recordsPermissions: {
+        canReadAllRecords: false,
+        objects: [
+          {
+            objectUniversalIdentifier:
+              STANDARD_OBJECTS.company.universalIdentifier,
+            canReadAllRecords: true,
+            canUpdateAllRecords: false,
+          },
+        ],
+      },
       permissionFlagUniversalIdentifiers: [],
     });
 
@@ -419,7 +421,7 @@ describe('Application grant approval on upgrade', () => {
       expect(
         await findApplicationPendingPermissions({ applicationId }),
       ).toMatchObject({
-        objectPermissions: [],
+        recordsPermissions: { objects: [] },
         permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
       });
     });

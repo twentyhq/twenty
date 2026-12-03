@@ -12,23 +12,25 @@ export const findApplicationPendingPermissions = async ({
     gqlFields: `
       id
       pendingPermissions {
-        canReadAllObjectRecords
-        canCreateAllObjectRecords
-        canUpdateAllObjectRecords
-        canSoftDeleteAllObjectRecords
-        canDestroyAllObjectRecords
+        recordsPermissions {
+          canReadAllRecords
+          canCreateAllRecords
+          canUpdateAllRecords
+          canSoftDeleteAllRecords
+          canDestroyAllRecords
+          objects {
+            objectMetadataId
+            objectUniversalIdentifier
+            canReadAllRecords
+            canCreateAllRecords
+            canUpdateAllRecords
+            canSoftDeleteAllRecords
+            canDestroyAllRecords
+          }
+        }
         canUpdateAllSettings
         canAccessAllTools
         canAccessAllAgentChatChannels
-        objectPermissions {
-          objectMetadataId
-          objectUniversalIdentifier
-          canReadObjectRecords
-          canCreateObjectRecords
-          canUpdateObjectRecords
-          canSoftDeleteObjectRecords
-          canDestroyObjectRecords
-        }
         permissionFlagUniversalIdentifiers
       }
     `,
