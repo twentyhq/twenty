@@ -12,6 +12,7 @@ import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { type FlatPageLayoutFilterBinding } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/types/flat-page-layout-filter-binding.type';
+import { getPageLayoutFilterBindingValidationMessage } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { dispatchIsActiveUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-is-active-update-to-authored-override.util';
@@ -23,7 +24,6 @@ import {
   PageLayoutFilterExceptionCode,
 } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { getPageLayoutFilterBindings } from 'src/engine/metadata-modules/page-layout-filter/utils/get-page-layout-filter-bindings.util';
-import { validatePageLayoutFilterBindingOrThrow } from 'src/engine/metadata-modules/page-layout-filter/utils/validate-page-layout-filter-binding-or-throw.util';
 import { type UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/update-page-layout-tab-with-widgets.input';
 
 @Injectable()
@@ -50,7 +50,7 @@ export class PageLayoutFilterBindingService {
       'id' | 'universalIdentifier'
     >;
     pageLayoutId: string;
-    filters: Pick<UpdatePageLayoutFilterInput, 'id' | 'bindings'>[];
+    filters: Pick<UpdatePageLayoutFilterInput, 'id' | 'type' | 'bindings'>[];
     tabs: Pick<UpdatePageLayoutTabWithWidgetsInput, 'id' | 'widgets'>[];
     changedTabs: FlatPageLayoutTab[];
     changedWidgets: FlatPageLayoutWidget[];
@@ -62,8 +62,8 @@ export class PageLayoutFilterBindingService {
   >): Promise<
     FlatEntityToCreateDeleteUpdate<'pageLayoutFilterBinding'> | undefined
   > {
-    const filtersWithBindings = filters.flatMap(({ id, bindings }) =>
-      isDefined(bindings) ? [{ id, bindings }] : [],
+    const filtersWithBindings = filters.flatMap(({ id, type, bindings }) =>
+      isDefined(bindings) ? [{ id, type, bindings }] : [],
     );
 
     if (!isNonEmptyArray(filtersWithBindings)) {
@@ -110,7 +110,7 @@ export class PageLayoutFilterBindingService {
       universalIdentifier: applicationUniversalIdentifier,
     } = workspaceCustomApplication;
 
-    for (const { id, bindings } of filtersWithBindings) {
+    for (const { id, type, bindings } of filtersWithBindings) {
       const filterId = id.toLowerCase();
       const existingBindingsByWidgetId = new Map(
         (existingBindingsByFilterId[filterId] ?? []).map((binding) => [
@@ -134,13 +134,14 @@ export class PageLayoutFilterBindingService {
             })
           : undefined;
         const tabId = tabIdByWidgetId.get(widgetId);
-        const rawTab = isDefined(tabId)
-          ? (changedTabsById.get(tabId) ??
-            findFlatEntityByIdInFlatEntityMaps({
-              flatEntityId: tabId,
-              flatEntityMaps: flatPageLayoutTabMaps,
-            }))
-          : undefined;
+        const rawTab =
+          isDefined(tabId) && widget?.pageLayoutTabId.toLowerCase() === tabId
+            ? (changedTabsById.get(tabId) ??
+              findFlatEntityByIdInFlatEntityMaps({
+                flatEntityId: tabId,
+                flatEntityMaps: flatPageLayoutTabMaps,
+              }))
+            : undefined;
         const tab = isDefined(rawTab)
           ? resolveEffectiveFlatEntity({
               metadataName: 'pageLayoutTab',
@@ -152,38 +153,34 @@ export class PageLayoutFilterBindingService {
           flatEntityMaps: flatFieldMetadataMaps,
         });
 
+        const validationMessage = getPageLayoutFilterBindingValidationMessage({
+          filter: { pageLayoutId, type },
+          widget,
+          tab,
+          field: isDefined(field)
+            ? {
+                objectMetadataId: field.objectMetadataId,
+                type: field.type,
+                isActive: resolveEffectiveFlatEntityProperty({
+                  metadataName: 'fieldMetadata',
+                  flatEntity: field,
+                  property: 'isActive',
+                }),
+              }
+            : undefined,
+        });
+
         if (
+          isDefined(validationMessage) ||
           !isDefined(widget) ||
-          !widget.isActive ||
-          isDefined(widget.deletedAt) ||
-          widget.pageLayoutTabId.toLowerCase() !== tabId ||
-          !isDefined(tab) ||
-          !tab.isActive ||
-          isDefined(tab.deletedAt) ||
-          !isDefined(field) ||
-          !resolveEffectiveFlatEntityProperty({
-            metadataName: 'fieldMetadata',
-            flatEntity: field,
-            property: 'isActive',
-          })
+          !isDefined(field)
         ) {
           throw new PageLayoutFilterException({
-            message:
-              'Filter binding must reference a widget on this layout and an active field',
+            message: 'Invalid page layout filter binding target',
             code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-            userFriendlyMessage: msg`Choose a widget on this layout and an active field.`,
+            userFriendlyMessage: validationMessage,
           });
         }
-
-        validatePageLayoutFilterBindingOrThrow({
-          filterPageLayoutId: pageLayoutId,
-          widgetPageLayoutId: tab.pageLayoutId,
-          widgetType: widget.type,
-          widgetObjectMetadataId:
-            widget.objectMetadataId?.toLowerCase() ?? null,
-          fieldObjectMetadataId: field.objectMetadataId,
-          fieldType: field.type,
-        });
 
         const existingBinding = existingBindingsByWidgetId.get(widgetId);
 

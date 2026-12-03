@@ -85,7 +85,7 @@ export class PageLayoutFilterService {
       await this.pageLayoutFilterBindingReadService.findByFilters({
         workspaceId,
         pageLayoutId: pageLayout.id,
-        filterIds: filters.map(({ id }) => id),
+        filters,
       });
 
     return filters.map(({ id, type, label, position, icon, defaultValue }) => ({

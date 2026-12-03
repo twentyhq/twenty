@@ -1,3 +1,4 @@
+import { updateOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/update-one-page-layout-widget.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
 import { setupPageLayoutFilterBindingTestFixture } from 'test/integration/metadata/suites/page-layout/utils/setup-page-layout-filter-binding-test-fixture.util';
 import { updateOnePageLayoutWithTabsAndWidgetsQueryFactory } from 'test/integration/metadata/suites/page-layout/utils/update-one-page-layout-with-tabs-and-widgets-query-factory.util';
@@ -8,6 +9,7 @@ import { v4 } from 'uuid';
 describe('Rejecting invalid page layout filter bindings', () => {
   const fixture = setupPageLayoutFilterBindingTestFixture();
   const {
+    buildCountWidget,
     buildDateFilter,
     buildLayoutInput,
     createTestDashboardLayout,
@@ -139,6 +141,88 @@ describe('Rejecting invalid page layout filter bindings', () => {
     } finally {
       await destroyOnePageLayout({ input: { id: otherLayoutId } });
     }
+  });
+
+  it('requires clearing an incompatible binding to change the widget object', async () => {
+    const widget = getOpportunityWidget();
+    const filter = buildDateFilter();
+    const { errors: setupErrors } = await updateOnePageLayoutWithTabsAndWidgets(
+      {
+        input: {
+          ...getLayoutInput(widget),
+          filters: [
+            {
+              ...filter,
+              bindings: [
+                {
+                  pageLayoutWidgetId: widget.id,
+                  fieldMetadataId: fixture.opportunity.dateFieldMetadataId,
+                },
+              ],
+            },
+          ],
+        },
+      },
+    );
+
+    expect(setupErrors).toBeUndefined();
+
+    const originalLayout = await reloadLayout();
+    const repurposedWidget = {
+      ...buildCountWidget({
+        tabId: widget.pageLayoutTabId,
+        ...fixture.task,
+        title: 'Tasks',
+        column: 0,
+      }),
+      id: widget.id,
+    };
+    const { errors: widgetUpdateErrors } = await updateOnePageLayoutWidget({
+      input: repurposedWidget,
+      gqlFields: 'id',
+      expectToFail: true,
+    });
+    const { errors: layoutUpdateErrors } =
+      await updateOnePageLayoutWithTabsAndWidgets({
+        input: getLayoutInput(repurposedWidget),
+        expectToFail: true,
+      });
+    const expectedError = {
+      extensions: {
+        code: 'METADATA_VALIDATION_FAILED',
+        errors: {
+          pageLayoutWidget: [
+            {
+              errors: [{ code: 'INVALID_PAGE_LAYOUT_FILTER_BINDING_DATA' }],
+            },
+          ],
+        },
+      },
+    };
+
+    expect(widgetUpdateErrors).toMatchObject([expectedError]);
+    expect(layoutUpdateErrors).toMatchObject([expectedError]);
+    expect(await reloadLayout()).toEqual(originalLayout);
+
+    const { data, errors } = await updateOnePageLayoutWithTabsAndWidgets({
+      input: {
+        ...getLayoutInput(repurposedWidget),
+        filters: [{ ...filter, bindings: [] }],
+      },
+      gqlFields: `${fixture.gqlFields} tabs { widgets { id objectMetadataId } }`,
+    });
+
+    expect(errors).toBeUndefined();
+    expect(data.updatePageLayoutWithTabsAndWidgets).toMatchObject({
+      filters: [{ id: filter.id, bindings: [] }],
+      tabs: [
+        {
+          widgets: [
+            { id: widget.id, objectMetadataId: fixture.task.objectMetadataId },
+          ],
+        },
+      ],
+    });
   });
 
   it('rejects an explicit null binding list', async () => {

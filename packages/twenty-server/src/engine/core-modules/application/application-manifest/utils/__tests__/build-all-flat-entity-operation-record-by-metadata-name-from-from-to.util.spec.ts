@@ -15,6 +15,7 @@ import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/fla
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
+import { type FlatPageLayoutFilterBinding } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/types/flat-page-layout-filter-binding.type';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
@@ -374,6 +375,32 @@ describe('buildAllFlatEntityOperationRecordByMetadataNameFromFromTo', () => {
     const result = inferDeletionOf(withWebhook(WEBHOOK));
 
     expect(result.webhook?.flatEntityToDelete).toBeUndefined();
+  });
+
+  it('keeps dashboard widget bindings omitted from a manifest', () => {
+    const binding: FlatPageLayoutFilterBinding = {
+      ...SYNCABLE,
+      id: 'binding-id',
+      universalIdentifier: 'binding-universal-identifier',
+      pageLayoutFilterId: 'filter-id',
+      pageLayoutFilterUniversalIdentifier: 'filter-universal-identifier',
+      pageLayoutWidgetId: 'widget-id',
+      pageLayoutWidgetUniversalIdentifier: 'widget-universal-identifier',
+      fieldMetadataId: 'field-id',
+      fieldMetadataUniversalIdentifier: 'field-universal-identifier',
+      isActive: true,
+      deletedAt: null,
+      overrides: null,
+    };
+    const result = inferDeletionOf((maps) => ({
+      ...maps,
+      flatPageLayoutFilterBindingMaps: addFlatEntityToFlatEntityMapsOrThrow({
+        flatEntity: binding,
+        flatEntityMaps: maps.flatPageLayoutFilterBindingMaps,
+      }),
+    }));
+
+    expect(result.pageLayoutFilterBinding?.flatEntityToDelete).toBeUndefined();
   });
 
   it('does not delete a workflow trigger command the manifest cannot express', () => {

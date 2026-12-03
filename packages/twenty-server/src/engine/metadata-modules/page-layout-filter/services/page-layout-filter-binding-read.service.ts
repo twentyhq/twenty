@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
 import groupBy from 'lodash.groupby';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { type PageLayoutFilterBindingDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter-binding.dto';
+import { type PageLayoutFilterDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter.dto';
 import { getPageLayoutFilterBindings } from 'src/engine/metadata-modules/page-layout-filter/utils/get-page-layout-filter-bindings.util';
 import { isActivePageLayoutFilterBinding } from 'src/engine/metadata-modules/page-layout-filter/utils/is-active-page-layout-filter-binding.util';
 
@@ -18,16 +19,17 @@ export class PageLayoutFilterBindingReadService {
   async findByFilters({
     workspaceId,
     pageLayoutId,
-    filterIds,
+    filters,
   }: {
     workspaceId: string;
     pageLayoutId: string;
-    filterIds: string[];
+    filters: Pick<PageLayoutFilterDTO, 'id' | 'type'>[];
   }): Promise<Record<string, PageLayoutFilterBindingDTO[]>> {
-    if (!isNonEmptyArray(filterIds)) {
+    if (!isNonEmptyArray(filters)) {
       return {};
     }
 
+    const filterTypeById = new Map(filters.map(({ id, type }) => [id, type]));
     const { flatPageLayoutFilterBindingMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -36,7 +38,7 @@ export class PageLayoutFilterBindingReadService {
         },
       );
     const bindings = getPageLayoutFilterBindings({
-      filterIds,
+      filterIds: Array.from(filterTypeById.keys()),
       flatPageLayoutFilterBindingMaps,
     })
       .map((flatEntity) =>
@@ -65,13 +67,18 @@ export class PageLayoutFilterBindingReadService {
 
     return groupBy(
       bindings
-        .filter((binding) =>
-          isActivePageLayoutFilterBinding({
-            binding,
-            pageLayoutId,
-            ...targetMaps,
-          }),
-        )
+        .filter((binding) => {
+          const type = filterTypeById.get(binding.pageLayoutFilterId);
+
+          return (
+            isDefined(type) &&
+            isActivePageLayoutFilterBinding({
+              binding,
+              filter: { pageLayoutId, type },
+              ...targetMaps,
+            })
+          );
+        })
         .sort((first, second) =>
           first.pageLayoutWidgetId.localeCompare(second.pageLayoutWidgetId),
         ),

@@ -7,6 +7,8 @@ import { updateOnePageLayoutWithTabsAndWidgets } from 'test/integration/metadata
 import { FieldMetadataType } from 'twenty-shared/types';
 import { v4 } from 'uuid';
 
+import { type UpdatePageLayoutFilterBindingInput } from 'src/engine/metadata-modules/page-layout-filter/dtos/inputs/update-page-layout-filter-binding.input';
+
 describe('Saving and cleaning up page layout filter bindings', () => {
   const fixture = setupPageLayoutFilterBindingTestFixture();
   const {
@@ -89,19 +91,27 @@ describe('Saving and cleaning up page layout filter bindings', () => {
     expect(retryErrors).toBeUndefined();
     expect((await reloadLayout())?.filters).toEqual(savedFilters);
 
-    const updatedBindings = bindings.map((binding) =>
+    const replaceOpportunityBindingDateField = <
+      TBinding extends UpdatePageLayoutFilterBindingInput,
+    >(
+      binding: TBinding,
+    ) =>
       binding.pageLayoutWidgetId === opportunityWidget.id
         ? {
             ...binding,
             fieldMetadataId: fixture.opportunity.createdAtFieldMetadataId,
           }
-        : binding,
-    );
+        : binding;
     const { errors: updateErrors } =
       await updateOnePageLayoutWithTabsAndWidgets({
         input: {
           ...layoutInput,
-          filters: [{ ...filter, bindings: updatedBindings }],
+          filters: [
+            {
+              ...filter,
+              bindings: bindings.map(replaceOpportunityBindingDateField),
+            },
+          ],
         },
       });
 
@@ -109,14 +119,7 @@ describe('Saving and cleaning up page layout filter bindings', () => {
 
     const updatedFilters = savedFilters?.map((savedFilter) => ({
       ...savedFilter,
-      bindings: savedFilter.bindings.map((binding) =>
-        binding.pageLayoutWidgetId === opportunityWidget.id
-          ? {
-              ...binding,
-              fieldMetadataId: fixture.opportunity.createdAtFieldMetadataId,
-            }
-          : binding,
-      ),
+      bindings: savedFilter.bindings.map(replaceOpportunityBindingDateField),
     }));
 
     expect((await reloadLayout())?.filters).toEqual(updatedFilters);
