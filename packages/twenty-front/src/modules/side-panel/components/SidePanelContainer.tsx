@@ -10,7 +10,6 @@ import { RecordComponentInstanceContextsWrapper } from '@/object-record/componen
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useMemo } from 'react';
 
 const StyledSidePanelContainer = styled.div`
   display: flex;
@@ -19,10 +18,6 @@ const StyledSidePanelContainer = styled.div`
   max-height: 100%;
   min-height: 0;
 `;
-
-const COMMAND_MENU_COMPONENT_INSTANCE_CONTEXT_VALUE = {
-  instanceId: SIDE_PANEL_COMPONENT_INSTANCE_ID,
-};
 
 type SidePanelContainerProps = {
   children: React.ReactNode;
@@ -55,18 +50,13 @@ export const SidePanelContainer = ({ children }: SidePanelContainerProps) => {
     contextStoreCurrentViewId ?? '',
   );
 
-  const contextStoreComponentInstanceContextValue = useMemo(
-    () => ({ instanceId: mainPanePageInstanceId }),
-    [mainPanePageInstanceId],
-  );
-
   return (
     <RecordComponentInstanceContextsWrapper componentInstanceId={recordIndexId}>
       <ContextStoreComponentInstanceContext.Provider
-        value={contextStoreComponentInstanceContextValue}
+        value={{ instanceId: mainPanePageInstanceId }}
       >
         <CommandMenuComponentInstanceContext.Provider
-          value={COMMAND_MENU_COMPONENT_INSTANCE_CONTEXT_VALUE}
+          value={{ instanceId: SIDE_PANEL_COMPONENT_INSTANCE_ID }}
         >
           <StyledSidePanelContainer>{children}</StyledSidePanelContainer>
         </CommandMenuComponentInstanceContext.Provider>
