@@ -254,7 +254,7 @@ The side panel is where secondary work happens: record previews, AI chat outside
 - Tool calls stay out of the answer. They collapse into monochrome thinking steps ("Worked for 12s"), and results surface as chips.
 - The response header says who is working ("Ada is thinking"). A pending question or approval replaces the composer until answered.
 - Hover actions: copy everywhere; edit and delete on your own messages; reply and react on teammates'; retry and react on the AI's. Messages get no thumbs up or down.
-- A new chat shows the agent's avatar, "What can I help you with?" and three outline prompt buttons.
+- A new chat shows who is in it, centered: avatars, names and status, with the composer at the bottom. With only the agent, three outline prompt buttons follow.
 
 ### States
 

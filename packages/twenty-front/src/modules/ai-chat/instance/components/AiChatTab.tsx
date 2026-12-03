@@ -18,6 +18,7 @@ const StyledContainer = styled.div<{ isDraggingFile: boolean }>`
     isDraggingFile ? `calc(100% - 24px)` : '100%'};
   padding: ${({ isDraggingFile }) =>
     isDraggingFile ? themeCssVariables.spacing[3] : '0'};
+  position: relative;
 `;
 
 export const AiChatTab = () => {

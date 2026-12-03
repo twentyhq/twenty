@@ -10,6 +10,7 @@ import { serializeAiChatEditorDraft } from '@/ai-chat/composer/utils/serializeAi
 import { AI_CHAT_EDITOR_PROFILE } from '@/ai-chat/composer/constants/AiChatEditorProfile';
 import { AI_CHAT_RESTORE_EDITOR_CONTENT_EVENT_NAME } from '@/ai-chat/composer/constants/AiChatRestoreEditorContentEventName';
 import { AI_CHAT_INPUT_ID } from '@/ai-chat/composer/constants/AiChatInputId';
+import { useAiChatComposerPlaceholder } from '@/ai-chat/composer/hooks/useAiChatComposerPlaceholder';
 import { useAiChatFileUpload } from '@/ai-chat/composer/hooks/useAiChatFileUpload';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { aiChatThreadIsDirectMessageFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadIsDirectMessageFamilySelector';
@@ -35,7 +36,7 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
 type UseAiChatEditorParams = {
-  onSend: (composerContent: { element: HTMLElement; text: string }) => void;
+  onSend: () => void;
 };
 
 export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
@@ -61,91 +62,91 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
   const { removeFocusItemFromFocusStackById } =
     useRemoveFocusItemFromFocusStackById();
 
+  const placeholder = useAiChatComposerPlaceholder();
+
   const initialDraft = aiChatComposerDrafts[threadId] ?? '';
-  const editor = useAdvancedTextEditor({
-    profile: AI_CHAT_EDITOR_PROFILE,
-    placeholder: isDirectMessage
-      ? t`Write a message...`
-      : t`Ask, search or make anything...`,
-    readonly: false,
-    defaultValue: initialDraft,
-    editorProps: {
-      handleKeyDown: (view, event) => {
-        if (event.key === 'Enter' && !event.shiftKey) {
-          const isSuggestionMenuOpen = [
-            MENTION_SUGGESTION_PLUGIN_KEY,
-            SKILL_SUGGESTION_PLUGIN_KEY,
-          ].some(
-            (pluginKey) => pluginKey.getState(view.state)?.active === true,
-          );
-          if (isSuggestionMenuOpen) {
+  const editor = useAdvancedTextEditor(
+    {
+      profile: AI_CHAT_EDITOR_PROFILE,
+      placeholder,
+      readonly: false,
+      defaultValue: initialDraft,
+      editorProps: {
+        handleKeyDown: (view, event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            const isSuggestionMenuOpen = [
+              MENTION_SUGGESTION_PLUGIN_KEY,
+              SKILL_SUGGESTION_PLUGIN_KEY,
+            ].some(
+              (pluginKey) => pluginKey.getState(view.state)?.active === true,
+            );
+            if (isSuggestionMenuOpen) {
+              return false;
+            }
+
+            if (window.matchMedia(TOUCH_DEVICE_MEDIA_QUERY).matches) {
+              view.dispatch(
+                view.state.tr
+                  .replaceSelectionWith(
+                    view.state.schema.nodes.hardBreak.create(),
+                  )
+                  .scrollIntoView(),
+              );
+              return true;
+            }
+
+            event.preventDefault();
+            onSend();
+            return true;
+          }
+          return false;
+        },
+        handlePaste: (_view, event) => {
+          const clipboardData = event.clipboardData;
+
+          if (
+            !isDefined(clipboardData) ||
+            clipboardData.types.includes('text/plain')
+          ) {
             return false;
           }
 
-          if (window.matchMedia(TOUCH_DEVICE_MEDIA_QUERY).matches) {
-            view.dispatch(
-              view.state.tr
-                .replaceSelectionWith(
-                  view.state.schema.nodes.hardBreak.create(),
-                )
-                .scrollIntoView(),
-            );
-            return true;
+          const pastedFiles = Array.from(clipboardData.files);
+
+          if (!isNonEmptyArray(pastedFiles)) {
+            return false;
           }
 
-          event.preventDefault();
-          onSend({
-            element: view.dom,
-            text: view.state.doc.textContent,
-          });
+          uploadFiles({ files: pastedFiles, threadId });
           return true;
-        }
-        return false;
-      },
-      handlePaste: (_view, event) => {
-        const clipboardData = event.clipboardData;
-
-        if (
-          !isDefined(clipboardData) ||
-          clipboardData.types.includes('text/plain')
-        ) {
-          return false;
-        }
-
-        const pastedFiles = Array.from(clipboardData.files);
-
-        if (!isNonEmptyArray(pastedFiles)) {
-          return false;
-        }
-
-        uploadFiles({ files: pastedFiles, threadId });
-        return true;
-      },
-    },
-    onUpdate: (currentEditor) => {
-      const serializedDraft = serializeAiChatEditorDraft(currentEditor);
-
-      setAiChatComposerDrafts((prev) => ({
-        ...prev,
-        [threadId]: serializedDraft,
-      }));
-    },
-    onFocus: () => {
-      pushFocusItemToFocusStack({
-        focusId: AI_CHAT_INPUT_ID,
-        component: {
-          type: FocusComponentType.TEXT_AREA,
-          instanceId: AI_CHAT_INPUT_ID,
         },
-        globalHotkeysConfig: {
-          enableGlobalHotkeysConflictingWithKeyboard: false,
-        },
-      });
+      },
+      onUpdate: (currentEditor) => {
+        const serializedDraft = serializeAiChatEditorDraft(currentEditor);
+
+        setAiChatComposerDrafts((prev) => ({
+          ...prev,
+          [threadId]: serializedDraft,
+        }));
+      },
+      onFocus: () => {
+        pushFocusItemToFocusStack({
+          focusId: AI_CHAT_INPUT_ID,
+          component: {
+            type: FocusComponentType.TEXT_AREA,
+            instanceId: AI_CHAT_INPUT_ID,
+          },
+          globalHotkeysConfig: {
+            enableGlobalHotkeysConflictingWithKeyboard: false,
+          },
+        });
+      },
+      onBlur: () => {
+        removeFocusItemFromFocusStackById({ focusId: AI_CHAT_INPUT_ID });
+      },
     },
-    onBlur: () => {
-      removeFocusItemFromFocusStackById({ focusId: AI_CHAT_INPUT_ID });
-    },
-  });
+    [placeholder],
+  );
 
   if (isDefined(editor)) {
     const storage = editor.extensionStorage;

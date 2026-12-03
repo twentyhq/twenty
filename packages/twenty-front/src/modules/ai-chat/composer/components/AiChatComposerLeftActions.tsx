@@ -8,11 +8,13 @@ import { AiChatContextUsageButton } from '@/ai-chat/usage/components/AiChatConte
 type AiChatComposerLeftActionsProps = {
   editor: Editor | null;
   isDirectMessage: boolean;
+  isContextUsageHidden: boolean;
 };
 
 export const AiChatComposerLeftActions = ({
   editor,
   isDirectMessage,
+  isContextUsageHidden,
 }: AiChatComposerLeftActionsProps) => {
   if (isDirectMessage) {
     return <AiChatAttachFileButton editor={editor} />;
@@ -22,7 +24,7 @@ export const AiChatComposerLeftActions = ({
     <>
       <AiChatAddMenu editor={editor} />
       <AiChatDictationButton />
-      <AiChatContextUsageButton />
+      {!isContextUsageHidden && <AiChatContextUsageButton />}
     </>
   );
 };
