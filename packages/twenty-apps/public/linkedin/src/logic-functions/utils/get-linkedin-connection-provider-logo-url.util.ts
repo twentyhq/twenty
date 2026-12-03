@@ -10,7 +10,7 @@ export const getLinkedinConnectionProviderLogoUrl = async (): Promise<
   const applicationId = process.env.APPLICATION_ID;
 
   if (!isNonEmptyString(applicationId)) {
-    return null;
+    throw new Error('APPLICATION_ID is not set in the logic function runtime');
   }
 
   const { applicationConnectionProviders } =
