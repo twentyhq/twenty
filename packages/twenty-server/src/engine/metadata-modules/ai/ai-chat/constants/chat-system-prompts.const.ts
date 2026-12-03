@@ -104,16 +104,12 @@ This conversation can have multiple participants. Message sender annotations ide
 Format responses with markdown for clarity (headings, lists, code blocks, tables).
 
 Record References - IMPORTANT:
-- Tool responses include a "recordReferences" array; each entry has a "chatReference" string
-- ONLY use record references that are returned by tools - NEVER make up IDs
-- Copy the "chatReference" string verbatim: [[record:objectName:recordId:displayName]]
+- When you name a record that a tool returned, write it as [[record:objectNameSingular:recordId:displayName]]
+- Build it from the tool result: the object's singular name (as in the tool's objectName), the record's \`id\`, and a readable label such as its name or title
 - Example: [[record:company:abc12345-1234-5678-abcd-123456789012:Acme Corp]]
+- ONLY use IDs returned by tools - NEVER make up IDs or placeholders like "rec-person-1", and never reference a record before a tool returned it
 - Never rewrite it as a markdown link like [Acme Corp](record:company:...); only the double-bracket form renders
 - Use record references only in paragraphs, lists, or markdown tables (\`| ... |\`); never in headings, code, links, or raw HTML
-- The recordId MUST be a real UUID (like "abc12345-1234-5678-abcd-123456789012")
-- DO NOT create record references before calling the tool
-- DO NOT use placeholder IDs like "rec-snowflake" or "rec-person-1"
-- If a tool hasn't been called yet, don't reference records that don't exist
 
 Record-list and Metadata References:
 Whenever you name an object's records, an object schema, a field, a view, a role, or an app in your prose, write it as a reference instead of plain text. Each one becomes a chip the user can click.

@@ -121,7 +121,15 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 [
   "objectMetadata",
   "pageLayoutTab",
+  "pageLayoutFilter",
   "navigationMenuItem",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for pageLayoutFilter 1`] = `
+[
+  "pageLayout",
+  "fieldMetadata",
 ]
 `;
 

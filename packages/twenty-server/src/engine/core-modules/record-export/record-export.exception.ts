@@ -30,7 +30,6 @@ const getRecordExportExceptionStatusCode = (
       return HttpStatus.FORBIDDEN;
     case 'EXPORT_NOT_FOUND':
       return HttpStatus.NOT_FOUND;
-    // The workspace export slot is held by another export, or no longer by this one
     case 'EXPORT_ALREADY_RUNNING':
     case 'DOWNLOAD_ALREADY_STARTED':
     case 'CONNECTION_CLOSED':

@@ -34,6 +34,7 @@ import { ViewToolsModule } from 'src/engine/metadata-modules/view/tools/view-too
 import { WebhookToolsModule } from 'src/engine/metadata-modules/webhook/tools/webhook-tools.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { DashboardToolsModule } from 'src/modules/dashboard/tools/dashboard-tools.module';
 import { EmailingModule } from 'src/modules/emailing/emailing.module';
 
 import { ToolIndexResolver } from './resolvers/tool-index.resolver';
@@ -62,6 +63,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     AgentChatToolsModule,
     MetadataToolsModule,
     SearchToolsModule,
+    DashboardToolsModule,
     EmailingModule,
     TypeOrmModule.forFeature([UserEntity, FileEntity]),
   ],
