@@ -37,5 +37,7 @@ export const preparePanePageNavigation = ({
     panePageInstanceIds,
   });
 
+  // TODO: return the page of the pane being navigated once split view
+  // navigation rules exist; every navigation targets the first pane for now
   return panePageInstanceIds.first;
 };
