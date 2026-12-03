@@ -10,7 +10,7 @@ import ApprovalCardReference from '/snippets/ui/generated/components/feedback/ap
 
 ## Panoramica
 
-`ApprovalCard` è la scheda mostrata dalla chat IA quando un'azione attende l'approvazione di una persona. La chat la usa anche per porre una domanda o mostrare un modulo. Ha un'intestazione con un titolo e un'icona facoltativa, un'area di contenuto che mostra ciò che la persona esamina e un piè di pagina con un suggerimento facoltativo e i pulsanti di risposta.
+`ApprovalCard` è la scheda mostrata dalla chat IA quando un'azione attende l'approvazione di una persona. La chat la usa anche per porre una domanda o mostrare un modulo. Ha un'intestazione con un titolo e un'icona facoltativa, un'area di contenuto che mostra ciò che la persona esamina e un piè di pagina con un suggerimento facoltativo e i pulsanti di risposta. I componenti front-end che disegnano una scheda di approvazione di uno strumento la usano affinché la loro scheda corrisponda a quelle integrate.
 
 <StoryEmbed storyId="ui-feedback-approvalcard--display" title="Esempio di ApprovalCard" height={220} />
 
@@ -103,6 +103,8 @@ Per impostazione predefinita, il contenuto si trova in un riquadro con bordo sul
 ## Piè di pagina
 
 Il piè di pagina appare solo quando passi `hint` o `actions`. `hint` si trova all'inizio della riga: testo di supporto, l'esito di una decisione o un piccolo controllo come il paginatore sopra. Assegna al pulsante principale il nome dell'azione che esegue e posizionalo per ultimo. La tua applicazione gestisce le etichette, le relative traduzioni e gli stati di caricamento e disabilitazione.
+
+In un componente front-end, rispondi all'approvazione con `useToolCallApproval()` da `twenty-sdk/front-component`. Consulta le [funzioni logiche](/it/developers/extend/apps/logic/logic-functions).
 
 ## Ancoraggio
 
