@@ -36,3 +36,11 @@ export type WorkspaceMigrationActionRunnerContext<
 > = WorkspaceMigrationActionRunnerArgs<TUniversalAction> & {
   flatAction: TFlatAction;
 };
+
+export type WorkspaceMigrationCreateActionRunnerContext<
+  TFlatAction extends AllFlatWorkspaceMigrationAction,
+  TUniversalAction extends AllUniversalWorkspaceMigrationAction =
+    AllUniversalWorkspaceMigrationAction,
+> = WorkspaceMigrationActionRunnerArgs<TUniversalAction> & {
+  flatActions: TFlatAction[];
+};

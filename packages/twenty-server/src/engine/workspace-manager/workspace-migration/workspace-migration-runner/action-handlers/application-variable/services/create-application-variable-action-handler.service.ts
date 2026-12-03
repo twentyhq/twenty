@@ -11,10 +11,7 @@ import {
   FlatCreateApplicationVariableAction,
   UniversalCreateApplicationVariableAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/application-variable/types/workspace-migration-application-variable-action.type';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateApplicationVariableActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -57,23 +54,5 @@ export class CreateApplicationVariableActionHandlerService extends WorkspaceMigr
         ...emptyUniversalForeignKeyAggregators,
       },
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateApplicationVariableAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
-
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [flatEntity],
-    });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateApplicationVariableAction>,
-  ): Promise<void> {
-    return;
   }
 }

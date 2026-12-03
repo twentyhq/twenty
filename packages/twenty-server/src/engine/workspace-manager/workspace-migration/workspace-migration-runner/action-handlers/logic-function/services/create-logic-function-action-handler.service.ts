@@ -9,10 +9,7 @@ import {
   FlatCreateLogicFunctionAction,
   UniversalCreateLogicFunctionAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/logic-function/types/workspace-migration-logic-function-action.type';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateLogicFunctionActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -39,18 +36,6 @@ export class CreateLogicFunctionActionHandlerService extends WorkspaceMigrationR
         ...emptyUniversalForeignKeyAggregators,
       },
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateLogicFunctionAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-    const { flatEntity: logicFunction } = flatAction;
-
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [logicFunction],
-    });
   }
 
   async rollbackForMetadata(

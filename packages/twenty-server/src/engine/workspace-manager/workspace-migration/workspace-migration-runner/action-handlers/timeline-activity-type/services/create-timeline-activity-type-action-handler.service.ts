@@ -9,10 +9,7 @@ import {
   FlatCreateTimelineActivityTypeAction,
   UniversalCreateTimelineActivityTypeAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/timeline-activity-type/types/workspace-migration-timeline-activity-type-action.type';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateTimelineActivityTypeActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -43,22 +40,5 @@ export class CreateTimelineActivityTypeActionHandlerService extends WorkspaceMig
         ...emptyUniversalForeignKeyAggregators,
       },
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateTimelineActivityTypeAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [flatAction.flatEntity],
-    });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateTimelineActivityTypeAction>,
-  ): Promise<void> {
-    return;
   }
 }

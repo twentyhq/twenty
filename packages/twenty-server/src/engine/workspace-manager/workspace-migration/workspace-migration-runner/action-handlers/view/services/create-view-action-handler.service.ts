@@ -12,10 +12,7 @@ import {
   UniversalCreateViewAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view/types/workspace-migration-view-action.type';
 import { fromUniversalOverridesToViewOverrides } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/view/services/utils/from-universal-overrides-to-view-overrides.util';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -81,23 +78,5 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
         ...emptyUniversalForeignKeyAggregators,
       },
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateViewAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
-
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [flatEntity],
-    });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateViewAction>,
-  ): Promise<void> {
-    return;
   }
 }

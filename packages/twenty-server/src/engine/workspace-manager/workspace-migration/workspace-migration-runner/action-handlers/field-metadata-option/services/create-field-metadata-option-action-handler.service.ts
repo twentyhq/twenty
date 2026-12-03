@@ -10,10 +10,7 @@ import {
   FlatCreateFieldMetadataOptionAction,
   UniversalCreateFieldMetadataOptionAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field-metadata-option/types/workspace-migration-field-metadata-option-action.type';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -48,23 +45,5 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
         ...emptyUniversalForeignKeyAggregators,
       },
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldMetadataOptionAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
-
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [flatEntity],
-    });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldMetadataOptionAction>,
-  ): Promise<void> {
-    return;
   }
 }

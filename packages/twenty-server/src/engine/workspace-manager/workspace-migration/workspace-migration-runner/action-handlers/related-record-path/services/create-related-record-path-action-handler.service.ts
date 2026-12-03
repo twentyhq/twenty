@@ -12,10 +12,7 @@ import {
   FlatCreateRelatedRecordPathAction,
   UniversalCreateRelatedRecordPathAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/related-record-path/types/workspace-migration-related-record-path-action.type';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -58,23 +55,5 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
         ...emptyUniversalForeignKeyAggregators,
       },
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateRelatedRecordPathAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
-
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [flatEntity],
-    });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateRelatedRecordPathAction>,
-  ): Promise<void> {
-    return;
   }
 }

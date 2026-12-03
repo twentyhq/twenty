@@ -154,14 +154,18 @@ describe('computeFieldMetadataOptionEnumChanges', () => {
             value: 'PAUSED',
             position: 2,
           }),
-          additionalUniversalFlatEntities: [
-            buildOptionRow({
-              universalIdentifier: OTHER_FIELD_OPTION_ID,
-              value: 'OTHER',
-              position: 0,
-              fieldMetadataUniversalIdentifier:
-                OTHER_FIELD_UNIVERSAL_IDENTIFIER,
-            }),
+          additionalCreateActions: [
+            {
+              type: 'create',
+              metadataName: 'fieldMetadataOption',
+              flatEntity: buildOptionRow({
+                universalIdentifier: OTHER_FIELD_OPTION_ID,
+                value: 'OTHER',
+                position: 0,
+                fieldMetadataUniversalIdentifier:
+                  OTHER_FIELD_UNIVERSAL_IDENTIFIER,
+              }),
+            },
           ],
         },
       ] as unknown as AllUniversalWorkspaceMigrationAction[],

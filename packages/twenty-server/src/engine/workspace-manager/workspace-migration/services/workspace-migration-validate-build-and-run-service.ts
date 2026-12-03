@@ -27,7 +27,7 @@ import {
   enrichCreateWorkspaceMigrationActionsWithIds,
   IdByUniversalIdentifierByMetadataName,
 } from 'src/engine/workspace-manager/workspace-migration/services/utils/enrich-create-workspace-migration-action-with-ids.util';
-import { expandBatchedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-batched-create-actions.util';
+import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
 import { WorkspaceMigrationBuildOrchestratorService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-build-orchestrator.service';
 import {
   FlatEntityMapsBundle,
@@ -228,7 +228,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       };
     }
 
-    const expandedActions = expandBatchedCreateActions(
+    const expandedActions = expandFoldedCreateActions(
       workspaceMigration.actions,
     );
     const actionCountsByTypeAndMetadataName: Record<string, number> = {};

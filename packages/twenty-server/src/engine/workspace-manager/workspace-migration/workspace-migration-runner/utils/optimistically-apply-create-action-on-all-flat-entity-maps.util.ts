@@ -1,4 +1,4 @@
-import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import { assertUnreachable } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-and-related-entity-maps-through-mutation-or-throw.util';
@@ -14,22 +14,6 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
   allFlatEntityMaps,
 }: OptimisticallyApplyCreateActionOnAllFlatEntityMapsArgs): AllFlatEntityMaps => {
   switch (flatAction.metadataName) {
-    case 'fieldMetadata': {
-      const flatFieldMetadatas = [
-        flatAction.flatEntity,
-        flatAction.relatedFlatFieldMetadata,
-      ].filter(isDefined);
-
-      flatFieldMetadatas.forEach((flatEntity) =>
-        addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
-          flatEntity,
-          flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
-          metadataName: flatAction.metadataName,
-        }),
-      );
-
-      return allFlatEntityMaps;
-    }
     case 'objectMetadata': {
       addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
         flatEntity: flatAction.flatEntity,
@@ -58,6 +42,7 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
 
       return allFlatEntityMaps;
     }
+    case 'fieldMetadata':
     case 'view':
     case 'viewField':
     case 'viewGroup':

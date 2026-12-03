@@ -19,7 +19,7 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/front-component/types/workspace-migration-front-component-action.type';
 import {
   WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
+  WorkspaceMigrationCreateActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -60,28 +60,26 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
     };
   }
 
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateFrontComponentAction>,
+  override async executeCreateForMetadata(
+    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateFrontComponentAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner, workspaceId, flatApplication } = context;
-    const { flatEntity: frontComponent } = flatAction;
+    const { flatActions, queryRunner, workspaceId, flatApplication } = context;
 
-    const applicationUniversalIdentifier = flatApplication.universalIdentifier;
-
-    if (isDefined(frontComponent.builtComponentChecksum)) {
-      await this.verifySourceAndBuiltFilesExist({
-        workspaceId,
-        applicationUniversalIdentifier,
-        builtComponentPath: frontComponent.builtComponentPath,
-      });
+    for (const { flatEntity: frontComponent } of flatActions) {
+      if (isDefined(frontComponent.builtComponentChecksum)) {
+        await this.verifySourceAndBuiltFilesExist({
+          workspaceId,
+          applicationUniversalIdentifier: flatApplication.universalIdentifier,
+          builtComponentPath: frontComponent.builtComponentPath,
+        });
+      }
     }
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [frontComponent],
+      flatEntities: flatActions.map(({ flatEntity }) => flatEntity),
     });
   }
-
   private async verifySourceAndBuiltFilesExist({
     workspaceId,
     applicationUniversalIdentifier,
@@ -104,11 +102,5 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
         FrontComponentExceptionCode.FRONT_COMPONENT_CREATE_FAILED,
       );
     }
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateFrontComponentAction>,
-  ): Promise<void> {
-    return;
   }
 }

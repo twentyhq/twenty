@@ -1,4 +1,5 @@
 import { type LogicFunctionPrebuiltStateFields } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
+import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
 
 const LOGIC_FUNCTION_PREBUILT_STATE_KEYS: (keyof LogicFunctionPrebuiltStateFields)[] =
@@ -7,7 +8,7 @@ const LOGIC_FUNCTION_PREBUILT_STATE_KEYS: (keyof LogicFunctionPrebuiltStateField
 export const findLogicFunctionUniversalIdentifiersToWarmUp = (
   workspaceMigration: WorkspaceMigration,
 ): string[] =>
-  workspaceMigration.actions.flatMap((action) => {
+  expandFoldedCreateActions(workspaceMigration.actions).flatMap((action) => {
     if (action.metadataName !== 'logicFunction') {
       return [];
     }

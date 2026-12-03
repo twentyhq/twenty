@@ -19,7 +19,7 @@ import { fromUniversalConfigurationToFlatPageLayoutWidgetConfiguration } from 's
 import { fromUniversalOverridesToPageLayoutWidgetOverrides } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-widget/services/utils/from-universal-overrides-to-page-layout-widget-overrides.util';
 import {
   WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
+  WorkspaceMigrationCreateActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 const DEFAULT_LEGACY_GRID_POSITION: GridPosition = {
@@ -88,31 +88,26 @@ export class CreatePageLayoutWidgetActionHandlerService extends WorkspaceMigrati
     };
   }
 
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreatePageLayoutWidgetAction>,
+  override async executeCreateForMetadata(
+    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreatePageLayoutWidgetAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
-    const gridPosition =
-      flatEntity.gridPosition ??
-      (flatEntity.position?.layoutMode === PageLayoutTabLayoutMode.GRID
-        ? {
-            row: flatEntity.position.row,
-            column: flatEntity.position.column,
-            rowSpan: flatEntity.position.rowSpan,
-            columnSpan: flatEntity.position.columnSpan,
-          }
-        : DEFAULT_LEGACY_GRID_POSITION);
+    const { flatActions, queryRunner } = context;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [{ ...flatEntity, gridPosition }],
+      flatEntities: flatActions.map(({ flatEntity }) => ({
+        ...flatEntity,
+        gridPosition:
+          flatEntity.gridPosition ??
+          (flatEntity.position?.layoutMode === PageLayoutTabLayoutMode.GRID
+            ? {
+                row: flatEntity.position.row,
+                column: flatEntity.position.column,
+                rowSpan: flatEntity.position.rowSpan,
+                columnSpan: flatEntity.position.columnSpan,
+              }
+            : DEFAULT_LEGACY_GRID_POSITION),
+      })),
     });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreatePageLayoutWidgetAction>,
-  ): Promise<void> {
-    return;
   }
 }

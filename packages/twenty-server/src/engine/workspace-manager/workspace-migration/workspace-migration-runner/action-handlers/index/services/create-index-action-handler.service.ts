@@ -18,7 +18,9 @@ import { isIndexCreationDeferrable } from 'src/engine/workspace-manager/workspac
 import {
   type WorkspaceMigrationActionRunnerArgs,
   type WorkspaceMigrationActionRunnerContext,
+  type WorkspaceMigrationCreateActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { insertInChunks } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/insert-in-chunks.util';
 
 @Injectable()
 export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -51,53 +53,55 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     };
   }
 
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>,
+  override async executeCreateForMetadata(
+    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateIndexAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-    const { flatEntity: flatIndexMetadata } = flatAction;
+    const { flatActions, queryRunner } = context;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatIndexMetadata],
+      flatEntities: flatActions.map(({ flatEntity }) => flatEntity),
     });
 
-    const indexFieldMetadataRepository = queryRunner.manager.getRepository(
-      IndexFieldMetadataEntity,
-    );
-
-    await indexFieldMetadataRepository.insert(
-      flatIndexMetadata.flatIndexFieldMetadatas,
-    );
+    await insertInChunks({
+      repository: queryRunner.manager.getRepository(IndexFieldMetadataEntity),
+      rows: flatActions.flatMap(
+        ({ flatEntity }) => flatEntity.flatIndexFieldMetadatas,
+      ),
+    });
   }
 
-  async executeForWorkspaceSchema(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>,
+  override async executeCreateForWorkspaceSchema(
+    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateIndexAction>,
   ): Promise<void> {
     const {
       allFlatEntityMaps: { flatObjectMetadataMaps, flatFieldMetadataMaps },
-      flatAction: { flatEntity: flatIndexMetadata },
+      flatActions,
       queryRunner,
       workspaceId,
     } = context;
 
-    if (this.shouldDeferIndexCreation(context)) {
-      return;
+    for (const flatAction of flatActions) {
+      if (this.shouldDeferIndexCreation({ ...context, flatAction })) {
+        continue;
+      }
+
+      const flatIndexMetadata = flatAction.flatEntity;
+
+      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityMaps: flatObjectMetadataMaps,
+        flatEntityId: flatIndexMetadata.objectMetadataId,
+      });
+
+      await createIndexInWorkspaceSchema({
+        flatIndexMetadata,
+        flatFieldMetadataMaps,
+        flatObjectMetadata,
+        workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+        queryRunner,
+        workspaceId,
+      });
     }
-
-    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityMaps: flatObjectMetadataMaps,
-      flatEntityId: flatIndexMetadata.objectMetadataId,
-    });
-
-    await createIndexInWorkspaceSchema({
-      flatIndexMetadata,
-      flatFieldMetadataMaps,
-      flatObjectMetadata,
-      workspaceSchemaManagerService: this.workspaceSchemaManagerService,
-      queryRunner,
-      workspaceId,
-    });
   }
 
   protected override getDeferredOperation(

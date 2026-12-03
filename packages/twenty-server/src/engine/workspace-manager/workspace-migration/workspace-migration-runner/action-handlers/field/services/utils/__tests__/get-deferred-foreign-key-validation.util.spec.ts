@@ -17,14 +17,10 @@ const buildField = (
     ...overrides,
   });
 
-const buildAction = (
-  flatEntity: FlatFieldMetadata,
-  relatedFlatFieldMetadata?: FlatFieldMetadata,
-): FlatCreateFieldAction => ({
+const buildAction = (flatEntity: FlatFieldMetadata): FlatCreateFieldAction => ({
   type: 'create',
   metadataName: 'fieldMetadata',
   flatEntity,
-  relatedFlatFieldMetadata,
 });
 
 describe('getDeferredForeignKeyValidation', () => {
@@ -42,20 +38,19 @@ describe('getDeferredForeignKeyValidation', () => {
     });
   });
 
-  it('should pick the many to one side when the action creates both sides', () => {
-    const oneToManySide = buildField({
-      universalIdentifier: 'people-relation-field',
-      name: 'people',
-      settings: { relationType: RelationType.ONE_TO_MANY },
-    });
-    const manyToOneSide = buildField();
-
+  it('should defer nothing for the one to many side of a relation', () => {
     expect(
       getDeferredForeignKeyValidation({
-        flatAction: buildAction(oneToManySide, manyToOneSide),
+        flatAction: buildAction(
+          buildField({
+            universalIdentifier: 'people-relation-field',
+            name: 'people',
+            settings: { relationType: RelationType.ONE_TO_MANY },
+          }),
+        ),
         shouldDeferActions: true,
-      })?.payload.fieldMetadataId,
-    ).toBe(manyToOneSide.id);
+      }),
+    ).toBeUndefined();
   });
 
   it('should defer nothing when actions run in process', () => {

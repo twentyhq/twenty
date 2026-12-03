@@ -38,6 +38,7 @@ import { getFlatEntityMapsKeysToInvalidateForWorkspaceMigration } from 'src/engi
 import { computeFieldMetadataOptionEnumChanges } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/compute-field-metadata-option-enum-changes.util';
 import { FieldMetadataOptionEnumSchemaService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/field-metadata-option-enum-schema.service';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
+import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
 
 @Injectable()
@@ -317,7 +318,9 @@ export class WorkspaceMigrationRunnerService {
 
     this.logger.perfTimeEnd('Runner', 'Initial cache retrieval');
 
-    const hasMorphRelationFieldChanged = actions.some(
+    const hasMorphRelationFieldChanged = expandFoldedCreateActions(
+      actions,
+    ).some(
       (action) =>
         action.metadataName === 'fieldMetadata' &&
         (action.type === 'create'

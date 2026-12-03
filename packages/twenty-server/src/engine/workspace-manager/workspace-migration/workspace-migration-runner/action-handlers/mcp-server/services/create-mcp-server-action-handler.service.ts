@@ -10,10 +10,7 @@ import {
   FlatCreateMcpServerAction,
   UniversalCreateMcpServerAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/mcp-server/types/workspace-migration-mcp-server-action.type';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateMcpServerActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -52,22 +49,5 @@ export class CreateMcpServerActionHandlerService extends WorkspaceMigrationRunne
         ...emptyUniversalForeignKeyAggregators,
       },
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateMcpServerAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [flatAction.flatEntity],
-    });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateMcpServerAction>,
-  ): Promise<void> {
-    return;
   }
 }

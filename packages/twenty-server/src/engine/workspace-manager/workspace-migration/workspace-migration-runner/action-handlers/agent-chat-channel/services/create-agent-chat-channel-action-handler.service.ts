@@ -9,10 +9,7 @@ import {
   FlatCreateAgentChatChannelAction,
   UniversalCreateAgentChatChannelAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/agent-chat-channel/types/workspace-migration-agent-chat-channel-action.type';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateAgentChatChannelActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -45,22 +42,5 @@ export class CreateAgentChatChannelActionHandlerService extends WorkspaceMigrati
         ...emptyUniversalForeignKeyAggregators,
       },
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateAgentChatChannelAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [flatAction.flatEntity],
-    });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateAgentChatChannelAction>,
-  ): Promise<void> {
-    return;
   }
 }

@@ -25,9 +25,11 @@ import { fromUniversalFlatObjectMetadataToFlatObjectMetadata } from 'src/engine/
 import {
   type WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
+  type WorkspaceMigrationCreateActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { flatEntityToScalarFlatEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/flat-entity-to-scalar-flat-entity.util';
 import { applyFieldMetadataOptionRowsToCreatedFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/apply-field-metadata-option-rows-to-created-flat-field-metadata.util';
+import { insertInChunks } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/insert-in-chunks.util';
 import { generateColumnDefinitions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/generate-column-definitions.util';
 import { getWorkspaceSchemaContextForMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-workspace-schema-context-for-migration.util';
 import {
@@ -98,32 +100,40 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     };
   }
 
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
+  override async executeCreateForMetadata(
+    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateObjectAction>,
   ): Promise<void> {
-    const { queryRunner, flatAction } = context;
-    const { flatEntity: flatObjectMetadata, flatFieldMetadatas } = flatAction;
+    const { queryRunner, flatActions } = context;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatObjectMetadata],
+      flatEntities: flatActions.map(({ flatEntity }) => flatEntity),
     });
 
-    const scalarFieldMetadatas = flatFieldMetadatas.map((flatFieldMetadata) =>
-      flatEntityToScalarFlatEntity({
-        metadataName: 'fieldMetadata',
-        flatEntity: flatFieldMetadata,
-      }),
-    );
-
-    const fieldMetadataRepository = queryRunner.manager.getRepository(
-      ALL_METADATA_ENTITY_BY_METADATA_NAME['fieldMetadata'],
-    );
-
-    await fieldMetadataRepository.insert(scalarFieldMetadatas);
+    await insertInChunks({
+      repository: queryRunner.manager.getRepository(
+        ALL_METADATA_ENTITY_BY_METADATA_NAME['fieldMetadata'],
+      ),
+      rows: flatActions.flatMap(({ flatFieldMetadatas }) =>
+        flatFieldMetadatas.map((flatFieldMetadata) =>
+          flatEntityToScalarFlatEntity({
+            metadataName: 'fieldMetadata',
+            flatEntity: flatFieldMetadata,
+          }),
+        ),
+      ),
+    });
   }
 
-  async executeForWorkspaceSchema(
+  override async executeCreateForWorkspaceSchema(
+    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateObjectAction>,
+  ): Promise<void> {
+    for (const flatAction of context.flatActions) {
+      await this.executeSingleObjectWorkspaceSchema({ ...context, flatAction });
+    }
+  }
+
+  private async executeSingleObjectWorkspaceSchema(
     context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
   ): Promise<void> {
     const {

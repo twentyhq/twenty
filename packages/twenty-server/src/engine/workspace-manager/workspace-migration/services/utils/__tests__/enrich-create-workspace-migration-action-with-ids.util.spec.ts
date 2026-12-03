@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
 import { enrichCreateWorkspaceMigrationActionsWithIds } from 'src/engine/workspace-manager/workspace-migration/services/utils/enrich-create-workspace-migration-action-with-ids.util';
-import { expandBatchedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-batched-create-actions.util';
+import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
@@ -13,6 +13,29 @@ import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/
 type SpecMigrationAction =
   | UniversalCreateFieldAction
   | UniversalCreatePageLayoutTabAction;
+
+const buildUniversalFlatFieldMetadata = ({
+  fieldUniversalIdentifier,
+  relationTargetFieldUniversalIdentifier,
+  junctionTargetFieldUniversalIdentifier,
+}: {
+  fieldUniversalIdentifier: string;
+  relationTargetFieldUniversalIdentifier?: string;
+  junctionTargetFieldUniversalIdentifier?: string;
+}) =>
+  getFlatFieldMetadataMock({
+    universalIdentifier: fieldUniversalIdentifier,
+    objectMetadataId: 'object-metadata-id',
+    type: FieldMetadataType.RELATION,
+    relationTargetFieldMetadataUniversalIdentifier:
+      relationTargetFieldUniversalIdentifier ?? null,
+    universalSettings: isDefined(junctionTargetFieldUniversalIdentifier)
+      ? {
+          relationType: RelationType.ONE_TO_MANY,
+          junctionTargetFieldUniversalIdentifier,
+        }
+      : null,
+  });
 
 const buildCreateFieldAction = ({
   fieldUniversalIdentifier,
@@ -25,24 +48,23 @@ const buildCreateFieldAction = ({
 }): UniversalCreateFieldAction => ({
   type: 'create',
   metadataName: 'fieldMetadata',
-  flatEntity: getFlatFieldMetadataMock({
-    universalIdentifier: fieldUniversalIdentifier,
-    objectMetadataId: 'object-metadata-id',
-    type: FieldMetadataType.RELATION,
-    universalSettings: isDefined(junctionTargetFieldUniversalIdentifier)
-      ? {
-          relationType: RelationType.ONE_TO_MANY,
-          junctionTargetFieldUniversalIdentifier,
-        }
-      : null,
+  flatEntity: buildUniversalFlatFieldMetadata({
+    fieldUniversalIdentifier,
+    relationTargetFieldUniversalIdentifier: relatedFieldUniversalIdentifier,
+    junctionTargetFieldUniversalIdentifier,
   }),
-  relatedUniversalFlatFieldMetadata: isDefined(relatedFieldUniversalIdentifier)
-    ? getFlatFieldMetadataMock({
-        universalIdentifier: relatedFieldUniversalIdentifier,
-        objectMetadataId: 'object-metadata-id',
-        type: FieldMetadataType.RELATION,
-      })
-    : undefined,
+  ...(isDefined(relatedFieldUniversalIdentifier) && {
+    additionalCreateActions: [
+      {
+        type: 'create',
+        metadataName: 'fieldMetadata',
+        flatEntity: buildUniversalFlatFieldMetadata({
+          fieldUniversalIdentifier: relatedFieldUniversalIdentifier,
+          relationTargetFieldUniversalIdentifier: fieldUniversalIdentifier,
+        }),
+      },
+    ],
+  }),
 });
 
 const buildCreatePageLayoutTabAction = ({
@@ -96,9 +118,14 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
+    const relatedFieldId = enrichedAction.additionalCreateActions?.[0]?.id;
+
     expect(enrichedAction.id).toEqual(expect.any(String));
-    expect(enrichedAction.relatedFieldId).toEqual(expect.any(String));
-    expect(enrichedAction.id).not.toBe(enrichedAction.relatedFieldId);
+    expect(relatedFieldId).toEqual(expect.any(String));
+    expect(enrichedAction.id).not.toBe(relatedFieldId);
+    expect(enrichedAction.fieldIdByUniversalIdentifier?.target).toBe(
+      relatedFieldId,
+    );
   });
 
   it('should resolve a junction target field id to the same id the target action is created with', () => {
@@ -126,7 +153,7 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     );
   });
 
-  it('should set relatedFieldId to the id already minted for the target by an earlier action', () => {
+  it('should give a folded related field the id already minted for it by an earlier action', () => {
     const targetAction = buildCreateFieldAction({
       fieldUniversalIdentifier: 'target',
     });
@@ -146,7 +173,9 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedTargetAction, enrichedJunctionAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedJunctionAction.relatedFieldId).toBe(enrichedTargetAction.id);
+    expect(enrichedJunctionAction.additionalCreateActions?.[0]?.id).toBe(
+      enrichedTargetAction.id,
+    );
   });
 
   it('should use the provided external id over a generated one', () => {
@@ -201,23 +230,28 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     expect(enrichedAction.id).toBe('external-tab-id');
   });
 
-  it('should give every entity folded into a create action an id that expansion and preallocation keep', () => {
+  it('should give every create folded into an action an id that expansion and preallocation keep', () => {
+    const [tab2Action, tab3Action, tab4Action] = [
+      'tab-2',
+      'tab-3',
+      'tab-4',
+    ].map((tabUniversalIdentifier) =>
+      buildCreatePageLayoutTabAction({
+        tabUniversalIdentifier,
+        pageLayoutUniversalIdentifier: 'layout',
+      }),
+    );
+
     const foldedPageLayoutTabAction: UniversalCreatePageLayoutTabAction = {
       ...buildCreatePageLayoutTabAction({
         tabUniversalIdentifier: 'tab-1',
         pageLayoutUniversalIdentifier: 'layout',
       }),
-      additionalUniversalFlatEntities: ['tab-2', 'tab-3', 'tab-4'].map(
-        (universalIdentifier) =>
-          buildUniversalFlatPageLayoutTab({
-            universalIdentifier,
-            pageLayoutUniversalIdentifier: 'layout',
-          }),
-      ),
-      additionalIdByUniversalIdentifier: {
-        'tab-2': 'existing-tab-2-id',
-        'tab-3': 'existing-tab-3-id',
-      },
+      additionalCreateActions: [
+        { ...tab2Action, id: 'existing-tab-2-id' },
+        { ...tab3Action, id: 'existing-tab-3-id' },
+        tab4Action,
+      ],
     };
 
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
@@ -229,16 +263,14 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
 
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreatePageLayoutTabAction[];
-    const tab4Id = enrichedAction.additionalIdByUniversalIdentifier?.['tab-4'];
-
-    expect(enrichedAction.additionalIdByUniversalIdentifier).toEqual({
-      'tab-2': 'existing-tab-2-id',
-      'tab-3': 'external-tab-3-id',
-      'tab-4': expect.any(String),
-    });
+    const tab4Id = enrichedAction.additionalCreateActions?.[2]?.id;
 
     expect(
-      expandBatchedCreateActions(workspaceMigration.actions).map((action) =>
+      enrichedAction.additionalCreateActions?.map((action) => action.id),
+    ).toEqual(['existing-tab-2-id', 'external-tab-3-id', expect.any(String)]);
+
+    expect(
+      expandFoldedCreateActions(workspaceMigration.actions).map((action) =>
         action.type === 'create'
           ? [action.flatEntity.universalIdentifier, action.id]
           : undefined,

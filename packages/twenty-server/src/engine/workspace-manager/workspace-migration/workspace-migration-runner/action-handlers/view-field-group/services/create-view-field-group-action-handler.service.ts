@@ -13,8 +13,9 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field-group/types/workspace-migration-view-field-group-action.type';
 import {
   WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
+  WorkspaceMigrationCreateActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { insertInChunks } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/insert-in-chunks.util';
 
 @Injectable()
 export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -52,26 +53,20 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
     };
   }
 
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateViewFieldGroupAction>,
+  override async executeCreateForMetadata(
+    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateViewFieldGroupAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner, workspaceId } = context;
-    const { flatEntity } = flatAction;
+    const { flatActions, queryRunner, workspaceId } = context;
 
-    const repository =
-      queryRunner.manager.getRepository<ViewFieldGroupEntity>(
-        ViewFieldGroupEntity,
-      );
-
-    await repository.insert({
-      ...flatEntity,
-      workspaceId,
+    await insertInChunks({
+      repository:
+        queryRunner.manager.getRepository<ViewFieldGroupEntity>(
+          ViewFieldGroupEntity,
+        ),
+      rows: flatActions.map(({ flatEntity }) => ({
+        ...flatEntity,
+        workspaceId,
+      })),
     });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateViewFieldGroupAction>,
-  ): Promise<void> {
-    return;
   }
 }

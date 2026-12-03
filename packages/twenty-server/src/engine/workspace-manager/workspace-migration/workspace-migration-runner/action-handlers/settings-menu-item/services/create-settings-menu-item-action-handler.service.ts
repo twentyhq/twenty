@@ -10,10 +10,7 @@ import {
   FlatCreateSettingsMenuItemAction,
   UniversalCreateSettingsMenuItemAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/settings-menu-item/types/workspace-migration-settings-menu-item-action.type';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -52,22 +49,5 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
         ...emptyUniversalForeignKeyAggregators,
       },
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateSettingsMenuItemAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner } = context;
-
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [flatAction.flatEntity],
-    });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatCreateSettingsMenuItemAction>,
-  ): Promise<void> {
-    return;
   }
 }
