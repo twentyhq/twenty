@@ -310,11 +310,11 @@ msgstr "{0, plural, one {# objekt} few {# objekty} many {# objektu} other {# obj
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, one {# Objekt} few {# Objekty} many {# Objektů} other {# Objektů}}"
 
-#. js-lingui-id: BPBz8e
-#. placeholder {0}: recordReferences.length
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRecordsDetail.tsx
-msgid "{0, plural, one {# record} other {# records}}"
-msgstr "{0, plural, one {# záznam} few {# záznamy} many {# záznamu} other {# záznamů}}"
+#. js-lingui-id: 9coNnw
+#. placeholder {0}: rules.length
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
+msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
+msgstr "{0, plural, one {# oprávnění na úrovni záznamu} few {# oprávnění na úrovni záznamu} many {# oprávnění na úrovni záznamu} other {# oprávnění na úrovni záznamu}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -513,12 +513,6 @@ msgstr "{0} zrušilo odběr tohoto tématu"
 msgid "{0} retries"
 msgstr "{0} opakování"
 
-#. js-lingui-id: nrONSU
-#. placeholder {0}: rules.length
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
-msgid "{0} rules"
-msgstr "{0} pravidel"
-
 #. js-lingui-id: fvImQM
 #. placeholder {0}: formatNumber(numberOfSelectedRecords)
 #. placeholder {0}: formatNumber(selectedThreadCount)
@@ -654,14 +648,9 @@ msgid "{aggregateLabel} of {fieldLabel}"
 msgstr "{aggregateLabel} z {fieldLabel}"
 
 #. js-lingui-id: zEkduP
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{allowedFieldCount} of {fieldCount}"
 msgstr "{allowedFieldCount} pro {fieldCount}"
-
-#. js-lingui-id: LoDOIo
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-msgid "{allowedFieldCount} of {fieldCount} fields"
-msgstr "{allowedFieldCount} z {fieldCount} polí"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -908,6 +897,11 @@ msgstr "{failedCount, plural, one {# pracovní prostor selhal} few {# pracovní 
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
 msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} připojení k poskytovateli {providerDisplayName} vyžaduje akci} few {{failingConnectionCount} připojení k poskytovateli {providerDisplayName} vyžadují akci} many {{failingConnectionCount} připojení k poskytovateli {providerDisplayName} vyžaduje akci} other {{failingConnectionCount} připojení k poskytovateli {providerDisplayName} vyžaduje akci}}"
+
+#. js-lingui-id: ExPsmk
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
+msgid "{fieldCount, plural, one {{allowedFieldCount} of # field} other {{allowedFieldCount} of # fields}}"
+msgstr "{fieldCount, plural, one {{allowedFieldCount} z # pole} few {{allowedFieldCount} z # polí} many {{allowedFieldCount} z # polí} other {{allowedFieldCount} z # polí}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -1167,6 +1161,26 @@ msgstr "{numberOfSelectedItems} členů pracovního prostoru"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} před aktualizací"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} role může číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} few {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} role mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} many {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} rolí může číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} other {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} rolí může číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} role může zobrazit všechny vaše události bez ohledu na to, co zde zvolíte.} few {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} role mohou zobrazit všechny vaše události bez ohledu na to, co zde zvolíte.} many {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} rolí může zobrazit všechny vaše události bez ohledu na to, co zde zvolíte.} other {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} rolí může zobrazit všechny vaše události bez ohledu na to, co zde zvolíte.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} další role mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} few {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} další role mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} many {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} dalších rolí mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} other {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} dalších rolí mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} další role mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte.} few {Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} další role mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte.} many {Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} dalších rolí mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte.} other {Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} dalších rolí mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -1309,6 +1323,11 @@ msgstr "{roleLabel} již vidí každý objekt {objectLabelSingular}"
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentConfirmationModal.tsx
 msgid "{roleTargetName} will be assigned to the \"{newRoleName}\" role."
 msgstr "{roleTargetName} bude přiřazen k roli \"{newRoleName}\"."
+
+#. js-lingui-id: GxEzql
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
+msgid "{ruleCount, plural, one {through # record-level permission} other {through # record-level permissions}}"
+msgstr "{ruleCount, plural, one {prostřednictvím # oprávnění na úrovni záznamu} few {prostřednictvím # oprávnění na úrovni záznamů} many {prostřednictvím # oprávnění na úrovni záznamů} other {prostřednictvím # oprávnění na úrovni záznamů}}"
 
 #. js-lingui-id: uqrFkj
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
@@ -2017,7 +2036,7 @@ msgstr "Nad rámec závazku"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
-msgstr ""
+msgstr "Barva zvýraznění"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -3155,6 +3174,7 @@ msgstr "Administrátoři"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Advanced"
@@ -3169,6 +3189,11 @@ msgstr "Pokročilé šifrování"
 #: src/modules/views/components/ViewBarFilterDropdownAdvancedFilterButton.tsx
 msgid "Advanced filter"
 msgstr "Pokročilý filtr"
+
+#. js-lingui-id: miuPUc
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
+msgid "Advanced objects"
+msgstr "Pokročilé objekty"
 
 #. js-lingui-id: x4BdSX
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
@@ -3651,8 +3676,8 @@ msgid "All failed jobs have been retried"
 msgstr "Všechny neúspěšné úlohy byly znovu spuštěny"
 
 #. js-lingui-id: 3xugyj
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 msgid "All fields"
 msgstr "Všechna pole"
@@ -3978,14 +4003,20 @@ msgstr "K dispozici také kdekoli v aplikaci z nabídky příkazů ({commandMenu
 msgid "Alt text"
 msgstr "Alternativní text"
 
+#. js-lingui-id: 1t1TlJ
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+msgid "Always editable"
+msgstr "Vždy upravitelné"
+
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
-msgstr ""
+msgstr "Vždy aktuální, ale automatizace, webhooky a další vzorce jej nemohou číst. Řazení a filtrování podle něj může být u velkých objektů pomalé"
 
 #. js-lingui-id: Lz58MZ
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Always visible"
 msgstr "Vždy viditelné"
 
@@ -4530,10 +4561,25 @@ msgstr "Schválená přístupová doména ověřena"
 msgid "Approved by {teammateDeciderName}"
 msgstr "Schváleno uživatelem {teammateDeciderName}"
 
+#. js-lingui-id: CvMQWl
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}, runs once every request is answered"
+msgstr "Schválil(a) {teammateDeciderName}, spustí se po zodpovězení každého požadavku"
+
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Schválené domény"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Schválené požadavky se provedou, jakmile bude tento zodpovězen"
+
+#. js-lingui-id: bT4kG1
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved, runs once every request is answered"
+msgstr "Schváleno, spustí se, jakmile bude zodpovězen každý požadavek"
 
 #. js-lingui-id: at3eOk
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -5874,7 +5920,7 @@ msgstr "od {trimmedAuthor}"
 #. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr ""
+msgstr "Používáním Twenty souhlasíte s <0>podmínkami služby</0> a <1>zásadami ochrany soukromí</1>."
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -6128,14 +6174,25 @@ msgid "Campaign unscheduled and back in your drafts"
 msgstr "Plánování kampaně zrušeno a kampaň vrácena do konceptů"
 
 #. js-lingui-id: AnhtKd
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
 msgid "Can't be edited"
 msgstr "Nelze upravit"
 
+#. js-lingui-id: c8FRJA
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+msgid "Can't be edited on any record"
+msgstr "Nelze upravovat u žádného záznamu"
+
 #. js-lingui-id: XccYlu
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen"
 msgstr "Nelze zobrazit"
+
+#. js-lingui-id: yw/XIn
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+msgid "Can't be seen on any record"
+msgstr "Nelze zobrazit u žádného záznamu"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -7338,6 +7395,11 @@ msgstr "Sbalit {heading}"
 msgid "Collapse all sections"
 msgstr "Sbalit všechny sekce"
 
+#. js-lingui-id: 7mhWJL
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Collapse by default"
+msgstr ""
+
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Collapse card"
@@ -7664,7 +7726,7 @@ msgstr "Vypočítáno v"
 #. js-lingui-id: 2UXnEP
 #: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
 msgid "Computed on read, so it has no stored value to index"
-msgstr ""
+msgstr "Vypočítává se při čtení, takže nemá žádnou uloženou hodnotu k indexování"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -9817,6 +9879,7 @@ msgstr "Denně, uchováváno 30 dní"
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 #: src/modules/settings/profile/components/DeleteWorkspace.tsx
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -10164,7 +10227,7 @@ msgstr "Snížit hodnotu"
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Default"
@@ -10216,7 +10279,7 @@ msgstr "Výchozí zobrazení"
 #. js-lingui-id: aZXWXt
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Defaults for how the workspace looks to everyone in it"
-msgstr ""
+msgstr "Výchozí nastavení vzhledu pracovního prostoru pro všechny jeho uživatele"
 
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
@@ -10244,11 +10307,19 @@ msgid "Define what this tool does"
 msgstr "Definujte, co tento nástroj dělá"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Definujte, co bude viditelné pro ostatní uživatele ve vaší pracovní oblasti"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -10555,6 +10626,11 @@ msgstr "Odstranit nebo převést tuto registraci aplikace"
 msgid "Delete Record"
 msgstr "Smazat záznam"
 
+#. js-lingui-id: 2Zfr1T
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "Delete record-level permission"
+msgstr "Odstranit oprávnění na úrovni záznamů"
+
 #. js-lingui-id: Ptdfm4
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
 msgid "Delete Related {relationObjectLabelSingular}"
@@ -10579,11 +10655,6 @@ msgstr "Trvale smazat roli"
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorTableHandleMenu.tsx
 msgid "Delete row"
 msgstr "Smazat řádek"
-
-#. js-lingui-id: 39Aq/E
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
-msgid "Delete rule"
-msgstr "Smazat pravidlo"
 
 #. js-lingui-id: rvJGTw
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
@@ -11345,7 +11416,7 @@ msgstr "Tečky a čárka"
 #. js-lingui-id: xMRg82
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Double-click to put it back at the top"
-msgstr ""
+msgstr "Dvojitým kliknutím jej vrátíte zpět nahoru"
 
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -11481,7 +11552,7 @@ msgstr "Přetáhněte sem"
 #. js-lingui-id: 85Fz0S
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Drag to move"
-msgstr ""
+msgstr "Přetažením přesunete"
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -12020,6 +12091,12 @@ msgstr "Email nesmí být prázdný"
 msgid "Email categories recipients can opt out of"
 msgstr "Kategorie e-mailů, ze kterých se příjemci mohou odhlásit"
 
+#. js-lingui-id: z83x/a
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Email changed"
+msgstr ""
+
 #. js-lingui-id: UZQ5eW
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
@@ -12166,6 +12243,11 @@ msgstr "E-maily, které již byly předány poskytovateli, nelze vzít zpět. T�
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "E-maily lze odesílat. Chcete-li odesílat kampaně, přidejte záznam o odhlášení odběru."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "Z této adresy nelze odesílat e-maily, dokud nebude účet znovu připojen. Vyberte jinou adresu nebo jej znovu připojte."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -13396,6 +13478,11 @@ msgstr "Rozbalit {heading}"
 msgid "Expand all sections"
 msgstr "Rozbalit všechny sekce"
 
+#. js-lingui-id: z8oOD1
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Expand by default"
+msgstr ""
+
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Expand card"
@@ -14440,7 +14527,7 @@ msgstr "Oprávnění na úrovni polí"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetFieldDropdownContent.tsx
@@ -14492,12 +14579,12 @@ msgid "Fields shown in each view, and their order"
 msgstr "Pole zobrazená v každém zobrazení a jejich pořadí"
 
 #. js-lingui-id: RWZvyt
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "Fields to edit"
 msgstr "Pole k úpravě"
 
 #. js-lingui-id: YsJAML
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "Fields to see"
 msgstr "Pole k zobrazení"
 
@@ -17038,6 +17125,11 @@ msgstr "Inteligence"
 msgid "Interface"
 msgstr "Rozhraní"
 
+#. js-lingui-id: gRHvJ/
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Interface size for members who have not picked their own"
+msgstr "Velikost rozhraní pro členy, kteří si nezvolili vlastní"
+
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Internal import setting column"
@@ -17735,6 +17827,7 @@ msgstr "Štítky a text v jiných jazycích"
 #. js-lingui-id: vXIe7J
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Language"
 msgstr "Jazyk"
 
@@ -17750,7 +17843,7 @@ msgid "Languages without a translation show the source text."
 msgstr "Jazyky bez překladu zobrazují zdrojový text."
 
 #. js-lingui-id: k7rCa/
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Large"
 msgstr "Velké"
 
@@ -17765,7 +17858,7 @@ msgid "Large section heading"
 msgstr ""
 
 #. js-lingui-id: ke14uo
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Larger"
 msgstr "Větší"
 
@@ -18231,6 +18324,11 @@ msgstr "Povolit {host} používat váš mikrofon"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Povolit {host} používat váš mikrofon a fotoaparát"
+
+#. js-lingui-id: 7zeBl5
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
+msgstr "Umožněte správcům vybrat barvu zvýraznění pracovního prostoru a výchozí měřítko rozhraní. Povolte po dokončení aktualizace instance."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19015,7 +19113,7 @@ msgstr "E-mailový účet"
 #. js-lingui-id: s2675d
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Main actions, focus and selection"
-msgstr ""
+msgstr "Hlavní akce, zaměření a výběr"
 
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
@@ -19422,7 +19520,6 @@ msgstr "já"
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 #: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "Me"
@@ -19990,15 +20087,10 @@ msgstr ""
 #. js-lingui-id: 2FYpfJ
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
 #: src/modules/ui/layout/tab-list/components/TabMoreButton.tsx
 msgid "More"
 msgstr "Více"
-
-#. js-lingui-id: G2I8i7
-#. placeholder {0}: hiddenFieldsWithOffsetGlobalIndex.length
-#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
-msgid "More ({0})"
-msgstr "Více ({0})"
 
 #. js-lingui-id: 5iROXL
 #: src/modules/ui/layout/details/components/DetailMessageCard.tsx
@@ -20104,7 +20196,7 @@ msgstr "Přesunout jeho chaty do"
 #. js-lingui-id: G4b/rb
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Move layout customization bar"
-msgstr ""
+msgstr "Přesunout lištu přizpůsobení rozvržení"
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -20600,6 +20692,11 @@ msgstr "Nový balíček kreditů"
 msgid "New direct message"
 msgstr "Nová přímá zpráva"
 
+#. js-lingui-id: xqAzrN
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "New email"
+msgstr ""
+
 #. js-lingui-id: 3RwJHq
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
 msgid "New Email"
@@ -20709,6 +20806,12 @@ msgstr "Nový objekt"
 msgid "New Password"
 msgstr "Nové heslo"
 
+#. js-lingui-id: b7dIer
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "New record-level permission"
+msgstr "Nové oprávnění na úrovni záznamů"
+
 #. js-lingui-id: ywJUqq
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
 msgid "New rollover limit"
@@ -20716,8 +20819,6 @@ msgstr "Nový limit převodu"
 
 #. js-lingui-id: yBF5J5
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "New rule"
 msgstr "Nové pravidlo"
 
@@ -20801,7 +20902,6 @@ msgid "Newsletters"
 msgstr "Newslettery"
 
 #. js-lingui-id: hXzOVo
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision.tsx
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
@@ -20867,11 +20967,6 @@ msgstr "Další pár"
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
 msgid "Next period"
 msgstr "Další období"
-
-#. js-lingui-id: jdU2p1
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
-msgid "Next question"
-msgstr "Další otázka"
 
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -21155,7 +21250,7 @@ msgid "No compatible fields"
 msgstr "Žádná kompatibilní pole"
 
 #. js-lingui-id: RY3VxI
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRuleRow.tsx
 msgid "No condition"
 msgstr "Bez podmínky"
 
@@ -21334,7 +21429,7 @@ msgid "No field configured"
 msgstr "Není nakonfigurováno žádné pole"
 
 #. js-lingui-id: gRHpoy
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "No fields"
 msgstr "Žádná pole"
 
@@ -21347,7 +21442,7 @@ msgstr ""
 
 #. js-lingui-id: VEYHd4
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
@@ -22073,6 +22168,11 @@ msgstr "Žádný"
 msgid "None, only send the message"
 msgstr "Žádný, pouze odeslat zprávu"
 
+#. js-lingui-id: CsekCi
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
+msgid "Normal"
+msgstr "Normální"
+
 #. js-lingui-id: 1IipHp
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Norwegian"
@@ -22241,6 +22341,11 @@ msgstr "V tomto rozsahu zatím nebylo nic započítáno"
 #: src/modules/command-menu-item/engine-command/record/single-record/message-campaign/components/CancelMessageCampaignSingleRecordCommand.tsx
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Zatím nebylo nic odesláno. Kampaň se vrátí do vašich konceptů a můžete ji znovu upravit nebo naplánovat."
+
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Nic se nespustí, dokud nebudou zodpovězeny všechny požadavky"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -23564,6 +23669,16 @@ msgstr "rozvržení stránky"
 msgid "Page layout"
 msgstr "Rozvržení stránky"
 
+#. js-lingui-id: ZsnvvS
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter"
+msgstr "filtr rozložení stránky"
+
+#. js-lingui-id: rnAW8M
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter binding"
+msgstr ""
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -24016,7 +24131,7 @@ msgstr "Vyberte čas odeslání v budoucnosti."
 #: src/modules/settings/components/SettingsImageInput.tsx
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
-msgstr ""
+msgstr "Vyberte čtvercový soubor PNG, JPEG, GIF nebo WebP o velikosti až {maxSizeInMb} MB."
 
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -24042,6 +24157,11 @@ msgstr "Vyberte si čas, který vám vyhovuje"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Vyberte adresu, ze které se má odesílat, nebo nastavte člena pracovního prostoru jako proměnnou"
+
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Vyberte jinou adresu nebo požádejte správce pracovního prostoru o oprávnění Uživatelské aplikace k opětovnému připojení tohoto účtu."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -24401,7 +24521,6 @@ msgid "Preview of the page recipients see when they unsubscribe"
 msgstr "Náhled stránky, kterou příjemci vidí, když se odhlásí z odběru"
 
 #. js-lingui-id: DHhJ7s
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 #: src/modules/settings/components/layout/SettingsWizardStepBar.tsx
@@ -24428,6 +24547,11 @@ msgstr "Předchozí schválení"
 #: src/modules/inbox/components/InboxThreadPagination.tsx
 msgid "Previous chat"
 msgstr "Předchozí chat"
+
+#. js-lingui-id: 2Qa6Fd
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Previous email"
+msgstr ""
 
 #. js-lingui-id: QY5Szd
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
@@ -24807,7 +24931,6 @@ msgid "Question skipped"
 msgstr "Dotaz přeskočen"
 
 #. js-lingui-id: enzGAL
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Questions"
 msgstr "Otázky"
@@ -25183,6 +25306,7 @@ msgstr "Doporučeno"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Znovu připojit"
@@ -25357,10 +25481,22 @@ msgstr "Text záznamu"
 msgid "Record Type"
 msgstr "Typ záznamu"
 
-#. js-lingui-id: VQ4KjL
+#. js-lingui-id: Sn+a2t
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
-msgid "Record-level filter"
-msgstr "Filtr na úrovni záznamů"
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "Record-level permission"
+msgstr "Oprávnění na úrovni záznamů"
+
+#. js-lingui-id: GFEOJU
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Record-level permissions"
+msgstr "Oprávnění na úrovni záznamů"
+
+#. js-lingui-id: RDaN0y
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Record-level permissions only add access, and this role already has full access to {objectLabelPlural}"
+msgstr "Oprávnění na úrovni záznamů pouze přidávají přístup a tato role již má úplný přístup k {objectLabelPlural}"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -25404,7 +25540,6 @@ msgstr "záznamy"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
-#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords.tsx
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
@@ -25818,6 +25953,11 @@ msgstr "Odebrat odkaz"
 msgid "Remove logo"
 msgstr "Odebrat logo"
 
+#. js-lingui-id: PVDbdV
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
+msgid "Remove Me value"
+msgstr "Odstranit hodnotu Me"
+
 #. js-lingui-id: iW2ZAl
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionRow.tsx
 msgid "Remove media access for {origin}"
@@ -25935,6 +26075,11 @@ msgstr "Odebere přístup k zprávám a kalendáři klíčům API u rolí, kter�
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 msgid "Remove this provider and disconnect all its models"
 msgstr "Odebrat tohoto poskytovatele a odpojit všechny jeho modely"
+
+#. js-lingui-id: ygfVA+
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "Remove this record-level permission from the role."
+msgstr "Odebrat toto oprávnění na úrovni záznamů z role."
 
 #. js-lingui-id: XrlYG5
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -26207,11 +26352,6 @@ msgstr "Obnovit na Adu"
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Reset to default"
 msgstr "Obnovit na výchozí"
-
-#. js-lingui-id: 14xBUx
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-msgid "Reset to static value"
-msgstr "Resetovat na statickou hodnotu"
 
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -26621,16 +26761,6 @@ msgstr "skupina predikátů oprávnění na úrovni řádku"
 msgid "row level permission rule"
 msgstr "pravidlo oprávnění na úrovni řádku"
 
-#. js-lingui-id: m9LWSX
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
-msgid "Row-level permission"
-msgstr "Oprávnění na úrovni řádku"
-
-#. js-lingui-id: Wdh41P
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-msgid "Row-level permissions"
-msgstr "Oprávnění na úrovni řádků"
-
 #. js-lingui-id: xPaeO2
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 msgid "Row-level security"
@@ -26650,11 +26780,6 @@ msgstr "Řádky a sloupce"
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Ruby"
 msgstr "Rubínová"
-
-#. js-lingui-id: oAN4H/
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
-msgid "Rule"
-msgstr "Pravidlo"
 
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -26969,6 +27094,9 @@ msgstr "Vytvořte kostru aplikace, zaregistrujte ji v tomto pracovním prostoru 
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Scale"
 msgstr "Měřítko"
 
@@ -27316,8 +27444,8 @@ msgstr "metadata vyhledávacího pole"
 #: src/modules/object-record/record-column-lookup/components/RecordTableLookupTargetFieldSelectMenu.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
@@ -27471,6 +27599,16 @@ msgstr "Hledat..."
 msgid "Searched {objectLabel}"
 msgstr "Vyhledáno {objectLabel}"
 
+#. js-lingui-id: gtEeyq
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records"
+msgstr "Vyhledané záznamy"
+
+#. js-lingui-id: 3IpZWa
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records for {query}"
+msgstr "Vyhledané záznamy pro {query}"
+
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Searched the help center"
@@ -27508,6 +27646,16 @@ msgstr "Vyhledávání {objectLabel}"
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Searching chats..."
 msgstr "Vyhledávání chatů..."
+
+#. js-lingui-id: WoncUH
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records"
+msgstr "Vyhledávání záznamů"
+
+#. js-lingui-id: 9SyPya
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records for {query}"
+msgstr "Vyhledávání záznamů pro {query}"
 
 #. js-lingui-id: xrtPMt
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29072,6 +29220,16 @@ msgstr "Šestý"
 msgid "Size"
 msgstr "Velikost"
 
+#. js-lingui-id: H5nubH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface"
+msgstr "Velikost rozhraní"
+
+#. js-lingui-id: UHXOrH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface, or the workspace default"
+msgstr "Velikost rozhraní nebo výchozí nastavení pracovního prostoru"
+
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "sk-..."
@@ -29174,7 +29332,7 @@ msgid "Small section heading"
 msgstr ""
 
 #. js-lingui-id: OueVS2
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Smaller"
 msgstr "Menší"
 
@@ -31278,6 +31436,11 @@ msgstr "Tento účet je připojen, ale zatím nemáme oprávnění vytvářet va
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Tento účet je připojen, ale zatím nemáme oprávnění vytvářet koncepty e-mailů vaším jménem. Budete přesměrováni, abyste tento přístup schválili."
 
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Tento účet je odpojen."
+
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
 msgid "This action can return up to {maxRecordsFormatted} records."
@@ -31560,12 +31723,12 @@ msgstr ""
 #. js-lingui-id: xrE91h
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file is too large ({fileSize})"
-msgstr ""
+msgstr "Tento soubor je příliš velký ({fileSize})"
 
 #. js-lingui-id: ggrKqL
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file isn't a PNG, JPEG, GIF or WebP"
-msgstr ""
+msgstr "Tento soubor není ve formátu PNG, JPEG, GIF ani WebP"
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -31853,12 +32016,12 @@ msgstr "Tím se také deaktivují tato ověřovací pravidla: {validationRuleNam
 #. js-lingui-id: C/OSlv
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
-msgstr ""
+msgstr "Tím se také skryje widget {pageLayoutWidgetTitles}, protože jeho pravidlo viditelnosti používá toto pole."
 
 #. js-lingui-id: dvosTU
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
-msgstr ""
+msgstr "Tím se také skryjí tyto widgety, protože jejich pravidla viditelnosti používají toto pole: {pageLayoutWidgetTitles}."
 
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -31922,16 +32085,6 @@ msgstr "tři"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Three columns side by side"
 msgstr "Tři sloupce vedle sebe"
-
-#. js-lingui-id: JayY0v
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
-msgid "through {ruleCount} rules"
-msgstr "prostřednictvím {ruleCount} pravidel"
-
-#. js-lingui-id: AbJpHn
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
-msgid "through 1 rule"
-msgstr "prostřednictvím 1 pravidla"
 
 #. js-lingui-id: kkDQ8m
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -33949,7 +34102,7 @@ msgstr "Použijte naše API nebo ručně přidejte první {objectLabel}"
 #. js-lingui-id: r/pfSh
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
-msgstr ""
+msgstr "Pomocí kláves se šipkami ji ukotvěte k okraji nebo ji klávesou Home vraťte zpět nahoru"
 
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -33998,6 +34151,11 @@ msgstr "Použít mikrofon"
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
 msgstr "Využito"
+
+#. js-lingui-id: bWCdIw
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Used across the interface for you"
+msgstr "Používá se pro vás v celém rozhraní"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
@@ -34706,7 +34864,7 @@ msgstr "Nepodařilo se nám ověřit, která pravidla ověřování používají
 #. js-lingui-id: /CQ24S
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "We couldn't check which widgets use this field. This may also hide them."
-msgstr ""
+msgstr "Nepodařilo se ověřit, které widgety používají toto pole. Může je to také skrýt."
 
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
@@ -34759,7 +34917,7 @@ msgstr "Prodáváme předplatné designérským týmům."
 #. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
-msgstr ""
+msgstr "Podporujeme vaše čtvercové PNG, JPEG, GIF a WebP až do velikosti {maxSizeInMb} MB"
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -34960,10 +35118,10 @@ msgstr "Vítejte, {workspaceName}."
 msgid "What {applicationName} adds to your workspace"
 msgstr "Co {applicationName} přidává do vašeho pracovního prostoru"
 
-#. js-lingui-id: 256yw5
+#. js-lingui-id: N9rwbF
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
-msgid "What {roleLabel} can do on {objectLabelPlural} matching this rule."
-msgstr "Co může {roleLabel} dělat s {objectLabelPlural}, které odpovídají tomuto pravidlu."
+msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
+msgstr "Co může {roleLabel} dělat s {objectLabelPlural}, které odpovídají tomuto oprávnění na úrovni záznamů."
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -35129,11 +35287,11 @@ msgstr "Kde se server nachází"
 msgid "Whether this model supports chain-of-thought reasoning"
 msgstr "Zda tento model podporuje řetězení myšlenek"
 
-#. js-lingui-id: 5WnHkc
+#. js-lingui-id: ++N1P6
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Which {objectLabelPlural} this rule applies to. Me is the person viewing."
-msgstr "Na které {objectLabelPlural} se toto pravidlo vztahuje. Já označuje osobu, která si je prohlíží."
+msgid "Which {objectLabelPlural} this record-level permission applies to. Me is the person viewing."
+msgstr "Kterých {objectLabelPlural} se toto oprávnění na úrovni záznamů týká. Me je osoba, která si je prohlíží."
 
 #. js-lingui-id: UbN9B0
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
@@ -35465,6 +35623,11 @@ msgstr "Pracovní prostor"
 msgid "Workspace access is also managed by an application."
 msgstr "Přístup k pracovnímu prostoru je také spravován aplikací."
 
+#. js-lingui-id: OUOMBl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Workspace appearance"
+msgstr "Vzhled pracovního prostoru"
+
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Workspace Apps"
@@ -35489,6 +35652,7 @@ msgstr "Kredity pracovního prostoru"
 
 #. js-lingui-id: xM1hP9
 #: src/modules/object-core/agents/components/CoreAgentModelCell.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Workspace default"
 msgstr "Výchozí pro pracovní prostor"
 

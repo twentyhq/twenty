@@ -4,6 +4,7 @@ import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
   type AskQuestionsToolResult,
   type AskQuestionToolResult,
+  getChatReferencePlainText,
 } from 'twenty-shared/ai';
 import { IconHelpCircle } from 'twenty-ui/icon';
 
@@ -11,7 +12,6 @@ import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/Think
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatQuestionAnsweredDetails } from '@/ai-chat/tool-calls/components/AiChatQuestionAnsweredDetails';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
 import { getAskedQuestionEntries } from '@/ai-chat/tool-calls/utils/getAskedQuestionEntries';
 
 export const AiChatQuestionStatusRenderer = ({

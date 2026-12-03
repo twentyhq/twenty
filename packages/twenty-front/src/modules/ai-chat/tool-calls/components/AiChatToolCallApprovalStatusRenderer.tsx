@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
+  getChatReferencePlainText,
   type ProposeToolCallToolResult,
   type ProposeToolCallToolStatus,
 } from 'twenty-shared/ai';
@@ -17,7 +18,6 @@ import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskSta
 import { AiChatToolCallApprovalDecidedDetails } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails';
 import { StyledAiChatAskStatusDetail } from '@/ai-chat/tool-calls/components/StyledAiChatAskStatusDetail';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
 import { getToolIcon } from '@/ai/utils/getToolIcon';

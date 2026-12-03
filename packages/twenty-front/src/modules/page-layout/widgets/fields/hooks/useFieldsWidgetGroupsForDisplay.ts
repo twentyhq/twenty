@@ -77,6 +77,7 @@ export const useFieldsWidgetGroupsForDisplay = ({
           name: t`General`,
           position: 0,
           isVisible: true,
+          isCollapsedByDefault: false,
           fields: visibleFields,
         },
       ];

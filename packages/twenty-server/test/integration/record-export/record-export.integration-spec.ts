@@ -896,7 +896,10 @@ describe('record export lifecycle (integration)', () => {
             'query ($filter: PersonFilterInput) { people(filter: $filter) { edges { node { id } } } }',
           variables: { filter: { id: { eq: 'not-a-uuid' } } },
         }),
-      ).toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } });
+      ).toMatchObject({
+        message: 'Invalid UUID value \'not-a-uuid\' for field "id"',
+        extensions: { code: 'BAD_USER_INPUT', subCode: 'INVALID_ARGS_FILTER' },
+      });
     });
 
     describe('with related records', () => {

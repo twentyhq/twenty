@@ -1,11 +1,10 @@
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { recordShowParentViewFamilyState } from '@/object-record/record-show/states/recordShowParentViewFamilyState';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
@@ -51,50 +50,29 @@ export const useOpenRecordFromIndexView = () => {
 
       const parentViewFilterGroups = store.get(currentRecordFilterGroups);
 
-      const parentView = {
-        parentViewComponentId: recordIndexId,
-        parentViewObjectNameSingular: objectNameSingular,
+      store.set(recordShowParentViewFamilyState.atomFamily(recordId), {
         parentViewFilterGroups,
         parentViewFilters,
         parentViewSorts,
-      };
-
-      // Related lists read this from their own surface's store, so set it on the destination.
-      const setParentViewOn = (instanceId: string) =>
-        store.set(
-          contextStoreRecordShowParentViewComponentState.atomFamily({
-            instanceId,
-          }),
-          parentView,
-        );
+      });
 
       if (workspaceSurface.type === 'side-panel') {
-        const destinationSurfaceInstanceId = openRecordInSidePanel({
+        openRecordInSidePanel({
           recordId,
           objectNameSingular,
           resetNavigationStack: false,
         });
 
-        setParentViewOn(
-          destinationSurfaceInstanceId ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
-        );
-
         return;
       }
 
       if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        const sidePanelPageInstanceId = openRecordInSidePanel({
+        openRecordInSidePanel({
           recordId,
           objectNameSingular,
           resetNavigationStack: true,
         });
-
-        setParentViewOn(
-          sidePanelPageInstanceId ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
-        );
       } else {
-        setParentViewOn(MAIN_CONTEXT_STORE_INSTANCE_ID);
-
         const isSidePanelAiChat =
           store.get(sidePanelPageInfoSelector.atom).page ===
           SidePanelPages.AskAI;
@@ -113,7 +91,6 @@ export const useOpenRecordFromIndexView = () => {
       currentRecordFilters,
       currentRecordSorts,
       currentRecordFilterGroups,
-      recordIndexId,
       objectNameSingular,
       navigate,
       openRecordInSidePanel,

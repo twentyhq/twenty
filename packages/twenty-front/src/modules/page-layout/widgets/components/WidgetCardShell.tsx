@@ -37,6 +37,7 @@ type WidgetCardShellProps = {
   isDragging: boolean;
   isResizing: boolean;
   showHeader: boolean;
+  hasSectionedContent?: boolean;
   hasAccess: boolean;
   restriction: WidgetAccessDenialInfo;
   onClick?: () => void;
@@ -53,6 +54,7 @@ export const WidgetCardShell = ({
   isDragging,
   isResizing,
   showHeader,
+  hasSectionedContent = false,
   hasAccess,
   restriction,
   onClick,
@@ -71,6 +73,7 @@ export const WidgetCardShell = ({
     widget.type === WidgetType.IFRAME &&
     !isViewportFillingWidget(widget);
   const contentPadding = getWidgetCardContentPadding({
+    hasSectionedContent,
     isEditable,
     pageLayoutType: currentPageLayout.type,
     presentation,
@@ -106,6 +109,7 @@ export const WidgetCardShell = ({
             hasAccess={hasAccess}
             isResizing={isResizing}
             title={widget.title}
+            isTitleQuiet={hasSectionedContent}
             onRemove={onRemove}
             forbiddenDisplay={
               !hasAccess && (

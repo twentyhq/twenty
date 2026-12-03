@@ -7,12 +7,21 @@ import {
 
 import { WHATSAPP_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
+import { getWhatsappAccountOwnerName } from 'src/logic-functions/utils/get-whatsapp-account-owner-name.util';
 import { getWhatsappAccountPhoneHandle } from 'src/logic-functions/utils/get-whatsapp-account-phone-handle.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
+
+const WHATSAPP_CALLBACK_TIMEOUT_SECONDS = 10;
+
+const WHATSAPP_CALLBACK_DEADLINE_MARGIN_MILLISECONDS = 1000;
 
 export const whatsappCallbackHandler = async ({
   queryStringParameters,
 }: ConnectionCallbackPayload): Promise<ConnectionCallbackResult> => {
+  const deadlineAtMs =
+    Date.now() +
+    WHATSAPP_CALLBACK_TIMEOUT_SECONDS * 1000 -
+    WHATSAPP_CALLBACK_DEADLINE_MARGIN_MILLISECONDS;
   const {
     account_id: accountId,
     error_title: errorTitle,
@@ -46,10 +55,14 @@ export const whatsappCallbackHandler = async ({
     );
   }
 
+  const handle =
+    getWhatsappAccountPhoneHandle(account) ?? account.name ?? account.user_id;
+
   return {
     externalAccountId: account.id,
-    handle:
-      getWhatsappAccountPhoneHandle(account) ?? account.name ?? account.user_id,
+    handle,
+    name:
+      (await getWhatsappAccountOwnerName({ account, deadlineAtMs })) ?? handle,
   };
 };
 
@@ -58,6 +71,6 @@ export default defineLogicFunction({
   name: 'whatsapp-callback',
   description:
     'Confirms the WhatsApp account Unipile redirected back with once the QR code was scanned.',
-  timeoutSeconds: 10,
+  timeoutSeconds: WHATSAPP_CALLBACK_TIMEOUT_SECONDS,
   handler: whatsappCallbackHandler,
 });

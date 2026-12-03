@@ -7,6 +7,7 @@ import { FIND_MANY_OBJECT_METADATA_ITEMS } from '@/object-metadata/graphql/queri
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
 import { useApolloClient } from '@apollo/client/react';
 import { useCallback } from 'react';
+import { RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
   FindAllViewsDocument,
@@ -52,12 +53,6 @@ const INDEX_VIEW_TYPES = [
   ViewType.INBOX,
 ];
 const FIELDS_WIDGET_VIEW_TYPES = [ViewType.FIELDS_WIDGET];
-const WIDGET_VIEW_TYPES = [
-  ViewType.TABLE_WIDGET,
-  ViewType.KANBAN_WIDGET,
-  ViewType.LIST_WIDGET,
-  ViewType.CALENDAR_WIDGET,
-];
 
 const hasOverlap = (
   staleKeys: MetadataEntityKey[],
@@ -109,7 +104,9 @@ export const useLoadStaleMetadataEntities = () => {
             }),
             client.query({
               query: FindTableWidgetViewsDocument,
-              variables: { viewTypes: WIDGET_VIEW_TYPES },
+              variables: {
+                viewTypes: [...RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES],
+              },
               fetchPolicy: 'network-only',
             }),
           ]).then(
