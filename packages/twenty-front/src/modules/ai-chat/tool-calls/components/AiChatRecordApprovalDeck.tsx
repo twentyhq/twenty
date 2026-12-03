@@ -61,27 +61,11 @@ export const AiChatRecordApprovalDeck = ({
       getGroupRecordApprovals,
     );
 
-    const toolCallIdsToAnswer = recordApprovalsToAnswer.map(
-      ({ toolCallId }) => toolCallId,
+    setAiChatRecordApprovalAnsweringToolCallIds(
+      recordApprovalsToAnswer.map(({ toolCallId }) => toolCallId),
     );
 
-    const pendingToolCallIds = new Set(
-      recordApprovals.map(({ toolCallId }) => toolCallId),
-    );
-
-    setAiChatRecordApprovalAnsweringToolCallIds((answeringToolCallIds) => [
-      ...new Set([
-        ...answeringToolCallIds.filter((toolCallId) =>
-          pendingToolCallIds.has(toolCallId),
-        ),
-        ...toolCallIdsToAnswer,
-      ]),
-    ]);
-
-    for (const [
-      index,
-      { toolCallId, proposal },
-    ] of recordApprovalsToAnswer.entries()) {
+    for (const { toolCallId, proposal } of recordApprovalsToAnswer) {
       const isApproved = !isDenied && !skippedToolCallIds.includes(toolCallId);
       const isAnswered = await answerAiChatToolCall({
         threadId,
@@ -95,14 +79,7 @@ export const AiChatRecordApprovalDeck = ({
       });
 
       if (!isAnswered) {
-        const unansweredToolCallIds = toolCallIdsToAnswer.slice(index);
-
-        setAiChatRecordApprovalAnsweringToolCallIds((answeringToolCallIds) =>
-          answeringToolCallIds.filter(
-            (answeringToolCallId) =>
-              !unansweredToolCallIds.includes(answeringToolCallId),
-          ),
-        );
+        setAiChatRecordApprovalAnsweringToolCallIds([]);
 
         return;
       }

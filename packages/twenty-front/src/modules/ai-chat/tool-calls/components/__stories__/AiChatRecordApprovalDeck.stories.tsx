@@ -64,14 +64,6 @@ const RECORD_DELETIONS = [FIRST_PERSON, SECOND_PERSON].map(
   }),
 );
 
-const GENERIC_PROPOSAL: ProposedToolCall = {
-  toolName: 'send_slack_message',
-  toolLabel: 'Send Slack message',
-  summary: 'Tell #sales about the Acme renewal',
-  arguments: { channel: '#sales' },
-  template: 'generic',
-};
-
 const seedProposals = (
   proposals: { proposal: ProposedToolCall; status: 'pending' | 'queued' }[],
 ) => {
@@ -259,27 +251,10 @@ export const UpdateClearingField: Story = {
   },
 };
 
-export const PartlyAnsweredDeck: Story = {
-  beforeEach: () =>
-    seedProposals([
-      { proposal: RECORD_UPDATES[0], status: 'queued' },
-      { proposal: RECORD_UPDATES[1], status: 'pending' },
-    ]),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(await canvas.findByText('Update 1 Person')).toBeVisible();
-    await expect(
-      canvas.getByRole('button', { name: 'Update 1' }),
-    ).toBeEnabled();
-    await expect(canvas.queryByText('Request 2 of 2')).toBeNull();
-  },
-};
-
 export const AnsweredRequestInStack: Story = {
   beforeEach: () =>
     seedProposals([
-      { proposal: GENERIC_PROPOSAL, status: 'queued' },
+      { proposal: RECORD_UPDATES[0], status: 'queued' },
       { proposal: RECORD_UPDATES[1], status: 'pending' },
     ]),
   play: async ({ canvasElement }) => {

@@ -1,3 +1,5 @@
+import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
+import { aiChatThreadPendingToolCallsFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadPendingToolCallsFamilySelector';
 import { aiChatThreadToolCallRequestsFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadToolCallRequestsFamilySelector';
 import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
@@ -9,14 +11,17 @@ export const aiChatThreadRequestStackToolCallIdsFamilySelector =
     get:
       ({ threadId }) =>
       ({ get }) => {
-        const toolCallRequests = get(
-          aiChatThreadToolCallRequestsFamilySelector,
-          { threadId },
-        );
-        const isReviewingRecordApprovals =
-          isReviewingAiChatRecordApprovals(toolCallRequests);
+        const isReviewingRecordApprovals = isReviewingAiChatRecordApprovals({
+          pendingToolCalls: get(aiChatThreadPendingToolCallsFamilySelector, {
+            threadId,
+          }),
+          recordApprovalAnsweringToolCallIds: get(
+            aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
+            { threadId },
+          ),
+        });
 
-        return toolCallRequests
+        return get(aiChatThreadToolCallRequestsFamilySelector, { threadId })
           .filter(
             ({ status }) => status === 'pending' || !isReviewingRecordApprovals,
           )
