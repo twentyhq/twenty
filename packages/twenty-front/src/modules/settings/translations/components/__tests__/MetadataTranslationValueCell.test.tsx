@@ -40,6 +40,7 @@ describe('MetadataTranslationValueCell', () => {
 
     await userEvent.type(input, '{Enter}');
 
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith('取引先'));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave).toHaveBeenCalledWith('取引先');
   });
 });

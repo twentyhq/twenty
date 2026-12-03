@@ -44,11 +44,12 @@ describe('AiChatQuestionCard', () => {
     await userEvent.type(input, '{Enter}');
 
     await waitFor(() =>
-      expect(mockAnswerAiChatToolCall).toHaveBeenCalledWith(
-        expect.objectContaining({
-          response: { selectedOptionIndices: [], freeText: '丁寧に' },
-        }),
-      ),
+      expect(mockAnswerAiChatToolCall).toHaveBeenCalledTimes(1),
+    );
+    expect(mockAnswerAiChatToolCall).toHaveBeenCalledWith(
+      expect.objectContaining({
+        response: { selectedOptionIndices: [], freeText: '丁寧に' },
+      }),
     );
   });
 });
