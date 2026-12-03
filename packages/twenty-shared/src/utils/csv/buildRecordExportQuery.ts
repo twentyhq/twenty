@@ -1,3 +1,5 @@
+import camelCase from 'lodash.camelcase';
+
 import { doNotTranslate } from '@/i18n/do-not-translate';
 import {
   getRecordExportSelectionKey,
@@ -5,7 +7,7 @@ import {
   type RecordExportSelection,
 } from '@/utils/csv/buildRecordExportColumnsFromSelection';
 import { CustomError } from '@/utils/errors/CustomError';
-import { capitalize } from '@/utils/strings/capitalize';
+import { pascalCase } from '@/utils/strings/pascalCase';
 import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -31,7 +33,7 @@ const getRelationArgumentVariables = (
 
   const { relationObjectNameSingular, filter, orderBy, first } =
     selection.arguments;
-  const typeName = capitalize(relationObjectNameSingular);
+  const typeName = pascalCase(relationObjectNameSingular);
   const variablePrefix = getRecordExportSelectionKey(selection);
 
   const toVariable = ({
@@ -123,7 +125,8 @@ export const buildRecordExportQuery = ({
   objectNamePlural: string;
   selections: RecordExportSelection[];
 }): { query: string; variables: Record<string, unknown> } => {
-  const typeName = capitalize(objectNameSingular);
+  // The server derives resolver and type names through camelCase, and legacy names may not be camelCase
+  const typeName = pascalCase(objectNameSingular);
   const relationArgumentVariables =
     collectRelationArgumentVariables(selections);
   const variableNames = relationArgumentVariables.map(
@@ -150,7 +153,7 @@ export const buildRecordExportQuery = ({
   ].join(', ');
 
   return {
-    query: `query ExportRecords(${variableDefinitions}) { ${objectNamePlural}(filter: $filter, orderBy: $orderBy) { edges { node { ${isNonEmptyArray(selections) ? serializeSelections(selections) : 'id'} } } } }`,
+    query: `query ExportRecords(${variableDefinitions}) { ${camelCase(objectNamePlural)}(filter: $filter, orderBy: $orderBy) { edges { node { ${isNonEmptyArray(selections) ? serializeSelections(selections) : 'id'} } } } }`,
     variables: Object.fromEntries(
       relationArgumentVariables.map(({ variableName, value }) => [
         variableName,
