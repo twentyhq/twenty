@@ -6,13 +6,15 @@ import { SETTINGS_EXPERIENCE_SECTION_IDS } from '@/settings/experience/constants
 import { SETTINGS_EXPERIENCE_TAB_ID } from '@/settings/experience/constants/SettingsExperienceTabId';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 
+const EXPERIENCE_LABEL = msg`Experience`;
+
 export const SETTINGS_EXPERIENCE_PAGE = {
   path: SettingsPath.Experience,
-  label: msg`Experience`,
+  label: EXPERIENCE_LABEL,
   Icon: IconColorSwatch,
   tabs: {
     [SETTINGS_EXPERIENCE_TAB_ID]: {
-      label: msg`Experience`,
+      label: EXPERIENCE_LABEL,
       Icon: IconColorSwatch,
       sections: {
         [SETTINGS_EXPERIENCE_SECTION_IDS.APPEARANCE]: {
@@ -25,11 +27,13 @@ export const SETTINGS_EXPERIENCE_PAGE = {
         },
         [SETTINGS_EXPERIENCE_SECTION_IDS.NAVIGATION]: {
           label: msg`Navigation`,
+          keywords: [msg`Side panel`, msg`Full page`],
         },
         [SETTINGS_EXPERIENCE_SECTION_IDS.FORMATS]: {
           label: msg`Formats`,
           keywords: [
             msg`Date format`,
+            msg`Time format`,
             msg`Time zone`,
             msg`Number format`,
             msg`Calendar start day`,
