@@ -398,6 +398,7 @@ export class WorkspaceMigrationRunnerService {
     let slowestActionMs = 0;
     let slowestActionLabel = 'n/a';
     let actionCount = 0;
+    let entityCount = 0;
 
     const fieldMetadataOptionEnumChanges =
       computeFieldMetadataOptionEnumChanges({
@@ -424,13 +425,12 @@ export class WorkspaceMigrationRunnerService {
       );
 
       for (const action of actions) {
-        const actionBatch = [action];
         const actionStart = performance.now();
         const { partialOptimisticCache, metadataEvents, deferredOperations } =
           await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
             {
               flatApplication,
-              actions: actionBatch,
+              actions: [action],
               allFlatEntityMaps,
               queryRunner,
               workspaceId,
@@ -444,16 +444,20 @@ export class WorkspaceMigrationRunnerService {
 
         const actionMs = performance.now() - actionStart;
 
-        actionCount += actionBatch.length;
+        const actionEntityCount =
+          action.type === 'create' ? action.flatEntities.length : 1;
+
+        actionCount += 1;
+        entityCount += actionEntityCount;
 
         if (actionMs > slowestActionMs) {
           slowestActionMs = actionMs;
-          slowestActionLabel = `${action.type}:${action.metadataName} x${actionBatch.length}`;
+          slowestActionLabel = `${action.type}:${action.metadataName} x${actionEntityCount}`;
         }
 
         if (actionMs > 50) {
           this.logger.perf(
-            `[install-perf] slow action ${action.type}:${action.metadataName} x${actionBatch.length} took ${actionMs.toFixed(1)}ms`,
+            `[install-perf] slow action ${action.type}:${action.metadataName} x${actionEntityCount} took ${actionMs.toFixed(1)}ms`,
             'Runner',
           );
         }
@@ -508,7 +512,7 @@ export class WorkspaceMigrationRunnerService {
       });
 
       this.logger.perf(
-        `[install-perf] Runner transaction summary: ${actionCount} entities in ${actions.length} actions, total transaction ${transactionMs.toFixed(1)}ms (commit ${commitMs.toFixed(1)}ms), slowest action ${slowestActionLabel} ${slowestActionMs.toFixed(1)}ms`,
+        `[install-perf] Runner transaction summary: ${entityCount} entities in ${actionCount} actions, total transaction ${transactionMs.toFixed(1)}ms (commit ${commitMs.toFixed(1)}ms), slowest action ${slowestActionLabel} ${slowestActionMs.toFixed(1)}ms`,
         'Runner',
       );
 
