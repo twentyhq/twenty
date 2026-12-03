@@ -1,5 +1,6 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
@@ -39,8 +40,9 @@ export class ListInboxChannelsTool extends BaseTool<
     context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof listInboxChannelsInputSchema>): Promise<ToolOutput> {
     if (
-      !isUserAuthContext(authContext) &&
-      !isApplicationAuthContext(authContext)
+      !isDefined(authContext) ||
+      (!isUserAuthContext(authContext) &&
+        !isApplicationAuthContext(authContext))
     ) {
       return {
         success: false,

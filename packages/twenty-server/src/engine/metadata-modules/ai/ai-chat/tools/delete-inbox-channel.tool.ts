@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -40,7 +41,7 @@ export class DeleteInboxChannelTool extends BaseTool<
     input,
     context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof deleteInboxChannelInputSchema>): Promise<ToolOutput> {
-    if (!isUserAuthContext(authContext)) {
+    if (!isDefined(authContext) || !isUserAuthContext(authContext)) {
       return {
         success: false,
         message: 'Failed to delete inbox channel',
