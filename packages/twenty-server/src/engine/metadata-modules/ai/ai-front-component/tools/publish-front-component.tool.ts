@@ -1,7 +1,7 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type AiFrontComponentService } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service';
 import { frontComponentDraftIdSchema } from 'src/engine/metadata-modules/ai/ai-front-component/schemas/front-component-draft-id.schema';
 
@@ -11,7 +11,7 @@ export const createPublishFrontComponentTool = ({
 }: {
   aiFrontComponentService: Pick<AiFrontComponentService, 'publish'>;
   context: Pick<
-    ToolProviderContext,
+    ToolContext,
     | 'workspaceId'
     | 'userWorkspaceId'
     | 'threadId'

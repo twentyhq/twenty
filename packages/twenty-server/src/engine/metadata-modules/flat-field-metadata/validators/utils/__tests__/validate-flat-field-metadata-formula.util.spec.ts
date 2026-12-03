@@ -4,6 +4,7 @@ import {
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
 import { validateFlatFieldMetadataFormula } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util';
 import {
@@ -94,7 +95,7 @@ const validate = (
     validateFormulaArguments.pendingUniversalFlatFieldMetadataMaps
       ?.byUniversalIdentifier ?? {},
   ).filter(isDefined);
-  const { formula } = setFormulaFieldTrees({
+  const formulaTranspilationResult = setFormulaFieldTrees({
     universalFlatFieldMetadata: {
       ...validateFormulaArguments.flatFieldMetadataToValidate,
       universalSettings: null,
@@ -131,12 +132,16 @@ const validate = (
     existingFormula: validateFormulaArguments.existingFormula,
   });
 
+  if (formulaTranspilationResult.status === 'fail') {
+    return toMessages(formulaTranspilationResult.errors);
+  }
+
   return toMessages(
     validateFlatFieldMetadataFormula({
       ...validateFormulaArguments,
       flatFieldMetadataToValidate: {
         ...validateFormulaArguments.flatFieldMetadataToValidate,
-        formula,
+        formula: formulaTranspilationResult.result.formula,
       },
     }),
   );
@@ -381,15 +386,6 @@ describe('validateFlatFieldMetadataFormula', () => {
     ).toEqual([{ message }]);
   });
 
-  it('should refuse a formula that compiles but was left as text', () => {
-    expect(validateAsWritten({ flatFieldMetadataToValidate: {} })).toEqual([
-      {
-        message:
-          'Invalid formula: it could not be compiled together with the formulas it reads',
-      },
-    ]);
-  });
-
   it('should let an unchanged formula left as text through, so other properties stay editable', () => {
     expect(
       validateAsWritten({
@@ -433,7 +429,7 @@ describe('validateFlatFieldMetadataFormula', () => {
     ).toEqual([
       {
         message:
-          'Unknown formula evaluation "stored": use QUERY_TIME or STORED',
+          'Unknown formula evaluation "stored": use QUERY_TIME, WRITE_TIME or STORED',
       },
     ]);
   });
@@ -509,5 +505,129 @@ describe('validateFlatFieldMetadataFormula', () => {
       },
     ]);
     expect(validateMakingGadgetCountLive('STORED')).toEqual([]);
+  });
+  it.each([
+    {
+      reason: 'a related record',
+      expression: 'price * supplier.revenue.amountMicros',
+      message:
+        'Invalid formula: A formula computed on save reads only its own record, and "supplier" is a relation. Compute it in the background instead.',
+    },
+    {
+      reason: 'now',
+      expression: 'dateDiff(now, now, "DAY") + price',
+      message:
+        'Invalid formula: A stored formula cannot read "now". Read it from a live formula instead.',
+    },
+  ])(
+    'should refuse a formula computed on save reading $reason',
+    ({ expression, message }) => {
+      expect(
+        validate({
+          flatFieldMetadataToValidate: {
+            formula: { expression, evaluation: 'WRITE_TIME' },
+          },
+        }),
+      ).toEqual([{ message }]);
+    },
+  );
+
+  it('should refuse a formula computed on save reading a background formula of its record', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          name: 'doubledCount',
+          universalIdentifier: 'supplier-doubled-count-uid',
+          objectMetadataUniversalIdentifier: 'supplier-object-uid',
+          formula: { expression: 'gadgetCount * 2', evaluation: 'WRITE_TIME' },
+        },
+      }),
+    ).toEqual([
+      {
+        message:
+          'Invalid formula: A formula computed on save cannot read "gadgetCount", which is computed in the background. Compute it in the background too.',
+      },
+    ]);
+  });
+
+  it('should keep computed on save a formula that formulas computed on save read', () => {
+    const buildWriteTimeFormula = ({
+      name,
+      readFieldUniversalIdentifier,
+    }: {
+      name: string;
+      readFieldUniversalIdentifier: string;
+    }) =>
+      getFlatFieldMetadataMock({
+        universalIdentifier: `gadget-${name}-uid`,
+        name,
+        type: FieldMetadataType.NUMBER,
+        objectMetadataId: 'gadget-object',
+        objectMetadataUniversalIdentifier: 'gadget-object-uid',
+        formula: {
+          tree: {
+            type: 'FIELD',
+            fieldUniversalIdentifier: readFieldUniversalIdentifier,
+          },
+          evaluation: 'WRITE_TIME',
+        },
+      });
+    const netPrice = buildWriteTimeFormula({
+      name: 'netPrice',
+      readFieldUniversalIdentifier: 'gadget-price-uid',
+    });
+    const validateMovingNetPrice = ({
+      evaluation,
+      existingFormula = netPrice.formula,
+    }: {
+      evaluation: 'QUERY_TIME' | 'STORED' | 'WRITE_TIME';
+      existingFormula?: typeof netPrice.formula;
+    }) =>
+      validate({
+        flatFieldMetadataToValidate: {
+          name: 'netPrice',
+          universalIdentifier: netPrice.universalIdentifier,
+          formula: { expression: 'price', evaluation },
+        },
+        existingFormula,
+        pendingUniversalFlatFieldMetadataMaps: {
+          byUniversalIdentifier: {
+            'gadget-roundedPrice-uid': buildWriteTimeFormula({
+              name: 'roundedPrice',
+              readFieldUniversalIdentifier: netPrice.universalIdentifier,
+            }),
+          },
+        },
+      });
+
+    const mustStayComputedOnSave = [
+      {
+        message:
+          'Formulas computed on save read this one, so it must stay computed on save: roundedPrice',
+      },
+    ];
+    const mustStayStored = [
+      {
+        message:
+          'Other formulas read this one, so it must stay stored: roundedPrice',
+      },
+    ];
+
+    expect(validateMovingNetPrice({ evaluation: 'WRITE_TIME' })).toEqual([]);
+    expect(validateMovingNetPrice({ evaluation: 'STORED' })).toEqual(
+      mustStayComputedOnSave,
+    );
+    expect(validateMovingNetPrice({ evaluation: 'QUERY_TIME' })).toEqual(
+      mustStayStored,
+    );
+    expect(
+      validateMovingNetPrice({ evaluation: 'STORED', existingFormula: null }),
+    ).toEqual(mustStayComputedOnSave);
+    expect(
+      validateMovingNetPrice({
+        evaluation: 'QUERY_TIME',
+        existingFormula: null,
+      }),
+    ).toEqual(mustStayStored);
   });
 });

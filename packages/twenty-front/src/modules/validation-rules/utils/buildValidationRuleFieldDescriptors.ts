@@ -3,7 +3,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import {
   FieldMetadataType,
   RelationType as SharedRelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -11,7 +11,7 @@ import { RelationType } from '~/generated-metadata/graphql';
 
 const toScalarFieldDescriptor = (
   fieldMetadataItem: FieldMetadataItem,
-): ValidationRuleFieldDescriptor => ({
+): ExpressionFieldDescriptor => ({
   name: fieldMetadataItem.name,
   type: fieldMetadataItem.type,
   universalIdentifier:
@@ -26,7 +26,7 @@ export const buildValidationRuleFieldDescriptors = ({
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
   objectMetadataItems: Pick<EnrichedObjectMetadataItem, 'id' | 'fields'>[];
   readableRelationTypes?: RelationType[];
-}): ValidationRuleFieldDescriptor[] =>
+}): ExpressionFieldDescriptor[] =>
   objectMetadataItem.fields
     .filter((fieldMetadataItem) => fieldMetadataItem.isActive)
     .map((fieldMetadataItem) => {

@@ -1,5 +1,6 @@
 import { type FieldMetadataFormula } from '@/types/FieldMetadataFormula';
 import { type FieldMetadataFormulaEvaluation } from '@/types/FieldMetadataFormulaEvaluation';
+import { isFormulaEvaluationWrittenToColumn } from '@/utils/formula/isFormulaEvaluationWrittenToColumn';
 import { isFormulaFieldMetadata } from '@/utils/formula/isFormulaFieldMetadata';
 
 export const getFieldMetadataFormulaEvaluation = ({
@@ -13,5 +14,7 @@ export const getFieldMetadataFormulaEvaluation = ({
     return undefined;
   }
 
-  return formula?.evaluation === 'STORED' ? 'STORED' : 'QUERY_TIME';
+  return isFormulaEvaluationWrittenToColumn(formula?.evaluation)
+    ? formula.evaluation
+    : 'QUERY_TIME';
 };

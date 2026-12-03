@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-import { isToolWidgetName } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useGetToolIndex } from '@/ai/hooks/useGetToolIndex';
@@ -18,10 +17,6 @@ export const useFrontComponentIdByToolName = (): Map<string, string> => {
     const frontComponentIdByToolName = new Map<string, string>();
 
     for (const entry of toolIndex) {
-      if (isDefined(entry.widgetName) && isToolWidgetName(entry.widgetName)) {
-        continue;
-      }
-
       if (isDefined(entry.frontComponentId)) {
         frontComponentIdByToolName.set(entry.name, entry.frontComponentId);
       }

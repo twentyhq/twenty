@@ -13,7 +13,7 @@ import { AiChatFrontComponentToolPreview } from '@/ai-chat/tool-calls/components
 import { AiChatQuestionStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer';
 import { AiChatToolCallApprovalStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer';
 import { AiChatToolWidget } from '@/ai-chat/tool-calls/components/AiChatToolWidget';
-import { getEffectiveToolName } from '@/ai-chat/tool-calls/utils/getEffectiveToolName';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
 type AiChatToolPartRendererProps = {
   toolPart: ToolUIPart | DynamicToolUIPart;
@@ -55,7 +55,10 @@ export const AiChatToolPartRenderer = ({
     );
   }
 
-  const effectiveToolName = getEffectiveToolName(toolPart);
+  const { toolName: effectiveToolName } = unwrapToolInput({
+    input: toolPart.input,
+    toolName,
+  });
 
   if (effectiveToolName === PREVIEW_FRONT_COMPONENT_TOOL_NAME) {
     return (

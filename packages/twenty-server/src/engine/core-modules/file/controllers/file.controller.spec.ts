@@ -1,3 +1,4 @@
+import { RecordExportRestApiExceptionFilter } from 'src/engine/core-modules/record-export/record-export-rest-api-exception-filter';
 import { RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
 import { JwtAuthGuard } from 'src/engine/guards/jwt-auth.guard';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
@@ -107,6 +108,8 @@ describe('FileController', () => {
       .overrideGuard(NoPermissionGuard)
       .useValue(mock_NoPermissionGuard)
       .overrideFilter(FileApiExceptionFilter)
+      .useValue({})
+      .overrideFilter(RecordExportRestApiExceptionFilter)
       .useValue({})
       .compile();
 

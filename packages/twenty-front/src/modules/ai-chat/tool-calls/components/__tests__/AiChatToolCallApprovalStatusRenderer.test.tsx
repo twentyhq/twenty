@@ -15,6 +15,14 @@ import {
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
+jest.mock('@/ai/hooks/useToolDisplayContext', () => ({
+  useToolDisplayContext: () => ({
+    labelByName: new Map(),
+    indexByName: new Map(),
+    objectMetadataItems: [],
+  }),
+}));
+
 const renderStatus = (toolPart: Partial<ToolUIPart>) =>
   render(
     <JotaiProvider store={jotaiStore}>
@@ -47,7 +55,7 @@ const renderDecidedStatus = ({
   status,
   decidedByWorkspaceMemberId,
 }: {
-  status: 'approved' | 'rejected' | 'failed' | 'conflict';
+  status: 'queued' | 'approved' | 'rejected' | 'failed' | 'conflict';
   decidedByWorkspaceMemberId: string;
 }) =>
   renderStatus({
@@ -82,6 +90,38 @@ const setTeammateJulia = (
 describe('AiChatToolCallApprovalStatusRenderer', () => {
   beforeEach(() => {
     resetJotaiStore();
+  });
+
+  it('says a call I approved waits for the rest of its batch', () => {
+    jotaiStore.set(currentWorkspaceMemberState.atom, {
+      ...mockedWorkspaceMemberData,
+      id: 'member-me',
+    });
+
+    renderDecidedStatus({
+      status: 'queued',
+      decidedByWorkspaceMemberId: 'member-me',
+    });
+
+    expect(
+      screen.getByText('Approved, runs once every request is answered'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Rename Acme')).toBeInTheDocument();
+  });
+
+  it('names the teammate who approved a waiting call', () => {
+    setTeammateJulia();
+
+    renderDecidedStatus({
+      status: 'queued',
+      decidedByWorkspaceMemberId: 'member-julia',
+    });
+
+    expect(
+      screen.getByText(
+        'Approved by Julia Martin, runs once every request is answered',
+      ),
+    ).toBeInTheDocument();
   });
 
   it.each([
