@@ -1,7 +1,8 @@
 import { renderHook } from '@testing-library/react';
 
-import { recordShowParentViewFamilyState } from '@/object-record/record-show/states/recordShowParentViewFamilyState';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useQueryVariablesFromParentView } from '@/views/hooks/useQueryVariablesFromParentView';
 import { ViewFilterOperand } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -9,11 +10,12 @@ import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMeta
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const COMPANY_RECORD_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
-const PERSON_OPENED_FROM_LIST_RECORD_ID =
-  '20202020-2d40-4e49-8df4-9c6a049191de';
-const PERSON_OPENED_DIRECTLY_RECORD_ID = '20202020-3ec3-4fe3-8997-b76aa0bfa408';
+
+// The context store instance getJestMetadataAndApolloMocksWrapper binds, which the hook reads
+const CONTEXT_STORE_INSTANCE_ID = 'instanceId';
 
 const personObjectMetadataItem = getMockObjectMetadataItemOrThrow('person');
+const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow('company');
 
 const companyRelationFieldMetadataItem = personObjectMetadataItem.fields.find(
   (field) => field.name === 'company',
@@ -37,36 +39,33 @@ const companyRecordFilter: RecordFilter = {
   label: 'Company',
 };
 
-const renderUseQueryVariablesFromParentView = (recordId: string) =>
-  renderHook(
-    () =>
-      useQueryVariablesFromParentView({
-        objectMetadataItem: personObjectMetadataItem,
-        recordId,
-      }),
-    {
-      wrapper: getJestMetadataAndApolloMocksWrapper({
-        apolloMocks: [],
-        onInitializeJotaiStore: (store) => {
-          store.set(
-            recordShowParentViewFamilyState.atomFamily(
-              PERSON_OPENED_FROM_LIST_RECORD_ID,
-            ),
-            {
-              parentViewFilterGroups: [],
-              parentViewFilters: [companyRecordFilter],
-              parentViewSorts: [],
-            },
-          );
-        },
-      }),
-    },
-  );
+const renderUseQueryVariablesFromParentView = (
+  objectMetadataItem: EnrichedObjectMetadataItem,
+) =>
+  renderHook(() => useQueryVariablesFromParentView({ objectMetadataItem }), {
+    wrapper: getJestMetadataAndApolloMocksWrapper({
+      apolloMocks: [],
+      onInitializeJotaiStore: (store) => {
+        store.set(
+          contextStoreRecordShowParentViewComponentState.atomFamily({
+            instanceId: CONTEXT_STORE_INSTANCE_ID,
+          }),
+          {
+            parentViewComponentId: 'record-index-people',
+            parentViewObjectNameSingular: personObjectMetadataItem.nameSingular,
+            parentViewFilterGroups: [],
+            parentViewFilters: [companyRecordFilter],
+            parentViewSorts: [],
+          },
+        );
+      },
+    }),
+  });
 
 describe('useQueryVariablesFromParentView', () => {
-  it('should compute the filter of the list the record was opened from', () => {
+  it('should compute the filter when the parent view targets the same object', () => {
     const { result } = renderUseQueryVariablesFromParentView(
-      PERSON_OPENED_FROM_LIST_RECORD_ID,
+      personObjectMetadataItem,
     );
 
     expect(result.current.filter).toEqual({
@@ -74,9 +73,9 @@ describe('useQueryVariablesFromParentView', () => {
     });
   });
 
-  it('should not filter a record that was not opened from a list', () => {
+  it('should ignore the parent view when it targets another object', () => {
     const { result } = renderUseQueryVariablesFromParentView(
-      PERSON_OPENED_DIRECTLY_RECORD_ID,
+      companyObjectMetadataItem,
     );
 
     expect(result.current.filter).toEqual({});
