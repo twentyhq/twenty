@@ -1,6 +1,9 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
+import { SETTINGS_COMMUNICATION_PAGE } from '@/settings/workspace/constants/SettingsCommunicationPage';
+import { SETTINGS_COMMUNICATION_SECTION_IDS } from '@/settings/workspace/constants/SettingsCommunicationSectionIds';
+import { SETTINGS_COMMUNICATION_TABS } from '@/settings/workspace/constants/SettingsCommunicationTabs';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
@@ -10,6 +13,10 @@ import { Section } from 'twenty-ui/components/layout';
 import { IconMail } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { UpdateWorkspaceDocument } from '~/generated-metadata/graphql';
+
+const SYNC_SECTION =
+  SETTINGS_COMMUNICATION_PAGE.tabs[SETTINGS_COMMUNICATION_TABS.TABS_IDS.EMAILS]
+    .sections[SETTINGS_COMMUNICATION_SECTION_IDS.SYNC];
 
 export const SettingsWorkspaceEmailSyncSection = () => {
   const { t } = useLingui();
@@ -48,7 +55,7 @@ export const SettingsWorkspaceEmailSyncSection = () => {
   return (
     <Section.Root>
       <Section.Header
-        title={t`Sync`}
+        title={t(SYNC_SECTION.label)}
         description={t`Control what the workspace imports from connected mailboxes and calendars`}
       />
       <Card.Root>

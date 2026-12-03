@@ -16,6 +16,7 @@ import { SETTINGS_LAYOUT_PAGE } from '@/settings/layout/constants/SettingsLayout
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
+import { SETTINGS_COMMUNICATION_PAGE } from '@/settings/workspace/constants/SettingsCommunicationPage';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
 import { type NavigationDrawerItemModifier } from '@/ui/navigation/navigation-drawer/types/NavigationDrawerItemModifier';
@@ -27,7 +28,6 @@ import {
   IconDoorEnter,
   IconHelpCircle,
   IconMessage,
-  IconMessageCircle,
   IconServer,
   IconUsers,
 } from 'twenty-ui/icon';
@@ -153,9 +153,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !permissionFlagMap[PermissionFlagType.AI_SETTINGS],
         },
         {
-          label: t`Communication`,
-          path: SettingsPath.WorkspaceCommunications,
-          Icon: IconMessageCircle,
+          label: t(SETTINGS_COMMUNICATION_PAGE.label),
+          path: SETTINGS_COMMUNICATION_PAGE.path,
+          Icon: SETTINGS_COMMUNICATION_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
         },
       ],
