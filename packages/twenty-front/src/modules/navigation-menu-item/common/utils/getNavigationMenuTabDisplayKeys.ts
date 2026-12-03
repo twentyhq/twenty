@@ -1,8 +1,10 @@
+import { doNotTranslate } from 'twenty-shared/i18n';
+
 import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
 import { isChatsNavigationMenuTab } from '@/navigation-menu-item/common/utils/isChatsNavigationMenuTab';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
-const CHATS_TAB_DEFAULT_NAME = 'Chats';
+const CHATS_TAB_DEFAULT_NAME = doNotTranslate('Chats');
 const CHATS_TAB_DEFAULT_ICON_KEY = 'IconMessage';
 const AI_TAB_ICON_KEY = 'IconMessageCircle';
 
