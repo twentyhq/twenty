@@ -49,7 +49,7 @@ export const AiChatDraftIntroAvatars = () => {
         <StyledParticipantAvatar>
           <Avatar
             name={name}
-            imageProps={{ alt: name }}
+            imageProps={{ alt: '' }}
             colorSeed={workspaceMember.id}
             src={getAbsoluteImageUrl(workspaceMember.avatarUrl)}
             size="xxl"

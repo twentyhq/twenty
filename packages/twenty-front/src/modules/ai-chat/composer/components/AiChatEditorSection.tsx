@@ -121,6 +121,7 @@ const StyledMessageListPlaceholder = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;
+  position: relative;
 `;
 
 const EditableAiChatEditorSection = () => {

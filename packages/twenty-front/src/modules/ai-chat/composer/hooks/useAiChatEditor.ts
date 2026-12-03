@@ -1,6 +1,6 @@
 import { type AiChatRestoreEditorContentEventDetail } from '@/ai-chat/composer/types/AiChatRestoreEditorContentEventDetail';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
-import { useCallback, useEffect, useLayoutEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { TOUCH_DEVICE_MEDIA_QUERY } from 'twenty-ui/utilities';
 
@@ -63,90 +63,90 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
     useRemoveFocusItemFromFocusStackById();
 
   const placeholder = useAiChatComposerPlaceholder();
+  // oxlint-disable-next-line twenty/no-state-useref -- Read by the editor's placeholder plugin, not by render.
+  const placeholderRef = useRef(placeholder);
+  const getPlaceholder = useCallback(() => placeholderRef.current, []);
 
   const initialDraft = aiChatComposerDrafts[threadId] ?? '';
-  const editor = useAdvancedTextEditor(
-    {
-      profile: AI_CHAT_EDITOR_PROFILE,
-      placeholder,
-      readonly: false,
-      defaultValue: initialDraft,
-      editorProps: {
-        handleKeyDown: (view, event) => {
-          if (event.key === 'Enter' && !event.shiftKey) {
-            const isSuggestionMenuOpen = [
-              MENTION_SUGGESTION_PLUGIN_KEY,
-              SKILL_SUGGESTION_PLUGIN_KEY,
-            ].some(
-              (pluginKey) => pluginKey.getState(view.state)?.active === true,
+  const editor = useAdvancedTextEditor({
+    profile: AI_CHAT_EDITOR_PROFILE,
+    placeholder: getPlaceholder,
+    readonly: false,
+    defaultValue: initialDraft,
+    editorProps: {
+      handleKeyDown: (view, event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          const isSuggestionMenuOpen = [
+            MENTION_SUGGESTION_PLUGIN_KEY,
+            SKILL_SUGGESTION_PLUGIN_KEY,
+          ].some(
+            (pluginKey) => pluginKey.getState(view.state)?.active === true,
+          );
+          if (isSuggestionMenuOpen) {
+            return false;
+          }
+
+          if (window.matchMedia(TOUCH_DEVICE_MEDIA_QUERY).matches) {
+            view.dispatch(
+              view.state.tr
+                .replaceSelectionWith(
+                  view.state.schema.nodes.hardBreak.create(),
+                )
+                .scrollIntoView(),
             );
-            if (isSuggestionMenuOpen) {
-              return false;
-            }
-
-            if (window.matchMedia(TOUCH_DEVICE_MEDIA_QUERY).matches) {
-              view.dispatch(
-                view.state.tr
-                  .replaceSelectionWith(
-                    view.state.schema.nodes.hardBreak.create(),
-                  )
-                  .scrollIntoView(),
-              );
-              return true;
-            }
-
-            event.preventDefault();
-            onSend();
             return true;
           }
-          return false;
-        },
-        handlePaste: (_view, event) => {
-          const clipboardData = event.clipboardData;
 
-          if (
-            !isDefined(clipboardData) ||
-            clipboardData.types.includes('text/plain')
-          ) {
-            return false;
-          }
-
-          const pastedFiles = Array.from(clipboardData.files);
-
-          if (!isNonEmptyArray(pastedFiles)) {
-            return false;
-          }
-
-          uploadFiles({ files: pastedFiles, threadId });
+          event.preventDefault();
+          onSend();
           return true;
-        },
+        }
+        return false;
       },
-      onUpdate: (currentEditor) => {
-        const serializedDraft = serializeAiChatEditorDraft(currentEditor);
+      handlePaste: (_view, event) => {
+        const clipboardData = event.clipboardData;
 
-        setAiChatComposerDrafts((prev) => ({
-          ...prev,
-          [threadId]: serializedDraft,
-        }));
-      },
-      onFocus: () => {
-        pushFocusItemToFocusStack({
-          focusId: AI_CHAT_INPUT_ID,
-          component: {
-            type: FocusComponentType.TEXT_AREA,
-            instanceId: AI_CHAT_INPUT_ID,
-          },
-          globalHotkeysConfig: {
-            enableGlobalHotkeysConflictingWithKeyboard: false,
-          },
-        });
-      },
-      onBlur: () => {
-        removeFocusItemFromFocusStackById({ focusId: AI_CHAT_INPUT_ID });
+        if (
+          !isDefined(clipboardData) ||
+          clipboardData.types.includes('text/plain')
+        ) {
+          return false;
+        }
+
+        const pastedFiles = Array.from(clipboardData.files);
+
+        if (!isNonEmptyArray(pastedFiles)) {
+          return false;
+        }
+
+        uploadFiles({ files: pastedFiles, threadId });
+        return true;
       },
     },
-    [placeholder],
-  );
+    onUpdate: (currentEditor) => {
+      const serializedDraft = serializeAiChatEditorDraft(currentEditor);
+
+      setAiChatComposerDrafts((prev) => ({
+        ...prev,
+        [threadId]: serializedDraft,
+      }));
+    },
+    onFocus: () => {
+      pushFocusItemToFocusStack({
+        focusId: AI_CHAT_INPUT_ID,
+        component: {
+          type: FocusComponentType.TEXT_AREA,
+          instanceId: AI_CHAT_INPUT_ID,
+        },
+        globalHotkeysConfig: {
+          enableGlobalHotkeysConflictingWithKeyboard: false,
+        },
+      });
+    },
+    onBlur: () => {
+      removeFocusItemFromFocusStackById({ focusId: AI_CHAT_INPUT_ID });
+    },
+  });
 
   if (isDefined(editor)) {
     const storage = editor.extensionStorage;
@@ -222,6 +222,19 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
     editor.commands.focus('end');
     setAiChatComposerShouldFocus(false);
   }, [aiChatComposerShouldFocus, editor, setAiChatComposerShouldFocus]);
+
+  useEffect(() => {
+    if (
+      !isDefined(editor) ||
+      editor.isDestroyed ||
+      placeholderRef.current === placeholder
+    ) {
+      return;
+    }
+
+    placeholderRef.current = placeholder;
+    editor.view.dispatch(editor.state.tr.setSelection(editor.state.selection));
+  }, [editor, placeholder]);
 
   const draft = aiChatComposerDrafts[threadId] ?? '';
 

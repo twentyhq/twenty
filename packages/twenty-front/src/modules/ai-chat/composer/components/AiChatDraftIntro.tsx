@@ -5,11 +5,13 @@ import { Heading, Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatDraftIntroAvatars } from '@/ai-chat/composer/components/AiChatDraftIntroAvatars';
-import { useAiChatDraftIntroStatus } from '@/ai-chat/composer/hooks/useAiChatDraftIntroStatus';
 import { useAiChatDraftParticipants } from '@/ai-chat/composer/hooks/useAiChatDraftParticipants';
 import { formatAiChatParticipantNames } from '@/ai-chat/composer/utils/formatAiChatParticipantNames';
-import { getAiChatParticipantFirstName } from '@/ai-chat/composer/utils/getAiChatParticipantFirstName';
+import { getAiChatDraftIntroStatus } from '@/ai-chat/composer/utils/getAiChatDraftIntroStatus';
+import { getAiChatParticipantShortName } from '@/ai-chat/composer/utils/getAiChatParticipantShortName';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
+import { onlineWorkspaceMemberIdsState } from '@/tab-presence/states/onlineWorkspaceMemberIdsState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const StyledIntro = styled.div`
   align-items: center;
@@ -30,14 +32,23 @@ export const AiChatDraftIntro = () => {
   const { displayName: assistantDisplayName } = useAiChatAssistantProfile();
   const { isAssistantParticipant, workspaceMembers } =
     useAiChatDraftParticipants();
-  const status = useAiChatDraftIntroStatus();
+  const onlineWorkspaceMemberIds = useAtomStateValue(
+    onlineWorkspaceMemberIdsState,
+  );
 
   const title = formatAiChatParticipantNames([
     ...(workspaceMembers.length === 1
       ? workspaceMembers.map(getWorkspaceMemberNameOrEmail)
-      : workspaceMembers.map(getAiChatParticipantFirstName)),
+      : workspaceMembers.map(getAiChatParticipantShortName)),
     ...(isAssistantParticipant ? [assistantDisplayName] : []),
   ]);
+
+  const status = getAiChatDraftIntroStatus({
+    workspaceMembers,
+    onlineWorkspaceMemberIds,
+    isAssistantParticipant,
+    assistantDisplayName,
+  });
 
   return (
     <StyledIntro>

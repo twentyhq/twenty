@@ -10,14 +10,22 @@ import { useAiChatDraftParticipants } from '@/ai-chat/composer/hooks/useAiChatDr
 import { useIsWorkspaceSetupChat } from '@/ai-chat/hooks/useIsWorkspaceSetupChat';
 import { useShouldShowAiChatEmptyState } from '@/ai-chat/hooks/useShouldShowAiChatEmptyState';
 
-const StyledEmptyState = styled(StyledAiChatContentContainer)`
+const StyledEmptyState = styled.div`
+  bottom: 0;
+  height: calc(
+    60cqh - ${themeCssVariables.spacing[4]} - ${themeCssVariables.spacing[20]}
+  );
+  inset-inline: 0;
+  max-height: 100%;
+  overflow: hidden;
+  padding-inline: ${themeCssVariables.spacing[4]};
+  position: absolute;
+`;
+
+const StyledIntroColumn = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[4]};
-  inset-inline: 0;
-  padding-inline: ${themeCssVariables.spacing[4]};
-  position: absolute;
-  top: 40%;
 `;
 
 export const AiChatEmptyState = () => {
@@ -41,10 +49,14 @@ export const AiChatEmptyState = () => {
 
   return (
     <StyledEmptyState>
-      <AiChatDraftIntro />
-      {isAssistantParticipant && !hasWorkspaceMembers && (
-        <AiChatSuggestedPrompts />
-      )}
+      <StyledAiChatContentContainer>
+        <StyledIntroColumn>
+          <AiChatDraftIntro />
+          {isAssistantParticipant && !hasWorkspaceMembers && (
+            <AiChatSuggestedPrompts />
+          )}
+        </StyledIntroColumn>
+      </StyledAiChatContentContainer>
     </StyledEmptyState>
   );
 };

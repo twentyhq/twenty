@@ -1,3 +1,4 @@
+import { type AdvancedTextEditorPlaceholder } from '@/advanced-text-editor/types/AdvancedTextEditorPlaceholder';
 import { DropCursor } from '@/advanced-text-editor/extensions/drop-cursor/DropCursor';
 import { Document } from '@tiptap/extension-document';
 import { HardBreak } from '@tiptap/extension-hard-break';
@@ -10,7 +11,7 @@ import { type AnyExtension } from '@tiptap/core';
 export const buildAdvancedTextEditorCoreExtensions = ({
   placeholder,
 }: {
-  placeholder: string | undefined;
+  placeholder: AdvancedTextEditorPlaceholder | undefined;
 }): AnyExtension[] => [
   Document,
   Paragraph,

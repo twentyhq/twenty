@@ -1,3 +1,4 @@
+import { type AdvancedTextEditorPlaceholder } from '@/advanced-text-editor/types/AdvancedTextEditorPlaceholder';
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
 import { type UploadErrorHandler } from '@/advanced-text-editor/types/UploadErrorHandler';
 import { type UploadedFile } from '@/advanced-text-editor/types/UploadedFile';
@@ -11,7 +12,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 type UseAdvancedTextEditorProps = {
   profile: AdvancedTextEditorProfile;
-  placeholder: string | undefined;
+  placeholder: AdvancedTextEditorPlaceholder | undefined;
   readonly: boolean | undefined;
   defaultValue: string | undefined | null;
   onUpdate: (editor: Editor) => void;

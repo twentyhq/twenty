@@ -1,3 +1,4 @@
+import { type AdvancedTextEditorPlaceholder } from '@/advanced-text-editor/types/AdvancedTextEditorPlaceholder';
 import { buildAdvancedTextEditorCoreExtensions } from '@/advanced-text-editor/constants/AdvancedTextEditorCoreExtensions';
 import { type AdvancedTextEditorExtensionContext } from '@/advanced-text-editor/types/AdvancedTextEditorExtensionContext';
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
@@ -11,7 +12,7 @@ export const buildAdvancedTextEditorExtensions = ({
 }: {
   profile: AdvancedTextEditorProfile;
   context: AdvancedTextEditorExtensionContext;
-  placeholder: string | undefined;
+  placeholder: AdvancedTextEditorPlaceholder | undefined;
   readonly: boolean | undefined;
 }): AnyExtension[] => {
   const coreExtensions = buildAdvancedTextEditorCoreExtensions({ placeholder });

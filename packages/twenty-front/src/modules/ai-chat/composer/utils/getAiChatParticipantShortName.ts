@@ -3,7 +3,7 @@ import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 
-export const getAiChatParticipantFirstName = (
+export const getAiChatParticipantShortName = (
   workspaceMember: PartialWorkspaceMember,
 ) =>
   isNonEmptyString(workspaceMember.name.firstName)
