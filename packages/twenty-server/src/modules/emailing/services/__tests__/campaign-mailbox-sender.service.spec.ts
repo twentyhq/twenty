@@ -52,7 +52,7 @@ describe('CampaignMailboxSenderService', () => {
     } as unknown as TwentyConfigService,
   );
 
-  const recipient = (email: string, name: string) => ({
+  const recipient = ({ email, name }: { email: string; name: string }) => ({
     email,
     replacements: { v_t_0: name, v_h_0: name },
   });
@@ -74,7 +74,7 @@ describe('CampaignMailboxSenderService', () => {
       workspaceId: 'workspace-1',
       connectedAccountId: CONNECTED_ACCOUNT.id,
       template: TEMPLATE,
-      recipients: [recipient('ada@example.com', 'Ada')],
+      recipients: [recipient({ email: 'ada@example.com', name: 'Ada' })],
     });
 
     expect(outcome).toEqual({
@@ -118,7 +118,7 @@ describe('CampaignMailboxSenderService', () => {
       workspaceId: 'workspace-1',
       connectedAccountId: CONNECTED_ACCOUNT.id,
       template: TEMPLATE,
-      recipients: [recipient('Opted-Out@example.com', 'Bob')],
+      recipients: [recipient({ email: 'Opted-Out@example.com', name: 'Bob' })],
     });
 
     expect(outcome).toEqual({ entries: [], suppressedRecipientIndexes: [0] });
@@ -134,8 +134,8 @@ describe('CampaignMailboxSenderService', () => {
         connectedAccountId: CONNECTED_ACCOUNT.id,
         template: TEMPLATE,
         recipients: [
-          recipient('ada@example.com', 'Ada'),
-          recipient('grace@example.com', 'Grace'),
+          recipient({ email: 'ada@example.com', name: 'Ada' }),
+          recipient({ email: 'grace@example.com', name: 'Grace' }),
         ],
       }),
     ).rejects.toThrow('Rate limit exceeded');
@@ -154,9 +154,9 @@ describe('CampaignMailboxSenderService', () => {
       connectedAccountId: CONNECTED_ACCOUNT.id,
       template: TEMPLATE,
       recipients: [
-        recipient('ada@example.com', 'Ada'),
-        recipient('grace@example.com', 'Grace'),
-        recipient('linus@example.com', 'Linus'),
+        recipient({ email: 'ada@example.com', name: 'Ada' }),
+        recipient({ email: 'grace@example.com', name: 'Grace' }),
+        recipient({ email: 'linus@example.com', name: 'Linus' }),
       ],
     });
 
@@ -188,7 +188,7 @@ describe('CampaignMailboxSenderService', () => {
       workspaceId: 'workspace-1',
       connectedAccountId: CONNECTED_ACCOUNT.id,
       template: TEMPLATE,
-      recipients: [recipient('ada@example.com', 'Ada')],
+      recipients: [recipient({ email: 'ada@example.com', name: 'Ada' })],
     });
 
     expect(outcome.entries).toEqual([
@@ -209,7 +209,7 @@ describe('CampaignMailboxSenderService', () => {
         workspaceId: 'workspace-1',
         connectedAccountId: CONNECTED_ACCOUNT.id,
         template: TEMPLATE,
-        recipients: [recipient('ada@example.com', 'Ada')],
+        recipients: [recipient({ email: 'ada@example.com', name: 'Ada' })],
       }),
     ).rejects.toThrow('is no longer an inbox that can send');
     expect(sendImapSmtpMessage).not.toHaveBeenCalled();
@@ -223,7 +223,7 @@ describe('CampaignMailboxSenderService', () => {
         workspaceId: 'workspace-1',
         connectedAccountId: CONNECTED_ACCOUNT.id,
         template: TEMPLATE,
-        recipients: [recipient('ada@example.com', 'Ada')],
+        recipients: [recipient({ email: 'ada@example.com', name: 'Ada' })],
       }),
     ).rejects.toEqual(
       new EmailingDomainDriverException(

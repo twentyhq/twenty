@@ -73,10 +73,38 @@ export class ImapSmtpMessageOutboundService implements MessageOutboundDriver {
     });
 
     if (isDefined(connectionParameters?.IMAP)) {
-      const imapClient = await this.imapClientProvider.getClient(
-        connectedAccount.id,
+      // SMTP already accepted it: a failed Sent-folder copy must not report the
+      // send as failed, or a retry would deliver it twice.
+      await this.appendToSentFolder({
+        connectedAccount,
+        handle,
+        messageBuffer,
+      }).catch((error) =>
+        this.logger.warn(
+          `Sent message could not be copied to the Sent folder of connected account ${connectedAccount.id}: ${error.message}`,
+        ),
       );
+    }
 
+    return {
+      headerMessageId: extractMessageIdFromBuffer(messageBuffer),
+    };
+  }
+
+  private async appendToSentFolder({
+    connectedAccount,
+    handle,
+    messageBuffer,
+  }: {
+    connectedAccount: ConnectedAccountEntity;
+    handle: string;
+    messageBuffer: Buffer;
+  }): Promise<void> {
+    const imapClient = await this.imapClientProvider.getClient(
+      connectedAccount.id,
+    );
+
+    try {
       const messageChannel = await this.messageChannelRepository.findOne({
         where: {
           connectedAccountId: connectedAccount.id,
@@ -106,13 +134,9 @@ export class ImapSmtpMessageOutboundService implements MessageOutboundDriver {
       if (isDefined(sentFolderPath)) {
         await imapClient.append(sentFolderPath, messageBuffer);
       }
-
+    } finally {
       await this.imapClientProvider.closeClient(imapClient);
     }
-
-    return {
-      headerMessageId: extractMessageIdFromBuffer(messageBuffer),
-    };
   }
 
   async createDraft(
