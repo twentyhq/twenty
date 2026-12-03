@@ -6,8 +6,6 @@ import { type AppLocale } from 'twenty-shared/translations';
 import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useFrontComponentExecutionContext } from '@/front-components/hooks/useFrontComponentExecutionContext';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -240,24 +238,11 @@ const APPLICATION_ID = 'application-test-id';
 const STORAGE_NAMESPACE = `frontComponentStorage:${APPLICATION_ID}:user-123:`;
 const COMMAND_MENU_ITEM_ID = 'cmd-item-1';
 
-const parentViewAtom =
-  contextStoreRecordShowParentViewComponentState.atomFamily({
-    instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
-  });
-
 const setOpenRecordInPreference = (openRecordIn: OpenRecordIn) =>
   getDefaultStore().set(currentWorkspaceMemberState.atom, {
     ...mockedWorkspaceMemberData,
     openRecordIn,
   });
-
-const createParentView = (parentViewObjectNameSingular: string) => ({
-  parentViewComponentId: 'parent-view-component-id',
-  parentViewObjectNameSingular,
-  parentViewFilterGroups: [],
-  parentViewFilters: [],
-  parentViewSorts: [],
-});
 
 describe('useFrontComponentExecutionContext', () => {
   beforeAll(() => {
@@ -274,7 +259,6 @@ describe('useFrontComponentExecutionContext', () => {
     mockLocationSearch = '';
     mockLocationPathname = '/';
     mockLocationHash = '';
-    getDefaultStore().set(parentViewAtom, undefined);
     getDefaultStore().set(currentWorkspaceMemberState.atom, null);
   });
 
@@ -523,67 +507,6 @@ describe('useFrontComponentExecutionContext', () => {
         { tab: 'general' },
         { replace: true },
       );
-    });
-
-    it('should clear stale parent-view state when navigating to a record of a different object', async () => {
-      const store = getDefaultStore();
-      store.set(parentViewAtom, createParentView('company'));
-
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.navigate(
-          AppPath.RecordShowPage,
-          { objectNameSingular: 'person', objectRecordId: 'record-1' },
-        );
-      });
-
-      expect(store.get(parentViewAtom)).toBeUndefined();
-      expect(mockNavigateApp).toHaveBeenCalledWith(
-        AppPath.RecordShowPage,
-        { objectNameSingular: 'person', objectRecordId: 'record-1' },
-        undefined,
-        undefined,
-      );
-    });
-
-    it('should keep parent-view state when navigating to a record of the same object', async () => {
-      const store = getDefaultStore();
-      const parentView = createParentView('company');
-      store.set(parentViewAtom, parentView);
-
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.navigate(
-          AppPath.RecordShowPage,
-          { objectNameSingular: 'company', objectRecordId: 'record-2' },
-        );
-      });
-
-      expect(store.get(parentViewAtom)).toEqual(parentView);
-    });
-
-    it('should keep parent-view state when navigating to a non-record page', async () => {
-      const store = getDefaultStore();
-      const parentView = createParentView('company');
-      store.set(parentViewAtom, parentView);
-
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.navigate(
-          AppPath.SettingsCatchAll,
-        );
-      });
-
-      expect(store.get(parentViewAtom)).toEqual(parentView);
     });
   });
 
