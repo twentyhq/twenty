@@ -1,11 +1,9 @@
-import { FieldMetadataType } from 'twenty-shared/types';
-import { FieldDisplayMode } from '~/generated-metadata/graphql';
+import { FieldDisplayMode, FieldMetadataType, RelationType } from '@/types';
 
 import {
   getFieldWidgetAvailableDisplayModes,
   getFieldWidgetDefaultDisplayMode,
-  isDisplayModeValidForFieldType,
-} from '@/page-layout/widgets/field/utils/getFieldWidgetDisplayModeConfig';
+} from '@/utils/views/getFieldWidgetDisplayModeConfig';
 
 describe('getFieldWidgetDisplayModeConfig', () => {
   it('allows text fields to use field or editor display modes', () => {
@@ -22,13 +20,26 @@ describe('getFieldWidgetDisplayModeConfig', () => {
 
   it('falls back to field mode for field types that do not support editor mode', () => {
     expect(
-      isDisplayModeValidForFieldType(
-        FieldMetadataType.NUMBER,
+      getFieldWidgetAvailableDisplayModes(FieldMetadataType.NUMBER).includes(
         FieldDisplayMode.EDITOR,
       ),
     ).toBe(false);
     expect(getFieldWidgetDefaultDisplayMode(FieldMetadataType.NUMBER)).toBe(
       FieldDisplayMode.FIELD,
     );
+  });
+  it('only offers tables for one-to-many relations', () => {
+    expect(
+      getFieldWidgetAvailableDisplayModes(
+        FieldMetadataType.RELATION,
+        RelationType.ONE_TO_MANY,
+      ),
+    ).toContain(FieldDisplayMode.TABLE);
+    expect(
+      getFieldWidgetAvailableDisplayModes(
+        FieldMetadataType.RELATION,
+        RelationType.MANY_TO_ONE,
+      ),
+    ).not.toContain(FieldDisplayMode.TABLE);
   });
 });
