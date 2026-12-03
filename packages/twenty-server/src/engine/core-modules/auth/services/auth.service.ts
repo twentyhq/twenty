@@ -726,6 +726,7 @@ export class AuthService {
     return [
       requestBaseUrl,
       this.twentyConfigService.get('SERVER_URL'),
+      this.domainServerConfigService.getFrontUrl().toString(),
       this.domainServerConfigService.getBaseUrl().toString(),
       subdomainUrl,
       customUrl,

@@ -17,6 +17,7 @@ import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core
 const TEST_WORKSPACE_ID = SEED_APPLE_WORKSPACE_ID;
 const TEST_USER_ID = USER_DATA_SEED_IDS.JANE;
 const APPLE_WORKSPACE_ORIGIN = 'http://apple.localhost:3001';
+const BARE_FRONTEND_ORIGIN = 'http://localhost:3001';
 
 type TestRegistration = {
   id: string;
@@ -409,50 +410,55 @@ describe('OAuth (integration)', () => {
       createdEntityIds.tokens.push(issuedToken.id);
     });
 
-    it('should return the issuer the client entered on after the consent page moved to another host', async () => {
-      const metadata = await request(baseUrl)
-        .get('/.well-known/oauth-authorization-server')
-        .set('Host', new URL(APPLE_WORKSPACE_ORIGIN).host)
-        .expect(200);
+    it.each([APPLE_WORKSPACE_ORIGIN, BARE_FRONTEND_ORIGIN])(
+      'should return the issuer the client entered on (%s) after the consent page moved to another host',
+      async (entryOrigin) => {
+        const metadata = await request(baseUrl)
+          .get('/.well-known/oauth-authorization-server')
+          .set('Host', new URL(entryOrigin).host)
+          .expect(200);
 
-      const entry = await request(baseUrl)
-        .get(new URL(metadata.body.authorization_endpoint).pathname)
-        .set('Host', new URL(APPLE_WORKSPACE_ORIGIN).host)
-        .query({ client_id: testRegistration.oAuthClientId })
-        .expect(302);
+        const entry = await request(baseUrl)
+          .get(new URL(metadata.body.authorization_endpoint).pathname)
+          .set('Host', new URL(entryOrigin).host)
+          .query({ client_id: testRegistration.oAuthClientId })
+          .expect(302);
 
-      const consentPageIssuer = new URL(
-        entry.headers.location,
-      ).searchParams.get('iss');
+        const consentPageIssuer = new URL(
+          entry.headers.location,
+        ).searchParams.get('iss');
 
-      assertIsDefinedOrThrow(consentPageIssuer);
+        assertIsDefinedOrThrow(consentPageIssuer);
 
-      // makeMetadataApiRequest reaches another host than the one the client entered on, like a custom-domain redirect
-      const response = await makeMetadataApiRequest({
-        query: authorizeAppMutation,
-        variables: {
-          clientId: testRegistration.oAuthClientId,
-          redirectUrl: testRegistration.oAuthRedirectUris[0],
-          issuer: consentPageIssuer,
-        },
-      });
+        // makeMetadataApiRequest reaches another host than the one the client entered on, like a custom-domain redirect
+        const response = await makeMetadataApiRequest({
+          query: authorizeAppMutation,
+          variables: {
+            clientId: testRegistration.oAuthClientId,
+            redirectUrl: testRegistration.oAuthRedirectUris[0],
+            issuer: consentPageIssuer,
+          },
+        });
 
-      expect(response.body.errors).toBeUndefined();
+        expect(response.body.errors).toBeUndefined();
 
-      const callbackUrl = new URL(response.body.data.authorizeApp.redirectUrl);
-      const code = callbackUrl.searchParams.get('code');
+        const callbackUrl = new URL(
+          response.body.data.authorizeApp.redirectUrl,
+        );
+        const code = callbackUrl.searchParams.get('code');
 
-      assertIsDefinedOrThrow(code);
+        assertIsDefinedOrThrow(code);
 
-      const [issuedToken] = await ds.query(
-        `SELECT id FROM core."appToken" WHERE value = $1`,
-        [crypto.createHash('sha256').update(code).digest('hex')],
-      );
+        const [issuedToken] = await ds.query(
+          `SELECT id FROM core."appToken" WHERE value = $1`,
+          [crypto.createHash('sha256').update(code).digest('hex')],
+        );
 
-      createdEntityIds.tokens.push(issuedToken.id);
+        createdEntityIds.tokens.push(issuedToken.id);
 
-      expect(callbackUrl.searchParams.get('iss')).toBe(metadata.body.issuer);
-    });
+        expect(callbackUrl.searchParams.get('iss')).toBe(metadata.body.issuer);
+      },
+    );
 
     it('should refuse to name an issuer this server does not publish', async () => {
       const response = await makeMetadataApiRequest({
