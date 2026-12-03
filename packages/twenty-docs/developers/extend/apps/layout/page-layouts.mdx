@@ -69,6 +69,27 @@ export default definePageLayout({
 - `position` on tabs controls their order. Use higher values (e.g., 50) to place custom tabs after built-in ones.
 - `twenty app pull` writes page layouts back with their tabs and widgets inline. A widget the export cannot carry yet, such as one referencing a front component whose source cannot be pulled, or one of the deprecated `VIEW` type, is reported by pull instead of written; see [what pull does not write](/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
+### Tab and widget visibility
+
+Set `conditionalAvailability` on a tab or widget to show it when a rule matches. The same property works in standalone definitions and in the `tabs` and `widgets` arrays. For example, on an Opportunity record page, set `conditionalAvailability: proposalStage` on a proposal tab or widget to show it only at the Proposal stage.
+
+```ts
+import { type ConditionalEvaluationNode, STANDARD_OBJECT } from 'twenty-sdk/define';
+
+const proposalStage: ConditionalEvaluationNode = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: {
+    type: 'FIELD',
+    record: 'currentRecord',
+    fieldUniversalIdentifier: STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
+  },
+  right: { type: 'LITERAL', value: 'PROPOSAL' },
+};
+```
+
+`FIELD` nodes use the field's universal identifier, so the rule survives a field rename. Tab visibility requires the workspace feature flag `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. For widgets that also declare legacy JSON Logic in `conditionalDisplay`, the flag selects which rule applies. When enabled, the widget uses `conditionalAvailability`. When disabled, it uses `conditionalDisplay`.
+
 ### Field widgets
 
 A `FIELD` widget renders one field of the current record. For relation fields, it can also embed a view of records related to the current record.

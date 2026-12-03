@@ -1,12 +1,16 @@
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
 import { type PageLayoutTabConfig } from '@/sdk/define/page-layouts/page-layout-tab-config';
+import { validatePageLayoutConditionalAvailability } from '@/sdk/define/page-layouts/validate-page-layout-conditional-availability';
 import { validatePageLayoutWidget } from '@/sdk/define/page-layouts/validate-page-layout-widget';
 
 export const definePageLayoutTab: DefineEntity<PageLayoutTabConfig> = (
   config,
 ) => {
-  const errors: string[] = [];
+  const errors = validatePageLayoutConditionalAvailability(
+    'pageLayoutTab',
+    config,
+  );
 
   if (!config.universalIdentifier) {
     errors.push('PageLayoutTab must have a universalIdentifier');

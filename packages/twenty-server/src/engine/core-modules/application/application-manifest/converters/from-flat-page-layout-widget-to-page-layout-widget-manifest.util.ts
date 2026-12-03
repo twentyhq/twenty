@@ -46,6 +46,9 @@ export const fromFlatPageLayoutWidgetToPageLayoutWidgetManifest = ({
   ...(isDefined(flatPageLayoutWidget.conditionalDisplay)
     ? { conditionalDisplay: flatPageLayoutWidget.conditionalDisplay }
     : {}),
+  ...(isDefined(flatPageLayoutWidget.conditionalAvailability)
+    ? { conditionalAvailability: flatPageLayoutWidget.conditionalAvailability }
+    : {}),
   ...getPositionProperties({
     position: flatPageLayoutWidget.position,
     isPositionImpliedByOrder,

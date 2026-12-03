@@ -6,6 +6,7 @@ import { findPageLayoutTabs } from 'test/integration/metadata/suites/page-layout
 import { findPageLayoutWidgets } from 'test/integration/metadata/suites/page-layout-widget/utils/find-page-layout-widgets.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type Manifest } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 import { PageLayoutTabLayoutMode, WidgetType } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -28,6 +29,7 @@ const PAGE_LAYOUT_TAB_GQL_FIELDS = `
   title
   position
   layoutMode
+  conditionalAvailability
   pageLayoutId
   applicationId
 `;
@@ -133,7 +135,10 @@ describe('Manifest update - page layout tabs (standalone)', () => {
     });
   }, 60000);
 
-  it('should rename and reposition a standalone tab on second sync', async () => {
+  it('should update a standalone tab and clear its visibility rule on second sync', async () => {
+    const conditionalAvailability =
+      buildDeviceConditionalEvaluationNode('MOBILE');
+
     await syncApplication({
       manifest: buildManifest({
         pageLayoutTabs: [
@@ -144,6 +149,7 @@ describe('Manifest update - page layout tabs (standalone)', () => {
             title: 'Insights',
             position: 1000,
             layoutMode: PageLayoutTabLayoutMode.CANVAS,
+            conditionalAvailability,
           },
         ],
       }),
@@ -156,6 +162,7 @@ describe('Manifest update - page layout tabs (standalone)', () => {
     expect(tabsAfterFirstSync[0]).toMatchObject({
       title: 'Insights',
       position: 1000,
+      conditionalAvailability,
     });
 
     await syncApplication({
@@ -180,6 +187,7 @@ describe('Manifest update - page layout tabs (standalone)', () => {
     expect(tabsAfterSecondSync[0]).toMatchObject({
       title: 'Renamed Insights',
       position: 1500,
+      conditionalAvailability: null,
     });
   }, 60000);
 

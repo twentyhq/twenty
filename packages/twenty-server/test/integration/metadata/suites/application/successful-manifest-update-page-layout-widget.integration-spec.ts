@@ -8,6 +8,7 @@ import {
   type Manifest,
   type StandalonePageLayoutWidgetManifest,
 } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 import { PageLayoutTabLayoutMode, WidgetType } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -27,6 +28,7 @@ const PAGE_LAYOUT_WIDGET_GQL_FIELDS = `
   pageLayoutTabId
   title
   type
+  conditionalAvailability
   position {
     ${WIDGET_POSITION_GQL_FIELDS}
   }
@@ -134,7 +136,10 @@ describe('Manifest update - page layout widgets (standalone)', () => {
     });
   }, 60000);
 
-  it('should rename and reposition a standalone widget on second sync', async () => {
+  it('should update a standalone widget and its visibility rule on second sync', async () => {
+    const conditionalAvailability =
+      buildDeviceConditionalEvaluationNode('DESKTOP');
+
     await syncApplication({
       manifest: buildManifest({
         pageLayoutWidgets: [
@@ -147,11 +152,15 @@ describe('Manifest update - page layout widgets (standalone)', () => {
     const widgetsAfterFirstSync = await findStandardPersonHomeTabWidgets();
 
     expect(widgetsAfterFirstSync).toHaveLength(1);
+    expect(widgetsAfterFirstSync[0].conditionalAvailability).toBeNull();
 
     await syncApplication({
       manifest: buildManifest({
         pageLayoutWidgets: [
-          buildTimelineWidget({ title: 'Recent activity', index: 1500 }),
+          {
+            ...buildTimelineWidget({ title: 'Recent activity', index: 1500 }),
+            conditionalAvailability,
+          },
         ],
       }),
       expectToFail: false,
@@ -163,6 +172,7 @@ describe('Manifest update - page layout widgets (standalone)', () => {
     expect(widgetsAfterSecondSync[0]).toMatchObject({
       id: widgetsAfterFirstSync[0].id,
       title: 'Recent activity',
+      conditionalAvailability,
       position: {
         layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
         index: 1500,
