@@ -18350,6 +18350,11 @@ msgstr "Թույլ տվեք վահանակներին ունենալ զտիչնե
 msgid "Let each member decide for themselves"
 msgstr "Թող յուրաքանչյուր անդամ որոշի ինքնուրույն"
 
+#. js-lingui-id: 4xSVLl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let fields compute their value from an expression over the record and its related records."
+msgstr ""
+
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -18364,11 +18369,6 @@ msgstr "Թույլատրել անդամներին միացնել իրենց սե
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let people restrict and share individual records."
 msgstr "Թույլատրել մարդկանց սահմանափակել և համօգտագործել առանձին գրառումներ։"
-
-#. js-lingui-id: oKfDGp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let text, number, boolean and date fields compute their value from an expression over the record and its related records."
-msgstr "Թույլ տվեք տեքստային, թվային, բուլյան և ամսաթվի դաշտերին հաշվարկել իրենց արժեքը գրառման և դրա կապված գրառումների վրա հիմնված արտահայտությունից։"
 
 #. js-lingui-id: HRo4g8
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
