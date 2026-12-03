@@ -1,5 +1,6 @@
 import { buildUniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout.test-util';
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
+import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
 import { groupCreateActionsIntoCreateManyActions } from 'src/engine/workspace-manager/workspace-migration/utils/group-create-actions-into-create-many-actions.util';
 import {
   type UniversalCreatePageLayoutAction,
@@ -27,8 +28,9 @@ const buildDeletePageLayoutAction = ({
   universalIdentifier,
   flatEntity: {
     ...buildUniversalFlatPageLayout({ universalIdentifier }),
-    tabUniversalIdentifiers: [],
-    navigationMenuItemUniversalIdentifiers: [],
+    ...getUniversalFlatEntityEmptyForeignKeyAggregators({
+      metadataName: 'pageLayout',
+    }),
   },
 });
 
