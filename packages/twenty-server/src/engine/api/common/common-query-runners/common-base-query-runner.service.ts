@@ -25,6 +25,10 @@ import { buildApplicationApiRateLimitedLogEntry } from 'src/engine/api/common/co
 import { buildApplicationApiRateLimitedLogLine } from 'src/engine/api/common/common-query-runners/utils/build-application-api-rate-limited-log-line.util';
 import { buildMutationQueryBuilder } from 'src/engine/api/common/common-query-runners/utils/build-mutation-query-builder.util';
 import { computeMaxFieldCountPerRecord } from 'src/engine/api/common/common-query-runners/utils/compute-max-field-count-per-record.util';
+import {
+  createRecordQueryTimer,
+  type RecordQueryTimer,
+} from 'src/engine/api/common/common-query-runners/utils/create-record-query-timer.util';
 import { isRecordFilterEmpty } from 'src/engine/api/common/common-query-runners/utils/is-record-filter-empty.util';
 import { CommonResultGettersService } from 'src/engine/api/common/common-result-getters/common-result-getters.service';
 import { CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
@@ -130,15 +134,49 @@ export abstract class CommonBaseQueryRunnerService<
     args: CommonInput<Args>,
     queryRunnerContext: CommonBaseQueryRunnerContext,
   ): Promise<CommonQueryExecutionResult<Output, Args>> {
+    const isRootOperation =
+      (queryRunnerContext.nestedOperationDepth ?? 0) === 0;
+    const measureQueryPhase = createRecordQueryTimer({
+      metricsService: this.metricsService,
+      operation: this.operationName,
+      apiType: isRootOperation ? getApiType() : undefined,
+    });
+
+    const { commonQueryParser, processedArgs } = await measureQueryPhase(
+      'prepare',
+      () => this.prepareQuery(args, queryRunnerContext, isRootOperation),
+    );
+
+    const { result, relationAggregatedValues } =
+      await this.workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          this.executeQueryAndEnrichResults(
+            processedArgs,
+            queryRunnerContext,
+            commonQueryParser,
+            measureQueryPhase,
+          ),
+        queryRunnerContext.authContext,
+        {
+          measureContextLoad: (load) =>
+            measureQueryPhase('workspace_context', load),
+        },
+      );
+
+    return { results: result, relationAggregatedValues, args: processedArgs };
+  }
+
+  private async prepareQuery(
+    args: CommonInput<Args>,
+    queryRunnerContext: CommonBaseQueryRunnerContext,
+    isRootOperation: boolean,
+  ) {
     const {
       authContext,
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     } = queryRunnerContext;
-
-    const isRootOperation =
-      (queryRunnerContext.nestedOperationDepth ?? 0) === 0;
 
     if (isRootOperation) {
       await this.consumeApiSpeedLimit(authContext);
@@ -177,22 +215,7 @@ export abstract class CommonBaseQueryRunnerService<
       );
     }
 
-    const { result, relationAggregatedValues } =
-      await this.workspaceOrmManager.executeInWorkspaceContext(
-        async () =>
-          this.executeQueryAndEnrichResults(
-            processedArgs,
-            queryRunnerContext,
-            commonQueryParser,
-          ),
-        authContext,
-      );
-
-    return {
-      results: result,
-      relationAggregatedValues,
-      args: processedArgs,
-    };
+    return { commonQueryParser, processedArgs };
   }
 
   protected abstract run(
@@ -272,28 +295,37 @@ export abstract class CommonBaseQueryRunnerService<
     processedArgs: CommonExtendedInput<Args>,
     queryRunnerContext: CommonBaseQueryRunnerContext,
     commonQueryParser: CommonQueryParser,
+    measureQueryPhase: RecordQueryTimer,
   ): Promise<CommonQueryRunResult<Output>> {
     const extendedQueryRunnerContext =
       await this.prepareExtendedQueryRunnerContextWithGlobalDatasource(
         queryRunnerContext,
       );
 
-    const { result, relationAggregatedValues } = await this.run(processedArgs, {
-      ...extendedQueryRunnerContext,
-      commonQueryParser,
-    });
+    const { result, relationAggregatedValues } = await measureQueryPhase(
+      'execute',
+      () =>
+        this.run(processedArgs, {
+          ...extendedQueryRunnerContext,
+          commonQueryParser,
+          measureQueryPhase,
+        }),
+    );
 
-    const enrichedResult = await this.enrichResultsWithGettersAndHooks({
-      results: result,
-      selection: processedArgs.selectedFieldsResult,
-      operationName: this.operationName,
-      authContext: extendedQueryRunnerContext.authContext,
-      flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
-      flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
-      flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
-      transactionScope: queryRunnerContext.transactionScope,
-      recordReadRestrictions: extendedQueryRunnerContext.recordReadRestrictions,
-    });
+    const enrichedResult = await measureQueryPhase('enrich', () =>
+      this.enrichResultsWithGettersAndHooks({
+        results: result,
+        selection: processedArgs.selectedFieldsResult,
+        operationName: this.operationName,
+        authContext: extendedQueryRunnerContext.authContext,
+        flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
+        flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
+        flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
+        transactionScope: queryRunnerContext.transactionScope,
+        recordReadRestrictions:
+          extendedQueryRunnerContext.recordReadRestrictions,
+      }),
+    );
 
     return { result: enrichedResult, relationAggregatedValues };
   }
@@ -357,7 +389,12 @@ export abstract class CommonBaseQueryRunnerService<
 
   private async prepareExtendedQueryRunnerContextWithGlobalDatasource(
     queryRunnerContext: CommonBaseQueryRunnerContext,
-  ): Promise<Omit<CommonExtendedQueryRunnerContext, 'commonQueryParser'>> {
+  ): Promise<
+    Omit<
+      CommonExtendedQueryRunnerContext,
+      'commonQueryParser' | 'measureQueryPhase'
+    >
+  > {
     const context = getWorkspaceContext();
 
     const repository = isDefined(queryRunnerContext.transactionScope)

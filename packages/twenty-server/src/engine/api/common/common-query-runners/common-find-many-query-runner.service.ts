@@ -16,6 +16,7 @@ import {
 } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
 import { CommonBaseQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-base-query-runner.service';
+import { isOrderByDirection } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/is-order-by-direction.util';
 import { DEFAULT_ID_ORDER_BY_TIEBREAKER } from 'src/engine/api/common/constants/default-id-order-by-tiebreaker.constant';
 import {
   CommonQueryRunnerException,
@@ -23,7 +24,12 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import { computeMaxFieldCountPerRecord } from 'src/engine/api/common/common-query-runners/utils/compute-max-field-count-per-record.util';
+import {
+  type RecordQueryFormulaKind,
+  type RecordQueryFormulaMode,
+} from 'src/engine/api/common/common-query-runners/utils/create-record-query-timer.util';
 import { getFindManyPageSize } from 'src/engine/api/common/common-query-runners/utils/get-find-many-page-size.util';
+import { includeFieldInRecordQueryFormulaMode } from 'src/engine/api/common/common-query-runners/utils/include-field-in-record-query-formula-mode.util';
 import { CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
 import { type CommonQueryRunResult } from 'src/engine/api/common/types/common-query-result.type';
 import { CommonExtendedQueryRunnerContext } from 'src/engine/api/common/types/common-extended-query-runner-context.type';
@@ -69,6 +75,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       commonQueryParser,
+      measureQueryPhase,
     } = queryRunnerContext;
 
     const readRepository = this.getReadRepository(queryRunnerContext);
@@ -79,11 +86,18 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     const aggregateQueryBuilder = queryBuilder.clone();
 
     const appliedFilters: Partial<ObjectRecordFilter> = args.filter ?? {};
+    let filterFormulaMode: RecordQueryFormulaMode = 'none';
 
     commonQueryParser.applyFilterToBuilder({
       queryBuilder: aggregateQueryBuilder,
       objectNameSingular: flatObjectMetadata.nameSingular,
       recordFilter: appliedFilters,
+      onFilterField: (fieldMetadata) => {
+        filterFormulaMode = includeFieldInRecordQueryFormulaMode(
+          filterFormulaMode,
+          fieldMetadata.formula,
+        );
+      },
     });
 
     commonQueryParser.applyDeletedAtToBuilder({
@@ -103,6 +117,20 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       strictValidation: true,
     });
     const orderByWithIdCondition = buildOrderByFromLeaves(orderByLeaves);
+    // A sole id leaf can come from the pagination tie-breaker without a client sort.
+    const hasExplicitSort =
+      orderByLeaves.length > 1 ||
+      args.orderBy?.some((entry) => isOrderByDirection(entry.id));
+    const sortFormulaMode = hasExplicitSort
+      ? orderByLeaves.reduce<RecordQueryFormulaMode>((mode, leaf) => {
+          const field =
+            leaf.kind === 'relation'
+              ? leaf.targetFieldMetadata
+              : leaf.fieldMetadata;
+          return includeFieldInRecordQueryFormulaMode(mode, field?.formula);
+        }, 'none')
+      : 'none';
+    const formulaKind: RecordQueryFormulaKind = `sort_${sortFormulaMode}_filter_${filterFormulaMode}`;
 
     const isForwardPagination = !isDefined(args.before);
 
@@ -198,7 +226,11 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     // Raw rows carry the ordered join columns, so cursors get relation values whatever the client selected
     const { entities: fetchedObjectRecords, raw: fetchedRawRows } =
-      (await queryBuilder.getRawAndEntities()) as {
+      (await measureQueryPhase(
+        'page',
+        () => queryBuilder.getRawAndEntities(),
+        formulaKind,
+      )) as {
         entities: ObjectRecord[];
         raw: Record<string, unknown>[];
       };
@@ -225,15 +257,37 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       flatFieldMetadataMaps,
       orderByValuesByRecordId,
     });
-    const aggregatedValues = isEmptyObject(args.selectedFieldsResult.aggregates)
-      ? undefined
-      : await aggregateQueryBuilder.getRawOne<CommonAggregatedValues>();
+    const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
+    let aggregatedValues: CommonAggregatedValues | undefined;
 
-    const relationAggregatedValues = await this.processNestedRelations({
-      records: objectRecords,
-      selection: args.selectedFieldsResult,
-      queryRunnerContext,
-    });
+    if (aggregateNames.length > 0) {
+      const aggregatePhase = !aggregateNames.includes('totalCount')
+        ? 'aggregates'
+        : aggregateNames.length === 1
+          ? 'total_count'
+          : 'total_count_with_aggregates';
+
+      aggregatedValues = await measureQueryPhase(
+        aggregatePhase,
+        () => aggregateQueryBuilder.getRawOne<CommonAggregatedValues>(),
+        formulaKind,
+      );
+    }
+
+    const relationAggregatedValues = isEmptyObject(
+      args.selectedFieldsResult.relations,
+    )
+      ? {}
+      : await measureQueryPhase(
+          'relations',
+          () =>
+            this.processNestedRelations({
+              records: objectRecords,
+              selection: args.selectedFieldsResult,
+              queryRunnerContext,
+            }),
+          formulaKind,
+        );
 
     return {
       result: {

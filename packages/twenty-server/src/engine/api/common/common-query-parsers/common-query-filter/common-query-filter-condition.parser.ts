@@ -9,6 +9,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 
 import {
   CommonQueryFilterFieldParser,
+  type FilterFieldObserver,
   type ParentFilterScope,
 } from './common-query-filter-field.parser';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
@@ -42,10 +43,12 @@ export class CommonQueryFilterConditionParser {
     queryBuilder,
     objectNameSingular,
     filter,
+    onFilterField,
   }: {
     queryBuilder: WorkspaceSelectQueryBuilder;
     objectNameSingular: string;
     filter: Partial<ObjectRecordFilter>;
+    onFilterField?: FilterFieldObserver;
   }): WorkspaceSelectQueryBuilder {
     if (!filter || Object.keys(filter).length === 0) {
       return queryBuilder;
@@ -58,6 +61,7 @@ export class CommonQueryFilterConditionParser {
           outerQueryBuilder: queryBuilder,
           objectNameSingular,
           filter,
+          onFilterField,
         });
       }),
     );
@@ -91,11 +95,13 @@ export class CommonQueryFilterConditionParser {
     outerQueryBuilder,
     objectNameSingular,
     filter,
+    onFilterField,
   }: {
     innerQueryBuilder: WhereExpressionBuilder;
     outerQueryBuilder: WorkspaceSelectQueryBuilder;
     objectNameSingular: string;
     filter: Partial<ObjectRecordFilter>;
+    onFilterField?: FilterFieldObserver;
   }): void {
     applyFilterEntriesToWhereExpression({
       whereExpression: innerQueryBuilder,
@@ -103,6 +109,7 @@ export class CommonQueryFilterConditionParser {
       objectNameSingular,
       filter,
       fieldParser: this.queryFilterFieldParser,
+      onFilterField,
     });
   }
 }

@@ -37,6 +37,8 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { CommonQueryFilterConditionParser } from './common-query-filter-condition.parser';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 
+export type FilterFieldObserver = (fieldMetadata: OrmFlatFieldMetadata) => void;
+
 export type ParentFilterScope = {
   flatObjectMetadata: FlatObjectMetadata;
   alias: string;
@@ -95,6 +97,7 @@ export class CommonQueryFilterFieldParser {
     filterValue,
     isFirst = false,
     useDirectTableReference = false,
+    onFilterField,
   }: {
     queryBuilder: WhereExpressionBuilder;
     outerQueryBuilder: WorkspaceSelectQueryBuilder;
@@ -103,6 +106,7 @@ export class CommonQueryFilterFieldParser {
     filterValue: Partial<ObjectRecordFilter>;
     isFirst?: boolean;
     useDirectTableReference?: boolean;
+    onFilterField?: FilterFieldObserver;
   }): void {
     const { fieldMetadata, isReferencedByFieldName } =
       resolveFilterKeyFieldMetadata({
@@ -135,10 +139,13 @@ export class CommonQueryFilterFieldParser {
         fieldMetadata,
         filterValue,
         isFirst,
+        onFilterField,
         isToManyRelation:
           fieldMetadata.settings.relationType === RelationType.ONE_TO_MANY,
       });
     }
+
+    onFilterField?.(fieldMetadata);
 
     if (isCompositeFieldMetadataType(fieldMetadata.type)) {
       return this.parseCompositeFieldForFilter({
@@ -159,6 +166,7 @@ export class CommonQueryFilterFieldParser {
         key,
         operator,
         fieldReferenceValue: value,
+        onFilterField,
         useDirectTableReference,
       });
 
@@ -197,6 +205,7 @@ export class CommonQueryFilterFieldParser {
     filterValue,
     isFirst,
     isToManyRelation,
+    onFilterField,
   }: {
     queryBuilder: WhereExpressionBuilder;
     outerQueryBuilder: WorkspaceSelectQueryBuilder;
@@ -205,6 +214,7 @@ export class CommonQueryFilterFieldParser {
     filterValue: Partial<ObjectRecordFilter>;
     isFirst: boolean;
     isToManyRelation: boolean;
+    onFilterField?: FilterFieldObserver;
   }): void {
     if (this.depth >= MAX_RELATION_FILTER_DEPTH) {
       throw new CommonQueryRunnerException(
@@ -281,6 +291,7 @@ export class CommonQueryFilterFieldParser {
                 outerQueryBuilder: nestedQueryBuilder,
                 objectNameSingular: nestedQueryBuilder.alias,
                 filter: filterValue,
+                onFilterField,
               });
             }),
           );
@@ -310,6 +321,7 @@ export class CommonQueryFilterFieldParser {
         outerQueryBuilder,
         objectNameSingular: joinAlias,
         filter: filterValue,
+        onFilterField,
       });
     });
 
@@ -328,12 +340,14 @@ export class CommonQueryFilterFieldParser {
     operator,
     fieldReferenceValue,
     useDirectTableReference,
+    onFilterField,
   }: {
     outerQueryBuilder: WorkspaceSelectQueryBuilder;
     objectNameSingular: string;
     key: string;
     operator: FieldReferenceFilterOperator;
     fieldReferenceValue: unknown;
+    onFilterField?: FilterFieldObserver;
     useDirectTableReference: boolean;
   }): string {
     const fieldReference = parseFieldReferenceFilterValue(fieldReferenceValue);
@@ -371,6 +385,8 @@ export class CommonQueryFilterFieldParser {
       flatObjectMetadata: referencedScope.flatObjectMetadata,
       flatFieldMetadata: referencedFieldMetadata,
     });
+
+    onFilterField?.(referencedFieldMetadata);
 
     const fieldColumnReference = useDirectTableReference
       ? `"${key}"`
