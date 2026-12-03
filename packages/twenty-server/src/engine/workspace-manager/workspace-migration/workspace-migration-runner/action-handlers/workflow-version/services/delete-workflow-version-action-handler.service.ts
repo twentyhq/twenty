@@ -29,7 +29,7 @@ export class DeleteWorkflowVersionActionHandlerService extends WorkspaceMigratio
     return this.transpileUniversalDeleteActionToFlatDeleteAction(context);
   }
 
-  protected override getDeferredOperation({
+  protected override getDeferredOperations({
     flatAction,
     allFlatEntityMaps,
   }: WorkspaceMigrationFlatActionRunnerContext<FlatDeleteWorkflowVersionAction>) {
@@ -39,12 +39,14 @@ export class DeleteWorkflowVersionActionHandlerService extends WorkspaceMigratio
     })?.coreWorkflowId;
 
     if (!isDefined(coreWorkflowId)) {
-      return undefined;
+      return [];
     }
 
-    return {
-      name: 'delete_workflowRuns' as const,
-      payload: { coreWorkflowId, coreWorkflowVersionId: flatAction.entityId },
-    };
+    return [
+      {
+        name: 'delete_workflowRuns' as const,
+        payload: { coreWorkflowId, coreWorkflowVersionId: flatAction.entityId },
+      },
+    ];
   }
 }

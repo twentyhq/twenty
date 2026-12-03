@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
 import { isDefined } from 'twenty-shared/utils';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
@@ -13,7 +12,7 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field/types/workspace-migration-view-field-action.type';
 import { fromUniversalOverridesToViewFieldOverrides } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/view-field/services/utils/from-universal-overrides-to-view-field-overrides.util';
 import { fromUniversalRelationScopeToViewFieldRelationScope } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/view-field/services/utils/from-universal-relation-scope-to-view-field-relation-scope.util';
-import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationCreateEntityRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -24,33 +23,39 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
     super();
   }
 
-  override async transpileUniversalActionToFlatAction({
+  override async transpileUniversalFlatEntityToFlatEntity({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewFieldAction>): Promise<FlatCreateViewFieldAction> {
+    universalFlatEntity,
+    id,
+    preallocatedIdByUniversalIdentifierByMetadataName,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewFieldAction>): Promise<
+    FlatCreateViewFieldAction['flatEntities'][number]
+  > {
     const {
       fieldMetadataId,
       viewId,
       viewFieldGroupId,
       relationTargetFieldMetadataId,
     } = resolveUniversalRelationIdentifiersToIds({
+      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
-    const overrides = isDefined(action.flatEntity.universalOverrides)
+    const overrides = isDefined(universalFlatEntity.universalOverrides)
       ? fromUniversalOverridesToViewFieldOverrides({
-          universalOverrides: action.flatEntity.universalOverrides,
+          universalOverrides: universalFlatEntity.universalOverrides,
           flatViewFieldGroupMaps: allFlatEntityMaps.flatViewFieldGroupMaps,
         })
       : null;
 
-    const relationScope = isDefined(action.flatEntity.universalRelationScope)
+    const relationScope = isDefined(universalFlatEntity.universalRelationScope)
       ? fromUniversalRelationScopeToViewFieldRelationScope({
-          universalRelationScope: action.flatEntity.universalRelationScope,
+          universalRelationScope: universalFlatEntity.universalRelationScope,
           flatFieldMetadataMaps: allFlatEntityMaps.flatFieldMetadataMaps,
         })
       : null;
@@ -61,20 +66,17 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        fieldMetadataId,
-        viewId,
-        viewFieldGroupId,
-        relationTargetFieldMetadataId,
-        overrides,
-        relationScope,
-        id: action.id ?? v4(),
-        applicationId: flatApplication.id,
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      fieldMetadataId,
+      viewId,
+      viewFieldGroupId,
+      relationTargetFieldMetadataId,
+      overrides,
+      relationScope,
+      id,
+      applicationId: flatApplication.id,
+      workspaceId,
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 }

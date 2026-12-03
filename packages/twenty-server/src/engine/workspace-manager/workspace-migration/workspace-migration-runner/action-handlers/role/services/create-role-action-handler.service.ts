@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
-
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -9,7 +7,7 @@ import {
   FlatCreateRoleAction,
   UniversalCreateRoleAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role/types/workspace-migration-role-action.type';
-import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationCreateEntityRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateRoleActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -20,33 +18,33 @@ export class CreateRoleActionHandlerService extends WorkspaceMigrationRunnerActi
     super();
   }
 
-  override async transpileUniversalActionToFlatAction({
-    action,
+  override async transpileUniversalFlatEntityToFlatEntity({
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRoleAction>): Promise<FlatCreateRoleAction> {
+    universalFlatEntity,
+    id,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateRoleAction>): Promise<
+    FlatCreateRoleAction['flatEntities'][number]
+  > {
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'role',
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        roleTargetIds: [],
-        rowLevelPermissionPredicateIds: [],
-        rowLevelPermissionPredicateGroupIds: [],
-        objectPermissionIds: [],
-        rolePermissionFlagIds: [],
-        fieldPermissionIds: [],
-        rowLevelPermissionRuleIds: [],
-        agentChatChannelRoleIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      applicationId: flatApplication.id,
+      id,
+      workspaceId,
+      roleTargetIds: [],
+      rowLevelPermissionPredicateIds: [],
+      rowLevelPermissionPredicateGroupIds: [],
+      objectPermissionIds: [],
+      rolePermissionFlagIds: [],
+      fieldPermissionIds: [],
+      rowLevelPermissionRuleIds: [],
+      agentChatChannelRoleIds: [],
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 }

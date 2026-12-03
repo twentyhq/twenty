@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
-
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -9,7 +7,7 @@ import {
   FlatCreateAgentAction,
   UniversalCreateAgentAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/agent/types/workspace-migration-agent-action.type';
-import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationCreateEntityRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateAgentActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -20,26 +18,26 @@ export class CreateAgentActionHandlerService extends WorkspaceMigrationRunnerAct
     super();
   }
 
-  override async transpileUniversalActionToFlatAction({
-    action,
+  override async transpileUniversalFlatEntityToFlatEntity({
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateAgentAction>): Promise<FlatCreateAgentAction> {
+    universalFlatEntity,
+    id,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateAgentAction>): Promise<
+    FlatCreateAgentAction['flatEntities'][number]
+  > {
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'agent',
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        navigationMenuItemIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      applicationId: flatApplication.id,
+      id,
+      workspaceId,
+      navigationMenuItemIds: [],
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 }

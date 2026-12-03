@@ -26,12 +26,14 @@ export class DeleteWorkflowActionHandlerService extends WorkspaceMigrationRunner
     return this.transpileUniversalDeleteActionToFlatDeleteAction(context);
   }
 
-  protected override getDeferredOperation({
+  protected override getDeferredOperations({
     flatAction,
   }: WorkspaceMigrationFlatActionRunnerContext<FlatDeleteWorkflowAction>) {
-    return {
-      name: 'delete_workflowRuns' as const,
-      payload: { coreWorkflowId: flatAction.entityId },
-    };
+    return [
+      {
+        name: 'delete_workflowRuns' as const,
+        payload: { coreWorkflowId: flatAction.entityId },
+      },
+    ];
   }
 }

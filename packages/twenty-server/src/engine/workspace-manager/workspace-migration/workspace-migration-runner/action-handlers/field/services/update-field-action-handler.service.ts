@@ -150,12 +150,12 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     };
   }
 
-  override getDeferredOperation({
+  override getDeferredOperations({
     flatAction: { entityId, update },
     allFlatEntityMaps: { flatFieldMetadataMaps },
   }: WorkspaceMigrationFlatActionRunnerContext<FlatUpdateFieldAction>) {
     if (!isDefined(update.formula)) {
-      return undefined;
+      return [];
     }
 
     // The maps still hold the field as it was before this update
@@ -174,15 +174,17 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       getFieldMetadataFormulaEvaluation({ formula: update.formula }) ===
         getFieldMetadataFormulaEvaluation(existingFlatFieldMetadata)
     ) {
-      return undefined;
+      return [];
     }
 
-    return getDeferredStoredFormulaFieldsComputation({
-      flatFieldMetadata: {
-        ...existingFlatFieldMetadata,
-        formula: update.formula,
-      },
-    });
+    return [
+      getDeferredStoredFormulaFieldsComputation({
+        flatFieldMetadata: {
+          ...existingFlatFieldMetadata,
+          formula: update.formula,
+        },
+      }),
+    ].filter(isDefined);
   }
 
   async executeForMetadata(

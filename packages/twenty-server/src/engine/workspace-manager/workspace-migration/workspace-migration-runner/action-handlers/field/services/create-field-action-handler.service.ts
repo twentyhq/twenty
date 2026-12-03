@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
 import { type QueryRunner } from 'typeorm';
-import { v4 } from 'uuid';
 
 import { buildManyToOneForeignKeyDefinition } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/build-many-to-one-foreign-key-definition.util';
 import { getDeferredForeignKeyValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/get-deferred-foreign-key-validation.util';
@@ -31,7 +30,7 @@ import {
 import { fromUniversalFlatFieldMetadataToFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/from-universal-flat-field-metadata-to-flat-field-metadata.util';
 import {
   WorkspaceMigrationActionRunnerContext,
-  type WorkspaceMigrationActionRunnerArgs,
+  type WorkspaceMigrationCreateEntityRunnerArgs,
   type WorkspaceMigrationFlatActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { applyFieldMetadataOptionRowsToCreatedFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/apply-field-metadata-option-rows-to-created-flat-field-metadata.util';
@@ -54,37 +53,26 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     super();
   }
 
-  override async transpileUniversalActionToFlatAction(
-    context: WorkspaceMigrationActionRunnerArgs<UniversalCreateFieldAction>,
-  ): Promise<FlatCreateFieldAction> {
-    const { action, allFlatEntityMaps } = context;
+  override async transpileUniversalFlatEntityToFlatEntity(
+    context: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateFieldAction>,
+  ): Promise<FlatFieldMetadata> {
+    const { action, allFlatEntityMaps, universalFlatEntity, id } = context;
 
     const allFieldIdToBeCreatedInActionByUniversalIdentifierMap = new Map<
       string,
       string
-    >(Object.entries(action.fieldIdByUniversalIdentifier ?? {}));
+    >([
+      ...Object.entries(action.idByUniversalIdentifier ?? {}),
+      ...Object.entries(action.fieldIdByUniversalIdentifier ?? {}),
+      [universalFlatEntity.universalIdentifier, id],
+    ]);
 
-    if (
-      !allFieldIdToBeCreatedInActionByUniversalIdentifierMap.has(
-        action.flatEntity.universalIdentifier,
-      )
-    ) {
-      allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
-        action.flatEntity.universalIdentifier,
-        action.id ?? v4(),
-      );
-    }
-
-    return {
-      type: action.type,
-      metadataName: action.metadataName,
-      flatEntity: fromUniversalFlatFieldMetadataToFlatFieldMetadata({
-        universalFlatFieldMetadata: action.flatEntity,
-        allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
-        allFlatEntityMaps,
-        context,
-      }),
-    };
+    return fromUniversalFlatFieldMetadataToFlatFieldMetadata({
+      universalFlatFieldMetadata: universalFlatEntity,
+      allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
+      allFlatEntityMaps,
+      context,
+    });
   }
 
   override async executeForMetadata(
@@ -96,12 +84,14 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       repository: queryRunner.manager.getRepository(
         ALL_METADATA_ENTITY_BY_METADATA_NAME['fieldMetadata'],
       ),
-      rows: flatActions.map(({ flatEntity }) =>
-        flatEntityToScalarFlatEntity({
-          flatEntity,
-          metadataName: 'fieldMetadata',
-        }),
-      ),
+      rows: flatActions
+        .flatMap(({ flatEntities }) => flatEntities)
+        .map((flatEntity) =>
+          flatEntityToScalarFlatEntity({
+            flatEntity,
+            metadataName: 'fieldMetadata',
+          }),
+        ),
       shouldStayWithPreviousRow: ({ row, previousRow }) =>
         previousRow.relationTargetFieldMetadataId === row.id,
     });
@@ -123,19 +113,25 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       shouldDeferActions,
     } = context;
 
+    const createdFlatFieldMetadatas = flatActions.flatMap(
+      ({ flatEntities }) => flatEntities,
+    );
+
     const deferredForeignKeyValidationFieldMetadataIds = new Set(
-      flatActions
+      createdFlatFieldMetadatas
         .map(
-          (flatAction) =>
-            getDeferredForeignKeyValidation({ flatAction, shouldDeferActions })
-              ?.payload.fieldMetadataId,
+          (flatFieldMetadata) =>
+            getDeferredForeignKeyValidation({
+              flatFieldMetadata,
+              shouldDeferActions,
+            })?.payload.fieldMetadataId,
         )
         .filter(isDefined),
     );
 
     const fieldsByObjectMetadataId = new Map<string, FlatFieldMetadata[]>();
 
-    for (const { flatEntity: flatFieldMetadata } of flatActions) {
+    for (const flatFieldMetadata of createdFlatFieldMetadatas) {
       const existingFields = fieldsByObjectMetadataId.get(
         flatFieldMetadata.objectMetadataId,
       );
@@ -206,14 +202,18 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     }
   }
 
-  override getDeferredOperation(
-    context: WorkspaceMigrationFlatActionRunnerContext<FlatCreateFieldAction>,
-  ) {
-    return (
-      getDeferredForeignKeyValidation(context) ??
-      getDeferredStoredFormulaFieldsComputation({
-        flatFieldMetadata: context.flatAction.flatEntity,
-      })
+  override getDeferredOperations({
+    flatAction,
+    shouldDeferActions,
+  }: WorkspaceMigrationFlatActionRunnerContext<FlatCreateFieldAction>) {
+    return flatAction.flatEntities.flatMap((flatFieldMetadata) =>
+      [
+        getDeferredForeignKeyValidation({
+          flatFieldMetadata,
+          shouldDeferActions,
+        }),
+        getDeferredStoredFormulaFieldsComputation({ flatFieldMetadata }),
+      ].filter(isDefined),
     );
   }
 

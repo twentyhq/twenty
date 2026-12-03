@@ -35,19 +35,21 @@ export class DeleteLogicFunctionActionHandlerService extends WorkspaceMigrationR
     return this.transpileUniversalDeleteActionToFlatDeleteAction(context);
   }
 
-  protected override getDeferredOperation({
+  protected override getDeferredOperations({
     flatAction,
     allFlatEntityMaps,
   }: WorkspaceMigrationFlatActionRunnerContext<FlatDeleteLogicFunctionAction>) {
-    return {
-      name: 'delete_logicFunctionResources' as const,
-      payload: {
-        flatLogicFunction: findFlatEntityByIdInFlatEntityMapsOrThrow({
-          flatEntityMaps: allFlatEntityMaps.flatLogicFunctionMaps,
-          flatEntityId: flatAction.entityId,
-        }),
+    return [
+      {
+        name: 'delete_logicFunctionResources' as const,
+        payload: {
+          flatLogicFunction: findFlatEntityByIdInFlatEntityMapsOrThrow({
+            flatEntityMaps: allFlatEntityMaps.flatLogicFunctionMaps,
+            flatEntityId: flatAction.entityId,
+          }),
+        },
       },
-    };
+    ];
   }
 
   async rollbackForMetadata(): Promise<void> {}

@@ -1,5 +1,6 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 
+import { splitUniversalCreateActionPerFlatEntity } from 'src/engine/workspace-manager/workspace-migration/utils/split-universal-create-action-per-flat-entity.util';
 import { type AggregateOrchestratorActionsReportArgs } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-aggregate-orchestrator-actions-report-args.type';
 import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 
@@ -7,11 +8,20 @@ export const aggregateOrchestratorActionsReportDeprioritizeTsVectorCreateFieldAc
   ({
     orchestratorActionsReport,
   }: AggregateOrchestratorActionsReportArgs): OrchestratorActionsReport => {
-    const createFieldActions = orchestratorActionsReport.fieldMetadata.create;
+    const createFieldActions =
+      orchestratorActionsReport.fieldMetadata.create.flatMap(
+        splitUniversalCreateActionPerFlatEntity,
+      );
+
+    const isTsVectorCreateFieldAction = (
+      createFieldAction: (typeof createFieldActions)[number],
+    ) =>
+      createFieldAction.flatEntities.every(
+        ({ type }) => type === FieldMetadataType.TS_VECTOR,
+      );
 
     const tsVectorCreateFieldActions = createFieldActions.filter(
-      (createFieldAction) =>
-        createFieldAction.flatEntity.type === FieldMetadataType.TS_VECTOR,
+      isTsVectorCreateFieldAction,
     );
 
     if (tsVectorCreateFieldActions.length === 0) {
@@ -19,8 +29,7 @@ export const aggregateOrchestratorActionsReportDeprioritizeTsVectorCreateFieldAc
     }
 
     const otherCreateFieldActions = createFieldActions.filter(
-      (createFieldAction) =>
-        createFieldAction.flatEntity.type !== FieldMetadataType.TS_VECTOR,
+      (createFieldAction) => !isTsVectorCreateFieldAction(createFieldAction),
     );
 
     return {

@@ -47,7 +47,7 @@ export class WorkspaceMigrationFieldMetadataOptionActionsBuilderService extends 
       action: {
         type: 'create',
         metadataName: 'fieldMetadataOption',
-        flatEntity: flatFieldMetadataOptionToValidate,
+        flatEntities: [flatFieldMetadataOptionToValidate],
       },
     };
   }

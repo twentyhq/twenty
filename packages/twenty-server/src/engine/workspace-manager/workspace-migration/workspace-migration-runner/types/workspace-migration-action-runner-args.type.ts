@@ -50,3 +50,10 @@ export type WorkspaceMigrationFlatActionRunnerContext<
 > = Omit<WorkspaceMigrationActionRunnerArgs<TUniversalAction>, 'action'> & {
   flatAction: TFlatAction;
 };
+
+export type WorkspaceMigrationCreateEntityRunnerArgs<
+  TUniversalCreateAction extends AllUniversalWorkspaceMigrationAction<'create'>,
+> = WorkspaceMigrationActionRunnerArgs<TUniversalCreateAction> & {
+  universalFlatEntity: TUniversalCreateAction['flatEntities'][number];
+  id: string;
+};

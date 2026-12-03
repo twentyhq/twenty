@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
-
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -10,7 +8,7 @@ import {
   FlatCreatePageLayoutAction,
   UniversalCreatePageLayoutAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/types/workspace-migration-page-layout-action.type';
-import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationCreateEntityRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -21,13 +19,16 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
     super();
   }
 
-  override async transpileUniversalActionToFlatAction({
-    action,
+  override async transpileUniversalFlatEntityToFlatEntity({
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
     preallocatedIdByUniversalIdentifierByMetadataName,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutAction>): Promise<FlatCreatePageLayoutAction> {
+    universalFlatEntity,
+    id,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreatePageLayoutAction>): Promise<
+    FlatCreatePageLayoutAction['flatEntities'][number]
+  > {
     const { objectMetadataId, defaultTabToFocusOnMobileAndSidePanelId } =
       resolveUniversalRelationIdentifiersToIds<
         'pageLayout',
@@ -38,10 +39,9 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
         metadataName: 'pageLayout',
         universalForeignKeyValues: {
           objectMetadataUniversalIdentifier:
-            action.flatEntity.objectMetadataUniversalIdentifier,
+            universalFlatEntity.objectMetadataUniversalIdentifier,
           defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
-            action.flatEntity
-              .defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
+            universalFlatEntity.defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
         },
         preallocatedIdByUniversalIdentifierByMetadataName,
       });
@@ -52,19 +52,16 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        objectMetadataId,
-        defaultTabToFocusOnMobileAndSidePanelId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        navigationMenuItemIds: [],
-        tabIds: [],
-        filterIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      objectMetadataId,
+      defaultTabToFocusOnMobileAndSidePanelId,
+      applicationId: flatApplication.id,
+      id,
+      workspaceId,
+      navigationMenuItemIds: [],
+      tabIds: [],
+      filterIds: [],
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 }

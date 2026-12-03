@@ -1,7 +1,8 @@
 import { Inject, SetMetadata } from '@nestjs/common';
 
 import { AllMetadataName } from 'twenty-shared/metadata';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 import { In, QueryRunner } from 'typeorm';
 
 import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
@@ -36,6 +37,7 @@ import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migra
 import {
   WorkspaceMigrationActionRunnerContext,
   type WorkspaceMigrationActionsRunnerArgs,
+  type WorkspaceMigrationCreateEntityRunnerArgs,
   type WorkspaceMigrationFlatActionRunnerContext,
   type WorkspaceMigrationActionRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
@@ -89,9 +91,52 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   @Inject(MetricsService)
   protected readonly metricsService: MetricsService;
 
-  public abstract transpileUniversalActionToFlatAction(
+  public async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
-  ): Promise<TFlatAction>;
+  ): Promise<TFlatAction> {
+    const { action } = context;
+
+    if (action.type !== 'create') {
+      throw new WorkspaceMigrationRunnerException({
+        message: `No transpiler for '${action.type}' actions of '${this.metadataName}'`,
+        code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+      });
+    }
+
+    const flatEntities: MetadataFlatEntity<TMetadataName>[] = [];
+
+    for (const universalFlatEntity of action.flatEntities) {
+      flatEntities.push(
+        await this.transpileUniversalFlatEntityToFlatEntity({
+          ...context,
+          universalFlatEntity,
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+        } as WorkspaceMigrationCreateEntityRunnerArgs<
+          Extract<TUniversalAction, { type: 'create' }>
+        >),
+      );
+    }
+
+    return {
+      type: 'create',
+      metadataName: this.metadataName,
+      flatEntities,
+    } as TFlatAction;
+  }
+
+  protected transpileUniversalFlatEntityToFlatEntity(
+    _context: WorkspaceMigrationCreateEntityRunnerArgs<
+      Extract<TUniversalAction, { type: 'create' }>
+    >,
+  ): Promise<MetadataFlatEntity<TMetadataName>> {
+    throw new WorkspaceMigrationRunnerException({
+      message: `No entity transpiler for '${this.metadataName}'`,
+      code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+    });
+  }
 
   protected async insertFlatEntitiesInRepository({
     flatEntities,
@@ -176,7 +221,7 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
       queryRunner,
       flatEntities: flatActions.flatMap((flatAction) =>
         flatAction.type === 'create'
-          ? [flatAction.flatEntity as MetadataFlatEntity<TMetadataName>]
+          ? (flatAction.flatEntities as MetadataFlatEntity<TMetadataName>[])
           : [],
       ),
     });
@@ -188,10 +233,10 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     return Promise.resolve();
   }
 
-  protected getDeferredOperation(
+  protected getDeferredOperations(
     _context: WorkspaceMigrationFlatActionRunnerContext<TFlatAction>,
-  ): DeferredWorkspaceOperation | undefined {
-    return undefined;
+  ): DeferredWorkspaceOperation[] {
+    return [];
   }
 
   private optimisticallyApplyActionOnAllFlatEntityMaps({
@@ -317,14 +362,9 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
         }),
       );
 
-      const deferredOperation = this.getDeferredOperation({
-        ...actionContext,
-        flatAction,
-      });
-
-      if (isDefined(deferredOperation)) {
-        deferredOperations.push(deferredOperation);
-      }
+      deferredOperations.push(
+        ...this.getDeferredOperations({ ...actionContext, flatAction }),
+      );
 
       partialOptimisticCache = {
         ...partialOptimisticCache,
@@ -391,6 +431,13 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
       return;
     }
 
+    const universalIdentifiers = actions.flatMap((action) =>
+      action.type === 'create'
+        ? action.flatEntities.map(
+            (universalFlatEntity) => universalFlatEntity.universalIdentifier,
+          )
+        : [action.universalIdentifier],
+    );
     const errors = {
       ...(hasMetadataError && { metadata: metadataResult.reason }),
       ...(hasWorkspaceSchemaError && {
@@ -402,29 +449,30 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
       action: actions[0],
       errors,
       code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
-      ...(actions.length > 1 && {
-        message: this.formatBatchFailureMessage({ actions, errors }),
+      ...(universalIdentifiers.length > 1 && {
+        message: this.formatBatchFailureMessage({
+          universalIdentifiers,
+          errors,
+        }),
       }),
     });
   }
 
   private formatBatchFailureMessage({
-    actions,
+    universalIdentifiers,
     errors,
   }: {
-    actions: TUniversalAction[];
+    universalIdentifiers: string[];
     errors: WorkspaceMigrationRunnerExecutionErrors;
   }): string {
-    const universalIdentifiers = actions
-      .slice(0, MAX_UNIVERSAL_IDENTIFIERS_IN_BATCH_FAILURE_MESSAGE)
-      .map((action) =>
-        action.type === 'create'
-          ? action.flatEntity.universalIdentifier
-          : action.universalIdentifier,
-      );
-    const omittedCount = actions.length - universalIdentifiers.length;
+    const shownUniversalIdentifiers = universalIdentifiers.slice(
+      0,
+      MAX_UNIVERSAL_IDENTIFIERS_IN_BATCH_FAILURE_MESSAGE,
+    );
+    const omittedCount =
+      universalIdentifiers.length - shownUniversalIdentifiers.length;
 
-    return `${actions.length} '${this.actionType}' actions for '${this.metadataName}' (universalIdentifiers: ${universalIdentifiers.join(', ')}${omittedCount > 0 ? ` and ${omittedCount} more` : ''}) failed: ${formatWorkspaceMigrationRunnerExecutionErrors(errors)}`;
+    return `${universalIdentifiers.length} '${this.actionType}' of '${this.metadataName}' (universalIdentifiers: ${shownUniversalIdentifiers.join(', ')}${omittedCount > 0 ? ` and ${omittedCount} more` : ''}) failed: ${formatWorkspaceMigrationRunnerExecutionErrors(errors)}`;
   }
 
   async rollback(

@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
-
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { ViewFieldGroupEntity } from 'src/engine/metadata-modules/view-field-group/entities/view-field-group.entity';
@@ -12,8 +10,8 @@ import {
   UniversalCreateViewFieldGroupAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field-group/types/workspace-migration-view-field-group-action.type';
 import {
-  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
+  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { insertInChunks } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/insert-in-chunks.util';
 
@@ -22,16 +20,22 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
   'create',
   'viewFieldGroup',
 ) {
-  override async transpileUniversalActionToFlatAction({
+  override async transpileUniversalFlatEntityToFlatEntity({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewFieldGroupAction>): Promise<FlatCreateViewFieldGroupAction> {
+    universalFlatEntity,
+    id,
+    preallocatedIdByUniversalIdentifierByMetadataName,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewFieldGroupAction>): Promise<
+    FlatCreateViewFieldGroupAction['flatEntities'][number]
+  > {
     const { viewId } = resolveUniversalRelationIdentifiersToIds({
+      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -40,16 +44,13 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        viewId,
-        id: action.id ?? v4(),
-        applicationId: flatApplication.id,
-        workspaceId,
-        viewFieldIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      viewId,
+      id,
+      applicationId: flatApplication.id,
+      workspaceId,
+      viewFieldIds: [],
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 
@@ -63,10 +64,12 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
         queryRunner.manager.getRepository<ViewFieldGroupEntity>(
           ViewFieldGroupEntity,
         ),
-      rows: flatActions.map(({ flatEntity }) => ({
-        ...flatEntity,
-        workspaceId,
-      })),
+      rows: flatActions
+        .flatMap(({ flatEntities }) => flatEntities)
+        .map((flatEntity) => ({
+          ...flatEntity,
+          workspaceId,
+        })),
     });
   }
 }

@@ -8,43 +8,56 @@ import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/wo
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
 
-const buildCreateFieldAction = (
-  universalIdentifier: string,
-): UniversalCreateFieldAction => ({
-  type: 'create',
-  metadataName: 'fieldMetadata',
-  flatEntity: getFlatFieldMetadataMock({
+const buildUniversalFlatFieldMetadata = (universalIdentifier: string) =>
+  getFlatFieldMetadataMock({
     universalIdentifier,
     objectMetadataId: 'object-metadata-id',
     type: FieldMetadataType.TEXT,
     name: universalIdentifier,
-  }),
-  id: `${universalIdentifier}-id`,
-});
+  });
+
+const buildUniversalFlatTab = (universalIdentifier: string) =>
+  buildUniversalFlatPageLayoutTab({
+    universalIdentifier,
+    pageLayoutUniversalIdentifier: 'layout',
+  });
 
 const buildCreatePageLayoutTabAction = (
   universalIdentifier: string,
 ): UniversalCreatePageLayoutTabAction => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
-  flatEntity: buildUniversalFlatPageLayoutTab({
-    universalIdentifier,
-    pageLayoutUniversalIdentifier: 'layout',
-  }),
-  id: `${universalIdentifier}-id`,
+  flatEntities: [buildUniversalFlatTab(universalIdentifier)],
+  idByUniversalIdentifier: {
+    [universalIdentifier]: `${universalIdentifier}-id`,
+  },
 });
 
 describe('aggregateSameMetadataCreateActions', () => {
-  it('should fold every create of a metadata into its first create, in builder order', () => {
-    const [tab1, tab2, tab3] = ['tab-1', 'tab-2', 'tab-3'].map(
-      buildCreatePageLayoutTabAction,
-    );
-    const [field1, field2] = ['field-1', 'field-2'].map(buildCreateFieldAction);
+  it('should merge every create of a metadata into one action, in builder order', () => {
+    const fieldCreateActions: UniversalCreateFieldAction[] = [
+      {
+        type: 'create',
+        metadataName: 'fieldMetadata',
+        flatEntities: [buildUniversalFlatFieldMetadata('field-1')],
+        fieldIdByUniversalIdentifier: { 'field-2': 'field-2-id' },
+      },
+      {
+        type: 'create',
+        metadataName: 'fieldMetadata',
+        flatEntities: [buildUniversalFlatFieldMetadata('field-2')],
+        fieldIdByUniversalIdentifier: { 'field-1': 'field-1-id' },
+      },
+    ];
 
     const input: OrchestratorActionsReport = {
       ...createEmptyOrchestratorActionsReport(),
-      fieldMetadata: { create: [field1, field2], update: [], delete: [] },
-      pageLayoutTab: { create: [tab1, tab2, tab3], update: [], delete: [] },
+      fieldMetadata: { create: fieldCreateActions, update: [], delete: [] },
+      pageLayoutTab: {
+        create: ['tab-1', 'tab-2', 'tab-3'].map(buildCreatePageLayoutTabAction),
+        update: [],
+        delete: [],
+      },
     };
 
     const result = aggregateSameMetadataCreateActions({
@@ -52,24 +65,47 @@ describe('aggregateSameMetadataCreateActions', () => {
     });
 
     expect(result.pageLayoutTab.create).toEqual([
-      { ...tab1, additionalCreateActions: [tab2, tab3] },
+      {
+        type: 'create',
+        metadataName: 'pageLayoutTab',
+        flatEntities: ['tab-1', 'tab-2', 'tab-3'].map(buildUniversalFlatTab),
+        idByUniversalIdentifier: {
+          'tab-1': 'tab-1-id',
+          'tab-2': 'tab-2-id',
+          'tab-3': 'tab-3-id',
+        },
+      },
     ]);
     expect(result.fieldMetadata.create).toEqual([
-      { ...field1, additionalCreateActions: [field2] },
+      {
+        type: 'create',
+        metadataName: 'fieldMetadata',
+        flatEntities: ['field-1', 'field-2'].map(
+          buildUniversalFlatFieldMetadata,
+        ),
+        fieldIdByUniversalIdentifier: {
+          'field-1': 'field-1-id',
+          'field-2': 'field-2-id',
+        },
+      },
     ]);
   });
 
   it('should keep a single create as is', () => {
-    const tab = buildCreatePageLayoutTabAction('tab-1');
+    const createPageLayoutTabAction = buildCreatePageLayoutTabAction('tab-1');
 
     const input: OrchestratorActionsReport = {
       ...createEmptyOrchestratorActionsReport(),
-      pageLayoutTab: { create: [tab], update: [], delete: [] },
+      pageLayoutTab: {
+        create: [createPageLayoutTabAction],
+        update: [],
+        delete: [],
+      },
     };
 
     expect(
       aggregateSameMetadataCreateActions({ orchestratorActionsReport: input })
         .pageLayoutTab.create,
-    ).toEqual([tab]);
+    ).toEqual([createPageLayoutTabAction]);
   });
 });

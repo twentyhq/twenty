@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { splitUniversalCreateActionPerFlatEntity } from 'src/engine/workspace-manager/workspace-migration/utils/split-universal-create-action-per-flat-entity.util';
 import { type AggregateOrchestratorActionsReportArgs } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-aggregate-orchestrator-actions-report-args.type';
 import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
@@ -7,7 +8,10 @@ import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/wo
 export const aggregateRelationFieldPairs = ({
   orchestratorActionsReport,
 }: AggregateOrchestratorActionsReportArgs): OrchestratorActionsReport => {
-  const createFieldActions = orchestratorActionsReport.fieldMetadata.create;
+  const createFieldActions =
+    orchestratorActionsReport.fieldMetadata.create.flatMap(
+      splitUniversalCreateActionPerFlatEntity,
+    );
 
   const actionByFieldUniversalIdentifier = new Map<
     string,
@@ -15,8 +19,10 @@ export const aggregateRelationFieldPairs = ({
   >();
 
   for (const action of createFieldActions) {
+    const [flatFieldMetadata] = action.flatEntities;
+
     actionByFieldUniversalIdentifier.set(
-      action.flatEntity.universalIdentifier,
+      flatFieldMetadata.universalIdentifier,
       action,
     );
   }
@@ -34,8 +40,9 @@ export const aggregateRelationFieldPairs = ({
 
     processedFieldUniversalIdentifiers.add(universalIdentifier);
 
+    const [flatFieldMetadata] = action.flatEntities;
     const targetUniversalIdentifier =
-      action.flatEntity.relationTargetFieldMetadataUniversalIdentifier;
+      flatFieldMetadata.relationTargetFieldMetadataUniversalIdentifier;
 
     if (!isDefined(targetUniversalIdentifier)) {
       aggregatedCreateFieldActions.push(action);

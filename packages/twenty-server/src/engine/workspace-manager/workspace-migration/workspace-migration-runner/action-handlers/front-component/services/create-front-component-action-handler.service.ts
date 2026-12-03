@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -18,8 +17,8 @@ import {
   UniversalCreateFrontComponentAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/front-component/types/workspace-migration-front-component-action.type';
 import {
-  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
+  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -31,32 +30,32 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
     super();
   }
 
-  override async transpileUniversalActionToFlatAction({
-    action,
+  override async transpileUniversalFlatEntityToFlatEntity({
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateFrontComponentAction>): Promise<FlatCreateFrontComponentAction> {
+    universalFlatEntity,
+    id,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateFrontComponentAction>): Promise<
+    FlatCreateFrontComponentAction['flatEntities'][number]
+  > {
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'frontComponent',
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        widgetAvailability:
-          fromUniversalWidgetAvailabilityToFrontComponentWidgetAvailability({
-            universalWidgetAvailability:
-              action.flatEntity.universalWidgetAvailability,
-            flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
-          }),
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      widgetAvailability:
+        fromUniversalWidgetAvailabilityToFrontComponentWidgetAvailability({
+          universalWidgetAvailability:
+            universalFlatEntity.universalWidgetAvailability,
+          flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
+        }),
+      applicationId: flatApplication.id,
+      id,
+      workspaceId,
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 
@@ -65,7 +64,9 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
   ): Promise<void> {
     const { flatActions, queryRunner, workspaceId, flatApplication } = context;
 
-    for (const { flatEntity: frontComponent } of flatActions) {
+    for (const frontComponent of flatActions.flatMap(
+      ({ flatEntities }) => flatEntities,
+    )) {
       if (isDefined(frontComponent.builtComponentChecksum)) {
         await this.verifySourceAndBuiltFilesExist({
           workspaceId,
@@ -77,7 +78,7 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatActions.map(({ flatEntity }) => flatEntity),
+      flatEntities: flatActions.flatMap(({ flatEntities }) => flatEntities),
     });
   }
   private async verifySourceAndBuiltFilesExist({

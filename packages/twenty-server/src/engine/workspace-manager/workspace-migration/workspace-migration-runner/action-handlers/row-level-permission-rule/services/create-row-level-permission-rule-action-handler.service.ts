@@ -2,8 +2,6 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
-
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -12,24 +10,30 @@ import {
   FlatCreateRowLevelPermissionRuleAction,
   UniversalCreateRowLevelPermissionRuleAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/row-level-permission-rule/types/workspace-migration-row-level-permission-rule-action.type';
-import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationCreateEntityRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class CreateRowLevelPermissionRuleActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
   'create',
   'rowLevelPermissionRule',
 ) {
-  override async transpileUniversalActionToFlatAction({
+  override async transpileUniversalFlatEntityToFlatEntity({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRowLevelPermissionRuleAction>): Promise<FlatCreateRowLevelPermissionRuleAction> {
+    universalFlatEntity,
+    id,
+    preallocatedIdByUniversalIdentifierByMetadataName,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateRowLevelPermissionRuleAction>): Promise<
+    FlatCreateRowLevelPermissionRuleAction['flatEntities'][number]
+  > {
     const { objectMetadataId, roleId } =
       resolveUniversalRelationIdentifiersToIds({
+        preallocatedIdByUniversalIdentifierByMetadataName,
         flatEntityMaps: allFlatEntityMaps,
         metadataName: action.metadataName,
-        universalForeignKeyValues: action.flatEntity,
+        universalForeignKeyValues: universalFlatEntity,
       });
 
     const emptyUniversalForeignKeyAggregators =
@@ -38,16 +42,13 @@ export class CreateRowLevelPermissionRuleActionHandlerService extends WorkspaceM
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        objectMetadataId,
-        roleId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      objectMetadataId,
+      roleId,
+      applicationId: flatApplication.id,
+      id,
+      workspaceId,
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 }
