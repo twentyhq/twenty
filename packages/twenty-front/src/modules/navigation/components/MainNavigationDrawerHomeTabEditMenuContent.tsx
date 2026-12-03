@@ -7,16 +7,13 @@ import { NAVIGATION_MENU_RESET_HOME_DIALOG_ID } from '@/navigation-menu-item/com
 import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { NAVIGATION_DRAWER_HOME_TAB_MENU_DROPDOWN_ID } from '@/navigation/constants/NavigationDrawerHomeTabMenuDropdownId';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
+import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 
-type MainNavigationDrawerHomeTabEditMenuContentProps = {
-  onNameSubmit: () => void;
-};
-
-export const MainNavigationDrawerHomeTabEditMenuContent = ({
-  onNameSubmit,
-}: MainNavigationDrawerHomeTabEditMenuContentProps) => {
+export const MainNavigationDrawerHomeTabEditMenuContent = () => {
   const { t } = useLingui();
+  const { closeDropdown } = useCloseDropdown();
   const { homeNavigationMenuTab } = useHomeNavigationMenuTab();
   const { openDialog } = useDialog();
 
@@ -28,7 +25,9 @@ export const MainNavigationDrawerHomeTabEditMenuContent = ({
             item={homeNavigationMenuTab}
             placeholder={t`Tab name`}
             hasIconPicker
-            onSubmit={onNameSubmit}
+            onSubmit={() =>
+              closeDropdown(NAVIGATION_DRAWER_HOME_TAB_MENU_DROPDOWN_ID)
+            }
           />
           <Dropdown.Separator />
         </>

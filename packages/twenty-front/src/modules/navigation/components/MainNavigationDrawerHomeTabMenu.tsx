@@ -8,6 +8,7 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { NavigationMenuCustomizeSidebarMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent';
+import { NAVIGATION_DRAWER_HOME_TAB_MENU_DROPDOWN_ID } from '@/navigation/constants/NavigationDrawerHomeTabMenuDropdownId';
 import { MainNavigationDrawerHomeTabEditMenuContent } from '@/navigation/components/MainNavigationDrawerHomeTabEditMenuContent';
 import { NavigationMenuResetHomeConfirmationDialog } from '@/navigation-menu-item/edit/components/NavigationMenuResetHomeConfirmationDialog';
 import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
@@ -15,12 +16,9 @@ import { useCanCustomizeSidebar } from '@/navigation/hooks/useCanCustomizeSideba
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
-import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-
-const HOME_TAB_MENU_DROPDOWN_ID = 'navigation-menu-home-tab-menu';
 
 const StyledAnchor = styled.span`
   display: flex;
@@ -43,7 +41,6 @@ export const MainNavigationDrawerHomeTabMenu = ({
     isLayoutCustomizationModeEnabledState,
   );
   const { openDropdown } = useOpenDropdown();
-  const { closeDropdown } = useCloseDropdown();
   const { homeNavigationMenuTab } = useHomeNavigationMenuTab();
   const canCustomizeSidebar = useCanCustomizeSidebar();
   const [navigationMenuItemIdToRename, setNavigationMenuItemIdToRename] =
@@ -65,7 +62,8 @@ export const MainNavigationDrawerHomeTabMenu = ({
     }
 
     openDropdown({
-      dropdownComponentInstanceIdFromProps: HOME_TAB_MENU_DROPDOWN_ID,
+      dropdownComponentInstanceIdFromProps:
+        NAVIGATION_DRAWER_HOME_TAB_MENU_DROPDOWN_ID,
     });
   };
 
@@ -83,10 +81,13 @@ export const MainNavigationDrawerHomeTabMenu = ({
 
   return (
     <>
-      <DropdownRoot dropdownId={HOME_TAB_MENU_DROPDOWN_ID} type="menu">
+      <DropdownRoot
+        dropdownId={NAVIGATION_DRAWER_HOME_TAB_MENU_DROPDOWN_ID}
+        type="menu"
+      >
         {isTabMenuRequested && (
           <NavigationMenuItemDropdownOpenEffect
-            dropdownId={HOME_TAB_MENU_DROPDOWN_ID}
+            dropdownId={NAVIGATION_DRAWER_HOME_TAB_MENU_DROPDOWN_ID}
             onOpen={handleTabMenuRequested}
           />
         )}
@@ -105,9 +106,7 @@ export const MainNavigationDrawerHomeTabMenu = ({
           aria-label={t`Tab actions`}
         >
           {isLayoutCustomizationModeEnabled ? (
-            <MainNavigationDrawerHomeTabEditMenuContent
-              onNameSubmit={() => closeDropdown(HOME_TAB_MENU_DROPDOWN_ID)}
-            />
+            <MainNavigationDrawerHomeTabEditMenuContent />
           ) : (
             <NavigationMenuCustomizeSidebarMenuContent
               tabId={homeNavigationMenuTab?.id}
