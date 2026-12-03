@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
@@ -13,9 +13,12 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 
 @Injectable()
 export class InboxRenameMigrationService {
+  private readonly logger = new Logger(InboxRenameMigrationService.name);
+
   constructor(
     private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -79,14 +82,26 @@ export class InboxRenameMigrationService {
       assertIsDefinedOrThrow(queryRunner);
 
       for (const { indexMetadataId, fromName, toName } of inboxIndexRenames) {
-        await this.workspaceSchemaManagerService.indexManager.renameIndexWithoutRebuild(
-          {
-            queryRunner,
-            schemaName,
-            fromIndexName: fromName,
-            toIndexName: toName,
-          },
+        const [{ isIndexPresent }] = await queryRunner.query(
+          'SELECT to_regclass($1) IS NOT NULL AS "isIndexPresent"',
+          [`${escapeIdentifier(schemaName)}.${escapeIdentifier(fromName)}`],
         );
+
+        // Some workspaces have index metadata whose index was never created; rename the metadata only
+        if (isIndexPresent) {
+          await this.workspaceSchemaManagerService.indexManager.renameIndexWithoutRebuild(
+            {
+              queryRunner,
+              schemaName,
+              fromIndexName: fromName,
+              toIndexName: toName,
+            },
+          );
+        } else {
+          this.logger.warn(
+            `Index ${fromName} is missing in workspace ${workspaceId}, renaming its metadata only`,
+          );
+        }
 
         await entityManager
           .getRepository(IndexMetadataEntity)
