@@ -12,10 +12,8 @@ import { type GrantRolePermissions } from 'src/engine/core-modules/application/a
 import { EMPTY_GRANT_ROLE_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/empty-grant-role-permissions.constant';
 import { addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-legacy-row-level-permission-rule-grants-to-grant-role-object-permissions.util';
 import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
-import { computeApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-pending-permissions.util';
-import { computeApprovedApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-approved-application-grant-role-permissions.util';
+import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
 import { fromFlatRoleToGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-grant-role-permissions.util';
-import { hasApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/has-application-grant-role-pending-permissions.util';
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
 import {
   ApplicationException,
@@ -114,10 +112,10 @@ export class ApplicationGrantRoleService {
       grantRole,
       requestedFlatRole,
       grantPermissions: isApprovalRequired
-        ? computeApprovedApplicationGrantRolePermissions({
+        ? computeApplicationGrantRolePermissions({
             ...permissionsComparison,
             requestedPermissions,
-          })
+          }).requestedPermissionsWithoutPending
         : requestedPermissions,
     });
   }
@@ -163,7 +161,10 @@ export class ApplicationGrantRoleService {
 
     if (
       !isDefined(permissionsComparison) ||
-      !isDefined(this.computePendingPermissions(permissionsComparison))
+      !isDefined(
+        computeApplicationGrantRolePermissions(permissionsComparison)
+          .pendingPermissions,
+      )
     ) {
       throw new ApplicationException(
         `Application ${applicationId} has no pending permissions to approve`,
@@ -198,14 +199,14 @@ export class ApplicationGrantRoleService {
       return null;
     }
 
-    return this.computePendingPermissions(
+    return computeApplicationGrantRolePermissions(
       await this.findGrantRolePermissionsComparison({
         workspaceId,
         flatApplication: grantRole.flatApplication,
         requestedFlatRole: grantRole.requestedFlatRole,
         grantFlatRole: grantRole.grantFlatRole,
       }),
-    );
+    ).pendingPermissions;
   }
 
   async deleteGrantRole({
@@ -487,17 +488,5 @@ export class ApplicationGrantRoleService {
           }) => ({ objectMetadataUniversalIdentifier, ...grants }),
         }),
     };
-  }
-
-  private computePendingPermissions(
-    permissionsComparison: ApplicationGrantRolePermissionsComparison,
-  ): GrantRolePermissions | null {
-    const pendingPermissions = computeApplicationGrantRolePendingPermissions(
-      permissionsComparison,
-    );
-
-    return hasApplicationGrantRolePendingPermissions(pendingPermissions)
-      ? pendingPermissions
-      : null;
   }
 }
