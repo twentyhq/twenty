@@ -9,7 +9,11 @@ import {
   MessageCampaignStatus,
   MessageChannelType,
 } from 'twenty-shared/types';
-import { getDomainFromEmail, isDefined } from 'twenty-shared/utils';
+import {
+  getDomainFromEmail,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { IsNull, Repository } from 'typeorm';
 import { z } from 'zod';
 
@@ -92,11 +96,13 @@ export class MessageCampaignService {
     workspaceId,
     userWorkspaceId,
     campaignId,
+    spreadOverMinutes,
     expectedRecipientCount,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     campaignId: string;
+    spreadOverMinutes?: number;
     expectedRecipientCount?: number;
   }): Promise<SendCampaignResult> {
     const prepared = await this.prepareCampaignSendOrThrow({
@@ -113,6 +119,7 @@ export class MessageCampaignService {
       prepared,
       from: prepared.expectedStatus,
       fromScheduledAt: prepared.expectedScheduledAt ?? undefined,
+      spreadOverMinutes,
     });
   }
 
@@ -339,6 +346,7 @@ export class MessageCampaignService {
     prepared,
     from,
     fromScheduledAt,
+    spreadOverMinutes,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
@@ -346,6 +354,7 @@ export class MessageCampaignService {
     prepared: PreparedCampaignSend;
     from: MessageCampaignStatus;
     fromScheduledAt?: Date;
+    spreadOverMinutes?: number;
   }): Promise<SendCampaignResult> {
     const {
       roleIds,
@@ -402,6 +411,7 @@ export class MessageCampaignService {
           messageChannelId,
           userWorkspaceId,
           recipients: sendableRecipients,
+          spreadOverMinutes,
         },
         {
           retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,
@@ -603,16 +613,28 @@ export class MessageCampaignService {
     userWorkspaceId?: string;
     fromAddress: string;
   }): Promise<ResolvedCampaignSender> {
-    const mailboxChannel = isDefined(userWorkspaceId)
-      ? await this.findMailboxChannel({
-          workspaceId,
-          userWorkspaceId,
-          fromAddress,
-        })
-      : null;
+    const mailboxChannels = await this.findMailboxChannels({
+      workspaceId,
+      fromAddress,
+    });
 
-    if (isDefined(mailboxChannel)) {
-      return { mailboxChannel };
+    if (isNonEmptyArray(mailboxChannels)) {
+      const ownMailboxChannel = mailboxChannels.find(
+        (channel) =>
+          channel.connectedAccount.userWorkspaceId === userWorkspaceId,
+      );
+
+      if (!isDefined(ownMailboxChannel)) {
+        throw new EmailingDomainException(
+          `${fromAddress} is another member's personal inbox`,
+          EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
+          {
+            userFriendlyMessage: msg`Only its owner can send from the personal inbox ${fromAddress}. Pick another sender.`,
+          },
+        );
+      }
+
+      return { mailboxChannel: ownMailboxChannel };
     }
 
     return {
@@ -625,17 +647,15 @@ export class MessageCampaignService {
 
   // An email group on the same address keeps sending through its domain, so
   // connecting a matching inbox never changes how existing campaigns send.
-  private async findMailboxChannel({
+  private async findMailboxChannels({
     workspaceId,
-    userWorkspaceId,
     fromAddress,
   }: {
     workspaceId: string;
-    userWorkspaceId: string;
     fromAddress: string;
-  }): Promise<MessageChannelEntity | null> {
-    const [mailboxChannel, hasEmailGroupChannel] = await Promise.all([
-      this.messageChannelRepository.findOne({
+  }): Promise<MessageChannelEntity[]> {
+    const [mailboxChannels, hasEmailGroupChannel] = await Promise.all([
+      this.messageChannelRepository.find({
         where: {
           workspaceId,
           type: MessageChannelType.EMAIL,
@@ -643,10 +663,10 @@ export class MessageCampaignService {
             handle: fromAddress,
             provider: ConnectedAccountProvider.GOOGLE,
             scope: 'USER',
-            userWorkspaceId,
             archivedAt: IsNull(),
           },
         },
+        relations: { connectedAccount: true },
       }),
       this.messageChannelRepository.exists({
         where: {
@@ -657,7 +677,7 @@ export class MessageCampaignService {
       }),
     ]);
 
-    return hasEmailGroupChannel ? null : mailboxChannel;
+    return hasEmailGroupChannel ? [] : mailboxChannels;
   }
 
   private async findSendReadyEmailingDomainOrThrow({

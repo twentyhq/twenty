@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { CAMPAIGN_SEND_SPREAD_DURATIONS_IN_MINUTES } from 'twenty-shared/constants';
 import { MessageCampaignStatus } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -20,6 +21,12 @@ const sendCampaignInputSchema = z.object({
     .optional()
     .describe(
       'ISO 8601 date-time in the future to schedule the send for. Omit to send now.',
+    ),
+  spreadOverMinutes: z
+    .literal(CAMPAIGN_SEND_SPREAD_DURATIONS_IN_MINUTES)
+    .optional()
+    .describe(
+      'Spread the sends evenly over this many minutes. Omit to send as fast as possible.',
     ),
   expectedRecipientCount: z
     .number()
@@ -51,7 +58,12 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
   }
 
   async execute({
-    input: { campaignId, scheduledAt, expectedRecipientCount },
+    input: {
+      campaignId,
+      scheduledAt,
+      spreadOverMinutes,
+      expectedRecipientCount,
+    },
     context: { workspaceId, userWorkspaceId },
   }: ToolExecuteArgs<typeof sendCampaignInputSchema>): Promise<ToolOutput> {
     if (!isDefined(userWorkspaceId)) {
@@ -74,6 +86,7 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
         userWorkspaceId,
         campaignId,
         scheduledAt: scheduledAtDate,
+        spreadOverMinutes,
         expectedRecipientCount,
       });
 

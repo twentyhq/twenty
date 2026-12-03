@@ -3,4 +3,5 @@ export type SendScheduledCampaignJobData = {
   campaignId: string;
   userWorkspaceId: string;
   scheduledAt: string;
+  spreadOverMinutes?: number;
 };

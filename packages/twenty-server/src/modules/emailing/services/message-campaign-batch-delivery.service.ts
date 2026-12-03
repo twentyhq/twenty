@@ -191,8 +191,10 @@ export class MessageCampaignBatchDeliveryService {
       return;
     }
 
+    // Send slots protect the provider account; an inbox is paced when its
+    // send jobs are queued instead.
     const sendSlotRefusal =
-      deliverableRecipientCount === 0
+      deliverableRecipientCount === 0 || isDefined(data.connectedAccountId)
         ? null
         : await this.campaignSendSlotService.findSendSlotRefusal({
             workspaceId,

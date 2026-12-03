@@ -1,6 +1,10 @@
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
-import { CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT } from 'twenty-shared/constants';
+import {
+  CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT,
+  CAMPAIGN_MAILBOX_SENDS_PER_MINUTE,
+} from 'twenty-shared/constants';
 import {
   ConnectedAccountProvider,
   StandardObjectNameSingular,
@@ -62,8 +66,8 @@ export const CampaignDetailsFields = ({
 
   const openDropdownById = (dropdownId: string) =>
     openDropdown({ dropdownComponentInstanceIdFromProps: dropdownId });
-  const { channels } = useMyMessageChannels();
-  const { accounts } = useMyConnectedAccounts({
+  const { channels, loading: channelsLoading } = useMyMessageChannels();
+  const { accounts, loading: accountsLoading } = useMyConnectedAccounts({
     providers: MAILBOX_SENDER_PROVIDERS,
   });
   const { unsubscribeTopics } = useUnsubscribeTopics();
@@ -100,7 +104,7 @@ export const CampaignDetailsFields = ({
     )
     .map((account) => account.handle);
 
-  const senderOptions: SelectOption<string>[] = [
+  const ownSenderOptions: SelectOption<string>[] = [
     ...sharedInboxHandles.map((handle) => ({
       label: handle,
       value: handle,
@@ -110,9 +114,32 @@ export const CampaignDetailsFields = ({
       label: handle,
       value: handle,
       contextualText: t`Personal inbox`,
-      description: t`Sends from your Gmail account to up to ${CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT} recipients a day. Bounces are not tracked.`,
+      description: t`Sends from your Gmail account to up to ${CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT} recipients a day, ${CAMPAIGN_MAILBOX_SENDS_PER_MINUTE} a minute at most. Bounces are not tracked.`,
     })),
   ];
+
+  // Another member's inbox: shared inboxes are all listed above, and only the
+  // owner can pick or send from a personal one.
+  const isOtherMembersInbox =
+    !channelsLoading &&
+    !accountsLoading &&
+    isNonEmptyString(detailsState.fromAddress) &&
+    !ownSenderOptions.some(
+      (option) => option.value === detailsState.fromAddress,
+    );
+
+  const senderOptions: SelectOption<string>[] = isOtherMembersInbox
+    ? [
+        ...ownSenderOptions,
+        {
+          label: detailsState.fromAddress,
+          value: detailsState.fromAddress,
+          contextualText: t`Personal inbox`,
+          description: t`Only its owner can send from a personal inbox.`,
+          disabled: true,
+        },
+      ]
+    : ownSenderOptions;
 
   const topicOptions: SelectOption<string>[] = unsubscribeTopics.map(
     (topic) => {

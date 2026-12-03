@@ -43,12 +43,14 @@ export class MessageCampaignScheduleService {
     userWorkspaceId,
     campaignId,
     scheduledAt,
+    spreadOverMinutes,
     expectedRecipientCount,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     campaignId: string;
     scheduledAt?: Date;
+    spreadOverMinutes?: number;
     expectedRecipientCount?: number;
   }): Promise<SendCampaignResult> {
     const isPayingCustomer =
@@ -72,6 +74,7 @@ export class MessageCampaignScheduleService {
         userWorkspaceId,
         campaignId,
         scheduledAt,
+        spreadOverMinutes,
         expectedRecipientCount,
       });
     }
@@ -80,6 +83,7 @@ export class MessageCampaignScheduleService {
       workspaceId,
       userWorkspaceId,
       campaignId,
+      spreadOverMinutes,
       expectedRecipientCount,
     });
   }
@@ -89,12 +93,14 @@ export class MessageCampaignScheduleService {
     userWorkspaceId,
     campaignId,
     scheduledAt,
+    spreadOverMinutes,
     expectedRecipientCount,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     campaignId: string;
     scheduledAt: Date;
+    spreadOverMinutes?: number;
     expectedRecipientCount?: number;
   }): Promise<SendCampaignResult> {
     const {
@@ -137,6 +143,7 @@ export class MessageCampaignScheduleService {
           campaignId,
           userWorkspaceId,
           scheduledAt: scheduledAt.toISOString(),
+          spreadOverMinutes,
         },
         {
           delay: Math.max(scheduledAt.getTime() - Date.now(), 0),
@@ -172,6 +179,7 @@ export class MessageCampaignScheduleService {
     campaignId,
     userWorkspaceId,
     scheduledAt,
+    spreadOverMinutes,
   }: SendScheduledCampaignJobData): Promise<void> {
     const scheduledAtDate = new Date(scheduledAt);
 
@@ -256,6 +264,7 @@ export class MessageCampaignScheduleService {
         prepared,
         from: MessageCampaignStatus.SCHEDULED,
         fromScheduledAt: scheduledAtDate,
+        spreadOverMinutes,
       });
     });
   }

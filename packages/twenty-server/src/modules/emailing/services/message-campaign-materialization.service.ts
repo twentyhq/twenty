@@ -12,6 +12,7 @@ import { v4 } from 'uuid';
 import { MATERIALIZE_CAMPAIGN_CHUNK_JOB } from 'src/engine/core-modules/emailing-domain/constants/campaign.constant';
 import { SEND_CAMPAIGN_EMAIL_BATCH_JOB } from 'src/engine/core-modules/emailing-domain/constants/send-campaign-email-batch-job.constant';
 import { resolveCampaignSendBatchSize } from 'src/engine/core-modules/emailing-domain/utils/resolve-campaign-send-batch-size.util';
+import { type CampaignSendPacing } from 'src/engine/core-modules/emailing-domain/types/campaign-send-pacing.type';
 import { type CampaignSender } from 'src/engine/core-modules/emailing-domain/types/campaign-sender.type';
 import { type MaterializeCampaignChunkJobData } from 'src/engine/core-modules/emailing-domain/types/materialize-campaign-chunk-job-data.type';
 import { type MaterializeCampaignJobData } from 'src/engine/core-modules/emailing-domain/types/materialize-campaign-job-data.type';
@@ -35,6 +36,7 @@ import { type CampaignRecipient } from 'src/engine/core-modules/emailing-domain/
 import { type CampaignMessageRecipient } from 'src/modules/emailing/types/campaign-message-recipient.type';
 import { buildCampaignMessageId } from 'src/modules/emailing/utils/build-campaign-message-id.util';
 import { buildCampaignThreadExternalId } from 'src/modules/emailing/utils/build-campaign-thread-external-id.util';
+import { computeCampaignSendPacing } from 'src/modules/emailing/utils/compute-campaign-send-pacing.util';
 import { pickCampaignSender } from 'src/modules/emailing/utils/pick-campaign-sender.util';
 import { compileCampaignEmailContent } from 'src/modules/emailing/utils/compile-campaign-email-content.util';
 import { MessageDirection } from 'src/modules/messaging/common/enums/message-direction.enum';
@@ -79,7 +81,9 @@ export class MessageCampaignMaterializationService {
       messageChannelId,
       userWorkspaceId,
       recipients,
+      spreadOverMinutes,
     } = data;
+    const sender = pickCampaignSender(data);
 
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const campaignRepository =
@@ -130,11 +134,23 @@ export class MessageCampaignMaterializationService {
         (recipient) => !existingMessageIds.has(recipient.messageId),
       );
 
+      const sendPacing = computeCampaignSendPacing({
+        sender,
+        campaignId,
+        sendJobCount: Math.ceil(
+          (recipientsToCreate.length +
+            recipientsStrandedByAnEarlierAttempt.length) /
+            this.resolveSendBatchSize(sender),
+        ),
+        spreadOverMinutes,
+      });
+
       const enqueuedChunkCount = await this.enqueueMaterializationChunks({
         workspaceId,
         campaignId,
         messageChannelId,
-        sender: pickCampaignSender(data),
+        sender,
+        sendPacing,
         userWorkspaceId,
         recipientsToCreate,
         recipientsStrandedByAnEarlierAttempt,
@@ -157,6 +173,7 @@ export class MessageCampaignMaterializationService {
     campaignId,
     messageChannelId,
     sender,
+    sendPacing,
     userWorkspaceId,
     recipientsToCreate,
     recipientsStrandedByAnEarlierAttempt,
@@ -165,6 +182,7 @@ export class MessageCampaignMaterializationService {
     campaignId: string;
     messageChannelId: string;
     sender: CampaignSender;
+    sendPacing: CampaignSendPacing | undefined;
     userWorkspaceId: string;
     recipientsToCreate: CampaignMessageRecipient[];
     recipientsStrandedByAnEarlierAttempt: CampaignMessageRecipient[];
@@ -188,6 +206,7 @@ export class MessageCampaignMaterializationService {
       receivedAtIso,
       shouldCreateMessages,
       recipients,
+      sendPacing,
     }));
 
     if (chunks.length === 0) {
@@ -218,6 +237,7 @@ export class MessageCampaignMaterializationService {
       receivedAtIso,
       shouldCreateMessages,
       recipients,
+      sendPacing,
     } = data;
 
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
@@ -274,6 +294,7 @@ export class MessageCampaignMaterializationService {
         workspaceId,
         campaignId,
         sender: pickCampaignSender(data),
+        sendPacing,
         userWorkspaceId,
         recipients,
       });
@@ -352,12 +373,14 @@ export class MessageCampaignMaterializationService {
     workspaceId,
     campaignId,
     sender,
+    sendPacing,
     userWorkspaceId,
     recipients,
   }: {
     workspaceId: string;
     campaignId: string;
     sender: CampaignSender;
+    sendPacing: CampaignSendPacing | undefined;
     userWorkspaceId: string;
     recipients: CampaignMessageRecipient[];
   }): Promise<void> {
@@ -365,13 +388,7 @@ export class MessageCampaignMaterializationService {
       return;
     }
 
-    // An inbox takes one message per API call, and a job per message keeps a
-    // failed send from re-queueing recipients the inbox already mailed.
-    const batchSize = isDefined(sender.connectedAccountId)
-      ? 1
-      : resolveCampaignSendBatchSize(
-          this.twentyConfigService.get('EMAIL_SEND_RATE_LIMITING_LIMIT'),
-        );
+    const batchSize = this.resolveSendBatchSize(sender);
 
     await this.campaignSendQueueService.bulkAdd<SendCampaignEmailBatchJobData>(
       SEND_CAMPAIGN_EMAIL_BATCH_JOB,
@@ -393,8 +410,24 @@ export class MessageCampaignMaterializationService {
       {
         retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,
         backoff: CAMPAIGN_SEND_RETRY_BACKOFF,
+        ...(isDefined(sendPacing)
+          ? {
+              groupKey: sendPacing.groupKey,
+              limiter: { max: 1, durationMs: sendPacing.intervalMs },
+            }
+          : {}),
       },
     );
+  }
+
+  // An inbox takes one message per API call, and a job per message keeps a
+  // failed send from re-queueing recipients the inbox already mailed.
+  private resolveSendBatchSize(sender: CampaignSender): number {
+    return isDefined(sender.connectedAccountId)
+      ? 1
+      : resolveCampaignSendBatchSize(
+          this.twentyConfigService.get('EMAIL_SEND_RATE_LIMITING_LIMIT'),
+        );
   }
 
   private async insertCampaignMessages({
