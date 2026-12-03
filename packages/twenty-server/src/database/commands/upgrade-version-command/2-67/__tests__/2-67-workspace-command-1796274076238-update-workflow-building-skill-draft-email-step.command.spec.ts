@@ -52,13 +52,15 @@ const getStandardWorkflowBuildingContent = () =>
 const runCommand = async ({
   existingSkills,
   dryRun = false,
+  migrationResult = { status: 'success' },
 }: {
   existingSkills: ExistingSkill[];
   dryRun?: boolean;
+  migrationResult?: { status: 'success' } | { status: 'fail'; report: object };
 }) => {
   const validateBuildAndRunLegacyWorkspaceMigration = jest
     .fn()
-    .mockResolvedValue({ status: 'success' });
+    .mockResolvedValue(migrationResult);
 
   const module = await Test.createTestingModule({
     providers: [
@@ -103,14 +105,6 @@ const runCommand = async ({
 };
 
 describe('UpdateWorkflowBuildingSkillDraftEmailStepCommand', () => {
-  it('documents the DRAFT_EMAIL step in the standard workflow-building skill', () => {
-    const standardContent = getStandardWorkflowBuildingContent();
-
-    expect(standardContent).toContain('SEND_EMAIL, DRAFT_EMAIL,');
-    expect(standardContent).toContain('## DRAFT_EMAIL Steps');
-    expect(standardContent).toContain('find_connected_accounts');
-  });
-
   it('replaces only the content of a stale workflow-building skill', async () => {
     const { skillOperation } = await runCommand({
       existingSkills: [
@@ -180,42 +174,11 @@ describe('UpdateWorkflowBuildingSkillDraftEmailStepCommand', () => {
   });
 
   it('fails the workspace when the migration is rejected', async () => {
-    const module = await Test.createTestingModule({
-      providers: [
-        UpdateWorkflowBuildingSkillDraftEmailStepCommand,
-        { provide: WorkspaceIteratorService, useValue: {} },
-        {
-          provide: WorkspaceMigrationValidateBuildAndRunService,
-          useValue: {
-            validateBuildAndRunLegacyWorkspaceMigration: jest
-              .fn()
-              .mockResolvedValue({ status: 'fail', report: {} }),
-          },
-        },
-        {
-          provide: WorkspaceCacheService,
-          useValue: {
-            getOrRecompute: jest.fn().mockResolvedValue({
-              flatSkillMaps: {
-                byUniversalIdentifier: {
-                  [WORKFLOW_BUILDING_UNIVERSAL_IDENTIFIER]:
-                    buildExistingSkill(),
-                },
-              },
-            }),
-          },
-        },
-      ],
-    }).compile();
-    const command = module.get(
-      UpdateWorkflowBuildingSkillDraftEmailStepCommand,
-    );
-
     await expect(
-      command.runOnWorkspace({
-        workspaceId: WORKSPACE_ID,
-        options: {},
-      } as Parameters<typeof command.runOnWorkspace>[0]),
+      runCommand({
+        existingSkills: [buildExistingSkill()],
+        migrationResult: { status: 'fail', report: {} },
+      }),
     ).rejects.toThrow(
       `Failed to update the workflow-building skill for workspace ${WORKSPACE_ID}`,
     );

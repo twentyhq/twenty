@@ -127,11 +127,12 @@ For requests like "fix my latest failed workflow" where no run or workflow id is
 2. If results span multiple \`coreWorkflowId\`s, disambiguate by name with the user before editing anything.
 3. Call \`get_workflow_run\` on the chosen run id to read the failed step(s) and their error/logs.
 4. Map back to the workflow definition via \`get_workflow_current_version(coreWorkflowId)\`, then propose or apply a fix.
+
 ## DRAFT_EMAIL Steps
 
 DRAFT_EMAIL saves an email as a draft in the sender's mailbox and sends nothing. When the user asks to draft or prepare an email, or wants to review it before it goes out, use DRAFT_EMAIL, not SEND_EMAIL and not a note or task. settings.input is the same as SEND_EMAIL: connectedAccountId, recipients, subject, body.
 
-connectedAccountId is the mailbox the draft is saved in. Get it from \`find_connected_accounts\`. If it returns none, say plainly that drafting needs a connected mailbox, then still build the workflow: leave connectedAccountId as "" and do not activate it, so the user only has to pick the From account in the step once a mailbox is connected.
+connectedAccountId is the mailbox the draft is saved in. Get it from \`find_connected_accounts\`. If it returns several, ask the user which one. If it returns none, say plainly that drafting needs a connected mailbox, then still build the workflow: leave connectedAccountId as "" and do not activate it, so the user only has to pick the From account in the step once a mailbox is connected.
 
 ## PICK_RECORD Steps
 

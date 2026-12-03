@@ -27,7 +27,8 @@ const WORKFLOW_BUILDING_SKILL_UNIVERSAL_IDENTIFIER =
     'Update the standard workflow-building skill so it documents the DRAFT_EMAIL step',
 })
 export class UpdateWorkflowBuildingSkillDraftEmailStepCommand extends ProvisionedWorkspaceCommandRunner {
-  private standardContentComputedOnFirstWorkspace: string | undefined;
+  // Same for every workspace, and building the standard definition is too slow to repeat ~6k times
+  private cachedStandardContent: string | undefined;
 
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
@@ -55,7 +56,7 @@ export class UpdateWorkflowBuildingSkillDraftEmailStepCommand extends Provisione
       return;
     }
 
-    const standardContent = this.getStandardContent(existingSkill);
+    const standardContent = this.getStandardContentOrThrow(existingSkill);
 
     if (existingSkill.content === standardContent) {
       return;
@@ -97,9 +98,9 @@ export class UpdateWorkflowBuildingSkillDraftEmailStepCommand extends Provisione
     }
   }
 
-  private getStandardContent(existingSkill: FlatSkill): string {
-    if (isDefined(this.standardContentComputedOnFirstWorkspace)) {
-      return this.standardContentComputedOnFirstWorkspace;
+  private getStandardContentOrThrow(existingSkill: FlatSkill): string {
+    if (isDefined(this.cachedStandardContent)) {
+      return this.cachedStandardContent;
     }
 
     const standardContent = computeTwentyStandardApplicationAllFlatEntityMaps({
@@ -117,7 +118,7 @@ export class UpdateWorkflowBuildingSkillDraftEmailStepCommand extends Provisione
       );
     }
 
-    this.standardContentComputedOnFirstWorkspace = standardContent;
+    this.cachedStandardContent = standardContent;
 
     return standardContent;
   }
