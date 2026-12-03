@@ -4,9 +4,9 @@ import { computeStringHash } from '@/metadata-store/utils/computeStringHash';
 import { print } from 'graphql';
 import { isDefined } from 'twenty-shared/utils';
 
-const cacheShapeByMetadataEntityKey = new Map<MetadataEntityKey, string>();
+const schemaVersionByMetadataEntityKey = new Map<MetadataEntityKey, string>();
 
-export const getMetadataEntityCacheShape = (
+export const getMetadataStoreSchemaVersion = (
   metadataEntityKey: MetadataEntityKey,
 ): string | undefined => {
   const documents = METADATA_ENTITY_QUERY_DOCUMENTS[metadataEntityKey];
@@ -15,15 +15,16 @@ export const getMetadataEntityCacheShape = (
     return undefined;
   }
 
-  const cachedCacheShape = cacheShapeByMetadataEntityKey.get(metadataEntityKey);
+  const cachedSchemaVersion =
+    schemaVersionByMetadataEntityKey.get(metadataEntityKey);
 
-  if (isDefined(cachedCacheShape)) {
-    return cachedCacheShape;
+  if (isDefined(cachedSchemaVersion)) {
+    return cachedSchemaVersion;
   }
 
-  const cacheShape = computeStringHash(documents.map(print).join('\n'));
+  const schemaVersion = computeStringHash(documents.map(print).join('\n'));
 
-  cacheShapeByMetadataEntityKey.set(metadataEntityKey, cacheShape);
+  schemaVersionByMetadataEntityKey.set(metadataEntityKey, schemaVersion);
 
-  return cacheShape;
+  return schemaVersion;
 };

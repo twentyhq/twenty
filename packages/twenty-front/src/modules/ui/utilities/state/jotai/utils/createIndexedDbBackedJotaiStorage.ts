@@ -45,6 +45,9 @@ const createCrossTabChannel = (cacheName: string): BroadcastChannel | null => {
 
 export const createIndexedDbBackedJotaiStorage = <ValueType>(
   cacheName: string,
+  {
+    getStorageKey = (key) => key,
+  }: { getStorageKey?: (key: string) => string } = {},
 ): IndexedDbBackedJotaiStorage<ValueType> => {
   const memoryMap = new Map<string, ValueType>();
   const idbStore = createIndexedDbStore(cacheName);
@@ -115,9 +118,16 @@ export const createIndexedDbBackedJotaiStorage = <ValueType>(
   };
 
   const storage: JotaiSyncStorage<ValueType> = {
-    getItem: (key, initialValue) =>
-      memoryMap.has(key) ? (memoryMap.get(key) as ValueType) : initialValue,
-    setItem: (key, newValue) => {
+    getItem: (atomKey, initialValue) => {
+      const key = getStorageKey(atomKey);
+
+      return memoryMap.has(key)
+        ? (memoryMap.get(key) as ValueType)
+        : initialValue;
+    },
+    setItem: (atomKey, newValue) => {
+      const key = getStorageKey(atomKey);
+
       memoryMap.set(key, newValue);
       broadcast({ type: 'set', key, value: newValue });
 
@@ -125,7 +135,9 @@ export const createIndexedDbBackedJotaiStorage = <ValueType>(
         persist(idb.set(key, newValue, idbStore));
       }
     },
-    removeItem: (key) => {
+    removeItem: (atomKey) => {
+      const key = getStorageKey(atomKey);
+
       memoryMap.delete(key);
       broadcast({ type: 'remove', key });
 
@@ -133,7 +145,9 @@ export const createIndexedDbBackedJotaiStorage = <ValueType>(
         persist(idb.del(key, idbStore));
       }
     },
-    subscribe: (key, callback, initialValue) => {
+    subscribe: (atomKey, callback, initialValue) => {
+      const key = getStorageKey(atomKey);
+
       const keySubscribers = subscribers.get(key) ?? new Set();
       const subscriber: CrossTabSubscriber<ValueType> = {
         callback,
@@ -162,7 +176,11 @@ export const createIndexedDbBackedJotaiStorage = <ValueType>(
       const persistedEntries = await idb.entries<string, ValueType>(idbStore);
 
       for (const [key, value] of persistedEntries) {
-        memoryMap.set(key, value);
+        if (getStorageKey(key) === key) {
+          memoryMap.set(key, value);
+        } else {
+          persist(idb.del(key, idbStore));
+        }
       }
     } catch (error) {
       logError(error);

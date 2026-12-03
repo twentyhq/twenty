@@ -6,7 +6,6 @@ import {
 } from '@/metadata-store/states/metadataStoreState';
 import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMetadataItem';
 import { type FindMinimalMetadataQuery } from '@/metadata-store/types/MinimalMetadata';
-import { invalidateMetadataEntitiesWithOutdatedCacheShape } from '@/metadata-store/utils/invalidateMetadataEntitiesWithOutdatedCacheShape';
 import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
@@ -29,8 +28,6 @@ export const useLoadMinimalMetadata = () => {
 
     const { objectMetadataItems, views, collectionHashes } =
       result.data.minimalMetadata;
-
-    invalidateMetadataEntitiesWithOutdatedCacheShape(store);
 
     const staleEntityKeys: MetadataEntityKey[] = [];
 

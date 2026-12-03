@@ -1,7 +1,7 @@
 import { safeRemoveLocalStorageItems } from '@/auth/utils/safeRemoveLocalStorageItems';
+import { METADATA_STORE_KEY_PREFIX } from '@/metadata-store/constants/MetadataStoreKeyPrefix';
 import {
   ALL_METADATA_ENTITY_KEYS,
-  METADATA_STORE_KEY_PREFIX,
   type MetadataEntityKey,
 } from '@/metadata-store/states/metadataStoreState';
 import { clearMetadataStoreStorage } from '@/metadata-store/storage/metadataStoreStorage';
