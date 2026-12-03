@@ -265,10 +265,22 @@ export class BillingSubscriptionUpdateService {
         { workspaceId },
       );
 
-    await this.updateSubscription(workspaceId, billingSubscription.id, {
-      type: SubscriptionUpdateType.PLAN,
-      newPlan: targetPlanKey,
-    });
+    try {
+      await this.updateSubscription(workspaceId, billingSubscription.id, {
+        type: SubscriptionUpdateType.PLAN,
+        newPlan: targetPlanKey,
+        isPaymentRequired: targetPlanKey !== BillingPlanKey.APP_DEVELOPER,
+      });
+    } catch (error) {
+      if (error instanceof Stripe.errors.StripeCardError) {
+        throw new BillingException(
+          `Plan change to ${targetPlanKey} declined for workspace ${workspaceId}: ${error.message}`,
+          BillingExceptionCode.BILLING_UPGRADE_INVOICE_PAYMENT_FAILED,
+        );
+      }
+
+      throw error;
+    }
   }
 
   async syncSeats({

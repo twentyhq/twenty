@@ -10,7 +10,12 @@ import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/co
 import { ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import {
+  BillingException,
+  BillingExceptionCode,
+} from 'src/engine/core-modules/billing/billing.exception';
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
+import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { assertPlanIsSellableOrThrow } from 'src/engine/core-modules/billing/utils/assert-plan-is-sellable-or-throw.util';
@@ -102,12 +107,7 @@ export class WorkspaceTypeConversionService {
 
       const previousPlanKey = await this.findCurrentPlanKey(workspaceId);
 
-      if (
-        (await this.findWorkspaceTypeOrThrow(workspaceId)) !==
-        WorkspaceType.APP_DEVELOPER
-      ) {
-        await this.restrictWorkspace(workspaceId);
-      }
+      await this.restrictWorkspace(workspaceId);
 
       await this.billingSubscriptionUpdateService.changePlanForWorkspaceTypeConversion(
         { workspaceId, targetPlanKey: BillingPlanKey.APP_DEVELOPER },
@@ -163,6 +163,7 @@ export class WorkspaceTypeConversionService {
       await this.billingSubscriptionUpdateService.changePlanForWorkspaceTypeConversion(
         { workspaceId, targetPlanKey: planKey },
       );
+      await this.assertSubscriptionIsPaidOrThrow(workspaceId);
 
       await this.unlockWorkspace(workspaceId);
 
@@ -191,7 +192,10 @@ export class WorkspaceTypeConversionService {
       roleId: appDeveloperRoleId,
       workspaceCustomFlatApplication,
     });
-    await this.revokeActiveApiKeys(workspaceId);
+    await this.revokeActiveApiKeys({
+      workspaceId,
+      keptRoleId: appDeveloperRoleId,
+    });
     await this.updateWorkspace(workspaceId, {
       type: WorkspaceType.APP_DEVELOPER,
       defaultRoleId: appDeveloperRoleId,
@@ -227,7 +231,7 @@ export class WorkspaceTypeConversionService {
       );
     }
 
-    await this.revokeActiveApiKeys(workspaceId);
+    await this.revokeActiveApiKeys({ workspaceId });
     await this.assignRoleToEveryUserWorkspace({
       workspaceId,
       roleId: adminRole.id,
@@ -328,11 +332,32 @@ export class WorkspaceTypeConversionService {
     }
   }
 
-  private async revokeActiveApiKeys(workspaceId: string): Promise<void> {
-    const activeApiKeys =
-      await this.apiKeyService.findActiveByWorkspaceId(workspaceId);
+  private async revokeActiveApiKeys({
+    workspaceId,
+    keptRoleId,
+  }: {
+    workspaceId: string;
+    keptRoleId?: string;
+  }): Promise<void> {
+    const [activeApiKeys, { flatRoleTargetMaps }] = await Promise.all([
+      this.apiKeyService.findActiveByWorkspaceId(workspaceId),
+      this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps({
+        workspaceId,
+        flatMapsKeys: ['flatRoleTargetMaps'],
+      }),
+    ]);
 
-    for (const { id } of activeApiKeys) {
+    const apiKeysToRevoke = activeApiKeys.filter(
+      ({ id }) =>
+        !isDefined(keptRoleId) ||
+        findFlatRoleTargetFromForeignKey({
+          flatRoleTargetMaps,
+          targetMetadataForeignKey: 'apiKeyId',
+          targetId: id,
+        })?.roleId !== keptRoleId,
+    );
+
+    for (const { id } of apiKeysToRevoke) {
       await this.apiKeyService.revoke(id, workspaceId);
     }
   }
@@ -369,6 +394,25 @@ export class WorkspaceTypeConversionService {
 
     return getBaseProductSubscriptionItemOrThrow(billingSubscription)
       .billingProduct?.metadata.planKey;
+  }
+
+  private async assertSubscriptionIsPaidOrThrow(
+    workspaceId: string,
+  ): Promise<void> {
+    const { status } =
+      await this.billingSubscriptionService.getCurrentBillingSubscriptionOrThrow(
+        { workspaceId },
+      );
+
+    if (
+      status !== SubscriptionStatus.Active &&
+      status !== SubscriptionStatus.Trialing
+    ) {
+      throw new BillingException(
+        `Subscription of workspace ${workspaceId} is ${status} after the plan change`,
+        BillingExceptionCode.BILLING_UPGRADE_INVOICE_PAYMENT_FAILED,
+      );
+    }
   }
 
   private async assertNoBlockerOrThrow({

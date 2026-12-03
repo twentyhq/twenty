@@ -22,6 +22,7 @@ import { type PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-
 import { type BillingSubscriptionEntity } from 'src/engine/core-modules/billing/entities/billing-subscription.entity';
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { type BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { type BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { type StripeCustomerService } from 'src/engine/core-modules/billing/stripe/services/stripe-customer.service';
@@ -29,6 +30,7 @@ import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/
 import { getWorkspaceTypeConversionLockName } from 'src/engine/core-modules/workspace-type-conversion/utils/get-workspace-type-conversion-lock-name.util';
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/app-developer-role-universal-identifier.constant';
+import { type RoleService } from 'src/engine/metadata-modules/role/role.service';
 
 const ELIGIBILITY_QUERY = gql`
   query WorkspaceTypeConversionEligibility {
@@ -57,6 +59,7 @@ const API_KEY_EXPIRES_AT = '2099-01-01T00:00:00Z';
 const buildBillingSubscription = () =>
   ({
     stripeCustomerId: 'cus_conversion',
+    status: SubscriptionStatus.Active,
     phases: [],
     cancelAtPeriodEnd: false,
     billingSubscriptionItems: [
@@ -382,6 +385,82 @@ describe('Workspace type conversion', () => {
       expect(changePlanSpy).not.toHaveBeenCalledWith(
         expect.objectContaining({ targetPlanKey: BillingPlanKey.PRO }),
       );
+    });
+
+    it('should keep the workspace restricted while the plan change is not paid', async () => {
+      billingSubscription.status = SubscriptionStatus.PastDue;
+
+      const { body } = await convertToCrm(BillingPlanKey.PRO);
+
+      billingSubscription.status = SubscriptionStatus.Active;
+
+      expect(body.errors[0].extensions).toMatchObject({
+        subCode: 'BILLING_UPGRADE_INVOICE_PAYMENT_FAILED',
+      });
+      expect(changePlanSpy).toHaveBeenLastCalledWith({
+        workspaceId,
+        targetPlanKey: BillingPlanKey.PRO,
+      });
+      expect(await findWorkspaceTypeAndDefaultRole(workspaceId)).toEqual({
+        type: 'APP_DEVELOPER',
+        defaultRoleUniversalIdentifier: APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER,
+      });
+      expect(await findMemberRoleUniversalIdentifiers(workspaceId)).toEqual([
+        APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER,
+        APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER,
+      ]);
+    });
+
+    it('should restrict again a workspace whose conversion back stopped halfway', async () => {
+      jest
+        .spyOn(
+          getAppProviderByClassName<RoleService>('RoleService'),
+          'deleteManyRoles',
+        )
+        .mockRejectedValueOnce(new Error('Role deletion failed'));
+
+      const interruptedResponse = await convertToCrm(BillingPlanKey.PRO);
+
+      expect(interruptedResponse.body.errors).toHaveLength(1);
+      expect(await findMemberRoleUniversalIdentifiers(workspaceId)).toEqual([
+        ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
+        ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
+      ]);
+
+      changePlanSpy.mockRejectedValueOnce(new Error('Stripe is unavailable'));
+
+      const failedResponse = await convertToAppDeveloper();
+
+      expect(failedResponse.body.errors).toHaveLength(1);
+      expect(changePlanSpy).toHaveBeenLastCalledWith({
+        workspaceId,
+        targetPlanKey: BillingPlanKey.APP_DEVELOPER,
+      });
+      expect(await findWorkspaceTypeAndDefaultRole(workspaceId)).toEqual({
+        type: 'APP_DEVELOPER',
+        defaultRoleUniversalIdentifier: APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER,
+      });
+      expect(await findMemberRoleUniversalIdentifiers(workspaceId)).toEqual([
+        APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER,
+        APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER,
+      ]);
+      expect((await findPeople()).body.errors[0].extensions.code).toBe(
+        'FORBIDDEN',
+      );
+
+      const appDeveloperApiKeyResponse = await createApiKey({
+        name: 'App developer key issued before the retry',
+        expiresAt: API_KEY_EXPIRES_AT,
+        roleId: await findRoleIdOrThrow(
+          APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER,
+        ),
+        accessToken: adminAccessToken,
+      });
+      const retriedResponse = await convertToAppDeveloper();
+
+      expect(appDeveloperApiKeyResponse.body.errors).toBeUndefined();
+      expect(retriedResponse.body.errors).toBeUndefined();
+      expect(await countActiveApiKeys(workspaceId)).toBe(1);
     });
 
     it('should keep the workspace restricted when the plan change fails, and unlock on retry', async () => {

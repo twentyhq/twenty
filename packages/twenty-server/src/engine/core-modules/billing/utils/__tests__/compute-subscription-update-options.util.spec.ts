@@ -49,6 +49,38 @@ describe('computeSubscriptionUpdateOptions', () => {
     });
   });
 
+  it('refuses an incomplete payment for a PLAN update that requires payment', () => {
+    const result = computeSubscriptionUpdateOptions({
+      type: SubscriptionUpdateType.PLAN,
+      newPlan: BillingPlanKey.PRO,
+      isPaymentRequired: true,
+    });
+
+    expect(result).toEqual({
+      proration: 'always_invoice',
+      metadata: {
+        plan: BillingPlanKey.PRO,
+      },
+      paymentBehavior: 'error_if_incomplete',
+    });
+  });
+
+  it.each([{ isTrialing: true }, { isSendInvoice: true }])(
+    'does not collect a PLAN update that requires payment when %j',
+    (context) => {
+      const result = computeSubscriptionUpdateOptions(
+        {
+          type: SubscriptionUpdateType.PLAN,
+          newPlan: BillingPlanKey.PRO,
+          isPaymentRequired: true,
+        },
+        context,
+      );
+
+      expect(result.paymentBehavior).toBeUndefined();
+    },
+  );
+
   it('returns proration and anchor for INTERVAL update type', () => {
     const result = computeSubscriptionUpdateOptions({
       type: SubscriptionUpdateType.INTERVAL,

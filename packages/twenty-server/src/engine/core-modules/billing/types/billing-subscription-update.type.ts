@@ -13,6 +13,7 @@ export type SubscriptionUpdate =
   | {
       type: SubscriptionUpdateType.PLAN;
       newPlan: BillingPlanKey;
+      isPaymentRequired?: boolean;
     }
   | {
       type: SubscriptionUpdateType.RESOURCE_CREDIT_PRICE;

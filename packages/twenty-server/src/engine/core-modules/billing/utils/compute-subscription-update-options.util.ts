@@ -27,6 +27,11 @@ export const computeSubscriptionUpdateOptions = (
         metadata: {
           plan: subscriptionUpdate.newPlan,
         },
+        ...(subscriptionUpdate.isPaymentRequired === true &&
+        !context?.isTrialing &&
+        !context?.isSendInvoice
+          ? { paymentBehavior: 'error_if_incomplete' as const }
+          : {}),
       };
     case SubscriptionUpdateType.RESOURCE_CREDIT_PRICE:
       return {
