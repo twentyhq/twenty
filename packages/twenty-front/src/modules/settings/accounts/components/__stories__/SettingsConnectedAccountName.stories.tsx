@@ -6,7 +6,10 @@ import { ConnectedAccountProvider } from 'twenty-shared/types';
 
 const APPLICATION_ID = '20202020-6a7b-4c3d-8e4f-000000000201';
 const CONNECTION_PROVIDER_ID = '20202020-6a7b-4c3d-8e4f-000000000202';
-const CONNECTION_PROVIDER_LOGO_URL = '/images/integrations/github-logo.png';
+const CONNECTION_PROVIDER_LOGO_URL = new URL(
+  '/images/integrations/github-logo.png',
+  window.location.origin,
+).href;
 
 const APP_CONNECTION = {
   name: 'Jane Doe',
@@ -61,7 +64,7 @@ export const AppConnection: Story = {
     await waitFor(() =>
       expect(canvasElement.querySelector('img')).toHaveAttribute(
         'src',
-        expect.stringContaining(CONNECTION_PROVIDER_LOGO_URL),
+        CONNECTION_PROVIDER_LOGO_URL,
       ),
     );
   },
@@ -72,9 +75,9 @@ export const NameSameAsHandle: Story = {
     connectedAccount: { ...APP_CONNECTION, name: 'jane-doe' },
   },
   play: async ({ canvasElement }) => {
-    expect(
-      await within(canvasElement).findAllByText('jane-doe'),
-    ).toHaveLength(1);
+    expect(await within(canvasElement).findAllByText('jane-doe')).toHaveLength(
+      1,
+    );
   },
 };
 
