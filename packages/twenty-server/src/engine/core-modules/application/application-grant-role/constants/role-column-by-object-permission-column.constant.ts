@@ -1,4 +1,4 @@
-export const ALL_OBJECTS_SWITCH_BY_OBJECT_PERMISSION_ACTION = {
+export const ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN = {
   canReadObjectRecords: 'canReadAllObjectRecords',
   canCreateObjectRecords: 'canCreateAllObjectRecords',
   canUpdateObjectRecords: 'canUpdateAllObjectRecords',

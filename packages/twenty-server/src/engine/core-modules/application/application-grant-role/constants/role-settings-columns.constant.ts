@@ -1,4 +1,4 @@
-export const APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES = [
+export const ROLE_SETTINGS_COLUMNS = [
   'canUpdateAllSettings',
   'canAccessAllTools',
   'canAccessAllAgentChatChannels',
