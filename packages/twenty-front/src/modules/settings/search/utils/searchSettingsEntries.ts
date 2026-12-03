@@ -4,7 +4,7 @@ import { normalizeSearchText } from 'twenty-ui/utilities';
 
 import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearchEntry';
 
-const WORD_CHARACTER = /[\p{L}\p{N}]/u;
+const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
 
 const MATCH_TIER = {
   EXACT: 0,

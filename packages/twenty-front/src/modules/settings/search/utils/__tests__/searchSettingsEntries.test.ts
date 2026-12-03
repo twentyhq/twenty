@@ -85,6 +85,15 @@ describe('searchSettingsEntries', () => {
     ).toEqual(['Allowed key', 'a𐐀key']);
   });
 
+  it('should treat a combining mark before the match as part of the word', () => {
+    expect(
+      searchLabels('ट', [
+        buildEntry({ label: 'सेटिंग' }),
+        buildEntry({ label: 'नया टोकन' }),
+      ]),
+    ).toEqual(['नया टोकन', 'सेटिंग']);
+  });
+
   it('should ignore case and accents', () => {
     expect(searchLabels('LANGUE expe')).toEqual(['Langue']);
   });
