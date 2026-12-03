@@ -1,0 +1,69 @@
+import { getRecordPaginationQueries } from '@/object-record/record-show/utils/getRecordPaginationQueries';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
+import {
+  type RecordGqlOperationFilter,
+  type RecordGqlOperationOrderBy,
+} from 'twenty-shared/types';
+
+const orderBy: RecordGqlOperationOrderBy = [
+  { name: 'AscNullsLast' },
+  { position: 'AscNullsFirst' },
+];
+const filter: RecordGqlOperationFilter = { city: { eq: 'Paris' } };
+const currentRecord: ObjectRecord = {
+  __typename: 'Company',
+  id: 'current-record',
+  name: 'Acme',
+  position: 1,
+};
+
+const getQueries = (
+  overrides: Partial<Parameters<typeof getRecordPaginationQueries>[0]>,
+) =>
+  getRecordPaginationQueries({
+    objectNameSingular: 'company',
+    orderBy,
+    filter,
+    currentRecord,
+    cursor: 'opaque-cursor',
+    direction: 'next',
+    isSoftDeleteFilterActive: false,
+    isCurrentRecordLoading: false,
+    ...overrides,
+  });
+
+describe('getRecordPaginationQueries', () => {
+  it('should ask for the record after the cursor and wrap to the first record of the list', () => {
+    const { adjacentQuery, listQuery } = getQueries({ direction: 'next' });
+
+    expect(adjacentQuery).toMatchObject({
+      skip: false,
+      filter,
+      orderBy,
+      cursorFilter: { cursor: 'opaque-cursor', cursorDirection: 'after' },
+    });
+    expect(listQuery).toMatchObject({ filter, orderBy });
+  });
+
+  it('should ask for the record before the cursor and wrap to the last record of the list', () => {
+    const { adjacentQuery, listQuery } = getQueries({ direction: 'previous' });
+
+    expect(adjacentQuery).toMatchObject({
+      skip: false,
+      filter,
+      orderBy,
+      cursorFilter: { cursor: 'opaque-cursor', cursorDirection: 'before' },
+    });
+    expect(listQuery).toMatchObject({
+      filter,
+      orderBy: [{ name: 'DescNullsFirst' }, { position: 'DescNullsLast' }],
+    });
+  });
+
+  it('should skip the adjacent query until the current record and its cursor are known', () => {
+    expect(getQueries({ cursor: undefined }).adjacentQuery.skip).toBe(true);
+    expect(getQueries({ currentRecord: undefined }).adjacentQuery.skip).toBe(
+      true,
+    );
+  });
+});
