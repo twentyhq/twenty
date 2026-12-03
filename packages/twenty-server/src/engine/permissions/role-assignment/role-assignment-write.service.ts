@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
-import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
+import { WORKSPACE_MANAGER_ROLE_UNIVERSAL_IDENTIFIERS } from 'src/engine/metadata-modules/role/constants/workspace-manager-role-universal-identifiers.constant';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -282,7 +282,9 @@ export class RoleAssignmentWriteService {
 
       if (
         isDefined(currentRole) &&
-        currentRole.universalIdentifier === ADMIN_ROLE_UNIVERSAL_IDENTIFIER
+        WORKSPACE_MANAGER_ROLE_UNIVERSAL_IDENTIFIERS.includes(
+          currentRole.universalIdentifier,
+        )
       ) {
         adminRoleIdToValidate = currentRole.id;
       }
@@ -325,8 +327,9 @@ export class RoleAssignmentWriteService {
     }
 
     if (
-      roleOfUserWorkspace.universalIdentifier ===
-      ADMIN_ROLE_UNIVERSAL_IDENTIFIER
+      WORKSPACE_MANAGER_ROLE_UNIVERSAL_IDENTIFIERS.includes(
+        roleOfUserWorkspace.universalIdentifier,
+      )
     ) {
       const adminRole = roleOfUserWorkspace;
 

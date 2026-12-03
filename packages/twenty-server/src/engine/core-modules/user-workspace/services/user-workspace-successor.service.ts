@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Not, Repository } from 'typeorm';
 
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
-import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
+import { WORKSPACE_MANAGER_ROLE_UNIVERSAL_IDENTIFIERS } from 'src/engine/metadata-modules/role/constants/workspace-manager-role-universal-identifiers.constant';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 
 @Injectable()
@@ -51,16 +51,17 @@ export class UserWorkspaceSuccessorService {
         workspaceId: removedUserWorkspace.workspaceId,
       });
 
-    const oldestAdminUserWorkspace = otherUserWorkspaces.find(
+    const oldestManagerUserWorkspace = otherUserWorkspaces.find(
       (otherUserWorkspace) =>
         rolesByUserWorkspaceId
           .get(otherUserWorkspace.id)
-          ?.some(
-            (role) =>
-              role.universalIdentifier === ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
+          ?.some((role) =>
+            WORKSPACE_MANAGER_ROLE_UNIVERSAL_IDENTIFIERS.includes(
+              role.universalIdentifier,
+            ),
           ),
     );
 
-    return oldestAdminUserWorkspace ?? otherUserWorkspaces[0];
+    return oldestManagerUserWorkspace ?? otherUserWorkspaces[0];
   }
 }

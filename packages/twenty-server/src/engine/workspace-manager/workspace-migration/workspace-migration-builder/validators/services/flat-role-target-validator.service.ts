@@ -11,6 +11,7 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { validateFlatRoleTargetAgentTarget } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-agent-target.util';
+import { validateFlatRoleTargetAppDeveloperRoleExclusivity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-app-developer-role-exclusivity.util';
 import { validateFlatRoleTargetApplicationTarget } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-application-target.util';
 import { validateFlatRoleTargetAssignationAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-assignation-availability.util';
 import { validateFlatRoleTargetRoleIsEntitled } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-role-is-entitled.util';
@@ -92,6 +93,12 @@ export class FlatRoleTargetValidatorService {
         ...validateFlatRoleTargetAgentTarget({
           flatRole: referencedRole,
           flatRoleTarget: flatRoleTargetToValidate,
+          buildOptions,
+        }),
+        ...validateFlatRoleTargetAppDeveloperRoleExclusivity({
+          flatRole: referencedRole,
+          flatRoleTarget: flatRoleTargetToValidate,
+          flatRoleMaps,
           buildOptions,
         }),
       );
@@ -220,6 +227,12 @@ export class FlatRoleTargetValidatorService {
       ...validateFlatRoleTargetAgentTarget({
         flatRole: referencedRole,
         flatRoleTarget: updatedFlatRoleTarget,
+        buildOptions,
+      }),
+      ...validateFlatRoleTargetAppDeveloperRoleExclusivity({
+        flatRole: referencedRole,
+        flatRoleTarget: updatedFlatRoleTarget,
+        flatRoleMaps,
         buildOptions,
       }),
     );
