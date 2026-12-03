@@ -7,10 +7,11 @@ import { validatePageLayoutWidget } from '@/sdk/define/page-layouts/validate-pag
 export const definePageLayoutTab: DefineEntity<PageLayoutTabConfig> = (
   config,
 ) => {
-  const errors = validatePageLayoutConditionalAvailability(
-    'pageLayoutTab',
-    config,
-  );
+  const errors = validatePageLayoutConditionalAvailability({
+    metadataName: 'pageLayoutTab',
+    title: config.title,
+    conditionalAvailability: config.conditionalAvailability,
+  });
 
   if (!config.universalIdentifier) {
     errors.push('PageLayoutTab must have a universalIdentifier');

@@ -7,10 +7,11 @@ import { validatePageLayoutConditionalAvailability } from '@/sdk/define/page-lay
 export const validatePageLayoutWidget = (
   widget: PageLayoutWidgetManifest,
 ): string[] => {
-  const errors = validatePageLayoutConditionalAvailability(
-    'pageLayoutWidget',
-    widget,
-  );
+  const errors = validatePageLayoutConditionalAvailability({
+    metadataName: 'pageLayoutWidget',
+    title: widget.title,
+    conditionalAvailability: widget.conditionalAvailability,
+  });
 
   if (!widget.universalIdentifier) {
     errors.push('PageLayoutWidget must have a universalIdentifier');

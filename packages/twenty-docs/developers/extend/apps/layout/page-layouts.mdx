@@ -71,10 +71,15 @@ export default definePageLayout({
 
 ### Tab and widget visibility
 
-Set `conditionalAvailability` on a tab or widget to show it when a rule matches. The same property works in standalone definitions and in the `tabs` and `widgets` arrays. For example, on an Opportunity record page, set `conditionalAvailability: proposalStage` on a proposal tab or widget to show it only at the Proposal stage.
+Set `conditionalAvailability` on a tab or widget to show it when a rule matches. The same property works in standalone definitions and in the `tabs` and `widgets` arrays. This example adds a **Proposal** tab with a reminder that appears only while the opportunity is in the Proposal stage.
 
-```ts
-import { type ConditionalEvaluationNode, STANDARD_OBJECT } from 'twenty-sdk/define';
+```ts src/page-layout-tabs/proposal.page-layout-tab.ts
+import {
+  type ConditionalEvaluationNode,
+  definePageLayoutTab,
+  STANDARD_OBJECT,
+  STANDARD_PAGE_LAYOUT,
+} from 'twenty-sdk/define';
 
 const proposalStage: ConditionalEvaluationNode = {
   type: 'COMPARISON',
@@ -82,10 +87,32 @@ const proposalStage: ConditionalEvaluationNode = {
   left: {
     type: 'FIELD',
     record: 'currentRecord',
-    fieldUniversalIdentifier: STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
+    fieldUniversalIdentifier:
+      STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
   },
   right: { type: 'LITERAL', value: 'PROPOSAL' },
 };
+
+export default definePageLayoutTab({
+  universalIdentifier: '14c75240-f0f1-4804-8e10-e4eb94ca718e',
+  pageLayoutUniversalIdentifier:
+    STANDARD_PAGE_LAYOUT.opportunityRecordPage.universalIdentifier,
+  title: 'Proposal',
+  position: 100,
+  layoutMode: 'VERTICAL_LIST',
+  conditionalAvailability: proposalStage,
+  widgets: [
+    {
+      universalIdentifier: '6ed38651-556d-457b-b8bb-4122eab6b546',
+      title: 'Proposal follow-up',
+      type: 'STANDALONE_RICH_TEXT',
+      configuration: {
+        configurationType: 'STANDALONE_RICH_TEXT',
+        body: { markdown: 'Confirm who will review the proposal and when.' },
+      },
+    },
+  ],
+});
 ```
 
 `FIELD` nodes use the field's universal identifier, so the rule survives a field rename. Tab visibility requires the workspace feature flag `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. For widgets that also declare legacy JSON Logic in `conditionalDisplay`, the flag selects which rule applies. When enabled, the widget uses `conditionalAvailability`. When disabled, it uses `conditionalDisplay`.

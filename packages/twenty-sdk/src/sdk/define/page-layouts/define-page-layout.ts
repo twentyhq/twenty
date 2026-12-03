@@ -21,7 +21,11 @@ export const definePageLayout: DefineEntity<PageLayoutConfig> = (config) => {
 
   for (const tab of config.tabs ?? []) {
     errors.push(
-      ...validatePageLayoutConditionalAvailability('pageLayoutTab', tab),
+      ...validatePageLayoutConditionalAvailability({
+        metadataName: 'pageLayoutTab',
+        title: tab.title,
+        conditionalAvailability: tab.conditionalAvailability,
+      }),
     );
 
     if (!tab.universalIdentifier) {
