@@ -19,6 +19,9 @@ export const fromFlatPageLayoutTabToPageLayoutTabManifest = ({
   ...(isDefined(flatPageLayoutTab.icon)
     ? { icon: flatPageLayoutTab.icon }
     : {}),
+  ...(isDefined(flatPageLayoutTab.conditionalAvailability)
+    ? { conditionalAvailability: flatPageLayoutTab.conditionalAvailability }
+    : {}),
   layoutMode: flatPageLayoutTab.layoutMode,
   ...(isNonEmptyArray(widgets) ? { widgets } : {}),
 });

@@ -31,6 +31,35 @@ const makePageLayoutConfig = (
 });
 
 describe('definePageLayout', () => {
+  it('reports an invalid visibility rule on both a tab and its widget', () => {
+    const config = makePageLayoutConfig();
+    const [tab] = config.tabs;
+    const conditionalAvailability = {
+      type: 'VARIABLE' as const,
+      path: 'unknownVariable',
+    };
+
+    const result = definePageLayout({
+      ...config,
+      tabs: [
+        {
+          ...tab,
+          conditionalAvailability,
+          widgets: tab.widgets.map((widget) => ({
+            ...widget,
+            conditionalAvailability,
+          })),
+        },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toEqual([
+      expect.stringContaining('pageLayoutTab "Preview"'),
+      expect.stringContaining('pageLayoutWidget "Post card preview"'),
+    ]);
+  });
+
   it('accepts widget header command menu item references', () => {
     const result = definePageLayout(
       makePageLayoutConfig([
