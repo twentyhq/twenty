@@ -1,9 +1,8 @@
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
+import { SettingsApplicationConnectionProviderLogo } from '@/settings/applications/components/SettingsApplicationConnectionProviderLogo';
 import { useStartAppConnection } from '@/settings/applications/hooks/useStartAppConnection';
 import { SettingsCard } from '@/settings/components/SettingsCard';
 import { isNonEmptyString } from '@sniptt/guards';
-import { Avatar } from 'twenty-ui/primitives/data-display';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type SettingsApplicationConnectCardProps = {
   applicationId: string;
@@ -27,13 +26,8 @@ export const SettingsApplicationConnectCard = ({
     <SettingsCard
       Icon={
         isNonEmptyString(connectionProvider.logoUrl) ? (
-          <Avatar
-            shape="square"
-            variant="outline"
-            size="md"
-            src={getAbsoluteImageUrl(connectionProvider.logoUrl)}
-            name={connectionProvider.displayName}
-            imageProps={{ alt: connectionProvider.displayName }}
+          <SettingsApplicationConnectionProviderLogo
+            connectionProvider={connectionProvider}
           />
         ) : undefined
       }

@@ -37,8 +37,7 @@ export const SettingsApplicationProviderConnections = ({
         />
         <SettingsAppPreferencesConnectionsTable
           applicationId={applicationId}
-          connectionProviderName={connectionProvider.name}
-          connectionProviderType={connectionProvider.type}
+          connectionProvider={connectionProvider}
           connections={connections}
           canStartAuthorization={canStartAuthorization}
           isLoading={isLoading}

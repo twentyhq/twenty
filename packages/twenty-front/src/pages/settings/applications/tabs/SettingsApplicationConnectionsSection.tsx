@@ -6,7 +6,7 @@ import { getSettingsPath } from 'twenty-shared/utils';
 import { SettingsApplicationAddConnectionButton } from '@/settings/applications/components/SettingsApplicationAddConnectionButton';
 import { SettingsApplicationConnectionProviderSection } from '@/settings/applications/components/SettingsApplicationConnectionProviderSection';
 import { SettingsApplicationConnectionChecks } from '@/settings/applications/components/SettingsApplicationConnectionChecks';
-import { SettingsApplicationConnectionName } from '@/settings/applications/components/SettingsApplicationConnectionName';
+import { SettingsApplicationConnectionNameCell } from '@/settings/applications/components/SettingsApplicationConnectionNameCell';
 import { SettingsApplicationConnectionStatus } from '@/settings/applications/components/SettingsApplicationConnectionStatus';
 import { SettingsApplicationConnectionTableRows } from '@/settings/applications/components/SettingsApplicationConnectionTableRows';
 import { canStartConnectionProviderAuthorization } from '@/settings/applications/utils/canStartConnectionProviderAuthorization';
@@ -95,11 +95,10 @@ export const SettingsApplicationConnectionsSection = ({
                         clickable
                         minWidth="0"
                         overflow="hidden"
-                        textOverflow="ellipsis"
-                        whiteSpace="nowrap"
                       >
-                        <SettingsApplicationConnectionName
+                        <SettingsApplicationConnectionNameCell
                           connection={connection}
+                          connectionProvider={provider}
                         />
                       </TableCell>
                       <TableCell clickable>
