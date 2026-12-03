@@ -4,7 +4,7 @@ import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/w
 import { HandOverMarketplaceApplicationStandaloneRolesCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796208411510-hand-over-marketplace-application-standalone-roles.command';
 import { RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796209310560-remove-row-level-permissions-from-application-requested-roles.command';
 import { RestoreRoleAccessToChannelTargetsAndParticipantsCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796225330161-restore-role-access-to-channel-targets-and-participants.command';
-import { AddHomeNavigationMenuTabCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796315193958-add-home-navigation-menu-tab.command';
+import { AddHomeNavigationMenuTabCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796322160442-add-home-navigation-menu-tab.command';
 import { UpdateWorkflowBuildingSkillDraftEmailStepCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796312838299-update-workflow-building-skill-draft-email-step.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { WorkspaceMetadataVersionModule } from 'src/engine/metadata-modules/workspace-metadata-version/workspace-metadata-version.module';
