@@ -9,6 +9,7 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { ApplicationPendingPermissionsDTO } from 'src/engine/core-modules/application/application-grant-role/dtos/application-pending-permissions.dto';
 import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
+import { fromApplicationGrantRolePendingPermissionsToDto } from 'src/engine/core-modules/application/application-grant-role/utils/from-application-grant-role-pending-permissions-to-dto.util';
 import { type ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
@@ -19,6 +20,7 @@ import { AuthApplication } from 'src/engine/decorators/auth/auth-application.dec
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @MetadataResolver(() => ApplicationDTO)
 @UseFilters(ApplicationExceptionFilter, AuthGraphqlApiExceptionFilter)
@@ -26,6 +28,7 @@ export class ApplicationGrantRoleResolver {
   constructor(
     private readonly applicationGrantRoleService: ApplicationGrantRoleService,
     private readonly applicationService: ApplicationService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   @ResolveField(() => ApplicationPendingPermissionsDTO, { nullable: true })
@@ -49,9 +52,24 @@ export class ApplicationGrantRoleResolver {
       return null;
     }
 
-    return this.applicationGrantRoleService.findPendingPermissions({
-      workspaceId,
-      applicationId: readableApplication.id,
+    const pendingPermissions =
+      await this.applicationGrantRoleService.findPendingPermissions({
+        workspaceId,
+        applicationId: readableApplication.id,
+      });
+
+    if (!isDefined(pendingPermissions)) {
+      return null;
+    }
+
+    const { flatObjectMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+      ]);
+
+    return fromApplicationGrantRolePendingPermissionsToDto({
+      pendingPermissions,
+      flatObjectMetadataMaps,
     });
   }
 
