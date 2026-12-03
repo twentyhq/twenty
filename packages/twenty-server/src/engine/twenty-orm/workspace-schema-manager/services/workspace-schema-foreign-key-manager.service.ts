@@ -72,7 +72,7 @@ export class WorkspaceSchemaForeignKeyManagerService {
     );
   }
 
-  computeForeignKeyName({
+  private computeForeignKeyName({
     queryRunner,
     schemaName,
     foreignKey,
