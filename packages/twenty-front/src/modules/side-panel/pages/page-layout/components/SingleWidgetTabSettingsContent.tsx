@@ -1,5 +1,6 @@
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { CommandMenuItemDropdownTrigger } from '@/command-menu/components/CommandMenuItemDropdownTrigger';
+import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
@@ -30,6 +31,7 @@ const RESET_TAB_TO_DEFAULT_MENU_ITEM_ID =
 type SingleWidgetTabSettingsContentProps = {
   pageLayoutId: string;
   singleWidget: PageLayoutWidget;
+  tabConditionalAvailability: PageLayoutTab['conditionalAvailability'];
   canSetAsPinned: boolean;
   canUnpin: boolean;
   canMoveLeft: boolean;
@@ -47,6 +49,7 @@ type SingleWidgetTabSettingsContentProps = {
 export const SingleWidgetTabSettingsContent = ({
   pageLayoutId,
   singleWidget,
+  tabConditionalAvailability,
   canSetAsPinned,
   canUnpin,
   canMoveLeft,
@@ -103,7 +106,7 @@ export const SingleWidgetTabSettingsContent = ({
           {isWidgetConditionalAvailabilityEnabled && (
             <WidgetVisibilitySettingItem
               itemId={TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
-              widget={singleWidget}
+              conditionalAvailability={tabConditionalAvailability}
             />
           )}
           {!isWidgetConditionalAvailabilityEnabled && (

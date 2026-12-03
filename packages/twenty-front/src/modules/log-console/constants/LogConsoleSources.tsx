@@ -22,6 +22,7 @@ import {
   IconHistory,
   IconKey,
   IconLink,
+  IconMail,
   IconStatusChange,
   IconSum,
   IconTerminal,
@@ -135,6 +136,7 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
           'ServerAdminAccessChanged',
           'ApplicationRegistrationVariableUpdated',
           'User Signup',
+          'UserEmailChanged',
           'Custom Domain Activated',
           'Custom Domain Deactivated',
         ]),
@@ -165,6 +167,16 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
             isImpersonator={entry.event === 'Impersonation'}
           />
         ),
+      },
+      {
+        label: msg`Previous email`,
+        Icon: IconMail,
+        renderValue: (entry) => entry.properties?.previousEmail,
+      },
+      {
+        label: msg`New email`,
+        Icon: IconMail,
+        renderValue: (entry) => entry.properties?.newEmail,
       },
     ],
     idFields: [

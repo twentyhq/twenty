@@ -155,6 +155,28 @@ describe('getFlatEntityMapsKeysToInvalidateForWorkspaceMigration', () => {
     expect(result).toContain('flatViewFilterMaps');
   });
 
+  it.each([
+    'fieldMetadata',
+    'objectMetadata',
+    'pageLayout',
+    'pageLayoutFilter',
+    'pageLayoutTab',
+    'pageLayoutWidget',
+  ] as const)(
+    'invalidates filter bindings when %s is deleted',
+    (metadataName) => {
+      const result = getFlatEntityMapsKeysToInvalidateForWorkspaceMigration([
+        buildAction({
+          type: 'delete',
+          metadataName,
+          universalIdentifier: 'deleted-entity',
+        }),
+      ]);
+
+      expect(result).toContain('flatPageLayoutFilterBindingMaps');
+    },
+  );
+
   it('deduplicates keys across several actions', () => {
     const result = getFlatEntityMapsKeysToInvalidateForWorkspaceMigration([
       buildAction({

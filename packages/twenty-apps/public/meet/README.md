@@ -28,7 +28,7 @@ own calls in **Settings**, under **Apps preferences**.
 ## Privacy
 
 How this app handles your Google data:
-[privacy notice](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/meet/PRIVACY.md).
+[Google User Data](https://twenty.com/privacy-policy/google-user-data).
 
 ## Getting started
 
