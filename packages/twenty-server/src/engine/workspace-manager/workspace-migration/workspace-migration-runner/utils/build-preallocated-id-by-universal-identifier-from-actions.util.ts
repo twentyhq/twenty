@@ -1,6 +1,7 @@
 import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
+import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
 import { type PreallocatedIdByUniversalIdentifierByMetadataName } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-relation-identifiers-to-ids.util';
 import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
@@ -31,7 +32,7 @@ export const buildPreallocatedIdByUniversalIdentifierFromActions = (
       idByUniversalIdentifier;
   };
 
-  for (const action of actions) {
+  for (const action of expandFoldedCreateActions(actions)) {
     if (action.type !== 'create') {
       continue;
     }

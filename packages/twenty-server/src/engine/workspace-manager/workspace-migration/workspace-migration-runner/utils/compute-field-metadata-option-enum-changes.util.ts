@@ -2,6 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatFieldMetadataOption } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option.type';
 import { type FieldMetadataOptionRowForOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-field-metadata-options-from-rows.util';
+import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
 import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 import { type FieldMetadataOptionEnumChangeOfMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/field-metadata-option-enum-change.type';
 
@@ -25,7 +26,7 @@ export const computeFieldMetadataOptionEnumChanges = ({
   const touchedFieldMetadataUniversalIdentifiers = new Set<string>();
   const fieldMetadataUniversalIdentifiersWithFieldAction = new Set<string>();
 
-  for (const action of actions) {
+  for (const action of expandFoldedCreateActions(actions)) {
     if (action.metadataName === 'objectMetadata' && action.type === 'create') {
       action.universalFlatFieldMetadatas.forEach(({ universalIdentifier }) =>
         fieldMetadataUniversalIdentifiersWithFieldAction.add(

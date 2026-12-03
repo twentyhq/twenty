@@ -2,6 +2,7 @@ import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 import { type UniversalCreateObjectAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/object/types/workspace-migration-object-action.type';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
@@ -65,7 +66,7 @@ const buildFieldIdByUniversalIdentifierForFieldActions = ({
     fieldIdByUniversalIdentifier[universalIdentifier] = fallbackId ?? v4();
   };
 
-  for (const action of actions) {
+  for (const action of expandFoldedCreateActions(actions)) {
     if (action.type !== 'create' || action.metadataName !== 'fieldMetadata') {
       continue;
     }
@@ -154,7 +155,11 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
         fieldMetadataIdByUniversalIdentifier,
     });
 
-  const enrichedActions = workspaceMigration.actions.map((action) => {
+  const enrichCreateAction = <
+    TAction extends WorkspaceMigration['actions'][number],
+  >(
+    action: TAction,
+  ): TAction => {
     if (action.type !== 'create') {
       return action;
     }
@@ -166,35 +171,29 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
 
     switch (action.metadataName) {
       case 'objectMetadata': {
-        const objectFieldIdByUniversalIdentifier =
-          buildFieldIdByUniversalIdentifierForObjectAction({
-            action,
-            fieldMetadataIdByUniversalIdentifier:
-              fieldMetadataIdByUniversalIdentifier ?? {},
-          });
-
         return {
           ...action,
           id: providedId ?? action.id ?? v4(),
-          fieldIdByUniversalIdentifier: objectFieldIdByUniversalIdentifier,
+          fieldIdByUniversalIdentifier:
+            buildFieldIdByUniversalIdentifierForObjectAction({
+              action,
+              fieldMetadataIdByUniversalIdentifier:
+                fieldMetadataIdByUniversalIdentifier ?? {},
+            }),
         };
       }
       case 'fieldMetadata': {
-        const typedAction = action as UniversalCreateFieldAction;
-        const id =
-          fieldIdByUniversalIdentifier?.[
-            typedAction.flatEntity.universalIdentifier
-          ];
-
         const referencedFieldIdByUniversalIdentifier =
           buildReferencedFieldIdByUniversalIdentifierForFieldAction({
-            action: typedAction,
+            action,
             fieldIdByUniversalIdentifier,
           });
 
         return {
-          ...typedAction,
-          id,
+          ...action,
+          id: fieldIdByUniversalIdentifier?.[
+            action.flatEntity.universalIdentifier
+          ],
           ...(isDefined(referencedFieldIdByUniversalIdentifier) && {
             fieldIdByUniversalIdentifier:
               referencedFieldIdByUniversalIdentifier,
@@ -208,6 +207,23 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
         };
       }
     }
+  };
+
+  const enrichedActions = workspaceMigration.actions.map((action) => {
+    const enrichedAction = enrichCreateAction(action);
+
+    if (
+      enrichedAction.type !== 'create' ||
+      !isDefined(enrichedAction.additionalCreateActions)
+    ) {
+      return enrichedAction;
+    }
+
+    return {
+      ...enrichedAction,
+      additionalCreateActions:
+        enrichedAction.additionalCreateActions.map(enrichCreateAction),
+    } as WorkspaceMigration['actions'][number];
   });
 
   return {

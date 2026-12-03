@@ -38,7 +38,7 @@ import { getFlatEntityMapsKeysToInvalidateForWorkspaceMigration } from 'src/engi
 import { computeFieldMetadataOptionEnumChanges } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/compute-field-metadata-option-enum-changes.util';
 import { FieldMetadataOptionEnumSchemaService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/field-metadata-option-enum-schema.service';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
-import { groupWorkspaceMigrationActionsIntoBatches } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/group-workspace-migration-actions-into-batches.util';
+import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
 
 @Injectable()
@@ -318,7 +318,9 @@ export class WorkspaceMigrationRunnerService {
 
     this.logger.perfTimeEnd('Runner', 'Initial cache retrieval');
 
-    const hasMorphRelationFieldChanged = actions.some(
+    const hasMorphRelationFieldChanged = expandFoldedCreateActions(
+      actions,
+    ).some(
       (action) =>
         action.metadataName === 'fieldMetadata' &&
         (action.type === 'create'
@@ -419,10 +421,8 @@ export class WorkspaceMigrationRunnerService {
         },
       );
 
-      const actionBatches = groupWorkspaceMigrationActionsIntoBatches(actions);
-
-      for (const actionBatch of actionBatches) {
-        const [action] = actionBatch;
+      for (const action of actions) {
+        const actionBatch = expandFoldedCreateActions([action]);
         const actionStart = performance.now();
         const { partialOptimisticCache, metadataEvents, deferredOperations } =
           await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
@@ -506,7 +506,7 @@ export class WorkspaceMigrationRunnerService {
       });
 
       this.logger.perf(
-        `[install-perf] Runner transaction summary: ${actionCount} actions in ${actionBatches.length} batches, total transaction ${transactionMs.toFixed(1)}ms (commit ${commitMs.toFixed(1)}ms), slowest action ${slowestActionLabel} ${slowestActionMs.toFixed(1)}ms`,
+        `[install-perf] Runner transaction summary: ${actionCount} entities in ${actions.length} actions, total transaction ${transactionMs.toFixed(1)}ms (commit ${commitMs.toFixed(1)}ms), slowest action ${slowestActionLabel} ${slowestActionMs.toFixed(1)}ms`,
         'Runner',
       );
 
@@ -545,7 +545,7 @@ export class WorkspaceMigrationRunnerService {
 
       await this.logBlockingDbActivity();
 
-      const invertedActions = [...actions].reverse();
+      const invertedActions = expandFoldedCreateActions(actions).reverse();
 
       for (const invertedAction of invertedActions) {
         await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionRollbackHandler(
