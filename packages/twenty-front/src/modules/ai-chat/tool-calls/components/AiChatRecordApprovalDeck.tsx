@@ -65,14 +65,14 @@ export const AiChatRecordApprovalDeck = ({
       ({ toolCallId }) => toolCallId,
     );
 
-    const pendingToolCallIds = recordApprovals.map(
-      ({ toolCallId }) => toolCallId,
+    const pendingToolCallIds = new Set(
+      recordApprovals.map(({ toolCallId }) => toolCallId),
     );
 
     setAiChatRecordApprovalAnsweringToolCallIds((answeringToolCallIds) => [
       ...new Set([
         ...answeringToolCallIds.filter((toolCallId) =>
-          pendingToolCallIds.includes(toolCallId),
+          pendingToolCallIds.has(toolCallId),
         ),
         ...toolCallIdsToAnswer,
       ]),

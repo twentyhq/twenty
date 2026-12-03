@@ -119,12 +119,17 @@ const RECORD_APPROVAL = {
   isPostedByWorkflow: false,
 };
 
-const buildQueuedApprovalPart = (
-  toolCallId: string,
-  proposal:
-    | typeof EMAIL_APPROVAL.proposal
-    | typeof RECORD_APPROVAL.proposal = EMAIL_APPROVAL.proposal,
-) => ({
+type QueuedApprovalProposal =
+  | typeof EMAIL_APPROVAL.proposal
+  | typeof RECORD_APPROVAL.proposal;
+
+const buildQueuedApprovalPart = ({
+  toolCallId,
+  proposal = EMAIL_APPROVAL.proposal,
+}: {
+  toolCallId: string;
+  proposal?: QueuedApprovalProposal;
+}) => ({
   type: 'tool-propose_tool_call' as const,
   toolCallId,
   state: 'output-available' as const,
@@ -147,13 +152,16 @@ const toPendingRequest = <TPendingToolCall extends { toolCallId: string }>(
   pendingToolCall,
 });
 
-const toAnsweredRequest = (
-  toolCallId: string,
-  proposal?: Parameters<typeof buildQueuedApprovalPart>[1],
-) => ({
+const toAnsweredRequest = ({
+  toolCallId,
+  proposal,
+}: {
+  toolCallId: string;
+  proposal?: QueuedApprovalProposal;
+}) => ({
   status: 'answered',
   toolCallId,
-  toolPart: buildQueuedApprovalPart(toolCallId, proposal),
+  toolPart: buildQueuedApprovalPart({ toolCallId, proposal }),
 });
 
 const mockPendingToolCalls = <TPendingToolCall extends { toolCallId: string }>(
@@ -293,8 +301,8 @@ describe('AiChatPendingAskGate', () => {
 
   it('says approved requests wait on the last one left', () => {
     useAiChatToolCallRequests.mockReturnValue([
-      toAnsweredRequest('call-0'),
-      toAnsweredRequest('call-1'),
+      toAnsweredRequest({ toolCallId: 'call-0' }),
+      toAnsweredRequest({ toolCallId: 'call-1' }),
       toPendingRequest(EMAIL_APPROVAL),
     ]);
     setDisplayedMessages([
@@ -302,8 +310,8 @@ describe('AiChatPendingAskGate', () => {
         id: 'assistant-1',
         role: 'assistant',
         parts: [
-          buildQueuedApprovalPart('call-0'),
-          buildQueuedApprovalPart('call-1'),
+          buildQueuedApprovalPart({ toolCallId: 'call-0' }),
+          buildQueuedApprovalPart({ toolCallId: 'call-1' }),
         ],
       },
     ]);
@@ -337,7 +345,7 @@ describe('AiChatPendingAskGate', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
     useAiChatToolCallRequests.mockReturnValue([
       toPendingRequest(EMAIL_APPROVAL),
-      toAnsweredRequest('call-3'),
+      toAnsweredRequest({ toolCallId: 'call-3' }),
       toPendingRequest(formRequest),
     ]);
     rerender(
@@ -354,7 +362,7 @@ describe('AiChatPendingAskGate', () => {
 
   it('keeps an answered request in the stack to review it', async () => {
     useAiChatToolCallRequests.mockReturnValue([
-      toAnsweredRequest('call-1'),
+      toAnsweredRequest({ toolCallId: 'call-1' }),
       toPendingRequest(EMAIL_APPROVAL),
     ]);
 
@@ -391,7 +399,7 @@ describe('AiChatPendingAskGate', () => {
     },
   ])('$name', ({ answeredProposal, groupName }) => {
     useAiChatToolCallRequests.mockReturnValue([
-      toAnsweredRequest('call-1', answeredProposal),
+      toAnsweredRequest({ toolCallId: 'call-1', proposal: answeredProposal }),
       toPendingRequest(RECORD_APPROVAL),
       toPendingRequest({ ...RECORD_APPROVAL, toolCallId: 'call-6' }),
     ]);
@@ -415,7 +423,7 @@ describe('AiChatPendingAskGate', () => {
     );
     useAiChatToolCallRequests.mockReturnValue([
       toPendingRequest(EMAIL_APPROVAL),
-      toAnsweredRequest('call-3'),
+      toAnsweredRequest({ toolCallId: 'call-3' }),
     ]);
     rerender(
       <I18nProvider i18n={i18n}>
