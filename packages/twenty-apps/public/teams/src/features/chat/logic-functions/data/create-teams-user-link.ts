@@ -9,6 +9,8 @@ export const createTeamsUserLink = async ({
   teamsUserAadObjectId,
   workspaceMemberId,
   source,
+  personalServiceUrl,
+  personalConversationId,
 }: {
   client: Pick<CoreApiClient, 'mutation'>;
   name?: string;
@@ -16,6 +18,8 @@ export const createTeamsUserLink = async ({
   teamsUserAadObjectId: string;
   workspaceMemberId: string;
   source: TeamsUserLinkSource;
+  personalServiceUrl?: string;
+  personalConversationId?: string;
 }): Promise<void> => {
   await client.mutation({
     createTeamsUserLink: {
@@ -26,6 +30,8 @@ export const createTeamsUserLink = async ({
           teamsUserAadObjectId,
           workspaceMemberId,
           source,
+          personalServiceUrl,
+          personalConversationId,
         },
       },
       id: true,
