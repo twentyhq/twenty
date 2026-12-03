@@ -83,7 +83,7 @@ export class InboxRenameMigrationService {
 
       for (const { indexMetadataId, fromName, toName } of inboxIndexRenames) {
         const [{ isIndexPresent }] = await queryRunner.query(
-          'SELECT to_regclass($1) IS NOT NULL AS "isIndexPresent"',
+          `SELECT EXISTS (SELECT 1 FROM pg_class WHERE oid = to_regclass($1) AND relkind IN ('i', 'I')) AS "isIndexPresent"`,
           [`${escapeIdentifier(schemaName)}.${escapeIdentifier(fromName)}`],
         );
 
