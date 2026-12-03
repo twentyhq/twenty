@@ -26,6 +26,7 @@ jobs:
   upgrade-mutation-guard:
     if: github.event_name == 'merge_group'
     timeout-minutes: 5
+    # Billed, with its own runner pool: fine per queue entry, not per PR push.
     runs-on: ubuntu-latest-2-cores
     steps:
       - name: Checkout merge candidate
@@ -71,7 +72,7 @@ jobs:
   ci-merge-queue-status-check:
     if: always() && !cancelled()
     timeout-minutes: 5
-    runs-on: ubuntu-latest-2-cores
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
     needs: [upgrade-mutation-guard]
     steps:
       - name: Fail job if any needs failed

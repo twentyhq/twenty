@@ -4,6 +4,7 @@ import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetada
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useRef } from 'react';
@@ -137,7 +138,7 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular,
   timelineActivityId,
   toolCall,
-  onToolCallArgumentsChange,
+  onToolCallApprovalAnswer,
   colorScheme,
 }: {
   frontComponentId: string;
@@ -148,7 +149,7 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular?: string;
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
-  onToolCallArgumentsChange?: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
   colorScheme: 'light' | 'dark';
 }): {
   executionContext: FrontComponentExecutionContext;
@@ -510,17 +511,25 @@ export const useFrontComponentExecutionContext = ({
       setCommandMenuItemProgress(Math.max(0, Math.min(100, progress)));
     };
 
-  const setToolCallArguments: FrontComponentHostCommunicationApi['setToolCallArguments'] =
-    async (toolArguments) => {
+  const answerToolCallApproval: FrontComponentHostCommunicationApi['answerToolCallApproval'] =
+    async (response) => {
       if (
         toolCall?.status !== 'approval-requested' ||
-        !isDefined(onToolCallArgumentsChange) ||
-        !isPlainObject(toolArguments)
+        !isDefined(onToolCallApprovalAnswer) ||
+        !isPlainObject(response)
       ) {
         return;
       }
 
-      onToolCallArgumentsChange(toolArguments);
+      const isValidAnswer =
+        response.decision === 'reject' ||
+        (response.decision === 'approve' &&
+          (!isDefined(response.arguments) ||
+            isPlainObject(response.arguments)));
+
+      if (isValidAnswer) {
+        onToolCallApprovalAnswer(response);
+      }
     };
 
   const copyToClipboard: FrontComponentHostCommunicationApi['copyToClipboard'] =
@@ -660,7 +669,7 @@ export const useFrontComponentExecutionContext = ({
       closeSidePanel,
       updateProgress,
       copyToClipboard,
-      setToolCallArguments,
+      answerToolCallApproval,
       uploadFile: hostUploadFile,
       storageSet,
       storageDelete,

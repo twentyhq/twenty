@@ -1,7 +1,7 @@
 import {
-  VALIDATION_RULE_FUNCTIONS,
-  VALIDATION_RULE_NOW_VARIABLE_NAME,
-  VALIDATION_RULE_PREVIOUS_VARIABLE_NAME,
+  EXPRESSION_FUNCTIONS,
+  EXPRESSION_NOW_VARIABLE_NAME,
+  EXPRESSION_PREVIOUS_VARIABLE_NAME,
 } from 'twenty-shared/constants';
 
 export type RuleExpression = {
@@ -16,9 +16,9 @@ type RuleExpressionOperands<TParameters extends unknown[]> = {
 };
 
 type RuleExpressionFunctionBuilders = {
-  [TName in keyof typeof VALIDATION_RULE_FUNCTIONS]: (
+  [TName in keyof typeof EXPRESSION_FUNCTIONS]: (
     ...operands: RuleExpressionOperands<
-      Parameters<(typeof VALIDATION_RULE_FUNCTIONS)[TName]['evaluate']>
+      Parameters<(typeof EXPRESSION_FUNCTIONS)[TName]['evaluate']>
     >
   ) => RuleExpression;
 };
@@ -66,7 +66,7 @@ const buildLogical =
       : buildCompound(operands.map(toSource).join(` ${operator} `));
 
 const functionBuilders = Object.fromEntries(
-  Object.keys(VALIDATION_RULE_FUNCTIONS).map((name) => [
+  Object.keys(EXPRESSION_FUNCTIONS).map((name) => [
     name,
     (...operands: RuleExpressionOperand[]) =>
       buildAtom(`${name}(${operands.map(toSource).join(', ')})`),
@@ -77,8 +77,8 @@ export const ruleExpression = {
   ...functionBuilders,
   field: (path: string) => buildAtom(path),
   previous: (path: string) =>
-    buildAtom(`${VALIDATION_RULE_PREVIOUS_VARIABLE_NAME}.${path}`),
-  now: buildAtom(VALIDATION_RULE_NOW_VARIABLE_NAME),
+    buildAtom(`${EXPRESSION_PREVIOUS_VARIABLE_NAME}.${path}`),
+  now: buildAtom(EXPRESSION_NOW_VARIABLE_NAME),
   and: buildLogical('and'),
   or: buildLogical('or'),
   not: (operand: RuleExpressionOperand) =>

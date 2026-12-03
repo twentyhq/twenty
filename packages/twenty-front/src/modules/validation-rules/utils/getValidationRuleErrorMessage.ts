@@ -2,8 +2,8 @@ import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  type ValidationRuleErrorCode,
-  type ValidationRuleErrorParams,
+  type ExpressionErrorCode,
+  type ExpressionErrorParams,
 } from 'twenty-shared/types';
 
 export const getValidationRuleErrorMessage = ({
@@ -11,8 +11,8 @@ export const getValidationRuleErrorMessage = ({
   errorParams,
   errorMessage,
 }: {
-  errorCode?: ValidationRuleErrorCode;
-  errorParams?: ValidationRuleErrorParams;
+  errorCode?: ExpressionErrorCode;
+  errorParams?: ExpressionErrorParams;
   errorMessage: string;
 }): string => {
   const argumentCount = errorParams?.argumentCount ?? 0;
@@ -72,6 +72,10 @@ export const getValidationRuleErrorMessage = ({
       return t`A stored formula cannot read "${path}". Read it from a live formula instead.`;
     case 'UPDATED_AT_IN_STORED_FORMULA':
       return t`A stored formula cannot read "${path}"`;
+    case 'RELATED_RECORD_IN_WRITE_TIME_FORMULA':
+      return t`A formula computed on save reads only its own record, and "${fieldName}" is a relation. Compute it in the background instead.`;
+    case 'BACKGROUND_FORMULA_IN_WRITE_TIME_FORMULA':
+      return t`A formula computed on save cannot read "${fieldName}", which is computed in the background. Compute it in the background too.`;
     case 'AGGREGATE_IN_LIVE_FORMULA':
       return t`A formula that aggregates related records must be stored`;
     case 'TO_MANY_RELATION_OUTSIDE_AGGREGATE':

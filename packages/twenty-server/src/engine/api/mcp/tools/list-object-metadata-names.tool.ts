@@ -2,15 +2,15 @@ import { z } from 'zod';
 
 import { camelToSnakeCase } from 'twenty-shared/utils';
 
-import { getDatabaseCrudToolFlatObjects } from 'src/engine/metadata-modules/ai/ai-agent/utils/get-database-crud-tool-flat-objects.util';
+import { getDatabaseCrudToolFlatObjects } from 'src/engine/core-modules/tool-provider/utils/get-database-crud-tool-flat-objects.util';
 import { type WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 
 export const LIST_OBJECT_METADATA_NAMES_TOOL_NAME =
   'list_object_metadata_names';
 
-export const listObjectMetadataNamesInputSchema = z.object({});
+const listObjectMetadataNamesInputSchema = z.object({});
 
-export type ListObjectMetadataNamesResult = {
+type ListObjectMetadataNamesResult = {
   objectNames: string[];
   message: string;
 };

@@ -5,9 +5,8 @@ import {
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewSortDirection,
-  ViewType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -74,13 +73,6 @@ const EMPTY_SORT_OPS = {
   sortsToUpdate: [] as FlatViewSort[],
   sortsToRemove: [] as FlatViewSort[],
 };
-
-const ALLOWED_WIDGET_VIEW_TYPES: ViewType[] = [
-  ViewType.TABLE_WIDGET,
-  ViewType.KANBAN_WIDGET,
-  ViewType.LIST_WIDGET,
-  ViewType.CALENDAR_WIDGET,
-];
 
 @Injectable()
 export class ViewWidgetUpsertService {
@@ -200,7 +192,7 @@ export class ViewWidgetUpsertService {
     if (isDefined(input.view)) {
       if (
         isDefined(input.view.type) &&
-        !ALLOWED_WIDGET_VIEW_TYPES.includes(input.view.type)
+        !isRecordTableWidgetViewType(input.view.type)
       ) {
         throw new ViewException(
           t`Widget views must use a widget view type`,
@@ -978,6 +970,10 @@ export class ViewWidgetUpsertService {
             },
           });
 
+        const createdAt = new Date(
+          new Date(now).getTime() + sortsToCreate.length,
+        ).toISOString();
+
         sortsToCreate.push({
           id: sortId,
           workspaceId,
@@ -991,8 +987,8 @@ export class ViewWidgetUpsertService {
           direction: inputSort.direction ?? ViewSortDirection.ASC,
           relationTargetFieldMetadataId: null,
           relationTargetFieldMetadataUniversalIdentifier: null,
-          createdAt: now,
-          updatedAt: now,
+          createdAt,
+          updatedAt: createdAt,
           deletedAt: null,
         });
       } else {

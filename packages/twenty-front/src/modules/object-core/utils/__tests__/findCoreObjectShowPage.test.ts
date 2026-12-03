@@ -9,6 +9,10 @@ describe('findCoreObjectShowPage', () => {
     ).toBeDefined();
   });
 
+  it('resolves the chat page for links saved under the legacy thread name', () => {
+    expect(findCoreObjectShowPage('agentChatThread')).toBeDefined();
+  });
+
   it('resolves nothing for a workspace-owned object', () => {
     expect(
       findCoreObjectShowPage(StandardObjectNameSingular.Person),

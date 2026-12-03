@@ -13,7 +13,6 @@ import { validateFlatViewCalendarFields } from 'src/engine/workspace-manager/wor
 import { validateFlatViewListPinnedField } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-list-pinned-field.util';
 import { validateFlatViewStaysReferenceableByWidgets } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-stays-referenceable-by-widgets.util';
 import { validateFlatViewPresetFilter } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-preset-filter.util';
-import { validateFlatViewTypeObject } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util';
 import { isAllowedFlatViewKanbanMainGroupByField } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/is-allowed-flat-view-kanban-main-group-by-field.util';
 
 export const validateFlatViewUpdate = ({
@@ -172,7 +171,6 @@ export const validateFlatViewUpdate = ({
 
   validationResult.errors.push(
     ...validateFlatViewPresetFilter({ flatView: updatedFlatView }),
-    ...validateFlatViewTypeObject({ flatView: updatedFlatView }),
   );
 
   return validationResult;

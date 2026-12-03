@@ -9,9 +9,9 @@ import {
 } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { AccessGroupPropagationPlanService } from 'src/engine/permissions/internal/access-group/services/access-group-propagation-plan.service';
+import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
-import { isObjectUsingRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-using-record-access-groups.util';
+import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { planRecordAccessGroupComputes } from 'src/engine/permissions/internal/access-group/utils/plan-record-access-group-computes.util';
 
 type RecomputeRecordAccessGroupIdsCommandOptions =
@@ -22,13 +22,13 @@ type RecomputeRecordAccessGroupIdsCommandOptions =
 @Command({
   name: 'access-groups:recompute-record-access-group-ids',
   description:
-    'Plan a full recompute of the access group ids of every record of the objects using access groups, and of the objects they lead to through related record paths',
+    'Plan a full recompute of the access group ids of every record of the objects restricted by access groups, and of the objects they lead to through related record paths',
 })
 export class RecomputeRecordAccessGroupIdsCommand extends ProvisionedWorkspaceCommandRunner<RecomputeRecordAccessGroupIdsCommandOptions> {
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
-    private readonly accessGroupPropagationPlanService: AccessGroupPropagationPlanService,
+    private readonly recordAccessGroupPlanService: RecordAccessGroupPlanService,
   ) {
     super(workspaceIteratorService);
   }
@@ -36,7 +36,7 @@ export class RecomputeRecordAccessGroupIdsCommand extends ProvisionedWorkspaceCo
   @Option({
     flags: '--object-name-singular <objectNameSingular>',
     description:
-      'Object to recompute. Can be specified multiple times. Defaults to every object using access groups.',
+      'Object to recompute. Can be specified multiple times. Defaults to every object restricted by access groups.',
     required: false,
   })
   parseObjectNameSingular(value: string, previous?: string[]): string[] {
@@ -50,8 +50,11 @@ export class RecomputeRecordAccessGroupIdsCommand extends ProvisionedWorkspaceCo
     const metadataMaps =
       await this.recordAccessGroupMetadataMapsService.find(workspaceId);
 
-    const isUsingRecordAccessGroups = (objectMetadataId: string) =>
-      isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId });
+    const isRestrictedByRecordAccessGroups = (objectMetadataId: string) =>
+      isObjectRestrictedByRecordAccessGroups({
+        ...metadataMaps,
+        objectMetadataId,
+      });
     const requestedObjectNamesSingular = options.objectNameSingular ?? [];
     const objectMetadataIds = Object.values(
       metadataMaps.flatObjectMetadataMaps.byUniversalIdentifier,
@@ -63,11 +66,11 @@ export class RecomputeRecordAccessGroupIdsCommand extends ProvisionedWorkspaceCo
           requestedObjectNamesSingular.includes(nameSingular),
       )
       .map(({ id }) => id)
-      .filter(isUsingRecordAccessGroups);
+      .filter(isRestrictedByRecordAccessGroups);
 
     if (!isNonEmptyArray(objectMetadataIds)) {
       this.logger.warn(
-        `Workspace ${workspaceId}: no object using access groups to recompute`,
+        `Workspace ${workspaceId}: no object restricted by access groups to recompute`,
       );
 
       return;
@@ -76,7 +79,7 @@ export class RecomputeRecordAccessGroupIdsCommand extends ProvisionedWorkspaceCo
     const plannedObjectMetadataIds = planRecordAccessGroupComputes({
       objectMetadataIds,
       resolvedRelatedRecordPaths: metadataMaps.resolvedRelatedRecordPaths,
-      isObjectUsingRecordAccessGroups: isUsingRecordAccessGroups,
+      isObjectRestrictedByRecordAccessGroups: isRestrictedByRecordAccessGroups,
     });
 
     this.logger.log(
@@ -87,7 +90,7 @@ export class RecomputeRecordAccessGroupIdsCommand extends ProvisionedWorkspaceCo
       return;
     }
 
-    await this.accessGroupPropagationPlanService.persistPlanSteps({
+    await this.recordAccessGroupPlanService.persistRuleChangePlan({
       workspaceId,
       steps: plannedObjectMetadataIds.map((objectMetadataId) => ({
         objectMetadataId,

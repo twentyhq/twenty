@@ -1,3 +1,4 @@
+import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useRef } from 'react';
@@ -7,18 +8,20 @@ import {
 } from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconPlus } from 'twenty-ui/icon';
+import { IconLayoutList, IconPlus } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { NAVIGATION_MENU_BUILT_IN_SECTIONS } from '@/navigation-menu-item/common/constants/NavigationMenuBuiltInSections';
 import { canAddBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canAddBuiltInSectionToContainer';
 import { isNavigationMenuAddSectionRequestedState } from '@/navigation-menu-item/common/states/isNavigationMenuAddSectionRequestedState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
+import { useIsNavigationMenuContainerEmpty } from '@/navigation-menu-item/display/hooks/useIsNavigationMenuContainerEmpty';
 import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { NavigationMenuAddSectionHiddenItems } from '@/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems';
 import { NavigationMenuItemEntrance } from '@/navigation-menu-item/edit/components/NavigationMenuItemEntrance';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { useAnimateNavigationMenuRowsChange } from '@/navigation-menu-item/edit/animation/hooks/useAnimateNavigationMenuRowsChange';
 import { useHiddenNavigationMenuItemsInTab } from '@/navigation-menu-item/edit/hooks/useHiddenNavigationMenuItemsInTab';
 import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
@@ -47,6 +50,25 @@ const StyledAddSectionIcon = styled.span`
   }
 `;
 
+const addSectionClassName = css`
+  transition: margin-top
+    calc(${themeCssVariables.animation.duration.normal} * 1s) ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const firstRowAddSectionClassName = css`
+  margin-top: calc(
+    -1 *
+      (
+        ${themeCssVariables.spacing[3]} +
+          ${themeCssVariables.betweenSiblingsGap}
+      )
+  );
+`;
+
 type NavigationMenuAddSectionButtonProps = {
   containerId: string | null;
 };
@@ -62,9 +84,12 @@ export const NavigationMenuAddSectionButton = ({
   const { isBuiltInSectionAvailable } =
     useNavigationMenuBuiltInSectionAvailability();
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
+  const isFirstRow = useIsNavigationMenuContainerEmpty(containerId);
   const hiddenNavigationMenuItems =
     useHiddenNavigationMenuItemsInTab(containerId);
   const { createItem } = useNavigationMenuItemEditController('workspace');
+  const { animateNavigationMenuRowsChange } =
+    useAnimateNavigationMenuRowsChange('workspace');
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
   );
@@ -92,9 +117,11 @@ export const NavigationMenuAddSectionButton = ({
   );
 
   const handleCustomSectionClick = () => {
-    const sectionId = createItem(
-      { type: NavigationMenuItemType.SECTION, name: t`New section` },
-      { targetFolderId: containerId },
+    const sectionId = animateNavigationMenuRowsChange(() =>
+      createItem(
+        { type: NavigationMenuItemType.SECTION, name: t`New section` },
+        { targetFolderId: containerId },
+      ),
     );
     setNavigationMenuItemIdToRename(sectionId);
     closeDropdown(dropdownId);
@@ -107,19 +134,27 @@ export const NavigationMenuAddSectionButton = ({
     key: BuiltInSectionKey;
     defaultVisibleItemLimit?: number;
   }) => {
-    createItem(
-      {
-        type: NavigationMenuItemType.SECTION,
-        builtInSectionKey: key,
-        visibleItemLimit: defaultVisibleItemLimit ?? null,
-      },
-      { targetFolderId: containerId },
+    animateNavigationMenuRowsChange(() =>
+      createItem(
+        {
+          type: NavigationMenuItemType.SECTION,
+          builtInSectionKey: key,
+          visibleItemLimit: defaultVisibleItemLimit ?? null,
+        },
+        { targetFolderId: containerId },
+      ),
     );
     closeDropdown(dropdownId);
   };
 
   return (
-    <NavigationDrawerSection>
+    <NavigationDrawerSection
+      className={
+        isFirstRow
+          ? `${addSectionClassName} ${firstRowAddSectionClassName}`
+          : addSectionClassName
+      }
+    >
       <NavigationMenuItemEntrance>
         <DropdownRoot dropdownId={dropdownId} type="menu">
           {isNavigationMenuAddSectionRequested && (
@@ -187,7 +222,7 @@ export const NavigationMenuAddSectionButton = ({
                 item={{
                   id: NavigationMenuItemType.SECTION,
                   label: t`Custom section`,
-                  Icon: IconPlus,
+                  Icon: IconLayoutList,
                   onClick: handleCustomSectionClick,
                 }}
               />
