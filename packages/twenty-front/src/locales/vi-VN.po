@@ -18353,7 +18353,7 @@ msgstr "Để từng thành viên tự quyết định cho riêng mình"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "Cho phép các trường tính giá trị từ một biểu thức dựa trên bản ghi và các bản ghi liên quan của bản ghi đó."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

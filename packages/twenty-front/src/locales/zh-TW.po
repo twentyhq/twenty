@@ -18353,7 +18353,7 @@ msgstr "讓每位成員自行決定"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "讓欄位根據記錄及其相關記錄的運算式計算其值。"
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

@@ -18353,7 +18353,7 @@ msgstr "אפשר לכל חבר צוות להחליט בעצמו"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "אפשר לשדות לחשב את ערכם מביטוי המבוסס על הרשומה ועל הרשומות המקושרות אליה."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

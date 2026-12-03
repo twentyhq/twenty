@@ -18353,7 +18353,7 @@ msgstr "各メンバーに任せる"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "フィールドが、レコードおよび関連レコードに対する式から値を計算できるようにします。"
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

@@ -15764,7 +15764,7 @@ msgstr "Hierdie kanaaltoegang bestaan nie meer nie."
 #. js-lingui-id: +GxX/F
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
-msgstr ""
+msgstr "Hierdie kanaal kom met 'n toepassing. Verwyder dit uit die toepassing, of deïnstalleer die toepassing, om dit te skrap."
 
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts

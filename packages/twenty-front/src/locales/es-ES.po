@@ -18353,7 +18353,7 @@ msgstr "Permitir que cada miembro decida por sí mismo"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "Permite que los campos calculen su valor a partir de una expresión sobre el registro y sus registros relacionados."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

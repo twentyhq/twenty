@@ -15764,7 +15764,7 @@ msgstr "Aquest accés al canal ja no existeix."
 #. js-lingui-id: +GxX/F
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
-msgstr ""
+msgstr "Aquest canal ve amb una aplicació. Elimineu-lo de l'aplicació o desinstal·leu l'aplicació per suprimir-lo."
 
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts

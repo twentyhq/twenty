@@ -18353,7 +18353,7 @@ msgstr "Her üyenin kendi kararını vermesine izin verin"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "Alanların, kayıttan ve ilgili kayıtlarından oluşan bir ifade üzerinden değerlerini hesaplamasına izin verin."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

@@ -18353,7 +18353,7 @@ msgstr "Laat elke lid self besluit"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "Laat velde hul waarde bereken uit 'n uitdrukking oor die rekord en sy verwante rekords."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

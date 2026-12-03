@@ -18353,7 +18353,7 @@ msgstr "Nechte každého člena, aby se rozhodl sám"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "Umožněte polím vypočítat jejich hodnotu z výrazu nad záznamem a souvisejícími záznamy."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

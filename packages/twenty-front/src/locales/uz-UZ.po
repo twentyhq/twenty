@@ -18353,7 +18353,7 @@ msgstr "Har bir a’zoning o‘zi qaror qilishiga ruxsat bering"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "Maydonlarga o‘z qiymatini yozuv va unga bog‘liq yozuvlar asosidagi ifodadan hisoblashga ruxsat bering."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
