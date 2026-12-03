@@ -25,6 +25,7 @@ const LOST_ACCESS_ERROR = {
 describe('Member auth context rebuilt for an OAuth-only application', () => {
   const baseUrl = `http://localhost:${APP_PORT}`;
 
+  let clientId: string;
   let applicationUniversalIdentifier: string;
   let applicationId: string;
   let applicationAuthorizationId: string;
@@ -48,7 +49,7 @@ describe('Member auth context rebuilt for an OAuth-only application', () => {
         redirect_uris: [REDIRECT_URI],
       })
       .expect(201);
-    const clientId: string = registrationResponse.body.client_id;
+    clientId = registrationResponse.body.client_id;
 
     const [registration] = await global.testDataSource.query(
       `SELECT "universalIdentifier" FROM core."applicationRegistration" WHERE "oAuthClientId" = $1`,
@@ -103,6 +104,11 @@ describe('Member auth context rebuilt for an OAuth-only application', () => {
   });
 
   afterAll(async () => {
+    await global.testDataSource.query(
+      `DELETE FROM core."appToken" WHERE context->>'clientId' = $1`,
+      [clientId],
+    );
+
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier,
     });
