@@ -100,7 +100,7 @@ jest.mock('@/ai-chat/threads/hooks/useAiChatThreadClick', () => ({
   useAiChatThreadClick: () => ({ handleThreadClick: jest.fn() }),
 }));
 
-const buildMember = (id: string, firstName: string) => ({
+const buildMember = ({ id, firstName }: { id: string; firstName: string }) => ({
   ...mockedWorkspaceMemberData,
   id,
   name: { firstName, lastName: 'Example' },
@@ -132,7 +132,9 @@ const setUpWorkspace = ({
   jotaiStore.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
   jotaiStore.set(currentWorkspaceMembersState.atom, [
     mockedWorkspaceMemberData,
-    ...memberNames.map((name) => buildMember(name.toLowerCase(), name)),
+    ...memberNames.map((name) =>
+      buildMember({ id: name.toLowerCase(), firstName: name }),
+    ),
   ]);
 };
 
