@@ -9,66 +9,175 @@ import { type GrantRolePermissions } from 'src/engine/core-modules/application/a
 import { getDeclaredObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-permission.util';
 import { getEffectiveObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-effective-object-permission.util';
 
-// Same shape as the roles, where each true value waits for an approval
-const computePendingPermissions = ({
-  requestedPermissions,
-  grantPermissions,
-  ownObjectUniversalIdentifiers,
-}: ApplicationGrantRolePermissionsComparison): GrantRolePermissions => {
-  const role = Object.fromEntries(
-    ROLE_PERMISSION_COLUMNS.map((roleSwitch) => [
-      roleSwitch,
-      requestedPermissions.role[roleSwitch] &&
-        !grantPermissions.role[roleSwitch],
+type GrantRoleObjectPermission =
+  GrantRolePermissions['objectPermissions'][number];
+
+type ObjectPermissionLookup = {
+  objectUniversalIdentifier: string;
+  objectPermissionColumn: ObjectPermissionColumn;
+};
+
+const buildRole = (
+  computeValue: (
+    roleColumn: (typeof ROLE_PERMISSION_COLUMNS)[number],
+  ) => boolean,
+) =>
+  Object.fromEntries(
+    ROLE_PERMISSION_COLUMNS.map((roleColumn) => [
+      roleColumn,
+      computeValue(roleColumn),
     ]),
   ) as GrantRolePermissions['role'];
 
-  const objectUniversalIdentifiers = new Set(
-    [
-      ...requestedPermissions.objectPermissions,
-      ...grantPermissions.objectPermissions,
-    ].map(
-      ({ objectMetadataUniversalIdentifier }) =>
-        objectMetadataUniversalIdentifier,
-    ),
+const buildObjectPermission = (
+  objectUniversalIdentifier: string,
+  computeValue: (
+    objectPermissionColumn: ObjectPermissionColumn,
+  ) => boolean | null,
+): GrantRoleObjectPermission => ({
+  objectMetadataUniversalIdentifier: objectUniversalIdentifier,
+  canReadObjectRecords: computeValue('canReadObjectRecords'),
+  canCreateObjectRecords: computeValue('canCreateObjectRecords'),
+  canUpdateObjectRecords: computeValue('canUpdateObjectRecords'),
+  canSoftDeleteObjectRecords: computeValue('canSoftDeleteObjectRecords'),
+  canDestroyObjectRecords: computeValue('canDestroyObjectRecords'),
+});
+
+const hasDeclaredValue = (objectPermission: GrantRoleObjectPermission) =>
+  OBJECT_PERMISSION_COLUMNS.some(
+    (objectPermissionColumn) =>
+      objectPermission[objectPermissionColumn] !== null,
   );
 
-  const objectPermissions = [...objectUniversalIdentifiers]
+const toObjectUniversalIdentifiers = (permissions: GrantRolePermissions) =>
+  permissions.objectPermissions.map(
+    ({ objectMetadataUniversalIdentifier }) =>
+      objectMetadataUniversalIdentifier,
+  );
+
+const isObjectPermissionPending = ({
+  requestedPermissions,
+  grantPermissions,
+  pendingRole,
+  objectUniversalIdentifier,
+  objectPermissionColumn,
+}: ObjectPermissionLookup &
+  ApplicationGrantRolePermissionsComparison & {
+    pendingRole: GrantRolePermissions['role'];
+  }): boolean => {
+  const lookup = { objectUniversalIdentifier, objectPermissionColumn };
+  const requestedValue = getDeclaredObjectPermission({
+    ...lookup,
+    permissions: requestedPermissions,
+  });
+
+  // Already shown through its pending switch
+  const isCoveredByPendingSwitch =
+    requestedValue === null &&
+    pendingRole[
+      ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
+    ];
+
+  if (isCoveredByPendingSwitch) {
+    return false;
+  }
+
+  return (
+    getEffectiveObjectPermission({
+      ...lookup,
+      permissions: requestedPermissions,
+    }) &&
+    !getEffectiveObjectPermission({ ...lookup, permissions: grantPermissions })
+  );
+};
+
+const computeObjectPermissionWithoutPending = ({
+  requestedPermissions,
+  grantPermissions,
+  ownObjectUniversalIdentifiers,
+  roleWithoutPending,
+  objectUniversalIdentifier,
+  objectPermissionColumn,
+}: ObjectPermissionLookup &
+  ApplicationGrantRolePermissionsComparison & {
+    roleWithoutPending: GrantRolePermissions['role'];
+  }): boolean | null => {
+  const lookup = { objectUniversalIdentifier, objectPermissionColumn };
+  const requestedValue = getDeclaredObjectPermission({
+    ...lookup,
+    permissions: requestedPermissions,
+  });
+  const requestedEffectiveValue = getEffectiveObjectPermission({
+    ...lookup,
+    permissions: requestedPermissions,
+  });
+
+  const effectiveValue = ownObjectUniversalIdentifiers.has(
+    objectUniversalIdentifier,
+  )
+    ? requestedEffectiveValue
+    : requestedEffectiveValue &&
+      getEffectiveObjectPermission({
+        ...lookup,
+        permissions: grantPermissions,
+      });
+
+  const roleColumn =
+    ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn];
+  const inheritedValue = roleWithoutPending[roleColumn];
+  const isSwitchHeldBack =
+    inheritedValue !== requestedPermissions.role[roleColumn];
+
+  // Keep the request's own value when it still resolves the same, so nothing pending means an exact copy
+  const canKeepRequestedValue =
+    effectiveValue === requestedEffectiveValue &&
+    (requestedValue !== null || !isSwitchHeldBack);
+
+  if (canKeepRequestedValue) {
+    return requestedValue;
+  }
+
+  return effectiveValue === inheritedValue ? null : effectiveValue;
+};
+
+// Same shape as the roles, where each true value waits for an approval
+const computePendingPermissions = (
+  comparison: ApplicationGrantRolePermissionsComparison,
+): GrantRolePermissions => {
+  const {
+    requestedPermissions,
+    grantPermissions,
+    ownObjectUniversalIdentifiers,
+  } = comparison;
+
+  const pendingRole = buildRole(
+    (roleColumn) =>
+      requestedPermissions.role[roleColumn] &&
+      !grantPermissions.role[roleColumn],
+  );
+
+  const objectUniversalIdentifiers = new Set([
+    ...toObjectUniversalIdentifiers(requestedPermissions),
+    ...toObjectUniversalIdentifiers(grantPermissions),
+  ]);
+
+  const pendingObjectPermissions = [...objectUniversalIdentifiers]
     .filter(
       (objectUniversalIdentifier) =>
         !ownObjectUniversalIdentifiers.has(objectUniversalIdentifier),
     )
-    .map((objectUniversalIdentifier) => ({
-      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
-      ...(Object.fromEntries(
-        OBJECT_PERMISSION_COLUMNS.map((objectPermissionColumn) => {
-          const isCoveredByPendingSwitch =
-            getDeclaredObjectPermission({
-              permissions: requestedPermissions,
-              objectUniversalIdentifier,
-              objectPermissionColumn,
-            }) === null &&
-            role[
-              ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
-            ];
-
-          return [
+    .map((objectUniversalIdentifier) =>
+      buildObjectPermission(
+        objectUniversalIdentifier,
+        (objectPermissionColumn) =>
+          isObjectPermissionPending({
+            ...comparison,
+            pendingRole,
+            objectUniversalIdentifier,
             objectPermissionColumn,
-            !isCoveredByPendingSwitch &&
-              getEffectiveObjectPermission({
-                permissions: requestedPermissions,
-                objectUniversalIdentifier,
-                objectPermissionColumn,
-              }) &&
-              !getEffectiveObjectPermission({
-                permissions: grantPermissions,
-                objectUniversalIdentifier,
-                objectPermissionColumn,
-              }),
-          ];
-        }),
-      ) as Record<ObjectPermissionColumn, boolean>),
-    }))
+          }),
+      ),
+    )
     .filter((objectPermission) =>
       OBJECT_PERMISSION_COLUMNS.some(
         (objectPermissionColumn) => objectPermission[objectPermissionColumn],
@@ -76,8 +185,8 @@ const computePendingPermissions = ({
     );
 
   return {
-    role,
-    objectPermissions,
+    role: pendingRole,
+    objectPermissions: pendingObjectPermissions,
     permissionFlagUniversalIdentifiers:
       requestedPermissions.permissionFlagUniversalIdentifiers.filter(
         (permissionFlagUniversalIdentifier) =>
@@ -89,95 +198,55 @@ const computePendingPermissions = ({
 };
 
 // What a sync writes while an approval waits: with nothing pending, the request itself
-const computeRequestedPermissionsWithoutPending = ({
-  requestedPermissions,
-  grantPermissions,
-  ownObjectUniversalIdentifiers,
-}: ApplicationGrantRolePermissionsComparison): GrantRolePermissions => {
-  const role = Object.fromEntries(
-    ROLE_PERMISSION_COLUMNS.map((roleSwitch) => [
-      roleSwitch,
-      requestedPermissions.role[roleSwitch] &&
-        grantPermissions.role[roleSwitch],
-    ]),
-  ) as GrantRolePermissions['role'];
+const computeRequestedPermissionsWithoutPending = (
+  comparison: ApplicationGrantRolePermissionsComparison,
+): GrantRolePermissions => {
+  const {
+    requestedPermissions,
+    grantPermissions,
+    ownObjectUniversalIdentifiers,
+  } = comparison;
 
-  const requestedObjectUniversalIdentifiers = new Set(
-    requestedPermissions.objectPermissions.map(
-      ({ objectMetadataUniversalIdentifier }) =>
-        objectMetadataUniversalIdentifier,
-    ),
+  const roleWithoutPending = buildRole(
+    (roleColumn) =>
+      requestedPermissions.role[roleColumn] &&
+      grantPermissions.role[roleColumn],
   );
 
+  const requestedObjectUniversalIdentifiers = new Set(
+    toObjectUniversalIdentifiers(requestedPermissions),
+  );
+
+  // The grant's and own objects too: a held back switch can leave them needing an explicit value
   const objectUniversalIdentifiers = new Set([
     ...requestedObjectUniversalIdentifiers,
-    ...grantPermissions.objectPermissions.map(
-      ({ objectMetadataUniversalIdentifier }) =>
-        objectMetadataUniversalIdentifier,
-    ),
+    ...toObjectUniversalIdentifiers(grantPermissions),
     ...ownObjectUniversalIdentifiers,
   ]);
 
-  const objectPermissions = [...objectUniversalIdentifiers].flatMap(
-    (objectUniversalIdentifier) => {
-      const objectPermission: GrantRolePermissions['objectPermissions'][number] =
-        {
-          objectMetadataUniversalIdentifier: objectUniversalIdentifier,
-          ...(Object.fromEntries(
-            OBJECT_PERMISSION_COLUMNS.map((objectPermissionColumn) => {
-              const roleColumn =
-                ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn];
-              const lookup = {
-                permissions: requestedPermissions,
-                objectUniversalIdentifier,
-                objectPermissionColumn,
-              };
-              const requestedValue = getDeclaredObjectPermission(lookup);
-              const requestedEffectiveValue =
-                getEffectiveObjectPermission(lookup);
-
-              const approvedValue = ownObjectUniversalIdentifiers.has(
-                objectUniversalIdentifier,
-              )
-                ? requestedEffectiveValue
-                : requestedEffectiveValue &&
-                  getEffectiveObjectPermission({
-                    ...lookup,
-                    permissions: grantPermissions,
-                  });
-
-              // Keep the request's own value when it still resolves the same, so nothing pending means an exact copy
-              const canKeepRequestedValue =
-                approvedValue === requestedEffectiveValue &&
-                (requestedValue !== null ||
-                  role[roleColumn] === requestedPermissions.role[roleColumn]);
-
-              if (canKeepRequestedValue) {
-                return [objectPermissionColumn, requestedValue];
-              }
-
-              return [
-                objectPermissionColumn,
-                approvedValue === role[roleColumn] ? null : approvedValue,
-              ];
-            }),
-          ) as Record<ObjectPermissionColumn, boolean | null>),
-        };
-
-      const isKept =
-        requestedObjectUniversalIdentifiers.has(objectUniversalIdentifier) ||
-        OBJECT_PERMISSION_COLUMNS.some(
-          (objectPermissionColumn) =>
-            objectPermission[objectPermissionColumn] !== null,
-        );
-
-      return isKept ? [objectPermission] : [];
-    },
-  );
+  const objectPermissionsWithoutPending = [...objectUniversalIdentifiers]
+    .map((objectUniversalIdentifier) =>
+      buildObjectPermission(
+        objectUniversalIdentifier,
+        (objectPermissionColumn) =>
+          computeObjectPermissionWithoutPending({
+            ...comparison,
+            roleWithoutPending,
+            objectUniversalIdentifier,
+            objectPermissionColumn,
+          }),
+      ),
+    )
+    .filter(
+      (objectPermission) =>
+        requestedObjectUniversalIdentifiers.has(
+          objectPermission.objectMetadataUniversalIdentifier,
+        ) || hasDeclaredValue(objectPermission),
+    );
 
   return {
-    role,
-    objectPermissions,
+    role: roleWithoutPending,
+    objectPermissions: objectPermissionsWithoutPending,
     permissionFlagUniversalIdentifiers:
       requestedPermissions.permissionFlagUniversalIdentifiers.filter(
         (permissionFlagUniversalIdentifier) =>
@@ -196,18 +265,19 @@ const hasPendingPermissions = (pendingPermissions: GrantRolePermissions) =>
 // What the request asks for beyond the grant on objects the application doesn't own, and the request
 // without it. Both come from one comparison so what is held back is always what is shown as pending
 export const computeApplicationGrantRolePermissions = (
-  args: ApplicationGrantRolePermissionsComparison,
+  comparison: ApplicationGrantRolePermissionsComparison,
 ): {
   pendingPermissions: GrantRolePermissions | null;
   requestedPermissionsWithoutPending: GrantRolePermissions;
 } => {
-  const pendingPermissions = computePendingPermissions(args);
+  const pendingPermissions = computePendingPermissions(comparison);
+  const requestedPermissionsWithoutPending =
+    computeRequestedPermissionsWithoutPending(comparison);
 
   return {
     pendingPermissions: hasPendingPermissions(pendingPermissions)
       ? pendingPermissions
       : null,
-    requestedPermissionsWithoutPending:
-      computeRequestedPermissionsWithoutPending(args),
+    requestedPermissionsWithoutPending,
   };
 };
