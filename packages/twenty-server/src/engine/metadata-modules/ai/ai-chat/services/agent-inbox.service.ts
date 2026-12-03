@@ -12,6 +12,7 @@ import { AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai
 import { AgentChatInboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-participant-writer.service';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type AgentInboxDelivery } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-delivery.type';
 import { type AgentInboxSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-sender.type';
 import { resolveEmailToolCallProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/resolve-email-tool-call-proposal.util';
@@ -66,6 +67,7 @@ export class AgentInboxService {
     private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
     private readonly inboxParticipantWriterService: AgentChatInboxParticipantWriterService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
+    private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
   // Every record has an id derived from the keys: the thread key picks the
@@ -176,6 +178,12 @@ export class AgentInboxService {
       ...toolCallParts.parts,
     ];
 
+    const lastMessageText =
+      await this.inboxThreadLastMessageTextService.toPlainText({
+        workspaceId,
+        markdown: input.text,
+      });
+
     const isWritten = await this.ignoreDuplicate(() =>
       this.conversationWriterService.insertMessage({
         workspaceId,
@@ -203,7 +211,7 @@ export class AgentInboxService {
       await this.threadService.recordThreadActivity({
         workspaceId,
         threadId,
-        text: input.text,
+        text: lastMessageText,
         threadBefore: thread,
       });
     }

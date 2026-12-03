@@ -18,6 +18,7 @@ export const METADATA_EVENTS_TO_EMIT = {
   pageLayoutWidget: true,
   pageLayoutTab: true,
   pageLayoutFilter: true,
+  pageLayoutFilterBinding: true,
   commandMenuItem: true,
   navigationMenuItem: true,
   rolePermissionFlag: true,

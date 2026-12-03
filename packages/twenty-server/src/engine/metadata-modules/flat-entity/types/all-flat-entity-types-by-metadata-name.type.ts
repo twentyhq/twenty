@@ -52,8 +52,10 @@ import { type FlatObjectPermissionMaps } from 'src/engine/metadata-modules/flat-
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatPageLayoutTabMaps } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab-maps.type';
 import { type FlatPageLayoutFilterMaps } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter-maps.type';
+import { type FlatPageLayoutFilterBindingMaps } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/types/flat-page-layout-filter-binding-maps.type';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
 import { type FlatPageLayoutFilter } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter.type';
+import { type FlatPageLayoutFilterBinding } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/types/flat-page-layout-filter-binding.type';
 import { type FlatPageLayoutWidgetMaps } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget-maps.type';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { type FlatPageLayoutMaps } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout-maps.type';
@@ -130,6 +132,7 @@ import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/w
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
 import { type UniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-tab.type';
 import { type UniversalFlatPageLayoutFilter } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter.type';
+import { type UniversalFlatPageLayoutFilterBinding } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter-binding.type';
 import { type UniversalFlatPageLayoutWidget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-widget.type';
 import { type UniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout.type';
 import { type UniversalFlatPermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-permission-flag.type';
@@ -302,6 +305,14 @@ import {
   type UniversalDeletePageLayoutFilterAction,
   type UniversalUpdatePageLayoutFilterAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter/types/workspace-migration-page-layout-filter-action.type';
+import {
+  type FlatCreatePageLayoutFilterBindingAction,
+  type FlatDeletePageLayoutFilterBindingAction,
+  type FlatUpdatePageLayoutFilterBindingAction,
+  type UniversalCreatePageLayoutFilterBindingAction,
+  type UniversalDeletePageLayoutFilterBindingAction,
+  type UniversalUpdatePageLayoutFilterBindingAction,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/types/workspace-migration-page-layout-filter-binding-action.type';
 import {
   type FlatCreatePageLayoutWidgetAction,
   type FlatDeletePageLayoutWidgetAction,
@@ -944,6 +955,22 @@ export type AllFlatEntityTypesByMetadataName = {
     flatEntity: FlatPageLayoutFilter;
     universalFlatEntity: UniversalFlatPageLayoutFilter;
     entity: MetadataEntity<'pageLayoutFilter'>;
+  };
+  pageLayoutFilterBinding: {
+    flatEntityMaps: FlatPageLayoutFilterBindingMaps;
+    universalActions: {
+      create: UniversalCreatePageLayoutFilterBindingAction;
+      update: UniversalUpdatePageLayoutFilterBindingAction;
+      delete: UniversalDeletePageLayoutFilterBindingAction;
+    };
+    flatActions: {
+      create: FlatCreatePageLayoutFilterBindingAction;
+      update: FlatUpdatePageLayoutFilterBindingAction;
+      delete: FlatDeletePageLayoutFilterBindingAction;
+    };
+    flatEntity: FlatPageLayoutFilterBinding;
+    universalFlatEntity: UniversalFlatPageLayoutFilterBinding;
+    entity: MetadataEntity<'pageLayoutFilterBinding'>;
   };
   frontComponent: {
     flatEntityMaps: FlatFrontComponentMaps;

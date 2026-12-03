@@ -10,4 +10,17 @@ describe('getLogConsoleSecurityEvent', () => {
       }),
     ).toMatchObject({ color: 'orange', severity: 'warning' });
   });
+
+  it('should flag a confirmed email change as a warning', () => {
+    expect(
+      getLogConsoleSecurityEvent({
+        event: 'UserEmailChanged',
+        timestamp: '2026-12-01T10:00:00.000Z',
+        properties: {
+          previousEmail: 'old@example.com',
+          newEmail: 'new@example.com',
+        },
+      }),
+    ).toMatchObject({ severity: 'warning' });
+  });
 });

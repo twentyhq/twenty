@@ -16,6 +16,7 @@ export const buildUniversalFlatPageLayoutTab = ({
   position: 0,
   icon: null,
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+  conditionalAvailability: null,
   overrides: null,
   isActive: true,
   isSystemSideEffect: false,

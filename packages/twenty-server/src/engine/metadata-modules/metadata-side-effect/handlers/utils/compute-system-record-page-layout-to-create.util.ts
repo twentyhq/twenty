@@ -109,6 +109,7 @@ export const computeSystemRecordPageLayoutToCreate = ({
       deletedAt: null,
       icon: tabProps.icon,
       layoutMode: tabProps.layoutMode,
+      conditionalAvailability: null,
       overrides: null,
     });
 
