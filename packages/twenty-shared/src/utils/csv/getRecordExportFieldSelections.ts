@@ -18,6 +18,8 @@ export type RecordExportFieldMetadata = {
   morphRelations?:
     | {
         type: `${RelationType}`;
+        // Named after the target field, which keeps its name when the morph field is renamed
+        sourceFieldMetadata: { name: string };
         targetObjectMetadata: { nameSingular: string; namePlural: string };
       }[]
     | null;
@@ -42,9 +44,9 @@ export const getRecordExportFieldSelections = (
     return toScalarSelections(
       (field.morphRelations ?? [])
         .filter(({ type }) => type === RelationType.MANY_TO_ONE)
-        .map(({ targetObjectMetadata }) =>
+        .map(({ sourceFieldMetadata, targetObjectMetadata }) =>
           computeMorphRelationGqlFieldJoinColumnName({
-            fieldName: field.name,
+            fieldName: sourceFieldMetadata.name,
             relationType: RelationType.MANY_TO_ONE,
             targetObjectMetadataNameSingular: targetObjectMetadata.nameSingular,
             targetObjectMetadataNamePlural: targetObjectMetadata.namePlural,

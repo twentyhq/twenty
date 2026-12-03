@@ -47,14 +47,16 @@ describe('getRecordExportFieldSelections', () => {
     ).toEqual([]);
   });
 
-  it('selects one join column per many-to-one morph target', () => {
+  it('selects one join column per many-to-one morph target, named after the target field', () => {
     expect(
       getRecordExportFieldSelections({
-        name: 'target',
+        // Renamed from recipient, which its targets keep
+        name: 'contact',
         type: FieldMetadataType.MORPH_RELATION,
         morphRelations: [
           {
             type: RelationType.MANY_TO_ONE,
+            sourceFieldMetadata: { name: 'recipient' },
             targetObjectMetadata: {
               nameSingular: 'person',
               namePlural: 'people',
@@ -62,6 +64,7 @@ describe('getRecordExportFieldSelections', () => {
           },
           {
             type: RelationType.MANY_TO_ONE,
+            sourceFieldMetadata: { name: 'recipient' },
             targetObjectMetadata: {
               nameSingular: 'company',
               namePlural: 'companies',
@@ -69,13 +72,14 @@ describe('getRecordExportFieldSelections', () => {
           },
           {
             type: RelationType.ONE_TO_MANY,
+            sourceFieldMetadata: { name: 'recipient' },
             targetObjectMetadata: { nameSingular: 'note', namePlural: 'notes' },
           },
         ],
       }),
     ).toEqual([
-      { fieldName: 'targetPersonId', selections: [] },
-      { fieldName: 'targetCompanyId', selections: [] },
+      { fieldName: 'recipientPersonId', selections: [] },
+      { fieldName: 'recipientCompanyId', selections: [] },
     ]);
   });
 });
