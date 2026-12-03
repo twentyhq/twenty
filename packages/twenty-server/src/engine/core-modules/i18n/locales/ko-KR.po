@@ -43,7 +43,7 @@ msgid "\"{fieldName}\" received an invalid value."
 msgstr "\"{fieldName}\"에 잘못된 값이 입력되었습니다."
 
 #. js-lingui-id: fx2IXJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "\"{name}\" cannot be used in this visibility restriction"
 msgstr "\"{name}\"은 이 표시 제한에 사용할 수 없습니다"
 
@@ -299,6 +299,11 @@ msgstr "DNS 매니저 오류가 발생했습니다."
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
 msgstr "이 이름의 필드가 이미 존재합니다."
+
+#. js-lingui-id: wsGP6b
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "A filter binding cannot be moved to another filter or widget"
+msgstr ""
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -3300,10 +3305,47 @@ msgctxt "fieldMetadata.description"
 msgid "Chats tied to the opportunity"
 msgstr "기회에 연결된 채팅"
 
+#. js-lingui-id: DV0ojP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a chart or record table."
+msgstr ""
+
+#. js-lingui-id: NvuLLS
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a date or date-time field."
+msgstr ""
+
+#. js-lingui-id: lCaBzt
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a valid part of the field."
+msgstr ""
+
+#. js-lingui-id: LSi09r
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active field from the widget's object."
+msgstr ""
+
+#. js-lingui-id: it28xQ
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active field on the related record."
+msgstr ""
+
+#. js-lingui-id: pBTyRI
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active filter on this layout."
+msgstr ""
+
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "Choose an active tab and a widget position matching its layout mode."
 msgstr "활성 탭과 해당 레이아웃 모드에 맞는 위젯 위치를 선택하세요."
+
+#. js-lingui-id: 4fbUaG
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active widget on this layout."
+msgstr ""
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -6396,6 +6438,11 @@ msgstr "메시지에 첨부된 파일"
 msgid "Files field is not supported for unique fields"
 msgstr "고유 필드에서는 Files 필드를 지원하지 않습니다."
 
+#. js-lingui-id: dI5BVJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "Filter binding not found"
+msgstr ""
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -8221,7 +8268,7 @@ msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expe
 msgstr "필드 위젯 \"{widgetTitle}\"에 대한 viewUniversalIdentifier가 유효하지 않습니다. 유효한 UUID여야 합니다"
 
 #. js-lingui-id: PwvY87
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Invalid visibility restriction: {untranslatedErrorMessage}"
 msgstr "잘못된 표시 제한: {untranslatedErrorMessage}"
 
@@ -18064,12 +18111,12 @@ msgid "ViewId is required to create a view sort."
 msgstr "뷰 정렬을 생성하려면 ViewId가 필요합니다."
 
 #. js-lingui-id: 6TF7+T
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "표시 제한을 읽을 수 없습니다"
 
 #. js-lingui-id: N6vpsk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction has too many conditions"
 msgstr "표시 제한에 조건이 너무 많습니다"
 

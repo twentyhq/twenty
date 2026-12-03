@@ -418,6 +418,7 @@ enum AllMetadataName {
   objectPermission
   pageLayout
   pageLayoutFilter
+  pageLayoutFilterBinding
   pageLayoutTab
   pageLayoutWidget
   permissionFlag
@@ -1926,6 +1927,7 @@ input CreatePageLayoutInput {
 }
 
 input CreatePageLayoutTabInput {
+  conditionalAvailability: JSON
   layoutMode: PageLayoutTabLayoutMode = GRID
   pageLayoutId: UUID!
   position: Float
@@ -4279,6 +4281,7 @@ enum PageLayoutFilterType {
 
 type PageLayoutTab {
   applicationId: UUID!
+  conditionalAvailability: JSON
   createdAt: DateTime!
   deletedAt: DateTime
   icon: String
@@ -5849,6 +5852,7 @@ input UpdatePageLayoutInput {
 }
 
 input UpdatePageLayoutTabInput {
+  conditionalAvailability: JSON
   icon: String
   layoutMode: PageLayoutTabLayoutMode
   position: Float
@@ -5856,6 +5860,7 @@ input UpdatePageLayoutTabInput {
 }
 
 input UpdatePageLayoutTabWithWidgetsInput {
+  conditionalAvailability: JSON
   icon: String
   id: UUID!
   layoutMode: PageLayoutTabLayoutMode = GRID

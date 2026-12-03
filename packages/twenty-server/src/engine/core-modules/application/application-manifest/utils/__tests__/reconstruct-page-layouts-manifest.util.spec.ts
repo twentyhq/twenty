@@ -682,6 +682,40 @@ describe('reconstructPageLayoutsManifest', () => {
     );
   });
 
+  it('should export a tab carrying a conditional availability tree without the tree', () => {
+    const { pageLayoutTabs, coverage } = reconstruct({
+      applicationAllFlatEntityMaps: buildMaps({
+        objects: [petObject],
+        pageLayoutTabs: [
+          buildFlatPageLayoutTab({
+            pageLayoutTabManifest: {
+              universalIdentifier: COMPANY_TAB_UID,
+              title: 'Tagline',
+              position: 60,
+              layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+            },
+            pageLayoutUniversalIdentifier: COMPANY_PAGE_UID,
+            conditionalAvailability:
+              buildDeviceConditionalEvaluationNode('MOBILE'),
+          }),
+        ],
+      }),
+    });
+
+    expect(pageLayoutTabs).toEqual([
+      {
+        universalIdentifier: COMPANY_TAB_UID,
+        pageLayoutUniversalIdentifier: COMPANY_PAGE_UID,
+        title: 'Tagline',
+        position: 60,
+        layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      },
+    ]);
+    expect(statusOf(coverage, COMPANY_TAB_UID)?.status).toBe(
+      ApplicationExportCoverageStatus.EXPORTED,
+    );
+  });
+
   it('should refuse an unsupported page layout together with its tab and widget', () => {
     const { pageLayouts, pageLayoutTabs, coverage } = reconstruct({
       applicationAllFlatEntityMaps: buildMaps({

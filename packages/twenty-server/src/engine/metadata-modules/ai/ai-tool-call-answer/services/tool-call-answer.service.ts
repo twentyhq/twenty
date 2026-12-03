@@ -24,6 +24,7 @@ import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/a
 import { AgentChatStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-streaming.service';
 import { AgentChatThreadLifecycleService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-lifecycle.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { AgentChatTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-turn-preflight.service';
 import { AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
@@ -81,6 +82,7 @@ export class ToolCallAnswerService {
     private readonly conversationReaderService: AgentConversationReaderService,
     private readonly threadLifecycleService: AgentChatThreadLifecycleService,
     private readonly toolCallCompletionService: ToolCallCompletionService,
+    private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
   // a run holds its conversation's stream until it has suspended, so an answer that comes sooner is
@@ -364,18 +366,21 @@ export class ToolCallAnswerService {
       // An answer is a message the member sent, so the chat moves up and
       // comes back to their inbox. The answer is already recorded and cannot
       // be given again, so a failure here must not fail the turn
-      await this.threadService
-        .notifyThreadActivityUpdated({
+      try {
+        await this.threadService.notifyThreadActivityUpdated({
           threadId,
           workspaceMemberId: args.workspaceMemberId,
           workspaceId,
-          text: answerText,
-        })
-        .catch((error: unknown) =>
-          this.logger.warn(
-            `Could not record answer activity on thread ${threadId}: ${formatErrorWithCause(error)}`,
-          ),
+          text: await this.inboxThreadLastMessageTextService.fromText({
+            workspaceId,
+            text: answerText,
+          }),
+        });
+      } catch (error) {
+        this.logger.warn(
+          `Could not record answer activity on thread ${threadId}: ${formatErrorWithCause(error)}`,
         );
+      }
 
       // a suspended run continues in its own job and takes the queue itself; a chat waits for its last answer
       if (isDefined(wakeUp) || !isLastAnswer) {
