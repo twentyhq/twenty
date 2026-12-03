@@ -4420,7 +4420,7 @@ msgstr "Opbygning af dashboard"
 #. js-lingui-id: ezd8I3
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Dashboard filters are disabled for this workspace."
-msgstr ""
+msgstr "Dashboardfiltre er deaktiveret for dette arbejdsområde."
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts

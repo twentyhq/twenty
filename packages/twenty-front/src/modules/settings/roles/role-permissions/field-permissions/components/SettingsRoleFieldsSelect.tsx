@@ -1,14 +1,11 @@
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { filterUserFacingFieldMetadataItems } from '@/object-metadata/utils/filterUserFacingFieldMetadataItems';
-import { useUpsertFieldPermissionInDraftRole } from '@/settings/roles/role-permissions/field-permissions/hooks/useUpsertFieldPermissionInDraftRole';
-import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
+import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
+import { type SettingsRoleFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectState';
 import { MultiSelectControl } from '@/ui/input/components/MultiSelectControl';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyArray } from '@sniptt/guards';
 import { useState } from 'react';
@@ -16,137 +13,52 @@ import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconEye, IconEyeOff, IconPencil, IconPencilOff } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { v4 } from 'uuid';
-import { type FieldPermission } from '~/generated-metadata/graphql';
 
-type SettingsRolePermissionsObjectFieldsSelectProps = {
-  roleId: string;
-  objectMetadataItem: EnrichedObjectMetadataItem;
-  mode: 'read' | 'update';
-  disabled?: boolean;
-};
-
-export const SettingsRolePermissionsObjectFieldsSelect = ({
-  roleId,
-  objectMetadataItem,
-  mode,
-  disabled = false,
-}: SettingsRolePermissionsObjectFieldsSelectProps) => {
-  const { t } = useLingui();
-  const { getIcon } = useIcons();
-  const [searchInputValue, setSearchInputValue] = useState('');
-
-  const settingsDraftRole = useAtomFamilyStateValue(
-    settingsDraftRoleFamilyState,
-    roleId,
-  );
-
-  const { upsertFieldPermissionInDraftRole } =
-    useUpsertFieldPermissionInDraftRole(roleId);
-
-  const fieldMetadataItems = objectMetadataItem.fields
-    .filter(filterUserFacingFieldMetadataItems)
-    .sort((fieldA, fieldB) => fieldA.label.localeCompare(fieldB.label));
-
-  const getFieldPermission = (fieldMetadataId: string) =>
-    settingsDraftRole.fieldPermissions?.find(
-      (fieldPermission) =>
-        fieldPermission.fieldMetadataId === fieldMetadataId &&
-        !isDefined(fieldPermission.rowLevelPermissionPredicateGroupId),
-    );
-
-  const isFieldAllowed = (fieldMetadataId: string) => {
-    const fieldPermission = getFieldPermission(fieldMetadataId);
-
-    if (fieldPermission?.canReadFieldValue === false) {
-      return false;
-    }
-
-    return mode === 'read' || fieldPermission?.canUpdateFieldValue !== false;
-  };
-
-  const getFieldLockedReason = (
-    field: Pick<FieldMetadataItem, 'id' | 'isUIEditable'>,
-  ) => {
-    const hasReadRestriction =
-      getFieldPermission(field.id)?.canReadFieldValue === false;
-
-    if (!(field.isUIEditable ?? true)) {
-      if (mode === 'update') {
-        return t`Can't be edited`;
-      }
-
-      return hasReadRestriction ? undefined : t`Always visible`;
-    }
-
-    if (
-      mode === 'read' &&
-      objectMetadataItem.labelIdentifierFieldMetadataId === field.id
-    ) {
-      return t`Always visible`;
-    }
-
-    if (mode === 'update' && hasReadRestriction) {
-      return t`Can't be seen`;
-    }
-
-    return undefined;
-  };
-
-  const allowedFieldIds = fieldMetadataItems
-    .filter((field) => isFieldAllowed(field.id))
-    .map((field) => field.id);
-
-  const editableFieldMetadataItems = fieldMetadataItems.filter(
-    (field) => !isDefined(getFieldLockedReason(field)),
-  );
-
-  const setFieldAllowed = ({
+type SettingsRoleFieldsSelectProps = SettingsRoleFieldsSelectState & {
+  dropdownId: string;
+  mode: SettingsRoleFieldsSelectMode;
+  disabled: boolean;
+  onFieldAllowedChange: ({
     fieldMetadataId,
     isAllowed,
   }: {
     fieldMetadataId: string;
     isAllowed: boolean;
-  }) => {
-    const fieldPermission: FieldPermission = getFieldPermission(
-      fieldMetadataId,
-    ) ?? {
-      id: v4(),
-      fieldMetadataId,
-      objectMetadataId: objectMetadataItem.id,
-      roleId,
-    };
+  }) => void;
+};
 
-    if (mode === 'read') {
-      upsertFieldPermissionInDraftRole({
-        ...fieldPermission,
-        canReadFieldValue: isAllowed ? null : false,
-        canUpdateFieldValue: isAllowed
-          ? fieldPermission.canUpdateFieldValue
-          : false,
-      });
-      return;
-    }
+export const SettingsRoleFieldsSelect = ({
+  dropdownId,
+  mode,
+  fieldMetadataItems,
+  allowedFieldIds,
+  lockedReasonByFieldId,
+  disabled,
+  onFieldAllowedChange,
+}: SettingsRoleFieldsSelectProps) => {
+  const { t } = useLingui();
+  const { getIcon } = useIcons();
+  const [searchInputValue, setSearchInputValue] = useState('');
 
-    upsertFieldPermissionInDraftRole({
-      ...fieldPermission,
-      canUpdateFieldValue: isAllowed ? null : false,
-    });
-  };
+  const isLocked = (field: Pick<FieldMetadataItem, 'id'>) =>
+    isDefined(lockedReasonByFieldId[field.id]);
+
+  const editableFieldMetadataItems = fieldMetadataItems.filter(
+    (field) => !isLocked(field),
+  );
 
   const handleAllowedFieldIdsChange = (nextAllowedFieldIds: string[]) => {
     for (const field of editableFieldMetadataItems) {
       const isAllowed = nextAllowedFieldIds.includes(field.id);
 
       if (isAllowed !== allowedFieldIds.includes(field.id)) {
-        setFieldAllowed({ fieldMetadataId: field.id, isAllowed });
+        onFieldAllowedChange({ fieldMetadataId: field.id, isAllowed });
       }
     }
   };
 
   const allowedFieldCount = allowedFieldIds.length;
   const fieldCount = fieldMetadataItems.length;
-  const areAllFieldsAllowed = allowedFieldCount === fieldCount;
   const areAllEditableFieldsAllowed = editableFieldMetadataItems.every(
     (field) => allowedFieldIds.includes(field.id),
   );
@@ -170,7 +82,7 @@ export const SettingsRolePermissionsObjectFieldsSelect = ({
       : undefined;
 
   const getControlText = () => {
-    if (areAllFieldsAllowed) {
+    if (allowedFieldCount === fieldCount) {
       return t`All fields`;
     }
 
@@ -186,7 +98,10 @@ export const SettingsRolePermissionsObjectFieldsSelect = ({
       return singleAllowedField.label;
     }
 
-    return t`${allowedFieldCount} of ${fieldCount} fields`;
+    return plural(fieldCount, {
+      one: `${allowedFieldCount} of # field`,
+      other: `${allowedFieldCount} of # fields`,
+    });
   };
 
   const isControlShowingRestriction =
@@ -204,6 +119,11 @@ export const SettingsRolePermissionsObjectFieldsSelect = ({
     field.label.toLowerCase().includes(searchInputValue.toLowerCase()),
   );
 
+  const orderedMatchingFieldMetadataItems = [
+    ...matchingFieldMetadataItems.filter((field) => !isLocked(field)),
+    ...matchingFieldMetadataItems.filter(isLocked),
+  ];
+
   const selectControl = (
     <MultiSelectControl
       selectedOptions={[]}
@@ -220,7 +140,7 @@ export const SettingsRolePermissionsObjectFieldsSelect = ({
 
   return (
     <DropdownRoot
-      dropdownId={`settings-role-object-fields-${mode}-${objectMetadataItem.id}`}
+      dropdownId={dropdownId}
       type="picker"
       onOpenChange={(open) => {
         if (!open) {
@@ -232,8 +152,9 @@ export const SettingsRolePermissionsObjectFieldsSelect = ({
         {selectControl}
       </Dropdown.Trigger>
       <DropdownContent
-        width={GenericDropdownContentWidth.ExtraLarge}
+        width="var(--anchor-width)"
         align="end"
+        sideOffset={4}
         aria-label={mode === 'read' ? t`Fields to see` : t`Fields to edit`}
       >
         <Dropdown.Search
@@ -263,15 +184,17 @@ export const SettingsRolePermissionsObjectFieldsSelect = ({
             onValueChange={handleAllowedFieldIdsChange}
           >
             <Dropdown.Section scrollable>
-              {matchingFieldMetadataItems.map((field) => {
-                const lockedReason = getFieldLockedReason(field);
+              {orderedMatchingFieldMetadataItems.map((field) => {
+                const lockedReason = lockedReasonByFieldId[field.id];
 
                 return (
                   <Dropdown.OptionItem
                     key={field.id}
                     value={field.id}
                     disabled={isDefined(lockedReason)}
-                    description={lockedReason}
+                    description={
+                      isDefined(lockedReason) ? t(lockedReason) : undefined
+                    }
                     startIcon={<SelectOptionIcon Icon={getIcon(field.icon)} />}
                   >
                     {field.label}
