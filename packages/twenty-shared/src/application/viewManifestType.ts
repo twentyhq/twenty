@@ -62,6 +62,7 @@ export type ViewFieldGroupManifest = SyncableEntityOptions & {
   name?: string;
   position: number;
   isVisible?: boolean;
+  isCollapsedByDefault?: boolean;
 };
 
 export type ViewSortManifest = SyncableEntityOptions & {

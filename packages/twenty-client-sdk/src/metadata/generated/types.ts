@@ -4449,6 +4449,9 @@ export default {
             "id": [
                 585
             ],
+            "isCollapsedByDefault": [
+                1
+            ],
             "isVisible": [
                 1
             ],
@@ -15845,6 +15848,9 @@ export default {
             ]
         },
         "UpdateViewFieldGroupInputUpdates": {
+            "isCollapsedByDefault": [
+                1
+            ],
             "isVisible": [
                 1
             ],
@@ -16288,6 +16294,9 @@ export default {
             ],
             "id": [
                 585
+            ],
+            "isCollapsedByDefault": [
+                1
             ],
             "isVisible": [
                 1
@@ -17323,6 +17332,9 @@ export default {
                 585
             ],
             "isActive": [
+                1
+            ],
+            "isCollapsedByDefault": [
                 1
             ],
             "isOverridden": [
