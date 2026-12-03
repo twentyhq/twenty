@@ -1,3 +1,4 @@
+import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
 import { createUpsertObjectPermissionsOperation } from 'test/integration/graphql/utils/upsert-object-permission-operation-factory.util';
 import {
@@ -226,7 +227,7 @@ describe('Application grant on dev sync', () => {
         expectToFail: true,
       });
 
-      expect(errors).toBeDefined();
+      expectOneNotInternalServerErrorSnapshot({ errors });
     });
 
     it('cannot change the grant object permissions', async () => {
@@ -241,7 +242,9 @@ describe('Application grant on dev sync', () => {
         ]),
       );
 
-      expect(response.body.errors).toBeDefined();
+      expectOneNotInternalServerErrorSnapshot({
+        errors: response.body.errors,
+      });
     });
 
     it('cannot delete the grant role', async () => {
@@ -250,7 +253,7 @@ describe('Application grant on dev sync', () => {
         expectToFail: true,
       });
 
-      expect(errors).toBeDefined();
+      expectOneNotInternalServerErrorSnapshot({ errors });
     });
 
     it('cannot assign the grant role to a workspace member', async () => {
@@ -262,7 +265,7 @@ describe('Application grant on dev sync', () => {
         expectToFail: true,
       });
 
-      expect(errors).toBeDefined();
+      expectOneNotInternalServerErrorSnapshot({ errors });
     });
   });
 });
