@@ -10,7 +10,7 @@ import ApprovalCardReference from '/snippets/ui/generated/components/feedback/ap
 
 ## Prezentare generală
 
-`ApprovalCard` este cardul pe care chatul AI îl afișează atunci când o acțiune așteaptă aprobarea unei persoane. Chatul îl utilizează și pentru a pune o întrebare sau a afișa un formular. Are un antet cu un titlu și o pictogramă opțională, o zonă de conținut care arată ce examinează persoana și un subsol cu un indiciu opțional și butoanele pentru răspuns.
+`ApprovalCard` este cardul pe care chatul AI îl afișează atunci când o acțiune așteaptă aprobarea unei persoane. Chatul îl utilizează și pentru a pune o întrebare sau a afișa un formular. Are un antet cu un titlu și o pictogramă opțională, o zonă de conținut care arată ce examinează persoana și un subsol cu un indiciu opțional și butoanele pentru răspuns. Componentele front care afișează un card de aprobare al unui instrument îl folosesc pentru ca propriul lor card să se potrivească cu cele încorporate.
 
 <StoryEmbed storyId="ui-feedback-approvalcard--display" title="Exemplu ApprovalCard" height={220} />
 
@@ -103,6 +103,8 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
 ## Subsol
 
 Subsolul apare numai când transmiți `hint` sau `actions`. `hint` se află la începutul rândului: text de ajutor, rezultatul unei decizii sau un control mic, precum paginatorul de mai sus. Denumește butonul principal după acțiunea pe care o execută și poziționează-l ultimul. Aplicația ta gestionează etichetele, traducerile acestora și stările de încărcare și dezactivare.
+
+Într-o componentă front, răspunde la aprobare cu `useToolCallApproval()` din `twenty-sdk/front-component`. Consultă [funcțiile logice](/ro/developers/extend/apps/logic/logic-functions).
 
 ## Ancorare
 
