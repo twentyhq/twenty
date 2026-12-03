@@ -17,10 +17,11 @@ export const SETTINGS_GENERAL_PAGE = {
       sections: {
         [SETTINGS_GENERAL_SECTION_IDS.PICTURE]: {
           label: msg`Picture`,
-          keywords: [msg`Logo`],
+          keywords: [msg`Workspace logo`],
         },
         [SETTINGS_GENERAL_SECTION_IDS.NAME]: {
           label: msg`Name`,
+          keywords: [msg`Workspace name`],
         },
         [SETTINGS_GENERAL_SECTION_IDS.DANGER_ZONE]: {
           label: msg`Danger zone`,

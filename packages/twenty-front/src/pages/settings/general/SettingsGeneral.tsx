@@ -151,6 +151,13 @@ export const SettingsGeneral = () => {
           sectionId={SETTINGS_GENERAL_SECTION_IDS.DANGER_ZONE}
         >
           <Section.Root>
+            <Section.Header
+              title={t(
+                GENERAL_TAB.sections[SETTINGS_GENERAL_SECTION_IDS.DANGER_ZONE]
+                  .label,
+              )}
+              description={t`Delete your whole workspace`}
+            />
             <DeleteWorkspace />
           </Section.Root>
         </SettingsSectionAnchor>
