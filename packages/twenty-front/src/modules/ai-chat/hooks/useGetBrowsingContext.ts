@@ -8,6 +8,7 @@ import { getAiChatBrowsingContextType } from '@/ai-chat/utils/getAiChatBrowsingC
 import { getAiChatContextStoreInstanceId } from '@/ai-chat/utils/getAiChatContextStoreInstanceId';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
+import { isAiModePath } from '~/utils/isAiModePath';
 import { isCurrentPathAiChatPage } from '~/utils/isCurrentPathAiChatPage';
 import { isSettingsPath } from '~/utils/isSettingsPath';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
@@ -26,13 +27,7 @@ import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromV
 export const useGetBrowsingContext = () => {
   const store = useStore();
 
-  const getBrowsingContext = useCallback((): BrowsingContext | null => {
-    const { pathname } = window.location;
-
-    if (isSettingsPath(pathname)) {
-      return { type: 'settingsPage', path: pathname };
-    }
-
+  const getObjectBrowsingContext = useCallback((): BrowsingContext | null => {
     const isSidePanelOpened = store.get(isSidePanelOpenedState.atom);
     const currentSidePanelPage = store
       .get(sidePanelNavigationStackState.atom)
@@ -176,6 +171,20 @@ export const useGetBrowsingContext = () => {
 
     return null;
   }, [store]);
+
+  const getBrowsingContext = useCallback((): BrowsingContext | null => {
+    const { pathname } = window.location;
+
+    if (!isSettingsPath(pathname)) {
+      const objectBrowsingContext = getObjectBrowsingContext();
+
+      if (isDefined(objectBrowsingContext) || isAiModePath(pathname)) {
+        return objectBrowsingContext;
+      }
+    }
+
+    return { type: 'page', path: pathname, title: document.title };
+  }, [getObjectBrowsingContext]);
 
   return { getBrowsingContext };
 };

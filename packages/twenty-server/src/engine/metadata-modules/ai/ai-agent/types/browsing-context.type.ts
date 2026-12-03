@@ -16,4 +16,9 @@ export type BrowsingContextType =
   | {
       type: 'settingsPage';
       path: string;
+    }
+  | {
+      type: 'page';
+      path: string;
+      title?: string;
     };

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { convertToModelMessages, hasToolCall } from 'ai';
 import {
   AgentChatThreadConversationType,
@@ -568,8 +569,15 @@ export class ChatExecutionService {
         );
       case 'listView':
         return this.buildListViewContext(browsingContext);
+      // still sent by fronts loaded before 'page' replaced it
       case 'settingsPage':
-        return this.buildSettingsPageContext(workspace, browsingContext.path);
+        return this.buildPageContext(workspace, browsingContext.path);
+      case 'page':
+        return this.buildPageContext(
+          workspace,
+          browsingContext.path,
+          browsingContext.title,
+        );
       default:
         // browsing context comes from unvalidated client JSON
         return '';
@@ -625,15 +633,20 @@ export class ChatExecutionService {
     return context;
   }
 
-  private buildSettingsPageContext(
+  private buildPageContext(
     workspace: WorkspaceEntity,
     path: string,
+    title?: string,
   ): string {
     const resourceUrl = this.workspaceDomainsService.buildWorkspaceURL({
       workspace,
       pathname: path,
     });
 
-    return `The user is on the settings page ${resourceUrl}. When they talk about what this page shows (for example "this rule" or "my rule"), they mean the item at this path.`;
+    const page = isNonEmptyString(title)
+      ? `"${title}" (${resourceUrl})`
+      : resourceUrl;
+
+    return `The user is on the page ${page}. When they talk about what this page shows (for example "this agent" or "this rule"), they mean the item at this path.`;
   }
 }
