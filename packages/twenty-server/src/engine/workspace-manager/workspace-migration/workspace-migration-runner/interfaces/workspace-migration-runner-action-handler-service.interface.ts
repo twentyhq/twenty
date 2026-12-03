@@ -1,4 +1,5 @@
 import { msg } from '@lingui/core/macro';
+import chunk from 'lodash.chunk';
 import { Inject, SetMetadata } from '@nestjs/common';
 
 import { AllMetadataName } from 'twenty-shared/metadata';
@@ -47,6 +48,8 @@ import { optimisticallyApplyDeleteActionOnAllFlatEntityMaps } from 'src/engine/w
 import { optimisticallyApplyUpdateActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-update-action-on-all-flat-entity-maps.util';
 
 const MAX_UNIVERSAL_IDENTIFIERS_IN_BATCH_ERROR = 10;
+// Keeps one INSERT well under Postgres' 65535 bind parameter limit for the widest metadata tables.
+const MAX_FLAT_ENTITIES_PER_INSERT = 500;
 
 type FlatActionWithAllFlatEntityMapsArgs<
   TFlatAction extends AllFlatWorkspaceMigrationAction,
@@ -335,28 +338,34 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
       results.push(result);
     }
 
-    try {
-      await this.asyncMethodPerformanceMetricWrapper({
-        label: 'executeForMetadata',
-        method: () =>
-          this.insertFlatEntitiesInRepository({
-            queryRunner: context.queryRunner,
-            flatEntities,
-          }),
-      });
-    } catch (error) {
-      const universalIdentifiers = flatEntities
-        .slice(0, MAX_UNIVERSAL_IDENTIFIERS_IN_BATCH_ERROR)
-        .map((flatEntity) => flatEntity.universalIdentifier);
-      const omittedCount = flatEntities.length - universalIdentifiers.length;
+    for (const flatEntitiesChunk of chunk(
+      flatEntities,
+      MAX_FLAT_ENTITIES_PER_INSERT,
+    )) {
+      try {
+        await this.asyncMethodPerformanceMetricWrapper({
+          label: 'executeForMetadata',
+          method: () =>
+            this.insertFlatEntitiesInRepository({
+              queryRunner: context.queryRunner,
+              flatEntities: flatEntitiesChunk,
+            }),
+        });
+      } catch (error) {
+        const universalIdentifiers = flatEntitiesChunk
+          .slice(0, MAX_UNIVERSAL_IDENTIFIERS_IN_BATCH_ERROR)
+          .map((flatEntity) => flatEntity.universalIdentifier);
+        const omittedCount =
+          flatEntitiesChunk.length - universalIdentifiers.length;
 
-      throw new WorkspaceMigrationRunnerException({
-        message: `Batched create of ${flatEntities.length} '${this.metadataName}' (universalIdentifiers: ${universalIdentifiers.join(', ')}${omittedCount > 0 ? ` and ${omittedCount} more` : ''}) failed: ${formatWorkspaceMigrationRunnerExecutionErrors(
-          { metadata: error },
-        )}`,
-        code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
-        userFriendlyMessage: msg`Migration execution failed.`,
-      });
+        throw new WorkspaceMigrationRunnerException({
+          message: `Batched create of ${flatEntitiesChunk.length} '${this.metadataName}' (universalIdentifiers: ${universalIdentifiers.join(', ')}${omittedCount > 0 ? ` and ${omittedCount} more` : ''}) failed: ${formatWorkspaceMigrationRunnerExecutionErrors(
+            { metadata: error },
+          )}`,
+          code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+          userFriendlyMessage: msg`Migration execution failed.`,
+        });
+      }
     }
 
     return results;

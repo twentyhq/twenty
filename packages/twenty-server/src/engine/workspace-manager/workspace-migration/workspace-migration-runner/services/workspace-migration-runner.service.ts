@@ -39,8 +39,6 @@ import { computeFieldMetadataOptionEnumChanges } from 'src/engine/workspace-mana
 import { FieldMetadataOptionEnumSchemaService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/field-metadata-option-enum-schema.service';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
-import { groupWorkspaceMigrationActionsIntoBatches } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/group-workspace-migration-actions-into-batches.util';
-import { MAX_WORKSPACE_MIGRATION_CREATE_BATCH_SIZE } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/max-workspace-migration-create-batch-size.constant';
 
 @Injectable()
 export class WorkspaceMigrationRunnerService {
@@ -424,15 +422,27 @@ export class WorkspaceMigrationRunnerService {
         },
       );
 
-      const actionBatches = groupWorkspaceMigrationActionsIntoBatches({
-        actions,
-        isBatchable: (action) =>
-          isInsertBatchingEnabled &&
-          this.workspaceMigrationRunnerActionHandlerRegistry.isBatchableCreateAction(
-            action,
-          ),
-        maxBatchSize: MAX_WORKSPACE_MIGRATION_CREATE_BATCH_SIZE,
-      });
+      const isBatchable = (action: (typeof actions)[number]) =>
+        isInsertBatchingEnabled &&
+        this.workspaceMigrationRunnerActionHandlerRegistry.isBatchableCreateAction(
+          action,
+        );
+      const actionBatches: (typeof actions)[] = [];
+
+      for (const action of actions) {
+        const lastBatch = actionBatches[actionBatches.length - 1];
+
+        if (
+          isDefined(lastBatch) &&
+          lastBatch[0].metadataName === action.metadataName &&
+          isBatchable(lastBatch[0]) &&
+          isBatchable(action)
+        ) {
+          lastBatch.push(action);
+        } else {
+          actionBatches.push([action]);
+        }
+      }
 
       for (const actionBatch of actionBatches) {
         const [firstAction] = actionBatch;
