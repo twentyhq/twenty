@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import isEqual from 'lodash.isequal';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -39,7 +40,10 @@ import { computeFieldMetadataOptionEnumChanges } from 'src/engine/workspace-mana
 import { FieldMetadataOptionEnumSchemaService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/field-metadata-option-enum-schema.service';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
-import { attachMetadataInsertBuffer } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/metadata-insert-buffer.util';
+import {
+  attachMetadataInsertBuffer,
+  MetadataInsertBufferFlushError,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/metadata-insert-buffer.util';
 
 @Injectable()
 export class WorkspaceMigrationRunnerService {
@@ -590,6 +594,14 @@ export class WorkspaceMigrationRunnerService {
 
       if (error instanceof WorkspaceMigrationRunnerException) {
         throw error;
+      }
+
+      if (error instanceof MetadataInsertBufferFlushError) {
+        throw new WorkspaceMigrationRunnerException({
+          message: error.message,
+          code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+          userFriendlyMessage: msg`Migration execution failed.`,
+        });
       }
 
       throw new WorkspaceMigrationRunnerException({
