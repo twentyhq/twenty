@@ -8,6 +8,7 @@ export type ReplyContextReady = {
   loading: false;
   to: string;
   replyAll: { to: string; cc: string } | null;
+  forward: { subject: string; body: string } | null;
   subject: string;
   inReplyTo: string;
   connectedAccountId: string;

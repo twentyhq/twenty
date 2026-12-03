@@ -20,6 +20,7 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   IconArrowBackUp,
   IconArrowBackUpDouble,
+  IconArrowForwardUp,
   IconPaperclip,
   IconSend,
   IconX,
@@ -84,7 +85,15 @@ export const EmailThreadComposer = ({
   const replyAllRecipients =
     replyMode === 'replyAll' ? replyContext.replyAll : null;
 
-  const replySenderConnectedAccountId = isDefined(appReplyTarget)
+  const forwardedEmail =
+    replyMode === 'forward' ? replyContext.forward : null;
+
+  // A forward starts a new conversation, so it never goes through the thread's app channel.
+  const composerAppReplyTarget = isDefined(forwardedEmail)
+    ? null
+    : appReplyTarget;
+
+  const replySenderConnectedAccountId = isDefined(composerAppReplyTarget)
     ? replyContext.connectedAccountId
     : getReplySenderConnectedAccountId({
         threadConnectedAccountId: replyContext.connectedAccountId,
@@ -94,11 +103,16 @@ export const EmailThreadComposer = ({
   const composerState = useEmailComposerState({
     connectedAccountId: replySenderConnectedAccountId,
     draftPrefill,
-    defaultTo: replyAllRecipients?.to ?? replyContext.to,
+    defaultTo: isDefined(forwardedEmail)
+      ? ''
+      : (replyAllRecipients?.to ?? replyContext.to),
     defaultCc: replyAllRecipients?.cc,
-    defaultSubject: replyContext.subject,
-    defaultInReplyTo: replyContext.inReplyTo,
-    appReplyTarget,
+    defaultSubject: forwardedEmail?.subject ?? replyContext.subject,
+    defaultBody: forwardedEmail?.body,
+    defaultInReplyTo: isDefined(forwardedEmail)
+      ? undefined
+      : replyContext.inReplyTo,
+    appReplyTarget: composerAppReplyTarget,
     draftKey,
     onSent: handleReplySent,
   });
@@ -119,6 +133,21 @@ export const EmailThreadComposer = ({
     if (!isComposerOpen) {
       const canReplyAll = isDefined(replyContext.replyAll);
 
+      const forwardCommandMenuItems: WidgetCommandMenuItem[] = isDefined(
+        replyContext.forward,
+      )
+        ? [
+            {
+              id: 'forward',
+              label: t`Forward`,
+              Icon: IconArrowForwardUp,
+              onClick: () => onComposerOpen('forward'),
+              replacedEngineComponentKey:
+                EngineComponentKey.REPLY_TO_EMAIL_THREAD,
+            },
+          ]
+        : [];
+
       const replyCommandMenuItem: WidgetCommandMenuItem = {
         id: 'reply',
         label: t`Reply`,
@@ -129,10 +158,11 @@ export const EmailThreadComposer = ({
       };
 
       if (!canReplyAll) {
-        return [replyCommandMenuItem];
+        return [...forwardCommandMenuItems, replyCommandMenuItem];
       }
 
       return [
+        ...forwardCommandMenuItems,
         replyCommandMenuItem,
         {
           id: 'reply-all',
@@ -147,7 +177,7 @@ export const EmailThreadComposer = ({
 
     const cancelReplyCommandMenuItem: WidgetCommandMenuItem = {
       id: 'cancel-reply',
-      label: t`Cancel reply`,
+      label: replyMode === 'forward' ? t`Cancel forward` : t`Cancel reply`,
       Icon: IconX,
       isPinned: !isInSidePanel,
       onClick: () => {
@@ -187,7 +217,9 @@ export const EmailThreadComposer = ({
   }, [
     isComposerOpen,
     isInSidePanel,
+    replyMode,
     replyContext.replyAll,
+    replyContext.forward,
     handleSend,
     canSendReply,
     onComposerOpen,
@@ -221,7 +253,7 @@ export const EmailThreadComposer = ({
         <StyledComposerContainer>
           <EmailComposerFields
             composerState={composerState}
-            appSender={appReplyTarget}
+            appSender={composerAppReplyTarget}
             onAttachFiles={isInSidePanel ? undefined : openAttachmentPicker}
             shouldAutoFocusBody={shouldAutoFocusBody}
           />

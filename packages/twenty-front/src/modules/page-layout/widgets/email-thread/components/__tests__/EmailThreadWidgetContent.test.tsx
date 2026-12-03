@@ -55,6 +55,10 @@ jest.mock('@/activities/emails/hooks/useReplyContext', () => ({
     loading: false,
     to: 'ada@lovelace.com',
     replyAll: { to: 'ada@lovelace.com', cc: 'grace@hopper.com' },
+    forward: {
+      subject: 'Fwd: Hello',
+      body: '---------- Forwarded message ---------',
+    },
     subject: 'Re: Hello',
     inReplyTo: 'message-1',
     connectedAccountId: 'account-1',
@@ -162,7 +166,7 @@ describe('EmailThreadWidgetContent', () => {
     sessionStorage.clear();
   });
 
-  it.each(['Reply', 'Reply all'])(
+  it.each(['Reply', 'Reply all', 'Forward'])(
     'focuses the body after clicking %s',
     async (replyLabel) => {
       renderContent();
@@ -172,6 +176,24 @@ describe('EmailThreadWidgetContent', () => {
       await waitFor(() => expect(getBody()).toHaveFocus());
     },
   );
+
+  it('prefills the forwarded subject and body after clicking Forward', async () => {
+    renderContent();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Forward' }));
+
+    expect(await screen.findByRole('textbox', { name: 'Subject' })).toHaveValue(
+      'Fwd: Hello',
+    );
+    await waitFor(() =>
+      expect(getBody()).toHaveTextContent(
+        '---------- Forwarded message ---------',
+      ),
+    );
+    expect(
+      screen.getByRole('button', { name: 'Cancel forward' }),
+    ).toBeInTheDocument();
+  });
 
   it('does not focus the body when a saved draft opens the composer', async () => {
     renderContent({ withSavedDraft: true });
