@@ -262,14 +262,17 @@ describe('useOpenRecordInSidePanel', () => {
       },
     ]);
 
+    let openedPageId: string | null = null;
+
     act(() => {
-      result.current.openRecordInSidePanel({
+      openedPageId = result.current.openRecordInSidePanel({
         recordId,
         objectNameSingular,
         tab: 'tab-emails',
       });
     });
 
+    expect(openedPageId).toBe(existingPageId);
     expect(mockNavigateSidePanel).not.toHaveBeenCalled();
     expect(jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)).toEqual(
       expect.objectContaining({
