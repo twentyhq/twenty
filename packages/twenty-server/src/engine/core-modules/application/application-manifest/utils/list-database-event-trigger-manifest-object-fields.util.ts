@@ -21,7 +21,7 @@ export const listDatabaseEventTriggerManifestObjectFields = ({
     for (const field of Object.values(maps.byUniversalIdentifier)) {
       if (
         isDefined(field) &&
-        field.isActive !== false &&
+        field.isActive &&
         field.objectMetadataUniversalIdentifier === objectUniversalIdentifier &&
         !fieldsByUniversalIdentifier.has(field.universalIdentifier)
       ) {
