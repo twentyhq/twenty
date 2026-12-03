@@ -34,7 +34,7 @@ export class InboxThreadLastMessageTextService {
     }
 
     const assistantDisplayName =
-      await this.getAssistantDisplayName(workspaceId);
+      await this.getAssistantDisplayNameOrThrow(workspaceId);
 
     try {
       return getAgentChatPreviewPlainText({ markdown, assistantDisplayName });
@@ -79,11 +79,14 @@ export class InboxThreadLastMessageTextService {
   }): Promise<string> {
     return getAgentChatReferencePreviewText({
       text,
-      assistantDisplayName: await this.getAssistantDisplayName(workspaceId),
+      assistantDisplayName:
+        await this.getAssistantDisplayNameOrThrow(workspaceId),
     });
   }
 
-  private async getAssistantDisplayName(workspaceId: string): Promise<string> {
+  private async getAssistantDisplayNameOrThrow(
+    workspaceId: string,
+  ): Promise<string> {
     const workspace = await this.coreEntityCacheService.get(
       'workspaceEntity',
       workspaceId,
