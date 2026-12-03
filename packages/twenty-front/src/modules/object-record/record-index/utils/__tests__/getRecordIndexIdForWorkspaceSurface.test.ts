@@ -2,17 +2,17 @@ import { getRecordIndexIdForWorkspaceSurface } from '@/object-record/record-inde
 import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
 
 it.each([
-  { ownsRouteLocation: false, expected: 'people--split-view-second-pane' },
-  { ownsRouteLocation: true, expected: 'people--panel' },
+  { isSurfaceRouteOwner: false, expected: 'people--split-view-second-pane' },
+  { isSurfaceRouteOwner: true, expected: 'people--panel' },
 ])(
-  'resolves the panel’s list while its view loads (owns route: $ownsRouteLocation)',
-  ({ ownsRouteLocation, expected }) => {
+  'resolves the panel’s list while its view loads (owns route: $isSurfaceRouteOwner)',
+  ({ isSurfaceRouteOwner, expected }) => {
     const recordIndexId = getRecordIndexIdForWorkspaceSurface({
       objectNamePlural: 'people',
       workspaceSurface: {
         type: 'side-panel',
         instanceId: 'panel',
-        ownsRouteLocation,
+        ownsRouteLocation: isSurfaceRouteOwner,
       },
       contextStoreInstanceId: SPLIT_VIEW_SECOND_PANE_INSTANCE_ID,
     });
