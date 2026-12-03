@@ -63,12 +63,22 @@ export type ActionHandlerExecuteResult<TMetadataName extends AllMetadataName> =
     deferredOperations: DeferredWorkspaceOperation[];
   };
 
+type FlatEntityTranspilationErrorArgs = {
+  universalFlatEntity: AllUniversalWorkspaceMigrationAction<'create'>['flatEntities'][number];
+  originalError: unknown;
+};
+
 class FlatEntityTranspilationError extends Error {
-  constructor(
-    readonly universalFlatEntity: AllUniversalWorkspaceMigrationAction<'create'>['flatEntities'][number],
-    readonly originalError: unknown,
-  ) {
+  readonly universalFlatEntity: FlatEntityTranspilationErrorArgs['universalFlatEntity'];
+  readonly originalError: unknown;
+
+  constructor({
+    universalFlatEntity,
+    originalError,
+  }: FlatEntityTranspilationErrorArgs) {
     super();
+    this.universalFlatEntity = universalFlatEntity;
+    this.originalError = originalError;
   }
 }
 
@@ -424,7 +434,10 @@ export abstract class BaseCreateWorkspaceMigrationRunnerActionHandlerService<
           >),
         );
       } catch (error) {
-        throw new FlatEntityTranspilationError(universalFlatEntity, error);
+        throw new FlatEntityTranspilationError({
+          universalFlatEntity,
+          originalError: error,
+        });
       }
     }
 
