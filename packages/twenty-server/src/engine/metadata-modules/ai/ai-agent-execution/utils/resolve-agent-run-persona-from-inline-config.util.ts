@@ -14,7 +14,6 @@ export const resolveAgentRunPersonaFromInlineConfig = (
   responseFormat: null,
   promptCacheKey: inlineConfig.promptCacheKey,
   permissions: {
-    agentRoleId: null,
     scope: inlineConfig.scope,
     explicitObjectGrants: inlineConfig.scope,
   },

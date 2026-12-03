@@ -11,6 +11,7 @@ export { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from './constants/a
 export { AGENT_CHAT_ASSISTANT_NAME } from './constants/agent-chat-assistant-name.const';
 export type { AgentChatInboxNotificationLevel } from './constants/agent-chat-inbox-notification-level.const';
 export { AGENT_CHAT_INBOX_NOTIFICATION_LEVEL } from './constants/agent-chat-inbox-notification-level.const';
+export { AGENT_CHAT_PREVIEW_TEXT_MAX_LENGTH } from './constants/agent-chat-preview-text-max-length.const';
 export type { AgentChatThreadPresetFilter } from './constants/agent-chat-thread-preset-filter.const';
 export { AGENT_CHAT_THREAD_PRESET_FILTER } from './constants/agent-chat-thread-preset-filter.const';
 export { AGENT_MESSAGE_REACTION_EMOJI_MAX_LENGTH } from './constants/agent-message-reaction-emoji-max-length.const';
@@ -30,7 +31,6 @@ export type { AiSdkPackage } from './constants/ai-sdk-packages.const';
 export { AI_SDK_PACKAGES } from './constants/ai-sdk-packages.const';
 export { ASK_QUESTION_TOOL_NAME } from './constants/ask-question-tool-name.const';
 export { ASK_QUESTIONS_TOOL_NAME } from './constants/ask-questions-tool-name.const';
-export { ATTACH_CONVERSATION_TO_RECORD_TOOL_NAME } from './constants/attach-conversation-to-record-tool-name.const';
 export { ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME } from './constants/attach-conversation-to-records-tool-name.const';
 export type { AutoSelectModelId } from './constants/auto-select-model-id-by-tier.const';
 export { AUTO_SELECT_MODEL_ID_BY_TIER } from './constants/auto-select-model-id-by-tier.const';
@@ -53,23 +53,25 @@ export { DATABASE_CRUD_OPERATIONS } from './constants/database-crud-operation.co
 export { DEFAULT_AI_AGENT_MODEL_TIER } from './constants/default-ai-agent-model-tier.const';
 export { DEFAULT_AI_CHAT_ASSISTANT_PROFILE } from './constants/default-ai-chat-assistant-profile.const';
 export { DEFAULT_AI_CHAT_MODEL_TIER } from './constants/default-ai-chat-model-tier.const';
+export type { GenericRecordToolName } from './constants/generic-record-tool-operation-by-name.const';
+export { GENERIC_RECORD_TOOL_OPERATION_BY_NAME } from './constants/generic-record-tool-operation-by-name.const';
 export { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from './constants/inbox-object-names-by-legacy-name.const';
 export { JEV_MODEL_ID } from './constants/jev-model-id.const';
-export { LEGACY_INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from './constants/legacy-inbox-object-names-by-legacy-name.const';
 export { NO_REPLY_TOOL_NAME } from './constants/no-reply-tool-name.const';
 export { PAUSING_TOOL_NAMES } from './constants/pausing-tool-names.const';
 export { PREVIEW_FRONT_COMPONENT_TOOL_NAME } from './constants/preview-front-component-tool-name.const';
 export { PROPOSE_TOOL_CALL_TOOL_NAME } from './constants/propose-tool-call-tool-name.const';
 export { PROPOSE_TOOL_CALL_TOOL_STATUSES } from './constants/propose-tool-call-tool-statuses.const';
-export { PROPOSED_TOOL_CALL_TEMPLATES } from './constants/proposed-tool-call-templates.const';
 export { PUBLISH_FRONT_COMPONENT_TOOL_NAME } from './constants/publish-front-component-tool-name.const';
 export { REACT_TO_MESSAGE_TOOL_NAME } from './constants/react-to-message-tool-name.const';
 export { REQUEST_FORM_TOOL_NAME } from './constants/request-form-tool-name.const';
+export { SEARCH_RECORDS_TOOL_NAME } from './constants/search-records-tool-name.const';
 export { ToolCategory } from './constants/tool-category.const';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
 export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
+export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
 export type { AgentChatInboxAction } from './types/AgentChatInboxAction';
 export type { AgentChatInboxState } from './types/AgentChatInboxState';
 export type { AgentChatSubscriptionEvent } from './types/AgentChatSubscriptionEvent';
@@ -128,7 +130,6 @@ export type {
   ExtendedUIMessage,
 } from './types/ExtendedUIMessage';
 export type { ExtendedUIMessagePart } from './types/ExtendedUIMessagePart';
-export type { InboxObjectNamesByLegacyName } from './types/InboxObjectNamesByLegacyName';
 export type { LegacyInboxObjectName } from './types/LegacyInboxObjectName';
 export type { ModelConfiguration } from './types/ModelConfiguration';
 export type { PersonalInboxViewPresetFilter } from './types/PersonalInboxViewPresetFilter';
@@ -147,12 +148,6 @@ export type {
 } from './types/RequestFormToolResult';
 export type { ToolApproval } from './types/ToolApproval';
 export type { ToolCallApprovalResponse } from './types/ToolCallApprovalResponse';
-export type { ToolWidgetName, ToolRecordReference } from './types/ToolWidget';
-export {
-  RECORDS_TOOL_WIDGET_NAME,
-  TOOL_WIDGET_NAMES,
-  isToolWidgetName,
-} from './types/ToolWidget';
 export { applyAgentChatInboxAction } from './utils/apply-agent-chat-inbox-action.util';
 export { buildFallbackProposedToolCall } from './utils/build-fallback-proposed-tool-call.util';
 export { computeAgentChatThreadPresetFilterGqlFilter } from './utils/compute-agent-chat-thread-preset-filter-gql-filter.util';
@@ -164,10 +159,12 @@ export { formatSkillReference } from './utils/format-skill-reference.util';
 export { getAgentChatDirectMessagePeerWorkspaceMemberIds } from './utils/get-agent-chat-direct-message-peer-workspace-member-ids.util';
 export { getAgentChatMentionsResolvedAt } from './utils/get-agent-chat-mentions-resolved-at.util';
 export { getAgentChatPreviewPlainText } from './utils/get-agent-chat-preview-plain-text.util';
+export { getAgentChatReferencePreviewText } from './utils/get-agent-chat-reference-preview-text.util';
 export { getAgentChatThreadDisplayLabel } from './utils/get-agent-chat-thread-display-label.util';
 export { getAgentChatThreadInboxStatus } from './utils/get-agent-chat-thread-inbox-status.util';
 export { getAgentChatWebPushNotificationTag } from './utils/get-agent-chat-web-push-notification-tag.util';
 export { getAiModelTierFromModelId } from './utils/get-ai-model-tier-from-model-id.util';
+export { getChatReferencePlainText } from './utils/get-chat-reference-plain-text.util';
 export { getChatReferenceSegments } from './utils/get-chat-reference-segments.util';
 export { hasAiRunScopeRepeatedEntries } from './utils/has-ai-run-scope-repeated-entries.util';
 export { inferAiSdkPackage } from './utils/infer-ai-sdk-package.util';
@@ -185,6 +182,7 @@ export { isAiSdkPackage } from './utils/is-ai-sdk-package.util';
 export { isCompleteWorkspaceSetupToolPart } from './utils/is-complete-workspace-setup-tool-part.util';
 export { isDataResidencyRegion } from './utils/is-data-residency-region.util';
 export { isDataResidency } from './utils/is-data-residency.util';
+export { isDatabaseCrudOperation } from './utils/is-database-crud-operation.util';
 export type { McpServerToolAnnotationsHints } from './utils/is-destructive-mcp-server-tool.util';
 export { isDestructiveMcpServerTool } from './utils/is-destructive-mcp-server-tool.util';
 export { isFrontComponentProposedToolCall } from './utils/is-front-component-proposed-tool-call.util';
@@ -204,6 +202,7 @@ export { parseAgentChatAssistantReferenceBody } from './utils/parse-agent-chat-a
 export { parseAiModelVariantId } from './utils/parse-ai-model-variant-id.util';
 export { parseChatReferenceBody } from './utils/parse-chat-reference-body.util';
 export { parseChatReferences } from './utils/parse-chat-references.util';
+export { removeTruncatedChatReference } from './utils/remove-truncated-chat-reference.util';
 export { replaceMalformedChatReferencesWithDisplayName } from './utils/replace-malformed-chat-references-with-display-name.util';
 export { turnAgentChatThreadPresetFilterIntoThreadFieldsRecordGqlOperationFilter } from './utils/turn-agent-chat-thread-preset-filter-into-thread-fields-record-gql-operation-filter.util';
 export { turnChannelInboxViewPresetFilterIntoRecordGqlOperationFilter } from './utils/turn-channel-inbox-view-preset-filter-into-record-gql-operation-filter.util';

@@ -19,6 +19,7 @@ const CONFIRMATION_SENTENCE = 'Type "yes" to confirm.';
 const WARNING = 'This will also deactivate the validation rule.';
 const EDIT_SENTENCE =
   "You'll need to edit any deactivated rule before turning it back on.";
+const PAGE_LAYOUT_WIDGETS_WARNING = 'This will also hide the widget Tasks.';
 
 describe('getFieldDeletionConfirmationSubtitle', () => {
   it('should only ask for confirmation when no rule is affected', () => {
@@ -27,6 +28,7 @@ describe('getFieldDeletionConfirmationSubtitle', () => {
         objectLabel: 'Company',
         validationRulesWarning: undefined,
         validationRulesReadingField: [],
+        pageLayoutWidgetsWarning: undefined,
       }),
     ).toBe(`${DELETION_SENTENCE} ${CONFIRMATION_SENTENCE}`);
   });
@@ -37,6 +39,7 @@ describe('getFieldDeletionConfirmationSubtitle', () => {
         objectLabel: 'Company',
         validationRulesWarning: WARNING,
         validationRulesReadingField: [],
+        pageLayoutWidgetsWarning: undefined,
       }),
     ).toBe(`${DELETION_SENTENCE} ${WARNING} ${CONFIRMATION_SENTENCE}`);
   });
@@ -47,9 +50,36 @@ describe('getFieldDeletionConfirmationSubtitle', () => {
         objectLabel: 'Company',
         validationRulesWarning: WARNING,
         validationRulesReadingField: [VALIDATION_RULE],
+        pageLayoutWidgetsWarning: undefined,
       }),
     ).toBe(
       `${DELETION_SENTENCE} ${WARNING} ${EDIT_SENTENCE} ${CONFIRMATION_SENTENCE}`,
+    );
+  });
+
+  it('should warn about the widgets that will be hidden', () => {
+    expect(
+      getFieldDeletionConfirmationSubtitle({
+        objectLabel: 'Company',
+        validationRulesWarning: undefined,
+        validationRulesReadingField: [],
+        pageLayoutWidgetsWarning: PAGE_LAYOUT_WIDGETS_WARNING,
+      }),
+    ).toBe(
+      `${DELETION_SENTENCE} ${PAGE_LAYOUT_WIDGETS_WARNING} ${CONFIRMATION_SENTENCE}`,
+    );
+  });
+
+  it('should warn about both the rules and the widgets', () => {
+    expect(
+      getFieldDeletionConfirmationSubtitle({
+        objectLabel: 'Company',
+        validationRulesWarning: WARNING,
+        validationRulesReadingField: [VALIDATION_RULE],
+        pageLayoutWidgetsWarning: PAGE_LAYOUT_WIDGETS_WARNING,
+      }),
+    ).toBe(
+      `${DELETION_SENTENCE} ${WARNING} ${EDIT_SENTENCE} ${PAGE_LAYOUT_WIDGETS_WARNING} ${CONFIRMATION_SENTENCE}`,
     );
   });
 });

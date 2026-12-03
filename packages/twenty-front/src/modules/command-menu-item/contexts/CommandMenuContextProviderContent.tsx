@@ -15,7 +15,6 @@ import { doesCommandMenuItemMatchPageType } from '@/command-menu-item/utils/does
 import { doesCommandMenuItemMatchSelectionState } from '@/command-menu-item/utils/doesCommandMenuItemMatchSelectionState';
 import { getCommandMenuContextApiForContainerType } from '@/command-menu-item/utils/getCommandMenuContextApiForContainerType';
 import { mergeGlobalRecordCreationCommandMenuItems } from '@/command-menu-item/utils/mergeGlobalRecordCreationCommandMenuItems';
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
 import {
   currentPageLayoutIdState,
@@ -27,6 +26,7 @@ import { isString } from '@sniptt/guards';
 import { evaluateConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 import {
   ContextStorePageType,
+  StandardObjectNameSingular,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import { EngineComponentKey } from '~/generated-metadata/graphql';
@@ -41,14 +41,11 @@ const WORKSPACE_DEFINITION_COMMANDS = new Set<EngineComponentKey>([
   EngineComponentKey.REMOVE_FROM_FAVORITES,
   EngineComponentKey.EDIT_RECORD_PAGE_LAYOUT,
   EngineComponentKey.EXPORT_RECORDS,
-  EngineComponentKey.EXPORT_FROM_RECORD_INDEX,
   EngineComponentKey.EXPORT_VIEW,
   EngineComponentKey.IMPORT_RECORDS,
   EngineComponentKey.SEE_DELETED_RECORDS,
   EngineComponentKey.CREATE_NEW_VIEW,
   EngineComponentKey.HIDE_DELETED_RECORDS,
-  EngineComponentKey.EXPORT_FROM_RECORD_SHOW,
-  EngineComponentKey.EXPORT_MULTIPLE_RECORDS,
   EngineComponentKey.UPDATE_MULTIPLE_RECORDS,
   EngineComponentKey.NAVIGATE_TO_NEXT_RECORD,
   EngineComponentKey.NAVIGATE_TO_PREVIOUS_RECORD,
@@ -73,9 +70,6 @@ export const CommandMenuContextProviderContent = ({
   const isCoreWorkflowIndex =
     isCoreWorkflow &&
     commandMenuContextApi.pageType === ContextStorePageType.Index;
-  const inboxNamesByLegacyName = useAtomStateValue(
-    inboxNamesByLegacyNameSelector,
-  );
   const commandMenuItems = useAtomStateValue(commandMenuItemsSelector);
   const {
     hasGlobalRecordCreationCommandTemplate,
@@ -115,7 +109,7 @@ export const CommandMenuContextProviderContent = ({
     const isInboxHeader =
       containerType === CommandMenuItemContainerType.ShowPageHeader &&
       commandMenuContextApi.objectMetadataItem.nameSingular ===
-        inboxNamesByLegacyName.agentChatThread &&
+        StandardObjectNameSingular.AgentChatThread &&
       (commandMenuContextApi.featureFlags.IS_AI_CHAT_INBOX_ENABLED ?? false);
 
     const contextCommandMenuItems = commandMenuItemsToDisplay
@@ -191,7 +185,6 @@ export const CommandMenuContextProviderContent = ({
     isInPreviewMode,
     isLayoutCustomizationAllowedOnCurrentPage,
     isCoreWorkflowIndex,
-    inboxNamesByLegacyName.agentChatThread,
   ]);
 
   return (

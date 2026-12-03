@@ -243,6 +243,7 @@ const createViewFieldGroup = (
   name,
   position,
   isVisible,
+  isCollapsedByDefault: false,
   isActive: true,
   viewId: FIELDS_VIEW_ID,
   viewFields,

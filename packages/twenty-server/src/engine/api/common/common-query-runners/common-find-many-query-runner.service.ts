@@ -4,7 +4,11 @@ import { msg } from '@lingui/core/macro';
 
 import { QUERY_MAX_RECORDS_FROM_RELATION } from 'twenty-shared/constants';
 import { ObjectRecord } from 'twenty-shared/types';
-import { isDefined, isEmptyObject } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isEmptyObject,
+  isNonEmptyString,
+} from 'twenty-shared/utils';
 
 import {
   ObjectRecordFilter,
@@ -209,8 +213,8 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       limit,
       direction: isForwardPagination ? 'forward' : 'backward',
       // getCursor applies cursors on truthiness, so an empty-string cursor must not advertise navigation
-      hasAfterCursor: Boolean(args.after),
-      hasBeforeCursor: Boolean(args.before),
+      hasAfterCursor: isNonEmptyString(args.after),
+      hasBeforeCursor: isNonEmptyString(args.before),
     });
     const pageInfo = getPageInfo({
       records: objectRecords,

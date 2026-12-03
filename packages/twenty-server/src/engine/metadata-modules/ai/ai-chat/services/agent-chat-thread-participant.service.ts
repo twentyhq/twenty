@@ -293,9 +293,9 @@ export class AgentChatThreadParticipantService {
     await this.sharingService.assertHasMentionResolutionOrThrow(
       args.workspaceId,
     );
-    // Taken by the writes on the other pool too, so before and after stay this write's
-    const { table } = await this.storageService.getContext(args.workspaceId);
+    const { table } = this.storageService.getContext(args.workspaceId);
 
+    // Taken by the writes on the other pool too, so before and after stay this write's
     await scope.executeRawQuery(PARTICIPANT_LOCK_QUERY, [
       buildAgentChatThreadParticipantLockKey(args),
     ]);
@@ -434,7 +434,7 @@ export class AgentChatThreadParticipantService {
     threadId,
     text,
   }: AgentChatThreadAccessArgs & {
-    text: string;
+    text: string | null;
   }): Promise<AgentChatThreadActivity> {
     const participantObjectMetadataId =
       await this.sharingService.getParticipantObjectMetadataId(workspaceId);
@@ -548,15 +548,12 @@ export class AgentChatThreadParticipantService {
       workspaceMemberId,
     });
 
-    const {
-      table,
-      inboxObjectNamesByLegacyName: { agentChatThread: threadObjectName },
-    } = await this.storageService.getContext(workspaceId);
+    const { table } = this.storageService.getContext(workspaceId);
 
     const [summary] = await this.workspaceOrmManager
       .executeInWorkspaceContext(async () => {
         const repository =
-          this.workspaceOrmManager.getRepository(threadObjectName);
+          this.workspaceOrmManager.getRepository('inboxThread');
         const readableThreads = await repository
           .createQueryBuilder('thread')
           .select([])

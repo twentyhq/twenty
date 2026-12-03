@@ -13,5 +13,6 @@ export type FieldsWidgetGroup = {
   name: string;
   position: number;
   isVisible: boolean;
+  isCollapsedByDefault: boolean;
   fields: FieldsWidgetGroupField[];
 };

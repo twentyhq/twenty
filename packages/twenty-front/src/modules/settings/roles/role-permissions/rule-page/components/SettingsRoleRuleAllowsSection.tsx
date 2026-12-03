@@ -1,4 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { SettingsRoleRecordLevelPermissionFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleRecordLevelPermissionFieldsSelect';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
 import {
   SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG,
@@ -59,6 +60,14 @@ export const SettingsRoleRuleAllowsSection = ({
     disabledOperations,
   });
 
+  const rootPredicateGroupId = (
+    settingsDraftRole.rowLevelPermissionPredicateGroups ?? []
+  ).find(
+    (predicateGroup) =>
+      predicateGroup.rowLevelPermissionRuleId === rule.id &&
+      !isDefined(predicateGroup.parentRowLevelPermissionPredicateGroupId),
+  )?.id;
+
   const getDescription = (operation: SettingsRoleObjectPermissionKey) => {
     const disabledReason = getDisabledOperationReason(operation);
 
@@ -107,12 +116,17 @@ export const SettingsRoleRuleAllowsSection = ({
     <Section.Root>
       <Section.Header
         title={t`Allows`}
-        description={t`What ${roleLabel} can do on ${objectLabelPlural} matching this rule.`}
+        description={t`What ${roleLabel} can do on ${objectLabelPlural} matching this record-level permission.`}
       />
       <Card.Root>
         {SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.map((operation, index) => {
           const isAllowedOnAllRecords =
             allRecordsOperations.includes(operation);
+          const hasFieldsSelect =
+            !objectMetadataItem.isSystem &&
+            !isAllowedOnAllRecords &&
+            (operation === 'canReadObjectRecords' ||
+              operation === 'canUpdateObjectRecords');
 
           return (
             <SettingsOptionCardContentSwitch
@@ -133,6 +147,22 @@ export const SettingsRoleRuleAllowsSection = ({
                 !isOperationEnabled(operation)
               }
               onChange={() => toggleOperation(operation)}
+              adornment={
+                hasFieldsSelect && isDefined(rootPredicateGroupId) ? (
+                  <SettingsRoleRecordLevelPermissionFieldsSelect
+                    roleId={roleId}
+                    objectMetadataItem={objectMetadataItem}
+                    rowLevelPermissionPredicateGroupId={rootPredicateGroupId}
+                    mode={
+                      operation === 'canReadObjectRecords' ? 'read' : 'update'
+                    }
+                    disabled={
+                      !settingsDraftRole.areRecordPermissionsEditable ||
+                      !ruleOperations.includes(operation)
+                    }
+                  />
+                ) : undefined
+              }
             />
           );
         })}

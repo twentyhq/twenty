@@ -1,4 +1,4 @@
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
   isNonEmptyString,
@@ -11,7 +11,7 @@ export const isValidationRuleFormSubmittable = ({
   fields,
 }: {
   values: ValidationRuleFormValues;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): boolean =>
   isNonEmptyString(values.name.trim()) &&
   isNonEmptyString(values.message.trim()) &&

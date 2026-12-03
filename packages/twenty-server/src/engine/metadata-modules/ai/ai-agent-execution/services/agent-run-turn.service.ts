@@ -52,7 +52,7 @@ import { buildAgentRunCurrentDateSection } from 'src/engine/metadata-modules/ai/
 import { buildStrictAgentResponseSchema } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-strict-agent-response-schema.util';
 import { getCallLevelProviderOptions } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/provider-options.util';
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
-import { STRUCTURED_OUTPUT_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent/constants/structured-output-system-prompt.const';
+import { STRUCTURED_OUTPUT_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/structured-output-system-prompt.const';
 import { NATIVE_WEB_SEARCH_COST_PER_CALL_DOLLARS } from 'src/engine/metadata-modules/ai/ai-billing/constants/native-web-search-cost-per-call-dollars';
 import { AiBillingService } from 'src/engine/metadata-modules/ai/ai-billing/services/ai-billing.service';
 import { type AgentTurnUsageStep } from 'src/engine/metadata-modules/ai/ai-billing/utils/add-step-to-agent-turn-usage.util';
@@ -61,6 +61,7 @@ import { countNativeWebSearchCallsFromSteps } from 'src/engine/metadata-modules/
 import { EMPTY_LANGUAGE_MODEL_USAGE } from 'src/engine/metadata-modules/ai/ai-billing/constants/empty-language-model-usage';
 import { mergeLanguageModelUsage } from 'src/engine/metadata-modules/ai/ai-billing/utils/merge-language-model-usage.util';
 import { type AgentTurnStreamSource } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
+import { createHumanInputTools } from 'src/engine/metadata-modules/ai/ai-chat/tools/create-human-input-tools.util';
 import { buildAiTelemetry } from 'src/engine/metadata-modules/ai/ai-models/utils/build-ai-telemetry.util';
 import {
   AiException,
@@ -79,7 +80,6 @@ type AgentRunTurnInput = {
   workspaceId: string;
   threadId?: string;
   executionContext: AgentRunExecutionContext;
-  additionalExcludedToolNames?: readonly string[];
   toolLoadingStrategy?: AgentToolLoadingStrategy;
   abortSignal?: AbortSignal;
 };
@@ -129,7 +129,6 @@ export class AgentRunTurnService {
     workspaceId,
     threadId,
     executionContext,
-    additionalExcludedToolNames = [],
     toolLoadingStrategy = 'preload',
     priorMessages = [],
     pausingTools = {},
@@ -162,7 +161,6 @@ export class AgentRunTurnService {
       workspaceId,
       threadId,
       executionContext,
-      additionalExcludedToolNames,
       toolLoadingStrategy,
     });
 
@@ -194,8 +192,11 @@ export class AgentRunTurnService {
           twitterSearch:
             persona.modelConfiguration?.twitterSearch?.enabled ?? false,
         },
-        canAskHumans,
-        waitTools: pausingTools,
+        pausingTools: {
+          ...pausingTools,
+          ...(canAskHumans ? createHumanInputTools() : {}),
+        },
+        canProposeToolCalls: canAskHumans,
       },
       buildContext: async ({ modelConfig, toolset }) => ({
         systemPrompt: `${baseSystemPrompt}\n\n${persona.instructions}${
@@ -390,7 +391,6 @@ export class AgentRunTurnService {
     return {
       result,
       usage,
-      cacheCreationTokens: usage.inputTokenDetails?.cacheWriteTokens ?? 0,
       nativeWebSearchCallCount,
       stopReason,
       // out of credits fails the execution even if it asked something, so it is never left waiting for an answer
@@ -480,15 +480,10 @@ export class AgentRunTurnService {
     workspaceId,
     threadId,
     executionContext: { authContext, actorMetadata },
-    additionalExcludedToolNames,
     toolLoadingStrategy,
   }: Pick<
     Required<AgentRunTurnInput>,
-    | 'persona'
-    | 'workspaceId'
-    | 'executionContext'
-    | 'additionalExcludedToolNames'
-    | 'toolLoadingStrategy'
+    'persona' | 'workspaceId' | 'executionContext' | 'toolLoadingStrategy'
   > &
     Pick<AgentRunTurnInput, 'threadId'>): Promise<AgentRegistryAccess> {
     const runAuthContext =
@@ -512,6 +507,10 @@ export class AgentRunTurnService {
       authContext: runAuthContext,
       application: getAuthContextApplication(runAuthContext),
       actorMetadata,
+      excludedToolNames: new Set([
+        ...OUTPUT_NAVIGATION_TOOL_NAMES,
+        ...AGENT_RUN_EXCLUDED_TOOL_NAMES,
+      ]),
       ...(isDefined(authContext) && isUserAuthContext(authContext)
         ? {
             userId: authContext.user.id,
@@ -519,12 +518,6 @@ export class AgentRunTurnService {
           }
         : {}),
     };
-    const excludedToolNames = [
-      ...OUTPUT_NAVIGATION_TOOL_NAMES,
-      ...AGENT_RUN_EXCLUDED_TOOL_NAMES,
-      ...additionalExcludedToolNames,
-    ];
-
     const isScoped = isDefined(persona.permissions.scope);
 
     // open-ended agents reach too many tools to send them all; a few granted ones are cheaper sent than learned
@@ -533,7 +526,6 @@ export class AgentRunTurnService {
           type: 'catalog',
           toolContext,
           categories: OPEN_ENDED_AGENT_REGISTRY_TOOL_CATEGORIES,
-          excludedToolNames,
         }
       : {
           type: 'granted',
@@ -541,10 +533,9 @@ export class AgentRunTurnService {
           explicitObjectGrants: persona.permissions.explicitObjectGrants,
           categories: PRELOADED_AGENT_REGISTRY_TOOL_CATEGORIES,
           isToolOffered: ({ name, category }) =>
-            !excludedToolNames.includes(name) &&
-            (!isScoped ||
-              category === ToolCategory.DATABASE_CRUD ||
-              SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name)),
+            !isScoped ||
+            category === ToolCategory.DATABASE_CRUD ||
+            SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name),
         };
   }
 }

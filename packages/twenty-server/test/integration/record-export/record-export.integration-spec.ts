@@ -170,6 +170,13 @@ describe('record export lifecycle (integration)', () => {
     return recordExport;
   };
 
+  const subscribeError = async (
+    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
+  ) => {
+    const event = await subscribe(parameters).events.next();
+    return event.value?.errors?.[0];
+  };
+
   const exportToCompletion = async (
     parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
@@ -788,7 +795,6 @@ describe('record export lifecycle (integration)', () => {
       );
     });
 
-    // Errors thrown while the subscription starts reach the SSE client as a bare 500
     const buildContext = async ({
       query,
       variables,
@@ -877,7 +883,23 @@ describe('record export lifecycle (integration)', () => {
         'needs a value for filter',
       ],
     ])('rejects %s', async (_case, query, message) => {
-      await expect(buildContext({ query })).rejects.toThrow(message);
+      expect(await subscribeError({ query })).toMatchObject({
+        message: expect.stringContaining(message),
+        extensions: { code: 'BAD_USER_INPUT', subCode: 'INVALID_QUERY' },
+      });
+    });
+
+    it('rejects a filter the query runner refuses', async () => {
+      expect(
+        await subscribeError({
+          query:
+            'query ($filter: PersonFilterInput) { people(filter: $filter) { edges { node { id } } } }',
+          variables: { filter: { id: { eq: 'not-a-uuid' } } },
+        }),
+      ).toMatchObject({
+        message: 'Invalid UUID value \'not-a-uuid\' for field "id"',
+        extensions: { code: 'BAD_USER_INPUT', subCode: 'INVALID_ARGS_FILTER' },
+      });
     });
 
     describe('with related records', () => {
@@ -987,8 +1009,10 @@ describe('record export lifecycle (integration)', () => {
       }
       expect(progress.progress).toBe(99);
       expect(progress.downloadPath).toBeNull();
-      const second = subscribe();
-      await expect(nextExport(second.events)).rejects.toThrow();
+      expect(await subscribeError()).toMatchObject({
+        message: expect.stringContaining('already running'),
+        extensions: { code: 'CONFLICT', subCode: 'EXPORT_ALREADY_RUNNING' },
+      });
     } finally {
       first.connection.dispose();
       releasePage();

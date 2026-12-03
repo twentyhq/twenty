@@ -47,6 +47,7 @@
   ],
   "components": [
     "AnimatedIconCrossfade",
+    "ApprovalCard",
     "AssistantAvatar",
     "AvatarGroup",
     "Callout",
