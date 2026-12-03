@@ -106,18 +106,22 @@ const runCommand = async ({
 
 describe('UpdateWorkflowBuildingSkillDraftEmailStepCommand', () => {
   it('replaces only the content of a stale workflow-building skill', async () => {
-    const { skillOperation } = await runCommand({
-      existingSkills: [
-        buildExistingSkill({
-          isActive: false,
-          overrides: { content: 'edited by the workspace' },
-        }),
-        buildExistingSkill({
-          universalIdentifier: DATA_MANIPULATION_UNIVERSAL_IDENTIFIER,
-        }),
-      ],
-    });
+    const { skillOperation, validateBuildAndRunLegacyWorkspaceMigration } =
+      await runCommand({
+        existingSkills: [
+          buildExistingSkill({
+            isActive: false,
+            overrides: { content: 'edited by the workspace' },
+          }),
+          buildExistingSkill({
+            universalIdentifier: DATA_MANIPULATION_UNIVERSAL_IDENTIFIER,
+          }),
+        ],
+      });
 
+    expect(validateBuildAndRunLegacyWorkspaceMigration).toHaveBeenCalledTimes(
+      1,
+    );
     expect(skillOperation).toEqual({
       flatEntityToCreate: [],
       flatEntityToDelete: [],
@@ -134,10 +138,14 @@ describe('UpdateWorkflowBuildingSkillDraftEmailStepCommand', () => {
   });
 
   it('applies the migration as the twenty standard application', async () => {
-    const { migrationArgs } = await runCommand({
-      existingSkills: [buildExistingSkill()],
-    });
+    const { migrationArgs, validateBuildAndRunLegacyWorkspaceMigration } =
+      await runCommand({
+        existingSkills: [buildExistingSkill()],
+      });
 
+    expect(validateBuildAndRunLegacyWorkspaceMigration).toHaveBeenCalledTimes(
+      1,
+    );
     expect(migrationArgs).toMatchObject({
       workspaceId: WORKSPACE_ID,
       isSystemBuild: true,
