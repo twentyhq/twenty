@@ -12,6 +12,7 @@ import { v4 } from 'uuid';
 import { MATERIALIZE_CAMPAIGN_CHUNK_JOB } from 'src/engine/core-modules/emailing-domain/constants/campaign.constant';
 import { SEND_CAMPAIGN_EMAIL_BATCH_JOB } from 'src/engine/core-modules/emailing-domain/constants/send-campaign-email-batch-job.constant';
 import { resolveCampaignSendBatchSize } from 'src/engine/core-modules/emailing-domain/utils/resolve-campaign-send-batch-size.util';
+import { type CampaignSender } from 'src/engine/core-modules/emailing-domain/types/campaign-sender.type';
 import { type MaterializeCampaignChunkJobData } from 'src/engine/core-modules/emailing-domain/types/materialize-campaign-chunk-job-data.type';
 import { type MaterializeCampaignJobData } from 'src/engine/core-modules/emailing-domain/types/materialize-campaign-job-data.type';
 import { type SendCampaignEmailBatchJobData } from 'src/engine/core-modules/emailing-domain/types/send-campaign-email-batch-job-data.type';
@@ -34,6 +35,7 @@ import { type CampaignRecipient } from 'src/engine/core-modules/emailing-domain/
 import { type CampaignMessageRecipient } from 'src/modules/emailing/types/campaign-message-recipient.type';
 import { buildCampaignMessageId } from 'src/modules/emailing/utils/build-campaign-message-id.util';
 import { buildCampaignThreadExternalId } from 'src/modules/emailing/utils/build-campaign-thread-external-id.util';
+import { pickCampaignSender } from 'src/modules/emailing/utils/pick-campaign-sender.util';
 import { compileCampaignEmailContent } from 'src/modules/emailing/utils/compile-campaign-email-content.util';
 import { MessageDirection } from 'src/modules/messaging/common/enums/message-direction.enum';
 import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
@@ -70,14 +72,15 @@ export class MessageCampaignMaterializationService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  async processMaterializeJob({
-    workspaceId,
-    campaignId,
-    messageChannelId,
-    emailingDomainId,
-    userWorkspaceId,
-    recipients,
-  }: MaterializeCampaignJobData): Promise<void> {
+  async processMaterializeJob(data: MaterializeCampaignJobData): Promise<void> {
+    const {
+      workspaceId,
+      campaignId,
+      messageChannelId,
+      userWorkspaceId,
+      recipients,
+    } = data;
+
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const campaignRepository =
         this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
@@ -131,7 +134,7 @@ export class MessageCampaignMaterializationService {
         workspaceId,
         campaignId,
         messageChannelId,
-        emailingDomainId,
+        sender: pickCampaignSender(data),
         userWorkspaceId,
         recipientsToCreate,
         recipientsStrandedByAnEarlierAttempt,
@@ -153,7 +156,7 @@ export class MessageCampaignMaterializationService {
     workspaceId,
     campaignId,
     messageChannelId,
-    emailingDomainId,
+    sender,
     userWorkspaceId,
     recipientsToCreate,
     recipientsStrandedByAnEarlierAttempt,
@@ -161,7 +164,7 @@ export class MessageCampaignMaterializationService {
     workspaceId: string;
     campaignId: string;
     messageChannelId: string;
-    emailingDomainId: string;
+    sender: CampaignSender;
     userWorkspaceId: string;
     recipientsToCreate: CampaignMessageRecipient[];
     recipientsStrandedByAnEarlierAttempt: CampaignMessageRecipient[];
@@ -177,10 +180,10 @@ export class MessageCampaignMaterializationService {
         MATERIALIZATION_CHUNK_SIZE,
       ).map((recipients) => ({ recipients, shouldCreateMessages: false })),
     ].map(({ recipients, shouldCreateMessages }) => ({
+      ...sender,
       workspaceId,
       campaignId,
       messageChannelId,
-      emailingDomainId,
       userWorkspaceId,
       receivedAtIso,
       shouldCreateMessages,
@@ -204,16 +207,19 @@ export class MessageCampaignMaterializationService {
     return chunks.length;
   }
 
-  async processMaterializeChunkJob({
-    workspaceId,
-    campaignId,
-    messageChannelId,
-    emailingDomainId,
-    userWorkspaceId,
-    receivedAtIso,
-    shouldCreateMessages,
-    recipients,
-  }: MaterializeCampaignChunkJobData): Promise<void> {
+  async processMaterializeChunkJob(
+    data: MaterializeCampaignChunkJobData,
+  ): Promise<void> {
+    const {
+      workspaceId,
+      campaignId,
+      messageChannelId,
+      userWorkspaceId,
+      receivedAtIso,
+      shouldCreateMessages,
+      recipients,
+    } = data;
+
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const campaignRepository =
         this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
@@ -267,7 +273,7 @@ export class MessageCampaignMaterializationService {
       await this.enqueueSendJobs({
         workspaceId,
         campaignId,
-        emailingDomainId,
+        sender: pickCampaignSender(data),
         userWorkspaceId,
         recipients,
       });
@@ -345,13 +351,13 @@ export class MessageCampaignMaterializationService {
   private async enqueueSendJobs({
     workspaceId,
     campaignId,
-    emailingDomainId,
+    sender,
     userWorkspaceId,
     recipients,
   }: {
     workspaceId: string;
     campaignId: string;
-    emailingDomainId: string;
+    sender: CampaignSender;
     userWorkspaceId: string;
     recipients: CampaignMessageRecipient[];
   }): Promise<void> {
@@ -359,17 +365,21 @@ export class MessageCampaignMaterializationService {
       return;
     }
 
-    const batchSize = resolveCampaignSendBatchSize(
-      this.twentyConfigService.get('EMAIL_SEND_RATE_LIMITING_LIMIT'),
-    );
+    // An inbox takes one message per API call, and a job per message keeps a
+    // failed send from re-queueing recipients the inbox already mailed.
+    const batchSize = isDefined(sender.connectedAccountId)
+      ? 1
+      : resolveCampaignSendBatchSize(
+          this.twentyConfigService.get('EMAIL_SEND_RATE_LIMITING_LIMIT'),
+        );
 
     await this.campaignSendQueueService.bulkAdd<SendCampaignEmailBatchJobData>(
       SEND_CAMPAIGN_EMAIL_BATCH_JOB,
       chunk(recipients, batchSize).map((batch) => ({
         data: {
+          ...sender,
           workspaceId,
           campaignId,
-          emailingDomainId,
           userWorkspaceId,
           recipients: batch.map((recipient) => ({
             messageId: recipient.messageId,

@@ -1,10 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
-import { MessageCampaignStatus } from 'twenty-shared/types';
+import {
+  ConnectedAccountProvider,
+  MessageCampaignStatus,
+  MessageChannelType,
+} from 'twenty-shared/types';
 import { getDomainFromEmail, isDefined } from 'twenty-shared/utils';
+import { IsNull, Repository } from 'typeorm';
 import { z } from 'zod';
 
 import { CAMPAIGN_SEND_RETRY_BACKOFF } from 'src/engine/core-modules/emailing-domain/constants/campaign-send-retry-backoff.constant';
@@ -27,11 +33,14 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { type UsageSpenders } from 'src/engine/core-modules/usage/types/usage-spenders.type';
+import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { MessageChannelMetadataService } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { CampaignMailboxSendAllowanceService } from 'src/modules/emailing/services/campaign-mailbox-send-allowance.service';
+import { CampaignMailboxSenderService } from 'src/modules/emailing/services/campaign-mailbox-sender.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
 import { buildCampaignNotSendableExceptions } from 'src/modules/emailing/utils/build-campaign-not-sendable-exceptions.util';
@@ -47,6 +56,10 @@ import { renderCampaignEmail } from 'src/modules/emailing/utils/render-campaign-
 import { sendableCampaignSchema } from 'src/modules/emailing/zod-schemas/sendable-campaign.zod-schema';
 
 type SendableCampaign = z.infer<typeof sendableCampaignSchema>;
+
+type ResolvedCampaignSender =
+  | { emailingDomain: EmailingDomainEntity; mailboxChannel?: never }
+  | { mailboxChannel: MessageChannelEntity; emailingDomain?: never };
 
 const TEST_SEND_THROTTLE = { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 };
 
@@ -69,6 +82,10 @@ export class MessageCampaignService {
     private readonly throttlerService: ThrottlerService,
     private readonly emailBillingService: EmailBillingService,
     private readonly i18nService: I18nService,
+    @InjectRepository(MessageChannelEntity)
+    private readonly messageChannelRepository: Repository<MessageChannelEntity>,
+    private readonly campaignMailboxSenderService: CampaignMailboxSenderService,
+    private readonly campaignMailboxSendAllowanceService: CampaignMailboxSendAllowanceService,
   ) {}
 
   async send({
@@ -182,7 +199,7 @@ export class MessageCampaignService {
       fromAddress,
       status,
       scheduledAt: currentScheduledAt,
-      emailingDomain,
+      resolvedSender,
       sendableRecipients,
       audience,
     } = await this.checkCampaignSendOrThrow({
@@ -202,17 +219,29 @@ export class MessageCampaignService {
       );
     }
 
-    const messageChannel =
-      await this.messageChannelMetadataService.getOrCreateEmailGroupChannel({
-        fromAddress,
-        userWorkspaceId,
-        workspaceId,
-      });
+    const { sender, messageChannelId } =
+      resolvedSender.mailboxChannel !== undefined
+        ? {
+            sender: {
+              connectedAccountId:
+                resolvedSender.mailboxChannel.connectedAccountId,
+            },
+            messageChannelId: resolvedSender.mailboxChannel.id,
+          }
+        : {
+            sender: { emailingDomainId: resolvedSender.emailingDomain.id },
+            messageChannelId: (
+              await this.messageChannelMetadataService.getOrCreateEmailGroupChannel(
+                { fromAddress, userWorkspaceId, workspaceId },
+              )
+            ).id,
+          };
 
     return {
       roleIds,
-      emailingDomainId: emailingDomain.id,
-      messageChannelId: messageChannel.id,
+      sender,
+      fromAddress,
+      messageChannelId,
       sendableRecipients,
       audience,
       expectedStatus: status,
@@ -258,8 +287,9 @@ export class MessageCampaignService {
         };
       });
 
-    const emailingDomain = await this.findSendReadyEmailingDomainOrThrow({
+    const resolvedSender = await this.resolveSenderOrThrow({
       workspaceId,
+      userWorkspaceId,
       fromAddress,
     });
 
@@ -284,11 +314,19 @@ export class MessageCampaignService {
       });
     }
 
+    if (resolvedSender.mailboxChannel !== undefined) {
+      await this.campaignMailboxSendAllowanceService.assertCanSendOrThrow({
+        connectedAccountId: resolvedSender.mailboxChannel.connectedAccountId,
+        handle: fromAddress,
+        recipientCount: sendableRecipients.length,
+      });
+    }
+
     return {
       fromAddress,
       status,
       scheduledAt,
-      emailingDomain,
+      resolvedSender,
       sendableRecipients,
       audience,
     };
@@ -309,8 +347,30 @@ export class MessageCampaignService {
     from: MessageCampaignStatus;
     fromScheduledAt?: Date;
   }): Promise<SendCampaignResult> {
-    const { roleIds, emailingDomainId, messageChannelId, sendableRecipients } =
-      prepared;
+    const {
+      roleIds,
+      sender,
+      fromAddress,
+      messageChannelId,
+      sendableRecipients,
+    } = prepared;
+
+    if (isDefined(sender.connectedAccountId)) {
+      await this.campaignMailboxSendAllowanceService.reserveOrThrow({
+        connectedAccountId: sender.connectedAccountId,
+        handle: fromAddress,
+        recipientCount: sendableRecipients.length,
+      });
+    }
+
+    const releaseMailboxReservation = async () => {
+      if (isDefined(sender.connectedAccountId)) {
+        await this.campaignMailboxSendAllowanceService.release({
+          connectedAccountId: sender.connectedAccountId,
+          recipientCount: sendableRecipients.length,
+        });
+      }
+    };
 
     const claimed =
       await this.messageCampaignLifecycleService.transitionCampaignStatus({
@@ -324,6 +384,8 @@ export class MessageCampaignService {
       });
 
     if (!claimed) {
+      await releaseMailboxReservation();
+
       throw new EmailingDomainException(
         `Campaign ${campaignId} is no longer sendable from ${from}`,
         EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
@@ -334,10 +396,10 @@ export class MessageCampaignService {
       .add<MaterializeCampaignJobData>(
         MATERIALIZE_CAMPAIGN_JOB,
         {
+          ...sender,
           workspaceId,
           campaignId,
           messageChannelId,
-          emailingDomainId,
           userWorkspaceId,
           recipients: sendableRecipients,
         },
@@ -357,6 +419,8 @@ export class MessageCampaignService {
           to: from,
           scheduledAt: fromScheduledAt ?? null,
         });
+
+        await releaseMailboxReservation();
 
         throw error;
       });
@@ -437,8 +501,9 @@ export class MessageCampaignService {
       spenders,
     });
 
-    const emailingDomain = await this.findSendReadyEmailingDomainOrThrow({
+    const resolvedSender = await this.resolveSenderOrThrow({
       workspaceId,
+      userWorkspaceId: spenders.userWorkspaceId ?? undefined,
       fromAddress,
     });
 
@@ -468,19 +533,33 @@ export class MessageCampaignService {
       TEST_SEND_THROTTLE.windowMs,
     );
 
-    const result = await this.emailingDomainSenderService.sendEmail(
-      workspaceId,
-      emailingDomain.id,
-      {
-        from: fromAddress,
-        to: [toAddress],
-        subject: rendered.subject,
-        text: rendered.plainText,
-        html: rendered.html,
-        sendKind: 'MARKETING',
-        unsubscribeTopicId,
-      },
-    );
+    const result =
+      resolvedSender.mailboxChannel !== undefined
+        ? await this.campaignMailboxSenderService.sendEmail({
+            workspaceId,
+            connectedAccountId:
+              resolvedSender.mailboxChannel.connectedAccountId,
+            to: toAddress,
+            template: {
+              subject: rendered.subject,
+              text: rendered.plainText,
+              html: rendered.html,
+            },
+            unsubscribeTopicId,
+          })
+        : await this.emailingDomainSenderService.sendEmail(
+            workspaceId,
+            resolvedSender.emailingDomain.id,
+            {
+              from: fromAddress,
+              to: [toAddress],
+              subject: rendered.subject,
+              text: rendered.plainText,
+              html: rendered.html,
+              sendKind: 'MARKETING',
+              unsubscribeTopicId,
+            },
+          );
 
     await this.billAcceptedSend({ workspaceId, spenders, result });
 
@@ -513,6 +592,72 @@ export class MessageCampaignService {
           }`,
         );
       });
+  }
+
+  private async resolveSenderOrThrow({
+    workspaceId,
+    userWorkspaceId,
+    fromAddress,
+  }: {
+    workspaceId: string;
+    userWorkspaceId?: string;
+    fromAddress: string;
+  }): Promise<ResolvedCampaignSender> {
+    const mailboxChannel = isDefined(userWorkspaceId)
+      ? await this.findMailboxChannel({
+          workspaceId,
+          userWorkspaceId,
+          fromAddress,
+        })
+      : null;
+
+    if (isDefined(mailboxChannel)) {
+      return { mailboxChannel };
+    }
+
+    return {
+      emailingDomain: await this.findSendReadyEmailingDomainOrThrow({
+        workspaceId,
+        fromAddress,
+      }),
+    };
+  }
+
+  // An email group on the same address keeps sending through its domain, so
+  // connecting a matching inbox never changes how existing campaigns send.
+  private async findMailboxChannel({
+    workspaceId,
+    userWorkspaceId,
+    fromAddress,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+    fromAddress: string;
+  }): Promise<MessageChannelEntity | null> {
+    const [mailboxChannel, hasEmailGroupChannel] = await Promise.all([
+      this.messageChannelRepository.findOne({
+        where: {
+          workspaceId,
+          type: MessageChannelType.EMAIL,
+          connectedAccount: {
+            handle: fromAddress,
+            provider: ConnectedAccountProvider.GOOGLE,
+            scope: 'USER',
+            userWorkspaceId,
+            archivedAt: IsNull(),
+          },
+        },
+      }),
+      this.messageChannelRepository.exists({
+        where: {
+          workspaceId,
+          type: MessageChannelType.EMAIL_GROUP,
+          connectedAccount: { handle: fromAddress },
+        },
+      }),
+    ]);
+
+    return hasEmailGroupChannel ? null : mailboxChannel;
   }
 
   private async findSendReadyEmailingDomainOrThrow({

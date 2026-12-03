@@ -1,5 +1,5 @@
 import { type SendMessageInput } from 'src/modules/messaging/message-outbound-manager/types/send-message-input.type';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export const toMailComposerOptions = (
   from: string,
@@ -20,6 +20,14 @@ export const toMailComposerOptions = (
             filename: attachment.filename,
             content: attachment.content,
             contentType: attachment.contentType,
+          })),
+        }
+      : {}),
+    ...(isNonEmptyArray(sendMessageInput.headers)
+      ? {
+          headers: sendMessageInput.headers.map(({ name, value }) => ({
+            key: name,
+            value,
           })),
         }
       : {}),

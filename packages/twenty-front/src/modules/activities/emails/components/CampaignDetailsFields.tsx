@@ -1,6 +1,8 @@
 import { styled } from '@linaria/react';
 import { useId } from 'react';
+import { CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT } from 'twenty-shared/constants';
 import {
+  ConnectedAccountProvider,
   StandardObjectNameSingular,
   MessageChannelType,
 } from 'twenty-shared/types';
@@ -19,6 +21,7 @@ import { useUnsubscribeTopics } from '@/activities/emails/hooks/useUnsubscribeTo
 import { type MessageCampaign } from '@/activities/emails/types/MessageCampaign';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
+import { useMyConnectedAccounts } from '@/settings/accounts/hooks/useMyConnectedAccounts';
 import { useMyMessageChannels } from '@/settings/accounts/hooks/useMyMessageChannels';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { Select } from '@/ui/input/components/Select';
@@ -31,6 +34,9 @@ const StyledWarningContainer = styled.div`
 `;
 
 const FROM_DROPDOWN_ID = 'campaign-composer-from-account';
+const MAILBOX_SENDER_PROVIDERS: ReadonlySet<ConnectedAccountProvider> = new Set(
+  [ConnectedAccountProvider.GOOGLE],
+);
 const UNSUBSCRIBE_TOPIC_DROPDOWN_ID = 'campaign-composer-unsubscribe-topic';
 
 type CampaignDetailsFieldsProps = {
@@ -49,6 +55,9 @@ export const CampaignDetailsFields = ({
   const openDropdownById = (dropdownId: string) =>
     openDropdown({ dropdownComponentInstanceIdFromProps: dropdownId });
   const { channels } = useMyMessageChannels();
+  const { accounts } = useMyConnectedAccounts({
+    providers: MAILBOX_SENDER_PROVIDERS,
+  });
   const { unsubscribeTopics } = useUnsubscribeTopics();
   const { createOneRecord: createMessageList } = useCreateOneRecord({
     objectNameSingular: StandardObjectNameSingular.MessageList,
@@ -65,11 +74,37 @@ export const CampaignDetailsFields = ({
     }
   };
 
-  const senderOptions: SelectOption<string>[] = channels
+  const sharedInboxHandles = channels
     .filter((channel) => channel.type === MessageChannelType.EMAIL_GROUP)
     .map((channel) => channel.connectedAccount?.handle)
-    .filter(isDefined)
-    .map((handle) => ({ label: handle, value: handle }));
+    .filter(isDefined);
+
+  // An address that is also a shared inbox keeps sending through its domain.
+  const personalInboxHandles = accounts
+    .filter(
+      (account) =>
+        account.scope === 'USER' &&
+        !isDefined(account.archivedAt) &&
+        account.messageChannels.some(
+          (channel) => channel.type === MessageChannelType.EMAIL,
+        ) &&
+        !sharedInboxHandles.includes(account.handle),
+    )
+    .map((account) => account.handle);
+
+  const senderOptions: SelectOption<string>[] = [
+    ...sharedInboxHandles.map((handle) => ({
+      label: handle,
+      value: handle,
+      contextualText: t`Shared inbox`,
+    })),
+    ...personalInboxHandles.map((handle) => ({
+      label: handle,
+      value: handle,
+      contextualText: t`Personal inbox`,
+      description: t`Sends from your Gmail account to up to ${CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT} recipients a day. Bounces are not tracked.`,
+    })),
+  ];
 
   const topicOptions: SelectOption<string>[] = unsubscribeTopics.map(
     (topic) => {
@@ -112,7 +147,7 @@ export const CampaignDetailsFields = ({
               embedded
               status="error"
               icon={<IconAlertTriangle aria-hidden="true" />}
-            >{t`No sending address. Connect a verified domain in Settings.`}</InlineBanner>
+            >{t`No sending address. Connect a Gmail account or a verified domain in Settings.`}</InlineBanner>
           </StyledWarningContainer>
         )
       }

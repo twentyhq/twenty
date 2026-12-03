@@ -3,10 +3,15 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import chunk from 'lodash.chunk';
+import {
+  ConnectedAccountProvider,
+  MessageChannelType,
+} from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { IsNull, Repository } from 'typeorm';
 
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
+import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { type CampaignWorkspaceJobData } from 'src/engine/core-modules/emailing-domain/types/campaign-workspace-job-data.type';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -21,6 +26,9 @@ export class CampaignSendingWorkspaceService {
     // eslint-disable-next-line twenty/prefer-workspace-scoped-repository
     @InjectRepository(EmailingDomainEntity)
     private readonly emailingDomainRepository: Repository<EmailingDomainEntity>,
+    // eslint-disable-next-line twenty/prefer-workspace-scoped-repository
+    @InjectRepository(MessageChannelEntity)
+    private readonly messageChannelRepository: Repository<MessageChannelEntity>,
     @InjectMessageQueue(MessageQueue.campaignQueue)
     private readonly messageQueueService: MessageQueueService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
@@ -46,17 +54,38 @@ export class CampaignSendingWorkspaceService {
     }
   }
 
+  // Campaigns send from an emailing domain or from a personal Gmail inbox,
+  // so a workspace with either may have campaigns to recover.
   private async findSendingWorkspaceIds(): Promise<string[]> {
-    const emailingDomains = await this.emailingDomainRepository.find({
-      select: { workspaceId: true },
-      where: {
-        workspace: {
-          deletedAt: IsNull(),
-          activationStatus: WorkspaceActivationStatus.ACTIVE,
-        },
-      },
-    });
+    const activeWorkspace = {
+      deletedAt: IsNull(),
+      activationStatus: WorkspaceActivationStatus.ACTIVE,
+    };
 
-    return [...new Set(emailingDomains.map(({ workspaceId }) => workspaceId))];
+    const [emailingDomains, mailboxChannels] = await Promise.all([
+      this.emailingDomainRepository.find({
+        select: { workspaceId: true },
+        where: { workspace: activeWorkspace },
+      }),
+      this.messageChannelRepository.find({
+        select: { workspaceId: true },
+        where: {
+          type: MessageChannelType.EMAIL,
+          connectedAccount: {
+            provider: ConnectedAccountProvider.GOOGLE,
+            scope: 'USER',
+          },
+          workspace: activeWorkspace,
+        },
+      }),
+    ]);
+
+    return [
+      ...new Set(
+        [...emailingDomains, ...mailboxChannels].map(
+          ({ workspaceId }) => workspaceId,
+        ),
+      ),
+    ];
   }
 }

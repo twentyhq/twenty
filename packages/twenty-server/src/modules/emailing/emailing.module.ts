@@ -40,7 +40,12 @@ import { MessageListResolver } from 'src/modules/emailing/resolvers/message-list
 import { MessageSuppressionResolver } from 'src/modules/emailing/resolvers/message-suppression.resolver';
 import { UnsubscribeTopicResolver } from 'src/modules/emailing/resolvers/unsubscribe-topic.resolver';
 import { CampaignSendingWorkspaceService } from 'src/modules/emailing/services/campaign-sending-workspace.service';
+import { CampaignMailboxSendAllowanceService } from 'src/modules/emailing/services/campaign-mailbox-send-allowance.service';
+import { CampaignMailboxSenderService } from 'src/modules/emailing/services/campaign-mailbox-sender.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
+import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { OAuth2ClientManagerModule } from 'src/modules/connected-account/oauth2-client-manager/oauth2-client-manager.module';
+import { GmailMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/gmail/services/gmail-message-outbound.service';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
 import { EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
@@ -84,7 +89,9 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     ClickHouseModule,
     MetricsModule,
     ShortLinkModule,
+    OAuth2ClientManagerModule,
     TypeOrmModule.forFeature([
+      ConnectedAccountEntity,
       MessageChannelEntity,
       EmailingDomainEntity,
       UnsubscribeTopicEntity,
@@ -93,6 +100,12 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
   ],
   controllers: [UnsubscribeController, CampaignTrackingController],
   providers: [
+    CampaignMailboxSendAllowanceService,
+    CampaignMailboxSenderService,
+    // Provided here rather than imported: the module that routes outbound
+    // mail already depends on this one.
+    GmailMessageOutboundService,
+    provideWorkspaceScopedRepository(ConnectedAccountEntity),
     CampaignVariableService,
     EmailBillingService,
     MessageCampaignService,

@@ -22,6 +22,7 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { CampaignMailboxSenderService } from 'src/modules/emailing/services/campaign-mailbox-sender.service';
 import { CampaignSendSlotService } from 'src/modules/emailing/services/campaign-send-slot.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
@@ -40,6 +41,7 @@ import { buildCampaignDeliverySettleQuery } from 'src/modules/emailing/utils/bui
 import { compileCampaignBatchTemplate } from 'src/modules/emailing/utils/compile-campaign-batch-template.util';
 import { chunkRecipientsToAdmissibleSize } from 'src/modules/emailing/utils/chunk-recipients-to-admissible-size.util';
 import { computeSendSlotBackoffMs } from 'src/modules/emailing/utils/compute-send-slot-backoff-ms.util';
+import { pickCampaignSender } from 'src/modules/emailing/utils/pick-campaign-sender.util';
 import { resolveCampaignBatchSettlements } from 'src/modules/emailing/utils/resolve-campaign-batch-settlements.util';
 import { resolveCampaignSendFailure } from 'src/modules/emailing/utils/resolve-campaign-send-failure.util';
 import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
@@ -67,6 +69,7 @@ export class MessageCampaignBatchDeliveryService {
     private readonly messageCampaignLifecycleService: MessageCampaignLifecycleService,
     private readonly messageCampaignStatisticsService: MessageCampaignStatisticsService,
     private readonly campaignSendSlotService: CampaignSendSlotService,
+    private readonly campaignMailboxSenderService: CampaignMailboxSenderService,
   ) {}
 
   async processSendBatchJob(
@@ -309,7 +312,8 @@ export class MessageCampaignBatchDeliveryService {
     claimToken: string;
     claimedRecipients: BatchRecipient[];
   }): Promise<void> {
-    const { workspaceId, campaignId, emailingDomainId } = data;
+    const { workspaceId, campaignId } = data;
+    const sender = pickCampaignSender(data);
 
     const { template, plainTextSourceHtml, campaignVariables } =
       await compileCampaignBatchTemplate({
@@ -347,7 +351,7 @@ export class MessageCampaignBatchDeliveryService {
     const trackedBatch = await this.campaignTrackingContentService
       .prepareBatch({
         workspaceId,
-        emailingDomainId,
+        sender,
         template,
         plainTextSourceHtml,
         campaignVariables,
@@ -369,42 +373,51 @@ export class MessageCampaignBatchDeliveryService {
       });
 
     const fromAddress = campaign.fromAddress?.primaryEmail ?? '';
+    const unsubscribeTopicId = campaign.unsubscribeTopicId ?? undefined;
+    const batchRecipients = claimedRecipients.map((recipient) => ({
+      email: recipient.email,
+      replacements:
+        trackedBatch.replacementsByDeliveryId.get(recipient.messageId) ?? {},
+      headers: buildOutboundThreadingHeaders({
+        threadExternalId: buildCampaignThreadExternalId({
+          messageId: recipient.messageId,
+          fromAddress,
+        }),
+      }),
+    }));
 
-    const providerOutcome = await this.emailingDomainSenderService
-      .sendEmailBatch({
-        workspaceId,
-        emailingDomainId,
-        sendKind: 'MARKETING',
-        from: fromAddress,
-        template: trackedBatch.template,
-        recipients: claimedRecipients.map((recipient) => ({
-          email: recipient.email,
-          replacements:
-            trackedBatch.replacementsByDeliveryId.get(recipient.messageId) ??
-            {},
-          headers: buildOutboundThreadingHeaders({
-            threadExternalId: buildCampaignThreadExternalId({
-              messageId: recipient.messageId,
-              fromAddress,
-            }),
-          }),
-        })),
-        unsubscribeTopicId: campaign.unsubscribeTopicId ?? undefined,
-      })
-      .catch(async (error) => {
-        const { shouldRetry } = await this.recordBatchFailure({
-          campaignId,
-          claimToken,
-          claimedRecipients,
-          error,
-        });
-
-        if (shouldRetry) {
-          throw error;
-        }
-
-        return null;
+    const providerOutcome = await (
+      sender.connectedAccountId !== undefined
+        ? this.campaignMailboxSenderService.sendEmailBatch({
+            workspaceId,
+            connectedAccountId: sender.connectedAccountId,
+            template: trackedBatch.template,
+            recipients: batchRecipients,
+            unsubscribeTopicId,
+          })
+        : this.emailingDomainSenderService.sendEmailBatch({
+            workspaceId,
+            emailingDomainId: sender.emailingDomainId,
+            sendKind: 'MARKETING',
+            from: fromAddress,
+            template: trackedBatch.template,
+            recipients: batchRecipients,
+            unsubscribeTopicId,
+          })
+    ).catch(async (error) => {
+      const { shouldRetry } = await this.recordBatchFailure({
+        campaignId,
+        claimToken,
+        claimedRecipients,
+        error,
       });
+
+      if (shouldRetry) {
+        throw error;
+      }
+
+      return null;
+    });
 
     if (!isDefined(providerOutcome)) {
       return;
@@ -416,14 +429,26 @@ export class MessageCampaignBatchDeliveryService {
     });
 
     const headerMessageIdByDeliveryId = new Map<string, string>();
+    const threadExternalIdByDeliveryId = new Map<string, string>();
 
     for (const entry of providerOutcome.entries) {
       const recipient = claimedRecipients[entry.recipientIndex];
 
-      if (isDefined(recipient) && isDefined(entry.headerMessageId)) {
+      if (!isDefined(recipient)) {
+        continue;
+      }
+
+      if (isDefined(entry.headerMessageId)) {
         headerMessageIdByDeliveryId.set(
           recipient.messageId,
           entry.headerMessageId,
+        );
+      }
+
+      if (isDefined(entry.threadExternalId)) {
+        threadExternalIdByDeliveryId.set(
+          recipient.messageId,
+          entry.threadExternalId,
         );
       }
     }
@@ -436,6 +461,7 @@ export class MessageCampaignBatchDeliveryService {
         template,
         replacementsByDeliveryId,
         headerMessageIdByDeliveryId,
+        threadExternalIdByDeliveryId,
       });
     } catch (error) {
       await this.settleClaimsAlreadyHandedToProvider({
@@ -455,6 +481,7 @@ export class MessageCampaignBatchDeliveryService {
     template,
     replacementsByDeliveryId,
     headerMessageIdByDeliveryId,
+    threadExternalIdByDeliveryId,
   }: {
     data: SendCampaignEmailBatchJobData;
     claimToken: string;
@@ -462,6 +489,7 @@ export class MessageCampaignBatchDeliveryService {
     template: EmailingDomainEmailTemplate;
     replacementsByDeliveryId: Map<string, Record<string, string>>;
     headerMessageIdByDeliveryId: Map<string, string>;
+    threadExternalIdByDeliveryId: Map<string, string>;
   }): Promise<void> {
     const { workspaceId, campaignId, userWorkspaceId } = data;
 
@@ -487,6 +515,9 @@ export class MessageCampaignBatchDeliveryService {
         headerMessageId:
           headerMessageIdByDeliveryId.get(settlement.deliveryId) ??
           providerMessageId,
+        threadExternalId: threadExternalIdByDeliveryId.get(
+          settlement.deliveryId,
+        ),
         template,
         replacements: replacementsByDeliveryId.get(settlement.deliveryId) ?? {},
       });
@@ -515,12 +546,14 @@ export class MessageCampaignBatchDeliveryService {
     deliveryId,
     providerMessageId,
     headerMessageId,
+    threadExternalId,
     template,
     replacements,
   }: {
     deliveryId: string;
     providerMessageId: string;
     headerMessageId: string;
+    threadExternalId?: string;
     template: EmailingDomainEmailTemplate;
     replacements: Record<string, string>;
   }): Promise<void> {
@@ -544,7 +577,12 @@ export class MessageCampaignBatchDeliveryService {
 
     await associationRepository.update(
       { messageId: deliveryId },
-      { messageExternalId: providerMessageId },
+      {
+        messageExternalId: providerMessageId,
+        ...(isDefined(threadExternalId)
+          ? { messageThreadExternalId: threadExternalId }
+          : {}),
+      },
     );
   }
 
