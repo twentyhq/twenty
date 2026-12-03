@@ -135,6 +135,9 @@ export class WorkspaceMigrationPageLayoutFilterBindingActionsBuilderService exte
 
     if (
       !isDefined(flatEntityUpdate.fieldMetadataUniversalIdentifier) &&
+      flatEntityUpdate.relationTargetFieldMetadataUniversalIdentifier ===
+        undefined &&
+      flatEntityUpdate.subFieldName === undefined &&
       !resolveEffectiveFlatEntityProperty({
         metadataName: 'pageLayoutFilterBinding',
         flatEntity: nextBinding,

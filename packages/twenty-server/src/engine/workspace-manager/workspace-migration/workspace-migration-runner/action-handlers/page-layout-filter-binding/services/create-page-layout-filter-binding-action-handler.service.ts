@@ -25,20 +25,17 @@ export class CreatePageLayoutFilterBindingActionHandlerService extends Workspace
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutFilterBindingAction>): Promise<FlatCreatePageLayoutFilterBindingAction> {
-    const { pageLayoutFilterId, pageLayoutWidgetId, fieldMetadataId } =
-      resolveUniversalRelationIdentifiersToIds({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: action.metadataName,
-        universalForeignKeyValues: action.flatEntity,
-      });
+    const foreignKeyIds = resolveUniversalRelationIdentifiersToIds({
+      flatEntityMaps: allFlatEntityMaps,
+      metadataName: action.metadataName,
+      universalForeignKeyValues: action.flatEntity,
+    });
 
     return {
       ...action,
       flatEntity: {
         ...action.flatEntity,
-        pageLayoutFilterId,
-        pageLayoutWidgetId,
-        fieldMetadataId,
+        ...foreignKeyIds,
         applicationId: flatApplication.id,
         id: action.id ?? v4(),
         workspaceId,

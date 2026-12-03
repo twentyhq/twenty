@@ -8,6 +8,8 @@ import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/
 import { resolveEffectiveUniversalFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity.util';
 import { type UniversalFlatPageLayoutFilterBinding } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter-binding.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
+import { RELATION_TARGET_FLAT_FIELD_METADATA_FAILURE_REASON } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/constants/relation-target-flat-field-metadata-failure-reason.constant';
+import { resolveRelationTargetFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-relation-target-flat-field-metadata.util';
 
 export const validatePageLayoutFilterBindingTarget = ({
   binding,
@@ -24,8 +26,16 @@ export const validatePageLayoutFilterBindingTarget = ({
     | 'pageLayoutFilterUniversalIdentifier'
     | 'pageLayoutWidgetUniversalIdentifier'
     | 'fieldMetadataUniversalIdentifier'
+    | 'relationTargetFieldMetadataUniversalIdentifier'
+    | 'subFieldName'
   >;
-  flatEntityMaps: MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'pageLayoutFilterBinding'>;
+  flatEntityMaps: Pick<
+    MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'pageLayoutFilterBinding'>,
+    | 'flatFieldMetadataMaps'
+    | 'flatPageLayoutFilterMaps'
+    | 'flatPageLayoutTabMaps'
+    | 'flatPageLayoutWidgetMaps'
+  >;
   shouldIgnoreUnavailableTargets?: boolean;
 }): FlatEntityValidationError | undefined => {
   const filter =
@@ -68,6 +78,49 @@ export const validatePageLayoutFilterBindingTarget = ({
         effectiveWidget.pageLayoutTabUniversalIdentifier
       ]
     : undefined;
+  const isFieldActive =
+    isDefined(field) &&
+    resolveEffectiveFlatEntityProperty({
+      metadataName: 'fieldMetadata',
+      flatEntity: field,
+      property: 'isActive',
+    });
+  const { relationTargetFieldMetadataUniversalIdentifier } = binding;
+  let filterField = field;
+
+  if (
+    isDefined(relationTargetFieldMetadataUniversalIdentifier) &&
+    isDefined(field) &&
+    isFieldActive
+  ) {
+    const targetField = resolveRelationTargetFlatFieldMetadata({
+      flatFieldMetadata: field,
+      relationTargetFieldMetadataUniversalIdentifier,
+      flatFieldMetadataMaps,
+    });
+
+    if ('failureReason' in targetField) {
+      if (
+        shouldIgnoreUnavailableTargets &&
+        (targetField.failureReason ===
+          RELATION_TARGET_FLAT_FIELD_METADATA_FAILURE_REASON.INACTIVE ||
+          !isDefined(
+            flatFieldMetadataMaps.byUniversalIdentifier[
+              relationTargetFieldMetadataUniversalIdentifier
+            ],
+          ))
+      ) {
+        return undefined;
+      }
+
+      return buildPageLayoutFilterBindingValidationError(
+        msg`Choose an active field on the related record.`,
+      );
+    }
+
+    filterField = targetField.relationTargetFlatFieldMetadata;
+  }
+
   const userFriendlyMessage = getPageLayoutFilterBindingValidationMessage({
     filter: {
       pageLayoutId: filter.pageLayoutUniversalIdentifier,
@@ -91,17 +144,15 @@ export const validatePageLayoutFilterBindingTarget = ({
           }),
         }
       : undefined,
-    field: isDefined(field)
-      ? {
-          type: field.type,
-          objectMetadataId: field.objectMetadataUniversalIdentifier,
-          isActive: resolveEffectiveFlatEntityProperty({
-            metadataName: 'fieldMetadata',
-            flatEntity: field,
-            property: 'isActive',
-          }),
-        }
-      : undefined,
+    subFieldName: binding.subFieldName,
+    field:
+      isDefined(field) && isDefined(filterField)
+        ? {
+            type: filterField.type,
+            objectMetadataId: field.objectMetadataUniversalIdentifier,
+            isActive: isFieldActive,
+          }
+        : undefined,
   });
 
   return isDefined(userFriendlyMessage)

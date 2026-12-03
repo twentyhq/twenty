@@ -1,6 +1,10 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { FieldMetadataType, WidgetType } from 'twenty-shared/types';
+import {
+  compositeTypeDefinitions,
+  FieldMetadataType,
+  WidgetType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
@@ -17,6 +21,7 @@ export const getPageLayoutFilterBindingValidationMessage = ({
   widget,
   tab,
   field,
+  subFieldName,
   shouldIgnoreUnavailableTargets = false,
 }: {
   filter: { pageLayoutId: string; type: PageLayoutFilterType };
@@ -38,6 +43,7 @@ export const getPageLayoutFilterBindingValidationMessage = ({
         isActive: boolean;
       }
     | undefined;
+  subFieldName?: string | null;
   shouldIgnoreUnavailableTargets?: boolean;
 }): MessageDescriptor | undefined => {
   if (
@@ -74,8 +80,20 @@ export const getPageLayoutFilterBindingValidationMessage = ({
     return msg`Choose an active field from the widget's object.`;
   }
 
+  const subField = isDefined(subFieldName)
+    ? compositeTypeDefinitions
+        .get(field.type)
+        ?.properties.find((property) => property.name === subFieldName)
+    : undefined;
+
+  if (isDefined(subFieldName) && !isDefined(subField)) {
+    return msg`Choose a valid part of the field.`;
+  }
+
   if (
-    !COMPATIBLE_FIELD_TYPES_BY_FILTER_TYPE[filter.type].includes(field.type)
+    !COMPATIBLE_FIELD_TYPES_BY_FILTER_TYPE[filter.type].includes(
+      subField?.type ?? field.type,
+    )
   ) {
     return msg`Choose a date or date-time field.`;
   }

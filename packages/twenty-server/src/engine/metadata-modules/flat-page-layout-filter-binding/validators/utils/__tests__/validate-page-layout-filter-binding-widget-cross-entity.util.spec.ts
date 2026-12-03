@@ -70,6 +70,8 @@ const BINDING: UniversalFlatPageLayoutFilterBinding = {
   pageLayoutFilterUniversalIdentifier: FILTER_ID,
   pageLayoutWidgetUniversalIdentifier: WIDGET_ID,
   fieldMetadataUniversalIdentifier: FIELD_ID,
+  relationTargetFieldMetadataUniversalIdentifier: null,
+  subFieldName: null,
   overrides: null,
 };
 

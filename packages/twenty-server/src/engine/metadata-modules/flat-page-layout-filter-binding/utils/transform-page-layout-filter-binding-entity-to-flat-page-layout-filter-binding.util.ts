@@ -27,12 +27,21 @@ export const transformPageLayoutFilterBindingEntityToFlatPageLayoutFilterBinding
       );
     const fieldMetadataUniversalIdentifier =
       fieldMetadataIdToUniversalIdentifierMap.get(binding.fieldMetadataId);
+    const relationTargetFieldMetadataUniversalIdentifier = isDefined(
+      binding.relationTargetFieldMetadataId,
+    )
+      ? fieldMetadataIdToUniversalIdentifierMap.get(
+          binding.relationTargetFieldMetadataId,
+        )
+      : null;
 
     if (
       !isDefined(applicationUniversalIdentifier) ||
       !isDefined(pageLayoutFilterUniversalIdentifier) ||
       !isDefined(pageLayoutWidgetUniversalIdentifier) ||
-      !isDefined(fieldMetadataUniversalIdentifier)
+      !isDefined(fieldMetadataUniversalIdentifier) ||
+      (isDefined(binding.relationTargetFieldMetadataId) &&
+        !isDefined(relationTargetFieldMetadataUniversalIdentifier))
     ) {
       throw new FlatEntityMapsException(
         `Missing relation for page layout filter binding ${binding.id}`,
@@ -48,6 +57,9 @@ export const transformPageLayoutFilterBindingEntityToFlatPageLayoutFilterBinding
       pageLayoutFilterId: binding.pageLayoutFilterId,
       pageLayoutWidgetId: binding.pageLayoutWidgetId,
       fieldMetadataId: binding.fieldMetadataId,
+      relationTargetFieldMetadataId:
+        binding.relationTargetFieldMetadataId ?? null,
+      subFieldName: binding.subFieldName ?? null,
       isActive: binding.isActive,
       overrides: binding.overrides,
       createdAt: binding.createdAt.toISOString(),
@@ -57,5 +69,7 @@ export const transformPageLayoutFilterBindingEntityToFlatPageLayoutFilterBinding
       pageLayoutFilterUniversalIdentifier,
       pageLayoutWidgetUniversalIdentifier,
       fieldMetadataUniversalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier:
+        relationTargetFieldMetadataUniversalIdentifier ?? null,
     };
   };
