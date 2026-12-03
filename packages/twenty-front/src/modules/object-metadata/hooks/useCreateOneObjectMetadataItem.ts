@@ -8,12 +8,12 @@ import {
 
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useInvalidateMetadataStore } from '@/metadata-store/hooks/useInvalidateMetadataStore';
-import { useLoadMetadataRelations } from '@/metadata-store/hooks/useLoadMetadataRelations';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type FlatFieldMetadataItem } from '@/metadata-store/types/FlatFieldMetadataItem';
 import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMetadataItem';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { useLoadCurrentUser } from '@/users/hooks/useLoadCurrentUser';
+import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -32,7 +32,7 @@ export const useCreateOneObjectMetadataItem = () => {
   const { addToDraft, replaceDraft, applyChanges } =
     useUpdateMetadataStoreDraft();
   const { invalidateMetadataStore } = useInvalidateMetadataStore();
-  const { loadRelation } = useLoadMetadataRelations();
+  const { loadObjectViews } = useLoadObjectViews();
   const { loadCurrentUser } = useLoadCurrentUser();
 
   const createOneObjectMetadataItem = async (
@@ -77,7 +77,7 @@ export const useCreateOneObjectMetadataItem = () => {
         applyChanges();
 
         const [, navItemsResult, commandMenuItemsResult] = await Promise.all([
-          loadRelation({ relation: 'views', parentId: createdObject.id }),
+          loadObjectViews(createdObject.id),
           client.query({
             query: FindManyNavigationMenuItemsDocument,
             fetchPolicy: 'network-only',

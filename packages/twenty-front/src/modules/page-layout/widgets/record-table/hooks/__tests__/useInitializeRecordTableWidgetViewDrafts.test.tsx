@@ -1,4 +1,4 @@
-import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -39,13 +39,6 @@ jest.mock('@/views/states/selectors/viewsSelector', () => {
   };
 });
 
-const mockUseEnsureObjectViewsLoaded = jest.fn();
-
-jest.mock('@/views/hooks/useEnsureObjectViewsLoaded', () => ({
-  useEnsureObjectViewsLoaded: (objectMetadataIds: string[]) =>
-    mockUseEnsureObjectViewsLoaded(objectMetadataIds),
-}));
-
 const setObjectMetadataIdsWithLoadedViews = ({
   store,
   objectMetadataIds,
@@ -54,13 +47,11 @@ const setObjectMetadataIdsWithLoadedViews = ({
   objectMetadataIds: string[];
 }) =>
   store.set(
-    metadataStoreRelationLoadingState.atomFamily('objectMetadataItems'),
-    Object.fromEntries(
-      objectMetadataIds.map((objectMetadataId) => [
-        objectMetadataId,
-        { views: true },
-      ]),
-    ),
+    metadataStoreState.atomFamily('objectMetadataItems'),
+    (previousEntry) => ({
+      ...previousEntry,
+      currentFullyLoadedRelations: { views: objectMetadataIds },
+    }),
   );
 
 const WIDGET_ID = 'widget-1';
@@ -131,9 +122,6 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     expect(draftSnapshots[WIDGET_ID]).toBeDefined();
     expect(draftSnapshots[WIDGET_ID].view.id).toBe(view.id);
     expect(persistedSnapshots[WIDGET_ID]).toBe(draftSnapshots[WIDGET_ID]);
-    expect(mockUseEnsureObjectViewsLoaded).toHaveBeenLastCalledWith([
-      view.objectMetadataId,
-    ]);
   });
 
   it('should not seed a widget before its object views are loaded', () => {
@@ -159,9 +147,6 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     );
 
     expect(draftSnapshots[WIDGET_ID]).toBeUndefined();
-    expect(mockUseEnsureObjectViewsLoaded).toHaveBeenLastCalledWith([
-      view.objectMetadataId,
-    ]);
   });
 
   it('should not seed anything outside edit mode', () => {
@@ -186,7 +171,6 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     );
 
     expect(draftSnapshots[WIDGET_ID]).toBeUndefined();
-    expect(mockUseEnsureObjectViewsLoaded).toHaveBeenLastCalledWith([]);
   });
 
   it('should keep an existing snapshot over the freshly built one while seeding the missing ones', () => {

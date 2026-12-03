@@ -1,4 +1,3 @@
-import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { splitViewWithRelated } from '@/metadata-store/utils/splitViewWithRelated';
 import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
@@ -63,9 +62,15 @@ export const setTestViewsInMetadataStore = (
   });
 
   store.set(
-    metadataStoreRelationLoadingState.atomFamily('objectMetadataItems'),
-    Object.fromEntries(
-      flatViews.map((flatView) => [flatView.objectMetadataId, { views: true }]),
-    ),
+    metadataStoreState.atomFamily('objectMetadataItems'),
+    (previousEntry) => ({
+      ...previousEntry,
+      currentFullyLoadedRelations: {
+        ...previousEntry.currentFullyLoadedRelations,
+        views: [
+          ...new Set(flatViews.map((flatView) => flatView.objectMetadataId)),
+        ],
+      },
+    }),
   );
 };

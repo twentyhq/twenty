@@ -2,7 +2,6 @@ import ReactDOM from 'react-dom/client';
 
 import { App } from '@/app/components/App';
 import '@/app/utils/setupMonacoEnvironment';
-import { hydrateMetadataStoreRelationLoading } from '@/metadata-store/storage/metadataStoreRelationLoadingStorage';
 import { hydrateMetadataStore } from '@/metadata-store/storage/metadataStoreStorage';
 import '@fontsource/dm-mono/400.css';
 import '@fontsource/dm-mono/500.css';
@@ -26,8 +25,6 @@ const renderApp = () => {
 };
 
 // Salesfarce: on removal, restore hydrateMetadataStore().then(renderApp, renderApp)
-void Promise.allSettled([
-  hydrateMetadataStore(),
-  hydrateMetadataStoreRelationLoading(),
-  salesfarceLoadStyles(),
-]).then(renderApp);
+void Promise.allSettled([hydrateMetadataStore(), salesfarceLoadStyles()]).then(
+  renderApp,
+);

@@ -1,14 +1,13 @@
-import { useMetadataStoreRelationLoading } from '@/metadata-store/hooks/useMetadataStoreRelationLoading';
+import { fullyLoadedOneToManyParentIdsFamilySelector } from '@/metadata-store/states/fullyLoadedOneToManyParentIdsFamilySelector';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
 import { recordTableWidgetViewPersistedComponentState } from '@/page-layout/states/recordTableWidgetViewPersistedComponentState';
-import { getWidgetViewObjectMetadataIds } from '@/page-layout/utils/getWidgetViewObjectMetadataIds';
 import { buildMissingRecordTableWidgetViewDraftSnapshots } from '@/page-layout/widgets/record-table/utils/buildMissingRecordTableWidgetViewDraftSnapshots';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useEnsureObjectViewsLoaded } from '@/views/hooks/useEnsureObjectViewsLoaded';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
@@ -23,16 +22,9 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
   );
 
   const views = useAtomStateValue(viewsSelector);
-  const { isRelationLoaded: areObjectViewsLoaded } =
-    useMetadataStoreRelationLoading('views');
-
-  useEnsureObjectViewsLoaded(
-    getWidgetViewObjectMetadataIds({
-      widgets: isPageLayoutInEditMode
-        ? pageLayoutDraft.tabs.flatMap((tab) => tab.widgets)
-        : [],
-      views,
-    }),
+  const objectMetadataIdsWithLoadedViews = useAtomFamilySelectorValue(
+    fullyLoadedOneToManyParentIdsFamilySelector,
+    { parentMetadataEntityKey: 'objectMetadataItems', relationName: 'views' },
   );
 
   const recordTableWidgetViewDraftState = useAtomComponentStateCallbackState(
@@ -56,7 +48,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
         widgets: pageLayoutDraft.tabs.flatMap((tab) => tab.widgets),
         existingSnapshotsByWidgetId: store.get(recordTableWidgetViewDraftState),
         views: views.filter((view) =>
-          areObjectViewsLoaded(view.objectMetadataId),
+          objectMetadataIdsWithLoadedViews.includes(view.objectMetadataId),
         ),
       });
 
@@ -77,7 +69,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
     isPageLayoutInEditMode,
     pageLayoutDraft,
     views,
-    areObjectViewsLoaded,
+    objectMetadataIdsWithLoadedViews,
     recordTableWidgetViewDraftState,
     recordTableWidgetViewPersistedState,
     store,

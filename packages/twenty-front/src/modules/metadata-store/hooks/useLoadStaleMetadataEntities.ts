@@ -4,6 +4,8 @@ import { splitObjectMetadataGqlResponse } from '@/metadata-store/utils/splitObje
 import { splitPageLayoutWithRelated } from '@/metadata-store/utils/splitPageLayoutWithRelated';
 import { FIND_MANY_OBJECT_METADATA_ITEMS } from '@/object-metadata/graphql/queries';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
+import { VIEW_METADATA_ENTITY_KEYS } from '@/views/constants/ViewMetadataEntityKeys';
+import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
 import { useApolloClient } from '@apollo/client/react';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -37,6 +39,7 @@ const hasOverlap = (
 export const useLoadStaleMetadataEntities = () => {
   const client = useApolloClient();
   const { replaceDraft, applyChanges } = useUpdateMetadataStoreDraft();
+  const { reloadStaleObjectViews } = useLoadObjectViews();
 
   const loadStaleMetadataEntities = useCallback(
     async (staleEntityKeys: MetadataEntityKey[]) => {
@@ -62,6 +65,10 @@ export const useLoadStaleMetadataEntities = () => {
               replaceDraft('indexMetadataItems', flatIndexes);
             }),
         );
+      }
+
+      if (hasOverlap(staleEntityKeys, [...VIEW_METADATA_ENTITY_KEYS])) {
+        fetchPromises.push(reloadStaleObjectViews());
       }
 
       if (hasOverlap(staleEntityKeys, PAGE_LAYOUTS_GROUP_KEYS)) {
@@ -182,7 +189,7 @@ export const useLoadStaleMetadataEntities = () => {
         throw firstRejectedFetch.reason;
       }
     },
-    [client, replaceDraft, applyChanges],
+    [client, replaceDraft, applyChanges, reloadStaleObjectViews],
   );
 
   return { loadStaleMetadataEntities };

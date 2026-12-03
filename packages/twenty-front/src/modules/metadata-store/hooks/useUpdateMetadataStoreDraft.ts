@@ -1,6 +1,4 @@
-import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
-import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
 import {
   ALL_METADATA_ENTITY_KEYS,
   metadataStoreState,
@@ -8,8 +6,15 @@ import {
   type MetadataStoreItem,
 } from '@/metadata-store/states/metadataStoreState';
 import { type MetadataEntityTypeMap } from '@/metadata-store/types/MetadataEntityTypeMap';
+import { type MetadataOneToManyChildEntityKey } from '@/metadata-store/types/MetadataOneToManyChildEntityKey';
+import { type MetadataOneToManyParentEntityKey } from '@/metadata-store/types/MetadataOneToManyParentEntityKey';
+import { type MetadataOneToManyRelationName } from '@/metadata-store/types/MetadataOneToManyRelationName';
+import { addFullyLoadedParentIds } from '@/metadata-store/utils/addFullyLoadedParentIds';
+import { filterFullyLoadedParentIds } from '@/metadata-store/utils/filterFullyLoadedParentIds';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
+import { getMetadataOneToManyRelations } from '@/metadata-store/utils/getMetadataOneToManyRelations';
 import { isMetadataStoreDraftConsistent } from '@/metadata-store/utils/isMetadataStoreDraftConsistent';
+import { replaceOneToManyChildren } from '@/metadata-store/utils/replaceOneToManyChildren';
 import { useStore, type createStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -28,15 +33,6 @@ export const resetMetadataStore = (store: JotaiStore) => {
     store.set(metadataStoreState.atomFamily(key), EMPTY_ENTRY);
   }
 
-  for (const { parentMetadataEntityKey } of Object.values(
-    LAZY_LOADED_METADATA_RELATIONS,
-  )) {
-    store.set(
-      metadataStoreRelationLoadingState.atomFamily(parentMetadataEntityKey),
-      {},
-    );
-  }
-
   store.set(isMinimalMetadataReadyState.atom, false);
 };
 
@@ -45,6 +41,11 @@ const changeMetadataEntityAsUpToDate = (
   metadataEntityKey: MetadataEntityKey,
 ) => {
   const entry = store.get(metadataStoreState.atomFamily(metadataEntityKey));
+  const fullyLoadedRelations =
+    entry.draftFullyLoadedRelations ?? entry.currentFullyLoadedRelations;
+  const draftIds = new Set(
+    (entry.draft as { id: string }[]).map((item) => item.id),
+  );
 
   store.set(metadataStoreState.atomFamily(metadataEntityKey), {
     current: entry.draft,
@@ -53,6 +54,13 @@ const changeMetadataEntityAsUpToDate = (
     currentCollectionHash:
       entry.draftCollectionHash ?? entry.currentCollectionHash,
     draftCollectionHash: undefined,
+    currentFullyLoadedRelations: isDefined(fullyLoadedRelations)
+      ? filterFullyLoadedParentIds({
+          fullyLoadedRelations,
+          isKept: ({ parentId }) => draftIds.has(parentId),
+        })
+      : undefined,
+    draftFullyLoadedRelations: undefined,
   });
 };
 
@@ -264,6 +272,155 @@ export const useUpdateMetadataStoreDraft = () => {
     [store],
   );
 
+  const replaceOneToManyInDraft = useCallback(
+    <
+      TParentEntityKey extends MetadataOneToManyParentEntityKey,
+      TRelationName extends MetadataOneToManyRelationName<TParentEntityKey>,
+    >({
+      parentMetadataEntityKey,
+      relationName,
+      parentIds,
+      children,
+    }: {
+      parentMetadataEntityKey: TParentEntityKey;
+      relationName: TRelationName;
+      parentIds: string[];
+      children: MetadataEntityTypeMap[MetadataOneToManyChildEntityKey<
+        TParentEntityKey,
+        TRelationName
+      >][];
+    }) => {
+      const { childMetadataEntityKey, foreignKey } =
+        getMetadataOneToManyRelations(parentMetadataEntityKey)[relationName];
+
+      const childItems = getDraftOrCurrentMetadataItems({
+        store,
+        metadataEntityKey: childMetadataEntityKey,
+      });
+
+      store.set(metadataStoreState.atomFamily(childMetadataEntityKey), {
+        ...store.get(metadataStoreState.atomFamily(childMetadataEntityKey)),
+        draft: replaceOneToManyChildren<object>({
+          children: childItems,
+          foreignKey,
+          parentIds,
+          replacingChildren: children,
+        }),
+        status: 'draft-pending',
+      });
+
+      const parentItems = getDraftOrCurrentMetadataItems({
+        store,
+        metadataEntityKey: parentMetadataEntityKey,
+      });
+      const parentEntry = store.get(
+        metadataStoreState.atomFamily(parentMetadataEntityKey),
+      );
+
+      store.set(metadataStoreState.atomFamily(parentMetadataEntityKey), {
+        ...parentEntry,
+        draft: parentItems,
+        status: 'draft-pending',
+        draftFullyLoadedRelations: addFullyLoadedParentIds({
+          fullyLoadedRelations:
+            parentEntry.draftFullyLoadedRelations ??
+            parentEntry.currentFullyLoadedRelations,
+          relationName,
+          parentIds,
+        }),
+      });
+    },
+    [store],
+  );
+
+  const removeOrphansFromDraft = useCallback(
+    ({
+      parentMetadataEntityKey,
+    }: {
+      parentMetadataEntityKey: MetadataOneToManyParentEntityKey;
+    }) => {
+      const parentIds = new Set(
+        getDraftOrCurrentMetadataItems({
+          store,
+          metadataEntityKey: parentMetadataEntityKey,
+        }).map((parent) => parent.id),
+      );
+
+      for (const { childMetadataEntityKey, foreignKey } of Object.values(
+        getMetadataOneToManyRelations(parentMetadataEntityKey),
+      )) {
+        const childItems = getDraftOrCurrentMetadataItems({
+          store,
+          metadataEntityKey: childMetadataEntityKey,
+        });
+        const attachedChildItems = childItems.filter((child) =>
+          parentIds.has(
+            (child as Record<string, unknown>)[foreignKey] as string,
+          ),
+        );
+
+        if (attachedChildItems.length === childItems.length) {
+          continue;
+        }
+
+        store.set(metadataStoreState.atomFamily(childMetadataEntityKey), {
+          ...store.get(metadataStoreState.atomFamily(childMetadataEntityKey)),
+          draft: attachedChildItems,
+          status: 'draft-pending',
+        });
+      }
+    },
+    [store],
+  );
+
+  // Applies to current and draft at once: dropping a flag never makes the store inconsistent.
+  const markOneToManyAsNotFullyLoaded = useCallback(
+    <TParentEntityKey extends MetadataOneToManyParentEntityKey>({
+      parentMetadataEntityKey,
+      relationName,
+      parentIds,
+    }: {
+      parentMetadataEntityKey: TParentEntityKey;
+      relationName: MetadataOneToManyRelationName<TParentEntityKey>;
+      parentIds: string[];
+    }) => {
+      if (parentIds.length === 0) {
+        return;
+      }
+
+      const unflaggedParentIds = new Set(parentIds);
+      const isKept = ({
+        relationName: flaggedRelationName,
+        parentId,
+      }: {
+        relationName: string;
+        parentId: string;
+      }) =>
+        flaggedRelationName !== relationName ||
+        !unflaggedParentIds.has(parentId);
+
+      store.set(
+        metadataStoreState.atomFamily(parentMetadataEntityKey),
+        (previousEntry) => ({
+          ...previousEntry,
+          currentFullyLoadedRelations: filterFullyLoadedParentIds({
+            fullyLoadedRelations: previousEntry.currentFullyLoadedRelations,
+            isKept,
+          }),
+          draftFullyLoadedRelations: isDefined(
+            previousEntry.draftFullyLoadedRelations,
+          )
+            ? filterFullyLoadedParentIds({
+                fullyLoadedRelations: previousEntry.draftFullyLoadedRelations,
+                isKept,
+              })
+            : undefined,
+        }),
+      );
+    },
+    [store],
+  );
+
   const reset = useCallback(() => {
     resetMetadataStore(store);
   }, [store]);
@@ -274,6 +431,9 @@ export const useUpdateMetadataStoreDraft = () => {
     addToDraft,
     updateInDraft,
     removeFromDraft,
+    replaceOneToManyInDraft,
+    removeOrphansFromDraft,
+    markOneToManyAsNotFullyLoaded,
     resetMetadataStore: reset,
   };
 };

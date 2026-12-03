@@ -42,6 +42,10 @@ jest.mock(
   }),
 );
 
+jest.mock('@/page-layout/components/PageLayoutWidgetViewsLoadEffect', () => ({
+  PageLayoutWidgetViewsLoadEffect: () => null,
+}));
+
 jest.mock(
   '@/page-layout/widgets/record-table/components/RecordTableWidgetViewDraftsInitializationEffect',
   () => ({

@@ -8,7 +8,8 @@ import { PageContainer } from '@/ui/layout/page/components/PageContainer';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-import { useEnsureObjectViewsLoaded } from '@/views/hooks/useEnsureObjectViewsLoaded';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
+import { useAreObjectViewsLoaded } from '@/views/hooks/useAreObjectViewsLoaded';
 import { isUndefined } from '@sniptt/guards';
 import { useParams } from 'react-router-dom';
 
@@ -26,9 +27,9 @@ export const RecordIndexPage = () => {
     'objectMetadataItems',
   );
 
-  const { areObjectViewsLoaded } = useEnsureObjectViewsLoaded([
+  const areObjectViewsLoaded = useAreObjectViewsLoaded(
     contextStoreCurrentObjectMetadataItemId,
-  ]);
+  );
 
   const routeObjectMetadataItem = objectMetadataItems.find(
     (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,
@@ -58,8 +59,17 @@ export const RecordIndexPage = () => {
       objectMetadataItem.id === contextStoreCurrentObjectMetadataItemId,
   );
 
-  if (isUndefined(objectMetadataItem) || !areObjectViewsLoaded) {
+  if (isUndefined(objectMetadataItem)) {
     return <RecordIndexSkeletonLoader />;
+  }
+
+  if (!areObjectViewsLoaded) {
+    return (
+      <>
+        <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
+        <RecordIndexSkeletonLoader />
+      </>
+    );
   }
 
   if (workspaceSurface.type === 'side-panel') {
