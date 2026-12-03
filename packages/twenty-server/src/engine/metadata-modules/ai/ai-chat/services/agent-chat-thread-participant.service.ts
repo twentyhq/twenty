@@ -434,7 +434,7 @@ export class AgentChatThreadParticipantService {
     threadId,
     text,
   }: AgentChatThreadAccessArgs & {
-    text: string;
+    text: string | null;
   }): Promise<AgentChatThreadActivity> {
     const participantObjectMetadataId =
       await this.sharingService.getParticipantObjectMetadataId(workspaceId);

@@ -44,22 +44,24 @@ export const AiChatThinkingPlaceholder = ({
     return renderAuthorHeader({ isWorking: true, status: thinkingStatus });
   }
 
+  const thinkingIndicator = (
+    <ThinkingStepsSummaryIndicator
+      labelKey={THINKING_LABEL_KEY}
+      label={t`Thinking`}
+    />
+  );
+
   if (isPlain) {
     return (
       <AiChatFadeIn>
-        <StyledRow>
-          <ThinkingStepsSummaryIndicator
-            labelKey={THINKING_LABEL_KEY}
-            label={t`Thinking`}
-          />
-        </StyledRow>
+        <StyledRow>{thinkingIndicator}</StyledRow>
       </AiChatFadeIn>
     );
   }
 
-  return (
-    <AiChatFadeIn>
-      {hasPendingAuthorHeader ? (
+  if (hasPendingAuthorHeader) {
+    return (
+      <AiChatFadeIn>
         <AiChatMessageAuthorHeader
           messageId={PENDING_ASSISTANT_MESSAGE_ID}
           role={AGENT_MESSAGE_ROLE.ASSISTANT}
@@ -70,15 +72,16 @@ export const AiChatThinkingPlaceholder = ({
           activity="busy"
           status={thinkingStatus}
         />
-      ) : (
-        <StyledRow>
-          <ThinkingOrbitLoaderIcon size={theme.icon.size.md} />
-          <ThinkingStepsSummaryIndicator
-            labelKey={THINKING_LABEL_KEY}
-            label={t`Thinking`}
-          />
-        </StyledRow>
-      )}
+      </AiChatFadeIn>
+    );
+  }
+
+  return (
+    <AiChatFadeIn>
+      <StyledRow>
+        <ThinkingOrbitLoaderIcon size={theme.icon.size.md} />
+        {thinkingIndicator}
+      </StyledRow>
     </AiChatFadeIn>
   );
 };

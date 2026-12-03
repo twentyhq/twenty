@@ -87,6 +87,21 @@ export const ImportSections = () => (
 );
 ```
 
+## Ancoraggio
+
+Un host può ancorare una scheda alla superficie sottostante, ad esempio un composer, impostando due variabili CSS su un elemento antenato:
+
+```css
+.composer-dock {
+  --dock-bottom-border-width: 0;
+  --dock-bottom-radius: 0;
+}
+```
+
+`Card.Root` le legge per la larghezza del bordo inferiore e i raggi dei due angoli inferiori, quindi ogni scheda sotto l'host viene ancorata a meno che non si trovi all'interno di un'altra scheda: ogni scheda reimposta entrambe le variabili sui propri figli diretti e una scheda nidificata mantiene il proprio bordo e raggio. I componenti basati su `Card.Root`, come [ApprovalCard](/it/ui/components/feedback/approval-card), si ancorano allo stesso modo.
+
+<StoryEmbed storyId="ui-surfaces-card--docked" title="Scheda ancorata" height={260} />
+
 ## Composizione interattiva
 
 Scegli un pulsante nativo per un'azione o un'ancora per la navigazione tramite `render`. Fornisci attributi specifici della destinazione quali `type`, `disabled`, `href` e `target` su tale elemento. L'elemento proprietario effettivo fornisce il proprio comportamento per tastiera, stato attivo, disabilitazione e collegamento. Card non aggiunge tali comportamenti a un `div` di visualizzazione.

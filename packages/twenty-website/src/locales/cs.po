@@ -4573,6 +4573,16 @@ msgstr "Synchronizace e-mailu a kalendáře Google a Microsoft"
 msgid "Google Calendar Integration"
 msgstr "Integrace Google Kalendáře"
 
+#. js-lingui-id: ufa9Gq
+#: src/app/[locale]/(site)/privacy-policy/google-user-data/page.tsx
+msgid "Google User Data"
+msgstr ""
+
+#. js-lingui-id: Sd4rz/
+#: src/platform/routing/static-website-routes.ts
+msgid "Google User Data | Twenty"
+msgstr ""
+
 #. js-lingui-id: lW8GOS
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Granola meeting notes in Twenty"
@@ -4853,6 +4863,11 @@ msgid ""
 msgstr ""
 "Jak týmy\n"
 "*stavěly s Twenty*"
+
+#. js-lingui-id: OvyVf2
+#: src/platform/routing/static-website-routes.ts
+msgid "How Twenty accesses, uses, shares, stores, and deletes the Google user data of Gmail, Google Calendar, and Google Meet, under Google's Limited Use requirements."
+msgstr ""
 
 #. js-lingui-id: Z3Cabh
 #: src/platform/routing/static-website-routes.ts

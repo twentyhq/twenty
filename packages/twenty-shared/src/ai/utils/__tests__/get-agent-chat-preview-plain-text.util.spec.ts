@@ -27,13 +27,56 @@ describe('getAgentChatPreviewPlainText', () => {
     ).toBe('@Marcel asked Marcel and @Scout');
   });
 
-  it('drops a reference cut short at the end of the text', () => {
+  it('keeps record names as written, with their spaces collapsed', () => {
     expect(
       getAgentChatPreviewPlainText({
         markdown:
-          'Ask [[record:workspaceMember:20202020-0000-4000-8000-000000000001:Jane Austen]] about [[record:company:20202020-0000-4000-8000-0000',
+          'Call [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Foo  *Bar* [EU] ]] at [[record:company:20202020-0000-4000-8000-000000000002:https://acme.com]]',
         assistantDisplayName: 'Scout',
       }),
-    ).toBe('Ask Jane Austen about');
+    ).toBe('Call Foo *Bar* [EU] at https://acme.com');
+  });
+
+  it('keeps an opening bracket pair that starts no reference', () => {
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown: 'Search for [[ in the contract',
+        assistantDisplayName: 'Scout',
+      }),
+    ).toBe('Search for [[ in the contract');
+  });
+
+  it('cuts long markdown before parsing it', () => {
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown: '>'.repeat(5_000),
+        assistantDisplayName: 'Scout',
+      }),
+    ).toBe('');
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown: '_a'.repeat(25_000),
+        assistantDisplayName: 'Scout',
+      }).length,
+    ).toBeLessThanOrEqual(1_000);
+  });
+
+  it('drops a mention the cut splits', () => {
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown: `${'a'.repeat(990)} [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Acme]]`,
+        assistantDisplayName: 'Scout',
+      }),
+    ).toBe('a'.repeat(990));
+  });
+
+  it('ignores placeholder markers typed in the message', () => {
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown:
+          'Pick \uE0001\uE001 then [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Acme]]',
+        assistantDisplayName: 'Scout',
+      }),
+    ).toBe('Pick 1 then Acme');
   });
 });

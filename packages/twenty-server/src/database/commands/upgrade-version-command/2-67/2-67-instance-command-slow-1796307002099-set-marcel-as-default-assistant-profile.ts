@@ -10,7 +10,7 @@ const PREVIOUS_DEFAULT_ASSISTANT_PROFILE =
 const DEFAULT_ASSISTANT_PROFILE =
   '{"displayName":"Marcel","avatarShape":"hexagon","avatarColor":"blue","avatarFace":"default","isAvatarAnimated":true}';
 
-@RegisteredInstanceCommand('2.67.0', 1796303602099, { type: 'slow' })
+@RegisteredInstanceCommand('2.67.0', 1796307002099, { type: 'slow' })
 export class SetMarcelAsDefaultAssistantProfileSlowInstanceCommand
   implements SlowInstanceCommand
 {

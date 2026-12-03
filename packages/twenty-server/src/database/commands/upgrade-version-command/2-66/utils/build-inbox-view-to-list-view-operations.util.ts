@@ -1,9 +1,9 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { ViewType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { INBOX_LIST_VIEW_FIELD_DEFINITIONS } from 'src/database/commands/upgrade-version-command/2-66/constants/inbox-list-view-field-definitions.constant';
 import { INBOX_LIST_VIEW_PROPERTIES } from 'src/database/commands/upgrade-version-command/2-66/constants/inbox-list-view-properties.constant';
+import { LEGACY_INBOX_VIEW_TYPE } from 'src/database/commands/upgrade-version-command/2-66/constants/legacy-inbox-view-type.constant';
 import { DEFAULT_VIEW_FIELD_SIZE } from 'src/engine/metadata-modules/flat-view-field/constants/default-view-field-size.constant';
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
@@ -97,8 +97,8 @@ const buildViewFieldsToCreate = ({
 export const buildInboxViewToListViewOperations = <
   TFlatView extends Pick<
     FlatView,
-    'universalIdentifier' | 'applicationUniversalIdentifier' | 'type'
-  >,
+    'universalIdentifier' | 'applicationUniversalIdentifier'
+  > & { type: string },
 >({
   flatViews,
   flatViewFields,
@@ -117,7 +117,7 @@ export const buildInboxViewToListViewOperations = <
     .map((writerApplicationUniversalIdentifier) => {
       const inboxFlatViews = flatViews.filter(
         ({ type, applicationUniversalIdentifier }) =>
-          type === ViewType.INBOX &&
+          type === LEGACY_INBOX_VIEW_TYPE &&
           applicationUniversalIdentifier ===
             writerApplicationUniversalIdentifier,
       );
