@@ -1,12 +1,4 @@
-import { type FieldMetadataFormulaEvaluation } from './FieldMetadataFormulaEvaluation';
-import { type FieldMetadataType } from './FieldMetadataType';
-import { type RelationType } from './RelationType';
+import { type ExpressionFieldDescriptor } from './ExpressionFieldDescriptor';
 
-export type ValidationRuleFieldDescriptor = {
-  name: string;
-  type: FieldMetadataType;
-  universalIdentifier: string;
-  relationType?: RelationType;
-  formulaEvaluation?: FieldMetadataFormulaEvaluation;
-  relationTargetFields?: ValidationRuleFieldDescriptor[];
-};
+// The 2.65 upgrade command imports this name and committed commands can't be edited
+export type ValidationRuleFieldDescriptor = ExpressionFieldDescriptor;

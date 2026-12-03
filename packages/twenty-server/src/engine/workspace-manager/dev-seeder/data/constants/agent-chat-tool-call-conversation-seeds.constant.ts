@@ -17,46 +17,42 @@ type AgentChatToolCallConversationSeed = {
 
 const OPEN_DEALS = [
   {
-    recordId: OPPORTUNITY_DATA_SEED_IDS.ID_3,
-    displayName: 'iPhone Corporate Program',
+    id: OPPORTUNITY_DATA_SEED_IDS.ID_3,
+    name: 'iPhone Corporate Program',
   },
   {
-    recordId: OPPORTUNITY_DATA_SEED_IDS.ID_1,
-    displayName: 'Enterprise iPad Deployment',
+    id: OPPORTUNITY_DATA_SEED_IDS.ID_1,
+    name: 'Enterprise iPad Deployment',
   },
   {
-    recordId: OPPORTUNITY_DATA_SEED_IDS.ID_2,
-    displayName: 'MacBook Pro Fleet Upgrade',
+    id: OPPORTUNITY_DATA_SEED_IDS.ID_2,
+    name: 'MacBook Pro Fleet Upgrade',
   },
   {
-    recordId: OPPORTUNITY_DATA_SEED_IDS.ID_5,
-    displayName: 'Mac Studio Creative Suite',
+    id: OPPORTUNITY_DATA_SEED_IDS.ID_5,
+    name: 'Mac Studio Creative Suite',
   },
   {
-    recordId: OPPORTUNITY_DATA_SEED_IDS.ID_6,
-    displayName: 'iPad Pro Design Team Setup',
+    id: OPPORTUNITY_DATA_SEED_IDS.ID_6,
+    name: 'iPad Pro Design Team Setup',
   },
   {
-    recordId: OPPORTUNITY_DATA_SEED_IDS.ID_4,
-    displayName: 'Apple TV+ Enterprise License',
+    id: OPPORTUNITY_DATA_SEED_IDS.ID_4,
+    name: 'Apple TV+ Enterprise License',
   },
   {
-    recordId: OPPORTUNITY_DATA_SEED_IDS.ID_7,
-    displayName: 'Apple Watch Corporate Wellness',
+    id: OPPORTUNITY_DATA_SEED_IDS.ID_7,
+    name: 'Apple Watch Corporate Wellness',
   },
-].map((deal) => ({ ...deal, objectNameSingular: 'opportunity' }));
+];
 
 const GOOGLE_CONTACTS = [
-  { recordId: PERSON_DATA_SEED_IDS.ID_1, displayName: 'Mark Young' },
-  { recordId: PERSON_DATA_SEED_IDS.ID_2, displayName: 'Gabriel Robinson' },
-  { recordId: PERSON_DATA_SEED_IDS.ID_3, displayName: 'Kimberly Gordon' },
-].map((person) => ({ ...person, objectNameSingular: 'person' }));
+  { id: PERSON_DATA_SEED_IDS.ID_1, name: 'Mark Young' },
+  { id: PERSON_DATA_SEED_IDS.ID_2, name: 'Gabriel Robinson' },
+  { id: PERSON_DATA_SEED_IDS.ID_3, name: 'Kimberly Gordon' },
+];
 
-const GOOGLE_REFERENCE = {
-  objectNameSingular: 'company',
-  recordId: COMPANY_DATA_SEED_IDS.ID_1,
-  displayName: 'Google',
-};
+const GOOGLE_COMPANY = { id: COMPANY_DATA_SEED_IDS.ID_1, name: 'Google' };
 
 const META_RECAP_EMAIL = {
   recipients: { to: 'it@meta.example', cc: '', bcc: '' },
@@ -111,12 +107,8 @@ export const AGENT_CHAT_TOOL_CALL_CONVERSATION_SEEDS: AgentChatToolCallConversat
           result: {
             count: '7',
             hasNextPage: true,
-            records: OPEN_DEALS.map(({ recordId, displayName }) => ({
-              id: recordId,
-              name: displayName,
-            })),
+            records: OPEN_DEALS,
           },
-          recordReferences: OPEN_DEALS,
         }),
         buildExecuteToolSeedStep({
           toolName: 'group_by_opportunities',
@@ -156,9 +148,8 @@ export const AGENT_CHAT_TOOL_CALL_CONVERSATION_SEEDS: AgentChatToolCallConversat
           result: {
             count: '1',
             hasNextPage: false,
-            records: [{ id: GOOGLE_REFERENCE.recordId, name: 'Google' }],
+            records: [GOOGLE_COMPANY],
           },
-          recordReferences: [GOOGLE_REFERENCE],
           reasoning:
             'Start from the company so the contacts, the task and the note all attach to it.',
         }),
@@ -166,18 +157,14 @@ export const AGENT_CHAT_TOOL_CALL_CONVERSATION_SEEDS: AgentChatToolCallConversat
           toolName: 'find_many_people',
           toolArguments: {
             select: ['name', 'jobTitle'],
-            companyId: { eq: GOOGLE_REFERENCE.recordId },
+            companyId: { eq: GOOGLE_COMPANY.id },
           },
           message: 'Found 3 person records',
           result: {
             count: '3',
             hasNextPage: false,
-            records: GOOGLE_CONTACTS.map(({ recordId, displayName }) => ({
-              id: recordId,
-              name: displayName,
-            })),
+            records: GOOGLE_CONTACTS,
           },
-          recordReferences: GOOGLE_CONTACTS,
         }),
         buildExecuteToolSeedStep({
           toolName: 'create_one_task',
@@ -191,13 +178,6 @@ export const AGENT_CHAT_TOOL_CALL_CONVERSATION_SEEDS: AgentChatToolCallConversat
             id: TASK_DATA_SEED_IDS.ID_1,
             title: 'Schedule follow-up call',
           },
-          recordReferences: [
-            {
-              objectNameSingular: 'task',
-              recordId: TASK_DATA_SEED_IDS.ID_1,
-              displayName: 'Schedule follow-up call',
-            },
-          ],
         }),
         buildExecuteToolSeedStep({
           toolName: 'update_one_opportunity',
@@ -211,13 +191,6 @@ export const AGENT_CHAT_TOOL_CALL_CONVERSATION_SEEDS: AgentChatToolCallConversat
             name: 'Enterprise iPad Deployment',
             stage: 'MEETING',
           },
-          recordReferences: [
-            {
-              objectNameSingular: 'opportunity',
-              recordId: OPPORTUNITY_DATA_SEED_IDS.ID_1,
-              displayName: 'Enterprise iPad Deployment',
-            },
-          ],
         }),
         buildExecuteToolSeedStep({
           toolName: 'create_one_note',
@@ -230,13 +203,6 @@ export const AGENT_CHAT_TOOL_CALL_CONVERSATION_SEEDS: AgentChatToolCallConversat
           },
           message: 'Created note record',
           result: { id: NOTE_DATA_SEED_IDS.ID_1, title: 'Meeting Follow-up' },
-          recordReferences: [
-            {
-              objectNameSingular: 'note',
-              recordId: NOTE_DATA_SEED_IDS.ID_1,
-              displayName: 'Meeting Follow-up',
-            },
-          ],
         }),
       ],
       reply:

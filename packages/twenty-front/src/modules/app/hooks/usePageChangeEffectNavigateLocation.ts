@@ -1,3 +1,4 @@
+import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 import { verifyEmailRedirectPathState } from '@/auth/states/verifyEmailRedirectPathState';
 import { ONBOARDING_PATHS } from '@/auth/constants/OnboardingPaths';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
@@ -59,6 +60,9 @@ export const usePageChangeEffectNavigateLocation = () => {
     appPaths.some((appPath) => isMatchingLocation(location, appPath));
 
   const objectNamePlural = useMatches().at(-1)?.params.objectNamePlural ?? '';
+  const isOnRecordIndexPage =
+    parseSplitViewPagesFromWorkspacePathname(location.pathname)?.first.type ===
+    'list';
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const objectMetadataItem = objectMetadataItems?.find(
     (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,
@@ -207,7 +211,7 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   if (
     isMinimalMetadataReady &&
-    isMatchingLocation(location, AppPath.RecordIndexPage) &&
+    isOnRecordIndexPage &&
     isNonEmptyString(objectNamePlural) &&
     !isDefined(objectMetadataItem)
   ) {

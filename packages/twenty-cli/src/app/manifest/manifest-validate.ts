@@ -118,17 +118,6 @@ const validateRelationFields = (fields: ManifestField[]): string[] => {
         `Relation field "${field.name}" has invalid relationType "${settings.relationType}". ` +
           `Expected ${VALID_RELATION_TYPES.join(' or ')}.`,
       );
-      continue;
-    }
-
-    if (
-      settings.relationType === RelationType.MANY_TO_ONE &&
-      !settings.joinColumnName
-    ) {
-      errors.push(
-        `MANY_TO_ONE relation field "${field.name}" is missing joinColumnName. ` +
-          `MANY_TO_ONE relations must declare a joinColumnName in universalSettings.`,
-      );
     }
   }
 

@@ -67,10 +67,20 @@ exports[`registry-derived override property maps derives the overridable propert
   ],
   "objectPermission": [],
   "pageLayout": [],
+  "pageLayoutFilter": [
+    "label",
+    "icon",
+    "position",
+    "isActive",
+  ],
+  "pageLayoutFilterBinding": [
+    "isActive",
+  ],
   "pageLayoutTab": [
     "title",
     "position",
     "icon",
+    "conditionalAvailability",
     "isActive",
   ],
   "pageLayoutWidget": [
@@ -143,6 +153,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "name",
     "position",
     "isVisible",
+    "isCollapsedByDefault",
     "isActive",
   ],
   "viewFilter": [],

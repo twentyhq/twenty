@@ -302,8 +302,11 @@ type IdentifyAccountPayload = {
   connectionProviderId: string;
   connectionProviderName: string; // e.g. 'slack'
   accessToken: string;
+  idToken?: string; // OpenID Connect providers only
 };
 ```
+
+`idToken` este `id_token` brut al unui furnizor OpenID Connect, pentru furnizorii care identifică contul în revendicările lor, în loc să o facă printr-un endpoint "who am I". Twenty îl primește direct de la endpoint-ul de token al furnizorului prin TLS, cazul în care OpenID Connect permite unui client să se bazeze pe conexiune în locul semnăturii, astfel că Twenty nu verifică semnătura și nu trimite niciun `nonce`. Decodifică-l și verifică `iss` și `aud` înainte de a avea încredere într-o revendicare. Este inclus în Twenty 2.67.0: dacă funcția ta îl citește, declară `"engines": { "twenty": ">=2.67.0" }` în `package.json` al aplicației.
 
 **Rezultat.** Returnați id-ul contului și, opțional, un handle de afișat:
 

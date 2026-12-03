@@ -134,34 +134,6 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
     );
   });
 
-  it('keeps the record references of the approved call', async () => {
-    const recordReference = {
-      objectNameSingular: 'opportunity',
-      recordId: RECORD_ID,
-      displayName: 'Acme renewal',
-      chatReference: `[[record:opportunity:${RECORD_ID}:Acme renewal]]`,
-    };
-    const executeTool = jest
-      .fn()
-      .mockResolvedValueOnce(buildFoundRecordOutput({ stage: 'PROPOSAL' }))
-      .mockResolvedValueOnce({
-        success: true,
-        message: 'Updated opportunity',
-        result: { id: RECORD_ID, stage: 'WON' },
-        recordReferences: [recordReference],
-      });
-
-    const completion = await parseCall().complete({
-      output: { decision: 'approve' },
-      context: { executeTool },
-    });
-
-    expect(completion.toolResult).toMatchObject({
-      success: true,
-      recordReferences: [recordReference],
-    });
-  });
-
   it('runs nothing when the record changed since the call was proposed', async () => {
     const executeTool = jest
       .fn()
@@ -312,6 +284,70 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       'The user cancelled the proposed call',
     );
     expect(skippedToolResult.message).toContain('not an approval');
+  });
+
+  describe('in a batch', () => {
+    it('queues an approval without running anything', () => {
+      const queuedCompletion = parseCall().queue?.toQueuedCompletion({
+        decision: 'approve',
+      });
+
+      expect(queuedCompletion).toMatchObject({
+        toolResult: { result: { status: 'queued', proposal: PROPOSAL } },
+        answerText: 'Approve "Move the Acme renewal to won".',
+      });
+    });
+
+    it('does not queue a rejection, which runs nothing', () => {
+      expect(
+        parseCall().queue?.toQueuedCompletion({ decision: 'reject' }),
+      ).toBeUndefined();
+    });
+
+    it('does not queue an approval whose proposal cannot be read back, since it can never run', () => {
+      expect(
+        parseCall(null).queue?.toQueuedCompletion({ decision: 'approve' }),
+      ).toBeUndefined();
+    });
+
+    it('reads the proposal back from a queued card when the approval runs', async () => {
+      const queuedCall = parseCall({
+        success: true,
+        result: { status: 'queued', proposal: PROPOSAL },
+      });
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce(
+          buildFoundRecordOutput({ id: RECORD_ID, stage: 'PROPOSAL' }),
+        )
+        .mockResolvedValueOnce({ success: true, message: 'Updated' });
+
+      const completion = await queuedCall.complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenLastCalledWith({
+        toolName: 'update_one_opportunity',
+        args: { id: RECORD_ID, stage: 'WON' },
+      });
+      expect(completion.toolResult).toMatchObject({
+        result: { status: 'approved' },
+      });
+    });
+
+    it('tells the agent a queued approval cancelled before it ran was not run', () => {
+      const cancelledToolResult = parseCall({
+        success: true,
+        result: { status: 'queued', proposal: PROPOSAL },
+      }).queue?.toCancelledQueuedToolResult();
+
+      expect(cancelledToolResult).toMatchObject({
+        result: { status: 'skipped', proposal: PROPOSAL },
+      });
+      expect(cancelledToolResult?.message).toContain('approved this call');
+      expect(cancelledToolResult?.message).toContain('not run');
+    });
   });
 
   describe('an email', () => {

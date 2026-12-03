@@ -1,0 +1,121 @@
+---
+title: ApprovalCard
+description: Card care solicită unei persoane să aprobe sau să omită o acțiune, cu butoanele de decizie în subsolul său.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import ApprovalCardReference from '/snippets/ui/generated/components/feedback/approval-card.mdx';
+
+## Prezentare generală
+
+`ApprovalCard` este cardul pe care chatul AI îl afișează atunci când o acțiune așteaptă aprobarea unei persoane. Chatul îl utilizează și pentru a pune o întrebare sau a afișa un formular. Are un antet cu un titlu și o pictogramă opțională, o zonă de conținut care arată ce examinează persoana și un subsol cu un indiciu opțional și butoanele pentru răspuns. Componentele front care afișează un card de aprobare al unui instrument îl folosesc pentru ca propriul lor card să se potrivească cu cele încorporate.
+
+<StoryEmbed storyId="ui-feedback-approvalcard--display" title="Exemplu ApprovalCard" height={220} />
+
+## Utilizare
+
+```tsx
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { IconCalendarEvent } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+
+export const DeclineBookingCard = ({
+  onKeep,
+  onDecline,
+}: {
+  onKeep: () => void;
+  onDecline: () => void;
+}) => (
+  <ApprovalCard
+    title="Decline booking"
+    icon={<IconCalendarEvent size={16} />}
+    hint="The guest gets a cancellation email"
+    actions={
+      <>
+        <Button size="sm" onClick={onKeep}>
+          Keep it
+        </Button>
+        <Button size="sm" variant="solid" color="danger" onClick={onDecline}>
+          Decline
+        </Button>
+      </>
+    }
+  >
+    Intro call with Ada Lovelace, Tuesday 10:00
+  </ApprovalCard>
+);
+```
+
+Acest lucru acoperă majoritatea cardurilor. Singura altă proprietate specifică componentei este `contentVariant`, pentru conținut care nu este un bloc simplu.
+
+## Antet
+
+Antetul afișează `icon` și `title`. Un titlu lung se încadrează pe mai multe rânduri în loc să fie trunchiat, astfel încât o întrebare să poată fi citită integral. `title` acceptă orice nod: pentru a afișa înregistrarea pe care o modifică o acțiune, transmite textul și un chip împreună într-un rând. Lasă-le pe ambele goale pentru un card fără antet.
+
+```tsx
+import { useState } from 'react';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { CountPager } from 'twenty-ui/components/navigation';
+import { IconHelpCircle } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+
+const QUESTIONS = [
+  'Which team should own the follow-up with Ada?',
+  'When should we call her back?',
+];
+
+export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
+  const [questionIndex, setQuestionIndex] = useState(0);
+
+  return (
+    <ApprovalCard
+      title={QUESTIONS[questionIndex]}
+      icon={<IconHelpCircle size={16} />}
+      hint={
+        <CountPager
+          aria-label="Questions"
+          index={questionIndex}
+          count={QUESTIONS.length}
+          onIndexChange={setQuestionIndex}
+          positionText={`${questionIndex + 1}/${QUESTIONS.length}`}
+          previousLabel="Previous question"
+          nextLabel="Next question"
+        />
+      }
+      actions={
+        <Button size="sm" variant="solid" color="accent" onClick={onSend}>
+          Send
+        </Button>
+      }
+    >
+      Pick an answer or write your own.
+    </ApprovalCard>
+  );
+};
+```
+
+## Conținut
+
+În mod implicit, conținutul se află într-o casetă cu chenar pe fundalul principal, cu spațiere interioară. Utilizează `contentVariant="list"` pentru o listă care își desenează propriile rânduri de la o margine la alta în interiorul casetei și `contentVariant="plain"` pentru conținut care își desenează propria suprafață, precum un editor de e-mailuri. Mai mulți copii simpli sunt spațiați ca secțiunile.
+
+## Subsol
+
+Subsolul apare numai când transmiți `hint` sau `actions`. `hint` se află la începutul rândului: text de ajutor, rezultatul unei decizii sau un control mic, precum paginatorul de mai sus. Denumește butonul principal după acțiunea pe care o execută și poziționează-l ultimul. Aplicația ta gestionează etichetele, traducerile acestora și stările de încărcare și dezactivare.
+
+Într-o componentă front, răspunde la aprobare cu `useToolCallApproval()` din `twenty-sdk/front-component`. Consultă [funcțiile logice](/ro/developers/extend/apps/logic/logic-functions).
+
+## Ancorare
+
+`ApprovalCard` se bazează pe [Card](/ro/ui/primitives/surfaces/card), astfel încât o gazdă îl ancorează pe suprafața de dedesubt prin setarea `--dock-bottom-border-width` și `--dock-bottom-radius` pe un element ascendent. Chatul AI face acest lucru deasupra zonei sale de compunere. Cardurile imbricate într-un `ApprovalCard` nu se ancorează niciodată.
+
+## Integrare nativă
+
+Atributele native, `className`, `style` și `ref` vizează elementul rădăcină `div`, un `Card.Root`. Utilizează `render` pentru a compune un alt element rădăcină. Spre deosebire de un `Card.Root` simplu, elementul rădăcină moștenește culoarea textului și nu decupează conținutul. Pictograma este decorativă și ascunsă tehnologiilor asistive.
+
+## Proprietăți
+
+<ApprovalCardReference />
+
+<PageBanner illustration="card-page-messaging-channels" />

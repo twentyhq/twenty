@@ -3,6 +3,7 @@ name: CI Twenty Apps
 on:
   workflow_call:
   pull_request:
+    branches: [main, 'v[0-9]+.[0-9]+']
   merge_group:
   workflow_dispatch:
     inputs:
@@ -109,7 +110,7 @@ jobs:
   ci-twenty-apps-status-check:
     if: always() && !cancelled()
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
     needs: [discover, ci, integration]
     steps:
       - name: Fail job if any needs failed
