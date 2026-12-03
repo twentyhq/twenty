@@ -63,6 +63,15 @@ export type ActionHandlerExecuteResult<TMetadataName extends AllMetadataName> =
     deferredOperations: DeferredWorkspaceOperation[];
   };
 
+class FlatEntityTranspilationError extends Error {
+  constructor(
+    readonly universalFlatEntity: AllUniversalWorkspaceMigrationAction<'create'>['flatEntities'][number],
+    readonly originalError: unknown,
+  ) {
+    super();
+  }
+}
+
 export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   TActionType extends WorkspaceMigrationActionType,
   TMetadataName extends AllMetadataName,
@@ -245,14 +254,20 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
         action: sanitizedUniversalAction,
       });
     } catch (error) {
-      if (error instanceof WorkspaceMigrationRunnerException) {
-        throw error;
-      }
+      const isFlatEntityTranspilationError =
+        error instanceof FlatEntityTranspilationError;
 
       throw new WorkspaceMigrationRunnerException({
-        action: context.action,
+        action: isFlatEntityTranspilationError
+          ? ({
+              ...context.action,
+              flatEntities: [error.universalFlatEntity],
+            } as AllUniversalWorkspaceMigrationAction)
+          : context.action,
         errors: {
-          actionTranspilation: error,
+          actionTranspilation: isFlatEntityTranspilationError
+            ? error.originalError
+            : error,
         },
         code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
       });
@@ -409,14 +424,7 @@ export abstract class BaseCreateWorkspaceMigrationRunnerActionHandlerService<
           >),
         );
       } catch (error) {
-        throw new WorkspaceMigrationRunnerException({
-          action: {
-            ...action,
-            flatEntities: [universalFlatEntity],
-          } as AllUniversalWorkspaceMigrationAction,
-          errors: { actionTranspilation: error },
-          code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
-        });
+        throw new FlatEntityTranspilationError(universalFlatEntity, error);
       }
     }
 
