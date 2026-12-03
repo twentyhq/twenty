@@ -1,6 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import { Command } from 'nest-commander';
-import { RelationType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type QueryRunner } from 'typeorm';
 
@@ -10,20 +8,16 @@ import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/w
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
+import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { isIndexCreationDeferrable } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/index/utils/is-index-creation-deferrable.util';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 import { type DeferredWorkspaceOperation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
-
-const isManyToOneRelationFlatFieldMetadata = (
-  flatFieldMetadata: FlatFieldMetadata,
-): boolean =>
-  isMorphOrRelationFlatFieldMetadata(flatFieldMetadata) &&
-  flatFieldMetadata.settings?.relationType === RelationType.MANY_TO_ONE;
 
 const findMissingIndexNames = async ({
   queryRunner,
@@ -70,7 +64,7 @@ const findNotValidForeignKeyJoinColumns = async ({
   }
 
   return queryRunner.query(
-      `SELECT "tableName", "attribute".attname AS "columnName"
+    `SELECT "tableName", "attribute".attname AS "columnName"
          FROM unnest($2::text[]) AS "tableName"
          JOIN pg_constraint AS "foreignKey"
            ON "foreignKey".conrelid = to_regclass(format('%I.%I', $1::text, "tableName"))
@@ -127,52 +121,63 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
         'flatObjectMetadataMaps',
       ]);
 
-    const manyToOneRelationFlatFieldMetadatas = Object.values(
-      flatFieldMetadataMaps.byUniversalIdentifier,
-    )
-      .filter(isDefined)
-      .filter(isManyToOneRelationFlatFieldMetadata);
-    const manyToOneRelationFieldMetadataIds = new Set(
-      manyToOneRelationFlatFieldMetadatas.map(({ id }) => id),
-    );
+    const relationFlatIndexMetadatas: FlatIndexMetadata[] = [];
+    const indexedRelationFlatFieldMetadatas = new Map<
+      string,
+      FlatFieldMetadata
+    >();
 
-    const relationFlatIndexMetadatas = Object.values(
+    for (const flatIndexMetadata of Object.values(
       flatIndexMaps.byUniversalIdentifier,
-    )
-      .filter(isDefined)
-      .filter(
-        (flatIndexMetadata) =>
-          !flatIndexMetadata.isUnique &&
-          !isNonEmptyString(flatIndexMetadata.indexWhereClause) &&
-          isNonEmptyArray(flatIndexMetadata.flatIndexFieldMetadatas) &&
-          flatIndexMetadata.flatIndexFieldMetadatas.every(
-            ({ fieldMetadataId }) =>
-              manyToOneRelationFieldMetadataIds.has(fieldMetadataId),
-          ),
-      );
+    ).filter(isDefined)) {
+      const indexedFlatFieldMetadatas = findManyFlatEntityByIdInFlatEntityMaps({
+        flatEntityMaps: flatFieldMetadataMaps,
+        flatEntityIds: flatIndexMetadata.flatIndexFieldMetadatas.map(
+          ({ fieldMetadataId }) => fieldMetadataId,
+        ),
+      });
 
-    const relationJoinColumns = manyToOneRelationFlatFieldMetadatas.flatMap(
-      (flatFieldMetadata) => {
-        const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityMaps: flatObjectMetadataMaps,
-          flatEntityId: flatFieldMetadata.objectMetadataId,
-        });
+      if (
+        !isIndexCreationDeferrable({
+          flatIndexMetadata,
+          indexedFlatFieldMetadatas,
+        })
+      ) {
+        continue;
+      }
 
-        if (!isDefined(flatObjectMetadata)) {
-          return [];
-        }
+      relationFlatIndexMetadatas.push(flatIndexMetadata);
 
-        return [
-          {
-            tableName: computeObjectTargetTable(flatObjectMetadata),
-            columnName: computeMorphOrRelationFieldJoinColumnName({
-              name: flatFieldMetadata.name,
-            }),
-            flatFieldMetadata,
-          },
-        ];
-      },
-    );
+      for (const indexedFlatFieldMetadata of indexedFlatFieldMetadatas) {
+        indexedRelationFlatFieldMetadatas.set(
+          indexedFlatFieldMetadata.id,
+          indexedFlatFieldMetadata,
+        );
+      }
+    }
+
+    const relationJoinColumns = [
+      ...indexedRelationFlatFieldMetadatas.values(),
+    ].flatMap((flatFieldMetadata) => {
+      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityMaps: flatObjectMetadataMaps,
+        flatEntityId: flatFieldMetadata.objectMetadataId,
+      });
+
+      if (!isDefined(flatObjectMetadata)) {
+        return [];
+      }
+
+      return [
+        {
+          tableName: computeObjectTargetTable(flatObjectMetadata),
+          columnName: computeMorphOrRelationFieldJoinColumnName({
+            name: flatFieldMetadata.name,
+          }),
+          flatFieldMetadata,
+        },
+      ];
+    });
     const relationFlatFieldMetadataByJoinColumnKey = new Map(
       relationJoinColumns.map((relationJoinColumn) => [
         computeJoinColumnKey(relationJoinColumn),
@@ -221,7 +226,9 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
       const repairDescription = `${flatIndexMetadatasToBuild.length} missing relation index(es) and ${flatFieldMetadatasToValidate.length} not valid foreign key(s) in workspace ${workspaceId}`;
 
       if (options.dryRun) {
-        this.logger.log(`[DRY RUN] Would queue the repair of ${repairDescription}`);
+        this.logger.log(
+          `[DRY RUN] Would queue the repair of ${repairDescription}`,
+        );
 
         return;
       }
@@ -250,7 +257,8 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
 
       for (const applicationUniversalIdentifier of new Set(
         deferredOperationsToPersist.map(
-          ({ applicationUniversalIdentifier }) => applicationUniversalIdentifier,
+          ({ applicationUniversalIdentifier }) =>
+            applicationUniversalIdentifier,
         ),
       )) {
         await this.deferredWorkspaceOperationRunnerService.persist({
