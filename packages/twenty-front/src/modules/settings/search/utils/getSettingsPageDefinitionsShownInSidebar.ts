@@ -13,7 +13,7 @@ export const getSettingsPageDefinitionsShownInSidebar = ({
   const visiblePaths = new Set(
     navigationSections
       .flatMap(({ items }) => items)
-      .filter((item) => item.isHidden !== true)
+      .filter((item) => !item.isHidden)
       .map(({ path }) => path)
       .filter(isDefined),
   );
