@@ -9,11 +9,12 @@ import { AddPeopleToMessageListJobService } from 'src/modules/emailing/services/
 import { AddPeopleToMessageListService } from 'src/modules/emailing/services/add-people-to-message-list.service';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { EmailingDomainModule } from 'src/engine/core-modules/emailing-domain/emailing-domain.module';
+import { EmailingDomainSenderModule } from 'src/modules/emailing/emailing-domain-sender.module';
+import { MessagingSendManagerModule } from 'src/modules/messaging/message-outbound-manager/messaging-send-manager.module';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { ShortLinkModule } from 'src/engine/core-modules/short-link/short-link.module';
 import { ClickHouseModule } from 'src/database/clickhouse/clickhouse.module';
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
-import { UnsubscribeTopicEntity } from 'src/engine/core-modules/emailing-domain/unsubscribe-topic.entity';
 import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -39,21 +40,13 @@ import { EmailingSendResolver } from 'src/modules/emailing/resolvers/emailing-se
 import { MessageListResolver } from 'src/modules/emailing/resolvers/message-list.resolver';
 import { MessageSuppressionResolver } from 'src/modules/emailing/resolvers/message-suppression.resolver';
 import { UnsubscribeTopicResolver } from 'src/modules/emailing/resolvers/unsubscribe-topic.resolver';
-import { CampaignSendingWorkspaceService } from 'src/modules/emailing/services/campaign-sending-workspace.service';
+import { CampaignWorkspaceJobService } from 'src/modules/emailing/services/campaign-workspace-job.service';
 import { CampaignMailboxSendAllowanceService } from 'src/modules/emailing/services/campaign-mailbox-send-allowance.service';
 import { CampaignMailboxSenderService } from 'src/modules/emailing/services/campaign-mailbox-sender.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
-import { OAuth2ClientManagerModule } from 'src/modules/connected-account/oauth2-client-manager/oauth2-client-manager.module';
-import { GmailMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/gmail/services/gmail-message-outbound.service';
-import { ImapSmtpMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/imap/services/imap-smtp-message-outbound.service';
-import { MicrosoftMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/microsoft/services/microsoft-message-outbound.service';
-import { MessagingIMAPDriverModule } from 'src/modules/messaging/message-import-manager/drivers/imap/messaging-imap-driver.module';
-import { MessagingSmtpDriverModule } from 'src/modules/messaging/message-import-manager/drivers/smtp/messaging-smtp-driver.module';
-import { MessageFolderEntity } from 'src/engine/metadata-modules/message-folder/entities/message-folder.entity';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
-import { EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
 import { MessageCampaignDraftService } from 'src/modules/emailing/services/message-campaign-draft.service';
 import { MessageCampaignRecoveryService } from 'src/modules/emailing/services/message-campaign-recovery.service';
 import { MessageCampaignStatisticsService } from 'src/modules/emailing/services/message-campaign-statistics.service';
@@ -67,8 +60,6 @@ import { MessageCampaignMaterializationService } from 'src/modules/emailing/serv
 import { MessageCampaignScheduleService } from 'src/modules/emailing/services/message-campaign-schedule.service';
 import { MessageCampaignService } from 'src/modules/emailing/services/message-campaign.service';
 import { MessageListDuplicationService } from 'src/modules/emailing/services/message-list-duplication.service';
-import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
-import { UnsubscribeTopicService } from 'src/modules/emailing/services/unsubscribe-topic.service';
 import { UnsubscribePreferencesService } from 'src/modules/emailing/services/unsubscribe-preferences.service';
 import { FindCampaignSuppressionsTool } from 'src/modules/emailing/tools/find-campaign-suppressions.tool';
 import { PreviewCampaignSendTool } from 'src/modules/emailing/tools/preview-campaign-send.tool';
@@ -83,6 +74,8 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     CoreCommonApiModule,
     UserWorkspaceModule,
     EmailingDomainModule,
+    EmailingDomainSenderModule,
+    MessagingSendManagerModule,
     ThrottlerModule,
     MessageChannelMetadataModule,
     FileUrlModule,
@@ -94,15 +87,10 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     ClickHouseModule,
     MetricsModule,
     ShortLinkModule,
-    OAuth2ClientManagerModule,
-    MessagingIMAPDriverModule,
-    MessagingSmtpDriverModule,
     TypeOrmModule.forFeature([
       ConnectedAccountEntity,
       MessageChannelEntity,
-      MessageFolderEntity,
       EmailingDomainEntity,
-      UnsubscribeTopicEntity,
       WorkspaceEntity,
     ]),
   ],
@@ -110,13 +98,8 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
   providers: [
     CampaignMailboxSendAllowanceService,
     CampaignMailboxSenderService,
-    // Provided here rather than imported: the module that routes outbound
-    // mail already depends on this one.
-    GmailMessageOutboundService,
-    MicrosoftMessageOutboundService,
-    ImapSmtpMessageOutboundService,
     provideWorkspaceScopedRepository(ConnectedAccountEntity),
-    provideWorkspaceScopedRepository(MessageFolderEntity),
+    provideWorkspaceScopedRepository(EmailingDomainEntity),
     CampaignVariableService,
     EmailBillingService,
     MessageCampaignService,
@@ -131,10 +114,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     MessageCampaignDraftService,
     MessageCampaignRecoveryService,
     MessageCampaignStatisticsService,
-    MessageSuppressionService,
     UnsubscribePreferencesService,
-    UnsubscribeTopicService,
-    EmailingDomainSenderService,
     SaveCampaignTool,
     PreviewCampaignSendTool,
     SendCampaignTestTool,
@@ -147,14 +127,12 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     MessageListResolver,
     MessageSuppressionResolver,
     UnsubscribeTopicResolver,
-    provideWorkspaceScopedRepository(EmailingDomainEntity),
     CampaignTrackingContentService,
     CampaignEngagementCaptureService,
     CampaignEngagementRecordingService,
     CampaignEngagementEventService,
     RecordCampaignEngagementJob,
-    provideWorkspaceScopedRepository(UnsubscribeTopicEntity),
-    CampaignSendingWorkspaceService,
+    CampaignWorkspaceJobService,
     EmailingOngoingStaleCronCommand,
     EmailingOngoingStaleCronJob,
     RecoverWorkspaceStaleCampaignsJob,
@@ -163,14 +141,13 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
   ],
   exports: [
     AddPeopleToMessageListService,
-    EmailingDomainSenderService,
+    EmailingDomainSenderModule,
     MessageCampaignScheduleService,
     MessageCampaignDeliveryService,
     MessageCampaignBatchDeliveryService,
     MessageCampaignDeliveryFeedbackService,
     MessageCampaignMaterializationService,
     MessageCampaignStatisticsService,
-    MessageSuppressionService,
     SaveCampaignTool,
     EmailingOngoingStaleCronCommand,
     ReconcileCampaignStatsCronCommand,

@@ -14,8 +14,7 @@ import { MessageCampaignStatisticsService } from 'src/modules/emailing/services/
 import { MessageCampaignLifecycleService } from 'src/modules/emailing/services/message-campaign-lifecycle.service';
 import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
 import { MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
-
-const SENDING_STALE_THRESHOLD_MS = 60 * 60 * 1000;
+import { CAMPAIGN_SENDING_STALE_THRESHOLD_MS } from 'src/modules/emailing/constants/campaign-sending-stale-threshold-ms.constant';
 
 // Must exceed the longest a live row can legitimately sit untouched: a batch
 // deferred by the rate limiter re-queues its rows for up to
@@ -40,7 +39,7 @@ export class MessageCampaignRecoveryService {
     workspaceId: string;
   }): Promise<void> {
     const staleSince = new Date(
-      Date.now() - SENDING_STALE_THRESHOLD_MS,
+      Date.now() - CAMPAIGN_SENDING_STALE_THRESHOLD_MS,
     ).toISOString();
 
     const staleCampaigns =

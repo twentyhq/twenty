@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { ConnectedAccountProvider, EmailOperation } from 'twenty-shared/types';
+import { CAMPAIGN_MAILBOX_PROVIDERS } from 'twenty-shared/constants';
+import { EmailOperation } from 'twenty-shared/types';
 import {
   canConnectedAccountPerformEmailOperation,
   getDomainFromEmail,
@@ -25,19 +26,14 @@ import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
 import { type CampaignBatchSendOutcome } from 'src/modules/emailing/types/campaign-batch-send-outcome.type';
-import { GmailMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/gmail/services/gmail-message-outbound.service';
-import { ImapSmtpMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/imap/services/imap-smtp-message-outbound.service';
-import { MicrosoftMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/microsoft/services/microsoft-message-outbound.service';
-import { type MessageOutboundDriver } from 'src/modules/messaging/message-outbound-manager/interfaces/message-outbound-driver.interface';
+import { MessagingMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/services/messaging-message-outbound.service';
 
 @Injectable()
 export class CampaignMailboxSenderService {
   constructor(
     @InjectWorkspaceScopedRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: WorkspaceScopedRepository<ConnectedAccountEntity>,
-    private readonly gmailMessageOutboundService: GmailMessageOutboundService,
-    private readonly microsoftMessageOutboundService: MicrosoftMessageOutboundService,
-    private readonly imapSmtpMessageOutboundService: ImapSmtpMessageOutboundService,
+    private readonly messagingMessageOutboundService: MessagingMessageOutboundService,
     private readonly emailingDomainSenderService: EmailingDomainSenderService,
     private readonly unsubscribeContentService: UnsubscribeContentService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -60,7 +56,6 @@ export class CampaignMailboxSenderService {
       workspaceId,
       connectedAccountId,
     });
-    const outboundDriver = this.getOutboundDriverOrThrow(connectedAccount);
 
     const blockedAddresses =
       await this.emailingDomainSenderService.findBlockedRecipientAddresses({
@@ -115,7 +110,7 @@ export class CampaignMailboxSenderService {
         applyReplacementTags(templatePart, recipient.replacements);
 
       try {
-        const result = await outboundDriver.sendMessage(
+        const result = await this.messagingMessageOutboundService.sendMessage(
           {
             to: recipient.email,
             subject: render(unsubscribableBatch.template.subject),
@@ -208,6 +203,7 @@ export class CampaignMailboxSenderService {
 
     if (
       !isDefined(connectedAccount) ||
+      !CAMPAIGN_MAILBOX_PROVIDERS.includes(connectedAccount.provider) ||
       !canConnectedAccountPerformEmailOperation({
         connectedAccount,
         operation: EmailOperation.SEND,
@@ -220,23 +216,5 @@ export class CampaignMailboxSenderService {
     }
 
     return connectedAccount;
-  }
-
-  private getOutboundDriverOrThrow(
-    connectedAccount: ConnectedAccountEntity,
-  ): MessageOutboundDriver {
-    switch (connectedAccount.provider) {
-      case ConnectedAccountProvider.GOOGLE:
-        return this.gmailMessageOutboundService;
-      case ConnectedAccountProvider.MICROSOFT:
-        return this.microsoftMessageOutboundService;
-      case ConnectedAccountProvider.IMAP_SMTP_CALDAV:
-        return this.imapSmtpMessageOutboundService;
-      default:
-        throw new EmailingDomainDriverException(
-          `Connected account ${connectedAccount.id} is a ${connectedAccount.provider} account, not a personal inbox`,
-          EmailingDomainDriverExceptionCode.CONFIGURATION_ERROR,
-        );
-    }
   }
 }

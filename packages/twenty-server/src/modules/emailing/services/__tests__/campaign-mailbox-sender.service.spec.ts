@@ -9,9 +9,7 @@ import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connect
 import { type WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { CampaignMailboxSenderService } from 'src/modules/emailing/services/campaign-mailbox-sender.service';
 import { type EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
-import { type GmailMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/gmail/services/gmail-message-outbound.service';
-import { type ImapSmtpMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/imap/services/imap-smtp-message-outbound.service';
-import { type MicrosoftMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/microsoft/services/microsoft-message-outbound.service';
+import { type MessagingMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/services/messaging-message-outbound.service';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
 const CONNECTED_ACCOUNT = {
@@ -29,19 +27,11 @@ const TEMPLATE = {
 describe('CampaignMailboxSenderService', () => {
   const findOne = jest.fn();
   const sendMessage = jest.fn();
-  const sendMicrosoftMessage = jest.fn();
-  const sendImapSmtpMessage = jest.fn();
   const findBlockedRecipientAddresses = jest.fn();
 
   const service = new CampaignMailboxSenderService(
     { findOne } as unknown as WorkspaceScopedRepository<ConnectedAccountEntity>,
-    { sendMessage } as unknown as GmailMessageOutboundService,
-    {
-      sendMessage: sendMicrosoftMessage,
-    } as unknown as MicrosoftMessageOutboundService,
-    {
-      sendMessage: sendImapSmtpMessage,
-    } as unknown as ImapSmtpMessageOutboundService,
+    { sendMessage } as unknown as MessagingMessageOutboundService,
     { findBlockedRecipientAddresses } as unknown as EmailingDomainSenderService,
     new UnsubscribeContentService({
       sign: ({ emailAddress }: { emailAddress: string }) =>
@@ -174,26 +164,20 @@ describe('CampaignMailboxSenderService', () => {
     expect(sendMessage).toHaveBeenCalledTimes(2);
   });
 
-  it('sends from an Outlook inbox through the Microsoft driver', async () => {
+  it('refuses an email group, which campaigns send through its verified domain', async () => {
     findOne.mockResolvedValue({
       ...CONNECTED_ACCOUNT,
-      provider: ConnectedAccountProvider.MICROSOFT,
-    });
-    sendMicrosoftMessage.mockResolvedValue({
-      headerMessageId: '<outlook-1@outlook.com>',
-      messageExternalId: 'outlook-message-1',
+      provider: ConnectedAccountProvider.EMAIL_GROUP,
     });
 
-    const outcome = await service.sendEmailBatch({
-      workspaceId: 'workspace-1',
-      connectedAccountId: CONNECTED_ACCOUNT.id,
-      template: TEMPLATE,
-      recipients: [recipient({ email: 'ada@example.com', name: 'Ada' })],
-    });
-
-    expect(outcome.entries).toEqual([
-      expect.objectContaining({ messageId: 'outlook-message-1' }),
-    ]);
+    await expect(
+      service.sendEmailBatch({
+        workspaceId: 'workspace-1',
+        connectedAccountId: CONNECTED_ACCOUNT.id,
+        template: TEMPLATE,
+        recipients: [recipient({ email: 'ada@example.com', name: 'Ada' })],
+      }),
+    ).rejects.toThrow('is no longer an inbox that can send');
     expect(sendMessage).not.toHaveBeenCalled();
   });
 
@@ -212,7 +196,7 @@ describe('CampaignMailboxSenderService', () => {
         recipients: [recipient({ email: 'ada@example.com', name: 'Ada' })],
       }),
     ).rejects.toThrow('is no longer an inbox that can send');
-    expect(sendImapSmtpMessage).not.toHaveBeenCalled();
+    expect(sendMessage).not.toHaveBeenCalled();
   });
 
   it('refuses to send once the inbox is no longer connected', async () => {

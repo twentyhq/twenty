@@ -24,8 +24,7 @@ import { getCampaignDeliveryTableName } from 'src/modules/emailing/utils/get-cam
 import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
 import { CampaignEngagementEventService } from 'src/modules/emailing/services/campaign-engagement-event.service';
 import { type CampaignEngagementCounts } from 'src/modules/emailing/types/campaign-engagement-counts.type';
-
-const RECONCILIATION_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+import { CAMPAIGN_STATS_RECONCILIATION_WINDOW_MS } from 'src/modules/emailing/constants/campaign-stats-reconciliation-window-ms.constant';
 
 @Injectable()
 export class MessageCampaignStatisticsService {
@@ -142,7 +141,7 @@ export class MessageCampaignStatisticsService {
             { status: MessageCampaignStatus.SENDING },
             {
               sentAt: MoreThanOrEqual(
-                new Date(Date.now() - RECONCILIATION_WINDOW_MS),
+                new Date(Date.now() - CAMPAIGN_STATS_RECONCILIATION_WINDOW_MS),
               ),
             },
           ],
