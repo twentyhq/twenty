@@ -23,7 +23,6 @@ import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspen
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { NAVIGATION_MENU_ITEM_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/navigation-menu-item/constants/navigation-menu-item-read-access-policy.constant';
-import { NAVIGATION_MENU_HOME_RESET_ACCESS_POLICY } from 'src/engine/metadata-modules/navigation-menu-item/constants/navigation-menu-home-reset-access-policy.constant';
 import { NAVIGATION_MENU_ITEM_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/navigation-menu-item/constants/navigation-menu-item-write-access-policy.constant';
 import { CreateNavigationMenuItemInput } from 'src/engine/metadata-modules/navigation-menu-item/dtos/create-navigation-menu-item.input';
 import { NavigationMenuItemDTO } from 'src/engine/metadata-modules/navigation-menu-item/dtos/navigation-menu-item.dto';
@@ -203,7 +202,7 @@ export class NavigationMenuItemResolver {
   }
 
   @Mutation(() => [NavigationMenuItemDTO])
-  @UseGuards(AccessPolicyGuard(NAVIGATION_MENU_HOME_RESET_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(NAVIGATION_MENU_ITEM_WRITE_ACCESS_POLICY))
   async resetNavigationMenuHomeToDefault(
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthUserWorkspaceId({ allowUndefined: true })
