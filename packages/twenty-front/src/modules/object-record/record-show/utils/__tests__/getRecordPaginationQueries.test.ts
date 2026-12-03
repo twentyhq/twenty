@@ -61,9 +61,37 @@ describe('getRecordPaginationQueries', () => {
   });
 
   it('should skip the adjacent query until the current record and its cursor are known', () => {
+    expect(
+      getQueries({ isCurrentRecordLoading: true }).adjacentQuery.skip,
+    ).toBe(true);
     expect(getQueries({ cursor: undefined }).adjacentQuery.skip).toBe(true);
     expect(getQueries({ currentRecord: undefined }).adjacentQuery.skip).toBe(
       true,
     );
+  });
+
+  it('should paginate a deleted record among deleted records only', () => {
+    const { adjacentQuery } = getQueries({
+      currentRecord: {
+        ...currentRecord,
+        deletedAt: '2026-01-01T00:00:00.000Z',
+      },
+    });
+
+    expect(adjacentQuery).toMatchObject({
+      withSoftDeleted: true,
+      filter: { and: [filter, { deletedAt: { is: 'NOT_NULL' } }] },
+    });
+  });
+
+  it('should count the position only when every sort value can be compared', () => {
+    expect(getQueries({}).countBeforeQuery.skip).toBe(false);
+
+    const { isPositionUnsupported, countBeforeQuery } = getQueries({
+      currentRecord: { ...currentRecord, name: null },
+    });
+
+    expect(isPositionUnsupported).toBe(true);
+    expect(countBeforeQuery.skip).toBe(true);
   });
 });
