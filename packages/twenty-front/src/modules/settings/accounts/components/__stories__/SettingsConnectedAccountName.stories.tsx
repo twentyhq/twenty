@@ -71,10 +71,16 @@ export const WithLongContent: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-
-    await userEvent.hover(
-      await canvas.findByText('Augusta Ada King, Countess of Lovelace'),
+    const logo = await canvas.findByRole('presentation');
+    const name = await canvas.findByText(
+      'Augusta Ada King, Countess of Lovelace',
     );
+
+    expect(logo.getBoundingClientRect().right).toBeLessThanOrEqual(
+      name.getBoundingClientRect().left,
+    );
+
+    await userEvent.hover(name);
 
     expect(
       await within(canvasElement.ownerDocument.body).findByText(

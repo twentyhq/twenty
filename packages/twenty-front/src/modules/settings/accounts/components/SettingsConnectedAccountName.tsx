@@ -14,11 +14,10 @@ const StyledContainer = styled.span`
   max-width: 100%;
   min-width: 0;
   vertical-align: bottom;
-`;
 
-const StyledLogo = styled.span`
-  display: flex;
-  flex-shrink: 0;
+  > :first-child {
+    flex-shrink: 0;
+  }
 `;
 
 const StyledHandle = styled.span`
@@ -47,21 +46,19 @@ export const SettingsConnectedAccountName = ({
 
   return (
     <StyledContainer>
-      <StyledLogo>
-        {connectedAccount.provider === ConnectedAccountProvider.APP ? (
-          <AppChip
-            applicationId={connectedAccount.applicationId}
-            logoUrl={connectionProviderLogoUrl}
-            size="md"
-            chipOnly
-          />
-        ) : (
-          <BuiltInAccountIcon
-            size={theme.icon.size.md}
-            stroke={theme.icon.stroke.sm}
-          />
-        )}
-      </StyledLogo>
+      {connectedAccount.provider === ConnectedAccountProvider.APP ? (
+        <AppChip
+          applicationId={connectedAccount.applicationId}
+          logoUrl={connectionProviderLogoUrl}
+          size="md"
+          chipOnly
+        />
+      ) : (
+        <BuiltInAccountIcon
+          size={theme.icon.size.md}
+          stroke={theme.icon.stroke.sm}
+        />
+      )}
       <OverflowingTextWithTooltip
         text={
           <>
