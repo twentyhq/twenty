@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { v4 } from 'uuid';
+
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -9,8 +11,8 @@ import {
   UniversalCreatePageLayoutTabAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
 import {
+  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
-  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -22,16 +24,14 @@ export class CreatePageLayoutTabActionHandlerService extends WorkspaceMigrationR
     super();
   }
 
-  override async transpileUniversalFlatEntityToFlatEntity({
+  override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-    universalFlatEntity,
-    id,
-  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreatePageLayoutTabAction>): Promise<
-    FlatCreatePageLayoutTabAction['flatEntities'][number]
-  > {
+  }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutTabAction>): Promise<FlatCreatePageLayoutTabAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { pageLayoutId } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
@@ -44,13 +44,18 @@ export class CreatePageLayoutTabActionHandlerService extends WorkspaceMigrationR
       });
 
     return {
-      ...universalFlatEntity,
-      pageLayoutId,
-      applicationId: flatApplication.id,
-      id,
-      workspaceId,
-      widgetIds: [],
-      ...emptyUniversalForeignKeyAggregators,
+      ...action,
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          pageLayoutId,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          widgetIds: [],
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -58,10 +63,11 @@ export class CreatePageLayoutTabActionHandlerService extends WorkspaceMigrationR
     context: WorkspaceMigrationActionRunnerContext<FlatCreatePageLayoutTabAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities,
     });
   }
 

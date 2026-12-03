@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { v4 } from 'uuid';
 import { isDefined } from 'twenty-shared/utils';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
@@ -13,8 +14,8 @@ import {
 import { fromUniversalOverridesToViewFieldOverrides } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/view-field/services/utils/from-universal-overrides-to-view-field-overrides.util';
 import { fromUniversalRelationScopeToViewFieldRelationScope } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/view-field/services/utils/from-universal-relation-scope-to-view-field-relation-scope.util';
 import {
+  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
-  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -26,16 +27,14 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
     super();
   }
 
-  override async transpileUniversalFlatEntityToFlatEntity({
+  override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-    universalFlatEntity,
-    id,
-  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewFieldAction>): Promise<
-    FlatCreateViewFieldAction['flatEntities'][number]
-  > {
+  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewFieldAction>): Promise<FlatCreateViewFieldAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const {
       fieldMetadataId,
       viewId,
@@ -67,17 +66,22 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
       });
 
     return {
-      ...universalFlatEntity,
-      fieldMetadataId,
-      viewId,
-      viewFieldGroupId,
-      relationTargetFieldMetadataId,
-      overrides,
-      relationScope,
-      id,
-      applicationId: flatApplication.id,
-      workspaceId,
-      ...emptyUniversalForeignKeyAggregators,
+      ...action,
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          fieldMetadataId,
+          viewId,
+          viewFieldGroupId,
+          relationTargetFieldMetadataId,
+          overrides,
+          relationScope,
+          id: action.id ?? v4(),
+          applicationId: flatApplication.id,
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -85,10 +89,11 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
     context: WorkspaceMigrationActionRunnerContext<FlatCreateViewFieldAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities,
     });
   }
 

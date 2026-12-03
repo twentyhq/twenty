@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { v4 } from 'uuid';
+
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -8,8 +10,8 @@ import {
   UniversalCreateSkillAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/skill/types/workspace-migration-skill-action.type';
 import {
+  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
-  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -21,25 +23,29 @@ export class CreateSkillActionHandlerService extends WorkspaceMigrationRunnerAct
     super();
   }
 
-  override async transpileUniversalFlatEntityToFlatEntity({
+  override async transpileUniversalActionToFlatAction({
+    action,
     flatApplication,
     workspaceId,
-    universalFlatEntity,
-    id,
-  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateSkillAction>): Promise<
-    FlatCreateSkillAction['flatEntities'][number]
-  > {
+  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateSkillAction>): Promise<FlatCreateSkillAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'skill',
       });
 
     return {
-      ...universalFlatEntity,
-      applicationId: flatApplication.id,
-      id,
-      workspaceId,
-      ...emptyUniversalForeignKeyAggregators,
+      ...action,
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -47,10 +53,11 @@ export class CreateSkillActionHandlerService extends WorkspaceMigrationRunnerAct
     context: WorkspaceMigrationActionRunnerContext<FlatCreateSkillAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities,
     });
   }
 

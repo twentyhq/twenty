@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -17,8 +18,8 @@ import {
   UniversalCreateFrontComponentAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/front-component/types/workspace-migration-front-component-action.type';
 import {
+  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
-  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -30,32 +31,36 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
     super();
   }
 
-  override async transpileUniversalFlatEntityToFlatEntity({
+  override async transpileUniversalActionToFlatAction({
+    action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-    universalFlatEntity,
-    id,
-  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateFrontComponentAction>): Promise<
-    FlatCreateFrontComponentAction['flatEntities'][number]
-  > {
+  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateFrontComponentAction>): Promise<FlatCreateFrontComponentAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'frontComponent',
       });
 
     return {
-      ...universalFlatEntity,
-      widgetAvailability:
-        fromUniversalWidgetAvailabilityToFrontComponentWidgetAvailability({
-          universalWidgetAvailability:
-            universalFlatEntity.universalWidgetAvailability,
-          flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
-        }),
-      applicationId: flatApplication.id,
-      id,
-      workspaceId,
-      ...emptyUniversalForeignKeyAggregators,
+      ...action,
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          widgetAvailability:
+            fromUniversalWidgetAvailabilityToFrontComponentWidgetAvailability({
+              universalWidgetAvailability:
+                universalFlatEntity.universalWidgetAvailability,
+              flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
+            }),
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -63,26 +68,21 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFrontComponentAction>,
   ): Promise<void> {
     const { flatAction, queryRunner, workspaceId, flatApplication } = context;
+    const [frontComponent] = flatAction.flatEntities;
 
     const applicationUniversalIdentifier = flatApplication.universalIdentifier;
 
-    await Promise.all(
-      flatAction.flatEntities
-        .filter((frontComponent) =>
-          isDefined(frontComponent.builtComponentChecksum),
-        )
-        .map((frontComponent) =>
-          this.verifySourceAndBuiltFilesExist({
-            workspaceId,
-            applicationUniversalIdentifier,
-            builtComponentPath: frontComponent.builtComponentPath,
-          }),
-        ),
-    );
+    if (isDefined(frontComponent.builtComponentChecksum)) {
+      await this.verifySourceAndBuiltFilesExist({
+        workspaceId,
+        applicationUniversalIdentifier,
+        builtComponentPath: frontComponent.builtComponentPath,
+      });
+    }
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities: [frontComponent],
     });
   }
 
@@ -104,7 +104,7 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
 
     if (!builtExists) {
       throw new FrontComponentException(
-        `Front component built file missing before create (built: ${builtComponentPath})`,
+        `Front component built file missing before create (built: ${builtExists})`,
         FrontComponentExceptionCode.FRONT_COMPONENT_CREATE_FAILED,
       );
     }

@@ -36,29 +36,21 @@ export const computeFieldMetadataOptionEnumChanges = ({
       action.metadataName === 'fieldMetadata' &&
       action.type !== 'delete'
     ) {
-      const fieldUniversalIdentifiers =
+      fieldMetadataUniversalIdentifiersWithFieldAction.add(
         action.type === 'create'
-          ? action.flatEntities.map(
-              ({ universalIdentifier }) => universalIdentifier,
-            )
-          : [action.universalIdentifier];
-
-      fieldUniversalIdentifiers.forEach((universalIdentifier) =>
-        fieldMetadataUniversalIdentifiersWithFieldAction.add(
-          universalIdentifier,
-        ),
+          ? action.flatEntities[0].universalIdentifier
+          : action.universalIdentifier,
       );
     } else if (
       action.metadataName === 'fieldMetadataOption' &&
       action.type === 'create'
     ) {
-      for (const optionRow of action.flatEntities) {
-        toOptionRowByUniversalIdentifier[optionRow.universalIdentifier] =
-          optionRow;
-        touchedFieldMetadataUniversalIdentifiers.add(
-          optionRow.fieldMetadataUniversalIdentifier,
-        );
-      }
+      toOptionRowByUniversalIdentifier[
+        action.flatEntities[0].universalIdentifier
+      ] = action.flatEntities[0];
+      touchedFieldMetadataUniversalIdentifiers.add(
+        action.flatEntities[0].fieldMetadataUniversalIdentifier,
+      );
     } else if (action.metadataName === 'fieldMetadataOption') {
       const optionRow =
         toOptionRowByUniversalIdentifier[action.universalIdentifier];

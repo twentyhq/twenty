@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { v4 } from 'uuid';
+
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -16,7 +18,6 @@ import { isIndexCreationDeferrable } from 'src/engine/workspace-manager/workspac
 import {
   type WorkspaceMigrationActionRunnerArgs,
   type WorkspaceMigrationActionRunnerContext,
-  type WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -30,32 +31,36 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     super();
   }
 
-  override async transpileUniversalFlatEntityToFlatEntity({
-    allFlatEntityMaps,
-    workspaceId,
-    flatApplication,
-    universalFlatEntity,
-    id,
-  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateIndexAction>): Promise<
-    FlatCreateIndexAction['flatEntities'][number]
-  > {
-    return fromUniversalFlatIndexToFlatIndex({
-      universalFlatIndexMetadata: universalFlatEntity,
-      indexMetadataId: id,
+  override async transpileUniversalActionToFlatAction(
+    context: WorkspaceMigrationActionRunnerArgs<UniversalCreateIndexAction>,
+  ): Promise<FlatCreateIndexAction> {
+    const { action, allFlatEntityMaps, workspaceId, flatApplication } = context;
+    const [universalFlatIndexMetadata] = action.flatEntities;
+
+    const flatEntity = fromUniversalFlatIndexToFlatIndex({
+      universalFlatIndexMetadata,
+      indexMetadataId: action.id ?? v4(),
       allFlatEntityMaps,
       workspaceId,
       applicationId: flatApplication.id,
     });
+
+    return {
+      type: action.type,
+      metadataName: action.metadataName,
+      flatEntities: [flatEntity],
+    };
   }
 
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
+    const [flatIndexMetadata] = flatAction.flatEntities;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities: [flatIndexMetadata],
     });
 
     const indexFieldMetadataRepository = queryRunner.manager.getRepository(
@@ -63,9 +68,7 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     );
 
     await indexFieldMetadataRepository.insert(
-      flatAction.flatEntities.flatMap(
-        (flatIndexMetadata) => flatIndexMetadata.flatIndexFieldMetadatas,
-      ),
+      flatIndexMetadata.flatIndexFieldMetadatas,
     );
   }
 
@@ -74,55 +77,52 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
   ): Promise<void> {
     const {
       allFlatEntityMaps: { flatObjectMetadataMaps, flatFieldMetadataMaps },
-      flatAction,
+      flatAction: {
+        flatEntities: [flatIndexMetadata],
+      },
       queryRunner,
       workspaceId,
     } = context;
 
-    for (const flatIndexMetadata of flatAction.flatEntities) {
-      if (this.shouldDeferIndexCreation({ ...context, flatIndexMetadata })) {
-        continue;
-      }
-
-      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-        flatEntityMaps: flatObjectMetadataMaps,
-        flatEntityId: flatIndexMetadata.objectMetadataId,
-      });
-
-      await createIndexInWorkspaceSchema({
-        flatIndexMetadata,
-        flatFieldMetadataMaps,
-        flatObjectMetadata,
-        workspaceSchemaManagerService: this.workspaceSchemaManagerService,
-        queryRunner,
-        workspaceId,
-      });
+    if (this.shouldDeferIndexCreation(context)) {
+      return;
     }
+
+    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
+      flatEntityMaps: flatObjectMetadataMaps,
+      flatEntityId: flatIndexMetadata.objectMetadataId,
+    });
+
+    await createIndexInWorkspaceSchema({
+      flatIndexMetadata,
+      flatFieldMetadataMaps,
+      flatObjectMetadata,
+      workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+      queryRunner,
+      workspaceId,
+    });
   }
 
-  protected override getDeferredOperations(
+  protected override getDeferredOperation(
     context: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>,
   ) {
-    return context.flatAction.flatEntities
-      .filter((flatIndexMetadata) =>
-        this.shouldDeferIndexCreation({ ...context, flatIndexMetadata }),
-      )
-      .map((flatIndexMetadata) => ({
-        name: 'build_index' as const,
-        payload: { indexMetadataId: flatIndexMetadata.id },
-      }));
+    if (!this.shouldDeferIndexCreation(context)) {
+      return undefined;
+    }
+
+    return {
+      name: 'build_index' as const,
+      payload: { indexMetadataId: context.flatAction.flatEntities[0].id },
+    };
   }
 
   private shouldDeferIndexCreation({
     shouldDeferActions,
     allFlatEntityMaps: { flatFieldMetadataMaps },
-    flatIndexMetadata,
-  }: Pick<
-    WorkspaceMigrationActionRunnerArgs<UniversalCreateIndexAction>,
-    'shouldDeferActions' | 'allFlatEntityMaps'
-  > & {
-    flatIndexMetadata: FlatCreateIndexAction['flatEntities'][number];
-  }): boolean {
+    flatAction: {
+      flatEntities: [flatIndexMetadata],
+    },
+  }: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>): boolean {
     if (!shouldDeferActions) {
       return false;
     }

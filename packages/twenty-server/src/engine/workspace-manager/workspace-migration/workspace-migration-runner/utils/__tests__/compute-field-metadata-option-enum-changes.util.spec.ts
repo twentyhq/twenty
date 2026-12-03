@@ -57,13 +57,11 @@ const optionActions = [
   {
     type: 'create',
     metadataName: 'fieldMetadataOption',
-    flatEntities: [
-      buildOptionRow({
-        universalIdentifier: PAUSED_OPTION_ID,
-        value: 'PAUSED',
-        position: 2,
-      }),
-    ],
+    flatEntity: buildOptionRow({
+      universalIdentifier: PAUSED_OPTION_ID,
+      value: 'PAUSED',
+      position: 2,
+    }),
   },
 ] as unknown as AllUniversalWorkspaceMigrationAction[];
 
@@ -143,40 +141,5 @@ describe('computeFieldMetadataOptionEnumChanges', () => {
       'PAUSED',
     ]);
     expect(enumChanges.has(OTHER_FIELD_UNIVERSAL_IDENTIFIER)).toBe(false);
-  });
-
-  it('includes every option row of a create carrying several rows', () => {
-    const enumChanges = computeFieldMetadataOptionEnumChanges({
-      actions: [
-        {
-          type: 'create',
-          metadataName: 'fieldMetadataOption',
-          flatEntities: [
-            buildOptionRow({
-              universalIdentifier: PAUSED_OPTION_ID,
-              value: 'PAUSED',
-              position: 2,
-            }),
-            buildOptionRow({
-              universalIdentifier: OTHER_FIELD_OPTION_ID,
-              value: 'OTHER',
-              position: 0,
-              fieldMetadataUniversalIdentifier:
-                OTHER_FIELD_UNIVERSAL_IDENTIFIER,
-            }),
-          ],
-        },
-      ] as unknown as AllUniversalWorkspaceMigrationAction[],
-      flatFieldMetadataOptionMaps,
-    });
-
-    expect(
-      toValues(enumChanges.get(FIELD_UNIVERSAL_IDENTIFIER)?.toOptionRows ?? []),
-    ).toEqual(['OPEN', 'CLOSED', 'PAUSED']);
-    expect(
-      toValues(
-        enumChanges.get(OTHER_FIELD_UNIVERSAL_IDENTIFIER)?.toOptionRows ?? [],
-      ),
-    ).toEqual(['OTHER']);
   });
 });

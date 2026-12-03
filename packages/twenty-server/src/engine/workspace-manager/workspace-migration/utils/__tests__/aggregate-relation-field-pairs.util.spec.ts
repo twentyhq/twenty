@@ -1,5 +1,4 @@
 import { FieldMetadataType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { createEmptyOrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-actions-report.constant';
@@ -7,135 +6,265 @@ import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/wor
 import { aggregateRelationFieldPairs } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-relation-field-pairs.util';
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 
-const buildUniversalFlatFieldMetadata = ({
-  universalIdentifier,
-  relationTargetFieldMetadataUniversalIdentifier,
-}: {
-  universalIdentifier: string;
-  relationTargetFieldMetadataUniversalIdentifier?: string;
-}) =>
-  getFlatFieldMetadataMock({
-    universalIdentifier,
-    objectMetadataId: 'object-metadata-id',
-    type: isDefined(relationTargetFieldMetadataUniversalIdentifier)
-      ? FieldMetadataType.RELATION
-      : FieldMetadataType.TEXT,
-    name: universalIdentifier,
-    relationTargetFieldMetadataUniversalIdentifier:
-      relationTargetFieldMetadataUniversalIdentifier ?? null,
-  });
-
-const buildCreateFieldAction = (
-  universalFlatFieldMetadatas: ReturnType<
-    typeof buildUniversalFlatFieldMetadata
-  >[],
-): UniversalCreateFieldAction => ({
-  type: 'create',
-  metadataName: 'fieldMetadata',
-  flatEntities: universalFlatFieldMetadatas,
-  idByUniversalIdentifier: Object.fromEntries(
-    universalFlatFieldMetadatas.map(({ universalIdentifier }) => [
-      universalIdentifier,
-      `${universalIdentifier}-id`,
-    ]),
-  ),
-});
-
-const aggregate = (createFieldActions: UniversalCreateFieldAction[]) =>
-  aggregateRelationFieldPairs({
-    orchestratorActionsReport: {
-      ...createEmptyOrchestratorActionsReport(),
-      fieldMetadata: { create: createFieldActions, update: [], delete: [] },
-    } satisfies OrchestratorActionsReport,
-  }).fieldMetadata.create;
-
-const getUniversalIdentifiers = (
-  createFieldActions: UniversalCreateFieldAction[],
-) =>
-  createFieldActions.map((createFieldAction) =>
-    createFieldAction.flatEntities.map(
-      ({ universalIdentifier }) => universalIdentifier,
-    ),
-  );
-
 describe('aggregateRelationFieldPairs', () => {
-  it('should create both sides of a relation in one action, keeping their ids', () => {
-    const result = aggregate([
-      buildCreateFieldAction([
-        buildUniversalFlatFieldMetadata({
-          universalIdentifier: 'target-task',
-          relationTargetFieldMetadataUniversalIdentifier: 'attachments',
-        }),
-      ]),
-      buildCreateFieldAction([
-        buildUniversalFlatFieldMetadata({
-          universalIdentifier: 'attachments',
-          relationTargetFieldMetadataUniversalIdentifier: 'target-task',
-        }),
-      ]),
-    ]);
+  it('should bundle relation field pairs into single action with relatedFieldId', () => {
+    const attachmentObjectId = 'attachment-object';
+    const taskObjectId = 'task-object';
+    const targetTaskFieldId = 'target-task-field';
+    const attachmentsFieldId = 'attachments-field';
 
-    expect(getUniversalIdentifiers(result)).toEqual([
-      ['target-task', 'attachments'],
-    ]);
-    expect(result[0].idByUniversalIdentifier).toEqual({
-      'target-task': 'target-task-id',
-      attachments: 'attachments-id',
+    const input: OrchestratorActionsReport = {
+      ...createEmptyOrchestratorActionsReport(),
+      fieldMetadata: {
+        create: [
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: targetTaskFieldId,
+                objectMetadataId: 'attachment-object-metadata-id',
+                objectMetadataUniversalIdentifier: attachmentObjectId,
+                type: FieldMetadataType.RELATION,
+                name: 'targetTask',
+                relationTargetFieldMetadataUniversalIdentifier:
+                  attachmentsFieldId,
+                relationTargetObjectMetadataUniversalIdentifier: taskObjectId,
+              }),
+            ],
+            id: 'target-task-generated-id',
+          } satisfies UniversalCreateFieldAction,
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: attachmentsFieldId,
+                objectMetadataId: 'task-object-metadata-id',
+                objectMetadataUniversalIdentifier: taskObjectId,
+                type: FieldMetadataType.RELATION,
+                name: 'attachments',
+                relationTargetFieldMetadataUniversalIdentifier:
+                  targetTaskFieldId,
+                relationTargetObjectMetadataUniversalIdentifier:
+                  attachmentObjectId,
+              }),
+            ],
+            id: 'attachments-generated-id',
+          } satisfies UniversalCreateFieldAction,
+        ],
+        update: [],
+        delete: [],
+      },
+    };
+
+    const result = aggregateRelationFieldPairs({
+      orchestratorActionsReport: input,
     });
+
+    expect(result.fieldMetadata.create).toMatchObject([
+      {
+        flatEntities: [{ universalIdentifier: targetTaskFieldId }],
+        id: 'target-task-generated-id',
+        relatedUniversalFlatFieldMetadata: {
+          universalIdentifier: attachmentsFieldId,
+        },
+        relatedFieldId: 'attachments-generated-id',
+      },
+    ]);
   });
 
-  it('should keep a field without a relation target in its own action', () => {
-    const result = aggregate([
-      buildCreateFieldAction([
-        buildUniversalFlatFieldMetadata({ universalIdentifier: 'standalone' }),
-      ]),
-    ]);
+  it('should keep standalone fields (no relation target) as separate actions', () => {
+    const fieldUniversalId = 'standalone-field';
+    const objectUniversalId = 'some-object';
 
-    expect(getUniversalIdentifiers(result)).toEqual([['standalone']]);
+    const input: OrchestratorActionsReport = {
+      ...createEmptyOrchestratorActionsReport(),
+      fieldMetadata: {
+        create: [
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: fieldUniversalId,
+                objectMetadataId: 'some-object-metadata-id',
+                objectMetadataUniversalIdentifier: objectUniversalId,
+                type: FieldMetadataType.TEXT,
+                name: 'standaloneField',
+              }),
+            ],
+            id: 'standalone-field-id',
+          } satisfies UniversalCreateFieldAction,
+        ],
+        update: [],
+        delete: [],
+      },
+    };
+
+    const result = aggregateRelationFieldPairs({
+      orchestratorActionsReport: input,
+    });
+
+    expect(result.fieldMetadata.create).toMatchObject([
+      {
+        flatEntities: [{ universalIdentifier: fieldUniversalId }],
+      },
+    ]);
+    expect(
+      result.fieldMetadata.create[0].relatedUniversalFlatFieldMetadata,
+    ).toBeUndefined();
+    expect(result.fieldMetadata.create[0].relatedFieldId).toBeUndefined();
   });
 
-  it('should keep a relation field alone when its target is not created in the migration', () => {
-    const result = aggregate([
-      buildCreateFieldAction([
-        buildUniversalFlatFieldMetadata({
-          universalIdentifier: 'new-relation',
-          relationTargetFieldMetadataUniversalIdentifier: 'existing-field',
-        }),
-      ]),
-    ]);
+  it('should handle relation field with target not being created (existing field)', () => {
+    const relationFieldId = 'new-relation-field';
+    const existingTargetFieldId = 'existing-target-field';
+    const objectUniversalId = 'some-object';
 
-    expect(getUniversalIdentifiers(result)).toEqual([['new-relation']]);
+    const input: OrchestratorActionsReport = {
+      ...createEmptyOrchestratorActionsReport(),
+      fieldMetadata: {
+        create: [
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: relationFieldId,
+                objectMetadataId: 'some-object-metadata-id',
+                objectMetadataUniversalIdentifier: objectUniversalId,
+                type: FieldMetadataType.RELATION,
+                name: 'relationToExisting',
+                relationTargetFieldMetadataUniversalIdentifier:
+                  existingTargetFieldId,
+                relationTargetObjectMetadataUniversalIdentifier: 'other-object',
+              }),
+            ],
+            id: 'new-relation-field-id',
+          } satisfies UniversalCreateFieldAction,
+        ],
+        update: [],
+        delete: [],
+      },
+    };
+
+    const result = aggregateRelationFieldPairs({
+      orchestratorActionsReport: input,
+    });
+
+    expect(result.fieldMetadata.create).toMatchObject([
+      {
+        flatEntities: [{ universalIdentifier: relationFieldId }],
+      },
+    ]);
+    expect(
+      result.fieldMetadata.create[0].relatedUniversalFlatFieldMetadata,
+    ).toBeUndefined();
+    expect(result.fieldMetadata.create[0].relatedFieldId).toBeUndefined();
   });
 
-  it('should pair each relation with its own target, whether the fields come apart or together', () => {
-    const result = aggregate([
-      buildCreateFieldAction([
-        buildUniversalFlatFieldMetadata({
-          universalIdentifier: 'pair-1-a',
-          relationTargetFieldMetadataUniversalIdentifier: 'pair-1-b',
-        }),
-        buildUniversalFlatFieldMetadata({
-          universalIdentifier: 'pair-2-a',
-          relationTargetFieldMetadataUniversalIdentifier: 'pair-2-b',
-        }),
-      ]),
-      buildCreateFieldAction([
-        buildUniversalFlatFieldMetadata({
-          universalIdentifier: 'pair-2-b',
-          relationTargetFieldMetadataUniversalIdentifier: 'pair-2-a',
-        }),
-      ]),
-      buildCreateFieldAction([
-        buildUniversalFlatFieldMetadata({
-          universalIdentifier: 'pair-1-b',
-          relationTargetFieldMetadataUniversalIdentifier: 'pair-1-a',
-        }),
-      ]),
-    ]);
+  it('should handle multiple independent relation pairs', () => {
+    const pair1FieldA = 'pair1-field-a';
+    const pair1FieldB = 'pair1-field-b';
+    const pair2FieldA = 'pair2-field-a';
+    const pair2FieldB = 'pair2-field-b';
 
-    expect(getUniversalIdentifiers(result)).toEqual([
-      ['pair-1-a', 'pair-1-b'],
-      ['pair-2-a', 'pair-2-b'],
+    const input: OrchestratorActionsReport = {
+      ...createEmptyOrchestratorActionsReport(),
+      fieldMetadata: {
+        create: [
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: pair1FieldA,
+                objectMetadataId: 'object-1-metadata-id',
+                objectMetadataUniversalIdentifier: 'object-1',
+                type: FieldMetadataType.RELATION,
+                name: 'pair1FieldA',
+                relationTargetFieldMetadataUniversalIdentifier: pair1FieldB,
+                relationTargetObjectMetadataUniversalIdentifier: 'object-2',
+              }),
+            ],
+            id: 'id-1a',
+          } satisfies UniversalCreateFieldAction,
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: pair1FieldB,
+                objectMetadataId: 'object-2-metadata-id',
+                objectMetadataUniversalIdentifier: 'object-2',
+                type: FieldMetadataType.RELATION,
+                name: 'pair1FieldB',
+                relationTargetFieldMetadataUniversalIdentifier: pair1FieldA,
+                relationTargetObjectMetadataUniversalIdentifier: 'object-1',
+              }),
+            ],
+            id: 'id-1b',
+          } satisfies UniversalCreateFieldAction,
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: pair2FieldA,
+                objectMetadataId: 'object-3-metadata-id',
+                objectMetadataUniversalIdentifier: 'object-3',
+                type: FieldMetadataType.RELATION,
+                name: 'pair2FieldA',
+                relationTargetFieldMetadataUniversalIdentifier: pair2FieldB,
+                relationTargetObjectMetadataUniversalIdentifier: 'object-4',
+              }),
+            ],
+            id: 'id-2a',
+          } satisfies UniversalCreateFieldAction,
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: pair2FieldB,
+                objectMetadataId: 'object-4-metadata-id',
+                objectMetadataUniversalIdentifier: 'object-4',
+                type: FieldMetadataType.RELATION,
+                name: 'pair2FieldB',
+                relationTargetFieldMetadataUniversalIdentifier: pair2FieldA,
+                relationTargetObjectMetadataUniversalIdentifier: 'object-3',
+              }),
+            ],
+            id: 'id-2b',
+          } satisfies UniversalCreateFieldAction,
+        ],
+        update: [],
+        delete: [],
+      },
+    };
+
+    const result = aggregateRelationFieldPairs({
+      orchestratorActionsReport: input,
+    });
+
+    expect(result.fieldMetadata.create).toMatchObject([
+      {
+        flatEntities: [{ universalIdentifier: pair1FieldA }],
+        id: 'id-1a',
+        relatedUniversalFlatFieldMetadata: {
+          universalIdentifier: pair1FieldB,
+        },
+        relatedFieldId: 'id-1b',
+      },
+      {
+        flatEntities: [{ universalIdentifier: pair2FieldA }],
+        id: 'id-2a',
+        relatedUniversalFlatFieldMetadata: {
+          universalIdentifier: pair2FieldB,
+        },
+        relatedFieldId: 'id-2b',
+      },
     ]);
   });
 });

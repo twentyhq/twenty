@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { v4 } from 'uuid';
+
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -9,8 +11,8 @@ import {
   UniversalCreateViewFilterAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-filter/types/workspace-migration-view-filter-action.type';
 import {
+  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
-  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -18,16 +20,14 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
   'create',
   'viewFilter',
 ) {
-  override async transpileUniversalFlatEntityToFlatEntity({
+  override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-    universalFlatEntity,
-    id,
-  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewFilterAction>): Promise<
-    FlatCreateViewFilterAction['flatEntities'][number]
-  > {
+  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewFilterAction>): Promise<FlatCreateViewFilterAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const {
       fieldMetadataId,
       viewId,
@@ -45,15 +45,20 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
       });
 
     return {
-      ...universalFlatEntity,
-      fieldMetadataId,
-      viewId,
-      viewFilterGroupId,
-      relationTargetFieldMetadataId,
-      id,
-      applicationId: flatApplication.id,
-      workspaceId,
-      ...emptyUniversalForeignKeyAggregators,
+      ...action,
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          fieldMetadataId,
+          viewId,
+          viewFilterGroupId,
+          relationTargetFieldMetadataId,
+          id: action.id ?? v4(),
+          applicationId: flatApplication.id,
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -61,10 +66,11 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
     context: WorkspaceMigrationActionRunnerContext<FlatCreateViewFilterAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities,
     });
   }
 

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -12,8 +13,8 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view/types/workspace-migration-view-action.type';
 import { fromUniversalOverridesToViewOverrides } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/view/services/utils/from-universal-overrides-to-view-overrides.util';
 import {
+  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
-  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -25,16 +26,14 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
     super();
   }
 
-  override async transpileUniversalFlatEntityToFlatEntity({
+  override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-    universalFlatEntity,
-    id,
-  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewAction>): Promise<
-    FlatCreateViewAction['flatEntities'][number]
-  > {
+  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewAction>): Promise<FlatCreateViewAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const {
       calendarFieldMetadataId,
       calendarEndFieldMetadataId,
@@ -61,25 +60,30 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
       });
 
     return {
-      ...universalFlatEntity,
-      calendarFieldMetadataId,
-      calendarEndFieldMetadataId,
-      listPinnedFieldMetadataId,
-      kanbanAggregateOperationFieldMetadataId,
-      mainGroupByFieldMetadataId,
-      objectMetadataId,
-      overrides,
-      id,
-      applicationId: flatApplication.id,
-      workspaceId,
-      viewFieldIds: [],
-      viewFieldGroupIds: [],
-      viewGroupIds: [],
-      viewFilterIds: [],
-      viewFilterGroupIds: [],
-      navigationMenuItemIds: [],
-      viewSortIds: [],
-      ...emptyUniversalForeignKeyAggregators,
+      ...action,
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          calendarFieldMetadataId,
+          calendarEndFieldMetadataId,
+          listPinnedFieldMetadataId,
+          kanbanAggregateOperationFieldMetadataId,
+          mainGroupByFieldMetadataId,
+          objectMetadataId,
+          overrides,
+          id: action.id ?? v4(),
+          applicationId: flatApplication.id,
+          workspaceId,
+          viewFieldIds: [],
+          viewFieldGroupIds: [],
+          viewGroupIds: [],
+          viewFilterIds: [],
+          viewFilterGroupIds: [],
+          navigationMenuItemIds: [],
+          viewSortIds: [],
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -87,10 +91,11 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
     context: WorkspaceMigrationActionRunnerContext<FlatCreateViewAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities,
     });
   }
 

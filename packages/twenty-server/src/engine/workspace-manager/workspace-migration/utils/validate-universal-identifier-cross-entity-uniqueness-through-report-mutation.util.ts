@@ -32,11 +32,10 @@ export const validateUniversalIdentifierCrossEntityUniquenessThroughReportMutati
         continue;
       }
 
-      for (const universalIdentifier of createActions.flatMap((createAction) =>
-        createAction.flatEntities.map(
-          (universalFlatEntity) => universalFlatEntity.universalIdentifier,
-        ),
-      )) {
+      for (const createAction of createActions) {
+        const universalIdentifier = createAction.flatEntities[0]
+          .universalIdentifier as string;
+
         const existingOwner =
           allUniversalIdentifierMap.get(universalIdentifier);
 

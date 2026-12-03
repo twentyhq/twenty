@@ -1,4 +1,4 @@
-import { assertUnreachable } from 'twenty-shared/utils';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-and-related-entity-maps-through-mutation-or-throw.util';
@@ -14,14 +14,28 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
   allFlatEntityMaps,
 }: OptimisticallyApplyCreateActionOnAllFlatEntityMapsArgs): AllFlatEntityMaps => {
   switch (flatAction.metadataName) {
-    case 'objectMetadata': {
-      flatAction.flatEntities.forEach((flatEntity) =>
+    case 'fieldMetadata': {
+      const flatFieldMetadatas = [
+        flatAction.flatEntities[0],
+        flatAction.relatedFlatFieldMetadata,
+      ].filter(isDefined);
+
+      flatFieldMetadatas.forEach((flatEntity) =>
         addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
           flatEntity,
           flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
           metadataName: flatAction.metadataName,
         }),
       );
+
+      return allFlatEntityMaps;
+    }
+    case 'objectMetadata': {
+      addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
+        flatEntity: flatAction.flatEntities[0],
+        flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
+        metadataName: flatAction.metadataName,
+      });
 
       flatAction.flatFieldMetadatas.forEach((flatField) =>
         addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
@@ -34,19 +48,16 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
       return allFlatEntityMaps;
     }
     case 'searchFieldMetadata': {
-      flatAction.flatEntities.forEach((flatEntity) =>
-        addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
-          flatEntity,
-          flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
-          metadataName: flatAction.metadataName,
-          // searchFieldMetadata is created before its parent object and fields
-          skipMissingRelatedEntities: true,
-        }),
-      );
+      addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
+        flatEntity: flatAction.flatEntities[0],
+        flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
+        metadataName: flatAction.metadataName,
+        // searchFieldMetadata is created before its parent object and fields
+        skipMissingRelatedEntities: true,
+      });
 
       return allFlatEntityMaps;
     }
-    case 'fieldMetadata':
     case 'view':
     case 'viewField':
     case 'viewGroup':
@@ -90,13 +101,11 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
     case 'fieldMetadataOption':
     case 'relatedRecordPath':
     case 'validationRule': {
-      flatAction.flatEntities.forEach((flatEntity) =>
-        addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
-          flatEntity,
-          flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
-          metadataName: flatAction.metadataName,
-        }),
-      );
+      addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
+        flatEntity: flatAction.flatEntities[0],
+        flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
+        metadataName: flatAction.metadataName,
+      });
 
       return allFlatEntityMaps;
     }

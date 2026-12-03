@@ -104,8 +104,8 @@ export const validateFieldMetadataDefaultValueOptionCrossEntity = ({
   };
 
   const createdFieldMetadataUniversalIdentifiers = new Set(
-    orchestratorActionsReport.fieldMetadata.create.flatMap(({ flatEntities }) =>
-      flatEntities.map(({ universalIdentifier }) => universalIdentifier),
+    orchestratorActionsReport.fieldMetadata.create.map(
+      ({ flatEntities }) => flatEntities[0].universalIdentifier,
     ),
   );
 
@@ -115,12 +115,8 @@ export const validateFieldMetadataDefaultValueOptionCrossEntity = ({
       ...orchestratorActionsReport.fieldMetadata.update.map(
         ({ universalIdentifier }) => universalIdentifier,
       ),
-      ...orchestratorActionsReport.fieldMetadataOption.create.flatMap(
-        ({ flatEntities }) =>
-          flatEntities.map(
-            ({ fieldMetadataUniversalIdentifier }) =>
-              fieldMetadataUniversalIdentifier,
-          ),
+      ...orchestratorActionsReport.fieldMetadataOption.create.map(
+        ({ flatEntities }) => flatEntities[0].fieldMetadataUniversalIdentifier,
       ),
       ...orchestratorActionsReport.fieldMetadataOption.update.map(
         ({ universalIdentifier }) =>
@@ -151,9 +147,8 @@ export const validateFieldMetadataDefaultValueOptionCrossEntity = ({
       isWorkspaceCaller,
     });
   const createdOptionUniversalIdentifiers = new Set(
-    orchestratorActionsReport.fieldMetadataOption.create.flatMap(
-      ({ flatEntities }) =>
-        flatEntities.map(({ universalIdentifier }) => universalIdentifier),
+    orchestratorActionsReport.fieldMetadataOption.create.map(
+      ({ flatEntities }) => flatEntities[0].universalIdentifier,
     ),
   );
   const fromInactiveOptionValuesByFieldMetadataUniversalIdentifier =

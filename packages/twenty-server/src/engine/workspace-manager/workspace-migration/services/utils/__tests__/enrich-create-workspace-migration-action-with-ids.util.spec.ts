@@ -7,60 +7,59 @@ import { enrichCreateWorkspaceMigrationActionsWithIds } from 'src/engine/workspa
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
-import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
 
 type SpecMigrationAction =
   | UniversalCreateFieldAction
   | UniversalCreatePageLayoutTabAction;
 
-const buildUniversalFlatFieldMetadata = ({
+const buildCreateFieldAction = ({
   fieldUniversalIdentifier,
-  relationTargetFieldUniversalIdentifier,
+  relatedFieldUniversalIdentifier,
   junctionTargetFieldUniversalIdentifier,
 }: {
   fieldUniversalIdentifier: string;
-  relationTargetFieldUniversalIdentifier?: string;
+  relatedFieldUniversalIdentifier?: string;
   junctionTargetFieldUniversalIdentifier?: string;
-}) =>
-  getFlatFieldMetadataMock({
-    universalIdentifier: fieldUniversalIdentifier,
-    objectMetadataId: 'object-metadata-id',
-    type: FieldMetadataType.RELATION,
-    relationTargetFieldMetadataUniversalIdentifier:
-      relationTargetFieldUniversalIdentifier ?? null,
-    universalSettings: isDefined(junctionTargetFieldUniversalIdentifier)
-      ? {
-          relationType: RelationType.ONE_TO_MANY,
-          junctionTargetFieldUniversalIdentifier,
-        }
-      : null,
-  });
-
-const buildCreateFieldAction = ({
-  universalFlatFieldMetadatas,
-}: {
-  universalFlatFieldMetadatas: ReturnType<
-    typeof buildUniversalFlatFieldMetadata
-  >[];
 }): UniversalCreateFieldAction => ({
   type: 'create',
   metadataName: 'fieldMetadata',
-  flatEntities: universalFlatFieldMetadatas,
+  flatEntities: [
+    getFlatFieldMetadataMock({
+      universalIdentifier: fieldUniversalIdentifier,
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.RELATION,
+      universalSettings: isDefined(junctionTargetFieldUniversalIdentifier)
+        ? {
+            relationType: RelationType.ONE_TO_MANY,
+            junctionTargetFieldUniversalIdentifier,
+          }
+        : null,
+    }),
+  ],
+  relatedUniversalFlatFieldMetadata: isDefined(relatedFieldUniversalIdentifier)
+    ? getFlatFieldMetadataMock({
+        universalIdentifier: relatedFieldUniversalIdentifier,
+        objectMetadataId: 'object-metadata-id',
+        type: FieldMetadataType.RELATION,
+      })
+    : undefined,
 });
 
 const buildCreatePageLayoutTabAction = ({
-  tabUniversalIdentifiers,
+  tabUniversalIdentifier,
+  pageLayoutUniversalIdentifier,
 }: {
-  tabUniversalIdentifiers: string[];
+  tabUniversalIdentifier: string;
+  pageLayoutUniversalIdentifier: string;
 }): UniversalCreatePageLayoutTabAction => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
-  flatEntities: tabUniversalIdentifiers.map((universalIdentifier) =>
+  flatEntities: [
     buildUniversalFlatPageLayoutTab({
-      universalIdentifier,
-      pageLayoutUniversalIdentifier: 'layout',
+      universalIdentifier: tabUniversalIdentifier,
+      pageLayoutUniversalIdentifier,
     }),
-  ),
+  ],
 });
 
 const buildWorkspaceMigration = (
@@ -71,78 +70,52 @@ const buildWorkspaceMigration = (
 });
 
 describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
-  it('should assign an id to every created field', () => {
+  it('should assign an id to a create field action that has none', () => {
+    const action = buildCreateFieldAction({ fieldUniversalIdentifier: 'a' });
+
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
-      workspaceMigration: buildWorkspaceMigration([
-        buildCreateFieldAction({
-          universalFlatFieldMetadatas: [
-            buildUniversalFlatFieldMetadata({ fieldUniversalIdentifier: 'a' }),
-            buildUniversalFlatFieldMetadata({ fieldUniversalIdentifier: 'b' }),
-          ],
-        }),
-      ]),
+      workspaceMigration: buildWorkspaceMigration([action]),
       idByUniversalIdentifierByMetadataName: {},
     });
 
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedAction.idByUniversalIdentifier).toEqual({
-      a: expect.any(String),
-      b: expect.any(String),
-    });
-    expect(enrichedAction.idByUniversalIdentifier?.a).not.toBe(
-      enrichedAction.idByUniversalIdentifier?.b,
-    );
+    expect(enrichedAction.id).toEqual(expect.any(String));
   });
 
-  it('should reference the id the relation target is created with', () => {
+  it('should stamp a field id and a related field id consistently', () => {
+    const action = buildCreateFieldAction({
+      fieldUniversalIdentifier: 'source',
+      relatedFieldUniversalIdentifier: 'target',
+    });
+
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
-      workspaceMigration: buildWorkspaceMigration([
-        buildCreateFieldAction({
-          universalFlatFieldMetadatas: [
-            buildUniversalFlatFieldMetadata({
-              fieldUniversalIdentifier: 'source',
-              relationTargetFieldUniversalIdentifier: 'target',
-            }),
-            buildUniversalFlatFieldMetadata({
-              fieldUniversalIdentifier: 'target',
-            }),
-          ],
-        }),
-      ]),
+      workspaceMigration: buildWorkspaceMigration([action]),
       idByUniversalIdentifierByMetadataName: {},
     });
 
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedAction.idByUniversalIdentifier?.target).toEqual(
-      expect.any(String),
-    );
-    expect(enrichedAction.fieldIdByUniversalIdentifier).toEqual({
-      target: enrichedAction.idByUniversalIdentifier?.target,
-    });
+    expect(enrichedAction.id).toEqual(expect.any(String));
+    expect(enrichedAction.relatedFieldId).toEqual(expect.any(String));
+    expect(enrichedAction.id).not.toBe(enrichedAction.relatedFieldId);
   });
 
-  it('should resolve a junction target field id to the id the target is created with', () => {
+  it('should resolve a junction target field id to the same id the target action is created with', () => {
+    const targetAction = buildCreateFieldAction({
+      fieldUniversalIdentifier: 'target',
+    });
+    const junctionAction = buildCreateFieldAction({
+      fieldUniversalIdentifier: 'junction',
+      junctionTargetFieldUniversalIdentifier: 'target',
+    });
+
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
       workspaceMigration: buildWorkspaceMigration([
-        buildCreateFieldAction({
-          universalFlatFieldMetadatas: [
-            buildUniversalFlatFieldMetadata({
-              fieldUniversalIdentifier: 'junction',
-              junctionTargetFieldUniversalIdentifier: 'target',
-            }),
-          ],
-        }),
-        buildCreateFieldAction({
-          universalFlatFieldMetadatas: [
-            buildUniversalFlatFieldMetadata({
-              fieldUniversalIdentifier: 'target',
-            }),
-          ],
-        }),
+        junctionAction,
+        targetAction,
       ]),
       idByUniversalIdentifierByMetadataName: {},
     });
@@ -151,19 +124,38 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
     expect(enrichedJunctionAction.fieldIdByUniversalIdentifier?.target).toBe(
-      enrichedTargetAction.idByUniversalIdentifier?.target,
+      enrichedTargetAction.id,
     );
   });
 
-  it('should use the provided external field id over a generated one', () => {
+  it('should set relatedFieldId to the id already minted for the target by an earlier action', () => {
+    const targetAction = buildCreateFieldAction({
+      fieldUniversalIdentifier: 'target',
+    });
+    const junctionAction = buildCreateFieldAction({
+      fieldUniversalIdentifier: 'junction',
+      relatedFieldUniversalIdentifier: 'target',
+    });
+
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
       workspaceMigration: buildWorkspaceMigration([
-        buildCreateFieldAction({
-          universalFlatFieldMetadatas: [
-            buildUniversalFlatFieldMetadata({ fieldUniversalIdentifier: 'a' }),
-          ],
-        }),
+        targetAction,
+        junctionAction,
       ]),
+      idByUniversalIdentifierByMetadataName: {},
+    });
+
+    const [enrichedTargetAction, enrichedJunctionAction] =
+      workspaceMigration.actions as UniversalCreateFieldAction[];
+
+    expect(enrichedJunctionAction.relatedFieldId).toBe(enrichedTargetAction.id);
+  });
+
+  it('should use the provided external id over a generated one', () => {
+    const action = buildCreateFieldAction({ fieldUniversalIdentifier: 'a' });
+
+    const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
+      workspaceMigration: buildWorkspaceMigration([action]),
       idByUniversalIdentifierByMetadataName: {
         fieldMetadata: { a: 'external-id' },
       },
@@ -172,39 +164,42 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedAction.idByUniversalIdentifier?.a).toBe('external-id');
+    expect(enrichedAction.id).toBe('external-id');
   });
 
-  it('should keep existing ids, prefer provided ids, mint the missing ones and preallocate all of them', () => {
+  it('should mint an id for any create action so same-migration references can be preallocated', () => {
+    const pageLayoutTabAction = buildCreatePageLayoutTabAction({
+      tabUniversalIdentifier: 'tab',
+      pageLayoutUniversalIdentifier: 'layout',
+    });
+
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
-      workspaceMigration: buildWorkspaceMigration([
-        {
-          ...buildCreatePageLayoutTabAction({
-            tabUniversalIdentifiers: ['tab-1', 'tab-2', 'tab-3'],
-          }),
-          idByUniversalIdentifier: {
-            'tab-1': 'existing-tab-1-id',
-            'tab-2': 'existing-tab-2-id',
-          },
-        },
-      ]),
+      workspaceMigration: buildWorkspaceMigration([pageLayoutTabAction]),
+      idByUniversalIdentifierByMetadataName: {},
+    });
+
+    const [enrichedAction] =
+      workspaceMigration.actions as UniversalCreatePageLayoutTabAction[];
+
+    expect(enrichedAction.id).toEqual(expect.any(String));
+  });
+
+  it('should use the provided id over a generated one for any create action', () => {
+    const pageLayoutTabAction = buildCreatePageLayoutTabAction({
+      tabUniversalIdentifier: 'tab',
+      pageLayoutUniversalIdentifier: 'layout',
+    });
+
+    const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
+      workspaceMigration: buildWorkspaceMigration([pageLayoutTabAction]),
       idByUniversalIdentifierByMetadataName: {
-        pageLayoutTab: { 'tab-2': 'external-tab-2-id' },
+        pageLayoutTab: { tab: 'external-tab-id' },
       },
     });
 
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreatePageLayoutTabAction[];
 
-    expect(enrichedAction.idByUniversalIdentifier).toEqual({
-      'tab-1': 'existing-tab-1-id',
-      'tab-2': 'external-tab-2-id',
-      'tab-3': expect.any(String),
-    });
-    expect(
-      buildPreallocatedIdByUniversalIdentifierFromActions(
-        workspaceMigration.actions,
-      ).pageLayoutTab,
-    ).toEqual(enrichedAction.idByUniversalIdentifier);
+    expect(enrichedAction.id).toBe('external-tab-id');
   });
 });

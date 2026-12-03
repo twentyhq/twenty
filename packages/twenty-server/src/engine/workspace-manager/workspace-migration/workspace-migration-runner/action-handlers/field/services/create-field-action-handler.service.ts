@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
 import { type QueryRunner } from 'typeorm';
+import { v4 } from 'uuid';
 
 import { buildManyToOneForeignKeyDefinition } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/build-many-to-one-foreign-key-definition.util';
 import { getDeferredForeignKeyValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/get-deferred-foreign-key-validation.util';
@@ -27,7 +28,7 @@ import {
 import { fromUniversalFlatFieldMetadataToFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/from-universal-flat-field-metadata-to-flat-field-metadata.util';
 import {
   WorkspaceMigrationActionRunnerContext,
-  type WorkspaceMigrationCreateEntityRunnerArgs,
+  type WorkspaceMigrationActionRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { applyFieldMetadataOptionRowsToCreatedFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/apply-field-metadata-option-rows-to-created-flat-field-metadata.util';
 import { generateColumnDefinitions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/generate-column-definitions.util';
@@ -49,30 +50,76 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     super();
   }
 
-  override async transpileUniversalFlatEntityToFlatEntity(
-    context: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateFieldAction>,
-  ): Promise<FlatFieldMetadata> {
-    const { action, allFlatEntityMaps, universalFlatEntity } = context;
+  override async transpileUniversalActionToFlatAction(
+    context: WorkspaceMigrationActionRunnerArgs<UniversalCreateFieldAction>,
+  ): Promise<FlatCreateFieldAction> {
+    const { action, allFlatEntityMaps } = context;
+    const [universalFlatEntity] = action.flatEntities;
 
-    return fromUniversalFlatFieldMetadataToFlatFieldMetadata({
-      universalFlatFieldMetadata: universalFlatEntity,
-      allFieldIdToBeCreatedInActionByUniversalIdentifierMap: new Map([
-        ...Object.entries(action.idByUniversalIdentifier ?? {}),
-        ...Object.entries(action.fieldIdByUniversalIdentifier ?? {}),
-      ]),
-      allFlatEntityMaps,
-      context,
-    });
+    const allFieldIdToBeCreatedInActionByUniversalIdentifierMap = new Map<
+      string,
+      string
+    >(Object.entries(action.fieldIdByUniversalIdentifier ?? {}));
+
+    if (
+      !allFieldIdToBeCreatedInActionByUniversalIdentifierMap.has(
+        universalFlatEntity.universalIdentifier,
+      )
+    ) {
+      allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
+        universalFlatEntity.universalIdentifier,
+        action.id ?? v4(),
+      );
+    }
+
+    if (
+      isDefined(action.relatedUniversalFlatFieldMetadata) &&
+      !allFieldIdToBeCreatedInActionByUniversalIdentifierMap.has(
+        action.relatedUniversalFlatFieldMetadata.universalIdentifier,
+      )
+    ) {
+      allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
+        action.relatedUniversalFlatFieldMetadata.universalIdentifier,
+        action.relatedFieldId ?? v4(),
+      );
+    }
+
+    const universalFlatFieldMetadatas = isDefined(
+      action.relatedUniversalFlatFieldMetadata,
+    )
+      ? [universalFlatEntity, action.relatedUniversalFlatFieldMetadata]
+      : [universalFlatEntity];
+
+    const [flatFieldMetadata, relatedFlatFieldMetadata] =
+      universalFlatFieldMetadatas.map((universalFlatFieldMetadata) =>
+        fromUniversalFlatFieldMetadataToFlatFieldMetadata({
+          universalFlatFieldMetadata,
+          allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
+          allFlatEntityMaps,
+          context,
+        }),
+      );
+
+    return {
+      type: action.type,
+      metadataName: action.metadataName,
+      flatEntities: [flatFieldMetadata],
+      relatedFlatFieldMetadata,
+    };
   }
 
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldAction>,
   ): Promise<void> {
     const { queryRunner, flatAction } = context;
+    const {
+      flatEntities: [flatEntity],
+      relatedFlatFieldMetadata,
+    } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities: [flatEntity, relatedFlatFieldMetadata].filter(isDefined),
     });
   }
 
@@ -89,24 +136,21 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       },
       getSearchFieldMetadatasByTsVectorFieldId,
       workspaceId,
-      shouldDeferActions,
     } = context;
+    const {
+      flatEntities: [flatEntity],
+      relatedFlatFieldMetadata,
+    } = flatAction;
 
-    const deferredForeignKeyValidationFieldMetadataIds = new Set(
-      flatAction.flatEntities
-        .map(
-          (flatFieldMetadata) =>
-            getDeferredForeignKeyValidation({
-              flatFieldMetadata,
-              shouldDeferActions,
-            })?.payload.fieldMetadataId,
-        )
-        .filter(isDefined),
-    );
+    const deferredForeignKeyValidation =
+      getDeferredForeignKeyValidation(context);
 
     const fieldsByObjectMetadataId = new Map<string, FlatFieldMetadata[]>();
 
-    for (const flatFieldMetadata of flatAction.flatEntities) {
+    for (const flatFieldMetadata of [
+      flatEntity,
+      relatedFlatFieldMetadata,
+    ].filter(isDefined)) {
       const existingFields = fieldsByObjectMetadataId.get(
         flatFieldMetadata.objectMetadataId,
       );
@@ -153,9 +197,8 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
         await this.executeSingleFieldMetadataWorkspaceSchema({
           flatFieldMetadata,
           isForeignKeyValidationDeferred:
-            deferredForeignKeyValidationFieldMetadataIds.has(
-              flatFieldMetadata.id,
-            ),
+            deferredForeignKeyValidation?.payload.fieldMetadataId ===
+            flatFieldMetadata.id,
           flatObjectMetadata,
           flatObjectMetadataMaps,
           objectFlatFieldMetadatas,
@@ -170,21 +213,14 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     }
   }
 
-  override getDeferredOperations({
-    flatAction,
-    shouldDeferActions,
-  }: Pick<
-    WorkspaceMigrationActionRunnerContext<FlatCreateFieldAction>,
-    'flatAction' | 'shouldDeferActions'
-  >) {
-    return flatAction.flatEntities.flatMap((flatFieldMetadata) =>
-      [
-        getDeferredForeignKeyValidation({
-          flatFieldMetadata,
-          shouldDeferActions,
-        }),
-        getDeferredStoredFormulaFieldsComputation({ flatFieldMetadata }),
-      ].filter(isDefined),
+  override getDeferredOperation(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldAction>,
+  ) {
+    return (
+      getDeferredForeignKeyValidation(context) ??
+      getDeferredStoredFormulaFieldsComputation({
+        flatFieldMetadata: context.flatAction.flatEntities[0],
+      })
     );
   }
 

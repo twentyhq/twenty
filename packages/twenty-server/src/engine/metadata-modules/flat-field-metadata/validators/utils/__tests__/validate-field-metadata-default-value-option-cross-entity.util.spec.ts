@@ -139,7 +139,7 @@ describe('validateFieldMetadataDefaultValueOptionCrossEntity', () => {
         orchestratorActionsReport: {
           fieldMetadata: { create: [], update: [], delete: [] },
           fieldMetadataOption: {
-            create: [{ flatEntities: [recreatedPausedOption] }],
+            create: [{ flatEntity: recreatedPausedOption }],
             update: [],
             delete: [
               { universalIdentifier: PAUSED_OPTION_UNIVERSAL_IDENTIFIER },

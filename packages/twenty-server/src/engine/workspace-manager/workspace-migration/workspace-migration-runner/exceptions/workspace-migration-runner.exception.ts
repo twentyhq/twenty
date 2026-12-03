@@ -77,7 +77,6 @@ type WorkspaceMigrationRunnerExceptionConstructorArgs =
       action: AllUniversalWorkspaceMigrationAction;
       errors: WorkspaceMigrationRunnerExecutionErrors;
       code: typeof WorkspaceMigrationRunnerExceptionExecutionFailedCode;
-      message?: string;
       userFriendlyMessage?: MessageDescriptor;
     };
 
@@ -101,8 +100,7 @@ export class WorkspaceMigrationRunnerException extends CustomError {
         : '';
 
       super(
-        args.message ??
-          `Migration action '${args.action.type}' for '${args.action.metadataName}'${identifierClause} failed${causeClause}`,
+        `Migration action '${args.action.type}' for '${args.action.metadataName}'${identifierClause} failed${causeClause}`,
       );
 
       this.code = args.code;

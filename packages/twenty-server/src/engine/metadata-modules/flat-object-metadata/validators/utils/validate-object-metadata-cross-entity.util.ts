@@ -36,13 +36,10 @@ export const validateObjectMetadataCrossEntity = ({
 
   const createdObjectMetadatas =
     findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMapsOrThrow({
-      universalIdentifiers:
-        orchestratorActionsReport.objectMetadata.create.flatMap(
-          (createObjectAction) =>
-            createObjectAction.flatEntities.map(
-              ({ universalIdentifier }) => universalIdentifier,
-            ),
-        ),
+      universalIdentifiers: orchestratorActionsReport.objectMetadata.create.map(
+        (createObjectAction) =>
+          createObjectAction.flatEntities[0].universalIdentifier,
+      ),
       flatEntityMaps: optimisticUniversalFlatMaps.flatObjectMetadataMaps,
     });
 

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -17,8 +18,8 @@ import {
   WorkspaceMigrationRunnerExceptionCode,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception';
 import {
+  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
-  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -30,17 +31,15 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
     super();
   }
 
-  override async transpileUniversalFlatEntityToFlatEntity({
+  override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
     preallocatedIdByUniversalIdentifierByMetadataName,
-    universalFlatEntity,
-    id,
-  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateRoleTargetAction>): Promise<
-    FlatCreateRoleTargetAction['flatEntities'][number]
-  > {
+  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRoleTargetAction>): Promise<FlatCreateRoleTargetAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { roleId, agentId, webhookId } =
       resolveUniversalRelationIdentifiersToIds({
         flatEntityMaps: allFlatEntityMaps,
@@ -55,19 +54,24 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
       });
 
     return {
-      ...universalFlatEntity,
-      roleId,
-      agentId,
-      webhookId,
-      targetApplicationId: await this.resolveTargetApplicationId({
-        workspaceId,
-        targetApplicationUniversalIdentifier:
-          universalFlatEntity.targetApplicationUniversalIdentifier,
-      }),
-      applicationId: flatApplication.id,
-      id,
-      workspaceId,
-      ...emptyUniversalForeignKeyAggregators,
+      ...action,
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          roleId,
+          agentId,
+          webhookId,
+          targetApplicationId: await this.resolveTargetApplicationId({
+            workspaceId,
+            targetApplicationUniversalIdentifier:
+              universalFlatEntity.targetApplicationUniversalIdentifier,
+          }),
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -107,10 +111,11 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
     context: WorkspaceMigrationActionRunnerContext<FlatCreateRoleTargetAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities,
     });
   }
 

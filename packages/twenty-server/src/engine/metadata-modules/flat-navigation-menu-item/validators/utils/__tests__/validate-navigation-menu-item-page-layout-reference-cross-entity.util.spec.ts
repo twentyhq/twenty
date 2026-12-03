@@ -53,9 +53,7 @@ const reportFrom = ({
   navigationMenuItem: {
     ...emptyActions(),
     create: createdNavigationMenuItemUniversalIdentifiers.map(
-      (universalIdentifier) => ({
-        flatEntities: [{ universalIdentifier }],
-      }),
+      (universalIdentifier) => ({ flatEntity: { universalIdentifier } }),
     ),
     update: updatedNavigationMenuItemUniversalIdentifiers.map(
       (universalIdentifier) => ({ universalIdentifier }),
@@ -64,9 +62,7 @@ const reportFrom = ({
   pageLayout: {
     ...emptyActions(),
     create: createdPageLayoutUniversalIdentifiers.map(
-      (universalIdentifier) => ({
-        flatEntities: [{ universalIdentifier }],
-      }),
+      (universalIdentifier) => ({ flatEntity: { universalIdentifier } }),
     ),
     update: updatedPageLayoutUniversalIdentifiers.map(
       (universalIdentifier) => ({

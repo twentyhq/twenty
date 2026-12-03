@@ -510,11 +510,8 @@ exports[`syncApplication should delete old field and create equivalent one when 
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -548,8 +545,6 @@ exports[`syncApplication should delete old field and create equivalent one when 
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {
@@ -588,11 +583,8 @@ exports[`syncApplication should delete old field and create equivalent one when 
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -626,8 +618,6 @@ exports[`syncApplication should delete old field and create equivalent one when 
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {
@@ -666,11 +656,8 @@ exports[`syncApplication should delete old field and create equivalent one when 
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -704,8 +691,6 @@ exports[`syncApplication should delete old field and create equivalent one when 
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {
@@ -744,11 +729,8 @@ exports[`syncApplication should delete old field and create equivalent one when 
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -782,8 +764,6 @@ exports[`syncApplication should delete old field and create equivalent one when 
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {
@@ -822,11 +802,8 @@ exports[`syncApplication should delete old field and create equivalent one when 
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -860,8 +837,6 @@ exports[`syncApplication should delete old field and create equivalent one when 
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {
@@ -2387,11 +2362,8 @@ exports[`syncApplication should return workspace migration actions on initial sy
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -2425,8 +2397,6 @@ exports[`syncApplication should return workspace migration actions on initial sy
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {
@@ -2465,11 +2435,8 @@ exports[`syncApplication should return workspace migration actions on initial sy
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -2503,8 +2470,6 @@ exports[`syncApplication should return workspace migration actions on initial sy
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {
@@ -2543,11 +2508,8 @@ exports[`syncApplication should return workspace migration actions on initial sy
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -2581,8 +2543,6 @@ exports[`syncApplication should return workspace migration actions on initial sy
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {
@@ -2621,11 +2581,8 @@ exports[`syncApplication should return workspace migration actions on initial sy
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -2659,8 +2616,6 @@ exports[`syncApplication should return workspace migration actions on initial sy
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {
@@ -2699,11 +2654,8 @@ exports[`syncApplication should return workspace migration actions on initial sy
         },
         "id": Any<String>,
         "metadataName": "fieldMetadata",
-        "type": "create",
-      },
-      {
-        "fieldIdByUniversalIdentifier": Any<Object>,
-        "flatEntity": {
+        "relatedFieldId": Any<String>,
+        "relatedUniversalFlatFieldMetadata": {
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
@@ -2737,8 +2689,6 @@ exports[`syncApplication should return workspace migration actions on initial sy
           },
           "updatedAt": Any<String>,
         },
-        "id": Any<String>,
-        "metadataName": "fieldMetadata",
         "type": "create",
       },
       {

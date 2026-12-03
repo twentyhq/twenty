@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { v4 } from 'uuid';
+
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import {
@@ -7,8 +9,8 @@ import {
   UniversalCreateViewSortAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-sort/types/workspace-migration-view-sort-action.type';
 import {
+  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
-  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { resolveUniversalRelationIdentifiersToIds } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-relation-identifiers-to-ids.util';
 
@@ -17,16 +19,14 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
   'create',
   'viewSort',
 ) {
-  override async transpileUniversalFlatEntityToFlatEntity({
+  override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-    universalFlatEntity,
-    id,
-  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewSortAction>): Promise<
-    FlatCreateViewSortAction['flatEntities'][number]
-  > {
+  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewSortAction>): Promise<FlatCreateViewSortAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { fieldMetadataId, viewId, relationTargetFieldMetadataId } =
       resolveUniversalRelationIdentifiersToIds({
         flatEntityMaps: allFlatEntityMaps,
@@ -35,13 +35,18 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
       });
 
     return {
-      ...universalFlatEntity,
-      fieldMetadataId,
-      viewId,
-      relationTargetFieldMetadataId,
-      id,
-      applicationId: flatApplication.id,
-      workspaceId,
+      ...action,
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          fieldMetadataId,
+          viewId,
+          relationTargetFieldMetadataId,
+          id: action.id ?? v4(),
+          applicationId: flatApplication.id,
+          workspaceId,
+        },
+      ],
     };
   }
 
@@ -49,10 +54,11 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
     context: WorkspaceMigrationActionRunnerContext<FlatCreateViewSortAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: flatAction.flatEntities,
+      flatEntities,
     });
   }
 
