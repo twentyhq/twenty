@@ -5,6 +5,7 @@ import { setWorkspaceActivationStatusAndInvalidateCache } from 'test/integration
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
+import { WorkspaceType } from 'src/engine/core-modules/workspace/types/workspace-type.type';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 describe('Field resolvers in a suspended workspace', () => {
@@ -31,6 +32,7 @@ describe('Field resolvers in a suspended workspace', () => {
     expect(response.body.data.currentUser.currentWorkspace).toMatchObject({
       id: SEED_APPLE_WORKSPACE_ID,
       activationStatus: WorkspaceActivationStatus.SUSPENDED,
+      type: WorkspaceType.CRM,
       featureFlags: expect.any(Array),
       workspaceUrls: expect.any(Object),
     });

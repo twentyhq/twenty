@@ -20,6 +20,7 @@ import {
   WorkspaceDiscoverability,
   WorkspaceMemberDateFormatEnum,
   WorkspaceMemberTimeFormatEnum,
+  WorkspaceType,
 } from '~/generated-metadata/graphql';
 import { mockBillingPlans } from '~/testing/mock-data/billing-plans';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -77,6 +78,7 @@ export const mockCurrentWorkspace = {
   workspaceDiscoverability: WorkspaceDiscoverability.PUBLIC,
   allowImpersonation: true,
   activationStatus: WorkspaceActivationStatus.ACTIVE,
+  type: WorkspaceType.CRM,
   hasValidSignedEnterpriseKey: false,
   hasValidEnterpriseValidityToken: false,
   isTrialAvailable: true,

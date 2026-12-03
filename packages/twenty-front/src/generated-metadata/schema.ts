@@ -9519,6 +9519,7 @@ export type Workspace = {
   metadataVersion: Scalars['Float']['output'];
   subdomain: Scalars['String']['output'];
   trashRetentionDays: Scalars['Float']['output'];
+  type: WorkspaceType;
   uiScale: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   viewFields?: Maybe<Array<ViewField>>;
@@ -9670,6 +9671,11 @@ export enum WorkspaceSetupChatOutcome {
   ALREADY_STARTED = 'ALREADY_STARTED',
   STARTED = 'STARTED',
   UNAVAILABLE = 'UNAVAILABLE'
+}
+
+export enum WorkspaceType {
+  APP_DEVELOPER = 'APP_DEVELOPER',
+  CRM = 'CRM'
 }
 
 export type WorkspaceUrls = {

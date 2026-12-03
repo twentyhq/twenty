@@ -4606,6 +4606,7 @@ export interface Workspace {
     metadataVersion: Scalars['Float']
     subdomain: Scalars['String']
     trashRetentionDays: Scalars['Float']
+    type: WorkspaceType
     uiScale: Scalars['String']
     updatedAt: Scalars['DateTime']
     viewFields?: ViewField[]
@@ -4724,6 +4725,8 @@ export interface WorkspaceNameAndId {
 export type WorkspacePersonEnrichmentOutcome = 'matched' | 'transientError' | 'unavailable'
 
 export type WorkspaceSetupChatOutcome = 'ALREADY_STARTED' | 'STARTED' | 'UNAVAILABLE'
+
+export type WorkspaceType = 'APP_DEVELOPER' | 'CRM'
 
 export interface WorkspaceUrls {
     customUrl?: Scalars['String']
@@ -10108,6 +10111,7 @@ export interface WorkspaceGenqlSelection{
     metadataVersion?: boolean | number
     subdomain?: boolean | number
     trashRetentionDays?: boolean | number
+    type?: boolean | number
     uiScale?: boolean | number
     updatedAt?: boolean | number
     viewFields?: ViewFieldGenqlSelection
@@ -14447,4 +14451,9 @@ export const enumWorkspaceSetupChatOutcome = {
    ALREADY_STARTED: 'ALREADY_STARTED' as const,
    STARTED: 'STARTED' as const,
    UNAVAILABLE: 'UNAVAILABLE' as const
+}
+
+export const enumWorkspaceType = {
+   APP_DEVELOPER: 'APP_DEVELOPER' as const,
+   CRM: 'CRM' as const
 }

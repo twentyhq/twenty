@@ -42,6 +42,7 @@ import { ADD_WORKSPACE_ASSISTANT_PROFILE_UPGRADE_COMMAND_NAME } from 'src/databa
 import { ADD_AI_DATA_POLICY_TO_WORKSPACE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-57/add-ai-data-policy-to-workspace-upgrade-command-name.constant';
 import { ADD_IS_INTERNAL_IMPORT_ENABLED_TO_WORKSPACE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-59/add-is-internal-import-enabled-to-workspace-upgrade-command-name.constant';
 import { ADD_ACCENT_COLOR_AND_UI_SCALE_TO_WORKSPACE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-accent-color-and-ui-scale-to-workspace-upgrade-command-name.constant';
+import { ADD_TYPE_TO_WORKSPACE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-type-to-workspace-upgrade-command-name.constant';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApiKeyEntity } from 'src/engine/core-modules/api-key/api-key.entity';
 import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.entity';
@@ -62,6 +63,7 @@ import { IframeMediaPermissionDTO } from 'src/engine/core-modules/workspace/dtos
 import { AiChatAssistantProfileDTO } from 'src/engine/core-modules/workspace/dtos/ai-chat-assistant-profile.dto';
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
 import { WorkspaceDiscoverability } from 'src/engine/core-modules/workspace/types/workspace-discoverability.type';
+import { WorkspaceType } from 'src/engine/core-modules/workspace/types/workspace-type.type';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { AiModelTier as AiModelTierEnum } from 'src/engine/metadata-modules/ai/ai-models/types/ai-model-tier.enum';
 import { RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
@@ -84,6 +86,10 @@ registerEnumType(WorkspaceActivationStatus, {
 
 registerEnumType(WorkspaceDiscoverability, {
   name: 'WorkspaceDiscoverability',
+});
+
+registerEnumType(WorkspaceType, {
+  name: 'WorkspaceType',
 });
 
 @Check(
@@ -255,6 +261,17 @@ export class WorkspaceEntity {
   })
   @Index('IDX_WORKSPACE_ACTIVATION_STATUS')
   activationStatus: WorkspaceActivationStatus;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_TYPE_TO_WORKSPACE_UPGRADE_COMMAND_NAME,
+  })
+  @Column({
+    type: 'enum',
+    enumName: 'workspace_type_enum',
+    enum: WorkspaceType,
+    default: WorkspaceType.CRM,
+  })
+  type: WorkspaceType;
 
   @Column({ type: 'timestamptz', nullable: true })
   suspendedAt: Date | null;

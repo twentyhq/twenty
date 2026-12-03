@@ -16,6 +16,7 @@ export type CurrentWorkspace = Pick<
   | 'allowImpersonation'
   | 'featureFlags'
   | 'activationStatus'
+  | 'type'
   | 'billingSubscriptions'
   | 'billingEntitlements'
   | 'billingCustomer'

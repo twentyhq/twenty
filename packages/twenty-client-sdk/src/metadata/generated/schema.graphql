@@ -7036,6 +7036,7 @@ type Workspace {
   metadataVersion: Float! @deprecated(reason: "No longer used for metadata cache invalidation, will be removed")
   subdomain: String!
   trashRetentionDays: Float!
+  type: WorkspaceType!
   uiScale: String!
   updatedAt: DateTime!
   viewFields: [ViewField!]
@@ -7177,6 +7178,11 @@ enum WorkspaceSetupChatOutcome {
   ALREADY_STARTED
   STARTED
   UNAVAILABLE
+}
+
+enum WorkspaceType {
+  APP_DEVELOPER
+  CRM
 }
 
 type WorkspaceUrls {
