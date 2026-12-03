@@ -6,8 +6,8 @@ import { type CommandMenuItemDefinition } from '@/command-menu-item/types/Comman
 export const getCommandMenuItemNavigationPaths = (
   commandMenuItems: Pick<CommandMenuItemDefinition, 'payload'>[],
 ): string[] =>
-  commandMenuItems
-    .map(({ payload }) => payload)
-    .filter(isDefined)
-    .filter(isPathCommandMenuItemPayload)
-    .map(({ path }) => path);
+  commandMenuItems.flatMap(({ payload }) =>
+    isDefined(payload) && isPathCommandMenuItemPayload(payload)
+      ? [payload.path]
+      : [],
+  );
