@@ -43,6 +43,7 @@ export type MetadataStoreItem = {
   status: MetadataEntityStoreStatus;
   currentCollectionHash?: string;
   draftCollectionHash?: string;
+  schemaVersion?: string;
 };
 
 const METADATA_STORE_ITEM_INITIAL_VALUE: MetadataStoreItem = {
@@ -50,6 +51,8 @@ const METADATA_STORE_ITEM_INITIAL_VALUE: MetadataStoreItem = {
   draft: [],
   status: 'empty',
 };
+
+export const METADATA_STORE_KEY_PREFIX = 'metadataStoreState__';
 
 export const metadataStoreState = createAtomFamilyState<
   MetadataStoreItem,

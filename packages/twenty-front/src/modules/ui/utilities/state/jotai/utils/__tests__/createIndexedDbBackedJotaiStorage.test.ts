@@ -91,31 +91,6 @@ describe('createIndexedDbBackedJotaiStorage', () => {
     expect(storage.getItem('k', INITIAL)).toEqual({ value: 7 });
   });
 
-  it('should read and write under the mapped storage key and drop persisted keys it no longer maps to', async () => {
-    mockedEntries.mockResolvedValue([
-      ['k__v1', { value: 1 }],
-      ['k__v2', { value: 2 }],
-    ]);
-
-    const { storage, hydrate } = createIndexedDbBackedJotaiStorage<Item>(
-      'test',
-      { getStorageKey: (key) => (key.endsWith('__v2') ? key : `${key}__v2`) },
-    );
-
-    await hydrate();
-
-    expect(storage.getItem('k', INITIAL)).toEqual({ value: 2 });
-    expect(mockedDel).toHaveBeenCalledWith('k__v1', expect.anything());
-
-    storage.setItem('k', { value: 3 });
-
-    expect(mockedSet).toHaveBeenCalledWith(
-      'k__v2',
-      { value: 3 },
-      expect.anything(),
-    );
-  });
-
   it('should delete from the map and IndexedDB on removeItem', () => {
     const { storage } = createIndexedDbBackedJotaiStorage<Item>('test');
 
