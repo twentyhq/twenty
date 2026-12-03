@@ -1,10 +1,9 @@
-import { isNonEmptyString } from '@sniptt/guards';
-import { AppPath } from 'twenty-shared/types';
 import { IconSettings } from 'twenty-ui/icon';
 import { useTheme } from 'twenty-ui/theme';
 
 import { ChatLinkChip } from '@/ai-chat/message-content/components/ChatLinkChip';
 import { useOpenSettingsPage } from '@/ai-chat/message-content/hooks/useOpenSettingsPage';
+import { getSettingsNavigationItemForPath } from '@/ai-chat/message-content/utils/getSettingsNavigationItemForPath';
 import { useSettingsNavigationItems } from '@/settings/hooks/useSettingsNavigationItems';
 
 type ChatSettingsLinkChipProps = {
@@ -18,25 +17,12 @@ export const ChatSettingsLinkChip = ({
 }: ChatSettingsLinkChipProps) => {
   const theme = useTheme();
   const { openSettingsPage } = useOpenSettingsPage();
+  const settingsNavigationSections = useSettingsNavigationItems();
 
-  const settingsNavigationItems = useSettingsNavigationItems().flatMap(
-    (section) =>
-      section.items.flatMap((item) => [item, ...(item.subItems ?? [])]),
-  );
-  const [settingsSubPath] = path
-    .replace(`/${AppPath.Settings}/`, '')
-    .split(/[?#]/);
-  const matchingNavigationItem = settingsNavigationItems
-    .filter(
-      (item) =>
-        isNonEmptyString(item.path) &&
-        (settingsSubPath === item.path ||
-          settingsSubPath.startsWith(`${item.path}/`)),
-    )
-    .sort(
-      (first, second) => (second.path?.length ?? 0) - (first.path?.length ?? 0),
-    )
-    .at(0);
+  const matchingNavigationItem = getSettingsNavigationItemForPath({
+    path,
+    settingsNavigationSections,
+  });
   const PageIcon = matchingNavigationItem?.Icon ?? IconSettings;
 
   return (
