@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { isDefined } from 'twenty-shared/utils';
 
 import { NAVIGATION_MENU_BUILT_IN_SECTIONS } from '@/navigation-menu-item/common/constants/NavigationMenuBuiltInSections';
 import { NavigationMenuBuiltInSection } from '@/navigation-menu-item/display/built-in-sections/components/NavigationMenuBuiltInSection';
@@ -32,7 +33,7 @@ export const NavigationMenuEditableBuiltInSection = ({
   );
 
   if (
-    builtInSection === undefined ||
+    !isDefined(builtInSection) ||
     !hasBuiltInSectionFeatureFlags(builtInSection.key)
   ) {
     return null;

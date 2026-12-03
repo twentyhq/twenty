@@ -19,10 +19,17 @@ export const useNavigationMenuBuiltInSectionAvailability = () => {
 
   const hasBuiltInSectionFeatureFlags = (
     builtInSectionKey: string | null | undefined,
-  ) =>
-    (findBuiltInSection(builtInSectionKey)?.requiredFeatureFlags ?? []).every(
+  ) => {
+    const builtInSection = findBuiltInSection(builtInSectionKey);
+
+    if (!isDefined(builtInSection)) {
+      return false;
+    }
+
+    return (builtInSection.requiredFeatureFlags ?? []).every(
       (requiredFeatureFlag) => featureFlagsMap[requiredFeatureFlag],
     );
+  };
 
   const isBuiltInSectionAvailable = (
     builtInSectionKey: string | null | undefined,
