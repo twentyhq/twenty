@@ -733,29 +733,34 @@ export interface ApplicationMonitoringVersion {
     __typename: 'ApplicationMonitoringVersion'
 }
 
-export interface ApplicationPendingObjectPermission {
-    canCreateObjectRecords: Scalars['Boolean']
-    canDestroyObjectRecords: Scalars['Boolean']
-    canReadObjectRecords: Scalars['Boolean']
-    canSoftDeleteObjectRecords: Scalars['Boolean']
-    canUpdateObjectRecords: Scalars['Boolean']
+export interface ApplicationPendingObjectRecordsPermissions {
+    canCreateAllRecords: Scalars['Boolean']
+    canDestroyAllRecords: Scalars['Boolean']
+    canReadAllRecords: Scalars['Boolean']
+    canSoftDeleteAllRecords: Scalars['Boolean']
+    canUpdateAllRecords: Scalars['Boolean']
     objectMetadataId: Scalars['UUID']
     objectUniversalIdentifier: Scalars['String']
-    __typename: 'ApplicationPendingObjectPermission'
+    __typename: 'ApplicationPendingObjectRecordsPermissions'
 }
 
 export interface ApplicationPendingPermissions {
     canAccessAllAgentChatChannels: Scalars['Boolean']
     canAccessAllTools: Scalars['Boolean']
-    canCreateAllObjectRecords: Scalars['Boolean']
-    canDestroyAllObjectRecords: Scalars['Boolean']
-    canReadAllObjectRecords: Scalars['Boolean']
-    canSoftDeleteAllObjectRecords: Scalars['Boolean']
-    canUpdateAllObjectRecords: Scalars['Boolean']
     canUpdateAllSettings: Scalars['Boolean']
-    objectPermissions: ApplicationPendingObjectPermission[]
     permissionFlagUniversalIdentifiers: Scalars['String'][]
+    recordsPermissions: ApplicationPendingRecordsPermissions
     __typename: 'ApplicationPendingPermissions'
+}
+
+export interface ApplicationPendingRecordsPermissions {
+    canCreateAllRecords: Scalars['Boolean']
+    canDestroyAllRecords: Scalars['Boolean']
+    canReadAllRecords: Scalars['Boolean']
+    canSoftDeleteAllRecords: Scalars['Boolean']
+    canUpdateAllRecords: Scalars['Boolean']
+    objects: ApplicationPendingObjectRecordsPermissions[]
+    __typename: 'ApplicationPendingRecordsPermissions'
 }
 
 export interface ApplicationPreferences {
@@ -5555,12 +5560,12 @@ export interface ApplicationMonitoringVersionGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface ApplicationPendingObjectPermissionGenqlSelection{
-    canCreateObjectRecords?: boolean | number
-    canDestroyObjectRecords?: boolean | number
-    canReadObjectRecords?: boolean | number
-    canSoftDeleteObjectRecords?: boolean | number
-    canUpdateObjectRecords?: boolean | number
+export interface ApplicationPendingObjectRecordsPermissionsGenqlSelection{
+    canCreateAllRecords?: boolean | number
+    canDestroyAllRecords?: boolean | number
+    canReadAllRecords?: boolean | number
+    canSoftDeleteAllRecords?: boolean | number
+    canUpdateAllRecords?: boolean | number
     objectMetadataId?: boolean | number
     objectUniversalIdentifier?: boolean | number
     __typename?: boolean | number
@@ -5570,14 +5575,20 @@ export interface ApplicationPendingObjectPermissionGenqlSelection{
 export interface ApplicationPendingPermissionsGenqlSelection{
     canAccessAllAgentChatChannels?: boolean | number
     canAccessAllTools?: boolean | number
-    canCreateAllObjectRecords?: boolean | number
-    canDestroyAllObjectRecords?: boolean | number
-    canReadAllObjectRecords?: boolean | number
-    canSoftDeleteAllObjectRecords?: boolean | number
-    canUpdateAllObjectRecords?: boolean | number
     canUpdateAllSettings?: boolean | number
-    objectPermissions?: ApplicationPendingObjectPermissionGenqlSelection
     permissionFlagUniversalIdentifiers?: boolean | number
+    recordsPermissions?: ApplicationPendingRecordsPermissionsGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationPendingRecordsPermissionsGenqlSelection{
+    canCreateAllRecords?: boolean | number
+    canDestroyAllRecords?: boolean | number
+    canReadAllRecords?: boolean | number
+    canSoftDeleteAllRecords?: boolean | number
+    canUpdateAllRecords?: boolean | number
+    objects?: ApplicationPendingObjectRecordsPermissionsGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -10809,10 +10820,10 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
-    const ApplicationPendingObjectPermission_possibleTypes: string[] = ['ApplicationPendingObjectPermission']
-    export const isApplicationPendingObjectPermission = (obj?: { __typename?: any } | null): obj is ApplicationPendingObjectPermission => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingObjectPermission"')
-      return ApplicationPendingObjectPermission_possibleTypes.includes(obj.__typename)
+    const ApplicationPendingObjectRecordsPermissions_possibleTypes: string[] = ['ApplicationPendingObjectRecordsPermissions']
+    export const isApplicationPendingObjectRecordsPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingObjectRecordsPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingObjectRecordsPermissions"')
+      return ApplicationPendingObjectRecordsPermissions_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -10821,6 +10832,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationPendingPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingPermissions => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingPermissions"')
       return ApplicationPendingPermissions_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationPendingRecordsPermissions_possibleTypes: string[] = ['ApplicationPendingRecordsPermissions']
+    export const isApplicationPendingRecordsPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingRecordsPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingRecordsPermissions"')
+      return ApplicationPendingRecordsPermissions_possibleTypes.includes(obj.__typename)
     }
     
 

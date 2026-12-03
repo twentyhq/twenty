@@ -866,12 +866,12 @@ type ApplicationMonitoringVersion {
   version: String!
 }
 
-type ApplicationPendingObjectPermission {
-  canCreateObjectRecords: Boolean!
-  canDestroyObjectRecords: Boolean!
-  canReadObjectRecords: Boolean!
-  canSoftDeleteObjectRecords: Boolean!
-  canUpdateObjectRecords: Boolean!
+type ApplicationPendingObjectRecordsPermissions {
+  canCreateAllRecords: Boolean!
+  canDestroyAllRecords: Boolean!
+  canReadAllRecords: Boolean!
+  canSoftDeleteAllRecords: Boolean!
+  canUpdateAllRecords: Boolean!
   objectMetadataId: UUID!
   objectUniversalIdentifier: String!
 }
@@ -879,14 +879,18 @@ type ApplicationPendingObjectPermission {
 type ApplicationPendingPermissions {
   canAccessAllAgentChatChannels: Boolean!
   canAccessAllTools: Boolean!
-  canCreateAllObjectRecords: Boolean!
-  canDestroyAllObjectRecords: Boolean!
-  canReadAllObjectRecords: Boolean!
-  canSoftDeleteAllObjectRecords: Boolean!
-  canUpdateAllObjectRecords: Boolean!
   canUpdateAllSettings: Boolean!
-  objectPermissions: [ApplicationPendingObjectPermission!]!
   permissionFlagUniversalIdentifiers: [String!]!
+  recordsPermissions: ApplicationPendingRecordsPermissions!
+}
+
+type ApplicationPendingRecordsPermissions {
+  canCreateAllRecords: Boolean!
+  canDestroyAllRecords: Boolean!
+  canReadAllRecords: Boolean!
+  canSoftDeleteAllRecords: Boolean!
+  canUpdateAllRecords: Boolean!
+  objects: [ApplicationPendingObjectRecordsPermissions!]!
 }
 
 type ApplicationPreferences {

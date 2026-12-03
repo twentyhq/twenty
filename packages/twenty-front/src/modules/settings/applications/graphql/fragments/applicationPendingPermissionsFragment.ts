@@ -2,23 +2,25 @@ import { gql } from '@apollo/client';
 
 export const APPLICATION_PENDING_PERMISSIONS_FRAGMENT = gql`
   fragment ApplicationPendingPermissionsFields on ApplicationPendingPermissions {
-    canReadAllObjectRecords
-    canCreateAllObjectRecords
-    canUpdateAllObjectRecords
-    canSoftDeleteAllObjectRecords
-    canDestroyAllObjectRecords
+    recordsPermissions {
+      canReadAllRecords
+      canCreateAllRecords
+      canUpdateAllRecords
+      canSoftDeleteAllRecords
+      canDestroyAllRecords
+      objects {
+        objectMetadataId
+        objectUniversalIdentifier
+        canReadAllRecords
+        canCreateAllRecords
+        canUpdateAllRecords
+        canSoftDeleteAllRecords
+        canDestroyAllRecords
+      }
+    }
     canUpdateAllSettings
     canAccessAllTools
     canAccessAllAgentChatChannels
-    objectPermissions {
-      objectMetadataId
-      objectUniversalIdentifier
-      canReadObjectRecords
-      canCreateObjectRecords
-      canUpdateObjectRecords
-      canSoftDeleteObjectRecords
-      canDestroyObjectRecords
-    }
     permissionFlagUniversalIdentifiers
   }
 `;

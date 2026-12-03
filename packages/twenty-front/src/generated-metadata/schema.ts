@@ -931,13 +931,13 @@ export type ApplicationMonitoringVersion = {
   version: Scalars['String']['output'];
 };
 
-export type ApplicationPendingObjectPermission = {
-  __typename?: 'ApplicationPendingObjectPermission';
-  canCreateObjectRecords: Scalars['Boolean']['output'];
-  canDestroyObjectRecords: Scalars['Boolean']['output'];
-  canReadObjectRecords: Scalars['Boolean']['output'];
-  canSoftDeleteObjectRecords: Scalars['Boolean']['output'];
-  canUpdateObjectRecords: Scalars['Boolean']['output'];
+export type ApplicationPendingObjectRecordsPermissions = {
+  __typename?: 'ApplicationPendingObjectRecordsPermissions';
+  canCreateAllRecords: Scalars['Boolean']['output'];
+  canDestroyAllRecords: Scalars['Boolean']['output'];
+  canReadAllRecords: Scalars['Boolean']['output'];
+  canSoftDeleteAllRecords: Scalars['Boolean']['output'];
+  canUpdateAllRecords: Scalars['Boolean']['output'];
   objectMetadataId: Scalars['UUID']['output'];
   objectUniversalIdentifier: Scalars['String']['output'];
 };
@@ -946,14 +946,19 @@ export type ApplicationPendingPermissions = {
   __typename?: 'ApplicationPendingPermissions';
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
   canAccessAllTools: Scalars['Boolean']['output'];
-  canCreateAllObjectRecords: Scalars['Boolean']['output'];
-  canDestroyAllObjectRecords: Scalars['Boolean']['output'];
-  canReadAllObjectRecords: Scalars['Boolean']['output'];
-  canSoftDeleteAllObjectRecords: Scalars['Boolean']['output'];
-  canUpdateAllObjectRecords: Scalars['Boolean']['output'];
   canUpdateAllSettings: Scalars['Boolean']['output'];
-  objectPermissions: Array<ApplicationPendingObjectPermission>;
   permissionFlagUniversalIdentifiers: Array<Scalars['String']['output']>;
+  recordsPermissions: ApplicationPendingRecordsPermissions;
+};
+
+export type ApplicationPendingRecordsPermissions = {
+  __typename?: 'ApplicationPendingRecordsPermissions';
+  canCreateAllRecords: Scalars['Boolean']['output'];
+  canDestroyAllRecords: Scalars['Boolean']['output'];
+  canReadAllRecords: Scalars['Boolean']['output'];
+  canSoftDeleteAllRecords: Scalars['Boolean']['output'];
+  canUpdateAllRecords: Scalars['Boolean']['output'];
+  objects: Array<ApplicationPendingObjectRecordsPermissions>;
 };
 
 export type ApplicationPreferences = {

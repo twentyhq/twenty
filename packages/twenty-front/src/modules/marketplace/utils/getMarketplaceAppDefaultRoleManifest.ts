@@ -1,20 +1,29 @@
 import { buildRoleManifestFromMarketplaceAppRole } from '@/marketplace/utils/buildRoleManifestFromMarketplaceAppRole';
-import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
+import {
+  normalizeLegacyCompliantRoleManifest,
+  type RoleManifest,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { type MarketplaceAppDetail } from '~/generated-metadata/graphql';
 
 export const getMarketplaceAppDefaultRoleManifest = (
   detail:
-    | Pick<MarketplaceAppDetail, 'roles' | 'defaultRoleUniversalIdentifier'>
+    | Pick<
+        MarketplaceAppDetail,
+        'roles' | 'defaultRoleUniversalIdentifier' | 'universalIdentifier'
+      >
     | null
     | undefined,
-): LegacyCompliantRoleManifest | undefined => {
+): RoleManifest | undefined => {
   const defaultRole = detail?.roles?.find(
     (role) =>
       role.universalIdentifier === detail?.defaultRoleUniversalIdentifier,
   );
 
-  return isDefined(defaultRole)
-    ? buildRoleManifestFromMarketplaceAppRole(defaultRole)
+  return isDefined(detail) && isDefined(defaultRole)
+    ? normalizeLegacyCompliantRoleManifest({
+        role: buildRoleManifestFromMarketplaceAppRole(defaultRole),
+        applicationUniversalIdentifier: detail.universalIdentifier,
+      })
     : undefined;
 };
