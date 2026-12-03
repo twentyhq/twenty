@@ -12,30 +12,41 @@ const StyledPresence = styled.span`
   position: relative;
 `;
 
-const StyledDot = styled.span<{ isOnline: boolean }>`
+const StyledDot = styled.span<{ isOnline: boolean; size: 'sm' | 'lg' }>`
   background: ${({ isOnline }) =>
     isOnline
       ? themeCssVariables.color.green
       : themeCssVariables.grayScale.gray9};
   border-radius: ${themeCssVariables.border.radius.rounded};
-  bottom: calc(-0.5 * ${themeCssVariables.spacing['0.5']});
+  bottom: ${({ size }) =>
+    size === 'lg' ? '0' : `calc(-0.5 * ${themeCssVariables.spacing['0.5']})`};
   box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
     ${themeCssVariables.background.primary};
   corner-shape: round;
-  height: ${themeCssVariables.spacing['1.5']};
+  height: ${({ size }) =>
+    size === 'lg'
+      ? `calc(${themeCssVariables.spacing[5]} / 2)`
+      : themeCssVariables.spacing['1.5']};
   position: absolute;
-  right: calc(-0.5 * ${themeCssVariables.spacing['0.5']});
-  width: ${themeCssVariables.spacing['1.5']};
+  right: ${({ size }) =>
+    size === 'lg' ? '0' : `calc(-0.5 * ${themeCssVariables.spacing['0.5']})`};
+  width: ${({ size }) =>
+    size === 'lg'
+      ? `calc(${themeCssVariables.spacing[5]} / 2)`
+      : themeCssVariables.spacing['1.5']};
+  z-index: ${({ size }) => (size === 'lg' ? '1' : 'auto')};
 `;
 
 type AiChatMemberPresenceProps = {
   workspaceMemberId: string | undefined;
   children: ReactNode;
+  size?: 'sm' | 'lg';
 };
 
 export const AiChatMemberPresence = ({
   workspaceMemberId,
   children,
+  size = 'sm',
 }: AiChatMemberPresenceProps) => {
   const { t } = useLingui();
   const onlineWorkspaceMemberIds = useAtomStateValue(
@@ -55,6 +66,7 @@ export const AiChatMemberPresence = ({
         role="img"
         aria-label={isOnline ? t`Online` : t`Offline`}
         isOnline={isOnline}
+        size={size}
       />
     </StyledPresence>
   );

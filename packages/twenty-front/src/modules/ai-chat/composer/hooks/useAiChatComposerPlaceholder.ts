@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { useAiChatDraftParticipants } from '@/ai-chat/composer/hooks/useAiChatDraftParticipants';
-import { useFormatAiChatParticipantNames } from '@/ai-chat/composer/hooks/useFormatAiChatParticipantNames';
+import { formatAiChatParticipantNames } from '@/ai-chat/composer/utils/formatAiChatParticipantNames';
 import { getAiChatParticipantFirstName } from '@/ai-chat/composer/utils/getAiChatParticipantFirstName';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
@@ -19,7 +19,6 @@ export const useAiChatComposerPlaceholder = () => {
   const { displayName: assistantDisplayName } = useAiChatAssistantProfile();
   const { isAssistantParticipant, workspaceMembers } =
     useAiChatDraftParticipants();
-  const formatAiChatParticipantNames = useFormatAiChatParticipantNames();
 
   if (isDirectMessage) {
     return t`Write a message...`;

@@ -148,7 +148,7 @@ describe('AiChatEmptyState', () => {
     });
 
     expect(
-      screen.getByRole('heading', { name: 'Jane, Jony and Phil' }),
+      screen.getByRole('heading', { name: 'Jane, Jony, and Phil' }),
     ).toBeInTheDocument();
     expect(screen.getByText('3 people · 2 online')).toBeInTheDocument();
   });
@@ -162,7 +162,7 @@ describe('AiChatEmptyState', () => {
     });
 
     expect(
-      screen.getByRole('heading', { name: 'Aaron, Adam, Jane and 4 others' }),
+      screen.getByRole('heading', { name: 'Aaron, Adam, Jane, and 4 others' }),
     ).toBeInTheDocument();
     expect(screen.getByText('7 people · 3 online')).toBeInTheDocument();
     expect(screen.getByText('+4')).toBeInTheDocument();
