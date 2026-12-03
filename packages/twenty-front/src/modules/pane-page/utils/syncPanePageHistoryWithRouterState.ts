@@ -53,7 +53,7 @@ export const syncPanePageHistoryWithRouterState = ({
   const nextPanePageHistoryEntry =
     getCurrentPanePageHistoryEntry(nextPanePageHistory);
 
-  // TODO: fill the second pane page's store too once split view is mounted
+  // TODO(bosiraphael): fill the second pane page's store too once split view is mounted
   if (isDefined(nextPanePageHistoryEntry)) {
     setRouteContextStoreValues({
       store,

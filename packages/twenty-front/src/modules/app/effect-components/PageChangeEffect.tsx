@@ -53,7 +53,7 @@ export const PageChangeEffect = () => {
   );
 
   const [previousLocation, setPreviousLocation] = useState('');
-  // TODO: run the leave cleanup of each pane's page once split view is mounted
+  // TODO(bosiraphael): run the leave cleanup of each pane's page once split view is mounted
   const [previousMainPanePageInstanceId, setPreviousMainPanePageInstanceId] =
     useState(mainPanePageInstanceId);
 

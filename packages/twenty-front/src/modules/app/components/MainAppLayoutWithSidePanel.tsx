@@ -64,7 +64,7 @@ export const MainAppLayoutWithSidePanel = () => {
   return (
     <StyledRow>
       <SidePanelPathUrlSyncEffect />
-      {/* TODO: mount the second pane in its own PanePageProvider once split view ships */}
+      {/* TODO(bosiraphael): mount the second pane in its own PanePageProvider once split view ships */}
       <PanePageProvider panePosition="first">
         <RouteContextStoreEffects />
         <StyledMainColumn>

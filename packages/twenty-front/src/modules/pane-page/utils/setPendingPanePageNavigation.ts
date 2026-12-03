@@ -34,6 +34,6 @@ export const setPendingPanePageNavigation = ({
     destinationPanePageInstanceIds,
   });
 
-  // TODO: return the page of the navigated pane once split view navigation rules exist
+  // TODO(bosiraphael): return the page of the navigated pane once split view navigation rules exist
   return destinationPanePageInstanceIds.first;
 };

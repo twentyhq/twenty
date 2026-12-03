@@ -15,7 +15,7 @@ export const getDestinationPanePageInstanceIds = ({
   destinationPathname: string | undefined;
   newPanePageInstanceId: string;
 }): PanePageInstanceIds => {
-  // TODO: decide each pane's page on its own once split view navigation rules exist
+  // TODO(bosiraphael): decide each pane's page on its own once split view navigation rules exist
   if (!isDefined(currentPanePageHistoryEntry)) {
     return INITIAL_PANE_PAGE_INSTANCE_IDS;
   }
