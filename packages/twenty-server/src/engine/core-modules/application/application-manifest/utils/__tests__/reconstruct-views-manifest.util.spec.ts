@@ -446,6 +446,7 @@ const DETAILS_FIELD_GROUP_MANIFEST: ViewFieldGroupManifest = {
   name: 'Details',
   position: 0,
   isVisible: true,
+  isCollapsedByDefault: false,
 };
 
 const NAME_SORT_MANIFEST: ViewSortManifest = {

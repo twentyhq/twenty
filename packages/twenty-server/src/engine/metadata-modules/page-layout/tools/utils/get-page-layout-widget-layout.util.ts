@@ -1,6 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { ViewType } from 'twenty-shared/types';
-import { getViewLayoutFromViewType, isDefined } from 'twenty-shared/utils';
+import { getRecordTableWidgetLayout, isDefined } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -11,13 +11,6 @@ import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/override
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
-
-const RECORD_TABLE_WIDGET_LAYOUTS = [
-  ViewType.TABLE,
-  ViewType.KANBAN,
-  ViewType.LIST,
-  ViewType.CALENDAR,
-] as const;
 
 const getViewLayout = ({
   viewId,
@@ -47,12 +40,7 @@ const getViewLayout = ({
     return ViewType.TABLE;
   }
 
-  const viewLayout = getViewLayoutFromViewType(flatView.type);
-
-  return (
-    RECORD_TABLE_WIDGET_LAYOUTS.find((layout) => layout === viewLayout) ??
-    ViewType.TABLE
-  );
+  return getRecordTableWidgetLayout(flatView.type);
 };
 
 export const getPageLayoutWidgetLayout = ({
