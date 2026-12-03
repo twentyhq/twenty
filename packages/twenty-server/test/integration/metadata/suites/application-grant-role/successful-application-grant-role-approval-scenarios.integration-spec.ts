@@ -10,10 +10,8 @@ import {
   findRolePermissionSnapshot,
 } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
 import { findApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-pending-permissions.util';
-import {
-  type GrantApprovalRoleRequest,
-  installGrantApprovalApplicationVersion,
-} from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
+import { type GrantApprovalRoleRequest } from 'test/integration/metadata/suites/application-grant-role/utils/grant-approval-role-request.type';
+import { installGrantApprovalApplicationVersion } from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
 import { buildDefaultObjectManifest } from 'test/integration/metadata/suites/application/utils/build-default-object-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';

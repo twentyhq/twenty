@@ -11,11 +11,9 @@ import {
   findRolePermissionSnapshot,
 } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
 import { findApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-pending-permissions.util';
-import {
-  buildGrantApprovalManifest,
-  type GrantApprovalRoleRequest,
-  installGrantApprovalApplicationVersion,
-} from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
+import { buildGrantApprovalManifest } from 'test/integration/metadata/suites/application-grant-role/utils/build-grant-approval-manifest.util';
+import { type GrantApprovalRoleRequest } from 'test/integration/metadata/suites/application-grant-role/utils/grant-approval-role-request.type';
+import { installGrantApprovalApplicationVersion } from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-application-registration-by-universal-identifier.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
