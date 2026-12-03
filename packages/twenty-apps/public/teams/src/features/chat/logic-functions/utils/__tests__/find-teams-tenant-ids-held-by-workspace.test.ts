@@ -15,7 +15,10 @@ vi.mock(
 );
 
 vi.mock('twenty-sdk/logic-function', () => ({
-  kv: { get: async (key: string) => kvStore.get(key) ?? null },
+  kv: {
+    get: async (key: string, options?: { scope: string }) =>
+      kvStore.get(`${options?.scope ?? 'WORKSPACE'}:${key}`) ?? null,
+  },
 }));
 
 const WORKSPACE_ID = 'workspace-1';
@@ -29,6 +32,15 @@ const buildConnection = ({
   scope?: string;
   authFailedAt?: string | null;
 }) => ({ id, scope, authFailedAt });
+
+const recordConnectionTenant = (connectionId: string, tenantId: string) =>
+  kvStore.set(
+    `WORKSPACE:${buildTeamsConnectedAccountTenantKvKey(connectionId)}`,
+    tenantId,
+  );
+
+const recordTenantClaim = (tenantId: string, workspaceId: string) =>
+  kvStore.set(`SERVER:${buildTeamsTenantKvKey(tenantId)}`, workspaceId);
 
 describe('findTeamsTenantIdsHeldByWorkspace', () => {
   beforeEach(() => {
@@ -45,24 +57,15 @@ describe('findTeamsTenantIdsHeldByWorkspace', () => {
       buildConnection({ id: 'failed', authFailedAt: '2026-11-01' }),
       buildConnection({ id: 'unclaimed' }),
     ]);
-    kvStore.set(buildTeamsConnectedAccountTenantKvKey('held'), 'tenant-held');
-    kvStore.set(
-      buildTeamsConnectedAccountTenantKvKey('held-again'),
-      'tenant-held',
-    );
-    kvStore.set(buildTeamsConnectedAccountTenantKvKey('lost'), 'tenant-lost');
-    kvStore.set(
-      buildTeamsConnectedAccountTenantKvKey('personal'),
-      'tenant-personal',
-    );
-    kvStore.set(
-      buildTeamsConnectedAccountTenantKvKey('failed'),
-      'tenant-failed',
-    );
-    kvStore.set(buildTeamsTenantKvKey('tenant-held'), WORKSPACE_ID);
-    kvStore.set(buildTeamsTenantKvKey('tenant-lost'), 'workspace-2');
-    kvStore.set(buildTeamsTenantKvKey('tenant-personal'), WORKSPACE_ID);
-    kvStore.set(buildTeamsTenantKvKey('tenant-failed'), WORKSPACE_ID);
+    recordConnectionTenant('held', 'tenant-held');
+    recordConnectionTenant('held-again', 'tenant-held');
+    recordConnectionTenant('lost', 'tenant-lost');
+    recordConnectionTenant('personal', 'tenant-personal');
+    recordConnectionTenant('failed', 'tenant-failed');
+    recordTenantClaim('tenant-held', WORKSPACE_ID);
+    recordTenantClaim('tenant-lost', 'workspace-2');
+    recordTenantClaim('tenant-personal', WORKSPACE_ID);
+    recordTenantClaim('tenant-failed', WORKSPACE_ID);
 
     await expect(
       findTeamsTenantIdsHeldByWorkspace({ workspaceId: WORKSPACE_ID }),

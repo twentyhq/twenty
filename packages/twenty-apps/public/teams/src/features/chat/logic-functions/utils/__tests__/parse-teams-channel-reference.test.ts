@@ -22,6 +22,7 @@ describe('parseTeamsChannelReference', () => {
 
   it.each([
     ['plain text', 'sales channel'],
+    ['a group chat ID', '19:abc@thread.v2'],
     [
       'a link to a chat',
       'https://teams.microsoft.com/l/chat/19:abc@thread.v2/0',
