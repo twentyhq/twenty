@@ -2,8 +2,8 @@ import { Field, ObjectType } from '@nestjs/graphql';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 
-@ObjectType('ApplicationPendingObjectPermission')
-export class ApplicationPendingObjectPermissionDTO {
+@ObjectType('ApplicationPendingObjectRecordsPermissions')
+export class ApplicationPendingObjectRecordsPermissionsDTO {
   @Field(() => UUIDScalarType)
   objectMetadataId: string;
 
@@ -11,17 +11,17 @@ export class ApplicationPendingObjectPermissionDTO {
   objectUniversalIdentifier: string;
 
   @Field()
-  canReadObjectRecords: boolean;
+  canReadAllRecords: boolean;
 
   @Field()
-  canCreateObjectRecords: boolean;
+  canCreateAllRecords: boolean;
 
   @Field()
-  canUpdateObjectRecords: boolean;
+  canUpdateAllRecords: boolean;
 
   @Field()
-  canSoftDeleteObjectRecords: boolean;
+  canSoftDeleteAllRecords: boolean;
 
   @Field()
-  canDestroyObjectRecords: boolean;
+  canDestroyAllRecords: boolean;
 }

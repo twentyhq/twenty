@@ -1,11 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { APPLICATION_GRANT_ROLE_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-switches.constant';
-import {
-  type ApplicationGrantRoleObjectPermission,
-  type ApplicationGrantRolePermissions,
-} from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions.type';
-import { OBJECT_PERMISSION_ACTIONS } from 'src/engine/core-modules/application/application-grant-role/constants/object-permission-actions.constant';
+import { type ApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions.type';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -16,38 +11,40 @@ export const fromFlatRoleToApplicationGrantRolePermissions = ({
   flatObjectPermissionMaps,
   flatRolePermissionFlagMaps,
 }: {
-  flatRole: Pick<
-    FlatRole,
-    | (typeof APPLICATION_GRANT_ROLE_SWITCHES)[number]
-    | 'objectPermissionUniversalIdentifiers'
-    | 'rolePermissionFlagUniversalIdentifiers'
-  >;
+  flatRole: FlatRole;
   flatObjectPermissionMaps: UniversalFlatEntityMaps<FlatObjectPermission>;
   flatRolePermissionFlagMaps: UniversalFlatEntityMaps<FlatRolePermissionFlag>;
 }): ApplicationGrantRolePermissions => ({
-  switches: Object.fromEntries(
-    APPLICATION_GRANT_ROLE_SWITCHES.map((roleSwitch) => [
-      roleSwitch,
-      flatRole[roleSwitch],
-    ]),
-  ) as ApplicationGrantRolePermissions['switches'],
-  objectPermissionByObjectUniversalIdentifier: Object.fromEntries(
-    flatRole.objectPermissionUniversalIdentifiers
+  canUpdateAllSettings: flatRole.canUpdateAllSettings,
+  canAccessAllTools: flatRole.canAccessAllTools,
+  canAccessAllAgentChatChannels: flatRole.canAccessAllAgentChatChannels,
+  recordsPermissions: {
+    canReadAllRecords: flatRole.canReadAllObjectRecords,
+    canCreateAllRecords: flatRole.canCreateAllObjectRecords,
+    canUpdateAllRecords: flatRole.canUpdateAllObjectRecords,
+    canSoftDeleteAllRecords: flatRole.canSoftDeleteAllObjectRecords,
+    canDestroyAllRecords: flatRole.canDestroyAllObjectRecords,
+    objects: flatRole.objectPermissionUniversalIdentifiers
       .map(
         (universalIdentifier) =>
           flatObjectPermissionMaps.byUniversalIdentifier[universalIdentifier],
       )
       .filter(isDefined)
-      .map((flatObjectPermission) => [
-        flatObjectPermission.objectMetadataUniversalIdentifier,
-        Object.fromEntries(
-          OBJECT_PERMISSION_ACTIONS.map((action) => [
-            action,
-            flatObjectPermission[action] ?? null,
-          ]),
-        ) as ApplicationGrantRoleObjectPermission,
-      ]),
-  ),
+      .map((flatObjectPermission) => ({
+        objectUniversalIdentifier:
+          flatObjectPermission.objectMetadataUniversalIdentifier,
+        canReadAllRecords:
+          flatObjectPermission.canReadObjectRecords ?? undefined,
+        canCreateAllRecords:
+          flatObjectPermission.canCreateObjectRecords ?? undefined,
+        canUpdateAllRecords:
+          flatObjectPermission.canUpdateObjectRecords ?? undefined,
+        canSoftDeleteAllRecords:
+          flatObjectPermission.canSoftDeleteObjectRecords ?? undefined,
+        canDestroyAllRecords:
+          flatObjectPermission.canDestroyObjectRecords ?? undefined,
+      })),
+  },
   permissionFlagUniversalIdentifiers:
     flatRole.rolePermissionFlagUniversalIdentifiers
       .map(

@@ -246,7 +246,7 @@ describe('Application grant approval by source', () => {
 
       expect(
         await findApplicationPendingPermissions({ applicationId }),
-      ).toMatchObject({ canReadAllObjectRecords: true });
+      ).toMatchObject({ recordsPermissions: { canReadAllRecords: true } });
     });
 
     it('keeps a wide request pending after an upgrade that had no requested role', async () => {
@@ -289,7 +289,7 @@ describe('Application grant approval by source', () => {
       expect(
         await findApplicationPendingPermissions({ applicationId }),
       ).toMatchObject({
-        canReadAllObjectRecords: true,
+        recordsPermissions: { canReadAllRecords: true },
         permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
       });
 
@@ -359,14 +359,16 @@ describe('Application grant approval by source', () => {
         expect(
           await findApplicationPendingPermissions({ applicationId }),
         ).toMatchObject({
-          canReadAllObjectRecords: false,
-          objectPermissions: [
-            {
-              objectUniversalIdentifier:
-                STANDARD_OBJECTS.company.universalIdentifier,
-              canReadObjectRecords: true,
-            },
-          ],
+          recordsPermissions: {
+            canReadAllRecords: false,
+            objects: [
+              {
+                objectUniversalIdentifier:
+                  STANDARD_OBJECTS.company.universalIdentifier,
+                canReadAllRecords: true,
+              },
+            ],
+          },
         });
 
         const { errors: refusedErrors } = await readCompany(true);

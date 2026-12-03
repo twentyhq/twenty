@@ -285,22 +285,18 @@ const buildApprovedGrantRolePermissionUniversalFlatEntityMaps = ({
 
   return {
     flatObjectPermissionMaps: toUniversalFlatEntityMaps(
-      Object.entries(
-        approvedPermissions.objectPermissionByObjectUniversalIdentifier,
-      ).flatMap(([objectUniversalIdentifier, objectPermission]) =>
-        isDefined(objectPermission)
-          ? [
-              {
-                ...owner,
-                universalIdentifier: toObjectPermissionUniversalIdentifier(
-                  objectUniversalIdentifier,
-                ),
-                objectMetadataUniversalIdentifier: objectUniversalIdentifier,
-                ...objectPermission,
-              },
-            ]
-          : [],
-      ),
+      approvedPermissions.recordsPermissions.objects.map((object) => ({
+        ...owner,
+        universalIdentifier: toObjectPermissionUniversalIdentifier(
+          object.objectUniversalIdentifier,
+        ),
+        objectMetadataUniversalIdentifier: object.objectUniversalIdentifier,
+        canReadObjectRecords: object.canReadAllRecords ?? null,
+        canCreateObjectRecords: object.canCreateAllRecords ?? null,
+        canUpdateObjectRecords: object.canUpdateAllRecords ?? null,
+        canSoftDeleteObjectRecords: object.canSoftDeleteAllRecords ?? null,
+        canDestroyObjectRecords: object.canDestroyAllRecords ?? null,
+      })),
     ),
     flatRolePermissionFlagMaps: toUniversalFlatEntityMaps(
       Object.values(
@@ -437,7 +433,24 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
           requestedFlatRole.canSoftDeleteAllObjectRecords,
         canDestroyAllObjectRecords:
           requestedFlatRole.canDestroyAllObjectRecords,
-        ...approvedPermissions?.switches,
+        ...(isDefined(approvedPermissions)
+          ? {
+              canUpdateAllSettings: approvedPermissions.canUpdateAllSettings,
+              canAccessAllTools: approvedPermissions.canAccessAllTools,
+              canAccessAllAgentChatChannels:
+                approvedPermissions.canAccessAllAgentChatChannels,
+              canReadAllObjectRecords:
+                approvedPermissions.recordsPermissions.canReadAllRecords,
+              canCreateAllObjectRecords:
+                approvedPermissions.recordsPermissions.canCreateAllRecords,
+              canUpdateAllObjectRecords:
+                approvedPermissions.recordsPermissions.canUpdateAllRecords,
+              canSoftDeleteAllObjectRecords:
+                approvedPermissions.recordsPermissions.canSoftDeleteAllRecords,
+              canDestroyAllObjectRecords:
+                approvedPermissions.recordsPermissions.canDestroyAllRecords,
+            }
+          : {}),
         isEditable: false,
         isSystemSideEffect: false,
         canBeAssignedToUsers: false,
