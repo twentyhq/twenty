@@ -45,11 +45,16 @@ export const computeFieldMetadataOptionEnumChanges = ({
       action.metadataName === 'fieldMetadataOption' &&
       action.type === 'create'
     ) {
-      toOptionRowByUniversalIdentifier[action.flatEntity.universalIdentifier] =
-        action.flatEntity;
-      touchedFieldMetadataUniversalIdentifiers.add(
-        action.flatEntity.fieldMetadataUniversalIdentifier,
-      );
+      for (const createdOptionRow of [
+        action.flatEntity,
+        ...(action.additionalUniversalFlatEntities ?? []),
+      ]) {
+        toOptionRowByUniversalIdentifier[createdOptionRow.universalIdentifier] =
+          createdOptionRow;
+        touchedFieldMetadataUniversalIdentifiers.add(
+          createdOptionRow.fieldMetadataUniversalIdentifier,
+        );
+      }
     } else if (action.metadataName === 'fieldMetadataOption') {
       const optionRow =
         toOptionRowByUniversalIdentifier[action.universalIdentifier];

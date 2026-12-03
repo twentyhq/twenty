@@ -91,6 +91,24 @@ const buildFieldIdByUniversalIdentifierForFieldActions = ({
   return fieldIdByUniversalIdentifier;
 };
 
+const buildAdditionalIdByUniversalIdentifier = ({
+  additionalUniversalFlatEntities,
+  additionalIdByUniversalIdentifier,
+  providedIdByUniversalIdentifier,
+}: {
+  additionalUniversalFlatEntities: { universalIdentifier: string }[];
+  additionalIdByUniversalIdentifier?: Record<string, string>;
+  providedIdByUniversalIdentifier?: Record<string, string>;
+}): Record<string, string> =>
+  Object.fromEntries(
+    additionalUniversalFlatEntities.map(({ universalIdentifier }) => [
+      universalIdentifier,
+      providedIdByUniversalIdentifier?.[universalIdentifier] ??
+        additionalIdByUniversalIdentifier?.[universalIdentifier] ??
+        v4(),
+    ]),
+  );
+
 const getJunctionTargetFieldUniversalIdentifier = (
   universalSettings: UniversalCreateFieldAction['flatEntity']['universalSettings'],
 ): string | null | undefined => {
@@ -228,6 +246,17 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
         return {
           ...action,
           id: providedId ?? action.id ?? v4(),
+          ...(isDefined(action.additionalUniversalFlatEntities) && {
+            additionalIdByUniversalIdentifier:
+              buildAdditionalIdByUniversalIdentifier({
+                additionalUniversalFlatEntities:
+                  action.additionalUniversalFlatEntities,
+                additionalIdByUniversalIdentifier:
+                  action.additionalIdByUniversalIdentifier,
+                providedIdByUniversalIdentifier:
+                  idByUniversalIdentifierByMetadataName[action.metadataName],
+              }),
+          }),
         };
       }
     }

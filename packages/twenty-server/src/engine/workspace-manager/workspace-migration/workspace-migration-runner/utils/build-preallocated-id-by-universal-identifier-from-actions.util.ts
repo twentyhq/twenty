@@ -42,6 +42,17 @@ export const buildPreallocatedIdByUniversalIdentifierFromActions = (
       id: action.id,
     });
 
+    for (const additionalUniversalFlatEntity of action.additionalUniversalFlatEntities ??
+      []) {
+      registerId({
+        metadataName: action.metadataName,
+        universalIdentifier: additionalUniversalFlatEntity.universalIdentifier,
+        id: action.additionalIdByUniversalIdentifier?.[
+          additionalUniversalFlatEntity.universalIdentifier
+        ],
+      });
+    }
+
     if (action.metadataName === 'objectMetadata') {
       const fieldIdByUniversalIdentifier =
         action.fieldIdByUniversalIdentifier ?? {};

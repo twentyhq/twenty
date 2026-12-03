@@ -140,6 +140,16 @@ export class ConfigVariables {
   @IsOptional()
   WORKSPACE_SCHEMA_DDL_LOCKED = false;
 
+  // TODO(@charlesBochet): remove once insert batching is validated in production and always on
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.ADVANCED_SETTINGS,
+    description:
+      'Fold same-type metadata creates of a workspace migration into one action inserted with multi-row statements.',
+    type: ConfigVariableType.BOOLEAN,
+  })
+  @IsOptional()
+  IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED = false;
+
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.TOKENS_DURATION,
     description: 'Duration for which the email verification token is valid',

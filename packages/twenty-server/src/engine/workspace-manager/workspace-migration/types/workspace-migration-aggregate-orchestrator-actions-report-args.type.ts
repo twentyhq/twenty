@@ -5,4 +5,5 @@ export type AggregateOrchestratorActionsReportArgs = {
   orchestratorActionsReport: OrchestratorActionsReport;
   flatFieldMetadataMaps?: MetadataUniversalFlatEntityMaps<'fieldMetadata'>;
   searchVectorUniversalIdentifiersToRebuild?: Set<string>;
+  isInsertBatchingEnabled?: boolean;
 };

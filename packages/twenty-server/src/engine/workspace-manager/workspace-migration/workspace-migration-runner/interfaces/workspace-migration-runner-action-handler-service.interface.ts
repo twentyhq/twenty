@@ -1,7 +1,9 @@
+import { msg } from '@lingui/core/macro';
+import chunk from 'lodash.chunk';
 import { Inject, SetMetadata } from '@nestjs/common';
 
 import { AllMetadataName } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { QueryRunner } from 'typeorm';
 
 import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
@@ -17,6 +19,7 @@ import { MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-en
 import { WorkspaceMigrationActionType } from 'src/engine/metadata-modules/flat-entity/types/metadata-workspace-migration-action.type';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
+import { expandBatchedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-batched-create-actions.util';
 import { UniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-update.type';
 import { sanitizeUniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/sanitize-universal-flat-entity-update.util';
 import { BaseFlatDeleteWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/base-flat-delete-workspace-migration-action.type';
@@ -40,9 +43,13 @@ import { deriveMetadataEventsFromCreateAction } from 'src/engine/workspace-manag
 import { deriveMetadataEventsFromDeleteAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/derive-metadata-events-from-delete-action.util';
 import { deriveMetadataEventsFromUpdateAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/derive-metadata-events-from-update-action.util';
 import { flatEntityToScalarFlatEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/flat-entity-to-scalar-flat-entity.util';
+import { formatWorkspaceMigrationRunnerExecutionErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/format-workspace-migration-runner-execution-errors.util';
 import { optimisticallyApplyCreateActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-create-action-on-all-flat-entity-maps.util';
 import { optimisticallyApplyDeleteActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-delete-action-on-all-flat-entity-maps.util';
 import { optimisticallyApplyUpdateActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-update-action-on-all-flat-entity-maps.util';
+
+const MAX_FLAT_ENTITIES_PER_BATCHED_INSERT = 500;
+const MAX_UNIVERSAL_IDENTIFIERS_IN_BATCHED_INSERT_ERROR = 10;
 
 type FlatActionWithAllFlatEntityMapsArgs<
   TFlatAction extends AllFlatWorkspaceMigrationAction,
@@ -257,6 +264,13 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   async execute(
     context: WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
   ): Promise<ActionHandlerExecuteResult<TMetadataName>> {
+    if (
+      context.action.type === 'create' &&
+      isNonEmptyArray(context.action.additionalUniversalFlatEntities)
+    ) {
+      return this.executeBatchedCreate(context);
+    }
+
     const flatAction =
       await this.transpileUniversalActionToFlatActionOrThrow(context);
 
@@ -313,6 +327,93 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     return { partialOptimisticCache, metadataEvents, deferredOperations };
   }
 
+  private async executeBatchedCreate(
+    context: WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
+  ): Promise<ActionHandlerExecuteResult<TMetadataName>> {
+    const universalCreateActions = expandBatchedCreateActions([
+      context.action,
+    ]) as TUniversalAction[];
+
+    const flatEntities: MetadataFlatEntity<TMetadataName>[] = [];
+    const metadataEvents: MetadataEvent[] = [];
+    const deferredOperations: DeferredWorkspaceOperation[] = [];
+    let partialOptimisticCache =
+      {} as ActionHandlerExecuteResult<TMetadataName>['partialOptimisticCache'];
+
+    for (const universalCreateAction of universalCreateActions) {
+      const actionContext = { ...context, action: universalCreateAction };
+      const flatAction =
+        await this.transpileUniversalActionToFlatActionOrThrow(actionContext);
+
+      if (flatAction.type !== 'create') {
+        throw new WorkspaceMigrationRunnerException({
+          message: `Only create actions can be batched, got '${flatAction.type}' for '${this.metadataName}'`,
+          code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+        });
+      }
+
+      flatEntities.push(
+        flatAction.flatEntity as MetadataFlatEntity<TMetadataName>,
+      );
+
+      metadataEvents.push(
+        ...this.deriveMetadataEventsFromFlatAction({
+          flatAction,
+          allFlatEntityMaps: context.allFlatEntityMaps,
+        }),
+      );
+
+      const deferredOperation = this.getDeferredOperation({
+        ...actionContext,
+        flatAction,
+      });
+
+      if (isDefined(deferredOperation)) {
+        deferredOperations.push(deferredOperation);
+      }
+
+      partialOptimisticCache = {
+        ...partialOptimisticCache,
+        ...this.optimisticallyApplyActionOnAllFlatEntityMaps({
+          flatAction,
+          allFlatEntityMaps: context.allFlatEntityMaps,
+        }),
+      };
+    }
+
+    for (const flatEntitiesChunk of chunk(
+      flatEntities,
+      MAX_FLAT_ENTITIES_PER_BATCHED_INSERT,
+    )) {
+      try {
+        await this.asyncMethodPerformanceMetricWrapper({
+          label: 'executeForMetadata',
+          method: () =>
+            this.insertFlatEntitiesInRepository({
+              queryRunner: context.queryRunner,
+              flatEntities: flatEntitiesChunk,
+            }),
+        });
+      } catch (error) {
+        const universalIdentifiers = flatEntitiesChunk
+          .slice(0, MAX_UNIVERSAL_IDENTIFIERS_IN_BATCHED_INSERT_ERROR)
+          .map((flatEntity) => flatEntity.universalIdentifier);
+        const omittedCount =
+          flatEntitiesChunk.length - universalIdentifiers.length;
+
+        throw new WorkspaceMigrationRunnerException({
+          message: `Batched create of ${flatEntitiesChunk.length} '${this.metadataName}' (universalIdentifiers: ${universalIdentifiers.join(', ')}${omittedCount > 0 ? ` and ${omittedCount} more` : ''}) failed: ${formatWorkspaceMigrationRunnerExecutionErrors(
+            { metadata: error },
+          )}`,
+          code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+          userFriendlyMessage: msg`Migration execution failed.`,
+        });
+      }
+    }
+
+    return { partialOptimisticCache, metadataEvents, deferredOperations };
+  }
+
   async rollback(
     context: Omit<
       WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
@@ -320,7 +421,11 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     >,
   ): Promise<void> {
     try {
-      await this.rollbackForMetadata(context);
+      for (const universalAction of expandBatchedCreateActions([
+        context.action,
+      ]) as TUniversalAction[]) {
+        await this.rollbackForMetadata({ ...context, action: universalAction });
+      }
     } catch (error) {
       this.logger.error(
         `Failed to rollback ${context.action.type} action for ${context.action.metadataName}: ${error instanceof Error ? error.message : String(error)}`,
