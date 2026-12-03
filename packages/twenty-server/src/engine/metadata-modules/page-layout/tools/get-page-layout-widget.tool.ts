@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
-import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
@@ -45,7 +44,7 @@ export class GetPageLayoutWidgetTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<typeof getPageLayoutWidgetSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof getPageLayoutWidgetSchema>) {
     const widget = await this.widgetService.findByIdOrThrow({
       id: input.widgetId,
       workspaceId,

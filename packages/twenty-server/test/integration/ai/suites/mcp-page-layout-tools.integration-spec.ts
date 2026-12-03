@@ -23,9 +23,14 @@ import { type DataSource } from 'typeorm';
 import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layout-tab/entities/page-layout-tab.entity';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { type GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const NAME_PREFIX = 'MCP page layout tools';
+
+type GetPageLayoutWidgetResult = NonNullable<
+  Awaited<ReturnType<GetPageLayoutWidgetTool['execute']>>['result']
+>;
 
 type ListedRecordPageLayout = {
   id: string;
@@ -221,13 +226,12 @@ describe('MCP page layout tools (integration)', () => {
     expect(listedWidgets?.map(({ id }) => id)).not.toContain(inactiveWidgetId);
   });
   it('reads the widget and returns a view ID the view tools can inspect', async () => {
-    const { widget, view } = await runPageLayoutTool<{
-      widget: { configuration: Record<string, unknown> };
-      view: { id: string };
-    }>({
-      toolName: 'get_page_layout_widget',
-      toolArguments: { widgetId: relatedRecordsWidgetId },
-    });
+    const { widget, view } = await runPageLayoutTool<GetPageLayoutWidgetResult>(
+      {
+        toolName: 'get_page_layout_widget',
+        toolArguments: { widgetId: relatedRecordsWidgetId },
+      },
+    );
 
     expect(widget).toMatchObject({
       id: relatedRecordsWidgetId,
@@ -237,11 +241,13 @@ describe('MCP page layout tools (integration)', () => {
       configuration: { fieldDisplayMode: FieldDisplayMode.TABLE },
     });
     expect(widget.configuration).not.toHaveProperty('viewId');
+    jestExpectToBeDefined(view);
     expect(view).toMatchObject({
       id: viewId,
       type: ViewType.KANBAN_WIDGET,
       mainGroupByFieldMetadataId: stageFieldMetadataId,
     });
+    expect(view).not.toHaveProperty('overrides');
 
     const fields = await runPageLayoutTool({
       toolName: 'get_view_fields',
