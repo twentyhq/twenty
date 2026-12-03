@@ -6,6 +6,6 @@ export const useGetNavigationMenuTabLabel = () => {
 
   return (
     tab: Pick<NavigationMenuItem, 'name'> &
-      Partial<Pick<NavigationMenuItem, 'icon' | 'universalIdentifier'>>,
+      Partial<Pick<NavigationMenuItem, 'icon' | 'id'>>,
   ) => getNavigationMenuTabDisplay({ icon: null, ...tab }).label;
 };

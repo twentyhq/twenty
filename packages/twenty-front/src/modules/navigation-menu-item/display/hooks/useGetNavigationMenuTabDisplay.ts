@@ -1,8 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { isDefined } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 import { getNavigationMenuTabDisplayKeys } from '@/navigation-menu-item/common/utils/getNavigationMenuTabDisplayKeys';
+import { useIsAiChatNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useIsAiChatNavigationMenuTab';
 import { getNavigationMenuTabLabel } from '@/navigation-menu-item/common/utils/getNavigationMenuTabLabel';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
@@ -16,13 +18,15 @@ export const useGetNavigationMenuTabDisplay = () => {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
+  const isAiChatNavigationMenuTab = useIsAiChatNavigationMenuTab();
 
   return (
     tab: Pick<NavigationMenuItem, 'name' | 'icon'> &
-      Partial<Pick<NavigationMenuItem, 'universalIdentifier'>>,
+      Partial<Pick<NavigationMenuItem, 'id'>>,
   ) => {
     const { name, iconKey } = getNavigationMenuTabDisplayKeys({
       tab,
+      isAiChatTab: isDefined(tab.id) && isAiChatNavigationMenuTab(tab.id),
       isAiChatInboxEnabled,
       aiTabLabel: t`AI`,
       chatsTabDefaultNames: [

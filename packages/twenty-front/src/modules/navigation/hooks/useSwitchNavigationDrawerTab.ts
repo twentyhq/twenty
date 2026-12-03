@@ -9,8 +9,7 @@ import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNew
 import { getExpandedAiChatReturnLocation } from '@/ai-chat/utils/getExpandedAiChatReturnLocation';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
-import { isChatsNavigationMenuTab } from '@/navigation-menu-item/common/utils/isChatsNavigationMenuTab';
-import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
+import { useIsAiChatNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useIsAiChatNavigationMenuTab';
 import { navigationMenuTabIdToOpenFirstItemState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToOpenFirstItemState';
 import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNavigationDrawerTab';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
@@ -67,7 +66,7 @@ export const useSwitchNavigationDrawerTab = () => {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
+  const isAiChatNavigationMenuTab = useIsAiChatNavigationMenuTab();
 
   const { defaultHomePagePath } = useDefaultHomePagePath();
   const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel({
@@ -130,9 +129,8 @@ export const useSwitchNavigationDrawerTab = () => {
     const shouldOpenAiChatPage =
       shouldOpenTabPage &&
       !isAiChatInboxEnabled &&
-      workspaceNavigationMenuItems.some(
-        (item) => item.id === tabId && isChatsNavigationMenuTab(item),
-      );
+      isDefined(tabId) &&
+      isAiChatNavigationMenuTab(tabId);
 
     setCurrentNavigationMenuTabId(tabId);
     store.set(navigationMenuTabIdToOpenFirstItemState.atom, null);
