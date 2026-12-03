@@ -1,5 +1,4 @@
 import { ToolCategory } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -21,10 +20,7 @@ const listInboxChannelsInputSchema = z.object({});
   name: 'list_inbox_channels',
   isReadOnly: true,
   category: ToolCategory.INBOX_CHANNEL,
-  accessPolicy: {
-    ...AGENT_CHAT_CHANNEL_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
-  },
+  accessPolicy: AGENT_CHAT_CHANNEL_ACCESS_POLICY,
   description: `List the inbox channels: shared spaces of the AI chat inbox that conversations are filed in. A channel is open to the roles in its roleIds and to roles that can access every channel.
 
 Callers who can manage channels (AI settings permission) see every channel, with isAccessible telling whether they can open it themselves, and the roles they can open a channel to under assignableRoles.`,
@@ -42,7 +38,7 @@ export class ListInboxChannelsTool extends BaseTool<
   }
 
   async execute({
-    context: { workspaceId, authContext },
+    context: { workspaceId, authContext, actorMetadata },
   }: ToolExecuteArgs<
     typeof listInboxChannelsInputSchema
   >): Promise<ToolOutput> {
@@ -65,6 +61,11 @@ export class ListInboxChannelsTool extends BaseTool<
           authContext,
           permissionFlag: PermissionFlagType.AI_SETTINGS,
         });
+      // Roles are settings data, which an application token acting for no member is refused
+      const canListAssignableRoles =
+        canManageChannels &&
+        (isUserAuthContext(authContext) ||
+          isDefined(actorMetadata?.workspaceMemberId));
       const channels = await this.channelService.findChannels({
         authContext,
         canManageChannels,
@@ -78,7 +79,7 @@ export class ListInboxChannelsTool extends BaseTool<
             ...toInboxChannelToolResult(channel),
             isAccessible: channel.isAccessible,
           })),
-          ...(canManageChannels
+          ...(canListAssignableRoles
             ? {
                 assignableRoles:
                   await this.channelService.findAssignableRoles(workspaceId),

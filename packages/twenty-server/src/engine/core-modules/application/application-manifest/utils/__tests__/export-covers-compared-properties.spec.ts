@@ -22,6 +22,7 @@ import {
   type WorkflowManifest,
   normalizeLegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -213,6 +214,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
   type: WidgetType.FIELDS,
   objectUniversalIdentifier: OBJECT_UID,
   conditionalDisplay: { device: 'DESKTOP' },
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
   position: { layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST, index: 0 },
   configuration: {
     configurationType: 'FIELDS',
@@ -224,6 +226,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
 const PAGE_LAYOUT_TAB_MANIFEST: NormalizedPageLayoutTabManifest = {
   universalIdentifier: PAGE_LAYOUT_TAB_UID,
   title: 'Overview',
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
   position: 0,
   icon: 'IconHome',
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
@@ -737,8 +740,6 @@ const EXPORTED_KINDS: ExportedKind[] = [
     knownGaps: {
       ...PAGE_LAYOUT_KIND_GAPS,
       conditionalAvailabilityExpression:
-        'no manifest slot; a widget carrying one is reported as unsupported',
-      conditionalAvailability:
         'no manifest slot; a widget carrying one is reported as unsupported',
     },
   },

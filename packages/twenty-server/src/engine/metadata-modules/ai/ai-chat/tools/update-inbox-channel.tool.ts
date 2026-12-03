@@ -1,5 +1,4 @@
 import { ToolCategory } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -35,10 +34,7 @@ const updateInboxChannelInputSchema = z.object({
 @DefineTool({
   name: 'update_inbox_channel',
   category: ToolCategory.INBOX_CHANNEL,
-  accessPolicy: {
-    ...AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
-  },
+  accessPolicy: AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
   description: `Rename, restyle, reorder an inbox channel or change the roles it is open to. Only the fields passed change. Requires the AI settings permission.`,
 })
 export class UpdateInboxChannelTool extends BaseTool<

@@ -132,6 +132,7 @@ export const SidePanelPageLayoutTabSettingsContent = ({
       <SingleWidgetTabSettingsContent
         pageLayoutId={pageLayoutId}
         singleWidget={activeWidgets.at(0)!}
+        tabConditionalAvailability={tab.conditionalAvailability}
         canSetAsPinned={canSetAsPinned}
         canUnpin={canUnpin}
         canMoveLeft={canMoveLeft}
@@ -150,6 +151,7 @@ export const SidePanelPageLayoutTabSettingsContent = ({
 
   return (
     <RegularTabSettingsContent
+      tabConditionalAvailability={tab.conditionalAvailability}
       canSetAsPinned={canSetAsPinned}
       canUnpin={canUnpin}
       canMoveLeft={canMoveLeft}

@@ -246,8 +246,8 @@ msgstr "Şifre güncellendi"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Önümüzdeki {remainingDays} {dayOrDays} içinde yeniden etkinleştirirseniz, bıraktığınız yerden tam olarak devam edersiniz; tüm kayıtlar, görünümler ve ayarlar bıraktığınız yerde duruyor olacak."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Önümüzdeki {remainingDays, plural, one {# gün} other {# gün}} içinde yeniden etkinleştirirseniz, bıraktığınız yerden tam olarak devam edersiniz; tüm kayıtlar, görünümler ve ayarlar bıraktığınız yerde duruyor olacak."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

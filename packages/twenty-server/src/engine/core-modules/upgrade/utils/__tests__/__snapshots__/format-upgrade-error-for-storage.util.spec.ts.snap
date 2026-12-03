@@ -55,6 +55,7 @@ Report: {
   "pageLayoutWidget": [],
   "pageLayoutTab": [],
   "pageLayoutFilter": [],
+  "pageLayoutFilterBinding": [],
   "commandMenuItem": [],
   "navigationMenuItem": [],
   "rolePermissionFlag": [],

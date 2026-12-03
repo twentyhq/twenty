@@ -1,6 +1,7 @@
 import { type AllMetadataName } from 'twenty-shared/metadata';
 
 import { type DeferredWorkspaceOperationExecutionArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-execution-args.type';
+import { type DeferredWorkspaceOperationOutcome } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-outcome.type';
 import {
   type DeferredWorkspaceOperationName,
   type DeferredWorkspaceOperationPayload,
@@ -14,5 +15,5 @@ export type DeferredWorkspaceOperationHandler<
     args: DeferredWorkspaceOperationExecutionArgs<
       DeferredWorkspaceOperationPayload<TName>
     >,
-  ): Promise<void>;
+  ): Promise<DeferredWorkspaceOperationOutcome>;
 };
