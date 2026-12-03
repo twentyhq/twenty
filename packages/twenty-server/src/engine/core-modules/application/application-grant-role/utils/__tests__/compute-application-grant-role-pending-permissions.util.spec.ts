@@ -1,10 +1,7 @@
-import {
-  type AllRecordsPermissionsManifest,
-  type ObjectRecordsPermissionsManifest,
-} from 'twenty-shared/application';
 import { type EachTestingContext } from 'twenty-shared/testing';
 
-import { type RolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/types/role-permissions-manifest.type';
+import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
+import { type ObjectPermissionAction } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-action.type';
 import { computeApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-pending-permissions.util';
 import { computeApprovedApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-approved-application-grant-role-permissions.util';
 
@@ -16,45 +13,66 @@ const AI_FLAG = 'ai-flag-universal-identifier';
 
 const OWN_OBJECTS = new Set([OWN_INVOICE]);
 
+type ObjectPermissionValues = Partial<
+  Record<ObjectPermissionAction, boolean | null>
+>;
+
+const objectPermission = (
+  objectMetadataUniversalIdentifier: string,
+  values: ObjectPermissionValues = {},
+): GrantRolePermissions['objectPermissions'][number] => ({
+  objectMetadataUniversalIdentifier,
+  canReadObjectRecords: null,
+  canCreateObjectRecords: null,
+  canUpdateObjectRecords: null,
+  canSoftDeleteObjectRecords: null,
+  canDestroyObjectRecords: null,
+  ...values,
+});
+
+const pendingObjectPermission = (
+  objectMetadataUniversalIdentifier: string,
+  actions: ObjectPermissionAction[],
+): GrantRolePermissions['objectPermissions'][number] => ({
+  objectMetadataUniversalIdentifier,
+  canReadObjectRecords: actions.includes('canReadObjectRecords'),
+  canCreateObjectRecords: actions.includes('canCreateObjectRecords'),
+  canUpdateObjectRecords: actions.includes('canUpdateObjectRecords'),
+  canSoftDeleteObjectRecords: actions.includes('canSoftDeleteObjectRecords'),
+  canDestroyObjectRecords: actions.includes('canDestroyObjectRecords'),
+});
+
 const buildPermissions = ({
-  recordsPermissions = {},
-  objects = [],
-  settings = {},
+  role = {},
+  objectPermissions = [],
   permissionFlagUniversalIdentifiers = [],
 }: {
-  recordsPermissions?: AllRecordsPermissionsManifest;
-  objects?: ObjectRecordsPermissionsManifest[];
-  settings?: Pick<
-    RolePermissionsManifest,
-    | 'canUpdateAllSettings'
-    | 'canAccessAllTools'
-    | 'canAccessAllAgentChatChannels'
-  >;
+  role?: Partial<GrantRolePermissions['role']>;
+  objectPermissions?: GrantRolePermissions['objectPermissions'];
   permissionFlagUniversalIdentifiers?: string[];
-}): RolePermissionsManifest => ({
-  canUpdateAllSettings: false,
-  canAccessAllTools: false,
-  canAccessAllAgentChatChannels: false,
-  ...settings,
-  recordsPermissions: {
-    canReadAllRecords: false,
-    canCreateAllRecords: false,
-    canUpdateAllRecords: false,
-    canSoftDeleteAllRecords: false,
-    canDestroyAllRecords: false,
-    ...recordsPermissions,
-    objects,
+}): GrantRolePermissions => ({
+  role: {
+    canReadAllObjectRecords: false,
+    canCreateAllObjectRecords: false,
+    canUpdateAllObjectRecords: false,
+    canSoftDeleteAllObjectRecords: false,
+    canDestroyAllObjectRecords: false,
+    canUpdateAllSettings: false,
+    canAccessAllTools: false,
+    canAccessAllAgentChatChannels: false,
+    ...role,
   },
+  objectPermissions,
   permissionFlagUniversalIdentifiers,
 });
 
 const NOTHING_PENDING = buildPermissions({});
 
 type GrantTestContext = {
-  requestedPermissions: RolePermissionsManifest;
-  grantPermissions: RolePermissionsManifest;
-  expectedPendingPermissions: RolePermissionsManifest;
-  expectedApprovedPermissions: RolePermissionsManifest;
+  requestedPermissions: GrantRolePermissions;
+  grantPermissions: GrantRolePermissions;
+  expectedPendingPermissions: GrantRolePermissions;
+  expectedApprovedPermissions: GrantRolePermissions;
 };
 
 const testCases: EachTestingContext<GrantTestContext>[] = [
@@ -62,42 +80,42 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
     title: 'the same request leaves nothing pending and keeps the grant',
     context: {
       requestedPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canUpdateAllRecords: true },
+        role: { canReadAllObjectRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canUpdateObjectRecords: true }),
         ],
         permissionFlagUniversalIdentifiers: [WORKFLOWS_FLAG],
       }),
       grantPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canUpdateAllRecords: true },
+        role: { canReadAllObjectRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canUpdateObjectRecords: true }),
         ],
         permissionFlagUniversalIdentifiers: [WORKFLOWS_FLAG],
       }),
       expectedPendingPermissions: NOTHING_PENDING,
       expectedApprovedPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canUpdateAllRecords: true },
+        role: { canReadAllObjectRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canUpdateObjectRecords: true }),
         ],
         permissionFlagUniversalIdentifiers: [WORKFLOWS_FLAG],
       }),
     },
   },
   {
-    title: 'turning on an "all records" switch is pending',
+    title: 'turning on an "all objects" switch is pending',
     context: {
       requestedPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
+        role: { canReadAllObjectRecords: true },
       }),
       grantPermissions: buildPermissions({}),
       expectedPendingPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
+        role: { canReadAllObjectRecords: true },
       }),
       expectedApprovedPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: OWN_INVOICE, canReadAllRecords: true },
+        objectPermissions: [
+          objectPermission(OWN_INVOICE, { canReadObjectRecords: true }),
         ],
       }),
     },
@@ -106,7 +124,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
     title: 'each settings switch turned on is pending',
     context: {
       requestedPermissions: buildPermissions({
-        settings: {
+        role: {
           canUpdateAllSettings: true,
           canAccessAllTools: true,
           canAccessAllAgentChatChannels: true,
@@ -114,7 +132,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       }),
       grantPermissions: buildPermissions({}),
       expectedPendingPermissions: buildPermissions({
-        settings: {
+        role: {
           canUpdateAllSettings: true,
           canAccessAllTools: true,
           canAccessAllAgentChatChannels: true,
@@ -128,36 +146,34 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       'each wider action on an object the application does not declare is pending',
     context: {
       requestedPermissions: buildPermissions({
-        objects: [
-          {
-            objectUniversalIdentifier: COMPANY,
-            canReadAllRecords: true,
-            canCreateAllRecords: true,
-            canUpdateAllRecords: true,
-            canSoftDeleteAllRecords: true,
-            canDestroyAllRecords: true,
-          },
+        objectPermissions: [
+          objectPermission(COMPANY, {
+            canReadObjectRecords: true,
+            canCreateObjectRecords: true,
+            canUpdateObjectRecords: true,
+            canSoftDeleteObjectRecords: true,
+            canDestroyObjectRecords: true,
+          }),
         ],
       }),
       grantPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
       }),
       expectedPendingPermissions: buildPermissions({
-        objects: [
-          {
-            objectUniversalIdentifier: COMPANY,
-            canCreateAllRecords: true,
-            canUpdateAllRecords: true,
-            canSoftDeleteAllRecords: true,
-            canDestroyAllRecords: true,
-          },
+        objectPermissions: [
+          pendingObjectPermission(COMPANY, [
+            'canCreateObjectRecords',
+            'canUpdateObjectRecords',
+            'canSoftDeleteObjectRecords',
+            'canDestroyObjectRecords',
+          ]),
         ],
       }),
       expectedApprovedPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
       }),
     },
@@ -167,22 +183,22 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       'an object value inheriting a pending switch is only listed under the switch',
     context: {
       requestedPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canUpdateAllRecords: true },
+        role: { canReadAllObjectRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canUpdateObjectRecords: true }),
         ],
       }),
       grantPermissions: buildPermissions({}),
       expectedPendingPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canUpdateAllRecords: true },
+        role: { canReadAllObjectRecords: true },
+        objectPermissions: [
+          pendingObjectPermission(COMPANY, ['canUpdateObjectRecords']),
         ],
       }),
       expectedApprovedPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY },
-          { objectUniversalIdentifier: OWN_INVOICE, canReadAllRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY),
+          objectPermission(OWN_INVOICE, { canReadObjectRecords: true }),
         ],
       }),
     },
@@ -191,23 +207,23 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
     title: 'dropping an explicit refusal under a granted switch is pending',
     context: {
       requestedPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
+        role: { canReadAllObjectRecords: true },
       }),
       grantPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: false },
+        role: { canReadAllObjectRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canReadObjectRecords: false }),
         ],
       }),
       expectedPendingPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: true },
+        objectPermissions: [
+          pendingObjectPermission(COMPANY, ['canReadObjectRecords']),
         ],
       }),
       expectedApprovedPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: false },
+        role: { canReadAllObjectRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canReadObjectRecords: false }),
         ],
       }),
     },
@@ -216,17 +232,17 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
     title: 'an object value the grant covers through its switch is not pending',
     context: {
       requestedPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
       }),
       grantPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
+        role: { canReadAllObjectRecords: true },
       }),
       expectedPendingPermissions: NOTHING_PENDING,
       expectedApprovedPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
       }),
     },
@@ -235,23 +251,21 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
     title: 'access to the application own objects follows the request',
     context: {
       requestedPermissions: buildPermissions({
-        objects: [
-          {
-            objectUniversalIdentifier: OWN_INVOICE,
-            canReadAllRecords: true,
-            canUpdateAllRecords: true,
-          },
+        objectPermissions: [
+          objectPermission(OWN_INVOICE, {
+            canReadObjectRecords: true,
+            canUpdateObjectRecords: true,
+          }),
         ],
       }),
       grantPermissions: buildPermissions({}),
       expectedPendingPermissions: NOTHING_PENDING,
       expectedApprovedPermissions: buildPermissions({
-        objects: [
-          {
-            objectUniversalIdentifier: OWN_INVOICE,
-            canReadAllRecords: true,
-            canUpdateAllRecords: true,
-          },
+        objectPermissions: [
+          objectPermission(OWN_INVOICE, {
+            canReadObjectRecords: true,
+            canUpdateObjectRecords: true,
+          }),
         ],
       }),
     },
@@ -260,21 +274,21 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
     title: 'own objects keep what a pending switch gives them, and only that',
     context: {
       requestedPermissions: buildPermissions({
-        recordsPermissions: {
-          canReadAllRecords: true,
-          canUpdateAllRecords: true,
+        role: {
+          canReadAllObjectRecords: true,
+          canUpdateAllObjectRecords: true,
         },
       }),
       grantPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
+        role: { canReadAllObjectRecords: true },
       }),
       expectedPendingPermissions: buildPermissions({
-        recordsPermissions: { canUpdateAllRecords: true },
+        role: { canUpdateAllObjectRecords: true },
       }),
       expectedApprovedPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
-        objects: [
-          { objectUniversalIdentifier: OWN_INVOICE, canUpdateAllRecords: true },
+        role: { canReadAllObjectRecords: true },
+        objectPermissions: [
+          objectPermission(OWN_INVOICE, { canUpdateObjectRecords: true }),
         ],
       }),
     },
@@ -300,25 +314,25 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
     title: 'a narrower request narrows switches, objects and flags',
     context: {
       requestedPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
       }),
       grantPermissions: buildPermissions({
-        recordsPermissions: {
-          canReadAllRecords: true,
-          canUpdateAllRecords: true,
+        role: {
+          canReadAllObjectRecords: true,
+          canUpdateAllObjectRecords: true,
+          canAccessAllTools: true,
         },
-        settings: { canAccessAllTools: true },
-        objects: [
-          { objectUniversalIdentifier: PERSON, canDestroyAllRecords: true },
+        objectPermissions: [
+          objectPermission(PERSON, { canDestroyObjectRecords: true }),
         ],
         permissionFlagUniversalIdentifiers: [WORKFLOWS_FLAG],
       }),
       expectedPendingPermissions: NOTHING_PENDING,
       expectedApprovedPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
       }),
     },
@@ -328,25 +342,24 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       'narrowing a switch keeps what the request still asks for on an object',
     context: {
       requestedPermissions: buildPermissions({
-        objects: [
-          {
-            objectUniversalIdentifier: COMPANY,
-            canReadAllRecords: true,
-            canUpdateAllRecords: true,
-          },
+        objectPermissions: [
+          objectPermission(COMPANY, {
+            canReadObjectRecords: true,
+            canUpdateObjectRecords: true,
+          }),
         ],
       }),
       grantPermissions: buildPermissions({
-        recordsPermissions: { canReadAllRecords: true },
+        role: { canReadAllObjectRecords: true },
       }),
       expectedPendingPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canUpdateAllRecords: true },
+        objectPermissions: [
+          pendingObjectPermission(COMPANY, ['canUpdateObjectRecords']),
         ],
       }),
       expectedApprovedPermissions: buildPermissions({
-        objects: [
-          { objectUniversalIdentifier: COMPANY, canReadAllRecords: true },
+        objectPermissions: [
+          objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
       }),
     },
@@ -422,10 +435,9 @@ describe('computeApprovedApplicationGrantRolePermissions', () => {
 
   it('approving the request leaves nothing pending', () => {
     const requestedPermissions = buildPermissions({
-      recordsPermissions: { canReadAllRecords: true },
-      settings: { canAccessAllTools: true },
-      objects: [
-        { objectUniversalIdentifier: COMPANY, canDestroyAllRecords: true },
+      role: { canReadAllObjectRecords: true, canAccessAllTools: true },
+      objectPermissions: [
+        objectPermission(COMPANY, { canDestroyObjectRecords: true }),
       ],
       permissionFlagUniversalIdentifiers: [AI_FLAG],
     });

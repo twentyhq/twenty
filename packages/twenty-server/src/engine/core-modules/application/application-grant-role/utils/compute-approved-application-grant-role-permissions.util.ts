@@ -1,12 +1,10 @@
-import { type ObjectRecordsPermissionsManifest } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
-
-import { APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-settings-switches.constant';
-import { RECORDS_PERMISSION_ACTIONS } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-actions.constant';
-import { type RolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/types/role-permissions-manifest.type';
-import { getDeclaredObjectRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-records-permission.util';
-import { getEffectiveObjectRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-effective-object-records-permission.util';
-import { getObjectsRecordsPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/get-objects-records-permissions.util';
+import { ALL_OBJECTS_SWITCH_BY_OBJECT_PERMISSION_ACTION } from 'src/engine/core-modules/application/application-grant-role/constants/all-objects-switch-by-object-permission-action.constant';
+import { GRANT_ROLE_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/grant-role-switches.constant';
+import { OBJECT_PERMISSION_ACTIONS } from 'src/engine/core-modules/application/application-grant-role/constants/object-permission-actions.constant';
+import { type ObjectPermissionAction } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-action.type';
+import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
+import { getDeclaredObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-permission.util';
+import { getEffectiveObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-effective-object-permission.util';
 
 // The request without what is pending: the grant a sync writes while an approval waits.
 // With nothing pending, this is the request itself.
@@ -15,106 +13,100 @@ export const computeApprovedApplicationGrantRolePermissions = ({
   grantPermissions,
   ownObjectUniversalIdentifiers,
 }: {
-  requestedPermissions: RolePermissionsManifest;
-  grantPermissions: RolePermissionsManifest;
+  requestedPermissions: GrantRolePermissions;
+  grantPermissions: GrantRolePermissions;
   ownObjectUniversalIdentifiers: ReadonlySet<string>;
-}): RolePermissionsManifest => {
-  const approvedRecordsSwitches = Object.fromEntries(
-    RECORDS_PERMISSION_ACTIONS.map((action) => [
-      action,
-      (requestedPermissions.recordsPermissions[action] ?? false) &&
-        (grantPermissions.recordsPermissions[action] ?? false),
+}): GrantRolePermissions => {
+  const role = Object.fromEntries(
+    GRANT_ROLE_SWITCHES.map((roleSwitch) => [
+      roleSwitch,
+      requestedPermissions.role[roleSwitch] &&
+        grantPermissions.role[roleSwitch],
     ]),
-  ) as Record<(typeof RECORDS_PERMISSION_ACTIONS)[number], boolean>;
+  ) as GrantRolePermissions['role'];
 
   const requestedObjectUniversalIdentifiers = new Set(
-    getObjectsRecordsPermissions(requestedPermissions).map(
-      ({ objectUniversalIdentifier }) => objectUniversalIdentifier,
+    requestedPermissions.objectPermissions.map(
+      ({ objectMetadataUniversalIdentifier }) =>
+        objectMetadataUniversalIdentifier,
     ),
   );
 
   const objectUniversalIdentifiers = new Set([
     ...requestedObjectUniversalIdentifiers,
-    ...getObjectsRecordsPermissions(grantPermissions).map(
-      ({ objectUniversalIdentifier }) => objectUniversalIdentifier,
+    ...grantPermissions.objectPermissions.map(
+      ({ objectMetadataUniversalIdentifier }) =>
+        objectMetadataUniversalIdentifier,
     ),
     ...ownObjectUniversalIdentifiers,
   ]);
 
-  const objects = [...objectUniversalIdentifiers].flatMap(
-    (objectUniversalIdentifier): ObjectRecordsPermissionsManifest[] => {
-      const approvedActions = RECORDS_PERMISSION_ACTIONS.flatMap((action) => {
-        const requestedValue = getDeclaredObjectRecordsPermission({
-          permissions: requestedPermissions,
-          objectUniversalIdentifier,
-          action,
-        });
-        const requestedEffectiveValue = getEffectiveObjectRecordsPermission({
-          permissions: requestedPermissions,
-          objectUniversalIdentifier,
-          action,
-        });
+  const objectPermissions = [...objectUniversalIdentifiers].flatMap(
+    (objectUniversalIdentifier) => {
+      const objectPermission: GrantRolePermissions['objectPermissions'][number] =
+        {
+          objectMetadataUniversalIdentifier: objectUniversalIdentifier,
+          ...(Object.fromEntries(
+            OBJECT_PERMISSION_ACTIONS.map((action) => {
+              const allObjectsSwitch =
+                ALL_OBJECTS_SWITCH_BY_OBJECT_PERMISSION_ACTION[action];
+              const question = {
+                permissions: requestedPermissions,
+                objectUniversalIdentifier,
+                action,
+              };
+              const requestedValue = getDeclaredObjectPermission(question);
+              const requestedEffectiveValue =
+                getEffectiveObjectPermission(question);
 
-        const approvedValue = ownObjectUniversalIdentifiers.has(
-          objectUniversalIdentifier,
-        )
-          ? requestedEffectiveValue
-          : requestedEffectiveValue &&
-            getEffectiveObjectRecordsPermission({
-              permissions: grantPermissions,
-              objectUniversalIdentifier,
-              action,
-            });
+              const approvedValue = ownObjectUniversalIdentifiers.has(
+                objectUniversalIdentifier,
+              )
+                ? requestedEffectiveValue
+                : requestedEffectiveValue &&
+                  getEffectiveObjectPermission({
+                    ...question,
+                    permissions: grantPermissions,
+                  });
 
-        // Keep the request's own value when it still resolves the same, so nothing pending means an exact copy
-        const canKeepRequestedValue =
-          approvedValue === requestedEffectiveValue &&
-          (requestedValue !== null ||
-            approvedRecordsSwitches[action] ===
-              (requestedPermissions.recordsPermissions[action] ?? false));
+              // Keep the request's own value when it still resolves the same, so nothing pending means an exact copy
+              const canKeepRequestedValue =
+                approvedValue === requestedEffectiveValue &&
+                (requestedValue !== null ||
+                  role[allObjectsSwitch] ===
+                    requestedPermissions.role[allObjectsSwitch]);
 
-        const value = canKeepRequestedValue
-          ? requestedValue
-          : approvedValue === approvedRecordsSwitches[action]
-            ? null
-            : approvedValue;
+              if (canKeepRequestedValue) {
+                return [action, requestedValue];
+              }
 
-        return isDefined(value) ? [[action, value] as const] : [];
-      });
+              return [
+                action,
+                approvedValue === role[allObjectsSwitch] ? null : approvedValue,
+              ];
+            }),
+          ) as Record<ObjectPermissionAction, boolean | null>),
+        };
 
       const isKept =
         requestedObjectUniversalIdentifiers.has(objectUniversalIdentifier) ||
-        approvedActions.length > 0;
+        OBJECT_PERMISSION_ACTIONS.some(
+          (action) => objectPermission[action] !== null,
+        );
 
-      return isKept
-        ? [
-            {
-              objectUniversalIdentifier,
-              ...Object.fromEntries(approvedActions),
-            },
-          ]
-        : [];
+      return isKept ? [objectPermission] : [];
     },
   );
 
   return {
-    ...(Object.fromEntries(
-      APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES.map((settingsSwitch) => [
-        settingsSwitch,
-        requestedPermissions[settingsSwitch] &&
-          grantPermissions[settingsSwitch],
-      ]),
-    ) as Record<
-      (typeof APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES)[number],
-      boolean
-    >),
-    recordsPermissions: { ...approvedRecordsSwitches, objects },
-    permissionFlagUniversalIdentifiers: (
-      requestedPermissions.permissionFlagUniversalIdentifiers ?? []
-    ).filter((permissionFlagUniversalIdentifier) =>
-      (grantPermissions.permissionFlagUniversalIdentifiers ?? []).includes(
-        permissionFlagUniversalIdentifier,
+    role,
+    objectPermissions,
+    permissionFlagUniversalIdentifiers:
+      requestedPermissions.permissionFlagUniversalIdentifiers.filter(
+        (permissionFlagUniversalIdentifier) =>
+          grantPermissions.permissionFlagUniversalIdentifiers.includes(
+            permissionFlagUniversalIdentifier,
+          ),
       ),
-    ),
   };
 };
