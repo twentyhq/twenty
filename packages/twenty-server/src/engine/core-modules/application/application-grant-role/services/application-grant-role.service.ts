@@ -7,6 +7,7 @@ import {
   buildApplicationGrantRoleFromToFlatEntityMaps,
 } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
 import { type ApplicationPendingPermissionsDTO } from 'src/engine/core-modules/application/application-grant-role/dtos/application-pending-permissions.dto';
+import { EMPTY_APPLICATION_GRANT_ROLE_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/empty-application-grant-role-permissions.constant';
 import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
 import { computeApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-pending-permissions.util';
 import { computeApprovedApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-approved-application-grant-role-permissions.util';
@@ -42,10 +43,12 @@ export class ApplicationGrantRoleService {
   async upsertGrantRole({
     workspaceId,
     applicationId,
+    isInstall,
     isRequestedRoleDeclaredWithLegacyProperties,
   }: {
     workspaceId: string;
     applicationId: string;
+    isInstall: boolean;
     isRequestedRoleDeclaredWithLegacyProperties: boolean;
   }): Promise<void> {
     const grantRoleSources = await this.findGrantRoleSources({
@@ -83,11 +86,14 @@ export class ApplicationGrantRoleService {
     await this.writeGrantRole({
       workspaceId,
       grantRoleSources: { ...grantRoleSources, requestedFlatRole },
-      isApprovalRequired: isApplicationGrantRoleApprovalRequired({
-        flatApplication,
-        workspaceCustomApplicationUniversalIdentifier:
-          workspaceCustomFlatApplication.universalIdentifier,
-      }),
+      // Only an install approves the request: an upgrade without a grant compares it with nothing
+      isApprovalRequired:
+        !isInstall &&
+        isApplicationGrantRoleApprovalRequired({
+          flatApplication,
+          workspaceCustomApplicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+        }),
       isRequestedRoleDeclaredWithLegacyProperties,
     });
   }
@@ -203,19 +209,21 @@ export class ApplicationGrantRoleService {
     isApprovalRequired: boolean;
     isRequestedRoleDeclaredWithLegacyProperties: boolean;
   }): Promise<void> {
-    const approvedPermissions =
-      isApprovalRequired && isDefined(grantFlatRole)
-        ? computeApprovedApplicationGrantRolePermissions({
-            requestedPermissions: fromFlatRoleToApplicationGrantRolePermissions(
-              { flatRole: requestedFlatRole, ...flatEntityMaps },
-            ),
-            grantPermissions: fromFlatRoleToApplicationGrantRolePermissions({
-              flatRole: grantFlatRole,
-              ...flatEntityMaps,
-            }),
-            ownObjectUniversalIdentifiers,
-          })
-        : undefined;
+    const approvedPermissions = isApprovalRequired
+      ? computeApprovedApplicationGrantRolePermissions({
+          requestedPermissions: fromFlatRoleToApplicationGrantRolePermissions({
+            flatRole: requestedFlatRole,
+            ...flatEntityMaps,
+          }),
+          grantPermissions: isDefined(grantFlatRole)
+            ? fromFlatRoleToApplicationGrantRolePermissions({
+                flatRole: grantFlatRole,
+                ...flatEntityMaps,
+              })
+            : EMPTY_APPLICATION_GRANT_ROLE_PERMISSIONS,
+          ownObjectUniversalIdentifiers,
+        })
+      : undefined;
 
     const {
       featureFlagsMap,

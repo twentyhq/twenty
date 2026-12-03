@@ -22,6 +22,7 @@ import { updateAdminApplicationRegistration } from 'test/integration/metadata/su
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -49,21 +50,25 @@ const buildManifest = ({
 }: {
   applicationUniversalIdentifier: string;
   requestedRoleUniversalIdentifier: string;
-  request: Partial<LegacyCompliantRoleManifest>;
+  // null declares no role, so the application has no requested role
+  request: Partial<LegacyCompliantRoleManifest> | null;
 }) =>
   buildBaseManifest({
     appId: applicationUniversalIdentifier,
     roleId: requestedRoleUniversalIdentifier,
     overrides: {
-      roles: [
-        {
-          universalIdentifier: requestedRoleUniversalIdentifier,
-          label: `Grant approval by source role ${applicationUniversalIdentifier}`,
-          canBeAssignedToUsers: false,
-          canBeAssignedToApiKeys: false,
-          ...request,
-        },
-      ],
+      roles:
+        request === null
+          ? []
+          : [
+              {
+                universalIdentifier: requestedRoleUniversalIdentifier,
+                label: `Grant approval by source role ${applicationUniversalIdentifier}`,
+                canBeAssignedToUsers: false,
+                canBeAssignedToApiKeys: false,
+                ...request,
+              },
+            ],
     },
   });
 
@@ -143,7 +148,7 @@ describe('Application grant approval by source', () => {
       applicationUniversalIdentifier: string;
       requestedRoleUniversalIdentifier: string;
       version: string;
-      request: Partial<LegacyCompliantRoleManifest>;
+      request: Partial<LegacyCompliantRoleManifest> | null;
     }) => {
       const tarball = await createAppTarball({
         'manifest.json': JSON.stringify(
@@ -238,6 +243,60 @@ describe('Application grant approval by source', () => {
       expect(
         await findApplicationPendingPermissions({ applicationId }),
       ).toMatchObject({ canReadAllObjectRecords: true });
+    });
+
+    it('keeps a wide request pending after an upgrade that had no requested role', async () => {
+      const applicationUniversalIdentifier = randomUUID();
+      const requestedRoleUniversalIdentifier = randomUUID();
+
+      applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
+
+      const applicationId = await uploadAndInstall({
+        applicationUniversalIdentifier,
+        requestedRoleUniversalIdentifier,
+        version: '1.0.0',
+        request: NARROW_REQUEST,
+      });
+
+      await uploadAndInstall({
+        applicationUniversalIdentifier,
+        requestedRoleUniversalIdentifier,
+        version: '2.0.0',
+        request: null,
+      });
+
+      expect(
+        await findApplicationGrantRole({
+          applicationId,
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+        }),
+      ).toBeUndefined();
+
+      await uploadAndInstall({
+        applicationUniversalIdentifier,
+        requestedRoleUniversalIdentifier,
+        version: '3.0.0',
+        request: {
+          ...WIDE_REQUEST,
+          permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
+        },
+      });
+
+      expect(
+        await findApplicationPendingPermissions({ applicationId }),
+      ).toMatchObject({
+        canReadAllObjectRecords: true,
+        permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
+      });
+
+      const grant = await findApplicationGrantRole({
+        applicationId,
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+      });
+      const grantSnapshot = await findRolePermissionSnapshot(grant!.role.id);
+
+      expect(grantSnapshot.switches.canReadAllObjectRecords).toBe(false);
+      expect(grantSnapshot.permissionFlags).toEqual([]);
     });
 
     it('keeps reading an object pending when an upgrade drops its refusal under read-all', async () => {
