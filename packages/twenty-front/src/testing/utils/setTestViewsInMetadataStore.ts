@@ -60,17 +60,4 @@ export const setTestViewsInMetadataStore = (
     draft: [],
     status: 'up-to-date',
   });
-
-  store.set(
-    metadataStoreState.atomFamily('objectMetadataItems'),
-    (previousEntry) => ({
-      ...previousEntry,
-      currentFullyLoadedRelations: {
-        ...previousEntry.currentFullyLoadedRelations,
-        views: [
-          ...new Set(flatViews.map((flatView) => flatView.objectMetadataId)),
-        ],
-      },
-    }),
-  );
 };

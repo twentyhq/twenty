@@ -1,5 +1,4 @@
 import { metadataStoreStorage } from '@/metadata-store/storage/metadataStoreStorage';
-import { type FullyLoadedOneToManyRelations } from '@/metadata-store/types/FullyLoadedOneToManyRelations';
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
 
 export type MetadataEntityStoreStatus =
@@ -44,8 +43,6 @@ export type MetadataStoreItem = {
   status: MetadataEntityStoreStatus;
   currentCollectionHash?: string;
   draftCollectionHash?: string;
-  currentFullyLoadedRelations?: FullyLoadedOneToManyRelations;
-  draftFullyLoadedRelations?: FullyLoadedOneToManyRelations;
 };
 
 const METADATA_STORE_ITEM_INITIAL_VALUE: MetadataStoreItem = {

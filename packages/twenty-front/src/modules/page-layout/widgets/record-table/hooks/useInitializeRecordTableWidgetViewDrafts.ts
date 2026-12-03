@@ -1,4 +1,3 @@
-import { fullyLoadedOneToManyParentIdsFamilySelector } from '@/metadata-store/states/fullyLoadedOneToManyParentIdsFamilySelector';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
@@ -6,8 +5,8 @@ import { recordTableWidgetViewPersistedComponentState } from '@/page-layout/stat
 import { buildMissingRecordTableWidgetViewDraftSnapshots } from '@/page-layout/widgets/record-table/utils/buildMissingRecordTableWidgetViewDraftSnapshots';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { loadedViewIdsSelector } from '@/views/states/selectors/loadedViewIdsSelector';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
@@ -22,10 +21,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
   );
 
   const views = useAtomStateValue(viewsSelector);
-  const objectMetadataIdsWithLoadedViews = useAtomFamilySelectorValue(
-    fullyLoadedOneToManyParentIdsFamilySelector,
-    { parentMetadataEntityKey: 'objectMetadataItems', relationName: 'views' },
-  );
+  const loadedViewIds = useAtomStateValue(loadedViewIdsSelector);
 
   const recordTableWidgetViewDraftState = useAtomComponentStateCallbackState(
     recordTableWidgetViewDraftComponentState,
@@ -47,9 +43,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
       buildMissingRecordTableWidgetViewDraftSnapshots({
         widgets: pageLayoutDraft.tabs.flatMap((tab) => tab.widgets),
         existingSnapshotsByWidgetId: store.get(recordTableWidgetViewDraftState),
-        views: views.filter((view) =>
-          objectMetadataIdsWithLoadedViews.includes(view.objectMetadataId),
-        ),
+        views: views.filter((view) => loadedViewIds.includes(view.id)),
       });
 
     if (Object.keys(missingSnapshotsByWidgetId).length === 0) {
@@ -69,7 +63,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
     isPageLayoutInEditMode,
     pageLayoutDraft,
     views,
-    objectMetadataIdsWithLoadedViews,
+    loadedViewIds,
     recordTableWidgetViewDraftState,
     recordTableWidgetViewPersistedState,
     store,

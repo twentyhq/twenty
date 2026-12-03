@@ -1,17 +1,14 @@
-import { fullyLoadedOneToManyParentIdsFamilySelector } from '@/metadata-store/states/fullyLoadedOneToManyParentIdsFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { areObjectViewsLoadedFamilySelector } from '@/views/states/selectors/areObjectViewsLoadedFamilySelector';
 import { isNonEmptyString } from '@sniptt/guards';
 
 export const useAreObjectViewsLoaded = (
   objectMetadataId: string | null | undefined,
 ) => {
-  const loadedObjectMetadataIds = useAtomFamilySelectorValue(
-    fullyLoadedOneToManyParentIdsFamilySelector,
-    { parentMetadataEntityKey: 'objectMetadataItems', relationName: 'views' },
+  const areObjectViewsLoaded = useAtomFamilySelectorValue(
+    areObjectViewsLoadedFamilySelector,
+    objectMetadataId ?? '',
   );
 
-  return (
-    isNonEmptyString(objectMetadataId) &&
-    loadedObjectMetadataIds.includes(objectMetadataId)
-  );
+  return isNonEmptyString(objectMetadataId) && areObjectViewsLoaded;
 };

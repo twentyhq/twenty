@@ -1,5 +1,9 @@
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
-import { getFullyLoadedOneToManyParentIds } from '@/metadata-store/utils/getFullyLoadedOneToManyParentIds';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { type FlatView } from '@/metadata-store/types/FlatView';
+import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
+import { isOneToManyLoaded } from '@/metadata-store/utils/isOneToManyLoaded';
+import { replaceOneToManyChildren } from '@/metadata-store/utils/replaceOneToManyChildren';
 import { splitViewWithRelated } from '@/metadata-store/utils/splitViewWithRelated';
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
@@ -16,9 +20,10 @@ export const useLoadObjectViews = () => {
   const client = useApolloClient();
   const store = useStore();
   const {
+    replaceDraft,
     replaceOneToManyInDraft,
     removeOrphansFromDraft,
-    markOneToManyAsNotFullyLoaded,
+    markOneToManyAsNotLoaded,
     applyChanges,
   } = useUpdateMetadataStoreDraft();
 
@@ -59,12 +64,18 @@ export const useLoadObjectViews = () => {
           } = splitViewWithRelated(result.data.getViews);
           const viewIds = flatViews.map((view) => view.id);
 
-          replaceOneToManyInDraft({
-            parentMetadataEntityKey: 'objectMetadataItems',
-            relationName: 'views',
-            parentIds: [objectMetadataId],
-            children: flatViews,
-          });
+          replaceDraft(
+            'views',
+            replaceOneToManyChildren({
+              children: getDraftOrCurrentMetadataItems({
+                store,
+                metadataEntityKey: 'views',
+              }),
+              foreignKey: 'objectMetadataId',
+              parentIds: [objectMetadataId],
+              replacingChildren: flatViews,
+            }),
+          );
           removeOrphansFromDraft({ parentMetadataEntityKey: 'views' });
           replaceOneToManyInDraft({
             parentMetadataEntityKey: 'views',
@@ -115,7 +126,14 @@ export const useLoadObjectViews = () => {
 
       return load;
     },
-    [client, replaceOneToManyInDraft, removeOrphansFromDraft, applyChanges],
+    [
+      client,
+      store,
+      replaceDraft,
+      replaceOneToManyInDraft,
+      removeOrphansFromDraft,
+      applyChanges,
+    ],
   );
 
   const displayObjectViews = useCallback((objectMetadataId: string) => {
@@ -136,22 +154,35 @@ export const useLoadObjectViews = () => {
     };
   }, []);
 
+  const markObjectViewsAsNotLoaded = useCallback(
+    (isObjectUnloaded: (objectMetadataId: string) => boolean) =>
+      markOneToManyAsNotLoaded({
+        parentMetadataEntityKey: 'views',
+        parentIds: (
+          store.get(metadataStoreState.atomFamily('views'))
+            .current as FlatView[]
+        )
+          .filter(
+            (view) =>
+              isObjectUnloaded(view.objectMetadataId) &&
+              isOneToManyLoaded({
+                parentMetadataEntityKey: 'views',
+                parent: view,
+              }),
+          )
+          .map((view) => view.id),
+      }),
+    [store, markOneToManyAsNotLoaded],
+  );
+
   // Displayed objects keep rendering their cached views while they reload; the others load again when displayed.
   const reloadStaleObjectViews = useCallback(async () => {
     const displayedObjectMetadataIds = [...displayedObjectViewsCounts.keys()];
 
-    markOneToManyAsNotFullyLoaded({
-      parentMetadataEntityKey: 'objectMetadataItems',
-      relationName: 'views',
-      parentIds: getFullyLoadedOneToManyParentIds({
-        store,
-        parentMetadataEntityKey: 'objectMetadataItems',
-        relationName: 'views',
-      }).filter(
-        (objectMetadataId) =>
-          !displayedObjectMetadataIds.includes(objectMetadataId),
-      ),
-    });
+    markObjectViewsAsNotLoaded(
+      (objectMetadataId) =>
+        !displayedObjectMetadataIds.includes(objectMetadataId),
+    );
 
     objectViewsLoadsInFlight.clear();
 
@@ -159,15 +190,13 @@ export const useLoadObjectViews = () => {
       displayedObjectMetadataIds.map((objectMetadataId) =>
         loadObjectViews(objectMetadataId).catch((error) => {
           logError(error);
-          markOneToManyAsNotFullyLoaded({
-            parentMetadataEntityKey: 'objectMetadataItems',
-            relationName: 'views',
-            parentIds: [objectMetadataId],
-          });
+          markObjectViewsAsNotLoaded(
+            (viewObjectMetadataId) => viewObjectMetadataId === objectMetadataId,
+          );
         }),
       ),
     );
-  }, [store, loadObjectViews, markOneToManyAsNotFullyLoaded]);
+  }, [loadObjectViews, markObjectViewsAsNotLoaded]);
 
   return { loadObjectViews, displayObjectViews, reloadStaleObjectViews };
 };

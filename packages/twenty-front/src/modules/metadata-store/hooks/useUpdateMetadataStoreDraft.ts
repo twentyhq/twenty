@@ -9,12 +9,15 @@ import { type MetadataEntityTypeMap } from '@/metadata-store/types/MetadataEntit
 import { type MetadataOneToManyChildEntityKey } from '@/metadata-store/types/MetadataOneToManyChildEntityKey';
 import { type MetadataOneToManyParentEntityKey } from '@/metadata-store/types/MetadataOneToManyParentEntityKey';
 import { type MetadataOneToManyRelationName } from '@/metadata-store/types/MetadataOneToManyRelationName';
-import { addFullyLoadedParentIds } from '@/metadata-store/utils/addFullyLoadedParentIds';
-import { filterFullyLoadedParentIds } from '@/metadata-store/utils/filterFullyLoadedParentIds';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
+import { getMetadataOneToManyParentRelations } from '@/metadata-store/utils/getMetadataOneToManyParentRelations';
 import { getMetadataOneToManyRelations } from '@/metadata-store/utils/getMetadataOneToManyRelations';
+import { isMetadataOneToManyParentEntityKey } from '@/metadata-store/utils/isMetadataOneToManyParentEntityKey';
 import { isMetadataStoreDraftConsistent } from '@/metadata-store/utils/isMetadataStoreDraftConsistent';
+import { omitForeignKeyAggregators } from '@/metadata-store/utils/omitForeignKeyAggregators';
+import { pickForeignKeyAggregators } from '@/metadata-store/utils/pickForeignKeyAggregators';
 import { replaceOneToManyChildren } from '@/metadata-store/utils/replaceOneToManyChildren';
+import { updateParentForeignKeyAggregators } from '@/metadata-store/utils/updateParentForeignKeyAggregators';
 import { useStore, type createStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -41,11 +44,6 @@ const changeMetadataEntityAsUpToDate = (
   metadataEntityKey: MetadataEntityKey,
 ) => {
   const entry = store.get(metadataStoreState.atomFamily(metadataEntityKey));
-  const fullyLoadedRelations =
-    entry.draftFullyLoadedRelations ?? entry.currentFullyLoadedRelations;
-  const draftIds = new Set(
-    (entry.draft as { id: string }[]).map((item) => item.id),
-  );
 
   store.set(metadataStoreState.atomFamily(metadataEntityKey), {
     current: entry.draft,
@@ -54,14 +52,75 @@ const changeMetadataEntityAsUpToDate = (
     currentCollectionHash:
       entry.draftCollectionHash ?? entry.currentCollectionHash,
     draftCollectionHash: undefined,
-    currentFullyLoadedRelations: isDefined(fullyLoadedRelations)
-      ? filterFullyLoadedParentIds({
-          fullyLoadedRelations,
-          isKept: ({ parentId }) => draftIds.has(parentId),
-        })
-      : undefined,
-    draftFullyLoadedRelations: undefined,
   });
+};
+
+// A parent new to the store collects the children already there, so the child events may arrive in any order
+const withForeignKeyAggregatorsOfNewParent = <TParent extends { id: string }>({
+  store,
+  parentMetadataEntityKey,
+  parent,
+}: {
+  store: JotaiStore;
+  parentMetadataEntityKey: MetadataOneToManyParentEntityKey;
+  parent: TParent;
+}): TParent => ({
+  ...parent,
+  ...Object.fromEntries(
+    Object.values(getMetadataOneToManyRelations(parentMetadataEntityKey)).map(
+      ({ childMetadataEntityKey, foreignKey, foreignKeyAggregator }) => [
+        foreignKeyAggregator,
+        getDraftOrCurrentMetadataItems({
+          store,
+          metadataEntityKey: childMetadataEntityKey,
+        })
+          .filter(
+            (child) =>
+              (child as Record<string, unknown>)[foreignKey] === parent.id,
+          )
+          .map((child) => child.id),
+      ],
+    ),
+  ),
+});
+
+const updateParentsOfChildrenInDraft = ({
+  store,
+  childMetadataEntityKey,
+  addedChildren,
+  removedChildren,
+}: {
+  store: JotaiStore;
+  childMetadataEntityKey: MetadataEntityKey;
+  addedChildren?: object[];
+  removedChildren?: object[];
+}) => {
+  for (const relation of getMetadataOneToManyParentRelations(
+    childMetadataEntityKey,
+  )) {
+    const updatedParents = updateParentForeignKeyAggregators({
+      parents: getDraftOrCurrentMetadataItems({
+        store,
+        metadataEntityKey: relation.parentMetadataEntityKey,
+      }) as ({ id: string } & Record<string, unknown>)[],
+      relation,
+      addedChildren,
+      removedChildren,
+    });
+
+    if (!isDefined(updatedParents)) {
+      continue;
+    }
+
+    store.set(
+      metadataStoreState.atomFamily(relation.parentMetadataEntityKey),
+      (previousEntry) => ({
+        ...previousEntry,
+        draft: updatedParents,
+        status: 'draft-pending',
+      }),
+    );
+  }
 };
 
 export const useUpdateMetadataStoreDraft = () => {
@@ -151,17 +210,39 @@ export const useUpdateMetadataStoreDraft = () => {
 
       let newItems = [...baseItems];
 
-      for (const item of items) {
+      for (const incomingItem of items) {
         const existingIndex = newItems.findIndex(
-          (existing) => existing.id === item.id,
+          (existing) => existing.id === incomingItem.id,
         );
 
         if (existingIndex >= 0) {
+          const item = isMetadataOneToManyParentEntityKey(key)
+            ? {
+                ...omitForeignKeyAggregators({
+                  parentMetadataEntityKey: key,
+                  parent: incomingItem,
+                }),
+                ...pickForeignKeyAggregators({
+                  parentMetadataEntityKey: key,
+                  parent: newItems[existingIndex],
+                }),
+              }
+            : incomingItem;
+
           if (!isDeeplyEqual(newItems[existingIndex], item)) {
             newItems[existingIndex] = item;
           }
         } else {
-          newItems = [...newItems, item];
+          newItems = [
+            ...newItems,
+            isMetadataOneToManyParentEntityKey(key)
+              ? withForeignKeyAggregatorsOfNewParent({
+                  store,
+                  parentMetadataEntityKey: key,
+                  parent: incomingItem,
+                })
+              : incomingItem,
+          ];
         }
       }
 
@@ -172,6 +253,12 @@ export const useUpdateMetadataStoreDraft = () => {
         ...(collectionHash !== undefined
           ? { draftCollectionHash: collectionHash }
           : {}),
+      });
+
+      updateParentsOfChildrenInDraft({
+        store,
+        childMetadataEntityKey: key,
+        addedChildren: items,
       });
     },
     [store],
@@ -252,6 +339,9 @@ export const useUpdateMetadataStoreDraft = () => {
       const newItems = baseItems.filter(
         (existing) => !idsToDelete.has(existing.id),
       );
+      const removedItems = baseItems.filter((existing) =>
+        idsToDelete.has(existing.id),
+      );
 
       if (
         newItems.length === baseItems.length &&
@@ -267,6 +357,12 @@ export const useUpdateMetadataStoreDraft = () => {
         ...(collectionHash !== undefined
           ? { draftCollectionHash: collectionHash }
           : {}),
+      });
+
+      updateParentsOfChildrenInDraft({
+        store,
+        childMetadataEntityKey: key,
+        removedChildren: removedItems,
       });
     },
     [store],
@@ -307,27 +403,6 @@ export const useUpdateMetadataStoreDraft = () => {
           replacingChildren: children,
         }),
         status: 'draft-pending',
-      });
-
-      const parentItems = getDraftOrCurrentMetadataItems({
-        store,
-        metadataEntityKey: parentMetadataEntityKey,
-      });
-      const parentEntry = store.get(
-        metadataStoreState.atomFamily(parentMetadataEntityKey),
-      );
-
-      store.set(metadataStoreState.atomFamily(parentMetadataEntityKey), {
-        ...parentEntry,
-        draft: parentItems,
-        status: 'draft-pending',
-        draftFullyLoadedRelations: addFullyLoadedParentIds({
-          fullyLoadedRelations:
-            parentEntry.draftFullyLoadedRelations ??
-            parentEntry.currentFullyLoadedRelations,
-          relationName,
-          parentIds,
-        }),
       });
     },
     [store],
@@ -373,48 +448,33 @@ export const useUpdateMetadataStoreDraft = () => {
     [store],
   );
 
-  // Applies to current and draft at once: dropping a flag never makes the store inconsistent.
-  const markOneToManyAsNotFullyLoaded = useCallback(
-    <TParentEntityKey extends MetadataOneToManyParentEntityKey>({
+  // Applies to current and draft at once: unloading a relation never makes the store inconsistent
+  const markOneToManyAsNotLoaded = useCallback(
+    ({
       parentMetadataEntityKey,
-      relationName,
       parentIds,
     }: {
-      parentMetadataEntityKey: TParentEntityKey;
-      relationName: MetadataOneToManyRelationName<TParentEntityKey>;
+      parentMetadataEntityKey: MetadataOneToManyParentEntityKey;
       parentIds: string[];
     }) => {
       if (parentIds.length === 0) {
         return;
       }
 
-      const unflaggedParentIds = new Set(parentIds);
-      const isKept = ({
-        relationName: flaggedRelationName,
-        parentId,
-      }: {
-        relationName: string;
-        parentId: string;
-      }) =>
-        flaggedRelationName !== relationName ||
-        !unflaggedParentIds.has(parentId);
+      const unloadedParentIds = new Set(parentIds);
+      const unloadParents = (parents: object[]) =>
+        parents.map((parent) =>
+          unloadedParentIds.has((parent as { id: string }).id)
+            ? omitForeignKeyAggregators({ parentMetadataEntityKey, parent })
+            : parent,
+        );
 
       store.set(
         metadataStoreState.atomFamily(parentMetadataEntityKey),
         (previousEntry) => ({
           ...previousEntry,
-          currentFullyLoadedRelations: filterFullyLoadedParentIds({
-            fullyLoadedRelations: previousEntry.currentFullyLoadedRelations,
-            isKept,
-          }),
-          draftFullyLoadedRelations: isDefined(
-            previousEntry.draftFullyLoadedRelations,
-          )
-            ? filterFullyLoadedParentIds({
-                fullyLoadedRelations: previousEntry.draftFullyLoadedRelations,
-                isKept,
-              })
-            : undefined,
+          current: unloadParents(previousEntry.current),
+          draft: unloadParents(previousEntry.draft),
         }),
       );
     },
@@ -433,7 +493,7 @@ export const useUpdateMetadataStoreDraft = () => {
     removeFromDraft,
     replaceOneToManyInDraft,
     removeOrphansFromDraft,
-    markOneToManyAsNotFullyLoaded,
+    markOneToManyAsNotLoaded,
     resetMetadataStore: reset,
   };
 };

@@ -1,4 +1,3 @@
-import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -21,6 +20,7 @@ import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
+import { setTestViewsInMetadataStore } from '~/testing/utils/setTestViewsInMetadataStore';
 
 const view = constructViewFromRecordTableWidgetViewSnapshot(
   buildRecordTableWidgetViewSnapshot(
@@ -38,21 +38,6 @@ jest.mock('@/views/states/selectors/viewsSelector', () => {
     },
   };
 });
-
-const setObjectMetadataIdsWithLoadedViews = ({
-  store,
-  objectMetadataIds,
-}: {
-  store: ReturnType<typeof createStore>;
-  objectMetadataIds: string[];
-}) =>
-  store.set(
-    metadataStoreState.atomFamily('objectMetadataItems'),
-    (previousEntry) => ({
-      ...previousEntry,
-      currentFullyLoadedRelations: { views: objectMetadataIds },
-    }),
-  );
 
 const WIDGET_ID = 'widget-1';
 const OTHER_WIDGET_ID = 'widget-2';
@@ -93,10 +78,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    setObjectMetadataIdsWithLoadedViews({
-      store,
-      objectMetadataIds: [view.objectMetadataId],
-    });
+    setTestViewsInMetadataStore(store, [view]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -128,7 +110,6 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    setObjectMetadataIdsWithLoadedViews({ store, objectMetadataIds: [] });
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -181,10 +162,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     );
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    setObjectMetadataIdsWithLoadedViews({
-      store,
-      objectMetadataIds: [view.objectMetadataId],
-    });
+    setTestViewsInMetadataStore(store, [view]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
