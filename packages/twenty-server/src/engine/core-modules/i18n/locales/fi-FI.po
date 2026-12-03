@@ -15761,6 +15761,11 @@ msgstr "Tämä muutos vioittaisi työnkulun, joten sitä ei tallennettu"
 msgid "This channel access no longer exists."
 msgstr "Tätä kanavapääsyä ei enää ole olemassa."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr ""
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."
