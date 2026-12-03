@@ -44,6 +44,7 @@ export type MetadataStoreItem = {
   status: MetadataEntityStoreStatus;
   currentCollectionHash?: string;
   draftCollectionHash?: string;
+  cacheShape?: string;
   currentFullyLoadedRelations?: FullyLoadedOneToManyRelations;
   draftFullyLoadedRelations?: FullyLoadedOneToManyRelations;
 };

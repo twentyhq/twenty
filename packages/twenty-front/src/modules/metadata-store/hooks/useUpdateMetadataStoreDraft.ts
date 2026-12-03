@@ -54,6 +54,7 @@ const changeMetadataEntityAsUpToDate = (
     currentCollectionHash:
       entry.draftCollectionHash ?? entry.currentCollectionHash,
     draftCollectionHash: undefined,
+    cacheShape: entry.cacheShape,
     currentFullyLoadedRelations: isDefined(fullyLoadedRelations)
       ? filterFullyLoadedParentIds({
           fullyLoadedRelations,

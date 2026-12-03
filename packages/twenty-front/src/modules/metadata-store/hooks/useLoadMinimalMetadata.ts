@@ -9,6 +9,7 @@ import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMe
 import { type FindMinimalMetadataQuery } from '@/metadata-store/types/MinimalMetadata';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
 import { mergeMinimalViewsWithStoredViews } from '@/metadata-store/utils/mergeMinimalViewsWithStoredViews';
+import { invalidateMetadataEntitiesWithOutdatedCacheShape } from '@/metadata-store/utils/invalidateMetadataEntitiesWithOutdatedCacheShape';
 import { isMetadataEntityStaleWithChildren } from '@/metadata-store/utils/isMetadataEntityStaleWithChildren';
 import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
 import { useApolloClient } from '@apollo/client/react';
@@ -34,6 +35,8 @@ export const useLoadMinimalMetadata = () => {
 
     const { objectMetadataItems, views, collectionHashes } =
       result.data.minimalMetadata;
+
+    invalidateMetadataEntitiesWithOutdatedCacheShape(store);
 
     const staleEntityKeys: MetadataEntityKey[] = [];
 
@@ -69,22 +72,6 @@ export const useLoadMinimalMetadata = () => {
       ) {
         staleEntityKeys.push(entityKey);
       }
-    }
-
-    // Cached before the fragment selected universalIdentifier, with a matching hash
-    const navigationMenuItemsEntry = store.get(
-      metadataStoreState.atomFamily('navigationMenuItems'),
-    );
-
-    if (
-      !staleEntityKeys.includes('navigationMenuItems') &&
-      navigationMenuItemsEntry.current.some(
-        (navigationMenuItem) =>
-          !('universalIdentifier' in navigationMenuItem) ||
-          !isDefined(navigationMenuItem.universalIdentifier),
-      )
-    ) {
-      staleEntityKeys.push('navigationMenuItems');
     }
 
     const objectsEntry = store.get(
