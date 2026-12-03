@@ -6,15 +6,13 @@ import { SETTINGS_EXPERIENCE_SECTION_IDS } from '@/settings/experience/constants
 import { SETTINGS_EXPERIENCE_TAB_ID } from '@/settings/experience/constants/SettingsExperienceTabId';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 
-const EXPERIENCE_LABEL = msg`Experience`;
-
 export const SETTINGS_EXPERIENCE_PAGE = {
   path: SettingsPath.Experience,
-  label: EXPERIENCE_LABEL,
+  label: msg`Experience`,
   Icon: IconColorSwatch,
   tabs: {
     [SETTINGS_EXPERIENCE_TAB_ID]: {
-      label: EXPERIENCE_LABEL,
+      label: msg`Experience`,
       Icon: IconColorSwatch,
       sections: {
         [SETTINGS_EXPERIENCE_SECTION_IDS.APPEARANCE]: {
