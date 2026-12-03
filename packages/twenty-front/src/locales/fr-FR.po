@@ -15109,6 +15109,12 @@ msgstr "Champs de formule"
 msgid "Formula fields cannot be unique"
 msgstr "Les champs de formule ne peuvent pas être uniques"
 
+#. js-lingui-id: rxWGWX
+#: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
+#: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
+msgid "Forward"
+msgstr ""
+
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Forwarding address"

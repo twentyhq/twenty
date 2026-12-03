@@ -15109,6 +15109,12 @@ msgstr "فیلدهای فرمولی"
 msgid "Formula fields cannot be unique"
 msgstr "فیلدهای فرمول نمی‌توانند یکتا باشند"
 
+#. js-lingui-id: rxWGWX
+#: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
+#: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
+msgid "Forward"
+msgstr ""
+
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Forwarding address"
