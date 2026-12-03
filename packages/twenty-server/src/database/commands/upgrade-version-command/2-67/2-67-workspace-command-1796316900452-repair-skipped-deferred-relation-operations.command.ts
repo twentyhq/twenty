@@ -20,7 +20,6 @@ import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migrati
 import { buildManyToOneForeignKeyDefinition } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/build-many-to-one-foreign-key-definition.util';
 import { isIndexCreationDeferrable } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/index/utils/is-index-creation-deferrable.util';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
-import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 import { type DeferredWorkspaceOperation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 
 const findMissingIndexNames = async ({
@@ -108,7 +107,6 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly deferredWorkspaceOperationRunnerService: DeferredWorkspaceOperationRunnerService,
-    private readonly inFlightDeferredWorkspaceOperationsService: InFlightDeferredWorkspaceOperationsService,
     private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,
   ) {
     super(workspaceIteratorService);
@@ -120,18 +118,6 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
     options,
   }: RunOnWorkspaceArgs): Promise<void> {
     if (!isDefined(dataSource)) {
-      return;
-    }
-
-    if (
-      await this.inFlightDeferredWorkspaceOperationsService.hasSchemaAffectingOperationsInProgress(
-        workspaceId,
-      )
-    ) {
-      this.logger.warn(
-        `Skipping workspace ${workspaceId}: deferred schema operations are still in progress`,
-      );
-
       return;
     }
 
