@@ -18,7 +18,12 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 export class SendInboxMessageInputDTO {
   // Optional once a channel is named, since the channel's members read the conversation
   @ValidateIf(
-    (input: SendInboxMessageInputDTO) =>
+    (
+      input: Pick<
+        SendInboxMessageInputDTO,
+        'workspaceMemberIds' | 'inboxChannelUniversalIdentifier'
+      >,
+    ) =>
       isDefined(input.workspaceMemberIds) ||
       !isDefined(input.inboxChannelUniversalIdentifier),
   )

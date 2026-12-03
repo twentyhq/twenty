@@ -147,7 +147,9 @@ export class AgentInboxService {
 
       return {
         ...openedThread,
-        thread: (await this.findThread({ workspaceId, threadId })) ?? thread,
+        thread:
+          (await this.findThread({ workspaceId, threadId })) ??
+          throwAgentChatThreadNotFound(),
       };
     };
 

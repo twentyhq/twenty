@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 import { Any } from 'typeorm';
@@ -43,6 +43,8 @@ type ChannelChanges = {
 
 @Injectable()
 export class AgentChatChannelService {
+  private readonly logger = new Logger(AgentChatChannelService.name);
+
   constructor(
     @InjectAgentHistoryRepository('agentChatThread')
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
@@ -217,44 +219,38 @@ export class AgentChatChannelService {
         STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier
       ];
 
+    // Only rolling back the channels upgrade removes General, and a retry would not bring it back
     if (!isDefined(generalChannel)) {
-      throw new AiException(
-        'The General channel is missing',
-        AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
+      this.logger.warn(
+        `No General channel in workspace ${workspaceId}, so threads of deleted channels stay where they are`,
       );
+
+      return;
     }
 
-    const moveThreadsToGeneral = async () => {
-      const movedThreads = await this.moveThreads({
-        workspaceId,
-        sourceChannelIds: channelIds,
-        destinationChannelId: generalChannel.id,
-      });
+    // The sync deleted the channels without their locks, so taking each one waits out sends that filed a thread meanwhile
+    for (const channelId of channelIds) {
+      const lockResult = await this.postgresAdvisoryLockService.tryWithLock(
+        buildAgentChatChannelDeletionLockKey({ workspaceId, channelId }),
+        () =>
+          this.moveThreads({
+            workspaceId,
+            sourceChannelIds: [channelId],
+            destinationChannelId: generalChannel.id,
+          }),
+      );
 
-      if (movedThreads.length > 0) {
+      if (!lockResult.acquired) {
+        return throwAgentChatChannelBusy();
+      }
+
+      if (lockResult.value.length > 0) {
         await this.threadRecordEventService.emitThreadsUpdated({
           workspaceId,
-          threads: movedThreads,
+          threads: lockResult.value,
         });
       }
-    };
-
-    // The sync deleted the channels without these locks, so taking them waits out sends that filed a thread meanwhile
-    const moveThreadsToGeneralUnderDeletionLocks = channelIds.reduceRight(
-      (moveUnderInnerLocks, channelId) => async () => {
-        const lockResult = await this.postgresAdvisoryLockService.tryWithLock(
-          buildAgentChatChannelDeletionLockKey({ workspaceId, channelId }),
-          moveUnderInnerLocks,
-        );
-
-        if (!lockResult.acquired) {
-          throwAgentChatChannelBusy();
-        }
-      },
-      moveThreadsToGeneral,
-    );
-
-    await moveThreadsToGeneralUnderDeletionLocks();
+    }
   }
 
   // Channel managers may lack roles settings access, hence this list
