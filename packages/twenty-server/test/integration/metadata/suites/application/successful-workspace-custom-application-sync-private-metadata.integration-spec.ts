@@ -6,8 +6,10 @@ import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/del
 import { exportApplication } from 'test/integration/metadata/suites/application/utils/export-application.util';
 import { findWorkspaceCustomApplicationUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-workspace-custom-application-universal-identifier.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { createOneViewField } from 'test/integration/metadata/suites/view-field/utils/create-one-view-field.util';
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS, type SyncAction } from 'twenty-shared/metadata';
@@ -20,6 +22,7 @@ describe('workspace Custom application sync with private metadata', () => {
   let manifest: Manifest;
   let coverageUniversalIdentifiers: string[];
   let sharedView: CreatedEntity;
+  let sharedViewFieldUniversalIdentifier: string;
   let privateView: CreatedEntity;
   let privateAgent: CreatedEntity;
   let privateWorkflow: CreatedEntity;
@@ -102,6 +105,22 @@ describe('workspace Custom application sync with private metadata', () => {
     coverageUniversalIdentifiers = data.exportApplication.coverage.map(
       ({ universalIdentifier }) => universalIdentifier,
     );
+
+    const { data: viewFieldData } = await createOneViewField({
+      expectToFail: false,
+      input: {
+        viewId: sharedView.id,
+        fieldMetadataId: await findFieldMetadataIdByName({
+          objectMetadataId: personObjectId,
+          fieldName: 'jobTitle',
+        }),
+        position: 0,
+      },
+      gqlFields: 'universalIdentifier',
+    });
+
+    sharedViewFieldUniversalIdentifier =
+      viewFieldData.createViewField.universalIdentifier;
   }, 60000);
 
   afterAll(async () => {
@@ -173,31 +192,82 @@ describe('workspace Custom application sync with private metadata', () => {
     expect(actions.filter(touchesPrivateMetadata)).toEqual([]);
   }, 60000);
 
-  it('reports a navigation item on a private view as not found', async () => {
-    const { errors } = await syncApplication({
-      manifest: {
-        ...manifest,
-        navigationMenuItems: [
-          ...manifest.navigationMenuItems,
+  it.each(['private', 'missing'])(
+    'rejects a navigation item on a %s view',
+    async (target) => {
+      const { errors } = await syncApplication({
+        manifest: {
+          ...manifest,
+          navigationMenuItems: [
+            ...manifest.navigationMenuItems,
+            {
+              universalIdentifier: v4(),
+              type: NavigationMenuItemType.VIEW,
+              position: 0,
+              viewUniversalIdentifier:
+                target === 'private' ? privateView.universalIdentifier : v4(),
+            },
+          ],
+        },
+        dryRun: true,
+        expectToFail: true,
+      });
+
+      expect(
+        errors?.[0]?.extensions?.errors?.navigationMenuItem?.[0]?.errors?.[0],
+      ).toMatchObject({
+        code: 'INVALID_NAVIGATION_MENU_ITEM_INPUT',
+        message: 'Target view not found',
+      });
+    },
+    60000,
+  );
+
+  it.each([
+    ['create', 'private'],
+    ['create', 'missing'],
+    ['update', 'private'],
+    ['update', 'missing'],
+  ])(
+    'rejects a standalone view field %s targeting a %s view',
+    async (operation, target) => {
+      const { errors } = await syncApplication({
+        manifest: {
+          ...manifest,
+          viewFields: [
+            ...(manifest.viewFields ?? []),
+            {
+              universalIdentifier:
+                operation === 'create'
+                  ? v4()
+                  : sharedViewFieldUniversalIdentifier,
+              viewUniversalIdentifier:
+                target === 'private' ? privateView.universalIdentifier : v4(),
+              fieldMetadataUniversalIdentifier:
+                STANDARD_OBJECTS.person.fields.jobTitle.universalIdentifier,
+              position: 0,
+            },
+          ],
+        },
+        dryRun: true,
+        expectToFail: true,
+      });
+
+      expect(errors?.[0]?.extensions?.errors?.viewField?.[0]).toMatchObject({
+        type: operation,
+        errors: [
           {
-            universalIdentifier: v4(),
-            type: NavigationMenuItemType.VIEW,
-            position: 0,
-            viewUniversalIdentifier: privateView.universalIdentifier,
+            code: 'INVALID_VIEW_DATA',
+            message:
+              operation === 'create'
+                ? 'View not found'
+                : 'View field to update parent view not found',
           },
         ],
-      },
-      dryRun: true,
-      expectToFail: true,
-    });
-
-    expect(
-      errors?.[0]?.extensions?.errors?.navigationMenuItem?.[0]?.errors?.[0],
-    ).toMatchObject({
-      code: 'ENTITY_NOT_FOUND',
-      message: `view "${privateView.universalIdentifier}" not found`,
-    });
-  }, 60000);
+      });
+    },
+    60000,
+  );
 
   it('refuses a manifest view that reuses the identifier of a private view', async () => {
     const { errors } = await syncApplication({

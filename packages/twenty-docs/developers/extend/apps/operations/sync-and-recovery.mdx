@@ -164,7 +164,7 @@ Run `yarn install` after pulling dependency changes. Pull installs dependencies 
 
 Logic functions restore their original definitions and inventoried local imports. Missing or stale inventories are reported as coverage gaps; reapply from the original project to refresh them.
 
-**Private metadata.** Private views, agents and workflows are omitted from the manifest and pull report. If a view, agent or workflow tracked in the pull baseline becomes private, the next pull removes its local definition and any workflow Code step files.
+**Private metadata.** Private views, agents and workflows are omitted from the manifest and pull report. A page layout widget pointing to a private view is also omitted. Sync preserves that widget when you reapply the export. If a view, agent or workflow tracked in the pull baseline becomes private, the next pull removes its local definition and any workflow Code step files.
 
 **What it does not write:**
 

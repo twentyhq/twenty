@@ -10,7 +10,6 @@ import { addValidationRuleManifestsToFlatEntityMapsOrThrow } from 'src/engine/co
 import { addWorkflowManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/add-workflow-manifests-to-flat-entity-maps-or-throw.util';
 import { preallocateWorkflowReferenceIds } from 'src/engine/core-modules/application/application-manifest/utils/preallocate-workflow-reference-ids.util';
 import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
-import { validateManifestDoesNotReferencePrivateMetadataOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/validate-manifest-does-not-reference-private-metadata-or-throw.util';
 import { buildAllFlatEntityOperationRecordByMetadataNameFromFromTo } from 'src/engine/core-modules/application/application-manifest/utils/build-all-flat-entity-operation-record-by-metadata-name-from-from-to.util';
 import { buildFromToAllUniversalFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/build-from-to-all-universal-flat-entity-maps.util';
 import { isMarketplaceApplication } from 'src/engine/core-modules/application/application-manifest/utils/is-marketplace-application.util';
@@ -310,12 +309,6 @@ export class ApplicationManifestMigrationService {
         },
       });
 
-    validateManifestDoesNotReferencePrivateMetadataOrThrow({
-      allFlatEntityOperationRecordByMetadataName:
-        fromToFlatEntityOperationRecordByMetadataName,
-      privateUniversalIdentifiersByMetadataName,
-    });
-
     const allFlatEntityOperationRecordByMetadataName =
       addFieldMetadataOptionDeletionsToOperationRecord({
         allFlatEntityOperationRecordByMetadataName:
@@ -363,6 +356,11 @@ export class ApplicationManifestMigrationService {
         applicationDefaultRoleUniversalIdentifier:
           manifest.application.defaultRoleUniversalIdentifier,
         isMarketplaceApplication: isOwnerMarketplaceApplication,
+        manifestViewReferences: {
+          existingFlatViewMaps: existingAllFlatEntityMaps.flatViewMaps,
+          privateViewUniversalIdentifiers:
+            privateUniversalIdentifiersByMetadataName.view,
+        },
         idByUniversalIdentifierByMetadataName,
         dryRun: isDryRun,
         shouldDeferActions,
