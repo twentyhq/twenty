@@ -36,7 +36,7 @@ export const PUBLIC_FEATURE_FLAGS: PublicFeatureFlag[] = [
     metadata: {
       label: 'Formula fields',
       description:
-        'Let text, number, boolean and date fields compute their value from an expression over the record and its related records',
+        'Let fields compute their value from an expression over the record and its related records',
       icon: 'IconMathFunction',
     },
   },
