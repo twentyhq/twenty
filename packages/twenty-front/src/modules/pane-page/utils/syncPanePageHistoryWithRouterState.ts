@@ -1,7 +1,9 @@
 import { type useStore } from 'jotai';
 import { type RouterState } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { preparedPanePageNavigationState } from '@/pane-page/states/preparedPanePageNavigationState';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
@@ -10,10 +12,10 @@ import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPane
 
 export const syncPanePageHistoryWithRouterState = ({
   store,
-  routerState: { location, historyAction },
+  routerState: { location, historyAction, matches },
 }: {
   store: ReturnType<typeof useStore>;
-  routerState: Pick<RouterState, 'location' | 'historyAction'>;
+  routerState: Pick<RouterState, 'location' | 'historyAction' | 'matches'>;
 }) => {
   const panePageHistory = store.get(panePageHistoryState.atom);
   const currentPanePageHistoryEntry =
@@ -38,16 +40,28 @@ export const syncPanePageHistoryWithRouterState = ({
           newPanePageInstanceId: v4(),
         });
 
-  store.set(
-    panePageHistoryState.atom,
-    getPanePageHistoryAfterLocationChange({
-      panePageHistory,
-      historyAction,
-      panePageHistoryEntry: {
-        locationKey: location.key,
-        pathname: location.pathname,
-        panePageInstanceIds,
-      },
-    }),
-  );
+  const nextPanePageHistory = getPanePageHistoryAfterLocationChange({
+    panePageHistory,
+    historyAction,
+    panePageHistoryEntry: {
+      locationKey: location.key,
+      pathname: location.pathname,
+      panePageInstanceIds,
+    },
+  });
+
+  const nextPanePageHistoryEntry =
+    getCurrentPanePageHistoryEntry(nextPanePageHistory);
+
+  if (isDefined(nextPanePageHistoryEntry)) {
+    setRouteContextStoreValues({
+      store,
+      contextStoreInstanceId:
+        nextPanePageHistoryEntry.panePageInstanceIds.first,
+      location,
+      routeParams: matches.at(-1)?.params,
+    });
+  }
+
+  store.set(panePageHistoryState.atom, nextPanePageHistory);
 };

@@ -1,6 +1,9 @@
 import { createStore } from 'jotai';
 import { NavigationType } from 'react-router-dom';
+import { ContextStorePageType } from 'twenty-shared/types';
 
+import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
 import { preparePanePageNavigation } from '@/pane-page/utils/preparePanePageNavigation';
@@ -17,6 +20,7 @@ const buildRouterState = ({
 }) => ({
   historyAction,
   location: { key: locationKey, pathname, search: '', hash: '', state: null },
+  matches: [],
 });
 
 const listRouterState = buildRouterState({
@@ -96,5 +100,42 @@ describe('syncPanePageHistoryWithRouterState', () => {
 
     expect(main).not.toBe(preparedPanePageInstanceId);
     expect(main).not.toBe(INITIAL_PANE_PAGE_INSTANCE_ID);
+  });
+
+  it('should fill the destination page context store before the pointers move to it', () => {
+    const store = createStore();
+
+    store.set(metadataStoreState.atomFamily('views'), {
+      current: [],
+      draft: [],
+      status: 'up-to-date',
+    });
+
+    syncPanePageHistoryWithRouterState({ store, routerState: listRouterState });
+
+    const pageTypesSeenWhenPointersMoved: (ContextStorePageType | null)[] = [];
+
+    store.sub(panePagePointersSelector.atom, () => {
+      pageTypesSeenWhenPointersMoved.push(
+        store.get(
+          contextStoreCurrentPageTypeComponentState.atomFamily({
+            instanceId: store.get(panePagePointersSelector.atom).main,
+          }),
+        ),
+      );
+    });
+
+    syncPanePageHistoryWithRouterState({
+      store,
+      routerState: buildRouterState({
+        locationKey: 'location-2',
+        pathname: '/settings/profile',
+        historyAction: NavigationType.Push,
+      }),
+    });
+
+    expect(pageTypesSeenWhenPointersMoved).toEqual([
+      ContextStorePageType.Settings,
+    ]);
   });
 });
