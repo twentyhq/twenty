@@ -1,45 +1,41 @@
 import { FieldDisplayMode, FieldMetadataType, RelationType } from '@/types';
-
-import {
-  getFieldWidgetAvailableDisplayModes,
-  getFieldWidgetDefaultDisplayMode,
-} from '@/utils/views/getFieldWidgetDisplayModeConfig';
+import { getFieldWidgetDisplayModeConfig } from '@/utils/views/getFieldWidgetDisplayModeConfig';
 
 describe('getFieldWidgetDisplayModeConfig', () => {
-  it('allows text fields to use field or editor display modes', () => {
-    expect(getFieldWidgetAvailableDisplayModes(FieldMetadataType.TEXT)).toEqual(
-      [FieldDisplayMode.FIELD, FieldDisplayMode.EDITOR],
-    );
-  });
-
-  it('keeps field as the default display mode for text fields', () => {
-    expect(getFieldWidgetDefaultDisplayMode(FieldMetadataType.TEXT)).toBe(
-      FieldDisplayMode.FIELD,
-    );
-  });
-
-  it('falls back to field mode for field types that do not support editor mode', () => {
+  it('offers the editor for text fields and defaults to field mode', () => {
     expect(
-      getFieldWidgetAvailableDisplayModes(FieldMetadataType.NUMBER).includes(
-        FieldDisplayMode.EDITOR,
-      ),
-    ).toBe(false);
-    expect(getFieldWidgetDefaultDisplayMode(FieldMetadataType.NUMBER)).toBe(
-      FieldDisplayMode.FIELD,
-    );
+      getFieldWidgetDisplayModeConfig({ fieldType: FieldMetadataType.TEXT }),
+    ).toEqual({
+      defaultDisplayMode: FieldDisplayMode.FIELD,
+      availableDisplayModes: [FieldDisplayMode.FIELD, FieldDisplayMode.EDITOR],
+    });
   });
-  it('only offers tables for one-to-many relations', () => {
+  it('falls back to field mode for other field types', () => {
     expect(
-      getFieldWidgetAvailableDisplayModes(
-        FieldMetadataType.RELATION,
-        RelationType.ONE_TO_MANY,
-      ),
-    ).toContain(FieldDisplayMode.TABLE);
-    expect(
-      getFieldWidgetAvailableDisplayModes(
-        FieldMetadataType.RELATION,
-        RelationType.MANY_TO_ONE,
-      ),
-    ).not.toContain(FieldDisplayMode.TABLE);
+      getFieldWidgetDisplayModeConfig({ fieldType: FieldMetadataType.NUMBER }),
+    ).toEqual({
+      defaultDisplayMode: FieldDisplayMode.FIELD,
+      availableDisplayModes: [FieldDisplayMode.FIELD],
+    });
   });
+  it.each([
+    [
+      RelationType.ONE_TO_MANY,
+      [FieldDisplayMode.FIELD, FieldDisplayMode.CARD, FieldDisplayMode.TABLE],
+    ],
+    [RelationType.MANY_TO_ONE, [FieldDisplayMode.FIELD, FieldDisplayMode.CARD]],
+  ] as const)(
+    'offers the supported layouts for %s relations',
+    (relationType, availableDisplayModes) => {
+      expect(
+        getFieldWidgetDisplayModeConfig({
+          fieldType: FieldMetadataType.RELATION,
+          relationType,
+        }),
+      ).toEqual({
+        defaultDisplayMode: FieldDisplayMode.CARD,
+        availableDisplayModes,
+      });
+    },
+  );
 });

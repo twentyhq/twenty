@@ -1,13 +1,12 @@
 import { ViewFilterOperand } from 'twenty-shared/types';
-import {
-  convertViewFilterValueToString,
-  isDefined,
-  jsonRelationFilterValueSchema,
-} from 'twenty-shared/utils';
+import { isCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
 
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
 
-export const isWidgetCurrentRecordFilter = (
+export const isWidgetCurrentRecordFilter = ({
+  filter,
+  inverseFieldMetadataId,
+}: {
   filter: Pick<
     FlatViewFilter,
     | 'deletedAt'
@@ -16,9 +15,9 @@ export const isWidgetCurrentRecordFilter = (
     | 'fieldMetadataId'
     | 'relationTargetFieldMetadataId'
     | 'value'
-  >,
-  inverseFieldMetadataId: string,
-) => {
+  >;
+  inverseFieldMetadataId: string;
+}) => {
   if (
     isDefined(filter.deletedAt) ||
     isDefined(filter.viewFilterGroupId) ||
@@ -28,12 +27,8 @@ export const isWidgetCurrentRecordFilter = (
   ) {
     return false;
   }
-  const value = jsonRelationFilterValueSchema.safeParse(
-    convertViewFilterValueToString(filter.value),
-  ).data;
-  return (
-    value?.isCurrentRecordSelected === true &&
-    !value.isCurrentWorkspaceMemberSelected &&
-    value.selectedRecordIds.length === 0
-  );
+  return isCurrentRecordViewFilter({
+    value: filter.value,
+    requireExclusiveSelection: true,
+  });
 };

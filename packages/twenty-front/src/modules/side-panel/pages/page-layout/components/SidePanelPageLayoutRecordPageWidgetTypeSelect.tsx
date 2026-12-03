@@ -33,7 +33,7 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { SidePanelPages } from 'twenty-shared/types';
 import {
-  getFieldWidgetDefaultDisplayMode,
+  getFieldWidgetDisplayModeConfig,
   isDefined,
   isFrontComponentAvailableInWidgetPicker,
   isNonEmptyArray,
@@ -261,7 +261,8 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
       title,
       fieldMetadataId,
       fieldDisplayMode: isDefined(selectedField)
-        ? getFieldWidgetDefaultDisplayMode(selectedField.type)
+        ? getFieldWidgetDisplayModeConfig({ fieldType: selectedField.type })
+            .defaultDisplayMode
         : undefined,
       objectMetadataId: objectMetadataItem.id,
       positionIndex,

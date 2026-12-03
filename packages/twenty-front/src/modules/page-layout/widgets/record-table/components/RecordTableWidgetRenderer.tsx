@@ -34,10 +34,10 @@ export const RecordTableWidgetRenderer = ({
       ? (configuration.recordLimit as number | undefined)
       : undefined;
 
-  const isUIEditable = getRecordTableWidgetIsUIEditable(
+  const isUIEditable = getRecordTableWidgetIsUIEditable({
     configuration,
-    currentPageLayout.type,
-  );
+    pageLayoutType: currentPageLayout.type,
+  });
 
   if (!isDefined(widget.objectMetadataId) || !isDefined(viewId)) {
     return null;

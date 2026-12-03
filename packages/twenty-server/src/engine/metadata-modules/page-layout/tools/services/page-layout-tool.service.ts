@@ -8,7 +8,7 @@ import {
   WidgetType,
 } from 'twenty-shared/types';
 import {
-  getFieldWidgetAvailableDisplayModes,
+  getFieldWidgetDisplayModeConfig,
   isRecordTableWidgetViewType,
   isDefined,
   isFrontComponentAvailableInWidgetPicker,
@@ -234,20 +234,27 @@ export class PageLayoutToolService {
     view,
     workspaceId,
   }: {
-    fieldConfiguration: FieldConfigurationDTO;
+    fieldConfiguration: Pick<
+      FieldConfigurationDTO,
+      'fieldMetadataId' | 'fieldDisplayMode' | 'nestedRelationFieldMetadataId'
+    >;
     fieldDisplayMode: FieldDisplayMode;
     view: FlatView | null;
     workspaceId: string;
   }): Promise<void> {
-    if (isDefined(fieldConfiguration.nestedRelationFieldMetadataId)) {
-      if (
-        fieldDisplayMode === FieldDisplayMode.TABLE &&
-        fieldConfiguration.fieldDisplayMode !== FieldDisplayMode.TABLE
-      ) {
-        throw invalidDisplaySettings(
-          'Choose the nested relation in Edit Layout to restore its table view.',
-        );
-      }
+    const isNestedRelation = isDefined(
+      fieldConfiguration.nestedRelationFieldMetadataId,
+    );
+    const isRestoringTable =
+      fieldDisplayMode === FieldDisplayMode.TABLE &&
+      fieldConfiguration.fieldDisplayMode !== FieldDisplayMode.TABLE;
+
+    if (isNestedRelation && isRestoringTable) {
+      throw invalidDisplaySettings(
+        'Choose the nested relation in Edit Layout to restore its table view.',
+      );
+    }
+    if (isNestedRelation) {
       return;
     }
     const { flatFieldMetadataMaps } =
@@ -272,10 +279,10 @@ export class PageLayoutToolService {
     )
       ? field.settings
       : undefined;
-    const availableModes = getFieldWidgetAvailableDisplayModes(
-      field.type,
-      relationSettings?.relationType,
-    );
+    const availableModes = getFieldWidgetDisplayModeConfig({
+      fieldType: field.type,
+      relationType: relationSettings?.relationType,
+    }).availableDisplayModes;
     if (!availableModes.includes(fieldDisplayMode)) {
       throw invalidDisplaySettings(
         `Field "${field.name}" supports these display modes: ${availableModes.join(', ')}.`,
@@ -290,35 +297,36 @@ export class PageLayoutToolService {
         'Choose a Table layout in Edit Layout first to create a related-records view.',
       );
     }
-    if (fieldConfiguration.fieldDisplayMode !== FieldDisplayMode.TABLE) {
-      const inverseFieldMetadataId = field.relationTargetFieldMetadataId;
-      const { flatViewFilterMaps } =
-        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId,
-            flatMapsKeys: ['flatViewFilterMaps'],
-          },
-        );
-      const filters = findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: view.viewFilterIds,
-        flatEntityMaps: flatViewFilterMaps,
-      });
-      const junctionTarget = findActiveFlatFieldMetadataById(
-        relationSettings?.junctionTargetFieldId,
-        flatFieldMetadataMaps,
+    if (!isRestoringTable) {
+      return;
+    }
+    const inverseFieldMetadataId = field.relationTargetFieldMetadataId;
+    const { flatViewFilterMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatViewFilterMaps'],
+        },
       );
-      if (
-        !isRecordTableWidgetViewType(view.type) ||
-        junctionTarget?.type === FieldMetadataType.MORPH_RELATION ||
-        !isDefined(inverseFieldMetadataId) ||
-        !filters.some((filter) =>
-          isWidgetCurrentRecordFilter(filter, inverseFieldMetadataId),
-        )
-      ) {
-        throw invalidDisplaySettings(
-          'Choose a Table layout in Edit Layout to create a view scoped to the current record.',
-        );
-      }
+    const filters = findManyFlatEntityByIdInFlatEntityMaps({
+      flatEntityIds: view.viewFilterIds,
+      flatEntityMaps: flatViewFilterMaps,
+    });
+    const junctionTarget = findActiveFlatFieldMetadataById(
+      relationSettings?.junctionTargetFieldId,
+      flatFieldMetadataMaps,
+    );
+    if (
+      !isRecordTableWidgetViewType(view.type) ||
+      junctionTarget?.type === FieldMetadataType.MORPH_RELATION ||
+      !isDefined(inverseFieldMetadataId) ||
+      !filters.some((filter) =>
+        isWidgetCurrentRecordFilter({ filter, inverseFieldMetadataId }),
+      )
+    ) {
+      throw invalidDisplaySettings(
+        'Choose a Table layout in Edit Layout to create a view scoped to the current record.',
+      );
     }
   }
 

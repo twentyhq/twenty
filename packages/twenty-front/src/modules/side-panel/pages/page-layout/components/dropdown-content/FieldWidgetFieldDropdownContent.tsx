@@ -16,8 +16,7 @@ import { FieldWidgetNestedFieldDropdownContent } from '@/side-panel/pages/page-l
 import { ChartSettingsDropdownSection } from '@/side-panel/pages/page-layout/components/chart-settings/ChartSettingsDropdownSection';
 import { useMemo, useState } from 'react';
 import {
-  getFieldWidgetDefaultDisplayMode,
-  getFieldWidgetAvailableDisplayModes,
+  getFieldWidgetDisplayModeConfig,
   isDefined,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
@@ -139,15 +138,16 @@ export const FieldWidgetFieldDropdownContent = () => {
   const handleSelectField = (selectedField: FieldMetadataItem) => {
     const currentDisplayMode = fieldConfiguration?.fieldDisplayMode;
 
+    const { availableDisplayModes, defaultDisplayMode } =
+      getFieldWidgetDisplayModeConfig({
+        fieldType: selectedField.type,
+        relationType: selectedField.relation?.type,
+      });
     const needsDisplayModeSwitch =
       isDefined(currentDisplayMode) &&
-      !getFieldWidgetAvailableDisplayModes(
-        selectedField.type,
-        selectedField.relation?.type,
-      ).includes(currentDisplayMode);
-
+      !availableDisplayModes.includes(currentDisplayMode);
     const nextDisplayMode = needsDisplayModeSwitch
-      ? getFieldWidgetDefaultDisplayMode(selectedField.type)
+      ? defaultDisplayMode
       : currentDisplayMode;
 
     const relationTableViewIdChange =

@@ -32,6 +32,7 @@ import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE } from 'twenty-shared/constants';
 import {
   isRecordTableWidgetContentEditingSupported,
   isDefined,
@@ -109,7 +110,8 @@ export const SidePanelRecordPageFieldSettings = () => {
   const { updateCurrentWidgetConfig } =
     useUpdateCurrentWidgetConfig(pageLayoutId);
 
-  const isUIEditable = fieldConfiguration?.isUIEditable ?? true;
+  const isUIEditable =
+    fieldConfiguration?.isUIEditable ?? DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE;
 
   const handleIsUIEditableChange = (nextIsUIEditable: boolean) => {
     updateCurrentWidgetConfig({

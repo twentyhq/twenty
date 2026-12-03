@@ -6,6 +6,5 @@ export const isRecordTableWidgetContentEditingSupported = (
 ) => {
   const layout = getRecordTableWidgetLayout(viewType);
 
-  // List is read-only by nature. TODO: let calendar share this setting once it has layout-specific editing rules.
   return layout === ViewType.TABLE || layout === ViewType.KANBAN;
 };

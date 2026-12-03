@@ -437,7 +437,10 @@ describe('MCP page layout tools (integration)', () => {
             fieldDisplayMode: FieldDisplayMode.FIELD,
           },
         }),
-      ).toMatchObject({ success: false });
+      ).toMatchObject({
+        success: false,
+        error: 'Page layout widget not found.',
+      });
     } finally {
       await tabs.update(tab.id, { overrides: tab.overrides });
       await refreshTabs();

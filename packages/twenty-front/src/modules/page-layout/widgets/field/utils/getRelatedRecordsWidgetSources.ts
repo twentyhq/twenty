@@ -4,7 +4,7 @@ import { type RelatedRecordsWidgetSource } from '@/page-layout/widgets/field/typ
 import { getFieldWidgetRelationTraversal } from '@/page-layout/widgets/field/utils/getFieldWidgetRelationTraversal';
 import { getRecordTableWidgetLayoutDefaultFields } from '@/page-layout/widgets/record-table/utils/getRecordTableWidgetLayoutDefaultFields';
 import {
-  getFieldWidgetAvailableDisplayModes,
+  getFieldWidgetDisplayModeConfig,
   isDefined,
 } from 'twenty-shared/utils';
 import { FieldDisplayMode } from '~/generated-metadata/graphql';
@@ -25,10 +25,10 @@ export const getRelatedRecordsWidgetSources = ({
   );
 
   const sources = fieldMetadataItems.flatMap((fieldMetadataItem) => {
-    const isEmbeddedViewSupported = getFieldWidgetAvailableDisplayModes(
-      fieldMetadataItem.type,
-      fieldMetadataItem.relation?.type,
-    ).includes(FieldDisplayMode.TABLE);
+    const isEmbeddedViewSupported = getFieldWidgetDisplayModeConfig({
+      fieldType: fieldMetadataItem.type,
+      relationType: fieldMetadataItem.relation?.type,
+    }).availableDisplayModes.includes(FieldDisplayMode.TABLE);
 
     if (!isEmbeddedViewSupported) {
       return [];

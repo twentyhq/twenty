@@ -34,23 +34,28 @@ const FIELD_WIDGET_CONFIG: Partial<
   },
 };
 
-export const getFieldWidgetDefaultDisplayMode = (
-  fieldType: FieldMetadataType,
-) =>
-  FIELD_WIDGET_CONFIG[fieldType]?.defaultDisplayMode ?? FieldDisplayMode.FIELD;
+export const getFieldWidgetDisplayModeConfig = ({
+  fieldType,
+  relationType,
+}: {
+  fieldType: FieldMetadataType;
+  relationType?: RelationType | null;
+}): FieldWidgetFieldTypeConfig => {
+  const config = FIELD_WIDGET_CONFIG[fieldType] ?? {
+    defaultDisplayMode: FieldDisplayMode.FIELD,
+    availableDisplayModes: [FieldDisplayMode.FIELD],
+  };
 
-export const getFieldWidgetAvailableDisplayModes = (
-  fieldType: FieldMetadataType,
-  relationType?: RelationType | null,
-) => {
-  const availableDisplayModes = FIELD_WIDGET_CONFIG[fieldType]
-    ?.availableDisplayModes ?? [FieldDisplayMode.FIELD];
-
-  if (relationType !== RelationType.ONE_TO_MANY) {
-    return availableDisplayModes.filter(
-      (displayMode) => displayMode !== FieldDisplayMode.TABLE,
-    );
+  if (
+    relationType === RelationType.ONE_TO_MANY ||
+    !config.availableDisplayModes.includes(FieldDisplayMode.TABLE)
+  ) {
+    return config;
   }
-
-  return availableDisplayModes;
+  return {
+    ...config,
+    availableDisplayModes: config.availableDisplayModes.filter(
+      (mode) => mode !== FieldDisplayMode.TABLE,
+    ),
+  };
 };

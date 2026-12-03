@@ -88,10 +88,10 @@ export const SidePanelDashboardRecordTableSettings = () => {
       ? (configuration.recordLimit as number)
       : undefined;
 
-  const isUIEditable = getRecordTableWidgetIsUIEditable(
+  const isUIEditable = getRecordTableWidgetIsUIEditable({
     configuration,
-    pageLayoutDraft.type,
-  );
+    pageLayoutType: pageLayoutDraft.type,
+  });
 
   const { updateCurrentWidgetConfig } =
     useUpdateCurrentWidgetConfig(pageLayoutId);

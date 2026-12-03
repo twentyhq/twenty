@@ -15,14 +15,14 @@ const filter = {
 describe('isWidgetCurrentRecordFilter', () => {
   it('recognizes a junction scoped back to the source record', () => {
     expect(
-      isWidgetCurrentRecordFilter(
-        {
+      isWidgetCurrentRecordFilter({
+        filter: {
           ...filter,
           fieldMetadataId: 'junction',
           relationTargetFieldMetadataId: 'company',
         },
-        'company',
-      ),
+        inverseFieldMetadataId: 'company',
+      }),
     ).toBe(true);
   });
 
@@ -30,11 +30,16 @@ describe('isWidgetCurrentRecordFilter', () => {
     { operand: ViewFilterOperand.IS_NOT },
     { viewFilterGroupId: 'optional-group' },
     { fieldMetadataId: 'another-relation' },
+    { relationTargetFieldMetadataId: 'different-source' },
+    { deletedAt: '2026-01-01T00:00:00.000Z' },
     { value: { ...currentRecord, selectedRecordIds: ['another-record'] } },
     { value: { ...currentRecord, isCurrentWorkspaceMemberSelected: true } },
   ])('rejects a filter that can match other records (%j)', (change) => {
     expect(
-      isWidgetCurrentRecordFilter({ ...filter, ...change }, 'company'),
+      isWidgetCurrentRecordFilter({
+        filter: { ...filter, ...change },
+        inverseFieldMetadataId: 'company',
+      }),
     ).toBe(false);
   });
 });

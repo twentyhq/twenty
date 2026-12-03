@@ -22,7 +22,7 @@ import { useWidgetInEditMode } from '@/side-panel/pages/page-layout/hooks/useWid
 import { ChartSettingsDropdownSection } from '@/side-panel/pages/page-layout/components/chart-settings/ChartSettingsDropdownSection';
 import { useLingui } from '@lingui/react/macro';
 import {
-  getFieldWidgetAvailableDisplayModes,
+  getFieldWidgetDisplayModeConfig,
   isDefined,
 } from 'twenty-shared/utils';
 import {
@@ -84,10 +84,10 @@ export const FieldWidgetLayoutDropdownContent = () => {
   );
 
   const availableDisplayModes = isDefined(fieldMetadataItem)
-    ? getFieldWidgetAvailableDisplayModes(
-        fieldMetadataItem.type,
-        fieldMetadataItem.relation?.type,
-      )
+    ? getFieldWidgetDisplayModeConfig({
+        fieldType: fieldMetadataItem.type,
+        relationType: fieldMetadataItem.relation?.type,
+      }).availableDisplayModes
     : [FieldDisplayMode.FIELD];
 
   // Inline display modes would render the first hop's field, contradicting the nested widget's two-hop title

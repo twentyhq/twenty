@@ -1,3 +1,5 @@
+import { isNonEmptyString } from '@sniptt/guards';
+import { DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE } from 'twenty-shared/constants';
 import { type PageLayoutType } from 'twenty-shared/types';
 import {
   getRecordTableWidgetIsUIEditable,
@@ -23,11 +25,13 @@ export const getPageLayoutWidgetIsUIEditable = ({
   }
   switch (configuration.configurationType) {
     case WidgetConfigurationType.FIELD:
-      return isDefined(view) ? (configuration.isUIEditable ?? true) : null;
+      return isDefined(view)
+        ? (configuration.isUIEditable ?? DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE)
+        : null;
     case WidgetConfigurationType.RECORD_TABLE:
-      return isDefined(configuration.viewId) && !isDefined(view)
+      return isNonEmptyString(configuration.viewId) && !isDefined(view)
         ? null
-        : getRecordTableWidgetIsUIEditable(configuration, pageLayoutType);
+        : getRecordTableWidgetIsUIEditable({ configuration, pageLayoutType });
     default:
       return null;
   }

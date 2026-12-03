@@ -504,10 +504,7 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
-export {
-  getFieldWidgetDefaultDisplayMode,
-  getFieldWidgetAvailableDisplayModes,
-} from './views/getFieldWidgetDisplayModeConfig';
+export { getFieldWidgetDisplayModeConfig } from './views/getFieldWidgetDisplayModeConfig';
 export { getRecordTableWidgetIsUIEditable } from './views/getRecordTableWidgetIsUIEditable';
 export type { RecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
 export { getRecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';

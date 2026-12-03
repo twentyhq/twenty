@@ -1,10 +1,16 @@
-import { PageLayoutType } from '@/types';
+import { PageLayoutType, type PageLayoutWidgetConfiguration } from '@/types';
 
-export const getRecordTableWidgetIsUIEditable = (
+export const getRecordTableWidgetIsUIEditable = ({
+  configuration,
+  pageLayoutType,
+}: {
   configuration:
-    | { configurationType: string; isUIEditable?: boolean | null }
-    | undefined,
-  pageLayoutType: PageLayoutType,
-): boolean =>
+    | {
+        configurationType: PageLayoutWidgetConfiguration['configurationType'];
+        isUIEditable?: boolean | null;
+      }
+    | undefined;
+  pageLayoutType: PageLayoutType;
+}): boolean =>
   configuration?.configurationType === 'RECORD_TABLE' &&
   (configuration.isUIEditable ?? pageLayoutType === PageLayoutType.RECORD_PAGE);
