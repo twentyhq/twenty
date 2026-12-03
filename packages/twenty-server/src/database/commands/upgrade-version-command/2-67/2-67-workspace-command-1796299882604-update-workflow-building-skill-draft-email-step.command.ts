@@ -97,7 +97,9 @@ export class UpdateWorkflowBuildingSkillDraftEmailStepCommand extends Provisione
     }
   }
 
-  private getStandardContentOrThrow(existingSkill: FlatSkill): string {
+  private getStandardContentOrThrow(
+    existingSkill: Pick<FlatSkill, 'workspaceId' | 'applicationId'>,
+  ): string {
     if (isDefined(this.cachedStandardContent)) {
       return this.cachedStandardContent;
     }
