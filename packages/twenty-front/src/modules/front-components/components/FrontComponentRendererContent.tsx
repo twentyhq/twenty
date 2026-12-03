@@ -7,6 +7,7 @@ import { useGetLogicFunctionHttpUrl } from '@/logic-functions/hooks/useGetLogicF
 import { t } from '@lingui/core/macro';
 import { type ReactNode, useCallback, useState } from 'react';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -26,7 +27,7 @@ type FrontComponentRendererContentProps = {
   objectNameSingular?: string;
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
-  onToolCallArgumentsChange?: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
   loadingFallback?: ReactNode;
   errorFallback?: ReactNode;
   shouldPreventPageZoom?: boolean;
@@ -42,7 +43,7 @@ export const FrontComponentRendererContent = ({
   objectNameSingular,
   timelineActivityId,
   toolCall,
-  onToolCallArgumentsChange,
+  onToolCallApprovalAnswer,
   loadingFallback,
   errorFallback,
   shouldPreventPageZoom,
@@ -79,7 +80,7 @@ export const FrontComponentRendererContent = ({
     objectNameSingular,
     timelineActivityId,
     toolCall,
-    onToolCallArgumentsChange,
+    onToolCallApprovalAnswer,
     colorScheme,
   });
 

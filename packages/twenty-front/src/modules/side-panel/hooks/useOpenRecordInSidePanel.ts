@@ -85,7 +85,7 @@ export const useOpenRecordInSidePanel = () => {
           { surface: 'main' },
         );
 
-        return null;
+        return;
       }
 
       const navigationStack = store.get(sidePanelNavigationStackState.atom);
@@ -113,7 +113,7 @@ export const useOpenRecordInSidePanel = () => {
           });
         }
 
-        return currentNavigationStackItem.pageId;
+        return;
       }
 
       const objectMetadataItem = store.get(
@@ -140,7 +140,7 @@ export const useOpenRecordInSidePanel = () => {
       });
 
       if (!isDefined(pageComponentInstanceId)) {
-        return null;
+        return;
       }
 
       if (objectNameSingular === StandardObjectNameSingular.WorkflowRun) {
@@ -161,9 +161,6 @@ export const useOpenRecordInSidePanel = () => {
           });
         }
       }
-
-      // Callers seeding state for the record need the panel page's own context store instance
-      return pageComponentInstanceId;
     },
     [
       closeSidePanelMenu,
