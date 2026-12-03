@@ -1,4 +1,5 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
+import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import {
   buildRecordExportQuery,
   computeRelationGqlFieldJoinColumnName,
@@ -6,6 +7,7 @@ import {
   isDefined,
   isPlainObject,
   isValidUuid,
+  mergeRecordExportSelections,
 } from 'twenty-shared/utils';
 
 import {
@@ -30,6 +32,8 @@ import { createMetadataClient } from '@/transport/metadata/create-metadata-clien
 
 const invalidInput = (message: string) =>
   new CliError({ code: 'USAGE', exitCode: EXIT_CODE.USAGE, message });
+const isManyToOne = (field: { settings?: Record<string, unknown> | null }) =>
+  field.settings?.relationType === RelationType.MANY_TO_ONE;
 const invalidExport = () =>
   new CliError({
     code: 'INVALID_RESPONSE',
@@ -89,39 +93,37 @@ export const runDataExportCommand: CommandRun<TargetCommandContext> = async ({
       );
     }
     const activeFields = fields.filter((field) => field.isActive);
-    // The API also lists each morph target as a field; the head its morphId names exports every target
-    const exportedFields = new Set(
-      names.map((name) => {
+    const selections = mergeRecordExportSelections([
+      { fieldName: 'id', selections: [] },
+      ...names.flatMap((name) => {
         const field = activeFields.find((field) => field.name === name);
-        const exportedField = isDefined(field?.morphId)
-          ? activeFields.find(
-              (morphHead) => morphHead.universalIdentifier === field.morphId,
-            )
-          : field;
-        if (!isDefined(exportedField)) {
+        if (!isDefined(field)) {
           throw invalidInput(
             `No active field named ${name} on ${object.namePlural}. Use twenty metadata field list ${object.namePlural}.`,
           );
         }
-        return exportedField;
+        if (field.type !== FieldMetadataType.MORPH_RELATION) {
+          return getRecordExportFieldSelections({
+            ...field,
+            relation: isManyToOne(field)
+              ? { type: RelationType.MANY_TO_ONE }
+              : null,
+          });
+        }
+        // Targets keep their own names when the head is renamed, so join columns come from each target
+        return activeFields
+          .filter(
+            (target) =>
+              target.morphId === field.morphId &&
+              target.universalIdentifier !== field.morphId &&
+              isManyToOne(target),
+          )
+          .map((target) => ({
+            fieldName: computeRelationGqlFieldJoinColumnName(target),
+            selections: [],
+          }));
       }),
-    );
-    // A morph exports only the targets whose own field is still active
-    const activeMorphJoinColumnNames = new Set(
-      activeFields
-        .filter((field) => isDefined(field.morphId))
-        .map((field) => computeRelationGqlFieldJoinColumnName(field)),
-    );
-    const selections = [
-      { fieldName: 'id', selections: [] },
-      ...[...exportedFields].flatMap((field) =>
-        getRecordExportFieldSelections(field).filter(
-          ({ fieldName }) =>
-            !isDefined(field.morphId) ||
-            activeMorphJoinColumnNames.has(fieldName),
-        ),
-      ),
-    ];
+    ]);
     const { query, variables } = buildRecordExportQuery({
       objectNameSingular: object.nameSingular,
       objectNamePlural: object.namePlural,

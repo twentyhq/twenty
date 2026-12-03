@@ -46,43 +46,48 @@ const field = ({
   name,
   isActive: true,
   isSystem: false,
-  relation: null,
-  morphRelations: null,
+  settings: null,
   ...overrides,
 });
-const morphRelation = (nameSingular: string, namePlural: string) => ({
-  type: 'MANY_TO_ONE',
-  targetObjectMetadata: { nameSingular, namePlural },
-});
+const MANY_TO_ONE = { relationType: 'MANY_TO_ONE' };
+const morphFields = ({
+  morphId,
+  members,
+}: {
+  morphId: string;
+  members: { name: string; isActive?: boolean }[];
+}) =>
+  members.map((member) =>
+    field({
+      ...member,
+      type: 'MORPH_RELATION',
+      morphId: `field-${morphId}`,
+      settings: MANY_TO_ONE,
+    }),
+  );
 const fields = [
   field({ name: 'name', type: 'TEXT' }),
   field({ name: 'employees', type: 'NUMBER' }),
   field({ name: 'domainName', type: 'LINKS' }),
-  field({
-    name: 'accountOwner',
-    type: 'RELATION',
-    relation: { type: 'MANY_TO_ONE' },
-  }),
+  field({ name: 'accountOwner', type: 'RELATION', settings: MANY_TO_ONE }),
   field({
     name: 'people',
     type: 'RELATION',
-    relation: { type: 'ONE_TO_MANY' },
+    settings: { relationType: 'ONE_TO_MANY' },
   }),
-  ...[
-    { name: 'target' },
-    { name: 'targetPerson' },
-    { name: 'targetOpportunity', isActive: false },
-  ].map((morphField) =>
-    field({
-      ...morphField,
-      type: 'MORPH_RELATION',
-      morphId: 'field-target',
-      morphRelations: [
-        morphRelation('person', 'people'),
-        morphRelation('opportunity', 'opportunities'),
-      ],
-    }),
-  ),
+  ...morphFields({
+    morphId: 'target',
+    members: [
+      { name: 'target' },
+      { name: 'targetPerson' },
+      { name: 'targetOpportunity', isActive: false },
+    ],
+  }),
+  // The head was renamed from recipient, which leaves its target's name unchanged
+  ...morphFields({
+    morphId: 'contact',
+    members: [{ name: 'contact' }, { name: 'recipientPerson' }],
+  }),
   field({ name: 'position', type: 'POSITION', isSystem: true }),
   field({ name: 'inactive', type: 'TEXT', isActive: false }),
 ];
@@ -374,7 +379,7 @@ describe('twenty data export', () => {
       request.body.includes('subscription ExportQueryResults'),
     )!;
     expect(JSON.parse(subscription.body).variables.input.query).toContain(
-      '{ node { id accountOwnerId domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } employees name targetPersonId } }',
+      '{ node { id accountOwnerId recipientPersonId domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } employees name targetPersonId } }',
     );
   });
 
@@ -383,6 +388,11 @@ describe('twenty data export', () => {
       'a morph target field through its active targets',
       'targetPerson',
       '{ node { id targetPersonId } }',
+    ],
+    [
+      'a renamed morph head through its targets own names',
+      'contact',
+      '{ node { id recipientPersonId } }',
     ],
     [
       'only the id when every field is a one-to-many relation',
