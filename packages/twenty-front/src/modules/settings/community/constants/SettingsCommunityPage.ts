@@ -17,7 +17,7 @@ export const SETTINGS_COMMUNITY_PAGE = {
       sections: {
         [SETTINGS_COMMUNITY_SECTION_IDS.JOIN_THE_COMMUNITY]: {
           label: msg`Join the community`,
-          keywords: [msg`Discord`],
+          keywords: [msg`Discord`, msg`Twitter`],
         },
         [SETTINGS_COMMUNITY_SECTION_IDS.PARTNERS]: {
           label: msg`Partners`,
