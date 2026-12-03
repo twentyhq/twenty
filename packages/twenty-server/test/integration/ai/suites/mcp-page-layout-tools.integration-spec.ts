@@ -9,6 +9,7 @@ import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layo
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import {
@@ -17,9 +18,12 @@ import {
   ViewType,
   WidgetType,
 } from 'twenty-shared/types';
+import { type DataSource } from 'typeorm';
 
+import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layout-tab/entities/page-layout-tab.entity';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const NAME_PREFIX = 'MCP page layout tools';
 
@@ -253,6 +257,43 @@ describe('MCP page layout tools (integration)', () => {
         toolArguments: { widgetId: cardWidgetId },
       }),
     ).toMatchObject({ widget: { layout: 'CARD' }, view: null });
+  });
+
+  it('hides an active widget when its tab is deactivated by an override', async () => {
+    const tabs = getAppProviderByClassName<DataSource>(
+      'DataSource',
+    ).getRepository<PageLayoutTabEntity>('PageLayoutTabEntity');
+    const tab = await tabs.findOneOrFail({
+      where: { id: pageLayoutTabId },
+      relations: { application: true },
+    });
+    const cache = getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    );
+    const refreshTabs = () =>
+      cache.invalidateAndRecompute(tab.workspaceId, ['flatPageLayoutTabMaps']);
+
+    try {
+      await tabs.update(tab.id, {
+        overrides: {
+          [tab.application.universalIdentifier]: { isActive: false },
+        },
+      });
+      await refreshTabs();
+
+      expect(
+        await executeToolThroughMcp({
+          toolName: 'get_page_layout_widget',
+          toolArguments: { widgetId: cardWidgetId },
+        }),
+      ).toMatchObject({
+        success: false,
+        error: 'PAGE_LAYOUT_WIDGET_NOT_FOUND',
+      });
+    } finally {
+      await tabs.update(tab.id, { overrides: tab.overrides });
+      await refreshTabs();
+    }
   });
 
   it('does not return an inactive widget by ID', async () => {

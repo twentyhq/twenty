@@ -9,7 +9,8 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-tab/services/page-layout-tab.service';
+import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
+import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import { PAGE_LAYOUT_WIDGET_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout-widget/constants/page-layout-widget-read-access-policy.constant';
 import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
@@ -36,7 +37,6 @@ export class GetPageLayoutWidgetTool extends BaseTool<
 
   constructor(
     private readonly widgetService: PageLayoutWidgetService,
-    private readonly tabService: PageLayoutTabService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {
     super();
@@ -50,23 +50,32 @@ export class GetPageLayoutWidgetTool extends BaseTool<
       id: input.widgetId,
       workspaceId,
     });
-    const [tab, { flatPageLayoutMaps, flatViewMaps }] = await Promise.all([
-      this.tabService.findByIdOrThrow({
-        id: widget.pageLayoutTabId,
-        workspaceId,
-      }),
-      this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps({
-        workspaceId,
-        flatMapsKeys: ['flatPageLayoutMaps', 'flatViewMaps'],
-      }),
-    ]);
+    const { flatPageLayoutTabMaps, flatPageLayoutMaps, flatViewMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: [
+            'flatPageLayoutTabMaps',
+            'flatPageLayoutMaps',
+            'flatViewMaps',
+          ],
+        },
+      );
+    const tab = findFlatPageLayoutTabByIdOrThrow({
+      id: widget.pageLayoutTabId,
+      flatPageLayoutTabMaps,
+    });
     const pageLayout = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: tab.pageLayoutId,
       flatEntityMaps: flatPageLayoutMaps,
     });
     if (
       !widget.isActive ||
-      !tab.isActive ||
+      !resolveEffectiveFlatEntityProperty({
+        metadataName: 'pageLayoutTab',
+        flatEntity: tab,
+        property: 'isActive',
+      }) ||
       !isDefined(pageLayout) ||
       isDefined(pageLayout.deletedAt)
     ) {
