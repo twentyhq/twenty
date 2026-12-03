@@ -21,21 +21,6 @@ const StyledDot = styled.span<{ isOnline: boolean }>`
   bottom: calc(-0.5 * ${themeCssVariables.spacing['0.5']});
   box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
     ${themeCssVariables.background.primary};
-
-  .navigation-drawer-item & {
-    box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
-      ${themeCssVariables.grayScale.gray3};
-  }
-
-  .navigation-drawer-item:hover &,
-  .navigation-drawer-item:has([aria-current]) &,
-  .navigation-drawer-item[aria-current] & {
-    box-shadow:
-      0 0 0 ${themeCssVariables.spacing['0.5']}
-        ${themeCssVariables.background.transparent.light},
-      0 0 0 ${themeCssVariables.spacing['0.5']}
-        ${themeCssVariables.grayScale.gray3};
-  }
   corner-shape: round;
   height: ${themeCssVariables.spacing['1.5']};
   position: absolute;

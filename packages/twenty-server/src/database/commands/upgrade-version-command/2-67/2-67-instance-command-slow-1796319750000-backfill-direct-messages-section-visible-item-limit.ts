@@ -13,7 +13,7 @@ export class BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand im
   async runDataMigration(dataSource: DataSource): Promise<void> {
     await dataSource.query(
       `UPDATE "core"."navigationMenuItem"
-        SET "visibleItemLimit" = 10
+        SET "visibleItemLimit" = 5
         WHERE "builtInSectionKey" = 'aiChatDirectMessages'
           AND "visibleItemLimit" IS NULL`,
     );
