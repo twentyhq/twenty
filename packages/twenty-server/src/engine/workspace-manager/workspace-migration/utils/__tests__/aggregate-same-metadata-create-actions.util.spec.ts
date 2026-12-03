@@ -23,29 +23,35 @@ const buildUniversalFlatTab = (universalIdentifier: string) =>
   });
 
 const buildCreatePageLayoutTabAction = (
-  universalIdentifier: string,
+  universalFlatTab: ReturnType<typeof buildUniversalFlatTab>,
 ): UniversalCreatePageLayoutTabAction => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
-  flatEntities: [buildUniversalFlatTab(universalIdentifier)],
+  flatEntities: [universalFlatTab],
   idByUniversalIdentifier: {
-    [universalIdentifier]: `${universalIdentifier}-id`,
+    [universalFlatTab.universalIdentifier]: `${universalFlatTab.universalIdentifier}-id`,
   },
 });
 
 describe('aggregateSameMetadataCreateActions', () => {
   it('should merge every create of a metadata into one action, in builder order', () => {
+    const [field1, field2] = ['field-1', 'field-2'].map(
+      buildUniversalFlatFieldMetadata,
+    );
+    const [tab1, tab2, tab3] = ['tab-1', 'tab-2', 'tab-3'].map(
+      buildUniversalFlatTab,
+    );
     const fieldCreateActions: UniversalCreateFieldAction[] = [
       {
         type: 'create',
         metadataName: 'fieldMetadata',
-        flatEntities: [buildUniversalFlatFieldMetadata('field-1')],
+        flatEntities: [field1],
         fieldIdByUniversalIdentifier: { 'field-2': 'field-2-id' },
       },
       {
         type: 'create',
         metadataName: 'fieldMetadata',
-        flatEntities: [buildUniversalFlatFieldMetadata('field-2')],
+        flatEntities: [field2],
         fieldIdByUniversalIdentifier: { 'field-1': 'field-1-id' },
       },
     ];
@@ -54,7 +60,7 @@ describe('aggregateSameMetadataCreateActions', () => {
       ...createEmptyOrchestratorActionsReport(),
       fieldMetadata: { create: fieldCreateActions, update: [], delete: [] },
       pageLayoutTab: {
-        create: ['tab-1', 'tab-2', 'tab-3'].map(buildCreatePageLayoutTabAction),
+        create: [tab1, tab2, tab3].map(buildCreatePageLayoutTabAction),
         update: [],
         delete: [],
       },
@@ -68,7 +74,7 @@ describe('aggregateSameMetadataCreateActions', () => {
       {
         type: 'create',
         metadataName: 'pageLayoutTab',
-        flatEntities: ['tab-1', 'tab-2', 'tab-3'].map(buildUniversalFlatTab),
+        flatEntities: [tab1, tab2, tab3],
         idByUniversalIdentifier: {
           'tab-1': 'tab-1-id',
           'tab-2': 'tab-2-id',
@@ -80,9 +86,7 @@ describe('aggregateSameMetadataCreateActions', () => {
       {
         type: 'create',
         metadataName: 'fieldMetadata',
-        flatEntities: ['field-1', 'field-2'].map(
-          buildUniversalFlatFieldMetadata,
-        ),
+        flatEntities: [field1, field2],
         fieldIdByUniversalIdentifier: {
           'field-1': 'field-1-id',
           'field-2': 'field-2-id',
@@ -92,7 +96,9 @@ describe('aggregateSameMetadataCreateActions', () => {
   });
 
   it('should keep a single create as is', () => {
-    const createPageLayoutTabAction = buildCreatePageLayoutTabAction('tab-1');
+    const createPageLayoutTabAction = buildCreatePageLayoutTabAction(
+      buildUniversalFlatTab('tab-1'),
+    );
 
     const input: OrchestratorActionsReport = {
       ...createEmptyOrchestratorActionsReport(),

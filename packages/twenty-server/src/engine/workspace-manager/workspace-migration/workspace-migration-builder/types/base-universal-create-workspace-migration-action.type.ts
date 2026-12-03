@@ -13,7 +13,5 @@ export type BaseUniversalCreateWorkspaceMigrationAction<
   >[];
   type: typeof WORKSPACE_MIGRATION_ACTION_TYPE.create;
   metadataName: T;
-  // IDs to use when creating the entities (for API metadata), keyed by universal identifier.
-  // A new UUID is generated for every entity without one.
   idByUniversalIdentifier?: Record<string, string>;
 };

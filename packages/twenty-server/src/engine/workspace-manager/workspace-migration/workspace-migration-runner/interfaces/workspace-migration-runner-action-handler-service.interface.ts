@@ -106,18 +106,29 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     const flatEntities: MetadataFlatEntity<TMetadataName>[] = [];
 
     for (const universalFlatEntity of action.flatEntities) {
-      flatEntities.push(
-        await this.transpileUniversalFlatEntityToFlatEntity({
-          ...context,
-          universalFlatEntity,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
-        } as WorkspaceMigrationCreateEntityRunnerArgs<
-          Extract<TUniversalAction, { type: 'create' }>
-        >),
-      );
+      try {
+        flatEntities.push(
+          await this.transpileUniversalFlatEntityToFlatEntity({
+            ...context,
+            universalFlatEntity,
+            id:
+              action.idByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+          } as WorkspaceMigrationCreateEntityRunnerArgs<
+            Extract<TUniversalAction, { type: 'create' }>
+          >),
+        );
+      } catch (error) {
+        throw new WorkspaceMigrationRunnerException({
+          action: {
+            ...action,
+            flatEntities: [universalFlatEntity],
+          } as AllUniversalWorkspaceMigrationAction,
+          errors: { actionTranspilation: error },
+          code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
+        });
+      }
     }
 
     return {
@@ -334,6 +345,10 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
         action: sanitizedUniversalAction,
       });
     } catch (error) {
+      if (error instanceof WorkspaceMigrationRunnerException) {
+        throw error;
+      }
+
       throw new WorkspaceMigrationRunnerException({
         action: context.action,
         errors: {

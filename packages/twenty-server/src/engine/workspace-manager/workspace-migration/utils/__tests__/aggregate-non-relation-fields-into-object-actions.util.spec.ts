@@ -276,4 +276,69 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
       },
     ]);
   });
+
+  it('should merge fields into a create carrying several objects', () => {
+    const [objectA, objectB] = ['object-a', 'object-b'].map(
+      (universalIdentifier) =>
+        getFlatObjectMetadataMock({
+          universalIdentifier,
+          nameSingular: universalIdentifier,
+          namePlural: `${universalIdentifier}s`,
+        }),
+    );
+    const [fieldA, fieldB] = [objectA, objectB].map((object) =>
+      getFlatFieldMetadataMock({
+        universalIdentifier: `${object.universalIdentifier}-field`,
+        objectMetadataId: 'object-metadata-id',
+        objectMetadataUniversalIdentifier: object.universalIdentifier,
+        type: FieldMetadataType.TEXT,
+        name: 'textField',
+      }),
+    );
+
+    const input: OrchestratorActionsReport = {
+      ...createEmptyOrchestratorActionsReport(),
+      objectMetadata: {
+        create: [
+          {
+            type: 'create',
+            metadataName: 'objectMetadata',
+            flatEntities: [objectA, objectB],
+            universalFlatFieldMetadatas: [],
+          } satisfies UniversalCreateObjectAction,
+        ],
+        update: [],
+        delete: [],
+      },
+      fieldMetadata: {
+        create: [
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [fieldA, fieldB],
+            idByUniversalIdentifier: {
+              [fieldB.universalIdentifier]: 'field-b-id',
+            },
+          } satisfies UniversalCreateFieldAction,
+        ],
+        update: [],
+        delete: [],
+      },
+    };
+
+    const result = aggregateNonRelationFieldsIntoObjectActions({
+      orchestratorActionsReport: input,
+    });
+
+    expect(result.objectMetadata.create).toEqual([
+      expect.objectContaining({
+        flatEntities: [objectA, objectB],
+        universalFlatFieldMetadatas: [fieldA, fieldB],
+        fieldIdByUniversalIdentifier: {
+          [fieldB.universalIdentifier]: 'field-b-id',
+        },
+      }),
+    ]);
+    expect(result.fieldMetadata.create).toHaveLength(0);
+  });
 });

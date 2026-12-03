@@ -57,11 +57,13 @@ const optionActions = [
   {
     type: 'create',
     metadataName: 'fieldMetadataOption',
-    flatEntity: buildOptionRow({
-      universalIdentifier: PAUSED_OPTION_ID,
-      value: 'PAUSED',
-      position: 2,
-    }),
+    flatEntities: [
+      buildOptionRow({
+        universalIdentifier: PAUSED_OPTION_ID,
+        value: 'PAUSED',
+        position: 2,
+      }),
+    ],
   },
 ] as unknown as AllUniversalWorkspaceMigrationAction[];
 
@@ -143,29 +145,25 @@ describe('computeFieldMetadataOptionEnumChanges', () => {
     expect(enumChanges.has(OTHER_FIELD_UNIVERSAL_IDENTIFIER)).toBe(false);
   });
 
-  it('includes the option rows folded into a batched create', () => {
+  it('includes every option row of a create carrying several rows', () => {
     const enumChanges = computeFieldMetadataOptionEnumChanges({
       actions: [
         {
           type: 'create',
           metadataName: 'fieldMetadataOption',
-          flatEntity: buildOptionRow({
-            universalIdentifier: PAUSED_OPTION_ID,
-            value: 'PAUSED',
-            position: 2,
-          }),
-          additionalCreateActions: [
-            {
-              type: 'create',
-              metadataName: 'fieldMetadataOption',
-              flatEntity: buildOptionRow({
-                universalIdentifier: OTHER_FIELD_OPTION_ID,
-                value: 'OTHER',
-                position: 0,
-                fieldMetadataUniversalIdentifier:
-                  OTHER_FIELD_UNIVERSAL_IDENTIFIER,
-              }),
-            },
+          flatEntities: [
+            buildOptionRow({
+              universalIdentifier: PAUSED_OPTION_ID,
+              value: 'PAUSED',
+              position: 2,
+            }),
+            buildOptionRow({
+              universalIdentifier: OTHER_FIELD_OPTION_ID,
+              value: 'OTHER',
+              position: 0,
+              fieldMetadataUniversalIdentifier:
+                OTHER_FIELD_UNIVERSAL_IDENTIFIER,
+            }),
           ],
         },
       ] as unknown as AllUniversalWorkspaceMigrationAction[],

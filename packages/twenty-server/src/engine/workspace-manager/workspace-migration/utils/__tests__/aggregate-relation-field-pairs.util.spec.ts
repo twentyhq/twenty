@@ -240,4 +240,54 @@ describe('aggregateRelationFieldPairs', () => {
       ),
     ).toEqual([pair1FieldA, pair1FieldB, pair2FieldA, pair2FieldB]);
   });
+
+  it('should split a create carrying several fields and keep each relation pair side by side', () => {
+    const buildRelationField = (
+      universalIdentifier: string,
+      relationTargetFieldMetadataUniversalIdentifier?: string,
+    ) =>
+      getFlatFieldMetadataMock({
+        universalIdentifier,
+        objectMetadataId: 'object-metadata-id',
+        type: FieldMetadataType.RELATION,
+        name: universalIdentifier,
+        relationTargetFieldMetadataUniversalIdentifier:
+          relationTargetFieldMetadataUniversalIdentifier ?? null,
+      });
+
+    const input: OrchestratorActionsReport = {
+      ...createEmptyOrchestratorActionsReport(),
+      fieldMetadata: {
+        create: [
+          {
+            type: 'create',
+            metadataName: 'fieldMetadata',
+            flatEntities: [
+              buildRelationField('field-a', 'field-b'),
+              buildRelationField('standalone'),
+              buildRelationField('field-b', 'field-a'),
+            ],
+            idByUniversalIdentifier: { 'field-b': 'field-b-id' },
+          } satisfies UniversalCreateFieldAction,
+        ],
+        update: [],
+        delete: [],
+      },
+    };
+
+    const result = aggregateRelationFieldPairs({
+      orchestratorActionsReport: input,
+    });
+
+    expect(
+      result.fieldMetadata.create.map((createFieldAction) =>
+        createFieldAction.flatEntities.map(
+          ({ universalIdentifier }) => universalIdentifier,
+        ),
+      ),
+    ).toEqual([['field-a'], ['field-b'], ['standalone']]);
+    expect(result.fieldMetadata.create[1].idByUniversalIdentifier).toEqual({
+      'field-b': 'field-b-id',
+    });
+  });
 });
