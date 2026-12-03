@@ -3,7 +3,7 @@ import { isNavigationMenuAddSectionRequestedState } from '@/navigation-menu-item
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { navigationMenuSectionIdAddingItemState } from '@/navigation-menu-item/common/states/navigationMenuSectionIdAddingItemState';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
@@ -19,11 +19,13 @@ import { useCallback } from 'react';
 export const useExitLayoutCustomizationMode = () => {
   const store = useStore();
 
-  const panePagePointers = useAtomStateValue(panePagePointersSelector);
+  const mainPanePageInstanceId = useAtomStateValue(
+    mainPanePageInstanceIdSelector,
+  );
 
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { resetRecordIndexSelection } = useResetRecordIndexSelection(
-    panePagePointers.main,
+    mainPanePageInstanceId,
   );
 
   const setNavigationMenuItemsDraft = useSetAtomState(

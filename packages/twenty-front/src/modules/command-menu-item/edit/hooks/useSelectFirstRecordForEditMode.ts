@@ -1,4 +1,4 @@
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getRecordIndexId } from '@/command-menu-item/edit/utils/getRecordIndexId';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
@@ -12,9 +12,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 export const useSelectFirstRecordForEditMode = () => {
   const store = useStore();
-  const panePagePointers = useAtomStateValue(panePagePointersSelector);
+  const mainPanePageInstanceId = useAtomStateValue(
+    mainPanePageInstanceIdSelector,
+  );
   const { resetRecordIndexSelection } = useResetRecordIndexSelection(
-    panePagePointers.main,
+    mainPanePageInstanceId,
   );
 
   const selectFirstRecordForEditMode = useCallback(() => {

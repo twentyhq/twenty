@@ -2,14 +2,14 @@ import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import type { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 
 export const getRecordIndexId = (
   store: ReturnType<typeof useStore>,
 ): string | null => {
-  const instanceId = store.get(panePagePointersSelector.atom).main;
+  const instanceId = store.get(mainPanePageInstanceIdSelector.atom);
 
   const objectMetadataItemId = store.get(
     contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({

@@ -18,7 +18,7 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
 import { ContextStoreViewType } from '@/context-store/types/ContextStoreViewType';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import { useActiveRecordBoardCard } from '@/object-record/record-board/hooks/useActiveRecordBoardCard';
 import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/useFocusedRecordBoardCard';
 import { useResetFocusStackToRecordIndex } from '@/object-record/record-index/hooks/useResetFocusStackToRecordIndex';
@@ -48,11 +48,13 @@ export const PageChangeEffect = () => {
   const store = useStore();
   const navigate = useNavigate();
 
-  const panePagePointers = useAtomStateValue(panePagePointersSelector);
+  const mainPanePageInstanceId = useAtomStateValue(
+    mainPanePageInstanceIdSelector,
+  );
 
   const [previousLocation, setPreviousLocation] = useState('');
   const [previousMainPanePageInstanceId, setPreviousMainPanePageInstanceId] =
-    useState(panePagePointers.main);
+    useState(mainPanePageInstanceId);
 
   const location = useLocation();
   const workspaceRouteObjects = useWorkspaceRouteObjects();
@@ -162,7 +164,7 @@ export const PageChangeEffect = () => {
       }
 
       setPreviousLocation(location.pathname);
-      setPreviousMainPanePageInstanceId(panePagePointers.main);
+      setPreviousMainPanePageInstanceId(mainPanePageInstanceId);
       executeTasksOnAnyLocationChange();
       store.set(isLogConsoleFullScreenState.atom, false);
 
@@ -176,7 +178,7 @@ export const PageChangeEffect = () => {
   }, [
     location,
     previousLocation,
-    panePagePointers.main,
+    mainPanePageInstanceId,
     executeTasksOnAnyLocationChange,
     store,
     hasRoutedSidePanelTarget,

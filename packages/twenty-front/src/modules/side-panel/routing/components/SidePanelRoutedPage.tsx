@@ -6,8 +6,8 @@ import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { AppErrorBoundary } from '@/error-handler/components/AppErrorBoundary';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { panePageInstanceIdFamilySelector } from '@/pane-page/states/selectors/panePageInstanceIdFamilySelector';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { SidePanelRouteNavigatorProvider } from '@/side-panel/routing/components/SidePanelRouteNavigatorProvider';
 import { useCurrentSidePanelRoutedLocation } from '@/side-panel/routing/hooks/useCurrentSidePanelRoutedPath';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
@@ -27,7 +27,14 @@ export const SidePanelRoutedPage = () => {
     SidePanelPageComponentInstanceContext,
   )?.instanceId;
   const workspaceSurface = useWorkspaceSurface();
-  const panePagePointers = useAtomStateValue(panePagePointersSelector);
+  const firstPanePageInstanceId = useAtomFamilySelectorValue(
+    panePageInstanceIdFamilySelector,
+    'first',
+  );
+  const secondPanePageInstanceId = useAtomFamilySelectorValue(
+    panePageInstanceIdFamilySelector,
+    'second',
+  );
 
   const contextStoreValue = useMemo(
     () => ({ instanceId: sidePanelPageInstanceId ?? '' }),
@@ -43,8 +50,8 @@ export const SidePanelRoutedPage = () => {
   }
 
   const isContextStoreOwnedByPane =
-    sidePanelPageInstanceId === panePagePointers.first ||
-    sidePanelPageInstanceId === panePagePointers.second;
+    sidePanelPageInstanceId === firstPanePageInstanceId ||
+    sidePanelPageInstanceId === secondPanePageInstanceId;
 
   if (isContextStoreOwnedByPane) {
     return null;

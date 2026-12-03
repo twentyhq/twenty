@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type BrowsingContext } from '@/ai-chat/types/BrowsingContext';
 import { getAiChatBrowsingContextType } from '@/ai-chat/utils/getAiChatBrowsingContextType';
 import { getAiChatContextStoreInstanceId } from '@/ai-chat/utils/getAiChatContextStoreInstanceId';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { isCurrentPathAiChatPage } from '~/utils/isCurrentPathAiChatPage';
@@ -43,7 +43,9 @@ export const useGetBrowsingContext = () => {
       isOnAiChatPage: isCurrentPathAiChatPage(),
       isSidePanelOpened,
       currentSidePanelPageId: currentSidePanelPage?.pageId,
-      mainContextStoreInstanceId: store.get(panePagePointersSelector.atom).main,
+      mainContextStoreInstanceId: store.get(
+        mainPanePageInstanceIdSelector.atom,
+      ),
     });
 
     const pageType = store.get(

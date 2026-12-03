@@ -1,5 +1,3 @@
-import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
-
 import { INITIAL_PANE_PAGE_INSTANCE_IDS } from '@/pane-page/constants/InitialPanePageInstanceIds';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
@@ -17,5 +15,4 @@ export const panePagePointersSelector = createAtomSelector<PanePagePointers>({
           ?.panePageInstanceIds ?? INITIAL_PANE_PAGE_INSTANCE_IDS,
       focusedPanePosition: get(focusedPanePositionState),
     }),
-  areEqual: isDeeplyEqual,
 });

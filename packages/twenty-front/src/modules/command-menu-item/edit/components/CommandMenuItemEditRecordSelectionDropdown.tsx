@@ -2,7 +2,7 @@ import { SelectControl } from '@/ui/input/components/SelectControl';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { COMMAND_MENU_DROPDOWN_CLICK_OUTSIDE_ID } from '@/command-menu-item/constants/CommandMenuDropdownClickOutsideId';
 import { useSelectFirstRecordForEditMode } from '@/command-menu-item/edit/hooks/useSelectFirstRecordForEditMode';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import { mainContextStoreHasSelectedRecordsSelector } from '@/context-store/states/selectors/mainContextStoreHasSelectedRecordsSelector';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
@@ -28,9 +28,11 @@ export const CommandMenuItemEditRecordSelectionDropdown = ({
   );
 
   const { selectFirstRecordForEditMode } = useSelectFirstRecordForEditMode();
-  const panePagePointers = useAtomStateValue(panePagePointersSelector);
+  const mainPanePageInstanceId = useAtomStateValue(
+    mainPanePageInstanceIdSelector,
+  );
   const { resetRecordIndexSelection } = useResetRecordIndexSelection(
-    panePagePointers.main,
+    mainPanePageInstanceId,
   );
 
   const isNoneSelected = !mainContextStoreHasSelectedRecords;

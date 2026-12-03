@@ -1,7 +1,7 @@
 import { useMutation } from '@apollo/client/react';
 import { DeleteOneFieldMetadataItemDocument } from '~/generated-metadata/graphql';
 
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
@@ -26,22 +26,24 @@ export const useDeleteOneFieldMetadataItem = () => {
   const { enqueueToast } = useToast();
   const { removeFromDraft, applyChanges } = useUpdateMetadataStoreDraft();
 
-  const panePagePointers = useAtomStateValue(panePagePointersSelector);
+  const mainPanePageInstanceId = useAtomStateValue(
+    mainPanePageInstanceIdSelector,
+  );
 
   const setRecordIndexGroupAggregateOperation = useSetAtomComponentState(
     recordIndexGroupAggregateOperationComponentState,
-    panePagePointers.main,
+    mainPanePageInstanceId,
   );
 
   const recordIndexGroupAggregateFieldMetadataItem = useAtomComponentStateValue(
     recordIndexGroupAggregateFieldMetadataItemComponentState,
-    panePagePointers.main,
+    mainPanePageInstanceId,
   );
 
   const setRecordIndexGroupAggregateFieldMetadataItem =
     useSetAtomComponentState(
       recordIndexGroupAggregateFieldMetadataItemComponentState,
-      panePagePointers.main,
+      mainPanePageInstanceId,
     );
 
   const resetRecordIndexKanbanAggregateOperation = async (

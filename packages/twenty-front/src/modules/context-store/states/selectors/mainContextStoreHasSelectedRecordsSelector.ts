@@ -1,5 +1,5 @@
 import { contextStoreNumberOfSelectedRecordsComponentState } from '@/context-store/states/contextStoreNumberOfSelectedRecordsComponentState';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
 
 export const mainContextStoreHasSelectedRecordsSelector =
@@ -8,7 +8,7 @@ export const mainContextStoreHasSelectedRecordsSelector =
     get: ({ get }) => {
       const numberOfSelectedRecords = get(
         contextStoreNumberOfSelectedRecordsComponentState,
-        { instanceId: get(panePagePointersSelector).main },
+        { instanceId: get(mainPanePageInstanceIdSelector) },
       );
 
       return numberOfSelectedRecords > 0;

@@ -9,7 +9,7 @@ import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -23,13 +23,15 @@ export const useAiChatSuggestedPromptsContext =
       sidePanelNavigationStackState,
     );
 
-    const panePagePointers = useAtomStateValue(panePagePointersSelector);
+    const mainPanePageInstanceId = useAtomStateValue(
+      mainPanePageInstanceIdSelector,
+    );
 
     const contextStoreInstanceId = getAiChatContextStoreInstanceId({
       isOnAiChatPage: isCurrentPathAiChatPage(),
       isSidePanelOpened,
       currentSidePanelPageId: sidePanelNavigationStack.at(-1)?.pageId,
-      mainContextStoreInstanceId: panePagePointers.main,
+      mainContextStoreInstanceId: mainPanePageInstanceId,
     });
 
     const contextStoreCurrentPageType = useAtomComponentStateValue(
