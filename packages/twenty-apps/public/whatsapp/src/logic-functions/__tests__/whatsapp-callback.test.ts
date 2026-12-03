@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   getUnipileAccount: vi.fn(),
@@ -43,6 +43,10 @@ const expectedProfileRequest = {
 describe('whatsappCallbackHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('names the connection after the account when Unipile gives it a name', async () => {
@@ -107,6 +111,47 @@ describe('whatsappCallbackHandler', () => {
     expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith(
       expectedProfileRequest,
     );
+  });
+
+  it('caps the profile read by the time the callback has left', async () => {
+    const startAtMs = Date.now();
+
+    vi.useFakeTimers({ now: startAtMs });
+    mocks.getUnipileAccount.mockImplementation(async () => {
+      vi.setSystemTime(startAtMs + 8_500);
+
+      return buildAccount('33612345678');
+    });
+    mocks.getUnipileUser.mockRejectedValue(new Error('The request timed out'));
+
+    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: '+33612345678',
+    });
+    expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
+      accountId: 'acc_1',
+      userId: 'me',
+      deadlineAtMs: startAtMs + 9_000,
+    });
+  });
+
+  it('skips the profile read when the callback has no time left', async () => {
+    const startAtMs = Date.now();
+
+    vi.useFakeTimers({ now: startAtMs });
+    mocks.getUnipileAccount.mockImplementation(async () => {
+      vi.setSystemTime(startAtMs + 9_500);
+
+      return buildAccount('33612345678');
+    });
+
+    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: '+33612345678',
+    });
+    expect(mocks.getUnipileUser).not.toHaveBeenCalled();
   });
 
   it('names the connection after its number when no profile name can be read', async () => {
