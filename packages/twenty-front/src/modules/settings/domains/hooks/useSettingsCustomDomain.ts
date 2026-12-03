@@ -59,17 +59,20 @@ export const useSettingsCustomDomain = () => {
       variables: {
         input: { customDomain: domainValue },
       },
-      onCompleted: () => {
+      onCompleted: (data) => {
+        const savedCustomDomain = data.updateWorkspace.customDomain ?? null;
+
+        setCustomDomain(savedCustomDomain ?? '');
         setCurrentWorkspace({
           ...currentWorkspace,
-          customDomain: domainValue,
+          customDomain: savedCustomDomain,
         });
         enqueueToast({
           status: 'success',
           children: t`Custom domain updated`,
         });
         setIsSubmitting(false);
-        checkCustomDomainRecords(domainValue);
+        checkCustomDomainRecords(savedCustomDomain);
       },
       onError: (mutationError) => {
         if (

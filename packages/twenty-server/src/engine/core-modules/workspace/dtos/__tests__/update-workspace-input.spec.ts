@@ -116,3 +116,21 @@ describe('workspace appearance inputs', () => {
     },
   );
 });
+
+describe('workspace custom domain', () => {
+  it('stores the domain in lowercase, as browsers send the hostname', async () => {
+    const input = plainToInstance(UpdateWorkspaceInput, {
+      customDomain: ' Crm.Example.COM ',
+    });
+
+    expect(input.customDomain).toBe('crm.example.com');
+    expect(await validate(input)).toEqual([]);
+  });
+
+  it('keeps null so the custom domain can be removed', () => {
+    expect(
+      plainToInstance(UpdateWorkspaceInput, { customDomain: null })
+        .customDomain,
+    ).toBeNull();
+  });
+});
