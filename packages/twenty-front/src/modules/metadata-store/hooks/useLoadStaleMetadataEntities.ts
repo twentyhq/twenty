@@ -1,11 +1,9 @@
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
 import { splitObjectMetadataGqlResponse } from '@/metadata-store/utils/splitObjectMetadataGqlResponse';
-import { isMetadataEntityStaleWithChildren } from '@/metadata-store/utils/isMetadataEntityStaleWithChildren';
 import { splitPageLayoutWithRelated } from '@/metadata-store/utils/splitPageLayoutWithRelated';
 import { FIND_MANY_OBJECT_METADATA_ITEMS } from '@/object-metadata/graphql/queries';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
-import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
 import { useApolloClient } from '@apollo/client/react';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -39,7 +37,6 @@ const hasOverlap = (
 export const useLoadStaleMetadataEntities = () => {
   const client = useApolloClient();
   const { replaceDraft, applyChanges } = useUpdateMetadataStoreDraft();
-  const { reloadStaleObjectViews } = useLoadObjectViews();
 
   const loadStaleMetadataEntities = useCallback(
     async (staleEntityKeys: MetadataEntityKey[]) => {
@@ -65,15 +62,6 @@ export const useLoadStaleMetadataEntities = () => {
               replaceDraft('indexMetadataItems', flatIndexes);
             }),
         );
-      }
-
-      if (
-        isMetadataEntityStaleWithChildren({
-          metadataEntityKey: 'views',
-          staleEntityKeys,
-        })
-      ) {
-        fetchPromises.push(reloadStaleObjectViews());
       }
 
       if (hasOverlap(staleEntityKeys, PAGE_LAYOUTS_GROUP_KEYS)) {
@@ -194,7 +182,7 @@ export const useLoadStaleMetadataEntities = () => {
         throw firstRejectedFetch.reason;
       }
     },
-    [client, replaceDraft, applyChanges, reloadStaleObjectViews],
+    [client, replaceDraft, applyChanges],
   );
 
   return { loadStaleMetadataEntities };

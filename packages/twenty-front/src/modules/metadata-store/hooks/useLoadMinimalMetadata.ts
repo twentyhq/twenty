@@ -1,5 +1,4 @@
 import { FIND_MINIMAL_METADATA } from '@/metadata-store/graphql/queries/findMinimalMetadata';
-import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import {
   ALL_METADATA_ENTITY_KEYS,
   metadataStoreState,
@@ -7,10 +6,7 @@ import {
 } from '@/metadata-store/states/metadataStoreState';
 import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMetadataItem';
 import { type FindMinimalMetadataQuery } from '@/metadata-store/types/MinimalMetadata';
-import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
-import { mergeMinimalViewsWithStoredViews } from '@/metadata-store/utils/mergeMinimalViewsWithStoredViews';
 import { invalidateMetadataEntitiesWithOutdatedCacheShape } from '@/metadata-store/utils/invalidateMetadataEntitiesWithOutdatedCacheShape';
-import { isMetadataEntityStaleWithChildren } from '@/metadata-store/utils/isMetadataEntityStaleWithChildren';
 import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
@@ -20,8 +16,6 @@ import { isDefined } from 'twenty-shared/utils';
 export const useLoadMinimalMetadata = () => {
   const client = useApolloClient();
   const store = useStore();
-  const { replaceDraft, removeOrphansFromDraft, applyChanges } =
-    useUpdateMetadataStoreDraft();
 
   const loadMinimalMetadata = useCallback(async () => {
     const result = await client.query<FindMinimalMetadataQuery>({
@@ -91,28 +85,8 @@ export const useLoadMinimalMetadata = () => {
       );
     }
 
-    if (
-      isMetadataEntityStaleWithChildren({
-        metadataEntityKey: 'views',
-        staleEntityKeys,
-      })
-    ) {
-      replaceDraft(
-        'views',
-        mergeMinimalViewsWithStoredViews({
-          minimalViews: views,
-          storedViews: getDraftOrCurrentMetadataItems({
-            store,
-            metadataEntityKey: 'views',
-          }),
-        }),
-      );
-      removeOrphansFromDraft({ parentMetadataEntityKey: 'views' });
-      applyChanges();
-    }
-
-    return { staleEntityKeys };
-  }, [client, store, replaceDraft, removeOrphansFromDraft, applyChanges]);
+    return { staleEntityKeys, minimalViews: views };
+  }, [client, store]);
 
   return { loadMinimalMetadata };
 };
