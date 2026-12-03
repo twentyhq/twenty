@@ -10,6 +10,7 @@ import { NavigationDrawerInboxDirectMessageItem } from '@/inbox/components/Navig
 import { NavigationDrawerInboxSuggestedDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxSuggestedDirectMessageItem';
 import { inboxDirectMessageSuggestedMembersSelector } from '@/inbox/states/selectors/inboxDirectMessageSuggestedMembersSelector';
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
+import { INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT } from '@/inbox/constants/InboxDirectMessagesCollapsedMaxCount';
 import { INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxDirectMessagesNavigationSectionId';
 import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
@@ -58,14 +59,17 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
     hasMoreItemsToLoad: inboxThreadList?.hasNextPage ?? false,
   });
 
-  const visibleSuggestedMembers = hasHiddenItems
-    ? []
-    : inboxDirectMessageSuggestedMembers.slice(
-        0,
-        isDefined(visibleItemLimit)
-          ? Math.max(0, visibleItemLimit - visibleDirectMessages.length)
-          : undefined,
-      );
+  const visibleSuggestedMembers =
+    hiddenDirectMessages.length > 0
+      ? []
+      : inboxDirectMessageSuggestedMembers.slice(
+          0,
+          Math.max(
+            0,
+            (visibleItemLimit ?? INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT) -
+              visibleDirectMessages.length,
+          ),
+        );
 
   if (
     inboxDirectMessageSidebarItems.length === 0 &&

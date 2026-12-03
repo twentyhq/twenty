@@ -2,7 +2,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
-import { INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT } from '@/inbox/constants/InboxDirectMessagesCollapsedMaxCount';
 import { inboxDirectMessageSidebarItemsSelector } from '@/inbox/states/selectors/inboxDirectMessageSidebarItemsSelector';
 import { inboxRecentThreadsLoadingSelector } from '@/inbox/states/selectors/inboxRecentThreadsLoadingSelector';
 import { type InboxDirectMessageMember } from '@/inbox/types/InboxDirectMessageMember';
@@ -16,13 +15,11 @@ export const inboxDirectMessageSuggestedMembersSelector = createAtomSelector<
 >({
   key: 'inboxDirectMessageSuggestedMembersSelector',
   get: ({ get }) => {
-    const directMessages = get(inboxDirectMessageSidebarItemsSelector);
-    const suggestionCount =
-      INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT - directMessages.length;
-
-    if (suggestionCount <= 0 || get(inboxRecentThreadsLoadingSelector)) {
+    if (get(inboxRecentThreadsLoadingSelector)) {
       return [];
     }
+
+    const directMessages = get(inboxDirectMessageSidebarItemsSelector);
 
     const currentWorkspaceMemberId = get(currentWorkspaceMemberState)?.id;
     const onlineWorkspaceMemberIds = new Set(
@@ -45,8 +42,7 @@ export const inboxDirectMessageSuggestedMembersSelector = createAtomSelector<
           Number(onlineWorkspaceMemberIds.has(memberB.workspaceMemberId)) -
             Number(onlineWorkspaceMemberIds.has(memberA.workspaceMemberId)) ||
           memberA.name.localeCompare(memberB.name),
-      )
-      .slice(0, suggestionCount);
+      );
   },
   areEqual: isDeeplyEqual,
 });

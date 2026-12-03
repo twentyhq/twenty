@@ -1,19 +1,23 @@
-import { useEffect } from 'react';
+import { type RefObject, useEffect } from 'react';
 
 import { aiChatNewThreadRecipientFieldShouldFocusState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusState';
+import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 
 type AiChatNewThreadRecipientFieldFocusEffectProps = {
-  onFocusRequested: () => void;
+  inputRef: RefObject<HTMLInputElement | null>;
+  suggestionsDropdownId: string;
 };
 
 export const AiChatNewThreadRecipientFieldFocusEffect = ({
-  onFocusRequested,
+  inputRef,
+  suggestionsDropdownId,
 }: AiChatNewThreadRecipientFieldFocusEffectProps) => {
   const [
     aiChatNewThreadRecipientFieldShouldFocus,
     setAiChatNewThreadRecipientFieldShouldFocus,
   ] = useAtomState(aiChatNewThreadRecipientFieldShouldFocusState);
+  const { openDropdown } = useOpenDropdown();
 
   useEffect(() => {
     if (!aiChatNewThreadRecipientFieldShouldFocus) {
@@ -21,11 +25,16 @@ export const AiChatNewThreadRecipientFieldFocusEffect = ({
     }
 
     setAiChatNewThreadRecipientFieldShouldFocus(false);
-    onFocusRequested();
+    inputRef.current?.focus();
+    openDropdown({
+      dropdownComponentInstanceIdFromProps: suggestionsDropdownId,
+    });
   }, [
     aiChatNewThreadRecipientFieldShouldFocus,
     setAiChatNewThreadRecipientFieldShouldFocus,
-    onFocusRequested,
+    inputRef,
+    openDropdown,
+    suggestionsDropdownId,
   ]);
 
   return null;

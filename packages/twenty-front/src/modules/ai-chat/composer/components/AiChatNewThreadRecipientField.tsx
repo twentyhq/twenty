@@ -165,10 +165,8 @@ export const AiChatNewThreadRecipientField = () => {
       onClose={handleSuggestionsClose}
     >
       <AiChatNewThreadRecipientFieldFocusEffect
-        onFocusRequested={() => {
-          focusAddRecipientsInput();
-          openSuggestions();
-        }}
+        inputRef={addRecipientsInputRef}
+        suggestionsDropdownId={suggestionsDropdownId}
       />
       <FormFieldRow aria-label={t`Recipients`} contentPaddingInline={0}>
         <Autocomplete.InputGroup

@@ -9,16 +9,19 @@ import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 import { onlineWorkspaceMemberIdsState } from '@/tab-presence/states/onlineWorkspaceMemberIdsState';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
-const buildMember = (id: string, firstName: string) => ({
+const buildMember = ({ id, firstName }: { id: string; firstName: string }) => ({
   ...mockedWorkspaceMemberData,
   id,
   name: { firstName, lastName: '' },
 });
 
-const buildDirectMessageThread = (
-  id: string,
-  peerWorkspaceMemberId: string,
-): AiChatThreadRecord => ({
+const buildDirectMessageThread = ({
+  id,
+  peerWorkspaceMemberId,
+}: {
+  id: string;
+  peerWorkspaceMemberId: string;
+}): AiChatThreadRecord => ({
   __typename: 'AgentChatThread',
   id,
   title: id,
@@ -53,7 +56,9 @@ const setUpStore = (threads: AiChatThreadRecord[]) => {
   store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
   store.set(currentWorkspaceMembersState.atom, [
     mockedWorkspaceMemberData,
-    ...MEMBER_NAMES.map((name) => buildMember(name.toLowerCase(), name)),
+    ...MEMBER_NAMES.map((name) =>
+      buildMember({ id: name.toLowerCase(), firstName: name }),
+    ),
   ]);
 
   return store;
@@ -65,8 +70,10 @@ const getSuggestedNames = (store: ReturnType<typeof setUpStore>) =>
     .map(({ name }) => name);
 
 describe('inboxDirectMessageSuggestedMembersSelector', () => {
-  it('fills the free direct message slots with online members first', () => {
-    const store = setUpStore([buildDirectMessageThread('dm-bob', 'bob')]);
+  it('suggests members without a direct message, online members first', () => {
+    const store = setUpStore([
+      buildDirectMessageThread({ id: 'dm-bob', peerWorkspaceMemberId: 'bob' }),
+    ]);
 
     store.set(onlineWorkspaceMemberIdsState.atom, ['emma', 'chloe']);
 
@@ -80,16 +87,20 @@ describe('inboxDirectMessageSuggestedMembersSelector', () => {
       'Hugo',
       'Ines',
       'Jules',
+      'Karim',
     ]);
   });
 
-  it('suggests no one once the direct messages fill the section', () => {
+  it('leaves out members who already have a direct message', () => {
     const store = setUpStore(
       MEMBER_NAMES.slice(0, 10).map((name) =>
-        buildDirectMessageThread(`dm-${name}`, name.toLowerCase()),
+        buildDirectMessageThread({
+          id: `dm-${name}`,
+          peerWorkspaceMemberId: name.toLowerCase(),
+        }),
       ),
     );
 
-    expect(getSuggestedNames(store)).toEqual([]);
+    expect(getSuggestedNames(store)).toEqual(['Karim']);
   });
 });

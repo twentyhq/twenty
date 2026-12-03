@@ -113,6 +113,7 @@ export const SuggestedMembers: Story = {
     ).not.toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Sam' }));
+    await expect(args.onSelectSuggestedMember).toHaveBeenCalledTimes(1);
     await expect(args.onSelectSuggestedMember).toHaveBeenCalledWith('sam');
     await expect(args.onSelectThread).not.toHaveBeenCalled();
   },

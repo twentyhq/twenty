@@ -257,6 +257,27 @@ describe('NavigationDrawerInboxContent', () => {
     expect(within(recents).queryByText('Direct message')).toBeNull();
   });
 
+  it('suggests at most 10 members in Direct messages', () => {
+    setInboxThreadList(jotaiStore, mockThreads);
+    jotaiStore.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
+    jotaiStore.set(currentWorkspaceMembersState.atom, [
+      mockedWorkspaceMemberData,
+      ...Array.from({ length: 12 }, (_, index) => ({
+        ...mockedWorkspaceMemberData,
+        id: `member-${index}`,
+        name: { firstName: 'Member', lastName: `${index}` },
+      })),
+    ]);
+
+    const { getByRole } = renderContent();
+
+    expect(
+      within(getByRole('region', { name: 'Direct messages' })).getAllByText(
+        /^Member \d+$/,
+      ),
+    ).toHaveLength(10);
+  });
+
   it('hides direct messages for the only member of a workspace', () => {
     setInboxThreadList(jotaiStore, mockThreads);
     jotaiStore.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);

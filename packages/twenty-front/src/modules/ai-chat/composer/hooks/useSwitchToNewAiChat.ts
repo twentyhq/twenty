@@ -33,17 +33,20 @@ export const useSwitchToNewAiChat = ({
       aiChatComposerNewThreadRecipientsFamilyState.atomFamily(
         newAiChatThreadId,
       ),
-      (recipients) =>
-        isDefined(directMessageWorkspaceMemberIds)
-          ? {
-              channelId: null,
-              isAssistantParticipant: false,
-              recipientWorkspaceMemberIds: directMessageWorkspaceMemberIds,
-            }
-          : {
-              ...recipients,
-              channelId: isShownInPage ? inboxChannelId : null,
-            },
+      (recipients) => {
+        if (isDefined(directMessageWorkspaceMemberIds)) {
+          return {
+            channelId: null,
+            isAssistantParticipant: false,
+            recipientWorkspaceMemberIds: directMessageWorkspaceMemberIds,
+          };
+        }
+
+        return {
+          ...recipients,
+          channelId: isShownInPage ? inboxChannelId : null,
+        };
+      },
     );
 
     openAiChatThread({ threadId: newAiChatThreadId, shouldOpenInFullPage });

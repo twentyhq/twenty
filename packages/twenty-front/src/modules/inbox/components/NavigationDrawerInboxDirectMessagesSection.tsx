@@ -50,6 +50,13 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
   const visibleDirectMessages = isShowingMore
     ? expandedDirectMessages
     : collapsedDirectMessages;
+  const visibleSuggestedMembers = suggestedMembers.slice(
+    0,
+    Math.max(
+      0,
+      INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT - directMessages.length,
+    ),
+  );
 
   return (
     <CollapsibleNavigationDrawerSection
@@ -66,7 +73,7 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
           onSelect={onSelect}
         />
       ))}
-      {suggestedMembers.map((member) => (
+      {visibleSuggestedMembers.map((member) => (
         <NavigationDrawerInboxSuggestedDirectMessageItem
           key={member.workspaceMemberId}
           member={member}
