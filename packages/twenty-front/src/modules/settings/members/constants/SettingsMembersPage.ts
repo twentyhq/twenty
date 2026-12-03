@@ -14,6 +14,11 @@ export const SETTINGS_MEMBERS_PAGE = {
     [SETTINGS_MEMBERS_TABS.TABS_IDS.TEAM]: {
       label: msg`Team`,
       Icon: IconUsers,
+      sections: {
+        [SETTINGS_MEMBERS_SECTION_IDS.MANAGE_MEMBERS]: {
+          label: msg`Manage Members`,
+        },
+      },
     },
     [SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE]: {
       label: msg`Invite`,
@@ -21,6 +26,7 @@ export const SETTINGS_MEMBERS_PAGE = {
       sections: {
         [SETTINGS_MEMBERS_SECTION_IDS.INVITE_BY_EMAIL]: {
           label: msg`Invite by email`,
+          keywords: [msg`Invitations`],
         },
         [SETTINGS_MEMBERS_SECTION_IDS.APPROVED_DOMAINS]: {
           label: msg`Approved Domains`,

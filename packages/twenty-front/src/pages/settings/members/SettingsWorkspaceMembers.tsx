@@ -21,6 +21,11 @@ import { SettingsWorkspaceMembersTeamTab } from '~/pages/settings/members/tabs/S
 
 const SETTINGS_MEMBERS_HERO_INSTANCE_ID_PREFIX = 'settings-members-hero';
 
+const TEAM_TAB =
+  SETTINGS_MEMBERS_PAGE.tabs[SETTINGS_MEMBERS_TABS.TABS_IDS.TEAM];
+const INVITE_TAB =
+  SETTINGS_MEMBERS_PAGE.tabs[SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE];
+
 export const SettingsWorkspaceMembers = () => {
   const { t } = useLingui();
 
@@ -29,11 +34,16 @@ export const SettingsWorkspaceMembers = () => {
   const hasRolesPermission = useHasPermissionFlag(PermissionFlagType.ROLES);
 
   const tabs = [
-    ...Object.entries(SETTINGS_MEMBERS_PAGE.tabs).map(([id, tab]) => ({
-      id,
-      title: t(tab.label),
-      Icon: tab.Icon,
-    })),
+    {
+      id: SETTINGS_MEMBERS_TABS.TABS_IDS.TEAM,
+      title: t(TEAM_TAB.label),
+      Icon: TEAM_TAB.Icon,
+    },
+    {
+      id: SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE,
+      title: t(INVITE_TAB.label),
+      Icon: INVITE_TAB.Icon,
+    },
     ...(hasRolesPermission
       ? [
           {
