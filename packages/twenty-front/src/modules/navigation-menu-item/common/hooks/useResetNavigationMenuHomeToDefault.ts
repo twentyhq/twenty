@@ -6,6 +6,7 @@ import { CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
+import { objectColorsDraftState } from '@/layout-customization/states/objectColorsDraftState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
@@ -40,6 +41,7 @@ export const useResetNavigationMenuHomeToDefault = () => {
         .get(navigationMenuItemsWithHiddenSelector.atom)
         .filter((item) => isDefined(item.userWorkspaceId));
 
+      store.set(objectColorsDraftState.atom, {});
       replaceDraft('navigationMenuItems', [
         ...userNavigationMenuItems,
         ...workspaceNavigationMenuItems,

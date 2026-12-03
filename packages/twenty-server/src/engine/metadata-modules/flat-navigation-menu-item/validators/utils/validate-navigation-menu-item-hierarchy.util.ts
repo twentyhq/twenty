@@ -1,4 +1,5 @@
 import { msg, t } from '@lingui/core/macro';
+import { STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -17,17 +18,34 @@ const ALLOWED_PARENT_TYPES_BY_TYPE: Partial<
   ],
 };
 
+const isHomeTab = (universalIdentifier: string | null | undefined) =>
+  universalIdentifier ===
+  STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.homeTab
+    .universalIdentifier;
+
 const getParentTypeErrors = ({
   type,
   parentType,
   isParentBuiltInSection,
+  isParentHomeTab,
 }: {
   type: NavigationMenuItemType | undefined;
   parentType: NavigationMenuItemType | undefined;
   isParentBuiltInSection: boolean;
+  isParentHomeTab: boolean;
 }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] => {
   if (!isDefined(type) || !isDefined(parentType)) {
     return [];
+  }
+
+  if (isParentHomeTab) {
+    return [
+      {
+        code: NavigationMenuItemExceptionCode.INVALID_NAVIGATION_MENU_ITEM_INPUT,
+        message: t`A ${type} navigation menu item cannot be placed inside the Home tab`,
+        userFriendlyMessage: msg`A ${type} navigation menu item cannot be placed inside the Home tab`,
+      },
+    ];
   }
 
   if (isParentBuiltInSection) {
@@ -58,14 +76,18 @@ const getParentTypeErrors = ({
 
 export const validateNavigationMenuItemHierarchy = ({
   type,
+  universalIdentifier,
   builtInSectionKey,
   parentType,
+  parentUniversalIdentifier,
   parentBuiltInSectionKey,
   childTypes = [],
 }: {
   type: NavigationMenuItemType | undefined;
+  universalIdentifier?: string | null;
   builtInSectionKey?: string | null;
   parentType: NavigationMenuItemType | undefined;
+  parentUniversalIdentifier?: string | null;
   parentBuiltInSectionKey?: string | null;
   childTypes?: NavigationMenuItemType[];
 }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] => [
@@ -73,12 +95,14 @@ export const validateNavigationMenuItemHierarchy = ({
     type,
     parentType,
     isParentBuiltInSection: isDefined(parentBuiltInSectionKey),
+    isParentHomeTab: isHomeTab(parentUniversalIdentifier),
   }),
   ...childTypes.flatMap((childType) =>
     getParentTypeErrors({
       type: childType,
       parentType: type,
       isParentBuiltInSection: isDefined(builtInSectionKey),
+      isParentHomeTab: isHomeTab(universalIdentifier),
     }),
   ),
 ];

@@ -1,8 +1,8 @@
-import { NATIVE_PAGE_KEYS_IN_DISPLAY_ORDER } from '@/navigation-menu-item/common/constants/NativePageKeysInDisplayOrder';
+import { NATIVE_PAGE_KEY_DISPLAY_RANKS } from '@/navigation-menu-item/common/constants/NativePageKeyDisplayRanks';
 import { type NavigationMenuItemAddStep } from '@/navigation-menu-item/edit/types/NavigationMenuItemAddStep';
 import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import { NATIVE_PAGE_KEYS, NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { TintedIconTile } from 'twenty-ui/components/data-display';
 import {
@@ -135,13 +135,19 @@ export const useNavigationMenuItemAddOptions = ({
   const nativePageKeysAlreadyAdded = new Set(
     currentItems.map((item) => item.nativePageKey),
   );
-  const nativePageItems: NavigationMenuItemOption[] =
-    NATIVE_PAGE_KEYS_IN_DISPLAY_ORDER.filter((nativePageKey) =>
+  const nativePageItems: NavigationMenuItemOption[] = NATIVE_PAGE_KEYS.filter(
+    (nativePageKey) =>
       hasNativePagePermission({
         item: { nativePageKey },
         permissionFlagMap,
       }),
-    ).map((nativePageKey) => {
+  )
+    .toSorted(
+      (keyA, keyB) =>
+        NATIVE_PAGE_KEY_DISPLAY_RANKS[keyA] -
+        NATIVE_PAGE_KEY_DISPLAY_RANKS[keyB],
+    )
+    .map((nativePageKey) => {
       const { label, Icon } =
         NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS[nativePageKey];
       const isAlreadyInSidebar = nativePageKeysAlreadyAdded.has(nativePageKey);

@@ -274,4 +274,46 @@ describe('computeNavigationMenuHomeResetOperations', () => {
       }),
     ]);
   });
+
+  it('should keep in their tab the items added under a Home section moved there', () => {
+    const customTab = buildFlatNavigationMenuItem({
+      id: 'custom-tab',
+      type: NavigationMenuItemType.TAB,
+    });
+    const customFolder = buildFlatNavigationMenuItem({
+      id: 'custom-folder',
+      parentId: STANDARD_SECTION.id,
+      position: 3,
+    });
+    const customLink = buildFlatNavigationMenuItem({
+      id: 'custom-link',
+      type: NavigationMenuItemType.LINK,
+      parentId: customFolder.id,
+    });
+
+    const { flatEntityToDelete, flatEntityToUpdate } = computeReset([
+      {
+        ...STANDARD_SECTION,
+        parentId: customTab.id,
+        parentUniversalIdentifier: customTab.universalIdentifier,
+      },
+      STANDARD_OBJECT,
+      STANDARD_TAB,
+      STANDARD_TAB_SECTION,
+      customTab,
+      customFolder,
+      customLink,
+    ]);
+
+    expect(flatEntityToDelete).toEqual([]);
+    expect(flatEntityToUpdate).toEqual([
+      expect.objectContaining({ id: STANDARD_SECTION.id, parentId: null }),
+      expect.objectContaining({
+        id: customFolder.id,
+        parentId: customTab.id,
+        parentUniversalIdentifier: customTab.universalIdentifier,
+        position: 3,
+      }),
+    ]);
+  });
 });

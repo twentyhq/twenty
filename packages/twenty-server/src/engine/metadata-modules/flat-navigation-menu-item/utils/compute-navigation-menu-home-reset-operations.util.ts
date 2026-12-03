@@ -13,6 +13,7 @@ const HOME_TAB_UNIVERSAL_IDENTIFIER =
 
 const RESET_PROPERTIES = [
   'parentId',
+  'parentUniversalIdentifier',
   'position',
   'name',
   'icon',
@@ -88,7 +89,7 @@ export const computeNavigationMenuHomeResetOperations = ({
 
   const isOwnedByWorkspace = ({
     applicationUniversalIdentifier,
-  }: FlatNavigationMenuItem) =>
+  }: Pick<FlatNavigationMenuItem, 'applicationUniversalIdentifier'>) =>
     applicationUniversalIdentifier ===
     workspaceCustomApplicationUniversalIdentifier;
 
@@ -177,20 +178,70 @@ export const computeNavigationMenuHomeResetOperations = ({
     ]),
   );
 
+  const isPulledIntoHome = (item: FlatNavigationMenuItem) =>
+    !updatedById.has(item.id) &&
+    item.type !== NavigationMenuItemType.TAB &&
+    !isNavigationMenuItemInHome({
+      navigationMenuItem: item,
+      navigationMenuItemById: existingById,
+    }) &&
+    isNavigationMenuItemInHome({
+      navigationMenuItem: resetById.get(item.id) ?? item,
+      navigationMenuItemById: resetById,
+    });
+
+  const getTab = (parentId: string | null) => {
+    const visitedIds = new Set<string>();
+    let parent = isDefined(parentId) ? existingById.get(parentId) : undefined;
+
+    while (isDefined(parent) && !visitedIds.has(parent.id)) {
+      if (parent.type === NavigationMenuItemType.TAB) {
+        return parent;
+      }
+
+      visitedIds.add(parent.id);
+      parent = isDefined(parent.parentId)
+        ? existingById.get(parent.parentId)
+        : undefined;
+    }
+
+    return undefined;
+  };
+
+  for (const item of workspaceNavigationMenuItems) {
+    const parent = isDefined(item.parentId)
+      ? existingById.get(item.parentId)
+      : undefined;
+
+    if (
+      !isPulledIntoHome(item) ||
+      (isDefined(parent) && isPulledIntoHome(parent))
+    ) {
+      continue;
+    }
+
+    const tab = getTab(item.parentId);
+    const keptInTab: FlatNavigationMenuItem = {
+      ...item,
+      parentId: tab?.id ?? null,
+      parentUniversalIdentifier: tab?.universalIdentifier ?? null,
+      updatedAt: now,
+    };
+
+    updatedById.set(item.id, keptInTab);
+    resetById.set(item.id, keptInTab);
+  }
+
   const deletedIds = new Set(
     workspaceNavigationMenuItems
       .filter(
         (item) =>
           isOwnedByWorkspace(item) &&
           item.type !== NavigationMenuItemType.TAB &&
-          (isNavigationMenuItemInHome({
+          isNavigationMenuItemInHome({
             navigationMenuItem: item,
             navigationMenuItemById: existingById,
-          }) ||
-            isNavigationMenuItemInHome({
-              navigationMenuItem: item,
-              navigationMenuItemById: resetById,
-            })),
+          }),
       )
       .map(({ id }) => id),
   );

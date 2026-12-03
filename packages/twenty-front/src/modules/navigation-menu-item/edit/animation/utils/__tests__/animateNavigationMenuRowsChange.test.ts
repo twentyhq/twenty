@@ -126,11 +126,8 @@ describe('animateNavigationMenuRowsChange', () => {
       insertionPreviewReplacementDurationInMs: 150,
     });
 
-    expect(jest.mocked(getRowOrThrow('tasks').animate).mock.calls).toEqual([
-      [
-        [{ opacity: 0.4 }, { opacity: 1 }],
-        expect.objectContaining({ duration: 150 }),
-      ],
+    expect(getAnimatedKeyframes(getRowOrThrow('tasks'))).toEqual([
+      [{ opacity: 0.4 }, { opacity: 1 }],
     ]);
   });
 

@@ -64,8 +64,10 @@ export class FlatNavigationMenuItemValidatorService {
 
     return validateNavigationMenuItemHierarchy({
       type: toFlatNavigationMenuItem.type,
+      universalIdentifier: toFlatNavigationMenuItem.universalIdentifier,
       builtInSectionKey: toFlatNavigationMenuItem.builtInSectionKey,
       parentType: parentNavigationMenuItem?.type,
+      parentUniversalIdentifier: parentNavigationMenuItem?.universalIdentifier,
       parentBuiltInSectionKey: parentNavigationMenuItem?.builtInSectionKey,
       childTypes,
     });
@@ -257,6 +259,7 @@ export class FlatNavigationMenuItemValidatorService {
         ...validateNavigationMenuItemHierarchy({
           type: flatNavigationMenuItem.type,
           parentType: referencedParent?.type,
+          parentUniversalIdentifier: referencedParent?.universalIdentifier,
           parentBuiltInSectionKey: referencedParent?.builtInSectionKey,
         }),
       );
@@ -407,6 +410,8 @@ export class FlatNavigationMenuItemValidatorService {
       ...validateNavigationMenuItemHierarchy({
         type: toFlatNavigationMenuItem.type,
         parentType: referencedParentNavigationMenuItem?.type,
+        parentUniversalIdentifier:
+          referencedParentNavigationMenuItem?.universalIdentifier,
         parentBuiltInSectionKey:
           referencedParentNavigationMenuItem?.builtInSectionKey,
       }),

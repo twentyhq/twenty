@@ -31,6 +31,7 @@ type TabSwitcherStoryProps = {
   isInboxEnabled: boolean;
   routePath: string;
   isEditingLayout: boolean;
+  isCustomizableSidebarEnabled: boolean;
 };
 
 const TabSwitcherWithCollapseControl = () => {
@@ -54,6 +55,7 @@ const TabSwitcherStory = ({
   isInboxEnabled,
   routePath,
   isEditingLayout,
+  isCustomizableSidebarEnabled,
 }: TabSwitcherStoryProps) => {
   const [store] = useState(() => {
     const initialStore = createStore();
@@ -66,7 +68,7 @@ const TabSwitcherStory = ({
         { key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED, value: isInboxEnabled },
         {
           key: FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-          value: isEditingLayout,
+          value: isCustomizableSidebarEnabled,
         },
       ],
     });
@@ -124,15 +126,17 @@ const meta: Meta<TabSwitcherStoryProps> = {
     isInboxEnabled: true,
     routePath: '/',
     isEditingLayout: false,
+    isCustomizableSidebarEnabled: false,
   },
   render: (args) => (
     <TabSwitcherStory
-      key={`${args.unreadOpenThreadCount}-${args.isExpanded}-${args.isInboxEnabled}-${args.routePath}-${args.isEditingLayout}`}
+      key={`${args.unreadOpenThreadCount}-${args.isExpanded}-${args.isInboxEnabled}-${args.routePath}-${args.isEditingLayout}-${args.isCustomizableSidebarEnabled}`}
       unreadOpenThreadCount={args.unreadOpenThreadCount}
       isExpanded={args.isExpanded}
       isInboxEnabled={args.isInboxEnabled}
       routePath={args.routePath}
       isEditingLayout={args.isEditingLayout}
+      isCustomizableSidebarEnabled={args.isCustomizableSidebarEnabled}
     />
   ),
   play: async ({ args, canvasElement }) => {
@@ -216,7 +220,7 @@ export const InboxDisabled: Story = {
 };
 
 export const HomeTabOffersResetInEditMode: Story = {
-  args: { isEditingLayout: true },
+  args: { isEditingLayout: true, isCustomizableSidebarEnabled: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);

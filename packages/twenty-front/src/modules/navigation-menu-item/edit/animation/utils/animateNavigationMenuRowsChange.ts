@@ -17,6 +17,24 @@ const isRowElementIn = (
   rowSnapshotByKey: Map<string, NavigationMenuRowSnapshot>,
 ) => row.element === rowSnapshotByKey.get(row.key)?.element;
 
+const isInSlotOf = ({
+  row,
+  slotRow,
+}: {
+  row: NavigationMenuRowSnapshot;
+  slotRow: NavigationMenuRowSnapshot;
+}) => {
+  if (row.listElement !== slotRow.listElement) {
+    return false;
+  }
+
+  if (!isDefined(row.followingElement)) {
+    return !isDefined(slotRow.followingElement);
+  }
+
+  return row.followingElement.contains(slotRow.followingElement);
+};
+
 const playNavigationMenuRowsChange = ({
   previousRowSnapshotByKey,
   previousListElements,
@@ -44,12 +62,8 @@ const playNavigationMenuRowsChange = ({
     ({ key }) => key === NAVIGATION_MENU_INSERTION_PREVIEW_ROW_KEY,
   );
   const rowReplacingInsertionPreview = isDefined(exitedInsertionPreview)
-    ? enteredRows.find(
-        ({ listElement, followingElement }) =>
-          listElement === exitedInsertionPreview.listElement &&
-          (isDefined(followingElement)
-            ? followingElement.contains(exitedInsertionPreview.followingElement)
-            : !isDefined(exitedInsertionPreview.followingElement)),
+    ? enteredRows.find((enteredRow) =>
+        isInSlotOf({ row: enteredRow, slotRow: exitedInsertionPreview }),
       )
     : undefined;
   const isInsertionPreviewReplaced = isDefined(rowReplacingInsertionPreview);

@@ -7,6 +7,7 @@ import { getNavigationMenuItemTabId } from '@/navigation-menu-item/common/utils/
 import { getNavigationMenuItemContainerId } from '@/navigation-menu-item/common/utils/getNavigationMenuItemContainerId';
 import { useWorkspaceSidebarRootContainerId } from '@/navigation-menu-item/display/hooks/useWorkspaceSidebarRootContainerId';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
+import { NavigationMenuAddSectionHiddenItems } from '@/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -40,6 +41,8 @@ const STEP_BY_PAGE: Partial<Record<string, Step>> = {
 type NavigationMenuItemAddDropdownContentProps = {
   dropdownId: string;
   section: NavigationMenuItemSection;
+  // TODO(@thomtrp): remove once IS_CUSTOMIZABLE_SIDEBAR_ENABLED is on for every workspace
+  shouldShowHiddenItems?: boolean;
   parentId?: string;
   position?: number;
   onClose: () => void;
@@ -48,6 +51,7 @@ type NavigationMenuItemAddDropdownContentProps = {
 export const NavigationMenuItemAddDropdownContent = ({
   dropdownId,
   section,
+  shouldShowHiddenItems = false,
   parentId,
   position,
   onClose,
@@ -284,6 +288,12 @@ export const NavigationMenuItemAddDropdownContent = ({
                 </Dropdown.Section>
               </Fragment>
             ))}
+          {shouldShowHiddenItems && step === 'main' && !isSearchingAllItems && (
+            <NavigationMenuAddSectionHiddenItems
+              containerId={targetTabId}
+              dropdownId={dropdownId}
+            />
+          )}
           {!isNonEmptyArray(items) && (
             <Dropdown.Empty>{emptyMessage}</Dropdown.Empty>
           )}

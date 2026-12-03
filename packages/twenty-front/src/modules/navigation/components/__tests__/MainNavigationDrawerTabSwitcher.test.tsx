@@ -477,7 +477,7 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     );
   });
 
-  it('lets Home be renamed from its tab menu in edit mode', async () => {
+  it('shows the current Home name in its tab menu in edit mode', async () => {
     const homeTab = {
       ...salesTab,
       id: 'home-tab-id',
