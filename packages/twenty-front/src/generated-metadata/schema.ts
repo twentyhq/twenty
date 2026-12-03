@@ -9107,11 +9107,17 @@ export type View = {
   type: ViewType;
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
+  viewFieldGroupIds: Array<Scalars['UUID']['output']>;
   viewFieldGroups: Array<ViewFieldGroup>;
+  viewFieldIds: Array<Scalars['UUID']['output']>;
   viewFields: Array<ViewField>;
+  viewFilterGroupIds: Array<Scalars['UUID']['output']>;
   viewFilterGroups: Array<ViewFilterGroup>;
+  viewFilterIds: Array<Scalars['UUID']['output']>;
   viewFilters: Array<ViewFilter>;
+  viewGroupIds: Array<Scalars['UUID']['output']>;
   viewGroups: Array<ViewGroup>;
+  viewSortIds: Array<Scalars['UUID']['output']>;
   viewSorts: Array<ViewSort>;
   workspaceId: Scalars['UUID']['output'];
 };

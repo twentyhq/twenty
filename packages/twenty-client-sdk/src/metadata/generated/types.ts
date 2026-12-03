@@ -7461,7 +7461,7 @@ export default {
                 725
             ],
             "universalIdentifier": [
-                577
+                585
             ],
             "__typename": [
                 4
@@ -17255,20 +17255,38 @@ export default {
             "updatedAt": [
                 235
             ],
+            "viewFieldGroupIds": [
+                585
+            ],
             "viewFieldGroups": [
                 706
+            ],
+            "viewFieldIds": [
+                585
             ],
             "viewFields": [
                 705
             ],
+            "viewFilterGroupIds": [
+                585
+            ],
             "viewFilterGroups": [
                 716
+            ],
+            "viewFilterIds": [
+                585
             ],
             "viewFilters": [
                 715
             ],
+            "viewGroupIds": [
+                585
+            ],
             "viewGroups": [
                 719
+            ],
+            "viewSortIds": [
+                585
             ],
             "viewSorts": [
                 723

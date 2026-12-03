@@ -141,6 +141,24 @@ export class ViewDTO {
   @Field(() => [ViewFieldGroupDTO])
   viewFieldGroups?: ViewFieldGroupDTO[];
 
+  @Field(() => [UUIDScalarType])
+  viewFieldIds: string[];
+
+  @Field(() => [UUIDScalarType])
+  viewFilterIds: string[];
+
+  @Field(() => [UUIDScalarType])
+  viewFilterGroupIds: string[];
+
+  @Field(() => [UUIDScalarType])
+  viewSortIds: string[];
+
+  @Field(() => [UUIDScalarType])
+  viewGroupIds: string[];
+
+  @Field(() => [UUIDScalarType])
+  viewFieldGroupIds: string[];
+
   @Field(() => Boolean, { nullable: false })
   isPrivate: boolean;
 

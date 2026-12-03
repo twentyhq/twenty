@@ -1,10 +1,19 @@
-import { type MetadataOneToManyChildEntityKey } from '@/metadata-store/types/MetadataOneToManyChildEntityKey';
-import { type MetadataOneToManyForeignKeyAggregator } from '@/metadata-store/types/MetadataOneToManyForeignKeyAggregator';
 import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
 
-// Child id arrays are only present once the view's relations have been loaded
-export type FlatView = Omit<
-  ViewWithRelations,
-  MetadataOneToManyChildEntityKey<'views'>
-> &
-  Partial<Record<MetadataOneToManyForeignKeyAggregator<'views'>, string[]>>;
+type ViewChildren =
+  | 'viewFields'
+  | 'viewFilters'
+  | 'viewSorts'
+  | 'viewGroups'
+  | 'viewFilterGroups'
+  | 'viewFieldGroups';
+
+// The child id arrays come with FindManyViews; a view without them has not been loaded
+export type FlatView = Omit<ViewWithRelations, ViewChildren> & {
+  viewFieldIds?: string[];
+  viewFilterIds?: string[];
+  viewSortIds?: string[];
+  viewGroupIds?: string[];
+  viewFilterGroupIds?: string[];
+  viewFieldGroupIds?: string[];
+};

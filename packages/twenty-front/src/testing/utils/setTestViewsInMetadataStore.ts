@@ -2,6 +2,7 @@ import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { splitViewWithRelated } from '@/metadata-store/utils/splitViewWithRelated';
 import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
 import { type createStore } from 'jotai';
+import { addChildIdsToMockedViews } from '~/testing/utils/addChildIdsToMockedViews';
 
 type JotaiStore = ReturnType<typeof createStore>;
 
@@ -17,7 +18,7 @@ export const setTestViewsInMetadataStore = (
     flatViewGroups,
     flatViewFilterGroups,
     flatViewFieldGroups,
-  } = splitViewWithRelated(views);
+  } = splitViewWithRelated(addChildIdsToMockedViews(views));
 
   store.set(metadataStoreState.atomFamily('views'), {
     current: flatViews,

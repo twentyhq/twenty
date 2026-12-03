@@ -2,35 +2,20 @@ import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreSta
 
 export const METADATA_ONE_TO_MANY_RELATIONS = {
   views: {
-    viewFields: {
-      childMetadataEntityKey: 'viewFields',
-      foreignKey: 'viewId',
-      foreignKeyAggregator: 'viewFieldIds',
-    },
+    viewFields: { childMetadataEntityKey: 'viewFields', foreignKey: 'viewId' },
     viewFilters: {
       childMetadataEntityKey: 'viewFilters',
       foreignKey: 'viewId',
-      foreignKeyAggregator: 'viewFilterIds',
     },
-    viewSorts: {
-      childMetadataEntityKey: 'viewSorts',
-      foreignKey: 'viewId',
-      foreignKeyAggregator: 'viewSortIds',
-    },
-    viewGroups: {
-      childMetadataEntityKey: 'viewGroups',
-      foreignKey: 'viewId',
-      foreignKeyAggregator: 'viewGroupIds',
-    },
+    viewSorts: { childMetadataEntityKey: 'viewSorts', foreignKey: 'viewId' },
+    viewGroups: { childMetadataEntityKey: 'viewGroups', foreignKey: 'viewId' },
     viewFilterGroups: {
       childMetadataEntityKey: 'viewFilterGroups',
       foreignKey: 'viewId',
-      foreignKeyAggregator: 'viewFilterGroupIds',
     },
     viewFieldGroups: {
       childMetadataEntityKey: 'viewFieldGroups',
       foreignKey: 'viewId',
-      foreignKeyAggregator: 'viewFieldGroupIds',
     },
   },
 } as const satisfies Partial<
@@ -38,11 +23,7 @@ export const METADATA_ONE_TO_MANY_RELATIONS = {
     MetadataEntityKey,
     Record<
       string,
-      {
-        childMetadataEntityKey: MetadataEntityKey;
-        foreignKey: string;
-        foreignKeyAggregator: string;
-      }
+      { childMetadataEntityKey: MetadataEntityKey; foreignKey: string }
     >
   >
 >;

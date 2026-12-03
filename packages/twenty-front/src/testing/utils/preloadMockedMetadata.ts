@@ -12,6 +12,7 @@ import { type FlatViewFilterGroup } from '@/metadata-store/types/FlatViewFilterG
 import { type FlatViewGroup } from '@/metadata-store/types/FlatViewGroup';
 import { type FlatViewSort } from '@/metadata-store/types/FlatViewSort';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
+import { addChildIdsToMockedViews } from '~/testing/utils/addChildIdsToMockedViews';
 
 export type PreloadedMockedMetadata = {
   flatObjects: FlatObjectMetadataItem[];
@@ -50,7 +51,7 @@ export const preloadMockedMetadata =
       flatViewGroups,
       flatViewFilterGroups,
       flatViewFieldGroups,
-    } = splitViewWithRelated(mockedViews);
+    } = splitViewWithRelated(addChildIdsToMockedViews(mockedViews));
 
     return {
       flatObjects,
