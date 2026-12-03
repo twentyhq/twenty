@@ -1,5 +1,7 @@
+import groupBy from 'lodash.groupby';
 import { Command } from 'nest-commander';
 import { isDefined } from 'twenty-shared/utils';
+import { DataSource } from 'typeorm';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
@@ -121,17 +123,23 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
         return;
       }
 
-      for (const flatIndexMetadata of flatIndexMetadatasToBuild) {
+      for (const [
+        applicationUniversalIdentifier,
+        applicationFlatIndexMetadatas,
+      ] of Object.entries(
+        groupBy(
+          flatIndexMetadatasToBuild,
+          ({ applicationUniversalIdentifier }) =>
+            applicationUniversalIdentifier,
+        ),
+      )) {
         await this.deferredWorkspaceOperationRunnerService.persist({
-          deferredOperations: [
-            {
-              name: 'build_index',
-              payload: { indexMetadataId: flatIndexMetadata.id },
-            },
-          ],
+          deferredOperations: applicationFlatIndexMetadatas.map(({ id }) => ({
+            name: 'build_index' as const,
+            payload: { indexMetadataId: id },
+          })),
           workspaceId,
-          applicationUniversalIdentifier:
-            flatIndexMetadata.applicationUniversalIdentifier,
+          applicationUniversalIdentifier,
           queryRunner,
         });
       }
@@ -140,16 +148,37 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
         await this.deferredWorkspaceOperationRunnerService.enqueue(workspaceId);
       }
 
-      await queryRunner.query(`SET lock_timeout = '8s'`);
+      if (
+        notValidForeignKeys.length === 0 ||
+        dataSource.options.type !== 'postgres'
+      ) {
+        return;
+      }
+
+      // A validation scans the table and can outlast the core pool's query timeout
+      const validationDataSource = await new DataSource({
+        ...dataSource.options,
+        entities: [],
+        migrations: [],
+        subscribers: [],
+        poolSize: 1,
+        extra: {
+          ...dataSource.options.extra,
+          query_timeout: undefined,
+          statement_timeout: undefined,
+        },
+      }).initialize();
 
       try {
+        await validationDataSource.query(`SET lock_timeout = '8s'`);
+
         for (const { tableName, foreignKeyName } of notValidForeignKeys) {
-          await queryRunner.query(
+          await validationDataSource.query(
             `ALTER TABLE ${escapeIdentifier(schemaName)}.${escapeIdentifier(tableName)} VALIDATE CONSTRAINT ${escapeIdentifier(foreignKeyName)}`,
           );
         }
       } finally {
-        await queryRunner.query('RESET lock_timeout');
+        await validationDataSource.destroy();
       }
     } finally {
       await queryRunner.release();
