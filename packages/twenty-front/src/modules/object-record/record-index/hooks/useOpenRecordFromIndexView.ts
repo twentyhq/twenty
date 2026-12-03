@@ -1,3 +1,5 @@
+import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
+import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
@@ -15,7 +17,14 @@ import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useOpenRecordFromIndexView = () => {
-  const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
+  const { recordIndexId, objectNameSingular, objectMetadataItem } =
+    useRecordIndexContextOrThrow();
+  const currentObjectMetadataItemIdState = useAtomComponentStateCallbackState(
+    contextStoreCurrentObjectMetadataItemIdComponentState,
+  );
+  const currentViewIdState = useAtomComponentStateCallbackState(
+    contextStoreCurrentViewIdComponentState,
+  );
 
   const navigate = useNavigateApp();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
@@ -51,6 +60,10 @@ export const useOpenRecordFromIndexView = () => {
       const parentViewFilterGroups = store.get(currentRecordFilterGroups);
 
       store.set(recordShowParentViewFamilyState.atomFamily(recordId), {
+        parentViewId:
+          store.get(currentObjectMetadataItemIdState) === objectMetadataItem.id
+            ? (store.get(currentViewIdState) ?? undefined)
+            : undefined,
         parentViewFilterGroups,
         parentViewFilters,
         parentViewSorts,
@@ -88,6 +101,9 @@ export const useOpenRecordFromIndexView = () => {
       }
     },
     [
+      currentObjectMetadataItemIdState,
+      currentViewIdState,
+      objectMetadataItem.id,
       currentRecordFilters,
       currentRecordSorts,
       currentRecordFilterGroups,

@@ -3,6 +3,7 @@ import { type RecordFilter } from '@/object-record/record-filter/types/RecordFil
 import { type RecordSort } from '@/object-record/record-sort/types/RecordSort';
 
 export type RecordShowParentView = {
+  parentViewId?: string;
   parentViewFilterGroups: RecordFilterGroup[];
   parentViewFilters: RecordFilter[];
   parentViewSorts: RecordSort[];
