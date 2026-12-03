@@ -39,6 +39,8 @@ import { getFlatEntityMapsKeysToInvalidateForWorkspaceMigration } from 'src/engi
 import { computeFieldMetadataOptionEnumChanges } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/compute-field-metadata-option-enum-changes.util';
 import { FieldMetadataOptionEnumSchemaService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/field-metadata-option-enum-schema.service';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
+import { type WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 import { flattenCreateManyActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/flatten-create-many-actions.util';
 import { type RunnableWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-create-many-workspace-migration-action.type';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
@@ -242,6 +244,32 @@ export class WorkspaceMigrationRunnerService {
     );
   };
 
+  private executeRunnableAction = async ({
+    runnableAction,
+    context,
+  }: {
+    runnableAction: RunnableWorkspaceMigrationAction;
+    context: Omit<
+      WorkspaceMigrationActionRunnerArgs<AllUniversalWorkspaceMigrationAction>,
+      'action'
+    >;
+  }): Promise<ActionHandlerExecuteResult<AllMetadataName>[]> => {
+    if (runnableAction.type === 'createMany') {
+      return await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandlersInBatch(
+        { actions: runnableAction.actions, context },
+      );
+    }
+
+    return [
+      await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
+        {
+          action: runnableAction,
+          context: { ...context, action: runnableAction },
+        },
+      ),
+    ];
+  };
+
   private executeRun = async ({
     workspaceMigration: {
       actions: runnableActions,
@@ -442,23 +470,10 @@ export class WorkspaceMigrationRunnerService {
           shouldDeferActions,
         };
 
-        let results: ActionHandlerExecuteResult<AllMetadataName>[];
-
-        if (runnableAction.type === 'createMany') {
-          results =
-            await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandlersInBatch(
-              { actions: runnableAction.actions, context },
-            );
-        } else {
-          results = [
-            await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
-              {
-                action: runnableAction,
-                context: { ...context, action: runnableAction },
-              },
-            ),
-          ];
-        }
+        const results = await this.executeRunnableAction({
+          runnableAction,
+          context,
+        });
 
         const batchMs = performance.now() - batchStart;
         const batchLabel =

@@ -39,6 +39,8 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 import { WorkspaceMigrationRunnerActionHandlerRegistryService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/registry/workspace-migration-runner-action-handler-registry.service';
+import { type RunnableWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-create-many-workspace-migration-action.type';
+import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
 import { groupCreateActionsIntoCreateManyActions } from 'src/engine/workspace-manager/workspace-migration/utils/group-create-actions-into-create-many-actions.util';
 import { WorkspaceMigrationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/workspace-migration-runner.service';
 
@@ -250,24 +252,14 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       bucketBoundaries: WORKSPACE_MIGRATION_ACTION_COUNT_BUCKET_BOUNDARIES,
     });
 
+    const runnableWorkspaceMigration =
+      this.buildRunnableWorkspaceMigration(workspaceMigration);
+
     const runStart = performance.now();
     const { hasSchemaMetadataChanged, metadataEvents } =
       await this.workspaceMigrationRunnerService.run({
         workspaceId: args.workspaceId,
-        workspaceMigration: this.twentyConfigService.get(
-          'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',
-        )
-          ? {
-              ...workspaceMigration,
-              actions: groupCreateActionsIntoCreateManyActions({
-                actions: workspaceMigration.actions,
-                isBatchableCreateAction: (action) =>
-                  this.workspaceMigrationRunnerActionHandlerRegistry.isBatchableCreateAction(
-                    action,
-                  ),
-              }),
-            }
-          : workspaceMigration,
+        workspaceMigration: runnableWorkspaceMigration,
         shouldDeferActions,
       });
     const runMs = performance.now() - runStart;
@@ -533,5 +525,28 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       workspaceCustomApplicationUniversalIdentifier:
         workspaceCustomFlatApplication.universalIdentifier,
     });
+  }
+
+  private buildRunnableWorkspaceMigration(
+    workspaceMigration: WorkspaceMigration,
+  ): WorkspaceMigration<RunnableWorkspaceMigrationAction> {
+    if (
+      !this.twentyConfigService.get(
+        'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',
+      )
+    ) {
+      return workspaceMigration;
+    }
+
+    return {
+      ...workspaceMigration,
+      actions: groupCreateActionsIntoCreateManyActions({
+        actions: workspaceMigration.actions,
+        isBatchableCreateAction: (action) =>
+          this.workspaceMigrationRunnerActionHandlerRegistry.isBatchableCreateAction(
+            action,
+          ),
+      }),
+    };
   }
 }

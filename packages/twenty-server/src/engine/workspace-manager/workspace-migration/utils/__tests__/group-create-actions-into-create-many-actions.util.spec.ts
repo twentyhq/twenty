@@ -1,70 +1,126 @@
-import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
-import { type RunnableWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-create-many-workspace-migration-action.type';
+import { buildUniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout.test-util';
+import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
 import { groupCreateActionsIntoCreateManyActions } from 'src/engine/workspace-manager/workspace-migration/utils/group-create-actions-into-create-many-actions.util';
+import {
+  type UniversalCreatePageLayoutAction,
+  type UniversalDeletePageLayoutAction,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/types/workspace-migration-page-layout-action.type';
+import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
 
-const buildAction = (
-  type: 'create' | 'delete',
-  metadataName: string,
-  universalIdentifier: string,
-) =>
-  ({
-    type,
-    metadataName,
+const buildCreatePageLayoutAction = ({
+  universalIdentifier,
+}: {
+  universalIdentifier: string;
+}): UniversalCreatePageLayoutAction => ({
+  type: 'create',
+  metadataName: 'pageLayout',
+  flatEntity: buildUniversalFlatPageLayout({ universalIdentifier }),
+});
+
+const buildDeletePageLayoutAction = ({
+  universalIdentifier,
+}: {
+  universalIdentifier: string;
+}): UniversalDeletePageLayoutAction => ({
+  type: 'delete',
+  metadataName: 'pageLayout',
+  universalIdentifier,
+  flatEntity: {
+    ...buildUniversalFlatPageLayout({ universalIdentifier }),
+    tabUniversalIdentifiers: [],
+    navigationMenuItemUniversalIdentifiers: [],
+  },
+});
+
+const buildCreatePageLayoutTabAction = ({
+  universalIdentifier,
+}: {
+  universalIdentifier: string;
+}): UniversalCreatePageLayoutTabAction => ({
+  type: 'create',
+  metadataName: 'pageLayoutTab',
+  flatEntity: buildUniversalFlatPageLayoutTab({
     universalIdentifier,
-    flatEntity: { universalIdentifier },
-  }) as unknown as AllUniversalWorkspaceMigrationAction;
-
-const toLabel = (action: RunnableWorkspaceMigrationAction): string =>
-  action.type === 'createMany'
-    ? `createMany:${action.metadataName}[${action.actions.map(toLabel).join(',')}]`
-    : `${action.type}:${action.metadataName}:${(action as { universalIdentifier: string }).universalIdentifier}`;
-
-const isBatchableCreateAction = (
-  action: AllUniversalWorkspaceMigrationAction<'create'>,
-) => action.metadataName !== 'objectMetadata';
+    pageLayoutUniversalIdentifier: 'layout-1',
+  }),
+});
 
 describe('groupCreateActionsIntoCreateManyActions', () => {
   it('should group consecutive batchable creates of one metadata name and keep the action order', () => {
-    const groupedActions = groupCreateActionsIntoCreateManyActions({
-      actions: [
-        buildAction('create', 'view', 'view-1'),
-        buildAction('create', 'view', 'view-2'),
-        buildAction('create', 'viewField', 'view-field-1'),
-        buildAction('create', 'viewField', 'view-field-2'),
-        buildAction('create', 'view', 'view-3'),
-      ],
-      isBatchableCreateAction,
+    const firstLayout = buildCreatePageLayoutAction({
+      universalIdentifier: 'layout-1',
+    });
+    const secondLayout = buildCreatePageLayoutAction({
+      universalIdentifier: 'layout-2',
+    });
+    const firstTab = buildCreatePageLayoutTabAction({
+      universalIdentifier: 'tab-1',
+    });
+    const secondTab = buildCreatePageLayoutTabAction({
+      universalIdentifier: 'tab-2',
+    });
+    const thirdLayout = buildCreatePageLayoutAction({
+      universalIdentifier: 'layout-3',
     });
 
-    expect(groupedActions.map(toLabel)).toEqual([
-      'createMany:view[create:view:view-1,create:view:view-2]',
-      'createMany:viewField[create:viewField:view-field-1,create:viewField:view-field-2]',
-      'create:view:view-3',
+    const groupedActions = groupCreateActionsIntoCreateManyActions({
+      actions: [firstLayout, secondLayout, firstTab, secondTab, thirdLayout],
+      isBatchableCreateAction: () => true,
+    });
+
+    expect(groupedActions).toEqual([
+      {
+        type: 'createMany',
+        metadataName: 'pageLayout',
+        actions: [firstLayout, secondLayout],
+      },
+      {
+        type: 'createMany',
+        metadataName: 'pageLayoutTab',
+        actions: [firstTab, secondTab],
+      },
+      thirdLayout,
     ]);
   });
 
   it('should leave non batchable creates and other action types as they are', () => {
+    const firstLayout = buildCreatePageLayoutAction({
+      universalIdentifier: 'layout-1',
+    });
+    const secondLayout = buildCreatePageLayoutAction({
+      universalIdentifier: 'layout-2',
+    });
+    const firstDeletedLayout = buildDeletePageLayoutAction({
+      universalIdentifier: 'layout-3',
+    });
+    const secondDeletedLayout = buildDeletePageLayoutAction({
+      universalIdentifier: 'layout-4',
+    });
+    const firstTab = buildCreatePageLayoutTabAction({
+      universalIdentifier: 'tab-1',
+    });
+    const thirdDeletedLayout = buildDeletePageLayoutAction({
+      universalIdentifier: 'layout-5',
+    });
+    const secondTab = buildCreatePageLayoutTabAction({
+      universalIdentifier: 'tab-2',
+    });
+    const actions = [
+      firstLayout,
+      secondLayout,
+      firstDeletedLayout,
+      secondDeletedLayout,
+      firstTab,
+      thirdDeletedLayout,
+      secondTab,
+    ];
+
     const groupedActions = groupCreateActionsIntoCreateManyActions({
-      actions: [
-        buildAction('create', 'objectMetadata', 'object-1'),
-        buildAction('create', 'objectMetadata', 'object-2'),
-        buildAction('delete', 'view', 'view-1'),
-        buildAction('delete', 'view', 'view-2'),
-        buildAction('create', 'view', 'view-3'),
-        buildAction('delete', 'view', 'view-4'),
-        buildAction('create', 'view', 'view-5'),
-      ],
-      isBatchableCreateAction,
+      actions,
+      isBatchableCreateAction: (action) =>
+        action.metadataName === 'pageLayoutTab',
     });
 
-    expect(groupedActions.map(toLabel)).toEqual([
-      'create:objectMetadata:object-1',
-      'create:objectMetadata:object-2',
-      'delete:view:view-1',
-      'delete:view:view-2',
-      'create:view:view-3',
-      'delete:view:view-4',
-      'create:view:view-5',
-    ]);
+    expect(groupedActions).toEqual(actions);
   });
 });
