@@ -1,5 +1,4 @@
 import { ToolCategory } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -32,10 +31,7 @@ const createInboxChannelInputSchema = z.object({
 @DefineTool({
   name: 'create_inbox_channel',
   category: ToolCategory.INBOX_CHANNEL,
-  accessPolicy: {
-    ...AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
-  },
+  accessPolicy: AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
   description: `Create an inbox channel, a shared space of the AI chat inbox that conversations are filed in, open to the given roles. Requires the AI settings permission.`,
 })
 export class CreateInboxChannelTool extends BaseTool<

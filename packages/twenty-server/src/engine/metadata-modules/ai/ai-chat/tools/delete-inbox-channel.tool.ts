@@ -1,5 +1,4 @@
 import { ToolCategory } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -26,10 +25,7 @@ const deleteInboxChannelInputSchema = z.object({
   name: 'delete_inbox_channel',
   isDestructive: true,
   category: ToolCategory.INBOX_CHANNEL,
-  accessPolicy: {
-    ...AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
-  },
+  accessPolicy: AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
   description: `Delete an inbox channel. Its conversations are kept and move to the destination channel, which is required while it has any. Standard channels cannot be deleted. Requires the AI settings permission.`,
 })
 export class DeleteInboxChannelTool extends BaseTool<
@@ -43,11 +39,17 @@ export class DeleteInboxChannelTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, authContext },
+    context: { workspaceId, authContext, actorMetadata },
   }: ToolExecuteArgs<
     typeof deleteInboxChannelInputSchema
   >): Promise<ToolOutput> {
-    if (!isDefined(authContext) || !isUserAuthContext(authContext)) {
+    // An application token acting for a user carries the member only in the actor metadata
+    const workspaceMemberId =
+      isDefined(authContext) && isUserAuthContext(authContext)
+        ? authContext.workspaceMemberId
+        : actorMetadata?.workspaceMemberId;
+
+    if (!isDefined(workspaceMemberId)) {
       return {
         success: false,
         message: 'Failed to delete inbox channel',
@@ -58,7 +60,7 @@ export class DeleteInboxChannelTool extends BaseTool<
     try {
       await this.channelService.deleteChannel({
         workspaceId,
-        workspaceMemberId: authContext.workspaceMemberId,
+        workspaceMemberId,
         channelId: input.id,
         destinationChannelId: input.destinationChannelId ?? null,
       });
