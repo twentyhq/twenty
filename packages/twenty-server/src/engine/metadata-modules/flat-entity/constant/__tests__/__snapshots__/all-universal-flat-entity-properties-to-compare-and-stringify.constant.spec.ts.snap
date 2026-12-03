@@ -343,6 +343,21 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "overrides",
     ],
   },
+  "pageLayoutFilterBinding": {
+    "propertiesToCompare": [
+      "pageLayoutFilterUniversalIdentifier",
+      "pageLayoutWidgetUniversalIdentifier",
+      "fieldMetadataUniversalIdentifier",
+      "relationTargetFieldMetadataUniversalIdentifier",
+      "subFieldName",
+      "isActive",
+      "overrides",
+      "deletedAt",
+    ],
+    "propertiesToStringify": [
+      "overrides",
+    ],
+  },
   "pageLayoutTab": {
     "propertiesToCompare": [
       "title",

@@ -151,6 +151,10 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
     entityKind: 'page layout filter',
     getCandidates: () => NO_MANIFEST_CANDIDATES,
   },
+  pageLayoutFilterBinding: {
+    entityKind: 'page layout filter binding',
+    getCandidates: () => NO_MANIFEST_CANDIDATES,
+  },
   pageLayoutWidget: {
     entityKind: 'page layout widget',
     getCandidates: (manifest) => [

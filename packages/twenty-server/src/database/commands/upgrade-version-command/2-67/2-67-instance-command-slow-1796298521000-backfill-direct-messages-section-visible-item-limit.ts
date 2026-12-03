@@ -6,7 +6,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 
 type WorkspaceIdRow = { workspaceId: string };
 
-@RegisteredInstanceCommand('2.67.0', 1796295677000, { type: 'slow' })
+@RegisteredInstanceCommand('2.67.0', 1796298521000, { type: 'slow' })
 export class BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand implements SlowInstanceCommand {
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
