@@ -11,17 +11,17 @@ import {
   findRolePermissionSnapshot,
 } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
 import { findApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-pending-permissions.util';
-import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import {
+  buildGrantApprovalManifest,
+  type GrantApprovalRoleRequest,
+  installGrantApprovalApplicationVersion,
+} from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
-import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-application-registration-by-universal-identifier.util';
-import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { updateAdminApplicationRegistration } from 'test/integration/metadata/suites/application/utils/update-admin-application-registration.util';
-import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
-import { type RoleManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
@@ -29,10 +29,7 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 
 jest.setTimeout(240000);
 
-type RoleRequest = Pick<RoleManifest, 'recordsPermissions'> &
-  Partial<Pick<RoleManifest, 'permissionFlagUniversalIdentifiers'>>;
-
-const NARROW_REQUEST: RoleRequest = {
+const NARROW_REQUEST: GrantApprovalRoleRequest = {
   recordsPermissions: {
     objects: [
       {
@@ -43,38 +40,9 @@ const NARROW_REQUEST: RoleRequest = {
   },
 };
 
-const WIDE_REQUEST: RoleRequest = {
+const WIDE_REQUEST: GrantApprovalRoleRequest = {
   recordsPermissions: { canReadAllRecords: true, objects: [] },
 };
-
-const buildManifest = ({
-  applicationUniversalIdentifier,
-  requestedRoleUniversalIdentifier,
-  request,
-}: {
-  applicationUniversalIdentifier: string;
-  requestedRoleUniversalIdentifier: string;
-  // null declares no role, so the application has no requested role
-  request: RoleRequest | null;
-}) =>
-  buildBaseManifest({
-    appId: applicationUniversalIdentifier,
-    roleId: requestedRoleUniversalIdentifier,
-    overrides: {
-      roles:
-        request === null
-          ? []
-          : [
-              {
-                universalIdentifier: requestedRoleUniversalIdentifier,
-                label: `Grant approval by source role ${applicationUniversalIdentifier}`,
-                canBeAssignedToUsers: false,
-                canBeAssignedToApiKeys: false,
-                ...request,
-              },
-            ],
-    },
-  });
 
 const expectGrantToMatchRequest = async (applicationId: string) => {
   const grant = await findApplicationGrantRole({
@@ -102,9 +70,9 @@ describe('Application grant approval by source', () => {
     const applicationUniversalIdentifier = randomUUID();
     const requestedRoleUniversalIdentifier = randomUUID();
 
-    const sync = (request: RoleRequest) =>
+    const sync = (request: GrantApprovalRoleRequest) =>
       syncApplication({
-        manifest: buildManifest({
+        manifest: buildGrantApprovalManifest({
           applicationUniversalIdentifier,
           requestedRoleUniversalIdentifier,
           request,
@@ -143,50 +111,6 @@ describe('Application grant approval by source', () => {
   describe('tarball applications', () => {
     const applicationUniversalIdentifiers: string[] = [];
 
-    const uploadAndInstall = async ({
-      applicationUniversalIdentifier,
-      requestedRoleUniversalIdentifier,
-      version,
-      request,
-    }: {
-      applicationUniversalIdentifier: string;
-      requestedRoleUniversalIdentifier: string;
-      version: string;
-      request: RoleRequest | null;
-    }) => {
-      const tarball = await createAppTarball({
-        'manifest.json': JSON.stringify(
-          buildManifest({
-            applicationUniversalIdentifier,
-            requestedRoleUniversalIdentifier,
-            request,
-          }),
-        ),
-        'package.json': JSON.stringify({
-          name: `test-application-grant-approval-${applicationUniversalIdentifier}`,
-          version,
-        }),
-      });
-
-      const { errors: uploadErrors } = await uploadAppTarball({
-        tarballBuffer: tarball,
-        universalIdentifier: applicationUniversalIdentifier,
-      });
-
-      expect(uploadErrors).toBeUndefined();
-
-      const { errors: installErrors } = await installApplication({
-        input: { universalIdentifier: applicationUniversalIdentifier, version },
-        expectToFail: false,
-      });
-
-      expect(installErrors).toBeUndefined();
-
-      return (await findApplicationIdByUniversalIdentifier({
-        universalIdentifier: applicationUniversalIdentifier,
-      }))!;
-    };
-
     afterAll(async () => {
       for (const applicationUniversalIdentifier of applicationUniversalIdentifiers) {
         await cleanupApplicationAndAppRegistration({
@@ -200,7 +124,7 @@ describe('Application grant approval by source', () => {
 
       applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
 
-      const applicationId = await uploadAndInstall({
+      const applicationId = await installGrantApprovalApplicationVersion({
         applicationUniversalIdentifier,
         requestedRoleUniversalIdentifier: randomUUID(),
         version: '1.0.0',
@@ -219,7 +143,7 @@ describe('Application grant approval by source', () => {
 
       applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
 
-      await uploadAndInstall({
+      await installGrantApprovalApplicationVersion({
         applicationUniversalIdentifier,
         requestedRoleUniversalIdentifier,
         version: '1.0.0',
@@ -237,7 +161,7 @@ describe('Application grant approval by source', () => {
         expectToFail: false,
       });
 
-      const applicationId = await uploadAndInstall({
+      const applicationId = await installGrantApprovalApplicationVersion({
         applicationUniversalIdentifier,
         requestedRoleUniversalIdentifier,
         version: '2.0.0',
@@ -255,14 +179,14 @@ describe('Application grant approval by source', () => {
 
       applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
 
-      const applicationId = await uploadAndInstall({
+      const applicationId = await installGrantApprovalApplicationVersion({
         applicationUniversalIdentifier,
         requestedRoleUniversalIdentifier,
         version: '1.0.0',
         request: NARROW_REQUEST,
       });
 
-      await uploadAndInstall({
+      await installGrantApprovalApplicationVersion({
         applicationUniversalIdentifier,
         requestedRoleUniversalIdentifier,
         version: '2.0.0',
@@ -276,7 +200,7 @@ describe('Application grant approval by source', () => {
         }),
       ).toBeUndefined();
 
-      await uploadAndInstall({
+      await installGrantApprovalApplicationVersion({
         applicationUniversalIdentifier,
         requestedRoleUniversalIdentifier,
         version: '3.0.0',
@@ -309,7 +233,7 @@ describe('Application grant approval by source', () => {
 
       applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
 
-      const applicationId = await uploadAndInstall({
+      const applicationId = await installGrantApprovalApplicationVersion({
         applicationUniversalIdentifier,
         requestedRoleUniversalIdentifier,
         version: '1.0.0',
@@ -349,7 +273,7 @@ describe('Application grant approval by source', () => {
         });
 
       try {
-        await uploadAndInstall({
+        await installGrantApprovalApplicationVersion({
           applicationUniversalIdentifier,
           requestedRoleUniversalIdentifier,
           version: '2.0.0',
