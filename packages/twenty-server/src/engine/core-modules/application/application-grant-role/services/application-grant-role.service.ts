@@ -107,15 +107,18 @@ export class ApplicationGrantRoleService {
           workspaceCustomFlatApplication.universalIdentifier,
       });
 
+    const { requestedPermissionsWithoutPending } =
+      computeApplicationGrantRolePermissions({
+        ...permissionsComparison,
+        requestedPermissions,
+      });
+
     await this.writeGrantRole({
       workspaceId,
       grantRole,
       requestedFlatRole,
       grantPermissions: isApprovalRequired
-        ? computeApplicationGrantRolePermissions({
-            ...permissionsComparison,
-            requestedPermissions,
-          }).requestedPermissionsWithoutPending
+        ? requestedPermissionsWithoutPending
         : requestedPermissions,
     });
   }
@@ -150,22 +153,20 @@ export class ApplicationGrantRoleService {
       );
     }
 
-    const permissionsComparison = this.isApprovalPending(grantRole)
-      ? await this.findGrantRolePermissionsComparison({
-          workspaceId,
-          flatApplication,
-          requestedFlatRole,
-          grantFlatRole,
-        })
-      : undefined;
+    const permissionsComparison = await this.findGrantRolePermissionsComparison(
+      {
+        workspaceId,
+        flatApplication,
+        requestedFlatRole,
+        grantFlatRole,
+      },
+    );
 
-    if (
-      !isDefined(permissionsComparison) ||
-      !isDefined(
-        computeApplicationGrantRolePermissions(permissionsComparison)
-          .pendingPermissions,
-      )
-    ) {
+    const { pendingPermissions } = computeApplicationGrantRolePermissions(
+      permissionsComparison,
+    );
+
+    if (!this.isApprovalPending(grantRole) || !isDefined(pendingPermissions)) {
       throw new ApplicationException(
         `Application ${applicationId} has no pending permissions to approve`,
         ApplicationExceptionCode.INVALID_INPUT,
@@ -199,14 +200,20 @@ export class ApplicationGrantRoleService {
       return null;
     }
 
-    return computeApplicationGrantRolePermissions(
-      await this.findGrantRolePermissionsComparison({
+    const permissionsComparison = await this.findGrantRolePermissionsComparison(
+      {
         workspaceId,
         flatApplication: grantRole.flatApplication,
         requestedFlatRole: grantRole.requestedFlatRole,
         grantFlatRole: grantRole.grantFlatRole,
-      }),
-    ).pendingPermissions;
+      },
+    );
+
+    const { pendingPermissions } = computeApplicationGrantRolePermissions(
+      permissionsComparison,
+    );
+
+    return pendingPermissions;
   }
 
   async deleteGrantRole({
