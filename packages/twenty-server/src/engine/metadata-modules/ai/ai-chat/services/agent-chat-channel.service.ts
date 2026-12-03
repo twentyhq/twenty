@@ -25,7 +25,7 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
-import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
+import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
@@ -154,13 +154,10 @@ export class AgentChatChannelService {
       channelId,
     });
 
-    // The standard sync would bring a standard channel back, so its chats stay
-    if (belongsToTwentyStandardApp(channel)) {
-      throw new AiException(
-        'A standard channel cannot be deleted',
-        AiExceptionCode.CHAT_CHANNEL_IS_STANDARD,
-      );
-    }
+    await this.channelMetadataService.assertChannelCanBeDeletedOrThrow({
+      workspaceId,
+      channel,
+    });
 
     if (destinationChannelId === channelId) {
       throw new AiException(
@@ -200,6 +197,45 @@ export class AgentChatChannelService {
 
     if (!lockResult.acquired) {
       throwAgentChatChannelBusy();
+    }
+  }
+
+  // A sync or uninstall deletes an application's channels with no destination to ask for
+  async moveThreadsOfDeletedChannelsToGeneral({
+    workspaceId,
+    channelIds,
+  }: {
+    workspaceId: string;
+    channelIds: string[];
+  }): Promise<void> {
+    const { flatAgentChatChannelMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatAgentChatChannelMaps',
+      ]);
+    const generalChannel =
+      flatAgentChatChannelMaps.byUniversalIdentifier[
+        STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier
+      ];
+
+    if (!isDefined(generalChannel)) {
+      return;
+    }
+
+    for (const channelId of channelIds) {
+      if (!(await this.threadRepository.existsBy(workspaceId, { channelId }))) {
+        continue;
+      }
+
+      const movedThreads = await this.moveThreads({
+        workspaceId,
+        channelId,
+        destinationChannelId: generalChannel.id,
+      });
+
+      await this.threadRecordEventService.emitThreadsUpdated({
+        workspaceId,
+        threads: movedThreads,
+      });
     }
   }
 
@@ -263,6 +299,23 @@ export class AgentChatChannelService {
       );
     }
 
+    return this.moveThreads({ workspaceId, channelId, destinationChannelId });
+  }
+
+  private async moveThreads({
+    workspaceId,
+    channelId,
+    destinationChannelId,
+  }: {
+    workspaceId: string;
+    channelId: string;
+    destinationChannelId: string;
+  }): Promise<
+    {
+      before: AgentChatThreadWorkspaceEntity;
+      after: AgentChatThreadWorkspaceEntity;
+    }[]
+  > {
     const { threadsBefore, threadsAfter } =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
         async (transactionScope) => {

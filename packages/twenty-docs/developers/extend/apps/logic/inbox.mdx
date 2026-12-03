@@ -1,6 +1,6 @@
 ---
 title: Inbox
-description: Post messages from your app in members' inbox, from a logic function or a front component.
+description: Post messages from your app in members' inbox or in a channel it ships, from a logic function or a front component.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
@@ -39,7 +39,7 @@ const { threadId } = await sendInboxMessage({
 
 Key points:
 
-- `workspaceMemberIds` lists the members who receive the conversation, at least one. The first member of a new conversation owns it, and the others follow it as participants. A later send under the same key that lists new members adds them; members it leaves out keep the conversation.
+- `workspaceMemberIds` lists the members who receive the conversation, at least one unless you [post to a channel](#posting-to-a-channel). The first member of a new conversation owns it, and the others follow it as participants. A later send under the same key that lists new members adds them; members it leaves out keep the conversation.
 - `threadKey` picks the conversation for this app, shared by every member it is sent to. A new key starts a conversation titled `title`; a key you used before adds the message to that conversation.
 - `idempotencyKey` identifies the message within the conversation. Sending again with the same keys writes nothing new, so retries and concurrent runs never duplicate a message.
 - `text` is markdown, and can carry [mentions and record references](#mentions-and-record-references). A member it mentions is notified, even when they are not in `workspaceMemberIds`.
@@ -105,6 +105,50 @@ A message is always written by your app, whatever triggered the call. The call i
 The person behind the call needs the `AI` permission as well, like every recipient.
 
 To post from a front component, import the same helpers from `twenty-sdk/front-component`. [Posting to the inbox](/developers/extend/apps/layout/front-components#posting-to-the-inbox) shows how to open the conversation afterwards.
+
+## Posting to a channel
+
+Declare a channel with `defineInboxChannel()` to give your app's conversations a shared place, such as a triage queue, instead of naming members one by one.
+
+```ts src/inbox-channels/factory.inbox-channel.ts
+import { defineInboxChannel } from 'twenty-sdk/define';
+
+import { FACTORY_ROLE_UNIVERSAL_IDENTIFIER } from 'src/roles/factory.role';
+
+export const FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER =
+  'b6c1d1a4-3c1e-4c55-9a38-6f2b2f5d7e10';
+
+export default defineInboxChannel({
+  universalIdentifier: FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER,
+  name: 'Factory',
+  icon: 'IconBuildingFactory2',
+  roleUniversalIdentifiers: [FACTORY_ROLE_UNIVERSAL_IDENTIFIER],
+});
+```
+
+- `roleUniversalIdentifiers` opens the channel to roles your app ships. Name your app's default role to let your app post to it. Workspaces open it to their own roles from Settings.
+- Workspaces can rename, recolor and reorder the channel: later syncs keep their changes. They cannot delete it, since it belongs to your app.
+- Removing the channel from your app, or uninstalling the app, deletes it. Its conversations move to General.
+
+Then send with `inboxChannelUniversalIdentifier`:
+
+```ts src/logic-functions/notify-review.ts
+import { sendInboxMessage } from 'twenty-sdk/logic-function';
+
+import { FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER } from 'src/inbox-channels/factory.inbox-channel';
+
+await sendInboxMessage({
+  inboxChannelUniversalIdentifier: FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER,
+  threadKey: `pull-request-${pullRequest.number}`,
+  idempotencyKey: `pull-request-${pullRequest.number}-ready`,
+  title: pullRequest.title,
+  text: 'Ready for review.',
+});
+```
+
+- A new conversation is filed in the channel, and so is an earlier one under the same key that is in no channel and has no owner. A conversation a member already moved stays where it is.
+- `workspaceMemberIds` becomes optional. Name members as well to also bring the conversation to their inbox.
+- The caller needs access to the channel, through one of its roles or a role that can access every channel; otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
 
 ## Mentions and record references
 

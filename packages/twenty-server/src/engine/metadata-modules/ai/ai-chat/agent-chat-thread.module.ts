@@ -14,6 +14,7 @@ import { AgentChatThreadLifecycleModule } from 'src/engine/metadata-modules/ai/a
 import { EndAgentChatChannelSnoozeJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-channel-snooze.job';
 import { EndAgentChatThreadSnoozeJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-thread-snooze.job';
 import { RewriteAgentChatChannelGrantsJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/rewrite-agent-chat-channel-grants.job';
+import { AgentChatChannelMetadataSyncListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/agent-chat-channel-metadata-sync.listener';
 import { AgentChatChannelRoleAccessListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/agent-chat-channel-role-access.listener';
 import { AgentChatAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-policy.service';
 import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
@@ -66,6 +67,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 
     AgentChatAssistantPolicyService,
     AgentChatChannelAccessService,
+    AgentChatChannelMetadataSyncListener,
     AgentChatChannelRoleAccessListener,
     AgentChatChannelGrantService,
     AgentChatChannelService,
@@ -87,6 +89,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     provideWorkspaceScopedRepository(RoleEntity),
   ],
   exports: [
+    AgentChatChannelAccessService,
     AgentChatAssistantParticipationService,
     AgentChatInboxDeliveryService,
     AgentChatAssistantPolicyService,
