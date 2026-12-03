@@ -226,9 +226,10 @@ export const useFrontComponentExecutionContext = ({
       }),
     );
 
-    const destinationObjectNameSingular = (
-      params as { objectNameSingular?: string | null } | undefined
-    )?.objectNameSingular;
+    const destinationObjectNameSingular =
+      isDefined(params) && 'objectNameSingular' in params
+        ? params.objectNameSingular
+        : undefined;
 
     if (
       !isDefined(parentView) ||
