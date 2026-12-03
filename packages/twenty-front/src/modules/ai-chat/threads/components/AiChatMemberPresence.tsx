@@ -12,35 +12,42 @@ const StyledPresence = styled.span`
   position: relative;
 `;
 
-const StyledDot = styled.span<{ isOnline: boolean; size: 'sm' | 'lg' }>`
+const PRESENCE_DOT_GEOMETRY_BY_SIZE = {
+  sm: {
+    diameter: themeCssVariables.spacing['1.5'],
+    offset: `calc(-0.5 * ${themeCssVariables.spacing['0.5']})`,
+    zIndex: 'auto',
+  },
+  lg: {
+    diameter: `calc(${themeCssVariables.spacing[5]} / 2)`,
+    offset: '0',
+    zIndex: '1',
+  },
+} as const;
+
+type PresenceDotSize = keyof typeof PRESENCE_DOT_GEOMETRY_BY_SIZE;
+
+const StyledDot = styled.span<{ isOnline: boolean; size: PresenceDotSize }>`
   background: ${({ isOnline }) =>
     isOnline
       ? themeCssVariables.color.green
       : themeCssVariables.grayScale.gray9};
   border-radius: ${themeCssVariables.border.radius.rounded};
-  bottom: ${({ size }) =>
-    size === 'lg' ? '0' : `calc(-0.5 * ${themeCssVariables.spacing['0.5']})`};
+  bottom: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].offset};
   box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
     ${themeCssVariables.background.primary};
   corner-shape: round;
-  height: ${({ size }) =>
-    size === 'lg'
-      ? `calc(${themeCssVariables.spacing[5]} / 2)`
-      : themeCssVariables.spacing['1.5']};
+  height: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].diameter};
   position: absolute;
-  right: ${({ size }) =>
-    size === 'lg' ? '0' : `calc(-0.5 * ${themeCssVariables.spacing['0.5']})`};
-  width: ${({ size }) =>
-    size === 'lg'
-      ? `calc(${themeCssVariables.spacing[5]} / 2)`
-      : themeCssVariables.spacing['1.5']};
-  z-index: ${({ size }) => (size === 'lg' ? '1' : 'auto')};
+  right: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].offset};
+  width: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].diameter};
+  z-index: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].zIndex};
 `;
 
 type AiChatMemberPresenceProps = {
   workspaceMemberId: string | undefined;
   children: ReactNode;
-  size?: 'sm' | 'lg';
+  size?: PresenceDotSize;
 };
 
 export const AiChatMemberPresence = ({
