@@ -2,8 +2,7 @@ import { type EachTestingContext } from 'twenty-shared/testing';
 
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
-import { computeApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-pending-permissions.util';
-import { computeApprovedApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-approved-application-grant-role-permissions.util';
+import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
 
 const COMPANY = 'company-universal-identifier';
 const PERSON = 'person-universal-identifier';
@@ -68,13 +67,11 @@ const buildPermissions = ({
   permissionFlagUniversalIdentifiers,
 });
 
-const NOTHING_PENDING = buildPermissions({});
-
 type GrantTestContext = {
   requestedPermissions: GrantRolePermissions;
   grantPermissions: GrantRolePermissions;
-  expectedPendingPermissions: GrantRolePermissions;
-  expectedApprovedPermissions: GrantRolePermissions;
+  expectedPendingPermissions: GrantRolePermissions | null;
+  expectedRequestedPermissionsWithoutPending: GrantRolePermissions;
 };
 
 const testCases: EachTestingContext<GrantTestContext>[] = [
@@ -95,8 +92,8 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
         ],
         permissionFlagUniversalIdentifiers: [WORKFLOWS_FLAG],
       }),
-      expectedPendingPermissions: NOTHING_PENDING,
-      expectedApprovedPermissions: buildPermissions({
+      expectedPendingPermissions: null,
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         role: { canReadAllObjectRecords: true },
         objectPermissions: [
           objectPermission(COMPANY, { canUpdateObjectRecords: true }),
@@ -115,7 +112,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       expectedPendingPermissions: buildPermissions({
         role: { canReadAllObjectRecords: true },
       }),
-      expectedApprovedPermissions: buildPermissions({
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         objectPermissions: [
           objectPermission(OWN_INVOICE, { canReadObjectRecords: true }),
         ],
@@ -140,7 +137,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
           canAccessAllAgentChatChannels: true,
         },
       }),
-      expectedApprovedPermissions: buildPermissions({}),
+      expectedRequestedPermissionsWithoutPending: buildPermissions({}),
     },
   },
   {
@@ -173,7 +170,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
           ]),
         ],
       }),
-      expectedApprovedPermissions: buildPermissions({
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         objectPermissions: [
           objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
@@ -197,7 +194,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
           pendingObjectPermission(COMPANY, ['canUpdateObjectRecords']),
         ],
       }),
-      expectedApprovedPermissions: buildPermissions({
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         objectPermissions: [
           objectPermission(COMPANY),
           objectPermission(OWN_INVOICE, { canReadObjectRecords: true }),
@@ -222,7 +219,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
           pendingObjectPermission(COMPANY, ['canReadObjectRecords']),
         ],
       }),
-      expectedApprovedPermissions: buildPermissions({
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         role: { canReadAllObjectRecords: true },
         objectPermissions: [
           objectPermission(COMPANY, { canReadObjectRecords: false }),
@@ -241,8 +238,8 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       grantPermissions: buildPermissions({
         role: { canReadAllObjectRecords: true },
       }),
-      expectedPendingPermissions: NOTHING_PENDING,
-      expectedApprovedPermissions: buildPermissions({
+      expectedPendingPermissions: null,
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         objectPermissions: [
           objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
@@ -261,8 +258,8 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
         ],
       }),
       grantPermissions: buildPermissions({}),
-      expectedPendingPermissions: NOTHING_PENDING,
-      expectedApprovedPermissions: buildPermissions({
+      expectedPendingPermissions: null,
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         objectPermissions: [
           objectPermission(OWN_INVOICE, {
             canReadObjectRecords: true,
@@ -287,7 +284,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       expectedPendingPermissions: buildPermissions({
         role: { canUpdateAllObjectRecords: true },
       }),
-      expectedApprovedPermissions: buildPermissions({
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         role: { canReadAllObjectRecords: true },
         objectPermissions: [
           objectPermission(OWN_INVOICE, { canUpdateObjectRecords: true }),
@@ -307,7 +304,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       expectedPendingPermissions: buildPermissions({
         permissionFlagUniversalIdentifiers: [AI_FLAG],
       }),
-      expectedApprovedPermissions: buildPermissions({
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         permissionFlagUniversalIdentifiers: [WORKFLOWS_FLAG],
       }),
     },
@@ -331,8 +328,8 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
         ],
         permissionFlagUniversalIdentifiers: [WORKFLOWS_FLAG],
       }),
-      expectedPendingPermissions: NOTHING_PENDING,
-      expectedApprovedPermissions: buildPermissions({
+      expectedPendingPermissions: null,
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         objectPermissions: [
           objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
@@ -359,7 +356,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
           pendingObjectPermission(COMPANY, ['canUpdateObjectRecords']),
         ],
       }),
-      expectedApprovedPermissions: buildPermissions({
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
         objectPermissions: [
           objectPermission(COMPANY, { canReadObjectRecords: true }),
         ],
@@ -368,7 +365,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
   },
 ];
 
-describe('computeApplicationGrantRolePendingPermissions', () => {
+describe('computeApplicationGrantRolePermissions', () => {
   it.each(testCases)(
     '$title',
     ({
@@ -376,62 +373,40 @@ describe('computeApplicationGrantRolePendingPermissions', () => {
         requestedPermissions,
         grantPermissions,
         expectedPendingPermissions,
+        expectedRequestedPermissionsWithoutPending,
       },
     }) => {
       expect(
-        computeApplicationGrantRolePendingPermissions({
+        computeApplicationGrantRolePermissions({
           requestedPermissions,
           grantPermissions,
           ownObjectUniversalIdentifiers: OWN_OBJECTS,
         }),
-      ).toEqual(expectedPendingPermissions);
-    },
-  );
-});
-
-describe('computeApprovedApplicationGrantRolePermissions', () => {
-  it.each(testCases)(
-    '$title',
-    ({
-      context: {
-        requestedPermissions,
-        grantPermissions,
-        expectedApprovedPermissions,
-      },
-    }) => {
-      expect(
-        computeApprovedApplicationGrantRolePermissions({
-          requestedPermissions,
-          grantPermissions,
-          ownObjectUniversalIdentifiers: OWN_OBJECTS,
-        }),
-      ).toEqual(expectedApprovedPermissions);
+      ).toEqual({
+        pendingPermissions: expectedPendingPermissions,
+        requestedPermissionsWithoutPending:
+          expectedRequestedPermissionsWithoutPending,
+      });
     },
   );
 
   it.each(testCases)(
     'still shows the same pending permissions once the sync wrote its grant: $title',
     ({ context: { requestedPermissions, grantPermissions } }) => {
-      const approvedPermissions =
-        computeApprovedApplicationGrantRolePermissions({
+      const { pendingPermissions, requestedPermissionsWithoutPending } =
+        computeApplicationGrantRolePermissions({
           requestedPermissions,
           grantPermissions,
           ownObjectUniversalIdentifiers: OWN_OBJECTS,
         });
 
       expect(
-        computeApplicationGrantRolePendingPermissions({
+        computeApplicationGrantRolePermissions({
           requestedPermissions,
-          grantPermissions: approvedPermissions,
+          grantPermissions: requestedPermissionsWithoutPending,
           ownObjectUniversalIdentifiers: OWN_OBJECTS,
-        }),
-      ).toEqual(
-        computeApplicationGrantRolePendingPermissions({
-          requestedPermissions,
-          grantPermissions,
-          ownObjectUniversalIdentifiers: OWN_OBJECTS,
-        }),
-      );
+        }).pendingPermissions,
+      ).toEqual(pendingPermissions);
     },
   );
 
@@ -445,11 +420,14 @@ describe('computeApprovedApplicationGrantRolePermissions', () => {
     });
 
     expect(
-      computeApplicationGrantRolePendingPermissions({
+      computeApplicationGrantRolePermissions({
         requestedPermissions,
         grantPermissions: requestedPermissions,
         ownObjectUniversalIdentifiers: OWN_OBJECTS,
       }),
-    ).toEqual(NOTHING_PENDING);
+    ).toEqual({
+      pendingPermissions: null,
+      requestedPermissionsWithoutPending: requestedPermissions,
+    });
   });
 });
