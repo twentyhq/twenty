@@ -38,7 +38,7 @@ export class ListInboxChannelsTool extends BaseTool<
   }
 
   async execute({
-    context: { workspaceId, authContext },
+    context: { workspaceId, authContext, actorMetadata },
   }: ToolExecuteArgs<
     typeof listInboxChannelsInputSchema
   >): Promise<ToolOutput> {
@@ -61,6 +61,11 @@ export class ListInboxChannelsTool extends BaseTool<
           authContext,
           permissionFlag: PermissionFlagType.AI_SETTINGS,
         });
+      // Roles are settings data, which an application token acting for no member is refused
+      const canListAssignableRoles =
+        canManageChannels &&
+        (isUserAuthContext(authContext) ||
+          isDefined(actorMetadata?.workspaceMemberId));
       const channels = await this.channelService.findChannels({
         authContext,
         canManageChannels,
@@ -74,7 +79,7 @@ export class ListInboxChannelsTool extends BaseTool<
             ...toInboxChannelToolResult(channel),
             isAccessible: channel.isAccessible,
           })),
-          ...(canManageChannels
+          ...(canListAssignableRoles
             ? {
                 assignableRoles:
                   await this.channelService.findAssignableRoles(workspaceId),
