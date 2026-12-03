@@ -7,12 +7,11 @@ import {
   buildApplicationGrantRoleFromToFlatEntityMaps,
 } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
 import { type ApplicationPendingPermissionsDTO } from 'src/engine/core-modules/application/application-grant-role/dtos/application-pending-permissions.dto';
-import { EMPTY_APPLICATION_GRANT_ROLE_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/empty-application-grant-role-permissions.constant';
 import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
 import { computeApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-pending-permissions.util';
 import { computeApprovedApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-approved-application-grant-role-permissions.util';
 import { fromApplicationGrantRolePendingPermissionsToDto } from 'src/engine/core-modules/application/application-grant-role/utils/from-application-grant-role-pending-permissions-to-dto.util';
-import { fromFlatRoleToApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-application-grant-role-permissions.util';
+import { fromFlatRoleToRolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-role-permissions-manifest.util';
 import { hasApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/has-application-grant-role-pending-permissions.util';
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
 import {
@@ -165,11 +164,11 @@ export class ApplicationGrantRoleService {
     } = grantRoleSources;
 
     const pendingPermissions = computeApplicationGrantRolePendingPermissions({
-      requestedPermissions: fromFlatRoleToApplicationGrantRolePermissions({
+      requestedPermissions: fromFlatRoleToRolePermissionsManifest({
         flatRole: requestedFlatRole,
         ...flatEntityMaps,
       }),
-      grantPermissions: fromFlatRoleToApplicationGrantRolePermissions({
+      grantPermissions: fromFlatRoleToRolePermissionsManifest({
         flatRole: grantFlatRole,
         ...flatEntityMaps,
       }),
@@ -207,16 +206,16 @@ export class ApplicationGrantRoleService {
   }): Promise<void> {
     const approvedPermissions = isApprovalRequired
       ? computeApprovedApplicationGrantRolePermissions({
-          requestedPermissions: fromFlatRoleToApplicationGrantRolePermissions({
+          requestedPermissions: fromFlatRoleToRolePermissionsManifest({
             flatRole: requestedFlatRole,
             ...flatEntityMaps,
           }),
           grantPermissions: isDefined(grantFlatRole)
-            ? fromFlatRoleToApplicationGrantRolePermissions({
+            ? fromFlatRoleToRolePermissionsManifest({
                 flatRole: grantFlatRole,
                 ...flatEntityMaps,
               })
-            : EMPTY_APPLICATION_GRANT_ROLE_PERMISSIONS,
+            : { recordsPermissions: {} },
           ownObjectUniversalIdentifiers,
         })
       : undefined;

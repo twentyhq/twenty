@@ -1,14 +1,13 @@
+import { type ObjectRecordsPermissionsManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-settings-switches.constant';
 import { RECORDS_PERMISSION_ACTIONS } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-actions.constant';
-import {
-  type ApplicationGrantRoleObjectRecordsPermissions,
-  type ApplicationGrantRolePermissions,
-} from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions.type';
+import { type RolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/types/role-permissions-manifest.type';
 import {
   getDeclaredObjectRecordsPermission,
   getEffectiveObjectRecordsPermission,
+  getObjectsRecordsPermissions,
 } from 'src/engine/core-modules/application/application-grant-role/utils/get-object-records-permission.util';
 
 // The request without what is pending: the grant a sync writes while an approval waits.
@@ -18,36 +17,34 @@ export const computeApprovedApplicationGrantRolePermissions = ({
   grantPermissions,
   ownObjectUniversalIdentifiers,
 }: {
-  requestedPermissions: ApplicationGrantRolePermissions;
-  grantPermissions: ApplicationGrantRolePermissions;
+  requestedPermissions: RolePermissionsManifest;
+  grantPermissions: RolePermissionsManifest;
   ownObjectUniversalIdentifiers: ReadonlySet<string>;
-}): ApplicationGrantRolePermissions => {
+}): RolePermissionsManifest => {
   const approvedRecordsSwitches = Object.fromEntries(
     RECORDS_PERMISSION_ACTIONS.map((action) => [
       action,
-      requestedPermissions.recordsPermissions[action] &&
-        grantPermissions.recordsPermissions[action],
+      (requestedPermissions.recordsPermissions[action] ?? false) &&
+        (grantPermissions.recordsPermissions[action] ?? false),
     ]),
   ) as Record<(typeof RECORDS_PERMISSION_ACTIONS)[number], boolean>;
 
   const requestedObjectUniversalIdentifiers = new Set(
-    requestedPermissions.recordsPermissions.objects.map(
+    getObjectsRecordsPermissions(requestedPermissions).map(
       ({ objectUniversalIdentifier }) => objectUniversalIdentifier,
     ),
   );
 
   const objectUniversalIdentifiers = new Set([
     ...requestedObjectUniversalIdentifiers,
-    ...grantPermissions.recordsPermissions.objects.map(
+    ...getObjectsRecordsPermissions(grantPermissions).map(
       ({ objectUniversalIdentifier }) => objectUniversalIdentifier,
     ),
     ...ownObjectUniversalIdentifiers,
   ]);
 
   const objects = [...objectUniversalIdentifiers].flatMap(
-    (
-      objectUniversalIdentifier,
-    ): ApplicationGrantRoleObjectRecordsPermissions[] => {
+    (objectUniversalIdentifier): ObjectRecordsPermissionsManifest[] => {
       const approvedActions = RECORDS_PERMISSION_ACTIONS.flatMap((action) => {
         const requestedValue = getDeclaredObjectRecordsPermission({
           permissions: requestedPermissions,
@@ -76,7 +73,7 @@ export const computeApprovedApplicationGrantRolePermissions = ({
           approvedValue === requestedEffectiveValue &&
           (requestedValue !== null ||
             approvedRecordsSwitches[action] ===
-              requestedPermissions.recordsPermissions[action]);
+              (requestedPermissions.recordsPermissions[action] ?? false));
 
         const value = canKeepRequestedValue
           ? requestedValue
@@ -114,12 +111,12 @@ export const computeApprovedApplicationGrantRolePermissions = ({
       boolean
     >),
     recordsPermissions: { ...approvedRecordsSwitches, objects },
-    permissionFlagUniversalIdentifiers:
-      requestedPermissions.permissionFlagUniversalIdentifiers.filter(
-        (permissionFlagUniversalIdentifier) =>
-          grantPermissions.permissionFlagUniversalIdentifiers.includes(
-            permissionFlagUniversalIdentifier,
-          ),
+    permissionFlagUniversalIdentifiers: (
+      requestedPermissions.permissionFlagUniversalIdentifiers ?? []
+    ).filter((permissionFlagUniversalIdentifier) =>
+      (grantPermissions.permissionFlagUniversalIdentifiers ?? []).includes(
+        permissionFlagUniversalIdentifier,
       ),
+    ),
   };
 };

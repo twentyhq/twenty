@@ -1,12 +1,10 @@
 import { APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-settings-switches.constant';
 import { RECORDS_PERMISSION_ACTIONS } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-actions.constant';
-import {
-  type ApplicationGrantRolePendingPermissions,
-  type ApplicationGrantRolePermissions,
-} from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions.type';
+import { type RolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/types/role-permissions-manifest.type';
 import {
   getDeclaredObjectRecordsPermission,
   getEffectiveObjectRecordsPermission,
+  getObjectsRecordsPermissions,
 } from 'src/engine/core-modules/application/application-grant-role/utils/get-object-records-permission.util';
 
 // What the request asks for beyond the grant, on what the application doesn't declare
@@ -15,22 +13,22 @@ export const computeApplicationGrantRolePendingPermissions = ({
   grantPermissions,
   ownObjectUniversalIdentifiers,
 }: {
-  requestedPermissions: ApplicationGrantRolePermissions;
-  grantPermissions: ApplicationGrantRolePermissions;
+  requestedPermissions: RolePermissionsManifest;
+  grantPermissions: RolePermissionsManifest;
   ownObjectUniversalIdentifiers: ReadonlySet<string>;
-}): ApplicationGrantRolePendingPermissions => {
+}): RolePermissionsManifest => {
   const isRecordsSwitchPending = Object.fromEntries(
     RECORDS_PERMISSION_ACTIONS.map((action) => [
       action,
-      requestedPermissions.recordsPermissions[action] &&
+      (requestedPermissions.recordsPermissions[action] ?? false) &&
         !grantPermissions.recordsPermissions[action],
     ]),
   ) as Record<(typeof RECORDS_PERMISSION_ACTIONS)[number], boolean>;
 
   const objectUniversalIdentifiers = new Set(
     [
-      ...requestedPermissions.recordsPermissions.objects,
-      ...grantPermissions.recordsPermissions.objects,
+      ...getObjectsRecordsPermissions(requestedPermissions),
+      ...getObjectsRecordsPermissions(grantPermissions),
     ].map(({ objectUniversalIdentifier }) => objectUniversalIdentifier),
   );
 
@@ -74,7 +72,7 @@ export const computeApplicationGrantRolePendingPermissions = ({
     ...(Object.fromEntries(
       APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES.map((settingsSwitch) => [
         settingsSwitch,
-        requestedPermissions[settingsSwitch] &&
+        (requestedPermissions[settingsSwitch] ?? false) &&
           !grantPermissions[settingsSwitch],
       ]),
     ) as Record<
@@ -82,12 +80,13 @@ export const computeApplicationGrantRolePendingPermissions = ({
       boolean
     >),
     recordsPermissions: { ...isRecordsSwitchPending, objects },
-    permissionFlagUniversalIdentifiers:
-      requestedPermissions.permissionFlagUniversalIdentifiers.filter(
-        (permissionFlagUniversalIdentifier) =>
-          !grantPermissions.permissionFlagUniversalIdentifiers.includes(
-            permissionFlagUniversalIdentifier,
-          ),
-      ),
+    permissionFlagUniversalIdentifiers: (
+      requestedPermissions.permissionFlagUniversalIdentifiers ?? []
+    ).filter(
+      (permissionFlagUniversalIdentifier) =>
+        !(grantPermissions.permissionFlagUniversalIdentifiers ?? []).includes(
+          permissionFlagUniversalIdentifier,
+        ),
+    ),
   };
 };

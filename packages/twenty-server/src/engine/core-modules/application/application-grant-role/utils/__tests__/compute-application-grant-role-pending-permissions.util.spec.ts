@@ -1,11 +1,10 @@
-import { type AllRecordsPermissionsManifest } from 'twenty-shared/application';
+import {
+  type AllRecordsPermissionsManifest,
+  type ObjectRecordsPermissionsManifest,
+} from 'twenty-shared/application';
 import { type EachTestingContext } from 'twenty-shared/testing';
 
-import {
-  type ApplicationGrantRoleObjectRecordsPermissions,
-  type ApplicationGrantRolePermissions,
-  type ApplicationGrantRoleSettingsSwitch,
-} from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions.type';
+import { type RolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/types/role-permissions-manifest.type';
 import { computeApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-pending-permissions.util';
 import { computeApprovedApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-approved-application-grant-role-permissions.util';
 
@@ -24,10 +23,15 @@ const buildPermissions = ({
   permissionFlagUniversalIdentifiers = [],
 }: {
   recordsPermissions?: AllRecordsPermissionsManifest;
-  objects?: ApplicationGrantRoleObjectRecordsPermissions[];
-  settings?: Partial<Record<ApplicationGrantRoleSettingsSwitch, boolean>>;
+  objects?: ObjectRecordsPermissionsManifest[];
+  settings?: Pick<
+    RolePermissionsManifest,
+    | 'canUpdateAllSettings'
+    | 'canAccessAllTools'
+    | 'canAccessAllAgentChatChannels'
+  >;
   permissionFlagUniversalIdentifiers?: string[];
-}): ApplicationGrantRolePermissions => ({
+}): RolePermissionsManifest => ({
   canUpdateAllSettings: false,
   canAccessAllTools: false,
   canAccessAllAgentChatChannels: false,
@@ -47,10 +51,10 @@ const buildPermissions = ({
 const NOTHING_PENDING = buildPermissions({});
 
 type GrantTestContext = {
-  requestedPermissions: ApplicationGrantRolePermissions;
-  grantPermissions: ApplicationGrantRolePermissions;
-  expectedPendingPermissions: ApplicationGrantRolePermissions;
-  expectedApprovedPermissions: ApplicationGrantRolePermissions;
+  requestedPermissions: RolePermissionsManifest;
+  grantPermissions: RolePermissionsManifest;
+  expectedPendingPermissions: RolePermissionsManifest;
+  expectedApprovedPermissions: RolePermissionsManifest;
 };
 
 const testCases: EachTestingContext<GrantTestContext>[] = [
