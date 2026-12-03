@@ -371,6 +371,7 @@ import { AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand } from 'src/data
 import { RelaxLogicFunctionRuntimeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796215820355-relax-logic-function-runtime';
 import { AddPageLayoutFilterFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796236839707-add-page-layout-filter';
 import { AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796241784506-add-is-collapsed-by-default-to-view-field-group';
+import { AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796244922739-add-conditional-availability-to-page-layout-tab';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -744,4 +745,5 @@ export const INSTANCE_COMMANDS = [
   RelaxLogicFunctionRuntimeFastInstanceCommand,
   AddPageLayoutFilterFastInstanceCommand,
   AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand,
+  AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand,
 ];
