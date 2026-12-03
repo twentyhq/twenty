@@ -314,7 +314,7 @@ msgstr "{0, plural, one {# Об'єкт} few {# Об'єкти} many {# Об'єк�
 #. placeholder {0}: rules.length
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
-msgstr ""
+msgstr "{0, plural, one {# дозвіл на рівні запису} few {# дозволи на рівні запису} many {# дозволів на рівні запису} other {# дозволу на рівні запису}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -901,7 +901,7 @@ msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} підк�
 #. js-lingui-id: ExPsmk
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{fieldCount, plural, one {{allowedFieldCount} of # field} other {{allowedFieldCount} of # fields}}"
-msgstr ""
+msgstr "{fieldCount, plural, one {{allowedFieldCount} з # поля} few {{allowedFieldCount} з # полів} many {{allowedFieldCount} з # полів} other {{allowedFieldCount} з # поля}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -1327,7 +1327,7 @@ msgstr "{roleTargetName} буде призначено на роль \"{newRoleN
 #. js-lingui-id: GxEzql
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "{ruleCount, plural, one {through # record-level permission} other {through # record-level permissions}}"
-msgstr ""
+msgstr "{ruleCount, plural, one {через # дозвіл на рівні запису} few {через # дозволи на рівні записів} many {через # дозволів на рівні записів} other {через # дозволу на рівні запису}}"
 
 #. js-lingui-id: uqrFkj
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
@@ -3193,7 +3193,7 @@ msgstr "Розширений фільтр"
 #. js-lingui-id: miuPUc
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 msgid "Advanced objects"
-msgstr ""
+msgstr "Розширені об'єкти"
 
 #. js-lingui-id: x4BdSX
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
@@ -4006,7 +4006,7 @@ msgstr "Альтернативний текст"
 #. js-lingui-id: 1t1TlJ
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Always editable"
-msgstr ""
+msgstr "Завжди можна редагувати"
 
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -6181,7 +6181,7 @@ msgstr "Не можна редагувати"
 #. js-lingui-id: c8FRJA
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be edited on any record"
-msgstr ""
+msgstr "Не можна редагувати в жодному записі"
 
 #. js-lingui-id: XccYlu
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
@@ -6192,7 +6192,7 @@ msgstr "Не можна переглядати"
 #. js-lingui-id: yw/XIn
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen on any record"
-msgstr ""
+msgstr "Не можна переглядати в жодному записі"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -10624,7 +10624,7 @@ msgstr "Видалення запису"
 #. js-lingui-id: 2Zfr1T
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Delete record-level permission"
-msgstr ""
+msgstr "Видалити дозвіл на рівні запису"
 
 #. js-lingui-id: Ptdfm4
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
@@ -20794,7 +20794,7 @@ msgstr "Новий пароль"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "New record-level permission"
-msgstr ""
+msgstr "Новий дозвіл на рівні запису"
 
 #. js-lingui-id: ywJUqq
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
@@ -25460,17 +25460,17 @@ msgstr "Тип запису"
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Record-level permission"
-msgstr ""
+msgstr "Дозвіл на рівні запису"
 
 #. js-lingui-id: GFEOJU
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Record-level permissions"
-msgstr ""
+msgstr "Дозволи на рівні записів"
 
 #. js-lingui-id: RDaN0y
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Record-level permissions only add access, and this role already has full access to {objectLabelPlural}"
-msgstr ""
+msgstr "Дозволи на рівні записів лише надають доступ, а ця роль уже має повний доступ до {objectLabelPlural}"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -25930,7 +25930,7 @@ msgstr "Видалити логотип"
 #. js-lingui-id: PVDbdV
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 msgid "Remove Me value"
-msgstr ""
+msgstr "Вилучити значення «Я»"
 
 #. js-lingui-id: iW2ZAl
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionRow.tsx
@@ -26053,7 +26053,7 @@ msgstr "Видалити цього провайдера та від'єднат�
 #. js-lingui-id: ygfVA+
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Remove this record-level permission from the role."
-msgstr ""
+msgstr "Вилучити цей дозвіл на рівні запису з ролі."
 
 #. js-lingui-id: XrlYG5
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -35097,7 +35097,7 @@ msgstr "Що {applicationName} додає до вашого робочого п�
 #. js-lingui-id: N9rwbF
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
-msgstr ""
+msgstr "Що {roleLabel} може робити з {objectLabelPlural}, які відповідають цьому дозволу на рівні запису."
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -35267,7 +35267,7 @@ msgstr "Чи підтримує ця модель ланцюжок міркув�
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Which {objectLabelPlural} this record-level permission applies to. Me is the person viewing."
-msgstr ""
+msgstr "До яких {objectLabelPlural} застосовується цей дозвіл на рівні запису. Я — це особа, яка переглядає."
 
 #. js-lingui-id: UbN9B0
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
