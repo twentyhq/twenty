@@ -1,9 +1,9 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import { type Nullable } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { COMMAND_MENU_SECTION_PREVIEW_ITEM_COUNT } from '@/command-menu-item/constants/CommandMenuSectionPreviewItemCount';
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
+import { removeCommandMenuSectionHeadingPrefix } from '@/command-menu-item/utils/removeCommandMenuSectionHeadingPrefix';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 
 type PreviewedCommandMenuItem = {
@@ -17,26 +17,6 @@ type PreviewObjectMetadataItem = Pick<
   'id' | 'labelSingular' | 'labelPlural'
 >;
 
-const removeSectionHeadingPrefix = ({
-  label,
-  sectionHeading,
-}: {
-  label: string;
-  sectionHeading: string;
-}) => {
-  const prefix = `${sectionHeading} `;
-
-  if (!label.toLowerCase().startsWith(prefix.toLowerCase())) {
-    return label;
-  }
-
-  const labelWithoutPrefix = label.slice(prefix.length);
-
-  return isNonEmptyString(labelWithoutPrefix.trim())
-    ? labelWithoutPrefix
-    : label;
-};
-
 const getPreviewLabel = ({
   section,
   sectionHeading,
@@ -48,7 +28,7 @@ const getPreviewLabel = ({
   commandMenuItem: PreviewedCommandMenuItem;
   objectMetadataItems: PreviewObjectMetadataItem[];
 }) => {
-  const labelWithoutHeading = removeSectionHeadingPrefix({
+  const labelWithoutHeading = removeCommandMenuSectionHeadingPrefix({
     label: commandMenuItem.label,
     sectionHeading,
   });

@@ -23,6 +23,7 @@ import { getCommandMenuItemSectionPreview } from '@/command-menu-item/utils/getC
 import { groupCommandMenuItems } from '@/command-menu-item/utils/groupCommandMenuItems';
 import { getCommandMenuItemNavigationPaths } from '@/command-menu-item/utils/getCommandMenuItemNavigationPaths';
 import { groupCommandMenuItemsBySection } from '@/command-menu-item/utils/groupCommandMenuItemsBySection';
+import { removeCommandMenuSectionHeadingPrefix } from '@/command-menu-item/utils/removeCommandMenuSectionHeadingPrefix';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { CoreObjectsCommands } from '@/object-core/commands/components/CoreObjectsCommands';
@@ -128,6 +129,9 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
   const isInlineRecordSearchEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
+  );
+  const isSettingsSearchEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED,
   );
 
   const [sectionsToggleState, setSectionsToggleState] = useState(
@@ -470,7 +474,20 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const renderSectionCommandRows = (section: CommandMenuItemSection) => (
     <>
       {commandMenuItemsBySection[section].map((item) => (
-        <CommandMenuItemRenderer item={item} key={item.id} />
+        <CommandMenuItemRenderer
+          item={
+            section === 'GO_TO' && isSettingsSearchEnabled
+              ? {
+                  ...item,
+                  label: removeCommandMenuSectionHeadingPrefix({
+                    label: item.label,
+                    sectionHeading: getSectionHeading(section),
+                  }),
+                }
+              : item
+          }
+          key={item.id}
+        />
       ))}
       {(section === 'THIS_OBJECT' || section === 'SELECTION') && (
         <CoreObjectsCommands section={section} />
