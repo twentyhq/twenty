@@ -6,6 +6,7 @@ exports[`sortMetadataNamesChildrenFirst should return metadata names sorted with
   "navigationMenuItem",
   "fieldPermission",
   "commandMenuItem",
+  "pageLayoutFilterBinding",
   "relatedRecordPath",
   "viewField",
   "viewFilter",

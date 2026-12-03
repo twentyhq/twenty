@@ -22,20 +22,33 @@ export const SidePanelWidgetVisibilitySubPage = () => {
   );
   const { widgetInEditMode } = useWidgetInEditMode(pageLayoutId);
 
-  const singleWidgetOfOpenTab = pageLayoutDraft.tabs
-    .find((tab) => tab.id === pageLayoutTabSettingsOpenTabId)
-    ?.widgets.find((tabWidget) => tabWidget.isActive);
+  if (sidePanelPageInfo.page === SidePanelPages.PageLayoutTabSettings) {
+    const openTab = pageLayoutDraft.tabs.find(
+      (tab) => tab.id === pageLayoutTabSettingsOpenTabId,
+    );
 
-  const widget =
-    sidePanelPageInfo.page === SidePanelPages.PageLayoutTabSettings
-      ? singleWidgetOfOpenTab
-      : widgetInEditMode;
+    if (!isDefined(openTab)) {
+      return null;
+    }
 
-  if (!isDefined(widget)) {
+    return (
+      <WidgetVisibilitySettings
+        pageLayoutId={pageLayoutId}
+        target={openTab}
+        metadataName="pageLayoutTab"
+      />
+    );
+  }
+
+  if (!isDefined(widgetInEditMode)) {
     return null;
   }
 
   return (
-    <WidgetVisibilitySettings pageLayoutId={pageLayoutId} widget={widget} />
+    <WidgetVisibilitySettings
+      pageLayoutId={pageLayoutId}
+      target={widgetInEditMode}
+      metadataName="pageLayoutWidget"
+    />
   );
 };

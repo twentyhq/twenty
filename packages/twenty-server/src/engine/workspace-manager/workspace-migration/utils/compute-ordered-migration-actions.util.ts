@@ -11,6 +11,7 @@ export const computeOrderedMigrationActions = (
 
     ...aggregatedOrchestratorActionsReport.index.delete,
     ...aggregatedOrchestratorActionsReport.fieldMetadataOption.delete,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilterBinding.delete,
     ...aggregatedOrchestratorActionsReport.fieldMetadata.delete,
     ...aggregatedOrchestratorActionsReport.objectMetadata.delete,
     ...aggregatedOrchestratorActionsReport.objectMetadata.create,
@@ -132,6 +133,8 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.pageLayoutWidget.delete,
     ...aggregatedOrchestratorActionsReport.pageLayoutWidget.create,
     ...aggregatedOrchestratorActionsReport.pageLayoutWidget.update,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilterBinding.create,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilterBinding.update,
 
     // Widgets CASCADE on their tab, and tabs on their layout, so a widget moved off a dropped tab must be repointed before that tab or layout goes
     ...aggregatedOrchestratorActionsReport.pageLayoutTab.delete,

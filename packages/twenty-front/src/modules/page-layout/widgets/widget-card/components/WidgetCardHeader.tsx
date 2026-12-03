@@ -20,6 +20,7 @@ export type WidgetCardHeaderProps = {
   count?: number | null;
   actions?: ReactNode;
   title: string;
+  isTitleQuiet?: boolean;
   onRemove?: (e?: React.MouseEvent) => void;
   forbiddenDisplay?: ReactNode;
   className?: string;
@@ -41,13 +42,19 @@ const StyledWidgetCardHeader = styled.div<{ shouldInset: boolean }>`
       : '0'};
 `;
 
-const StyledTitleContainer = styled.div`
+const StyledTitleContainer = styled.div<{ isQuiet: boolean }>`
   align-items: center;
-  color: ${themeCssVariables.font.color.primary};
+  color: ${({ isQuiet }) =>
+    isQuiet
+      ? themeCssVariables.font.color.tertiary
+      : themeCssVariables.font.color.primary};
   display: flex;
   flex: 1;
   font-size: ${themeCssVariables.font.size.md};
-  font-weight: ${themeCssVariables.font.weight.medium};
+  font-weight: ${({ isQuiet }) =>
+    isQuiet
+      ? themeCssVariables.font.weight.regular
+      : themeCssVariables.font.weight.medium};
   gap: ${themeCssVariables.spacing[1]};
   overflow: hidden;
   user-select: none;
@@ -59,10 +66,12 @@ const StyledCount = styled.span`
   font-weight: ${themeCssVariables.font.weight.regular};
 `;
 
-const StyledRightContainer = styled.div`
+const StyledRightContainer = styled.div<{ shouldInset: boolean }>`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[0.5]};
+  margin-right: ${({ shouldInset }) =>
+    shouldInset ? `calc(-1 * ${themeCssVariables.spacing[1]})` : '0'};
 `;
 
 const StyledIconButtonContainerBase = styled.div`
@@ -81,6 +90,7 @@ export const WidgetCardHeader = ({
   actions,
   isResizing = false,
   title,
+  isTitleQuiet = false,
   onRemove,
   forbiddenDisplay,
   className,
@@ -95,11 +105,11 @@ export const WidgetCardHeader = ({
       <AnimatePresence initial={false}>
         {!isEmpty && isInEditMode && <WidgetGrip className="drag-handle" />}
       </AnimatePresence>
-      <StyledTitleContainer>
+      <StyledTitleContainer isQuiet={isTitleQuiet}>
         <OverflowingTextWithTooltip text={isEmpty ? t`Add Widget` : title} />
         {isDefined(count) && <StyledCount>{formatNumber(count)}</StyledCount>}
       </StyledTitleContainer>
-      <StyledRightContainer>
+      <StyledRightContainer shouldInset={shouldInset}>
         {actions}
         {isDefined(forbiddenDisplay) && forbiddenDisplay}
         <AnimatePresence initial={false}>
