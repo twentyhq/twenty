@@ -14,6 +14,7 @@ import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-m
 import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 import { isIndexCreationDeferrable } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/index/utils/is-index-creation-deferrable.util';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
@@ -50,7 +51,11 @@ type JoinColumn = {
 const computeJoinColumnKey = ({ tableName, columnName }: JoinColumn) =>
   `${tableName}.${columnName}`;
 
-const findNotValidForeignKeyJoinColumns = async ({
+type NotValidForeignKey = JoinColumn & {
+  foreignKeyName: string;
+};
+
+const findNotValidForeignKeys = async ({
   queryRunner,
   schemaName,
   tableNames,
@@ -58,13 +63,14 @@ const findNotValidForeignKeyJoinColumns = async ({
   queryRunner: QueryRunner;
   schemaName: string;
   tableNames: string[];
-}): Promise<JoinColumn[]> => {
+}): Promise<NotValidForeignKey[]> => {
   if (!isNonEmptyArray(tableNames)) {
     return [];
   }
 
   return queryRunner.query(
-    `SELECT "tableName", "attribute".attname AS "columnName"
+    `SELECT "tableName", "attribute".attname AS "columnName",
+            "foreignKey".conname AS "foreignKeyName"
          FROM unnest($2::text[]) AS "tableName"
          JOIN pg_constraint AS "foreignKey"
            ON "foreignKey".conrelid = to_regclass(format('%I.%I', $1::text, "tableName"))
@@ -156,6 +162,7 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
       }
     }
 
+    const schemaName = getWorkspaceSchemaName(workspaceId);
     const relationJoinColumns = [
       ...indexedRelationFlatFieldMetadatas.values(),
     ].flatMap((flatFieldMetadata) => {
@@ -168,24 +175,45 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
         return [];
       }
 
+      const flatTargetObjectMetadata = isDefined(
+        flatFieldMetadata.relationTargetObjectMetadataId,
+      )
+        ? findFlatEntityByIdInFlatEntityMaps({
+            flatEntityMaps: flatObjectMetadataMaps,
+            flatEntityId: flatFieldMetadata.relationTargetObjectMetadataId,
+          })
+        : undefined;
+
+      if (!isDefined(flatTargetObjectMetadata)) {
+        return [];
+      }
+
+      const tableName = computeObjectTargetTable(flatObjectMetadata);
+      const columnName = computeMorphOrRelationFieldJoinColumnName({
+        name: flatFieldMetadata.name,
+      });
+
       return [
         {
-          tableName: computeObjectTargetTable(flatObjectMetadata),
-          columnName: computeMorphOrRelationFieldJoinColumnName({
-            name: flatFieldMetadata.name,
-          }),
+          tableName,
+          columnName,
+          expectedForeignKeyName: dataSource.namingStrategy.foreignKeyName(
+            tableName,
+            [columnName],
+            `${schemaName}.${computeObjectTargetTable(flatTargetObjectMetadata)}`,
+            ['id'],
+          ),
           flatFieldMetadata,
         },
       ];
     });
-    const relationFlatFieldMetadataByJoinColumnKey = new Map(
+    const relationJoinColumnByKey = new Map(
       relationJoinColumns.map((relationJoinColumn) => [
         computeJoinColumnKey(relationJoinColumn),
-        relationJoinColumn.flatFieldMetadata,
+        relationJoinColumn,
       ]),
     );
 
-    const schemaName = getWorkspaceSchemaName(workspaceId);
     const queryRunner = dataSource.createQueryRunner();
 
     await queryRunner.connect();
@@ -196,41 +224,66 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
         schemaName,
         indexNames: relationFlatIndexMetadatas.map(({ name }) => name),
       });
-      const notValidForeignKeyJoinColumns =
-        await findNotValidForeignKeyJoinColumns({
-          queryRunner,
-          schemaName,
-          tableNames: [
-            ...new Set(relationJoinColumns.map(({ tableName }) => tableName)),
-          ],
-        });
+      const notValidForeignKeys = await findNotValidForeignKeys({
+        queryRunner,
+        schemaName,
+        tableNames: [
+          ...new Set(relationJoinColumns.map(({ tableName }) => tableName)),
+        ],
+      });
 
       const flatIndexMetadatasToBuild = relationFlatIndexMetadatas.filter(
         ({ name }) => missingIndexNames.has(name),
       );
-      const flatFieldMetadatasToValidate = notValidForeignKeyJoinColumns
-        .map((joinColumn) =>
-          relationFlatFieldMetadataByJoinColumnKey.get(
-            computeJoinColumnKey(joinColumn),
-          ),
-        )
-        .filter(isDefined);
+      const foreignKeysToValidate = notValidForeignKeys.flatMap(
+        (notValidForeignKey) => {
+          const relationJoinColumn = relationJoinColumnByKey.get(
+            computeJoinColumnKey(notValidForeignKey),
+          );
+
+          return isDefined(relationJoinColumn)
+            ? [{ ...relationJoinColumn, ...notValidForeignKey }]
+            : [];
+        },
+      );
+      const foreignKeysToRename = foreignKeysToValidate.filter(
+        ({ foreignKeyName, expectedForeignKeyName }) =>
+          foreignKeyName !== expectedForeignKeyName,
+      );
 
       if (
         flatIndexMetadatasToBuild.length === 0 &&
-        flatFieldMetadatasToValidate.length === 0
+        foreignKeysToValidate.length === 0
       ) {
         return;
       }
 
-      const repairDescription = `${flatIndexMetadatasToBuild.length} missing relation index(es) and ${flatFieldMetadatasToValidate.length} not valid foreign key(s) in workspace ${workspaceId}`;
+      const repairDescription = `${flatIndexMetadatasToBuild.length} missing relation index(es) and ${foreignKeysToValidate.length} not valid foreign key(s) in workspace ${workspaceId}`;
 
       if (options.dryRun) {
         this.logger.log(
-          `[DRY RUN] Would queue the repair of ${repairDescription}`,
+          `[DRY RUN] Would queue the repair of ${repairDescription}: build ${flatIndexMetadatasToBuild.map(({ name }) => name).join(', ') || 'no index'}; validate ${foreignKeysToValidate.map(({ tableName, foreignKeyName, expectedForeignKeyName }) => (foreignKeyName === expectedForeignKeyName ? `${tableName}.${foreignKeyName}` : `${tableName}.${foreignKeyName} renamed to ${expectedForeignKeyName}`)).join(', ') || 'no foreign key'}`,
         );
 
         return;
+      }
+
+      if (isNonEmptyArray(foreignKeysToRename)) {
+        await queryRunner.query(`SET lock_timeout = '8s'`);
+
+        try {
+          for (const {
+            tableName,
+            foreignKeyName,
+            expectedForeignKeyName,
+          } of foreignKeysToRename) {
+            await queryRunner.query(
+              `ALTER TABLE ${escapeIdentifier(schemaName)}.${escapeIdentifier(tableName)} RENAME CONSTRAINT ${escapeIdentifier(foreignKeyName)} TO ${escapeIdentifier(expectedForeignKeyName)}`,
+            );
+          }
+        } finally {
+          await queryRunner.query('RESET lock_timeout');
+        }
       }
 
       const deferredOperationsToPersist: {
@@ -245,7 +298,7 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
             payload: { indexMetadataId: flatIndexMetadata.id },
           },
         })),
-        ...flatFieldMetadatasToValidate.map((flatFieldMetadata) => ({
+        ...foreignKeysToValidate.map(({ flatFieldMetadata }) => ({
           applicationUniversalIdentifier:
             flatFieldMetadata.applicationUniversalIdentifier,
           deferredOperation: {
