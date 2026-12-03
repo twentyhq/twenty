@@ -25,7 +25,7 @@ export const assignPanePageInstanceIdsToNavigation = ({
     (isString(to) ? parsePath(to) : to).pathname ??
     currentPanePageHistoryEntry?.pathname;
 
-  const panePageInstanceIds = getDestinationPanePageInstanceIds({
+  const destinationPanePageInstanceIds = getDestinationPanePageInstanceIds({
     currentPanePageHistoryEntry,
     destinationPathname,
     movedPanePageInstanceId: panePageInstanceId,
@@ -33,11 +33,11 @@ export const assignPanePageInstanceIdsToNavigation = ({
   });
 
   store.set(pendingPanePageNavigationState.atom, {
-    pathname: destinationPathname,
-    panePageInstanceIds,
+    destinationPathname,
+    destinationPanePageInstanceIds,
   });
 
   // TODO: return the page of the pane being navigated once split view
   // navigation rules exist; every navigation targets the first pane for now
-  return panePageInstanceIds.first;
+  return destinationPanePageInstanceIds.first;
 };

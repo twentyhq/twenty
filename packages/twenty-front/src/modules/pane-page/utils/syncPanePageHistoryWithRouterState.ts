@@ -32,8 +32,8 @@ export const syncPanePageHistoryWithRouterState = ({
   store.set(pendingPanePageNavigationState.atom, null);
 
   const panePageInstanceIds =
-    pendingPanePageNavigation?.pathname === location.pathname
-      ? pendingPanePageNavigation.panePageInstanceIds
+    pendingPanePageNavigation?.destinationPathname === location.pathname
+      ? pendingPanePageNavigation.destinationPanePageInstanceIds
       : getDestinationPanePageInstanceIds({
           currentPanePageHistoryEntry,
           destinationPathname: location.pathname,
