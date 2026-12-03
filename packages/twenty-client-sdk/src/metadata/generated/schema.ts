@@ -12231,7 +12231,7 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
       if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilterBinding"')
       return PageLayoutFilterBinding_possibleTypes.includes(obj.__typename)
     }
-
+    
 
 
     const PageLayoutFilterDefaultValue_possibleTypes: string[] = ['PageLayoutFilterDefaultValue']
