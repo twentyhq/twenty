@@ -6,7 +6,7 @@ export function PrivacyPolicyDocument() {
     <>
       <p>
         <strong>Effective Date:</strong>
-        {' October 13, 2025'}
+        {' December 3, 2026'}
       </p>
 
       <h2>Introduction</h2>
@@ -182,7 +182,7 @@ export function PrivacyPolicyDocument() {
       <p>
         <strong>5. Information from Third Parties:</strong>
         {
-          ' We may receive information about you from third-party services that you choose to integrate or connect with Twenty. For example, if you use a single sign-on service or import data from another platform, we will collect the information you have authorized that service to share with us. We handle any such third-party-sourced information according to this Privacy Policy.'
+          ' We may receive information about you from third-party services that you choose to integrate or connect with Twenty. For example, if you use a single sign-on service or import data from another platform, we will collect the information you have authorized that service to share with us. We handle any such third-party-sourced information according to this Privacy Policy. Information received from Google APIs is additionally subject to the “Google User Data” section below.'
         }
       </p>
 
@@ -386,6 +386,77 @@ export function PrivacyPolicyDocument() {
         personal information with third parties for their own direct marketing
         use. If we ever need to share your data in a materially different way,
         we will update this Privacy Policy and notify you as required.
+      </p>
+
+      <h2>Google User Data</h2>
+
+      <p>
+        When you connect a Google account to Twenty, we access only the data
+        covered by the permissions you grant:
+      </p>
+
+      <ul>
+        <li>
+          <p>
+            <strong>Google Meet:</strong>
+            {
+              ' conference records and transcripts of calls you organize, the Gemini notes of those calls (read from Google Docs), and their recording files (read from Google Drive).'
+            }
+          </p>
+        </li>
+        <li>
+          <p>
+            <strong>Gmail, Google Calendar and Contacts:</strong>
+            {' messages, events and contacts you choose to sync.'}
+          </p>
+        </li>
+      </ul>
+
+      <p>
+        <strong>How we use it:</strong>
+        {
+          ' We use Google user data only to provide and improve the user-facing features of Twenty that you see in the product, such as showing your calls, transcripts, notes and summaries in your workspace. We do not use Google user data for advertising, marketing, or market research, we do not sell it, and we do not use it to develop, improve, or train generalized or non-personalized AI and/or ML models.'
+        }
+      </p>
+
+      <p>
+        <strong>AI features:</strong>
+        {
+          ' When AI summaries are enabled, the call transcript is sent to an AI model provider acting as our processor, solely to generate the summary shown to you. That provider is not permitted to use it to train its models.'
+        }
+      </p>
+
+      <p>
+        <strong>Sharing:</strong>
+        {
+          ' We transfer Google user data only to the subprocessors needed to provide these features, to comply with applicable law, for security purposes, or as part of a merger or acquisition with your explicit prior consent.'
+        }
+      </p>
+
+      <p>
+        <strong>Human access:</strong>
+        {
+          ' No one at Twenty reads Google user data unless you give us explicit permission for specific data (for example, for support), or it is necessary for security purposes or to comply with applicable law.'
+        }
+      </p>
+
+      <p>
+        <strong>Storage and deletion:</strong>
+        {
+          ' Imported data is stored in your workspace. You can disconnect your Google account at any time to stop access, and delete imported data from your workspace or by contacting us.'
+        }
+      </p>
+
+      <p>
+        {
+          'Twenty’s use and transfer to any other app of information received from Google APIs will adhere to the '
+        }
+        <ExternalLink href="https://developers.google.com/terms/api-services-user-data-policy">
+          Google API Services User Data Policy
+        </ExternalLink>
+        {
+          ', including the Limited Use requirements. For Google user data, this section prevails over any other section of this Privacy Policy.'
+        }
       </p>
 
       <h2>Cookies and Tracking Technologies</h2>
