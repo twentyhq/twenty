@@ -98,16 +98,8 @@ export const SettingsWorkspaceCommunications = () => {
             tabs={[]}
           />
         </Section.Root>
-        <SettingsSectionAnchor
-          sectionId={SETTINGS_COMMUNICATION_SECTION_IDS.CHANNELS}
-        >
-          <SettingsWorkspaceEmailGroupSection />
-        </SettingsSectionAnchor>
-        <SettingsSectionAnchor
-          sectionId={SETTINGS_COMMUNICATION_SECTION_IDS.SYNC}
-        >
-          <SettingsWorkspaceEmailSyncSection />
-        </SettingsSectionAnchor>
+        <SettingsWorkspaceEmailGroupSection />
+        <SettingsWorkspaceEmailSyncSection />
         <SettingsSectionAnchor
           sectionId={SETTINGS_COMMUNICATION_SECTION_IDS.BLOCKLIST}
         >
