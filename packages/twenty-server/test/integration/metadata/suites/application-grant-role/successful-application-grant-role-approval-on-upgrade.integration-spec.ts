@@ -311,7 +311,10 @@ describe('Application grant approval on upgrade', () => {
 
     expect(refusedAgentPayload).toMatchObject({ success: false });
 
-    await approveApplicationPendingPermissions({ applicationId });
+    await approveApplicationPendingPermissions({
+      applicationId,
+      applicationVersion: '2.0.0',
+    });
 
     expect(await findApplicationPendingPermissions({ applicationId })).toBe(
       null,
@@ -385,6 +388,7 @@ describe('Application grant approval on upgrade', () => {
 
       return approveApplicationPendingPermissions({
         applicationId,
+        applicationVersion: '4.0.0',
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
         expectToFail: true,
       });
@@ -445,8 +449,24 @@ describe('Application grant approval on upgrade', () => {
       ).not.toBe(null);
     });
 
+    it('cannot be approved for a version other than the installed one', async () => {
+      const { errors } = await approveApplicationPendingPermissions({
+        applicationId,
+        applicationVersion: '3.0.0',
+        expectToFail: true,
+      });
+
+      expect(errors).toBeDefined();
+      expect(
+        await findApplicationPendingPermissions({ applicationId }),
+      ).not.toBe(null);
+    });
+
     it('is approved with both flags', async () => {
-      await approveApplicationPendingPermissions({ applicationId });
+      await approveApplicationPendingPermissions({
+        applicationId,
+        applicationVersion: '4.0.0',
+      });
 
       expect(await findApplicationPendingPermissions({ applicationId })).toBe(
         null,
@@ -457,6 +477,7 @@ describe('Application grant approval on upgrade', () => {
     it('refuses another Approve once nothing is pending', async () => {
       const { errors } = await approveApplicationPendingPermissions({
         applicationId,
+        applicationVersion: '4.0.0',
         expectToFail: true,
       });
 

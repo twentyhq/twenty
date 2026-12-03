@@ -101,9 +101,11 @@ export class ApplicationGrantRoleService {
   async approvePendingPermissions({
     workspaceId,
     applicationId,
+    applicationVersion,
   }: {
     workspaceId: string;
     applicationId: string;
+    applicationVersion: string;
   }): Promise<void> {
     const grantRoleSources = await this.findGrantRoleSources({
       workspaceId,
@@ -117,6 +119,16 @@ export class ApplicationGrantRoleService {
       throw new ApplicationException(
         `Application ${applicationId} has no requested role to approve`,
         ApplicationExceptionCode.APPLICATION_NOT_FOUND,
+      );
+    }
+
+    if (grantRoleSources.flatApplication.version !== applicationVersion) {
+      throw new ApplicationException(
+        `Application ${applicationId} is no longer at version ${applicationVersion}`,
+        ApplicationExceptionCode.INVALID_INPUT,
+        {
+          userFriendlyMessage: msg`This app was upgraded since you reviewed its permissions. Review them again before approving.`,
+        },
       );
     }
 

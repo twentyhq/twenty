@@ -297,7 +297,10 @@ describe('Application grant approval by source', () => {
 
         expect(refusedErrors).toBeDefined();
 
-        await approveApplicationPendingPermissions({ applicationId });
+        await approveApplicationPendingPermissions({
+          applicationId,
+          applicationVersion: '2.0.0',
+        });
 
         expect(await findApplicationPendingPermissions({ applicationId })).toBe(
           null,
