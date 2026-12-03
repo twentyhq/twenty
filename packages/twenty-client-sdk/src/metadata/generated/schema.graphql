@@ -4255,12 +4255,19 @@ type PageLayout {
 }
 
 type PageLayoutFilter {
+  bindings: [PageLayoutFilterBinding!]!
   defaultValue: PageLayoutFilterDefaultValue
   icon: String
   id: UUID!
   label: String!
   position: Float!
   type: PageLayoutFilterType!
+}
+
+type PageLayoutFilterBinding {
+  fieldMetadataId: UUID!
+  id: UUID!
+  pageLayoutWidgetId: UUID!
 }
 
 type PageLayoutFilterDefaultValue {
@@ -5833,7 +5840,13 @@ input UpdateOneObjectInput {
   update: UpdateObjectPayload!
 }
 
+input UpdatePageLayoutFilterBindingInput {
+  fieldMetadataId: UUID!
+  pageLayoutWidgetId: UUID!
+}
+
 input UpdatePageLayoutFilterInput {
+  bindings: [UpdatePageLayoutFilterBindingInput!]
   defaultValue: PageLayoutFilterDefaultValueInput
   icon: String
   id: UUID!
