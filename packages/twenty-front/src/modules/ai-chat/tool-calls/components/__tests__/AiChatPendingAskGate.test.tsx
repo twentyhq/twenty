@@ -14,6 +14,7 @@ import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/displ
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
+import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 
 const useAiChatToolCallRequests = jest.fn();
 let displayedThreadId = 'thread-1';
@@ -26,6 +27,15 @@ jest.mock('@/ai-chat/hooks/useAiChatInstanceOrThrow', () => ({
 }));
 jest.mock('@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests', () => ({
   useAiChatToolCallRequests: () => useAiChatToolCallRequests(),
+}));
+jest.mock('@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls', () => ({
+  useAiChatPendingToolCalls: () =>
+    useAiChatToolCallRequests().flatMap(
+      (toolCallRequest: AiChatToolCallRequest) =>
+        toolCallRequest.status === 'pending'
+          ? [toolCallRequest.pendingToolCall]
+          : [],
+    ),
 }));
 jest.mock(
   '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer',
