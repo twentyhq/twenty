@@ -3,11 +3,8 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { SettingsDiscoveryHeroCard } from '@/settings/components/SettingsDiscoveryHeroCard';
 import { SettingsDiscoveryHeroCardFooter } from '@/settings/components/SettingsDiscoveryHeroCardFooter';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
-import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsLayoutItemsStats } from '@/settings/layout/components/SettingsLayoutItemsStats';
 import { SETTINGS_LAYOUT_PAGE } from '@/settings/layout/constants/SettingsLayoutPage';
-import { SETTINGS_LAYOUT_SECTION_IDS } from '@/settings/layout/constants/SettingsLayoutSectionIds';
-import { SETTINGS_LAYOUT_TAB_ID } from '@/settings/layout/constants/SettingsLayoutTabId';
 import { useLingui } from '@lingui/react/macro';
 import { useNavigate } from 'react-router-dom';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
@@ -19,9 +16,6 @@ import coverDark from '~/pages/settings/layout/assets/cover-dark.png';
 import coverLight from '~/pages/settings/layout/assets/cover-light.png';
 
 const SETTINGS_LAYOUT_HERO_INSTANCE_ID_PREFIX = 'settings-layout-hero';
-
-const LAYOUT_SECTIONS =
-  SETTINGS_LAYOUT_PAGE.tabs[SETTINGS_LAYOUT_TAB_ID].sections;
 
 export const SettingsLayout = () => {
   const { t } = useLingui();
@@ -82,17 +76,13 @@ export const SettingsLayout = () => {
             }
           />
         </Section.Root>
-        <SettingsSectionAnchor sectionId={SETTINGS_LAYOUT_SECTION_IDS.OVERVIEW}>
-          <Section.Root>
-            <Section.Header
-              title={t(
-                LAYOUT_SECTIONS[SETTINGS_LAYOUT_SECTION_IDS.OVERVIEW].label,
-              )}
-              description={t`All the layout items declared on your workspace`}
-            />
-            <SettingsLayoutItemsStats />
-          </Section.Root>
-        </SettingsSectionAnchor>
+        <Section.Root>
+          <Section.Header
+            title={t`Overview`}
+            description={t`All the layout items declared on your workspace`}
+          />
+          <SettingsLayoutItemsStats />
+        </Section.Root>
       </SettingsPageContainer>
     </SettingsPageLayout>
   );
