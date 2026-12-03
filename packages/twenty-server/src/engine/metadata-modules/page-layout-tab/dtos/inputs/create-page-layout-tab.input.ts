@@ -4,10 +4,13 @@ import {
   IsEnum,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
 } from 'class-validator';
+import { GraphQLJSON } from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -36,4 +39,9 @@ export class CreatePageLayoutTabInput {
   @IsEnum(PageLayoutTabLayoutMode)
   @IsOptional()
   layoutMode?: PageLayoutTabLayoutMode;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  @IsObject()
+  @IsOptional()
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 }

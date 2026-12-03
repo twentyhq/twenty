@@ -80,6 +80,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "title",
     "position",
     "icon",
+    "conditionalAvailability",
     "isActive",
   ],
   "pageLayoutWidget": [
