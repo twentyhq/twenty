@@ -70,7 +70,7 @@ export const AiChatDraftIntroAvatars = () => {
 
   return (
     <AvatarGroup
-      avatars={[...workspaceMemberAvatars, ...assistantAvatars]}
+      avatars={[...assistantAvatars, ...workspaceMemberAvatars]}
       maxVisible={AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS}
       overlap="left"
       overlapOffset={themeCssVariables.spacing[3]}

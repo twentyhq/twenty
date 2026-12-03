@@ -37,10 +37,10 @@ export const AiChatDraftIntro = () => {
   );
 
   const title = formatAiChatParticipantNames([
+    ...(isAssistantParticipant ? [assistantDisplayName] : []),
     ...(workspaceMembers.length === 1
       ? workspaceMembers.map(getWorkspaceMemberNameOrEmail)
       : workspaceMembers.map(getAiChatParticipantShortName)),
-    ...(isAssistantParticipant ? [assistantDisplayName] : []),
   ]);
 
   const status = getAiChatDraftIntroStatus({

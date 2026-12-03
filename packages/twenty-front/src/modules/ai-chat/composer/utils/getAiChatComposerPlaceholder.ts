@@ -29,8 +29,8 @@ export const getAiChatComposerPlaceholder = ({
   }
 
   const recipientName = formatAiChatParticipantNames([
-    ...workspaceMembers.map(getAiChatParticipantShortName),
     ...(isAssistantParticipant ? [assistantDisplayName] : []),
+    ...workspaceMembers.map(getAiChatParticipantShortName),
   ]);
 
   return t`Message ${recipientName}`;

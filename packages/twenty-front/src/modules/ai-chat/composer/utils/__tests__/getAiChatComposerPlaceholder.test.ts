@@ -54,10 +54,10 @@ describe('getAiChatComposerPlaceholder', () => {
     expect(getPlaceholder({ firstNames: ['Jony'] })).toBe('Message Jony');
   });
 
-  it('adds the assistant after the teammates', () => {
+  it('lists the assistant first, like the To field', () => {
     expect(
       getPlaceholder({ firstNames: ['Jony'], isAssistantParticipant: true }),
-    ).toBe('Message Jony and Ada');
+    ).toBe('Message Ada and Jony');
   });
 
   it('collapses a large group behind a count', () => {
