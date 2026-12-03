@@ -7,6 +7,7 @@ import { SettingsDiscoveryHeroCard } from '@/settings/components/SettingsDiscove
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import DarkCoverImage from '@/settings/data-model/assets/cover-dark.png';
 import LightCoverImage from '@/settings/data-model/assets/cover-light.png';
+import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/SettingsDataModelPage';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
@@ -36,7 +37,7 @@ export const SettingsObjects = () => {
 
   return (
     <SettingsPageLayout
-      title={t`Data model`}
+      title={t(SETTINGS_DATA_MODEL_PAGE.label)}
       actionButton={
         isDDLLocked ? (
           <Button
