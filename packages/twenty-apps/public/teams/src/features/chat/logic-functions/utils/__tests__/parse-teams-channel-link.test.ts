@@ -3,17 +3,26 @@ import { describe, expect, it } from 'vitest';
 import { parseTeamsChannelLink } from 'src/features/chat/logic-functions/utils/parse-teams-channel-link';
 
 const CHANNEL_ID = '19:5f1c3f2a9b0d4e7f8a1b2c3d4e5f6a7b@thread.tacv2';
+const LEGACY_CHANNEL_ID = '19:5f1c3f2a9b0d4e7f8a1b2c3d4e5f6a7b@thread.skype';
 const ENCODED_CHANNEL_ID = encodeURIComponent(CHANNEL_ID);
 const TENANT_ID = '83e5b92e-ece3-482c-a8db-f4ecbed7bbc3';
-const CHANNEL_LINK = `https://teams.microsoft.com/l/channel/${ENCODED_CHANNEL_ID}/Sales?groupId=1f2e3d4c-0000-4000-8000-000000000000&tenantId=${TENANT_ID}`;
+
+const buildChannelLink = (channelId: string) =>
+  `https://teams.microsoft.com/l/channel/${encodeURIComponent(channelId)}/Sales?groupId=1f2e3d4c-0000-4000-8000-000000000000&tenantId=${TENANT_ID}`;
 
 describe('parseTeamsChannelLink', () => {
-  it('should read the channel ID and tenant from a "Get link to channel" link', () => {
-    expect(parseTeamsChannelLink(CHANNEL_LINK)).toEqual({
-      channelId: CHANNEL_ID,
-      tenantId: TENANT_ID,
-    });
-  });
+  it.each([
+    ['a channel', CHANNEL_ID],
+    ['a legacy channel', LEGACY_CHANNEL_ID],
+  ])(
+    'should read the channel ID and tenant from the "Get link to channel" link of %s',
+    (_, channelId) => {
+      expect(parseTeamsChannelLink(buildChannelLink(channelId))).toEqual({
+        channelId,
+        tenantId: TENANT_ID,
+      });
+    },
+  );
 
   it.each([
     ['plain text', 'sales channel'],
