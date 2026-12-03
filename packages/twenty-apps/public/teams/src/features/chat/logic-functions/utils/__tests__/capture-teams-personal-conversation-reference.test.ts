@@ -74,6 +74,13 @@ describe('captureTeamsPersonalConversationReference', () => {
     expect(updateTeamsUserLinkMock).not.toHaveBeenCalled();
   });
 
+  it('should not assume a conversation without a type is personal', async () => {
+    await capture({ conversationType: undefined });
+
+    expect(findTeamsUserLinkMock).not.toHaveBeenCalled();
+    expect(updateTeamsUserLinkMock).not.toHaveBeenCalled();
+  });
+
   it('should do nothing when the sender has no Entra object id', async () => {
     await capture({ teamsUserAadObjectId: undefined });
 
@@ -85,7 +92,7 @@ describe('captureTeamsPersonalConversationReference', () => {
     ['teamsTenantId', { teamsTenantId: '' }],
     ['serviceUrl', { serviceUrl: '' }],
     ['conversationId', { conversationId: '' }],
-  ])('should do nothing when %s is blank', async (_field, overrides) => {
+  ])('should do nothing when %s is empty', async (_field, overrides) => {
     await capture(overrides);
 
     expect(findTeamsUserLinkMock).not.toHaveBeenCalled();

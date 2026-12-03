@@ -7,8 +7,7 @@ import { findTeamsUserLink } from 'src/features/chat/logic-functions/data/find-t
 import { updateTeamsUserLink } from 'src/features/chat/logic-functions/data/update-teams-user-link';
 import { normalizeTeamsServiceUrl } from 'src/features/chat/logic-functions/utils/normalize-teams-service-url';
 
-// Only a 1:1 conversation can stand in as the member personal DM; a channel or
-// groupChat reference would misdeliver later direct messages.
+// An untyped conversation is not assumed personal: a wrong reference misdelivers later DMs
 export const captureTeamsPersonalConversationReference = async ({
   client,
   teamsTenantId,
@@ -20,7 +19,7 @@ export const captureTeamsPersonalConversationReference = async ({
   client: Pick<CoreApiClient, 'query' | 'mutation'>;
   teamsTenantId: string;
   teamsUserAadObjectId: string | undefined;
-  conversationType: string;
+  conversationType: string | undefined;
   serviceUrl: string;
   conversationId: string;
 }): Promise<void> => {

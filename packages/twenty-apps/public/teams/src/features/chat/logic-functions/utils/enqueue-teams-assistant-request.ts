@@ -23,14 +23,12 @@ const CHAT_DISABLED_SKIP_REASON = 'Chat is disabled';
 export const enqueueTeamsAssistantRequest = async (
   payload: TeamsActivitiesDispatchPayload,
 ): Promise<TeamsActivitiesEnqueueResult> => {
-  // Store the 1:1 reference for every personal activity, before the chat-off
-  // gate and the help/empty early returns, so a member stays reachable however
-  // they interact. Capture is passive storage, not an outward reply.
+  // Runs before the gates: install and help activities never reach the worker
   await captureTeamsPersonalConversationReference({
     client: new CoreApiClient(),
     teamsTenantId: payload.tenantId,
     teamsUserAadObjectId: payload.activity.from?.aadObjectId,
-    conversationType: getTeamsConversationType(payload.activity),
+    conversationType: payload.activity.conversation?.conversationType,
     serviceUrl: payload.serviceUrl,
     conversationId: payload.activity.conversation?.id ?? '',
   }).catch((error: unknown) =>
