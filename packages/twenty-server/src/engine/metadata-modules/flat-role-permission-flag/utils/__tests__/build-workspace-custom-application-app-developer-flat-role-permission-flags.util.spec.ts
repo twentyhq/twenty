@@ -35,7 +35,7 @@ describe('buildWorkspaceCustomApplicationAppDeveloperFlatRolePermissionFlags', (
     ]);
   });
 
-  it('should attach every flag to the App developer role with a stable identifier', () => {
+  it('should attach every flag to the App developer role and the owner application with a stable identifier', () => {
     const build = () =>
       buildWorkspaceCustomApplicationAppDeveloperFlatRolePermissionFlags({
         ownerFlatApplication: OWNER_FLAT_APPLICATION,
@@ -43,8 +43,10 @@ describe('buildWorkspaceCustomApplicationAppDeveloperFlatRolePermissionFlags', (
 
     expect(
       build().every(
-        ({ roleUniversalIdentifier }) =>
-          roleUniversalIdentifier === APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER,
+        ({ roleUniversalIdentifier, applicationUniversalIdentifier }) =>
+          roleUniversalIdentifier === APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER &&
+          applicationUniversalIdentifier ===
+            OWNER_FLAT_APPLICATION.universalIdentifier,
       ),
     ).toBe(true);
     expect(

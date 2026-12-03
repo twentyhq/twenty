@@ -271,7 +271,7 @@ export class RoleAssignmentWriteService {
       });
 
     const userWorkspaceIdsToAssign: string[] = [];
-    let adminRoleIdToValidate: string | undefined;
+    const managerRoleIdsToValidate = new Set<string>();
 
     for (const userWorkspaceId of userWorkspaceIds) {
       const currentRole = rolesByUserWorkspaces.get(userWorkspaceId)?.[0];
@@ -286,16 +286,16 @@ export class RoleAssignmentWriteService {
           currentRole.universalIdentifier,
         )
       ) {
-        adminRoleIdToValidate = currentRole.id;
+        managerRoleIdsToValidate.add(currentRole.id);
       }
 
       userWorkspaceIdsToAssign.push(userWorkspaceId);
     }
 
-    if (isDefined(adminRoleIdToValidate)) {
+    for (const managerRoleId of managerRoleIdsToValidate) {
       await this.validateMoreThanOneWorkspaceMemberHasAdminRoleOrThrow({
         workspaceId,
-        adminRoleId: adminRoleIdToValidate,
+        adminRoleId: managerRoleId,
       });
     }
 
