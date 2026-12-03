@@ -5,7 +5,6 @@ import { WIDGET_TYPE_TO_RELATION_FIELD_NAME } from 'twenty-shared/constants';
 import {
   FieldMetadataType,
   PageLayoutType,
-  RelationType,
   type PageLayoutWidgetPosition,
   WidgetType,
 } from 'twenty-shared/types';
@@ -284,36 +283,23 @@ export class PageLayoutToolService {
       fieldConfiguration.fieldMetadataId,
       flatFieldMetadataMaps,
     );
-    const relationSettings =
-      isDefined(field) &&
-      isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION)
-        ? field.settings
-        : undefined;
-    const nestedField = findActiveFlatFieldMetadataById(
-      fieldConfiguration.nestedRelationFieldMetadataId,
-      flatFieldMetadataMaps,
-    );
-    const inverseFieldMetadataId =
-      isDefined(nestedField) &&
-      relationSettings?.relationType === RelationType.MANY_TO_ONE
-        ? nestedField.relationTargetFieldMetadataId
-        : field?.relationTargetFieldMetadataId;
     const filters = findManyFlatEntityByIdInFlatEntityMaps({
       flatEntityIds: view.viewFilterIds,
       flatEntityMaps: flatViewFilterMaps,
     });
-    const junctionTarget = findActiveFlatFieldMetadataById(
-      relationSettings?.junctionTargetFieldId,
-      flatFieldMetadataMaps,
-    );
     if (
       !isRecordTableWidgetViewType(view.type) ||
-      (isDefined(nestedField) &&
-        view.objectMetadataId !== nestedField.relationTargetObjectMetadataId) ||
-      junctionTarget?.type === FieldMetadataType.MORPH_RELATION ||
-      !isDefined(inverseFieldMetadataId) ||
+      !isDefined(field) ||
+      !isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION) ||
       !filters.some((filter) =>
-        isWidgetCurrentRecordFilter({ filter, inverseFieldMetadataId }),
+        isWidgetCurrentRecordFilter({
+          filter,
+          sourceField: field,
+          nestedFieldMetadataId:
+            fieldConfiguration.nestedRelationFieldMetadataId,
+          viewObjectMetadataId: view.objectMetadataId,
+          flatFieldMetadataMaps,
+        }),
       )
     ) {
       throw buildInvalidDisplaySettingsException(
