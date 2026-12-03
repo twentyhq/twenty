@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
-
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -12,6 +10,7 @@ import {
 import {
   WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
+  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -19,25 +18,25 @@ export class CreateLogicFunctionActionHandlerService extends WorkspaceMigrationR
   'create',
   'logicFunction',
 ) {
-  override async transpileUniversalActionToFlatAction({
-    action,
+  override async transpileUniversalFlatEntityToFlatEntity({
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateLogicFunctionAction>): Promise<FlatCreateLogicFunctionAction> {
+    universalFlatEntity,
+    id,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateLogicFunctionAction>): Promise<
+    FlatCreateLogicFunctionAction['flatEntities'][number]
+  > {
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'logicFunction',
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      applicationId: flatApplication.id,
+      id,
+      workspaceId,
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 
@@ -45,11 +44,10 @@ export class CreateLogicFunctionActionHandlerService extends WorkspaceMigrationR
     context: WorkspaceMigrationActionRunnerContext<FlatCreateLogicFunctionAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity: logicFunction } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [logicFunction],
+      flatEntities: flatAction.flatEntities,
     });
   }
 

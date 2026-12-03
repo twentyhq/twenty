@@ -321,10 +321,15 @@ export class WorkspaceMigrationRunnerService {
       (action) =>
         action.metadataName === 'fieldMetadata' &&
         (action.type === 'create'
-          ? action.flatEntity
-          : cachedAllFlatEntityMaps.flatFieldMetadataMaps
-              ?.byUniversalIdentifier[action.universalIdentifier]
-        )?.type === FieldMetadataType.MORPH_RELATION,
+          ? action.flatEntities
+          : [
+              cachedAllFlatEntityMaps.flatFieldMetadataMaps
+                ?.byUniversalIdentifier[action.universalIdentifier],
+            ]
+        ).some(
+          (flatFieldMetadata) =>
+            flatFieldMetadata?.type === FieldMetadataType.MORPH_RELATION,
+        ),
     );
 
     const initialCacheRetrievalMs =

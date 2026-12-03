@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { isMorphOrRelationFieldMetadataType } from 'src/engine/utils/is-morph-or-relation-field-metadata-type.util';
+import { splitUniversalCreateActionPerFlatEntity } from 'src/engine/workspace-manager/workspace-migration/utils/split-universal-create-action-per-flat-entity.util';
 import { type AggregateOrchestratorActionsReportArgs } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-aggregate-orchestrator-actions-report-args.type';
 import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
@@ -18,16 +19,24 @@ export const aggregateNonRelationFieldsIntoObjectActions = ({
   >();
 
   for (const createObjectAction of createObjectActions) {
-    createObjectActionByObjectUniversalIdentifier.set(
-      createObjectAction.flatEntity.universalIdentifier,
-      createObjectAction,
-    );
+    for (const { universalIdentifier } of createObjectAction.flatEntities) {
+      createObjectActionByObjectUniversalIdentifier.set(
+        universalIdentifier,
+        createObjectAction,
+      );
+    }
   }
 
   const remainingCreateFieldActions: UniversalCreateFieldAction[] = [];
 
-  for (const createFieldAction of createFieldActions) {
-    const flatFieldMetadata = createFieldAction.flatEntity;
+  for (const createFieldAction of createFieldActions.flatMap(
+    splitUniversalCreateActionPerFlatEntity,
+  )) {
+    const [flatFieldMetadata] = createFieldAction.flatEntities;
+    const fieldId =
+      createFieldAction.idByUniversalIdentifier?.[
+        flatFieldMetadata.universalIdentifier
+      ];
 
     if (isMorphOrRelationFieldMetadataType(flatFieldMetadata.type)) {
       remainingCreateFieldActions.push(createFieldAction);
@@ -42,10 +51,10 @@ export const aggregateNonRelationFieldsIntoObjectActions = ({
     if (isDefined(matchingObjectAction)) {
       matchingObjectAction.universalFlatFieldMetadatas.push(flatFieldMetadata);
 
-      if (isDefined(createFieldAction.id)) {
+      if (isDefined(fieldId)) {
         matchingObjectAction.fieldIdByUniversalIdentifier = {
           ...matchingObjectAction.fieldIdByUniversalIdentifier,
-          [flatFieldMetadata.universalIdentifier]: createFieldAction.id,
+          [flatFieldMetadata.universalIdentifier]: fieldId,
         };
       }
     } else {
@@ -57,9 +66,7 @@ export const aggregateNonRelationFieldsIntoObjectActions = ({
     ...orchestratorActionsReport,
     objectMetadata: {
       ...orchestratorActionsReport.objectMetadata,
-      create: Array.from(
-        createObjectActionByObjectUniversalIdentifier.values(),
-      ),
+      create: createObjectActions,
     },
     fieldMetadata: {
       ...orchestratorActionsReport.fieldMetadata,

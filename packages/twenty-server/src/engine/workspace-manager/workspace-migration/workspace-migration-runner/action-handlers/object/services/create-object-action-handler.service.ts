@@ -15,6 +15,8 @@ import { isCompositeFlatFieldMetadata } from 'src/engine/metadata-modules/flat-f
 import { isEnumFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-enum-flat-field-metadata.util';
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { resolveSearchVectorAsExpressionForTsVectorField } from 'src/engine/metadata-modules/flat-search-field-metadata/utils/resolve-search-vector-as-expression-for-ts-vector-field.util';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import {
   FlatCreateObjectAction,
@@ -51,49 +53,57 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     context: WorkspaceMigrationActionRunnerArgs<UniversalCreateObjectAction>,
   ): Promise<FlatCreateObjectAction> {
     const { action, allFlatEntityMaps } = context;
-    const { fieldIdByUniversalIdentifier, id: providedObjectId } = action;
 
     const allFieldIdToBeCreatedInActionByUniversalIdentifierMap = new Map<
       string,
       string
-    >();
+    >(
+      action.universalFlatFieldMetadatas.map(({ universalIdentifier }) => [
+        universalIdentifier,
+        action.fieldIdByUniversalIdentifier?.[universalIdentifier] ?? v4(),
+      ]),
+    );
 
-    for (const universalFlatFieldMetadata of action.universalFlatFieldMetadatas) {
-      const providedFieldId =
-        fieldIdByUniversalIdentifier?.[
-          universalFlatFieldMetadata.universalIdentifier
-        ];
+    const flatEntities: FlatCreateObjectAction['flatEntities'] = [];
+    const flatFieldMetadatas: FlatCreateObjectAction['flatFieldMetadatas'] = [];
 
-      allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
-        universalFlatFieldMetadata.universalIdentifier,
-        providedFieldId ?? v4(),
-      );
-    }
-
-    const flatObjectMetadata =
-      fromUniversalFlatObjectMetadataToFlatObjectMetadata({
-        allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
-        allFlatEntityMaps,
-        context,
-        generatedId: providedObjectId ?? v4(),
-        universalFlatObjectMetadata: action.flatEntity,
-      });
-
-    const flatFieldMetadatas = action.universalFlatFieldMetadatas.map(
-      (universalFlatFieldMetadata) =>
-        fromUniversalFlatFieldMetadataToFlatFieldMetadata({
-          objectMetadataId: flatObjectMetadata.id,
-          universalFlatFieldMetadata,
+    for (const universalFlatObjectMetadata of action.flatEntities) {
+      const flatObjectMetadata =
+        fromUniversalFlatObjectMetadataToFlatObjectMetadata({
           allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
           allFlatEntityMaps,
           context,
-        }),
-    );
+          generatedId:
+            action.idByUniversalIdentifier?.[
+              universalFlatObjectMetadata.universalIdentifier
+            ] ?? v4(),
+          universalFlatObjectMetadata,
+        });
+
+      flatEntities.push(flatObjectMetadata);
+      flatFieldMetadatas.push(
+        ...action.universalFlatFieldMetadatas
+          .filter(
+            (universalFlatFieldMetadata) =>
+              universalFlatFieldMetadata.objectMetadataUniversalIdentifier ===
+              universalFlatObjectMetadata.universalIdentifier,
+          )
+          .map((universalFlatFieldMetadata) =>
+            fromUniversalFlatFieldMetadataToFlatFieldMetadata({
+              objectMetadataId: flatObjectMetadata.id,
+              universalFlatFieldMetadata,
+              allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
+              allFlatEntityMaps,
+              context,
+            }),
+          ),
+      );
+    }
 
     return {
       type: action.type,
       metadataName: action.metadataName,
-      flatEntity: flatObjectMetadata,
+      flatEntities,
       flatFieldMetadatas,
     };
   }
@@ -102,18 +112,18 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
   ): Promise<void> {
     const { queryRunner, flatAction } = context;
-    const { flatEntity: flatObjectMetadata, flatFieldMetadatas } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatObjectMetadata],
+      flatEntities: flatAction.flatEntities,
     });
 
-    const scalarFieldMetadatas = flatFieldMetadatas.map((flatFieldMetadata) =>
-      flatEntityToScalarFlatEntity({
-        metadataName: 'fieldMetadata',
-        flatEntity: flatFieldMetadata,
-      }),
+    const scalarFieldMetadatas = flatAction.flatFieldMetadatas.map(
+      (flatFieldMetadata) =>
+        flatEntityToScalarFlatEntity({
+          metadataName: 'fieldMetadata',
+          flatEntity: flatFieldMetadata,
+        }),
     );
 
     const fieldMetadataRepository = queryRunner.manager.getRepository(
@@ -126,15 +136,32 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
   async executeForWorkspaceSchema(
     context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
   ): Promise<void> {
+    for (const flatObjectMetadata of context.flatAction.flatEntities) {
+      await this.executeSingleObjectWorkspaceSchema({
+        ...context,
+        flatObjectMetadata,
+        flatFieldMetadatas: context.flatAction.flatFieldMetadatas.filter(
+          (flatFieldMetadata) =>
+            flatFieldMetadata.objectMetadataId === flatObjectMetadata.id,
+        ),
+      });
+    }
+  }
+
+  private async executeSingleObjectWorkspaceSchema(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction> & {
+      flatObjectMetadata: FlatObjectMetadata;
+      flatFieldMetadatas: FlatFieldMetadata[];
+    },
+  ): Promise<void> {
     const {
-      flatAction,
       queryRunner,
       workspaceId,
       allFlatEntityMaps,
       getSearchFieldMetadatasByTsVectorFieldId,
     } = context;
-    const { flatEntity: flatObjectMetadata } = flatAction;
-    const flatFieldMetadatas = flatAction.flatFieldMetadatas.map(
+    const { flatObjectMetadata } = context;
+    const flatFieldMetadatas = context.flatFieldMetadatas.map(
       (flatFieldMetadata) =>
         applyFieldMetadataOptionRowsToCreatedFlatFieldMetadata({
           flatFieldMetadata,
@@ -219,22 +246,20 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     }
   }
 
-  protected override getDeferredOperation({
-    flatAction: { flatEntity: flatObjectMetadata },
+  protected override getDeferredOperations({
+    flatAction,
   }: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>) {
-    if (
-      !isNonEmptyArray(
-        getDeferrableRecordPermissionIndexDefinitions({
-          objectMetadata: flatObjectMetadata,
-        }),
+    return flatAction.flatEntities
+      .filter((flatObjectMetadata) =>
+        isNonEmptyArray(
+          getDeferrableRecordPermissionIndexDefinitions({
+            objectMetadata: flatObjectMetadata,
+          }),
+        ),
       )
-    ) {
-      return undefined;
-    }
-
-    return {
-      name: 'build_recordPermissionIndexes' as const,
-      payload: { objectMetadataId: flatObjectMetadata.id },
-    };
+      .map((flatObjectMetadata) => ({
+        name: 'build_recordPermissionIndexes' as const,
+        payload: { objectMetadataId: flatObjectMetadata.id },
+      }));
   }
 }

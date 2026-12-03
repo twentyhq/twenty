@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -13,8 +12,8 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view/types/workspace-migration-view-action.type';
 import { fromUniversalOverridesToViewOverrides } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/view/services/utils/from-universal-overrides-to-view-overrides.util';
 import {
-  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
+  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -26,12 +25,17 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
     super();
   }
 
-  override async transpileUniversalActionToFlatAction({
+  override async transpileUniversalFlatEntityToFlatEntity({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewAction>): Promise<FlatCreateViewAction> {
+    universalFlatEntity,
+    id,
+    preallocatedIdByUniversalIdentifierByMetadataName,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewAction>): Promise<
+    FlatCreateViewAction['flatEntities'][number]
+  > {
     const {
       calendarFieldMetadataId,
       calendarEndFieldMetadataId,
@@ -40,14 +44,15 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
       mainGroupByFieldMetadataId,
       objectMetadataId,
     } = resolveUniversalRelationIdentifiersToIds({
+      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
-    const overrides = isDefined(action.flatEntity.universalOverrides)
+    const overrides = isDefined(universalFlatEntity.universalOverrides)
       ? fromUniversalOverridesToViewOverrides({
-          universalOverrides: action.flatEntity.universalOverrides,
+          universalOverrides: universalFlatEntity.universalOverrides,
           flatFieldMetadataMaps: allFlatEntityMaps.flatFieldMetadataMaps,
         })
       : null;
@@ -58,28 +63,25 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        calendarFieldMetadataId,
-        calendarEndFieldMetadataId,
-        listPinnedFieldMetadataId,
-        kanbanAggregateOperationFieldMetadataId,
-        mainGroupByFieldMetadataId,
-        objectMetadataId,
-        overrides,
-        id: action.id ?? v4(),
-        applicationId: flatApplication.id,
-        workspaceId,
-        viewFieldIds: [],
-        viewFieldGroupIds: [],
-        viewGroupIds: [],
-        viewFilterIds: [],
-        viewFilterGroupIds: [],
-        navigationMenuItemIds: [],
-        viewSortIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      calendarFieldMetadataId,
+      calendarEndFieldMetadataId,
+      listPinnedFieldMetadataId,
+      kanbanAggregateOperationFieldMetadataId,
+      mainGroupByFieldMetadataId,
+      objectMetadataId,
+      overrides,
+      id,
+      applicationId: flatApplication.id,
+      workspaceId,
+      viewFieldIds: [],
+      viewFieldGroupIds: [],
+      viewGroupIds: [],
+      viewFilterIds: [],
+      viewFilterGroupIds: [],
+      navigationMenuItemIds: [],
+      viewSortIds: [],
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 
@@ -87,11 +89,10 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
     context: WorkspaceMigrationActionRunnerContext<FlatCreateViewAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities: flatAction.flatEntities,
     });
   }
 

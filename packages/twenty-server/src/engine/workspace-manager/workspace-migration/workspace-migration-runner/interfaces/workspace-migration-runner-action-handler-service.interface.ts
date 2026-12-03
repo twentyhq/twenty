@@ -1,8 +1,8 @@
 import { Inject, SetMetadata } from '@nestjs/common';
 
 import { AllMetadataName } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
 import { QueryRunner } from 'typeorm';
+import { v4 } from 'uuid';
 
 import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
 import { WORKSPACE_MIGRATION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/workspace-migration-duration-ms-bucket-boundaries.constant';
@@ -35,6 +35,7 @@ import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migra
 import {
   WorkspaceMigrationActionRunnerContext,
   type WorkspaceMigrationActionRunnerArgs,
+  type WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { deriveMetadataEventsFromCreateAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/derive-metadata-events-from-create-action.util';
 import { deriveMetadataEventsFromDeleteAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/derive-metadata-events-from-delete-action.util';
@@ -82,9 +83,63 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   @Inject(MetricsService)
   protected readonly metricsService: MetricsService;
 
-  public abstract transpileUniversalActionToFlatAction(
+  public async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
-  ): Promise<TFlatAction>;
+  ): Promise<TFlatAction> {
+    const { action } = context;
+
+    if (action.type !== 'create') {
+      throw new WorkspaceMigrationRunnerException({
+        message: `No transpiler for '${action.type}' actions of '${this.metadataName}'`,
+        code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+      });
+    }
+
+    const flatEntities: MetadataFlatEntity<TMetadataName>[] = [];
+
+    for (const universalFlatEntity of action.flatEntities) {
+      try {
+        flatEntities.push(
+          await this.transpileUniversalFlatEntityToFlatEntity({
+            ...context,
+            universalFlatEntity,
+            id:
+              action.idByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+          } as WorkspaceMigrationCreateEntityRunnerArgs<
+            Extract<TUniversalAction, { type: 'create' }>
+          >),
+        );
+      } catch (error) {
+        throw new WorkspaceMigrationRunnerException({
+          action: {
+            ...action,
+            flatEntities: [universalFlatEntity],
+          } as AllUniversalWorkspaceMigrationAction,
+          errors: { actionTranspilation: error },
+          code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
+        });
+      }
+    }
+
+    return {
+      type: 'create',
+      metadataName: this.metadataName,
+      flatEntities,
+    } as TFlatAction;
+  }
+
+  protected transpileUniversalFlatEntityToFlatEntity(
+    _context: WorkspaceMigrationCreateEntityRunnerArgs<
+      Extract<TUniversalAction, { type: 'create' }>
+    >,
+  ): Promise<MetadataFlatEntity<TMetadataName>> {
+    throw new WorkspaceMigrationRunnerException({
+      message: `No entity transpiler for '${this.metadataName}'`,
+      code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+    });
+  }
 
   protected async insertFlatEntitiesInRepository({
     flatEntities,
@@ -143,10 +198,10 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     return Promise.resolve();
   }
 
-  protected getDeferredOperation(
+  protected getDeferredOperations(
     _context: WorkspaceMigrationActionRunnerContext<TFlatAction>,
-  ): DeferredWorkspaceOperation | undefined {
-    return undefined;
+  ): DeferredWorkspaceOperation[] {
+    return [];
   }
 
   private optimisticallyApplyActionOnAllFlatEntityMaps({
@@ -244,6 +299,10 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
         action: sanitizedUniversalAction,
       });
     } catch (error) {
+      if (error instanceof WorkspaceMigrationRunnerException) {
+        throw error;
+      }
+
       throw new WorkspaceMigrationRunnerException({
         action: context.action,
         errors: {
@@ -293,16 +352,10 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
       allFlatEntityMaps: context.allFlatEntityMaps,
     });
 
-    const deferredOperation = this.getDeferredOperation({
+    const deferredOperations = this.getDeferredOperations({
       ...context,
       flatAction,
     });
-
-    const deferredOperations: DeferredWorkspaceOperation[] = isDefined(
-      deferredOperation,
-    )
-      ? [deferredOperation]
-      : [];
 
     const partialOptimisticCache =
       this.optimisticallyApplyActionOnAllFlatEntityMaps({

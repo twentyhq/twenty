@@ -44,7 +44,7 @@ const getActionUniversalIdentifierOrThrow = (
   action: AllUniversalWorkspaceMigrationAction,
 ): string => {
   if (action.type === 'create') {
-    const universalIdentifier = action.flatEntity?.universalIdentifier;
+    const universalIdentifier = action.flatEntities[0]?.universalIdentifier;
 
     if (!universalIdentifier) {
       throw new WorkspaceMigrationRunnerException({
@@ -77,6 +77,7 @@ type WorkspaceMigrationRunnerExceptionConstructorArgs =
       action: AllUniversalWorkspaceMigrationAction;
       errors: WorkspaceMigrationRunnerExecutionErrors;
       code: typeof WorkspaceMigrationRunnerExceptionExecutionFailedCode;
+      message?: string;
       userFriendlyMessage?: MessageDescriptor;
     };
 
@@ -100,7 +101,8 @@ export class WorkspaceMigrationRunnerException extends CustomError {
         : '';
 
       super(
-        `Migration action '${args.action.type}' for '${args.action.metadataName}'${identifierClause} failed${causeClause}`,
+        args.message ??
+          `Migration action '${args.action.type}' for '${args.action.metadataName}'${identifierClause} failed${causeClause}`,
       );
 
       this.code = args.code;

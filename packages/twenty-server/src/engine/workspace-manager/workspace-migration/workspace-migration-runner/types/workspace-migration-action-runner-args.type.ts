@@ -36,3 +36,10 @@ export type WorkspaceMigrationActionRunnerContext<
 > = WorkspaceMigrationActionRunnerArgs<TUniversalAction> & {
   flatAction: TFlatAction;
 };
+
+export type WorkspaceMigrationCreateEntityRunnerArgs<
+  TUniversalCreateAction extends AllUniversalWorkspaceMigrationAction<'create'>,
+> = WorkspaceMigrationActionRunnerArgs<TUniversalCreateAction> & {
+  universalFlatEntity: TUniversalCreateAction['flatEntities'][number];
+  id: string;
+};

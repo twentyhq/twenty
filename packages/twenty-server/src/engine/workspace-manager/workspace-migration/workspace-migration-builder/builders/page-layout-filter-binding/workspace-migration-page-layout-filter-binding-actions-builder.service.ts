@@ -47,7 +47,7 @@ export class WorkspaceMigrationPageLayoutFilterBindingActionsBuilderService exte
       action: {
         type: 'create',
         metadataName: 'pageLayoutFilterBinding',
-        flatEntity: flatEntityToValidate,
+        flatEntities: [flatEntityToValidate],
       },
     };
   }

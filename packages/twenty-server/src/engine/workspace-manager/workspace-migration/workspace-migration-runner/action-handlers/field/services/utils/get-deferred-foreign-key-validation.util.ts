@@ -1,15 +1,14 @@
 import { RelationType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
-import { type FlatCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 
 export const getDeferredForeignKeyValidation = ({
-  flatAction,
+  flatFieldMetadata,
   shouldDeferActions,
 }: {
-  flatAction: FlatCreateFieldAction;
+  flatFieldMetadata: FlatFieldMetadata;
   shouldDeferActions?: boolean;
 }):
   | {
@@ -21,19 +20,10 @@ export const getDeferredForeignKeyValidation = ({
     return undefined;
   }
 
-  const flatFieldMetadata = [
-    flatAction.flatEntity,
-    flatAction.relatedFlatFieldMetadata,
-  ]
-    .filter(isDefined)
-    .find(
-      (createdFlatFieldMetadata) =>
-        isMorphOrRelationFlatFieldMetadata(createdFlatFieldMetadata) &&
-        createdFlatFieldMetadata.settings?.relationType ===
-          RelationType.MANY_TO_ONE,
-    );
-
-  if (!isDefined(flatFieldMetadata)) {
+  if (
+    !isMorphOrRelationFlatFieldMetadata(flatFieldMetadata) ||
+    flatFieldMetadata.settings?.relationType !== RelationType.MANY_TO_ONE
+  ) {
     return undefined;
   }
 

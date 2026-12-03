@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
-
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -11,8 +9,8 @@ import {
   UniversalCreateSettingsMenuItemAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/settings-menu-item/types/workspace-migration-settings-menu-item-action.type';
 import {
-  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
+  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -24,16 +22,22 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
     super();
   }
 
-  override async transpileUniversalActionToFlatAction({
+  override async transpileUniversalFlatEntityToFlatEntity({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateSettingsMenuItemAction>): Promise<FlatCreateSettingsMenuItemAction> {
+    universalFlatEntity,
+    id,
+    preallocatedIdByUniversalIdentifierByMetadataName,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateSettingsMenuItemAction>): Promise<
+    FlatCreateSettingsMenuItemAction['flatEntities'][number]
+  > {
     const { frontComponentId } = resolveUniversalRelationIdentifiersToIds({
+      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -42,15 +46,12 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        frontComponentId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      frontComponentId,
+      applicationId: flatApplication.id,
+      id,
+      workspaceId,
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 
@@ -61,7 +62,7 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatAction.flatEntity],
+      flatEntities: flatAction.flatEntities,
     });
   }
 

@@ -42,7 +42,7 @@ export class WorkspaceMigrationWorkflowActionsBuilderService extends WorkspaceEn
       action: {
         type: 'create',
         metadataName: 'workflow',
-        flatEntity: flatWorkflowToValidate,
+        flatEntities: [flatWorkflowToValidate],
       },
     };
   }

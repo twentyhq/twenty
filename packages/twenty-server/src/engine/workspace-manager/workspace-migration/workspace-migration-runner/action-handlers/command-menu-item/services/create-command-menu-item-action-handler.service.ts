@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -13,8 +12,8 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/command-menu-item/types/workspace-migration-command-menu-item-action.type';
 import { fromUniversalOverridesToCommandMenuItemOverrides } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/command-menu-item/services/utils/from-universal-overrides-to-command-menu-item-overrides.util';
 import {
-  WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
+  WorkspaceMigrationCreateEntityRunnerArgs,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -26,26 +25,32 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
     super();
   }
 
-  override async transpileUniversalActionToFlatAction({
+  override async transpileUniversalFlatEntityToFlatEntity({
     action,
     allFlatEntityMaps,
     flatApplication,
     workspaceId,
-  }: WorkspaceMigrationActionRunnerArgs<UniversalCreateCommandMenuItemAction>): Promise<FlatCreateCommandMenuItemAction> {
+    universalFlatEntity,
+    id,
+    preallocatedIdByUniversalIdentifierByMetadataName,
+  }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateCommandMenuItemAction>): Promise<
+    FlatCreateCommandMenuItemAction['flatEntities'][number]
+  > {
     const {
       availabilityObjectMetadataId,
       frontComponentId,
       pageLayoutId,
       navigationTargetObjectMetadataId,
     } = resolveUniversalRelationIdentifiersToIds({
+      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
-    const overrides = isDefined(action.flatEntity.universalOverrides)
+    const overrides = isDefined(universalFlatEntity.universalOverrides)
       ? fromUniversalOverridesToCommandMenuItemOverrides({
-          universalOverrides: action.flatEntity.universalOverrides,
+          universalOverrides: universalFlatEntity.universalOverrides,
           flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
           flatPageLayoutMaps: allFlatEntityMaps.flatPageLayoutMaps,
         })
@@ -57,19 +62,16 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
       });
 
     return {
-      ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        availabilityObjectMetadataId,
-        frontComponentId,
-        pageLayoutId,
-        navigationTargetObjectMetadataId,
-        overrides,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      ...universalFlatEntity,
+      availabilityObjectMetadataId,
+      frontComponentId,
+      pageLayoutId,
+      navigationTargetObjectMetadataId,
+      overrides,
+      applicationId: flatApplication.id,
+      id,
+      workspaceId,
+      ...emptyUniversalForeignKeyAggregators,
     };
   }
 
@@ -77,11 +79,10 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
     context: WorkspaceMigrationActionRunnerContext<FlatCreateCommandMenuItemAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities: flatAction.flatEntities,
     });
   }
 

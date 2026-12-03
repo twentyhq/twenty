@@ -14,11 +14,13 @@ describe('WorkspaceMigrationRunnerException', () => {
     const action: AllUniversalWorkspaceMigrationAction = {
       type: 'create',
       metadataName: 'fieldMetadata',
-      flatEntity: getFlatFieldMetadataMock({
-        universalIdentifier: '20202020-6736-4337-b5c4-8b39fae325a5',
-        objectMetadataId: 'object-metadata-id',
-        type: FieldMetadataType.TEXT,
-      }),
+      flatEntities: [
+        getFlatFieldMetadataMock({
+          universalIdentifier: '20202020-6736-4337-b5c4-8b39fae325a5',
+          objectMetadataId: 'object-metadata-id',
+          type: FieldMetadataType.TEXT,
+        }),
+      ],
     };
 
     const exception = new WorkspaceMigrationRunnerException({
@@ -57,12 +59,14 @@ describe('WorkspaceMigrationRunnerException', () => {
     const action: AllUniversalWorkspaceMigrationAction = {
       type: 'create',
       metadataName: 'index',
-      flatEntity: getFlatIndexMetadataMock({
-        universalIdentifier: '9e20a0f6-7a18-51c5-a422-5dc4dbd1d972',
-        objectMetadataId: 'object-metadata-id',
-        objectMetadataUniversalIdentifier: 'object-metadata-id',
-        applicationUniversalIdentifier: 'application',
-      }),
+      flatEntities: [
+        getFlatIndexMetadataMock({
+          universalIdentifier: '9e20a0f6-7a18-51c5-a422-5dc4dbd1d972',
+          objectMetadataId: 'object-metadata-id',
+          objectMetadataUniversalIdentifier: 'object-metadata-id',
+          applicationUniversalIdentifier: 'application',
+        }),
+      ],
     };
 
     const exception = new WorkspaceMigrationRunnerException({

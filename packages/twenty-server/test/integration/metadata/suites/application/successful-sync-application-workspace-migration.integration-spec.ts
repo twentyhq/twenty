@@ -210,8 +210,6 @@ describe('syncApplication', () => {
       type: string;
       metadataName: string;
       flatEntity: FlatFieldEntity;
-      // A relation field create action carries its reverse field inline.
-      relatedUniversalFlatFieldMetadata?: FlatFieldEntity;
     };
 
     const actions = (
@@ -274,11 +272,9 @@ describe('syncApplication', () => {
           reverseUniversalIdentifier,
       });
 
-      // Reverse MORPH_RELATION field on the standard object, carried inline on
-      // the forward create action, under the name-free deterministic universal
-      // identifier, with the engine-pinned targetMorphId and the join column.
       expect(
-        forwardCreateAction?.relatedUniversalFlatFieldMetadata,
+        fieldCreateActionByUniversalIdentifier[reverseUniversalIdentifier]
+          ?.flatEntity,
       ).toMatchObject({
         name: 'targetTicket',
         type: FieldMetadataType.MORPH_RELATION,
