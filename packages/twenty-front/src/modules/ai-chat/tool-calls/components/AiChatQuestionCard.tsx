@@ -3,50 +3,22 @@ import { useLingui } from '@lingui/react/macro';
 import { type KeyboardEvent, useState } from 'react';
 import { type AskQuestionToolResult } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconHelpCircle } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { useIsTouchDevice } from 'twenty-ui/utilities';
 
-import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
-import { StyledAiChatAskCardFooter } from '@/ai-chat/tool-calls/components/StyledAiChatAskCardFooter';
-import { StyledAiChatToolCallApprovalCardBody } from '@/ai-chat/tool-calls/components/StyledAiChatToolCallApprovalCardBody';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { AiChatQuestionOptionItem } from '@/ai-chat/tool-calls/components/AiChatQuestionOptionItem';
 import { AiChatQuestionOtherOption } from '@/ai-chat/tool-calls/components/AiChatQuestionOtherOption';
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
+import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 
-const StyledQuestionHeaderRow = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  justify-content: space-between;
-  min-height: ${themeCssVariables.spacing[6]};
-  padding-left: ${themeCssVariables.spacing[1]};
-`;
-
-const StyledQuestionIcon = styled.span`
-  color: ${themeCssVariables.font.color.secondary};
-  display: inline-flex;
-  flex-shrink: 0;
-`;
-
-const StyledQuestionText = styled.p`
-  color: ${themeCssVariables.font.color.primary};
-  flex: 1 0 0;
-  font-size: ${themeCssVariables.font.size.md};
-  font-weight: ${themeCssVariables.font.weight.medium};
+const StyledQuestionText = styled.div`
   line-height: ${themeCssVariables.spacing[6]};
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-`;
-
-const StyledOptionsList = styled(StyledAiChatToolCallApprovalCardBody)`
-  gap: 0;
-  padding: 0;
 `;
 
 type AiChatQuestionCardProps = {
@@ -146,6 +118,10 @@ export const AiChatQuestionCard = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (isKeyboardEventComposing(event.nativeEvent)) {
+      return;
+    }
+
     if (event.key === 'Enter' && !event.shiftKey && !isTouchDevice) {
       event.preventDefault();
       void handleSend();
@@ -155,59 +131,57 @@ export const AiChatQuestionCard = ({
   const isOtherSelected = !isMultiSelect && isOtherChosen && hasOtherText;
 
   return (
-    <StyledAiChatAskCard isPadded>
-      <StyledQuestionHeaderRow>
-        <StyledQuestionIcon aria-hidden="true">
-          <IconHelpCircle size={theme.icon.size.md} />
-        </StyledQuestionIcon>
+    <ApprovalCard
+      title={
         <StyledQuestionText>
           <TextWithChatReferences text={question.question} />
         </StyledQuestionText>
-      </StyledQuestionHeaderRow>
-
-      <StyledOptionsList>
-        <DropdownMenuItemsContainer
-          scrollable={false}
-          isMultiSelect={isMultiSelect}
-        >
-          {question.options.map((option, optionIndex) => (
-            <AiChatQuestionOptionItem
-              key={optionIndex}
-              option={option}
-              optionIndex={optionIndex}
-              isSelected={selectedOptionIndices.includes(optionIndex)}
-              isMultiSelect={isMultiSelect}
-              onSelect={handleSelectOption}
-            />
-          ))}
-        </DropdownMenuItemsContainer>
-        <AiChatQuestionOtherOption
-          isMultiSelect={isMultiSelect}
-          isSelected={isOtherSelected}
-          value={freeText}
-          onChange={handleOtherTextChange}
-          onClick={handleOtherClick}
-          onKeyDown={handleKeyDown}
-        />
-      </StyledOptionsList>
-
-      <StyledAiChatAskCardFooter>
-        {isDefined(onSkip) && (
-          <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
-            {t`Skip`}
+      }
+      icon={<IconHelpCircle size={theme.icon.size.md} />}
+      contentVariant="list"
+      actions={
+        <>
+          {isDefined(onSkip) && (
+            <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
+              {t`Skip`}
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant="solid"
+            color="accent"
+            disabled={isSubmitting || !isAnswerReady}
+            loading={isSubmitting}
+            onClick={() => void handleSend()}
+          >
+            {t`Send`}
           </Button>
-        )}
-        <Button
-          size="sm"
-          variant="solid"
-          color="accent"
-          disabled={isSubmitting || !isAnswerReady}
-          loading={isSubmitting}
-          onClick={() => void handleSend()}
-        >
-          {t`Send`}
-        </Button>
-      </StyledAiChatAskCardFooter>
-    </StyledAiChatAskCard>
+        </>
+      }
+    >
+      <DropdownMenuItemsContainer
+        scrollable={false}
+        isMultiSelect={isMultiSelect}
+      >
+        {question.options.map((option, optionIndex) => (
+          <AiChatQuestionOptionItem
+            key={optionIndex}
+            option={option}
+            optionIndex={optionIndex}
+            isSelected={selectedOptionIndices.includes(optionIndex)}
+            isMultiSelect={isMultiSelect}
+            onSelect={handleSelectOption}
+          />
+        ))}
+      </DropdownMenuItemsContainer>
+      <AiChatQuestionOtherOption
+        isMultiSelect={isMultiSelect}
+        isSelected={isOtherSelected}
+        value={freeText}
+        onChange={handleOtherTextChange}
+        onClick={handleOtherClick}
+        onKeyDown={handleKeyDown}
+      />
+    </ApprovalCard>
   );
 };

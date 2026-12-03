@@ -89,7 +89,7 @@ export class WorkspaceQueryHookExplorer implements OnModuleInit {
 
   async handlePreHook(
     executeParams: Parameters<WorkspacePreQueryHookInstance['execute']>,
-    instance: object,
+    instance: WorkspacePreQueryHookInstance,
     host: Module,
     isRequestScoped: boolean,
   ): Promise<ReturnType<WorkspacePreQueryHookInstance['execute']>> {
@@ -120,13 +120,12 @@ export class WorkspaceQueryHookExplorer implements OnModuleInit {
         contextId,
       );
 
-      // @ts-expect-error legacy noImplicitAny
       return contextInstance[methodName].call(
         contextInstance,
         ...executeParams,
       );
     }
-    // @ts-expect-error legacy noImplicitAny
+
     return instance[methodName].call(instance, ...executeParams);
   }
 
@@ -156,7 +155,7 @@ export class WorkspaceQueryHookExplorer implements OnModuleInit {
 
   async handlePostHook(
     executeParams: Parameters<WorkspacePostQueryHookInstance['execute']>,
-    instance: object,
+    instance: WorkspacePostQueryHookInstance,
     host: Module,
     isRequestScoped: boolean,
   ): Promise<ReturnType<WorkspacePostQueryHookInstance['execute']>> {
@@ -203,7 +202,6 @@ export class WorkspaceQueryHookExplorer implements OnModuleInit {
         contextId,
       );
 
-      // @ts-expect-error legacy noImplicitAny
       return contextInstance[methodName].call(
         contextInstance,
         executeParams[0],
@@ -211,7 +209,7 @@ export class WorkspaceQueryHookExplorer implements OnModuleInit {
         transformedPayload,
       );
     }
-    // @ts-expect-error legacy noImplicitAny
+
     return instance[methodName].call(
       instance,
       executeParams[0],

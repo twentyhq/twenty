@@ -8,6 +8,7 @@ import { FieldsWidgetFieldList } from '@/page-layout/widgets/fields/components/F
 import { FieldsWidgetGroupContainer } from '@/page-layout/widgets/fields/components/FieldsWidgetGroupContainer';
 import { useFieldsWidgetGroupsForDisplay } from '@/page-layout/widgets/fields/hooks/useFieldsWidgetGroupsForDisplay';
 import { useFieldsWidgetHiddenFieldsForDisplay } from '@/page-layout/widgets/fields/hooks/useFieldsWidgetHiddenFieldsForDisplay';
+import { shouldDisplayFieldsWidgetGroupHeaders } from '@/page-layout/widgets/fields/utils/shouldDisplayFieldsWidgetGroupHeaders';
 import { AnimatedPlaceholder } from '@/ui/feedback/empty-state/components/AnimatedPlaceholder/AnimatedPlaceholder';
 import { EmptyState } from '@/ui/feedback/empty-state/components/EmptyState';
 import { StyledWidgetScrollContainer } from '@/ui/layout/components/WidgetContentContainer';
@@ -19,14 +20,16 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { type FieldsConfiguration } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
-const StyledPropertyBox = styled.div`
+const StyledPropertyBox = styled.div<{ isInSection: boolean }>`
   align-self: stretch;
   border-radius: ${themeCssVariables.border.radius.sm};
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[2]};
-  padding-bottom: ${themeCssVariables.spacing[3]};
-  padding-top: ${themeCssVariables.spacing[3]};
+  padding-bottom: ${({ isInSection }) =>
+    isInSection ? '0' : themeCssVariables.spacing[3]};
+  padding-top: ${({ isInSection }) =>
+    isInSection ? themeCssVariables.spacing[2] : themeCssVariables.spacing[3]};
 `;
 
 const StyledInlineFieldsPropertyBox = styled.div<{
@@ -93,8 +96,10 @@ export const FieldsWidget = ({ widget }: FieldsWidgetProps) => {
 
   const hasFieldsToDisplay = groups.length > 0;
 
-  const shouldDisplayGroupHeaders =
-    displayMode === 'grouped' && groups.length > 1;
+  const shouldDisplayGroupHeaders = shouldDisplayFieldsWidgetGroupHeaders({
+    groups,
+    displayMode,
+  });
 
   if (!hasFieldsToDisplay) {
     return (
@@ -124,8 +129,13 @@ export const FieldsWidget = ({ widget }: FieldsWidgetProps) => {
         >
           {shouldDisplayGroupHeaders ? (
             groups.map((group) => (
-              <FieldsWidgetGroupContainer key={group.id} title={group.name}>
-                <StyledPropertyBox>
+              <FieldsWidgetGroupContainer
+                key={`${group.id}-${group.isCollapsedByDefault}`}
+                title={group.name}
+                defaultExpanded={!group.isCollapsedByDefault}
+                isSection
+              >
+                <StyledPropertyBox isInSection>
                   <FieldsWidgetFieldList
                     fields={group.fields}
                     instanceId={instanceId}
@@ -146,10 +156,11 @@ export const FieldsWidget = ({ widget }: FieldsWidgetProps) => {
 
           {shouldShowHiddenFields && (
             <FieldsWidgetGroupContainer
-              title={t`More (${hiddenFieldsWithOffsetGlobalIndex.length})`}
+              title={t`More`}
               defaultExpanded={false}
+              isSection={shouldDisplayGroupHeaders}
             >
-              <StyledPropertyBox>
+              <StyledPropertyBox isInSection={shouldDisplayGroupHeaders}>
                 <FieldsWidgetFieldList
                   fields={hiddenFieldsWithOffsetGlobalIndex}
                   instanceId={instanceId}

@@ -4,8 +4,10 @@ import { useConditionalAvailabilityFilterFields } from '@/conditional-availabili
 import { convertConditionalAvailabilityNodeToFilterGroup } from '@/conditional-availability/filter-builder/nodes-to-filters/utils/convertConditionalAvailabilityNodeToFilterGroup';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
 import { createEmptyConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/createEmptyConditionalAvailabilityFilter';
+import { useUpdatePageLayoutTab } from '@/page-layout/hooks/useUpdatePageLayoutTab';
 import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayoutWidget';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { getWidgetConditionalAvailabilityUpdate } from '@/side-panel/pages/page-layout/utils/getWidgetConditionalAvailabilityUpdate';
 import { Select } from '@/ui/input/components/Select';
@@ -13,8 +15,12 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
+import {
+  type ConditionalEvaluationMetadataName,
+  type ConditionalEvaluationNode,
+} from 'twenty-shared/conditional-evaluation';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined } from 'twenty-shared/utils';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 import { IconEye, IconEyeX } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { v4 } from 'uuid';
@@ -32,14 +38,19 @@ const StyledText = styled.div`
 
 type WidgetVisibilitySettingsProps = {
   pageLayoutId: string;
-  widget: Pick<PageLayoutWidget, 'id' | 'conditionalAvailability'>;
+  target:
+    | Pick<PageLayoutTab, 'id' | 'conditionalAvailability'>
+    | Pick<PageLayoutWidget, 'id' | 'conditionalAvailability'>;
+  metadataName: ConditionalEvaluationMetadataName;
 };
 
 export const WidgetVisibilitySettings = ({
   pageLayoutId,
-  widget,
+  target,
+  metadataName,
 }: WidgetVisibilitySettingsProps) => {
   const { t } = useLingui();
+  const { updatePageLayoutTab } = useUpdatePageLayoutTab(pageLayoutId);
   const { updatePageLayoutWidget } = useUpdatePageLayoutWidget(pageLayoutId);
   const pageLayoutDraft = useAtomComponentStateValue(
     pageLayoutDraftComponentState,
@@ -51,30 +62,43 @@ export const WidgetVisibilitySettings = ({
 
   const [defaultFilterGroup, setDefaultFilterGroup] =
     useState<ConditionalAvailabilityFilterGroup | null>(() =>
-      isDefined(widget.conditionalAvailability)
+      isDefined(target.conditionalAvailability)
         ? convertConditionalAvailabilityNodeToFilterGroup({
-            node: widget.conditionalAvailability,
+            node: target.conditionalAvailability,
             filterFields,
           })
         : null,
     );
 
   const widgetVisibility =
-    isDefined(defaultFilterGroup) || isDefined(widget.conditionalAvailability)
+    isDefined(defaultFilterGroup) || isDefined(target.conditionalAvailability)
       ? 'CUSTOM_RULE'
       : 'EVERYONE';
+
+  const updateConditionalAvailability = (
+    conditionalAvailability: ConditionalEvaluationNode | null,
+  ) => {
+    switch (metadataName) {
+      case 'pageLayoutTab':
+        updatePageLayoutTab(target.id, { conditionalAvailability });
+        return;
+      case 'pageLayoutWidget':
+        updatePageLayoutWidget(
+          target.id,
+          getWidgetConditionalAvailabilityUpdate({ conditionalAvailability }),
+        );
+        return;
+      default:
+        assertUnreachable(metadataName);
+    }
+  };
 
   const handleWidgetVisibilityChange = (
     nextWidgetVisibility: 'EVERYONE' | 'CUSTOM_RULE',
   ) => {
     if (nextWidgetVisibility === 'EVERYONE') {
       setDefaultFilterGroup(null);
-      updatePageLayoutWidget(
-        widget.id,
-        getWidgetConditionalAvailabilityUpdate({
-          conditionalAvailability: null,
-        }),
-      );
+      updateConditionalAvailability(null);
 
       return;
     }
@@ -92,13 +116,9 @@ export const WidgetVisibilitySettings = ({
   const handleFilterSettingsUpdate = (
     filterSettings: ConditionalAvailabilityFilterGroup,
   ) => {
-    updatePageLayoutWidget(
-      widget.id,
-      getWidgetConditionalAvailabilityUpdate({
-        conditionalAvailability:
-          convertConditionalAvailabilityFilterOrGroupToNode({
-            filterOrGroup: filterSettings,
-          }),
+    updateConditionalAvailability(
+      convertConditionalAvailabilityFilterOrGroupToNode({
+        filterOrGroup: filterSettings,
       }),
     );
   };
@@ -106,7 +126,7 @@ export const WidgetVisibilitySettings = ({
   return (
     <StyledContainer>
       <Select
-        dropdownId={`widget-visibility-${widget.id}`}
+        dropdownId={`widget-visibility-${target.id}`}
         options={[
           { value: 'EVERYONE', label: t`Everyone`, Icon: IconEye },
           { value: 'CUSTOM_RULE', label: t`Custom rule`, Icon: IconEyeX },
@@ -117,7 +137,7 @@ export const WidgetVisibilitySettings = ({
       />
       {isDefined(defaultFilterGroup) && (
         <ConditionalAvailabilityFilterBuilder
-          instanceId={widget.id}
+          instanceId={target.id}
           filterFields={filterFields}
           defaultValue={defaultFilterGroup}
           onFilterSettingsUpdate={handleFilterSettingsUpdate}

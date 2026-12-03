@@ -246,8 +246,8 @@ msgstr "Ο κωδικός έχει ενημερωθεί"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Επανενεργοποιήστε τον μέσα στις επόμενες {remainingDays} {dayOrDays} και θα συνεχίσετε ακριβώς από εκεί που σταματήσατε, με κάθε εγγραφή, προβολή και ρύθμιση ακριβώς εκεί που τις αφήσατε."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

@@ -6,18 +6,17 @@ import {
   type AskQuestionItem,
   type AskQuestionResponse,
 } from 'twenty-shared/ai';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconCheck } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
 import { getQuestionOptionNumberIcon } from '@/ai-chat/tool-calls/utils/getQuestionOptionNumberIcon';
 
 const StyledQuestionSection = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[3]};
-  padding: ${themeCssVariables.spacing[2]};
 `;
 
 const StyledQuestionText = styled.p`
@@ -66,7 +65,7 @@ const StyledOptionLabel = styled.span<{ isSelected: boolean }>`
 const StyledDivider = styled.div`
   background: ${themeCssVariables.border.color.light};
   height: 1px;
-  width: 100%;
+  margin: 0 calc(-1 * ${themeCssVariables.spacing[2]});
 `;
 
 type AiChatQuestionAnsweredDetailsProps = {
@@ -80,7 +79,7 @@ export const AiChatQuestionAnsweredDetails = ({
   const theme = useTheme();
 
   return (
-    <StyledAiChatAskCard>
+    <ApprovalCard contentVariant="plain">
       {entries.map(({ question, answer }, entryIndex) => {
         const selectedOptionIndices = answer?.selectedOptionIndices ?? [];
         const freeText = answer?.freeText?.trim();
@@ -139,6 +138,6 @@ export const AiChatQuestionAnsweredDetails = ({
           </Fragment>
         );
       })}
-    </StyledAiChatAskCard>
+    </ApprovalCard>
   );
 };

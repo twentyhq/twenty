@@ -121,8 +121,10 @@ export type RequestAccessTokenRefreshFunction = () => Promise<string>;
 
 export type CopyToClipboardFunction = (text: string) => Promise<void>;
 
-export type SetToolCallArgumentsFunction = (
-  toolArguments: Record<string, unknown>,
+export type AnswerToolCallApprovalFunction = (
+  response:
+    | { decision: 'approve'; arguments?: Record<string, unknown> }
+    | { decision: 'reject' },
 ) => Promise<void>;
 
 export type UploadedFrontComponentFile = {
@@ -179,7 +181,7 @@ export type FrontComponentHostCommunicationApiStore = {
   closeSidePanel?: CloseSidePanelFunction;
   updateProgress?: UpdateProgressFunction;
   copyToClipboard?: CopyToClipboardFunction;
-  setToolCallArguments?: SetToolCallArgumentsFunction;
+  answerToolCallApproval?: AnswerToolCallApprovalFunction;
   uploadFile?: UploadFileFunction;
   storageSet?: StorageSetFunction;
   storageDelete?: StorageDeleteFunction;

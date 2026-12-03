@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/hooks/useAuth';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { billingState } from '@/client-config/states/billingState';
+import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { supportChatState } from '@/client-config/states/supportChatState';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
@@ -14,7 +15,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import {
   IconAppWindow,
   IconApps,
-  IconCode,
   IconColorSwatch,
   type IconComponent,
   IconCreditCard,
@@ -125,9 +125,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
             !isBillingEnabled || !permissionFlagMap[PermissionFlagType.BILLING],
         },
         {
-          label: t`Developers`,
-          path: SettingsPath.Developers,
-          Icon: IconCode,
+          label: t(SETTINGS_DEVELOPERS_PAGE.label),
+          path: SETTINGS_DEVELOPERS_PAGE.path,
+          Icon: SETTINGS_DEVELOPERS_PAGE.Icon,
           isHidden:
             !permissionFlagMap[PermissionFlagType.API_KEYS_AND_WEBHOOKS],
         },

@@ -120,14 +120,13 @@ A `formula` makes a field computed: records cannot write it. Set it on the field
 
 ### Relations
 
-A relation is two `FieldType.RELATION` fields that point at each other through `relationTargetFieldMetadataUniversalIdentifier`, one on each object. The `MANY_TO_ONE` side must set `universalSettings.joinColumnName` (the convention is `<fieldName>Id`); the build rejects a `MANY_TO_ONE` relation without one. `twenty app add field` emits it, but the reverse `ONE_TO_MANY` field still has to be written by hand, including on a standard object such as Company:
+A relation is two `FieldType.RELATION` fields that point at each other through `relationTargetFieldMetadataUniversalIdentifier`, one on each object. The `MANY_TO_ONE` side stores the foreign key in a `<fieldName>Id` column, derived from the field name. `twenty app add field` creates the `MANY_TO_ONE` side, but the reverse `ONE_TO_MANY` field still has to be written by hand, including on a standard object such as Company:
 
 ```ts
 // src/fields/company-on-contract.ts
 universalSettings: {
   relationType: RelationType.MANY_TO_ONE,
   onDelete: OnDeleteAction.SET_NULL,
-  joinColumnName: 'companyId',
 },
 
 // src/fields/contracts-on-company.ts

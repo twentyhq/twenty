@@ -41,11 +41,15 @@ vi.mock(
 const CLIENT = { query: vi.fn(), mutation: vi.fn() };
 const CLAIMED_TENANT_ID = 'claimed-tenant-id';
 
-const resolve = (teamsUserAadObjectId?: string) =>
+const resolve = (
+  teamsUserAadObjectId?: string,
+  conversationType = 'personal',
+) =>
   resolveTeamsSenderWorkspaceMemberId({
     client: CLIENT,
     serviceUrl: 'https://smba.trafficmanager.net/amer/',
     conversationId: 'a:personal-conversation',
+    conversationType,
     teamsUserId: '29:user-id',
     teamsUserAadObjectId,
     teamsTenantId: CLAIMED_TENANT_ID,
@@ -86,6 +90,28 @@ describe('resolveTeamsSenderWorkspaceMemberId', () => {
 
     expect(await resolve('aad-object-id')).toBe('workspace-member-id');
     expect(createTeamsUserLinkMock).toHaveBeenCalledWith({
+      client: CLIENT,
+      name: 'Jane Doe',
+      teamsTenantId: CLAIMED_TENANT_ID,
+      teamsUserAadObjectId: 'aad-object-id',
+      workspaceMemberId: 'workspace-member-id',
+      source: 'AUTO',
+      personalServiceUrl: 'https://smba.trafficmanager.net/amer',
+      personalConversationId: 'a:personal-conversation',
+    });
+  });
+
+  it('should not save a channel conversation as the personal reference of a new link', async () => {
+    getTeamsConversationMemberMock.mockResolvedValue({
+      id: '29:user-id',
+      name: 'Jane Doe',
+      tenantId: CLAIMED_TENANT_ID,
+      email: 'jane@acme.com',
+    });
+
+    await resolve('aad-object-id', 'channel');
+
+    expect(createTeamsUserLinkMock).toHaveBeenCalledExactlyOnceWith({
       client: CLIENT,
       name: 'Jane Doe',
       teamsTenantId: CLAIMED_TENANT_ID,

@@ -2,6 +2,7 @@ import { StandalonePageCommandMenu } from '@/command-menu-item/components/Standa
 import { SettingsEditableTitle } from '@/settings/components/SettingsEditableTitle';
 import { SettingsSecondaryBar } from '@/settings/components/layout/SettingsSecondaryBar';
 import { SidePanelPageTitleSyncEffect } from '@/side-panel/components/SidePanelPageTitleSyncEffect';
+import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
@@ -86,6 +87,7 @@ export const SettingsPageLayout = ({
                     isEditable={false}
                   />
                   {actionButton}
+                  <SidePanelToggleButton />
                 </>
               ) : (
                 actionButton
