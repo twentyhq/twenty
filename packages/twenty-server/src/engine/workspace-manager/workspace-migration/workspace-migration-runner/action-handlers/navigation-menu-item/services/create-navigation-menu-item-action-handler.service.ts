@@ -20,8 +20,6 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
   'create',
   'navigationMenuItem',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

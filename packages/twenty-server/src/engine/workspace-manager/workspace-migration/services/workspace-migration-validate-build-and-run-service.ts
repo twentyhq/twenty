@@ -38,7 +38,6 @@ import {
   WorkspaceMigrationOrchestratorSuccessfulResult,
 } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
-import { WorkspaceMigrationRunnerActionHandlerRegistryService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/registry/workspace-migration-runner-action-handler-registry.service';
 import { type RunnableWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-create-many-workspace-migration-action.type';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
 import { groupCreateActionsIntoCreateManyActions } from 'src/engine/workspace-manager/workspace-migration/utils/group-create-actions-into-create-many-actions.util';
@@ -111,7 +110,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     private readonly logger: LoggerService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly workspaceMigrationRunnerActionHandlerRegistry: WorkspaceMigrationRunnerActionHandlerRegistryService,
     private readonly twentyConfigService: TwentyConfigService,
   ) {
     const logLevels = twentyConfigService.get('LOG_LEVELS');
@@ -541,13 +539,9 @@ export class WorkspaceMigrationValidateBuildAndRunService {
 
     return {
       ...workspaceMigration,
-      actions: groupCreateActionsIntoCreateManyActions({
-        actions: workspaceMigration.actions,
-        isBatchableCreateAction: (action) =>
-          this.workspaceMigrationRunnerActionHandlerRegistry.isBatchableCreateAction(
-            action,
-          ),
-      }),
+      actions: groupCreateActionsIntoCreateManyActions(
+        workspaceMigration.actions,
+      ),
     };
   }
 }

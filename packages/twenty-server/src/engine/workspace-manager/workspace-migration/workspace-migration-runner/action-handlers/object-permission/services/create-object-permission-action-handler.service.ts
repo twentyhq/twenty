@@ -18,8 +18,6 @@ export class CreateObjectPermissionActionHandlerService extends WorkspaceMigrati
   'create',
   'objectPermission',
 ) {
-  override readonly isBatchableCreate = true;
-
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

@@ -19,8 +19,6 @@ export class CreateConnectionProviderActionHandlerService extends WorkspaceMigra
   'create',
   'connectionProvider',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

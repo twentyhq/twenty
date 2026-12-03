@@ -20,8 +20,6 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
   'create',
   'settingsMenuItem',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

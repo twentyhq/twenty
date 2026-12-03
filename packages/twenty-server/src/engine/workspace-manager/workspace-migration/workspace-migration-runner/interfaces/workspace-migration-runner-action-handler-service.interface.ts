@@ -82,7 +82,6 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
 > {
   public actionType: TActionType;
   public metadataName: TMetadataName;
-  public readonly isBatchableCreate: boolean = false;
 
   @Inject(LoggerService)
   protected readonly logger: LoggerService;

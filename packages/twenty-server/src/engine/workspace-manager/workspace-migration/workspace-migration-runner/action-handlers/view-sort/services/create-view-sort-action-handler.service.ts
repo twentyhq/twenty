@@ -19,8 +19,6 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
   'create',
   'viewSort',
 ) {
-  override readonly isBatchableCreate = true;
-
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

@@ -19,8 +19,6 @@ export class CreateMessagingProviderActionHandlerService extends WorkspaceMigrat
   'create',
   'messagingProvider',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

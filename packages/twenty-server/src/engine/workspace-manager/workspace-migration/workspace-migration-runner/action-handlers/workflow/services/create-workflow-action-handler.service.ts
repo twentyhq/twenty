@@ -19,8 +19,6 @@ export class CreateWorkflowActionHandlerService extends WorkspaceMigrationRunner
   'create',
   'workflow',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

@@ -255,7 +255,7 @@ export class WorkspaceMigrationRunnerService {
     >;
   }): Promise<ActionHandlerExecuteResult<AllMetadataName>[]> => {
     if (runnableAction.type === 'createMany') {
-      return await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandlersInBatchOrThrow(
+      return await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandlersInBatch(
         { actions: runnableAction.actions, context },
       );
     }

@@ -19,8 +19,6 @@ export class CreateSearchFieldMetadataActionHandlerService extends WorkspaceMigr
   'create',
   'searchFieldMetadata',
 ) {
-  override readonly isBatchableCreate = true;
-
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

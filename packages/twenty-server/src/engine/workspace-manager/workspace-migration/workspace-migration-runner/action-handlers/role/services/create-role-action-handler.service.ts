@@ -19,8 +19,6 @@ export class CreateRoleActionHandlerService extends WorkspaceMigrationRunnerActi
   'create',
   'role',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

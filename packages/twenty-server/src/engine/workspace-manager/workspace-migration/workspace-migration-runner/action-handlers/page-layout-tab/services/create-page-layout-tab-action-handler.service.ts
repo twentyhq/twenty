@@ -20,8 +20,6 @@ export class CreatePageLayoutTabActionHandlerService extends WorkspaceMigrationR
   'create',
   'pageLayoutTab',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

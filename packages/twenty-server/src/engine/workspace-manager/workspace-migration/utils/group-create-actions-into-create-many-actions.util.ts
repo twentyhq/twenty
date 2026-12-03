@@ -1,24 +1,26 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { BATCHABLE_CREATE_METADATA_NAMES } from 'src/engine/workspace-manager/workspace-migration/constant/batchable-create-metadata-names.constant';
 import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 import { type RunnableWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-create-many-workspace-migration-action.type';
 
-export const groupCreateActionsIntoCreateManyActions = ({
-  actions,
-  isBatchableCreateAction,
-}: {
-  actions: AllUniversalWorkspaceMigrationAction[];
-  isBatchableCreateAction: (
-    action: AllUniversalWorkspaceMigrationAction<'create'>,
-  ) => boolean;
-}): RunnableWorkspaceMigrationAction[] =>
+const isBatchableCreateAction = (
+  action: RunnableWorkspaceMigrationAction,
+): action is AllUniversalWorkspaceMigrationAction<'create'> =>
+  action.type === 'create' &&
+  BATCHABLE_CREATE_METADATA_NAMES.some(
+    (metadataName) => metadataName === action.metadataName,
+  );
+
+export const groupCreateActionsIntoCreateManyActions = (
+  actions: AllUniversalWorkspaceMigrationAction[],
+): RunnableWorkspaceMigrationAction[] =>
   actions.reduce<RunnableWorkspaceMigrationAction[]>(
     (groupedActions, action) => {
       const previousActions = groupedActions.slice(0, -1);
       const lastAction = groupedActions[groupedActions.length - 1];
 
       if (
-        action.type !== 'create' ||
         !isBatchableCreateAction(action) ||
         !isDefined(lastAction) ||
         lastAction.metadataName !== action.metadataName
@@ -33,7 +35,7 @@ export const groupCreateActionsIntoCreateManyActions = ({
         ];
       }
 
-      if (lastAction.type === 'create' && isBatchableCreateAction(lastAction)) {
+      if (isBatchableCreateAction(lastAction)) {
         return [
           ...previousActions,
           {

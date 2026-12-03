@@ -22,8 +22,6 @@ export class CreateValidationRuleActionHandlerService extends WorkspaceMigration
   'create',
   'validationRule',
 ) {
-  override readonly isBatchableCreate = true;
-
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

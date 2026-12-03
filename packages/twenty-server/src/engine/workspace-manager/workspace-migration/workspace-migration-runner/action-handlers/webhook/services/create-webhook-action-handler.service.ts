@@ -19,8 +19,6 @@ export class CreateWebhookActionHandlerService extends WorkspaceMigrationRunnerA
   'create',
   'webhook',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

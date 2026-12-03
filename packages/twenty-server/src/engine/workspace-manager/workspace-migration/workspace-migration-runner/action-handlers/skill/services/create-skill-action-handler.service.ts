@@ -19,8 +19,6 @@ export class CreateSkillActionHandlerService extends WorkspaceMigrationRunnerAct
   'create',
   'skill',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

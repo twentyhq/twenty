@@ -22,8 +22,6 @@ export class CreateRowLevelPermissionRuleActionHandlerService extends WorkspaceM
   'create',
   'rowLevelPermissionRule',
 ) {
-  override readonly isBatchableCreate = true;
-
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

@@ -20,8 +20,6 @@ export class CreateAgentChatChannelRoleActionHandlerService extends WorkspaceMig
   'create',
   'agentChatChannelRole',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

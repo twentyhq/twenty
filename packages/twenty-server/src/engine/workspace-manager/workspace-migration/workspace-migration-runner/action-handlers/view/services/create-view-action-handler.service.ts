@@ -22,8 +22,6 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
   'create',
   'view',
 ) {
-  override readonly isBatchableCreate = true;
-
   constructor() {
     super();
   }

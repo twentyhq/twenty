@@ -1,3 +1,4 @@
+import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { buildUniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout.test-util';
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
@@ -6,6 +7,7 @@ import {
   type UniversalCreatePageLayoutAction,
   type UniversalDeletePageLayoutAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/types/workspace-migration-page-layout-action.type';
+import { type UniversalCreateObjectAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/object/types/workspace-migration-object-action.type';
 import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
 
 const buildCreatePageLayoutAction = ({
@@ -32,6 +34,21 @@ const buildDeletePageLayoutAction = ({
       metadataName: 'pageLayout',
     }),
   },
+});
+
+const buildCreateObjectAction = ({
+  universalIdentifier,
+}: {
+  universalIdentifier: string;
+}): UniversalCreateObjectAction => ({
+  type: 'create',
+  metadataName: 'objectMetadata',
+  flatEntity: getFlatObjectMetadataMock({
+    universalIdentifier,
+    nameSingular: universalIdentifier,
+    namePlural: `${universalIdentifier}s`,
+  }),
+  universalFlatFieldMetadatas: [],
 });
 
 const buildCreatePageLayoutTabAction = ({
@@ -65,10 +82,13 @@ describe('groupCreateActionsIntoCreateManyActions', () => {
       universalIdentifier: 'layout-3',
     });
 
-    const groupedActions = groupCreateActionsIntoCreateManyActions({
-      actions: [firstLayout, secondLayout, firstTab, secondTab, thirdLayout],
-      isBatchableCreateAction: () => true,
-    });
+    const groupedActions = groupCreateActionsIntoCreateManyActions([
+      firstLayout,
+      secondLayout,
+      firstTab,
+      secondTab,
+      thirdLayout,
+    ]);
 
     expect(groupedActions).toEqual([
       {
@@ -86,30 +106,30 @@ describe('groupCreateActionsIntoCreateManyActions', () => {
   });
 
   it('should leave non batchable creates and other action types as they are', () => {
-    const firstLayout = buildCreatePageLayoutAction({
-      universalIdentifier: 'layout-1',
+    const firstObject = buildCreateObjectAction({
+      universalIdentifier: 'object-1',
     });
-    const secondLayout = buildCreatePageLayoutAction({
-      universalIdentifier: 'layout-2',
+    const secondObject = buildCreateObjectAction({
+      universalIdentifier: 'object-2',
     });
     const firstDeletedLayout = buildDeletePageLayoutAction({
-      universalIdentifier: 'layout-3',
+      universalIdentifier: 'layout-1',
     });
     const secondDeletedLayout = buildDeletePageLayoutAction({
-      universalIdentifier: 'layout-4',
+      universalIdentifier: 'layout-2',
     });
     const firstTab = buildCreatePageLayoutTabAction({
       universalIdentifier: 'tab-1',
     });
     const thirdDeletedLayout = buildDeletePageLayoutAction({
-      universalIdentifier: 'layout-5',
+      universalIdentifier: 'layout-3',
     });
     const secondTab = buildCreatePageLayoutTabAction({
       universalIdentifier: 'tab-2',
     });
     const actions = [
-      firstLayout,
-      secondLayout,
+      firstObject,
+      secondObject,
       firstDeletedLayout,
       secondDeletedLayout,
       firstTab,
@@ -117,12 +137,6 @@ describe('groupCreateActionsIntoCreateManyActions', () => {
       secondTab,
     ];
 
-    const groupedActions = groupCreateActionsIntoCreateManyActions({
-      actions,
-      isBatchableCreateAction: (action) =>
-        action.metadataName === 'pageLayoutTab',
-    });
-
-    expect(groupedActions).toEqual(actions);
+    expect(groupCreateActionsIntoCreateManyActions(actions)).toEqual(actions);
   });
 });
