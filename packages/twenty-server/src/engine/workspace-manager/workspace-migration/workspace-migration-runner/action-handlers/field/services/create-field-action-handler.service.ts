@@ -232,7 +232,10 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   override getDeferredOperations({
     flatAction,
     shouldDeferActions,
-  }: WorkspaceMigrationFlatActionRunnerContext<FlatCreateFieldAction>) {
+  }: Pick<
+    WorkspaceMigrationFlatActionRunnerContext<FlatCreateFieldAction>,
+    'flatAction' | 'shouldDeferActions'
+  >) {
     return flatAction.flatEntities.flatMap((flatFieldMetadata) =>
       [
         getDeferredForeignKeyValidation({

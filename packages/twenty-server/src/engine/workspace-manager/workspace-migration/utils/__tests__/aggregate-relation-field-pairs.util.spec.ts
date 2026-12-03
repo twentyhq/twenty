@@ -242,10 +242,13 @@ describe('aggregateRelationFieldPairs', () => {
   });
 
   it('should split a create carrying several fields and keep each relation pair side by side', () => {
-    const buildRelationField = (
-      universalIdentifier: string,
-      relationTargetFieldMetadataUniversalIdentifier?: string,
-    ) =>
+    const buildRelationField = ({
+      universalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier,
+    }: {
+      universalIdentifier: string;
+      relationTargetFieldMetadataUniversalIdentifier?: string;
+    }) =>
       getFlatFieldMetadataMock({
         universalIdentifier,
         objectMetadataId: 'object-metadata-id',
@@ -263,9 +266,15 @@ describe('aggregateRelationFieldPairs', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [
-              buildRelationField('field-a', 'field-b'),
-              buildRelationField('standalone'),
-              buildRelationField('field-b', 'field-a'),
+              buildRelationField({
+                universalIdentifier: 'field-a',
+                relationTargetFieldMetadataUniversalIdentifier: 'field-b',
+              }),
+              buildRelationField({ universalIdentifier: 'standalone' }),
+              buildRelationField({
+                universalIdentifier: 'field-b',
+                relationTargetFieldMetadataUniversalIdentifier: 'field-a',
+              }),
             ],
             idByUniversalIdentifier: { 'field-b': 'field-b-id' },
           } satisfies UniversalCreateFieldAction,

@@ -66,9 +66,7 @@ export const aggregateNonRelationFieldsIntoObjectActions = ({
     ...orchestratorActionsReport,
     objectMetadata: {
       ...orchestratorActionsReport.objectMetadata,
-      create: Array.from(
-        createObjectActionByObjectUniversalIdentifier.values(),
-      ),
+      create: createObjectActions,
     },
     fieldMetadata: {
       ...orchestratorActionsReport.fieldMetadata,

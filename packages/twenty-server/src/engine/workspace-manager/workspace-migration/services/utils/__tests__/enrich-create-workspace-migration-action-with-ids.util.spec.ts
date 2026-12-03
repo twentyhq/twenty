@@ -46,9 +46,11 @@ const buildCreateFieldAction = (
   flatEntities: universalFlatFieldMetadatas,
 });
 
-const buildCreatePageLayoutTabAction = (
-  ...tabUniversalIdentifiers: string[]
-): UniversalCreatePageLayoutTabAction => ({
+const buildCreatePageLayoutTabAction = ({
+  tabUniversalIdentifiers,
+}: {
+  tabUniversalIdentifiers: string[];
+}): UniversalCreatePageLayoutTabAction => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
   flatEntities: tabUniversalIdentifiers.map((universalIdentifier) =>
@@ -163,7 +165,9 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
       workspaceMigration: buildWorkspaceMigration([
         {
-          ...buildCreatePageLayoutTabAction('tab-1', 'tab-2', 'tab-3'),
+          ...buildCreatePageLayoutTabAction({
+            tabUniversalIdentifiers: ['tab-1', 'tab-2', 'tab-3'],
+          }),
           idByUniversalIdentifier: {
             'tab-1': 'existing-tab-1-id',
             'tab-2': 'existing-tab-2-id',

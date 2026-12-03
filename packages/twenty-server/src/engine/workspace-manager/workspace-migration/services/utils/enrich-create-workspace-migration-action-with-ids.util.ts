@@ -163,7 +163,10 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
     action,
     providedIdByUniversalIdentifier,
   }: {
-    action: AllUniversalWorkspaceMigrationAction<'create'>;
+    action: Pick<
+      AllUniversalWorkspaceMigrationAction<'create'>,
+      'flatEntities' | 'idByUniversalIdentifier'
+    >;
     providedIdByUniversalIdentifier?: Record<string, string>;
   }): Record<string, string> =>
     Object.fromEntries(
