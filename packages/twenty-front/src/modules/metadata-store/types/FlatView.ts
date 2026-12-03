@@ -8,7 +8,7 @@ type ViewChildren =
   | 'viewFilterGroups'
   | 'viewFieldGroups';
 
-// The child id arrays come with FindManyViews; a view without them has not been loaded
+// Set from the children a view was loaded with; a view from minimal metadata has none
 export type FlatView = Omit<ViewWithRelations, ViewChildren> & {
   viewFieldIds?: string[];
   viewFilterIds?: string[];

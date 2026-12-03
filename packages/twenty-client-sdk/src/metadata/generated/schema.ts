@@ -4359,17 +4359,11 @@ export interface View {
     type: ViewType
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
-    viewFieldGroupIds: Scalars['UUID'][]
     viewFieldGroups: ViewFieldGroup[]
-    viewFieldIds: Scalars['UUID'][]
     viewFields: ViewField[]
-    viewFilterGroupIds: Scalars['UUID'][]
     viewFilterGroups: ViewFilterGroup[]
-    viewFilterIds: Scalars['UUID'][]
     viewFilters: ViewFilter[]
-    viewGroupIds: Scalars['UUID'][]
     viewGroups: ViewGroup[]
-    viewSortIds: Scalars['UUID'][]
     viewSorts: ViewSort[]
     workspaceId: Scalars['UUID']
     __typename: 'View'
@@ -9840,17 +9834,11 @@ export interface ViewGenqlSelection{
     type?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
-    viewFieldGroupIds?: boolean | number
     viewFieldGroups?: ViewFieldGroupGenqlSelection
-    viewFieldIds?: boolean | number
     viewFields?: ViewFieldGenqlSelection
-    viewFilterGroupIds?: boolean | number
     viewFilterGroups?: ViewFilterGroupGenqlSelection
-    viewFilterIds?: boolean | number
     viewFilters?: ViewFilterGenqlSelection
-    viewGroupIds?: boolean | number
     viewGroups?: ViewGroupGenqlSelection
-    viewSortIds?: boolean | number
     viewSorts?: ViewSortGenqlSelection
     workspaceId?: boolean | number
     __typename?: boolean | number

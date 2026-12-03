@@ -6644,17 +6644,11 @@ type View {
   type: ViewType!
   universalIdentifier: UUID!
   updatedAt: DateTime!
-  viewFieldGroupIds: [UUID!]!
   viewFieldGroups: [ViewFieldGroup!]!
-  viewFieldIds: [UUID!]!
   viewFields: [ViewField!]!
-  viewFilterGroupIds: [UUID!]!
   viewFilterGroups: [ViewFilterGroup!]!
-  viewFilterIds: [UUID!]!
   viewFilters: [ViewFilter!]!
-  viewGroupIds: [UUID!]!
   viewGroups: [ViewGroup!]!
-  viewSortIds: [UUID!]!
   viewSorts: [ViewSort!]!
   workspaceId: UUID!
 }

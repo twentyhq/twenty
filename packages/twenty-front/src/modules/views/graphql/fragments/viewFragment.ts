@@ -41,12 +41,6 @@ export const VIEW_FRAGMENT = gql`
     applicationId
     universalIdentifier
     isActive
-    viewFieldIds
-    viewFilterIds
-    viewFilterGroupIds
-    viewSortIds
-    viewGroupIds
-    viewFieldGroupIds
     viewFields {
       ...ViewFieldFragment
     }
