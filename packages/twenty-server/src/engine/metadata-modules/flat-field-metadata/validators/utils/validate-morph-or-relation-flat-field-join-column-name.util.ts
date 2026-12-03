@@ -66,7 +66,15 @@ export const validateMorphOrRelationFlatFieldJoinColumName = ({
         ...validateFlatFieldMetadataNameAvailability({
           name: universalFlatFieldMetadata.universalSettings.joinColumnName,
           universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
-          universalFlatObjectMetadata,
+          universalFlatObjectMetadata: {
+            ...universalFlatObjectMetadata,
+            fieldUniversalIdentifiers:
+              universalFlatObjectMetadata.fieldUniversalIdentifiers.filter(
+                (fieldUniversalIdentifier) =>
+                  fieldUniversalIdentifier !==
+                  universalFlatFieldMetadata.universalIdentifier,
+              ),
+          },
           buildOptions,
         }),
       );

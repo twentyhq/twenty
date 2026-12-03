@@ -104,7 +104,7 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
 
   const {
     flatFieldMetadataFromTo: computedFlatFieldMetadataFromTo,
-    relatedFlatFieldMetadatasFromTo: computedRelatedFlatFieldMetadatasFromTo,
+    relatedFlatFieldMetadatasFromTo,
   } = computeFlatFieldToUpdateAndRelatedFlatFieldToUpdate({
     flatFieldMetadataMaps,
     flatFieldMetadataOptionMaps,
@@ -118,10 +118,6 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
   const flatFieldMetadataFromTo = syncJoinColumnNameWithRenamedField(
     computedFlatFieldMetadataFromTo,
   );
-  const relatedFlatFieldMetadatasFromTo =
-    computedRelatedFlatFieldMetadatasFromTo.map(
-      syncJoinColumnNameWithRenamedField,
-    );
 
   const { flatFieldMetadatasToCreate, flatIndexMetadatasToCreate } =
     isFlatFieldMetadataOfType(
