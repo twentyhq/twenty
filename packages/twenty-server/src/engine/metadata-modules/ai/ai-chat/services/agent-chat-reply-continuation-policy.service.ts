@@ -126,6 +126,7 @@ export class AgentChatReplyContinuationPolicyService {
         await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
           workspaceId,
           workspaceMemberId,
+          applicationId: message.senderApplicationId,
         });
 
       return await this.replyExecutionPolicyService.shouldExecute({

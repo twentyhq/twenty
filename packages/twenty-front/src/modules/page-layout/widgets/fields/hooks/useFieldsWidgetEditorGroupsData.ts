@@ -142,6 +142,7 @@ export const useFieldsWidgetEditorGroupsData = ({
           name: group.name,
           position: group.position,
           isVisible: group.isVisible,
+          isCollapsedByDefault: group.isCollapsedByDefault,
           fields,
         };
       });

@@ -314,7 +314,7 @@ msgstr "{0, plural, one {# Objektum} other {# Objektumok}}"
 #. placeholder {0}: rules.length
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
-msgstr ""
+msgstr "{0, plural, one {# rekordszintű jogosultság} other {# rekordszintű jogosultság}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -901,7 +901,7 @@ msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} {provider
 #. js-lingui-id: ExPsmk
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{fieldCount, plural, one {{allowedFieldCount} of # field} other {{allowedFieldCount} of # fields}}"
-msgstr ""
+msgstr "{fieldCount, plural, one {{allowedFieldCount} / # mező} other {{allowedFieldCount} / # mező}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -1327,7 +1327,7 @@ msgstr "{roleTargetName} a(z) \"{newRoleName}\" szerepkörhöz lesz hozzárendel
 #. js-lingui-id: GxEzql
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "{ruleCount, plural, one {through # record-level permission} other {through # record-level permissions}}"
-msgstr ""
+msgstr "{ruleCount, plural, one {# rekordszintű engedélyen keresztül} other {# rekordszintű engedélyen keresztül}}"
 
 #. js-lingui-id: uqrFkj
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
@@ -3193,7 +3193,7 @@ msgstr "Speciális szűrő"
 #. js-lingui-id: miuPUc
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 msgid "Advanced objects"
-msgstr ""
+msgstr "Haladó objektumok"
 
 #. js-lingui-id: x4BdSX
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
@@ -4006,7 +4006,7 @@ msgstr "Alternatív szöveg"
 #. js-lingui-id: 1t1TlJ
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Always editable"
-msgstr ""
+msgstr "Mindig szerkeszthető"
 
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -6181,7 +6181,7 @@ msgstr "Nem szerkeszthető"
 #. js-lingui-id: c8FRJA
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be edited on any record"
-msgstr ""
+msgstr "Egyetlen rekordban sem szerkeszthető"
 
 #. js-lingui-id: XccYlu
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
@@ -6192,7 +6192,7 @@ msgstr "Nem látható"
 #. js-lingui-id: yw/XIn
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen on any record"
-msgstr ""
+msgstr "Egyetlen rekordban sem látható"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -7394,6 +7394,11 @@ msgstr "{heading} összecsukása"
 #: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Collapse all sections"
 msgstr "Összes szakasz összecsukása"
+
+#. js-lingui-id: 7mhWJL
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Collapse by default"
+msgstr ""
 
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -10624,7 +10629,7 @@ msgstr "Rekord törlése"
 #. js-lingui-id: 2Zfr1T
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Delete record-level permission"
-msgstr ""
+msgstr "Rekordszintű engedély törlése"
 
 #. js-lingui-id: Ptdfm4
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
@@ -12086,6 +12091,12 @@ msgstr "Az email nem lehet üres"
 msgid "Email categories recipients can opt out of"
 msgstr "Az e-mail kategóriák, amelyekről a címzettek leiratkozhatnak"
 
+#. js-lingui-id: z83x/a
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Email changed"
+msgstr ""
+
 #. js-lingui-id: UZQ5eW
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
@@ -13466,6 +13477,11 @@ msgstr "{heading} kibontása"
 #: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Expand all sections"
 msgstr "Összes szakasz kibontása"
+
+#. js-lingui-id: z8oOD1
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Expand by default"
+msgstr ""
 
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -20071,15 +20087,10 @@ msgstr "hónapok"
 #. js-lingui-id: 2FYpfJ
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
 #: src/modules/ui/layout/tab-list/components/TabMoreButton.tsx
 msgid "More"
 msgstr "Több"
-
-#. js-lingui-id: G2I8i7
-#. placeholder {0}: hiddenFieldsWithOffsetGlobalIndex.length
-#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
-msgid "More ({0})"
-msgstr "Továbbiak ({0})"
 
 #. js-lingui-id: 5iROXL
 #: src/modules/ui/layout/details/components/DetailMessageCard.tsx
@@ -20681,6 +20692,11 @@ msgstr "Új kreditcsomag"
 msgid "New direct message"
 msgstr "Új közvetlen üzenet"
 
+#. js-lingui-id: xqAzrN
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "New email"
+msgstr ""
+
 #. js-lingui-id: 3RwJHq
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
 msgid "New Email"
@@ -20794,7 +20810,7 @@ msgstr "Új Jelszó"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "New record-level permission"
-msgstr ""
+msgstr "Új rekordszintű engedély"
 
 #. js-lingui-id: ywJUqq
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
@@ -23658,6 +23674,11 @@ msgstr "Oldalelrendezés"
 msgid "page layout filter"
 msgstr "oldalelrendezés-szűrő"
 
+#. js-lingui-id: rnAW8M
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter binding"
+msgstr ""
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -24526,6 +24547,11 @@ msgstr "Előző jóváhagyás"
 #: src/modules/inbox/components/InboxThreadPagination.tsx
 msgid "Previous chat"
 msgstr "Előző beszélgetés"
+
+#. js-lingui-id: 2Qa6Fd
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Previous email"
+msgstr ""
 
 #. js-lingui-id: QY5Szd
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
@@ -25460,17 +25486,17 @@ msgstr "Rekordtípus"
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Record-level permission"
-msgstr ""
+msgstr "Rekordszintű engedély"
 
 #. js-lingui-id: GFEOJU
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Record-level permissions"
-msgstr ""
+msgstr "Rekordszintű engedélyek"
 
 #. js-lingui-id: RDaN0y
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Record-level permissions only add access, and this role already has full access to {objectLabelPlural}"
-msgstr ""
+msgstr "A rekordszintű engedélyek csak hozzáférést adnak, és ez a szerepkör már teljes hozzáféréssel rendelkezik ehhez: {objectLabelPlural}"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -25930,7 +25956,7 @@ msgstr "Logó eltávolítása"
 #. js-lingui-id: PVDbdV
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 msgid "Remove Me value"
-msgstr ""
+msgstr "Én érték eltávolítása"
 
 #. js-lingui-id: iW2ZAl
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionRow.tsx
@@ -26053,7 +26079,7 @@ msgstr "Távolítsa el ezt a szolgáltatót, és válassza le az összes modellj
 #. js-lingui-id: ygfVA+
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Remove this record-level permission from the role."
-msgstr ""
+msgstr "Távolítsa el ezt a rekordszintű engedélyt a szerepkörből."
 
 #. js-lingui-id: XrlYG5
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -35095,7 +35121,7 @@ msgstr "Amit a(z) {applicationName} hozzáad a munkaterületéhez"
 #. js-lingui-id: N9rwbF
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
-msgstr ""
+msgstr "Mit tehet a(z) {roleLabel} az e rekordszintű engedélynek megfelelő {objectLabelPlural} esetében?"
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -35265,7 +35291,7 @@ msgstr "Támogatja-e ez a modell a gondolatmenet-alapú következtetést"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Which {objectLabelPlural} this record-level permission applies to. Me is the person viewing."
-msgstr ""
+msgstr "Mely {objectLabelPlural} elemekre vonatkozik ez a rekordszintű engedély. Az Én a megtekintő személyt jelenti."
 
 #. js-lingui-id: UbN9B0
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx

@@ -46,7 +46,7 @@ export const teamsPostMessageHandler = async (
     if (!isDefined(reference)) {
       return {
         success: false,
-        error: `No Teams chat can reach workspace member ${workspaceMemberId}. The member must have messaged the Twenty bot in Teams, from a tenant still connected to this workspace.`,
+        error: `No Teams chat can reach workspace member ${workspaceMemberId}. The member must have added the Twenty bot to their personal Teams chat or messaged it there, from a tenant still connected to this workspace.`,
       };
     }
 
