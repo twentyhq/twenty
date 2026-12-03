@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/hooks/useAuth';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { billingState } from '@/client-config/states/billingState';
+import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/SettingsDataModelPage';
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { supportChatState } from '@/client-config/states/supportChatState';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
@@ -20,7 +21,6 @@ import {
   IconCreditCard,
   IconDoorEnter,
   IconHelpCircle,
-  IconHierarchy,
   IconMessage,
   IconMessageCircle,
   IconServer,
@@ -100,9 +100,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
         },
         {
-          label: t`Data model`,
-          path: SettingsPath.Objects,
-          Icon: IconHierarchy,
+          label: t(SETTINGS_DATA_MODEL_PAGE.label),
+          path: SETTINGS_DATA_MODEL_PAGE.path,
+          Icon: SETTINGS_DATA_MODEL_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.DATA_MODEL],
         },
         {

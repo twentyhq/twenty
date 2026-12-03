@@ -4554,7 +4554,7 @@ msgstr "Phê duyệt quyền truy cập nội dung đa phương tiện cho {appl
 #. js-lingui-id: 7kb4LU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Approved"
-msgstr ""
+msgstr "Đã phê duyệt"
 
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
@@ -5172,7 +5172,7 @@ msgstr "Lý do xác thực thất bại"
 #. js-lingui-id: 3nc5rG
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "authentication"
-msgstr ""
+msgstr "xác thực"
 
 #. js-lingui-id: P8fBlG
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -7408,7 +7408,7 @@ msgstr "Thu gọn tất cả các phần"
 #. js-lingui-id: 7mhWJL
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 msgid "Collapse by default"
-msgstr ""
+msgstr "Thu gọn theo mặc định"
 
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -9971,9 +9971,7 @@ msgid "Data Labels"
 msgstr "Nhãn dữ liệu"
 
 #. js-lingui-id: 5cNMFz
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/validation-rules/components/SettingsValidationRulePageLayout.tsx
-#: src/pages/settings/data-model/SettingsObjects.tsx
+#: src/modules/settings/data-model/constants/SettingsDataModelPage.ts
 msgid "Data model"
 msgstr "Mô hình dữ liệu"
 
@@ -12097,7 +12095,7 @@ msgstr "Các danh mục email mà người nhận có thể chọn không nhận
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Email changed"
-msgstr ""
+msgstr "Email đã thay đổi"
 
 #. js-lingui-id: UZQ5eW
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
@@ -13483,7 +13481,7 @@ msgstr "Mở rộng tất cả các phần"
 #. js-lingui-id: z8oOD1
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 msgid "Expand by default"
-msgstr ""
+msgstr "Mở rộng theo mặc định"
 
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -14809,7 +14807,7 @@ msgstr "\"Bộ lọc\""
 #. js-lingui-id: u3U/7W
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr ""
+msgstr "Tìm các trang, thẻ và phần cài đặt từ menu lệnh ngay khi bạn bắt đầu nhập."
 
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -15113,7 +15111,7 @@ msgstr "Các trường công thức không thể là duy nhất"
 #: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
 #: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
 msgid "Forward"
-msgstr ""
+msgstr "Chuyển tiếp"
 
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -18352,6 +18350,11 @@ msgstr "Cho phép bảng điều khiển có các bộ lọc mà người xem c�
 msgid "Let each member decide for themselves"
 msgstr "Để từng thành viên tự quyết định cho riêng mình"
 
+#. js-lingui-id: 4xSVLl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let fields compute their value from an expression over the record and its related records."
+msgstr "Cho phép các trường tính giá trị từ một biểu thức dựa trên bản ghi và các bản ghi liên quan của bản ghi đó."
+
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -18366,11 +18369,6 @@ msgstr "Cho phép thành viên kết nối tài khoản của riêng họ"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let people restrict and share individual records."
 msgstr "Cho phép mọi người hạn chế và chia sẻ từng bản ghi riêng lẻ."
-
-#. js-lingui-id: oKfDGp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let text, number, boolean and date fields compute their value from an expression over the record and its related records."
-msgstr "Cho phép các trường văn bản, số, boolean và ngày tính giá trị của chúng từ một biểu thức dựa trên bản ghi và các bản ghi liên quan của bản ghi đó."
 
 #. js-lingui-id: HRo4g8
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
@@ -20707,7 +20705,7 @@ msgstr "Tin nhắn trực tiếp mới"
 #. js-lingui-id: xqAzrN
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "New email"
-msgstr ""
+msgstr "Email mới"
 
 #. js-lingui-id: 3RwJHq
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
@@ -23689,7 +23687,7 @@ msgstr "bộ lọc bố cục trang"
 #. js-lingui-id: rnAW8M
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout filter binding"
-msgstr ""
+msgstr "liên kết bộ lọc bố cục trang"
 
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -23927,11 +23925,6 @@ msgstr "PDF"
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsApprovedAccessDomainsListCard.tsx
 msgid "Pending"
 msgstr "Đang chờ xử lý"
-
-#. js-lingui-id: 2B0V9T
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
-msgid "Pending requests"
-msgstr "Yêu cầu đang chờ"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -24563,7 +24556,7 @@ msgstr "Cuộc trò chuyện trước"
 #. js-lingui-id: 2Qa6Fd
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Previous email"
-msgstr ""
+msgstr "Email trước"
 
 #. js-lingui-id: QY5Szd
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
@@ -26262,6 +26255,7 @@ msgid "requests"
 msgstr "yêu cầu"
 
 #. js-lingui-id: PWfg7v
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "Yêu cầu"
@@ -28745,6 +28739,7 @@ msgstr "Đang thiết lập <0>cơ sở dữ liệu</0> của bạn..."
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/settings/search/hooks/useSettingsSearchCommandMenuEntries.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -28775,7 +28770,7 @@ msgstr "Quyền cài đặt"
 #. js-lingui-id: DmycZp
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Settings search"
-msgstr ""
+msgstr "Tìm kiếm cài đặt"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx

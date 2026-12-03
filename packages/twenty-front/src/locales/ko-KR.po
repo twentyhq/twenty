@@ -4554,7 +4554,7 @@ msgstr "{applicationName}의 미디어 액세스를 승인하시겠습니까?"
 #. js-lingui-id: 7kb4LU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Approved"
-msgstr ""
+msgstr "승인됨"
 
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
@@ -5172,7 +5172,7 @@ msgstr "인증 실패 사유"
 #. js-lingui-id: 3nc5rG
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "authentication"
-msgstr ""
+msgstr "인증"
 
 #. js-lingui-id: P8fBlG
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -7408,7 +7408,7 @@ msgstr "모든 섹션 접기"
 #. js-lingui-id: 7mhWJL
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 msgid "Collapse by default"
-msgstr ""
+msgstr "기본적으로 접기"
 
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -9971,9 +9971,7 @@ msgid "Data Labels"
 msgstr "데이터 레이블"
 
 #. js-lingui-id: 5cNMFz
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/validation-rules/components/SettingsValidationRulePageLayout.tsx
-#: src/pages/settings/data-model/SettingsObjects.tsx
+#: src/modules/settings/data-model/constants/SettingsDataModelPage.ts
 msgid "Data model"
 msgstr "데이터 모델"
 
@@ -12097,7 +12095,7 @@ msgstr "수신자가 수신 거부를 선택할 수 있는 이메일 범주"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Email changed"
-msgstr ""
+msgstr "이메일 변경됨"
 
 #. js-lingui-id: UZQ5eW
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
@@ -13483,7 +13481,7 @@ msgstr "모든 섹션 펼치기"
 #. js-lingui-id: z8oOD1
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 msgid "Expand by default"
-msgstr ""
+msgstr "기본적으로 펼치기"
 
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -14809,7 +14807,7 @@ msgstr "필터"
 #. js-lingui-id: u3U/7W
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr ""
+msgstr "입력을 시작하면 명령 메뉴에서 설정 페이지, 탭 및 섹션을 찾을 수 있습니다."
 
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -15113,7 +15111,7 @@ msgstr "수식 필드는 고유할 수 없습니다"
 #: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
 #: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
 msgid "Forward"
-msgstr ""
+msgstr "전달"
 
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -18352,6 +18350,11 @@ msgstr "뷰어가 변경할 수 있는 필터를 대시보드에 추가할 수 �
 msgid "Let each member decide for themselves"
 msgstr "각 구성원이 스스로 결정하도록 허용합니다"
 
+#. js-lingui-id: 4xSVLl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let fields compute their value from an expression over the record and its related records."
+msgstr "필드가 레코드 및 관련 레코드에 대한 표현식으로 값을 계산하도록 합니다."
+
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -18366,11 +18369,6 @@ msgstr "구성원이 자신의 계정을 연결하도록 허용"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let people restrict and share individual records."
 msgstr "사용자가 개별 레코드를 제한하고 공유할 수 있도록 합니다."
-
-#. js-lingui-id: oKfDGp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let text, number, boolean and date fields compute their value from an expression over the record and its related records."
-msgstr "텍스트, 숫자, 부울 및 날짜 필드가 레코드와 관련 레코드에 대한 표현식으로 값을 계산하도록 합니다."
 
 #. js-lingui-id: HRo4g8
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
@@ -20707,7 +20705,7 @@ msgstr "새 다이렉트 메시지"
 #. js-lingui-id: xqAzrN
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "New email"
-msgstr ""
+msgstr "새 이메일"
 
 #. js-lingui-id: 3RwJHq
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
@@ -23689,7 +23687,7 @@ msgstr "페이지 레이아웃 필터"
 #. js-lingui-id: rnAW8M
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout filter binding"
-msgstr ""
+msgstr "페이지 레이아웃 필터 바인딩"
 
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -23927,11 +23925,6 @@ msgstr "PDF"
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsApprovedAccessDomainsListCard.tsx
 msgid "Pending"
 msgstr "보류 중"
-
-#. js-lingui-id: 2B0V9T
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
-msgid "Pending requests"
-msgstr "대기 중인 요청"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -24563,7 +24556,7 @@ msgstr "이전 채팅"
 #. js-lingui-id: 2Qa6Fd
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Previous email"
-msgstr ""
+msgstr "이전 이메일"
 
 #. js-lingui-id: QY5Szd
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
@@ -26262,6 +26255,7 @@ msgid "requests"
 msgstr "요청"
 
 #. js-lingui-id: PWfg7v
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "요청"
@@ -28745,6 +28739,7 @@ msgstr "<0>데이터베이스</0>를 설정하는 중..."
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/settings/search/hooks/useSettingsSearchCommandMenuEntries.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -28775,7 +28770,7 @@ msgstr "설정 권한"
 #. js-lingui-id: DmycZp
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Settings search"
-msgstr ""
+msgstr "설정 검색"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx

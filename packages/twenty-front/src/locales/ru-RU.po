@@ -4554,7 +4554,7 @@ msgstr "Разрешить доступ к медиа для {applicationName}?"
 #. js-lingui-id: 7kb4LU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Approved"
-msgstr ""
+msgstr "Одобрено"
 
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
@@ -5172,7 +5172,7 @@ msgstr "Причина сбоя аутентификации"
 #. js-lingui-id: 3nc5rG
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "authentication"
-msgstr ""
+msgstr "аутентификация"
 
 #. js-lingui-id: P8fBlG
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -7408,7 +7408,7 @@ msgstr "Свернуть все разделы"
 #. js-lingui-id: 7mhWJL
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 msgid "Collapse by default"
-msgstr ""
+msgstr "Свернуть по умолчанию"
 
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -9971,9 +9971,7 @@ msgid "Data Labels"
 msgstr "Метки данных"
 
 #. js-lingui-id: 5cNMFz
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/validation-rules/components/SettingsValidationRulePageLayout.tsx
-#: src/pages/settings/data-model/SettingsObjects.tsx
+#: src/modules/settings/data-model/constants/SettingsDataModelPage.ts
 msgid "Data model"
 msgstr "Модель данных"
 
@@ -12097,7 +12095,7 @@ msgstr "Категории писем, от которых получатели 
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Email changed"
-msgstr ""
+msgstr "Электронная почта изменена"
 
 #. js-lingui-id: UZQ5eW
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
@@ -13483,7 +13481,7 @@ msgstr "Развернуть все разделы"
 #. js-lingui-id: z8oOD1
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 msgid "Expand by default"
-msgstr ""
+msgstr "Развернуть по умолчанию"
 
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -14809,7 +14807,7 @@ msgstr "Фильтры"
 #. js-lingui-id: u3U/7W
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr ""
+msgstr "Находите страницы, вкладки и разделы настроек в меню команд, начав вводить текст."
 
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -15113,7 +15111,7 @@ msgstr "Поля формул не могут быть уникальными"
 #: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
 #: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
 msgid "Forward"
-msgstr ""
+msgstr "Переслать"
 
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -18352,6 +18350,11 @@ msgstr "Разрешить панелям управления иметь фил
 msgid "Let each member decide for themselves"
 msgstr "Разрешить каждому участнику решать самостоятельно"
 
+#. js-lingui-id: 4xSVLl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let fields compute their value from an expression over the record and its related records."
+msgstr "Разрешить полям вычислять свои значения на основе выражения, использующего запись и связанные с ней записи."
+
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -18366,11 +18369,6 @@ msgstr "Разрешить участникам подключать собст�
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let people restrict and share individual records."
 msgstr "Позволить пользователям ограничивать доступ к отдельным записям и делиться ими."
-
-#. js-lingui-id: oKfDGp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let text, number, boolean and date fields compute their value from an expression over the record and its related records."
-msgstr "Позволяет текстовым, числовым, логическим полям и полям даты вычислять своё значение на основе выражения для записи и связанных с ней записей."
 
 #. js-lingui-id: HRo4g8
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
@@ -20707,7 +20705,7 @@ msgstr "Новое личное сообщение"
 #. js-lingui-id: xqAzrN
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "New email"
-msgstr ""
+msgstr "Новый адрес электронной почты"
 
 #. js-lingui-id: 3RwJHq
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
@@ -23689,7 +23687,7 @@ msgstr "фильтр компоновки страницы"
 #. js-lingui-id: rnAW8M
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout filter binding"
-msgstr ""
+msgstr "привязка фильтра макета страницы"
 
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -23927,11 +23925,6 @@ msgstr "PDF"
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsApprovedAccessDomainsListCard.tsx
 msgid "Pending"
 msgstr "Ожидание"
-
-#. js-lingui-id: 2B0V9T
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
-msgid "Pending requests"
-msgstr "Ожидающие запросы"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -24563,7 +24556,7 @@ msgstr "Предыдущий чат"
 #. js-lingui-id: 2Qa6Fd
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Previous email"
-msgstr ""
+msgstr "Предыдущее электронное письмо"
 
 #. js-lingui-id: QY5Szd
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
@@ -26262,6 +26255,7 @@ msgid "requests"
 msgstr "запросы"
 
 #. js-lingui-id: PWfg7v
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "Запросы"
@@ -28745,6 +28739,7 @@ msgstr "Настройка вашей <0>базы данных</0>..."
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/settings/search/hooks/useSettingsSearchCommandMenuEntries.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -28775,7 +28770,7 @@ msgstr "Разрешение на доступ к настройкам"
 #. js-lingui-id: DmycZp
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Settings search"
-msgstr ""
+msgstr "Поиск настроек"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx

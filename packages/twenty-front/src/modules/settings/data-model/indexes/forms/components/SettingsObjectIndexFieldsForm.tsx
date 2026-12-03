@@ -18,21 +18,15 @@ type SettingsObjectIndexFieldsFormProps = {
   indexableFields: FieldMetadataItem[];
 };
 
-const StyledFieldRow = styled.div`
+const StyledFieldRow = styled.div<{ hasRemoveColumn: boolean }>`
   align-items: center;
-  display: flex;
+  display: grid;
   gap: ${themeCssVariables.spacing[2]};
+  grid-template-columns: ${({ hasRemoveColumn }) =>
+    hasRemoveColumn
+      ? `minmax(0, 1fr) ${themeCssVariables.spacing[8]}`
+      : 'minmax(0, 1fr)'};
   margin-bottom: ${themeCssVariables.spacing[2]};
-`;
-
-const StyledSelectWrapper = styled.div`
-  flex: 1;
-  min-width: 0;
-`;
-
-const StyledPlaceholder = styled.div`
-  height: ${themeCssVariables.spacing[8]};
-  width: ${themeCssVariables.spacing[8]};
 `;
 
 export const SettingsObjectIndexFieldsForm = ({
@@ -106,21 +100,20 @@ export const SettingsObjectIndexFieldsForm = ({
               const isEmptyRow = entry === null;
 
               return (
-                <StyledFieldRow key={`${rowIndex}-${currentValue || 'empty'}`}>
-                  <StyledSelectWrapper>
-                    <Select
-                      dropdownId={`settings-object-new-index-field-${rowIndex}`}
-                      value={currentValue}
-                      options={availableOptions}
-                      emptyOption={emptyFieldOption}
-                      onChange={(newValue) => handleSelect(rowIndex, newValue)}
-                      fullWidth
-                      withSearchInput
-                    />
-                  </StyledSelectWrapper>
-                  {isEmptyRow ? (
-                    <StyledPlaceholder />
-                  ) : (
+                <StyledFieldRow
+                  key={`${rowIndex}-${currentValue || 'empty'}`}
+                  hasRemoveColumn={value.length > 0}
+                >
+                  <Select
+                    dropdownId={`settings-object-new-index-field-${rowIndex}`}
+                    value={currentValue}
+                    options={availableOptions}
+                    emptyOption={emptyFieldOption}
+                    onChange={(newValue) => handleSelect(rowIndex, newValue)}
+                    fullWidth
+                    withSearchInput
+                  />
+                  {!isEmptyRow && (
                     <IconButton
                       variant="ghost"
                       size="md"

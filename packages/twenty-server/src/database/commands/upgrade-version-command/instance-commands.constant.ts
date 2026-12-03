@@ -374,6 +374,7 @@ import { AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand } from 'src/
 import { AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796244922739-add-conditional-availability-to-page-layout-tab';
 import { AddPageLayoutFilterBindingFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796296689874-add-page-layout-filter-binding';
 import { DropInboxViewTypeSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796305559042-drop-inbox-view-type';
+import { LowercaseWorkspaceCustomDomainSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796317041355-lowercase-workspace-custom-domain';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -750,4 +751,5 @@ export const INSTANCE_COMMANDS = [
   AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand,
   AddPageLayoutFilterBindingFastInstanceCommand,
   DropInboxViewTypeSlowInstanceCommand,
+  LowercaseWorkspaceCustomDomainSlowInstanceCommand,
 ];

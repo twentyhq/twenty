@@ -247,7 +247,7 @@ msgstr "Šifra je osvežena"
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
 msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr ""
+msgstr "Ponovo ga aktivirajte u naredna {remainingDays, plural, one {# dana} few {# dana} other {# dana}} i nastavićete tačno tamo gde ste stali, sa svim zapisima, prikazima i podešavanjima tačno tamo gde ste ih ostavili."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

@@ -6,19 +6,14 @@ import { ApiPath } from 'twenty-shared/types';
 import { OAUTH_PROTECTED_RESOURCE_PATHS } from 'src/engine/core-modules/application/application-oauth/constants/oauth-protected-resource-paths.constant';
 import { ALL_OAUTH_SCOPES } from 'src/engine/core-modules/application/application-oauth/constants/oauth-scopes';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
-import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
-import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
-import { cleanServerUrl } from 'src/utils/clean-server-url';
 import { getRequestBaseUrl } from 'src/utils/get-request-base-url.util';
 import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
 
 @Controller(ApiPath.WellKnown)
 export class OAuthDiscoveryController {
   constructor(
-    private readonly twentyConfigService: TwentyConfigService,
-    private readonly domainServerConfigService: DomainServerConfigService,
     private readonly applicationRegistrationService: ApplicationRegistrationService,
   ) {}
 
@@ -26,15 +21,6 @@ export class OAuthDiscoveryController {
   @UseGuards(PublicEndpointGuard, NoPermissionGuard)
   async getAuthorizationServerMetadata(@Req() request: Request) {
     const issuer = getRequestBaseUrl(request);
-    // The API-only SERVER_URL has no frontend /authorize route
-    const authorizeBase = this.isApiHost(request)
-      ? cleanServerUrl(this.domainServerConfigService.getBaseUrl().toString())
-      : issuer;
-
-    const authorizationEndpoint =
-      authorizeBase === issuer
-        ? `${issuer}/authorize`
-        : `${authorizeBase}/authorize?iss=${encodeURIComponent(issuer)}`;
 
     const cliRegistration =
       await this.applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(
@@ -43,7 +29,7 @@ export class OAuthDiscoveryController {
 
     return {
       issuer,
-      authorization_endpoint: authorizationEndpoint,
+      authorization_endpoint: `${issuer}/${ApiPath.OAuth}/authorize`,
       token_endpoint: `${issuer}/${ApiPath.OAuth}/token`,
       registration_endpoint: `${issuer}/${ApiPath.OAuth}/register`,
       revocation_endpoint: `${issuer}/${ApiPath.OAuth}/revoke`,
@@ -97,11 +83,5 @@ export class OAuthDiscoveryController {
       scopes_supported: ALL_OAUTH_SCOPES,
       bearer_methods_supported: ['header'],
     };
-  }
-
-  private isApiHost(request: Request): boolean {
-    const serverUrl = this.twentyConfigService.get('SERVER_URL');
-
-    return request.get('host') === new URL(serverUrl).host;
   }
 }
