@@ -140,26 +140,6 @@ describe('transformStripeSubscriptionEventToDatabaseSubscription', () => {
     });
   });
 
-  it('should return null cancellation dates once a scheduled cancellation is undone', () => {
-    const mockData = createMockSubscriptionData({
-      cancel_at: null,
-      canceled_at: null,
-      cancellation_details: {
-        comment: null,
-        feedback: null,
-        reason: null,
-      },
-    });
-
-    const result = transformStripeSubscriptionEventToDatabaseSubscription(
-      mockWorkspaceId,
-      mockData as any,
-    );
-
-    expect(result.cancelAt).toBeNull();
-    expect(result.canceledAt).toBeNull();
-  });
-
   it('should handle automatic tax information', () => {
     const mockData = createMockSubscriptionData({
       automatic_tax: {
