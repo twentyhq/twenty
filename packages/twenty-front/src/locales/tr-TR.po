@@ -4551,6 +4551,11 @@ msgstr "Tüm {pendingCardCount} öğeyi onayla"
 msgid "Approve media access for {applicationName}?"
 msgstr "{applicationName} için medya erişimi onaylansın mı?"
 
+#. js-lingui-id: 7kb4LU
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "Approved"
+msgstr ""
+
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
 msgid "Approved access domain validated"
@@ -12091,6 +12096,12 @@ msgstr "E-posta boş olamaz"
 msgid "Email categories recipients can opt out of"
 msgstr "Alıcıların abonelikten çıkabileceği e-posta kategorileri"
 
+#. js-lingui-id: z83x/a
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Email changed"
+msgstr ""
+
 #. js-lingui-id: UZQ5eW
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
@@ -16759,7 +16770,6 @@ msgstr "Etkin olmayan beceri seçenekleri"
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
-#: src/modules/views/types/ViewType.ts
 msgid "Inbox"
 msgstr "Gelen Kutusu"
 
@@ -20686,6 +20696,11 @@ msgstr "Yeni kredi paketi"
 msgid "New direct message"
 msgstr "Yeni doğrudan mesaj"
 
+#. js-lingui-id: xqAzrN
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "New email"
+msgstr ""
+
 #. js-lingui-id: 3RwJHq
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
 msgid "New Email"
@@ -24537,6 +24552,11 @@ msgstr "Önceki onay"
 msgid "Previous chat"
 msgstr "Önceki sohbet"
 
+#. js-lingui-id: 2Qa6Fd
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Previous email"
+msgstr ""
+
 #. js-lingui-id: QY5Szd
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
 msgid "Previous file"
@@ -25677,6 +25697,7 @@ msgid "Reject"
 msgstr "Reddet"
 
 #. js-lingui-id: ekCRTP
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected"
 msgstr "Reddedildi"

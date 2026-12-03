@@ -10,7 +10,7 @@ import ApprovalCardReference from '/snippets/ui/generated/components/feedback/ap
 
 ## Overview
 
-`ApprovalCard` is the card the AI chat shows when an action waits for a person's approval. The chat also uses it to ask a question or show a form. It has a header with a title and an optional icon, a content area showing what the person reviews, and a footer with an optional hint and the buttons that answer.
+`ApprovalCard` is the card the AI chat shows when an action waits for a person's approval. The chat also uses it to ask a question or show a form. It has a header with a title and an optional icon, a content area showing what the person reviews, and a footer with an optional hint and the buttons that answer. Front components that draw a tool's approval card use it so their card matches the built-in ones.
 
 <StoryEmbed
   storyId="ui-feedback-approvalcard--display"
@@ -107,6 +107,8 @@ The content sits in a bordered box on the primary background, with inner spacing
 ## Footer
 
 The footer appears only when you pass `hint` or `actions`. `hint` sits at the start of the row: supporting text, the outcome of a decision, or a small control such as the pager above. Name the primary button after the action it runs and put it last. Your application owns the labels, their translations and the loading and disabled states.
+
+In a front component, answer the approval with `useToolCallApproval()` from `twenty-sdk/front-component`. See [logic functions](/developers/extend/apps/logic/logic-functions).
 
 ## Docking
 
