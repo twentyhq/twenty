@@ -56,7 +56,7 @@ describe('Saving and cleaning up page layout filter bindings', () => {
       },
       {
         pageLayoutWidgetId: taskWidget.id,
-        fieldMetadataId: task.dateFieldMetadataId,
+        fieldMetadataId: fixture.task.dateFieldMetadataId,
       },
     ];
     const { data, errors } = await updateOnePageLayoutWithTabsAndWidgets({
