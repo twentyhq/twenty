@@ -10,10 +10,13 @@ jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
   useFindManyRecords: jest.fn(() => ({ loading: false, records: [] })),
 }));
 
-const renderRecordsForSelect = (
-  objectNameSingular: string,
+const renderRecordsForSelect = ({
+  objectNameSingular,
   Wrapper = getJestMetadataAndApolloMocksWrapper({}),
-) =>
+}: {
+  objectNameSingular: string;
+  Wrapper?: ReturnType<typeof getJestMetadataAndApolloMocksWrapper>;
+}) =>
   renderHook(
     () =>
       useRecordsForSelect({
@@ -29,7 +32,7 @@ const getRecordsToSelectFilter = () =>
   jest
     .mocked(useFindManyRecords)
     .mock.calls.map(([params]) => params)
-    .find((params) => params.skip !== true)?.filter;
+    .find((params) => !params.skip)?.filter;
 
 describe('useRecordsForSelect', () => {
   afterEach(() => {
@@ -37,7 +40,7 @@ describe('useRecordsForSelect', () => {
   });
 
   it('searches the sub-fields of a FULL_NAME label identifier', () => {
-    renderRecordsForSelect('person');
+    renderRecordsForSelect({ objectNameSingular: 'person' });
 
     expect(getRecordsToSelectFilter()).toEqual({
       or: [
@@ -52,7 +55,7 @@ describe('useRecordsForSelect', () => {
   });
 
   it('searches a TEXT label identifier directly', () => {
-    renderRecordsForSelect('company');
+    renderRecordsForSelect({ objectNameSingular: 'company' });
 
     expect(getRecordsToSelectFilter()).toEqual({
       or: [{ name: { ilike: '%ada%' } }],
@@ -60,7 +63,7 @@ describe('useRecordsForSelect', () => {
   });
 
   it('searches the label identifier when it is not named name', () => {
-    renderRecordsForSelect('task');
+    renderRecordsForSelect({ objectNameSingular: 'task' });
 
     expect(getRecordsToSelectFilter()).toEqual({
       or: [{ title: { ilike: '%ada%' } }],
@@ -81,10 +84,10 @@ describe('useRecordsForSelect', () => {
           : objectMetadataItem,
     );
 
-    renderRecordsForSelect(
-      'company',
-      getJestMetadataAndApolloMocksWrapper({ objectMetadataItems }),
-    );
+    renderRecordsForSelect({
+      objectNameSingular: 'company',
+      Wrapper: getJestMetadataAndApolloMocksWrapper({ objectMetadataItems }),
+    });
 
     expect(getRecordsToSelectFilter()).toEqual({});
   });
