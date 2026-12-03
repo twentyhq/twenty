@@ -161,6 +161,7 @@ export const DOCUMENTATION_PATHS = {
     '/ui/components/data-display/stack-icon',
   UI_COMPONENTS_DATA_DISPLAY_TINTED_ICON_TILE:
     '/ui/components/data-display/tinted-icon-tile',
+  UI_COMPONENTS_FEEDBACK_APPROVAL_CARD: '/ui/components/feedback/approval-card',
   UI_COMPONENTS_FEEDBACK_CALLOUT: '/ui/components/feedback/callout',
   UI_COMPONENTS_FEEDBACK_INLINE_BANNER: '/ui/components/feedback/inline-banner',
   UI_COMPONENTS_FEEDBACK_TOAST: '/ui/components/feedback/toast',

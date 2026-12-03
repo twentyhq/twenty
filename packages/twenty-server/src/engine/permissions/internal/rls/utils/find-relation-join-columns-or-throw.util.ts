@@ -20,10 +20,9 @@ const findJoinColumnName = (
     return null;
   }
 
-  return (
-    flatFieldMetadata.settings?.joinColumnName ??
-    computeMorphOrRelationFieldJoinColumnName({ name: flatFieldMetadata.name })
-  );
+  return computeMorphOrRelationFieldJoinColumnName({
+    name: flatFieldMetadata.name,
+  });
 };
 
 export const findRelationJoinColumnsOrThrow = ({

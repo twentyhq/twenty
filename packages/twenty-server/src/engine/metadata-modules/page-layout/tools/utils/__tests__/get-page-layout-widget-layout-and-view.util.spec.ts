@@ -15,7 +15,7 @@ import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
+import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 
 const WORKSPACE_ID = '20202020-0000-4000-8000-000000000001';
 const STANDARD_APPLICATION_ID = '20202020-0000-4000-8000-000000000002';
@@ -132,10 +132,13 @@ const getLayout = ({
   configuration: FlatPageLayoutWidget['configuration'];
   flatViewMaps?: FlatEntityMaps<FlatView>;
 }) =>
-  getPageLayoutWidgetLayout({ flatWidget: { configuration }, flatViewMaps });
+  getPageLayoutWidgetLayoutAndView({
+    configuration,
+    flatViewMaps,
+  }).layout;
 
-const getFieldWidgetInTableModeLayout = (flatView: FlatView) =>
-  getLayout({
+const getTableModeLayoutAndView = (flatView: FlatView) =>
+  getPageLayoutWidgetLayoutAndView({
     configuration: {
       configurationType: WidgetConfigurationType.FIELD,
       fieldMetadataId: FIELD_METADATA_ID,
@@ -145,7 +148,7 @@ const getFieldWidgetInTableModeLayout = (flatView: FlatView) =>
     flatViewMaps: buildFlatViewMaps(flatView),
   });
 
-describe('getPageLayoutWidgetLayout', () => {
+describe('getPageLayoutWidgetLayoutAndView', () => {
   it('gives CARD for a field widget in card mode', () => {
     expect(
       getLayout({
@@ -226,7 +229,7 @@ describe('getPageLayoutWidgetLayout', () => {
   ])(
     'gives the layout of a plain %s view behind a field widget in table mode',
     (type, expectedLayout) => {
-      expect(getFieldWidgetInTableModeLayout(buildFlatView({ type }))).toBe(
+      expect(getTableModeLayoutAndView(buildFlatView({ type })).layout).toBe(
         expectedLayout,
       );
     },
@@ -234,15 +237,15 @@ describe('getPageLayoutWidgetLayout', () => {
 
   it('gives TABLE when the view behind a field widget in table mode is inactive', () => {
     expect(
-      getFieldWidgetInTableModeLayout(
+      getTableModeLayoutAndView(
         buildFlatView({ type: ViewType.KANBAN_WIDGET, isActive: false }),
       ),
-    ).toBe('TABLE');
+    ).toEqual({ layout: 'TABLE', view: null });
   });
 
   it('gives TABLE when the view behind a field widget in table mode is deactivated through an override', () => {
     expect(
-      getFieldWidgetInTableModeLayout(
+      getTableModeLayoutAndView(
         buildFlatView({
           type: ViewType.KANBAN_WIDGET,
           overrides: {
@@ -252,13 +255,13 @@ describe('getPageLayoutWidgetLayout', () => {
           },
         }),
       ),
-    ).toBe('TABLE');
+    ).toEqual({ layout: 'TABLE', view: null });
   });
 
   it('gives TABLE when the view behind a field widget in table mode is private to another user', () => {
     expect(
       workspaceAuthContextStorage.run(callerAuthContext, () =>
-        getFieldWidgetInTableModeLayout(
+        getTableModeLayoutAndView(
           buildFlatView({
             type: ViewType.KANBAN_WIDGET,
             isPrivate: true,
@@ -266,13 +269,13 @@ describe('getPageLayoutWidgetLayout', () => {
           }),
         ),
       ),
-    ).toBe('TABLE');
+    ).toEqual({ layout: 'TABLE', view: null });
   });
 
   it('gives the view layout when the view behind a field widget in table mode is private to the caller', () => {
     expect(
       workspaceAuthContextStorage.run(callerAuthContext, () =>
-        getFieldWidgetInTableModeLayout(
+        getTableModeLayoutAndView(
           buildFlatView({
             type: ViewType.KANBAN_WIDGET,
             isPrivate: true,
@@ -280,7 +283,32 @@ describe('getPageLayoutWidgetLayout', () => {
           }),
         ),
       ),
-    ).toBe('KANBAN');
+    ).toMatchObject({ layout: 'KANBAN', view: { id: VIEW_ID } });
+  });
+
+  it('hides a deleted view still referenced by a widget', () => {
+    const deletedView = {
+      ...buildFlatView({ type: ViewType.KANBAN_WIDGET }),
+      deletedAt: new Date().toISOString(),
+    };
+    expect(getTableModeLayoutAndView(deletedView)).toEqual({
+      layout: 'TABLE',
+      view: null,
+    });
+  });
+
+  it('returns the view of a fields widget without assigning a record table layout', () => {
+    const view = buildFlatView({ type: ViewType.FIELDS_WIDGET });
+    expect(
+      getPageLayoutWidgetLayoutAndView({
+        configuration: {
+          configurationType: WidgetConfigurationType.FIELDS,
+          viewId: VIEW_ID,
+          newFieldDefaultVisibility: null,
+        },
+        flatViewMaps: buildFlatViewMaps(view),
+      }),
+    ).toMatchObject({ layout: null, view: { id: VIEW_ID } });
   });
 
   it('still gives FIELD for a field widget in table mode without a view id', () => {

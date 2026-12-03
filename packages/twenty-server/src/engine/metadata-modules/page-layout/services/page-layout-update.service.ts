@@ -368,6 +368,7 @@ export class PageLayoutUpdateService {
           widgetUniversalIdentifiers: [],
           icon: null,
           layoutMode: tabInput.layoutMode ?? PageLayoutTabLayoutMode.GRID,
+          conditionalAvailability: tabInput.conditionalAvailability ?? null,
           overrides: null,
           isActive: true,
           isSystemSideEffect: false,
@@ -396,6 +397,9 @@ export class PageLayoutUpdateService {
           position: tabInput.position,
           ...(tabInput.icon !== undefined && { icon: tabInput.icon }),
           layoutMode: tabInput.layoutMode ?? existingTab.layoutMode,
+          ...(tabInput.conditionalAvailability !== undefined && {
+            conditionalAvailability: tabInput.conditionalAvailability,
+          }),
         };
 
         const { overrides, updatedEditableProperties } =
@@ -439,6 +443,9 @@ export class PageLayoutUpdateService {
           position: tabInput.position,
           ...(tabInput.icon !== undefined && { icon: tabInput.icon }),
           layoutMode: tabInput.layoutMode ?? existingTab.layoutMode,
+          ...(tabInput.conditionalAvailability !== undefined && {
+            conditionalAvailability: tabInput.conditionalAvailability,
+          }),
         };
 
         const { overrides, updatedEditableProperties } =

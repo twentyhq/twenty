@@ -177,6 +177,7 @@ export class ConnectionProviderOAuthFlowService {
         provider,
         workspaceId: statePayload.workspaceId,
         accessToken: tokenResponse.accessToken,
+        idToken: tokenResponse.idToken,
       });
 
     const handle =

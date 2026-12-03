@@ -11,7 +11,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { ADD_PAGE_LAYOUT_FILTER_BINDING_FIELD_PATH_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-page-layout-filter-binding-field-path-upgrade-command-name.constant';
 import { ADD_PAGE_LAYOUT_FILTER_BINDING_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-page-layout-filter-binding-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
@@ -77,10 +76,6 @@ export class PageLayoutFilterBindingEntity
   @JoinColumn({ name: 'fieldMetadataId' })
   fieldMetadata: Relation<FieldMetadataEntity>;
 
-  @WasIntroducedInUpgrade({
-    upgradeCommandName:
-      ADD_PAGE_LAYOUT_FILTER_BINDING_FIELD_PATH_UPGRADE_COMMAND_NAME,
-  })
   @Column({ nullable: true, type: 'uuid' })
   relationTargetFieldMetadataId: string | null;
 
@@ -91,11 +86,7 @@ export class PageLayoutFilterBindingEntity
   @JoinColumn({ name: 'relationTargetFieldMetadataId' })
   relationTargetFieldMetadata: Relation<FieldMetadataEntity> | null;
 
-  @WasIntroducedInUpgrade({
-    upgradeCommandName:
-      ADD_PAGE_LAYOUT_FILTER_BINDING_FIELD_PATH_UPGRADE_COMMAND_NAME,
-  })
-  @Column({ nullable: true, type: 'text' })
+  @Column({ nullable: true, type: 'varchar' })
   subFieldName: string | null;
 
   @CreateDateColumn({ type: 'timestamptz' })

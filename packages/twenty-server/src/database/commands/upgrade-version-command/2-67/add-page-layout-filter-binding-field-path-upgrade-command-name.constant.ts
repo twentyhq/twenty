@@ -1,2 +1,0 @@
-export const ADD_PAGE_LAYOUT_FILTER_BINDING_FIELD_PATH_UPGRADE_COMMAND_NAME =
-  '2.67.0_AddPageLayoutFilterBindingFieldPathFastInstanceCommand_1796293474403';
