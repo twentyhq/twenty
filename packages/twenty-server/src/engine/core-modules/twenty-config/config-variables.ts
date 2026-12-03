@@ -275,6 +275,7 @@ export class ConfigVariables {
   @IsOptional()
   IS_IMAP_SMTP_CALDAV_CONNECTION_TEST_ENABLED = true;
 
+  // TODO(@charlesBochet): remove once insert batching is validated in production and always on
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.ADVANCED_SETTINGS,
     description:
