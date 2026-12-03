@@ -1,8 +1,6 @@
 import styled from '@emotion/styled';
-import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
 import { t } from 'twenty-sdk/front-component';
-import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { getPublicAssetUrl } from 'twenty-sdk/utils';
 
@@ -42,9 +40,12 @@ const StyledLogo = styled.img`
   width: ${() => themeCssVariables.spacing[4]};
 `;
 
-const StyledText = styled.div`
+const StyledText = styled.span`
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 const StyledHandle = styled.span`
@@ -57,7 +58,6 @@ const StyledStatus = styled.span`
 `;
 
 type LinkedinAccountFieldProps = {
-  connectionProviderLogoUrl: string | null;
   name: string;
   handle: string;
   historyImport: LinkedinHistoryImportState | null;
@@ -65,39 +65,20 @@ type LinkedinAccountFieldProps = {
 };
 
 export const LinkedinAccountField = ({
-  connectionProviderLogoUrl,
   name,
   handle,
   historyImport,
   importProgress,
 }: LinkedinAccountFieldProps) => {
   const labelId = useId();
-  const hasDistinctName = isNonEmptyString(name) && name !== handle;
 
   return (
     <StyledContainer>
       <StyledLabel id={labelId}>{t('Account')}</StyledLabel>
       <StyledValue aria-labelledby={labelId}>
-        <StyledLogo
-          src={
-            connectionProviderLogoUrl ??
-            getPublicAssetUrl('linkedin-logomark.svg')
-          }
-          alt=""
-        />
+        <StyledLogo src={getPublicAssetUrl('linkedin-logomark.svg')} alt="" />
         <StyledText>
-          {hasDistinctName ? (
-            <OverflowingTextWithTooltip
-              text={
-                <>
-                  {name} <StyledHandle>{handle}</StyledHandle>
-                </>
-              }
-              tooltipContent={`${name} ${handle}`}
-            />
-          ) : (
-            <OverflowingTextWithTooltip text={handle} />
-          )}
+          {name} <StyledHandle>· {handle}</StyledHandle>
         </StyledText>
         <StyledStatus>
           <LinkedinHistoryImportStatus

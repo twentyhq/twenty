@@ -212,7 +212,6 @@ export const WhatsappSettings = () => {
               onRetryImport={handleRetryImport}
             />
             <WhatsappAccountField
-              connectionProviderLogoUrl={view.connectionProviderLogoUrl}
               name={view.connection.name}
               handle={view.connection.handle}
               historyImport={view.historyImport}

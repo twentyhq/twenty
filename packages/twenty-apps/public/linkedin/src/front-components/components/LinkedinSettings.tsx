@@ -282,7 +282,6 @@ export const LinkedinSettings = () => {
               onRetryImport={handleRetryImport}
             />
             <LinkedinAccountField
-              connectionProviderLogoUrl={view.connectionProviderLogoUrl}
               name={view.connection.name}
               handle={view.connection.handle}
               historyImport={view.historyImport}

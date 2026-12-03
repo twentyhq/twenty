@@ -7,17 +7,10 @@ const mocks = vi.hoisted(() => ({
   enqueueJobs: vi.fn(),
   getJobs: vi.fn(),
   kvStore: new Map<string, unknown>(),
-  metadataQuery: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
   defineLogicFunction: (config: unknown) => config,
-}));
-
-vi.mock('twenty-client-sdk/metadata', () => ({
-  MetadataApiClient: class {
-    query = mocks.metadataQuery;
-  },
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -64,11 +57,6 @@ describe('whatsappUpdateSettingsHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
-    mocks.metadataQuery.mockResolvedValue({
-      applicationConnectionProviders: [
-        { name: 'whatsapp', logoUrl: 'https://example.com/whatsapp.svg' },
-      ],
-    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'other-connection-id',
@@ -89,29 +77,6 @@ describe('whatsappUpdateSettingsHandler', () => {
       jobIds.map((jobId) => ({ jobId, state: 'DELAYED' })),
     );
     setHistoryImport('COMPLETED');
-  });
-
-  it('returns the connection provider logo', async () => {
-    await expect(
-      updateSettings({ importPolicy: 'CONTACTS_ONLY' }),
-    ).resolves.toEqual(
-      expect.objectContaining({
-        connectionProviderLogoUrl: 'https://example.com/whatsapp.svg',
-      }),
-    );
-  });
-
-  it('still returns the settings when the logo lookup fails', async () => {
-    mocks.metadataQuery.mockRejectedValue(new Error('metadata unavailable'));
-
-    await expect(
-      updateSettings({ importPolicy: 'CONTACTS_ONLY' }),
-    ).resolves.toEqual(
-      expect.objectContaining({
-        isConnected: true,
-        connectionProviderLogoUrl: null,
-      }),
-    );
   });
 
   it('saves the valid fields of the member connection and ignores the others', async () => {

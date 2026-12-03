@@ -7,7 +7,6 @@ export type LinkedinSettingsView =
   | { isConnected: false }
   | {
       isConnected: true;
-      connectionProviderLogoUrl: string | null;
       connection: LinkedinConnectionSummary;
       connections: LinkedinConnectionSummary[];
       settings: LinkedinSettings & { visibility: LinkedinVisibility };
