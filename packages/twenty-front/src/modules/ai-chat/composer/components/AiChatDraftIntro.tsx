@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { Heading, Text } from 'twenty-ui/primitives/typography';
@@ -29,6 +30,7 @@ const StyledNames = styled.div`
 `;
 
 export const AiChatDraftIntro = () => {
+  const { i18n } = useLingui();
   const { displayName: assistantDisplayName } = useAiChatAssistantProfile();
   const { isAssistantParticipant, workspaceMembers } =
     useAiChatDraftParticipants();
@@ -48,7 +50,9 @@ export const AiChatDraftIntro = () => {
     onlineWorkspaceMemberIds,
     isAssistantParticipant,
     assistantDisplayName,
-  });
+  })
+    .map((statusPart) => i18n._(statusPart))
+    .join(' · ');
 
   return (
     <StyledIntro>

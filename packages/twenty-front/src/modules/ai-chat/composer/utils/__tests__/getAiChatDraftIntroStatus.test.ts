@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { getAiChatDraftIntroStatus } from '@/ai-chat/composer/utils/getAiChatDraftIntroStatus';
@@ -19,10 +20,15 @@ const JANE = buildWorkspaceMember('Jane');
 const JONY = buildWorkspaceMember('Jony');
 const PHIL = buildWorkspaceMember('Phil');
 
+const getStatus = (args: Parameters<typeof getAiChatDraftIntroStatus>[0]) =>
+  getAiChatDraftIntroStatus(args)
+    .map((statusPart) => i18n._(statusPart))
+    .join(' · ');
+
 describe('getAiChatDraftIntroStatus', () => {
   it('introduces the assistant when it is alone', () => {
     expect(
-      getAiChatDraftIntroStatus({
+      getStatus({
         workspaceMembers: [],
         onlineWorkspaceMemberIds: [],
         isAssistantParticipant: true,
@@ -33,7 +39,7 @@ describe('getAiChatDraftIntroStatus', () => {
 
   it('shows the presence of a single teammate', () => {
     expect(
-      getAiChatDraftIntroStatus({
+      getStatus({
         workspaceMembers: [JONY],
         onlineWorkspaceMemberIds: [JONY.id],
         isAssistantParticipant: false,
@@ -44,7 +50,7 @@ describe('getAiChatDraftIntroStatus', () => {
 
   it('says the assistant can join a teammate', () => {
     expect(
-      getAiChatDraftIntroStatus({
+      getStatus({
         workspaceMembers: [JONY],
         onlineWorkspaceMemberIds: [],
         isAssistantParticipant: true,
@@ -55,7 +61,7 @@ describe('getAiChatDraftIntroStatus', () => {
 
   it('counts people and who is online in a group', () => {
     expect(
-      getAiChatDraftIntroStatus({
+      getStatus({
         workspaceMembers: [JANE, JONY, PHIL],
         onlineWorkspaceMemberIds: [JANE.id, JONY.id],
         isAssistantParticipant: false,
@@ -66,7 +72,7 @@ describe('getAiChatDraftIntroStatus', () => {
 
   it('leaves presence out until it is known', () => {
     expect(
-      getAiChatDraftIntroStatus({
+      getStatus({
         workspaceMembers: [JANE, JONY],
         onlineWorkspaceMemberIds: null,
         isAssistantParticipant: false,
@@ -74,7 +80,7 @@ describe('getAiChatDraftIntroStatus', () => {
       }),
     ).toBe('2 people');
     expect(
-      getAiChatDraftIntroStatus({
+      getStatus({
         workspaceMembers: [JONY],
         onlineWorkspaceMemberIds: null,
         isAssistantParticipant: false,

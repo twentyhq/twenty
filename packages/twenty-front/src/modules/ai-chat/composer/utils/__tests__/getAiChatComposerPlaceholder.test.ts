@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { getAiChatComposerPlaceholder } from '@/ai-chat/composer/utils/getAiChatComposerPlaceholder';
@@ -34,14 +35,16 @@ const getPlaceholder = ({
   isAssistantParticipant?: boolean;
   isDirectMessage?: boolean;
 }) =>
-  getAiChatComposerPlaceholder({
-    isDirectMessage,
-    isAssistantParticipant,
-    workspaceMembers: WORKSPACE_MEMBERS.filter(({ name }) =>
-      firstNames.includes(name.firstName),
-    ),
-    assistantDisplayName: 'Ada',
-  });
+  i18n._(
+    getAiChatComposerPlaceholder({
+      isDirectMessage,
+      isAssistantParticipant,
+      workspaceMembers: WORKSPACE_MEMBERS.filter(({ name }) =>
+        firstNames.includes(name.firstName),
+      ),
+      assistantDisplayName: 'Ada',
+    }),
+  );
 
 describe('getAiChatComposerPlaceholder', () => {
   it('keeps the assistant prompt when the draft only has the assistant', () => {

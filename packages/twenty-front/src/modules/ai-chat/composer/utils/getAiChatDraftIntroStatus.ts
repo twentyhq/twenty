@@ -1,4 +1,5 @@
-import { t } from '@lingui/core/macro';
+import { type MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getAiChatParticipantShortName } from '@/ai-chat/composer/utils/getAiChatParticipantShortName';
@@ -15,7 +16,10 @@ const getWorkspaceMembersStatus = ({
   workspaceMembers,
   onlineWorkspaceMemberIds,
   isAssistantParticipant,
-}: Omit<GetAiChatDraftIntroStatusArgs, 'assistantDisplayName'>) => {
+}: Omit<
+  GetAiChatDraftIntroStatusArgs,
+  'assistantDisplayName'
+>): MessageDescriptor[] => {
   if (workspaceMembers.length === 0) {
     return [];
   }
@@ -24,14 +28,14 @@ const getWorkspaceMembersStatus = ({
     const peopleCount = workspaceMembers.length;
 
     if (!isDefined(onlineWorkspaceMemberIds)) {
-      return [t`${peopleCount} people`];
+      return [msg`${peopleCount} people`];
     }
 
     const onlineCount = workspaceMembers.filter(({ id }) =>
       onlineWorkspaceMemberIds.includes(id),
     ).length;
 
-    return [t`${peopleCount} people`, t`${onlineCount} online`];
+    return [msg`${peopleCount} people`, msg`${onlineCount} online`];
   }
 
   if (!isDefined(onlineWorkspaceMemberIds)) {
@@ -42,28 +46,33 @@ const getWorkspaceMembersStatus = ({
   const isOnline = onlineWorkspaceMemberIds.includes(workspaceMember.id);
 
   if (!isAssistantParticipant) {
-    return [isOnline ? t`Online` : t`Offline`];
+    return [isOnline ? msg`Online` : msg`Offline`];
   }
 
   const shortName = getAiChatParticipantShortName(workspaceMember);
 
-  return [isOnline ? t`${shortName} is online` : t`${shortName} is offline`];
+  return [
+    isOnline ? msg`${shortName} is online` : msg`${shortName} is offline`,
+  ];
 };
 
 const getAssistantStatus = ({
   workspaceMembers,
   isAssistantParticipant,
   assistantDisplayName,
-}: Omit<GetAiChatDraftIntroStatusArgs, 'onlineWorkspaceMemberIds'>) => {
+}: Omit<
+  GetAiChatDraftIntroStatusArgs,
+  'onlineWorkspaceMemberIds'
+>): MessageDescriptor[] => {
   if (!isAssistantParticipant) {
     return [];
   }
 
   if (workspaceMembers.length === 0) {
-    return [t`Your AI assistant`];
+    return [msg`Your AI assistant`];
   }
 
-  return [t`${assistantDisplayName} can join in`];
+  return [msg`${assistantDisplayName} can join in`];
 };
 
 export const getAiChatDraftIntroStatus = ({
@@ -71,7 +80,7 @@ export const getAiChatDraftIntroStatus = ({
   onlineWorkspaceMemberIds,
   isAssistantParticipant,
   assistantDisplayName,
-}: GetAiChatDraftIntroStatusArgs) => {
+}: GetAiChatDraftIntroStatusArgs): MessageDescriptor[] => {
   const assistantStatus = getAssistantStatus({
     workspaceMembers,
     isAssistantParticipant,
@@ -85,5 +94,5 @@ export const getAiChatDraftIntroStatus = ({
       isAssistantParticipant,
     }),
     ...assistantStatus,
-  ].join(' · ');
+  ];
 };

@@ -1,4 +1,5 @@
-import { t } from '@lingui/core/macro';
+import { type MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { formatAiChatParticipantNames } from '@/ai-chat/composer/utils/formatAiChatParticipantNames';
@@ -17,15 +18,15 @@ export const getAiChatComposerPlaceholder = ({
   isAssistantParticipant,
   workspaceMembers,
   assistantDisplayName,
-}: GetAiChatComposerPlaceholderArgs) => {
+}: GetAiChatComposerPlaceholderArgs): MessageDescriptor => {
   if (isDirectMessage) {
-    return t`Write a message...`;
+    return msg`Write a message...`;
   }
 
   if (!isNonEmptyArray(workspaceMembers)) {
     return isAssistantParticipant
-      ? t`Ask, search or make anything...`
-      : t`Write a message...`;
+      ? msg`Ask, search or make anything...`
+      : msg`Write a message...`;
   }
 
   const recipientName = formatAiChatParticipantNames([
@@ -33,5 +34,5 @@ export const getAiChatComposerPlaceholder = ({
     ...workspaceMembers.map(getAiChatParticipantShortName),
   ]);
 
-  return t`Message ${recipientName}`;
+  return msg`Message ${recipientName}`;
 };
