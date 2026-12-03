@@ -91,6 +91,70 @@ describe('Saving and cleaning up page layout filter bindings', () => {
     },
   );
 
+  it('keeps a binding that picks the new date field when its widget switches object in the same save', async () => {
+    const widget = getOpportunityWidget();
+    const filter = buildDateFilter();
+    const { errors: setupErrors } = await updateOnePageLayoutWithTabsAndWidgets(
+      {
+        input: {
+          ...getLayoutInput(widget),
+          filters: [
+            {
+              ...filter,
+              bindings: [
+                {
+                  pageLayoutWidgetId: widget.id,
+                  fieldMetadataId: fixture.opportunity.dateFieldMetadataId,
+                },
+              ],
+            },
+          ],
+        },
+      },
+    );
+
+    expect(setupErrors).toBeUndefined();
+
+    const savedBindingId = (await reloadLayout())?.filters?.[0]?.bindings?.[0]
+      ?.id;
+    const taskBinding = {
+      pageLayoutWidgetId: widget.id,
+      fieldMetadataId: fixture.task.dateFieldMetadataId,
+    };
+    const { data, errors } = await updateOnePageLayoutWithTabsAndWidgets({
+      input: {
+        ...getLayoutInput({
+          ...buildCountWidget({
+            tabId: widget.pageLayoutTabId,
+            ...fixture.task,
+            title: 'Tasks',
+            column: 0,
+          }),
+          id: widget.id,
+        }),
+        filters: [{ ...filter, bindings: [taskBinding] }],
+      },
+      gqlFields: `${gqlFields} tabs { widgets { id objectMetadataId } }`,
+    });
+    const expectedFilters = [
+      { id: filter.id, bindings: [{ id: savedBindingId, ...taskBinding }] },
+    ];
+
+    expect(errors).toBeUndefined();
+    expect(savedBindingId).toBeDefined();
+    expect(data.updatePageLayoutWithTabsAndWidgets).toMatchObject({
+      filters: expectedFilters,
+      tabs: [
+        {
+          widgets: [
+            { id: widget.id, objectMetadataId: fixture.task.objectMetadataId },
+          ],
+        },
+      ],
+    });
+    expect(await reloadLayout()).toMatchObject({ filters: expectedFilters });
+  });
+
   it('disables an incompatible binding when a repurposed widget is reactivated', async () => {
     const widget = getOpportunityWidget();
     const filter = buildDateFilter();
