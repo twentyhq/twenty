@@ -31,11 +31,13 @@ import {
 type StandalonePageCommandMenuProps = {
   pageType?: ContextStorePageType;
   isEditable?: boolean;
+  hiddenEngineComponentKey?: EngineComponentKey;
 };
 
 export const StandalonePageCommandMenu = ({
   pageType = ContextStorePageType.Standalone,
   isEditable = true,
+  hiddenEngineComponentKey,
 }: StandalonePageCommandMenuProps) => {
   const isLayoutCustomizationAllowedOnCurrentPage =
     useIsLayoutCustomizationAllowedOnCurrentPage();
@@ -133,7 +135,9 @@ export const StandalonePageCommandMenu = ({
         isInPreviewMode: false,
       }}
     >
-      <PinnedCommandMenuItemButtons />
+      <PinnedCommandMenuItemButtons
+        hiddenEngineComponentKey={hiddenEngineComponentKey}
+      />
       {isEditable && <CommandMenuItemEditButton />}
     </CommandMenuContext.Provider>
   );
