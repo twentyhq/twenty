@@ -1,6 +1,5 @@
 import { defineConnectionProvider } from 'twenty-sdk/define';
 
-import { WHATSAPP_CONNECTION_PROVIDER_LOGO } from 'src/constants/whatsapp-connection-provider-logo.constant';
 import { WHATSAPP_PROVIDER_NAME } from 'src/constants/whatsapp-provider-name.constant';
 import {
   WHATSAPP_AUTHORIZE_UNIVERSAL_IDENTIFIER,
@@ -16,7 +15,7 @@ export default defineConnectionProvider({
   displayName: 'WhatsApp',
   type: 'custom',
   scope: 'USER',
-  logo: WHATSAPP_CONNECTION_PROVIDER_LOGO,
+  logo: 'public/whatsapp-logomark.svg',
   custom: {
     authorizeLogicFunction: {
       universalIdentifier: WHATSAPP_AUTHORIZE_UNIVERSAL_IDENTIFIER,

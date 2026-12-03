@@ -1,6 +1,5 @@
 import { defineConnectionProvider } from 'twenty-sdk/define';
 
-import { LINKEDIN_CONNECTION_PROVIDER_LOGO } from 'src/constants/linkedin-connection-provider-logo.constant';
 import { LINKEDIN_PROVIDER_NAME } from 'src/constants/linkedin-provider-name.constant';
 import {
   LINKEDIN_AUTHORIZE_UNIVERSAL_IDENTIFIER,
@@ -16,7 +15,7 @@ export default defineConnectionProvider({
   displayName: 'LinkedIn',
   type: 'custom',
   scope: 'USER',
-  logo: LINKEDIN_CONNECTION_PROVIDER_LOGO,
+  logo: 'public/linkedin-logomark.svg',
   custom: {
     authorizeLogicFunction: {
       universalIdentifier: LINKEDIN_AUTHORIZE_UNIVERSAL_IDENTIFIER,

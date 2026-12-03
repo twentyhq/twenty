@@ -6,7 +6,14 @@ const mocks = vi.hoisted(() => ({
   updateMessageChannel: vi.fn(),
   enqueueJobs: vi.fn(),
   getJobs: vi.fn(),
+  metadataQuery: vi.fn(),
   kvStore: new Map<string, unknown>(),
+}));
+
+vi.mock('twenty-client-sdk/metadata', () => ({
+  MetadataApiClient: class {
+    query = mocks.metadataQuery;
+  },
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -57,6 +64,13 @@ describe('whatsappUpdateSettingsHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    vi.stubEnv('APPLICATION_ID', 'application-id');
+    mocks.metadataQuery.mockResolvedValue({
+      applicationConnectionProviders: [
+        { name: 'other-provider', logoUrl: 'https://twenty.test/other.svg' },
+        { name: 'whatsapp', logoUrl: 'https://twenty.test/whatsapp.svg' },
+      ],
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'other-connection-id',
@@ -89,6 +103,7 @@ describe('whatsappUpdateSettingsHandler', () => {
     expect(view).toEqual(
       expect.objectContaining({
         isConnected: true,
+        connectionProviderLogoUrl: 'https://twenty.test/whatsapp.svg',
         settings: {
           importPolicy: 'CONTACTS_ONLY',
           selectedChats: [],

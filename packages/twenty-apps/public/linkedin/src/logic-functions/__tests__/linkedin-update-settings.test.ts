@@ -6,7 +6,14 @@ const mocks = vi.hoisted(() => ({
   updateMessageChannel: vi.fn(),
   enqueueJobs: vi.fn(),
   getJobs: vi.fn(),
+  metadataQuery: vi.fn(),
   kvStore: new Map<string, unknown>(),
+}));
+
+vi.mock('twenty-client-sdk/metadata', () => ({
+  MetadataApiClient: class {
+    query = mocks.metadataQuery;
+  },
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -53,6 +60,13 @@ describe('linkedinUpdateSettingsHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    vi.stubEnv('APPLICATION_ID', 'application-id');
+    mocks.metadataQuery.mockResolvedValue({
+      applicationConnectionProviders: [
+        { name: 'other-provider', logoUrl: 'https://twenty.test/other.svg' },
+        { name: 'linkedin', logoUrl: 'https://twenty.test/linkedin.svg' },
+      ],
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'other-connection-id',
@@ -131,6 +145,7 @@ describe('linkedinUpdateSettingsHandler', () => {
     );
     expect(view).toEqual(
       expect.objectContaining({
+        connectionProviderLogoUrl: 'https://twenty.test/linkedin.svg',
         connection: expect.objectContaining({ id: 'connection-id' }),
         connections: [
           expect.objectContaining({ id: 'company-connection-id' }),
@@ -184,17 +199,17 @@ describe('linkedinUpdateSettingsHandler', () => {
     );
   });
 
-  it.each([
-    [{ importPolicy: 'ALL' }],
-    [{ visibility: 'SHARE_EVERYTHING' }],
-  ])('leaves the past conversations alone when saving %o', async (update) => {
-    await updateSettings(update);
+  it.each([[{ importPolicy: 'ALL' }], [{ visibility: 'SHARE_EVERYTHING' }]])(
+    'leaves the past conversations alone when saving %o',
+    async (update) => {
+      await updateSettings(update);
 
-    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
-    expect(mocks.kvStore.get(HISTORY_KEY)).toEqual(
-      expect.objectContaining({ runId: 'run-1', status: 'COMPLETED' }),
-    );
-  });
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+      expect(mocks.kvStore.get(HISTORY_KEY)).toEqual(
+        expect.objectContaining({ runId: 'run-1', status: 'COMPLETED' }),
+      );
+    },
+  );
 
   it('replaces a running import and drops what it had listed', async () => {
     setHistoryImport('IMPORTING');

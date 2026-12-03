@@ -2,13 +2,11 @@ import styled from '@emotion/styled';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
 import { t } from 'twenty-sdk/front-component';
-import { getPublicAssetUrl } from 'twenty-sdk/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { Field, InputGroup } from 'twenty-ui/primitives/input';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { WHATSAPP_CONNECTION_PROVIDER_LOGO } from 'src/constants/whatsapp-connection-provider-logo.constant';
 import { WhatsappHistoryImportStatus } from 'src/front-components/components/WhatsappHistoryImportStatus';
 import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-import-state.type';
 
@@ -25,6 +23,7 @@ const StyledHandle = styled.span`
 `;
 
 type WhatsappAccountFieldProps = {
+  connectionProviderLogoUrl: string | null;
   name: string;
   handle: string;
   historyImport: WhatsappHistoryImportState | null;
@@ -32,6 +31,7 @@ type WhatsappAccountFieldProps = {
 };
 
 export const WhatsappAccountField = ({
+  connectionProviderLogoUrl,
   name,
   handle,
   historyImport,
@@ -49,7 +49,7 @@ export const WhatsappAccountField = ({
         hasFocusRing={false}
         startElement={
           <Avatar
-            src={getPublicAssetUrl(WHATSAPP_CONNECTION_PROVIDER_LOGO)}
+            src={connectionProviderLogoUrl}
             name="WhatsApp"
             size="md"
             shape="square"

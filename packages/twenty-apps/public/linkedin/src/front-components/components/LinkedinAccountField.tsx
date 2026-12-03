@@ -2,11 +2,10 @@ import styled from '@emotion/styled';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
 import { t } from 'twenty-sdk/front-component';
+import { Avatar } from 'twenty-ui/primitives/data-display';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { getPublicAssetUrl } from 'twenty-sdk/utils';
 
-import { LINKEDIN_CONNECTION_PROVIDER_LOGO } from 'src/constants/linkedin-connection-provider-logo.constant';
 import { LinkedinHistoryImportStatus } from 'src/front-components/components/LinkedinHistoryImportStatus';
 import { type LinkedinHistoryImportState } from 'src/types/linkedin-history-import-state.type';
 
@@ -37,12 +36,6 @@ const StyledValue = styled.div`
   padding: 0 ${() => themeCssVariables.spacing[2]};
 `;
 
-const StyledLogo = styled.img`
-  flex-shrink: 0;
-  height: ${() => themeCssVariables.spacing[4]};
-  width: ${() => themeCssVariables.spacing[4]};
-`;
-
 const StyledText = styled.div`
   flex: 1;
   min-width: 0;
@@ -58,6 +51,7 @@ const StyledStatus = styled.span`
 `;
 
 type LinkedinAccountFieldProps = {
+  connectionProviderLogoUrl: string | null;
   name: string;
   handle: string;
   historyImport: LinkedinHistoryImportState | null;
@@ -65,6 +59,7 @@ type LinkedinAccountFieldProps = {
 };
 
 export const LinkedinAccountField = ({
+  connectionProviderLogoUrl,
   name,
   handle,
   historyImport,
@@ -77,9 +72,12 @@ export const LinkedinAccountField = ({
     <StyledContainer>
       <StyledLabel id={labelId}>{t('Account')}</StyledLabel>
       <StyledValue role="group" aria-labelledby={labelId}>
-        <StyledLogo
-          src={getPublicAssetUrl(LINKEDIN_CONNECTION_PROVIDER_LOGO)}
-          alt=""
+        <Avatar
+          src={connectionProviderLogoUrl}
+          name="LinkedIn"
+          size="md"
+          shape="square"
+          variant="outline"
         />
         <StyledText>
           <OverflowingTextWithTooltip
