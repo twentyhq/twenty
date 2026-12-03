@@ -406,8 +406,18 @@ export function PrivacyPolicyDocument() {
         </li>
         <li>
           <p>
-            <strong>Gmail, Google Calendar and Contacts:</strong>
-            {' messages, events and contacts you choose to sync.'}
+            <strong>Gmail and Google Calendar:</strong>
+            {
+              ' the messages and events you choose to sync. When you use Twenty’s email and calendar features, we also send and draft emails and create calendar events on your behalf.'
+            }
+          </p>
+        </li>
+        <li>
+          <p>
+            <strong>Google account:</strong>
+            {
+              ' your name, email addresses and profile picture, to identify the connected account.'
+            }
           </p>
         </li>
       </ul>
