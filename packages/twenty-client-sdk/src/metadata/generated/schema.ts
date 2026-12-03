@@ -8973,7 +8973,7 @@ export interface SendInvitationsGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface SendMessageCampaignInput {campaignId: Scalars['String'],scheduledAt?: (Scalars['DateTime'] | null)}
+export interface SendMessageCampaignInput {campaignId: Scalars['String'],scheduledAt?: (Scalars['DateTime'] | null),spreadOverMinutes?: (Scalars['Int'] | null)}
 
 export interface SendMessageCampaignOutputDTOGenqlSelection{
     audience?: CampaignAudiencePreviewDTOGenqlSelection
