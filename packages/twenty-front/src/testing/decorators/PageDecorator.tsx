@@ -20,7 +20,7 @@ import { ClientConfigProvider } from '@/client-config/components/ClientConfigPro
 import { MockedMetadataLoadEffect } from '~/testing/decorators/MockedMetadataLoadEffect';
 import { mockedApolloClient } from '~/testing/mockedApolloClient';
 
-import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
 import { PanePageProvider } from '@/pane-page/components/PanePageProvider';
 import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
@@ -113,7 +113,7 @@ const Providers = () => {
                         </HelmetProvider>
                       </FullHeightStorybookLayout>
                     </PreComputedChipGeneratorsProvider>
-                    <RouteContextStoreProvider />
+                    <RouteContextStoreEffects />
                   </PanePageProvider>
                 </ApolloCoreClientMockedProvider>
               </UserContextProvider>

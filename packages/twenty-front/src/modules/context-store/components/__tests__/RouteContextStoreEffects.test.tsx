@@ -1,7 +1,7 @@
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
-import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 import { render, screen } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import { MemoryRouter, Outlet, useRoutes } from 'react-router-dom';
@@ -86,8 +86,8 @@ jest.mock(
   }),
 );
 
-jest.mock('@/context-store/components/RouteContextStoreProviderEffect', () => ({
-  RouteContextStoreProviderEffect: ({
+jest.mock('@/context-store/components/RouteContextStoreValuesEffect', () => ({
+  RouteContextStoreValuesEffect: ({
     viewId,
     objectMetadataItem,
     isRecordIndexPage,
@@ -184,7 +184,7 @@ const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface(
 
 const MainSurfaceLayout = () => (
   <>
-    <RouteContextStoreProvider />
+    <RouteContextStoreEffects />
     <Outlet />
   </>
 );
@@ -213,7 +213,7 @@ const renderAt = (initialEntry: string, children: ReactNode) =>
     </WorkspaceRouteObjectsContext.Provider>,
   );
 
-describe('RouteContextStoreProvider', () => {
+describe('RouteContextStoreEffects', () => {
   it('loads the views of the route object', () => {
     renderAt('/objects/companies', <MainSurfaceRoutes />);
 

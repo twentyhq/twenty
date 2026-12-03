@@ -1,6 +1,6 @@
 import { CommandMenuForMobile } from '@/command-menu/components/CommandMenuForMobile';
 import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
-import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 import { LogConsole } from '@/log-console/components/LogConsole';
 import { PanePageProvider } from '@/pane-page/components/PanePageProvider';
 import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop';
@@ -65,7 +65,7 @@ export const MainAppLayoutWithSidePanel = () => {
     <StyledRow>
       <SidePanelPathUrlSyncEffect />
       <PanePageProvider panePosition="first">
-        <RouteContextStoreProvider />
+        <RouteContextStoreEffects />
         <StyledMainColumn>
           <StyledContent>
             <Outlet />

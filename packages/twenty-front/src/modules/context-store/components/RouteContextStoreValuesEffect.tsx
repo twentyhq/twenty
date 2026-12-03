@@ -12,7 +12,7 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useEffect } from 'react';
 
-type RouteContextStoreProviderEffectProps = {
+type RouteContextStoreValuesEffectProps = {
   viewId?: string;
   objectMetadataItem?: EnrichedObjectMetadataItem;
   isRecordIndexPage: boolean;
@@ -21,14 +21,14 @@ type RouteContextStoreProviderEffectProps = {
   isSettingsPage: boolean;
 };
 
-export const RouteContextStoreProviderEffect = ({
+export const RouteContextStoreValuesEffect = ({
   viewId,
   objectMetadataItem,
   isRecordIndexPage,
   isRecordShowPage,
   isStandalonePage,
   isSettingsPage,
-}: RouteContextStoreProviderEffectProps) => {
+}: RouteContextStoreValuesEffectProps) => {
   const isMainSurface = useWorkspaceSurface().type === 'main';
 
   const { setLastVisitedViewForObjectMetadataNamePlural } =

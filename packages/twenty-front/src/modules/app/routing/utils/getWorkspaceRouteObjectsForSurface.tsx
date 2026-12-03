@@ -2,12 +2,12 @@ import {
   type WorkspaceRouteObject,
   type WorkspaceSurfaceType,
 } from '@/app/routing/types/WorkspaceRouteObject';
-import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 
 const getWorkspaceRouteObjects = (
   routeObjects: WorkspaceRouteObject[],
   surface: WorkspaceSurfaceType,
-  shouldProvideRouteContextStore: boolean,
+  shouldMountRouteContextStoreEffects: boolean,
 ): WorkspaceRouteObject[] =>
   routeObjects.flatMap((routeObject) => {
     const isStructuralRoute = routeObject.children !== undefined;
@@ -30,9 +30,9 @@ const getWorkspaceRouteObjects = (
     return [
       {
         ...routeObject,
-        element: shouldProvideRouteContextStore ? (
+        element: shouldMountRouteContextStoreEffects ? (
           <>
-            <RouteContextStoreProvider />
+            <RouteContextStoreEffects />
             {routeObject.element}
           </>
         ) : (
@@ -43,8 +43,8 @@ const getWorkspaceRouteObjects = (
     ];
   });
 
-// One context store provider per surface: the main one sits above its routes, while the side panel
-// remounts per location, so its provider lives inside the routed tree.
+// One set of route context store effects per surface: the main one sits above its routes, while the
+// side panel remounts per location, so its effects live inside the routed tree.
 export const getWorkspaceRouteObjectsForSurface = (
   routeObjects: WorkspaceRouteObject[],
   surface: WorkspaceSurfaceType,

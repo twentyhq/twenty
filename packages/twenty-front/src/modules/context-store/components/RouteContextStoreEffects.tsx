@@ -1,6 +1,6 @@
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
-import { RouteContextStoreProviderEffect } from '@/context-store/components/RouteContextStoreProviderEffect';
+import { RouteContextStoreValuesEffect } from '@/context-store/components/RouteContextStoreValuesEffect';
 import { getRouteContextStoreValues } from '@/context-store/utils/getRouteContextStoreValues';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
@@ -10,7 +10,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { matchRoutes, useLocation, useSearchParams } from 'react-router-dom';
 
-export const RouteContextStoreProvider = () => {
+export const RouteContextStoreEffects = () => {
   const location = useLocation();
   const routeObjects = useWorkspaceRouteObjects();
   const [searchParams] = useSearchParams();
@@ -46,7 +46,7 @@ export const RouteContextStoreProvider = () => {
     <>
       <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
       {shouldComputeContextStore && (
-        <RouteContextStoreProviderEffect
+        <RouteContextStoreValuesEffect
           viewId={viewId}
           objectMetadataItem={objectMetadataItem}
           isRecordIndexPage={isRecordIndexPage}
