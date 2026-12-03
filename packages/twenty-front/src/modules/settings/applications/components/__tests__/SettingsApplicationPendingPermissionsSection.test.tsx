@@ -38,26 +38,29 @@ const FIND_APPLICATION_PENDING_PERMISSIONS = gql`
 
 const PENDING_PERMISSIONS = {
   __typename: 'ApplicationPendingPermissions',
-  canReadAllObjectRecords: false,
-  canCreateAllObjectRecords: false,
-  canUpdateAllObjectRecords: false,
-  canSoftDeleteAllObjectRecords: false,
-  canDestroyAllObjectRecords: false,
+  recordsPermissions: {
+    __typename: 'ApplicationPendingRecordsPermissions',
+    canReadAllRecords: false,
+    canCreateAllRecords: false,
+    canUpdateAllRecords: false,
+    canSoftDeleteAllRecords: false,
+    canDestroyAllRecords: false,
+    objects: [
+      {
+        __typename: 'ApplicationPendingObjectRecordsPermissions',
+        objectMetadataId: '20202020-0000-4000-8000-000000000001',
+        objectUniversalIdentifier: STANDARD_OBJECTS.company.universalIdentifier,
+        canReadAllRecords: true,
+        canCreateAllRecords: false,
+        canUpdateAllRecords: false,
+        canSoftDeleteAllRecords: false,
+        canDestroyAllRecords: false,
+      },
+    ],
+  },
   canUpdateAllSettings: false,
   canAccessAllTools: true,
   canAccessAllAgentChatChannels: false,
-  objectPermissions: [
-    {
-      __typename: 'ApplicationPendingObjectPermission',
-      objectMetadataId: '20202020-0000-4000-8000-000000000001',
-      objectUniversalIdentifier: STANDARD_OBJECTS.company.universalIdentifier,
-      canReadObjectRecords: true,
-      canCreateObjectRecords: false,
-      canUpdateObjectRecords: false,
-      canSoftDeleteObjectRecords: false,
-      canDestroyObjectRecords: false,
-    },
-  ],
   permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
 };
 

@@ -1,8 +1,8 @@
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
 import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { SettingsListItemCardContent } from '@/settings/components/SettingsListItemCardContent';
-import { buildRoleManifestFromApplicationPendingPermissions } from '@/settings/applications/utils/buildRoleManifestFromApplicationPendingPermissions';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
@@ -16,7 +16,6 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 import {
-  type ApplicationPendingPermissions,
   ApproveApplicationPendingPermissionsDocument,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
@@ -24,7 +23,7 @@ import {
 type SettingsApplicationPendingPermissionsSectionProps = {
   applicationId: string;
   version?: string | null;
-  pendingPermissions?: Omit<ApplicationPendingPermissions, '__typename'> | null;
+  pendingPermissions?: PermissionSummaryRole | null;
 };
 
 const StyledActions = styled.div`
@@ -55,7 +54,7 @@ export const SettingsApplicationPendingPermissionsSection = ({
   }
 
   const permissionItems = buildPermissionSummaryFromRoleManifest(
-    buildRoleManifestFromApplicationPendingPermissions(pendingPermissions),
+    pendingPermissions,
     {
       objectLabelsByUniversalIdentifier: Object.fromEntries(
         objectMetadataItems.map(({ universalIdentifier, labelPlural }) => [

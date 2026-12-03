@@ -1,10 +1,10 @@
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
+import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
 import { type RecordAccess } from '@/marketplace/types/RecordAccess';
 import { buildObjectRecordsPermissionSummary } from '@/marketplace/utils/buildObjectRecordsPermissionSummary';
 import { buildPermissionFlagSummary } from '@/marketplace/utils/buildPermissionFlagSummary';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { t } from '@lingui/core/macro';
-import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -21,18 +21,20 @@ export type BuildPermissionSummaryOptions = {
   appObjectUniversalIdentifiers?: ReadonlySet<string>;
 };
 
-const getRoleAccess = (
-  defaultRole: LegacyCompliantRoleManifest,
-): RecordAccess => ({
-  canRead: defaultRole.canReadAllObjectRecords ?? false,
-  canWrite: defaultRole.canUpdateAllObjectRecords ?? false,
+const getRoleAccess = ({
+  recordsPermissions,
+}: PermissionSummaryRole): RecordAccess => ({
+  canRead: recordsPermissions.canReadAllRecords ?? false,
+  canWrite:
+    (recordsPermissions.canUpdateAllRecords ?? false) ||
+    (recordsPermissions.canCreateAllRecords ?? false),
   canDelete:
-    (defaultRole.canSoftDeleteAllObjectRecords ?? false) ||
-    (defaultRole.canDestroyAllObjectRecords ?? false),
+    (recordsPermissions.canSoftDeleteAllRecords ?? false) ||
+    (recordsPermissions.canDestroyAllRecords ?? false),
 });
 
 export const buildPermissionSummaryFromRoleManifest = (
-  defaultRole: LegacyCompliantRoleManifest,
+  defaultRole: PermissionSummaryRole,
   {
     objectLabelsByUniversalIdentifier = {},
     appObjectUniversalIdentifiers = new Set(),
@@ -40,12 +42,15 @@ export const buildPermissionSummaryFromRoleManifest = (
 ): PermissionSummaryItem[] => {
   const roleAccess = getRoleAccess(defaultRole);
 
-  const roleWithoutAppObjectPermissions: LegacyCompliantRoleManifest = {
+  const roleWithoutAppObjectPermissions: PermissionSummaryRole = {
     ...defaultRole,
-    objectPermissions: (defaultRole.objectPermissions ?? []).filter(
-      ({ objectUniversalIdentifier }) =>
-        !appObjectUniversalIdentifiers.has(objectUniversalIdentifier),
-    ),
+    recordsPermissions: {
+      ...defaultRole.recordsPermissions,
+      objects: (defaultRole.recordsPermissions.objects ?? []).filter(
+        ({ objectUniversalIdentifier }) =>
+          !appObjectUniversalIdentifiers.has(objectUniversalIdentifier),
+      ),
+    },
   };
 
   const allRecordsLabel = getRecordAccessLabel({
