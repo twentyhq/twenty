@@ -36,6 +36,8 @@ export const getRouteContextStoreValues = <
   lastVisitedViewPerObjectMetadataItem: Record<string, string> | null;
   isViewsMetadataUpToDate: boolean;
 }) => {
+  // TODO: read the page of the pane being filled once split view is mounted; the
+  // second pane's page is ignored for now
   const recordPage = parseSplitViewPagesFromWorkspacePathname(pathname)?.first;
   const isCoreWorkflowIndexPage = isMatchingPathname(
     pathname,

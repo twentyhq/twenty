@@ -15,6 +15,8 @@ export const getDestinationPanePageInstanceIds = ({
   movedPanePageInstanceId?: string;
   newPanePageInstanceId: string;
 }): PanePageInstanceIds => {
+  // TODO: decide each pane's page on its own once split view navigation rules
+  // exist; every navigation targets the first pane and empties the second for now
   if (isDefined(movedPanePageInstanceId)) {
     return { first: movedPanePageInstanceId, second: null };
   }
