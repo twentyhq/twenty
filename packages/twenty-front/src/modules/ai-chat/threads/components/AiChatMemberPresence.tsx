@@ -12,10 +12,7 @@ const StyledPresence = styled.span`
   position: relative;
 `;
 
-const StyledDot = styled.span<{
-  isOnline: boolean;
-  surface: AiChatMemberPresenceSurface;
-}>`
+const StyledDot = styled.span<{ isOnline: boolean }>`
   background: ${({ isOnline }) =>
     isOnline
       ? themeCssVariables.color.green
@@ -23,10 +20,22 @@ const StyledDot = styled.span<{
   border-radius: ${themeCssVariables.border.radius.rounded};
   bottom: calc(-0.5 * ${themeCssVariables.spacing['0.5']});
   box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
-    ${({ surface }) =>
-      surface === 'sidebar'
-        ? themeCssVariables.grayScale.gray3
-        : themeCssVariables.background.primary};
+    ${themeCssVariables.background.primary};
+
+  .navigation-drawer-item & {
+    box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
+      ${themeCssVariables.grayScale.gray3};
+  }
+
+  .navigation-drawer-item:hover &,
+  .navigation-drawer-item:has([aria-current]) &,
+  .navigation-drawer-item[aria-current] & {
+    box-shadow:
+      0 0 0 ${themeCssVariables.spacing['0.5']}
+        ${themeCssVariables.background.transparent.light},
+      0 0 0 ${themeCssVariables.spacing['0.5']}
+        ${themeCssVariables.grayScale.gray3};
+  }
   corner-shape: round;
   height: ${themeCssVariables.spacing['1.5']};
   position: absolute;
@@ -34,17 +43,13 @@ const StyledDot = styled.span<{
   width: ${themeCssVariables.spacing['1.5']};
 `;
 
-type AiChatMemberPresenceSurface = 'page' | 'sidebar';
-
 type AiChatMemberPresenceProps = {
   workspaceMemberId: string | undefined;
-  surface?: AiChatMemberPresenceSurface;
   children: ReactNode;
 };
 
 export const AiChatMemberPresence = ({
   workspaceMemberId,
-  surface = 'page',
   children,
 }: AiChatMemberPresenceProps) => {
   const { t } = useLingui();
@@ -65,7 +70,6 @@ export const AiChatMemberPresence = ({
         role="img"
         aria-label={isOnline ? t`Online` : t`Offline`}
         isOnline={isOnline}
-        surface={surface}
       />
     </StyledPresence>
   );
