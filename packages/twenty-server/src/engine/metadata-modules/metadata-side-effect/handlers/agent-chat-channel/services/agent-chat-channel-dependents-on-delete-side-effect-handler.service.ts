@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { fromArrayToUniqueKeyRecord, isDefined } from 'twenty-shared/utils';
 
 import { findAgentChatChannelFlatViews } from 'src/engine/metadata-modules/agent-chat-channel/utils/find-agent-chat-channel-flat-views.util';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
@@ -9,15 +9,6 @@ import {
   MetadataSideEffectHandler,
 } from 'src/engine/metadata-modules/metadata-side-effect/interfaces/base-metadata-side-effect-handler.service';
 import { type MetadataSideEffectResult } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
-
-const keyByUniversalIdentifier = <
-  TEntity extends { universalIdentifier: string },
->(
-  entities: TEntity[],
-): Record<string, TEntity> =>
-  Object.fromEntries(
-    entities.map((entity) => [entity.universalIdentifier, entity]),
-  );
 
 @Injectable()
 export class AgentChatChannelDependentsOnDeleteSideEffectHandlerService extends MetadataSideEffectHandler(
@@ -86,14 +77,23 @@ export class AgentChatChannelDependentsOnDeleteSideEffectHandlerService extends 
       status: 'success',
       operations: {
         agentChatChannelRole: {
-          flatEntityToDelete: keyByUniversalIdentifier(channelRolesToDelete),
+          flatEntityToDelete: fromArrayToUniqueKeyRecord({
+            array: channelRolesToDelete,
+            uniqueKey: 'universalIdentifier',
+          }),
         },
         navigationMenuItem: {
-          flatEntityToDelete: keyByUniversalIdentifier(
-            navigationMenuItemsToDelete,
-          ),
+          flatEntityToDelete: fromArrayToUniqueKeyRecord({
+            array: navigationMenuItemsToDelete,
+            uniqueKey: 'universalIdentifier',
+          }),
         },
-        view: { flatEntityToDelete: keyByUniversalIdentifier(viewsToDelete) },
+        view: {
+          flatEntityToDelete: fromArrayToUniqueKeyRecord({
+            array: viewsToDelete,
+            uniqueKey: 'universalIdentifier',
+          }),
+        },
       },
     };
   }
