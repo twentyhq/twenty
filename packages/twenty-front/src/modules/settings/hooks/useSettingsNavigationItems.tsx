@@ -6,6 +6,7 @@ import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMembe
 import { billingState } from '@/client-config/states/billingState';
 import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/SettingsDataModelPage';
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
+import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { supportChatState } from '@/client-config/states/supportChatState';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
@@ -16,7 +17,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import {
   IconAppWindow,
   IconApps,
-  IconColorSwatch,
   type IconComponent,
   IconCreditCard,
   IconDoorEnter,
@@ -78,9 +78,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           Icon: IconUserCircle,
         },
         {
-          label: t`Experience`,
-          path: SettingsPath.Experience,
-          Icon: IconColorSwatch,
+          label: t(SETTINGS_EXPERIENCE_PAGE.label),
+          path: SETTINGS_EXPERIENCE_PAGE.path,
+          Icon: SETTINGS_EXPERIENCE_PAGE.Icon,
         },
         {
           label: t`Apps preferences`,
