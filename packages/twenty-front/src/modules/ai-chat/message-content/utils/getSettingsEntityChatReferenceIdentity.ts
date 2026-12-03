@@ -1,35 +1,37 @@
-import { matchPath } from 'react-router-dom';
 import { type ChatReferenceIdentity } from 'twenty-shared/ai';
 import { SettingsPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getSettingsRoutePattern } from '@/ai-chat/message-content/utils/getSettingsRoutePattern';
+import { getSettingsRouteParam } from '@/ai-chat/message-content/utils/getSettingsRouteParam';
 
 export const getSettingsEntityChatReferenceIdentity = (
   pathname: string,
 ): ChatReferenceIdentity | null => {
-  const roleId = matchPath(
-    getSettingsRoutePattern(SettingsPath.RoleDetail),
+  const roleId = getSettingsRouteParam({
     pathname,
-  )?.params.roleId;
+    settingsPath: SettingsPath.RoleDetail,
+    paramName: 'roleId',
+  });
 
   if (isDefined(roleId)) {
     return { kind: 'role', roleId };
   }
 
-  const applicationId = matchPath(
-    getSettingsRoutePattern(SettingsPath.ApplicationDetail),
+  const applicationId = getSettingsRouteParam({
     pathname,
-  )?.params.applicationId;
+    settingsPath: SettingsPath.ApplicationDetail,
+    paramName: 'applicationId',
+  });
 
   if (isDefined(applicationId) && applicationId !== 'available') {
     return { kind: 'app', applicationId };
   }
 
-  const skillId = matchPath(
-    getSettingsRoutePattern(SettingsPath.AiSkillDetail),
+  const skillId = getSettingsRouteParam({
     pathname,
-  )?.params.skillId;
+    settingsPath: SettingsPath.AiSkillDetail,
+    paramName: 'skillId',
+  });
 
   return isDefined(skillId) ? { kind: 'skill', skillId } : null;
 };
