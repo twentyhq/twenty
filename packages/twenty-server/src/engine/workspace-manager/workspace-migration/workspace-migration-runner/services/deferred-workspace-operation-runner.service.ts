@@ -13,7 +13,14 @@ import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service'
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { DeferredWorkspaceOperationEntity } from 'src/engine/metadata-modules/deferred-workspace-operation/deferred-workspace-operation.entity';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import {
+  FlatEntityMapsException,
+  FlatEntityMapsExceptionCode,
+} from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
+import {
+  type FlatEntityMapsCacheKeyName,
+  WorkspaceManyOrAllFlatEntityMapsCacheService,
+} from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -38,6 +45,12 @@ import {
   type PersistedDeferredWorkspaceOperation,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
+
+type DeferredOperationFlatEntityMaps = {
+  allFlatEntityMaps: AllFlatEntityMaps;
+  flatMapsKeys: FlatEntityMapsCacheKeyName[];
+  isRecomputed: boolean;
+};
 
 @Injectable()
 export class DeferredWorkspaceOperationRunnerService {
@@ -129,10 +142,15 @@ export class DeferredWorkspaceOperationRunnerService {
       return;
     }
 
-    const allFlatEntityMaps = await this.loadFlatEntityMaps({
-      workspaceId,
-      deferredOperations: pendingOperations,
-    });
+    const flatMapsKeys = this.getFlatMapsKeys(pendingOperations);
+    const flatEntityMaps: DeferredOperationFlatEntityMaps = {
+      allFlatEntityMaps:
+        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+          { workspaceId, flatMapsKeys },
+        ),
+      flatMapsKeys,
+      isRecomputed: false,
+    };
 
     const deferredOperationDataSource =
       await this.createDeferredOperationDataSource();
@@ -141,7 +159,7 @@ export class DeferredWorkspaceOperationRunnerService {
       for (const pendingOperation of pendingOperations) {
         const hasSucceeded = await this.claimAndExecute({
           pendingOperation,
-          allFlatEntityMaps,
+          flatEntityMaps,
           deferredOperationDataSource,
         });
 
@@ -343,13 +361,9 @@ export class DeferredWorkspaceOperationRunnerService {
     }
   }
 
-  private async loadFlatEntityMaps({
-    workspaceId,
-    deferredOperations,
-  }: {
-    workspaceId: string;
-    deferredOperations: Pick<PersistedDeferredWorkspaceOperation, 'name'>[];
-  }): Promise<AllFlatEntityMaps> {
+  private getFlatMapsKeys(
+    deferredOperations: Pick<PersistedDeferredWorkspaceOperation, 'name'>[],
+  ): FlatEntityMapsCacheKeyName[] {
     const metadataNames = [
       ...new Set(
         deferredOperations.flatMap(
@@ -360,23 +374,87 @@ export class DeferredWorkspaceOperationRunnerService {
       ),
     ];
 
-    return this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-      {
+    return getMetadataNamesToLoadForWorkspaceMigration(metadataNames).map(
+      getMetadataFlatEntityMapsKey,
+    );
+  }
+
+  // A migration commits its operations before it invalidates the cache, so the
+  // job can see an operation whose entity is not cached yet: recompute once
+  // before treating the entity as deleted.
+  private async executeHandler({
+    pendingOperation,
+    attempt,
+    queryRunner,
+    flatEntityMaps,
+  }: {
+    pendingOperation: DeferredWorkspaceOperationEntity;
+    attempt: number;
+    queryRunner: QueryRunner;
+    flatEntityMaps: DeferredOperationFlatEntityMaps;
+  }): Promise<void> {
+    const { workspaceId } = pendingOperation;
+    const handler = this.deferredWorkspaceOperationHandlerRegistry.getHandler(
+      pendingOperation.name,
+    );
+    const execute = () =>
+      handler.execute({
         workspaceId,
-        flatMapsKeys: getMetadataNamesToLoadForWorkspaceMigration(
-          metadataNames,
-        ).map(getMetadataFlatEntityMapsKey),
-      },
+        applicationUniversalIdentifier:
+          pendingOperation.applicationUniversalIdentifier,
+        payload: pendingOperation.payload,
+        allFlatEntityMaps: flatEntityMaps.allFlatEntityMaps,
+        attempt,
+        queryRunner,
+      });
+
+    if (!flatEntityMaps.isRecomputed) {
+      try {
+        return await execute();
+      } catch (error) {
+        if (!this.isFlatEntityNotFoundError(error)) {
+          throw error;
+        }
+      }
+
+      await this.flatEntityMapsCacheService.invalidateFlatEntityMaps({
+        workspaceId,
+        flatMapsKeys: flatEntityMaps.flatMapsKeys,
+      });
+      flatEntityMaps.allFlatEntityMaps =
+        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+          { workspaceId, flatMapsKeys: flatEntityMaps.flatMapsKeys },
+        );
+      flatEntityMaps.isRecomputed = true;
+    }
+
+    try {
+      await execute();
+    } catch (error) {
+      if (!this.isFlatEntityNotFoundError(error)) {
+        throw error;
+      }
+
+      this.logger.log(
+        `Skipping deferred operation ${pendingOperation.name} ${pendingOperation.id} for workspace ${workspaceId}: its metadata no longer exists`,
+      );
+    }
+  }
+
+  private isFlatEntityNotFoundError(error: unknown): boolean {
+    return (
+      error instanceof FlatEntityMapsException &&
+      error.code === FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND
     );
   }
 
   private async claimAndExecute({
     pendingOperation,
-    allFlatEntityMaps,
+    flatEntityMaps,
     deferredOperationDataSource,
   }: {
     pendingOperation: DeferredWorkspaceOperationEntity;
-    allFlatEntityMaps: AllFlatEntityMaps;
+    flatEntityMaps: DeferredOperationFlatEntityMaps;
     deferredOperationDataSource: DataSource;
   }): Promise<boolean> {
     const { id, workspaceId } = pendingOperation;
@@ -398,17 +476,12 @@ export class DeferredWorkspaceOperationRunnerService {
     try {
       await queryRunner.connect();
 
-      await this.deferredWorkspaceOperationHandlerRegistry
-        .getHandler(pendingOperation.name)
-        .execute({
-          workspaceId,
-          applicationUniversalIdentifier:
-            pendingOperation.applicationUniversalIdentifier,
-          payload: pendingOperation.payload,
-          allFlatEntityMaps,
-          attempt,
-          queryRunner,
-        });
+      await this.executeHandler({
+        pendingOperation,
+        attempt,
+        queryRunner,
+        flatEntityMaps,
+      });
 
       await this.deferredWorkspaceOperationRepository.delete(workspaceId, {
         id,

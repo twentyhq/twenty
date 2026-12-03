@@ -1,8 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
-
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import { getWorkspaceSchemaContextForMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-workspace-schema-context-for-migration.util';
@@ -34,14 +31,10 @@ export class BuildIndexDeferredOperationHandlerService implements DeferredWorksp
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'build_index'>
   >): Promise<void> {
-    const flatIndexMetadata = findFlatEntityByIdInFlatEntityMaps({
+    const flatIndexMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
       flatEntityMaps: flatIndexMaps,
       flatEntityId: indexMetadataId,
     });
-
-    if (!isDefined(flatIndexMetadata)) {
-      return;
-    }
 
     const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
       flatEntityMaps: flatObjectMetadataMaps,
