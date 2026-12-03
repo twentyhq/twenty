@@ -162,9 +162,9 @@ const { object } = await ai.generate({
 
 ## Inbox Messages
 
-`sendInboxMessage` posts a message from the app in the chats of one or more workspace members. Import it from `twenty-sdk/logic-function` in a logic function and from `twenty-sdk/front-component` in a front component; the inbox helpers are the same in both.
+`sendInboxMessage` posts a message from the app in the chats of one or more workspace members, in an inbox channel the app ships, or both. Import it from `twenty-sdk/logic-function` in a logic function and from `twenty-sdk/front-component` in a front component; the inbox helpers are the same in both.
 
-- `workspaceMemberIds` lists the members who receive it (at least one), and `text` is the message, in markdown. The first member of a new conversation owns it and the others follow it; a later send with the same key that lists new members adds them.
+- `workspaceMemberIds` lists the members who receive it, and `text` is the message, in markdown. List at least one member unless `inboxChannelUniversalIdentifier` names a channel; a send with neither is refused. The first member of a new conversation owns it and the others follow it; a later send with the same key that lists new members adds them.
 - `threadKey` picks the conversation per app, shared by every member it is sent to: a new key starts one titled `title`, a known key adds to it. `idempotencyKey` identifies the message in it, so sending again with the same keys writes nothing and retries never duplicate it.
 - `toolCalls` (optional) ends the message on up to 10 actions, in order, each `ask_question` (one multiple-choice question), `request_form` or `propose_tool_call`, which pause the conversation until the member answers, or one of the app's own tools by `logicFunctionUniversalIdentifier`, rendered by its front component without pausing. The member answers each call on its own, like a stack the assistant proposes, and the assistant takes over after the last answer. A message with more than 10 calls or one invalid call is refused without writing anything.
 - `toolCall` is deprecated and will be removed: it takes a single action, like `toolCalls` with one entry. Use `toolCalls`, and never set both.
@@ -178,6 +178,15 @@ const { object } = await ai.generate({
 - `INBOX_ASSISTANT_MENTION` is the composer's mention of the assistant.
 - `await attachRecordToInboxThread({ threadId, objectNameSingular, recordId })` links a conversation to a person, company, opportunity or custom object record, and `detachRecordFromInboxThread` with the same input removes the link. Both are idempotent and run with the same access as `sendInboxMessage`: a member must be able to edit the conversation, and the app can act on one it wrote in or one its default role was granted (`THREAD_NOT_FOUND` otherwise). The record must be readable with that access (`RECORD_NOT_FOUND` otherwise).
 - `await archiveInboxThread({ threadId, workspaceMemberIds })` archives a conversation the app wrote for those members, as if each archived it from their inbox, for work done elsewhere (an email sent from Gmail). App tokens only; every member must be able to read the conversation, or it fails with `THREAD_NOT_FOUND` and archives it for nobody. A new message brings it back. Without `workspaceMemberIds` it marks the conversation done in its channel instead, leaving members' inboxes alone (`CHAT_THREAD_NOT_IN_CHANNEL` if it is in none).
+
+### Inbox Channels
+
+`defineInboxChannel({ universalIdentifier, name, icon, color, roleUniversalIdentifiers })` from `twenty-sdk/define` declares a channel, a shared place for the app's conversations such as a triage queue, in `src/inbox-channels/`.
+
+- `roleUniversalIdentifiers` opens it to roles the app ships; list the app's default role so the app can post to it. Workspaces open it to their own roles in Settings.
+- Workspaces can rename, recolor and reorder it, and later syncs keep their changes. They cannot delete it. Removing it from the app, or uninstalling the app, deletes it and moves its conversations to General.
+- `sendInboxMessage({ inboxChannelUniversalIdentifier, ... })` files a new conversation in the channel, as well as an earlier one under the same `threadKey` that is in no channel and has no owner; one a member moved stays where it is. List `workspaceMemberIds` as well to also bring it to their inbox.
+- The caller needs access to the channel, through one of its roles or a role that can access every channel; otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
 
 ## Events
 
