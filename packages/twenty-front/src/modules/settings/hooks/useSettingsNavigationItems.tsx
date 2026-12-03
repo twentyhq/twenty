@@ -9,6 +9,7 @@ import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/Settin
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { supportChatState } from '@/client-config/states/supportChatState';
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
@@ -26,7 +27,6 @@ import {
   IconMessage,
   IconMessageCircle,
   IconServer,
-  IconSparkles,
   IconUserCircle,
   IconUsers,
 } from 'twenty-ui/icon';
@@ -146,9 +146,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !permissionFlagMap[PermissionFlagType.APPLICATIONS],
         },
         {
-          label: t`AI`,
-          path: SettingsPath.AI,
-          Icon: IconSparkles,
+          label: t(SETTINGS_AI_PAGE.label),
+          path: SETTINGS_AI_PAGE.path,
+          Icon: SETTINGS_AI_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.AI_SETTINGS],
         },
         {
