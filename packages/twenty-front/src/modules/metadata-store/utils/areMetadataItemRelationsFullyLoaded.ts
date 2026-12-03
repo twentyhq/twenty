@@ -5,6 +5,7 @@ import {
 } from '@/metadata-store/states/metadataStoreState';
 import { type MetadataOneToManyParentEntityKey } from '@/metadata-store/types/MetadataOneToManyParentEntityKey';
 import { getMetadataOneToManyRelations } from '@/metadata-store/utils/getMetadataOneToManyRelations';
+import { isMetadataStoreEntityUpToDate } from '@/metadata-store/utils/isMetadataStoreEntityUpToDate';
 import { isDefined } from 'twenty-shared/utils';
 
 export const areMetadataItemRelationsFullyLoaded = ({
@@ -34,7 +35,7 @@ export const areMetadataItemRelationsFullyLoaded = ({
     const childStoreItem = getMetadataStoreItem(childMetadataEntityKey);
 
     return (
-      childStoreItem.status !== 'empty' &&
+      isMetadataStoreEntityUpToDate(childStoreItem) &&
       (childStoreItem.current as { id: string }[])
         .filter(
           (child) => (child as Record<string, unknown>)[foreignKey] === item.id,
