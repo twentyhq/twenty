@@ -1,12 +1,4 @@
-import { getCloudflareContext } from '@opennextjs/cloudflare';
-
 import { forwardToTwentyConnect } from './forward-to-twenty-connect';
-
-jest.mock('@opennextjs/cloudflare', () => ({
-  getCloudflareContext: jest.fn(),
-}));
-
-const mockedGetCloudflareContext = getCloudflareContext as jest.Mock;
 
 const buildRequest = () =>
   new Request('https://twenty.com/api/enterprise/validate?trace=1', {
@@ -17,69 +9,68 @@ const buildRequest = () =>
 
 describe('forwardToTwentyConnect', () => {
   const originalForwardingFlag = process.env.TWENTY_CONNECT_FORWARDING_ENABLED;
+  const originalTwentyConnectUrl = process.env.TWENTY_CONNECT_URL;
+  const connectFetch = jest.spyOn(globalThis, 'fetch');
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    connectFetch.mockReset();
     process.env.TWENTY_CONNECT_FORWARDING_ENABLED = 'true';
-  });
-
-  afterEach(() => {
-    jest.restoreAllMocks();
+    process.env.TWENTY_CONNECT_URL = 'https://connect.twenty.com';
   });
 
   afterAll(() => {
+    jest.restoreAllMocks();
     process.env.TWENTY_CONNECT_FORWARDING_ENABLED = originalForwardingFlag;
+    process.env.TWENTY_CONNECT_URL = originalTwentyConnectUrl;
   });
 
   it('should forward to the twenty-connect enterprise path with method, headers, query and body', async () => {
-    const connectFetch = jest
-      .fn()
-      .mockResolvedValue(Response.json({ validityToken: 'token' }));
-    mockedGetCloudflareContext.mockResolvedValue({
-      env: { TWENTY_CONNECT: { fetch: connectFetch } },
-    });
+    connectFetch.mockResolvedValue(Response.json({ validityToken: 'token' }));
 
     const response = await forwardToTwentyConnect(buildRequest());
 
     expect(await response?.json()).toEqual({ validityToken: 'token' });
-
     expect(connectFetch).toHaveBeenCalledTimes(1);
-    expect(mockedGetCloudflareContext).toHaveBeenCalledTimes(1);
-    expect(mockedGetCloudflareContext).toHaveBeenCalledWith({ async: true });
 
-    const forwardedRequest: Request = connectFetch.mock.calls[0][0];
+    const [forwardedRequest, init] = connectFetch.mock.calls[0] as [
+      Request,
+      RequestInit,
+    ];
 
     expect(forwardedRequest.url).toBe(
-      'https://twenty.com/v1/enterprise/validate?trace=1',
+      'https://connect.twenty.com/v1/enterprise/validate?trace=1',
     );
     expect(forwardedRequest.method).toBe('POST');
     expect(forwardedRequest.headers.get('content-type')).toBe(
       'application/json',
     );
     expect(await forwardedRequest.json()).toEqual({ enterpriseKey: 'key' });
+    expect(init.redirect).toBe('manual');
   });
 
   it('should answer locally when forwarding is disabled', async () => {
     process.env.TWENTY_CONNECT_FORWARDING_ENABLED = 'false';
 
     await expect(forwardToTwentyConnect(buildRequest())).resolves.toBeNull();
-    expect(mockedGetCloudflareContext).not.toHaveBeenCalled();
+    expect(connectFetch).not.toHaveBeenCalled();
   });
 
-  it('should answer locally when the binding is missing', async () => {
+  it('should answer locally, with the body still available, when the Twenty Connect URL is missing', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    mockedGetCloudflareContext.mockResolvedValue({ env: {} });
+    process.env.TWENTY_CONNECT_URL = '';
 
-    await expect(forwardToTwentyConnect(buildRequest())).resolves.toBeNull();
+    const request = buildRequest();
+
+    await expect(forwardToTwentyConnect(request)).resolves.toBeNull();
+    expect(connectFetch).not.toHaveBeenCalled();
+    expect(await request.json()).toEqual({ enterpriseKey: 'key' });
   });
 
   it('should preserve the raw webhook body and Stripe signature without processing it twice', async () => {
     const rawBody = '{ "type": "checkout.session.completed", "data": "é" }\n';
     const stripeSignature = 't=123,v1=test-signature';
-    const connectFetch = jest.fn().mockResolvedValue(new Response('ok'));
-    mockedGetCloudflareContext.mockResolvedValue({
-      env: { TWENTY_CONNECT: { fetch: connectFetch } },
-    });
+
+    connectFetch.mockResolvedValue(new Response('ok'));
 
     const response = await forwardToTwentyConnect(
       new Request('https://twenty.com/api/enterprise/stripe-webhook', {
@@ -92,10 +83,10 @@ describe('forwardToTwentyConnect', () => {
     expect(await response?.text()).toBe('ok');
     expect(connectFetch).toHaveBeenCalledTimes(1);
 
-    const forwardedRequest: Request = connectFetch.mock.calls[0][0];
+    const forwardedRequest = connectFetch.mock.calls[0][0] as Request;
 
     expect(forwardedRequest.url).toBe(
-      'https://twenty.com/v1/enterprise/stripe-webhook',
+      'https://connect.twenty.com/v1/enterprise/stripe-webhook',
     );
     expect(forwardedRequest.headers.get('stripe-signature')).toBe(
       stripeSignature,
@@ -105,23 +96,10 @@ describe('forwardToTwentyConnect', () => {
     );
   });
 
-  it('should leave the body available to the local handler when Cloudflare context fails', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-    mockedGetCloudflareContext.mockRejectedValue(
-      new Error('Context unavailable'),
-    );
-    const request = buildRequest();
-
-    await expect(forwardToTwentyConnect(request)).resolves.toBeNull();
-    expect(await request.json()).toEqual({ enterpriseKey: 'key' });
-  });
-
   it('should propagate forwarding errors without falling through to local processing', async () => {
     const error = new Error('Connect unavailable');
-    const connectFetch = jest.fn().mockRejectedValue(error);
-    mockedGetCloudflareContext.mockResolvedValue({
-      env: { TWENTY_CONNECT: { fetch: connectFetch } },
-    });
+
+    connectFetch.mockRejectedValue(error);
 
     await expect(forwardToTwentyConnect(buildRequest())).rejects.toBe(error);
     expect(connectFetch).toHaveBeenCalledTimes(1);
