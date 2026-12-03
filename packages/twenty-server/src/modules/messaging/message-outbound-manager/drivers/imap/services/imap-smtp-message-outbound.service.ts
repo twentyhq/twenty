@@ -96,7 +96,7 @@ export class ImapSmtpMessageOutboundService implements MessageOutboundDriver {
     handle,
     messageBuffer,
   }: {
-    connectedAccount: ConnectedAccountEntity;
+    connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'workspaceId'>;
     handle: string;
     messageBuffer: Buffer;
   }): Promise<void> {

@@ -422,7 +422,9 @@ export class MessageCampaignMaterializationService {
 
   // An inbox takes one message per API call, and a job per message keeps a
   // failed send from re-queueing recipients the inbox already mailed.
-  private resolveSendBatchSize(sender: CampaignSender): number {
+  private resolveSendBatchSize(
+    sender: Pick<CampaignSender, 'connectedAccountId'>,
+  ): number {
     return isDefined(sender.connectedAccountId)
       ? 1
       : resolveCampaignSendBatchSize(
