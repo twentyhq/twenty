@@ -1,7 +1,6 @@
-import { AppChip } from '@/applications/components/AppChip';
 import { SettingsAccountGroupUsedBy } from '@/settings/app-preferences/components/SettingsAccountGroupUsedBy';
 import { SettingsAppPreferencesRowDropdownMenu } from '@/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu';
-import { SettingsConnectedAccountIcon } from '@/settings/accounts/components/SettingsConnectedAccountIcon';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SettingsApplicationConnectionStatus } from '@/settings/applications/components/SettingsApplicationConnectionStatus';
 import { SettingsConnectedAccountSyncStatus } from '@/settings/app-preferences/components/SettingsConnectedAccountSyncStatus';
 import { SettingsBuiltInAccountAppPermissionsCell } from '@/settings/app-preferences/components/SettingsBuiltInAccountAppPermissionsCell';
@@ -11,33 +10,30 @@ import { getConnectedAccountSettingsChannels } from '@/settings/app-preferences/
 import { SettingsApplicationTableRow } from '@/settings/applications/components/SettingsApplicationTableRow';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
-import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
-import { useTheme } from 'twenty-ui/theme';
 
 type SettingsAccountGroupTableRowProps = {
   group: ConnectedAccountGroup;
   hasApplicationSettings: boolean;
   builtInAccountApp?: BuiltInAccountApp;
+  connectionProviderLogoUrl?: string | null;
 };
 
 export const SettingsAccountGroupTableRow = ({
   group,
   hasApplicationSettings,
   builtInAccountApp,
+  connectionProviderLogoUrl,
 }: SettingsAccountGroupTableRowProps) => {
-  const theme = useTheme();
   const { builtInAccount } = group;
 
   const appAccount = group.appAccounts[0];
+  const account = builtInAccount ?? appAccount;
   const { messageChannel, calendarChannel } =
     getConnectedAccountSettingsChannels(builtInAccount);
   const hasSettings =
     isDefined(messageChannel) ||
     isDefined(calendarChannel) ||
     hasApplicationSettings;
-  const ProviderIcon = isDefined(builtInAccount)
-    ? SettingsConnectedAccountIcon({ account: builtInAccount })
-    : undefined;
 
   return (
     <SettingsApplicationTableRow
@@ -51,17 +47,12 @@ export const SettingsAccountGroupTableRow = ({
           : undefined
       }
       name={
-        <>
-          {isDefined(ProviderIcon) ? (
-            <ProviderIcon
-              size={theme.icon.size.md}
-              stroke={theme.icon.stroke.sm}
-            />
-          ) : (
-            <AppChip applicationId={appAccount?.applicationId} chipOnly />
-          )}
-          <OverflowingTextWithTooltip text={group.handle} />
-        </>
+        isDefined(account) && (
+          <SettingsConnectedAccountName
+            connectedAccount={account}
+            connectionProviderLogoUrl={connectionProviderLogoUrl}
+          />
+        )
       }
       middle={
         isDefined(builtInAccount) ? (

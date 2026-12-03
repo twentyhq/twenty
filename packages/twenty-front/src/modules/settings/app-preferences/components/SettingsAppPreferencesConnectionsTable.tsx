@@ -1,7 +1,6 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SettingsAppPreferencesConnectionRowDropdownMenu } from '@/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu';
-import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
-import { SettingsApplicationConnectionNameCell } from '@/settings/applications/components/SettingsApplicationConnectionNameCell';
 import { SettingsApplicationConnectionStatus } from '@/settings/applications/components/SettingsApplicationConnectionStatus';
 import { SettingsApplicationConnectionTableRows } from '@/settings/applications/components/SettingsApplicationConnectionTableRows';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
@@ -16,10 +15,9 @@ const CONNECTION_TABLE_ROW_GRID_TEMPLATE_COLUMNS = `minmax(0, 1fr) auto ${themeC
 
 type SettingsAppPreferencesConnectionsTableProps = {
   applicationId: string;
-  connectionProvider: Pick<
-    ApplicationWithPreferences['connectionProviders'][number],
-    'name' | 'type' | 'displayName' | 'logoUrl'
-  >;
+  connectionProviderName: string;
+  connectionProviderType: string;
+  connectionProviderLogoUrl?: string | null;
   connections: ConnectedAccount[];
   canStartAuthorization: boolean;
   isLoading: boolean;
@@ -28,7 +26,9 @@ type SettingsAppPreferencesConnectionsTableProps = {
 
 export const SettingsAppPreferencesConnectionsTable = ({
   applicationId,
-  connectionProvider,
+  connectionProviderName,
+  connectionProviderType,
+  connectionProviderLogoUrl,
   connections,
   canStartAuthorization,
   isLoading,
@@ -60,9 +60,9 @@ export const SettingsAppPreferencesConnectionsTable = ({
               minWidth="0"
               overflow="hidden"
             >
-              <SettingsApplicationConnectionNameCell
-                connection={connection}
-                connectionProvider={connectionProvider}
+              <SettingsConnectedAccountName
+                connectedAccount={connection}
+                connectionProviderLogoUrl={connectionProviderLogoUrl}
               />
             </TableCell>
             <TableCell whiteSpace="nowrap">
@@ -71,8 +71,9 @@ export const SettingsAppPreferencesConnectionsTable = ({
             <TableCell align="right">
               <SettingsAppPreferencesConnectionRowDropdownMenu
                 applicationId={applicationId}
-                connectionProviderName={connectionProvider.name}
-                connectionProviderType={connectionProvider.type}
+                connectionProviderName={connectionProviderName}
+                connectionProviderType={connectionProviderType}
+                connectionProviderLogoUrl={connectionProviderLogoUrl}
                 connection={connection}
                 canStartAuthorization={canStartAuthorization}
                 reconnectRedirectLocation={reconnectRedirectLocation}

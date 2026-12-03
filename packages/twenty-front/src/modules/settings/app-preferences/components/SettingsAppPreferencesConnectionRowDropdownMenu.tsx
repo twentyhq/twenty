@@ -1,6 +1,6 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SettingsAppPreferencesRemoveConnectionDialog } from '@/settings/app-preferences/components/SettingsAppPreferencesRemoveConnectionDialog';
-import { SettingsApplicationConnectionName } from '@/settings/applications/components/SettingsApplicationConnectionName';
 import { useStartAppConnection } from '@/settings/applications/hooks/useStartAppConnection';
 import { isApplicationConnectionReconnectNeeded } from '@/settings/applications/utils/isApplicationConnectionReconnectNeeded';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -15,6 +15,7 @@ type SettingsAppPreferencesConnectionRowDropdownMenuProps = {
   applicationId: string;
   connectionProviderName: string;
   connectionProviderType: string;
+  connectionProviderLogoUrl?: string | null;
   connection: ConnectedAccount;
   canStartAuthorization: boolean;
   reconnectRedirectLocation: string;
@@ -24,6 +25,7 @@ export const SettingsAppPreferencesConnectionRowDropdownMenu = ({
   applicationId,
   connectionProviderName,
   connectionProviderType,
+  connectionProviderLogoUrl,
   connection,
   canStartAuthorization,
   reconnectRedirectLocation,
@@ -75,7 +77,10 @@ export const SettingsAppPreferencesConnectionRowDropdownMenu = ({
         dialogId={removeDialogId}
         connectedAccountId={connection.id}
         connectionLabel={
-          <SettingsApplicationConnectionName connection={connection} />
+          <SettingsConnectedAccountName
+            connectedAccount={connection}
+            connectionProviderLogoUrl={connectionProviderLogoUrl}
+          />
         }
       />
     </>

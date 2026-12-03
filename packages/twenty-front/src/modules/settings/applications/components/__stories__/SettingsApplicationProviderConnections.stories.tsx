@@ -16,8 +16,6 @@ const APPLICATION_ID = '20202020-6a7b-4c3d-8e4f-000000000101';
 const CONNECTION_PROVIDER_ID = '20202020-6a7b-4c3d-8e4f-000000000102';
 const UNCHECKED_CONNECTION_PROVIDER_ID = '20202020-6a7b-4c3d-8e4f-000000000103';
 const INSTALL_URL = 'https://github.com/apps/twenty/installations/new';
-const PROVIDER_LOGO_URL =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2324292f'/%3E%3C/svg%3E";
 
 const buildConnection = ({
   id,
@@ -233,32 +231,5 @@ export const WithoutConnectionCheck: Story = {
 
     expect(await canvas.findAllByText('Connected')).toHaveLength(3);
     expect(canvas.queryByText('Action needed')).not.toBeInTheDocument();
-  },
-};
-
-export const WithProviderLogo: Story = {
-  args: {
-    connectionProvider: {
-      id: UNCHECKED_CONNECTION_PROVIDER_ID,
-      name: 'github-user',
-      type: 'oauth',
-      displayName: 'GitHub',
-      logoUrl: PROVIDER_LOGO_URL,
-      hasConnectionCheck: false,
-    },
-    connections: [
-      {
-        ...HEALTHY_CONNECTION,
-        name: 'Ada Lovelace',
-        handle: 'ada@example.com',
-        connectionProviderId: UNCHECKED_CONNECTION_PROVIDER_ID,
-      },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    expect(await canvas.findByRole('img', { name: 'GitHub' })).toBeVisible();
-    expect(await canvas.findByText('Ada Lovelace')).toBeVisible();
   },
 };

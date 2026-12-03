@@ -41,6 +41,11 @@ export const SettingsAccountGroupsSection = ({
   const { groups: allGroups, loading } = useMyAccountGroups();
   const { applicationsWithPreferences } = useApplicationsWithPreferences();
 
+  const connectionProviders = applicationsWithPreferences.flatMap(
+    (applicationWithPreferences) =>
+      applicationWithPreferences.connectionProviders,
+  );
+
   const groups = isDefined(builtInAccountApp)
     ? allGroups.filter((group) =>
         getBuiltInAccountAppsUsingAccount(group.builtInAccount).some(
@@ -85,6 +90,13 @@ export const SettingsAccountGroupsSection = ({
                     }),
                   )}
                   builtInAccountApp={builtInAccountApp}
+                  connectionProviderLogoUrl={
+                    connectionProviders.find(
+                      (connectionProvider) =>
+                        connectionProvider.id ===
+                        group.appAccounts[0]?.connectionProviderId,
+                    )?.logoUrl
+                  }
                 />
               ))}
             </StyledTableRows>

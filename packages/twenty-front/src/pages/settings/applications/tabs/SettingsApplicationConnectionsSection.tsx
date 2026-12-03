@@ -1,12 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import { SETTINGS_APPLICATION_CONNECTIONS_SECTION_ID } from 'twenty-shared/application';
-import { SettingsPath } from 'twenty-shared/types';
+import { ConnectedAccountProvider, SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SettingsApplicationAddConnectionButton } from '@/settings/applications/components/SettingsApplicationAddConnectionButton';
 import { SettingsApplicationConnectionProviderSection } from '@/settings/applications/components/SettingsApplicationConnectionProviderSection';
 import { SettingsApplicationConnectionChecks } from '@/settings/applications/components/SettingsApplicationConnectionChecks';
-import { SettingsApplicationConnectionNameCell } from '@/settings/applications/components/SettingsApplicationConnectionNameCell';
 import { SettingsApplicationConnectionStatus } from '@/settings/applications/components/SettingsApplicationConnectionStatus';
 import { SettingsApplicationConnectionTableRows } from '@/settings/applications/components/SettingsApplicationConnectionTableRows';
 import { canStartConnectionProviderAuthorization } from '@/settings/applications/utils/canStartConnectionProviderAuthorization';
@@ -96,9 +96,13 @@ export const SettingsApplicationConnectionsSection = ({
                         minWidth="0"
                         overflow="hidden"
                       >
-                        <SettingsApplicationConnectionNameCell
-                          connection={connection}
-                          connectionProvider={provider}
+                        <SettingsConnectedAccountName
+                          connectedAccount={{
+                            ...connection,
+                            applicationId,
+                            provider: ConnectedAccountProvider.APP,
+                          }}
+                          connectionProviderLogoUrl={provider.logoUrl}
                         />
                       </TableCell>
                       <TableCell clickable>
