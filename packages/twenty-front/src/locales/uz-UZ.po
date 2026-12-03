@@ -18350,6 +18350,11 @@ msgstr "Boshqaruv panellarida tomoshabinlar o‘zgartirishi mumkin bo‘lgan fil
 msgid "Let each member decide for themselves"
 msgstr "Har bir a’zoning o‘zi qaror qilishiga ruxsat bering"
 
+#. js-lingui-id: 4xSVLl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let fields compute their value from an expression over the record and its related records."
+msgstr ""
+
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -18364,11 +18369,6 @@ msgstr "Aʼzolar o‘z akkauntlarini ulashlariga ruxsat berish"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let people restrict and share individual records."
 msgstr "Odamlarga alohida yozuvlarni cheklash va ulashishga ruxsat bering."
-
-#. js-lingui-id: oKfDGp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let text, number, boolean and date fields compute their value from an expression over the record and its related records."
-msgstr "Matn, son, mantiqiy va sana maydonlariga yozuv hamda unga bogʻliq yozuvlar ustidagi ifodadan o‘z qiymatini hisoblashga ruxsat bering."
 
 #. js-lingui-id: HRo4g8
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx

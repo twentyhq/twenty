@@ -15761,6 +15761,11 @@ msgstr "Tato změna by poškodila pracovní postup, proto nebyla uložena"
 msgid "This channel access no longer exists."
 msgstr "Tento přístup ke kanálu již neexistuje."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr ""
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."

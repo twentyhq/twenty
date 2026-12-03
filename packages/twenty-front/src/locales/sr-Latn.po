@@ -18350,6 +18350,11 @@ msgstr "Omogućite kontrolnim tablama filtere koje gledaoci mogu da menjaju. Sva
 msgid "Let each member decide for themselves"
 msgstr "Neka svaki član odluči za sebe"
 
+#. js-lingui-id: 4xSVLl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let fields compute their value from an expression over the record and its related records."
+msgstr ""
+
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -18364,11 +18369,6 @@ msgstr "Dozvolite članovima da povežu svoje naloge"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let people restrict and share individual records."
 msgstr "Omogućite ljudima da ograničavaju i dele pojedinačne zapise."
-
-#. js-lingui-id: oKfDGp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let text, number, boolean and date fields compute their value from an expression over the record and its related records."
-msgstr "Omogućite poljima teksta, broja, logičke vrednosti i datuma da izračunavaju svoju vrednost iz izraza nad zapisom i njegovim povezanim zapisima."
 
 #. js-lingui-id: HRo4g8
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
