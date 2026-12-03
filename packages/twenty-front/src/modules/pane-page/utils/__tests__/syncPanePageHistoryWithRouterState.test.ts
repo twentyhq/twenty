@@ -6,7 +6,7 @@ import { contextStoreCurrentPageTypeComponentState } from '@/context-store/state
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
-import { preparePanePageNavigation } from '@/pane-page/utils/preparePanePageNavigation';
+import { reserveDestinationPanePageInstanceIds } from '@/pane-page/utils/reserveDestinationPanePageInstanceIds';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
 
 const buildRouterState = ({
@@ -30,7 +30,7 @@ const listRouterState = buildRouterState({
 });
 
 describe('syncPanePageHistoryWithRouterState', () => {
-  it('should bind a pushed entry to the prepared page and find pages again on back', () => {
+  it('should bind a pushed entry to the reserved page and find pages again on back', () => {
     const store = createStore();
 
     syncPanePageHistoryWithRouterState({ store, routerState: listRouterState });
@@ -39,7 +39,7 @@ describe('syncPanePageHistoryWithRouterState', () => {
       INITIAL_PANE_PAGE_INSTANCE_ID,
     );
 
-    const recordPanePageInstanceId = preparePanePageNavigation({
+    const recordPanePageInstanceId = reserveDestinationPanePageInstanceIds({
       store,
       to: '/object/person/1',
     });
@@ -72,17 +72,17 @@ describe('syncPanePageHistoryWithRouterState', () => {
 
     syncPanePageHistoryWithRouterState({ store, routerState: listRouterState });
 
-    expect(preparePanePageNavigation({ store, to: '?viewId=view-1' })).toBe(
-      INITIAL_PANE_PAGE_INSTANCE_ID,
-    );
+    expect(
+      reserveDestinationPanePageInstanceIds({ store, to: '?viewId=view-1' }),
+    ).toBe(INITIAL_PANE_PAGE_INSTANCE_ID);
   });
 
-  it('should ignore a prepared page when the router lands on another pathname', () => {
+  it('should ignore a reserved page when the router lands on another pathname', () => {
     const store = createStore();
 
     syncPanePageHistoryWithRouterState({ store, routerState: listRouterState });
 
-    const preparedPanePageInstanceId = preparePanePageNavigation({
+    const reservedPanePageInstanceId = reserveDestinationPanePageInstanceIds({
       store,
       to: '/object/person/1',
     });
@@ -98,7 +98,7 @@ describe('syncPanePageHistoryWithRouterState', () => {
 
     const { main } = store.get(panePagePointersSelector.atom);
 
-    expect(main).not.toBe(preparedPanePageInstanceId);
+    expect(main).not.toBe(reservedPanePageInstanceId);
     expect(main).not.toBe(INITIAL_PANE_PAGE_INSTANCE_ID);
   });
 

@@ -10,7 +10,7 @@ import {
   type AppNavigator,
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
-import { preparePanePageNavigation } from '@/pane-page/utils/preparePanePageNavigation';
+import { reserveDestinationPanePageInstanceIds } from '@/pane-page/utils/reserveDestinationPanePageInstanceIds';
 
 type AppNavigatorProviderProps = {
   router: DataRouter;
@@ -30,11 +30,12 @@ export const AppNavigatorProvider = ({
       options: NavigateOptions | undefined,
       replace: boolean,
     ) => {
-      const destinationPanePageInstanceId = preparePanePageNavigation({
-        store,
-        to,
-        panePageInstanceId: options?.panePageInstanceId,
-      });
+      const destinationPanePageInstanceId =
+        reserveDestinationPanePageInstanceIds({
+          store,
+          to,
+          panePageInstanceId: options?.panePageInstanceId,
+        });
 
       void router.navigate(to, {
         replace,

@@ -1,6 +1,6 @@
 import { type PanePageInstanceIds } from '@/pane-page/types/PanePageInstanceIds';
 
-export type PreparedPanePageNavigation = {
+export type DestinationPanePageReservation = {
   pathname: string | undefined;
   panePageInstanceIds: PanePageInstanceIds;
 };
