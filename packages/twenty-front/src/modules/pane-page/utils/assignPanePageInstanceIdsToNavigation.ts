@@ -4,11 +4,11 @@ import { parsePath, type To } from 'react-router-dom';
 import { v4 } from 'uuid';
 
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
-import { destinationPanePageReservationState } from '@/pane-page/states/destinationPanePageReservationState';
+import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getDestinationPanePageInstanceIds } from '@/pane-page/utils/getDestinationPanePageInstanceIds';
 
-export const reserveDestinationPanePageInstanceIds = ({
+export const assignPanePageInstanceIdsToNavigation = ({
   store,
   to,
   panePageInstanceId,
@@ -32,7 +32,7 @@ export const reserveDestinationPanePageInstanceIds = ({
     newPanePageInstanceId: v4(),
   });
 
-  store.set(destinationPanePageReservationState.atom, {
+  store.set(pendingPanePageNavigationState.atom, {
     pathname: destinationPathname,
     panePageInstanceIds,
   });

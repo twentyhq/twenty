@@ -6,7 +6,7 @@ import {
   type AppNavigator,
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
-import { reserveDestinationPanePageInstanceIds } from '@/pane-page/utils/reserveDestinationPanePageInstanceIds';
+import { assignPanePageInstanceIdsToNavigation } from '@/pane-page/utils/assignPanePageInstanceIdsToNavigation';
 
 export const MemoryRouterAppNavigatorProvider = ({
   children,
@@ -24,7 +24,7 @@ export const MemoryRouterAppNavigatorProvider = ({
       replace: boolean,
     ) => {
       const destinationPanePageInstanceId =
-        reserveDestinationPanePageInstanceIds({
+        assignPanePageInstanceIdsToNavigation({
           store,
           to,
           panePageInstanceId: options?.panePageInstanceId,

@@ -5,7 +5,7 @@ import { v4 } from 'uuid';
 
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
-import { destinationPanePageReservationState } from '@/pane-page/states/destinationPanePageReservationState';
+import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getDestinationPanePageInstanceIds } from '@/pane-page/utils/getDestinationPanePageInstanceIds';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
@@ -25,15 +25,15 @@ export const syncPanePageHistoryWithRouterState = ({
     return;
   }
 
-  const destinationPanePageReservation = store.get(
-    destinationPanePageReservationState.atom,
+  const pendingPanePageNavigation = store.get(
+    pendingPanePageNavigationState.atom,
   );
 
-  store.set(destinationPanePageReservationState.atom, null);
+  store.set(pendingPanePageNavigationState.atom, null);
 
   const panePageInstanceIds =
-    destinationPanePageReservation?.pathname === location.pathname
-      ? destinationPanePageReservation.panePageInstanceIds
+    pendingPanePageNavigation?.pathname === location.pathname
+      ? pendingPanePageNavigation.panePageInstanceIds
       : getDestinationPanePageInstanceIds({
           currentPanePageHistoryEntry,
           destinationPathname: location.pathname,
