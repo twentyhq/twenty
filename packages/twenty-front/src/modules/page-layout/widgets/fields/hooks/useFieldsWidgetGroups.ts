@@ -91,6 +91,7 @@ export const useFieldsWidgetGroups = ({
             name: group.name,
             position: group.position,
             isVisible: group.isVisible,
+            isCollapsedByDefault: group.isCollapsedByDefault,
             fields,
           };
         })
@@ -132,6 +133,7 @@ export const useFieldsWidgetGroups = ({
                   name: '',
                   position: 0,
                   isVisible: true,
+                  isCollapsedByDefault: false,
                   fields,
                 },
               ]
