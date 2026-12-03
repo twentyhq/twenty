@@ -1,8 +1,8 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { SettingsApplicationConnectionCheckBanner } from '@/settings/applications/components/SettingsApplicationConnectionCheckBanner';
+import { getApplicationConnectionName } from '@/settings/applications/utils/getApplicationConnectionName';
 import { getProviderConnectionCheckBanner } from '@/settings/applications/utils/getProviderConnectionCheckBanner';
 import { useQuery } from '@apollo/client/react';
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { ConnectionChecksDocument } from '~/generated-metadata/graphql';
 
@@ -55,9 +55,7 @@ export const SettingsApplicationConnectionChecks = ({
 
     return [
       {
-        connectionName: isNonEmptyString(connection.name)
-          ? connection.name
-          : connection.handle,
+        connectionName: getApplicationConnectionName(connection),
         result,
       },
     ];

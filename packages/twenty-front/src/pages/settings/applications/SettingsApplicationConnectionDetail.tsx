@@ -37,6 +37,7 @@ import {
 } from '~/pages/settings/applications/hooks/useApplicationConnectedAccounts';
 import { SettingsSyncFailedStatus } from '@/settings/applications/components/SettingsSyncFailedStatus';
 import { useStartAppConnection } from '@/settings/applications/hooks/useStartAppConnection';
+import { getApplicationConnectionName } from '@/settings/applications/utils/getApplicationConnectionName';
 import { type FrontendApplicationConnectionProvider } from '~/pages/settings/applications/types/FrontendApplicationConnectionProvider';
 
 const DETAIL_GRID_TEMPLATE = '220px 1fr';
@@ -131,12 +132,9 @@ export const SettingsApplicationConnectionDetail = () => {
   );
 
   const applicationName = application?.name ?? t`Application`;
-  const connectionLabel =
-    connection?.name !== null &&
-    connection?.name !== undefined &&
-    connection.name.trim() !== ''
-      ? connection.name
-      : (connection?.handle ?? t`Connection`);
+  const connectionLabel = isDefined(connection)
+    ? getApplicationConnectionName(connection)
+    : t`Connection`;
   const removeDialogId = `remove-application-connection-modal-${connectedAccountId}`;
   const applicationSettingsPath = getSettingsPath(
     SettingsPath.ApplicationDetail,

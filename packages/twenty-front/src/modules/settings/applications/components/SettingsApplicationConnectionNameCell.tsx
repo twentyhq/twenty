@@ -1,8 +1,8 @@
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
 import { SettingsApplicationConnectionName } from '@/settings/applications/components/SettingsApplicationConnectionName';
 import { SettingsApplicationConnectionProviderLogo } from '@/settings/applications/components/SettingsApplicationConnectionProviderLogo';
+import { getApplicationConnectionName } from '@/settings/applications/utils/getApplicationConnectionName';
 import { styled } from '@linaria/react';
-import { isNonEmptyString } from '@sniptt/guards';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -25,8 +25,7 @@ export const SettingsApplicationConnectionNameCell = ({
   connection,
   connectionProvider,
 }: SettingsApplicationConnectionNameCellProps) => {
-  const { name, handle } = connection;
-  const hasDistinctName = isNonEmptyString(name) && name !== handle;
+  const name = getApplicationConnectionName(connection);
 
   return (
     <StyledContainer>
@@ -35,7 +34,9 @@ export const SettingsApplicationConnectionNameCell = ({
       />
       <OverflowingTextWithTooltip
         text={<SettingsApplicationConnectionName connection={connection} />}
-        tooltipContent={hasDistinctName ? `${name} ${handle}` : handle}
+        tooltipContent={
+          name === connection.handle ? name : `${name} ${connection.handle}`
+        }
       />
     </StyledContainer>
   );

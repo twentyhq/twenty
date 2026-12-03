@@ -1,5 +1,5 @@
+import { getApplicationConnectionName } from '@/settings/applications/utils/getApplicationConnectionName';
 import { styled } from '@linaria/react';
-import { isNonEmptyString } from '@sniptt/guards';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledHandle = styled.span`
@@ -12,16 +12,18 @@ type SettingsApplicationConnectionNameProps = {
 };
 
 export const SettingsApplicationConnectionName = ({
-  connection: { name, handle },
+  connection,
 }: SettingsApplicationConnectionNameProps) => {
-  if (!isNonEmptyString(name) || name === handle) {
-    return handle;
+  const name = getApplicationConnectionName(connection);
+
+  if (name === connection.handle) {
+    return name;
   }
 
   return (
     <>
       {name}
-      <StyledHandle>{handle}</StyledHandle>
+      <StyledHandle>{connection.handle}</StyledHandle>
     </>
   );
 };
