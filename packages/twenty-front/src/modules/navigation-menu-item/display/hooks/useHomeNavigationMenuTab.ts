@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { useIcons } from 'twenty-ui/icon/provider';
 
+import { getNavigationMenuTabLabel } from '@/navigation-menu-item/common/utils/getNavigationMenuTabLabel';
 import { isHomeNavigationMenuTab } from '@/navigation-menu-item/common/utils/isHomeNavigationMenuTab';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 
@@ -17,9 +17,10 @@ export const useHomeNavigationMenuTab = () => {
 
   return {
     homeNavigationMenuTab,
-    homeNavigationMenuTabLabel: isNonEmptyString(homeNavigationMenuTab?.name)
-      ? homeNavigationMenuTab.name
-      : t`Home`,
+    homeNavigationMenuTabLabel: getNavigationMenuTabLabel({
+      name: homeNavigationMenuTab?.name,
+      fallbackLabel: t`Home`,
+    }),
     HomeNavigationMenuTabIcon: getIcon(
       homeNavigationMenuTab?.icon,
       HOME_NAVIGATION_MENU_TAB_DEFAULT_ICON_KEY,
