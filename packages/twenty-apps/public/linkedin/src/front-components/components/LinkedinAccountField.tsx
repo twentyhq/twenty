@@ -1,9 +1,12 @@
 import styled from '@emotion/styled';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
 import { t } from 'twenty-sdk/front-component';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { getPublicAssetUrl } from 'twenty-sdk/utils';
 
+import { LINKEDIN_CONNECTION_PROVIDER_LOGO } from 'src/constants/linkedin-connection-provider-logo.constant';
 import { LinkedinHistoryImportStatus } from 'src/front-components/components/LinkedinHistoryImportStatus';
 import { type LinkedinHistoryImportState } from 'src/types/linkedin-history-import-state.type';
 
@@ -40,17 +43,13 @@ const StyledLogo = styled.img`
   width: ${() => themeCssVariables.spacing[4]};
 `;
 
-const StyledText = styled.span`
+const StyledText = styled.div`
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 `;
 
 const StyledHandle = styled.span`
   color: ${() => themeCssVariables.font.color.tertiary};
-  margin-left: ${() => themeCssVariables.spacing[1]};
 `;
 
 const StyledStatus = styled.span`
@@ -72,16 +71,26 @@ export const LinkedinAccountField = ({
   importProgress,
 }: LinkedinAccountFieldProps) => {
   const labelId = useId();
-  const hasDistinctName = name !== handle;
+  const hasDistinctName = isNonEmptyString(name) && name !== handle;
 
   return (
     <StyledContainer>
       <StyledLabel id={labelId}>{t('Account')}</StyledLabel>
-      <StyledValue aria-labelledby={labelId}>
-        <StyledLogo src={getPublicAssetUrl('linkedin-logomark.svg')} alt="" />
+      <StyledValue role="group" aria-labelledby={labelId}>
+        <StyledLogo
+          src={getPublicAssetUrl(LINKEDIN_CONNECTION_PROVIDER_LOGO)}
+          alt=""
+        />
         <StyledText>
-          {hasDistinctName ? name : handle}
-          {hasDistinctName && <StyledHandle>{handle}</StyledHandle>}
+          <OverflowingTextWithTooltip
+            text={
+              <>
+                {hasDistinctName ? name : handle}
+                {hasDistinctName && <StyledHandle> {handle}</StyledHandle>}
+              </>
+            }
+            tooltipContent={hasDistinctName ? `${name} ${handle}` : handle}
+          />
         </StyledText>
         <StyledStatus>
           <LinkedinHistoryImportStatus
