@@ -57,6 +57,7 @@ const StyledStatus = styled.span`
 `;
 
 type LinkedinAccountFieldProps = {
+  connectionProviderLogoUrl: string | null;
   name: string;
   handle: string;
   historyImport: LinkedinHistoryImportState | null;
@@ -64,6 +65,7 @@ type LinkedinAccountFieldProps = {
 };
 
 export const LinkedinAccountField = ({
+  connectionProviderLogoUrl,
   name,
   handle,
   historyImport,
@@ -76,7 +78,13 @@ export const LinkedinAccountField = ({
     <StyledContainer>
       <StyledLabel id={labelId}>{t('Account')}</StyledLabel>
       <StyledValue aria-labelledby={labelId}>
-        <StyledLogo src={getPublicAssetUrl('linkedin-logomark.svg')} alt="" />
+        <StyledLogo
+          src={
+            connectionProviderLogoUrl ??
+            getPublicAssetUrl('linkedin-logomark.svg')
+          }
+          alt=""
+        />
         <StyledText>
           {hasDistinctName ? (
             <OverflowingTextWithTooltip

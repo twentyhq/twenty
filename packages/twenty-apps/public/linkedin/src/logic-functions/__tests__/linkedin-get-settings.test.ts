@@ -5,10 +5,17 @@ const mocks = vi.hoisted(() => ({
   listMessageChannels: vi.fn(),
   getJobs: vi.fn(),
   kvStore: new Map<string, unknown>(),
+  metadataQuery: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
   defineLogicFunction: (config: unknown) => config,
+}));
+
+vi.mock('twenty-client-sdk/metadata', () => ({
+  MetadataApiClient: class {
+    query = mocks.metadataQuery;
+  },
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -39,6 +46,11 @@ describe('linkedinGetSettingsHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    mocks.metadataQuery.mockResolvedValue({
+      applicationConnectionProviders: [
+        { name: 'linkedin', logoUrl: 'https://example.com/linkedin.svg' },
+      ],
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'personal-connection-id',
@@ -107,6 +119,25 @@ describe('linkedinGetSettingsHandler', () => {
     ).resolves.toEqual(
       expect.objectContaining({
         connection: expect.objectContaining({ id: 'company-connection-id' }),
+      }),
+    );
+  });
+
+  it('returns the connection provider logo', async () => {
+    await expect(getSettings()).resolves.toEqual(
+      expect.objectContaining({
+        connectionProviderLogoUrl: 'https://example.com/linkedin.svg',
+      }),
+    );
+  });
+
+  it('still returns the settings when the logo lookup fails', async () => {
+    mocks.metadataQuery.mockRejectedValue(new Error('metadata unavailable'));
+
+    await expect(getSettings()).resolves.toEqual(
+      expect.objectContaining({
+        isConnected: true,
+        connectionProviderLogoUrl: null,
       }),
     );
   });

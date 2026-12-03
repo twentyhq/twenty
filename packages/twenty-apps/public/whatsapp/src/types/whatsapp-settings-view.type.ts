@@ -6,6 +6,7 @@ export type WhatsappSettingsView =
   | { isConnected: false }
   | {
       isConnected: true;
+      connectionProviderLogoUrl: string | null;
       connection: { name: string; handle: string; isAuthFailed: boolean };
       settings: WhatsappSettings & { visibility: WhatsappVisibility };
       historyImport: WhatsappHistoryImportState | null;

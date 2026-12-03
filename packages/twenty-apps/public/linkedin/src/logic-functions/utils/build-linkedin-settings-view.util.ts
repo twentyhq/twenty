@@ -4,6 +4,7 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { getLinkedinConnectionProviderLogoUrl } from 'src/logic-functions/utils/get-linkedin-connection-provider-logo-url.util';
 import { getLinkedinSettings } from 'src/logic-functions/utils/get-linkedin-settings.util';
 import { refreshLinkedinHistoryImportState } from 'src/logic-functions/utils/refresh-linkedin-history-import-state.util';
 import { type LinkedinConnectionSummary } from 'src/types/linkedin-connection-summary.type';
@@ -29,14 +30,17 @@ export const buildLinkedinSettingsView = async ({
     return { isConnected: false };
   }
 
-  const [settings, historyImport, [channel]] = await Promise.all([
-    getLinkedinSettings(connection.id),
-    refreshLinkedinHistoryImportState(connection.id),
-    listMessageChannels({ connectedAccountId: connection.id }),
-  ]);
+  const [settings, historyImport, [channel], connectionProviderLogoUrl] =
+    await Promise.all([
+      getLinkedinSettings(connection.id),
+      refreshLinkedinHistoryImportState(connection.id),
+      listMessageChannels({ connectedAccountId: connection.id }),
+      getLinkedinConnectionProviderLogoUrl(),
+    ]);
 
   return {
     isConnected: true,
+    connectionProviderLogoUrl,
     connection: toLinkedinConnectionSummary(connection),
     connections: connections.map(toLinkedinConnectionSummary),
     settings: {
