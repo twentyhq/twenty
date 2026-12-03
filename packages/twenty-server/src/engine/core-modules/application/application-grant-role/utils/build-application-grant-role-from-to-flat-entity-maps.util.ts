@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { v4, v5 } from 'uuid';
 
 import { addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-legacy-row-level-permission-rule-grants-to-grant-role-object-permissions.util';
-import { type ApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions.type';
+import { type RolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/types/role-permissions-manifest.type';
 import { computeApplicationGrantRoleLabel } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-label.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -72,7 +72,7 @@ type BuildApplicationGrantRoleFromToFlatEntityMapsArgs = {
   // Optional for the 2.57 backfill command, which ran before rules existed
   flatRowLevelPermissionRuleMaps?: AllFlatEntityMaps['flatRowLevelPermissionRuleMaps'];
   // What to write instead of a copy of the requested role, while an approval is pending
-  approvedPermissions?: ApplicationGrantRolePermissions;
+  approvedPermissions?: RolePermissionsManifest;
   now: string;
 };
 
@@ -228,7 +228,7 @@ const buildApprovedGrantRolePermissionUniversalFlatEntityMaps = ({
   owner,
   toCopyUniversalIdentifier,
 }: {
-  approvedPermissions: ApplicationGrantRolePermissions;
+  approvedPermissions: RolePermissionsManifest;
   requestedFlatRole: FlatRole;
   existingGrantRole: BuildApplicationGrantRoleFromToFlatEntityMapsArgs['existingGrantRole'];
   flatEntityMaps: ApplicationGrantRoleFlatEntityMaps;
@@ -285,7 +285,7 @@ const buildApprovedGrantRolePermissionUniversalFlatEntityMaps = ({
 
   return {
     flatObjectPermissionMaps: toUniversalFlatEntityMaps(
-      approvedPermissions.recordsPermissions.objects.map((object) => ({
+      (approvedPermissions.recordsPermissions.objects ?? []).map((object) => ({
         ...owner,
         universalIdentifier: toObjectPermissionUniversalIdentifier(
           object.objectUniversalIdentifier,
@@ -304,9 +304,9 @@ const buildApprovedGrantRolePermissionUniversalFlatEntityMaps = ({
       )
         .filter(isDefined)
         .filter((flatRolePermissionFlag) =>
-          approvedPermissions.permissionFlagUniversalIdentifiers.includes(
-            flatRolePermissionFlag.permissionFlagUniversalIdentifier,
-          ),
+          (
+            approvedPermissions.permissionFlagUniversalIdentifiers ?? []
+          ).includes(flatRolePermissionFlag.permissionFlagUniversalIdentifier),
         ),
     ),
   };
@@ -435,20 +435,26 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
           requestedFlatRole.canDestroyAllObjectRecords,
         ...(isDefined(approvedPermissions)
           ? {
-              canUpdateAllSettings: approvedPermissions.canUpdateAllSettings,
-              canAccessAllTools: approvedPermissions.canAccessAllTools,
+              canUpdateAllSettings:
+                approvedPermissions.canUpdateAllSettings ?? false,
+              canAccessAllTools: approvedPermissions.canAccessAllTools ?? false,
               canAccessAllAgentChatChannels:
-                approvedPermissions.canAccessAllAgentChatChannels,
+                approvedPermissions.canAccessAllAgentChatChannels ?? false,
               canReadAllObjectRecords:
-                approvedPermissions.recordsPermissions.canReadAllRecords,
+                approvedPermissions.recordsPermissions.canReadAllRecords ??
+                false,
               canCreateAllObjectRecords:
-                approvedPermissions.recordsPermissions.canCreateAllRecords,
+                approvedPermissions.recordsPermissions.canCreateAllRecords ??
+                false,
               canUpdateAllObjectRecords:
-                approvedPermissions.recordsPermissions.canUpdateAllRecords,
+                approvedPermissions.recordsPermissions.canUpdateAllRecords ??
+                false,
               canSoftDeleteAllObjectRecords:
-                approvedPermissions.recordsPermissions.canSoftDeleteAllRecords,
+                approvedPermissions.recordsPermissions
+                  .canSoftDeleteAllRecords ?? false,
               canDestroyAllObjectRecords:
-                approvedPermissions.recordsPermissions.canDestroyAllRecords,
+                approvedPermissions.recordsPermissions.canDestroyAllRecords ??
+                false,
             }
           : {}),
         isEditable: false,

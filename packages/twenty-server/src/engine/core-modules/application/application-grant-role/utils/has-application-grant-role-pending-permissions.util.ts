@@ -1,9 +1,11 @@
+import { isNonEmptyArray } from 'twenty-shared/utils';
+
 import { APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-settings-switches.constant';
 import { RECORDS_PERMISSION_ACTIONS } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-actions.constant';
-import { type ApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions.type';
+import { type RolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/types/role-permissions-manifest.type';
 
 export const hasApplicationGrantRolePendingPermissions = (
-  pendingPermissions: ApplicationGrantRolePendingPermissions,
+  pendingPermissions: RolePermissionsManifest,
 ): boolean =>
   APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES.some(
     (settingsSwitch) => pendingPermissions[settingsSwitch],
@@ -11,5 +13,5 @@ export const hasApplicationGrantRolePendingPermissions = (
   RECORDS_PERMISSION_ACTIONS.some(
     (action) => pendingPermissions.recordsPermissions[action],
   ) ||
-  pendingPermissions.recordsPermissions.objects.length > 0 ||
-  pendingPermissions.permissionFlagUniversalIdentifiers.length > 0;
+  isNonEmptyArray(pendingPermissions.recordsPermissions.objects) ||
+  isNonEmptyArray(pendingPermissions.permissionFlagUniversalIdentifiers);
