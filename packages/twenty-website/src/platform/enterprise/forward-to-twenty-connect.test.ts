@@ -12,6 +12,16 @@ describe('forwardToTwentyConnect', () => {
   const originalTwentyConnectUrl = process.env.TWENTY_CONNECT_URL;
   const connectFetch = jest.spyOn(globalThis, 'fetch');
 
+  const getForwardedRequest = (): Request => {
+    const [forwardedRequest] = connectFetch.mock.calls[0];
+
+    if (!(forwardedRequest instanceof Request)) {
+      throw new Error('Expected fetch to be called with a Request');
+    }
+
+    return forwardedRequest;
+  };
+
   beforeEach(() => {
     connectFetch.mockReset();
     process.env.TWENTY_CONNECT_FORWARDING_ENABLED = 'true';
@@ -32,10 +42,8 @@ describe('forwardToTwentyConnect', () => {
     expect(await response?.json()).toEqual({ validityToken: 'token' });
     expect(connectFetch).toHaveBeenCalledTimes(1);
 
-    const [forwardedRequest, init] = connectFetch.mock.calls[0] as [
-      Request,
-      RequestInit,
-    ];
+    const forwardedRequest = getForwardedRequest();
+    const [, init] = connectFetch.mock.calls[0];
 
     expect(forwardedRequest.url).toBe(
       'https://connect.twenty.com/v1/enterprise/validate?trace=1',
@@ -45,7 +53,7 @@ describe('forwardToTwentyConnect', () => {
       'application/json',
     );
     expect(await forwardedRequest.json()).toEqual({ enterpriseKey: 'key' });
-    expect(init.redirect).toBe('manual');
+    expect(init?.redirect).toBe('manual');
   });
 
   it('should answer locally when forwarding is disabled', async () => {
@@ -83,7 +91,7 @@ describe('forwardToTwentyConnect', () => {
     expect(await response?.text()).toBe('ok');
     expect(connectFetch).toHaveBeenCalledTimes(1);
 
-    const forwardedRequest = connectFetch.mock.calls[0][0] as Request;
+    const forwardedRequest = getForwardedRequest();
 
     expect(forwardedRequest.url).toBe(
       'https://connect.twenty.com/v1/enterprise/stripe-webhook',
