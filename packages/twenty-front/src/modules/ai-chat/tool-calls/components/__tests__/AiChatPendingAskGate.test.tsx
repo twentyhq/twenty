@@ -395,9 +395,9 @@ describe('AiChatPendingAskGate', () => {
       groupName: 'Tool call approval',
     },
     {
-      name: 'shows the record approvals left one by one once the deck has answered some of them',
+      name: 'keeps the deck for the record approvals left once it answered some of them',
       answeringToolCallIds: ['call-1'],
-      groupName: 'Tool call approval',
+      groupName: 'Record approvals',
     },
     {
       name: 'keeps the deck while it answers its own record approvals',

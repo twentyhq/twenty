@@ -8,6 +8,7 @@ import { Provider as JotaiProvider } from 'jotai';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
+import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import {
   jotaiStore,
@@ -31,14 +32,26 @@ const PROPOSAL = {
   template: 'generic',
 };
 
+const RECORD_PROPOSAL = {
+  toolName: 'update_person',
+  toolLabel: 'Update person',
+  summary: 'Ana',
+  arguments: { id: 'person-1', city: 'Paris' },
+  template: 'recordUpdate',
+  objectNameSingular: 'person',
+  recordId: 'person-1',
+};
+
 const QUEUED_MESSAGE = 'Approved, runs once every request is answered';
 
 const buildApprovalPart = ({
   toolCallId,
   status,
+  proposal = PROPOSAL,
 }: {
   toolCallId: string;
   status: string;
+  proposal?: typeof PROPOSAL | typeof RECORD_PROPOSAL;
 }) => ({
   type: 'tool-propose_tool_call' as const,
   toolCallId,
@@ -49,7 +62,7 @@ const buildApprovalPart = ({
     result: {
       status,
       decidedByWorkspaceMemberId: 'member-me',
-      proposal: PROPOSAL,
+      proposal,
     },
   },
 });
@@ -103,6 +116,28 @@ describe('AiChatPausingToolStatusRenderer', () => {
 
     unmount();
     renderQueuedStatus({ isInThread: false });
+
+    expect(screen.getByText(QUEUED_MESSAGE)).toBeInTheDocument();
+  });
+
+  it('shows a call the record approval deck answered in the thread while the deck reviews the rest', () => {
+    setDisplayedParts(
+      ['call-1', 'call-2', 'call-3'].map((toolCallId, index) =>
+        buildApprovalPart({
+          toolCallId,
+          status: index === 0 ? 'queued' : 'pending',
+          proposal: RECORD_PROPOSAL,
+        }),
+      ),
+    );
+    jotaiStore.set(
+      aiChatRecordApprovalAnsweringToolCallIdsFamilyState.atomFamily({
+        threadId: jotaiStore.get(newAiChatThreadIdState.atom),
+      }),
+      ['call-1'],
+    );
+
+    renderQueuedStatus({ isInThread: true });
 
     expect(screen.getByText(QUEUED_MESSAGE)).toBeInTheDocument();
   });

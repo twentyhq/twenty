@@ -15,6 +15,7 @@ import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/t
 import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
 import { getCurrentAiChatToolCallRequestIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatToolCallRequestIndex';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
+import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
@@ -61,28 +62,17 @@ export const AiChatPendingToolCallRequests = () => {
     { threadId },
   );
 
-  const pendingRecordApprovals = pendingToolCalls.filter(
-    isAiChatPendingRecordApproval,
-  );
-  const isRecordApprovalDeckAnswering = pendingToolCalls.some(
-    ({ toolCallId }) =>
-      aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
-  );
-  const isAnsweredByRecordApprovalDeck = toolCallRequests.every(
-    ({ status, toolCallId }) =>
-      status === 'pending' ||
-      aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
-  );
-  const hasAnsweredRequest = pendingToolCalls.length < toolCallRequests.length;
-  const isReviewingRecordApprovals =
-    pendingRecordApprovals.length === pendingToolCalls.length &&
-    (isRecordApprovalDeckAnswering
-      ? isAnsweredByRecordApprovalDeck
-      : !hasAnsweredRequest && pendingToolCalls.length > 1);
-
-  if (isReviewingRecordApprovals) {
+  if (
+    isReviewingAiChatRecordApprovals({
+      toolCallRequests,
+      recordApprovalAnsweringToolCallIds:
+        aiChatRecordApprovalAnsweringToolCallIds,
+    })
+  ) {
     return (
-      <AiChatRecordApprovalDeck recordApprovals={pendingRecordApprovals} />
+      <AiChatRecordApprovalDeck
+        recordApprovals={pendingToolCalls.filter(isAiChatPendingRecordApproval)}
+      />
     );
   }
 
