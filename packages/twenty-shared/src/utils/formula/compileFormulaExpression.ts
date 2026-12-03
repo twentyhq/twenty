@@ -6,6 +6,7 @@ import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescripto
 import { compileExpression } from '@/utils/expression/compileExpression';
 import { createExpressionEvaluator } from '@/utils/expression/createExpressionEvaluator';
 import { getFormulaEvaluationFromBindings } from '@/utils/formula/getFormulaEvaluationFromBindings';
+import { isFormulaEvaluationWrittenToColumn } from '@/utils/formula/isFormulaEvaluationWrittenToColumn';
 import { isDefined } from '@/utils/validation/isDefined';
 import { isExpressionPreviousValuePath } from '@/utils/expression/isExpressionPreviousValuePath';
 import { parseExpression } from '@/utils/expression/parseExpression';
@@ -141,7 +142,7 @@ export const compileFormulaExpression = ({
   }
 
   const isStored =
-    evaluation === 'STORED' || evaluation === 'WRITE_TIME' || isAggregating;
+    isFormulaEvaluationWrittenToColumn(evaluation) || isAggregating;
   // `now` moves without any record changing, so a stored value reading it would go stale
   const unsupportedPath = isStored
     ? paths.find((path) => path === EXPRESSION_NOW_VARIABLE_NAME)

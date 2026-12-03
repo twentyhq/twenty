@@ -268,6 +268,12 @@ msgstr "Bir gösterge paneli"
 msgid "A database event trigger in this application is invalid."
 msgstr "Bu uygulamadaki bir veritabanı olay tetikleyicisi geçersiz."
 
+#. js-lingui-id: ePuBKW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A date filter cannot have a source field"
+msgstr "Bir tarih filtresinin kaynak alanı olamaz"
+
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -294,6 +300,11 @@ msgstr "Bir DNS yöneticisi hatası oluştu."
 msgid "A field with this name already exists."
 msgstr "Bu isimde bir alan zaten mevcut."
 
+#. js-lingui-id: FEJqdp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter cannot be moved to another page layout"
+msgstr "Bir filtre başka bir sayfa düzenine taşınamaz"
+
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "A formula cannot read its own value, directly or through other formulas"
@@ -302,7 +313,7 @@ msgstr "Bir formül, doğrudan veya diğer formüller aracılığıyla kendi de�
 #. js-lingui-id: +dWILy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
-msgstr ""
+msgstr "Okuma sırasında hesaplanan bir formül indekslenemez. Önce kaydetme sırasında veya arka planda hesaplayın."
 
 #. js-lingui-id: 01ujS8
 #: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
@@ -495,6 +506,11 @@ msgstr "Bire-çok ilişkisi yalnızca IS_EMPTY ve IS_NOT_EMPTY işlenenlerini de
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-page-layout-reference-cross-entity.util.ts
 msgid "A page layout navigation menu item can only point to a standalone page"
 msgstr "Bir sayfa düzeni gezinme menüsü öğesi yalnızca bağımsız bir sayfaya işaret edebilir"
+
+#. js-lingui-id: VNDAe8
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
+msgstr "Filtreleri olan bir sayfa düzeni {pageLayoutType} sayfa düzeni olamaz"
 
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -2958,7 +2974,7 @@ msgstr "Birden fazla aktif iş akışı sürümü olamaz."
 #. js-lingui-id: JsRMVQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
-msgstr ""
+msgstr "{fieldName} formül alanı indekslenemiyor: okuma sırasında hesaplanıyor, bu nedenle depolanmış bir değeri yok"
 
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
@@ -3303,6 +3319,12 @@ msgstr "Paylaşmak için bir kişi veya bir rol seçin."
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"
 msgstr "İş akışını başlatan uygulama olayını seçin"
+
+#. js-lingui-id: 3amuX+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Choose the date field on each widget binding"
+msgstr "Her bileşen bağlamasındaki tarih alanını seçin"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -4060,8 +4082,8 @@ msgid "Count unique values"
 msgstr "Benzersiz değerleri say"
 
 #. js-lingui-id: hYgDIe
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Create"
 msgstr "Oluştur"
 
@@ -4394,6 +4416,11 @@ msgstr "Gösterge Paneli"
 msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "Gösterge paneli oluşturma"
+
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr "Bu çalışma alanı için pano filtreleri devre dışı."
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
@@ -4755,8 +4782,8 @@ msgid "Default Workspace Member Layout"
 msgstr "Varsayılan Çalışma Alanı Üyesi Düzeni"
 
 #. js-lingui-id: cnGeoo
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
 msgstr "Sil"
 
@@ -4775,7 +4802,7 @@ msgstr "{objectLabel} öğesini sil"
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
-msgstr ""
+msgstr "Okuma sırasında hesaplamadan önce bu formül üzerindeki indeksleri silin"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -6369,6 +6396,12 @@ msgstr "İletiye eklenen dosyalar"
 msgid "Files field is not supported for unique fields"
 msgstr "Files alanı benzersiz alanlar için desteklenmiyor"
 
+#. js-lingui-id: rhr0z0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filter label is required"
+msgstr "Filtre etiketi gerekli"
+
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-select-option-error.util.ts
@@ -6400,8 +6433,13 @@ msgstr "Bu işlenen için filtre değeri geçerli değil."
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Bu ilişki üzerinden filtreleme veya sıralama desteklenmiyor."
 
+#. js-lingui-id: cImqt9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filters can only be added to dashboards and standalone pages"
+msgstr "Filtreler yalnızca panolara ve bağımsız sayfalara eklenebilir"
+
 #. js-lingui-id: KujtjC
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Bul"
 
@@ -6484,7 +6522,7 @@ msgstr "Eski üye"
 #. js-lingui-id: 9g4Ru/
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
-msgstr ""
+msgstr "{fieldName} formül alanı, şu indeksler tarafından indekslenirken okuma sırasında hesaplanamaz: {indexNamesText}"
 
 #. js-lingui-id: Ngac6o
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -6853,7 +6891,7 @@ msgid "Google API authentication is disabled."
 msgstr "Google API kimlik doğrulaması devre dışı."
 
 #. js-lingui-id: L8fEEm
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Group"
 msgstr "Grup"
 
@@ -7623,14 +7661,9 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "Geçersiz filtre: Bu ilişki alanına göre filtrelemek için \"{joinColumnName}\" kullanın"
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Geçersiz formül: {errorMessage}"
-
-#. js-lingui-id: zd7E0B
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr "Geçersiz formül: okuduğu formüllerle birlikte derlenemedi"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7822,6 +7855,11 @@ msgstr "Geçersiz Kuruluş anahtarı."
 #: src/engine/metadata-modules/page-layout/exceptions/page-layout.exception.ts
 msgid "Invalid page layout data."
 msgstr "Geçersiz sayfa düzeni verisi."
+
+#. js-lingui-id: ubOy9D
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Invalid page layout filter data."
+msgstr "Geçersiz sayfa düzeni filtre verisi."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -9129,7 +9167,7 @@ msgid "Mentions up to this time are resolved for the member"
 msgstr "Bu zamana kadarki bahsetmeler üye için çözümlendi"
 
 #. js-lingui-id: UODtG8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Merge"
 msgstr "Birleştir"
 
@@ -11035,6 +11073,35 @@ msgctxt "fieldMetadata.description"
 msgid "Owner, sharing rule or application that granted the access"
 msgstr "Erişimi veren sahip, paylaşım kuralı veya uygulama"
 
+#. js-lingui-id: WS2BHO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter label is required"
+msgstr "Sayfa düzeni filtre etiketi gerekli"
+
+#. js-lingui-id: UpZAoJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter not found"
+msgstr "Sayfa düzeni filtresi bulunamadı"
+
+#. js-lingui-id: gTF2ou
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Page layout filter not found."
+msgstr "Sayfa düzeni filtresi bulunamadı."
+
+#. js-lingui-id: Lexeir
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter page layout cannot be changed after creation"
+msgstr "Sayfa düzeni filtresinin sayfa düzeni oluşturulduktan sonra değiştirilemez"
+
+#. js-lingui-id: fMwiEQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
+msgstr "Sayfa düzeni filtreleri {pageLayoutType} sayfa düzenlerinde desteklenmez"
+
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11042,6 +11109,8 @@ msgid "Page Layout ID"
 msgstr "Sayfa Düzeni Kimliği"
 
 #. js-lingui-id: ZKtamk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
@@ -12413,6 +12482,11 @@ msgctxt "commandMenuItem.label"
 msgid "Remove from Favorites"
 msgstr "Favorilerden çıkar"
 
+#. js-lingui-id: UEx3Vw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "Remove the filters before changing this page to a type that does not support them"
+msgstr "Bu sayfayı bunları desteklemeyen bir türe değiştirmeden önce filtreleri kaldırın"
+
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts
 msgid "Remove the row-level permission rules that use this field before deleting it"
@@ -13045,7 +13119,7 @@ msgid "SDK client archive not found. The SDK client may not have been generated 
 msgstr "SDK istemcisi arşivi bulunamadı. Bu uygulama için SDK istemcisi oluşturulmamış olabilir."
 
 #. js-lingui-id: A1taO8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Search"
 msgstr "Ara"
 
@@ -14782,7 +14856,7 @@ msgstr "Dışa aktarma sorgusu için {missingVariableName} değerinin sağlanmas
 #. js-lingui-id: vNCkSv
 #: src/engine/core-modules/record-export/services/record-export-query.service.ts
 msgid "The export query selects fields that cannot be exported."
-msgstr ""
+msgstr "Dışa aktarma sorgusu, dışa aktarılamayan alanları seçiyor."
 
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -15930,11 +16004,6 @@ msgstr "Bu günlük filtresi geçerli değil."
 #: src/engine/core-modules/event-logs/event-logs.exception.ts
 msgid "This log table is not valid."
 msgstr "Bu günlük tablosu geçerli değil."
-
-#. js-lingui-id: TgO+QD
-#: src/engine/api/mcp/exceptions/mcp.exception.ts
-msgid "This MCP method is not supported."
-msgstr "Bu MCP yöntemi desteklenmiyor."
 
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
@@ -17172,8 +17241,8 @@ msgid "Untitled Rich Text"
 msgstr "İsimsiz Zengin Metin"
 
 #. js-lingui-id: EkH9pt
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Update"
 msgstr "Güncelle"
 
@@ -17292,7 +17361,7 @@ msgid "Updated field name is not synced with label"
 msgstr "Güncellenen alan ismi, etiketle senkronize değil"
 
 #. js-lingui-id: waPPpZ
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
 msgstr "Upsert"
 
@@ -18662,6 +18731,11 @@ msgstr "İş Alanı"
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 msgid "Workspace {workspaceId} is not found."
 msgstr "Çalışma alanı {workspaceId} bulunamadı."
+
+#. js-lingui-id: bXO2zY
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "Workspace appearance is not enabled for this workspace."
+msgstr "Bu çalışma alanı için çalışma alanı görünümü etkinleştirilmemiş."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

@@ -199,6 +199,7 @@ const buildFlatPageLayout = ({
   defaultTabToFocusOnMobileAndSidePanelId: null,
   navigationMenuItemIds: [],
   tabIds: [],
+  filterIds: [],
   ...flatPageLayoutProperties,
 });
 

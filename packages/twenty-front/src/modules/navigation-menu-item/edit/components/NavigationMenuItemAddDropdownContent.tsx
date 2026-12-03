@@ -10,6 +10,8 @@ import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common
 import { NavigationMenuAddSectionHiddenItems } from '@/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
+import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { Fragment, useState } from 'react';
@@ -60,6 +62,10 @@ export const NavigationMenuItemAddDropdownContent = ({
   );
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
+  );
+  const isDropdownOpen = useAtomComponentStateValue(
+    isDropdownOpenComponentState,
+    dropdownId,
   );
   const { page = 'root', goToPage } = useDropdownPage();
   const step = STEP_BY_PAGE[page] ?? 'main';
@@ -223,12 +229,14 @@ export const NavigationMenuItemAddDropdownContent = ({
 
   return (
     <>
-      <NavigationMenuItemInsertionPreviewEffect
-        dropdownId={dropdownId}
-        section={section}
-        parentId={parentId ?? null}
-        index={insertionIndex}
-      />
+      {isDropdownOpen && (
+        <NavigationMenuItemInsertionPreviewEffect
+          dropdownId={dropdownId}
+          section={section}
+          parentId={parentId ?? null}
+          index={insertionIndex}
+        />
+      )}
       <Dropdown.Page id={page} type="picker">
         {step === 'main' ? (
           <Dropdown.Header>
