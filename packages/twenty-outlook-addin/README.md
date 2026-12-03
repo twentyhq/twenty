@@ -4,7 +4,7 @@ An Outlook add-in that opens one task pane next to an email, whether you are rea
 
 - **Assistant**: chat with the workspace's Twenty agent about the open email, with an approval card before any write, and switch between the chats started from this add-in. The list of those chats is kept on this device and cleared on sign-out; the chats themselves stay in Twenty, and chats started from Twenty's web app are not listed.
 - **Contact**: the sender's (or, in a draft, the first recipient's) person and company records, as record pages you can navigate.
-- **Inbox**: the person's Twenty Inbox, with its filters and unread count. Opening a conversation shows it in the Assistant, where you can reply and approve its proposals as in Twenty; conversations can be marked done or snoozed.
+- **Inbox**: the person's Twenty Inbox, with its filters and unread count. Opening a conversation shows it in the Assistant, where you can reply and approve its proposals as in Twenty; conversations can be marked done or snoozed. Approving needs a server that accepts answers from OAuth clients on conversations no app started (twentyhq/twenty#32206). A proposal made by another app can only be answered from that app, so its buttons stay disabled here.
 - **Search**: Twenty's search across the workspace, opening the same record pages.
 
 In a draft, the agent reads what you have written so far, and an email it proposes can be inserted where your cursor is with **Insert into my draft**; an empty subject and missing recipients are filled in too. Writing to the draft is why the manifest asks for `ReadWriteItem`.
@@ -64,9 +64,11 @@ Outlook task pane (this app, static HTTPS site)
   ├─ Office dialog → /auth-start.html → {workspace}/authorize → /auth-callback.html → messageParent
   ├─ POST {workspace}/oauth/register   once per workspace, client id cached (encrypted) in localStorage
   ├─ POST {workspace}/oauth/token      PKCE code exchange, then refresh with rotation
-  ├─ POST {workspace}/metadata         workspace info, createChatThread, sendChatMessage, chatMessages
+  ├─ POST {workspace}/metadata         workspace info, data model, chat threads and messages,
+  │                                    Inbox unread count, mark read, done or snoozed
   ├─ SSE  {workspace}/metadata         onAgentChatEvent: streamed reply chunks and turn events
-  └─ POST {workspace}/graphql          answerToolCall: approve or reject a proposed write
+  └─ POST {workspace}/graphql          contact lookup, record pages, search, Inbox list,
+                                       answerToolCall: approve or reject a proposed write
 ```
 
 - One task pane, one manifest entry point. Both tabs share the session, and pass 2 and 3 will share the resolved contact and the conversation. Do not split them into two buttons: each entry point reloads the app.
@@ -114,7 +116,7 @@ yarn certs:install   # once: trusted HTTPS certificate for localhost
 yarn dev             # https://localhost:3030
 ```
 
-Sideload `manifest.xml` in Outlook (web: Settings → Get add-ins → My add-ins → Add a custom add-in → Add from file). Open an email, then click **Twenty** in the ribbon.
+Sideload `manifest.xml` at https://aka.ms/olksideload → **My add-ins → Add a custom add-in → Add from file**, and upload it again whenever it changes. Open an email or a draft, then **Apps → Twenty**. The pane loads from your machine, so it only works while `yarn dev` runs there; it can still sign in to any workspace, Cloud included.
 
 To sign in against a local Twenty, enter `http://localhost:3000` (the `http://` is required, a bare host defaults to HTTPS).
 
