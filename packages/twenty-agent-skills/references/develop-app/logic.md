@@ -185,7 +185,7 @@ const { object } = await ai.generate({
 
 - `roleUniversalIdentifiers` opens it to roles the app ships; list the app's default role so the app can post to it. Workspaces open it to their own roles in Settings.
 - Workspaces can rename, recolor and reorder it, and later syncs keep their changes. They cannot delete it. Removing it from the app, or uninstalling the app, deletes it and moves its conversations to General.
-- `sendInboxMessage({ inboxChannelUniversalIdentifier, ... })` files a new conversation in the channel, as well as an earlier one under the same `threadKey` that is in no channel and has no owner; one a member moved stays where it is. List `workspaceMemberIds` as well to also bring it to their inbox.
+- `sendInboxMessage({ inboxChannelUniversalIdentifier, ... })` files a new conversation in the channel, as well as an earlier one under the same `threadKey` that is in no channel and has no owner; one that a member moved stays where it is. List `workspaceMemberIds` as well to also bring it to their inbox. A conversation started with no member has no owner, so later sends cannot add members to it (`THREAD_NOT_FOUND`) and its mentions notify no one: name the members on the first send.
 - The caller needs access to the channel, through one of its roles or a role that can access every channel; otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
 
 ## Events

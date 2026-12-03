@@ -148,6 +148,7 @@ await sendInboxMessage({
 
 - A new conversation is filed in the channel, and so is an earlier one under the same key that is in no channel and has no owner. A conversation a member already moved stays where it is.
 - `workspaceMemberIds` becomes optional. Name members as well to also bring the conversation to their inbox.
+- A conversation started with no member has no owner. Later sends cannot add members to it (they fail with `THREAD_NOT_FOUND`), and its mentions notify no one, so name the members on the first send if they should hear about it.
 - The caller needs access to the channel, through one of its roles or a role that can access every channel; otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
 
 ## Mentions and record references

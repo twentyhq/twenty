@@ -13,7 +13,12 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { waitForChannelGrantRewrites } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
+import {
+  CREATE_CHANNEL,
+  DELETE_CHANNEL,
+  UPDATE_CHANNEL,
+  waitForChannelGrantRewrites,
+} from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
@@ -35,14 +40,6 @@ const CHANNEL_NAME = `Factory ${APPLICATION_UNIVERSAL_IDENTIFIER}`;
 
 const SEND_INBOX_MESSAGE = parse(
   `mutation SendInboxMessage($input: SendInboxMessageInput!) { sendInboxMessage(input: $input) { threadId } }`,
-);
-
-const UPDATE_CHANNEL = parse(
-  `mutation UpdateChannel($channelId: UUID!, $input: UpdateAgentChatChannelInput!) { updateAgentChatChannel(channelId: $channelId, input: $input) { id name roleIds } }`,
-);
-
-const DELETE_CHANNEL = parse(
-  `mutation DeleteChannel($channelId: UUID!) { deleteAgentChatChannel(channelId: $channelId) }`,
 );
 
 const buildChannel = (
@@ -255,7 +252,7 @@ describe('Inbox channels declared in an application manifest', () => {
     expect(response.body.errors?.[0]?.message).toBeDefined();
   });
 
-  it('refuses a channel the application cannot access', async () => {
+  it('refuses an unknown channel', async () => {
     const response = await sendInboxMessage({
       inboxChannelUniversalIdentifier: uuidv4(),
     });
@@ -263,6 +260,39 @@ describe('Inbox channels declared in an application manifest', () => {
     expect(response.body.errors?.[0]?.extensions?.subCode).toBe(
       AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
     );
+  });
+
+  it('refuses a channel the application has no role on', async () => {
+    const createResponse = await makeMetadataApiRequest({
+      query: CREATE_CHANNEL,
+      variables: {
+        input: {
+          name: `Closed ${APPLICATION_UNIVERSAL_IDENTIFIER}`,
+          roleIds: [],
+        },
+      },
+    });
+    const closedChannelId = createResponse.body.data.createAgentChatChannel.id;
+
+    try {
+      const [{ universalIdentifier }] = await global.testDataSource.query(
+        `SELECT "universalIdentifier" FROM core."inboxChannel" WHERE id = $1`,
+        [closedChannelId],
+      );
+
+      const response = await sendInboxMessage({
+        inboxChannelUniversalIdentifier: universalIdentifier,
+      });
+
+      expect(response.body.errors?.[0]?.extensions?.subCode).toBe(
+        AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
+      );
+    } finally {
+      await makeMetadataApiRequest({
+        query: DELETE_CHANNEL,
+        variables: { channelId: closedChannelId },
+      });
+    }
   });
 
   it('keeps the workspace name and the grant when the workspace edits the channel', async () => {

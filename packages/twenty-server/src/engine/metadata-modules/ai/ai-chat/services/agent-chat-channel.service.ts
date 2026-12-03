@@ -224,18 +224,37 @@ export class AgentChatChannelService {
       );
     }
 
-    const movedThreads = await this.moveThreads({
-      workspaceId,
-      sourceChannelIds: channelIds,
-      destinationChannelId: generalChannel.id,
-    });
-
-    if (movedThreads.length > 0) {
-      await this.threadRecordEventService.emitThreadsUpdated({
+    const moveThreadsToGeneral = async () => {
+      const movedThreads = await this.moveThreads({
         workspaceId,
-        threads: movedThreads,
+        sourceChannelIds: channelIds,
+        destinationChannelId: generalChannel.id,
       });
-    }
+
+      if (movedThreads.length > 0) {
+        await this.threadRecordEventService.emitThreadsUpdated({
+          workspaceId,
+          threads: movedThreads,
+        });
+      }
+    };
+
+    // The sync deleted the channels without these locks, so taking them waits out sends that filed a thread meanwhile
+    const moveThreadsToGeneralUnderDeletionLocks = channelIds.reduceRight(
+      (moveUnderInnerLocks, channelId) => async () => {
+        const lockResult = await this.postgresAdvisoryLockService.tryWithLock(
+          buildAgentChatChannelDeletionLockKey({ workspaceId, channelId }),
+          moveUnderInnerLocks,
+        );
+
+        if (!lockResult.acquired) {
+          throwAgentChatChannelBusy();
+        }
+      },
+      moveThreadsToGeneral,
+    );
+
+    await moveThreadsToGeneralUnderDeletionLocks();
   }
 
   // Channel managers may lack roles settings access, hence this list

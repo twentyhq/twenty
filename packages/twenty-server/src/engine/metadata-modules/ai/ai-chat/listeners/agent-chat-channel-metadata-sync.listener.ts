@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 
 import { isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -14,14 +15,17 @@ import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/metadata-event.type';
 
-const getChannelId = (event: MetadataEvent): string | undefined => {
-  const channelRole =
-    event.type === 'created' ? event.properties.after : event.properties.before;
-
-  return 'channelId' in channelRole && isString(channelRole.channelId)
-    ? channelRole.channelId
-    : undefined;
-};
+const getChannelIds = (event: MetadataEvent): string[] =>
+  [
+    'before' in event.properties ? event.properties.before : undefined,
+    'after' in event.properties ? event.properties.after : undefined,
+  ].flatMap((channelRole) =>
+    isDefined(channelRole) &&
+    'channelId' in channelRole &&
+    isString(channelRole.channelId)
+      ? [channelRole.channelId]
+      : [],
+  );
 
 // Owns the side effects of channel migrations, including application syncs and uninstalls
 @Injectable()
@@ -64,6 +68,13 @@ export class AgentChatChannelMetadataSyncListener {
     await this.rewriteChannelGrants(batch);
   }
 
+  @OnEvent('metadata.agentChatChannelRole.updated')
+  async handleUpdatedChannelRoles(
+    batch: MetadataEventBatch<'agentChatChannelRole'>,
+  ): Promise<void> {
+    await this.rewriteChannelGrants(batch);
+  }
+
   @OnEvent('metadata.agentChatChannelRole.deleted')
   async handleDeletedChannelRoles(
     batch: MetadataEventBatch<'agentChatChannelRole'>,
@@ -75,9 +86,7 @@ export class AgentChatChannelMetadataSyncListener {
     workspaceId,
     events,
   }: MetadataEventBatch<'agentChatChannelRole'>): Promise<void> {
-    const channelIds = new Set(
-      events.map(getChannelId).filter((channelId) => isString(channelId)),
-    );
+    const channelIds = new Set(events.flatMap(getChannelIds));
 
     for (const channelId of channelIds) {
       await this.channelGrantService.enqueueChannelGrantsRewrite({
