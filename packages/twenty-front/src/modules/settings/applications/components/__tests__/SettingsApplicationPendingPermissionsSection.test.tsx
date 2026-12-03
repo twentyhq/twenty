@@ -84,7 +84,7 @@ const findPendingPermissionsMock: MockedResponse = {
 const approveMock: MockedResponse = {
   request: {
     query: ApproveApplicationPendingPermissionsDocument,
-    variables: { applicationId: APPLICATION_ID },
+    variables: { applicationId: APPLICATION_ID, applicationVersion: '2.0.0' },
   },
   result: {
     data: {

@@ -4223,6 +4223,7 @@ export type MutationApproveApplicationIframeMediaPermissionsArgs = {
 
 export type MutationApproveApplicationPendingPermissionsArgs = {
   applicationId: Scalars['UUID']['input'];
+  applicationVersion: Scalars['String']['input'];
 };
 
 

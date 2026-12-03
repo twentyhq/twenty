@@ -7573,6 +7573,10 @@ export default {
                     "applicationId": [
                         582,
                         "UUID!"
+                    ],
+                    "applicationVersion": [
+                        4,
+                        "String!"
                     ]
                 }
             ],

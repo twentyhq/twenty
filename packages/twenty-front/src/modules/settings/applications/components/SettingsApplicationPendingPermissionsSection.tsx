@@ -4,7 +4,7 @@ import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buil
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { SettingsListItemCardContent } from '@/settings/components/SettingsListItemCardContent';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { useMutation } from '@apollo/client/react';
+import { useApolloClient, useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
@@ -17,6 +17,7 @@ import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 import {
   ApproveApplicationPendingPermissionsDocument,
+  FindOneApplicationDocument,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 
@@ -40,6 +41,7 @@ export const SettingsApplicationPendingPermissionsSection = ({
 }: SettingsApplicationPendingPermissionsSectionProps) => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
+  const apolloClient = useApolloClient();
   const { objectMetadataItems } = useObjectMetadataItems();
   const canManageApplications = useHasPermissionFlag(
     PermissionFlagType.APPLICATIONS,
@@ -66,11 +68,24 @@ export const SettingsApplicationPendingPermissionsSection = ({
   );
 
   const handleApprove = async () => {
+    if (!isDefined(version)) {
+      return;
+    }
+
     try {
-      await approvePendingPermissions({ variables: { applicationId } });
+      await approvePendingPermissions({
+        variables: { applicationId, applicationVersion: version },
+      });
       enqueueToast({ status: 'success', children: t`Permissions approved` });
     } catch (error) {
       enqueueToast(getToastOptionsFromError({ error }));
+      await apolloClient
+        .query({
+          query: FindOneApplicationDocument,
+          variables: { id: applicationId },
+          fetchPolicy: 'network-only',
+        })
+        .catch(() => undefined);
     }
   };
 
@@ -103,7 +118,7 @@ export const SettingsApplicationPendingPermissionsSection = ({
             variant="outline"
             size="sm"
             onClick={handleApprove}
-            disabled={isApproving}
+            disabled={isApproving || !isDefined(version)}
           >{t`Approve`}</Button>
         ) : (
           <Text
