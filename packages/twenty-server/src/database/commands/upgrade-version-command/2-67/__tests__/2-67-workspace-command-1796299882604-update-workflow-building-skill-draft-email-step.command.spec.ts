@@ -30,7 +30,12 @@ const buildExistingSkill = ({
   content = '- **Steps**: CREATE_RECORD, SEND_EMAIL, CODE',
   isActive = true,
   overrides = null,
-}: Partial<ExistingSkill> = {}): ExistingSkill => ({
+}: Partial<
+  Pick<
+    ExistingSkill,
+    'universalIdentifier' | 'content' | 'isActive' | 'overrides'
+  >
+> = {}): ExistingSkill => ({
   id: `id-${universalIdentifier}`,
   universalIdentifier,
   applicationId: STANDARD_APPLICATION_ID,
@@ -92,7 +97,9 @@ const runCommand = async ({
   await command.runOnWorkspace({
     workspaceId: WORKSPACE_ID,
     options: { dryRun },
-  } as Parameters<typeof command.runOnWorkspace>[0]);
+    index: 0,
+    total: 1,
+  });
 
   const [migrationArgs] =
     validateBuildAndRunLegacyWorkspaceMigration.mock.calls[0] ?? [];
