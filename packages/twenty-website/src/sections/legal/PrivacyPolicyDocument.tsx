@@ -6,7 +6,7 @@ export function PrivacyPolicyDocument() {
     <>
       <p>
         <strong>Effective Date:</strong>
-        {' December 3, 2026'}
+        {' October 13, 2025'}
       </p>
 
       <h2>Introduction</h2>
@@ -182,7 +182,7 @@ export function PrivacyPolicyDocument() {
       <p>
         <strong>5. Information from Third Parties:</strong>
         {
-          ' We may receive information about you from third-party services that you choose to integrate or connect with Twenty. For example, if you use a single sign-on service or import data from another platform, we will collect the information you have authorized that service to share with us. We handle any such third-party-sourced information according to this Privacy Policy. Information received from Google APIs is additionally subject to the “Google User Data” section below.'
+          ' We may receive information about you from third-party services that you choose to integrate or connect with Twenty. For example, if you use a single sign-on service or import data from another platform, we will collect the information you have authorized that service to share with us. We handle any such third-party-sourced information according to this Privacy Policy.'
         }
       </p>
 
@@ -386,80 +386,6 @@ export function PrivacyPolicyDocument() {
         personal information with third parties for their own direct marketing
         use. If we ever need to share your data in a materially different way,
         we will update this Privacy Policy and notify you as required.
-      </p>
-
-      <h2>Google User Data</h2>
-
-      <p>
-        When you connect a Google account to Twenty, we access only the data
-        covered by the permissions you grant:
-      </p>
-
-      <ul>
-        <li>
-          <p>
-            <strong>Gmail and Google Calendar:</strong>
-            {
-              ' the messages and events you choose to sync. When you use Twenty’s email and calendar features, we also send and draft emails and create calendar events on your behalf.'
-            }
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Google account:</strong>
-            {
-              ' your name, email addresses and profile picture, to identify the connected account.'
-            }
-          </p>
-        </li>
-      </ul>
-
-      <p>
-        <strong>How we use it:</strong>
-        {
-          ' We use Google user data only to provide and improve the user-facing features of Twenty that you see in the product, such as showing your emails and calendar events in your workspace. We do not use Google user data for advertising, marketing, or market research, we do not sell it, and we do not use it to develop, improve, or train generalized or non-personalized AI and/or ML models.'
-        }
-      </p>
-
-      <p>
-        <strong>Sharing:</strong>
-        {
-          ' We transfer Google user data only to the subprocessors needed to provide these features, to comply with applicable law, for security purposes, or as part of a merger or acquisition with your explicit prior consent.'
-        }
-      </p>
-
-      <p>
-        <strong>Human access:</strong>
-        {
-          ' No one at Twenty reads Google user data unless you give us explicit permission for specific data (for example, for support), or it is necessary for security purposes or to comply with applicable law.'
-        }
-      </p>
-
-      <p>
-        <strong>Storage and deletion:</strong>
-        {
-          ' Imported data is stored in your workspace. You can disconnect your Google account at any time to stop access, and delete imported data from your workspace or by contacting us.'
-        }
-      </p>
-
-      <p>
-        {
-          'Twenty’s use and transfer to any other app of information received from Google APIs will adhere to the '
-        }
-        <ExternalLink href="https://developers.google.com/terms/api-services-user-data-policy">
-          Google API Services User Data Policy
-        </ExternalLink>
-        {
-          ', including the Limited Use requirements. For Google user data, this section prevails over any other section of this Privacy Policy.'
-        }
-      </p>
-
-      <p>
-        {'Apps you install from the '}
-        <LocalizedLink href="/apps">Twenty marketplace</LocalizedLink>
-        {
-          ' that connect to Google services with their own permissions publish their own privacy notice, which describes the Google user data they access and applies to that data.'
-        }
       </p>
 
       <h2>Cookies and Tracking Technologies</h2>
