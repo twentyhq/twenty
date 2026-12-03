@@ -63,14 +63,18 @@ const deletePageLayout = (
   },
 });
 
-const createPageLayoutTab = (
-  universalIdentifier: string,
-): UniversalCreatePageLayoutTabAction => ({
+const createPageLayoutTab = ({
+  universalIdentifier,
+  pageLayoutUniversalIdentifier,
+}: {
+  universalIdentifier: string;
+  pageLayoutUniversalIdentifier: string;
+}): UniversalCreatePageLayoutTabAction => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
   flatEntity: buildUniversalFlatPageLayoutTab({
     universalIdentifier,
-    pageLayoutUniversalIdentifier: 'company-layout',
+    pageLayoutUniversalIdentifier,
   }),
 });
 
@@ -81,9 +85,18 @@ describe('groupCreateActionsIntoCreateManyActions', () => {
     const companyLayout = createPageLayout('company-layout');
     const personLayout = createPageLayout('person-layout');
     const companyNameField = createField('company-name');
-    const companyMainTab = createPageLayoutTab('company-main-tab');
-    const companyNotesTab = createPageLayoutTab('company-notes-tab');
-    const personMainTab = createPageLayoutTab('person-main-tab');
+    const companyMainTab = createPageLayoutTab({
+      universalIdentifier: 'company-main-tab',
+      pageLayoutUniversalIdentifier: 'company-layout',
+    });
+    const companyNotesTab = createPageLayoutTab({
+      universalIdentifier: 'company-notes-tab',
+      pageLayoutUniversalIdentifier: 'company-layout',
+    });
+    const personMainTab = createPageLayoutTab({
+      universalIdentifier: 'person-main-tab',
+      pageLayoutUniversalIdentifier: 'person-layout',
+    });
     const oldLayoutDeletion = deletePageLayout('old-layout');
     const pipelineLayout = createPageLayout('pipeline-layout');
 
