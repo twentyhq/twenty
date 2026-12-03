@@ -45,12 +45,12 @@ export class ApplicationGrantRoleService {
   async upsertGrantRole({
     workspaceId,
     applicationId,
-    isInstall,
+    isFirstInstall,
     isRequestedRoleDeclaredWithLegacyProperties,
   }: {
     workspaceId: string;
     applicationId: string;
-    isInstall: boolean;
+    isFirstInstall: boolean;
     isRequestedRoleDeclaredWithLegacyProperties: boolean;
   }): Promise<void> {
     const grantRoleSources = await this.findGrantRoleSources({
@@ -120,7 +120,7 @@ export class ApplicationGrantRoleService {
 
     // Only an install approves the request: an upgrade without a grant compares it with nothing
     const isApprovalRequired =
-      !isInstall &&
+      !isFirstInstall &&
       isApplicationGrantRoleApprovalRequired({
         flatApplication,
         workspaceCustomApplicationUniversalIdentifier:

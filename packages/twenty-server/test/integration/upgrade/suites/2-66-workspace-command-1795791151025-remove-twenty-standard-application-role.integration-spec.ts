@@ -62,7 +62,7 @@ describe('2-66 workspace command 1795791151025 - RemoveTwentyStandardApplication
     ).upsertGrantRole({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId: twentyStandardApplicationId,
-      isInstall: true,
+      isFirstInstall: true,
       isRequestedRoleDeclaredWithLegacyProperties: false,
     });
   };
