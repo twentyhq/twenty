@@ -10,6 +10,7 @@ import { assertIsDefinedOrThrow, base64UrlEncode } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
 import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
+import { type DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
@@ -345,7 +346,11 @@ describe('OAuth (integration)', () => {
 
       const location = new URL(response.headers.location);
 
-      expect(location.host).not.toBe(serverUrl.host);
+      expect(location.origin).toBe(
+        getAppProviderByClassName<DomainServerConfigService>(
+          'DomainServerConfigService',
+        ).getBaseUrl().origin,
+      );
       expect(location.pathname).toBe('/authorize');
       expect(location.searchParams.get('iss')).toBe(serverUrl.origin);
     });
@@ -461,6 +466,17 @@ describe('OAuth (integration)', () => {
     );
 
     it('should refuse to name an issuer this server does not publish', async () => {
+      const countAuthorizationCodes = async () =>
+        Number(
+          (
+            await ds.query(
+              `SELECT count(*) FROM core."appToken" WHERE type = $1`,
+              [AppTokenType.AuthorizationCode],
+            )
+          )[0].count,
+        );
+      const authorizationCodesBefore = await countAuthorizationCodes();
+
       const response = await makeMetadataApiRequest({
         query: authorizeAppMutation,
         variables: {
@@ -472,6 +488,7 @@ describe('OAuth (integration)', () => {
 
       expect(response.body.data).toBeNull();
       expect(response.body.errors?.[0]?.message).toContain('Unknown issuer');
+      expect(await countAuthorizationCodes()).toBe(authorizationCodesBefore);
     });
 
     describe('resource indicator', () => {

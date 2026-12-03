@@ -1,5 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
-import { getUrlSafely, isDefined } from 'twenty-shared/utils';
+import { getUrlSafely } from 'twenty-shared/utils';
 
 // RFC 9207: a response must only name an issuer this server publishes, or a client could be told a code came from another server
 export const isOAuthIssuerServedByOrigins = ({
@@ -9,20 +8,10 @@ export const isOAuthIssuerServedByOrigins = ({
   issuer: string;
   origins: string[];
 }): boolean => {
-  const issuerUrl = getUrlSafely(issuer);
-
-  if (
-    !isDefined(issuerUrl) ||
-    issuerUrl.pathname !== '/' ||
-    isNonEmptyString(issuerUrl.search) ||
-    isNonEmptyString(issuerUrl.hash) ||
-    isNonEmptyString(issuerUrl.username) ||
-    isNonEmptyString(issuerUrl.password)
-  ) {
+  // `iss` is compared to the published issuer as a string, so only its canonical origin form is accepted
+  if (getUrlSafely(issuer)?.origin !== issuer) {
     return false;
   }
 
-  return origins.some(
-    (origin) => getUrlSafely(origin)?.origin === issuerUrl.origin,
-  );
+  return origins.some((origin) => getUrlSafely(origin)?.origin === issuer);
 };

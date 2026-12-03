@@ -23,7 +23,7 @@ export class OAuthAuthorizeController {
   redirectToConsentPage(@Req() request: Request, @Res() response: Response) {
     const issuer = getRequestBaseUrl(request);
     // The API-only SERVER_URL has no frontend /authorize route
-    const consentPageBase = this.isApiHost(request)
+    const consentPageBase = this.isApiHost(issuer)
       ? cleanServerUrl(this.domainServerConfigService.getBaseUrl().toString())
       : issuer;
     const consentPageUrl = new URL(`${consentPageBase}${AppPath.Authorize}`);
@@ -37,9 +37,9 @@ export class OAuthAuthorizeController {
     return response.redirect(302, consentPageUrl.toString());
   }
 
-  private isApiHost(request: Request): boolean {
+  private isApiHost(issuer: string): boolean {
     const serverUrl = this.twentyConfigService.get('SERVER_URL');
 
-    return request.get('host') === new URL(serverUrl).host;
+    return new URL(issuer).host === new URL(serverUrl).host;
   }
 }
