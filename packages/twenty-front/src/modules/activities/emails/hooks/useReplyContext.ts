@@ -7,6 +7,7 @@ import {
 } from '@/activities/emails/types/ReplyContext';
 import { getReplyAllRecipients } from '@/activities/emails/utils/getReplyAllRecipients';
 import { getForwardedEmailBody } from '@/activities/emails/utils/getForwardedEmailBody';
+import { getPrefixedEmailSubject } from '@/activities/emails/utils/getPrefixedEmailSubject';
 import { getReplyToRecipients } from '@/activities/emails/utils/getReplyToRecipients';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -65,12 +66,14 @@ export const useReplyContext = (
     });
 
     const rawSubject = lastSentMessage.subject ?? '';
-    const subject = rawSubject.startsWith(doNotTranslate('Re: '))
-      ? rawSubject
-      : doNotTranslate(`Re: ${rawSubject}`);
-    const forwardSubject = rawSubject.startsWith(doNotTranslate('Fwd: '))
-      ? rawSubject
-      : doNotTranslate(`Fwd: ${rawSubject}`);
+    const subject = getPrefixedEmailSubject({
+      subject: rawSubject,
+      prefix: doNotTranslate('Re: '),
+    });
+    const forwardSubject = getPrefixedEmailSubject({
+      subject: rawSubject,
+      prefix: doNotTranslate('Fwd: '),
+    });
 
     return {
       loading: false,

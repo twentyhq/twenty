@@ -184,9 +184,9 @@ const getBody = () =>
 describe('EmailThreadWidgetContent', () => {
   // jsdom has no Range layout, which the editor needs to scroll a non-empty body into view on focus
   beforeAll(() => {
-    Range.prototype.getClientRects = () =>
-      ({ length: 0, item: () => null }) as unknown as DOMRectList;
-    Range.prototype.getBoundingClientRect = () => new DOMRect();
+    Range.prototype.getClientRects = () => document.body.getClientRects();
+    Range.prototype.getBoundingClientRect = () =>
+      document.body.getBoundingClientRect();
   });
 
   beforeEach(() => {
