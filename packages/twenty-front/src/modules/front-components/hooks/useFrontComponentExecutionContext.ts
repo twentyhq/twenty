@@ -1,7 +1,10 @@
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
+import { useComponentInstanceStateContext } from '@/ui/utilities/state/component-state/hooks/useComponentInstanceStateContext';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
 import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
@@ -158,6 +161,9 @@ export const useFrontComponentExecutionContext = ({
   const navigateApp = useNavigateApp();
   const location = useLocation();
   const store = useStore();
+  const contextStoreInstanceId = useComponentInstanceStateContext(
+    ContextStoreComponentInstanceContext,
+  )?.instanceId;
   const { requestApplicationAccessTokenRefresh } =
     useFrontComponentApplicationTokenPair();
   const { openConfirmationModal } = useCommandMenuConfirmationModal();
@@ -199,11 +205,43 @@ export const useFrontComponentExecutionContext = ({
     queryParams,
     options,
   ) => {
-    navigateApp(
+    const { destinationPageInstanceId } = navigateApp(
       to as AppPath,
       params as Parameters<typeof navigateApp>[1],
       queryParams,
       options,
+    );
+
+    if (
+      to !== AppPath.RecordShowPage ||
+      !isDefined(contextStoreInstanceId) ||
+      !isDefined(destinationPageInstanceId)
+    ) {
+      return;
+    }
+
+    const parentView = store.get(
+      contextStoreRecordShowParentViewComponentState.atomFamily({
+        instanceId: contextStoreInstanceId,
+      }),
+    );
+
+    const destinationObjectNameSingular = (
+      params as { objectNameSingular?: string | null } | undefined
+    )?.objectNameSingular;
+
+    if (
+      !isDefined(parentView) ||
+      parentView.parentViewObjectNameSingular !== destinationObjectNameSingular
+    ) {
+      return;
+    }
+
+    store.set(
+      contextStoreRecordShowParentViewComponentState.atomFamily({
+        instanceId: destinationPageInstanceId,
+      }),
+      parentView,
     );
   };
 
