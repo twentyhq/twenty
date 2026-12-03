@@ -8,7 +8,7 @@ msgstr ""
 "Language: zh\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-18 16:12\n"
+"PO-Revision-Date: 2026-12-03 14:17\n"
 "Last-Translator: \n"
 "Language-Team: Chinese Simplified\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -4576,12 +4576,12 @@ msgstr "Google 日历集成"
 #. js-lingui-id: ufa9Gq
 #: src/app/[locale]/(site)/privacy-policy/google-user-data/page.tsx
 msgid "Google User Data"
-msgstr ""
+msgstr "Google 用户数据"
 
 #. js-lingui-id: Sd4rz/
 #: src/platform/routing/static-website-routes.ts
 msgid "Google User Data | Twenty"
-msgstr ""
+msgstr "Google 用户数据 | Twenty"
 
 #. js-lingui-id: lW8GOS
 #: src/platform/releases/ReleaseNotes.tsx
@@ -4867,7 +4867,7 @@ msgstr ""
 #. js-lingui-id: OvyVf2
 #: src/platform/routing/static-website-routes.ts
 msgid "How Twenty accesses, uses, shares, stores, and deletes the Google user data of Gmail, Google Calendar, and Google Meet, under Google's Limited Use requirements."
-msgstr ""
+msgstr "根据 Google 的有限使用要求，Twenty 如何访问、使用、共享、存储和删除 Gmail、Google 日历和 Google Meet 的 Google 用户数据。"
 
 #. js-lingui-id: Z3Cabh
 #: src/platform/routing/static-website-routes.ts
