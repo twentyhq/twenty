@@ -11,6 +11,7 @@ import { IconDotsVertical } from 'twenty-ui/icon';
 
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
 import { useNavigateToRecordPageFromSidePanel } from '@/side-panel/pages/record-page/hooks/useNavigateToRecordPageFromSidePanel';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
@@ -43,8 +44,10 @@ const RECORD_ID = 'b1c2d3e4-0000-4000-8000-000000000000';
 
 const renderNavigateToRecordPage = ({
   currentRoutedPath,
+  parentView,
 }: {
   currentRoutedPath?: string;
+  parentView?: { parentViewObjectNameSingular: string };
 }) => {
   let store: Store;
 
@@ -70,6 +73,16 @@ const renderNavigateToRecordPage = ({
             },
           },
         ]);
+      }
+
+      if (parentView !== undefined) {
+        // The peek read it from the panel page; expanding is what moves it to the main one
+        initializedStore.set(
+          contextStoreRecordShowParentViewComponentState.atomFamily({
+            instanceId: PAGE_INSTANCE_ID,
+          }),
+          parentView as never,
+        );
       }
     },
   });
@@ -177,6 +190,54 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
       );
     },
   );
+
+  it('should clear the parent view when it belongs to another object', () => {
+    const { result, getStore } = renderNavigateToRecordPage({
+      parentView: {
+        parentViewObjectNameSingular: StandardObjectNameSingular.Person,
+      },
+    });
+
+    act(() => {
+      result.current.navigateToRecordPage({
+        objectNameSingular: StandardObjectNameSingular.Company,
+        recordId: RECORD_ID,
+      });
+    });
+
+    expect(
+      getStore().get(
+        contextStoreRecordShowParentViewComponentState.atomFamily({
+          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        }),
+      ),
+    ).toBeUndefined();
+  });
+
+  it('should keep the parent view when it belongs to the same object', () => {
+    const parentView = {
+      parentViewObjectNameSingular: StandardObjectNameSingular.Company,
+    };
+
+    const { result, getStore } = renderNavigateToRecordPage({
+      parentView,
+    });
+
+    act(() => {
+      result.current.navigateToRecordPage({
+        objectNameSingular: StandardObjectNameSingular.Company,
+        recordId: RECORD_ID,
+      });
+    });
+
+    expect(
+      getStore().get(
+        contextStoreRecordShowParentViewComponentState.atomFamily({
+          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        }),
+      ),
+    ).toMatchObject(parentView);
+  });
 
   it('keeps the side panel navigation stack until close cleanup runs', () => {
     const { result, getStore } = renderNavigateToRecordPage({});
