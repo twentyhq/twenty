@@ -243,7 +243,7 @@ The side panel is where secondary work happens: record previews, AI chat outside
 ### Forms and editing
 
 - Every input has its own label, even in a repeated list (Option 1, Option 2). Optional fields show inline instead of behind an Add button.
-- Row actions reserve their space: an input keeps its width whether its trash shows or not.
+- Inputs fill the content column. Row actions such as trash get a column only once a row can use them, and then every row reserves it so the inputs stay aligned.
 - Clicking into an edit-in-place input selects its text, and typing never moves focus.
 - A click that selects text or starts a drag never opens a panel. After an action, the user stays on the item they acted on.
 

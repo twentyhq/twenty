@@ -246,8 +246,8 @@ msgstr "密码已更新"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "请在接下来的 {remainingDays} {dayOrDays} 内重新激活，您就可以从上次中断的地方继续使用，每一条记录、每一个视图和每一项设置都会保持原样。"
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
