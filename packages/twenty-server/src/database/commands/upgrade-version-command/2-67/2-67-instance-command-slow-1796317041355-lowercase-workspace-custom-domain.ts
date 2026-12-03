@@ -15,7 +15,7 @@ export class LowercaseWorkspaceCustomDomainSlowInstanceCommand
   async runDataMigration(dataSource: DataSource): Promise<void> {
     // Rows whose lowercase form is shared with another workspace would break
     // the unique constraint; they are left for manual resolution.
-    const updatedRows: WorkspaceIdRow[] = await dataSource.query(
+    await dataSource.query(
       `UPDATE "core"."workspace" AS "workspace"
           SET "customDomain" = lower("workspace"."customDomain")
         WHERE "workspace"."customDomain" <> lower("workspace"."customDomain")
@@ -23,11 +23,16 @@ export class LowercaseWorkspaceCustomDomainSlowInstanceCommand
             SELECT 1 FROM "core"."workspace" AS "other"
              WHERE "other"."id" <> "workspace"."id"
                AND lower("other"."customDomain") = lower("workspace"."customDomain")
-          )
-        RETURNING "workspace"."id"`,
+          )`,
     );
 
-    for (const { id } of updatedRows) {
+    // Invalidating every custom-domain workspace, not only the updated rows,
+    // keeps a rerun after a partial failure able to clear stale entries.
+    const workspacesWithCustomDomain: WorkspaceIdRow[] = await dataSource.query(
+      `SELECT "id" FROM "core"."workspace" WHERE "customDomain" IS NOT NULL`,
+    );
+
+    for (const { id } of workspacesWithCustomDomain) {
       await this.coreEntityCacheService.invalidate('workspaceEntity', id);
     }
   }
