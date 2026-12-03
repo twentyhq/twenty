@@ -19,7 +19,7 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/front-component/types/workspace-migration-front-component-action.type';
 import {
   WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationCreateActionRunnerContext,
+  WorkspaceMigrationActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -60,8 +60,8 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
     };
   }
 
-  override async executeCreateForMetadata(
-    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateFrontComponentAction>,
+  override async executeForMetadata(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateFrontComponentAction>,
   ): Promise<void> {
     const { flatActions, queryRunner, workspaceId, flatApplication } = context;
 

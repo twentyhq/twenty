@@ -11,7 +11,6 @@ import {
 } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
-import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { createEmptyOrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-actions-report.constant';
@@ -186,7 +185,6 @@ export class WorkspaceMigrationBuildOrchestratorService {
     workspaceMigrationSettingsMenuItemActionsBuilderService: WorkspaceMigrationSettingsMenuItemActionsBuilderService,
     workspaceMigrationAgentChatChannelActionsBuilderService: WorkspaceMigrationAgentChatChannelActionsBuilderService,
     workspaceMigrationAgentChatChannelRoleActionsBuilderService: WorkspaceMigrationAgentChatChannelRoleActionsBuilderService,
-    private readonly twentyConfigService: TwentyConfigService,
   ) {
     // Execution order: builders mutate optimisticAllFlatEntityMaps that downstream builders read, so do not reorder
     this.entityActionsBuilderTasksInExecutionOrder = [
@@ -494,10 +492,6 @@ export class WorkspaceMigrationBuildOrchestratorService {
         flatFieldMetadataMaps:
           optimisticAllFlatEntityMaps.flatFieldMetadataMaps,
         searchVectorUniversalIdentifiersToRebuild,
-        // TODO(@charlesBochet): remove once IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED is removed
-        isInsertBatchingEnabled: this.twentyConfigService.get(
-          'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',
-        ),
       });
 
     return {

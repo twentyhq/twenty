@@ -187,18 +187,14 @@ export class ConvertLogicFunctionsToPrebuiltCommand extends ProvisionedWorkspace
         workspaceId,
         allFlatEntityMaps,
         flatApplication,
-        action: {
-          type: 'update',
-          metadataName: 'logicFunction',
-          universalIdentifier: flatLogicFunction.universalIdentifier,
-          update: { executionMode: LogicFunctionExecutionMode.PREBUILT },
-        },
-        flatAction: {
-          type: 'update',
-          metadataName: 'logicFunction',
-          entityId: flatLogicFunction.id,
-          update: { executionMode: LogicFunctionExecutionMode.PREBUILT },
-        },
+        flatActions: [
+          {
+            type: 'update',
+            metadataName: 'logicFunction',
+            entityId: flatLogicFunction.id,
+            update: { executionMode: LogicFunctionExecutionMode.PREBUILT },
+          },
+        ],
       });
 
       await queryRunner.commitTransaction();

@@ -38,7 +38,7 @@ import { getFlatEntityMapsKeysToInvalidateForWorkspaceMigration } from 'src/engi
 import { computeFieldMetadataOptionEnumChanges } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/compute-field-metadata-option-enum-changes.util';
 import { FieldMetadataOptionEnumSchemaService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/field-metadata-option-enum-schema.service';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
-import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
+import { groupWorkspaceMigrationActionsIntoBatches } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/group-workspace-migration-actions-into-batches.util';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
 
 @Injectable()
@@ -318,9 +318,7 @@ export class WorkspaceMigrationRunnerService {
 
     this.logger.perfTimeEnd('Runner', 'Initial cache retrieval');
 
-    const hasMorphRelationFieldChanged = expandFoldedCreateActions(
-      actions,
-    ).some(
+    const hasMorphRelationFieldChanged = actions.some(
       (action) =>
         action.metadataName === 'fieldMetadata' &&
         (action.type === 'create'
@@ -421,39 +419,45 @@ export class WorkspaceMigrationRunnerService {
         },
       );
 
-      for (const action of actions) {
+      const actionBatches = groupWorkspaceMigrationActionsIntoBatches({
+        actions,
+        // TODO(@charlesBochet): remove once insert batching is validated in production and always on
+        isInsertBatchingEnabled: this.twentyConfigService.get(
+          'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',
+        ),
+      });
+
+      for (const actionBatch of actionBatches) {
+        const [action] = actionBatch;
         const actionStart = performance.now();
         const { partialOptimisticCache, metadataEvents, deferredOperations } =
           await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
             {
-              action,
-              context: {
-                flatApplication,
-                action,
-                allFlatEntityMaps,
-                queryRunner,
-                workspaceId,
-                preallocatedIdByUniversalIdentifierByMetadataName,
-                getSearchFieldMetadatasByTsVectorFieldId:
-                  searchFieldMetadatasByTsVectorFieldIdAccessor.get,
-                fieldMetadataOptionEnumChanges,
-                shouldDeferActions,
-              },
+              flatApplication,
+              actions: actionBatch,
+              allFlatEntityMaps,
+              queryRunner,
+              workspaceId,
+              preallocatedIdByUniversalIdentifierByMetadataName,
+              getSearchFieldMetadatasByTsVectorFieldId:
+                searchFieldMetadatasByTsVectorFieldIdAccessor.get,
+              fieldMetadataOptionEnumChanges,
+              shouldDeferActions,
             },
           );
 
         const actionMs = performance.now() - actionStart;
 
-        actionCount += 1;
+        actionCount += actionBatch.length;
 
         if (actionMs > slowestActionMs) {
           slowestActionMs = actionMs;
-          slowestActionLabel = `${action.type}:${action.metadataName}`;
+          slowestActionLabel = `${action.type}:${action.metadataName} x${actionBatch.length}`;
         }
 
         if (actionMs > 50) {
           this.logger.perf(
-            `[install-perf] slow action ${action.type}:${action.metadataName} took ${actionMs.toFixed(1)}ms`,
+            `[install-perf] slow action ${action.type}:${action.metadataName} x${actionBatch.length} took ${actionMs.toFixed(1)}ms`,
             'Runner',
           );
         }
@@ -508,7 +512,7 @@ export class WorkspaceMigrationRunnerService {
       });
 
       this.logger.perf(
-        `[install-perf] Runner transaction summary: ${actionCount} actions, total transaction ${transactionMs.toFixed(1)}ms (commit ${commitMs.toFixed(1)}ms), slowest action ${slowestActionLabel} ${slowestActionMs.toFixed(1)}ms`,
+        `[install-perf] Runner transaction summary: ${actionCount} actions in ${actionBatches.length} batches, total transaction ${transactionMs.toFixed(1)}ms (commit ${commitMs.toFixed(1)}ms), slowest action ${slowestActionLabel} ${slowestActionMs.toFixed(1)}ms`,
         'Runner',
       );
 

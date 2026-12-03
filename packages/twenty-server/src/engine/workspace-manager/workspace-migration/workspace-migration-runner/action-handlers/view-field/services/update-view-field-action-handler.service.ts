@@ -1,12 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
-
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
-import { ViewFieldEntity } from 'src/engine/metadata-modules/view-field/entities/view-field.entity';
 import { resolveUniversalUpdateRelationIdentifiersToIds } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-update-relation-identifiers-to-ids.util';
 import {
   FlatUpdateViewFieldAction,
@@ -14,10 +11,7 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field/types/workspace-migration-view-field-action.type';
 import { fromUniversalOverridesToViewFieldOverrides } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/view-field/services/utils/from-universal-overrides-to-view-field-overrides.util';
 import { fromUniversalRelationScopeToViewFieldRelationScope } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/view-field/services/utils/from-universal-relation-scope-to-view-field-relation-scope.util';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class UpdateViewFieldActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -112,27 +106,5 @@ export class UpdateViewFieldActionHandlerService extends WorkspaceMigrationRunne
         flatFieldMetadataMaps,
       }),
     };
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatUpdateViewFieldAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner, workspaceId } = context;
-    const { entityId, update } = flatAction;
-
-    const viewFieldRepository =
-      queryRunner.manager.getRepository<ViewFieldEntity>(ViewFieldEntity);
-
-    // TypeORM's deep partial cannot express the jsonb filter value union
-    await viewFieldRepository.update(
-      { id: entityId, workspaceId },
-      update as QueryDeepPartialEntity<ViewFieldEntity>,
-    );
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatUpdateViewFieldAction>,
-  ): Promise<void> {
-    return;
   }
 }

@@ -38,39 +38,42 @@ export class DeleteIndexActionHandlerService extends WorkspaceMigrationRunnerAct
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatDeleteIndexAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner, workspaceId } = context;
+    const { flatActions, queryRunner, workspaceId } = context;
 
-    await deleteIndexMetadata({
-      entityId: flatAction.entityId,
-      queryRunner,
-      workspaceId,
-    });
+    for (const flatAction of flatActions) {
+      await deleteIndexMetadata({
+        entityId: flatAction.entityId,
+        queryRunner,
+        workspaceId,
+      });
+    }
   }
 
   async executeForWorkspaceSchema(
     context: WorkspaceMigrationActionRunnerContext<FlatDeleteIndexAction>,
   ): Promise<void> {
     const {
-      flatAction,
+      flatActions,
       allFlatEntityMaps: { flatIndexMaps },
       queryRunner,
       workspaceId,
     } = context;
 
-    const flatIndexMetadataToDelete = findFlatEntityByIdInFlatEntityMapsOrThrow(
-      {
-        flatEntityId: flatAction.entityId,
-        flatEntityMaps: flatIndexMaps,
-      },
-    );
+    for (const flatAction of flatActions) {
+      const flatIndexMetadataToDelete =
+        findFlatEntityByIdInFlatEntityMapsOrThrow({
+          flatEntityId: flatAction.entityId,
+          flatEntityMaps: flatIndexMaps,
+        });
 
-    const schemaName = getWorkspaceSchemaName(workspaceId);
+      const schemaName = getWorkspaceSchemaName(workspaceId);
 
-    await dropIndexFromWorkspaceSchema({
-      indexName: flatIndexMetadataToDelete.name,
-      workspaceSchemaManagerService: this.workspaceSchemaManagerService,
-      queryRunner,
-      schemaName,
-    });
+      await dropIndexFromWorkspaceSchema({
+        indexName: flatIndexMetadataToDelete.name,
+        workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+        queryRunner,
+        schemaName,
+      });
+    }
   }
 }

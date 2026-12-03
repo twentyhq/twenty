@@ -2,14 +2,13 @@ import { Injectable } from '@nestjs/common';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
-import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import {
   FlatDeleteWorkflowAction,
   UniversalDeleteWorkflowAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/workflow/types/workspace-migration-workflow-action.type';
 import {
   WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
+  type WorkspaceMigrationFlatActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
@@ -27,29 +26,9 @@ export class DeleteWorkflowActionHandlerService extends WorkspaceMigrationRunner
     return this.transpileUniversalDeleteActionToFlatDeleteAction(context);
   }
 
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatDeleteWorkflowAction>,
-  ): Promise<void> {
-    const { flatAction, queryRunner, workspaceId } = context;
-
-    const workflowRepository =
-      queryRunner.manager.getRepository<WorkflowEntity>(WorkflowEntity);
-
-    await workflowRepository.delete({
-      id: flatAction.entityId,
-      workspaceId,
-    });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatDeleteWorkflowAction>,
-  ): Promise<void> {
-    return;
-  }
-
   protected override getDeferredOperation({
     flatAction,
-  }: WorkspaceMigrationActionRunnerContext<FlatDeleteWorkflowAction>) {
+  }: WorkspaceMigrationFlatActionRunnerContext<FlatDeleteWorkflowAction>) {
     return {
       name: 'delete_workflowRuns' as const,
       payload: { coreWorkflowId: flatAction.entityId },

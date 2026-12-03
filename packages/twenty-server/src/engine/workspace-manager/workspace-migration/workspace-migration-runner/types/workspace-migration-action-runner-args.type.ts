@@ -29,18 +29,24 @@ export type WorkspaceMigrationActionRunnerArgs<
   shouldDeferActions?: boolean;
 };
 
+export type WorkspaceMigrationActionsRunnerArgs<
+  TUniversalAction extends AllUniversalWorkspaceMigrationAction,
+> = Omit<WorkspaceMigrationActionRunnerArgs<TUniversalAction>, 'action'> & {
+  actions: TUniversalAction[];
+};
+
 export type WorkspaceMigrationActionRunnerContext<
   TFlatAction extends AllFlatWorkspaceMigrationAction,
   TUniversalAction extends AllUniversalWorkspaceMigrationAction =
     AllUniversalWorkspaceMigrationAction,
-> = WorkspaceMigrationActionRunnerArgs<TUniversalAction> & {
-  flatAction: TFlatAction;
+> = Omit<WorkspaceMigrationActionRunnerArgs<TUniversalAction>, 'action'> & {
+  flatActions: TFlatAction[];
 };
 
-export type WorkspaceMigrationCreateActionRunnerContext<
+export type WorkspaceMigrationFlatActionRunnerContext<
   TFlatAction extends AllFlatWorkspaceMigrationAction,
   TUniversalAction extends AllUniversalWorkspaceMigrationAction =
     AllUniversalWorkspaceMigrationAction,
-> = WorkspaceMigrationActionRunnerArgs<TUniversalAction> & {
-  flatActions: TFlatAction[];
+> = Omit<WorkspaceMigrationActionRunnerArgs<TUniversalAction>, 'action'> & {
+  flatAction: TFlatAction;
 };

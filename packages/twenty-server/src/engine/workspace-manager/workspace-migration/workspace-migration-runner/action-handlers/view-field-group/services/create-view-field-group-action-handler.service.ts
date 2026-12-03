@@ -13,7 +13,7 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field-group/types/workspace-migration-view-field-group-action.type';
 import {
   WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationCreateActionRunnerContext,
+  WorkspaceMigrationActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { insertInChunks } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/insert-in-chunks.util';
 
@@ -53,8 +53,8 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
     };
   }
 
-  override async executeCreateForMetadata(
-    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateViewFieldGroupAction>,
+  override async executeForMetadata(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateViewFieldGroupAction>,
   ): Promise<void> {
     const { flatActions, queryRunner, workspaceId } = context;
 

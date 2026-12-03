@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
-import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import {
@@ -38,73 +37,59 @@ export class DeleteFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     return this.transpileUniversalDeleteActionToFlatDeleteAction(context);
   }
 
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatDeleteFieldAction>,
-  ) {
-    const { flatAction, queryRunner, workspaceId } = context;
-
-    const fieldMetadataRepository =
-      queryRunner.manager.getRepository<FieldMetadataEntity>(
-        FieldMetadataEntity,
-      );
-
-    await fieldMetadataRepository.delete({
-      id: flatAction.entityId,
-      workspaceId,
-    });
-  }
-
   async executeForWorkspaceSchema(
     context: WorkspaceMigrationActionRunnerContext<FlatDeleteFieldAction>,
-  ) {
+  ): Promise<void> {
     const {
-      flatAction,
+      flatActions,
       queryRunner,
       allFlatEntityMaps: { flatObjectMetadataMaps, flatFieldMetadataMaps },
       workspaceId,
     } = context;
 
-    const flatFieldMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityMaps: flatFieldMetadataMaps,
-      flatEntityId: flatAction.entityId,
-    });
+    for (const flatAction of flatActions) {
+      const flatFieldMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityMaps: flatFieldMetadataMaps,
+        flatEntityId: flatAction.entityId,
+      });
 
-    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityMaps: flatObjectMetadataMaps,
-      flatEntityId: flatFieldMetadata.objectMetadataId,
-    });
+      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityMaps: flatObjectMetadataMaps,
+        flatEntityId: flatFieldMetadata.objectMetadataId,
+      });
 
-    const { schemaName, tableName } = getWorkspaceSchemaContextForMigration({
-      workspaceId,
-      objectMetadata: flatObjectMetadata,
-    });
+      const { schemaName, tableName } = getWorkspaceSchemaContextForMigration({
+        workspaceId,
+        objectMetadata: flatObjectMetadata,
+      });
 
-    const columnDefinitions = generateColumnDefinitions({
-      flatFieldMetadata,
-      flatObjectMetadata,
-      workspaceId,
-    });
-    const columnNamesToDrop = columnDefinitions.map((def) => def.name);
+      const columnDefinitions = generateColumnDefinitions({
+        flatFieldMetadata,
+        flatObjectMetadata,
+        workspaceId,
+      });
+      const columnNamesToDrop = columnDefinitions.map((def) => def.name);
 
-    await this.workspaceSchemaManagerService.columnManager.dropColumns({
-      queryRunner,
-      schemaName,
-      tableName,
-      columnNames: columnNamesToDrop,
-      cascade: true,
-    });
+      await this.workspaceSchemaManagerService.columnManager.dropColumns({
+        queryRunner,
+        schemaName,
+        tableName,
+        columnNames: columnNamesToDrop,
+        cascade: true,
+      });
 
-    const enumOperations = collectEnumOperationsForField({
-      flatFieldMetadata,
-      tableName,
-      operation: EnumOperation.DROP,
-    });
+      const enumOperations = collectEnumOperationsForField({
+        flatFieldMetadata,
+        tableName,
+        operation: EnumOperation.DROP,
+      });
 
-    await executeBatchEnumOperations({
-      enumOperations,
-      queryRunner,
-      schemaName,
-      workspaceSchemaManagerService: this.workspaceSchemaManagerService,
-    });
+      await executeBatchEnumOperations({
+        enumOperations,
+        queryRunner,
+        schemaName,
+        workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+      });
+    }
   }
 }

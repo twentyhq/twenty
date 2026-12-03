@@ -133,85 +133,92 @@ export class UpdateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatUpdateObjectAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner } = context;
+    const { flatActions, queryRunner } = context;
 
-    const objectMetadataRepository =
-      queryRunner.manager.getRepository<ObjectMetadataEntity>(
-        ObjectMetadataEntity,
+    for (const flatAction of flatActions) {
+      const objectMetadataRepository =
+        queryRunner.manager.getRepository<ObjectMetadataEntity>(
+          ObjectMetadataEntity,
+        );
+
+      await objectMetadataRepository.update(
+        flatAction.entityId,
+        flatAction.update,
       );
-
-    await objectMetadataRepository.update(
-      flatAction.entityId,
-      flatAction.update,
-    );
+    }
   }
 
   async executeForWorkspaceSchema(
     context: WorkspaceMigrationActionRunnerContext<FlatUpdateObjectAction>,
   ): Promise<void> {
     const {
-      flatAction,
+      flatActions,
       queryRunner,
       allFlatEntityMaps: { flatObjectMetadataMaps, flatFieldMetadataMaps },
       workspaceId,
     } = context;
-    const { entityId, update } = flatAction;
 
-    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityMaps: flatObjectMetadataMaps,
-      flatEntityId: entityId,
-    });
+    for (const flatAction of flatActions) {
+      const { entityId, update } = flatAction;
 
-    const { schemaName, tableName: currentTableName } =
-      getWorkspaceSchemaContextForMigration({
-        workspaceId,
-        objectMetadata: flatObjectMetadata,
+      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityMaps: flatObjectMetadataMaps,
+        flatEntityId: entityId,
       });
 
-    if (isDefined(update.nameSingular)) {
-      const updatedFlatObjectMetadata: FlatObjectMetadata = {
-        ...flatObjectMetadata,
-        nameSingular: update.nameSingular,
-      };
-
-      const newTableName = computeObjectTargetTable(updatedFlatObjectMetadata);
-
-      if (currentTableName !== newTableName) {
-        await this.workspaceSchemaManagerService.tableManager.renameTable({
-          queryRunner,
-          schemaName,
-          oldTableName: currentTableName,
-          newTableName,
+      const { schemaName, tableName: currentTableName } =
+        getWorkspaceSchemaContextForMigration({
+          workspaceId,
+          objectMetadata: flatObjectMetadata,
         });
 
-        const objectFlatFieldMetadatas =
-          findManyFlatEntityByIdInFlatEntityMapsOrThrow({
-            flatEntityMaps: flatFieldMetadataMaps,
-            flatEntityIds: updatedFlatObjectMetadata.fieldIds,
+      if (isDefined(update.nameSingular)) {
+        const updatedFlatObjectMetadata: FlatObjectMetadata = {
+          ...flatObjectMetadata,
+          nameSingular: update.nameSingular,
+        };
+
+        const newTableName = computeObjectTargetTable(
+          updatedFlatObjectMetadata,
+        );
+
+        if (currentTableName !== newTableName) {
+          await this.workspaceSchemaManagerService.tableManager.renameTable({
+            queryRunner,
+            schemaName,
+            oldTableName: currentTableName,
+            newTableName,
           });
 
-        const enumOrCompositeFlatFieldMetadatas =
-          objectFlatFieldMetadatas.filter(
-            (flatFieldMetadata) =>
-              isEnumFlatFieldMetadata(flatFieldMetadata) ||
-              isCompositeFlatFieldMetadata(flatFieldMetadata),
-          );
+          const objectFlatFieldMetadatas =
+            findManyFlatEntityByIdInFlatEntityMapsOrThrow({
+              flatEntityMaps: flatFieldMetadataMaps,
+              flatEntityIds: updatedFlatObjectMetadata.fieldIds,
+            });
 
-        const enumOperations = collectEnumOperationsForObject({
-          flatFieldMetadatas: enumOrCompositeFlatFieldMetadatas,
-          tableName: currentTableName,
-          operation: EnumOperation.RENAME,
-          options: {
-            newTableName,
-          },
-        });
+          const enumOrCompositeFlatFieldMetadatas =
+            objectFlatFieldMetadatas.filter(
+              (flatFieldMetadata) =>
+                isEnumFlatFieldMetadata(flatFieldMetadata) ||
+                isCompositeFlatFieldMetadata(flatFieldMetadata),
+            );
 
-        await executeBatchEnumOperations({
-          enumOperations,
-          queryRunner,
-          schemaName,
-          workspaceSchemaManagerService: this.workspaceSchemaManagerService,
-        });
+          const enumOperations = collectEnumOperationsForObject({
+            flatFieldMetadatas: enumOrCompositeFlatFieldMetadatas,
+            tableName: currentTableName,
+            operation: EnumOperation.RENAME,
+            options: {
+              newTableName,
+            },
+          });
+
+          await executeBatchEnumOperations({
+            enumOperations,
+            queryRunner,
+            schemaName,
+            workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+          });
+        }
       }
     }
   }

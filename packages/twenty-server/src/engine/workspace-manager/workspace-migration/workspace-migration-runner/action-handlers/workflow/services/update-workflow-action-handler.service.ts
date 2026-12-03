@@ -55,46 +55,44 @@ export class UpdateWorkflowActionHandlerService extends WorkspaceMigrationRunner
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatUpdateWorkflowAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner, workspaceId, allFlatEntityMaps } = context;
-    const { entityId, update } = flatAction;
+    const { flatActions, queryRunner, workspaceId, allFlatEntityMaps } =
+      context;
 
-    const workflowRepository =
-      queryRunner.manager.getRepository<WorkflowEntity>(WorkflowEntity);
+    for (const flatAction of flatActions) {
+      const { entityId, update } = flatAction;
 
-    if (isUndefined(update.isPrivate)) {
-      await workflowRepository.update({ id: entityId, workspaceId }, update);
+      const workflowRepository =
+        queryRunner.manager.getRepository<WorkflowEntity>(WorkflowEntity);
 
-      return;
-    }
+      if (isUndefined(update.isPrivate)) {
+        await workflowRepository.update({ id: entityId, workspaceId }, update);
 
-    const { createdByUserWorkspaceId } =
-      findFlatEntityByIdInFlatEntityMapsOrThrow({
-        flatEntityId: entityId,
-        flatEntityMaps: allFlatEntityMaps.flatWorkflowMaps,
-      });
+        continue;
+      }
 
-    const { affected } = await workflowRepository.update(
-      {
-        id: entityId,
-        workspaceId,
-        createdByUserWorkspaceId: isDefined(createdByUserWorkspaceId)
-          ? Equal(createdByUserWorkspaceId)
-          : IsNull(),
-      },
-      update,
-    );
+      const { createdByUserWorkspaceId } =
+        findFlatEntityByIdInFlatEntityMapsOrThrow({
+          flatEntityId: entityId,
+          flatEntityMaps: allFlatEntityMaps.flatWorkflowMaps,
+        });
 
-    if (affected === 0) {
-      throw new CoreWorkflowMetadataException(
-        `Workflow '${entityId}' is missing or was created by another member`,
-        CoreWorkflowMetadataExceptionCode.WORKFLOW_OWNERSHIP_CONDITION_NOT_MET,
+      const { affected } = await workflowRepository.update(
+        {
+          id: entityId,
+          workspaceId,
+          createdByUserWorkspaceId: isDefined(createdByUserWorkspaceId)
+            ? Equal(createdByUserWorkspaceId)
+            : IsNull(),
+        },
+        update,
       );
-    }
-  }
 
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatUpdateWorkflowAction>,
-  ): Promise<void> {
-    return;
+      if (affected === 0) {
+        throw new CoreWorkflowMetadataException(
+          `Workflow '${entityId}' is missing or was created by another member`,
+          CoreWorkflowMetadataExceptionCode.WORKFLOW_OWNERSHIP_CONDITION_NOT_MET,
+        );
+      }
+    }
   }
 }

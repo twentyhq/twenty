@@ -30,19 +30,15 @@ export class DeletePageLayoutWidgetActionHandlerService extends WorkspaceMigrati
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatDeletePageLayoutWidgetAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner } = context;
+    const { flatActions, queryRunner } = context;
 
-    const pageLayoutWidgetRepository =
-      queryRunner.manager.getRepository<PageLayoutWidgetEntity>(
-        PageLayoutWidgetEntity,
-      );
+    for (const flatAction of flatActions) {
+      const pageLayoutWidgetRepository =
+        queryRunner.manager.getRepository<PageLayoutWidgetEntity>(
+          PageLayoutWidgetEntity,
+        );
 
-    await pageLayoutWidgetRepository.delete({ id: flatAction.entityId });
-  }
-
-  async executeForWorkspaceSchema(
-    _context: WorkspaceMigrationActionRunnerContext<FlatDeletePageLayoutWidgetAction>,
-  ): Promise<void> {
-    return;
+      await pageLayoutWidgetRepository.delete({ id: flatAction.entityId });
+    }
   }
 }

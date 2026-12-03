@@ -55,66 +55,70 @@ export class DeleteObjectActionHandlerService extends WorkspaceMigrationRunnerAc
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatDeleteObjectAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner } = context;
+    const { flatActions, queryRunner } = context;
 
-    const objectMetadataRepository =
-      queryRunner.manager.getRepository<ObjectMetadataEntity>(
-        ObjectMetadataEntity,
-      );
+    for (const flatAction of flatActions) {
+      const objectMetadataRepository =
+        queryRunner.manager.getRepository<ObjectMetadataEntity>(
+          ObjectMetadataEntity,
+        );
 
-    await objectMetadataRepository.delete(flatAction.entityId);
+      await objectMetadataRepository.delete(flatAction.entityId);
+    }
   }
 
   async executeForWorkspaceSchema(
     context: WorkspaceMigrationActionRunnerContext<FlatDeleteObjectAction>,
   ): Promise<void> {
     const {
-      flatAction,
+      flatActions,
       queryRunner,
       allFlatEntityMaps: { flatObjectMetadataMaps, flatFieldMetadataMaps },
       workspaceId,
     } = context;
 
-    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityMaps: flatObjectMetadataMaps,
-      flatEntityId: flatAction.entityId,
-    });
-
-    const { schemaName, tableName } = getWorkspaceSchemaContextForMigration({
-      workspaceId,
-      objectMetadata: flatObjectMetadata,
-    });
-
-    await this.workspaceSchemaManagerService.tableManager.dropTable({
-      queryRunner,
-      schemaName,
-      tableName,
-      cascade: true,
-    });
-
-    const objectFlatFieldMetadatas =
-      findManyFlatEntityByIdInFlatEntityMapsOrThrow({
-        flatEntityMaps: flatFieldMetadataMaps,
-        flatEntityIds: flatObjectMetadata.fieldIds,
+    for (const flatAction of flatActions) {
+      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityMaps: flatObjectMetadataMaps,
+        flatEntityId: flatAction.entityId,
       });
 
-    const enumOrCompositeFlatFieldMetadatas = objectFlatFieldMetadatas.filter(
-      (flatFieldMetadata) =>
-        isEnumFlatFieldMetadata(flatFieldMetadata) ||
-        isCompositeFlatFieldMetadata(flatFieldMetadata),
-    );
+      const { schemaName, tableName } = getWorkspaceSchemaContextForMigration({
+        workspaceId,
+        objectMetadata: flatObjectMetadata,
+      });
 
-    const enumOperations = collectEnumOperationsForObject({
-      flatFieldMetadatas: enumOrCompositeFlatFieldMetadatas,
-      tableName,
-      operation: EnumOperation.DROP,
-    });
+      await this.workspaceSchemaManagerService.tableManager.dropTable({
+        queryRunner,
+        schemaName,
+        tableName,
+        cascade: true,
+      });
 
-    await executeBatchEnumOperations({
-      enumOperations,
-      queryRunner,
-      schemaName,
-      workspaceSchemaManagerService: this.workspaceSchemaManagerService,
-    });
+      const objectFlatFieldMetadatas =
+        findManyFlatEntityByIdInFlatEntityMapsOrThrow({
+          flatEntityMaps: flatFieldMetadataMaps,
+          flatEntityIds: flatObjectMetadata.fieldIds,
+        });
+
+      const enumOrCompositeFlatFieldMetadatas = objectFlatFieldMetadatas.filter(
+        (flatFieldMetadata) =>
+          isEnumFlatFieldMetadata(flatFieldMetadata) ||
+          isCompositeFlatFieldMetadata(flatFieldMetadata),
+      );
+
+      const enumOperations = collectEnumOperationsForObject({
+        flatFieldMetadatas: enumOrCompositeFlatFieldMetadatas,
+        tableName,
+        operation: EnumOperation.DROP,
+      });
+
+      await executeBatchEnumOperations({
+        enumOperations,
+        queryRunner,
+        schemaName,
+        workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+      });
+    }
   }
 }

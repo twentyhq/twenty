@@ -19,7 +19,7 @@ import { fromUniversalConfigurationToFlatPageLayoutWidgetConfiguration } from 's
 import { fromUniversalOverridesToPageLayoutWidgetOverrides } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-widget/services/utils/from-universal-overrides-to-page-layout-widget-overrides.util';
 import {
   WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationCreateActionRunnerContext,
+  WorkspaceMigrationActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 const DEFAULT_LEGACY_GRID_POSITION: GridPosition = {
@@ -88,8 +88,8 @@ export class CreatePageLayoutWidgetActionHandlerService extends WorkspaceMigrati
     };
   }
 
-  override async executeCreateForMetadata(
-    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreatePageLayoutWidgetAction>,
+  override async executeForMetadata(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreatePageLayoutWidgetAction>,
   ): Promise<void> {
     const { flatActions, queryRunner } = context;
 

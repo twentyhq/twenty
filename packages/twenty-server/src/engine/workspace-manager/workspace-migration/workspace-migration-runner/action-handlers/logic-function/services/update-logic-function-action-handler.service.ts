@@ -58,52 +58,56 @@ export class UpdateLogicFunctionActionHandlerService extends WorkspaceMigrationR
     context: WorkspaceMigrationActionRunnerContext<FlatUpdateLogicFunctionAction>,
   ): Promise<void> {
     const {
-      flatAction,
+      flatActions,
       queryRunner,
       workspaceId,
       allFlatEntityMaps,
       flatApplication,
     } = context;
-    const { entityId, update } = flatAction;
 
-    const existingLogicFunction =
-      findFlatEntityByIdInFlatEntityMapsOrThrow<FlatLogicFunction>({
-        flatEntityMaps: allFlatEntityMaps.flatLogicFunctionMaps,
-        flatEntityId: entityId,
-      });
+    for (const flatAction of flatActions) {
+      const { entityId, update } = flatAction;
 
-    const applicationUniversalIdentifier = flatApplication.universalIdentifier;
+      const existingLogicFunction =
+        findFlatEntityByIdInFlatEntityMapsOrThrow<FlatLogicFunction>({
+          flatEntityMaps: allFlatEntityMaps.flatLogicFunctionMaps,
+          flatEntityId: entityId,
+        });
 
-    const builtPathChanged =
-      isDefined(update.builtHandlerPath) &&
-      update.builtHandlerPath !== existingLogicFunction.builtHandlerPath;
+      const applicationUniversalIdentifier =
+        flatApplication.universalIdentifier;
 
-    const logicFunctionRepository =
-      queryRunner.manager.getRepository<LogicFunctionEntity>(
-        LogicFunctionEntity,
+      const builtPathChanged =
+        isDefined(update.builtHandlerPath) &&
+        update.builtHandlerPath !== existingLogicFunction.builtHandlerPath;
+
+      const logicFunctionRepository =
+        queryRunner.manager.getRepository<LogicFunctionEntity>(
+          LogicFunctionEntity,
+        );
+
+      await logicFunctionRepository.update(
+        { id: entityId, workspaceId },
+        update as Parameters<typeof logicFunctionRepository.update>[1],
       );
 
-    await logicFunctionRepository.update(
-      { id: entityId, workspaceId },
-      update as Parameters<typeof logicFunctionRepository.update>[1],
-    );
+      if (builtPathChanged) {
+        const deleteFileStart = performance.now();
 
-    if (builtPathChanged) {
-      const deleteFileStart = performance.now();
+        await this.fileStorageService.deleteFile({
+          workspaceId,
+          applicationUniversalIdentifier,
+          fileFolder: FileFolder.BuiltLogicFunction,
+          resourcePath: existingLogicFunction.builtHandlerPath,
+        });
 
-      await this.fileStorageService.deleteFile({
-        workspaceId,
-        applicationUniversalIdentifier,
-        fileFolder: FileFolder.BuiltLogicFunction,
-        resourcePath: existingLogicFunction.builtHandlerPath,
-      });
+        const deleteFileMs = performance.now() - deleteFileStart;
 
-      const deleteFileMs = performance.now() - deleteFileStart;
-
-      this.logger.perf(
-        `[install-perf] update logicFunction fileStorageService.deleteFile took ${deleteFileMs.toFixed(1)}ms (fnId=${entityId})`,
-        UpdateLogicFunctionActionHandlerService.name,
-      );
+        this.logger.perf(
+          `[install-perf] update logicFunction fileStorageService.deleteFile took ${deleteFileMs.toFixed(1)}ms (fnId=${entityId})`,
+          UpdateLogicFunctionActionHandlerService.name,
+        );
+      }
     }
   }
 }

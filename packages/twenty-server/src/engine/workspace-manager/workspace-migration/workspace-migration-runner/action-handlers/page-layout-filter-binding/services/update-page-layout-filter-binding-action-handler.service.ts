@@ -51,24 +51,27 @@ export class UpdatePageLayoutFilterBindingActionHandlerService extends Workspace
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatUpdatePageLayoutFilterBindingAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner, workspaceId } = context;
-    const { entityId, update } = flatAction;
+    const { flatActions, queryRunner, workspaceId } = context;
 
-    const pageLayoutFilterBindingRepository =
-      queryRunner.manager.getRepository<PageLayoutFilterBindingEntity>(
-        PageLayoutFilterBindingEntity,
+    for (const flatAction of flatActions) {
+      const { entityId, update } = flatAction;
+
+      const pageLayoutFilterBindingRepository =
+        queryRunner.manager.getRepository<PageLayoutFilterBindingEntity>(
+          PageLayoutFilterBindingEntity,
+        );
+
+      const { affected } = await pageLayoutFilterBindingRepository.update(
+        { id: entityId, workspaceId },
+        update,
       );
 
-    const { affected } = await pageLayoutFilterBindingRepository.update(
-      { id: entityId, workspaceId },
-      update,
-    );
-
-    if (affected === 0) {
-      throw new WorkspaceMigrationActionExecutionException({
-        code: WorkspaceMigrationActionExecutionExceptionCode.FLAT_ENTITY_NOT_FOUND,
-        message: `Filter binding ${entityId} was removed before it could be updated`,
-      });
+      if (affected === 0) {
+        throw new WorkspaceMigrationActionExecutionException({
+          code: WorkspaceMigrationActionExecutionExceptionCode.FLAT_ENTITY_NOT_FOUND,
+          message: `Filter binding ${entityId} was removed before it could be updated`,
+        });
+      }
     }
   }
 }

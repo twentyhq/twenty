@@ -14,7 +14,10 @@ import {
   WorkspaceMigrationActionExecutionException,
   WorkspaceMigrationActionExecutionExceptionCode,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-action-execution.exception';
-import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import {
+  type WorkspaceMigrationActionRunnerArgs,
+  type WorkspaceMigrationActionsRunnerArgs,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class WorkspaceMigrationRunnerActionHandlerRegistryService implements OnModuleInit {
@@ -72,14 +75,10 @@ export class WorkspaceMigrationRunnerActionHandlerRegistryService implements OnM
     return handler;
   }
 
-  async executeActionHandler<T extends AllUniversalWorkspaceMigrationAction>({
-    action,
-    context,
-  }: {
-    action: T;
-    context: WorkspaceMigrationActionRunnerArgs<T>;
-  }) {
-    const handler = this.getActionHandler(action);
+  async executeActionHandler<T extends AllUniversalWorkspaceMigrationAction>(
+    context: WorkspaceMigrationActionsRunnerArgs<T>,
+  ) {
+    const handler = this.getActionHandler(context.actions[0]);
 
     return await handler.execute(context);
   }

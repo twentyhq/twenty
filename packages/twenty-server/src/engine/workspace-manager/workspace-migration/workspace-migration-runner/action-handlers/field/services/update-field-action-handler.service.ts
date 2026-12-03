@@ -56,6 +56,7 @@ import {
 import {
   type WorkspaceMigrationActionRunnerArgs,
   type WorkspaceMigrationActionRunnerContext,
+  type WorkspaceMigrationFlatActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { fieldMetadataTypeToColumnType } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/field-metadata-type-to-column-type.util';
 import {
@@ -152,7 +153,7 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   override getDeferredOperation({
     flatAction: { entityId, update },
     allFlatEntityMaps: { flatFieldMetadataMaps },
-  }: WorkspaceMigrationActionRunnerContext<FlatUpdateFieldAction>) {
+  }: WorkspaceMigrationFlatActionRunnerContext<FlatUpdateFieldAction>) {
     if (!isDefined(update.formula)) {
       return undefined;
     }
@@ -187,40 +188,43 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatUpdateFieldAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner, workspaceId } = context;
-    const fieldMetadataRepository =
-      queryRunner.manager.getRepository<FieldMetadataEntity>(
-        FieldMetadataEntity,
+    const { flatActions, queryRunner, workspaceId } = context;
+
+    for (const flatAction of flatActions) {
+      const fieldMetadataRepository =
+        queryRunner.manager.getRepository<FieldMetadataEntity>(
+          FieldMetadataEntity,
+        );
+
+      const { entityId, update } = flatAction;
+
+      // isUnique is derived from IndexMetadata at cache build time and has
+      // no underlying column on fieldMetadata. It travels in the update
+      // payload only so per-type validators (e.g. FILES rejection) can run
+      // — the actual state change is handled by the metadata side-effect
+      // engine, which owns the backing unique index lifecycle.
+      const {
+        isUnique: _droppedIsUnique,
+        isSearchable: _droppedIsSearchable,
+        ...persistedUpdate
+      } = update;
+
+      if (Object.keys(persistedUpdate).length === 0) {
+        continue;
+      }
+
+      await fieldMetadataRepository.update(
+        { id: entityId, workspaceId },
+        persistedUpdate,
       );
-
-    const { entityId, update } = flatAction;
-
-    // isUnique is derived from IndexMetadata at cache build time and has
-    // no underlying column on fieldMetadata. It travels in the update
-    // payload only so per-type validators (e.g. FILES rejection) can run
-    // — the actual state change is handled by the metadata side-effect
-    // engine, which owns the backing unique index lifecycle.
-    const {
-      isUnique: _droppedIsUnique,
-      isSearchable: _droppedIsSearchable,
-      ...persistedUpdate
-    } = update;
-
-    if (Object.keys(persistedUpdate).length === 0) {
-      return;
     }
-
-    await fieldMetadataRepository.update(
-      { id: entityId, workspaceId },
-      persistedUpdate,
-    );
   }
 
   async executeForWorkspaceSchema(
     context: WorkspaceMigrationActionRunnerContext<FlatUpdateFieldAction>,
   ): Promise<void> {
     const {
-      flatAction,
+      flatActions,
       queryRunner,
       allFlatEntityMaps: {
         flatObjectMetadataMaps,
@@ -231,249 +235,253 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       workspaceId,
       getSearchFieldMetadatasByTsVectorFieldId,
     } = context;
-    const { entityId, update } = flatAction;
 
-    const currentFlatFieldMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityId: entityId,
-      flatEntityMaps: flatFieldMetadataMaps,
-    });
+    for (const flatAction of flatActions) {
+      const { entityId, update } = flatAction;
 
-    if (isMorphRelationHead(currentFlatFieldMetadata)) {
-      return;
-    }
-
-    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityMaps: flatObjectMetadataMaps,
-      flatEntityId: currentFlatFieldMetadata.objectMetadataId,
-    });
-
-    const { schemaName, tableName } = getWorkspaceSchemaContextForMigration({
-      workspaceId,
-      objectMetadata: flatObjectMetadata,
-    });
-
-    const optimisticFlatFieldMetadata = structuredClone(
-      currentFlatFieldMetadata,
-    );
-
-    let wasDefaultValueHandledByEnumUpdate = false;
-
-    if (isDefined(update.name)) {
-      await this.handleFieldNameUpdate({
-        queryRunner,
-        schemaName,
-        tableName,
-        flatFieldMetadata: optimisticFlatFieldMetadata,
-        update,
-        toName: update.name,
-        flatObjectMetadata,
-        workspaceId,
-      });
-      optimisticFlatFieldMetadata.name = update.name;
-    }
-
-    // Before the option table exists there are no option rows, so the enum follows the options of the update.
-    // TODO: drop the options fallback once every instance has run the 2.56 option table command, with the options column drop.
-    const enumChange = !isEnumFlatFieldMetadata(currentFlatFieldMetadata)
-      ? undefined
-      : (context.fieldMetadataOptionEnumChanges?.get(
-          currentFlatFieldMetadata.universalIdentifier,
-        ) ??
-        (isDefined(update.options) && !isFieldMetadataOptionEntityAvailable()
-          ? {
-              fromOptionRows: fromFieldMetadataOptionsToOptionRows(
-                currentFlatFieldMetadata.options,
-              ),
-              toOptionRows: fromFieldMetadataOptionsToOptionRows(
-                update.options,
-              ),
-            }
-          : undefined));
-
-    if (isDefined(enumChange)) {
-      // Rebuilding the enum recreates the column, so the new default value goes with it.
-      const wasEnumChanged =
-        await this.fieldMetadataOptionEnumSchemaService.applyEnumChange({
-          enumChange,
-          flatFieldMetadata:
-            update.defaultValue !== undefined
-              ? {
-                  ...optimisticFlatFieldMetadata,
-                  defaultValue: update.defaultValue,
-                }
-              : optimisticFlatFieldMetadata,
-          flatObjectMetadata,
-          queryRunner,
-          workspaceId,
+      const currentFlatFieldMetadata =
+        findFlatEntityByIdInFlatEntityMapsOrThrow({
+          flatEntityId: entityId,
+          flatEntityMaps: flatFieldMetadataMaps,
         });
 
-      wasDefaultValueHandledByEnumUpdate =
-        wasEnumChanged && update.defaultValue !== undefined;
-    }
+      if (isMorphRelationHead(currentFlatFieldMetadata)) {
+        continue;
+      }
 
-    if (isDefined(update.options)) {
-      optimisticFlatFieldMetadata.options = update.options;
-    }
+      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityMaps: flatObjectMetadataMaps,
+        flatEntityId: currentFlatFieldMetadata.objectMetadataId,
+      });
 
-    if (update.defaultValue !== undefined) {
-      if (wasDefaultValueHandledByEnumUpdate) {
-        optimisticFlatFieldMetadata.defaultValue = update.defaultValue;
-      } else {
-        await this.handleFieldDefaultValueUpdate({
+      const { schemaName, tableName } = getWorkspaceSchemaContextForMigration({
+        workspaceId,
+        objectMetadata: flatObjectMetadata,
+      });
+
+      const optimisticFlatFieldMetadata = structuredClone(
+        currentFlatFieldMetadata,
+      );
+
+      let wasDefaultValueHandledByEnumUpdate = false;
+
+      if (isDefined(update.name)) {
+        await this.handleFieldNameUpdate({
           queryRunner,
           schemaName,
           tableName,
           flatFieldMetadata: optimisticFlatFieldMetadata,
-          toDefaultValue: update.defaultValue,
           update,
+          toName: update.name,
+          flatObjectMetadata,
+          workspaceId,
         });
-        optimisticFlatFieldMetadata.defaultValue = update.defaultValue;
+        optimisticFlatFieldMetadata.name = update.name;
       }
-    }
 
-    if (update.isNullable !== undefined) {
-      const toIsNullable = update.isNullable ?? true;
+      // Before the option table exists there are no option rows, so the enum follows the options of the update.
+      // TODO: drop the options fallback once every instance has run the 2.56 option table command, with the options column drop.
+      const enumChange = !isEnumFlatFieldMetadata(currentFlatFieldMetadata)
+        ? undefined
+        : (context.fieldMetadataOptionEnumChanges?.get(
+            currentFlatFieldMetadata.universalIdentifier,
+          ) ??
+          (isDefined(update.options) && !isFieldMetadataOptionEntityAvailable()
+            ? {
+                fromOptionRows: fromFieldMetadataOptionsToOptionRows(
+                  currentFlatFieldMetadata.options,
+                ),
+                toOptionRows: fromFieldMetadataOptionsToOptionRows(
+                  update.options,
+                ),
+              }
+            : undefined));
 
-      await this.handleFieldNullableUpdate({
-        queryRunner,
-        schemaName,
-        tableName,
-        flatFieldMetadata: optimisticFlatFieldMetadata,
-        toIsNullable,
-      });
-      optimisticFlatFieldMetadata.isNullable = toIsNullable;
-    }
-
-    if (isDefined(update.settings)) {
-      // Handle onDelete change (for morph/relation fields) order matters
-      if (isMorphOrRelationFlatFieldMetadata(optimisticFlatFieldMetadata)) {
-        const fromSettings = optimisticFlatFieldMetadata.settings;
-        const toSettings = update.settings as
-          | FieldMetadataSettingsMapping['MORPH_RELATION']
-          | FieldMetadataSettingsMapping['RELATION'];
-
-        const isManyToOne =
-          optimisticFlatFieldMetadata.settings?.relationType ===
-          RelationType.MANY_TO_ONE;
-
-        const fromForeignKeyOnDelete = computeForeignKeyOnDelete({
-          onDelete: fromSettings?.onDelete,
-        });
-        const toForeignKeyOnDelete = computeForeignKeyOnDelete({
-          onDelete: toSettings?.onDelete,
-        });
-
-        if (isManyToOne && toForeignKeyOnDelete !== fromForeignKeyOnDelete) {
-          const joinColumnName = computeMorphOrRelationFieldJoinColumnName({
-            name: optimisticFlatFieldMetadata.name,
+      if (isDefined(enumChange)) {
+        // Rebuilding the enum recreates the column, so the new default value goes with it.
+        const wasEnumChanged =
+          await this.fieldMetadataOptionEnumSchemaService.applyEnumChange({
+            enumChange,
+            flatFieldMetadata:
+              update.defaultValue !== undefined
+                ? {
+                    ...optimisticFlatFieldMetadata,
+                    defaultValue: update.defaultValue,
+                  }
+                : optimisticFlatFieldMetadata,
+            flatObjectMetadata,
+            queryRunner,
+            workspaceId,
           });
-          const foreignKeyName =
-            await this.workspaceSchemaManagerService.foreignKeyManager.getForeignKeyName(
+
+        wasDefaultValueHandledByEnumUpdate =
+          wasEnumChanged && update.defaultValue !== undefined;
+      }
+
+      if (isDefined(update.options)) {
+        optimisticFlatFieldMetadata.options = update.options;
+      }
+
+      if (update.defaultValue !== undefined) {
+        if (wasDefaultValueHandledByEnumUpdate) {
+          optimisticFlatFieldMetadata.defaultValue = update.defaultValue;
+        } else {
+          await this.handleFieldDefaultValueUpdate({
+            queryRunner,
+            schemaName,
+            tableName,
+            flatFieldMetadata: optimisticFlatFieldMetadata,
+            toDefaultValue: update.defaultValue,
+            update,
+          });
+          optimisticFlatFieldMetadata.defaultValue = update.defaultValue;
+        }
+      }
+
+      if (update.isNullable !== undefined) {
+        const toIsNullable = update.isNullable ?? true;
+
+        await this.handleFieldNullableUpdate({
+          queryRunner,
+          schemaName,
+          tableName,
+          flatFieldMetadata: optimisticFlatFieldMetadata,
+          toIsNullable,
+        });
+        optimisticFlatFieldMetadata.isNullable = toIsNullable;
+      }
+
+      if (isDefined(update.settings)) {
+        // Handle onDelete change (for morph/relation fields) order matters
+        if (isMorphOrRelationFlatFieldMetadata(optimisticFlatFieldMetadata)) {
+          const fromSettings = optimisticFlatFieldMetadata.settings;
+          const toSettings = update.settings as
+            | FieldMetadataSettingsMapping['MORPH_RELATION']
+            | FieldMetadataSettingsMapping['RELATION'];
+
+          const isManyToOne =
+            optimisticFlatFieldMetadata.settings?.relationType ===
+            RelationType.MANY_TO_ONE;
+
+          const fromForeignKeyOnDelete = computeForeignKeyOnDelete({
+            onDelete: fromSettings?.onDelete,
+          });
+          const toForeignKeyOnDelete = computeForeignKeyOnDelete({
+            onDelete: toSettings?.onDelete,
+          });
+
+          if (isManyToOne && toForeignKeyOnDelete !== fromForeignKeyOnDelete) {
+            const joinColumnName = computeMorphOrRelationFieldJoinColumnName({
+              name: optimisticFlatFieldMetadata.name,
+            });
+            const foreignKeyName =
+              await this.workspaceSchemaManagerService.foreignKeyManager.getForeignKeyName(
+                {
+                  queryRunner,
+                  schemaName,
+                  tableName,
+                  columnName: joinColumnName,
+                },
+              );
+
+            if (!isDefined(foreignKeyName)) {
+              throw new WorkspaceMigrationActionExecutionException({
+                message: 'Foreign key not found',
+                code: WorkspaceMigrationActionExecutionExceptionCode.NOT_SUPPORTED,
+              });
+            }
+
+            await this.workspaceSchemaManagerService.foreignKeyManager.dropForeignKey(
               {
                 queryRunner,
                 schemaName,
                 tableName,
-                columnName: joinColumnName,
+                foreignKeyName,
               },
             );
 
-          if (!isDefined(foreignKeyName)) {
-            throw new WorkspaceMigrationActionExecutionException({
-              message: 'Foreign key not found',
-              code: WorkspaceMigrationActionExecutionExceptionCode.NOT_SUPPORTED,
-            });
-          }
+            const targetFlatObjectMetadata =
+              findFlatEntityByIdInFlatEntityMapsOrThrow({
+                flatEntityId:
+                  optimisticFlatFieldMetadata.relationTargetObjectMetadataId,
+                flatEntityMaps: flatObjectMetadataMaps,
+              });
 
-          await this.workspaceSchemaManagerService.foreignKeyManager.dropForeignKey(
-            {
-              queryRunner,
-              schemaName,
-              tableName,
-              foreignKeyName,
-            },
-          );
+            const referencedTableName = computeObjectTargetTable(
+              targetFlatObjectMetadata,
+            );
 
-          const targetFlatObjectMetadata =
-            findFlatEntityByIdInFlatEntityMapsOrThrow({
-              flatEntityId:
-                optimisticFlatFieldMetadata.relationTargetObjectMetadataId,
-              flatEntityMaps: flatObjectMetadataMaps,
-            });
-
-          const referencedTableName = computeObjectTargetTable(
-            targetFlatObjectMetadata,
-          );
-
-          await this.workspaceSchemaManagerService.foreignKeyManager.createForeignKey(
-            {
-              queryRunner,
-              schemaName,
-              foreignKey: {
-                tableName,
-                columnName: joinColumnName,
-                referencedTableName,
-                referencedColumnName: 'id',
-                onDelete: toForeignKeyOnDelete,
+            await this.workspaceSchemaManagerService.foreignKeyManager.createForeignKey(
+              {
+                queryRunner,
+                schemaName,
+                foreignKey: {
+                  tableName,
+                  columnName: joinColumnName,
+                  referencedTableName,
+                  referencedColumnName: 'id',
+                  onDelete: toForeignKeyOnDelete,
+                },
               },
-            },
-          );
+            );
+          }
         }
       }
-    }
 
-    if (
-      flatAction.rebuildSearchVector === true &&
-      isFlatFieldMetadataOfType(
-        optimisticFlatFieldMetadata,
-        FieldMetadataType.TS_VECTOR,
-      )
-    ) {
-      const searchVectorAsExpression =
-        resolveSearchVectorAsExpressionForTsVectorField({
-          tsVectorFieldMetadataId: optimisticFlatFieldMetadata.id,
-          objectFlatFieldMetadatas: findManyFlatEntityByIdInFlatEntityMaps({
-            flatEntityMaps: flatFieldMetadataMaps,
-            flatEntityIds: flatObjectMetadata.fieldIds,
-          }),
-          flatSearchFieldMetadataMaps,
-          getSearchFieldMetadatasByTsVectorFieldId,
-        });
+      if (
+        flatAction.rebuildSearchVector === true &&
+        isFlatFieldMetadataOfType(
+          optimisticFlatFieldMetadata,
+          FieldMetadataType.TS_VECTOR,
+        )
+      ) {
+        const searchVectorAsExpression =
+          resolveSearchVectorAsExpressionForTsVectorField({
+            tsVectorFieldMetadataId: optimisticFlatFieldMetadata.id,
+            objectFlatFieldMetadatas: findManyFlatEntityByIdInFlatEntityMaps({
+              flatEntityMaps: flatFieldMetadataMaps,
+              flatEntityIds: flatObjectMetadata.fieldIds,
+            }),
+            flatSearchFieldMetadataMaps,
+            getSearchFieldMetadatasByTsVectorFieldId,
+          });
 
-      const columnDefinitions = generateColumnDefinitions({
-        flatFieldMetadata: optimisticFlatFieldMetadata,
-        flatObjectMetadata,
-        workspaceId,
-        searchVectorAsExpression,
-      });
-
-      await this.workspaceSchemaManagerService.columnManager.dropColumns({
-        queryRunner,
-        schemaName,
-        tableName,
-        columnNames: [optimisticFlatFieldMetadata.name],
-      });
-      await this.workspaceSchemaManagerService.columnManager.addColumns({
-        queryRunner,
-        schemaName,
-        tableName,
-        columnDefinitions,
-      });
-
-      const [searchVectorFlatIndexMetadata] = findFieldRelatedIndexes({
-        flatFieldMetadata: optimisticFlatFieldMetadata,
-        flatObjectMetadata,
-        flatIndexMaps,
-      });
-
-      if (isDefined(searchVectorFlatIndexMetadata)) {
-        await createIndexInWorkspaceSchema({
-          flatIndexMetadata: searchVectorFlatIndexMetadata,
+        const columnDefinitions = generateColumnDefinitions({
+          flatFieldMetadata: optimisticFlatFieldMetadata,
           flatObjectMetadata,
-          flatFieldMetadataMaps,
-          workspaceSchemaManagerService: this.workspaceSchemaManagerService,
-          queryRunner,
           workspaceId,
+          searchVectorAsExpression,
         });
+
+        await this.workspaceSchemaManagerService.columnManager.dropColumns({
+          queryRunner,
+          schemaName,
+          tableName,
+          columnNames: [optimisticFlatFieldMetadata.name],
+        });
+        await this.workspaceSchemaManagerService.columnManager.addColumns({
+          queryRunner,
+          schemaName,
+          tableName,
+          columnDefinitions,
+        });
+
+        const [searchVectorFlatIndexMetadata] = findFieldRelatedIndexes({
+          flatFieldMetadata: optimisticFlatFieldMetadata,
+          flatObjectMetadata,
+          flatIndexMaps,
+        });
+
+        if (isDefined(searchVectorFlatIndexMetadata)) {
+          await createIndexInWorkspaceSchema({
+            flatIndexMetadata: searchVectorFlatIndexMetadata,
+            flatObjectMetadata,
+            flatFieldMetadataMaps,
+            workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+            queryRunner,
+            workspaceId,
+          });
+        }
       }
     }
   }

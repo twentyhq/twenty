@@ -2,26 +2,24 @@ import { type AggregateOrchestratorActionsReportArgs } from 'src/engine/workspac
 import { aggregateNonRelationFieldsIntoObjectActions } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-non-relation-fields-into-object-actions.util';
 import { aggregateOrchestratorActionsReportDeprioritizeSearchVectorUpdateFieldActions } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-orchestrator-actions-report-deprioritize-search-vector-update-field-actions.util';
 import { aggregateOrchestratorActionsReportDeprioritizeTsVectorCreateFieldActions } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-orchestrator-actions-report-deprioritize-ts-vector-create-field-actions.util';
-import { aggregateSameTypeCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-same-type-create-actions.util';
+import { aggregateRelationFieldPairs } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-relation-field-pairs.util';
 
 export const aggregateOrchestratorActionsReport = ({
   orchestratorActionsReport,
   flatFieldMetadataMaps,
   searchVectorUniversalIdentifiersToRebuild,
-  isInsertBatchingEnabled,
 }: AggregateOrchestratorActionsReportArgs) => {
   const aggregatedOrchestratorActionsReport = [
     aggregateNonRelationFieldsIntoObjectActions,
+    aggregateRelationFieldPairs,
     aggregateOrchestratorActionsReportDeprioritizeTsVectorCreateFieldActions,
     aggregateOrchestratorActionsReportDeprioritizeSearchVectorUpdateFieldActions,
-    aggregateSameTypeCreateActions,
   ].reduce(
     (currentOrchestratorActionsReport, aggregator) =>
       aggregator({
         orchestratorActionsReport: currentOrchestratorActionsReport,
         flatFieldMetadataMaps,
         searchVectorUniversalIdentifiersToRebuild,
-        isInsertBatchingEnabled,
       }),
     orchestratorActionsReport,
   );

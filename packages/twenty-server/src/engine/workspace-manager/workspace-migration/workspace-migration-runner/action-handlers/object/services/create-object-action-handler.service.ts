@@ -25,7 +25,7 @@ import { fromUniversalFlatObjectMetadataToFlatObjectMetadata } from 'src/engine/
 import {
   type WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
-  type WorkspaceMigrationCreateActionRunnerContext,
+  type WorkspaceMigrationFlatActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { flatEntityToScalarFlatEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/flat-entity-to-scalar-flat-entity.util';
 import { applyFieldMetadataOptionRowsToCreatedFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/apply-field-metadata-option-rows-to-created-flat-field-metadata.util';
@@ -100,8 +100,8 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     };
   }
 
-  override async executeCreateForMetadata(
-    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateObjectAction>,
+  override async executeForMetadata(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
   ): Promise<void> {
     const { queryRunner, flatActions } = context;
 
@@ -125,8 +125,8 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     });
   }
 
-  override async executeCreateForWorkspaceSchema(
-    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateObjectAction>,
+  override async executeForWorkspaceSchema(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
   ): Promise<void> {
     for (const flatAction of context.flatActions) {
       await this.executeSingleObjectWorkspaceSchema({ ...context, flatAction });
@@ -134,7 +134,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
   }
 
   private async executeSingleObjectWorkspaceSchema(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
+    context: WorkspaceMigrationFlatActionRunnerContext<FlatCreateObjectAction>,
   ): Promise<void> {
     const {
       flatAction,
@@ -231,7 +231,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
 
   protected override getDeferredOperation({
     flatAction: { flatEntity: flatObjectMetadata },
-  }: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>) {
+  }: WorkspaceMigrationFlatActionRunnerContext<FlatCreateObjectAction>) {
     if (
       !isNonEmptyArray(
         getDeferrableRecordPermissionIndexDefinitions({

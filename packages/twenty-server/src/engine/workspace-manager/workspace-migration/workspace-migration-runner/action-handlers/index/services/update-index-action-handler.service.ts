@@ -65,40 +65,43 @@ export class UpdateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatUpdateIndexAction>,
   ): Promise<void> {
-    const { flatAction, queryRunner, workspaceId } = context;
-    const { updatedFlatIndex } = flatAction;
+    const { flatActions, queryRunner, workspaceId } = context;
 
-    await deleteIndexMetadata({
-      entityId: flatAction.entityId,
-      queryRunner,
-      workspaceId,
-    });
+    for (const flatAction of flatActions) {
+      const { updatedFlatIndex } = flatAction;
 
-    await this.insertFlatEntitiesInRepository({
-      queryRunner,
-      flatEntities: [updatedFlatIndex],
-    });
+      await deleteIndexMetadata({
+        entityId: flatAction.entityId,
+        queryRunner,
+        workspaceId,
+      });
 
-    const indexFieldMetadataRepository = queryRunner.manager.getRepository(
-      IndexFieldMetadataEntity,
-    );
+      await this.insertFlatEntitiesInRepository({
+        queryRunner,
+        flatEntities: [updatedFlatIndex],
+      });
 
-    const indexFieldMetadataToInsert =
-      updatedFlatIndex.flatIndexFieldMetadatas.map(
-        (flatIndexFieldMetadata) => ({
-          ...flatIndexFieldMetadata,
-          indexMetadataId: updatedFlatIndex.id,
-        }),
+      const indexFieldMetadataRepository = queryRunner.manager.getRepository(
+        IndexFieldMetadataEntity,
       );
 
-    await indexFieldMetadataRepository.insert(indexFieldMetadataToInsert);
+      const indexFieldMetadataToInsert =
+        updatedFlatIndex.flatIndexFieldMetadatas.map(
+          (flatIndexFieldMetadata) => ({
+            ...flatIndexFieldMetadata,
+            indexMetadataId: updatedFlatIndex.id,
+          }),
+        );
+
+      await indexFieldMetadataRepository.insert(indexFieldMetadataToInsert);
+    }
   }
 
   async executeForWorkspaceSchema(
     context: WorkspaceMigrationActionRunnerContext<FlatUpdateIndexAction>,
   ): Promise<void> {
     const {
-      flatAction,
+      flatActions,
       allFlatEntityMaps: {
         flatIndexMaps,
         flatObjectMetadataMaps,
@@ -108,36 +111,37 @@ export class UpdateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
       workspaceId,
     } = context;
 
-    const { entityId, updatedFlatIndex } = flatAction;
+    for (const flatAction of flatActions) {
+      const { entityId, updatedFlatIndex } = flatAction;
 
-    const flatIndexMetadataToDelete = findFlatEntityByIdInFlatEntityMapsOrThrow(
-      {
-        flatEntityId: entityId,
-        flatEntityMaps: flatIndexMaps,
-      },
-    );
+      const flatIndexMetadataToDelete =
+        findFlatEntityByIdInFlatEntityMapsOrThrow({
+          flatEntityId: entityId,
+          flatEntityMaps: flatIndexMaps,
+        });
 
-    const schemaName = getWorkspaceSchemaName(workspaceId);
+      const schemaName = getWorkspaceSchemaName(workspaceId);
 
-    await dropIndexFromWorkspaceSchema({
-      indexName: flatIndexMetadataToDelete.name,
-      workspaceSchemaManagerService: this.workspaceSchemaManagerService,
-      queryRunner,
-      schemaName,
-    });
+      await dropIndexFromWorkspaceSchema({
+        indexName: flatIndexMetadataToDelete.name,
+        workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+        queryRunner,
+        schemaName,
+      });
 
-    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityMaps: flatObjectMetadataMaps,
-      flatEntityId: updatedFlatIndex.objectMetadataId,
-    });
+      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityMaps: flatObjectMetadataMaps,
+        flatEntityId: updatedFlatIndex.objectMetadataId,
+      });
 
-    await createIndexInWorkspaceSchema({
-      flatIndexMetadata: updatedFlatIndex,
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
-      workspaceSchemaManagerService: this.workspaceSchemaManagerService,
-      queryRunner,
-      workspaceId,
-    });
+      await createIndexInWorkspaceSchema({
+        flatIndexMetadata: updatedFlatIndex,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+        workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+        queryRunner,
+        workspaceId,
+      });
+    }
   }
 }

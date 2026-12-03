@@ -27,7 +27,6 @@ import {
   enrichCreateWorkspaceMigrationActionsWithIds,
   IdByUniversalIdentifierByMetadataName,
 } from 'src/engine/workspace-manager/workspace-migration/services/utils/enrich-create-workspace-migration-action-with-ids.util';
-import { expandFoldedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-folded-create-actions.util';
 import { WorkspaceMigrationBuildOrchestratorService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-build-orchestrator.service';
 import {
   FlatEntityMapsBundle,
@@ -228,12 +227,9 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       };
     }
 
-    const expandedActions = expandFoldedCreateActions(
-      workspaceMigration.actions,
-    );
     const actionCountsByTypeAndMetadataName: Record<string, number> = {};
 
-    for (const action of expandedActions) {
+    for (const action of workspaceMigration.actions) {
       const key = `${action.type}:${action.metadataName}`;
 
       actionCountsByTypeAndMetadataName[key] =
@@ -241,13 +237,13 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     }
 
     this.logger.perf(
-      `[install-perf] validateBuildAndRunWorkspaceMigrationFromTo running ${workspaceMigration.actions.length} actions (${expandedActions.length} entities): ${JSON.stringify(actionCountsByTypeAndMetadataName)}`,
+      `[install-perf] validateBuildAndRunWorkspaceMigrationFromTo running ${workspaceMigration.actions.length} actions: ${JSON.stringify(actionCountsByTypeAndMetadataName)}`,
       WorkspaceMigrationValidateBuildAndRunService.name,
     );
 
     this.metricsService.recordHistogram({
       key: MetricsKeys.WorkspaceMigrationActionCount,
-      value: expandedActions.length,
+      value: workspaceMigration.actions.length,
       bucketBoundaries: WORKSPACE_MIGRATION_ACTION_COUNT_BUCKET_BOUNDARIES,
     });
 

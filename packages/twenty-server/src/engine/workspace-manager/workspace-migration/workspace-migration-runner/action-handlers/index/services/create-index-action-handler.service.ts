@@ -18,7 +18,7 @@ import { isIndexCreationDeferrable } from 'src/engine/workspace-manager/workspac
 import {
   type WorkspaceMigrationActionRunnerArgs,
   type WorkspaceMigrationActionRunnerContext,
-  type WorkspaceMigrationCreateActionRunnerContext,
+  type WorkspaceMigrationFlatActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { insertInChunks } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/insert-in-chunks.util';
 
@@ -53,8 +53,8 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     };
   }
 
-  override async executeCreateForMetadata(
-    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateIndexAction>,
+  override async executeForMetadata(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>,
   ): Promise<void> {
     const { flatActions, queryRunner } = context;
 
@@ -71,8 +71,8 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     });
   }
 
-  override async executeCreateForWorkspaceSchema(
-    context: WorkspaceMigrationCreateActionRunnerContext<FlatCreateIndexAction>,
+  override async executeForWorkspaceSchema(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>,
   ): Promise<void> {
     const {
       allFlatEntityMaps: { flatObjectMetadataMaps, flatFieldMetadataMaps },
@@ -105,7 +105,7 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
   }
 
   protected override getDeferredOperation(
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>,
+    context: WorkspaceMigrationFlatActionRunnerContext<FlatCreateIndexAction>,
   ) {
     if (!this.shouldDeferIndexCreation(context)) {
       return undefined;
@@ -121,7 +121,7 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     shouldDeferActions,
     allFlatEntityMaps: { flatFieldMetadataMaps },
     flatAction: { flatEntity: flatIndexMetadata },
-  }: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>): boolean {
+  }: WorkspaceMigrationFlatActionRunnerContext<FlatCreateIndexAction>): boolean {
     if (!shouldDeferActions) {
       return false;
     }
