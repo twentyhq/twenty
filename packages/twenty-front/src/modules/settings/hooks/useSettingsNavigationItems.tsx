@@ -9,6 +9,7 @@ import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/Settin
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { supportChatState } from '@/client-config/states/supportChatState';
+import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
@@ -112,9 +113,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !permissionFlagMap[PermissionFlagType.LAYOUTS],
         },
         {
-          label: t`Members`,
-          path: SettingsPath.WorkspaceMembersPage,
-          Icon: IconUsers,
+          label: t(SETTINGS_MEMBERS_PAGE.label),
+          path: SETTINGS_MEMBERS_PAGE.path,
+          Icon: SETTINGS_MEMBERS_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE_MEMBERS],
         },
         {
