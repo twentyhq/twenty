@@ -20854,7 +20854,6 @@ msgid "Newsletters"
 msgstr "Ενημερωτικά δελτία"
 
 #. js-lingui-id: hXzOVo
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision.tsx
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
@@ -20920,11 +20919,6 @@ msgstr "Επόμενο ζεύγος"
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
 msgid "Next period"
 msgstr "Επόμενη περίοδος"
-
-#. js-lingui-id: jdU2p1
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
-msgid "Next question"
-msgstr "Επόμενη ερώτηση"
 
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -23630,7 +23624,7 @@ msgstr "Διάταξη σελίδας"
 #. js-lingui-id: ZsnvvS
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout filter"
-msgstr ""
+msgstr "φίλτρο διάταξης σελίδας"
 
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -24474,7 +24468,6 @@ msgid "Preview of the page recipients see when they unsubscribe"
 msgstr "Προεπισκόπηση της σελίδας που βλέπουν οι παραλήπτες όταν καταργούν την εγγραφή τους"
 
 #. js-lingui-id: DHhJ7s
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 #: src/modules/settings/components/layout/SettingsWizardStepBar.tsx
@@ -24880,7 +24873,6 @@ msgid "Question skipped"
 msgstr "Η ερώτηση παραλείφθηκε"
 
 #. js-lingui-id: enzGAL
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Questions"
 msgstr "Ερωτήσεις"

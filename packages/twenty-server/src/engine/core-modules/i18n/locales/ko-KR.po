@@ -272,7 +272,7 @@ msgstr "이 애플리케이션의 데이터베이스 이벤트 트리거가 유�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A date filter cannot have a source field"
-msgstr ""
+msgstr "날짜 필터에는 소스 필드를 사용할 수 없습니다"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -303,7 +303,7 @@ msgstr "이 이름의 필드가 이미 존재합니다."
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
-msgstr ""
+msgstr "필터를 다른 페이지 레이아웃으로 이동할 수 없습니다"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -510,7 +510,7 @@ msgstr "페이지 레이아웃 내비게이션 메뉴 항목은 독립 실행형
 #. js-lingui-id: VNDAe8
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
 msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
-msgstr ""
+msgstr "필터가 있는 페이지 레이아웃은 {pageLayoutType} 페이지 레이아웃이 될 수 없습니다"
 
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -3324,7 +3324,7 @@ msgstr "워크플로를 시작하는 앱 이벤트 선택"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Choose the date field on each widget binding"
-msgstr ""
+msgstr "각 위젯 바인딩에서 날짜 필드를 선택하세요"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -4416,6 +4416,11 @@ msgstr "대시보드"
 msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "대시보드 구축"
+
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr "이 워크스페이스에서는 대시보드 필터가 비활성화되어 있습니다."
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
@@ -6395,7 +6400,7 @@ msgstr "고유 필드에서는 Files 필드를 지원하지 않습니다."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Filter label is required"
-msgstr ""
+msgstr "필터 레이블이 필요합니다"
 
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
@@ -6431,7 +6436,7 @@ msgstr "이 관계를 통한 필터링 또는 정렬은 지원되지 않습니�
 #. js-lingui-id: cImqt9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Filters can only be added to dashboards and standalone pages"
-msgstr ""
+msgstr "필터는 대시보드와 독립형 페이지에만 추가할 수 있습니다"
 
 #. js-lingui-id: KujtjC
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -7854,7 +7859,7 @@ msgstr "잘못된 페이지 레이아웃 데이터입니다."
 #. js-lingui-id: ubOy9D
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Invalid page layout filter data."
-msgstr ""
+msgstr "잘못된 페이지 레이아웃 필터 데이터입니다."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -11072,7 +11077,7 @@ msgstr "액세스를 부여한 소유자, 공유 규칙 또는 애플리케이�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter label is required"
-msgstr ""
+msgstr "페이지 레이아웃 필터 레이블이 필요합니다"
 
 #. js-lingui-id: UpZAoJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11080,22 +11085,22 @@ msgstr ""
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter not found"
-msgstr ""
+msgstr "페이지 레이아웃 필터를 찾을 수 없음"
 
 #. js-lingui-id: gTF2ou
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Page layout filter not found."
-msgstr ""
+msgstr "페이지 레이아웃 필터를 찾을 수 없음."
 
 #. js-lingui-id: Lexeir
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter page layout cannot be changed after creation"
-msgstr ""
+msgstr "페이지 레이아웃 필터의 페이지 레이아웃은 생성 후 변경할 수 없습니다"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
-msgstr ""
+msgstr "{pageLayoutType} 페이지 레이아웃에서는 페이지 레이아웃 필터가 지원되지 않습니다"
 
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
@@ -12480,7 +12485,7 @@ msgstr "즐겨찾기에서 제거"
 #. js-lingui-id: UEx3Vw
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
 msgid "Remove the filters before changing this page to a type that does not support them"
-msgstr ""
+msgstr "이 페이지를 필터를 지원하지 않는 유형으로 변경하기 전에 필터를 제거하세요"
 
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts

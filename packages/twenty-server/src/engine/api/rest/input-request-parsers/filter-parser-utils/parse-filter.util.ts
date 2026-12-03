@@ -24,7 +24,7 @@ export const ROOT_FILTER_CONJUNCTION_REGEX = new RegExp(
 export const parseFilter = (
   filterQuery: string,
 ): Record<string, FieldValue> => {
-  const result = {};
+  const result: Record<string, FieldValue> = {};
   const match = filterQuery.match(ROOT_FILTER_CONJUNCTION_REGEX);
 
   if (match) {
@@ -47,10 +47,8 @@ export const parseFilter = (
           { userFriendlyMessage: msg`Invalid filter parameter.` },
         );
       }
-      // @ts-expect-error legacy noImplicitAny
       result[conjunction] = subResult[0];
     } else {
-      // @ts-expect-error legacy noImplicitAny
       result[conjunction] = subResult;
     }
 
