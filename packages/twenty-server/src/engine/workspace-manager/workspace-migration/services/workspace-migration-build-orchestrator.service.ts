@@ -164,7 +164,7 @@ export class WorkspaceMigrationBuildOrchestratorService {
     workspaceMigrationPageLayoutWidgetActionsBuilderService: WorkspaceMigrationPageLayoutWidgetActionsBuilderService,
     workspaceMigrationPageLayoutTabActionsBuilderService: WorkspaceMigrationPageLayoutTabActionsBuilderService,
     workspaceMigrationPageLayoutFilterActionsBuilderService: WorkspaceMigrationPageLayoutFilterActionsBuilderService,
-    workspaceMigrationPageLayoutFilterBindingActionsBuilderService: WorkspaceMigrationPageLayoutFilterBindingActionsBuilderService,
+    private readonly workspaceMigrationPageLayoutFilterBindingActionsBuilderService: WorkspaceMigrationPageLayoutFilterBindingActionsBuilderService,
     workspaceMigrationRowLevelPermissionPredicateActionsBuilderService: WorkspaceMigrationRowLevelPermissionPredicateActionsBuilderService,
     workspaceMigrationRowLevelPermissionPredicateGroupActionsBuilderService: WorkspaceMigrationRowLevelPermissionPredicateGroupActionsBuilderService,
     workspaceMigrationRowLevelPermissionRuleActionsBuilderService: WorkspaceMigrationRowLevelPermissionRuleActionsBuilderService,
@@ -473,6 +473,32 @@ export class WorkspaceMigrationBuildOrchestratorService {
         status: 'fail',
         report: orchestratorFailureReport,
       };
+    }
+
+    // Use the final widget and binding state so replacements in the same save take precedence.
+    const bindingDeactivations =
+      await this.workspaceMigrationPageLayoutFilterBindingActionsBuilderService.buildDeactivationActionsForUpdatedWidgets(
+        {
+          additionalCacheDataMaps,
+          buildOptions,
+          dependencyOptimisticFlatEntityMaps: optimisticAllFlatEntityMaps,
+          updatedWidgets: orchestratorActionsReport.pageLayoutWidget.update,
+          workspaceId,
+        },
+      );
+
+    if (bindingDeactivations?.status === 'fail') {
+      orchestratorFailureReport.pageLayoutFilterBinding.push(
+        ...bindingDeactivations.errors,
+      );
+
+      return { status: 'fail', report: orchestratorFailureReport };
+    }
+
+    if (bindingDeactivations?.status === 'success') {
+      orchestratorActionsReport.pageLayoutFilterBinding.update.push(
+        ...bindingDeactivations.actions.update,
+      );
     }
 
     const searchVectorUniversalIdentifiersToRebuild =

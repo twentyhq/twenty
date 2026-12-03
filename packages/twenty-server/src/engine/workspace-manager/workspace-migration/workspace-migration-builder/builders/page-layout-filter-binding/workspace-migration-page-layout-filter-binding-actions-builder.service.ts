@@ -1,13 +1,23 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  fromArrayToUniqueKeyRecord,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 
 import { buildPageLayoutFilterBindingValidationError } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/build-page-layout-filter-binding-validation-error.util';
+import { getIncompatiblePageLayoutFilterBindingsForUpdatedWidgets } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/get-incompatible-page-layout-filter-bindings-for-updated-widgets.util';
 import { validatePageLayoutFilterBindingTarget } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util';
+import { dispatchIsActiveUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-is-active-update-to-authored-override.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
+import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
-import { WorkspaceEntityMigrationBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service';
+import {
+  type ValidateAndBuildArgs,
+  WorkspaceEntityMigrationBuilderService,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { type UniversalFlatEntityValidationReturnType } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-result.type';
@@ -16,6 +26,52 @@ import { type UniversalFlatEntityValidationReturnType } from 'src/engine/workspa
 export class WorkspaceMigrationPageLayoutFilterBindingActionsBuilderService extends WorkspaceEntityMigrationBuilderService<'pageLayoutFilterBinding'> {
   constructor() {
     super('pageLayoutFilterBinding');
+  }
+
+  async buildDeactivationActionsForUpdatedWidgets({
+    updatedWidgets,
+    ...buildArgs
+  }: Omit<ValidateAndBuildArgs<'pageLayoutFilterBinding'>, 'from' | 'to'> & {
+    updatedWidgets: OrchestratorActionsReport['pageLayoutWidget']['update'];
+  }) {
+    const bindingsToDeactivate =
+      getIncompatiblePageLayoutFilterBindingsForUpdatedWidgets({
+        flatEntityMaps: buildArgs.dependencyOptimisticFlatEntityMaps,
+        updatedWidgets,
+      });
+
+    if (!isNonEmptyArray(bindingsToDeactivate)) {
+      return;
+    }
+
+    const { workspaceCustomApplicationUniversalIdentifier } =
+      buildArgs.buildOptions;
+    const deactivatedBindings = bindingsToDeactivate.map((binding) =>
+      dispatchIsActiveUpdateToAuthoredOverride({
+        metadataName: 'pageLayoutFilterBinding',
+        flatEntity: binding,
+        isActive: false,
+        authorUniversalIdentifier:
+          workspaceCustomApplicationUniversalIdentifier,
+        workspaceCustomApplicationUniversalIdentifier,
+      }),
+    );
+
+    return this.validateAndBuild({
+      ...buildArgs,
+      from: {
+        byUniversalIdentifier: fromArrayToUniqueKeyRecord({
+          array: bindingsToDeactivate,
+          uniqueKey: 'universalIdentifier',
+        }),
+      },
+      to: {
+        byUniversalIdentifier: fromArrayToUniqueKeyRecord({
+          array: deactivatedBindings,
+          uniqueKey: 'universalIdentifier',
+        }),
+      },
+    });
   }
 
   protected validateFlatEntityCreation({

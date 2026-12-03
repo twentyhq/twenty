@@ -6062,12 +6062,20 @@ export type PageLayout = {
 
 export type PageLayoutFilter = {
   __typename?: 'PageLayoutFilter';
+  bindings: Array<PageLayoutFilterBinding>;
   defaultValue?: Maybe<PageLayoutFilterDefaultValue>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
   position: Scalars['Float']['output'];
   type: PageLayoutFilterType;
+};
+
+export type PageLayoutFilterBinding = {
+  __typename?: 'PageLayoutFilterBinding';
+  fieldMetadataId: Scalars['UUID']['output'];
+  id: Scalars['UUID']['output'];
+  pageLayoutWidgetId: Scalars['UUID']['output'];
 };
 
 export type PageLayoutFilterDefaultValue = {
@@ -8312,7 +8320,13 @@ export type UpdateOneObjectInput = {
   update: UpdateObjectPayload;
 };
 
+export type UpdatePageLayoutFilterBindingInput = {
+  fieldMetadataId: Scalars['UUID']['input'];
+  pageLayoutWidgetId: Scalars['UUID']['input'];
+};
+
 export type UpdatePageLayoutFilterInput = {
+  bindings?: InputMaybe<Array<UpdatePageLayoutFilterBindingInput>>;
   defaultValue?: InputMaybe<PageLayoutFilterDefaultValueInput>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['UUID']['input'];
