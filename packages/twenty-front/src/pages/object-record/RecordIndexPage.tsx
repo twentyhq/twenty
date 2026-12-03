@@ -1,5 +1,5 @@
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { isMetadataItemFullyLoadedFamilySelector } from '@/metadata-store/states/isMetadataItemFullyLoadedFamilySelector';
+import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -28,8 +28,8 @@ export const RecordIndexPage = () => {
     'objectMetadataItems',
   );
 
-  const areObjectViewsLoaded = useAtomFamilySelectorValue(
-    isMetadataItemFullyLoadedFamilySelector,
+  const areObjectViewsFullyLoaded = useAtomFamilySelectorValue(
+    areMetadataItemRelationsFullyLoadedFamilySelector,
     {
       metadataEntityKey: 'objectMetadataItems',
       id: contextStoreCurrentObjectMetadataItemId ?? '',
@@ -68,7 +68,7 @@ export const RecordIndexPage = () => {
     return <RecordIndexSkeletonLoader />;
   }
 
-  if (!areObjectViewsLoaded) {
+  if (!areObjectViewsFullyLoaded) {
     return (
       <>
         <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />

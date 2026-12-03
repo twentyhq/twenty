@@ -1,7 +1,7 @@
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { type FlatView } from '@/metadata-store/types/FlatView';
-import { isMetadataItemFullyLoaded } from '@/metadata-store/utils/isMetadataItemFullyLoaded';
+import { areMetadataItemRelationsFullyLoaded } from '@/metadata-store/utils/areMetadataItemRelationsFullyLoaded';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
 import { recordTableWidgetViewPersistedComponentState } from '@/page-layout/states/recordTableWidgetViewPersistedComponentState';
@@ -51,7 +51,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
           flatViews.some(
             (flatView) =>
               flatView.id === view.id &&
-              isMetadataItemFullyLoaded({
+              areMetadataItemRelationsFullyLoaded({
                 metadataEntityKey: 'views',
                 item: flatView,
                 getMetadataStoreItem: (metadataEntityKey) =>

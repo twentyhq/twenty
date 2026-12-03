@@ -42,12 +42,12 @@ export const splitViewWithRelated = (
 
     flatViews.push({
       ...viewProperties,
-      viewFieldIds: viewFields.map(({ id }) => id),
-      viewFilterIds: viewFilters.map(({ id }) => id),
-      viewSortIds: viewSorts.map(({ id }) => id),
-      viewGroupIds: viewGroups.map(({ id }) => id),
-      viewFilterGroupIds: viewFilterGroups.map(({ id }) => id),
-      viewFieldGroupIds: viewFieldGroups.map(({ id }) => id),
+      viewFieldsFullyLoaded: true,
+      viewFiltersFullyLoaded: true,
+      viewSortsFullyLoaded: true,
+      viewGroupsFullyLoaded: true,
+      viewFilterGroupsFullyLoaded: true,
+      viewFieldGroupsFullyLoaded: true,
     });
 
     for (const viewField of viewFields) {

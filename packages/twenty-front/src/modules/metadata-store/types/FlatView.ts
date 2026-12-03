@@ -9,10 +9,10 @@ type ViewChildren =
   | 'viewFieldGroups';
 
 export type FlatView = Omit<ViewWithRelations, ViewChildren> & {
-  viewFieldIds?: string[];
-  viewFilterIds?: string[];
-  viewSortIds?: string[];
-  viewGroupIds?: string[];
-  viewFilterGroupIds?: string[];
-  viewFieldGroupIds?: string[];
+  viewFieldsFullyLoaded?: boolean;
+  viewFiltersFullyLoaded?: boolean;
+  viewSortsFullyLoaded?: boolean;
+  viewGroupsFullyLoaded?: boolean;
+  viewFilterGroupsFullyLoaded?: boolean;
+  viewFieldGroupsFullyLoaded?: boolean;
 };

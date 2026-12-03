@@ -1,4 +1,4 @@
-import { isMetadataItemFullyLoadedFamilySelector } from '@/metadata-store/states/isMetadataItemFullyLoadedFamilySelector';
+import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { isDefined } from 'twenty-shared/utils';
@@ -8,13 +8,13 @@ export const useViewById = (viewId: string | null) => {
     viewId: viewId ?? '',
   });
 
-  const isViewFullyLoaded = useAtomFamilySelectorValue(
-    isMetadataItemFullyLoadedFamilySelector,
+  const areViewRelationsFullyLoaded = useAtomFamilySelectorValue(
+    areMetadataItemRelationsFullyLoadedFamilySelector,
     { metadataEntityKey: 'views', id: viewId ?? '' },
   );
 
   return {
     view: viewId ? view : undefined,
-    isViewLoading: isDefined(view) && !isViewFullyLoaded,
+    isViewLoading: isDefined(view) && !areViewRelationsFullyLoaded,
   };
 };

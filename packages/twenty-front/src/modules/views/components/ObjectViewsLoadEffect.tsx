@@ -1,4 +1,4 @@
-import { isMetadataItemFullyLoadedFamilySelector } from '@/metadata-store/states/isMetadataItemFullyLoadedFamilySelector';
+import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector';
 import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
@@ -12,8 +12,8 @@ type ObjectViewsLoadEffectProps = {
 export const ObjectViewsLoadEffect = ({
   objectMetadataId,
 }: ObjectViewsLoadEffectProps) => {
-  const areObjectViewsLoaded = useAtomFamilySelectorValue(
-    isMetadataItemFullyLoadedFamilySelector,
+  const areObjectViewsFullyLoaded = useAtomFamilySelectorValue(
+    areMetadataItemRelationsFullyLoadedFamilySelector,
     { metadataEntityKey: 'objectMetadataItems', id: objectMetadataId },
   );
   const viewsStatus = useAtomFamilySelectorValue(
@@ -23,12 +23,17 @@ export const ObjectViewsLoadEffect = ({
   const { loadObjectViews } = useLoadObjectViews();
 
   useEffect(() => {
-    if (viewsStatus !== 'up-to-date' || areObjectViewsLoaded) {
+    if (viewsStatus !== 'up-to-date' || areObjectViewsFullyLoaded) {
       return;
     }
 
     loadObjectViews(objectMetadataId).catch(logError);
-  }, [viewsStatus, areObjectViewsLoaded, objectMetadataId, loadObjectViews]);
+  }, [
+    viewsStatus,
+    areObjectViewsFullyLoaded,
+    objectMetadataId,
+    loadObjectViews,
+  ]);
 
   return null;
 };

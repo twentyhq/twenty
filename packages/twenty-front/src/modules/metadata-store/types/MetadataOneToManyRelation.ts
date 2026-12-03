@@ -3,5 +3,5 @@ import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreSta
 export type MetadataOneToManyRelation = {
   childMetadataEntityKey: MetadataEntityKey;
   foreignKey: string;
-  childIdsKey?: string;
+  fullyLoadedKey?: string;
 };

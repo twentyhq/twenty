@@ -35,14 +35,14 @@ jest.mock('@/object-metadata/hooks/useObjectMetadataItems', () => ({
 }));
 
 jest.mock(
-  '@/metadata-store/states/isMetadataItemFullyLoadedFamilySelector',
+  '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector',
   () => {
     const { atom } = jest.requireActual('jotai');
 
     return {
-      isMetadataItemFullyLoadedFamilySelector: {
+      areMetadataItemRelationsFullyLoadedFamilySelector: {
         type: 'FamilySelector',
-        key: 'isMetadataItemFullyLoadedFamilySelectorTestMock',
+        key: 'areMetadataItemRelationsFullyLoadedFamilySelectorTestMock',
         selectorFamily: () => atom(true),
       },
     };

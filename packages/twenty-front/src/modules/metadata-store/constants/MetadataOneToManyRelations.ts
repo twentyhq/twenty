@@ -9,32 +9,32 @@ export const METADATA_ONE_TO_MANY_RELATIONS = {
     viewFields: {
       childMetadataEntityKey: 'viewFields',
       foreignKey: 'viewId',
-      childIdsKey: 'viewFieldIds',
+      fullyLoadedKey: 'viewFieldsFullyLoaded',
     },
     viewFilters: {
       childMetadataEntityKey: 'viewFilters',
       foreignKey: 'viewId',
-      childIdsKey: 'viewFilterIds',
+      fullyLoadedKey: 'viewFiltersFullyLoaded',
     },
     viewSorts: {
       childMetadataEntityKey: 'viewSorts',
       foreignKey: 'viewId',
-      childIdsKey: 'viewSortIds',
+      fullyLoadedKey: 'viewSortsFullyLoaded',
     },
     viewGroups: {
       childMetadataEntityKey: 'viewGroups',
       foreignKey: 'viewId',
-      childIdsKey: 'viewGroupIds',
+      fullyLoadedKey: 'viewGroupsFullyLoaded',
     },
     viewFilterGroups: {
       childMetadataEntityKey: 'viewFilterGroups',
       foreignKey: 'viewId',
-      childIdsKey: 'viewFilterGroupIds',
+      fullyLoadedKey: 'viewFilterGroupsFullyLoaded',
     },
     viewFieldGroups: {
       childMetadataEntityKey: 'viewFieldGroups',
       foreignKey: 'viewId',
-      childIdsKey: 'viewFieldGroupIds',
+      fullyLoadedKey: 'viewFieldGroupsFullyLoaded',
     },
   },
 } as const satisfies Partial<

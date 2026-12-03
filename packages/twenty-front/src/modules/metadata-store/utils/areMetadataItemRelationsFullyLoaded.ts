@@ -7,7 +7,7 @@ import { type MetadataOneToManyParentEntityKey } from '@/metadata-store/types/Me
 import { getMetadataOneToManyRelations } from '@/metadata-store/utils/getMetadataOneToManyRelations';
 import { isDefined } from 'twenty-shared/utils';
 
-export const isMetadataItemFullyLoaded = ({
+export const areMetadataItemRelationsFullyLoaded = ({
   metadataEntityKey,
   item,
   getMetadataStoreItem,
@@ -26,9 +26,9 @@ export const isMetadataItemFullyLoaded = ({
     getMetadataOneToManyRelations(
       metadataEntityKey as MetadataOneToManyParentEntityKey,
     ),
-  ).every(({ childMetadataEntityKey, foreignKey, childIdsKey }) => {
-    if (isDefined(childIdsKey)) {
-      return Array.isArray((item as Record<string, unknown>)[childIdsKey]);
+  ).every(({ childMetadataEntityKey, foreignKey, fullyLoadedKey }) => {
+    if (isDefined(fullyLoadedKey)) {
+      return (item as Record<string, unknown>)[fullyLoadedKey] === true;
     }
 
     const childStoreItem = getMetadataStoreItem(childMetadataEntityKey);
@@ -40,7 +40,7 @@ export const isMetadataItemFullyLoaded = ({
           (child) => (child as Record<string, unknown>)[foreignKey] === item.id,
         )
         .every((child) =>
-          isMetadataItemFullyLoaded({
+          areMetadataItemRelationsFullyLoaded({
             metadataEntityKey: childMetadataEntityKey,
             item: child,
             getMetadataStoreItem,
