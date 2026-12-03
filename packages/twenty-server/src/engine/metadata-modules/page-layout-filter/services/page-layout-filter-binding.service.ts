@@ -121,6 +121,11 @@ export class PageLayoutFilterBindingService {
 
       for (const binding of bindings) {
         const widgetId = binding.pageLayoutWidgetId.toLowerCase();
+        const fieldId = binding.fieldMetadataId.toLowerCase();
+        const existingBinding = existingBindingsByWidgetId.get(widgetId);
+
+        existingBindingsByWidgetId.delete(widgetId);
+
         const rawWidget =
           changedWidgetsById.get(widgetId) ??
           findFlatEntityByIdInFlatEntityMaps({
@@ -148,8 +153,23 @@ export class PageLayoutFilterBindingService {
               flatEntity: rawTab,
             })
           : undefined;
+
+        // The migration reconciles a saved binding against the updated widget.
+        if (
+          isDefined(existingBinding) &&
+          existingBinding.fieldMetadataId === fieldId &&
+          tab?.pageLayoutId === pageLayoutId &&
+          resolveEffectiveFlatEntityProperty({
+            metadataName: 'pageLayoutFilterBinding',
+            flatEntity: existingBinding,
+            property: 'isActive',
+          })
+        ) {
+          continue;
+        }
+
         const field = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: binding.fieldMetadataId.toLowerCase(),
+          flatEntityId: fieldId,
           flatEntityMaps: flatFieldMetadataMaps,
         });
 
@@ -182,10 +202,6 @@ export class PageLayoutFilterBindingService {
           });
         }
 
-        const existingBinding = existingBindingsByWidgetId.get(widgetId);
-
-        existingBindingsByWidgetId.delete(widgetId);
-
         if (!isDefined(existingBinding)) {
           const bindingId = v4();
 
@@ -213,18 +229,6 @@ export class PageLayoutFilterBindingService {
             overrides: null,
           });
 
-          continue;
-        }
-
-        const effectiveBinding = resolveEffectiveFlatEntity({
-          metadataName: 'pageLayoutFilterBinding',
-          flatEntity: existingBinding,
-        });
-
-        if (
-          effectiveBinding.isActive &&
-          existingBinding.fieldMetadataId === field.id
-        ) {
           continue;
         }
 

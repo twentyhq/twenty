@@ -2,7 +2,6 @@ import { validateFieldMetadataComputedOnReadNotIndexedCrossEntity } from 'src/en
 import { validateFieldMetadataDefaultValueOptionCrossEntity } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-default-value-option-cross-entity.util';
 import { validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util';
 import { validateNavigationMenuItemPageLayoutReferenceCrossEntity } from 'src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-page-layout-reference-cross-entity.util';
-import { validatePageLayoutFilterBindingWidgetCrossEntity } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-widget-cross-entity.util';
 import { validatePageLayoutFilterPageLayoutTypeCrossEntity } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util';
 import { validateObjectMetadataCrossEntity } from 'src/engine/metadata-modules/flat-object-metadata/validators/utils/validate-object-metadata-cross-entity.util';
 import { validatePermissionFlagNotInUseCrossEntity } from 'src/engine/metadata-modules/flat-permission-flag/validators/utils/validate-permission-flag-not-in-use-cross-entity.util';
@@ -99,12 +98,6 @@ export const crossEntityTransversalValidation = ({
   crossEntityFailureReport.permissionFlag.push(...permissionFlag);
   crossEntityFailureReport.navigationMenuItem.push(...navigationMenuItem);
   crossEntityFailureReport.pageLayout.push(...pageLayout);
-  crossEntityFailureReport.pageLayoutWidget.push(
-    ...validatePageLayoutFilterBindingWidgetCrossEntity({
-      flatEntityMaps: optimisticUniversalFlatMaps,
-      updatedWidgets: orchestratorActionsReport.pageLayoutWidget.update,
-    }),
-  );
   crossEntityFailureReport.fieldMetadata.push(
     ...fieldMetadata,
     ...fieldMetadataDefaultValue,

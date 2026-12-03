@@ -2,6 +2,7 @@ import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-m
 import { deleteOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/delete-one-field-metadata.util';
 import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
 import { destroyOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/destroy-one-page-layout-widget.util';
+import { updateOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/update-one-page-layout-widget.util';
 import { setupPageLayoutFilterBindingTestFixture } from 'test/integration/metadata/suites/page-layout/utils/setup-page-layout-filter-binding-test-fixture.util';
 import { updateOnePageLayoutWithTabsAndWidgets } from 'test/integration/metadata/suites/page-layout/utils/update-one-page-layout-with-tabs-and-widgets.util';
 import { FieldMetadataType } from 'twenty-shared/types';
@@ -19,6 +20,126 @@ describe('Saving and cleaning up page layout filter bindings', () => {
     gqlFields,
     reloadLayout,
   } = fixture;
+
+  it.each([false, true])(
+    'switches off an incompatible binding on save (existing binding sent: %s)',
+    async (sendExistingBinding) => {
+      const widget = getOpportunityWidget();
+      const filter = buildDateFilter();
+      const filters = [
+        {
+          ...filter,
+          bindings: [
+            {
+              pageLayoutWidgetId: widget.id,
+              fieldMetadataId: fixture.opportunity.dateFieldMetadataId,
+            },
+          ],
+        },
+      ];
+      const { errors: setupErrors } =
+        await updateOnePageLayoutWithTabsAndWidgets({
+          input: {
+            ...getLayoutInput(widget),
+            filters,
+          },
+        });
+
+      expect(setupErrors).toBeUndefined();
+
+      const repurposedWidget = {
+        ...buildCountWidget({
+          tabId: widget.pageLayoutTabId,
+          ...fixture.task,
+          title: 'Tasks',
+          column: 0,
+        }),
+        id: widget.id,
+      };
+      const { data, errors } = await updateOnePageLayoutWithTabsAndWidgets({
+        input: {
+          ...getLayoutInput(repurposedWidget),
+          ...(sendExistingBinding && { filters }),
+        },
+        gqlFields: `${fixture.gqlFields} tabs { widgets { id objectMetadataId } }`,
+      });
+
+      expect(errors).toBeUndefined();
+      expect(data.updatePageLayoutWithTabsAndWidgets).toMatchObject({
+        filters: [{ id: filter.id, bindings: [] }],
+        tabs: [
+          {
+            widgets: [
+              {
+                id: widget.id,
+                objectMetadataId: fixture.task.objectMetadataId,
+              },
+            ],
+          },
+        ],
+      });
+
+      const { errors: restoreErrors } = await updateOnePageLayoutWidget({
+        input: widget,
+        gqlFields: 'id',
+      });
+
+      expect(restoreErrors).toBeUndefined();
+      expect(await reloadLayout()).toMatchObject({
+        filters: [{ id: filter.id, bindings: [] }],
+      });
+    },
+  );
+
+  it('disables an incompatible binding when a repurposed widget is reactivated', async () => {
+    const widget = getOpportunityWidget();
+    const filter = buildDateFilter();
+
+    await updateOnePageLayoutWithTabsAndWidgets({
+      input: {
+        ...getLayoutInput(widget),
+        filters: [
+          {
+            ...filter,
+            bindings: [
+              {
+                pageLayoutWidgetId: widget.id,
+                fieldMetadataId: fixture.opportunity.dateFieldMetadataId,
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    const taskWidget = buildCountWidget({
+      tabId: widget.pageLayoutTabId,
+      ...fixture.task,
+      title: 'Tasks',
+      column: 0,
+    });
+
+    await updateOnePageLayoutWidget({
+      input: { ...taskWidget, id: widget.id, isActive: false },
+      gqlFields: 'id',
+    });
+
+    const { data } = await updateOnePageLayoutWidget({
+      input: { id: widget.id, isActive: true },
+      gqlFields: 'id isActive',
+    });
+
+    expect(data.updatePageLayoutWidget).toMatchObject({ isActive: true });
+    expect(await reloadLayout()).toMatchObject({
+      filters: [{ id: filter.id, bindings: [] }],
+    });
+
+    await updateOnePageLayoutWidget({ input: widget, gqlFields: 'id' });
+
+    expect(await reloadLayout()).toMatchObject({
+      filters: [{ id: filter.id, bindings: [] }],
+    });
+  });
 
   it('saves one date filter against new widgets on an existing tab and a new tab', async () => {
     const { errors: setupErrors } = await updateOnePageLayoutWithTabsAndWidgets(

@@ -3,20 +3,10 @@ import { isDefined } from 'twenty-shared/utils';
 import { type MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-and-related-flat-entity-maps-for-validation.type';
 import { validatePageLayoutFilterBindingTarget } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
-import { resolveEffectiveUniversalFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity-property.util';
-import {
-  type OrchestratorActionsReport,
-  type OrchestratorFailureReport,
-} from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
-import { type UniversalFlatPageLayoutWidget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-widget.type';
+import { resolveEffectiveUniversalFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity.util';
+import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
+import { type UniversalFlatPageLayoutFilterBinding } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter-binding.type';
 import { type UniversalUpdatePageLayoutWidgetAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-widget/types/workspace-migration-page-layout-widget-action.type';
-
-const getEffectiveWidgetTab = (widget: UniversalFlatPageLayoutWidget) =>
-  resolveEffectiveUniversalFlatEntityProperty({
-    metadataName: 'pageLayoutWidget',
-    universalFlatEntity: widget,
-    property: 'pageLayoutTabUniversalIdentifier',
-  });
 
 const hasWidgetBindingTargetChanged = ({
   update,
@@ -29,28 +19,42 @@ const hasWidgetBindingTargetChanged = ({
   if (
     'type' in update ||
     'objectMetadataUniversalIdentifier' in update ||
-    'pageLayoutTabUniversalIdentifier' in update
+    'pageLayoutTabUniversalIdentifier' in update ||
+    'isActive' in update
   ) {
     return true;
   }
 
-  return (
-    isDefined(flatEntity) &&
-    isDefined(diff?.universalOverrides) &&
-    getEffectiveWidgetTab({
+  if (!isDefined(flatEntity) || !isDefined(diff?.universalOverrides)) {
+    return false;
+  }
+
+  const previousWidget = resolveEffectiveUniversalFlatEntity({
+    metadataName: 'pageLayoutWidget',
+    universalFlatEntity: {
       ...flatEntity,
       universalOverrides: diff.universalOverrides.before,
-    }) !== getEffectiveWidgetTab(flatEntity)
+    },
+  });
+  const nextWidget = resolveEffectiveUniversalFlatEntity({
+    metadataName: 'pageLayoutWidget',
+    universalFlatEntity: flatEntity,
+  });
+
+  return (
+    previousWidget.isActive !== nextWidget.isActive ||
+    previousWidget.pageLayoutTabUniversalIdentifier !==
+      nextWidget.pageLayoutTabUniversalIdentifier
   );
 };
 
-export const validatePageLayoutFilterBindingWidgetCrossEntity = ({
+export const getIncompatiblePageLayoutFilterBindingsForUpdatedWidgets = ({
   flatEntityMaps,
   updatedWidgets,
 }: {
   flatEntityMaps: MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'pageLayoutFilterBinding'>;
   updatedWidgets: OrchestratorActionsReport['pageLayoutWidget']['update'];
-}): OrchestratorFailureReport['pageLayoutWidget'] => {
+}): UniversalFlatPageLayoutFilterBinding[] => {
   const changedWidgetIdentifiers = new Set(
     updatedWidgets
       .filter(hasWidgetBindingTargetChanged)
@@ -63,7 +67,7 @@ export const validatePageLayoutFilterBindingWidgetCrossEntity = ({
 
   return Object.values(
     flatEntityMaps.flatPageLayoutFilterBindingMaps.byUniversalIdentifier,
-  ).flatMap((binding) => {
+  ).filter((binding): binding is UniversalFlatPageLayoutFilterBinding => {
     if (
       !isDefined(binding) ||
       !changedWidgetIdentifiers.has(
@@ -76,26 +80,15 @@ export const validatePageLayoutFilterBindingWidgetCrossEntity = ({
         property: 'isActive',
       })
     ) {
-      return [];
+      return false;
     }
 
-    const error = validatePageLayoutFilterBindingTarget({
-      binding,
-      flatEntityMaps,
-      shouldIgnoreUnavailableTargets: true,
-    });
-
-    return isDefined(error)
-      ? [
-          {
-            type: 'update',
-            metadataName: 'pageLayoutWidget',
-            flatEntityMinimalInformation: {
-              universalIdentifier: binding.pageLayoutWidgetUniversalIdentifier,
-            },
-            errors: [error],
-          },
-        ]
-      : [];
+    return isDefined(
+      validatePageLayoutFilterBindingTarget({
+        binding,
+        flatEntityMaps,
+        shouldIgnoreUnavailableTargets: true,
+      }),
+    );
   });
 };

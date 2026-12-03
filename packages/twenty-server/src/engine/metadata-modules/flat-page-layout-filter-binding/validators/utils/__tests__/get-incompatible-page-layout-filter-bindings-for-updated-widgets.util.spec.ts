@@ -5,7 +5,7 @@ import {
 } from 'twenty-shared/types';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
-import { validatePageLayoutFilterBindingWidgetCrossEntity } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-widget-cross-entity.util';
+import { getIncompatiblePageLayoutFilterBindingsForUpdatedWidgets } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/get-incompatible-page-layout-filter-bindings-for-updated-widgets.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type UniversalFlatPageLayoutFilterBinding } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter-binding.type';
 import { type UniversalFlatPageLayoutFilter } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter.type';
@@ -75,7 +75,7 @@ const BINDING: UniversalFlatPageLayoutFilterBinding = {
   overrides: null,
 };
 
-const validate = ({
+const findIncompatibleBindings = ({
   widgetChanges = {},
   update = { pageLayoutTabUniversalIdentifier: TAB_ID },
   diff,
@@ -92,7 +92,7 @@ const validate = ({
   filter?: UniversalFlatPageLayoutFilter;
   bindings?: UniversalFlatPageLayoutFilterBinding[];
 } = {}) =>
-  validatePageLayoutFilterBindingWidgetCrossEntity({
+  getIncompatiblePageLayoutFilterBindingsForUpdatedWidgets({
     flatEntityMaps: {
       flatFieldMetadataMaps: {
         byUniversalIdentifier: {
@@ -139,29 +139,24 @@ const validate = ({
     ],
   });
 
-describe('validatePageLayoutFilterBindingWidgetCrossEntity', () => {
-  it('rejects moving a widget to another layout while its binding remains', () => {
-    expect(validate()).toMatchObject([
-      {
-        type: 'update',
-        metadataName: 'pageLayoutWidget',
-        flatEntityMinimalInformation: { universalIdentifier: WIDGET_ID },
-        errors: [{ code: 'INVALID_PAGE_LAYOUT_FILTER_BINDING_DATA' }],
-      },
-    ]);
+describe('getIncompatiblePageLayoutFilterBindingsForUpdatedWidgets', () => {
+  it('finds a binding when its widget moves to another layout', () => {
+    expect(findIncompatibleBindings()).toEqual([BINDING]);
   });
 
   it('avoids checking bindings for a widget title edit', () => {
-    expect(validate({ update: { title: 'Renamed' } })).toEqual([]);
+    expect(findIncompatibleBindings({ update: { title: 'Renamed' } })).toEqual(
+      [],
+    );
   });
 
-  it('rejects moving a widget to another layout through its authored tab override', () => {
+  it('finds a binding when its widget moves through an authored tab override', () => {
     const universalOverrides = {
       [APPLICATION_ID]: { pageLayoutTabUniversalIdentifier: TAB_ID },
     };
 
     expect(
-      validate({
+      findIncompatibleBindings({
         widgetChanges: {
           pageLayoutTabUniversalIdentifier: 'original-tab',
           universalOverrides,
@@ -171,14 +166,14 @@ describe('validatePageLayoutFilterBindingWidgetCrossEntity', () => {
         },
         update: { universalOverrides },
       }),
-    ).toHaveLength(1);
+    ).toEqual([BINDING]);
   });
 
   it('avoids checking bindings for an authored title edit', () => {
     const universalOverrides = { [APPLICATION_ID]: { title: 'Renamed' } };
 
     expect(
-      validate({
+      findIncompatibleBindings({
         widgetChanges: { universalOverrides },
         diff: {
           universalOverrides: { before: null, after: universalOverrides },
@@ -189,26 +184,26 @@ describe('validatePageLayoutFilterBindingWidgetCrossEntity', () => {
   });
 
   it('allows moving within the same layout', () => {
-    expect(validate({ targetLayout: LAYOUT_ID })).toEqual([]);
+    expect(findIncompatibleBindings({ targetLayout: LAYOUT_ID })).toEqual([]);
   });
 
-  it('rejects switching the widget to an object the date field does not belong to', () => {
+  it('finds a binding when its widget switches to an incompatible object', () => {
     const widgetChanges = { objectMetadataUniversalIdentifier: 'other-object' };
 
     expect(
-      validate({
+      findIncompatibleBindings({
         widgetChanges,
         update: widgetChanges,
         targetLayout: LAYOUT_ID,
       }),
-    ).toHaveLength(1);
+    ).toEqual([BINDING]);
   });
 
   it('allows switching the widget object together with a compatible final date field', () => {
     const widgetChanges = { objectMetadataUniversalIdentifier: 'other-object' };
 
     expect(
-      validate({
+      findIncompatibleBindings({
         widgetChanges,
         update: widgetChanges,
         targetLayout: LAYOUT_ID,
@@ -218,17 +213,61 @@ describe('validatePageLayoutFilterBindingWidgetCrossEntity', () => {
   });
 
   it('allows moving a widget when the binding was cleared', () => {
-    expect(validate({ bindings: [] })).toEqual([]);
+    expect(findIncompatibleBindings({ bindings: [] })).toEqual([]);
   });
 
   it('skips deactivated bindings and filters', () => {
-    expect(validate({ bindings: [{ ...BINDING, isActive: false }] })).toEqual(
-      [],
-    );
-    expect(validate({ filter: { ...FILTER, isActive: false } })).toEqual([]);
+    expect(
+      findIncompatibleBindings({ bindings: [{ ...BINDING, isActive: false }] }),
+    ).toEqual([]);
+    expect(
+      findIncompatibleBindings({ filter: { ...FILTER, isActive: false } }),
+    ).toEqual([]);
   });
 
   it('skips a widget deactivated in the same mutation', () => {
-    expect(validate({ widgetChanges: { isActive: false } })).toEqual([]);
+    const update = {
+      pageLayoutTabUniversalIdentifier: TAB_ID,
+      isActive: false,
+    };
+
+    expect(findIncompatibleBindings({ widgetChanges: update, update })).toEqual(
+      [],
+    );
+  });
+
+  it('finds an incompatible binding when the widget is reactivated directly', () => {
+    expect(
+      findIncompatibleBindings({
+        update: { isActive: true },
+        targetLayout: LAYOUT_ID,
+        fieldObject: 'other-object',
+      }),
+    ).toEqual([BINDING]);
+  });
+
+  it('finds an incompatible binding when an authored override reactivates the widget', () => {
+    expect(
+      findIncompatibleBindings({
+        update: { universalOverrides: null },
+        diff: {
+          universalOverrides: {
+            before: { [APPLICATION_ID]: { isActive: false } },
+            after: null,
+          },
+        },
+        targetLayout: LAYOUT_ID,
+        fieldObject: 'other-object',
+      }),
+    ).toEqual([BINDING]);
+  });
+
+  it('keeps a compatible binding when its widget is reactivated', () => {
+    expect(
+      findIncompatibleBindings({
+        update: { isActive: true },
+        targetLayout: LAYOUT_ID,
+      }),
+    ).toEqual([]);
   });
 });
