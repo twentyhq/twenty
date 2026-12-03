@@ -453,5 +453,14 @@ describe('Application grant approval on upgrade', () => {
       );
       expect((await findGrantSnapshot()).permissionFlags).toHaveLength(1);
     });
+
+    it('refuses another Approve once nothing is pending', async () => {
+      const { errors } = await approveApplicationPendingPermissions({
+        applicationId,
+        expectToFail: true,
+      });
+
+      expect(errors).toBeDefined();
+    });
   });
 });

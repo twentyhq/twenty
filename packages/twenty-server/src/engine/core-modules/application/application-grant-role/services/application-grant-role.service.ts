@@ -1,5 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { msg } from '@lingui/core/macro';
+
 import { isDefined } from 'twenty-shared/utils';
 
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
@@ -115,6 +117,21 @@ export class ApplicationGrantRoleService {
       throw new ApplicationException(
         `Application ${applicationId} has no requested role to approve`,
         ApplicationExceptionCode.APPLICATION_NOT_FOUND,
+      );
+    }
+
+    const pendingPermissions = await this.findPendingPermissions({
+      workspaceId,
+      applicationId,
+    });
+
+    if (!isDefined(pendingPermissions)) {
+      throw new ApplicationException(
+        `Application ${applicationId} has no pending permissions to approve`,
+        ApplicationExceptionCode.INVALID_INPUT,
+        {
+          userFriendlyMessage: msg`This app has no pending permissions to approve.`,
+        },
       );
     }
 
