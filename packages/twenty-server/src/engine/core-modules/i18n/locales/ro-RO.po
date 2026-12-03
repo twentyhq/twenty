@@ -303,7 +303,7 @@ msgstr "Un câmp cu acest nume există deja."
 #. js-lingui-id: wsGP6b
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
-msgstr ""
+msgstr "O asociere de filtru nu poate fi mutată la alt filtru sau widget"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -3308,33 +3308,33 @@ msgstr "Conversații asociate oportunității"
 #. js-lingui-id: DV0ojP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a chart or record table."
-msgstr ""
+msgstr "Alegeți o diagramă sau un tabel de înregistrări."
 
 #. js-lingui-id: NvuLLS
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a date or date-time field."
-msgstr ""
+msgstr "Alegeți un câmp de dată sau dată-oră."
 
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
-msgstr ""
+msgstr "Alegeți o parte validă a câmpului."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active field from the widget's object."
-msgstr ""
+msgstr "Alegeți un câmp activ din obiectul widgetului."
 
 #. js-lingui-id: it28xQ
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active field on the related record."
-msgstr ""
+msgstr "Alegeți un câmp activ din înregistrarea asociată."
 
 #. js-lingui-id: pBTyRI
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active filter on this layout."
-msgstr ""
+msgstr "Alegeți un filtru activ din acest aspect."
 
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
@@ -3345,7 +3345,7 @@ msgstr "Alegeți o filă activă și o poziție pentru widget care corespunde mo
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active widget on this layout."
-msgstr ""
+msgstr "Alegeți un widget activ din acest aspect."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -6441,7 +6441,7 @@ msgstr "Câmpul Files nu este acceptat pentru câmpuri unice"
 #. js-lingui-id: dI5BVJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "Filter binding not found"
-msgstr ""
+msgstr "Asocierea de filtru nu a fost găsită"
 
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11268,7 +11268,7 @@ msgstr "Grupul părinte de predicate de permisiune la nivel de rând nu a fost g
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "Parent view filter group must belong to the same view"
-msgstr ""
+msgstr "Grupul de filtre al vizualizării părinte trebuie să aparțină aceleiași vizualizări"
 
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17792,13 +17792,13 @@ msgstr "Grupul de câmpuri al vizualizării există deja"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 msgid "View field group cannot move to another view while it has view fields on its current view"
-msgstr ""
+msgstr "Grupul de câmpuri al vizualizării nu se poate muta într-o altă vizualizare cât timp are câmpuri de vizualizare în vizualizarea sa curentă"
 
 #. js-lingui-id: Ar2PA/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
 msgid "View field group must belong to the same view"
-msgstr ""
+msgstr "Grupul de câmpuri al vizualizării trebuie să aparțină aceleiași vizualizări"
 
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -17906,7 +17906,7 @@ msgstr "Grupul de filtrare a vizualizării nu poate fi propriul său părinte"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
-msgstr ""
+msgstr "Grupul de filtre al vizualizării nu se poate muta într-o altă vizualizare cât timp are filtre sau grupuri copil în vizualizarea sa curentă"
 
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17920,7 +17920,7 @@ msgstr "Ierarhia grupurilor de filtrare a vizualizării depășește adâncimea 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 msgid "View filter group must belong to the same view"
-msgstr ""
+msgstr "Grupul de filtre al vizualizării trebuie să aparțină aceleiași vizualizări"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -18140,22 +18140,22 @@ msgstr "Restricția de vizibilitate nu poate fi citită"
 #. js-lingui-id: E4dLi3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
-msgstr ""
+msgstr "Câmpul de restricționare a vizibilității \"{fieldUniversalIdentifier}\" nu poate fi accesat prin relația \"{relationFieldUniversalIdentifier}\""
 
 #. js-lingui-id: Ds+/mk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
-msgstr ""
+msgstr "Câmpul de restricționare a vizibilității \"{rootFieldUniversalIdentifier}\" nu a fost găsit în obiectul aspectului paginii"
 
 #. js-lingui-id: N4v+bf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction field was not found on the page layout's object"
-msgstr ""
+msgstr "Câmpul de restricționare a vizibilității nu a fost găsit în obiectul aspectului paginii"
 
 #. js-lingui-id: v7PC6m
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction field was not found on the related object"
-msgstr ""
+msgstr "Câmpul de restricționare a vizibilității nu a fost găsit în obiectul asociat"
 
 #. js-lingui-id: N6vpsk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts

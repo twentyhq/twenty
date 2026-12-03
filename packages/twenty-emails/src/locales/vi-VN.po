@@ -247,7 +247,7 @@ msgstr "Mật khẩu đã được cập nhật"
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
 msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr ""
+msgstr "Kích hoạt lại trong {remainingDays, plural, other {# ngày}} tới và bạn sẽ tiếp tục chính xác từ nơi đã dừng, với mọi bản ghi, chế độ xem và thiết lập vẫn nguyên vẹn như trước."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
