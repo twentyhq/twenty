@@ -9,6 +9,8 @@ import {
 import {
   TEAMS_USER_LINK_NAME_FIELD_UNIVERSAL_IDENTIFIER,
   TEAMS_USER_LINK_OBJECT_UNIVERSAL_IDENTIFIER,
+  TEAMS_USER_LINK_PERSONAL_CONVERSATION_ID_FIELD_UNIVERSAL_IDENTIFIER,
+  TEAMS_USER_LINK_PERSONAL_SERVICE_URL_FIELD_UNIVERSAL_IDENTIFIER,
   TEAMS_USER_LINK_SOURCE_FIELD_UNIVERSAL_IDENTIFIER,
   TEAMS_USER_LINK_TENANT_ID_FIELD_UNIVERSAL_IDENTIFIER,
   TEAMS_USER_LINK_USER_AAD_OBJECT_ID_FIELD_UNIVERSAL_IDENTIFIER,
@@ -84,6 +86,26 @@ export default defineObject({
         },
       ],
       name: 'source',
+    },
+    {
+      universalIdentifier:
+        TEAMS_USER_LINK_PERSONAL_SERVICE_URL_FIELD_UNIVERSAL_IDENTIFIER,
+      type: FieldType.TEXT,
+      label: 'Personal chat service URL',
+      description:
+        'Bot Framework service URL of the member 1:1 chat with the bot, captured when they last added or messaged it in a personal conversation',
+      icon: 'IconServer',
+      name: 'personalServiceUrl',
+    },
+    {
+      universalIdentifier:
+        TEAMS_USER_LINK_PERSONAL_CONVERSATION_ID_FIELD_UNIVERSAL_IDENTIFIER,
+      type: FieldType.TEXT,
+      label: 'Personal chat conversation ID',
+      description:
+        'Conversation id of the member 1:1 chat with the bot, used to deliver direct messages without an assistant request',
+      icon: 'IconMessage',
+      name: 'personalConversationId',
     },
     {
       universalIdentifier:

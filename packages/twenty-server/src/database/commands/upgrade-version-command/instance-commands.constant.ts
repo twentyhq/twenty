@@ -369,6 +369,10 @@ import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } f
 import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
 import { AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796215130356-add-accent-color-and-ui-scale-to-workspace';
 import { RelaxLogicFunctionRuntimeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796215820355-relax-logic-function-runtime';
+import { AddPageLayoutFilterFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796236839707-add-page-layout-filter';
+import { AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796241784506-add-is-collapsed-by-default-to-view-field-group';
+import { AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796244922739-add-conditional-availability-to-page-layout-tab';
+import { AddPageLayoutFilterBindingFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796296689874-add-page-layout-filter-binding';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -740,4 +744,8 @@ export const INSTANCE_COMMANDS = [
   ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
   AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand,
   RelaxLogicFunctionRuntimeFastInstanceCommand,
+  AddPageLayoutFilterFastInstanceCommand,
+  AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand,
+  AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand,
+  AddPageLayoutFilterBindingFastInstanceCommand,
 ];

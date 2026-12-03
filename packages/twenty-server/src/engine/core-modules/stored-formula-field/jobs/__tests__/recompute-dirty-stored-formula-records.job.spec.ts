@@ -4,6 +4,7 @@ import { STORED_FORMULA_FIELD_RECORDS_PER_RUN } from 'src/engine/core-modules/st
 import { RecomputeDirtyStoredFormulaRecordsJob } from 'src/engine/core-modules/stored-formula-field/jobs/recompute-dirty-stored-formula-records.job';
 import { StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
 import { StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
+import { StoredFormulaFieldStaleRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-stale-record.service';
 
 const JOB_DATA = { workspaceId: 'workspace', objectMetadataId: 'object' };
 const RUN_TOKEN = 'run-token';
@@ -14,9 +15,11 @@ const buildRecordIds = (count: number) =>
 const runJobPoppingRecords = async ({
   recordCount,
   releaseError,
+  hasMoreStaleParentRecords = false,
 }: {
   recordCount: number;
   releaseError?: Error;
+  hasMoreStaleParentRecords?: boolean;
 }) => {
   const calls: string[] = [];
   const dirtyRecordService = {
@@ -39,6 +42,11 @@ const runJobPoppingRecords = async ({
       .fn()
       .mockResolvedValue(undefined),
   };
+  const staleRecordService = {
+    resolveNextStaleParentRecords: jest
+      .fn()
+      .mockResolvedValue(hasMoreStaleParentRecords),
+  };
 
   const module = await Test.createTestingModule({
     providers: [
@@ -50,6 +58,10 @@ const runJobPoppingRecords = async ({
       {
         provide: StoredFormulaFieldComputationService,
         useValue: computationService,
+      },
+      {
+        provide: StoredFormulaFieldStaleRecordService,
+        useValue: staleRecordService,
       },
     ],
   }).compile();
@@ -106,5 +118,20 @@ describe('RecomputeDirtyStoredFormulaRecordsJob', () => {
 
     expect(calls).toEqual(['release']);
     expect(dirtyRecordService.scheduleRecompute).not.toHaveBeenCalled();
+  });
+
+  it('should queue the next run at once while stale parents still have records to resolve', async () => {
+    const { handling, calls, dirtyRecordService } = await runJobPoppingRecords({
+      recordCount: 0,
+      hasMoreStaleParentRecords: true,
+    });
+
+    await handling;
+
+    expect(calls).toEqual(['release', 'schedule']);
+    expect(dirtyRecordService.scheduleRecompute).toHaveBeenCalledWith({
+      ...JOB_DATA,
+      shouldRunAtOnce: true,
+    });
   });
 });

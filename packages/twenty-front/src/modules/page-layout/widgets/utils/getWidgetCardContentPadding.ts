@@ -9,6 +9,7 @@ import { isWidgetCardFlushInViewMode } from '@/page-layout/widgets/utils/isWidge
 import { type PageLayoutType, WidgetType } from '~/generated-metadata/graphql';
 
 type GetWidgetCardContentPaddingParams = {
+  hasSectionedContent: boolean;
   isEditable: boolean;
   pageLayoutType: PageLayoutType | null;
   presentation: TabPresentation;
@@ -17,12 +18,17 @@ type GetWidgetCardContentPaddingParams = {
 };
 
 export const getWidgetCardContentPadding = ({
+  hasSectionedContent,
   isEditable,
   pageLayoutType,
   presentation,
   variant,
   widgetType,
 }: GetWidgetCardContentPaddingParams): WidgetContentPadding => {
+  if (hasSectionedContent) {
+    return 'none';
+  }
+
   if (
     widgetType === WidgetType.FRONT_COMPONENT &&
     isFullPageWidget({ pageLayoutType, presentation })

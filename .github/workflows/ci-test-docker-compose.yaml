@@ -5,7 +5,7 @@ permissions:
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'v[0-9]+.[0-9]+']
   merge_group:
 
 concurrency:
@@ -176,7 +176,7 @@ jobs:
   ci-test-docker-status-check:
     if: always() && !cancelled()
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
     needs: [changed-files-check, test-compose, test-app-dev]
     steps:
       - name: Fail job if any needs failed

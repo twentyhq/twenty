@@ -80,7 +80,6 @@ type AgentRunTurnInput = {
   workspaceId: string;
   threadId?: string;
   executionContext: AgentRunExecutionContext;
-  additionalExcludedToolNames?: readonly string[];
   toolLoadingStrategy?: AgentToolLoadingStrategy;
   abortSignal?: AbortSignal;
 };
@@ -130,7 +129,6 @@ export class AgentRunTurnService {
     workspaceId,
     threadId,
     executionContext,
-    additionalExcludedToolNames = [],
     toolLoadingStrategy = 'preload',
     priorMessages = [],
     pausingTools = {},
@@ -163,7 +161,6 @@ export class AgentRunTurnService {
       workspaceId,
       threadId,
       executionContext,
-      additionalExcludedToolNames,
       toolLoadingStrategy,
     });
 
@@ -483,15 +480,10 @@ export class AgentRunTurnService {
     workspaceId,
     threadId,
     executionContext: { authContext, actorMetadata },
-    additionalExcludedToolNames,
     toolLoadingStrategy,
   }: Pick<
     Required<AgentRunTurnInput>,
-    | 'persona'
-    | 'workspaceId'
-    | 'executionContext'
-    | 'additionalExcludedToolNames'
-    | 'toolLoadingStrategy'
+    'persona' | 'workspaceId' | 'executionContext' | 'toolLoadingStrategy'
   > &
     Pick<AgentRunTurnInput, 'threadId'>): Promise<AgentRegistryAccess> {
     const runAuthContext =
@@ -518,7 +510,6 @@ export class AgentRunTurnService {
       excludedToolNames: new Set([
         ...OUTPUT_NAVIGATION_TOOL_NAMES,
         ...AGENT_RUN_EXCLUDED_TOOL_NAMES,
-        ...additionalExcludedToolNames,
       ]),
       ...(isDefined(authContext) && isUserAuthContext(authContext)
         ? {

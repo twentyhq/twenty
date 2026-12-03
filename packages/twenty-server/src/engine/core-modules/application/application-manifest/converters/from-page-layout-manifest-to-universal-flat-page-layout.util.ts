@@ -23,6 +23,7 @@ export const fromPageLayoutManifestToUniversalFlatPageLayout = ({
       null,
     navigationMenuItemUniversalIdentifiers: [],
     tabUniversalIdentifiers: [],
+    filterUniversalIdentifiers: [],
     isSystemSideEffect: false,
     isFirstTabPinned: pageLayoutManifest.isFirstTabPinned ?? true,
     createdAt: now,

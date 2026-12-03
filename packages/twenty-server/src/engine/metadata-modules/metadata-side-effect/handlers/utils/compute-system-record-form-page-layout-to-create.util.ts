@@ -53,6 +53,7 @@ export const computeSystemRecordFormPageLayoutToCreate = ({
     deletedAt: null,
     icon: RECORD_FORM_TAB_PROPS.icon,
     layoutMode: RECORD_FORM_TAB_PROPS.layoutMode,
+    conditionalAvailability: null,
     overrides: null,
   };
 
@@ -65,6 +66,7 @@ export const computeSystemRecordFormPageLayoutToCreate = ({
     objectMetadataUniversalIdentifier: objectMetadata.universalIdentifier,
     navigationMenuItemUniversalIdentifiers: [],
     tabUniversalIdentifiers: [pageLayoutTabUniversalIdentifier],
+    filterUniversalIdentifiers: [],
     isSystemSideEffect: true,
     createdAt: now,
     updatedAt: now,

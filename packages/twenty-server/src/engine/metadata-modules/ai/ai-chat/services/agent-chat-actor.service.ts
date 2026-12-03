@@ -3,6 +3,7 @@ import {
   withWorkspaceAuthContext,
 } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import { classifyWorkspaceAuthContext } from 'src/engine/guards/utils/classify-workspace-auth-context.util';
 import { Injectable } from '@nestjs/common';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { PermissionFlagType } from 'twenty-shared/constants';
@@ -207,9 +208,23 @@ export class AgentChatActorService {
     if (
       !isDefined(request) ||
       !isUserAuthContext(request) ||
-      request.workspace.id !== workspaceId ||
-      (request.application?.id ?? null) !==
-        (turnPromptMessage?.senderApplicationId ?? null)
+      request.workspace.id !== workspaceId
+    ) {
+      throw new AiException(
+        'Resolving this tool call requires the original application context',
+        AiExceptionCode.TOOL_CALL_RESOLUTION_FORBIDDEN,
+      );
+    }
+    const turnApplicationId = turnPromptMessage?.senderApplicationId ?? null;
+    const principal = classifyWorkspaceAuthContext(request);
+    // an OAuth-only client keeps the person's reach, so it may answer what the person can in Twenty
+    const isSignedInPersonAnsweringTwentyTurn =
+      !isDefined(turnApplicationId) &&
+      principal?.kind === 'oauthClient' &&
+      principal.variant === 'withUser';
+    if (
+      (request.application?.id ?? null) !== turnApplicationId &&
+      !isSignedInPersonAnsweringTwentyTurn
     ) {
       throw new AiException(
         'Resolving this tool call requires the original application context',
