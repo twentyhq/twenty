@@ -1,44 +1,32 @@
-import { useContextStoreObjectMetadataItem } from '@/context-store/hooks/useContextStoreObjectMetadataItem';
-import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
-import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
-import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useResetRecordIndexSelection = (
-  contextStoreInstanceId?: string,
-) => {
-  const { objectMetadataItem } = useContextStoreObjectMetadataItem(
-    contextStoreInstanceId,
-  );
+import { getRecordIndexId } from '@/command-menu-item/edit/utils/getRecordIndexId';
+import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getCommandMenuDropdownIdFromCommandMenuId';
+import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/getCommandMenuIdFromRecordIndexId';
+import { clearRecordSelectionStates } from '@/object-record/record-selection/utils/clearRecordSelectionStates';
+import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 
-  const contextStoreCurrentViewId = useAtomComponentStateValue(
-    contextStoreCurrentViewIdComponentState,
-    contextStoreInstanceId,
-  );
-
-  const objectNamePlural = objectMetadataItem?.namePlural;
-
-  const hasValidContext = isDefined(objectNamePlural);
-
-  const recordIndexId = hasValidContext
-    ? getRecordIndexIdFromObjectNamePluralAndViewId(
-        objectNamePlural,
-        contextStoreCurrentViewId ?? '',
-      )
-    : PLACEHOLDER_RECORD_INDEX_ID;
-
-  const { resetRecordSelection } = useResetRecordSelection(recordIndexId);
+export const useResetRecordIndexSelection = () => {
+  const store = useStore();
+  const { closeDropdown } = useCloseDropdown();
 
   const resetRecordIndexSelection = useCallback(() => {
-    if (!hasValidContext) {
+    const recordIndexId = getRecordIndexId(store);
+
+    if (!isDefined(recordIndexId)) {
       return;
     }
 
-    resetRecordSelection();
-  }, [hasValidContext, resetRecordSelection]);
+    clearRecordSelectionStates({ store, recordIndexId });
+
+    closeDropdown(
+      getCommandMenuDropdownIdFromCommandMenuId(
+        getCommandMenuIdFromRecordIndexId(recordIndexId),
+      ),
+    );
+  }, [closeDropdown, store]);
 
   return { resetRecordIndexSelection };
 };

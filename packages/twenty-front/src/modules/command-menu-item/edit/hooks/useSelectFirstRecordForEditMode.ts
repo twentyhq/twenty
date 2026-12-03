@@ -1,5 +1,3 @@
-import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getRecordIndexId } from '@/command-menu-item/edit/utils/getRecordIndexId';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
@@ -12,12 +10,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 export const useSelectFirstRecordForEditMode = () => {
   const store = useStore();
-  const mainPanePageInstanceId = useAtomStateValue(
-    mainPanePageInstanceIdSelector,
-  );
-  const { resetRecordIndexSelection } = useResetRecordIndexSelection(
-    mainPanePageInstanceId,
-  );
+  const { resetRecordIndexSelection } = useResetRecordIndexSelection();
 
   const selectFirstRecordForEditMode = useCallback(() => {
     const recordIndexId = getRecordIndexId(store);
