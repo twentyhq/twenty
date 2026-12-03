@@ -4,22 +4,25 @@ import { type RecordShowParentView } from '@/context-store/types/RecordShowParen
 import { type SplitViewHistoryState } from '@/object-record/record-split-view/types/SplitViewHistoryState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 
-export const getNextSplitViewHistoryState = ({
-  currentState,
+export const buildSplitViewHistoryStateAfterNavigation = ({
+  currentSplitViewHistoryState,
   secondPaneRevealId,
   displacedListPath,
   destinationPane,
   shouldKeepDestinationParentView,
   parentView,
 }: {
-  currentState: Pick<SplitViewHistoryState, 'parentViews' | 'initialListPath'>;
+  currentSplitViewHistoryState: Pick<
+    SplitViewHistoryState,
+    'parentViews' | 'initialListPath'
+  >;
   secondPaneRevealId?: string;
   displacedListPath?: string;
   destinationPane: SplitViewPane;
   shouldKeepDestinationParentView: boolean;
   parentView?: RecordShowParentView;
 }): SplitViewHistoryState => {
-  const parentViews = { ...currentState.parentViews };
+  const parentViews = { ...currentSplitViewHistoryState.parentViews };
   if (isDefined(displacedListPath)) {
     parentViews.first = parentViews.second;
   }
@@ -29,7 +32,8 @@ export const getNextSplitViewHistoryState = ({
 
   return {
     secondPaneRevealId,
-    initialListPath: displacedListPath ?? currentState.initialListPath,
+    initialListPath:
+      displacedListPath ?? currentSplitViewHistoryState.initialListPath,
     parentViews: Object.values(parentViews).some(isDefined)
       ? parentViews
       : undefined,

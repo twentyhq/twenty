@@ -1,4 +1,3 @@
-import { COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES } from 'twenty-shared/constants';
 import { FILTERABLE_FIELD_TYPES } from 'twenty-shared/types';
 import {
   recordFilterGroupSchema,
@@ -9,19 +8,14 @@ import { z } from 'zod';
 
 import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { ALL_SUB_FIELDS } from '@/settings/data-model/constants/AllSubFields';
 import { type RecordSort } from '@/object-record/record-sort/types/RecordSort';
 
 type FieldSchemas<TFields> = {
   [Field in keyof TFields]-?: z.ZodType<TFields[Field]>;
 };
 
-const subFieldNameSchema = z
-  .enum(
-    Object.values(COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES).flatMap((fields) =>
-      Object.values(fields),
-    ),
-  )
-  .nullish();
+const subFieldNameSchema = z.enum(ALL_SUB_FIELDS).nullish();
 
 const parentViewSchema = z.object({
   parentViewComponentId: z.string().min(1),

@@ -1,10 +1,10 @@
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { SPLIT_VIEW_HISTORY_STATE_KEY } from '@/object-record/record-split-view/constants/SplitViewHistoryStateKey';
-import { getSplitViewCallerState } from '@/object-record/record-split-view/utils/getSplitViewCallerState';
+import { extractCallerStateFromSplitViewLocationState } from '@/object-record/record-split-view/utils/extractCallerStateFromSplitViewLocationState';
 import { type SplitViewHistoryState } from '@/object-record/record-split-view/types/SplitViewHistoryState';
 
-const canMergeCallerState = (
+const isMergeableCallerState = (
   state: unknown,
 ): state is Record<string, unknown> => {
   if (!isPlainObject(state)) {
@@ -14,20 +14,20 @@ const canMergeCallerState = (
   return prototype === Object.prototype || prototype === null;
 };
 
-export const getStateWithSplitViewHistoryState = ({
+export const buildLocationStateWithSplitViewHistoryState = ({
   state,
   splitViewHistoryState,
 }: {
   state?: unknown;
   splitViewHistoryState: SplitViewHistoryState;
 }): unknown => {
-  const callerState = getSplitViewCallerState(state);
+  const callerState = extractCallerStateFromSplitViewLocationState(state);
   if (!Object.values(splitViewHistoryState).some(isDefined)) {
     return callerState;
   }
 
   if (
-    canMergeCallerState(callerState) &&
+    isMergeableCallerState(callerState) &&
     Object.keys(callerState).length > 0 &&
     !Object.hasOwn(callerState, SPLIT_VIEW_HISTORY_STATE_KEY)
   ) {

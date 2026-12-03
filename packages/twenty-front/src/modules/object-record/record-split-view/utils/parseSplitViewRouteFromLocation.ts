@@ -2,11 +2,11 @@ import { type Location } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
-import { getSplitViewCallerState } from '@/object-record/record-split-view/utils/getSplitViewCallerState';
-import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
+import { extractCallerStateFromSplitViewLocationState } from '@/object-record/record-split-view/utils/extractCallerStateFromSplitViewLocationState';
+import { parseSplitViewHistoryStateFromLocationState } from '@/object-record/record-split-view/utils/parseSplitViewHistoryStateFromLocationState';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 
-export const getSplitViewRouteFromLocation = (
+export const parseSplitViewRouteFromLocation = (
   location: Pick<Location, 'pathname' | 'search' | 'hash' | 'state'>,
 ): SplitViewRoute | null => {
   const paneLocations = parseSplitViewPaneLocationsFromPath(location);
@@ -15,7 +15,9 @@ export const getSplitViewRouteFromLocation = (
     return null;
   }
 
-  const callerState = getSplitViewCallerState(location.state);
+  const callerState = extractCallerStateFromSplitViewLocationState(
+    location.state,
+  );
 
   return {
     paneLocations: {
@@ -28,6 +30,8 @@ export const getSplitViewRouteFromLocation = (
         state: callerState,
       },
     },
-    splitViewHistoryState: getSplitViewHistoryState(location.state),
+    splitViewHistoryState: parseSplitViewHistoryStateFromLocationState(
+      location.state,
+    ),
   };
 };
