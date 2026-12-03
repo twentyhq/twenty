@@ -103,7 +103,7 @@ const fields = [
     objectMetadataId: 'attachment',
     relationTargetObjectMetadataId: 'company',
     relationType: RelationType.MANY_TO_ONE,
-    joinColumnName: 'targetCompanyId',
+    joinColumnName: 'staleTargetCompanyId',
   }),
   buildRelationField({
     id: 'companyOpportunities',

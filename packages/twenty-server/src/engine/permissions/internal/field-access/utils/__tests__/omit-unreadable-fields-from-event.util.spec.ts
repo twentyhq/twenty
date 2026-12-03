@@ -53,7 +53,7 @@ const flatFieldMetadataMaps = [
     name: 'owner',
     settings: {
       relationType: RelationType.MANY_TO_ONE,
-      joinColumnName: 'ownerId',
+      joinColumnName: 'ownerWorkspaceMemberId',
     },
   }),
 ].reduce(
@@ -68,6 +68,7 @@ type CompanyEventRecord = {
   salary?: number;
   company?: { id: string };
   companyId?: string;
+  ownerWorkspaceMemberId?: string;
 };
 
 const updateEvent: ObjectRecordUpdateEvent<CompanyEventRecord> = {
@@ -234,6 +235,33 @@ describe('omitUnreadableFieldsFromEvent', () => {
       before: { id: 'record-1', name: 'Old' },
       after: { id: 'record-1', name: 'New' },
       diff: { name: { before: 'Old', after: 'New' } },
+    });
+  });
+
+  it('should drop both join column spellings when settings rename it', () => {
+    const ownerUpdateEvent: ObjectRecordUpdateEvent<CompanyEventRecord> = {
+      eventId: 'event-4',
+      recordId: 'record-1',
+      properties: {
+        updatedFields: ['owner', 'ownerId'],
+        before: { id: 'record-1', ownerWorkspaceMemberId: 'member-1' },
+        after: { id: 'record-1', ownerWorkspaceMemberId: 'member-2' },
+        diff: {
+          ownerWorkspaceMemberId: { before: 'member-1', after: 'member-2' },
+        },
+      },
+    };
+
+    expect(
+      omit({
+        event: ownerUpdateEvent,
+        unreadableFields: [OWNER_FIELD_ID],
+      }).properties,
+    ).toEqual({
+      updatedFields: [],
+      before: { id: 'record-1' },
+      after: { id: 'record-1' },
+      diff: {},
     });
   });
 });
