@@ -1,23 +1,7 @@
 import { type NormalizedPageLayoutWidgetManifest } from 'twenty-shared/application';
-import { validateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
-import { isDefined } from 'twenty-shared/utils';
 
-import { fromLegacyJsonLogicToConditionalAvailability } from 'src/engine/metadata-modules/page-layout-widget/utils/from-legacy-json-logic-to-conditional-availability.util';
+import { getLegacyWidgetConditionalAvailability } from 'src/engine/core-modules/application/application-manifest/utils/get-legacy-widget-conditional-availability.util';
 import { type UniversalFlatPageLayoutWidget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-widget.type';
-
-const getLegacyWidgetConditionalAvailability = (
-  conditionalDisplay: NormalizedPageLayoutWidgetManifest['conditionalDisplay'],
-) => {
-  const node = fromLegacyJsonLogicToConditionalAvailability(conditionalDisplay);
-
-  return isDefined(node) &&
-    validateConditionalEvaluationNode({
-      node,
-      metadataName: 'pageLayoutWidget',
-    }).isValid
-    ? node
-    : null;
-};
 
 export const fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget = ({
   pageLayoutWidgetManifest,

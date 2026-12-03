@@ -1,4 +1,5 @@
 import { type PageLayoutWidgetManifest } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,
@@ -71,6 +72,26 @@ const forward = (
   });
 
 describe('fromFlatPageLayoutWidgetToPageLayoutWidgetManifest', () => {
+  it('should regenerate the visibility rule after editing the pulled legacy condition', () => {
+    const conditionalDisplay = { '===': [{ var: 'device' }, 'DESKTOP'] };
+    const flatPageLayoutWidget = forward({
+      ...MINIMAL_WIDGET_MANIFEST,
+      conditionalDisplay,
+    });
+    const pulled = fromFlatPageLayoutWidgetToPageLayoutWidgetManifest({
+      flatPageLayoutWidget,
+    });
+
+    expect(pulled.conditionalDisplay).toEqual(conditionalDisplay);
+    expect(pulled).not.toHaveProperty('conditionalAvailability');
+    expect(
+      forward({
+        ...pulled,
+        conditionalDisplay: { '===': [{ var: 'device' }, 'MOBILE'] },
+      }).conditionalAvailability,
+    ).toEqual(buildDeviceConditionalEvaluationNode('MOBILE'));
+  });
+
   it('should reproduce the manifest after a forward then an inverse conversion', () => {
     expect(
       fromFlatPageLayoutWidgetToPageLayoutWidgetManifest({
