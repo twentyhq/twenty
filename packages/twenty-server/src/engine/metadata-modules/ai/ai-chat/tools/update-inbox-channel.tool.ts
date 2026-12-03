@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -12,7 +13,11 @@ import { toInboxChannelToolResult } from 'src/engine/metadata-modules/ai/ai-chat
 const updateInboxChannelInputSchema = z.object({
   id: z.uuid().describe('Id of the inbox channel to update'),
   name: z.string().trim().min(1).optional().describe('New channel name'),
-  icon: z.string().nullable().optional().describe('New icon, or null to clear it'),
+  icon: z
+    .string()
+    .nullable()
+    .optional()
+    .describe('New icon, or null to clear it'),
   color: z
     .string()
     .nullable()
@@ -30,7 +35,10 @@ const updateInboxChannelInputSchema = z.object({
 @DefineTool({
   name: 'update_inbox_channel',
   category: ToolCategory.INBOX_CHANNEL,
-  accessPolicy: AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
+  accessPolicy: {
+    ...AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
+    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
+  },
   description: `Rename, restyle, reorder an inbox channel or change the roles it is open to. Only the fields passed change. Requires the AI settings permission.`,
 })
 export class UpdateInboxChannelTool extends BaseTool<
@@ -45,7 +53,9 @@ export class UpdateInboxChannelTool extends BaseTool<
   async execute({
     input: { id, ...changes },
     context: { workspaceId },
-  }: ToolExecuteArgs<typeof updateInboxChannelInputSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<
+    typeof updateInboxChannelInputSchema
+  >): Promise<ToolOutput> {
     try {
       const channel = await this.channelService.updateChannel({
         workspaceId,

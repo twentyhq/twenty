@@ -2,6 +2,9 @@ import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-th
 import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
+
 const INBOX_CHANNEL_TOOL_NAMES = [
   'list_inbox_channels',
   'create_inbox_channel',
@@ -130,5 +133,33 @@ describe('MCP inbox channel tools (integration)', () => {
     });
 
     expect(created.success).toBe(false);
+
+    const adminList = await listChannelsThroughMcp(
+      APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    );
+
+    expect(adminList.result?.channels.map(({ name }) => name)).not.toContain(
+      `${CHANNEL_NAME_PREFIX} member channel`,
+    );
+  });
+
+  it('should refuse to delete a standard channel', async () => {
+    const [{ id: generalChannelId }] = await global.testDataSource.query(
+      `SELECT id FROM core."inboxChannel" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
+      [
+        STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier,
+        SEED_APPLE_WORKSPACE_ID,
+      ],
+    );
+
+    expect(await deleteChannelThroughMcp(generalChannelId)).toMatchObject({
+      success: false,
+    });
+
+    const list = await listChannelsThroughMcp(APPLE_JANE_ADMIN_ACCESS_TOKEN);
+
+    expect(list.result?.channels.map(({ id }) => id)).toContain(
+      generalChannelId,
+    );
   });
 });

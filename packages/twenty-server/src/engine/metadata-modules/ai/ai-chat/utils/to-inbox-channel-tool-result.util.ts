@@ -7,7 +7,10 @@ export const toInboxChannelToolResult = ({
   color,
   position,
   roleIds,
-}: FlatAgentChatChannelWithRoleIds) => ({
+}: Pick<
+  FlatAgentChatChannelWithRoleIds,
+  'id' | 'name' | 'icon' | 'color' | 'position' | 'roleIds'
+>) => ({
   id,
   name,
   icon,

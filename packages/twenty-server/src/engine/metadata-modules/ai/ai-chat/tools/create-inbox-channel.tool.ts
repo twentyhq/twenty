@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -10,7 +11,11 @@ import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/
 import { toInboxChannelToolResult } from 'src/engine/metadata-modules/ai/ai-chat/utils/to-inbox-channel-tool-result.util';
 
 const createInboxChannelInputSchema = z.object({
-  name: z.string().trim().min(1).describe('Channel name, unique in the workspace'),
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .describe('Channel name, unique in the workspace'),
   icon: z
     .string()
     .optional()
@@ -27,7 +32,10 @@ const createInboxChannelInputSchema = z.object({
 @DefineTool({
   name: 'create_inbox_channel',
   category: ToolCategory.INBOX_CHANNEL,
-  accessPolicy: AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
+  accessPolicy: {
+    ...AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
+    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
+  },
   description: `Create an inbox channel, a shared space of the AI chat inbox that conversations are filed in, open to the given roles. Requires the AI settings permission.`,
 })
 export class CreateInboxChannelTool extends BaseTool<
@@ -42,7 +50,9 @@ export class CreateInboxChannelTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<typeof createInboxChannelInputSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<
+    typeof createInboxChannelInputSchema
+  >): Promise<ToolOutput> {
     try {
       const channel = await this.channelService.createChannel({
         workspaceId,

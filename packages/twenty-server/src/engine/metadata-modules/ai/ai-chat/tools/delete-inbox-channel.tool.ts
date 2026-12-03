@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -25,7 +26,10 @@ const deleteInboxChannelInputSchema = z.object({
   name: 'delete_inbox_channel',
   isDestructive: true,
   category: ToolCategory.INBOX_CHANNEL,
-  accessPolicy: AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
+  accessPolicy: {
+    ...AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
+    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
+  },
   description: `Delete an inbox channel. Its conversations are kept and move to the destination channel, which is required while it has any. Standard channels cannot be deleted. Requires the AI settings permission.`,
 })
 export class DeleteInboxChannelTool extends BaseTool<
@@ -40,7 +44,9 @@ export class DeleteInboxChannelTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId, authContext },
-  }: ToolExecuteArgs<typeof deleteInboxChannelInputSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<
+    typeof deleteInboxChannelInputSchema
+  >): Promise<ToolOutput> {
     if (!isDefined(authContext) || !isUserAuthContext(authContext)) {
       return {
         success: false,
