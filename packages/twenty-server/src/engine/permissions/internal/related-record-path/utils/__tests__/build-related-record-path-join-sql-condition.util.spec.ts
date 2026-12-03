@@ -37,6 +37,7 @@ const buildObject = (nameSingular: string) =>
 
 const buildRelationField = ({
   id,
+  name = id,
   objectMetadataId,
   relationTargetObjectMetadataId,
   relationType,
@@ -44,6 +45,7 @@ const buildRelationField = ({
   relationTargetFieldMetadataId,
 }: {
   id: string;
+  name?: string;
   objectMetadataId: string;
   relationTargetObjectMetadataId: string;
   relationType: RelationType;
@@ -53,7 +55,7 @@ const buildRelationField = ({
   ({
     id,
     universalIdentifier: id,
-    name: id,
+    name,
     objectMetadataId,
     type: FieldMetadataType.RELATION,
     isActive: true,
@@ -97,6 +99,7 @@ const fields = [
   }),
   buildRelationField({
     id: 'attachmentTargetCompany',
+    name: 'targetCompany',
     objectMetadataId: 'attachment',
     relationTargetObjectMetadataId: 'company',
     relationType: RelationType.MANY_TO_ONE,
@@ -111,6 +114,7 @@ const fields = [
   }),
   buildRelationField({
     id: 'opportunityCompany',
+    name: 'company',
     objectMetadataId: 'opportunity',
     relationTargetObjectMetadataId: 'company',
     relationType: RelationType.MANY_TO_ONE,
