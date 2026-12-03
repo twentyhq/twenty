@@ -569,9 +569,6 @@ export class ChatExecutionService {
         );
       case 'listView':
         return this.buildListViewContext(browsingContext);
-      // still sent by fronts loaded before 'page' replaced it
-      case 'settingsPage':
-        return this.buildPageContext(workspace, browsingContext.path);
       case 'page':
         return this.buildPageContext(
           workspace,

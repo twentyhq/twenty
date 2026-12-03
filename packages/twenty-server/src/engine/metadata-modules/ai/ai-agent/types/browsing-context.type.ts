@@ -14,10 +14,6 @@ export type BrowsingContextType =
       filterDescriptions: string[];
     }
   | {
-      type: 'settingsPage';
-      path: string;
-    }
-  | {
       type: 'page';
       path: string;
       title?: string;
