@@ -5,6 +5,7 @@ import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
   type AskQuestionsToolResult,
   type AskQuestionToolResult,
+  getChatReferencePlainText,
 } from 'twenty-shared/ai';
 import { IconHelpCircle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -14,7 +15,6 @@ import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskSta
 import { AiChatQuestionAnsweredDetails } from '@/ai-chat/tool-calls/components/AiChatQuestionAnsweredDetails';
 import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/useIsAiChatToolCallAskedInComposer';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
 import { getAskedQuestionEntries } from '@/ai-chat/tool-calls/utils/getAskedQuestionEntries';
 
 const StyledAnsweredQuestion = styled.div`

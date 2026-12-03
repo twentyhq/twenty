@@ -9,10 +9,10 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Relațiile conectează două obiecte între ele. În Twenty, relațiile sunt întotdeauna **bidirecționale** — fiecare relație are două părți, iar fiecare parte este declarată ca un câmp ce o referențiază pe cealaltă.
 
-| Tip relație   | Descriere                                                                          | Are cheie străină?    |
-| ------------- | ---------------------------------------------------------------------------------- | --------------------- |
-| `MANY_TO_ONE` | Multe înregistrări ale acestui obiect indică către o singură înregistrare a țintei | Da (`joinColumnName`) |
-| `ONE_TO_MANY` | O înregistrare a acestui obiect are multe înregistrări ale țintei                  | Nu (partea inversă)   |
+| Tip relație   | Descriere                                                                          | Are cheie străină?                     |
+| ------------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| `MANY_TO_ONE` | Multe înregistrări ale acestui obiect indică către o singură înregistrare a țintei | Da (`\<fieldName>Id`) |
+| `ONE_TO_MANY` | O înregistrare a acestui obiect are multe înregistrări ale țintei                  | Nu (partea inversă)                    |
 
 Fiecare relație necesită **două câmpuri** care se referențiază reciproc:
 
@@ -76,7 +76,6 @@ export default defineField({
   universalSettings: {
     relationType: RelationType.MANY_TO_ONE,
     onDelete: OnDeleteAction.CASCADE,
-    joinColumnName: 'postCardId',
   },
 });
 ```
@@ -141,7 +140,6 @@ export default defineField({
   universalSettings: {
     relationType: RelationType.MANY_TO_ONE,
     onDelete: OnDeleteAction.SET_NULL,
-    joinColumnName: 'personId',
   },
 });
 ```
@@ -184,7 +182,6 @@ export default defineField({
 | `relationTargetFieldMetadataUniversalIdentifier`           | Da                            | `universalIdentifier` al câmpului corespunzător de pe obiectul țintă                                                  |
 | `universalSettings.relationType`                           | Da                            | `RelationType.MANY_TO_ONE` sau `RelationType.ONE_TO_MANY`                                                             |
 | `universalSettings.onDelete`                               | Doar MANY_TO_ONE              | Ce se întâmplă atunci când înregistrarea referențiată este ștearsă: `CASCADE`, `SET_NULL`, `RESTRICT` sau `NO_ACTION` |
-| `universalSettings.joinColumnName`                         | Doar MANY_TO_ONE              | Numele coloanei din baza de date pentru cheia străină (de ex., `postCardId`)                                          |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Doar ONE_TO_MANY de joncțiune | Câmp de relație pe obiectul de joncțiune care indică spre ținta distribuției                                          |
 
 ## Câmpuri de relație inline
@@ -207,7 +204,6 @@ export default defineObject({
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.CASCADE,
-        joinColumnName: 'postCardId',
       },
     },
     // … other fields
