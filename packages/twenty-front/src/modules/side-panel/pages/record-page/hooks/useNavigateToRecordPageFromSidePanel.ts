@@ -1,17 +1,18 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { createPath, useNavigate } from 'react-router-dom';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useComponentInstanceStateContext } from '@/ui/utilities/state/component-state/hooks/useComponentInstanceStateContext';
+import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 type NavigateToRecordPageParams = {
   objectNameSingular: string;
@@ -20,7 +21,7 @@ type NavigateToRecordPageParams = {
 
 export const useNavigateToRecordPageFromSidePanel = () => {
   const store = useStore();
-  const navigate = useNavigate();
+  const navigateApp = useNavigateApp();
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { closeDropdown } = useCloseDropdown();
   const workspaceSurface = useWorkspaceSurface();
@@ -31,35 +32,59 @@ export const useNavigateToRecordPageFromSidePanel = () => {
 
   const navigateToRecordPage = useCallback(
     ({ objectNameSingular, recordId }: NavigateToRecordPageParams) => {
-      const navigationStack = store.get(sidePanelNavigationStackState.atom);
-      const currentRoutedLocation = navigationStack.at(-1)?.routedLocation;
-      const currentRoutedPath = isDefined(currentRoutedLocation)
-        ? createPath(currentRoutedLocation)
-        : undefined;
+      const currentRoutedLocation = store
+        .get(sidePanelNavigationStackState.atom)
+        .at(-1)?.routedLocation;
       const recordPath = getAppPath(AppPath.RecordShowPage, {
         objectNameSingular,
         objectRecordId: recordId,
       });
-
-      const isExpandingCurrentRoutedRecord =
-        currentRoutedLocation?.pathname === recordPath;
+      const expandedRoutedLocation =
+        currentRoutedLocation?.pathname === recordPath
+          ? currentRoutedLocation
+          : undefined;
 
       const fallbackTabId =
         objectNameSingular === StandardObjectNameSingular.Note ||
         objectNameSingular === StandardObjectNameSingular.Task
           ? 'richText'
           : 'timeline';
-      const destinationPath =
-        isExpandingCurrentRoutedRecord && isDefined(currentRoutedPath)
-          ? currentRoutedPath
-          : `${recordPath}#${encodeURIComponent(fallbackTabId)}`;
 
-      navigate(destinationPath, {
-        surface: 'main',
-        panePageInstanceId: isExpandingCurrentRoutedRecord
-          ? sidePanelPageInstanceId
+      const mainPanePageInstanceId = navigateApp(
+        AppPath.RecordShowPage,
+        { objectNameSingular, objectRecordId: recordId },
+        isDefined(expandedRoutedLocation)
+          ? Object.fromEntries(
+              new URLSearchParams(expandedRoutedLocation.search),
+            )
           : undefined,
-      });
+        {
+          surface: 'main',
+          hash:
+            expandedRoutedLocation?.hash ??
+            `#${encodeURIComponent(fallbackTabId)}`,
+        },
+      );
+
+      const sidePanelParentView = isDefined(sidePanelPageInstanceId)
+        ? store.get(
+            contextStoreRecordShowParentViewComponentState.atomFamily({
+              instanceId: sidePanelPageInstanceId,
+            }),
+          )
+        : undefined;
+
+      if (isDefined(mainPanePageInstanceId)) {
+        store.set(
+          contextStoreRecordShowParentViewComponentState.atomFamily({
+            instanceId: mainPanePageInstanceId,
+          }),
+          sidePanelParentView?.parentViewObjectNameSingular ===
+            objectNameSingular
+            ? sidePanelParentView
+            : undefined,
+        );
+      }
 
       if (isDefined(sidePanelPageInstanceId)) {
         const baseCommandMenuInstanceId =
@@ -81,7 +106,7 @@ export const useNavigateToRecordPageFromSidePanel = () => {
     [
       closeDropdown,
       closeSidePanelMenu,
-      navigate,
+      navigateApp,
       sidePanelPageInstanceId,
       store,
       workspaceSurface.instanceId,

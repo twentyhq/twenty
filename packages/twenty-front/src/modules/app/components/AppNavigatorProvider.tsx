@@ -31,11 +31,7 @@ export const AppNavigatorProvider = ({
       replace: boolean,
     ) => {
       const destinationPanePageInstanceId =
-        assignPanePageInstanceIdsToNavigation({
-          store,
-          to,
-          panePageInstanceId: options?.panePageInstanceId,
-        });
+        assignPanePageInstanceIdsToNavigation({ store, to });
 
       void router.navigate(to, {
         replace,

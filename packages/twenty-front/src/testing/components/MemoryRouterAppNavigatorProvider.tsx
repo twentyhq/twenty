@@ -24,11 +24,7 @@ export const MemoryRouterAppNavigatorProvider = ({
       replace: boolean,
     ) => {
       const destinationPanePageInstanceId =
-        assignPanePageInstanceIdsToNavigation({
-          store,
-          to,
-          panePageInstanceId: options?.panePageInstanceId,
-        });
+        assignPanePageInstanceIdsToNavigation({ store, to });
 
       void navigate(to, { replace, state });
 

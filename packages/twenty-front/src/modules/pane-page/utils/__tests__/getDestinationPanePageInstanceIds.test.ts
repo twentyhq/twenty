@@ -29,17 +29,6 @@ describe('getDestinationPanePageInstanceIds', () => {
     ).toEqual({ first: 'page-1', second: null });
   });
 
-  it('should keep the id of a moved page', () => {
-    expect(
-      getDestinationPanePageInstanceIds({
-        currentPanePageHistoryEntry,
-        destinationPathname: '/object/person/1',
-        movedPanePageInstanceId: 'side-panel-page-1',
-        newPanePageInstanceId: 'page-2',
-      }),
-    ).toEqual({ first: 'side-panel-page-1', second: null });
-  });
-
   it('should use the initial page when no history entry is tracked', () => {
     expect(
       getDestinationPanePageInstanceIds({

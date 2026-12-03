@@ -3,7 +3,6 @@ import { type ComponentInstanceStateContext } from '@/ui/utilities/state/compone
 declare module 'react-router' {
   interface NavigateOptions {
     surface?: 'main';
-    panePageInstanceId?: string;
   }
 }
 

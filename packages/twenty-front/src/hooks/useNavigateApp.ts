@@ -6,7 +6,6 @@ import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 
 type NavigateAppOptions = NavigateOptions & {
   hash?: string;
-  panePageInstanceId?: string;
 };
 
 // Stable across renders so effects can depend on it.

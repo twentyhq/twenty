@@ -11,11 +11,9 @@ import { getDestinationPanePageInstanceIds } from '@/pane-page/utils/getDestinat
 export const assignPanePageInstanceIdsToNavigation = ({
   store,
   to,
-  panePageInstanceId,
 }: {
   store: ReturnType<typeof useStore>;
   to: To;
-  panePageInstanceId?: string;
 }) => {
   const currentPanePageHistoryEntry = getCurrentPanePageHistoryEntry(
     store.get(panePageHistoryState.atom),
@@ -28,7 +26,6 @@ export const assignPanePageInstanceIdsToNavigation = ({
   const destinationPanePageInstanceIds = getDestinationPanePageInstanceIds({
     currentPanePageHistoryEntry,
     destinationPathname,
-    movedPanePageInstanceId: panePageInstanceId,
     newPanePageInstanceId: v4(),
   });
 

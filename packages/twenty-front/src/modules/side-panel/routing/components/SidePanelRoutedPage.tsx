@@ -6,8 +6,6 @@ import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { AppErrorBoundary } from '@/error-handler/components/AppErrorBoundary';
-import { isPanePageInPaneFamilySelector } from '@/pane-page/states/selectors/isPanePageInPaneFamilySelector';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { SidePanelRouteNavigatorProvider } from '@/side-panel/routing/components/SidePanelRouteNavigatorProvider';
 import { useCurrentSidePanelRoutedLocation } from '@/side-panel/routing/hooks/useCurrentSidePanelRoutedPath';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
@@ -27,10 +25,6 @@ export const SidePanelRoutedPage = () => {
     SidePanelPageComponentInstanceContext,
   )?.instanceId;
   const workspaceSurface = useWorkspaceSurface();
-  const isContextStoreOwnedByPane = useAtomFamilySelectorValue(
-    isPanePageInPaneFamilySelector,
-    sidePanelPageInstanceId ?? '',
-  );
 
   const contextStoreValue = useMemo(
     () => ({ instanceId: sidePanelPageInstanceId ?? '' }),
@@ -43,10 +37,6 @@ export const SidePanelRoutedPage = () => {
 
   if (!isDefined(location) || !isDefined(sidePanelPageInstanceId)) {
     return <WorkspaceRouteUnavailable />;
-  }
-
-  if (isContextStoreOwnedByPane) {
-    return null;
   }
 
   return (

@@ -6,7 +6,7 @@ import { useCurrentSidePanelRoutedPath } from '@/side-panel/routing/hooks/useCur
 import { getRecordShowParamsFromPath } from '@/side-panel/routing/utils/getRecordShowParamsFromPath';
 import { type SidePanelExpandTarget } from '@/side-panel/types/SidePanelExpandTarget';
 
-// Not the generic routed hook: a record also carries the open tab and its page across
+// Not the generic routed hook: a record also carries the open tab across and clears a stale parent view
 export const useExpandRecordSidePanelPage =
   (): SidePanelExpandTarget | null => {
     const { t } = useLingui();
