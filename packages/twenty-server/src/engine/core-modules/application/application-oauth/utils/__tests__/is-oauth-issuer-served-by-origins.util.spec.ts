@@ -28,6 +28,7 @@ describe('isOAuthIssuerServedByOrigins', () => {
     'https://api.twenty.com/?x=1',
     'https://api.twenty.com/#fragment',
     'https://user@api.twenty.com',
+    'https://:secret@api.twenty.com',
     'api.twenty.com',
     '',
   ])('should refuse %s', (issuer) => {
