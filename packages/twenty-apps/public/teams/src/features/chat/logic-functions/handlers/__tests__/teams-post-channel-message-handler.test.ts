@@ -6,11 +6,11 @@ import { teamsPostChannelMessageHandler } from 'src/features/chat/logic-function
 import { TeamsConnectorRequestError } from 'src/features/chat/logic-functions/types/teams-connector-request-error';
 
 const {
-  findTenantIdsHeldMock,
+  isTenantHeldMock,
   findTenantServiceUrlMock,
   sendTeamsChannelMessageMock,
 } = vi.hoisted(() => ({
-  findTenantIdsHeldMock: vi.fn(),
+  isTenantHeldMock: vi.fn(),
   findTenantServiceUrlMock: vi.fn(),
   sendTeamsChannelMessageMock: vi.fn(),
 }));
@@ -20,8 +20,8 @@ vi.mock('twenty-client-sdk/core', () => ({
 }));
 
 vi.mock(
-  'src/features/chat/logic-functions/utils/find-teams-tenant-ids-held-by-workspace',
-  () => ({ findTeamsTenantIdsHeldByWorkspace: findTenantIdsHeldMock }),
+  'src/features/chat/logic-functions/utils/is-teams-tenant-held-by-workspace',
+  () => ({ isTeamsTenantHeldByWorkspace: isTenantHeldMock }),
 );
 
 vi.mock(
@@ -46,7 +46,7 @@ describe('teamsPostChannelMessageHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv(CHAT_ENABLED_APPLICATION_VARIABLE_KEY, 'true');
-    findTenantIdsHeldMock.mockResolvedValue([TENANT_ID]);
+    isTenantHeldMock.mockResolvedValue(true);
     findTenantServiceUrlMock.mockResolvedValue(SERVICE_URL);
     sendTeamsChannelMessageMock.mockResolvedValue({
       id: CONVERSATION_ID,
@@ -70,7 +70,7 @@ describe('teamsPostChannelMessageHandler', () => {
       success: false,
       error: expect.stringContaining('Enable chat'),
     });
-    expect(findTenantIdsHeldMock).not.toHaveBeenCalled();
+    expect(isTenantHeldMock).not.toHaveBeenCalled();
     expect(sendTeamsChannelMessageMock).not.toHaveBeenCalled();
   });
 
@@ -97,7 +97,23 @@ describe('teamsPostChannelMessageHandler', () => {
       success: false,
       error: expect.stringContaining('Get link to channel'),
     });
-    expect(findTenantIdsHeldMock).not.toHaveBeenCalled();
+    expect(isTenantHeldMock).not.toHaveBeenCalled();
+  });
+
+  it('should refuse a channel whose tenant this workspace does not hold', async () => {
+    isTenantHeldMock.mockResolvedValue(false);
+
+    const result = await teamsPostChannelMessageHandler(
+      { channelLink: CHANNEL_LINK, messageText: 'hello' },
+      CONTEXT,
+    );
+
+    expect(result).toEqual({
+      success: false,
+      error: expect.stringContaining('not connected to this workspace'),
+    });
+    expect(findTenantServiceUrlMock).not.toHaveBeenCalled();
+    expect(sendTeamsChannelMessageMock).not.toHaveBeenCalled();
   });
 
   it('should post as the bot in the linked channel and return the message and conversation ids', async () => {
@@ -106,7 +122,8 @@ describe('teamsPostChannelMessageHandler', () => {
       CONTEXT,
     );
 
-    expect(findTenantIdsHeldMock).toHaveBeenCalledExactlyOnceWith({
+    expect(isTenantHeldMock).toHaveBeenCalledExactlyOnceWith({
+      tenantId: TENANT_ID,
       workspaceId: WORKSPACE_ID,
     });
     expect(findTenantServiceUrlMock).toHaveBeenCalledExactlyOnceWith({
@@ -175,7 +192,7 @@ describe('teamsPostChannelMessageHandler', () => {
   });
 
   it('should return the error when anything else fails', async () => {
-    findTenantIdsHeldMock.mockRejectedValue(new Error('kv unavailable'));
+    isTenantHeldMock.mockRejectedValue(new Error('kv unavailable'));
 
     const result = await teamsPostChannelMessageHandler(
       { channelLink: CHANNEL_LINK, messageText: 'hello' },

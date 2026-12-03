@@ -7,11 +7,10 @@ import { TEAMS_GLOBAL_SERVICE_URL } from 'src/features/chat/logic-functions/cons
 import { findTeamsTenantServiceUrl } from 'src/features/chat/logic-functions/data/find-teams-tenant-service-url';
 import { type TeamsPostChannelMessageInput } from 'src/features/chat/logic-functions/types/teams-post-channel-message-input.type';
 import { type TeamsPostChannelMessageResult } from 'src/features/chat/logic-functions/types/teams-post-channel-message-result.type';
-import { findTeamsTenantIdsHeldByWorkspace } from 'src/features/chat/logic-functions/utils/find-teams-tenant-ids-held-by-workspace';
 import { getTeamsChannelPostErrorMessage } from 'src/features/chat/logic-functions/utils/get-teams-channel-post-error-message';
 import { isTeamsChatEnabled } from 'src/features/chat/logic-functions/utils/is-teams-chat-enabled';
-import { parseTeamsChannelReference } from 'src/features/chat/logic-functions/utils/parse-teams-channel-reference';
-import { resolveTeamsChannelTenantId } from 'src/features/chat/logic-functions/utils/resolve-teams-channel-tenant-id';
+import { isTeamsTenantHeldByWorkspace } from 'src/features/chat/logic-functions/utils/is-teams-tenant-held-by-workspace';
+import { parseTeamsChannelLink } from 'src/features/chat/logic-functions/utils/parse-teams-channel-link';
 import { sendTeamsChannelMessage } from 'src/features/chat/logic-functions/utils/send-teams-channel-message';
 
 export const teamsPostChannelMessageHandler = async (
@@ -35,7 +34,7 @@ export const teamsPostChannelMessageHandler = async (
     };
   }
 
-  const channelReference = parseTeamsChannelReference(channelLink);
+  const channelReference = parseTeamsChannelLink(channelLink);
 
   if (!isDefined(channelReference)) {
     return {
@@ -45,22 +44,24 @@ export const teamsPostChannelMessageHandler = async (
     };
   }
 
+  const { channelId, tenantId } = channelReference;
+
   const textFormat =
     parameters.messageFormat === 'plain' ? 'plain' : 'extendedmarkdown';
 
   try {
-    const tenantIdResolution = resolveTeamsChannelTenantId({
-      channelTenantId: channelReference.tenantId,
-      heldTenantIds: await findTeamsTenantIdsHeldByWorkspace({
-        workspaceId: context.workspaceId,
-      }),
+    const isTenantHeldByWorkspace = await isTeamsTenantHeldByWorkspace({
+      tenantId,
+      workspaceId: context.workspaceId,
     });
 
-    if (!tenantIdResolution.success) {
-      return tenantIdResolution;
+    if (!isTenantHeldByWorkspace) {
+      return {
+        success: false,
+        error:
+          'This channel belongs to a Microsoft organization that is not connected to this workspace. Add a workspace connection for it in the Teams app settings.',
+      };
     }
-
-    const { tenantId } = tenantIdResolution;
 
     const serviceUrl =
       (await findTeamsTenantServiceUrl({
@@ -71,7 +72,7 @@ export const teamsPostChannelMessageHandler = async (
     const { id, activityId } = await sendTeamsChannelMessage({
       serviceUrl,
       tenantId,
-      channelId: channelReference.channelId,
+      channelId,
       text: messageText,
       textFormat,
     });

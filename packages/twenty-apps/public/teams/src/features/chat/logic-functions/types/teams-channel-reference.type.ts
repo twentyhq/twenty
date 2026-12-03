@@ -1,4 +1,4 @@
 export type TeamsChannelReference = {
   channelId: string;
-  tenantId?: string;
+  tenantId: string;
 };

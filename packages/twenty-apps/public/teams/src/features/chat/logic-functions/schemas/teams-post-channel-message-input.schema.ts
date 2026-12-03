@@ -7,7 +7,7 @@ export const teamsPostChannelMessageInputSchema: InputJsonSchema = {
       type: 'string',
       label: 'Channel link',
       description:
-        'The Teams channel to post in. In Teams, open the channel\'s "More options" menu, choose "Get link to channel", then copy the link and paste it here. A channel ID (it starts with 19: and ends with @thread.tacv2) also works when this workspace is connected to a single Microsoft organization. The Twenty app must be added to the team that owns the channel.',
+        'The Teams channel to post in. In Teams, open the channel\'s "More options" menu, choose "Get link to channel", then copy the link and paste it here. The Twenty app must be added to the team that owns the channel.',
     },
     messageText: {
       type: 'string',
