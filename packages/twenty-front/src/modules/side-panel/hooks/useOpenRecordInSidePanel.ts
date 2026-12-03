@@ -83,7 +83,7 @@ export const useOpenRecordInSidePanel = () => {
           },
           undefined,
           { surface: 'main' },
-        );
+        ).destinationPageInstanceId;
       }
 
       const navigationStack = store.get(sidePanelNavigationStackState.atom);

@@ -31,7 +31,7 @@ export const AppNavigatorProvider = ({
       shouldReplace: boolean;
       preventScrollReset: boolean | undefined;
     }) => {
-      const destinationPanePageInstanceId = setPendingPanePageNavigation({
+      const destinationPageInstanceId = setPendingPanePageNavigation({
         store,
         to,
       });
@@ -42,7 +42,7 @@ export const AppNavigatorProvider = ({
         preventScrollReset,
       });
 
-      return destinationPanePageInstanceId;
+      return { destinationPageInstanceId };
     };
 
     return {

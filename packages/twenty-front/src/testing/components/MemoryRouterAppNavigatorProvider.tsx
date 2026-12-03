@@ -26,14 +26,14 @@ export const MemoryRouterAppNavigatorProvider = ({
       state: unknown;
       shouldReplace: boolean;
     }) => {
-      const destinationPanePageInstanceId = setPendingPanePageNavigation({
+      const destinationPageInstanceId = setPendingPanePageNavigation({
         store,
         to,
       });
 
       void navigate(to, { replace: shouldReplace, state });
 
-      return destinationPanePageInstanceId;
+      return { destinationPageInstanceId };
     };
 
     return {

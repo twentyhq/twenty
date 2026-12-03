@@ -57,14 +57,16 @@ export const SidePanelRouteNavigatorProvider = ({
           .get(sidePanelNavigationStackState.atom)
           .at(-1);
 
-        return openRoutedPageInSidePanel({
-          path,
-          state,
-          replaceCurrent: method === 'replace',
-          routedFlowStateScopeId:
-            currentNavigationItem?.routedFlowStateScopeId ??
-            currentNavigationItem?.pageId,
-        });
+        return {
+          destinationPageInstanceId: openRoutedPageInSidePanel({
+            path,
+            state,
+            replaceCurrent: method === 'replace',
+            routedFlowStateScopeId:
+              currentNavigationItem?.routedFlowStateScopeId ??
+              currentNavigationItem?.pageId,
+          }),
+        };
       }
 
       assertIsDefinedOrThrow(parentAppNavigator);

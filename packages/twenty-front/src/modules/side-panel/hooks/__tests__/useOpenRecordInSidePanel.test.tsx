@@ -48,7 +48,7 @@ jest.mock(
   }),
 );
 
-const mockNavigateApp = jest.fn();
+const mockNavigateApp = jest.fn(() => ({ destinationPageInstanceId: null }));
 jest.mock('~/hooks/useNavigateApp', () => ({
   useNavigateApp: () => mockNavigateApp,
 }));

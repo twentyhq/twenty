@@ -21,7 +21,9 @@ import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMeta
 
 const MAIN_PANE_PAGE_INSTANCE_ID = 'main-pane-page-instance-id';
 
-const navigateAppMock = jest.fn(() => MAIN_PANE_PAGE_INSTANCE_ID);
+const navigateAppMock = jest.fn(() => ({
+  destinationPageInstanceId: MAIN_PANE_PAGE_INSTANCE_ID,
+}));
 const closeSidePanelMenuMock = jest.fn();
 const closeDropdownMock = jest.fn();
 

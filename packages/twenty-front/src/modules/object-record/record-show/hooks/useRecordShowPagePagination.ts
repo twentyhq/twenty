@@ -186,7 +186,7 @@ export const useRecordShowPagePagination = (
   const recordAfter = recordsAfter[0];
 
   const navigateToRecord = (targetRecordId: string) => {
-    const destinationPageInstanceId = navigateApp(
+    const { destinationPageInstanceId } = navigateApp(
       AppPath.RecordShowPage,
       { objectNameSingular, objectRecordId: targetRecordId },
       { viewId: viewIdQueryParam },
@@ -286,7 +286,7 @@ export const useRecordShowPagePagination = (
       return;
     }
 
-    const destinationPageInstanceId = navigateApp(
+    const { destinationPageInstanceId } = navigateApp(
       AppPath.RecordIndexPage,
       { objectNamePlural: objectMetadataItem.namePlural },
       { viewId: viewIdQueryParam },

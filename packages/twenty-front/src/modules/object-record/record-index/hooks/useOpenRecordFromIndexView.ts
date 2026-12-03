@@ -108,7 +108,7 @@ export const useOpenRecordFromIndexView = () => {
         navigate(AppPath.RecordShowPage, {
           objectNameSingular,
           objectRecordId: recordId,
-        }),
+        }).destinationPageInstanceId,
       );
     },
     [
