@@ -93,12 +93,13 @@ export default defineApplication({
 Puncte cheie:
 
 * `name` este șirul identificator unic folosit în `listConnections({ providerName })` (kebab-case, trebuie să corespundă `^[a-z][a-z0-9-]*$`).
-* `displayName` apare în fila General a aplicației și în lista de instrumente AI.
+* `displayName` arată în fila de Vizualizare generală a aplicației și în lista de unelte AI.
 * `scope` stabilește cine se conectează: `'WORKSPACE'` (implicit) pentru conexiuni partajate cu întregul spațiu de lucru, `'USER'` pentru conexiunile pe care fiecare membru le realizează pentru sine. Consultă mai jos „Conexiuni de spațiu de lucru sau personale”.
 * `logo` este o cale către un activ inclus în pachet în folderul `public/` al aplicației dvs., servit prin activele publice ale aplicației. Este afișat pe rândul „Conectare cu”; când este omisă, rândul nu afișează nicio siglă.
 * `clientIdVariable` / `clientSecretVariable` sunt **nume**, nu valori — trebuie să se potrivească cheilor declarate în `defineApplication.serverVariables`. Valorile reale `client_id` și `client_secret` sunt introduse de administratorul serverului prin interfața de înregistrare a aplicației și nu sunt niciodată comise în repo-ul tău.
+* Secretul clientului este utilizat de Twenty numai pentru a schimba și reîmprospăta tokenuri: nu este transmis niciodată funcțiilor logice, iar `process.env[clientSecretVariable]` este nedefinit acolo. ID-ul clientului este încă disponibil.
 * Folosește `serverVariables` (nu `applicationVariables`) — acreditările OAuth sunt la nivel de server și există o singură aplicație OAuth pentru fiecare server Twenty.
-* Până când ambele `serverVariables` sunt completate, fila General a aplicației afișează un indiciu „necesită administrator de server”, iar butonul „Adaugă conexiune” este dezactivat.
+* Până când ambele `serverVariables` sunt completate, fila de Vizualizare generală a aplicației afișează un indiciu de tipul "necesită server admin" și butonul "Adaugă conexiune" este dezactivat.
 * `type` este `'oauth'` (cu un bloc `oauth`), `'oauth-discovery'` (cu un bloc `oauthDiscovery`, vedeți mai jos), `'custom'` (cu un bloc `custom`, vedeți "Fluxuri de conexiune personalizate") sau `'api-key'` (fără bloc, vedeți "Conexiuni cu cheie API"). Discriminatorul este compatibil cu versiunile viitoare: tipurile viitoare vor adăuga noi blocuri de subconfigurare alături de acestea.
 
 Pentru un serviciu care își publică setările OAuth, cum ar fi un server MCP la distanță, declarați `type: 'oauth-discovery'` cu `oauthDiscovery: { resourceUrl }`, un URL HTTP sau HTTPS. La momentul conectării, Twenty descoperă serverul de autorizare din resursă (RFC 9728), se identifică prin documentul său de metadate ale clientului atunci când serverul îl acceptă, în caz contrar înregistrează dinamic un client și reîmprospătează tokenurile ca orice conexiune OAuth. Nu sunt necesare `serverVariables`. Funcționalitatea de descoperire este disponibilă în Twenty 2.59.0: dacă aplicația dvs. declară un furnizor `oauth-discovery`, declarați `"engines": { "twenty": ">=2.59.0" }` în `package.json` al acesteia.
@@ -381,7 +382,7 @@ export default defineConnectionProvider({
 });
 ```
 
-**Când se execută.** De fiecare dată când un membru vizualizează o pagină care listează conexiunile aplicației și din nou când alege **Verificați din nou** după ce urmează linkul unui rezultat către furnizor. Twenty verifică într-o singură solicitare toate conexiunile aplicației pe care acel membru le poate gestiona, omițându-le pe cele care necesită deja reconectare. Rulează ca acel membru, așa că apelează `getConnection(connectedAccountId)` pentru a obține un token nou. Twenty îi aplică o limitare de rată pentru fiecare membru și aplicație.
+**Când se execută.** De fiecare dată când un membru vizualizează o pagină care listează conexiunile aplicației și din nou când alege **Verificați din nou** după ce urmează linkul unui rezultat către furnizor. Douăzeci de verificări ale tuturor conexiunilor furnizorului pe care membrul le poate gestiona într-o singură cerere, sărindu-i pe cei care au nevoie deja de reconectare. Rulează ca acel membru, așa că apelează `getConnection(connectedAccountId)` pentru a obține un token nou. Douăzeci de limite pentru fiecare membru și furnizor.
 
 ```ts
 type CheckConnectionPayload = {
@@ -397,7 +398,7 @@ type CheckConnectionPayload = {
 type CheckConnectionResult =
   | { status: 'OK' }
   | {
-      status: 'WARNING' | 'ERROR' | 'INFO';
+      status: 'SUCCESS' | 'INFO' | 'WARNING' | 'ERROR' | 'NEUTRAL';
       title: string;
       description?: string;
       action?: { label: string; location?: string };

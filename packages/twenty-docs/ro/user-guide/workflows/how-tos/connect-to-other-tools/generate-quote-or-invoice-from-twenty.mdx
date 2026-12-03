@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 1. **Declanșator**: Înregistrarea este actualizată (Oportunitate)
 2. **Filtru**: Etapă = Closed Won
-3. **Căutare înregistrare**: Obțineți detaliile Companiei
+3. **Căutare Înregistrări**: Obțineți detaliile companiei
 4. **Cod** (opțional): Formatați payload-ul
 5. **Cerere HTTP**: Trimiteți către sistemul de facturare
 
@@ -35,12 +35,12 @@ Declanșatorul se activează la orice actualizare a unei Oportunități. Filtrul
 
 ## Pasul 3: Obțineți detalii despre Companie
 
-Înregistrarea Oportunității s-ar putea să nu includă toate câmpurile Companiei de care aveți nevoie pentru factură. Adăugați o acțiune **Search Record**:
+Înregistrarea Oportunității s-ar putea să nu includă toate câmpurile Companiei de care aveți nevoie pentru factură. Adaugă o **acțiune Căutare Records**:
 
-| Setare             | Valoare                                             |
-| ------------------ | --------------------------------------------------- |
-| **Obiect**         | Companie                                            |
-| **Potrivire după** | ID egal cu `{{trigger.properties.after.companyId}}` |
+| Setare     | Valoare                                             |
+| ---------- | --------------------------------------------------- |
+| **Obiect** | Companie                                            |
+| **Filtru** | ID egal cu `{{trigger.properties.after.companyId}}` |
 
 Aceasta preia înregistrarea completă a Companiei cu adresa de facturare, ID fiscal etc.
 
@@ -126,7 +126,7 @@ Body: {{code.invoice}}
 | --- | ------------------------------------------- | ---------------------------------------------------------- |
 | 1   | Declanșator: Înregistrarea este actualizată | Se activează la orice modificare a unei Oportunități       |
 | 2   | Filtru                                      | Continuați doar dacă Etapa = Closed Won                    |
-| 3   | Căutare înregistrare                        | Obțineți detaliile complete ale Companiei pentru facturare |
+| 3   | Căutați Înregistrări                        | Obțineți detaliile complete ale Companiei pentru facturare |
 | 4   | Cod                                         | Formatați datele pentru API-ul de facturare                |
 | 5   | Solicitare HTTP                             | Creați factura în sistemul extern                          |
 

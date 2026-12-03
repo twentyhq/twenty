@@ -43,7 +43,7 @@ Modifica un record esistente in un oggetto selezionato.
 * Seleziona l'oggetto di destinazione
 * Scegli il record specifico da aggiornare.
   * Puoi scegliere un record fisso, utilizzando il menu a discesa che mostra tutti i record disponibili.
-  * Oppure puoi selezionare dinamicamente il record, indicando un record trovato in un passaggio precedente, usando `(x+)`. In questa fase non è possibile cercare il record in base a criteri diversi. Se non hai ancora identificato il record, aggiungi un passaggio `Search Record` prima di questo passaggio `Update Record`.
+  * Oppure puoi selezionare dinamicamente il record, indicando un record trovato in un passaggio precedente, usando `(x+)`. In questa fase non è possibile cercare il record in base a criteri diversi. Se non hai ancora identificato il record, aggiungi un passaggio `Search Records` prima di questo passaggio `Update Record`.
 * Seleziona i campi da modificare e inserisci nuovi valori
 
 **Output**: I dati del record aggiornato sono disponibili per l'uso in passaggi successivi.
@@ -77,7 +77,7 @@ Trova i record all'interno di un oggetto selezionato utilizzando condizioni di f
 
 **Migliore Pratica**: Usa [rami](/it/user-guide/workflows/capabilities/workflow-branches) dopo Search Records per gestire scenari "trovato" vs "non trovato".
 
-### Inserisci o aggiorna Record
+### Crea o aggiorna record
 
 Crea un nuovo record o aggiorna uno esistente in base ai criteri di corrispondenza. È utile quando non sei sicuro che un record esista già.
 
@@ -86,7 +86,7 @@ Crea un nuovo record o aggiorna uno esistente in base ai criteri di corrisponden
 **Configurazione**:
 
 * Seleziona l'oggetto di destinazione
-* Tieni presente quali campi possono essere utilizzati per la corrispondenza: email per Persone, dominio per Aziende, ID per qualsiasi oggetto o qualsiasi campo contrassegnato come Univoco. Dovrai compilare almeno uno di questi qui sotto.
+* Tieni presente quali campi possono essere utilizzati per la corrispondenza (elencati in **Campi univoci**): email per Persone, dominio per Aziende, ID per qualsiasi oggetto o qualsiasi campo contrassegnato come Univoco. Dovrai compilare almeno uno di questi qui sotto.
 * Compila i valori dei campi. Non dimenticare di valorizzare almeno uno degli identificatori univoci.
 
 <Note>
@@ -122,13 +122,13 @@ Seleziona un singolo record da un elenco di candidati, utilizzando una strategia
 | Strategia                        | Descrizione                                                                                                                                                                        |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Casuale**                      | Seleziona un candidato casualmente                                                                                                                                                 |
-| **Round robin**                  | Scorre i candidati in ordine, ricordando la propria posizione tra un'esecuzione e l'altra                                                                                          |
+| **A turno**                      | Scorre i candidati in ordine, ricordando la propria posizione tra un'esecuzione e l'altra                                                                                          |
 | **Bilanciato in base al carico** | Seleziona il candidato attualmente collegato al minor numero di record in un campo scelto (ad esempio, il rappresentante commerciale con il minor numero di opportunità collegate) |
 
-* Per **Bilanciato in base al carico**, seleziona l'oggetto e il campo utilizzati per contare il carico esistente per candidato
+* Per **Bilanciato in base al carico**, seleziona l'oggetto in **Bilancia per** e il campo in **Conta per** utilizzato per contare il carico esistente per ciascun candidato
 
 <Note>
-Bilanciato in base al carico conta tutti i record collegati in quel campo, indipendentemente dallo stato, ad esempio tutte le opportunità collegate a un rappresentante commerciale, non solo quelle aperte.
+Bilanciato in base al carico conta ogni record collegato in quel campo, indipendentemente dallo stato, ad esempio tutte le opportunità collegate a un rappresentante, non solo quelle aperte.
 </Note>
 
 **Output**: Il record selezionato è disponibile per l'uso nei passaggi successivi.
@@ -174,17 +174,17 @@ Mette in pausa l'esecuzione del flusso di lavoro per una durata specificata o fi
 
 **Tipi di ritardo**:
 
-| Tipo                 | Descrizione                                                                |
-| -------------------- | -------------------------------------------------------------------------- |
-| **Durata**           | Attendi per una quantità di tempo specifica (giorni, ore, minuti, secondi) |
-| **Data programmata** | Attendi fino a una data e un'ora specifiche                                |
+| Tipo                                     | Descrizione                                                                |
+| ---------------------------------------- | -------------------------------------------------------------------------- |
+| **Dopo un determinato periodo di tempo** | Attendi per una quantità di tempo specifica (giorni, ore, minuti, secondi) |
+| **A una data o ora specifica**           | Attendi fino a una data e un'ora specifiche                                |
 
-**Configurazione della durata**:
+**Configurazione per Dopo un determinato periodo di tempo**:
 
 * Imposta giorni, ore, minuti e/o secondi
 * Combina più unità (ad es., 2 giorni e 4 ore)
 
-**Configurazione della data programmata**:
+**Configurazione per A una data o ora specifica**:
 
 * Seleziona una data e un'ora
 * Può fare riferimento a un campo data di un passaggio precedente (ad es., follow-up 3 giorni dopo una riunione)
@@ -212,26 +212,21 @@ La data programmata non può essere nel passato. Se viene utilizzato un campo da
 Invia un'email dal tuo flusso di lavoro. Ottimo per email di gruppo basate su modelli. Le email avranno l'aspetto di quelle inviate dalla tua casella di posta.
 Non è adatto per le newsletter (che richiedono una formattazione più ricca) o le sequenze automatiche di posta elettronica.
 
-**Prerequisiti**: Aggiungi un account email in Impostazioni → Account
+**Prerequisiti**: Aggiungi un account email in Impostazioni → Preferenze app
 
 **Configurazione**:
 
-* Seleziona l'account email del mittente
+* Seleziona l'account email del mittente in **Da**
 
 <Note>
-Puoi inviare email solo dalle caselle di posta sincronizzate con il tuo account Twenty. L'invio dalle caselle di posta di altri membri del team (ad es., l'email del proprietario dell'account) è nella roadmap.
+L'elenco **Da** mostra le caselle di posta collegate al tuo account Twenty. Per inviare dalla casella di posta di un collega, imposta **Da** su una variabile del membro dell'area di lavoro (ad esempio, il proprietario del record): il workflow utilizza il primo account collegato di quel membro che può inviare email e non riesce se non ne ha alcuno.
 </Note>
 
 Per tutti i passaggi seguenti, puoi fare riferimento a variabili dei passaggi precedenti per la personalizzazione.
 
-* Inserisci l'indirizzo email del destinatario.
-
-<Note>
-Al momento è possibile un solo destinatario.
-</Note>
-
+* Inserisci gli indirizzi email dei destinatari in **A**, separati da virgole. Usa **Opzioni avanzate** per aggiungere **CC**, **BCC** o **In-Reply-To**.
 * Imposta l'oggetto della email.
-* Componi il corpo del messaggio. È possibile formattare i collegamenti, creare liste numerate, elenchi punti puntati e aggiungere allegati.
+* Componi il corpo del messaggio. Puoi formattare i link, creare elenchi numerati, elenchi puntati e aggiungere allegati.
 
 <Note>
 Al momento non è possibile aggiungere firme HTML.
@@ -239,9 +234,13 @@ Al momento non è possibile aggiungere firme HTML.
 
 ### Bozza di email
 
-Crea una bozza di email invece di inviarla. Stessa configurazione di Invia email, ma il messaggio viene salvato nella cartella Bozze della casella di posta collegata per la revisione e l'invio manuali, anziché essere inviato automaticamente.
+Crea una bozza email invece di inviarla. Stessa configurazione di Invia email, ma il messaggio viene salvato nella cartella Bozze della casella di posta collegata per la revisione e l'invio manuali, anziché essere inviato automaticamente.
 
-**Configurazione**: Stessi campi di [Invia email](#send-email) — account del mittente, destinatario, oggetto e corpo.
+**Configurazione**: stessi campi di [Invia email](#send-email) — account del mittente, destinatario, oggetto e corpo.
+
+<Note>
+La creazione di bozze richiede un accesso aggiuntivo alla tua casella di posta Google o Microsoft. Se il passaggio mostra **Autorizzazione per bozza email mancante**, fai clic su **Riautorizza** per concederla.
+</Note>
 
 **Caso d'uso**: email generate dall'AI o dal workflow che vuoi far revisionare a una persona prima dell'invio.
 
@@ -272,7 +271,7 @@ Apre un modulo per la persona che avvia il flusso di lavoro, per raccogliere inp
 **Configurazione**:
 
 * Configura i campi che verranno chiesti agli utenti di compilare. Per ogni campo, scegli
-  * un tipo tra testo, numero, data, un determinato record, un campo di selezione. I campi di tutti gli oggetti sono disponibili per la selezione.
+  * un tipo tra testo, numero, data, un determinato record, un campo di selezione o selezione multipla. I campi di tutti gli oggetti sono disponibili per la selezione.
   * un'etichetta
   * un valore predefinito sotto `Placeholder` (opzionale)
 * Modifica il titolo del modulo
@@ -299,7 +298,7 @@ I campi non possono essere resi obbligatori.
 
 Esegue JavaScript personalizzato all'interno del tuo workflow.
 
-In background, ogni azione Code è supportata dalla propria **logic function**, una funzione TypeScript lato server che viene eseguita sulla piattaforma Twenty. Quando aggiungi un'azione Code, Twenty crea una logic function dedicata per quel passaggio e ne espone l'editor inline, in modo che il codice che scrivi rimanga all'interno del flusso di lavoro.
+In background, ogni azione Code viene eseguita nel runtime della **logic function**: TypeScript lato server che viene eseguito sulla piattaforma Twenty. Il codice che scrivi nell'editor incorporato viene memorizzato nel passaggio stesso, quindi rimane con il workflow.
 
 **Configurazione**:
 
@@ -365,8 +364,8 @@ Esegue un agente AI all'interno del tuo flusso di lavoro per svolgere attività 
 
 **Configurazione:**:
 
-* **Agente**: Seleziona un agente AI esistente o usa l'agente predefinito
-* **Prompt**: Scrivi l'istruzione per l'agente AI
+* **Genera** (in **AI** nell'elenco delle azioni): scegli il modello, scrivi il **Prompt** e imposta ciò a cui il passaggio può accedere nella relativa scheda **Autorizzazioni**
+* Oppure scegli uno dei tuoi agenti (in **Agenti**): l'agente imposta le istruzioni, il modello e le autorizzazioni, mentre tu scrivi il **Prompt**
 * Fai riferimento a variabili dei passaggi precedenti nel prompt
 
 **Cosa possono fare gli agenti AI**:
@@ -384,7 +383,7 @@ Le azioni dell'agente AI consumano crediti del flusso di lavoro in base al model
 </Note>
 
 <Note>
-Gli agenti AI rispettano le autorizzazioni basate sui ruoli. Puoi assegnare ruoli specifici agli agenti in **Impostazioni → Membri → Ruoli** per controllare a quali dati possono accedere. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions) per i dettagli.
+I passaggi AI rispettano le autorizzazioni. Un passaggio **Genera** può accedere solo a ciò che la relativa scheda **Autorizzazioni** concede; un passaggio agente viene eseguito con il ruolo del relativo agente. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions) per i dettagli.
 </Note>
 
 ### Classifica

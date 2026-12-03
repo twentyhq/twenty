@@ -15,21 +15,23 @@ export const MultiWorkspaceDropdownOpenRecordInComponents = () => {
     <>
       <Dropdown.Back>{t`Open records in`}</Dropdown.Back>
       <Dropdown.Section>
-        {Object.values(OpenRecordIn).map((openRecordIn) => (
-          <Dropdown.OptionItem
-            key={openRecordIn}
-            startIcon={
-              <SelectOptionIcon
-                Icon={OPEN_RECORD_IN_OPTIONS[openRecordIn].Icon}
-              />
-            }
-            onSelect={() => setOpenRecordInPreference(openRecordIn)}
-            closeOnSelect={false}
-            selected={openRecordIn === openRecordInPreference}
-          >
-            {t(OPEN_RECORD_IN_OPTIONS[openRecordIn].label)}
-          </Dropdown.OptionItem>
-        ))}
+        {Object.values(OpenRecordIn)
+          .filter((openRecordIn) => openRecordIn !== OpenRecordIn.SPLIT_VIEW)
+          .map((openRecordIn) => (
+            <Dropdown.OptionItem
+              key={openRecordIn}
+              startIcon={
+                <SelectOptionIcon
+                  Icon={OPEN_RECORD_IN_OPTIONS[openRecordIn].Icon}
+                />
+              }
+              onSelect={() => setOpenRecordInPreference(openRecordIn)}
+              closeOnSelect={false}
+              selected={openRecordIn === openRecordInPreference}
+            >
+              {t(OPEN_RECORD_IN_OPTIONS[openRecordIn].label)}
+            </Dropdown.OptionItem>
+          ))}
       </Dropdown.Section>
     </>
   );

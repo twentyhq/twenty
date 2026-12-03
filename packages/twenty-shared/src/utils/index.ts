@@ -37,10 +37,33 @@ export { isCommandMenuCoreObjectName } from './command-menu-items/isCommandMenuC
 export { resolveObjectMetadataLabel } from './command-menu-items/resolveObjectMetadataLabel';
 export { safeGetNestedProperty } from './command-menu-items/safeGetNestedProperty';
 export { computeDiffBetweenObjects } from './compute-diff-between-objects';
-export { buildRecordExportColumns } from './csv/buildRecordExportColumns';
+export {
+  getRecordExportSubFieldLabels,
+  buildRecordExportFieldColumns,
+  RECORD_EXPORT_ID_COLUMN,
+  buildRecordExportColumns,
+} from './csv/buildRecordExportColumns';
+export type {
+  RecordExportRelationArguments,
+  RecordExportSelection,
+  RecordExportAggregate,
+  RecordExportSelectedField,
+  RecordExportSelectedFieldFinder,
+} from './csv/buildRecordExportColumnsFromSelection';
+export {
+  getRecordExportSelectionKey,
+  mergeRecordExportSelections,
+  buildRecordExportColumnsFromSelection,
+} from './csv/buildRecordExportColumnsFromSelection';
+export { buildRecordExportQuery } from './csv/buildRecordExportQuery';
+export { computeRecordExportJoinColumnLabel } from './csv/computeRecordExportJoinColumnLabel';
+export { computeRecordExportRelationLabel } from './csv/computeRecordExportRelationLabel';
 export { expandRecordExportMorphFields } from './csv/expandRecordExportMorphFields';
 export { formatRecordExportHeader } from './csv/formatRecordExportHeader';
-export { formatRecordExportRow } from './csv/formatRecordExportRow';
+export {
+  createRecordExportRowFormatter,
+  formatRecordExportRow,
+} from './csv/formatRecordExportRow';
 export { formatValueForCSV } from './csv/formatValueForCSV';
 export { sanitizeValueForCSVExport } from './csv/sanitizeValueForCSVExport';
 export { convertCurrencyAmountToCurrencyMicros } from './currency/convertCurrencyAmountToCurrencyMicros';
@@ -92,17 +115,36 @@ export { parseExpressionDate } from './expression-date/parseExpressionDate';
 export { toExpressionDateTimeInUtc } from './expression-date/toExpressionDateTimeInUtc';
 export { truncateExpressionDate } from './expression-date/truncateExpressionDate';
 export { truncateTowardZero } from './expression-date/truncateTowardZero';
+export { buildExpressionEvaluationContext } from './expression/buildExpressionEvaluationContext';
 export { buildExpressionFieldPrinter } from './expression/buildExpressionFieldPrinter';
 export { compileExpression } from './expression/compileExpression';
 export { createExpressionEvaluator } from './expression/createExpressionEvaluator';
+export { expressionParser } from './expression/expressionParser';
+export {
+  expressionNullPlaceholders,
+  expressionCompositeFieldTypeByValue,
+} from './expression/expressionValueRegistry';
 export { findExpressionAggregationError } from './expression/findExpressionAggregationError';
 export { getExpressionArgumentCountError } from './expression/getExpressionArgumentCountError';
+export { getExpressionPreviousValueFieldPath } from './expression/getExpressionPreviousValueFieldPath';
 export { getExpressionSyntaxError } from './expression/getExpressionSyntaxError';
+export { isExpressionDateInRelativeRange } from './expression/isExpressionDateInRelativeRange';
+export { isExpressionFunctionName } from './expression/isExpressionFunctionName';
+export { isExpressionPreviousValuePath } from './expression/isExpressionPreviousValuePath';
+export { isExpressionReservedName } from './expression/isExpressionReservedName';
+export { isExpressionValueDefined } from './expression/isExpressionValueDefined';
+export { isExpressionValueEmpty } from './expression/isExpressionValueEmpty';
 export { listExpressionFieldNodes } from './expression/listExpressionFieldNodes';
+export { listStoredExpressionTreeFieldNodes } from './expression/listStoredExpressionTreeFieldNodes';
+export { parseExpression } from './expression/parseExpression';
 export { parseExpressionNode } from './expression/parseExpressionNode';
+export { printStoredExpressionTree } from './expression/printStoredExpressionTree';
 export { reduceExpressionNumbers } from './expression/reduceExpressionNumbers';
 export { resolveExpressionFieldReferences } from './expression/resolveExpressionFieldReferences';
+export { resolveExpressionIdentifierPath } from './expression/resolveExpressionIdentifierPath';
 export { roundExpressionNumber } from './expression/roundExpressionNumber';
+export { tokenizeExpression } from './expression/tokenizeExpression';
+export { tokenizeValidationRuleExpression } from './expression/tokenizeValidationRuleExpression';
 export { extractAndSanitizeObjectStringFields } from './extractAndSanitizeObjectStringFields';
 export { computeMorphRelationGqlFieldName } from './fieldMetadata/compute-morph-relation-gql-field-name';
 export {
@@ -263,6 +305,7 @@ export { getFieldMetadataFormulaTree } from './formula/getFieldMetadataFormulaTr
 export { getFormulaAggregateCall } from './formula/getFormulaAggregateCall';
 export { getFormulaEvaluationFromBindings } from './formula/getFormulaEvaluationFromBindings';
 export { isFormulaAggregateFunctionName } from './formula/isFormulaAggregateFunctionName';
+export { isFormulaEvaluationWrittenToColumn } from './formula/isFormulaEvaluationWrittenToColumn';
 export { isFormulaFieldMetadata } from './formula/isFormulaFieldMetadata';
 export { isFormulaFieldMetadataType } from './formula/isFormulaFieldMetadataType';
 export { isQueryTimeFormulaFieldMetadata } from './formula/isQueryTimeFormulaFieldMetadata';
@@ -424,6 +467,7 @@ export { isSafeInternalPath } from './url/isSafeInternalPath';
 export { isSafeUrl } from './url/isSafeUrl';
 export { isValidDomain } from './url/isValidDomain';
 export { isValidHostname } from './url/isValidHostname';
+export { isValidOutboundHostPattern } from './url/isValidOutboundHostPattern';
 export { isValidUrl } from './url/isValidUrl';
 export { normalizeDomain } from './url/normalizeDomain';
 export { normalizeIframeOrigin } from './url/normalizeIframeOrigin';
@@ -431,28 +475,10 @@ export { normalizeUrl } from './url/normalizeUrl';
 export { normalizeUrlOrigin } from './url/normalizeUrlOrigin';
 export { safeDecodeURIComponent } from './url/safeDecodeURIComponent';
 export { uuidToBase36 } from './uuidToBase36';
-export { buildValidationRuleEvaluationContext } from './validation-rule/buildValidationRuleEvaluationContext';
 export { compileValidationRuleExpression } from './validation-rule/compileValidationRuleExpression';
 export { createValidationRuleEvaluator } from './validation-rule/createValidationRuleEvaluator';
 export { evaluateValidationRuleExpression } from './validation-rule/evaluateValidationRuleExpression';
-export { getValidationRulePreviousValueFieldPath } from './validation-rule/getValidationRulePreviousValueFieldPath';
 export { getValidationRuleRecordsFromDatabaseEvent } from './validation-rule/getValidationRuleRecordsFromDatabaseEvent';
-export { isValidationRuleDateInRelativeRange } from './validation-rule/isValidationRuleDateInRelativeRange';
-export { isValidationRuleFunctionName } from './validation-rule/isValidationRuleFunctionName';
-export { isValidationRulePreviousValuePath } from './validation-rule/isValidationRulePreviousValuePath';
-export { isValidationRuleReservedName } from './validation-rule/isValidationRuleReservedName';
-export { isValidationRuleValueDefined } from './validation-rule/isValidationRuleValueDefined';
-export { isValidationRuleValueEmpty } from './validation-rule/isValidationRuleValueEmpty';
-export { listValidationRuleFieldNodes } from './validation-rule/listValidationRuleFieldNodes';
-export { parseValidationRuleExpression } from './validation-rule/parseValidationRuleExpression';
-export { printValidationRuleExpression } from './validation-rule/printValidationRuleExpression';
-export { resolveValidationRuleIdentifierPath } from './validation-rule/resolveValidationRuleIdentifierPath';
-export { tokenizeValidationRuleExpression } from './validation-rule/tokenizeValidationRuleExpression';
-export { validationRuleParser } from './validation-rule/validationRuleParser';
-export {
-  validationRuleNullPlaceholders,
-  validationRuleCompositeFieldTypeByValue,
-} from './validation-rule/validationRuleValueRegistry';
 export { assertIsDefinedOrThrow } from './validation/assertIsDefinedOrThrow';
 export { emailSchema } from './validation/emailSchema';
 export { escapeForIlike } from './validation/escapeForIlike';
@@ -477,6 +503,12 @@ export {
   resolveInput,
   resolveStringTemplate,
 } from './variable-resolver';
+export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
+export type { RecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
+export { getRecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
 export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
+export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
+export { isRecordTableWidgetViewType } from './views/isRecordTableWidgetViewType';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
 export { isWidgetViewType } from './views/isWidgetViewType';
+export { normalizeRecordTableWidgetViewFields } from './views/normalizeRecordTableWidgetViewFields';

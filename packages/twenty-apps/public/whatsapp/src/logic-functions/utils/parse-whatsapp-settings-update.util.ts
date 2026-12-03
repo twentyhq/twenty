@@ -1,6 +1,5 @@
 import {
   isArray,
-  isBoolean,
   isNonEmptyString,
   isObject,
   isString,
@@ -81,10 +80,6 @@ export const parseWhatsappSettingsUpdate = (
     isOneOf(CONTACT_AUTO_CREATION_POLICIES, body?.contactAutoCreationPolicy)
   ) {
     update.contactAutoCreationPolicy = body.contactAutoCreationPolicy;
-  }
-
-  if (isBoolean(body?.areChatsMarkedAsRead)) {
-    update.areChatsMarkedAsRead = body.areChatsMarkedAsRead;
   }
 
   if (isOneOf(VISIBILITIES, body?.visibility)) {

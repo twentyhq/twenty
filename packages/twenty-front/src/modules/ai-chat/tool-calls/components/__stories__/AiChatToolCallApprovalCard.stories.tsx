@@ -77,8 +77,8 @@ export const ComponentPreview: Story = {
     await expect(
       canvas.queryByRole('textbox', { name: 'Arguments' }),
     ).not.toBeInTheDocument();
-    await expect(canvas.getByRole('button', { name: 'Approve' })).toBeEnabled();
-    await expect(canvas.getByRole('button', { name: 'Reject' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Publish' })).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Skip' })).toBeVisible();
     await expect(
       canvas.getByRole('button', { name: 'Count: 1' }),
     ).toBeVisible();
@@ -100,9 +100,9 @@ export const SupersededPreview: Story = {
       ),
     ).toBeVisible();
     await expect(
-      canvas.getByRole('button', { name: 'Approve' }),
+      canvas.getByRole('button', { name: 'Publish' }),
     ).toBeDisabled();
-    await expect(canvas.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Skip' })).toBeEnabled();
   },
 };
 
@@ -119,14 +119,26 @@ export const UnavailablePreview: Story = {
       'Could not load preview.',
     );
     await expect(
-      canvas.getByRole('button', { name: 'Approve' }),
+      canvas.getByRole('button', { name: 'Publish' }),
     ).toBeDisabled();
-    await expect(canvas.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Skip' })).toBeEnabled();
   },
 };
 
-export const DisabledFeature: Story = {
+export const StaleDisabledFeatureFlag: Story = {
   beforeEach: () => seedFrontComponentPreviewWorkspace(false),
+  play: ComponentPreview.play,
+};
+
+export const DisabledOnServer: Story = {
+  beforeEach: () => {
+    getWorker().use(
+      http.get(
+        `${REST_API_BASE_URL}/ai-front-components/drafts/:draftId`,
+        () => new HttpResponse(null, { status: 403 }),
+      ),
+    );
+  },
   play: UnavailablePreview.play,
 };
 
@@ -136,7 +148,7 @@ export const SupersededAfterRefresh: Story = {
     const canvas = within(canvasElement);
     await canvas.findByRole('button', { name: 'Count: 0' }, { timeout: 30000 });
     await waitFor(() =>
-      expect(canvas.getByRole('button', { name: 'Approve' })).toBeEnabled(),
+      expect(canvas.getByRole('button', { name: 'Publish' })).toBeEnabled(),
     );
     getWorker().use(
       http.get(`${REST_API_BASE_URL}/ai-front-components/drafts/:draftId`, () =>
@@ -155,7 +167,7 @@ export const SupersededAfterRefresh: Story = {
       ),
     ).toBeVisible();
     await expect(
-      canvas.getByRole('button', { name: 'Approve' }),
+      canvas.getByRole('button', { name: 'Publish' }),
     ).toBeDisabled();
   },
 };

@@ -101,8 +101,8 @@ export default defineObject({
 
 - The `universalIdentifier` must be unique and stable across deployments.
 - Each field requires a `name`, `type`, `label`, and its own stable `universalIdentifier`.
-- The `fields` array is optional — you can define objects without custom fields.
-- `openRecordIn` sets where records of this object open when clicked: `ObjectOpenRecordIn.USER_CHOICE` (the default, following each workspace member's own preference from Settings → Experience), `ObjectOpenRecordIn.SIDE_PANEL`, or `ObjectOpenRecordIn.RECORD_PAGE`. Pin it to `RECORD_PAGE` for records that need a full page to be usable, the way workflows and dashboards do, or to `SIDE_PANEL` for records that only make sense as a quick panel, the way calendar events do.
+- The `fields` array is required, but it can be empty — you can define objects without custom fields.
+- `openRecordIn` sets where records of this object open when clicked: `ObjectOpenRecordIn.USER_CHOICE` (the default, following each workspace member's own preference from Settings → Experience), `ObjectOpenRecordIn.SIDE_PANEL`, `ObjectOpenRecordIn.RECORD_PAGE`, or `ObjectOpenRecordIn.SPLIT_VIEW`. Pin it to `RECORD_PAGE` for records that need a full page to be usable, the way workflows and dashboards do, or to `SIDE_PANEL` for records that only make sense as a quick panel, the way calendar events do. `SPLIT_VIEW` is meant to keep the list beside the open record; that layout is not available yet, so records pinned to it open on their full page for now.
 - `disabledObjectPermissionActions` lists object permissions that cannot be granted on the object: any of `'canReadObjectRecords'`, `'canCreateObjectRecords'`, `'canUpdateObjectRecords'`, `'canSoftDeleteObjectRecords'` and `'canDestroyObjectRecords'`, the same flags a role sets per object. Creating records still follows the update permission for now: disabling `'canUpdateObjectRecords'` also disables `'canCreateObjectRecords'`, and disabling `'canCreateObjectRecords'` alone has no effect yet. Users, API keys and agents never get these actions on the object, whatever their role grants, and saving an object permission that grants one of them fails. Your app's own logic functions keep them. For example, `['canUpdateObjectRecords', 'canSoftDeleteObjectRecords', 'canDestroyObjectRecords']` makes an object only your app can write, for configuration-like records that grant behavior.
 - `color` sets the accent color of the object in the UI. Omit it and Twenty picks one for the object.
 - `imageIdentifierFieldMetadataUniversalIdentifier` names the field whose value is shown as the record avatar. Omit it to let Twenty pick the default.
@@ -112,7 +112,7 @@ export default defineObject({
 - `disabledFieldPermissionActions`, on a field, lists field permissions that cannot be granted on it: `'canReadFieldValue'`, `'canUpdateFieldValue'` or both, the same flags a role sets per field. Users, API keys, agents and other apps never get these actions on the field, whatever their role grants, and saving a field permission that grants one of them fails. Your app's own logic functions keep them. For example, `['canUpdateFieldValue']` keeps a value your app computes or syncs, such as a status or a score, read-only for everyone else. It also works on fields you add to objects you don't own with `defineField()`.
 - A select or multi-select option can carry its own `id`. When set, it must be a lowercase UUID (version 4 or later) and belong to one option only: a sync fails if two fields share an option `id`.
 - Inline fields defined here do **not** need an `objectUniversalIdentifier` — it's inherited from the parent object. Use [`defineField()`](/developers/extend/apps/data/extending-objects) to add fields to objects you don't own.
-- You can scaffold new objects with `twenty app add object`, which guides you through naming, fields, and relationships. See [Architecture → Scaffolding entities](/developers/extend/apps/getting-started/scaffolding).
+- You can scaffold new objects with `twenty app add object`, which prompts for its names and can also create a view, a navigation menu item and a record page layout. See [Scaffolding](/developers/extend/apps/getting-started/scaffolding).
 
 <Note>
   **Base fields are added automatically.** When you define a custom object,
@@ -201,7 +201,12 @@ A `formula` makes a field computed: its value comes from an expression over othe
 
 - `formula.expression` reads fields of the record by name (`price * quantity`), composite parts with a dot (`amount.amountMicros`), fields of a many-to-one related record (`company.name`), and aggregates over a one-to-many relation (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
 - A `CURRENCY` formula computes the amount in micros, and also needs `formula.currencyCodeExpression`, such as `"USD"` or `amount.currencyCode`.
-- `formula.evaluation` is `QUERY_TIME` (computed on every read) or `STORED` (written to the column and recomputed in the background; it reads `null` until its backfill reaches a record). Left out, only a formula with an aggregate is stored, on every sync: write `evaluation: 'STORED'` to keep any other formula stored. A formula with an aggregate must be `STORED` (otherwise it fails with `AGGREGATE_IN_LIVE_FORMULA`), a `STORED` formula cannot read `now` or `updatedAt`, and only `STORED` formulas can be read by other formulas, so a formula that others read cannot be switched to `QUERY_TIME`.
+- `formula.evaluation` says when the value is computed:
+  - `QUERY_TIME`: on every read. It is never written, so events, webhooks and workflow triggers do not carry it, and other formulas cannot read it.
+  - `WRITE_TIME`: by the write of its record. The saved record, its event and its triggers carry the value at once. It reads fields of its own record and other `WRITE_TIME` formulas: no relation, no `STORED` formula.
+  - `STORED`: in the background, a moment after a write of the record or of a related record it reads. A formula with an aggregate must be `STORED` (otherwise it fails with `AGGREGATE_IN_LIVE_FORMULA`); a many-to-one lookup can also be `QUERY_TIME`.
+  - `WRITE_TIME` and `STORED` are written to the column: they read `null` on existing records until their backfill reaches them, and cannot read `now` or `updatedAt`. A formula that others read cannot be switched to `QUERY_TIME`, and one that `WRITE_TIME` formulas read must stay `WRITE_TIME`.
+  - Left out, the formula is `QUERY_TIME` on every sync, so a formula with an aggregate must say `evaluation: 'STORED'`.
 - A formula field cannot be unique, searchable or the object's label identifier.
 
 ```ts

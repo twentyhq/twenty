@@ -42,8 +42,8 @@ jest.mock(
   }),
 );
 
-jest.mock('@/page-layout/components/PageLayoutWidgetViewsLoadEffect', () => ({
-  PageLayoutWidgetViewsLoadEffect: () => null,
+jest.mock('@/page-layout/components/PageLayoutWidgetViewsLoader', () => ({
+  PageLayoutWidgetViewsLoader: () => null,
 }));
 
 jest.mock(

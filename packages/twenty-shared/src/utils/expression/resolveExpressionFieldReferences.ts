@@ -1,15 +1,15 @@
-import { VALIDATION_RULE_NOW_VARIABLE_NAME } from '@/constants/ValidationRuleNowVariableName';
-import { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from '@/constants/ValidationRulePreviousVariableName';
+import { EXPRESSION_NOW_VARIABLE_NAME } from '@/constants/ExpressionNowVariableName';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from '@/constants/ExpressionPreviousVariableName';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { isDefined } from '@/utils/validation/isDefined';
 
 const findField = ({
   fields,
   name,
 }: {
-  fields: ValidationRuleFieldDescriptor[] | undefined;
+  fields: ExpressionFieldDescriptor[] | undefined;
   name: string | undefined;
 }) => fields?.find((field) => field.name === name);
 
@@ -18,11 +18,11 @@ const toFieldNode = ({
   fields,
 }: {
   path: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): ExpressionFieldNode | undefined => {
   const [rootSegment, ...memberSegments] = path.split('.');
 
-  if (rootSegment === VALIDATION_RULE_PREVIOUS_VARIABLE_NAME) {
+  if (rootSegment === EXPRESSION_PREVIOUS_VARIABLE_NAME) {
     const [fieldName, subFieldName] = memberSegments;
     const field = findField({ fields, name: fieldName });
 
@@ -72,14 +72,14 @@ export const resolveExpressionFieldReferences = ({
   fields,
 }: {
   node: ExpressionNode;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): ExpressionNode => {
   const resolve = (childNode: ExpressionNode) =>
     resolveExpressionFieldReferences({ node: childNode, fields });
 
   switch (node.type) {
     case 'VARIABLE':
-      return node.path === VALIDATION_RULE_NOW_VARIABLE_NAME
+      return node.path === EXPRESSION_NOW_VARIABLE_NAME
         ? node
         : (toFieldNode({ path: node.path, fields }) ?? node);
     case 'LITERAL':

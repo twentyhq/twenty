@@ -13,7 +13,7 @@ Venti vengono forniti con i ruoli **Admin** e **Membro** per impostazione predef
 </Accordion>
 
 <Accordion title="Posso eliminare il ruolo Admin?">
-No, il ruolo Admin non può essere eliminato. Deve sempre esserci almeno un membro assegnato al ruolo Admin.
+No, il ruolo Admin non può essere eliminato. Anche il ruolo Membro e il ruolo predefinito corrente non possono essere eliminati. Deve sempre esserci almeno un membro assegnato al ruolo Admin.
 </Accordion>
 
 <Accordion title="Cosa succede quando elimino un ruolo?">
@@ -21,7 +21,7 @@ Ogni membro dell'area di lavoro assegnato a quel ruolo verrà automaticamente ri
 </Accordion>
 
 <Accordion title="Come imposto un ruolo predefinito per i nuovi membri?">
-Vai su **Impostazioni → Membri → Ruoli**, trova l'opzione **Ruolo predefinito** e seleziona quale ruolo i nuovi membri devono ricevere automaticamente quando si uniscono.
+Vai su **Impostazioni → Generale → Sicurezza**, trova l'opzione **Ruolo predefinito** nella sezione **Altro** e seleziona quale ruolo i nuovi membri devono ricevere automaticamente quando si uniscono.
 </Accordion>
 
 <Accordion title="Posso assegnare più ruoli a un utente?">
@@ -42,23 +42,22 @@ I permessi sui campi consentono un controllo più granulare sui dati sensibili.
 <Accordion title="Come funzionano le sovrascritture dei permessi?">
 I permessi si applicano in cascata dal globale allo specifico:
 1. **Tutti gli oggetti** definisce le impostazioni di base per tutti gli oggetti
-2. **Permessi a livello di oggetto** possono sostituire l'impostazione globale per oggetti specifici
-3. **Permessi a livello di campo** possono sostituire l'impostazione dell'oggetto per campi specifici
+2. **Sostituzioni** possono sostituire l'impostazione globale per oggetti specifici
+3. **Campi da visualizzare** e **Campi da modificare** possono restringere l'impostazione dell'oggetto per campi specifici
 
 Le impostazioni più specifiche hanno sempre la precedenza.
 </Accordion>
 
 <Accordion title="Cosa significano i diversi livelli di permessi?">
 Per gli oggetti:
-* **Visualizza record**: Permette di vedere i record negli elenchi e nelle pagine dei dettagli
-* **Modifica record**: Modifica i record esistenti
-* **Elimina record**: Elimina i record in modo non definitivo (possono essere ripristinati)
-* **Elimina definitivamente i record**: Elimina i record in modo permanente
+* **Visualizza**: Visualizza i record negli elenchi e nelle pagine dei dettagli
+* **Modifica**: Modifica i record esistenti
+* **Elimina**: Elimina i record in modo non definitivo (possono essere ripristinati)
+* **Elimina definitivamente**: Elimina i record in modo permanente
 
-Per i campi:
-* **Visualizza campo**: Visualizza il valore del campo
-* **Modifica campo**: Modifica il valore del campo
-* **Nessun accesso**: Il campo è completamente nascosto
+Per i campi, all'interno di una sostituzione dell'oggetto:
+* **Campi da visualizzare**: Campi che il ruolo può visualizzare; gli altri sono nascosti
+* **Campi da modificare**: Campi che il ruolo può modificare; gli altri sono di sola lettura
 </Accordion>
 
 <Accordion title="Posso limitare l'accesso a record specifici (permessi a livello di riga)?">
@@ -68,8 +67,8 @@ I permessi a livello di riga sono disponibili nel piano **Organization**. Ciò c
 <Accordion title="Come rendo un campo di sola lettura per determinati utenti?">
 1. Vai a **Impostazioni → Membri → Ruoli**
 2. Seleziona il ruolo
-3. Vai all'oggetto contenente il campo
-4. Imposta il permesso del campo su **Visualizza campo** (senza Modifica campo)
+3. Nella tabella **Sostituzioni**, aggiungi o espandi l'oggetto che contiene il campo
+4. Nella riga **Modifica**, apri **Campi da modificare** e rimuovi il campo (mantienilo in **Campi da visualizzare**)
 </Accordion>
 </AccordionGroup>
 
@@ -78,23 +77,26 @@ I permessi a livello di riga sono disponibili nel piano **Organization**. Ciò c
 <AccordionGroup>
 <Accordion title="Quali permessi relativi alle impostazioni sono disponibili?">
 Puoi controllare l'accesso a:
-* Generazione delle chiavi API
+* Sviluppatori (chiavi API, webhook e app)
 * Preferenze dell'area di lavoro
-* Assegnazione dei ruoli
+* Utenti e ruoli
 * Configurazione del modello di dati
 * Impostazioni di sicurezza
 * Gestione dei flussi di lavoro
+* Esclusione SSO e impersonificazione
+* App dell'area di lavoro, layout, fatturazione e impostazioni AI
 
-Usa **Accesso completo alle impostazioni** per concedere pieno accesso oppure abilita permessi specifici.
+Usa **Accesso completo ai layout** per concedere pieno accesso oppure abilita permessi specifici.
 </Accordion>
 
 <Accordion title="Quali permessi relativi alle azioni sono disponibili?">
-Puoi controllare:
+Puoi controllare, tra le altre:
+* **Chiedi all'AI**: Possibilità di chattare con agenti AI e utilizzare le funzionalità AI
 * **Invia email**: Possibilità di inviare email da Twenty
 * **Importa CSV**: Possibilità di importare dati tramite CSV
 * **Esporta CSV**: Possibilità di esportare dati in CSV
 
-Usa **Accesso completo all'applicazione** per concedere tutte le azioni oppure abilita quelle specifiche.
+Usa **Accesso completo alla logica** per concedere tutte le azioni oppure abilita quelle specifiche.
 </Accordion>
 </AccordionGroup>
 
@@ -106,14 +108,15 @@ No, l'SSO è una funzionalità Premium disponibile solo nel piano **Organization
 </Accordion>
 
 <Accordion title="Quali provider di identità sono supportati?">
-Twenty supporta:
+Twenty supporta qualsiasi provider di identità che utilizza:
 * **SAML 2.0** (funziona con la maggior parte dei provider di identità aziendali)
-* **Google Workspace**
-* **Microsoft Entra ID** (precedentemente Azure AD)
+* **OIDC** (OpenID Connect)
+
+Separatamente, i membri possono accedere con account Google o Microsoft quando tali metodi sono abilitati in **Impostazioni → Generale → Sicurezza → Autenticazione**.
 </Accordion>
 
 <Accordion title="Che cos'è il provisioning Just-in-Time (JIT)?">
-Con il provisioning JIT, gli account utente vengono creati automaticamente in Twenty quando qualcuno accede tramite SSO per la prima volta. Viene assegnato loro automaticamente il ruolo predefinito.
+Un account Twenty viene creato la prima volta che qualcuno accede tramite SSO, a condizione che sia stato invitato o che il suo dominio email sia un [dominio di accesso approvato](/it/user-guide/settings/capabilities/domains-settings#approved-domains). Viene loro assegnato il ruolo predefinito, a meno che il loro invito non ne abbia impostato un altro.
 </Accordion>
 
 <Accordion title="Posso rendere obbligatorio l'SSO per tutti gli utenti?">

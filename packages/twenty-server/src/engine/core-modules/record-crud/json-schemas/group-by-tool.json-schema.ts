@@ -17,6 +17,7 @@ import { GROUP_BY_RECORDS_TOOL_MAX_DIMENSIONS } from 'src/engine/core-modules/re
 import { generateRecordFilterJsonSchema } from 'src/engine/core-modules/record-crud/json-schemas/record-filter.json-schema';
 import { type JsonSchemaDefinitions } from 'src/engine/core-modules/record-crud/types/json-schema-definitions.type';
 import { type ObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/object-metadata-for-tool-schema.type';
+import { type RelationTargetObjectMetadataById } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
 import { buildObjectJsonSchema } from 'src/engine/core-modules/record-crud/utils/build-object-json-schema.util';
 import { referenceJsonSchemaDefinition } from 'src/engine/core-modules/record-crud/utils/reference-json-schema-definition.util';
 import { getGroupableSubFieldsForCompositeType } from 'src/engine/metadata-modules/field-metadata/utils/get-groupable-sub-fields-for-composite-type.util';
@@ -172,9 +173,11 @@ const buildGroupByEntries = ({
 export const generateGroupByToolInputSchema = ({
   objectMetadata,
   unreadableFieldMetadataIds,
+  relationTargetObjectMetadataById,
 }: {
   objectMetadata: Pick<ObjectMetadataForToolSchema, 'fields'>;
   unreadableFieldMetadataIds?: ReadonlySet<string>;
+  relationTargetObjectMetadataById?: RelationTargetObjectMetadataById;
 }): JSONSchema7 | null => {
   const definitions: JsonSchemaDefinitions = {};
 
@@ -192,6 +195,7 @@ export const generateGroupByToolInputSchema = ({
     objectMetadata,
     unreadableFieldMetadataIds,
     definitions,
+    relationTargetObjectMetadataById,
   });
 
   const availableAggregations = getAvailableAggregationsFromObjectFields(

@@ -1,14 +1,7 @@
-let preloadScheduled = false;
-
-const preload = () => {
-  void import('@/navigation-menu-item/display/dnd/providers/NavigationMenuItemDndKitProvider');
-  void import('@/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionListDndKit');
-};
+import { LazyNavigationMenuItemDndKitProvider } from '@/navigation-menu-item/display/dnd/providers/LazyNavigationMenuItemDndKitProvider';
+import { LazyWorkspaceSectionListDndKit } from '@/navigation-menu-item/display/sections/workspace/components/LazyWorkspaceSectionListDndKit';
 
 export const preloadNavigationMenuItemDndKit = (): void => {
-  if (preloadScheduled) {
-    return;
-  }
-  preloadScheduled = true;
-  preload();
+  LazyNavigationMenuItemDndKitProvider.preload();
+  LazyWorkspaceSectionListDndKit.preload();
 };

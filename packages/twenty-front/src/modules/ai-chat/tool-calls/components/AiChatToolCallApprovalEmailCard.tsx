@@ -5,12 +5,7 @@ import {
   isNonEmptyArray,
   parseCanonicalTipTapJsonDocument,
 } from 'twenty-shared/utils';
-import {
-  IconDeviceFloppy,
-  IconMail,
-  IconSend,
-  IconTrash,
-} from 'twenty-ui/icon';
+import { IconMail } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
 import { serializeEmailRecipients } from '@/activities/emails/recipients/utils/serializeEmailRecipients';
@@ -71,12 +66,11 @@ export const AiChatToolCallApprovalEmailCard = ({
     <AiChatToolCallApprovalCardLayout
       title={getProposedToolCallLabel(proposal)}
       Icon={IconMail}
+      isContentBoxed={false}
       actions={
         <>
           <Button
             size="sm"
-            variant="ghost"
-            startIcon={<IconTrash />}
             disabled={isAnswering}
             loading={pendingResponse?.decision === 'reject'}
             onClick={reject}
@@ -86,8 +80,6 @@ export const AiChatToolCallApprovalEmailCard = ({
           {canSaveDraft && (
             <Button
               size="sm"
-              variant="outline"
-              startIcon={<IconDeviceFloppy />}
               disabled={isAnswering}
               loading={pendingToolName === EMAIL_TOOL_NAMES.draft}
               onClick={() => approveWith(EMAIL_TOOL_NAMES.draft)}
@@ -100,7 +92,6 @@ export const AiChatToolCallApprovalEmailCard = ({
               size="sm"
               variant="solid"
               color="accent"
-              startIcon={<IconSend />}
               disabled={isAnswering || !isNonEmptyArray(draft.to)}
               loading={pendingToolName === EMAIL_TOOL_NAMES.send}
               onClick={() => approveWith(EMAIL_TOOL_NAMES.send)}

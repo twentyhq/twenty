@@ -1,7 +1,7 @@
 import { PageLayoutEditModeProvider } from '@/page-layout/components/PageLayoutEditModeProvider';
 import { PageLayoutInitializationQueryEffect } from '@/page-layout/components/PageLayoutInitializationQueryEffect';
 import { PageLayoutRecordPageCustomizationSessionRegistrationEffect } from '@/page-layout/components/PageLayoutRecordPageCustomizationSessionRegistrationEffect';
-import { PageLayoutWidgetViewsLoadEffect } from '@/page-layout/components/PageLayoutWidgetViewsLoadEffect';
+import { PageLayoutWidgetViewsLoader } from '@/page-layout/components/PageLayoutWidgetViewsLoader';
 import { PageLayoutRendererContent } from '@/page-layout/components/PageLayoutRendererContent';
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { RecordTableWidgetViewDraftsInitializationEffect } from '@/page-layout/widgets/record-table/components/RecordTableWidgetViewDraftsInitializationEffect';
@@ -54,7 +54,7 @@ export const PageLayoutRenderer = ({
           >
             <PageLayoutInitializationQueryEffect pageLayoutId={pageLayoutId} />
             <PageLayoutRecordPageCustomizationSessionRegistrationEffect />
-            <PageLayoutWidgetViewsLoadEffect />
+            <PageLayoutWidgetViewsLoader />
             <RecordTableWidgetViewDraftsInitializationEffect />
             <PageLayoutRendererContent />
           </PageLayoutEditModeProvider>

@@ -2,8 +2,8 @@ import { styled } from '@linaria/react';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
+import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { isDefined } from 'twenty-shared/utils';
-import { TintedIconTile } from 'twenty-ui/components/data-display';
 import {
   IconEdit,
   IconPlus,
@@ -112,47 +112,33 @@ export const SettingsToolIcon = ({
     ? objectMetadataItems.find((item) => item.nameSingular === objectName)
     : undefined;
 
-  const objectColor = isDefined(objectMetadata)
-    ? getObjectColorWithFallback(objectMetadata)
-    : null;
-
-  const objectIconTile = isDefined(objectColor) ? (
-    <TintedIconTile
-      color={objectColor}
-      icon={<MainIcon size="14px" stroke={theme.icon.stroke.md} />}
+  const mainIcon = isDefined(objectMetadata) ? (
+    <ColoredIcon
+      Icon={MainIcon}
+      color={getObjectColorWithFallback(objectMetadata)}
     />
-  ) : null;
-
-  if (isDefined(OperationIcon)) {
-    return (
-      <StyledCompositeContainer>
-        {objectIconTile ?? (
-          <MainIcon
-            size="14px"
-            stroke={theme.icon.stroke.md}
-            color={theme.font.color.secondary}
-          />
-        )}
-        <StyledOperationOverlay>
-          <OperationIcon
-            size="12px"
-            stroke={theme.icon.stroke.md}
-            color={theme.font.color.tertiary}
-          />
-        </StyledOperationOverlay>
-      </StyledCompositeContainer>
-    );
-  }
-
-  if (isDefined(objectIconTile)) {
-    return objectIconTile;
-  }
-
-  return (
+  ) : (
     <MainIcon
-      size={16}
+      size={theme.icon.size.md}
       stroke={theme.icon.stroke.md}
       color={theme.font.color.tertiary}
     />
+  );
+
+  if (!isDefined(OperationIcon)) {
+    return mainIcon;
+  }
+
+  return (
+    <StyledCompositeContainer>
+      {mainIcon}
+      <StyledOperationOverlay>
+        <OperationIcon
+          size="12px"
+          stroke={theme.icon.stroke.md}
+          color={theme.font.color.tertiary}
+        />
+      </StyledOperationOverlay>
+    </StyledCompositeContainer>
   );
 };

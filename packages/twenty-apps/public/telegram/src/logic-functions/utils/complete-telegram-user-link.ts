@@ -23,7 +23,9 @@ export const completeTelegramUserLink = async ({
   user: TelegramUser;
   token: string;
   workspaceId: string;
-}): Promise<'LINKED' | 'LINK_EXPIRED' | 'LINK_CONFLICT'> => {
+}): Promise<
+  'LINKED' | 'LINK_EXPIRED' | 'LINK_CONFLICT' | 'LINKED_TO_ANOTHER_MEMBER'
+> => {
   const tokenHash = hashTelegramLinkToken(token);
   const tokenKey = buildTelegramLinkTokenKvKey(tokenHash);
   const pendingToken = await kv.get<TelegramPendingLinkToken>(tokenKey);
@@ -63,7 +65,17 @@ export const completeTelegramUserLink = async ({
       return 'LINK_CONFLICT';
     }
 
-    await persistTelegramUserLink({ client, user, workspaceMemberId });
+    const persistOutcome = await persistTelegramUserLink({
+      client,
+      user,
+      workspaceMemberId,
+    });
+
+    if (persistOutcome === 'LINKED_TO_ANOTHER_MEMBER') {
+      await kv.set(tokenKey, pendingToken);
+
+      return persistOutcome;
+    }
   } catch (error) {
     await kv.set(tokenKey, pendingToken);
 

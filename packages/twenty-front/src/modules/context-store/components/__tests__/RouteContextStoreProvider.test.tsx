@@ -13,10 +13,6 @@ jest.mock('@/navigation/hooks/useLastVisitedView', () => ({
   }),
 }));
 
-jest.mock('@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector', () => ({
-  inboxNamesByLegacyNameSelector: { key: 'inbox-names-by-legacy-name' },
-}));
-
 jest.mock('@/object-metadata/states/objectMetadataItemsSelector', () => ({
   objectMetadataItemsSelector: { key: 'object-metadata-items' },
 }));
@@ -36,12 +32,8 @@ jest.mock('@/views/components/ObjectViewsLoadEffect', () => ({
 }));
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
-  useAtomStateValue: ({ key }: { key: string }) => {
-    if (key === 'inbox-names-by-legacy-name') {
-      return { agentChatThread: 'agentChatThread' };
-    }
-
-    return key === 'object-metadata-items'
+  useAtomStateValue: ({ key }: { key: string }) =>
+    key === 'object-metadata-items'
       ? [
           {
             id: 'company-object',
@@ -60,8 +52,8 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
           },
           {
             id: 'chat-object',
-            namePlural: 'agentChatThreads',
-            nameSingular: 'agentChatThread',
+            namePlural: 'inboxThreads',
+            nameSingular: 'inboxThread',
           },
         ]
       : [
@@ -81,8 +73,7 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
             objectMetadataId: 'person-object',
             type: 'TABLE',
           },
-        ];
-  },
+        ],
 }));
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue', () => ({

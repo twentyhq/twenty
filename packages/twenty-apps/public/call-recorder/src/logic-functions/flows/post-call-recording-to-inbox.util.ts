@@ -14,7 +14,13 @@ import { getCalendarOwnerWorkspaceMemberIds } from 'src/logic-functions/domain/g
 import { getWorkspaceMemberIdsWithInboxRecaps } from 'src/logic-functions/domain/get-workspace-member-ids-with-inbox-recaps.util';
 import { isCallRecordingCreatedByCallRecorder } from 'src/logic-functions/domain/is-call-recording-created-by-call-recorder.util';
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
+import { getCallRecordingFollowUpPlan } from 'src/logic-functions/flows/get-call-recording-follow-up-plan.util';
+import { type CalendarEventRecord } from 'src/logic-functions/types/calendar-event-record.type';
+import { type CallRecordingFollowUpPlan } from 'src/logic-functions/types/call-recording-follow-up-plan.type';
+import { type FollowUpProposal } from 'src/logic-functions/types/follow-up-proposal.type';
+import { createCoreApiClientRunningAsApplication } from 'src/logic-functions/utils/create-core-api-client-running-as-application.util';
 import { fetchWithRateLimitRetry } from 'src/logic-functions/utils/fetch-with-rate-limit-retry.util';
+import { isCallRecorderFollowUpActionsEnabled } from 'src/logic-functions/utils/is-call-recorder-follow-up-actions-enabled.util';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
 type PostCallRecordingToInboxResult =
@@ -33,31 +39,83 @@ type PostCallRecordingToInboxResult =
       skippedWorkspaceMemberCount: number;
     };
 
+const getFollowUpProposals = ({
+  followUpPlan,
+  workspaceMemberId,
+}: {
+  followUpPlan: CallRecordingFollowUpPlan | undefined;
+  workspaceMemberId: string;
+}): FollowUpProposal[] =>
+  followUpPlan?.status === 'PLANNED'
+    ? (followUpPlan.proposalsByWorkspaceMemberId[workspaceMemberId] ?? [])
+    : [];
+
 const buildRecordingReadyMessageKey = (workspaceMemberId: string): string =>
   `call-recording-ready-${workspaceMemberId}`;
 
-const sendRecordingReadyMessages = async ({
+const sendRecordingReadyMessages = ({
   callRecordingId,
   workspaceMemberIds,
 }: {
   callRecordingId: string;
   workspaceMemberIds: string[];
-}) => {
-  const callRecordingReference = await inboxReferenceRecord({
+}) =>
+  inboxReferenceRecord({
     objectNameSingular: 'callRecording',
     recordId: callRecordingId,
-  });
+  })
+    .then((callRecordingReference) =>
+      sendInboxMessageToEachMember({
+        workspaceMemberIds,
+        buildMessages: (workspaceMemberId) => [
+          {
+            threadKey: buildRecordingReadyMessageKey(workspaceMemberId),
+            idempotencyKey: buildRecordingReadyMessageKey(workspaceMemberId),
+            title: 'Your call recording is ready',
+            text: `Your call was recorded: ${callRecordingReference}. Open it to read the summary and the transcript.`,
+          },
+        ],
+      }),
+    )
+    // A missing link fails these sends only, so the recaps still go out.
+    .catch((error: unknown) => ({
+      skippedWorkspaceMemberIds: [],
+      failedSends: workspaceMemberIds.map((workspaceMemberId) => ({
+        workspaceMemberId,
+        error,
+      })),
+    }));
 
-  return sendInboxMessageToEachMember({
-    workspaceMemberIds,
-    buildMessages: (workspaceMemberId) => [
-      {
-        threadKey: buildRecordingReadyMessageKey(workspaceMemberId),
-        idempotencyKey: buildRecordingReadyMessageKey(workspaceMemberId),
-        title: 'Your call recording is ready',
-        text: `Your call was recorded: ${callRecordingReference}. Open it to read the summary and the transcript.`,
-      },
-    ],
+const getFollowUpPlanForRecaps = async ({
+  callRecording,
+  summaryMarkdown,
+  calendarEvent,
+  recapWorkspaceMemberIds,
+}: {
+  callRecording: { id: string; followUpPlan: unknown };
+  summaryMarkdown: string;
+  calendarEvent: CalendarEventRecord;
+  recapWorkspaceMemberIds: string[];
+}): Promise<CallRecordingFollowUpPlan | undefined> => {
+  if (
+    !isCallRecorderFollowUpActionsEnabled() ||
+    !isNonEmptyArray(recapWorkspaceMemberIds)
+  ) {
+    return undefined;
+  }
+
+  return getCallRecordingFollowUpPlan({
+    // The app proposes the actions, so it plans with its own tools whoever saved the summary.
+    client: createCoreApiClientRunningAsApplication(),
+    metadataClient: new MetadataApiClient({
+      runAs: 'application',
+      fetch: fetchWithRateLimitRetry,
+    }),
+    callRecordingId: callRecording.id,
+    savedFollowUpPlan: callRecording.followUpPlan,
+    summaryMarkdown,
+    calendarEvent,
+    recipientWorkspaceMemberIds: new Set(recapWorkspaceMemberIds),
   });
 };
 
@@ -68,9 +126,10 @@ export const postCallRecordingToInbox = async ({
   client: Pick<CoreApiClient, 'query'>;
   callRecordingId: string;
 }): Promise<PostCallRecordingToInboxResult> => {
-  const isEnabled = await isInboxEnabled({
-    metadataClient: new MetadataApiClient({ fetch: fetchWithRateLimitRetry }),
+  const metadataClient = new MetadataApiClient({
+    fetch: fetchWithRateLimitRetry,
   });
+  const isEnabled = await isInboxEnabled({ metadataClient });
 
   if (!isEnabled) {
     return { outcome: 'inbox-disabled' };
@@ -132,6 +191,19 @@ export const postCallRecordingToInbox = async ({
   const recordingReadyWorkspaceMemberIds = workspaceMemberIds.filter(
     (workspaceMemberId) => !hasInboxRecaps(workspaceMemberId),
   );
+  // Sent first, so members without recaps do not wait for the plan.
+  const recordingReadyResult = isNonEmptyArray(recordingReadyWorkspaceMemberIds)
+    ? await sendRecordingReadyMessages({
+        callRecordingId: callRecording.id,
+        workspaceMemberIds: recordingReadyWorkspaceMemberIds,
+      })
+    : { skippedWorkspaceMemberIds: [], failedSends: [] };
+  const followUpPlan = await getFollowUpPlanForRecaps({
+    callRecording,
+    summaryMarkdown,
+    calendarEvent,
+    recapWorkspaceMemberIds,
+  });
   const recapResult = await sendInboxMessageToEachMember({
     workspaceMemberIds: recapWorkspaceMemberIds,
     buildMessages: (workspaceMemberId) =>
@@ -140,14 +212,12 @@ export const postCallRecordingToInbox = async ({
         workspaceMemberId,
         calendarEvent,
         summaryMarkdown,
+        followUpProposals: getFollowUpProposals({
+          followUpPlan,
+          workspaceMemberId,
+        }),
       }),
   });
-  const recordingReadyResult = isNonEmptyArray(recordingReadyWorkspaceMemberIds)
-    ? await sendRecordingReadyMessages({
-        callRecordingId: callRecording.id,
-        workspaceMemberIds: recordingReadyWorkspaceMemberIds,
-      })
-    : { skippedWorkspaceMemberIds: [], failedSends: [] };
   const failedSends = [
     ...recapResult.failedSends,
     ...recordingReadyResult.failedSends,

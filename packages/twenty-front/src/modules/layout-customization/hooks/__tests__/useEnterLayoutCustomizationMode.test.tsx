@@ -6,6 +6,7 @@ import { useEnterLayoutCustomizationMode } from '@/layout-customization/hooks/us
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 
 jest.mock('@/settings/roles/hooks/useHasPermissionFlag');
 jest.mock('@/side-panel/hooks/useNavigateSidePanel', () => ({
@@ -67,5 +68,26 @@ describe('useEnterLayoutCustomizationMode', () => {
 
     expect(success).toBe(true);
     expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(true);
+  });
+
+  it('should expand a collapsed navigation drawer when entering customization mode', () => {
+    mockUseHasPermissionFlag.mockReturnValue(true);
+    const store = createStore();
+    const wrapper = getWrapper(store);
+
+    store.set(metadataStoreState.atomFamily('navigationMenuItems'), {
+      current: [],
+      draft: [],
+      status: 'up-to-date',
+    });
+    store.set(isNavigationDrawerExpandedState.atom, false);
+
+    const { result } = renderHook(() => useEnterLayoutCustomizationMode(), {
+      wrapper,
+    });
+
+    result.current.enterLayoutCustomizationMode();
+
+    expect(store.get(isNavigationDrawerExpandedState.atom)).toBe(true);
   });
 });

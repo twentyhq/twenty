@@ -81,7 +81,7 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
 | `{{iterator.currentItem.id}}`           | ID-ul înregistrării                         |
 | `{{iterator.currentItem.email}}`        | Câmp de e-mail                              |
 | `{{iterator.currentItem.company.name}}` | Numele companiei asociate                   |
-| `{{iterator.index}}`                    | Poziția curentă în array (indexare de la 0) |
+| `{{iterator.currentItemIndex}}`         | Poziția curentă în array (indexare de la 0) |
 
 În selectorul de variabile, poți fie să intri într-un câmp specific al elementului curent, fie să alegi **Use the whole item** pentru a face referire la întregul element curent (`{{iterator.currentItem}}`). Selectarea întregului element este utilă atunci când vrei să transmiți o înregistrare completă direct într-un pas ulterior, în loc să o reconstruiești câmp cu câmp.
 
@@ -130,7 +130,7 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
 
 ## Depanare
 
-### "Iterator expects an array"
+### "Elementele de intrare Iterator trebuie să fie o array"
 
 **Cauză**: Ați transmis o singură înregistrare în loc de un array.
 
@@ -165,7 +165,7 @@ Filter: {{searchRecords.length}} > 0
 
 * **Utilizarea creditelor**: Fiecare iterație consumă credite pentru acțiunile sale
 * **Timp**: Array-urile mari necesită mai mult timp pentru a fi procesate
-* **Limite**: Luați în considerare procesarea în loturi a operațiunilor foarte mari
+* **Limite**: Un Iterator a eșuat după 10.000 de iterații. Gândiți-vă la operațiuni foarte mari
 * **Limite de rată**: Apelurile către API-uri externe pot atinge limitele de rată la multe iterații
 
 ## Cele mai bune practici

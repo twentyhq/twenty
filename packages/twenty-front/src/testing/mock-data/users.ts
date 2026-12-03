@@ -3,6 +3,7 @@ import { type CurrentUserWorkspace } from '@/auth/states/currentUserWorkspaceSta
 import { CUSTOM_WORKSPACE_APPLICATION_MOCK } from '@/object-metadata/hooks/__tests__/constants/CustomWorkspaceApplicationMock.test.constant';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { DEFAULT_AI_CHAT_ASSISTANT_PROFILE } from 'twenty-shared/ai';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import {
   AiChatAssistantMode,
   AiModelTier,
@@ -68,6 +69,8 @@ export const mockCurrentWorkspace = {
   displayName: 'Twenty',
   inviteHash: 'twenty.com-invite-hash',
   logo: workspaceLogoUrl,
+  accentColor: 'blue',
+  uiScale: 'Normal',
   isPublicInviteLinkEnabled: true,
   isCampaignClickTrackingEnabled: false,
   isCampaignOpenTrackingEnabled: false,
@@ -89,7 +92,9 @@ export const mockCurrentWorkspace = {
     customUrl: undefined,
     subdomainUrl: 'twenty.twenty.com',
   },
-  featureFlags: [],
+  featureFlags: [
+    { key: FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED, value: true },
+  ],
   createdAt: '2023-04-26T10:23:42.33625+00:00',
   updatedAt: '2023-04-26T10:23:42.33625+00:00',
   metadataVersion: 1,

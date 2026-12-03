@@ -5,7 +5,6 @@ import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logi
 import {
   DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS,
   LogicFunctionExecutionMode,
-  LogicFunctionRuntime,
 } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 export const buildWorkflowCodeStepFlatLogicFunction = ({
@@ -36,7 +35,6 @@ export const buildWorkflowCodeStepFlatLogicFunction = ({
     sourceHandlerPath: builtHandlerPath,
     builtHandlerPath,
     handlerName: 'main',
-    runtime: LogicFunctionRuntime.NODE22,
     timeoutSeconds: DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS,
     jobFailureHandlerName: null,
     retryLimit: null,
@@ -49,6 +47,7 @@ export const buildWorkflowCodeStepFlatLogicFunction = ({
     serverRouteTriggerSettings: null,
     toolTriggerSettings: null,
     workflowActionTriggerSettings: null,
+    appEventTriggerSettings: null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

@@ -10,6 +10,8 @@ import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common
 import { NavigationMenuAddSectionHiddenItems } from '@/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
+import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { Fragment, useState } from 'react';
@@ -33,7 +35,6 @@ const STEP_BY_PAGE: Partial<Record<string, Step>> = {
   [VIEW_OBJECT_PAGE]: 'view',
   record: 'record',
   page: 'page',
-  nativePage: 'nativePage',
   automation: 'automation',
 };
 
@@ -61,6 +62,10 @@ export const NavigationMenuItemAddDropdownContent = ({
   );
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
+  );
+  const isDropdownOpen = useAtomComponentStateValue(
+    isDropdownOpenComponentState,
+    dropdownId,
   );
   const { page = 'root', goToPage } = useDropdownPage();
   const step = STEP_BY_PAGE[page] ?? 'main';
@@ -115,7 +120,7 @@ export const NavigationMenuItemAddDropdownContent = ({
   };
   const {
     getItems,
-    automationItemGroups,
+    automationStepItemGroups,
     automationLoading,
     standalonePagesLoading,
     standalonePagesError,
@@ -144,7 +149,6 @@ export const NavigationMenuItemAddDropdownContent = ({
     view: t`View`,
     record: t`Record`,
     page: t`Page`,
-    nativePage: t`Native page`,
     automation: t`Automations`,
   };
 
@@ -159,10 +163,6 @@ export const NavigationMenuItemAddDropdownContent = ({
         { label: t`Objects`, items: getItems('object').filter(matchesSearch) },
         { label: t`Views`, items: getItems('view').filter(matchesSearch) },
         { label: t`Pages`, items: getItems('page').filter(matchesSearch) },
-        {
-          label: t`Native pages`,
-          items: getItems('nativePage').filter(matchesSearch),
-        },
         {
           label: t`Automations`,
           items: getItems('automation').filter(matchesSearch),
@@ -183,7 +183,7 @@ export const NavigationMenuItemAddDropdownContent = ({
     }
 
     if (step === 'automation') {
-      return automationItemGroups.map((group) => ({
+      return automationStepItemGroups.map((group) => ({
         label: group.label,
         items: group.items.filter(matchesSearch),
       }));
@@ -225,17 +225,18 @@ export const NavigationMenuItemAddDropdownContent = ({
   };
 
   const emptyMessage = getEmptyMessage();
-  const isItemTypeList =
-    step === 'main' && !isSearchingAllItems && !shouldShowHiddenItems;
+  const isItemTypeList = step === 'main' && !isSearchingAllItems;
 
   return (
     <>
-      <NavigationMenuItemInsertionPreviewEffect
-        dropdownId={dropdownId}
-        section={section}
-        parentId={parentId ?? null}
-        index={insertionIndex}
-      />
+      {isDropdownOpen && (
+        <NavigationMenuItemInsertionPreviewEffect
+          dropdownId={dropdownId}
+          section={section}
+          parentId={parentId ?? null}
+          index={insertionIndex}
+        />
+      )}
       <Dropdown.Page id={page} type="picker">
         {step === 'main' ? (
           <Dropdown.Header>

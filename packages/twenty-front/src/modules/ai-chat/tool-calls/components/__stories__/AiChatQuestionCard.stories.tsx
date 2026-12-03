@@ -36,35 +36,20 @@ const singleQuestion: AiChatPendingQuestion = {
   question: EMAIL_TYPE_QUESTION,
 };
 
-const TONE_QUESTION = {
-  header: 'Tone',
-  question: 'Which tone should the email use?',
-  options: [{ label: 'Friendly', isRecommended: true }, { label: 'Formal' }],
-};
-
-const multipleQuestions: AiChatPendingQuestion = {
-  toolCallId: 'call-2',
-  kind: 'questions',
-  questions: [EMAIL_TYPE_QUESTION, TONE_QUESTION],
-};
-
 const longQuestion: AiChatPendingQuestion = {
   toolCallId: 'call-3',
-  kind: 'questions',
-  questions: [
-    {
-      header: 'Improvement',
-      question:
-        'What is the one improvement you would make to the "Send follow-up emails to stale opportunities" workflow before we roll it out to the whole team?',
-      options: [
-        { label: 'Wording clarity' },
-        { label: 'Better layout' },
-        { label: 'More flexibility', isRecommended: true },
-        { label: 'Fewer steps' },
-      ],
-    },
-    TONE_QUESTION,
-  ],
+  kind: 'question',
+  question: {
+    header: 'Improvement',
+    question:
+      'What is the one improvement you would make to the "Send follow-up emails to stale opportunities" workflow before we roll it out to the whole team?',
+    options: [
+      { label: 'Wording clarity' },
+      { label: 'Better layout' },
+      { label: 'More flexibility', isRecommended: true },
+      { label: 'Fewer steps' },
+    ],
+  },
 };
 
 const multiSelectQuestion: AiChatPendingQuestion = {
@@ -108,41 +93,6 @@ export const SingleQuestion: Story = {
   args: { pendingQuestion: singleQuestion },
 };
 
-export const MultipleQuestions: Story = {
-  args: { pendingQuestion: multipleQuestions },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const previous = await canvas.findByRole('button', { name: 'Previous' });
-    const next = canvas.getByRole('button', { name: 'Next question' });
-
-    expect(previous).toBeDisabled();
-    expect(canvas.getByText('1/2')).toBeVisible();
-    await userEvent.type(
-      canvas.getByPlaceholderText('Type your own answer here'),
-      'Welcome email draft',
-    );
-    await userEvent.click(next);
-
-    expect(canvas.getByText(TONE_QUESTION.question)).toBeVisible();
-    expect(canvas.getByText('2/2')).toBeVisible();
-    expect(next).toBeDisabled();
-    await userEvent.type(
-      canvas.getByPlaceholderText('Type your own answer here'),
-      'Friendly tone draft',
-    );
-    await userEvent.click(previous);
-
-    expect(canvas.getByText(EMAIL_TYPE_QUESTION.question)).toBeVisible();
-    expect(
-      canvas.getByPlaceholderText('Type your own answer here'),
-    ).toHaveValue('Welcome email draft');
-    await userEvent.click(next);
-    expect(
-      canvas.getByPlaceholderText('Type your own answer here'),
-    ).toHaveValue('Friendly tone draft');
-  },
-};
-
 export const LongQuestion: Story = {
   args: { pendingQuestion: longQuestion },
 };
@@ -152,25 +102,17 @@ export const MultiSelectQuestion: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const emailOption = await canvas.findByRole('button', { name: /Email/ });
+    const emailOption = await canvas.findByRole('option', { name: /Email/ });
     await userEvent.click(emailOption);
+    expect(emailOption).toHaveAttribute('aria-selected', 'true');
 
-    const otherOption = await canvas.findByRole('button', { name: 'Other' });
-    expect(otherOption).toHaveAttribute('aria-pressed', 'false');
-
-    const otherTextArea = canvas.getByPlaceholderText(
-      'Type your own answer here',
+    const ownResponse = canvas.getByPlaceholderText(
+      'Or write your own response',
     );
-    otherTextArea.focus();
-    await userEvent.type(otherTextArea, 'Carrier pigeon', { skipClick: true });
-    expect(otherOption).toHaveAttribute('aria-pressed', 'true');
-
-    await userEvent.click(otherOption);
-    expect(otherOption).toHaveAttribute('aria-pressed', 'false');
-    expect(otherTextArea).toHaveValue('Carrier pigeon');
-
-    await userEvent.click(otherOption);
-    expect(otherOption).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.type(ownResponse, 'Carrier pigeon');
+    expect(ownResponse).toHaveValue('Carrier pigeon');
+    expect(emailOption).toHaveAttribute('aria-selected', 'true');
+    expect(canvas.getByRole('button', { name: 'Send' })).toBeEnabled();
   },
 };
 

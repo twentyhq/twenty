@@ -139,9 +139,9 @@ export default defineSettingsMenuItem({
 
 Elementul de meniu indică către componenta front-end, nu către componenta care se declară pe sine ca intrare de setări. Prin urmare, o componentă poate sta în spatele mai multor elemente de meniu, iar un element poate fi redirecționat către o altă componentă fără a modifica vreuna dintre ele.
 
-Fiecare element este afișat ca filă pe pagina aplicației, sub **Setări > Aplicații**, după **General**, în ordinea `position`.
+Fiecare element se redă ca o filă pe pagina aplicației, sub **Setări > Aplicații**, după **Prezentare generală**, în ordinea `position`.
 
-Declarați câte aveți nevoie. Propriul element **Generale** al Twenty — actualizarea automată, URL-ul aplicației și conexiunile — are întotdeauna prioritate și nu poate fi suprascris de o aplicație; URL-ul aplicației se afișează doar atunci când aplicația are funcții declanșate prin HTTP.
+Declarați câte aveți nevoie. Propria filă **Prezentare generală** a Twenty — actualizare automată, URL-ul aplicației și conexiuni — este întotdeauna prima și nu poate fi suprascrisă de o aplicație; URL-ul aplicației se afișează doar când aplicația are funcții declanșate prin HTTP.
 
 ### Câmpuri
 
@@ -149,7 +149,7 @@ Declarați câte aveți nevoie. Propriul element **Generale** al Twenty — actu
 | ----------------------------------- | ------------------------------------------------------------------------------------------ |
 | `universalIdentifier`               | Un UUID pe care îl generați o singură dată și îl dețineți, stabil între sincronizări       |
 | `frontComponentUniversalIdentifier` | `universalIdentifier` al componentei front-end pe care o afișează acest element            |
-| `titlu`                             | Eticheta elementului. `General` este rezervat și compilarea eșuează                        |
+| `titlu`                             | Eticheta elementului. `General` și `Overview` sunt rezervate.                              |
 | `icon` *(opțional)*                 | Numele pictogramei, rezolvat pe client; un nume necunoscut revine la unul implicit         |
 | `position` *(opțional)*             | Ordinea de sortare, crescătoare. Implicit este `0`                                         |
 | `scope` *(opțional)*                | `WORKSPACE` (implicit) sau `USER`                                                          |
@@ -163,7 +163,7 @@ Fila fiecărui element este identificată printr-un hash în URL-ul paginii, ast
 
 Un slug este în format kebab-case cu litere mici (litere, cifre și cratime simple, precum `sync` sau `sync-settings`) și are cel mult 64 de caractere. `general` și `variables` sunt rezervate pentru filele integrate, un slug în format UUID este respins deoarece ar putea masca linkul altei file, iar două elemente ale aceleiași aplicații nu pot partaja un slug, nici chiar în scopuri diferite. Atât buildul, cât și sincronizarea resping un slug care încalcă aceste reguli.
 
-După ce un membru conectează sau reconectează un cont în **Setări > Preferințe aplicație**, acesta ajunge la prima filă de element `USER` a aplicației, în ordinea `position`, sau la **Generale** atunci când aplicația nu declară niciun astfel de element.
+După ce un membru conectează sau reconectează un cont în **Setări > Preferințe aplicație**, ajunge la prima filă de element `USER` a aplicației, în ordinea `position`, sau la **Prezentare generală** când aplicația nu declară niciunul.
 
 ### Domeniul spațiului de lucru și al utilizatorului
 
@@ -684,7 +684,7 @@ Următoarele variabile de sistem sunt întotdeauna disponibile prin `process.env
 
 Twenty injectează, de asemenea, `TWENTY_FUNCTIONS_URL` în front components și în funcțiile logice: URL-ul de bază de la care sunt deservite funcțiile logice ale aplicației tale declanșate prin HTTP.
 
-Există deoarece acel URL nu este întotdeauna chiar serverul Twenty. În Twenty Cloud, rutele aplicației sunt deservite pe un domeniu dedicat pentru fiecare spațiu de lucru (`https://\<your-workspace-subdomain>.withtwenty.com` sau domeniul personalizat validat al aplicației atunci când aceasta are unul, consultați [unde rulează paginile de rute](/ro/developers/extend/apps/logic/logic-functions#where-route-pages-run)), astfel încât răspunsurile create de aplicație să ruleze pe propria lor origine, nu pe originea aplicației Twenty. Instanțele self-hosted și locale deservesc rutele aplicației sub prefixul `/s` chiar pe server și este posibil să nu seteze deloc variabila. Deoarece URL-ul de bază variază în funcție de spațiul de lucru și de instanță, codul tău nu îl poate hardcoda — serverul injectează valoarea corectă la runtime.
+Există deoarece acel URL nu este întotdeauna chiar serverul Twenty. În Twenty Cloud, rutele aplicației sunt deservite pe un domeniu dedicat pentru fiecare spațiu de lucru (`https://\<your-workspace-subdomain>.withtwenty.com` sau domeniul personalizat principal al aplicației atunci când are unul; consultați [unde rulează paginile de rută](/ro/developers/extend/apps/logic/logic-functions#where-route-pages-run)), astfel încât răspunsurile create de aplicație să ruleze pe propria lor origine, nu pe originea aplicației Twenty. Instanțele self-hosted și locale deservesc rutele aplicației sub prefixul `/s` chiar pe server și este posibil să nu seteze deloc variabila. Deoarece URL-ul de bază variază în funcție de spațiul de lucru și de instanță, codul tău nu îl poate hardcoda — serverul injectează valoarea corectă la runtime.
 
 Rareori ai nevoie să o citești direct. Apelează-ți rutele prin `RestApiClient` folosind o cale prefixată cu `/s/`, iar clientul îți rezolvă URL-ul: elimină prefixul `/s` și țintește `TWENTY_FUNCTIONS_URL`, folosind `\<TWENTY_API_URL>/s` ca rezervă atunci când variabila nu este setată. Folosește `resolveUrl('/s/\<path>')` pentru a obține URL-ul absolut fără a trimite o cerere, de exemplu pentru un link. Citește variabila direct doar atunci când construiești manual un URL:
 
@@ -1208,7 +1208,7 @@ Un punct portocaliu în antetul spațiului de lucru indică o captură activă. 
 
 ### Site-uri web încorporate cu acces la conținut media
 
-Pentru a încorpora un instrument de telefonie sau video, declarați originea HTTPS a acestuia în [`requestedIframeMediaPermissions`](/ro/developers/extend/apps/config/application#embedded-website-media-access) din aplicația dvs., cu accesul la microfon și cameră configurat separat. Instalarea aplicației acordă spațiului de lucru acces pentru aceste site-uri web. Actualizările aplicațiilor publicate păstrează permisiunile existente și nu acordă automat acces suplimentar la conținut media. Aplicațiile de dezvoltare sincronizate local primesc automat site-urile web declarate în manifestul lor. Un membru care poate gestiona aplicații poate aproba solicitări noi din fila **General** a aplicației instalate, în **Acces media pentru site-uri web încorporate** > **Revizuiește accesul media**. Această aprobare utilizează o confirmare nativă a browserului care afișează aplicația, originile site-urilor web și accesul solicitat la microfon sau cameră. Twenty citește site-urile web autorizate când se încarcă o filă, deci reîncărcați filele Twenty deschise după instalare sau aprobare.
+Pentru a încorpora un instrument de telefonie sau video, declarați originea HTTPS a acestuia în [`requestedIframeMediaPermissions`](/ro/developers/extend/apps/config/application#embedded-website-media-access) din aplicația dvs., cu accesul la microfon și cameră configurat separat. Instalarea aplicației acordă spațiului de lucru acces pentru aceste site-uri web. Actualizările aplicațiilor publicate păstrează permisiunile existente și nu acordă automat acces suplimentar la conținut media. Aplicațiile de dezvoltare sincronizate local primesc automat site-urile web declarate în manifestul lor. Un membru care poate gestiona aplicații poate aproba cererile noi din fila **Vizualizare generală** instalată, sub **acces media încorporat** \*\* > **Revizuiți accesul la mass-media**. Această aprobare utilizează o confirmare nativă a browserului care afișează aplicația, originile site-urilor web și accesul solicitat la microfon sau cameră. Twenty citește site-urile web autorizate când se încarcă o filă, deci reîncărcați filele Twenty deschise după instalare sau aprobare.
 
 Solicitați funcțiile corespunzătoare în iframe:
 

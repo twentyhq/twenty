@@ -129,6 +129,7 @@
                       "user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "user-guide/data-migration/how-tos/fix-import-errors",
                       "user-guide/data-migration/how-tos/export-your-data",
+                      "user-guide/data-migration/how-tos/export-faq",
                       "user-guide/data-migration/how-tos/import-data-via-api",
                       "user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -251,6 +252,7 @@
                     "pages": [
                       "user-guide/ai/capabilities/ai-chatbot",
                       "user-guide/ai/capabilities/ai-agents",
+                      "user-guide/ai/capabilities/mcp",
                       "user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -274,6 +276,7 @@
                       {
                         "group": "Views",
                         "pages": [
+                          "user-guide/views-pipelines/overview",
                           "user-guide/views-pipelines/capabilities/table-views",
                           "user-guide/views-pipelines/capabilities/kanban-views",
                           "user-guide/views-pipelines/capabilities/calendar-view",
@@ -510,6 +513,7 @@
                   "developers/self-host/capabilities/docker-compose",
                   "developers/self-host/capabilities/setup",
                   "developers/self-host/capabilities/security",
+                  "developers/self-host/capabilities/key-rotation",
                   "developers/self-host/capabilities/upgrade-guide",
                   "developers/self-host/capabilities/troubleshooting"
                 ]
@@ -646,6 +650,7 @@
                       {
                         "group": "Feedback",
                         "pages": [
+                          "ui/components/feedback/approval-card",
                           "ui/components/feedback/callout",
                           "ui/components/feedback/inline-banner",
                           "ui/components/feedback/toast"
@@ -792,6 +797,7 @@
                       "fr/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "fr/user-guide/data-migration/how-tos/fix-import-errors",
                       "fr/user-guide/data-migration/how-tos/export-your-data",
+                      "fr/user-guide/data-migration/how-tos/export-faq",
                       "fr/user-guide/data-migration/how-tos/import-data-via-api",
                       "fr/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "fr/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -894,6 +900,7 @@
                     "pages": [
                       "fr/user-guide/ai/capabilities/ai-chatbot",
                       "fr/user-guide/ai/capabilities/ai-agents",
+                      "fr/user-guide/ai/capabilities/mcp",
                       "fr/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -916,6 +923,7 @@
                       {
                         "group": "Vues",
                         "pages": [
+                          "fr/user-guide/views-pipelines/overview",
                           "fr/user-guide/views-pipelines/capabilities/table-views",
                           "fr/user-guide/views-pipelines/capabilities/kanban-views",
                           "fr/user-guide/views-pipelines/capabilities/calendar-view",
@@ -1141,6 +1149,7 @@
                 "pages": [
                   "fr/developers/self-host/capabilities/docker-compose",
                   "fr/developers/self-host/capabilities/setup",
+                  "fr/developers/self-host/capabilities/key-rotation",
                   "fr/developers/self-host/capabilities/upgrade-guide",
                   "fr/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -1245,6 +1254,7 @@
                       "ar/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ar/user-guide/data-migration/how-tos/fix-import-errors",
                       "ar/user-guide/data-migration/how-tos/export-your-data",
+                      "ar/user-guide/data-migration/how-tos/export-faq",
                       "ar/user-guide/data-migration/how-tos/import-data-via-api",
                       "ar/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ar/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -1367,6 +1377,7 @@
                     "pages": [
                       "ar/user-guide/ai/capabilities/ai-chatbot",
                       "ar/user-guide/ai/capabilities/ai-agents",
+                      "ar/user-guide/ai/capabilities/mcp",
                       "ar/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -1390,6 +1401,7 @@
                       {
                         "group": "العروض",
                         "pages": [
+                          "ar/user-guide/views-pipelines/overview",
                           "ar/user-guide/views-pipelines/capabilities/table-views",
                           "ar/user-guide/views-pipelines/capabilities/kanban-views",
                           "ar/user-guide/views-pipelines/capabilities/calendar-view",
@@ -1626,6 +1638,7 @@
                   "ar/developers/self-host/capabilities/docker-compose",
                   "ar/developers/self-host/capabilities/setup",
                   "ar/developers/self-host/capabilities/security",
+                  "ar/developers/self-host/capabilities/key-rotation",
                   "ar/developers/self-host/capabilities/upgrade-guide",
                   "ar/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -1908,6 +1921,7 @@
                       "cs/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "cs/user-guide/data-migration/how-tos/fix-import-errors",
                       "cs/user-guide/data-migration/how-tos/export-your-data",
+                      "cs/user-guide/data-migration/how-tos/export-faq",
                       "cs/user-guide/data-migration/how-tos/import-data-via-api",
                       "cs/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "cs/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -2010,6 +2024,7 @@
                     "pages": [
                       "cs/user-guide/ai/capabilities/ai-chatbot",
                       "cs/user-guide/ai/capabilities/ai-agents",
+                      "cs/user-guide/ai/capabilities/mcp",
                       "cs/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -2032,6 +2047,7 @@
                       {
                         "group": "Zobrazení",
                         "pages": [
+                          "cs/user-guide/views-pipelines/overview",
                           "cs/user-guide/views-pipelines/capabilities/table-views",
                           "cs/user-guide/views-pipelines/capabilities/kanban-views",
                           "cs/user-guide/views-pipelines/capabilities/calendar-view",
@@ -2257,6 +2273,7 @@
                 "pages": [
                   "cs/developers/self-host/capabilities/docker-compose",
                   "cs/developers/self-host/capabilities/setup",
+                  "cs/developers/self-host/capabilities/key-rotation",
                   "cs/developers/self-host/capabilities/upgrade-guide",
                   "cs/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -2360,6 +2377,7 @@
                       "de/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "de/user-guide/data-migration/how-tos/fix-import-errors",
                       "de/user-guide/data-migration/how-tos/export-your-data",
+                      "de/user-guide/data-migration/how-tos/export-faq",
                       "de/user-guide/data-migration/how-tos/import-data-via-api",
                       "de/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "de/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -2462,6 +2480,7 @@
                     "pages": [
                       "de/user-guide/ai/capabilities/ai-chatbot",
                       "de/user-guide/ai/capabilities/ai-agents",
+                      "de/user-guide/ai/capabilities/mcp",
                       "de/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -2484,6 +2503,7 @@
                       {
                         "group": "Ansichten",
                         "pages": [
+                          "de/user-guide/views-pipelines/overview",
                           "de/user-guide/views-pipelines/capabilities/table-views",
                           "de/user-guide/views-pipelines/capabilities/kanban-views",
                           "de/user-guide/views-pipelines/capabilities/calendar-view",
@@ -2709,6 +2729,7 @@
                 "pages": [
                   "de/developers/self-host/capabilities/docker-compose",
                   "de/developers/self-host/capabilities/setup",
+                  "de/developers/self-host/capabilities/key-rotation",
                   "de/developers/self-host/capabilities/upgrade-guide",
                   "de/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -2813,6 +2834,7 @@
                       "es/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "es/user-guide/data-migration/how-tos/fix-import-errors",
                       "es/user-guide/data-migration/how-tos/export-your-data",
+                      "es/user-guide/data-migration/how-tos/export-faq",
                       "es/user-guide/data-migration/how-tos/import-data-via-api",
                       "es/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "es/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -2935,6 +2957,7 @@
                     "pages": [
                       "es/user-guide/ai/capabilities/ai-chatbot",
                       "es/user-guide/ai/capabilities/ai-agents",
+                      "es/user-guide/ai/capabilities/mcp",
                       "es/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -2957,6 +2980,7 @@
                       {
                         "group": "Vistas",
                         "pages": [
+                          "es/user-guide/views-pipelines/overview",
                           "es/user-guide/views-pipelines/capabilities/table-views",
                           "es/user-guide/views-pipelines/capabilities/kanban-views",
                           "es/user-guide/views-pipelines/capabilities/calendar-view",
@@ -3192,6 +3216,7 @@
                   "es/developers/self-host/capabilities/docker-compose",
                   "es/developers/self-host/capabilities/setup",
                   "es/developers/self-host/capabilities/security",
+                  "es/developers/self-host/capabilities/key-rotation",
                   "es/developers/self-host/capabilities/upgrade-guide",
                   "es/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -3475,6 +3500,7 @@
                       "it/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "it/user-guide/data-migration/how-tos/fix-import-errors",
                       "it/user-guide/data-migration/how-tos/export-your-data",
+                      "it/user-guide/data-migration/how-tos/export-faq",
                       "it/user-guide/data-migration/how-tos/import-data-via-api",
                       "it/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "it/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -3597,6 +3623,7 @@
                     "pages": [
                       "it/user-guide/ai/capabilities/ai-chatbot",
                       "it/user-guide/ai/capabilities/ai-agents",
+                      "it/user-guide/ai/capabilities/mcp",
                       "it/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -3620,6 +3647,7 @@
                       {
                         "group": "Viste",
                         "pages": [
+                          "it/user-guide/views-pipelines/overview",
                           "it/user-guide/views-pipelines/capabilities/table-views",
                           "it/user-guide/views-pipelines/capabilities/kanban-views",
                           "it/user-guide/views-pipelines/capabilities/calendar-view",
@@ -3856,6 +3884,7 @@
                   "it/developers/self-host/capabilities/docker-compose",
                   "it/developers/self-host/capabilities/setup",
                   "it/developers/self-host/capabilities/security",
+                  "it/developers/self-host/capabilities/key-rotation",
                   "it/developers/self-host/capabilities/upgrade-guide",
                   "it/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -4138,6 +4167,7 @@
                       "ja/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ja/user-guide/data-migration/how-tos/fix-import-errors",
                       "ja/user-guide/data-migration/how-tos/export-your-data",
+                      "ja/user-guide/data-migration/how-tos/export-faq",
                       "ja/user-guide/data-migration/how-tos/import-data-via-api",
                       "ja/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ja/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -4240,6 +4270,7 @@
                     "pages": [
                       "ja/user-guide/ai/capabilities/ai-chatbot",
                       "ja/user-guide/ai/capabilities/ai-agents",
+                      "ja/user-guide/ai/capabilities/mcp",
                       "ja/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -4262,6 +4293,7 @@
                       {
                         "group": "ビュー",
                         "pages": [
+                          "ja/user-guide/views-pipelines/overview",
                           "ja/user-guide/views-pipelines/capabilities/table-views",
                           "ja/user-guide/views-pipelines/capabilities/kanban-views",
                           "ja/user-guide/views-pipelines/capabilities/calendar-view",
@@ -4487,6 +4519,7 @@
                 "pages": [
                   "ja/developers/self-host/capabilities/docker-compose",
                   "ja/developers/self-host/capabilities/setup",
+                  "ja/developers/self-host/capabilities/key-rotation",
                   "ja/developers/self-host/capabilities/upgrade-guide",
                   "ja/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -4590,6 +4623,7 @@
                       "ko/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ko/user-guide/data-migration/how-tos/fix-import-errors",
                       "ko/user-guide/data-migration/how-tos/export-your-data",
+                      "ko/user-guide/data-migration/how-tos/export-faq",
                       "ko/user-guide/data-migration/how-tos/import-data-via-api",
                       "ko/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ko/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -4692,6 +4726,7 @@
                     "pages": [
                       "ko/user-guide/ai/capabilities/ai-chatbot",
                       "ko/user-guide/ai/capabilities/ai-agents",
+                      "ko/user-guide/ai/capabilities/mcp",
                       "ko/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -4714,6 +4749,7 @@
                       {
                         "group": "보기",
                         "pages": [
+                          "ko/user-guide/views-pipelines/overview",
                           "ko/user-guide/views-pipelines/capabilities/table-views",
                           "ko/user-guide/views-pipelines/capabilities/kanban-views",
                           "ko/user-guide/views-pipelines/capabilities/calendar-view",
@@ -4939,6 +4975,7 @@
                 "pages": [
                   "ko/developers/self-host/capabilities/docker-compose",
                   "ko/developers/self-host/capabilities/setup",
+                  "ko/developers/self-host/capabilities/key-rotation",
                   "ko/developers/self-host/capabilities/upgrade-guide",
                   "ko/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -5042,6 +5079,7 @@
                       "pt/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "pt/user-guide/data-migration/how-tos/fix-import-errors",
                       "pt/user-guide/data-migration/how-tos/export-your-data",
+                      "pt/user-guide/data-migration/how-tos/export-faq",
                       "pt/user-guide/data-migration/how-tos/import-data-via-api",
                       "pt/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "pt/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -5144,6 +5182,7 @@
                     "pages": [
                       "pt/user-guide/ai/capabilities/ai-chatbot",
                       "pt/user-guide/ai/capabilities/ai-agents",
+                      "pt/user-guide/ai/capabilities/mcp",
                       "pt/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -5166,6 +5205,7 @@
                       {
                         "group": "Visualizações",
                         "pages": [
+                          "pt/user-guide/views-pipelines/overview",
                           "pt/user-guide/views-pipelines/capabilities/table-views",
                           "pt/user-guide/views-pipelines/capabilities/kanban-views",
                           "pt/user-guide/views-pipelines/capabilities/calendar-view",
@@ -5391,6 +5431,7 @@
                 "pages": [
                   "pt/developers/self-host/capabilities/docker-compose",
                   "pt/developers/self-host/capabilities/setup",
+                  "pt/developers/self-host/capabilities/key-rotation",
                   "pt/developers/self-host/capabilities/upgrade-guide",
                   "pt/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -5495,6 +5536,7 @@
                       "ro/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ro/user-guide/data-migration/how-tos/fix-import-errors",
                       "ro/user-guide/data-migration/how-tos/export-your-data",
+                      "ro/user-guide/data-migration/how-tos/export-faq",
                       "ro/user-guide/data-migration/how-tos/import-data-via-api",
                       "ro/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ro/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -5617,6 +5659,7 @@
                     "pages": [
                       "ro/user-guide/ai/capabilities/ai-chatbot",
                       "ro/user-guide/ai/capabilities/ai-agents",
+                      "ro/user-guide/ai/capabilities/mcp",
                       "ro/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -5640,6 +5683,7 @@
                       {
                         "group": "Vizualizări",
                         "pages": [
+                          "ro/user-guide/views-pipelines/overview",
                           "ro/user-guide/views-pipelines/capabilities/table-views",
                           "ro/user-guide/views-pipelines/capabilities/kanban-views",
                           "ro/user-guide/views-pipelines/capabilities/calendar-view",
@@ -5876,6 +5920,7 @@
                   "ro/developers/self-host/capabilities/docker-compose",
                   "ro/developers/self-host/capabilities/setup",
                   "ro/developers/self-host/capabilities/security",
+                  "ro/developers/self-host/capabilities/key-rotation",
                   "ro/developers/self-host/capabilities/upgrade-guide",
                   "ro/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -6158,6 +6203,7 @@
                       "ru/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ru/user-guide/data-migration/how-tos/fix-import-errors",
                       "ru/user-guide/data-migration/how-tos/export-your-data",
+                      "ru/user-guide/data-migration/how-tos/export-faq",
                       "ru/user-guide/data-migration/how-tos/import-data-via-api",
                       "ru/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ru/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -6280,6 +6326,7 @@
                     "pages": [
                       "ru/user-guide/ai/capabilities/ai-chatbot",
                       "ru/user-guide/ai/capabilities/ai-agents",
+                      "ru/user-guide/ai/capabilities/mcp",
                       "ru/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -6302,6 +6349,7 @@
                       {
                         "group": "Представления",
                         "pages": [
+                          "ru/user-guide/views-pipelines/overview",
                           "ru/user-guide/views-pipelines/capabilities/table-views",
                           "ru/user-guide/views-pipelines/capabilities/kanban-views",
                           "ru/user-guide/views-pipelines/capabilities/calendar-view",
@@ -6536,6 +6584,7 @@
                   "ru/developers/self-host/capabilities/docker-compose",
                   "ru/developers/self-host/capabilities/setup",
                   "ru/developers/self-host/capabilities/security",
+                  "ru/developers/self-host/capabilities/key-rotation",
                   "ru/developers/self-host/capabilities/upgrade-guide",
                   "ru/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -6817,6 +6866,7 @@
                       "tr/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "tr/user-guide/data-migration/how-tos/fix-import-errors",
                       "tr/user-guide/data-migration/how-tos/export-your-data",
+                      "tr/user-guide/data-migration/how-tos/export-faq",
                       "tr/user-guide/data-migration/how-tos/import-data-via-api",
                       "tr/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "tr/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -6919,6 +6969,7 @@
                     "pages": [
                       "tr/user-guide/ai/capabilities/ai-chatbot",
                       "tr/user-guide/ai/capabilities/ai-agents",
+                      "tr/user-guide/ai/capabilities/mcp",
                       "tr/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -6941,6 +6992,7 @@
                       {
                         "group": "Görünümler",
                         "pages": [
+                          "tr/user-guide/views-pipelines/overview",
                           "tr/user-guide/views-pipelines/capabilities/table-views",
                           "tr/user-guide/views-pipelines/capabilities/kanban-views",
                           "tr/user-guide/views-pipelines/capabilities/calendar-view",
@@ -7166,6 +7218,7 @@
                 "pages": [
                   "tr/developers/self-host/capabilities/docker-compose",
                   "tr/developers/self-host/capabilities/setup",
+                  "tr/developers/self-host/capabilities/key-rotation",
                   "tr/developers/self-host/capabilities/upgrade-guide",
                   "tr/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -7269,6 +7322,7 @@
                       "zh/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "zh/user-guide/data-migration/how-tos/fix-import-errors",
                       "zh/user-guide/data-migration/how-tos/export-your-data",
+                      "zh/user-guide/data-migration/how-tos/export-faq",
                       "zh/user-guide/data-migration/how-tos/import-data-via-api",
                       "zh/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "zh/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -7371,6 +7425,7 @@
                     "pages": [
                       "zh/user-guide/ai/capabilities/ai-chatbot",
                       "zh/user-guide/ai/capabilities/ai-agents",
+                      "zh/user-guide/ai/capabilities/mcp",
                       "zh/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -7393,6 +7448,7 @@
                       {
                         "group": "视图",
                         "pages": [
+                          "zh/user-guide/views-pipelines/overview",
                           "zh/user-guide/views-pipelines/capabilities/table-views",
                           "zh/user-guide/views-pipelines/capabilities/kanban-views",
                           "zh/user-guide/views-pipelines/capabilities/calendar-view",
@@ -7618,6 +7674,7 @@
                 "pages": [
                   "zh/developers/self-host/capabilities/docker-compose",
                   "zh/developers/self-host/capabilities/setup",
+                  "zh/developers/self-host/capabilities/key-rotation",
                   "zh/developers/self-host/capabilities/upgrade-guide",
                   "zh/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -8458,6 +8515,594 @@
     {
       "source": "/ui/components/card-picker",
       "destination": "/ui/primitives/input/radio#card-options"
+    },
+    {
+      "source": "/user-guide/functions/api-webhooks",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/user-guide/getting-started/getting-around-twenty",
+      "destination": "/user-guide/getting-started/how-tos/navigate-around-twenty"
+    },
+    {
+      "source": "/developers/graphql",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/start/self-hosting/docker-compose",
+      "destination": "/developers/self-host/capabilities/docker-compose"
+    },
+    {
+      "source": "/user-guide/integrations-api/api-webhooks",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/self-host/docker-compose",
+      "destination": "/developers/self-host/capabilities/docker-compose"
+    },
+    {
+      "source": "/self-hosting/docker-compose",
+      "destination": "/developers/self-host/capabilities/docker-compose"
+    },
+    {
+      "source": "/user-guide/views/views-sort-filter",
+      "destination": "/user-guide/views-pipelines/capabilities/filters-and-sorting"
+    },
+    {
+      "source": "/user-guide/views/kanban-views",
+      "destination": "/user-guide/views-pipelines/capabilities/kanban-views"
+    },
+    {
+      "source": "/user-guide/views/overview",
+      "destination": "/user-guide/views-pipelines/overview"
+    },
+    {
+      "source": "/user-guide/views",
+      "destination": "/user-guide/views-pipelines/overview"
+    },
+    {
+      "source": "/developers/api",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/apis",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/api/overview",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/rest-api",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/rest-api/core",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/extend/rest-api",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/graphql-api",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/extend/graphql",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/graphql",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/extend/api/metadata",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/webhooks",
+      "destination": "/developers/extend/webhooks"
+    },
+    {
+      "source": "/user-guide/settings/capabilities/releases-settings",
+      "destination": "/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/user-guide/settings/capabilities/updates-settings",
+      "destination": "/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/user-guide/settings/email-calendar-setup",
+      "destination": "/user-guide/calendar-emails/overview"
+    },
+    {
+      "source": "/user-guide/ai/mcp",
+      "destination": "/user-guide/ai/capabilities/mcp"
+    },
+    {
+      "source": "/developers/ai/mcp",
+      "destination": "/user-guide/ai/capabilities/mcp"
+    },
+    {
+      "source": "/developers/self-host/capabilities/upgrade",
+      "destination": "/developers/self-host/capabilities/upgrade-guide"
+    },
+    {
+      "source": "/start/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/getting-started/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/self-hosting/overview",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/developers/self-hosting/overview",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/developers/self-hosting/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/developers/docs/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/developers/section/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/ar/developers/extend/apps/building",
+      "destination": "/ar/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/ar/developers/extend/apps/cli-and-testing",
+      "destination": "/ar/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/ar/developers/extend/apps/data-model",
+      "destination": "/ar/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/ar/developers/extend/apps/front-components",
+      "destination": "/ar/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/ar/developers/extend/apps/logic-functions",
+      "destination": "/ar/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/ar/developers/extend/apps/publishing",
+      "destination": "/ar/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/ar/developers/extend/capabilities/apps",
+      "destination": "/ar/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ar/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ar/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ar/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ar/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ar/user-guide/settings/capabilities/updates-settings",
+      "destination": "/ar/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/cs/developers/extend/apps/building",
+      "destination": "/cs/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/cs/developers/extend/apps/data-model",
+      "destination": "/cs/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/cs/developers/extend/apps/front-components",
+      "destination": "/cs/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/cs/developers/extend/apps/logic-functions",
+      "destination": "/cs/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/cs/developers/extend/apps/publishing",
+      "destination": "/cs/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/cs/developers/extend/apps/skills-and-agents",
+      "destination": "/cs/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/cs/developers/extend/capabilities/apps",
+      "destination": "/cs/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/cs/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/cs/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/cs/user-guide/settings/capabilities/releases-settings",
+      "destination": "/cs/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/cs/user-guide/settings/capabilities/updates-settings",
+      "destination": "/cs/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/de/developers/extend/apps/building",
+      "destination": "/de/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/de/developers/extend/apps/cli-and-testing",
+      "destination": "/de/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/de/developers/extend/apps/data-model",
+      "destination": "/de/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/de/developers/extend/apps/front-components",
+      "destination": "/de/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/de/developers/extend/apps/logic-functions",
+      "destination": "/de/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/de/developers/extend/apps/publishing",
+      "destination": "/de/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/de/developers/extend/apps/skills-and-agents",
+      "destination": "/de/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/de/developers/extend/capabilities/apps",
+      "destination": "/de/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/de/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/de/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/de/user-guide/settings/capabilities/releases-settings",
+      "destination": "/de/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/de/user-guide/settings/capabilities/updates-settings",
+      "destination": "/de/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/es/developers/extend/capabilities/apps",
+      "destination": "/es/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/es/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/es/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/es/user-guide/settings/capabilities/releases-settings",
+      "destination": "/es/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/es/user-guide/settings/capabilities/updates-settings",
+      "destination": "/es/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/fr/developers/extend/capabilities/apps",
+      "destination": "/fr/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/fr/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/fr/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/fr/user-guide/settings/capabilities/releases-settings",
+      "destination": "/fr/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/fr/user-guide/settings/capabilities/updates-settings",
+      "destination": "/fr/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/it/developers/extend/apps/building",
+      "destination": "/it/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/it/developers/extend/apps/cli-and-testing",
+      "destination": "/it/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/it/developers/extend/apps/data-model",
+      "destination": "/it/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/it/developers/extend/apps/front-components",
+      "destination": "/it/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/it/developers/extend/apps/logic-functions",
+      "destination": "/it/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/it/developers/extend/apps/publishing",
+      "destination": "/it/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/it/developers/extend/apps/skills-and-agents",
+      "destination": "/it/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/it/developers/extend/capabilities/apps",
+      "destination": "/it/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/it/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/it/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/it/user-guide/settings/capabilities/releases-settings",
+      "destination": "/it/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/it/user-guide/settings/capabilities/updates-settings",
+      "destination": "/it/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ja/developers/extend/capabilities/apps",
+      "destination": "/ja/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ja/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ja/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ja/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ja/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ja/user-guide/settings/capabilities/updates-settings",
+      "destination": "/ja/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ko/developers/extend/capabilities/apps",
+      "destination": "/ko/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ko/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ko/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ko/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ko/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ko/user-guide/settings/capabilities/updates-settings",
+      "destination": "/ko/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/pt/developers/extend/apps/building",
+      "destination": "/pt/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/pt/developers/extend/apps/cli-and-testing",
+      "destination": "/pt/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/pt/developers/extend/apps/data-model",
+      "destination": "/pt/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/pt/developers/extend/apps/front-components",
+      "destination": "/pt/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/pt/developers/extend/apps/logic-functions",
+      "destination": "/pt/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/pt/developers/extend/apps/publishing",
+      "destination": "/pt/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/pt/developers/extend/apps/skills-and-agents",
+      "destination": "/pt/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/pt/developers/extend/capabilities/apps",
+      "destination": "/pt/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/pt/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/pt/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/pt/user-guide/settings/capabilities/releases-settings",
+      "destination": "/pt/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/pt/user-guide/settings/capabilities/updates-settings",
+      "destination": "/pt/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ro/developers/extend/apps/building",
+      "destination": "/ro/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/ro/developers/extend/apps/cli-and-testing",
+      "destination": "/ro/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/ro/developers/extend/apps/data-model",
+      "destination": "/ro/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/ro/developers/extend/apps/front-components",
+      "destination": "/ro/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/ro/developers/extend/apps/logic-functions",
+      "destination": "/ro/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/ro/developers/extend/apps/publishing",
+      "destination": "/ro/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/ro/developers/extend/apps/skills-and-agents",
+      "destination": "/ro/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/ro/developers/extend/capabilities/apps",
+      "destination": "/ro/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ro/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ro/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ro/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ro/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ro/user-guide/settings/capabilities/updates-settings",
+      "destination": "/ro/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ru/developers/extend/apps/building",
+      "destination": "/ru/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/ru/developers/extend/apps/cli-and-testing",
+      "destination": "/ru/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/ru/developers/extend/apps/data-model",
+      "destination": "/ru/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/ru/developers/extend/apps/front-components",
+      "destination": "/ru/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/ru/developers/extend/apps/logic-functions",
+      "destination": "/ru/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/ru/developers/extend/apps/publishing",
+      "destination": "/ru/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/ru/developers/extend/apps/skills-and-agents",
+      "destination": "/ru/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/ru/developers/extend/capabilities/apps",
+      "destination": "/ru/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ru/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ru/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ru/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ru/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/tr/developers/extend/apps/building",
+      "destination": "/tr/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/tr/developers/extend/apps/cli-and-testing",
+      "destination": "/tr/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/tr/developers/extend/apps/data-model",
+      "destination": "/tr/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/tr/developers/extend/apps/front-components",
+      "destination": "/tr/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/tr/developers/extend/apps/logic-functions",
+      "destination": "/tr/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/tr/developers/extend/apps/publishing",
+      "destination": "/tr/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/tr/developers/extend/apps/skills-and-agents",
+      "destination": "/tr/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/tr/developers/extend/capabilities/apps",
+      "destination": "/tr/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/tr/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/tr/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/tr/user-guide/settings/capabilities/releases-settings",
+      "destination": "/tr/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/tr/user-guide/settings/capabilities/updates-settings",
+      "destination": "/tr/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/zh/developers/extend/apps/building",
+      "destination": "/zh/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/zh/developers/extend/apps/cli-and-testing",
+      "destination": "/zh/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/zh/developers/extend/apps/data-model",
+      "destination": "/zh/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/zh/developers/extend/apps/front-components",
+      "destination": "/zh/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/zh/developers/extend/apps/logic-functions",
+      "destination": "/zh/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/zh/developers/extend/apps/publishing",
+      "destination": "/zh/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/zh/developers/extend/apps/skills-and-agents",
+      "destination": "/zh/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/zh/developers/extend/capabilities/apps",
+      "destination": "/zh/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/zh/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/zh/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/zh/user-guide/settings/capabilities/releases-settings",
+      "destination": "/zh/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/zh/user-guide/settings/capabilities/updates-settings",
+      "destination": "/zh/user-guide/settings/capabilities/community-settings"
     }
   ]
 }

@@ -1,9 +1,13 @@
-import { isFunction, isObject, isString } from '@sniptt/guards';
+import { isFunction, isNull, isObject, isString } from '@sniptt/guards';
 
 import { CONDITIONAL_EVALUATION_FUNCTIONS } from '@/conditional-evaluation/common/constants/ConditionalEvaluationFunctions';
 import { type ExpressionComparisonOperator } from '@/expression/types/ExpressionComparisonOperator';
 import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
 import { FORBIDDEN_PROPERTY_NAMES } from '@/constants/ForbiddenPropertyNames';
+import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
+import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
+import { isPlainObject } from '@/utils/typeguard/isPlainObject';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type EvaluationContext = Record<string, unknown>;
@@ -29,12 +33,17 @@ const readPathSegmentOrThrow = (value: unknown, segment: string): unknown => {
   return segmentValue;
 };
 
+const readFieldPathSegmentOrThrow = (value: unknown, segment: string) =>
+  isNull(value) ? null : readPathSegmentOrThrow(value, segment);
+
 const readPathOrThrow = ({
   path,
   context,
+  readSegmentOrThrow = readPathSegmentOrThrow,
 }: {
   path: string;
   context: EvaluationContext;
+  readSegmentOrThrow?: (value: unknown, segment: string) => unknown;
 }): unknown => {
   const [rootName, ...segments] = path.split('.');
 
@@ -48,7 +57,7 @@ const readPathOrThrow = ({
     throw new Error(`Undefined variable "${rootName}"`);
   }
 
-  return segments.reduce<unknown>(readPathSegmentOrThrow, rootValue);
+  return segments.reduce<unknown>(readSegmentOrThrow, rootValue);
 };
 
 const toOrderedOperand = (value: unknown): unknown =>
@@ -71,6 +80,10 @@ const compareValues = ({
     return left !== right;
   }
 
+  if (!isDefined(left) || !isDefined(right)) {
+    return false;
+  }
+
   const leftOperand = toOrderedOperand(left);
   const rightOperand = toOrderedOperand(right);
   const [leftOrdered, rightOrdered] =
@@ -90,21 +103,71 @@ const compareValues = ({
   }
 };
 
+const findFieldOrThrow = ({
+  fields,
+  universalIdentifier,
+}: {
+  fields: ExpressionFieldDescriptor[];
+  universalIdentifier: string;
+}): ExpressionFieldDescriptor => {
+  const field = fields.find(
+    (candidateField) =>
+      candidateField.universalIdentifier === universalIdentifier,
+  );
+
+  if (!isDefined(field)) {
+    throw new Error(`Unknown field "${universalIdentifier}"`);
+  }
+
+  return field;
+};
+
 const computeNodeValue = ({
   node,
   context,
+  fields,
+  printField,
 }: {
   node: ConditionalEvaluationNode;
   context: EvaluationContext;
+  fields: ExpressionFieldDescriptor[];
+  printField: (fieldNode: ExpressionFieldNode) => string;
 }): unknown => {
   const computeChildValue = (childNode: ConditionalEvaluationNode) =>
-    computeNodeValue({ node: childNode, context });
+    computeNodeValue({ node: childNode, context, fields, printField });
 
   switch (node.type) {
     case 'LITERAL':
       return node.value;
     case 'VARIABLE':
       return readPathOrThrow({ path: node.path, context });
+    case 'FIELD': {
+      const record = readPathOrThrow({ path: node.record ?? '', context });
+
+      if (!isPlainObject(record)) {
+        throw new Error(`"${node.record}" is not a record`);
+      }
+
+      const rootField = findFieldOrThrow({
+        fields,
+        universalIdentifier:
+          node.relationFieldUniversalIdentifier ??
+          node.fieldUniversalIdentifier,
+      });
+
+      if (isDefined(node.relationFieldUniversalIdentifier)) {
+        findFieldOrThrow({
+          fields: rootField.relationTargetFields ?? [],
+          universalIdentifier: node.fieldUniversalIdentifier,
+        });
+      }
+
+      return readPathOrThrow({
+        path: printField(node),
+        context: record,
+        readSegmentOrThrow: readFieldPathSegmentOrThrow,
+      });
+    }
     case 'COMPARISON':
       return compareValues({
         operator: node.operator,
@@ -143,16 +206,25 @@ const computeNodeValue = ({
 export const evaluateConditionalEvaluationNode = ({
   node,
   context,
+  fields = [],
 }: {
   node: ConditionalEvaluationNode | null | undefined;
   context: EvaluationContext;
+  fields?: ExpressionFieldDescriptor[];
 }): boolean => {
   if (!isDefined(node)) {
     return true;
   }
 
   try {
-    return computeNodeValue({ node, context }) === true;
+    return (
+      computeNodeValue({
+        node,
+        context,
+        fields,
+        printField: buildExpressionFieldPrinter({ fields }),
+      }) === true
+    );
   } catch {
     return false;
   }

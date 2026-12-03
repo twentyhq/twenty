@@ -5,7 +5,7 @@ import { PageLayoutContent } from '@/page-layout/components/PageLayoutContent';
 import { PageLayoutEditModeProvider } from '@/page-layout/components/PageLayoutEditModeProvider';
 import { PageLayoutInitializationQueryEffect } from '@/page-layout/components/PageLayoutInitializationQueryEffect';
 import { PageLayoutRecordPageCustomizationSessionRegistrationEffect } from '@/page-layout/components/PageLayoutRecordPageCustomizationSessionRegistrationEffect';
-import { PageLayoutWidgetViewsLoadEffect } from '@/page-layout/components/PageLayoutWidgetViewsLoadEffect';
+import { PageLayoutWidgetViewsLoader } from '@/page-layout/components/PageLayoutWidgetViewsLoader';
 import { PAGE_LAYOUT_RECORD_IDENTIFIER_BAR_HEIGHT } from '@/page-layout/constants/PageLayoutRecordIdentifierBarHeight';
 import { PageLayoutContentProvider } from '@/page-layout/contexts/PageLayoutContentContext';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
@@ -161,7 +161,7 @@ export const PageLayoutSingleTabRenderer = ({
           >
             <PageLayoutInitializationQueryEffect pageLayoutId={pageLayoutId} />
             <PageLayoutRecordPageCustomizationSessionRegistrationEffect />
-            <PageLayoutWidgetViewsLoadEffect />
+            <PageLayoutWidgetViewsLoader />
             <RecordTableWidgetViewDraftsInitializationEffect />
             <PageLayoutSingleTabRendererContent />
           </PageLayoutEditModeProvider>

@@ -51,12 +51,12 @@ Notițe:
 * Rolul implicit este detectat automat din fișierul de rol marcat cu [`defineApplicationRole()`](/ro/developers/extend/apps/config/roles) — nu este necesar să faci referire la el în `defineApplication()`.
 * Funcțiile de pre-instalare, post-instalare și dezinstalare, precum și verificările de stare, sunt detectate automat în timpul construirii manifestului — nu este nevoie să faceți referire la ele în `defineApplication()`.
 * Transmiterea explicită a `defaultRoleUniversalIdentifier` este în continuare acceptată pentru compatibilitate retroactivă, dar este considerată învechită în favoarea `defineApplicationRole()`.
-* `serverVariables` sunt configurări și secrete la nivel de instanță (de ex. chei API). Spre deosebire de `applicationVariables`, ele nu declară nicio valoare în manifest — operatorul spațiului de lucru le completează din setările aplicației și sunt injectate în funcțiile de logică doar după ce au fost setate.
+* `serverVariables` sunt configurări și secrete la nivel de instanță (de ex. chei API). Spre deosebire de `applicationVariables`, acestea nu declară nicio valoare în manifest — operatorul spațiului de lucru le completează din setările aplicației și sunt injectate în funcțiile de logică doar după ce sunt setate, cu excepția secretului clientului unui furnizor OAuth, pe care îl folosește doar Twenty.
 * O aplicație își poate raporta propria stare de configurare cu [`defineHealthCheck()`](/ro/developers/extend/apps/logic/logic-functions#health-check), pentru aspecte pe care numai aplicația le poate cunoaște — o cheie prezentă, dar revocată, un cont terț cu planul greșit. `isRequired` acoperă ceea ce Twenty poate vedea singur; verificarea stării de sănătate acoperă restul. Setați `runOnUserPreferences: true` pentru a verifica configurația proprie a fiecărui membru în pagina sa de preferințe pentru aplicații, în locul setărilor aplicației pentru spațiul de lucru. Omiterea opțiunii sau setarea acesteia la `false` păstrează verificarea existentă pentru spațiul de lucru.
 * Ambele tipuri de variabile acceptă `isRequired: true`. O variabilă obligatorie pe care spațiul de lucru nu a completat-o încă lasă aplicația neconfigurată: pagina sa de setări afișează un banner care indică variabilele lipsă, cu un buton care duce la fila în care acestea sunt configurate. Marcați ca obligatoriu doar ceea ce aplicația chiar nu poate rula fără — o variabilă opțională cu o valoare implicită rezonabilă ar trebui să rămână opțională.
 * Ambele tipuri de variabile acceptă `isDeprecated: true`. Folosește-l pentru a retrage o variabilă în loc să o ștergi: păstrarea cheii declarate conservă valoarea stocată (ștergerea ei distruge valoarea introdusă de operator), iar variabila este în continuare injectată, astfel încât codul tău poate reveni la ea — `process.env.NEW_API_KEY ?? process.env.API_KEY`. O variabilă învechită dispare din setările aplicației odată ce nu mai are nicio valoare și nu este niciodată luată în calcul la verificarea configurației aplicației, astfel încât `isDeprecated` are prioritate față de `isRequired`.
 * Twenty setează aceste nume pentru fiecare rulare a funcției logice, deci sunt rezervate: `TWENTY_API_URL`, `TWENTY_INTERNAL_API_URL` (numai când operatorul setează `SERVER_INTERNAL_URL`), `TWENTY_APP_ACCESS_TOKEN`, `TWENTY_APP_APPLICATION_ACCESS_TOKEN`, `TWENTY_API_KEY`, `TWENTY_FUNCTIONS_URL`, `TWENTY_SERVER_ROUTES_URL` și `APPLICATION_ID`. Toate celelalte nume care încep cu `TWENTY_` sunt, de asemenea, rezervate, pentru variabilele pe care Twenty le adaugă ulterior. Un manifest care declară un nume rezervat ca variabilă de aplicație sau de server este respins atunci când aplicația este sincronizată sau publicată.
-* Pentru a adăuga propriile intrări în meniul de setări al aplicației (în locul paginii generate **Variables**), declară o componentă front și direcționează un [`defineSettingsMenuItem()`](/ro/developers/extend/apps/layout/front-components#settings-menu-items) către aceasta, într-un fișier separat. Declară oricâte ai nevoie și ordonează-le cu `position`; `scope` plasează un element în setările spațiului de lucru sau în setările proprii ale fiecărui membru. Elementul **General** gestionat de sistem (actualizare automată, URL-ul aplicației, conexiuni) este întotdeauna primul, iar URL-ul aplicației se afișează numai când aplicația are funcții declanșate prin HTTP.
+* Pentru a adăuga propriile intrări în meniul de setări al aplicației (în locul paginii generate **Variables**), declară o componentă front și direcționează un [`defineSettingsMenuItem()`](/ro/developers/extend/apps/layout/front-components#settings-menu-items) către aceasta, într-un fișier separat. Declară oricâte ai nevoie și ordonează-le cu `position`; `scope` plasează un element în setările spațiului de lucru sau în setările proprii ale fiecărui membru. Elementul **Overview** gestionat de sistem (auto-upgrade, URL-ul aplicației, conexiunile) vine întotdeauna întâi, și URL-ul aplicației arată doar atunci când aplicația are funcții HTTP declanșate.
 
 ## Capabilități media solicitate
 
@@ -98,9 +98,32 @@ export default defineApplication({
 
 Site-urile web declarate apar în timpul instalării. Aprobarea necesită un membru al spațiului de lucru care poate gestiona aplicații și se aplică întregului spațiu de lucru, pentru propriile componente frontale și widgeturi iframe ale aplicației. Aprobările de securitate ale spațiului de lucru se aplică numai widgeturilor create în spațiul de lucru. Aplicațiile de dezvoltare sincronizate local primesc site-urile web declarate în manifestul lor. Aceste permisiuni acordate nu înlocuiesc permisiunile browserului sau ale sistemului de operare. Antetele browserului au o limită de dimensiune, astfel încât, dacă site-urile web ale unui spațiu de lucru o depășesc, site-urile web aprobate pentru spațiul de lucru au prioritate, iar site-urile web rămase nu primesc acces la conținut media.
 
-Actualizările aplicațiilor publicate păstrează permisiunile existente și nu acordă automat acces suplimentar la conținut media. Pentru a aproba solicitări noi, un membru care poate gestiona aplicații deschide fila **Generale** a aplicației instalate și selectează **Revizuiește accesul la conținut media** sub **Acces la conținut media pentru site-uri web încorporate**. Această aprobare utilizează o confirmare nativă a browserului care afișează aplicația, originile site-urilor web și accesul solicitat la microfon sau cameră. După aprobare, reîncărcați filele Twenty deschise pentru a aplica permisiunile actualizate.
+Actualizările aplicațiilor publicate păstrează permisiunile existente și nu acordă automat acces suplimentar la conținut media. aprobarea noilor solicitări, un membru care poate gestiona aplicațiile deschide fila **Vizualizare generală** a aplicației instalate și selectează **Vizualizare acces media** la **acces integrat la website-ul**. Această aprobare utilizează o confirmare nativă a browserului care afișează aplicația, originile site-urilor web și accesul solicitat la microfon sau cameră. După aprobare, reîncărcați filele Twenty deschise pentru a aplica permisiunile actualizate.
 
 Consultați [Site-uri web încorporate cu acces la conținut media](/ro/developers/extend/apps/layout/front-components#embedded-websites-with-media-access) pentru cerințele iframe.
+
+## Gazde ieşire
+
+Setați `allowedOutboundHosts` pentru a lista gazdele care vă sunt funcțiile logice. Odată ce este stabilit, o funcţie poate deschide doar conexiunile, execută interogări DNS şi trimite gazdele de pe listă, plus douăzeci în sine, la care ajunge SDK. Orice altceva nu reuşeşte cu `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP și conexiunile care își aduc propria lor căutare DNS sunt refuzate în totalitate.
+
+```ts
+import { defineApplication } from 'twenty-sdk/define';
+
+export default defineApplication({
+  universalIdentifier: '39783023-bcac-41e3-b0d2-ff1944d8465d',
+  displayName: 'Call recorder',
+  description: 'Record and transcribe calls',
+  allowedOutboundHosts: ['us-west-2.recall.ai', '*.recall.ai'],
+});
+```
+
+Fiecare intrare este un nume de gazdă cu litere mici, sau `*.` urmat de unul care se potrivește cu subdomeniile sale (`*.reall.ai` se potrivește cu `us-west -2.recall.ai`, nu `rechem.ai`). Adresele IP, porturile și căile sunt refuzate, iar o aplicație poate declara până la 50 de gazde. Lăsaţi opţiunea de a menţine traficul exterior fără restricţii, ca înainte. O listă goală permite numai Twenty.
+
+Verificarea rulează în interiorul procesului funcției Node.js și acoperă `fetch`, `http`, `http`, `net`, `tls`, `dns` și `dgram`. Are efect de la prima versiune a aplicației dumneavoastră care declară opțiunea. Necesită `"motoare": { "twenty": ">=2.66.0" }`.
+
+<Warning>
+Lista opreşte o dependenţă care trimite date în mod obişnuit. Nu protejează secretele tale de codul scris pentru a le ocoli. Codul în același proces poate începe un fir de lucru, un copil proces sau un supliment nativ pe care verificarea nu îl vede. Douăzeci de persoane în sine sunt întotdeauna accesibile, deci codul care deține cheia API a altcuiva ar putea trimite date într-un alt spațiu de lucru. Nu ține secretele în afara funcțiilor logice care execută codul de care nu ai încredere.
+</Warning>
 
 ## Tipuri de variabile
 
@@ -187,7 +210,7 @@ Domeniul de aplicare al unei variabile este setat când aceasta este creată și
 
 Variabilele de utilizator pot fi `isSecret`, `isRequired` sau ambele. De exemplu, o cheie API personală poate declara `scope: 'USER', isSecret: true, isRequired: true`. Valorile sunt criptate în repaus.
 
-Pentru variabilele de utilizator, `isRequired` descrie o cerință per membru. Un membru care nu are nicio valoare pentru aceasta, proprie sau implicită, vede aplicația dvs. marcată **Configurație lipsă** în preferințele Aplicații, cu un banner care menționează variabilele. Nu afectează avertismentul privind configurarea spațiului de lucru și nimic nu impune acest lucru la rulare: codul tău decide în continuare ce înseamnă o valoare nesetată.
+Pentru variabilele de utilizator, `isRequired` descrie o cerință per membru. Un membru care nu are nici o valoare pentru aceasta, nici propria lor valoare, nici una implicită, vede aplicația ta marcată **Configurare incompletă** în preferințele aplicațiilor, cu un banner denumind variabilele. Nu afectează avertismentul privind configurarea spațiului de lucru și nimic nu impune acest lucru la rulare: codul tău decide în continuare ce înseamnă o valoare nesetată.
 
 O variabilă de utilizator este injectată cu valoarea membrului pentru care rulează codul dvs. sau cu valoarea sa implicită până când acesta își setează propria valoare:
 
@@ -224,24 +247,24 @@ Rolul declarat cu [`defineApplicationRole()`](/ro/developers/extend/apps/config/
 * Clientul API tipizat este restricționat la permisiunile acordate acelui rol.
 * Respectați principiul celui mai mic privilegiu: declarați doar permisiunile de care au nevoie funcțiile.
 
-Când generați o aplicație nouă, CLI creează un fișier de rol de pornire la `src/roles/default-role.ts`. Consultați [Roluri și permisiuni](/ro/developers/extend/apps/config/roles) pentru referința completă.
+Cand schetezi o aplicatie noua, CLI creaza un fisier de rol starter la `src/default-role.ts`. Consultați [Roluri și permisiuni](/ro/developers/extend/apps/config/roles) pentru referința completă.
 
 ## Metadate pentru marketplace
 
 Dacă intenționați să [publicați aplicația](/ro/developers/extend/apps/operations/publishing), aceste câmpuri opționale controlează modul în care apare în marketplace:
 
-| Câmp                  | Descriere                                                                                                                                                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `author`              | Numele autorului sau al companiei                                                                                                                                                                                         |
-| `category`            | Categoria aplicației pentru filtrarea în marketplace                                                                                                                                                                      |
-| `logo`                | Calea către logo-ul aplicației tale inclus în `public/` (de ex., `public/logo.png`)                                                                                                                                       |
-| `galleryImages`       | Array de căi către imaginile din galerie incluse în `public/` (de ex., `public/screenshot-1.png`)                                                                                                                         |
-| `aboutDescription`    | Descriere markdown mai lungă pentru fila "About". Dacă este omis, marketplace-ul folosește `README.md` al pachetului de pe npm. Imaginile nu se redau, iar HTML-ul brut apare ca text simplu                              |
-| `billing.description` | Cât costă aplicația, într-un rând scurt și prietenos pentru listarea dvs. în marketplace (de exemplu, `$0.02 per minute recorded`). Setați-l dacă aplicația dvs. [percepe credite](/ro/developers/extend/apps/logic/credits) |
-| `websiteUrl`          | Link către site-ul dvs.                                                                                                                                                                                                   |
-| `termsUrl`            | Link către termenii de serviciu                                                                                                                                                                                           |
-| `emailSupport`        | Adresă de e-mail pentru suport                                                                                                                                                                                            |
-| `issueReportUrl`      | Link către sistemul de urmărire a problemelor                                                                                                                                                                             |
+| Câmp                  | Descriere                                                                                                                                                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `author`              | Numele autorului sau al companiei                                                                                                                                                                                           |
+| `category`            | Categoria aplicației pentru filtrarea în marketplace                                                                                                                                                                        |
+| `logo`                | Calea către logo-ul aplicației tale inclus în `public/` (de ex., `public/logo.png`)                                                                                                                                         |
+| `galleryImages`       | Array de căi către imaginile din galerie incluse în `public/` (de ex., `public/screenshot-1.png`)                                                                                                                           |
+| `aboutDescription`    | Descriere markdown mai lungă pentru fila "About". Nu este o opțiune `defineApplication()`: construcția o umple întotdeauna din `README.md` al aplicației tale. Imaginile nu se redau, iar HTML-ul brut apare ca text simplu |
+| `billing.description` | Cât costă aplicația, într-un rând scurt și prietenos pentru listarea dvs. în marketplace (de exemplu, `$0.02 per minute recorded`). Setați-l dacă aplicația dvs. [percepe credite](/ro/developers/extend/apps/logic/credits)   |
+| `websiteUrl`          | Link către site-ul dvs.                                                                                                                                                                                                     |
+| `termsUrl`            | Link către termenii de serviciu                                                                                                                                                                                             |
+| `emailSupport`        | Adresă de e-mail pentru suport                                                                                                                                                                                              |
+| `issueReportUrl`      | Link către sistemul de urmărire a problemelor                                                                                                                                                                               |
 
 <Note>
 `logoUrl` și `screenshots` sunt aliasuri învechite pentru `logo` și `galleryImages`. URL-urile absolute externe (`http://` sau `https://`) nu sunt acceptate pentru aceste câmpuri: ele sunt eliminate cu un avertisment în timpul build-ului. În schimb, include imaginile în folderul `public/` al aplicației tale.

@@ -810,6 +810,7 @@ exports[`Application export - data model exports the whole application as a stab
     "yarnLockChecksum": null,
   },
   "commandMenuItems": [],
+  "events": [],
   "fields": [
     {
       "defaultValue": null,
@@ -1139,6 +1140,7 @@ exports[`Application export - data model exports the whole application as a stab
       "anyFieldFilterValue": "urgent",
       "fieldGroups": [
         {
+          "isCollapsedByDefault": false,
           "isVisible": true,
           "name": "Triage",
           "position": 0,

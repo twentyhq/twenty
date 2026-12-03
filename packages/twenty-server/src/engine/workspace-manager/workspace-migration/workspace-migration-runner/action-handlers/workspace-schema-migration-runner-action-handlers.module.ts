@@ -39,8 +39,11 @@ import { CreateObjectActionHandlerService } from 'src/engine/workspace-manager/w
 import { DeleteObjectActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/object/services/delete-object-action-handler.service';
 import { UpdateObjectActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/object/services/update-object-action-handler.service';
 import { CreatePageLayoutTabActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-tab/services/create-page-layout-tab-action-handler.service';
+import { CreatePageLayoutFilterActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-filter/services/create-page-layout-filter-action-handler.service';
 import { DeletePageLayoutTabActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-tab/services/delete-page-layout-tab-action-handler.service';
+import { DeletePageLayoutFilterActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-filter/services/delete-page-layout-filter-action-handler.service';
 import { UpdatePageLayoutTabActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-tab/services/update-page-layout-tab-action-handler.service';
+import { UpdatePageLayoutFilterActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-filter/services/update-page-layout-filter-action-handler.service';
 import { CreatePageLayoutWidgetActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-widget/services/create-page-layout-widget-action-handler.service';
 import { DeletePageLayoutWidgetActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-widget/services/delete-page-layout-widget-action-handler.service';
 import { UpdatePageLayoutWidgetActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/page-layout-widget/services/update-page-layout-widget-action-handler.service';
@@ -137,6 +140,7 @@ import { DeleteSearchFieldMetadataActionHandlerService } from 'src/engine/worksp
 import { UpdateSearchFieldMetadataActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/search-field-metadata/services/update-search-field-metadata-action-handler.service';
 
 import { BuildIndexDeferredOperationHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/build-index-deferred-operation-handler.service';
+import { BuildRecordPermissionIndexesDeferredOperationHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/build-record-permission-indexes-deferred-operation-handler.service';
 import { DeleteLogicFunctionResourcesDeferredOperationHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/delete-logic-function-resources-deferred-operation-handler.service';
 import { DeleteWorkflowRunsDeferredOperationHandlerWorkspaceService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/delete-workflow-runs-deferred-operation-handler.workspace-service';
 import { RebuildObjectDeferredOperationHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/rebuild-object-deferred-operation-handler.service';
@@ -256,8 +260,11 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     DeletePageLayoutWidgetActionHandlerService,
 
     CreatePageLayoutTabActionHandlerService,
+    CreatePageLayoutFilterActionHandlerService,
     UpdatePageLayoutTabActionHandlerService,
+    UpdatePageLayoutFilterActionHandlerService,
     DeletePageLayoutTabActionHandlerService,
+    DeletePageLayoutFilterActionHandlerService,
 
     CreateRowLevelPermissionPredicateActionHandlerService,
     UpdateRowLevelPermissionPredicateActionHandlerService,
@@ -321,6 +328,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     DeleteSearchFieldMetadataActionHandlerService,
 
     BuildIndexDeferredOperationHandlerService,
+    BuildRecordPermissionIndexesDeferredOperationHandlerService,
     ValidateForeignKeyDeferredOperationHandlerService,
     RebuildObjectDeferredOperationHandlerService,
     DeleteLogicFunctionResourcesDeferredOperationHandlerService,
