@@ -5,15 +5,20 @@ import gql from 'graphql-tag';
 import request from 'supertest';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { assertIsDefinedOrThrow, base64UrlEncode } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
 import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
+import { type DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
+import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 
 const TEST_WORKSPACE_ID = SEED_APPLE_WORKSPACE_ID;
 const TEST_USER_ID = USER_DATA_SEED_IDS.JANE;
+const APPLE_WORKSPACE_ORIGIN = 'http://apple.localhost:3001';
+const BARE_FRONTEND_ORIGIN = 'http://localhost:3001';
 
 type TestRegistration = {
   id: string;
@@ -262,17 +267,92 @@ describe('OAuth (integration)', () => {
       expect(res.body.response_types_supported).toContain('code');
     });
 
-    it('should promise `iss` when it serves its own authorization endpoint', async () => {
+    it('should promise `iss` and serve the authorization endpoint on the issuer, without a query', async () => {
       const res = await request(baseUrl)
         .get('/.well-known/oauth-authorization-server')
         .expect(200);
 
       expect(res.body.authorization_endpoint).toBe(
-        `${res.body.issuer}/authorize`,
+        `${res.body.issuer}/oauth/authorize`,
       );
       expect(res.body.authorization_response_iss_parameter_supported).toBe(
         true,
       );
+    });
+  });
+
+  describe('Authorization entry point (/oauth/authorize)', () => {
+    const getServerUrl = () =>
+      getAppProviderByClassName<TwentyConfigService>('TwentyConfigService').get(
+        'SERVER_URL',
+      );
+
+    const enterAuthorization = ({
+      host,
+      query,
+    }: {
+      host: string;
+      query: Record<string, string>;
+    }) =>
+      request(baseUrl)
+        .get('/oauth/authorize')
+        .set('Host', host)
+        .query(query)
+        .expect(302);
+
+    it('should send the client to its consent page with the query and the issuer it entered on', async () => {
+      const response = await enterAuthorization({
+        host: new URL(APPLE_WORKSPACE_ORIGIN).host,
+        query: {
+          client_id: 'client-1',
+          redirect_uri: 'https://client.example.com/callback',
+          state: 'state-1',
+          resource: `${APPLE_WORKSPACE_ORIGIN}/mcp`,
+        },
+      });
+
+      const location = new URL(response.headers.location);
+
+      expect(`${location.origin}${location.pathname}`).toBe(
+        `${APPLE_WORKSPACE_ORIGIN}/authorize`,
+      );
+      expect(Object.fromEntries(location.searchParams)).toEqual({
+        client_id: 'client-1',
+        redirect_uri: 'https://client.example.com/callback',
+        state: 'state-1',
+        resource: `${APPLE_WORKSPACE_ORIGIN}/mcp`,
+        iss: APPLE_WORKSPACE_ORIGIN,
+      });
+      expect(response.headers['cache-control']).toBe('no-store');
+    });
+
+    it('should replace an `iss` the client sent with the host it entered on', async () => {
+      const response = await enterAuthorization({
+        host: new URL(APPLE_WORKSPACE_ORIGIN).host,
+        query: { client_id: 'client-1', iss: 'https://attacker.example.com' },
+      });
+
+      expect(
+        new URL(response.headers.location).searchParams.getAll('iss'),
+      ).toEqual([APPLE_WORKSPACE_ORIGIN]);
+    });
+
+    it('should send the API host to the frontend consent page, naming the API host as issuer', async () => {
+      const serverUrl = new URL(getServerUrl());
+      const response = await enterAuthorization({
+        host: serverUrl.host,
+        query: { client_id: 'client-1' },
+      });
+
+      const location = new URL(response.headers.location);
+
+      expect(location.origin).toBe(
+        getAppProviderByClassName<DomainServerConfigService>(
+          'DomainServerConfigService',
+        ).getBaseUrl().origin,
+      );
+      expect(location.pathname).toBe('/authorize');
+      expect(location.searchParams.get('iss')).toBe(serverUrl.origin);
     });
   });
 
@@ -282,12 +362,14 @@ describe('OAuth (integration)', () => {
         $clientId: String!
         $redirectUrl: String!
         $state: String
+        $issuer: String
         $resource: String
       ) {
         authorizeApp(
           clientId: $clientId
           redirectUrl: $redirectUrl
           state: $state
+          issuer: $issuer
           resource: $resource
         ) {
           redirectUrl
@@ -331,6 +413,82 @@ describe('OAuth (integration)', () => {
       );
 
       createdEntityIds.tokens.push(issuedToken.id);
+    });
+
+    it.each([APPLE_WORKSPACE_ORIGIN, BARE_FRONTEND_ORIGIN])(
+      'should return the issuer the client entered on (%s) after the consent page moved to another host',
+      async (entryOrigin) => {
+        const metadata = await request(baseUrl)
+          .get('/.well-known/oauth-authorization-server')
+          .set('Host', new URL(entryOrigin).host)
+          .expect(200);
+
+        const entry = await request(baseUrl)
+          .get(new URL(metadata.body.authorization_endpoint).pathname)
+          .set('Host', new URL(entryOrigin).host)
+          .query({ client_id: testRegistration.oAuthClientId })
+          .expect(302);
+
+        const consentPageIssuer = new URL(
+          entry.headers.location,
+        ).searchParams.get('iss');
+
+        assertIsDefinedOrThrow(consentPageIssuer);
+
+        // makeMetadataApiRequest reaches another host than the one the client entered on, like a custom-domain redirect
+        const response = await makeMetadataApiRequest({
+          query: authorizeAppMutation,
+          variables: {
+            clientId: testRegistration.oAuthClientId,
+            redirectUrl: testRegistration.oAuthRedirectUris[0],
+            issuer: consentPageIssuer,
+          },
+        });
+
+        expect(response.body.errors).toBeUndefined();
+
+        const callbackUrl = new URL(
+          response.body.data.authorizeApp.redirectUrl,
+        );
+        const code = callbackUrl.searchParams.get('code');
+
+        assertIsDefinedOrThrow(code);
+
+        const [issuedToken] = await ds.query(
+          `SELECT id FROM core."appToken" WHERE value = $1`,
+          [crypto.createHash('sha256').update(code).digest('hex')],
+        );
+
+        createdEntityIds.tokens.push(issuedToken.id);
+
+        expect(callbackUrl.searchParams.get('iss')).toBe(metadata.body.issuer);
+      },
+    );
+
+    it('should refuse to name an issuer this server does not publish', async () => {
+      const countAuthorizationCodes = async () =>
+        Number(
+          (
+            await ds.query(
+              `SELECT count(*) FROM core."appToken" WHERE type = $1`,
+              [AppTokenType.AuthorizationCode],
+            )
+          )[0].count,
+        );
+      const authorizationCodesBefore = await countAuthorizationCodes();
+
+      const response = await makeMetadataApiRequest({
+        query: authorizeAppMutation,
+        variables: {
+          clientId: testRegistration.oAuthClientId,
+          redirectUrl: testRegistration.oAuthRedirectUris[0],
+          issuer: 'https://attacker.example.com',
+        },
+      });
+
+      expect(response.body.data).toBeNull();
+      expect(response.body.errors?.[0]?.message).toContain('Unknown issuer');
+      expect(await countAuthorizationCodes()).toBe(authorizationCodesBefore);
     });
 
     describe('resource indicator', () => {
