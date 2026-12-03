@@ -3,7 +3,7 @@ import { type DataSource, type QueryRunner } from 'typeorm';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type SlowInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/slow-instance-command.interface';
 
-@RegisteredInstanceCommand('2.67.0', 1796314087563, { type: 'slow' })
+@RegisteredInstanceCommand('2.67.0', 1796332462779, { type: 'slow' })
 export class AddTypeToWorkspaceSlowInstanceCommand
   implements SlowInstanceCommand
 {

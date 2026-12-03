@@ -303,7 +303,7 @@ msgstr "Một trường có tên này đã tồn tại."
 #. js-lingui-id: wsGP6b
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
-msgstr ""
+msgstr "Không thể chuyển liên kết bộ lọc sang bộ lọc hoặc tiện ích khác"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -3308,33 +3308,33 @@ msgstr "Các cuộc trò chuyện gắn với cơ hội"
 #. js-lingui-id: DV0ojP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a chart or record table."
-msgstr ""
+msgstr "Chọn biểu đồ hoặc bảng bản ghi."
 
 #. js-lingui-id: NvuLLS
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a date or date-time field."
-msgstr ""
+msgstr "Chọn trường ngày hoặc ngày-giờ."
 
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
-msgstr ""
+msgstr "Chọn một phần hợp lệ của trường."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active field from the widget's object."
-msgstr ""
+msgstr "Chọn một trường đang hoạt động từ đối tượng của tiện ích."
 
 #. js-lingui-id: it28xQ
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active field on the related record."
-msgstr ""
+msgstr "Chọn một trường đang hoạt động trên bản ghi liên quan."
 
 #. js-lingui-id: pBTyRI
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active filter on this layout."
-msgstr ""
+msgstr "Chọn một bộ lọc đang hoạt động trên bố cục này."
 
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
@@ -3345,7 +3345,7 @@ msgstr "Chọn một tab đang hoạt động và vị trí tiện ích khớp v
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active widget on this layout."
-msgstr ""
+msgstr "Chọn một tiện ích đang hoạt động trên bố cục này."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -6441,7 +6441,7 @@ msgstr "Trường Files không được hỗ trợ cho các trường duy nhất
 #. js-lingui-id: dI5BVJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "Filter binding not found"
-msgstr ""
+msgstr "Không tìm thấy liên kết bộ lọc"
 
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11268,7 +11268,7 @@ msgstr "Không tìm thấy nhóm mệnh đề phân quyền cấp hàng cha"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "Parent view filter group must belong to the same view"
-msgstr ""
+msgstr "Nhóm bộ lọc chế độ xem cha phải thuộc cùng một chế độ xem"
 
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17792,13 +17792,13 @@ msgstr "Nhóm trường chế độ xem đã tồn tại"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 msgid "View field group cannot move to another view while it has view fields on its current view"
-msgstr ""
+msgstr "Nhóm trường dạng xem không thể chuyển sang dạng xem khác khi vẫn có các trường dạng xem trong dạng xem hiện tại"
 
 #. js-lingui-id: Ar2PA/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
 msgid "View field group must belong to the same view"
-msgstr ""
+msgstr "Nhóm trường dạng xem phải thuộc về cùng một dạng xem"
 
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -17906,7 +17906,7 @@ msgstr "Nhóm Bộ Lọc Chế Độ Xem không thể là nhóm gốc của chí
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
-msgstr ""
+msgstr "Nhóm bộ lọc dạng xem không thể chuyển sang dạng xem khác khi vẫn có bộ lọc hoặc nhóm con trong dạng xem hiện tại"
 
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17920,7 +17920,7 @@ msgstr "Hệ phân cấp Nhóm Bộ Lọc Chế Độ Xem vượt quá độ sâ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 msgid "View filter group must belong to the same view"
-msgstr ""
+msgstr "Nhóm bộ lọc dạng xem phải thuộc về cùng một dạng xem"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -18136,6 +18136,26 @@ msgstr "ViewId là cần thiết để tạo một sắp xếp xem."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "Không thể đọc hạn chế hiển thị"
+
+#. js-lingui-id: E4dLi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
+msgstr "Không thể truy cập trường hạn chế hiển thị \"{fieldUniversalIdentifier}\" thông qua mối quan hệ \"{relationFieldUniversalIdentifier}\""
+
+#. js-lingui-id: Ds+/mk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
+msgstr "Không tìm thấy trường hạn chế hiển thị \"{rootFieldUniversalIdentifier}\" trên đối tượng của bố cục trang"
+
+#. js-lingui-id: N4v+bf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the page layout's object"
+msgstr "Không tìm thấy trường hạn chế hiển thị trên đối tượng của bố cục trang"
+
+#. js-lingui-id: v7PC6m
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the related object"
+msgstr "Không tìm thấy trường hạn chế khả năng hiển thị trên đối tượng liên quan"
 
 #. js-lingui-id: N6vpsk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
