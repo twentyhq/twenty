@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
+import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
 import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
 import {
@@ -230,7 +231,7 @@ describe('Application grant approval scenarios', () => {
         expectToFail: true,
       });
 
-      expect(companyErrors).toBeDefined();
+      expectOneNotInternalServerErrorSnapshot({ errors: companyErrors });
     } finally {
       await destroyOneOperation({
         objectMetadataSingularName: 'company',
