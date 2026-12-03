@@ -8,7 +8,7 @@ import { FindManyViewsDocument } from '~/generated-metadata/graphql';
 
 export const useLoadObjectViews = () => {
   const client = useApolloClient();
-  const { replaceWithChildrenInDraft, applyChanges } =
+  const { replaceInDraft, removeOrphansFromDraft, applyChanges } =
     useUpdateMetadataStoreDraft();
 
   const loadObjectViews = useCallback(
@@ -36,22 +36,47 @@ export const useLoadObjectViews = () => {
         flatViewFieldGroups,
       } = splitViewWithRelated(data.getViews);
 
-      replaceWithChildrenInDraft({
+      const viewIds = flatViews.map((view) => view.id);
+
+      replaceInDraft({
         key: 'views',
-        isReplaced: (view) => view.objectMetadataId === objectMetadataId,
         items: flatViews,
-        childItemsByMetadataEntityKey: {
-          viewFields: flatViewFields,
-          viewFilters: flatViewFilters,
-          viewSorts: flatViewSorts,
-          viewGroups: flatViewGroups,
-          viewFilterGroups: flatViewFilterGroups,
-          viewFieldGroups: flatViewFieldGroups,
-        },
+        parentIds: [objectMetadataId],
       });
+      replaceInDraft({
+        key: 'viewFields',
+        items: flatViewFields,
+        parentIds: viewIds,
+      });
+      replaceInDraft({
+        key: 'viewFilters',
+        items: flatViewFilters,
+        parentIds: viewIds,
+      });
+      replaceInDraft({
+        key: 'viewSorts',
+        items: flatViewSorts,
+        parentIds: viewIds,
+      });
+      replaceInDraft({
+        key: 'viewGroups',
+        items: flatViewGroups,
+        parentIds: viewIds,
+      });
+      replaceInDraft({
+        key: 'viewFilterGroups',
+        items: flatViewFilterGroups,
+        parentIds: viewIds,
+      });
+      replaceInDraft({
+        key: 'viewFieldGroups',
+        items: flatViewFieldGroups,
+        parentIds: viewIds,
+      });
+      removeOrphansFromDraft({ parentMetadataEntityKey: 'views' });
       applyChanges();
     },
-    [client, replaceWithChildrenInDraft, applyChanges],
+    [client, replaceInDraft, removeOrphansFromDraft, applyChanges],
   );
 
   return { loadObjectViews };

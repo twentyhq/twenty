@@ -5,7 +5,9 @@ import {
   type MetadataEntityKey,
   type MetadataStoreItem,
 } from '@/metadata-store/states/metadataStoreState';
+import { METADATA_ONE_TO_MANY_RELATIONS } from '@/metadata-store/constants/MetadataOneToManyRelations';
 import { type MetadataEntityTypeMap } from '@/metadata-store/types/MetadataEntityTypeMap';
+import { type MetadataOneToManyRelation } from '@/metadata-store/types/MetadataOneToManyRelation';
 import { type MetadataOneToManyParentEntityKey } from '@/metadata-store/types/MetadataOneToManyParentEntityKey';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
 import { getMetadataOneToManyRelations } from '@/metadata-store/utils/getMetadataOneToManyRelations';
@@ -258,51 +260,42 @@ export const useUpdateMetadataStoreDraft = () => {
     [store],
   );
 
-  const replaceWithChildrenInDraft = useCallback(
-    <TParentEntityKey extends MetadataOneToManyParentEntityKey>({
+  const replaceInDraft = useCallback(
+    <TEntityKey extends MetadataEntityKey>({
       key,
-      isReplaced,
       items,
-      childItemsByMetadataEntityKey,
+      parentIds,
     }: {
-      key: TParentEntityKey;
-      isReplaced: (item: MetadataEntityTypeMap[TParentEntityKey]) => boolean;
-      items: MetadataEntityTypeMap[TParentEntityKey][];
-      childItemsByMetadataEntityKey: Partial<{
-        [
-          TChildEntityKey in MetadataEntityKey
-        ]: MetadataEntityTypeMap[TChildEntityKey][];
-      }>;
+      key: TEntityKey;
+      items: MetadataEntityTypeMap[TEntityKey][];
+      parentIds: string[];
     }) => {
-      const storedItems = getDraftOrCurrentMetadataItems({
-        store,
-        metadataEntityKey: key,
-      });
-      const replacedItemIds = new Set(
-        [...storedItems.filter(isReplaced), ...items].map((item) => item.id),
-      );
+      const parentRelation = Object.values<
+        Record<string, MetadataOneToManyRelation>
+      >(METADATA_ONE_TO_MANY_RELATIONS)
+        .flatMap((relations) => Object.values(relations))
+        .find((relation) => relation.childMetadataEntityKey === key);
+
+      if (!isDefined(parentRelation)) {
+        return;
+      }
+
+      const replacedParentIds = new Set(parentIds);
 
       replaceDraft(key, [
-        ...storedItems.filter((item) => !isReplaced(item)),
+        ...getDraftOrCurrentMetadataItems({
+          store,
+          metadataEntityKey: key,
+        }).filter(
+          (item) =>
+            !replacedParentIds.has(
+              (item as Record<string, unknown>)[
+                parentRelation.foreignKey
+              ] as string,
+            ),
+        ),
         ...items,
       ]);
-
-      for (const { childMetadataEntityKey, foreignKey } of Object.values(
-        getMetadataOneToManyRelations(key),
-      )) {
-        replaceDraft(childMetadataEntityKey, [
-          ...getDraftOrCurrentMetadataItems({
-            store,
-            metadataEntityKey: childMetadataEntityKey,
-          }).filter(
-            (child) =>
-              !replacedItemIds.has(
-                (child as Record<string, unknown>)[foreignKey] as string,
-              ),
-          ),
-          ...(childItemsByMetadataEntityKey[childMetadataEntityKey] ?? []),
-        ]);
-      }
     },
     [store, replaceDraft],
   );
@@ -357,7 +350,7 @@ export const useUpdateMetadataStoreDraft = () => {
     addToDraft,
     updateInDraft,
     removeFromDraft,
-    replaceWithChildrenInDraft,
+    replaceInDraft,
     removeOrphansFromDraft,
     resetMetadataStore: reset,
   };
