@@ -10,10 +10,14 @@ import { type WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-
 import { CampaignMailboxSenderService } from 'src/modules/emailing/services/campaign-mailbox-sender.service';
 import { type EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
 import { type GmailMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/gmail/services/gmail-message-outbound.service';
+import { type ImapSmtpMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/imap/services/imap-smtp-message-outbound.service';
+import { type MicrosoftMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/microsoft/services/microsoft-message-outbound.service';
+import { ConnectedAccountProvider } from 'twenty-shared/types';
 
 const CONNECTED_ACCOUNT = {
   id: 'connected-account-1',
   handle: 'jane@acme.com',
+  provider: ConnectedAccountProvider.GOOGLE,
 } as ConnectedAccountEntity;
 
 const TEMPLATE = {
@@ -25,11 +29,19 @@ const TEMPLATE = {
 describe('CampaignMailboxSenderService', () => {
   const findOne = jest.fn();
   const sendMessage = jest.fn();
+  const sendMicrosoftMessage = jest.fn();
+  const sendImapSmtpMessage = jest.fn();
   const findBlockedRecipientAddresses = jest.fn();
 
   const service = new CampaignMailboxSenderService(
     { findOne } as unknown as WorkspaceScopedRepository<ConnectedAccountEntity>,
     { sendMessage } as unknown as GmailMessageOutboundService,
+    {
+      sendMessage: sendMicrosoftMessage,
+    } as unknown as MicrosoftMessageOutboundService,
+    {
+      sendMessage: sendImapSmtpMessage,
+    } as unknown as ImapSmtpMessageOutboundService,
     { findBlockedRecipientAddresses } as unknown as EmailingDomainSenderService,
     new UnsubscribeContentService({
       sign: ({ emailAddress }: { emailAddress: string }) =>
@@ -162,7 +174,48 @@ describe('CampaignMailboxSenderService', () => {
     expect(sendMessage).toHaveBeenCalledTimes(2);
   });
 
-  it('refuses to send once the inbox is no longer a connected Gmail account', async () => {
+  it('sends from an Outlook inbox through the Microsoft driver', async () => {
+    findOne.mockResolvedValue({
+      ...CONNECTED_ACCOUNT,
+      provider: ConnectedAccountProvider.MICROSOFT,
+    });
+    sendMicrosoftMessage.mockResolvedValue({
+      headerMessageId: '<outlook-1@outlook.com>',
+      messageExternalId: 'outlook-message-1',
+    });
+
+    const outcome = await service.sendEmailBatch({
+      workspaceId: 'workspace-1',
+      connectedAccountId: CONNECTED_ACCOUNT.id,
+      template: TEMPLATE,
+      recipients: [recipient('ada@example.com', 'Ada')],
+    });
+
+    expect(outcome.entries).toEqual([
+      expect.objectContaining({ messageId: 'outlook-message-1' }),
+    ]);
+    expect(sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('refuses an IMAP account that has no SMTP server to send through', async () => {
+    findOne.mockResolvedValue({
+      ...CONNECTED_ACCOUNT,
+      provider: ConnectedAccountProvider.IMAP_SMTP_CALDAV,
+      connectionParameters: { IMAP: { host: 'imap.acme.com', port: 993 } },
+    });
+
+    await expect(
+      service.sendEmailBatch({
+        workspaceId: 'workspace-1',
+        connectedAccountId: CONNECTED_ACCOUNT.id,
+        template: TEMPLATE,
+        recipients: [recipient('ada@example.com', 'Ada')],
+      }),
+    ).rejects.toThrow('is no longer an inbox that can send');
+    expect(sendImapSmtpMessage).not.toHaveBeenCalled();
+  });
+
+  it('refuses to send once the inbox is no longer connected', async () => {
     findOne.mockResolvedValue(null);
 
     await expect(
@@ -174,7 +227,7 @@ describe('CampaignMailboxSenderService', () => {
       }),
     ).rejects.toEqual(
       new EmailingDomainDriverException(
-        `Connected account ${CONNECTED_ACCOUNT.id} is no longer a Gmail inbox that can send`,
+        `Connected account ${CONNECTED_ACCOUNT.id} is no longer an inbox that can send`,
         EmailingDomainDriverExceptionCode.CONFIGURATION_ERROR,
       ),
     );

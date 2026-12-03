@@ -3,12 +3,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import chunk from 'lodash.chunk';
-import {
-  ConnectedAccountProvider,
-  MessageChannelType,
-} from 'twenty-shared/types';
+import { MessageChannelType } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
-import { IsNull, Repository } from 'typeorm';
+import { CAMPAIGN_MAILBOX_PROVIDERS } from 'twenty-shared/constants';
+import { In, IsNull, Repository } from 'typeorm';
 
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
@@ -54,7 +52,7 @@ export class CampaignSendingWorkspaceService {
     }
   }
 
-  // Campaigns send from an emailing domain or from a personal Gmail inbox,
+  // Campaigns send from an emailing domain or from a personal inbox,
   // so a workspace with either may have campaigns to recover.
   private async findSendingWorkspaceIds(): Promise<string[]> {
     const activeWorkspace = {
@@ -72,7 +70,7 @@ export class CampaignSendingWorkspaceService {
         where: {
           type: MessageChannelType.EMAIL,
           connectedAccount: {
-            provider: ConnectedAccountProvider.GOOGLE,
+            provider: In(CAMPAIGN_MAILBOX_PROVIDERS),
             scope: 'USER',
           },
           workspace: activeWorkspace,

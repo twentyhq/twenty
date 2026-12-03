@@ -3,10 +3,11 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
 import {
   CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT,
+  CAMPAIGN_MAILBOX_PROVIDERS,
   CAMPAIGN_MAILBOX_SENDS_PER_MINUTE,
 } from 'twenty-shared/constants';
 import {
-  ConnectedAccountProvider,
+  type ConnectedAccountProvider,
   StandardObjectNameSingular,
   MessageChannelType,
   SettingsPath,
@@ -18,6 +19,7 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { filterConnectedAccountsAbleToSendEmail } from '@/accounts/utils/filterConnectedAccountsAbleToSendEmail';
 import { ComposerFieldRow } from '@/activities/components/ComposerFieldRow';
 import { CampaignEnvelopeBox } from '@/activities/emails/components/CampaignEnvelopeBox';
 import { CampaignVariablePicker } from '@/activities/emails/components/CampaignVariablePicker';
@@ -43,7 +45,7 @@ const StyledWarningContainer = styled.div`
 
 const FROM_DROPDOWN_ID = 'campaign-composer-from-account';
 const MAILBOX_SENDER_PROVIDERS: ReadonlySet<ConnectedAccountProvider> = new Set(
-  [ConnectedAccountProvider.GOOGLE],
+  CAMPAIGN_MAILBOX_PROVIDERS,
 );
 const UNSUBSCRIBE_TOPIC_DROPDOWN_ID = 'campaign-composer-unsubscribe-topic';
 
@@ -92,11 +94,10 @@ export const CampaignDetailsFields = ({
     .filter(isDefined);
 
   // An address that is also a shared inbox keeps sending through its domain.
-  const personalInboxHandles = accounts
+  const personalInboxHandles = filterConnectedAccountsAbleToSendEmail(accounts)
     .filter(
       (account) =>
         account.scope === 'USER' &&
-        !isDefined(account.archivedAt) &&
         account.messageChannels.some(
           (channel) => channel.type === MessageChannelType.EMAIL,
         ) &&
@@ -114,7 +115,7 @@ export const CampaignDetailsFields = ({
       label: handle,
       value: handle,
       contextualText: t`Personal inbox`,
-      description: t`Sends from your Gmail account to up to ${CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT} recipients a day, ${CAMPAIGN_MAILBOX_SENDS_PER_MINUTE} a minute at most. Bounces are not tracked.`,
+      description: t`Sends from your own inbox to up to ${CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT} recipients a day, ${CAMPAIGN_MAILBOX_SENDS_PER_MINUTE} a minute at most. Bounces are not tracked.`,
     })),
   ];
 
@@ -192,7 +193,7 @@ export const CampaignDetailsFields = ({
               embedded
               status="error"
               icon={<IconAlertTriangle aria-hidden="true" />}
-            >{t`No sending address. Connect a Gmail account or a verified domain in Settings.`}</InlineBanner>
+            >{t`No sending address. Connect an email account or a verified domain in Settings.`}</InlineBanner>
           </StyledWarningContainer>
         )
       }

@@ -1,3 +1,3 @@
-// A quarter of a Google Workspace mailbox's 2,000 messages a day, leaving
-// room for the person's own mail on the same quota.
+// Well under the daily quota of a Google Workspace or Microsoft 365 mailbox,
+// leaving room for the person's own mail on it.
 export const CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT = 500;

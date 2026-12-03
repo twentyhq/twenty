@@ -5,16 +5,18 @@ import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import {
-  ConnectedAccountProvider,
+  EmailOperation,
   MessageCampaignStatus,
   MessageChannelType,
 } from 'twenty-shared/types';
 import {
+  canConnectedAccountPerformEmailOperation,
   getDomainFromEmail,
   isDefined,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
-import { IsNull, Repository } from 'typeorm';
+import { CAMPAIGN_MAILBOX_PROVIDERS } from 'twenty-shared/constants';
+import { In, IsNull, Repository } from 'typeorm';
 import { z } from 'zod';
 
 import { CAMPAIGN_SEND_RETRY_BACKOFF } from 'src/engine/core-modules/emailing-domain/constants/campaign-send-retry-backoff.constant';
@@ -661,7 +663,7 @@ export class MessageCampaignService {
           type: MessageChannelType.EMAIL,
           connectedAccount: {
             handle: fromAddress,
-            provider: ConnectedAccountProvider.GOOGLE,
+            provider: In(CAMPAIGN_MAILBOX_PROVIDERS),
             scope: 'USER',
             archivedAt: IsNull(),
           },
@@ -677,7 +679,16 @@ export class MessageCampaignService {
       }),
     ]);
 
-    return hasEmailGroupChannel ? [] : mailboxChannels;
+    if (hasEmailGroupChannel) {
+      return [];
+    }
+
+    return mailboxChannels.filter(({ connectedAccount }) =>
+      canConnectedAccountPerformEmailOperation({
+        connectedAccount,
+        operation: EmailOperation.SEND,
+      }),
+    );
   }
 
   private async findSendReadyEmailingDomainOrThrow({

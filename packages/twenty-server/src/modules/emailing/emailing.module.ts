@@ -46,6 +46,11 @@ import { CampaignVariableService } from 'src/modules/emailing/services/campaign-
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { OAuth2ClientManagerModule } from 'src/modules/connected-account/oauth2-client-manager/oauth2-client-manager.module';
 import { GmailMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/gmail/services/gmail-message-outbound.service';
+import { ImapSmtpMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/imap/services/imap-smtp-message-outbound.service';
+import { MicrosoftMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/microsoft/services/microsoft-message-outbound.service';
+import { MessagingIMAPDriverModule } from 'src/modules/messaging/message-import-manager/drivers/imap/messaging-imap-driver.module';
+import { MessagingSmtpDriverModule } from 'src/modules/messaging/message-import-manager/drivers/smtp/messaging-smtp-driver.module';
+import { MessageFolderEntity } from 'src/engine/metadata-modules/message-folder/entities/message-folder.entity';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
 import { EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
@@ -90,9 +95,12 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     MetricsModule,
     ShortLinkModule,
     OAuth2ClientManagerModule,
+    MessagingIMAPDriverModule,
+    MessagingSmtpDriverModule,
     TypeOrmModule.forFeature([
       ConnectedAccountEntity,
       MessageChannelEntity,
+      MessageFolderEntity,
       EmailingDomainEntity,
       UnsubscribeTopicEntity,
       WorkspaceEntity,
@@ -105,7 +113,10 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     // Provided here rather than imported: the module that routes outbound
     // mail already depends on this one.
     GmailMessageOutboundService,
+    MicrosoftMessageOutboundService,
+    ImapSmtpMessageOutboundService,
     provideWorkspaceScopedRepository(ConnectedAccountEntity),
+    provideWorkspaceScopedRepository(MessageFolderEntity),
     CampaignVariableService,
     EmailBillingService,
     MessageCampaignService,

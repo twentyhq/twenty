@@ -1,8 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { ConnectedAccountProvider } from 'twenty-shared/types';
-import { getDomainFromEmail, isDefined } from 'twenty-shared/utils';
+import { ConnectedAccountProvider, EmailOperation } from 'twenty-shared/types';
+import {
+  canConnectedAccountPerformEmailOperation,
+  getDomainFromEmail,
+  isDefined,
+} from 'twenty-shared/utils';
 import { IsNull } from 'typeorm';
 
 import {
@@ -22,8 +26,11 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
 import { type CampaignBatchSendOutcome } from 'src/modules/emailing/types/campaign-batch-send-outcome.type';
 import { GmailMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/gmail/services/gmail-message-outbound.service';
+import { ImapSmtpMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/imap/services/imap-smtp-message-outbound.service';
+import { MicrosoftMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/microsoft/services/microsoft-message-outbound.service';
+import { type MessageOutboundDriver } from 'src/modules/messaging/message-outbound-manager/interfaces/message-outbound-driver.interface';
 
-// Sends campaign mail from the sender's own Gmail inbox, one message per
+// Sends campaign mail from the sender's own inbox, one message per
 // recipient, with the same suppression and unsubscribe rules as the
 // emailing domain path.
 @Injectable()
@@ -32,6 +39,8 @@ export class CampaignMailboxSenderService {
     @InjectWorkspaceScopedRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: WorkspaceScopedRepository<ConnectedAccountEntity>,
     private readonly gmailMessageOutboundService: GmailMessageOutboundService,
+    private readonly microsoftMessageOutboundService: MicrosoftMessageOutboundService,
+    private readonly imapSmtpMessageOutboundService: ImapSmtpMessageOutboundService,
     private readonly emailingDomainSenderService: EmailingDomainSenderService,
     private readonly unsubscribeContentService: UnsubscribeContentService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -54,6 +63,7 @@ export class CampaignMailboxSenderService {
       workspaceId,
       connectedAccountId,
     });
+    const outboundDriver = this.getOutboundDriverOrThrow(connectedAccount);
 
     const blockedAddresses =
       await this.emailingDomainSenderService.findBlockedRecipientAddresses({
@@ -108,7 +118,7 @@ export class CampaignMailboxSenderService {
         applyReplacementTags(templatePart, recipient.replacements);
 
       try {
-        const result = await this.gmailMessageOutboundService.sendMessage(
+        const result = await outboundDriver.sendMessage(
           {
             to: recipient.email,
             subject: render(unsubscribableBatch.template.subject),
@@ -196,22 +206,40 @@ export class CampaignMailboxSenderService {
   }): Promise<ConnectedAccountEntity> {
     const connectedAccount = await this.connectedAccountRepository.findOne(
       workspaceId,
-      {
-        where: {
-          id: connectedAccountId,
-          provider: ConnectedAccountProvider.GOOGLE,
-          archivedAt: IsNull(),
-        },
-      },
+      { where: { id: connectedAccountId, archivedAt: IsNull() } },
     );
 
-    if (!isDefined(connectedAccount)) {
+    if (
+      !isDefined(connectedAccount) ||
+      !canConnectedAccountPerformEmailOperation({
+        connectedAccount,
+        operation: EmailOperation.SEND,
+      })
+    ) {
       throw new EmailingDomainDriverException(
-        `Connected account ${connectedAccountId} is no longer a Gmail inbox that can send`,
+        `Connected account ${connectedAccountId} is no longer an inbox that can send`,
         EmailingDomainDriverExceptionCode.CONFIGURATION_ERROR,
       );
     }
 
     return connectedAccount;
+  }
+
+  private getOutboundDriverOrThrow(
+    connectedAccount: ConnectedAccountEntity,
+  ): MessageOutboundDriver {
+    switch (connectedAccount.provider) {
+      case ConnectedAccountProvider.GOOGLE:
+        return this.gmailMessageOutboundService;
+      case ConnectedAccountProvider.MICROSOFT:
+        return this.microsoftMessageOutboundService;
+      case ConnectedAccountProvider.IMAP_SMTP_CALDAV:
+        return this.imapSmtpMessageOutboundService;
+      default:
+        throw new EmailingDomainDriverException(
+          `Connected account ${connectedAccount.id} is a ${connectedAccount.provider} account, not a personal inbox`,
+          EmailingDomainDriverExceptionCode.CONFIGURATION_ERROR,
+        );
+    }
   }
 }
