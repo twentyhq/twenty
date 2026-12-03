@@ -60,12 +60,6 @@ export const SettingsAccountDetail = () => {
     return <SettingsSkeletonLoader />;
   }
 
-  const connectedAccountName = (
-    <SettingsConnectedAccountName
-      connectedAccount={group.builtInAccount ?? group.appAccounts[0] ?? group}
-    />
-  );
-
   const renderContent = () => {
     if (activeTabId === 'emails' && isDefined(messageChannel)) {
       return (
@@ -96,8 +90,13 @@ export const SettingsAccountDetail = () => {
 
   return (
     <SettingsPageLayout
-      title={connectedAccountName}
-      pageTitle={group.handle}
+      title={
+        <SettingsConnectedAccountName
+          connectedAccount={
+            group.builtInAccount ?? group.appAccounts[0] ?? group
+          }
+        />
+      }
       links={[
         {
           children: t`User`,
@@ -112,7 +111,7 @@ export const SettingsAccountDetail = () => {
             SETTINGS_APP_PREFERENCES_TAB_IDS.ACCOUNTS,
           ),
         },
-        { children: connectedAccountName },
+        { children: group.handle },
       ]}
       secondaryBar={
         tabs.length > 0 ? (
