@@ -53,13 +53,13 @@ export class UpdatePageLayoutFilterBindingActionHandlerService extends Workspace
   ): Promise<void> {
     const { flatActions, queryRunner, workspaceId } = context;
 
+    const pageLayoutFilterBindingRepository =
+      queryRunner.manager.getRepository<PageLayoutFilterBindingEntity>(
+        PageLayoutFilterBindingEntity,
+      );
+
     for (const flatAction of flatActions) {
       const { entityId, update } = flatAction;
-
-      const pageLayoutFilterBindingRepository =
-        queryRunner.manager.getRepository<PageLayoutFilterBindingEntity>(
-          PageLayoutFilterBindingEntity,
-        );
 
       const { affected } = await pageLayoutFilterBindingRepository.update(
         { id: entityId, workspaceId },

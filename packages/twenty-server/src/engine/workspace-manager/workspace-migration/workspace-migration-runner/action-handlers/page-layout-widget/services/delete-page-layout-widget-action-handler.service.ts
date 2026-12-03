@@ -2,15 +2,11 @@ import { Injectable } from '@nestjs/common';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
-import { PageLayoutWidgetEntity } from 'src/engine/metadata-modules/page-layout-widget/entities/page-layout-widget.entity';
 import {
   FlatDeletePageLayoutWidgetAction,
   UniversalDeletePageLayoutWidgetAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-widget/types/workspace-migration-page-layout-widget-action.type';
-import {
-  WorkspaceMigrationActionRunnerArgs,
-  WorkspaceMigrationActionRunnerContext,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { WorkspaceMigrationActionRunnerArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 
 @Injectable()
 export class DeletePageLayoutWidgetActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -25,20 +21,5 @@ export class DeletePageLayoutWidgetActionHandlerService extends WorkspaceMigrati
     context: WorkspaceMigrationActionRunnerArgs<UniversalDeletePageLayoutWidgetAction>,
   ): Promise<FlatDeletePageLayoutWidgetAction> {
     return this.transpileUniversalDeleteActionToFlatDeleteAction(context);
-  }
-
-  async executeForMetadata(
-    context: WorkspaceMigrationActionRunnerContext<FlatDeletePageLayoutWidgetAction>,
-  ): Promise<void> {
-    const { flatActions, queryRunner } = context;
-
-    for (const flatAction of flatActions) {
-      const pageLayoutWidgetRepository =
-        queryRunner.manager.getRepository<PageLayoutWidgetEntity>(
-          PageLayoutWidgetEntity,
-        );
-
-      await pageLayoutWidgetRepository.delete({ id: flatAction.entityId });
-    }
   }
 }

@@ -190,12 +190,12 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   ): Promise<void> {
     const { flatActions, queryRunner, workspaceId } = context;
 
-    for (const flatAction of flatActions) {
-      const fieldMetadataRepository =
-        queryRunner.manager.getRepository<FieldMetadataEntity>(
-          FieldMetadataEntity,
-        );
+    const fieldMetadataRepository =
+      queryRunner.manager.getRepository<FieldMetadataEntity>(
+        FieldMetadataEntity,
+      );
 
+    for (const flatAction of flatActions) {
       const { entityId, update } = flatAction;
 
       // isUnique is derived from IndexMetadata at cache build time and has

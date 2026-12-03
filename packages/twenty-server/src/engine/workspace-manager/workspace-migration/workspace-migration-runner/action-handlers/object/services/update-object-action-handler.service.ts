@@ -135,12 +135,12 @@ export class UpdateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
   ): Promise<void> {
     const { flatActions, queryRunner } = context;
 
-    for (const flatAction of flatActions) {
-      const objectMetadataRepository =
-        queryRunner.manager.getRepository<ObjectMetadataEntity>(
-          ObjectMetadataEntity,
-        );
+    const objectMetadataRepository =
+      queryRunner.manager.getRepository<ObjectMetadataEntity>(
+        ObjectMetadataEntity,
+      );
 
+    for (const flatAction of flatActions) {
       await objectMetadataRepository.update(
         flatAction.entityId,
         flatAction.update,

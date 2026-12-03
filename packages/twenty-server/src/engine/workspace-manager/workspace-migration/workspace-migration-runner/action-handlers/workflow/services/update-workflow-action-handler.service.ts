@@ -58,11 +58,11 @@ export class UpdateWorkflowActionHandlerService extends WorkspaceMigrationRunner
     const { flatActions, queryRunner, workspaceId, allFlatEntityMaps } =
       context;
 
+    const workflowRepository =
+      queryRunner.manager.getRepository<WorkflowEntity>(WorkflowEntity);
+
     for (const flatAction of flatActions) {
       const { entityId, update } = flatAction;
-
-      const workflowRepository =
-        queryRunner.manager.getRepository<WorkflowEntity>(WorkflowEntity);
 
       if (isUndefined(update.isPrivate)) {
         await workflowRepository.update({ id: entityId, workspaceId }, update);
