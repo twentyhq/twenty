@@ -450,6 +450,7 @@ export enum AllMetadataName {
   objectPermission = 'objectPermission',
   pageLayout = 'pageLayout',
   pageLayoutFilter = 'pageLayoutFilter',
+  pageLayoutFilterBinding = 'pageLayoutFilterBinding',
   pageLayoutTab = 'pageLayoutTab',
   pageLayoutWidget = 'pageLayoutWidget',
   permissionFlag = 'permissionFlag',
