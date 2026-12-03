@@ -167,6 +167,19 @@ describe('linkedinUpdateSettingsHandler', () => {
     );
   });
 
+  it('still returns the settings view when the logo lookup fails', async () => {
+    mocks.metadataQuery.mockRejectedValue(new Error('metadata unavailable'));
+
+    const view = await updateSettings({ contactAutoCreationPolicy: 'NONE' });
+
+    expect(view).toEqual(
+      expect.objectContaining({
+        isConnected: true,
+        connectionProviderLogoUrl: null,
+      }),
+    );
+  });
+
   it('applies the visibility to the message channel instead of the kv settings', async () => {
     await updateSettings({ visibility: 'SHARE_EVERYTHING' });
 

@@ -97,17 +97,19 @@ export const SettingsAccountDetail = () => {
     return <SettingsSectionSkeletonLoader />;
   };
 
+  const connectedAccountName = (
+    <SettingsConnectedAccountName
+      connectedAccount={account}
+      connectionProviderLogoUrl={getAccountGroupConnectionProviderLogoUrl({
+        group,
+        applicationsWithPreferences,
+      })}
+    />
+  );
+
   return (
     <SettingsPageLayout
-      title={
-        <SettingsConnectedAccountName
-          connectedAccount={account}
-          connectionProviderLogoUrl={getAccountGroupConnectionProviderLogoUrl({
-            group,
-            applicationsWithPreferences,
-          })}
-        />
-      }
+      title={connectedAccountName}
       pageTitle={accountLabel}
       links={[
         {
@@ -123,7 +125,7 @@ export const SettingsAccountDetail = () => {
             SETTINGS_APP_PREFERENCES_TAB_IDS.ACCOUNTS,
           ),
         },
-        { children: accountLabel },
+        { children: connectedAccountName },
       ]}
       secondaryBar={
         tabs.length > 0 ? (

@@ -1,5 +1,7 @@
 import { useApplicationChipData } from '@/applications/hooks/useApplicationChipData';
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
+import { useState } from 'react';
 import {
   Avatar,
   type AvatarSize,
@@ -12,7 +14,8 @@ type AppChipProps = {
   size?: AvatarSize;
   applicationId?: string | null;
   // Resolved display url (e.g. the registration's logoUrl); takes precedence
-  // over the logo computed from the installed application.
+  // over the logo computed from the installed application, which stays the
+  // fallback when it fails to load.
   logoUrl?: string | null;
   fallbackApplicationData?: {
     logoUrl?: string | null;
@@ -49,13 +52,25 @@ export const AppChip = ({
     applicationId,
     fallbackApplicationData,
   });
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string>();
+  const preferredLogoUrl =
+    isNonEmptyString(logoUrl) && logoUrl !== failedLogoUrl
+      ? logoUrl
+      : undefined;
 
   const avatar = (
     <Avatar
       shape={rounded ? 'circle' : 'square'}
       variant={rounded ? 'soft' : 'outline'}
       size={size}
-      src={getAbsoluteImageUrl(logoUrl ?? applicationChipData.logo)}
+      src={getAbsoluteImageUrl(preferredLogoUrl ?? applicationChipData.logo)}
+      imageProps={{
+        onLoadingStatusChange: (status) => {
+          if (status === 'error' && isNonEmptyString(preferredLogoUrl)) {
+            setFailedLogoUrl(preferredLogoUrl);
+          }
+        },
+      }}
       name={applicationChipData.name}
       colorSeed={applicationChipData.seed}
       color={applicationChipData.colors?.color}
