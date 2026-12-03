@@ -5,8 +5,10 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { isCurrentUserLoadedState } from '@/auth/states/isCurrentUserLoadedState';
 import { useLoadMinimalMetadata } from '@/metadata-store/hooks/useLoadMinimalMetadata';
 import { useLoadStaleMetadataEntities } from '@/metadata-store/hooks/useLoadStaleMetadataEntities';
+import { metadataFreshnessCheckedVersionState } from '@/metadata-store/states/metadataFreshnessCheckedVersionState';
 import { metadataLoadedVersionState } from '@/metadata-store/states/metadataLoadedVersionState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useResetStaleViews } from '@/views/hooks/useResetStaleViews';
 import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -19,6 +21,9 @@ export const MinimalMetadataLoadEffect = () => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const metadataLoadedVersion = useAtomStateValue(metadataLoadedVersionState);
   const [lastLoadedVersion, setLastLoadedVersion] = useState<number>(-1);
+  const setMetadataFreshnessCheckedVersion = useSetAtomState(
+    metadataFreshnessCheckedVersionState,
+  );
 
   const { loadMinimalMetadata } = useLoadMinimalMetadata();
   const { loadStaleMetadataEntities } = useLoadStaleMetadataEntities();
@@ -46,18 +51,23 @@ export const MinimalMetadataLoadEffect = () => {
     setLastLoadedVersion(metadataLoadedVersion);
 
     const performLoad = async () => {
-      const result = await loadMinimalMetadata();
+      try {
+        const result = await loadMinimalMetadata();
 
-      if (!isDefined(result) || result.staleEntityKeys.length === 0) {
-        return;
+        if (!isDefined(result) || result.staleEntityKeys.length === 0) {
+          return;
+        }
+
+        resetStaleViews({
+          minimalViews: result.minimalViews,
+          staleEntityKeys: result.staleEntityKeys,
+        });
+        setMetadataFreshnessCheckedVersion(metadataLoadedVersion);
+
+        await loadStaleMetadataEntities(result.staleEntityKeys);
+      } finally {
+        setMetadataFreshnessCheckedVersion(metadataLoadedVersion);
       }
-
-      resetStaleViews({
-        minimalViews: result.minimalViews,
-        staleEntityKeys: result.staleEntityKeys,
-      });
-
-      await loadStaleMetadataEntities(result.staleEntityKeys);
     };
 
     performLoad();
@@ -70,6 +80,7 @@ export const MinimalMetadataLoadEffect = () => {
     loadMinimalMetadata,
     loadStaleMetadataEntities,
     resetStaleViews,
+    setMetadataFreshnessCheckedVersion,
   ]);
 
   return null;
