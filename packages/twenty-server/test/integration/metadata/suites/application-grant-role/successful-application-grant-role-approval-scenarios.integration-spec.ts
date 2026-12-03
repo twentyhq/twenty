@@ -259,7 +259,10 @@ describe('Application grant approval scenarios', () => {
       (await findGrantSnapshot(applicationId)).switches.canAccessAllTools,
     ).toBe(false);
 
-    await approveApplicationPendingPermissions({ applicationId });
+    await approveApplicationPendingPermissions({
+      applicationId,
+      applicationVersion: '2.0.0',
+    });
 
     expect(await findApplicationPendingPermissions({ applicationId })).toBe(
       null,
@@ -295,7 +298,10 @@ describe('Application grant approval scenarios', () => {
       ].sort(),
     );
 
-    await approveApplicationPendingPermissions({ applicationId });
+    await approveApplicationPendingPermissions({
+      applicationId,
+      applicationVersion: '3.0.0',
+    });
 
     expect(await findApplicationPendingPermissions({ applicationId })).toBe(
       null,

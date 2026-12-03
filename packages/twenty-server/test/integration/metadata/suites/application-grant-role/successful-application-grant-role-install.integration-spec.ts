@@ -144,6 +144,7 @@ describe('Application grant on install and upgrade', () => {
 
     await approveApplicationPendingPermissions({
       applicationId: applicationId!,
+      applicationVersion: '2.0.0',
     });
 
     const { grant: upgradedGrant, grantSnapshot: upgradedSnapshot } =

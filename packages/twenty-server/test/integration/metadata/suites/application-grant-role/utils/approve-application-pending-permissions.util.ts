@@ -6,10 +6,12 @@ import { warnIfNoErrorButExpectedToFail } from 'test/integration/metadata/utils/
 
 export const approveApplicationPendingPermissions = async ({
   applicationId,
+  applicationVersion,
   expectToFail = false,
   token,
 }: {
   applicationId: string;
+  applicationVersion: string;
   expectToFail?: boolean;
   token?: string;
 }): CommonResponseBody<{
@@ -18,13 +20,19 @@ export const approveApplicationPendingPermissions = async ({
   const response = await makeMetadataApiRequest(
     {
       query: gql`
-        mutation ApproveApplicationPendingPermissions($applicationId: UUID!) {
-          approveApplicationPendingPermissions(applicationId: $applicationId) {
+        mutation ApproveApplicationPendingPermissions(
+          $applicationId: UUID!
+          $applicationVersion: String!
+        ) {
+          approveApplicationPendingPermissions(
+            applicationId: $applicationId
+            applicationVersion: $applicationVersion
+          ) {
             id
           }
         }
       `,
-      variables: { applicationId },
+      variables: { applicationId, applicationVersion },
     },
     token,
   );
