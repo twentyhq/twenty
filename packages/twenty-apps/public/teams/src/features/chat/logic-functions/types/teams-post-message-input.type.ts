@@ -1,6 +1,5 @@
 export type TeamsPostMessageInput = {
-  workspaceMemberId?: string;
-  conversationId?: string;
+  workspaceMemberId: string;
   messageText: string;
   messageFormat?: 'plain' | 'markdown';
 };
