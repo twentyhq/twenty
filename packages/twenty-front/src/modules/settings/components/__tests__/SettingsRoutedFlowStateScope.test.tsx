@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
@@ -261,19 +262,23 @@ describe('settings routed-flow state scope', () => {
             ownsRouteLocation: true,
           }}
         >
-          <MemoryRouter initialEntries={['/settings/roles']}>
-            <WorkspaceRouteObjectsContext.Provider
-              value={[
-                {
-                  path: '/settings/*',
-                  element: <ScopeIdProbe />,
-                  handle: { workspaceSurfaces: ['main', 'side-panel'] },
-                },
-              ]}
-            >
-              <WorkspaceRoutes />
-            </WorkspaceRouteObjectsContext.Provider>
-          </MemoryRouter>
+          <ContextStoreComponentInstanceContext.Provider
+            value={{ instanceId: 'panel-page-42' }}
+          >
+            <MemoryRouter initialEntries={['/settings/roles']}>
+              <WorkspaceRouteObjectsContext.Provider
+                value={[
+                  {
+                    path: '/settings/*',
+                    element: <ScopeIdProbe />,
+                    handle: { workspaceSurfaces: ['main', 'side-panel'] },
+                  },
+                ]}
+              >
+                <WorkspaceRoutes />
+              </WorkspaceRouteObjectsContext.Provider>
+            </MemoryRouter>
+          </ContextStoreComponentInstanceContext.Provider>
         </WorkspaceSurfaceContext.Provider>
       </JotaiProvider>,
     );
