@@ -1,17 +1,4 @@
-import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { isDefined } from 'twenty-shared/utils';
-
-type TwentyConnectBinding = {
-  fetch: (request: Request) => Promise<Response>;
-};
-
-const isTwentyConnectBinding = (
-  value: unknown,
-): value is TwentyConnectBinding =>
-  isDefined(value) &&
-  typeof value === 'object' &&
-  'fetch' in value &&
-  typeof value.fetch === 'function';
+import { isNonEmptyString } from 'twenty-shared/utils';
 
 export const forwardToTwentyConnect = async (
   request: Request,
@@ -20,35 +7,23 @@ export const forwardToTwentyConnect = async (
     return null;
   }
 
-  let binding: unknown;
+  const twentyConnectUrl = process.env.TWENTY_CONNECT_URL;
 
-  try {
-    const { env } = await getCloudflareContext({ async: true });
-
-    binding = 'TWENTY_CONNECT' in env ? env.TWENTY_CONNECT : undefined;
-  } catch (error) {
+  if (!isNonEmptyString(twentyConnectUrl)) {
     console.error(
-      '[enterprise] Cloudflare context is unavailable; answering locally',
-      error,
+      '[enterprise] TWENTY_CONNECT_FORWARDING_ENABLED is set but TWENTY_CONNECT_URL is missing; answering locally',
     );
 
     return null;
   }
 
-  if (!isTwentyConnectBinding(binding)) {
-    console.error(
-      '[enterprise] TWENTY_CONNECT_FORWARDING_ENABLED is set but the TWENTY_CONNECT binding is missing; answering locally',
-    );
-
-    return null;
-  }
-
-  const connectUrl = new URL(request.url);
-
-  connectUrl.pathname = connectUrl.pathname.replace(
-    /^\/api\/enterprise\//,
-    '/v1/enterprise/',
+  const requestUrl = new URL(request.url);
+  const connectUrl = new URL(
+    requestUrl.pathname.replace(/^\/api\/enterprise\//, '/v1/enterprise/') +
+      requestUrl.search,
+    twentyConnectUrl,
   );
 
-  return binding.fetch(new Request(connectUrl, request));
+  // Twenty Connect's redirects are for the caller to follow, as when it answered through a service binding.
+  return fetch(new Request(connectUrl, request), { redirect: 'manual' });
 };
