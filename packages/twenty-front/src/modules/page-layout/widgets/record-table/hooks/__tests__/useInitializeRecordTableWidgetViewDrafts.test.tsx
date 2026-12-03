@@ -1,3 +1,4 @@
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -110,6 +111,11 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    store.set(metadataStoreState.atomFamily('views'), {
+      current: [],
+      draft: [],
+      status: 'up-to-date',
+    });
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
