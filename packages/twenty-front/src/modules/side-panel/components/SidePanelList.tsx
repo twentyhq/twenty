@@ -76,7 +76,9 @@ export const SidePanelList = ({
             selectableListInstanceId={SIDE_PANEL_SELECTABLE_LIST_ID}
             focusId={SIDE_PANEL_FOCUS_ID}
             selectableItemIdArray={selectableItemIds}
-            shouldPreselectFirstItem={isUndefined(defaultSelectedItemId)}
+            preselection={
+              isUndefined(defaultSelectedItemId) ? 'first-item' : 'none'
+            }
             onSelect={() => {
               setHasUserSelectedSidePanelListItem(true);
             }}

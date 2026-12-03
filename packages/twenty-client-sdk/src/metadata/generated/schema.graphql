@@ -417,6 +417,8 @@ enum AllMetadataName {
   objectMetadata
   objectPermission
   pageLayout
+  pageLayoutFilter
+  pageLayoutFilterBinding
   pageLayoutTab
   pageLayoutWidget
   permissionFlag
@@ -1418,6 +1420,11 @@ type ChannelSyncSuccess {
   success: Boolean!
 }
 
+type ChannelVisibilityBypassingRoles {
+  isAdminRoleIncluded: Boolean!
+  otherRoleCount: Int!
+}
+
 """Format used to display the chart value"""
 enum ChartNumberFormat {
   FULL
@@ -1920,6 +1927,7 @@ input CreatePageLayoutInput {
 }
 
 input CreatePageLayoutTabInput {
+  conditionalAvailability: JSON
   layoutMode: PageLayoutTabLayoutMode = GRID
   pageLayoutId: UUID!
   position: Float
@@ -2009,6 +2017,7 @@ input CreateValidationRuleInput {
 
 input CreateViewFieldGroupInput {
   id: UUID
+  isCollapsedByDefault: Boolean = false
   isVisible: Boolean = true
   name: String!
   position: Float = 0
@@ -2378,9 +2387,6 @@ enum EngineComponentKey {
   EDIT_RECORD_PAGE_LAYOUT
   EMAIL_BLOCK_SETTINGS
   EMAIL_PAGE_STYLE
-  EXPORT_FROM_RECORD_INDEX
-  EXPORT_FROM_RECORD_SHOW
-  EXPORT_MULTIPLE_RECORDS
   EXPORT_RECORDS
   EXPORT_VIEW
   FRONT_COMPONENT_RENDERER
@@ -2592,6 +2598,11 @@ input ExecuteOneLogicFunctionInput {
   payload: JSON!
 }
 
+input ExportQueryResultsInput {
+  query: String!
+  variables: JSON
+}
+
 type FeatureFlag {
   key: FeatureFlagKey!
   value: Boolean!
@@ -2617,6 +2628,7 @@ enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
+  IS_WORKSPACE_APPEARANCE_ENABLED
 }
 
 type Field {
@@ -4232,6 +4244,7 @@ type PageLayout {
   createdAt: DateTime!
   defaultTabToFocusOnMobileAndSidePanelId: UUID
   deletedAt: DateTime
+  filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
   isSystemSideEffect: Boolean!
@@ -4243,8 +4256,32 @@ type PageLayout {
   updatedAt: DateTime!
 }
 
+type PageLayoutFilter {
+  defaultValue: PageLayoutFilterDefaultValue
+  icon: String
+  id: UUID!
+  label: String!
+  position: Float!
+  type: PageLayoutFilterType!
+}
+
+type PageLayoutFilterDefaultValue {
+  operand: ViewFilterOperand!
+  value: String!
+}
+
+input PageLayoutFilterDefaultValueInput {
+  operand: ViewFilterOperand!
+  value: String!
+}
+
+enum PageLayoutFilterType {
+  DATE
+}
+
 type PageLayoutTab {
   applicationId: UUID!
+  conditionalAvailability: JSON
   createdAt: DateTime!
   deletedAt: DateTime
   icon: String
@@ -4488,11 +4525,13 @@ type PublicImapSmtpCaldavConnectionParameters {
 }
 
 type PublicWorkspaceData {
+  accentColor: String
   authBypassProviders: AuthBypassProviders
   authProviders: AuthProviders!
   displayName: String
   id: UUID!
   logo: String
+  uiScale: String
   workspaceUrls: WorkspaceUrls!
 }
 
@@ -4676,6 +4715,7 @@ type Query {
   recordPermissions(targets: [RecordTargetInput!]!): [RecordPermissionsResult!]!
   recordSharing(target: RecordTargetInput!): RecordSharingDTO!
   relatedRecordPaths: [RelatedRecordPath!]!
+  rolesBypassingChannelVisibility: RolesBypassingChannelVisibility!
   skill(id: UUID!): Skill
   skills: [Skill!]!
   timelineActivityTypes: [TimelineActivityType!]!
@@ -4873,6 +4913,11 @@ type RolePermissionFlag {
   flag: String!
   id: UUID!
   roleId: UUID!
+}
+
+type RolesBypassingChannelVisibility {
+  calendarEvents: ChannelVisibilityBypassingRoles!
+  messages: ChannelVisibilityBypassingRoles!
 }
 
 type RotateClientSecret {
@@ -5300,7 +5345,8 @@ type SubdomainAvailabilityDTO {
 
 type Subscription {
   eventLogsLive(fieldFilters: [EventLogFieldFilterInput!], table: EventLogTable!): [EventLogRecord!]
-  exportRecords(input: CreateRecordExportInput!): RecordExport!
+  exportQueryResults(input: ExportQueryResultsInput!): RecordExport!
+  exportRecords(input: CreateRecordExportInput!): RecordExport! @deprecated(reason: "Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records.")
   logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!
   onAgentChatEvent(agentUniversalIdentifier: UUID, runId: UUID, threadId: UUID, threadKey: String): AgentChatEvent!
   onEventSubscription(eventStreamId: String!): EventSubscription
@@ -5384,11 +5430,12 @@ type ToolIndexEntry {
   description: String!
   frontComponentId: String
   icon: String
-  inputSchema: JSON
+  inputSchema: JSON @deprecated(reason: "Use getToolInputSchema instead.")
   label: String!
   name: String!
   objectName: String
-  widgetName: String
+  operation: String
+  widgetName: String @deprecated(reason: "No longer set: a tool call renders with its frontComponentId, if any.")
 }
 
 type TransientToken {
@@ -5789,6 +5836,15 @@ input UpdateOneObjectInput {
   update: UpdateObjectPayload!
 }
 
+input UpdatePageLayoutFilterInput {
+  defaultValue: PageLayoutFilterDefaultValueInput
+  icon: String
+  id: UUID!
+  label: String!
+  position: Float!
+  type: PageLayoutFilterType!
+}
+
 input UpdatePageLayoutInput {
   name: String
   objectMetadataId: UUID
@@ -5796,6 +5852,7 @@ input UpdatePageLayoutInput {
 }
 
 input UpdatePageLayoutTabInput {
+  conditionalAvailability: JSON
   icon: String
   layoutMode: PageLayoutTabLayoutMode
   position: Float
@@ -5803,6 +5860,7 @@ input UpdatePageLayoutTabInput {
 }
 
 input UpdatePageLayoutTabWithWidgetsInput {
+  conditionalAvailability: JSON
   icon: String
   id: UUID!
   layoutMode: PageLayoutTabLayoutMode = GRID
@@ -5838,6 +5896,7 @@ input UpdatePageLayoutWidgetWithIdInput {
 }
 
 input UpdatePageLayoutWithTabsInput {
+  filters: [UpdatePageLayoutFilterInput!]
   isFirstTabPinned: Boolean
   name: String!
   objectMetadataId: UUID
@@ -5932,6 +5991,7 @@ input UpdateViewFieldGroupInput {
 }
 
 input UpdateViewFieldGroupInputUpdates {
+  isCollapsedByDefault: Boolean
   isVisible: Boolean
   name: String
   position: Float
@@ -6067,6 +6127,7 @@ input UpdateWorkspaceIframeMediaPermissionsInput {
 }
 
 input UpdateWorkspaceInput {
+  accentColor: String
   aiAdditionalInstructions: String
   aiAgentModelTier: AiModelTier
   aiChatAssistantProfile: AiChatAssistantProfileInput
@@ -6099,6 +6160,7 @@ input UpdateWorkspaceInput {
   logo: String
   subdomain: String
   trashRetentionDays: Float
+  uiScale: String
   workspaceDiscoverability: WorkspaceDiscoverability
 }
 
@@ -6130,6 +6192,7 @@ input UpsertFieldsWidgetFieldInput {
 input UpsertFieldsWidgetGroupInput {
   fields: [UpsertFieldsWidgetFieldInput!]!
   id: UUID!
+  isCollapsedByDefault: Boolean
   isVisible: Boolean!
   name: String!
   position: Float!
@@ -6621,6 +6684,7 @@ type ViewFieldGroup {
   createdAt: DateTime!
   id: UUID!
   isActive: Boolean!
+  isCollapsedByDefault: Boolean!
   isOverridden: Boolean! @deprecated(reason: "isOverridden is deprecated")
   isVisible: Boolean!
   name: String!
@@ -6796,7 +6860,6 @@ enum ViewType {
   CALENDAR
   CALENDAR_WIDGET
   FIELDS_WIDGET
-  INBOX
   KANBAN
   KANBAN_WIDGET
   LIST
@@ -6920,6 +6983,7 @@ type WorkflowVersionConfiguration {
 }
 
 type Workspace {
+  accentColor: String!
   activationStatus: WorkspaceActivationStatus!
   aiAdditionalInstructions: String
   aiAgentModelTier: AiModelTier!
@@ -6971,6 +7035,7 @@ type Workspace {
   metadataVersion: Float! @deprecated(reason: "No longer used for metadata cache invalidation, will be removed")
   subdomain: String!
   trashRetentionDays: Float!
+  uiScale: String!
   updatedAt: DateTime!
   viewFields: [ViewField!]
   viewFilterGroups: [ViewFilterGroup!]

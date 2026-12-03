@@ -23,6 +23,7 @@ import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 import { z } from 'zod';
 
+import { type ConnectionProviderAuthorizationStateService } from 'src/engine/core-modules/application/connection-provider/connection-provider-authorization-state.service';
 import { type ConnectionProviderEntity } from 'src/engine/core-modules/application/connection-provider/connection-provider.entity';
 import { plaintextStringSchema } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 import { type SecretEncryptionService } from 'src/engine/core-modules/secret-encryption/secret-encryption.service';
@@ -38,8 +39,9 @@ const TOKEN_ENDPOINT = 'https://connection-provider.example.com/token';
 
 // The token endpoint echoes the authorization code as the access token, and
 // the identify function reads the account from its "<account>:<suffix>" shape.
-const IDENTIFY_ACCOUNT_SOURCE = `export const handler = ({ accessToken }) => {
+const IDENTIFY_ACCOUNT_SOURCE = `export const handler = ({ accessToken, idToken }) => {
   const [account] = accessToken.split(':');
+  if (account === 'openid') return { externalAccountId: idToken };
   if (account === 'unidentifiable') return { externalAccountId: null };
   if (account === 'silent') return;
   if (account === 'broken') throw new Error('upstream identity endpoint failed');
@@ -70,6 +72,7 @@ describe('app connection OAuth callback', () => {
       return HttpResponse.json({
         access_token: code,
         refresh_token: `refresh-${code}`,
+        ...(code.startsWith('openid:') ? { id_token: `id-token-${code}` } : {}),
         token_type: 'Bearer',
         scope: 'read',
       });
@@ -346,6 +349,29 @@ describe('app connection OAuth callback', () => {
       handle: 'Handle team-a',
     });
     expect(readExecutions(onConnectExecutionsUrl)).toEqual([connection.id]);
+  });
+
+  it('hands the id_token of an OpenID Connect provider to the identify function', async () => {
+    const redirect = await callback(await authorize(), 'openid:first');
+
+    expect(redirect.searchParams.has('errorMessage')).toBe(false);
+    expect(await readAccounts()).toMatchObject([
+      { externalAccountId: 'id-token-openid:first' },
+    ]);
+  });
+
+  it('completes a sign-in whose state came back as a short reference', async () => {
+    const stateReference =
+      await getAppProviderByClassName<ConnectionProviderAuthorizationStateService>(
+        'ConnectionProviderAuthorizationStateService',
+      ).createStateReference(await authorize());
+
+    const redirect = await callback(stateReference, 'team-a:first');
+
+    expect(redirect.searchParams.has('errorMessage')).toBe(false);
+    expect(await readAccounts()).toMatchObject([
+      { externalAccountId: 'team-a' },
+    ]);
   });
 
   it('replaces credentials on the same connection when the reconnect resolves to the same account', async () => {

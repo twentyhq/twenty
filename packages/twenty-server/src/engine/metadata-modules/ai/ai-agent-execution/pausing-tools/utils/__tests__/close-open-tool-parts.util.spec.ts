@@ -103,6 +103,31 @@ describe('closeOpenToolParts', () => {
     ]);
   });
 
+  it('closes a queued approval as not run, since its batch never ran', async () => {
+    expect(
+      await closeParts([
+        {
+          id: 'queued',
+          toolName: PROPOSE_TOOL_CALL_TOOL_NAME,
+          toolInput: PROPOSE_INPUT,
+          toolOutput: {
+            result: { status: 'queued', proposal: PROPOSAL },
+            queuedAnswer: {
+              output: { decision: 'approve' },
+              workspaceMemberId: 'member-1',
+            },
+          },
+        },
+      ]),
+    ).toEqual([
+      {
+        id: 'queued',
+        result: { status: 'skipped', proposal: PROPOSAL },
+        expectedStatus: 'queued',
+      },
+    ]);
+  });
+
   it('leaves answered calls and other parts as they are', async () => {
     expect(
       await closeParts([

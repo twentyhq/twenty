@@ -85,6 +85,8 @@ Puoi osservare i log con:
 twenty app logs
 ```
 
+Twenty sostituisce il valore di ogni variabile segreta, così come scritto o con escape JSON, e qualsiasi elemento con la forma di un JSON Web Token (che include i token di accesso che inserisce, compresi quelli di esecuzioni precedenti), con `[REDACTED]` nei log e negli errori di una funzione. Un valore di variabile più breve di 8 caratteri viene lasciato così come scritto. Altre codifiche, come base64, non vengono rilevate, quindi non registrare un segreto in un'altra forma. I dati restituiti da una funzione non vengono modificati.
+
 </Note>
 
 <Note>
@@ -837,18 +839,47 @@ export default defineFrontComponent({
 });
 ```
 
-Il componente viene montato non appena l'agente ha terminato lo streaming dei suoi argomenti, quindi gestisce l'intera chiamata, non solo il risultato. `toolCall.status` passa attraverso `input-available`, gli stati di approvazione quando lo strumento ne richiede una, e quindi `output-available`, `output-denied` o `output-error`; `input` è ciò che l'agente ha proposto, `output` ciò che il tuo gestore ha restituito. Esegui il rendering di ogni stato che ti interessa, poiché la riga del passaggio non è più presente per gestirli.
+Il componente viene montato non appena l'agente ha terminato lo streaming dei suoi argomenti, quindi gestisce l'intera chiamata, non solo il risultato. Quando la chiamata non richiede approvazione, `toolCall.status` passa da `input-available` a `output-available`, `output-denied` o `output-error`; `input` è ciò che l'agente ha proposto, `output` ciò che il gestore ha restituito. Esegui il rendering di ogni stato che ti interessa, poiché la riga del passaggio non è più presente per gestirli.
 
-Quando l'agente propone una chiamata che attende l'approvazione di una persona, la scheda di approvazione mostra lo stesso componente al posto degli argomenti JSON non elaborati. La scheda mantiene l'intestazione, **Rifiuta** e **Approva**. Mentre `toolCall.status` è `approval-requested`, `input` contiene gli argomenti che **Approva** invierà e il componente può modificarli con `setToolCallArguments`:
+Quando l'agente propone una chiamata in attesa dell'approvazione di una persona, il componente disegna l'intera scheda di approvazione, pulsanti inclusi, mentre `toolCall.status` è `approval-requested`, quindi `approval-responded` durante l'invio della risposta. Una volta che la persona decide, la chat mostra la decisione, gli argomenti e qualsiasi feedback nella propria scheda e non esegue più il rendering del componente per quella chiamata. Usa [`ApprovalCard`](/it/ui/components/feedback/approval-card) per corrispondere alle schede integrate e rispondi con `useToolCallApproval()`:
 
 ```tsx
-import { setToolCallArguments, useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const toolCall = useToolCall();
+const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
-// Approve now runs the tool with decision DECLINE and the reason.
-setToolCallArguments({ ...toolCall?.input, decision: 'DECLINE', reason });
+<ApprovalCard
+  title="Decline booking"
+  actions={
+    <>
+      <Button
+        size="sm"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'reject'}
+        onClick={() => reject()}
+      >
+        Keep it
+      </Button>
+      <Button
+        size="sm"
+        variant="solid"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'approve'}
+        onClick={() => approve({ ...toolCall?.input, decision: 'DECLINE' })}
+      >
+        Decline
+      </Button>
+    </>
+  }
+>
+  Intro call with Ada, Tuesday 10:00
+</ApprovalCard>;
 ```
+
+`approve(arguments?)` esegue lo strumento con gli argomenti passati oppure con quelli proposti dall'agente se non ne passi alcuno. `reject()` ignora la chiamata. Se il componente non riesce a caricarsi o si blocca, la chat mostra invece la scheda standard. La chat aggancia al suo compositore ogni scheda di primo livello visualizzata dal componente, una `ApprovalCard` o qualsiasi `Card`, quindi visualizza una singola scheda al livello superiore.
 
 Sia `input` sia `output` sono tipizzati come `Record\<string, unknown>`, quindi restringi ogni campo prima di utilizzarlo anziché eseguire un cast. Ciò è particolarmente importante per tutto ciò che passi al DOM: un valore che inserisci in un `href` senza verificare che sia una stringa è un link controllato dall'output dello strumento.
 

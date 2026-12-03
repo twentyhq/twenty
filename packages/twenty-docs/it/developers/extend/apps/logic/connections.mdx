@@ -97,6 +97,7 @@ Punti chiave:
 * `scope` stabilisce chi si connette: `'WORKSPACE'` (il valore predefinito) per le connessioni condivise con l'intero spazio di lavoro, `'USER'` per le connessioni che ciascun membro crea per sé. Consulta "Connessioni dello spazio di lavoro o personali" qui sotto.
 * `logo` è un percorso a una risorsa inclusa nella cartella `public/` della tua app, fornita tramite le risorse pubbliche dell'app. Viene mostrato nella riga "Connetti con"; se omesso, la riga non mostra alcun logo.
 * `clientIdVariable` / `clientSecretVariable` sono **nomi**, non valori — devono corrispondere alle chiavi dichiarate in `defineApplication.serverVariables`. I `client_id` e `client_secret` effettivi vengono inseriti dall'amministratore del server tramite l'interfaccia di registrazione dell'app e non vengono mai aggiunti al tuo repository.
+* Il segreto del client viene utilizzato solo da Twenty per scambiare e aggiornare i token: non viene mai passato alle tue funzioni logiche e `process.env[clientSecretVariable]` non è definito lì. L'ID client è ancora disponibile.
 * Usa `serverVariables` (non `applicationVariables`) — le credenziali OAuth sono a livello di server e c'è una sola app OAuth per ogni server Twenty.
 * Finché entrambi i file `serverVariables` non saranno completati, la scheda Panoramica dell'app mostra un suggerimento "needs server admin" e il pulsante "Add connection" è disabilitato.
 * `type` è `'oauth'` (con un blocco `oauth`), `'oauth-discovery'` (con un blocco `oauthDiscovery`, vedi di seguito), `'custom'` (con un blocco `custom`, vedi "Flussi di connessione personalizzati") o `'api-key'` (nessun blocco, vedi "Connessioni con chiave API"). Il discriminatore è compatibile con le versioni future: i tipi futuri aggiungeranno nuovi blocchi di sottoconfigurazione accanto a questi.
@@ -301,8 +302,11 @@ type IdentifyAccountPayload = {
   connectionProviderId: string;
   connectionProviderName: string; // e.g. 'slack'
   accessToken: string;
+  idToken?: string; // OpenID Connect providers only
 };
 ```
+
+`idToken` è il valore non elaborato di `id_token` di un provider OpenID Connect, per i provider che identificano l'account nelle relative attestazioni anziché tramite un endpoint "chi sono io". Twenty lo riceve direttamente dall'endpoint del token del provider tramite TLS, il caso in cui OpenID Connect consente a un client di fare affidamento sulla connessione anziché sulla firma; pertanto Twenty non verifica la firma e non invia alcun `nonce`. Decodificalo e verifica `iss` e `aud` prima di considerare attendibile un'attestazione. È incluso in Twenty 2.67.0: se la tua funzione lo legge, dichiara `"engines": { "twenty": ">=2.67.0" }` nel `package.json` dell'app.
 
 **Risultato.** Restituisci l'id dell'account e, facoltativamente, un handle da visualizzare:
 

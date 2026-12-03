@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { aiChatThreadRecordUpdateCountState } from '@/ai-chat/threads/states/aiChatThreadRecordUpdateCountState';
 import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpdate';
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { useStore } from 'jotai';
@@ -17,7 +17,7 @@ export const useApplyAiChatThreadUpdate = () => {
         partialRecords: [
           {
             __typename: getObjectTypename(
-              store.get(inboxNamesByLegacyNameSelector.atom).agentChatThread,
+              StandardObjectNameSingular.AgentChatThread,
             ),
             ...update,
           },

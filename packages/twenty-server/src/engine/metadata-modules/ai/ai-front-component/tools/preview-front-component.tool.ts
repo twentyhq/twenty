@@ -1,6 +1,6 @@
 import { tool } from 'ai';
 
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type AiFrontComponentService } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service';
 import { FRONT_COMPONENT_UI_INSTRUCTIONS } from 'src/engine/metadata-modules/ai/ai-front-component/constants/front-component-ui-instructions.constant';
 import { frontComponentDraftSchema } from 'src/engine/metadata-modules/ai/ai-front-component/schemas/front-component-draft.schema';
@@ -11,7 +11,7 @@ export const createPreviewFrontComponentTool = ({
 }: {
   aiFrontComponentService: Pick<AiFrontComponentService, 'createDraft'>;
   context: Pick<
-    ToolProviderContext,
+    ToolContext,
     'workspaceId' | 'userWorkspaceId' | 'threadId' | 'authContext'
   >;
 }) =>

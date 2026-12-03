@@ -8,7 +8,7 @@ import {
   evaluateConditionalEvaluationExpression,
   evaluateConditionalEvaluationNode,
 } from 'twenty-shared/conditional-evaluation';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WidgetVisibilityContext } from '@/page-layout/types/WidgetVisibilityContext';
@@ -18,7 +18,7 @@ type EvaluateWidgetVisibilityParams = {
   conditionalDisplay: RulesLogic<AdditionalOperation> | undefined;
   conditionalAvailability?: ConditionalEvaluationNode | null;
   context: WidgetVisibilityContext;
-  fields?: ValidationRuleFieldDescriptor[];
+  fields?: ExpressionFieldDescriptor[];
 };
 
 export const evaluateWidgetVisibility = ({

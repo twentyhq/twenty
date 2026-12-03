@@ -14539,6 +14539,83 @@
     ]
   },
   {
+    "name": "ApprovalCard",
+    "entryPoint": "twenty-ui/components/feedback",
+    "slug": "components/feedback/approval-card",
+    "props": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Footer controls that answer the request, usually small Buttons with the primary action last. Omit them and hint for a card without a footer."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "What the person reviews or fills in before answering."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Additional class names merged onto the root."
+      },
+      {
+        "name": "contentVariant",
+        "type": "\"boxed\" | \"list\" | \"plain\"",
+        "required": false,
+        "defaultValue": "boxed",
+        "description": "How the content is framed: 'boxed' is a bordered box on the primary background with inner spacing, 'list' the same box without inner spacing for lists that draw their own rows, 'plain' no box. Defaults to 'boxed'."
+      },
+      {
+        "name": "hint",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Optional node at the start of the footer, such as supporting text, the outcome of a decision or a pager."
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Optional decorative icon node shown before the title."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Ref to the root div, or the element supplied through render."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Element or callback composition for the root."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles forwarded to the root."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "What the card asks about. It wraps when it is long and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header."
+      }
+    ]
+  },
+  {
     "name": "Callout",
     "entryPoint": "twenty-ui/components/feedback",
     "slug": "components/feedback/callout",
@@ -15726,6 +15803,13 @@
     "entryPoint": "twenty-ui/theme",
     "slug": "theme/theme-provider",
     "props": [
+      {
+        "name": "accentColor",
+        "type": "\"amber\" | \"blue\" | \"bronze\" | \"brown\" | \"crimson\" | \"cyan\" | \"gold\" | \"grass\" | \"gray\" | \"green\" | \"iris\" | \"jade\" | \"lime\" | \"mint\" | \"orange\" | \"pink\" | \"plum\" | \"purple\" | \"red\" | \"ruby\" | \"sky\" | \"tomato\" | \"turquoise\" | \"violet\" | \"yellow\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Palette the accent tokens point to, on the document root or on a scoped wrapper. A scoped wrapper without one keeps the enclosing palette; blue applies when no provider sets one."
+      },
       {
         "name": "applyToRoot",
         "type": "boolean",

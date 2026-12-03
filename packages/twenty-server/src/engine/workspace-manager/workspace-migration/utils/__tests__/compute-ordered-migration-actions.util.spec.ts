@@ -6,6 +6,7 @@ import { ViewSortDirection } from 'twenty-shared/types';
 
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type WorkspaceMigrationActionType } from 'src/engine/metadata-modules/flat-entity/types/metadata-workspace-migration-action.type';
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { createEmptyOrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-actions-report.constant';
 import { buildUniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout.test-util';
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
@@ -23,7 +24,10 @@ import {
   type UniversalDeleteSettingsMenuItemAction,
   type UniversalUpdateSettingsMenuItemAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/settings-menu-item/types/workspace-migration-settings-menu-item-action.type';
-import { type UniversalCreateViewSortAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-sort/types/workspace-migration-view-sort-action.type';
+import {
+  type UniversalCreateViewSortAction,
+  type UniversalDeleteViewSortAction,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-sort/types/workspace-migration-view-sort-action.type';
 import {
   type UniversalCreateWorkflowVersionAction,
   type UniversalUpdateWorkflowVersionAction,
@@ -32,11 +36,14 @@ import {
 describe('computeOrderedMigrationActions', () => {
   it('should remove a replaced view sort before creating its replacement', () => {
     const orchestratorActionsReport = createEmptyOrchestratorActionsReport();
-    const oldSortDeleteAction = {
+    const oldSortDeleteAction: UniversalDeleteViewSortAction = {
       type: 'delete',
       metadataName: 'viewSort',
       universalIdentifier: 'old-sort',
-    } as const;
+      flatEntity: {
+        universalIdentifier: 'old-sort',
+      } as MetadataUniversalFlatEntity<'viewSort'>,
+    };
     const replacementSortCreateAction: UniversalCreateViewSortAction = {
       type: 'create',
       metadataName: 'viewSort',
@@ -106,6 +113,9 @@ describe('computeOrderedMigrationActions', () => {
       type: 'delete',
       metadataName: 'frontComponent',
       universalIdentifier: 'component-a',
+      flatEntity: {
+        universalIdentifier: 'component-a',
+      } as MetadataUniversalFlatEntity<'frontComponent'>,
     };
     const newFrontComponentCreateAction: UniversalCreateFrontComponentAction = {
       type: 'create',
@@ -136,6 +146,9 @@ describe('computeOrderedMigrationActions', () => {
       type: 'delete',
       metadataName: 'settingsMenuItem',
       universalIdentifier: 'item-dropped',
+      flatEntity: {
+        universalIdentifier: 'item-dropped',
+      } as MetadataUniversalFlatEntity<'settingsMenuItem'>,
     };
 
     const orchestratorActionsReport = createEmptyOrchestratorActionsReport();
@@ -274,6 +287,36 @@ describe('computeOrderedMigrationActions', () => {
       title: 'commandMenuItem updates before pageLayout deletes',
       earlier: ['commandMenuItem', 'update'],
       later: ['pageLayout', 'delete'],
+    },
+    {
+      title: 'pageLayoutFilter creates before pageLayoutFilterBinding creates',
+      earlier: ['pageLayoutFilter', 'create'],
+      later: ['pageLayoutFilterBinding', 'create'],
+    },
+    {
+      title: 'pageLayoutWidget creates before pageLayoutFilterBinding creates',
+      earlier: ['pageLayoutWidget', 'create'],
+      later: ['pageLayoutFilterBinding', 'create'],
+    },
+    {
+      title: 'pageLayoutFilterBinding deletes before pageLayoutFilter deletes',
+      earlier: ['pageLayoutFilterBinding', 'delete'],
+      later: ['pageLayoutFilter', 'delete'],
+    },
+    {
+      title: 'pageLayoutFilterBinding deletes before fieldMetadata deletes',
+      earlier: ['pageLayoutFilterBinding', 'delete'],
+      later: ['fieldMetadata', 'delete'],
+    },
+    {
+      title: 'pageLayoutFilterBinding deletes before pageLayoutWidget deletes',
+      earlier: ['pageLayoutFilterBinding', 'delete'],
+      later: ['pageLayoutWidget', 'delete'],
+    },
+    {
+      title: 'pageLayoutFilterBinding deletes before its replacement creates',
+      earlier: ['pageLayoutFilterBinding', 'delete'],
+      later: ['pageLayoutFilterBinding', 'create'],
     },
     {
       title: 'pageLayoutWidget updates before pageLayoutTab deletes',
