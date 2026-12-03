@@ -117,7 +117,6 @@ export const EmailThreadWidgetContent = ({
       : null);
   const isForwarding = replyMode === 'forward';
   const composerDraftPrefill = isForwarding ? null : draftPrefill;
-  // A forward is a new conversation, so its draft must never reopen as a reply to this thread
   const forwardDraftKey = isDefined(emailComposerDraftKey)
     ? `${emailComposerDraftKey}:forward`
     : undefined;
