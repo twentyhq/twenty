@@ -1006,6 +1006,27 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       return getInboxState(threadId);
     };
 
+    const spyOnThreadUpdates = () => {
+      const emit = jest.spyOn(
+        getAppProviderByClassName<WorkspaceEventEmitter>(
+          'WorkspaceEventEmitter',
+        ),
+        'emitDatabaseBatchEvent',
+      );
+
+      return (threadId: string) =>
+        emit.mock.calls.flatMap(([batch]) =>
+          batch?.objectMetadataNameSingular === 'inboxThread' &&
+          batch.action === DatabaseEventAction.UPDATED
+            ? batch.events
+                .filter(({ recordId }) => recordId === threadId)
+                .map(({ properties }) =>
+                  'updatedFields' in properties ? properties.updatedFields : [],
+                )
+            : [],
+        );
+    };
+
     it('queues a message the recipient sends while the agent works, and sends it once the run ends', async () => {
       let sentWhileWorking: Promise<request.Response> | undefined;
       let threadId: string | undefined;
@@ -1085,6 +1106,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
 
     it('records the conversation of an agent that answers without asking, filed under done', async () => {
       mockAgentRunTurns(replyingResult);
+      const getThreadUpdates = spyOnThreadUpdates();
       const finalStep = emptyStep();
       const agent = agentStep([finalStep.id]);
       const fixture = await createFixture({ steps: [agent, finalStep] });
@@ -1107,6 +1129,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
           ({ role }: { role: string }) => role,
         ),
       ).toEqual(['user', 'assistant']);
+      expect(getThreadUpdates(threadId)).toEqual([]);
     });
 
     it('keeps the usage and the conversation in the step log when its tool calls outgrow it', async () => {
@@ -1356,27 +1379,11 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
 
     it('emits the thread update that opens the question, so the inbox hears of it', async () => {
       mockAgent();
-      const emit = jest.spyOn(
-        getAppProviderByClassName<WorkspaceEventEmitter>(
-          'WorkspaceEventEmitter',
-        ),
-        'emitDatabaseBatchEvent',
-      );
+      const getThreadUpdates = spyOnThreadUpdates();
       const { runId, threadId } = await startAskingRun();
 
       await expectEventually(async () => {
-        const updatedFields = emit.mock.calls.flatMap(([batch]) =>
-          batch?.objectMetadataNameSingular === 'inboxThread' &&
-          batch.action === DatabaseEventAction.UPDATED
-            ? batch.events
-                .filter(({ recordId }) => recordId === threadId)
-                .map(({ properties }) =>
-                  'updatedFields' in properties ? properties.updatedFields : [],
-                )
-            : [],
-        );
-
-        expect(updatedFields).toContainEqual(
+        expect(getThreadUpdates(threadId)).toContainEqual(
           expect.arrayContaining([
             'lastActivityAt',
             'pendingQuestionMessageId',

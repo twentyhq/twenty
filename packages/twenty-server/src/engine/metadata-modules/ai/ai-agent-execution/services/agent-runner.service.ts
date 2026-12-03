@@ -432,7 +432,7 @@ export class AgentRunnerService {
 
     const threadBefore = finish?.threadBefore;
 
-    if (isDefined(threadBefore)) {
+    if (finish?.isAwaitingAnswer === true && isDefined(threadBefore)) {
       await this.tryRecording(
         `emit the update of thread ${threadBefore.id}`,
         () =>
