@@ -100,6 +100,16 @@ describe('aiChatFirstUnreadMessageIdFamilySelector', () => {
     ).toBe('reply');
   });
 
+  it('marks the last message from someone else when the member marked a read thread unread', () => {
+    expect(
+      getFirstUnreadMessageId({
+        threadId: THREAD_ID,
+        isUnread: true,
+        lastReadAt: '2026-10-01T10:08:30.000Z',
+      }),
+    ).toBe('reply');
+  });
+
   it('hides the unread divider when the member never read the thread', () => {
     expect(
       getFirstUnreadMessageId({

@@ -195,11 +195,10 @@ export class AgentChatInboxParticipantWriterService {
         .map((participant) => [participant.workspaceMemberId, participant]),
     );
 
-    const thread = await scope
-      .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-        'inboxThread',
-      )
-      .findOne({ select: ['lastActivityAt'], where: { id: threadId } });
+    const threadLastActivityAt =
+      participantBeforeByWorkspaceMemberId.size > 0
+        ? await this.findThreadLastActivityAt({ scope, threadId })
+        : null;
 
     for (const participantBefore of participantBeforeByWorkspaceMemberId.values()) {
       await participantRepository.update(
@@ -207,7 +206,7 @@ export class AgentChatInboxParticipantWriterService {
         {
           lastReadAt: getAgentChatUnreadLastReadAt({
             lastReadAt: participantBefore.lastReadAt,
-            threadLastActivityAt: thread?.lastActivityAt,
+            threadLastActivityAt,
           }),
           archivedAt: null,
           snoozedUntil: null,
@@ -243,5 +242,21 @@ export class AgentChatInboxParticipantWriterService {
         ) ?? null,
       after: participantAfter,
     }));
+  }
+
+  private async findThreadLastActivityAt({
+    scope,
+    threadId,
+  }: {
+    scope: WorkspaceTransactionScope;
+    threadId: string;
+  }): Promise<string | null> {
+    const thread = await scope
+      .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+        'inboxThread',
+      )
+      .findOne({ select: ['lastActivityAt'], where: { id: threadId } });
+
+    return thread?.lastActivityAt ?? null;
   }
 }

@@ -1,3 +1,4 @@
+import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
@@ -38,12 +39,10 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
           threadId,
         }).filter((message) => !isSilentAiChatMessage(message));
 
-        const firstUnreadMessageIndex = messages.findIndex((message) => {
-          const createdAt = message.metadata?.createdAt;
-
+        const isFromSomeoneElse = (message: ExtendedUIMessage) => {
           if (
             message.role === AGENT_MESSAGE_ROLE.SYSTEM ||
-            !isDefined(createdAt) ||
+            !isDefined(message.metadata?.createdAt) ||
             isToolsOnlyAiChatMessage(message)
           ) {
             return false;
@@ -57,18 +56,24 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
               isSenderlessUserMessageOwn: isSenderlessMessageOwn,
             });
 
-          if (isOwnUserMessage) {
-            return false;
-          }
+          return !isOwnUserMessage;
+        };
+
+        const firstUnreadMessageIndex = messages.findIndex((message) => {
+          const createdAt = message.metadata?.createdAt;
 
           return (
-            !isDefined(lastReadAtMs) ||
-            new Date(createdAt).getTime() > lastReadAtMs
+            isFromSomeoneElse(message) &&
+            (!isDefined(lastReadAtMs) ||
+              (isDefined(createdAt) &&
+                new Date(createdAt).getTime() > lastReadAtMs))
           );
         });
+        const newMessageIndex =
+          firstUnreadMessageIndex === -1
+            ? messages.findLastIndex(isFromSomeoneElse)
+            : firstUnreadMessageIndex;
 
-        return firstUnreadMessageIndex > 0
-          ? messages[firstUnreadMessageIndex].id
-          : null;
+        return newMessageIndex > 0 ? messages[newMessageIndex].id : null;
       },
   });
