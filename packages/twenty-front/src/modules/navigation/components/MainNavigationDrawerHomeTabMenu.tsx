@@ -3,19 +3,15 @@ import { useLingui } from '@lingui/react/macro';
 import { type MouseEvent, type ReactElement, useRef } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconReload } from 'twenty-ui/icon';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
-import { NAVIGATION_MENU_RESET_HOME_DIALOG_ID } from '@/navigation-menu-item/common/constants/NavigationMenuResetHomeDialogId';
 import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { NavigationMenuCustomizeSidebarMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent';
-import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
-import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { MainNavigationDrawerHomeTabEditMenuContent } from '@/navigation/components/MainNavigationDrawerHomeTabEditMenuContent';
 import { NavigationMenuResetHomeConfirmationDialog } from '@/navigation-menu-item/edit/components/NavigationMenuResetHomeConfirmationDialog';
 import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
 import { useCanCustomizeSidebar } from '@/navigation/hooks/useCanCustomizeSidebar';
-import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -49,7 +45,6 @@ export const MainNavigationDrawerHomeTabMenu = ({
   const { openDropdown } = useOpenDropdown();
   const { closeDropdown } = useCloseDropdown();
   const { homeNavigationMenuTab } = useHomeNavigationMenuTab();
-  const { openDialog } = useDialog();
   const canCustomizeSidebar = useCanCustomizeSidebar();
   const [navigationMenuItemIdToRename, setNavigationMenuItemIdToRename] =
     useAtomState(navigationMenuItemIdToRenameState);
@@ -110,30 +105,9 @@ export const MainNavigationDrawerHomeTabMenu = ({
           aria-label={t`Tab actions`}
         >
           {isLayoutCustomizationModeEnabled ? (
-            <>
-              {isDefined(homeNavigationMenuTab) && (
-                <>
-                  <NavigationMenuItemContainerNameEditor
-                    item={homeNavigationMenuTab}
-                    placeholder={t`Tab name`}
-                    hasIconPicker
-                    onSubmit={() => closeDropdown(HOME_TAB_MENU_DROPDOWN_ID)}
-                  />
-                  <Dropdown.Separator />
-                </>
-              )}
-              <Dropdown.Section>
-                <NavigationMenuItemSelectableItem
-                  item={{
-                    id: 'reset-home',
-                    label: t`Reset Home`,
-                    Icon: IconReload,
-                    onClick: () =>
-                      openDialog(NAVIGATION_MENU_RESET_HOME_DIALOG_ID),
-                  }}
-                />
-              </Dropdown.Section>
-            </>
+            <MainNavigationDrawerHomeTabEditMenuContent
+              onNameSubmit={() => closeDropdown(HOME_TAB_MENU_DROPDOWN_ID)}
+            />
           ) : (
             <NavigationMenuCustomizeSidebarMenuContent
               tabId={homeNavigationMenuTab?.id}
