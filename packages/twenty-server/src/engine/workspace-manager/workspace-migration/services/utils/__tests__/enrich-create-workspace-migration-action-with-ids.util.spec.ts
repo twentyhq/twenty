@@ -4,9 +4,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
 import { enrichCreateWorkspaceMigrationActionsWithIds } from 'src/engine/workspace-manager/workspace-migration/services/utils/enrich-create-workspace-migration-action-with-ids.util';
+import { expandBatchedCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/expand-batched-create-actions.util';
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
+import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
 
 type SpecMigrationAction =
   | UniversalCreateFieldAction
@@ -197,5 +199,66 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
       workspaceMigration.actions as UniversalCreatePageLayoutTabAction[];
 
     expect(enrichedAction.id).toBe('external-tab-id');
+  });
+
+  it('should give every entity folded into a create action an id that expansion and preallocation keep', () => {
+    const foldedPageLayoutTabAction: UniversalCreatePageLayoutTabAction = {
+      ...buildCreatePageLayoutTabAction({
+        tabUniversalIdentifier: 'tab-1',
+        pageLayoutUniversalIdentifier: 'layout',
+      }),
+      additionalUniversalFlatEntities: ['tab-2', 'tab-3', 'tab-4'].map(
+        (universalIdentifier) =>
+          buildUniversalFlatPageLayoutTab({
+            universalIdentifier,
+            pageLayoutUniversalIdentifier: 'layout',
+          }),
+      ),
+      additionalIdByUniversalIdentifier: {
+        'tab-2': 'existing-tab-2-id',
+        'tab-3': 'existing-tab-3-id',
+      },
+    };
+
+    const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
+      workspaceMigration: buildWorkspaceMigration([foldedPageLayoutTabAction]),
+      idByUniversalIdentifierByMetadataName: {
+        pageLayoutTab: { 'tab-3': 'external-tab-3-id' },
+      },
+    });
+
+    const [enrichedAction] =
+      workspaceMigration.actions as UniversalCreatePageLayoutTabAction[];
+    const tab4Id = enrichedAction.additionalIdByUniversalIdentifier?.['tab-4'];
+
+    expect(enrichedAction.additionalIdByUniversalIdentifier).toEqual({
+      'tab-2': 'existing-tab-2-id',
+      'tab-3': 'external-tab-3-id',
+      'tab-4': expect.any(String),
+    });
+
+    expect(
+      expandBatchedCreateActions(workspaceMigration.actions).map((action) =>
+        action.type === 'create'
+          ? [action.flatEntity.universalIdentifier, action.id]
+          : undefined,
+      ),
+    ).toEqual([
+      ['tab-1', enrichedAction.id],
+      ['tab-2', 'existing-tab-2-id'],
+      ['tab-3', 'external-tab-3-id'],
+      ['tab-4', tab4Id],
+    ]);
+
+    expect(
+      buildPreallocatedIdByUniversalIdentifierFromActions(
+        workspaceMigration.actions,
+      ).pageLayoutTab,
+    ).toEqual({
+      'tab-1': enrichedAction.id,
+      'tab-2': 'existing-tab-2-id',
+      'tab-3': 'external-tab-3-id',
+      'tab-4': tab4Id,
+    });
   });
 });
