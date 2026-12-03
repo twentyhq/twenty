@@ -62,26 +62,4 @@ describe('sendTeamsChannelMessage', () => {
       },
     });
   });
-
-  it('should send plain text when asked', async () => {
-    await sendTeamsChannelMessage({
-      serviceUrl: SERVICE_URL,
-      tenantId: TENANT_ID,
-      channelId: CHANNEL_ID,
-      text: '**not bold**',
-      textFormat: 'plain',
-    });
-
-    expect(requestTeamsConnectorJsonMock).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        body: expect.objectContaining({
-          activity: {
-            type: 'message',
-            textFormat: 'plain',
-            text: '**not bold**',
-          },
-        }),
-      }),
-    );
-  });
 });

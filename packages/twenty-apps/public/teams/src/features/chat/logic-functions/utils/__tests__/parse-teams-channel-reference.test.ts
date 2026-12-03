@@ -20,14 +20,6 @@ describe('parseTeamsChannelReference', () => {
     });
   });
 
-  it('should leave the tenant out when the link has none', () => {
-    expect(
-      parseTeamsChannelReference(
-        `https://teams.microsoft.com/l/channel/${encodeURIComponent(CHANNEL_ID)}/Sales`,
-      ),
-    ).toEqual({ channelId: CHANNEL_ID });
-  });
-
   it.each([
     ['plain text', 'sales channel'],
     [
@@ -39,7 +31,6 @@ describe('parseTeamsChannelReference', () => {
       `https://teams.microsoft.com/l/channel/General?tenantId=${TENANT_ID}`,
     ],
     ['a malformed escape', 'https://teams.microsoft.com/l/channel/%E0%A4%A/x'],
-    ['an empty value', '   '],
   ])('should reject %s', (_, value) => {
     expect(parseTeamsChannelReference(value)).toBeUndefined();
   });

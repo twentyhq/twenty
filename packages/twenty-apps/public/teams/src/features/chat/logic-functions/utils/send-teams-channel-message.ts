@@ -1,7 +1,7 @@
 import { type TeamsActivity } from 'src/features/chat/logic-functions/types/teams-activity.type';
 import { buildTeamsMessageActivity } from 'src/features/chat/logic-functions/utils/build-teams-message-activity';
-import { createTeamsConversation } from 'src/features/chat/logic-functions/utils/create-teams-conversation';
 import { getTeamsConnectorAccessTokenOrThrow } from 'src/features/chat/logic-functions/utils/get-teams-connector-access-token-or-throw';
+import { requestTeamsConnectorJson } from 'src/features/chat/logic-functions/utils/request-teams-connector-json';
 
 export const sendTeamsChannelMessage = async ({
   serviceUrl,
@@ -16,10 +16,12 @@ export const sendTeamsChannelMessage = async ({
   text: string;
   textFormat?: TeamsActivity['textFormat'];
 }): Promise<{ id: string; activityId?: string }> =>
-  createTeamsConversation({
+  requestTeamsConnectorJson<{ id: string; activityId?: string }>({
     serviceUrl,
+    path: '/v3/conversations',
+    method: 'POST',
     accessToken: await getTeamsConnectorAccessTokenOrThrow(),
-    conversationParameters: {
+    body: {
       isGroup: true,
       tenantId,
       channelData: { channel: { id: channelId }, tenant: { id: tenantId } },

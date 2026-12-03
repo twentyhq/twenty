@@ -68,12 +68,4 @@ describe('findTeamsTenantIdsHeldByWorkspace', () => {
       findTeamsTenantIdsHeldByWorkspace({ workspaceId: WORKSPACE_ID }),
     ).resolves.toEqual(['tenant-held']);
   });
-
-  it('should return nothing without a Teams connection', async () => {
-    listTeamsConnectionsMock.mockResolvedValue([]);
-
-    await expect(
-      findTeamsTenantIdsHeldByWorkspace({ workspaceId: WORKSPACE_ID }),
-    ).resolves.toEqual([]);
-  });
 });

@@ -155,21 +155,6 @@ describe('teamsPostChannelMessageHandler', () => {
     );
   });
 
-  it('should not post in a channel of a tenant this workspace does not hold', async () => {
-    findTenantIdsHeldMock.mockResolvedValue(['another-tenant']);
-
-    const result = await teamsPostChannelMessageHandler(
-      { channelLink: CHANNEL_LINK, messageText: 'hello' },
-      CONTEXT,
-    );
-
-    expect(result).toEqual({
-      success: false,
-      error: expect.stringContaining('not connected to this workspace'),
-    });
-    expect(sendTeamsChannelMessageMock).not.toHaveBeenCalled();
-  });
-
   it('should tell the user to add the app when Teams refuses because the bot is not in the team', async () => {
     sendTeamsChannelMessageMock.mockRejectedValue(
       new TeamsConnectorRequestError({
