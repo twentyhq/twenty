@@ -65,8 +65,17 @@ export const AiChatRecordApprovalDeck = ({
       ({ toolCallId }) => toolCallId,
     );
 
+    const pendingToolCallIds = recordApprovals.map(
+      ({ toolCallId }) => toolCallId,
+    );
+
     setAiChatRecordApprovalAnsweringToolCallIds((answeringToolCallIds) => [
-      ...new Set([...answeringToolCallIds, ...toolCallIdsToAnswer]),
+      ...new Set([
+        ...answeringToolCallIds.filter((toolCallId) =>
+          pendingToolCallIds.includes(toolCallId),
+        ),
+        ...toolCallIdsToAnswer,
+      ]),
     ]);
 
     for (const [
