@@ -191,15 +191,10 @@ export class MessageCampaignBatchDeliveryService {
       return;
     }
 
-    // Send slots protect the provider account; an inbox is paced when its
-    // send jobs are queued instead.
-    const sendSlotRefusal =
-      deliverableRecipientCount === 0 || isDefined(data.connectedAccountId)
-        ? null
-        : await this.campaignSendSlotService.findSendSlotRefusal({
-            workspaceId,
-            requestedSlotCount: deliverableRecipientCount,
-          });
+    const sendSlotRefusal = await this.findSendSlotRefusal({
+      data,
+      deliverableRecipientCount,
+    });
 
     if (isDefined(sendSlotRefusal)) {
       await this.deferRateLimitedBatch({
@@ -233,6 +228,31 @@ export class MessageCampaignBatchDeliveryService {
       campaign: campaignStillRunning,
       claimToken,
       claimedRecipients,
+    });
+  }
+
+  // Send slots protect the provider account; an inbox has its own rate.
+  private async findSendSlotRefusal({
+    data,
+    deliverableRecipientCount,
+  }: {
+    data: SendCampaignEmailBatchJobData;
+    deliverableRecipientCount: number;
+  }): Promise<SendSlotRefusal | null> {
+    if (deliverableRecipientCount === 0) {
+      return null;
+    }
+
+    if (isDefined(data.connectedAccountId)) {
+      return this.campaignSendSlotService.findMailboxSendSlotRefusal({
+        connectedAccountId: data.connectedAccountId,
+        requestedSlotCount: deliverableRecipientCount,
+      });
+    }
+
+    return this.campaignSendSlotService.findSendSlotRefusal({
+      workspaceId: data.workspaceId,
+      requestedSlotCount: deliverableRecipientCount,
     });
   }
 

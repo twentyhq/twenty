@@ -366,25 +366,24 @@ export class MessageCampaignService {
       sendableRecipients,
     } = prepared;
 
-    if (isDefined(sender.connectedAccountId)) {
-      await this.campaignMailboxSendAllowanceService.reserveOrThrow({
-        connectedAccountId: sender.connectedAccountId,
-        handle: fromAddress,
-        recipientCount: sendableRecipients.length,
-      });
-    }
+    const mailboxReservation = isDefined(sender.connectedAccountId)
+      ? await this.campaignMailboxSendAllowanceService.reserveOrThrow({
+          connectedAccountId: sender.connectedAccountId,
+          handle: fromAddress,
+          recipientCount: sendableRecipients.length,
+        })
+      : null;
 
     const releaseMailboxReservation = async () => {
-      if (isDefined(sender.connectedAccountId)) {
-        await this.campaignMailboxSendAllowanceService.release({
-          connectedAccountId: sender.connectedAccountId,
-          recipientCount: sendableRecipients.length,
-        });
+      if (isDefined(mailboxReservation)) {
+        await this.campaignMailboxSendAllowanceService.release(
+          mailboxReservation,
+        );
       }
     };
 
-    const claimed =
-      await this.messageCampaignLifecycleService.transitionCampaignStatus({
+    const claimed = await this.messageCampaignLifecycleService
+      .transitionCampaignStatus({
         workspaceId,
         campaignId,
         roleIds,
@@ -392,6 +391,11 @@ export class MessageCampaignService {
         to: MessageCampaignStatus.SENDING,
         scheduledAt: null,
         fromScheduledAt,
+      })
+      .catch(async (error) => {
+        await releaseMailboxReservation();
+
+        throw error;
       });
 
     if (!claimed) {
@@ -423,16 +427,18 @@ export class MessageCampaignService {
         },
       )
       .catch(async (error) => {
-        await this.messageCampaignLifecycleService.transitionCampaignStatus({
-          workspaceId,
-          campaignId,
-          roleIds,
-          from: MessageCampaignStatus.SENDING,
-          to: from,
-          scheduledAt: fromScheduledAt ?? null,
-        });
-
-        await releaseMailboxReservation();
+        try {
+          await this.messageCampaignLifecycleService.transitionCampaignStatus({
+            workspaceId,
+            campaignId,
+            roleIds,
+            from: MessageCampaignStatus.SENDING,
+            to: from,
+            scheduledAt: fromScheduledAt ?? null,
+          });
+        } finally {
+          await releaseMailboxReservation();
+        }
 
         throw error;
       });

@@ -6,7 +6,7 @@ import chunk from 'lodash.chunk';
 import { MessageChannelType } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { CAMPAIGN_MAILBOX_PROVIDERS } from 'twenty-shared/constants';
-import { In, IsNull, Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
@@ -65,17 +65,24 @@ export class CampaignSendingWorkspaceService {
         select: { workspaceId: true },
         where: { workspace: activeWorkspace },
       }),
-      this.messageChannelRepository.find({
-        select: { workspaceId: true },
-        where: {
+      this.messageChannelRepository
+        .createQueryBuilder('messageChannel')
+        .select('messageChannel.workspaceId', 'workspaceId')
+        .distinct(true)
+        .innerJoin('messageChannel.connectedAccount', 'connectedAccount')
+        .innerJoin('messageChannel.workspace', 'workspace')
+        .where('messageChannel.type = :type', {
           type: MessageChannelType.EMAIL,
-          connectedAccount: {
-            provider: In(CAMPAIGN_MAILBOX_PROVIDERS),
-            scope: 'USER',
-          },
-          workspace: activeWorkspace,
-        },
-      }),
+        })
+        .andWhere('connectedAccount.provider IN (:...providers)', {
+          providers: CAMPAIGN_MAILBOX_PROVIDERS,
+        })
+        .andWhere("connectedAccount.scope = 'USER'")
+        .andWhere('workspace.deletedAt IS NULL')
+        .andWhere('workspace.activationStatus = :activationStatus', {
+          activationStatus: WorkspaceActivationStatus.ACTIVE,
+        })
+        .getRawMany<{ workspaceId: string }>(),
     ]);
 
     return [

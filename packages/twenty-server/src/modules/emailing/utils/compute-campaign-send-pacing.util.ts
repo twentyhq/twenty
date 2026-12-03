@@ -6,15 +6,15 @@ import { type CampaignSender } from 'src/engine/core-modules/emailing-domain/typ
 
 const MAILBOX_SEND_INTERVAL_MS = 60_000 / CAMPAIGN_MAILBOX_SENDS_PER_MINUTE;
 
-// An inbox is paced under one key across all of its campaigns, so two
-// campaigns running at once still share its per-minute limit.
+// Keyed per campaign so one campaign's spread never delays another's. Campaigns
+// sharing an inbox are held to its rate when each send runs.
 export const computeCampaignSendPacing = ({
   sender,
   campaignId,
   sendJobCount,
   spreadOverMinutes,
 }: {
-  sender: CampaignSender;
+  sender: Pick<CampaignSender, 'connectedAccountId'>;
   campaignId: string;
   sendJobCount: number;
   spreadOverMinutes?: number;
@@ -24,16 +24,13 @@ export const computeCampaignSendPacing = ({
       ? Math.floor((spreadOverMinutes * 60_000) / sendJobCount)
       : 0;
 
-  if (isDefined(sender.connectedAccountId)) {
-    return {
-      groupKey: `campaignMailbox:${sender.connectedAccountId}`,
-      intervalMs: Math.max(spreadIntervalMs, MAILBOX_SEND_INTERVAL_MS),
-    };
-  }
+  const intervalMs = isDefined(sender.connectedAccountId)
+    ? Math.max(spreadIntervalMs, MAILBOX_SEND_INTERVAL_MS)
+    : spreadIntervalMs;
 
-  if (spreadIntervalMs === 0) {
+  if (intervalMs === 0) {
     return undefined;
   }
 
-  return { groupKey: `campaign:${campaignId}`, intervalMs: spreadIntervalMs };
+  return { groupKey: `campaign:${campaignId}`, intervalMs };
 };

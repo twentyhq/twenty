@@ -30,9 +30,6 @@ import { ImapSmtpMessageOutboundService } from 'src/modules/messaging/message-ou
 import { MicrosoftMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/drivers/microsoft/services/microsoft-message-outbound.service';
 import { type MessageOutboundDriver } from 'src/modules/messaging/message-outbound-manager/interfaces/message-outbound-driver.interface';
 
-// Sends campaign mail from the sender's own inbox, one message per
-// recipient, with the same suppression and unsubscribe rules as the
-// emailing domain path.
 @Injectable()
 export class CampaignMailboxSenderService {
   constructor(

@@ -10,8 +10,15 @@ import {
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { type CampaignMailboxReservation } from 'src/modules/emailing/types/campaign-mailbox-reservation.type';
 
 const ALLOWANCE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+type MailboxRecipientRequest = {
+  connectedAccountId: string;
+  handle: string;
+  recipientCount: number;
+};
 
 // Counts campaign recipients per inbox over a fixed day, the way the email
 // group send limit does. Recipients are reserved for a whole campaign when
@@ -27,11 +34,7 @@ export class CampaignMailboxSendAllowanceService {
     connectedAccountId,
     handle,
     recipientCount,
-  }: {
-    connectedAccountId: string;
-    handle: string;
-    recipientCount: number;
-  }): Promise<void> {
+  }: MailboxRecipientRequest): Promise<void> {
     const reservedCount = Number(
       (await this.cacheStorage.get<number>(
         this.buildKey(connectedAccountId),
@@ -54,18 +57,14 @@ export class CampaignMailboxSendAllowanceService {
     connectedAccountId,
     handle,
     recipientCount,
-  }: {
-    connectedAccountId: string;
-    handle: string;
-    recipientCount: number;
-  }): Promise<void> {
+  }: MailboxRecipientRequest): Promise<CampaignMailboxReservation> {
     const key = this.buildKey(connectedAccountId);
     const reservedCount = await this.cacheStorage.incrBy(key, recipientCount);
 
     await this.cacheStorage.expire(key, ALLOWANCE_WINDOW_MS);
 
     if (reservedCount <= CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT) {
-      return;
+      return { allowanceKey: key, recipientCount };
     }
 
     await this.cacheStorage.incrBy(key, -recipientCount);
@@ -77,17 +76,12 @@ export class CampaignMailboxSendAllowanceService {
     });
   }
 
+  // Released from the window it was taken from, even once the next one began.
   async release({
-    connectedAccountId,
+    allowanceKey,
     recipientCount,
-  }: {
-    connectedAccountId: string;
-    recipientCount: number;
-  }): Promise<void> {
-    await this.cacheStorage.incrBy(
-      this.buildKey(connectedAccountId),
-      -recipientCount,
-    );
+  }: CampaignMailboxReservation): Promise<void> {
+    await this.cacheStorage.incrBy(allowanceKey, -recipientCount);
   }
 
   private buildKey(connectedAccountId: string): string {

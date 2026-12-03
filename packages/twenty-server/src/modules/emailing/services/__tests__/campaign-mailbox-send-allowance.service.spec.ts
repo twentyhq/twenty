@@ -40,7 +40,7 @@ describe('CampaignMailboxSendAllowanceService', () => {
         ...inbox,
         recipientCount: CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT,
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeDefined();
   });
 
   it('refuses a campaign larger than what is left today, without spending any of it', async () => {
@@ -54,7 +54,7 @@ describe('CampaignMailboxSendAllowanceService', () => {
 
     await expect(
       service.reserveOrThrow({ ...inbox, recipientCount: 100 }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeDefined();
   });
 
   it('checks the remaining allowance without reserving it', async () => {
@@ -65,7 +65,7 @@ describe('CampaignMailboxSendAllowanceService', () => {
         ...inbox,
         recipientCount: CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT,
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeDefined();
 
     await expect(
       service.assertCanSendOrThrow({ ...inbox, recipientCount: 1 }),
@@ -75,18 +75,44 @@ describe('CampaignMailboxSendAllowanceService', () => {
   });
 
   it('gives a released reservation back', async () => {
-    await service.reserveOrThrow({
+    const reservation = await service.reserveOrThrow({
       ...inbox,
       recipientCount: CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT,
     });
-    await service.release({
-      connectedAccountId: inbox.connectedAccountId,
-      recipientCount: 200,
-    });
+
+    await service.release(reservation);
 
     await expect(
-      service.reserveOrThrow({ ...inbox, recipientCount: 200 }),
-    ).resolves.toBeUndefined();
+      service.reserveOrThrow({
+        ...inbox,
+        recipientCount: CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT,
+      }),
+    ).resolves.toBeDefined();
+  });
+
+  it('releases into the day it was reserved in, not the day after', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-12-03T23:59:59.000Z'));
+
+    const reservation = await service.reserveOrThrow({
+      ...inbox,
+      recipientCount: 300,
+    });
+
+    jest.setSystemTime(new Date('2026-12-04T00:00:01.000Z'));
+    await service.release(reservation);
+
+    await expect(
+      service.reserveOrThrow({
+        ...inbox,
+        recipientCount: CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT,
+      }),
+    ).resolves.toBeDefined();
+    await expect(
+      service.reserveOrThrow({ ...inbox, recipientCount: 1 }),
+    ).rejects.toThrow();
+
+    jest.useRealTimers();
   });
 
   it('counts each inbox separately', async () => {
@@ -101,6 +127,6 @@ describe('CampaignMailboxSendAllowanceService', () => {
         handle: 'john@acme.com',
         recipientCount: 1,
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeDefined();
   });
 });
