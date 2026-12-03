@@ -17,18 +17,22 @@ export type GraphqlQueryComplexityLimits = {
   shouldCheckDuplicateRootResolvers?: boolean;
 };
 
-type FragmentMap = Map<string, FragmentDefinitionNode>;
-
 type FragmentMetadata = {
   fieldsCount: number;
   depth: number;
-  rootFieldNames: Set<string>;
+  rootFieldCountByName: Map<string, number>;
+};
+
+type FragmentAnalysisContext = {
+  fragmentMap: Map<string, FragmentDefinitionNode>;
+  fragmentMetadataByName: Map<string, FragmentMetadata>;
+  fragmentNamesInProgress: Set<string>;
 };
 
 type SelectionSetAnalysis = {
   fieldsCount: number;
   maxDepth: number;
-  rootFieldNames: string[];
+  rootFieldCountByName: Map<string, number>;
 };
 
 type DocumentAnalysis = {
@@ -51,7 +55,11 @@ export const validateGraphqlQueryComplexityOrThrow = ({
 }): void => {
   const analysis = analyzeDocument({
     document,
-    fragmentMap: graphQLBuildFragmentMap(document),
+    fragmentAnalysisContext: {
+      fragmentMap: graphQLBuildFragmentMap(document),
+      fragmentMetadataByName: new Map(),
+      fragmentNamesInProgress: new Set(),
+    },
     shouldCheckDuplicateRootResolvers,
   });
 
@@ -89,44 +97,68 @@ export const validateGraphqlQueryComplexityOrThrow = ({
   }
 };
 
+// Cached per document so repeated spreads cost nothing, keeping analysis linear
 const resolveFragmentMetadata = ({
   fragmentName,
-  fragmentMap,
+  fragmentAnalysisContext,
 }: {
   fragmentName: string;
-  fragmentMap: FragmentMap;
+  fragmentAnalysisContext: FragmentAnalysisContext;
 }): FragmentMetadata | undefined => {
+  const { fragmentMap, fragmentMetadataByName, fragmentNamesInProgress } =
+    fragmentAnalysisContext;
+
+  const cachedMetadata = fragmentMetadataByName.get(fragmentName);
+
+  if (isDefined(cachedMetadata)) {
+    return cachedMetadata;
+  }
+
   const fragment = fragmentMap.get(fragmentName);
 
   if (!isDefined(fragment)) {
     return undefined;
   }
 
-  const metadata = analyzeSelectionSet({
+  if (fragmentNamesInProgress.has(fragmentName)) {
+    throw new UserInputError(
+      `Cannot spread fragment "${fragmentName}" within itself`,
+    );
+  }
+
+  fragmentNamesInProgress.add(fragmentName);
+
+  const analysis = analyzeSelectionSet({
     selections: fragment.selectionSet.selections,
-    fragmentMap,
+    fragmentAnalysisContext,
     currentDepth: 0,
   });
 
-  return {
-    fieldsCount: metadata.fieldsCount,
-    depth: metadata.maxDepth,
-    rootFieldNames: new Set(metadata.rootFieldNames),
+  fragmentNamesInProgress.delete(fragmentName);
+
+  const metadata: FragmentMetadata = {
+    fieldsCount: analysis.fieldsCount,
+    depth: analysis.maxDepth,
+    rootFieldCountByName: analysis.rootFieldCountByName,
   };
+
+  fragmentMetadataByName.set(fragmentName, metadata);
+
+  return metadata;
 };
 
 const analyzeSelectionSet = ({
   selections,
-  fragmentMap,
+  fragmentAnalysisContext,
   currentDepth,
 }: {
   selections: readonly SelectionNode[];
-  fragmentMap: FragmentMap;
+  fragmentAnalysisContext: FragmentAnalysisContext;
   currentDepth: number;
 }): SelectionSetAnalysis => {
   let fieldsCount = 0;
   let maxDepth = currentDepth;
-  const rootFieldNames: string[] = [];
+  const rootFieldCountByName = new Map<string, number>();
 
   for (const selection of selections) {
     switch (selection.kind) {
@@ -141,13 +173,13 @@ const analyzeSelectionSet = ({
         maxDepth = Math.max(maxDepth, fieldDepth);
 
         if (currentDepth === 0) {
-          rootFieldNames.push(selection.name.value);
+          addRootFieldCounts(rootFieldCountByName, [[selection.name.value, 1]]);
         }
 
         if (isDefined(selection.selectionSet)) {
           const nestedResult = analyzeSelectionSet({
             selections: selection.selectionSet.selections,
-            fragmentMap,
+            fragmentAnalysisContext,
             currentDepth: fieldDepth,
           });
 
@@ -160,20 +192,23 @@ const analyzeSelectionSet = ({
       case Kind.INLINE_FRAGMENT: {
         const nestedResult = analyzeSelectionSet({
           selections: selection.selectionSet.selections,
-          fragmentMap,
+          fragmentAnalysisContext,
           currentDepth,
         });
 
         fieldsCount += nestedResult.fieldsCount;
         maxDepth = Math.max(maxDepth, nestedResult.maxDepth);
-        rootFieldNames.push(...nestedResult.rootFieldNames);
+        addRootFieldCounts(
+          rootFieldCountByName,
+          nestedResult.rootFieldCountByName,
+        );
         break;
       }
 
       case Kind.FRAGMENT_SPREAD: {
         const metadata = resolveFragmentMetadata({
           fragmentName: selection.name.value,
-          fragmentMap,
+          fragmentAnalysisContext,
         });
 
         if (isDefined(metadata)) {
@@ -181,7 +216,10 @@ const analyzeSelectionSet = ({
           maxDepth = Math.max(maxDepth, currentDepth + metadata.depth);
 
           if (currentDepth === 0) {
-            rootFieldNames.push(...metadata.rootFieldNames);
+            addRootFieldCounts(
+              rootFieldCountByName,
+              metadata.rootFieldCountByName,
+            );
           }
         }
         break;
@@ -189,16 +227,26 @@ const analyzeSelectionSet = ({
     }
   }
 
-  return { fieldsCount, maxDepth, rootFieldNames };
+  return { fieldsCount, maxDepth, rootFieldCountByName };
+};
+
+// Counts instead of name lists: repeated fragment spreads would otherwise grow the list exponentially
+const addRootFieldCounts = (
+  target: Map<string, number>,
+  source: Iterable<[string, number]>,
+) => {
+  for (const [name, count] of source) {
+    target.set(name, (target.get(name) ?? 0) + count);
+  }
 };
 
 const analyzeDocument = ({
   document,
-  fragmentMap,
+  fragmentAnalysisContext,
   shouldCheckDuplicateRootResolvers,
 }: {
   document: DocumentNode;
-  fragmentMap: FragmentMap;
+  fragmentAnalysisContext: FragmentAnalysisContext;
   shouldCheckDuplicateRootResolvers: boolean;
 }): DocumentAnalysis => {
   let requestedFieldsCount = 0;
@@ -213,17 +261,20 @@ const analyzeDocument = ({
 
     const result = analyzeSelectionSet({
       selections: definition.selectionSet.selections,
-      fragmentMap,
+      fragmentAnalysisContext,
       currentDepth: 0,
     });
 
     requestedFieldsCount += result.fieldsCount;
     maxNestedDepth = Math.max(maxNestedDepth, result.maxDepth);
 
-    for (const name of result.rootFieldNames) {
-      requestedRootResolversCount++;
+    for (const [name, count] of result.rootFieldCountByName) {
+      requestedRootResolversCount += count;
 
-      if (shouldCheckDuplicateRootResolvers && rootResolverNames.has(name)) {
+      if (
+        shouldCheckDuplicateRootResolvers &&
+        (count > 1 || rootResolverNames.has(name))
+      ) {
         throw new UserInputError(`Duplicate root resolver: "${name}"`, {
           userFriendlyMessage: msg`Duplicate root resolver found. Each root resolver can only be called once per document.`,
         });

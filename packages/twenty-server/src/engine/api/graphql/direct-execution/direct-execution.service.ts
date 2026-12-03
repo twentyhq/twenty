@@ -147,9 +147,13 @@ export class DirectExecutionService {
 
       validateGraphqlQueryComplexityOrThrow({
         document,
-        limits: getWorkspaceGraphqlQueryComplexityLimits(
-          this.twentyConfigService,
-        ),
+        limits: getWorkspaceGraphqlQueryComplexityLimits({
+          maximumAllowedFields:
+            this.twentyConfigService.get('GRAPHQL_MAX_FIELDS'),
+          maximumAllowedRootResolvers: this.twentyConfigService.get(
+            'GRAPHQL_MAX_ROOT_RESOLVERS',
+          ),
+        }),
       });
 
       const fragmentMap = graphQLBuildFragmentMap(document);

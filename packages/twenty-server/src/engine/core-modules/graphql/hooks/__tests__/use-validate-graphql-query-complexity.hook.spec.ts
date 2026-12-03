@@ -338,5 +338,111 @@ describe('useValidateGraphqlQueryComplexity', () => {
       expect(error?.message).toContain('Duplicate root resolver');
       expect(error?.message).toContain('user');
     });
+
+    it('should fail when duplicate root resolvers are detected - aliased inside a fragment', () => {
+      const query = `
+        query {
+          ...RootFields
+        }
+
+        fragment RootFields on Query {
+          first: user {
+            id
+          }
+          second: user {
+            id
+          }
+        }
+      `;
+
+      const error = validateQuery(query, {
+        shouldCheckDuplicateRootResolvers: true,
+      });
+
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain('Duplicate root resolver');
+      expect(error?.message).toContain('user');
+    });
+  });
+
+  describe('fragment spreads', () => {
+    it('should count every root resolver of a fragment towards the limit', () => {
+      const query = `
+        query {
+          ...RootFields
+        }
+
+        fragment RootFields on Query {
+          first: user {
+            id
+          }
+          second: user {
+            id
+          }
+          third: user {
+            id
+          }
+        }
+      `;
+
+      const error = validateQuery(query, {
+        maximumAllowedRootResolvers: 2,
+      });
+
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain('Too many root resolvers requested: 3');
+    });
+
+    it('should analyze exponentially repeated fragment spreads without expanding them', () => {
+      const fragmentCount = 40;
+      const fragments = Array.from({ length: fragmentCount }, (_, index) =>
+        index === fragmentCount - 1
+          ? `fragment F${index} on User { id }`
+          : `fragment F${index} on User { ...F${index + 1} ...F${index + 1} }`,
+      ).join('\n');
+
+      const query = `
+        query {
+          user {
+            ...F0
+          }
+        }
+        ${fragments}
+      `;
+
+      const error = validateQuery(query, {
+        maximumAllowedFields: 1000,
+      });
+
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain('Too many fields requested');
+    });
+
+    it('should fail when fragments spread each other in a cycle', () => {
+      const query = `
+        query {
+          user {
+            ...A
+          }
+        }
+
+        fragment A on User {
+          id
+          ...B
+        }
+
+        fragment B on User {
+          name
+          ...A
+        }
+      `;
+
+      const error = validateQuery(query, {
+        maximumAllowedFields: 1000,
+      });
+
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain('Cannot spread fragment');
+    });
   });
 });

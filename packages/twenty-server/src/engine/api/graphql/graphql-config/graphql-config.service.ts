@@ -69,7 +69,13 @@ export class GraphQLConfigService implements GqlOptionsFactory<
         twentyConfigService: this.twentyConfigService,
       }),
       useValidateGraphqlQueryComplexity(
-        getWorkspaceGraphqlQueryComplexityLimits(this.twentyConfigService),
+        getWorkspaceGraphqlQueryComplexityLimits({
+          maximumAllowedFields:
+            this.twentyConfigService.get('GRAPHQL_MAX_FIELDS'),
+          maximumAllowedRootResolvers: this.twentyConfigService.get(
+            'GRAPHQL_MAX_ROOT_RESOLVERS',
+          ),
+        }),
       ),
     ];
 
