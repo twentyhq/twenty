@@ -1,6 +1,6 @@
 import { useStore } from 'jotai';
 import { type ReactNode, useMemo } from 'react';
-import { type NavigateOptions, type To, useNavigate } from 'react-router-dom';
+import { type To, useNavigate } from 'react-router-dom';
 
 import {
   type AppNavigator,
@@ -17,27 +17,30 @@ export const MemoryRouterAppNavigatorProvider = ({
   const navigate = useNavigate();
 
   const appNavigator = useMemo<AppNavigator>(() => {
-    const navigateInMemoryRouter = (
-      to: To,
-      state: unknown,
-      options: NavigateOptions | undefined,
-      replace: boolean,
-    ) => {
+    const navigateInMemoryRouter = ({
+      to,
+      state,
+      shouldReplace,
+    }: {
+      to: To;
+      state: unknown;
+      shouldReplace: boolean;
+    }) => {
       const destinationPanePageInstanceId = setPendingPanePageNavigation({
         store,
         to,
       });
 
-      void navigate(to, { replace, state });
+      void navigate(to, { replace: shouldReplace, state });
 
       return destinationPanePageInstanceId;
     };
 
     return {
-      push: (to, state, options) =>
-        navigateInMemoryRouter(to, state, options, false),
-      replace: (to, state, options) =>
-        navigateInMemoryRouter(to, state, options, true),
+      push: (to, state) =>
+        navigateInMemoryRouter({ to, state, shouldReplace: false }),
+      replace: (to, state) =>
+        navigateInMemoryRouter({ to, state, shouldReplace: true }),
     };
   }, [navigate, store]);
 

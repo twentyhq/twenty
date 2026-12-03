@@ -1,10 +1,6 @@
 import { useStore } from 'jotai';
 import { type ReactNode, useMemo } from 'react';
-import {
-  type DataRouter,
-  type NavigateOptions,
-  type To,
-} from 'react-router-dom';
+import { type DataRouter, type To } from 'react-router-dom';
 
 import {
   type AppNavigator,
@@ -24,29 +20,46 @@ export const AppNavigatorProvider = ({
   const store = useStore();
 
   const appNavigator = useMemo<AppNavigator>(() => {
-    const navigate = (
-      to: To,
-      state: unknown,
-      options: NavigateOptions | undefined,
-      replace: boolean,
-    ) => {
+    const navigate = ({
+      to,
+      state,
+      shouldReplace,
+      preventScrollReset,
+    }: {
+      to: To;
+      state: unknown;
+      shouldReplace: boolean;
+      preventScrollReset: boolean | undefined;
+    }) => {
       const destinationPanePageInstanceId = setPendingPanePageNavigation({
         store,
         to,
       });
 
       void router.navigate(to, {
-        replace,
+        replace: shouldReplace,
         state,
-        preventScrollReset: options?.preventScrollReset,
+        preventScrollReset,
       });
 
       return destinationPanePageInstanceId;
     };
 
     return {
-      push: (to, state, options) => navigate(to, state, options, false),
-      replace: (to, state, options) => navigate(to, state, options, true),
+      push: (to, state, options) =>
+        navigate({
+          to,
+          state,
+          shouldReplace: false,
+          preventScrollReset: options?.preventScrollReset,
+        }),
+      replace: (to, state, options) =>
+        navigate({
+          to,
+          state,
+          shouldReplace: true,
+          preventScrollReset: options?.preventScrollReset,
+        }),
     };
   }, [router, store]);
 
