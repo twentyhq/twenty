@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { RelationType } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
@@ -60,6 +61,18 @@ export const validateMorphOrRelationFlatFieldJoinColumName = ({
         });
 
         return errors;
+      }
+
+      if (
+        universalFlatFieldMetadata.universalSettings.joinColumnName ===
+        universalFlatFieldMetadata.name
+      ) {
+        errors.push({
+          code: FieldMetadataExceptionCode.NOT_AVAILABLE,
+          value: universalFlatFieldMetadata.name,
+          message: `Join column name "${universalFlatFieldMetadata.name}" cannot be the name of its own field`,
+          userFriendlyMessage: msg`Name "${universalFlatFieldMetadata.name}" is not available as it is already used by join column name`,
+        });
       }
 
       errors.push(
