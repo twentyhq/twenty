@@ -15764,7 +15764,7 @@ msgstr "このチャネルアクセスは存在しなくなりました。"
 #. js-lingui-id: +GxX/F
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
-msgstr ""
+msgstr "このチャネルにはアプリが付属しています。削除するには、アプリから削除するか、アプリをアンインストールしてください。"
 
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts

@@ -15764,7 +15764,7 @@ msgstr "이 채널 액세스는 더 이상 존재하지 않습니다."
 #. js-lingui-id: +GxX/F
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
-msgstr ""
+msgstr "이 채널은 앱과 함께 제공됩니다. 삭제하려면 앱에서 제거하거나 앱을 제거하세요."
 
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts

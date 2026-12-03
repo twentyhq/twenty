@@ -18353,7 +18353,7 @@ msgstr "Laisser chaque membre décider"
 #. js-lingui-id: 4xSVLl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr ""
+msgstr "Permettre aux champs de calculer leur valeur à partir d'une expression portant sur l'enregistrement et ses enregistrements associés."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

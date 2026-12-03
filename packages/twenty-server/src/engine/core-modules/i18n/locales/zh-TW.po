@@ -15764,7 +15764,7 @@ msgstr "此通道存取權已不存在。"
 #. js-lingui-id: +GxX/F
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
-msgstr ""
+msgstr "此頻道隨附於某個應用程式。請從應用程式中移除它，或解除安裝該應用程式，以將其刪除。"
 
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts

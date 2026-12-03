@@ -15764,7 +15764,7 @@ msgstr "Bu kanal erişimi artık mevcut değil."
 #. js-lingui-id: +GxX/F
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
-msgstr ""
+msgstr "Bu kanal bir uygulamayla birlikte gelir. Silmek için uygulamadan kaldırın veya uygulamayı kaldırın."
 
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts

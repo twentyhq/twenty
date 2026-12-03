@@ -15764,7 +15764,7 @@ msgstr "Quyền truy cập kênh này không còn tồn tại."
 #. js-lingui-id: +GxX/F
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
-msgstr ""
+msgstr "Kênh này đi kèm với một ứng dụng. Hãy xóa kênh khỏi ứng dụng hoặc gỡ cài đặt ứng dụng để xóa kênh này."
 
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
