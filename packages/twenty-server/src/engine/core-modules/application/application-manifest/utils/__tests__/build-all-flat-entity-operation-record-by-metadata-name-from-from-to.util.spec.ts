@@ -6,9 +6,11 @@ import {
 
 import {
   APPLICATION_FLAT_ENTITY_PROPERTIES,
+  buildAllFlatEntityMaps,
   NAVIGATION_MENU_ITEM,
   ROLE_TARGET,
   SHARED_AGENT,
+  SHARED_VIEW,
 } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/application-manifest-flat-entities.test-util';
 import { buildAllFlatEntityOperationRecordByMetadataNameFromFromTo } from 'src/engine/core-modules/application/application-manifest/utils/build-all-flat-entity-operation-record-by-metadata-name-from-from-to.util';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
@@ -424,6 +426,27 @@ describe('buildAllFlatEntityOperationRecordByMetadataNameFromFromTo', () => {
         NAVIGATION_MENU_ITEM.universalIdentifier
       ],
     ).toBeDefined();
+  });
+
+  it('preserves the base privacy of a view shared through a workspace override', () => {
+    const overrides = {
+      [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: { isPrivate: false },
+    };
+    const workspaceView = {
+      ...SHARED_VIEW,
+      isPrivate: true,
+      overrides,
+      universalOverrides: overrides,
+    };
+    const result = buildAllFlatEntityOperationRecordByMetadataNameFromFromTo({
+      fromAllFlatEntityMaps: buildAllFlatEntityMaps({ views: [workspaceView] }),
+      toAllUniversalFlatEntityMaps: buildAllFlatEntityMaps({
+        views: [SHARED_VIEW],
+      }),
+      buildOptions: BUILD_OPTIONS,
+    });
+
+    expect(result.view).toBeUndefined();
   });
 
   it('does not update an unpinned layout when its manifest is unchanged', () => {

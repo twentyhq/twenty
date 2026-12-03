@@ -111,11 +111,12 @@ export class ApplicationManifestExportService {
       },
     );
 
+    const privateUniversalIdentifiersByMetadataName =
+      getPrivateUniversalIdentifiersByMetadataName(allFlatEntityMaps);
     const applicationAllFlatEntityMaps = getApplicationSubAllFlatEntityMaps({
       applicationIds: [flatApplication.id],
       fromAllFlatEntityMaps: allFlatEntityMaps,
-      privateUniversalIdentifiersByMetadataName:
-        getPrivateUniversalIdentifiersByMetadataName(allFlatEntityMaps),
+      privateUniversalIdentifiersByMetadataName,
     });
 
     const {
@@ -349,6 +350,7 @@ export class ApplicationManifestExportService {
       manifest,
       coverage: [
         ...classifyApplicationFlatEntities({
+          privateUniversalIdentifiersByMetadataName,
           flatApplication,
           applicationAllFlatEntityMaps,
           allFlatEntityMaps,

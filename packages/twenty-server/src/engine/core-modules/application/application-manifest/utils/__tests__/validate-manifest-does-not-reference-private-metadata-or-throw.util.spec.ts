@@ -8,10 +8,13 @@ import {
 import { validateManifestDoesNotReferencePrivateMetadataOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/validate-manifest-does-not-reference-private-metadata-or-throw.util';
 import { FlatEntityMapsExceptionCode } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 
-const notFoundFailure = (
-  type: 'create' | 'update',
-  parentUniversalIdentifier: string,
-) =>
+const notFoundFailure = ({
+  type,
+  parentUniversalIdentifier,
+}: {
+  type: 'create' | 'update';
+  parentUniversalIdentifier: string;
+}) =>
   expect.objectContaining({
     type,
     errors: [
@@ -68,10 +71,16 @@ describe('validateManifestDoesNotReferencePrivateMetadataOrThrow', () => {
           status: 'fail',
           report: expect.objectContaining({
             roleTarget: [
-              notFoundFailure('create', PRIVATE_AGENT.universalIdentifier),
+              notFoundFailure({
+                type: 'create',
+                parentUniversalIdentifier: PRIVATE_AGENT.universalIdentifier,
+              }),
             ],
             navigationMenuItem: [
-              notFoundFailure('update', PRIVATE_VIEW.universalIdentifier),
+              notFoundFailure({
+                type: 'update',
+                parentUniversalIdentifier: PRIVATE_VIEW.universalIdentifier,
+              }),
             ],
           }),
         },

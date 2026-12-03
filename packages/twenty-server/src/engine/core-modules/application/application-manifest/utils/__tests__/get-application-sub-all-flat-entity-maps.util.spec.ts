@@ -68,6 +68,9 @@ describe('getApplicationSubAllFlatEntityMaps', () => {
 
     const result = getApplicationSlice(workspaceMaps);
 
+    expect(Object.keys(result.flatViewMaps.byUniversalIdentifier)).toEqual([
+      SHARED_VIEW.universalIdentifier,
+    ]);
     expect(
       result.flatObjectMetadataMaps.byUniversalIdentifier[
         objectMetadata.universalIdentifier

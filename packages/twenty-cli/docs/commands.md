@@ -1018,12 +1018,12 @@ workspace UUID and application UUID.
 | --------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Matching baseline, unchanged workspace entity                         | Keep local source                                          |
 | Matching baseline, changed workspace entity                           | Write remote definition and report overwritten local edits |
-| Matching baseline, confirmed remote entity deletion                   | Remove its local definition                                |
+| Matching baseline, entity deleted or made private in the workspace    | Remove its local definition and any workflow Code steps    |
 | No matching baseline                                                  | Keep local-only definitions; do not infer deletions        |
 | Coverage gap, unreadable definition or local-only nested entity       | Preserve and report it                                     |
 | Dependency, public asset or front component source unchanged remotely | Keep local edits                                           |
 | Dependency, public asset or front component source changed remotely   | Replace it and report overwritten local edits              |
-| File absent from remote export                                        | Leave the local file untouched                             |
+| Dependency, public asset or front component file absent from export   | Leave the local file untouched                             |
 
 Coverage gaps do not need `--force` or a partial-mode opt-in. JSON includes
 `coverage`, `skipped`, `unreadableRelativePaths`, `localOnlyRelativePaths` and

@@ -18,6 +18,7 @@ type CreatedEntity = { id: string; universalIdentifier: string };
 
 describe('workspace Custom application sync with private metadata', () => {
   let manifest: Manifest;
+  let coverageUniversalIdentifiers: string[];
   let sharedView: CreatedEntity;
   let privateView: CreatedEntity;
   let privateAgent: CreatedEntity;
@@ -98,6 +99,9 @@ describe('workspace Custom application sync with private metadata', () => {
     });
 
     manifest = data.exportApplication.manifest;
+    coverageUniversalIdentifiers = data.exportApplication.coverage.map(
+      ({ universalIdentifier }) => universalIdentifier,
+    );
   }, 60000);
 
   afterAll(async () => {
@@ -110,19 +114,23 @@ describe('workspace Custom application sync with private metadata', () => {
     await destroyOneView({ expectToFail: false, viewId: sharedView.id });
   });
 
-  it('deletes a shared view missing from the manifest and leaves private views, agents and workflows alone', async () => {
-    expect(
-      manifest.views.map(({ universalIdentifier }) => universalIdentifier),
-    ).not.toContain(privateView.universalIdentifier);
-    expect(
-      manifest.agents.map(({ universalIdentifier }) => universalIdentifier),
-    ).not.toContain(privateAgent.universalIdentifier);
-    expect(
-      (manifest.workflows ?? []).map(
-        ({ universalIdentifier }) => universalIdentifier,
-      ),
-    ).not.toContain(privateWorkflow.universalIdentifier);
+  it('omits private views, agents and workflows from the export and coverage', () => {
+    const exportedManifest = JSON.stringify(manifest);
 
+    expect(coverageUniversalIdentifiers).toContain(
+      sharedView.universalIdentifier,
+    );
+    for (const { universalIdentifier } of [
+      privateView,
+      privateAgent,
+      privateWorkflow,
+    ]) {
+      expect(exportedManifest).not.toContain(universalIdentifier);
+      expect(coverageUniversalIdentifiers).not.toContain(universalIdentifier);
+    }
+  });
+
+  it('deletes a shared view missing from the manifest and leaves private views, agents and workflows alone', async () => {
     const { data, errors } = await syncApplication({
       manifest: {
         ...manifest,
