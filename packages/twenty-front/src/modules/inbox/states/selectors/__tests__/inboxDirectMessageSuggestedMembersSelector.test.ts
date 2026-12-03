@@ -18,16 +18,22 @@ const buildMember = ({ id, firstName }: { id: string; firstName: string }) => ({
 const buildDirectMessageThread = ({
   id,
   peerWorkspaceMemberId,
+  isCurrentMemberFirst = true,
 }: {
   id: string;
   peerWorkspaceMemberId: string;
+  isCurrentMemberFirst?: boolean;
 }): AiChatThreadRecord => ({
   __typename: 'AgentChatThread',
   id,
   title: id,
   conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
-  directMessageFirstWorkspaceMemberId: mockedWorkspaceMemberData.id,
-  directMessageSecondWorkspaceMemberId: peerWorkspaceMemberId,
+  directMessageFirstWorkspaceMemberId: isCurrentMemberFirst
+    ? mockedWorkspaceMemberData.id
+    : peerWorkspaceMemberId,
+  directMessageSecondWorkspaceMemberId: isCurrentMemberFirst
+    ? peerWorkspaceMemberId
+    : mockedWorkspaceMemberData.id,
   deletedAt: null,
   channelId: null,
   createdAt: '2026-11-01T10:00:00.000Z',
@@ -110,5 +116,17 @@ describe('inboxDirectMessageSuggestedMembersSelector', () => {
     store.set(currentWorkspaceMembersState.atom, [mockedWorkspaceMemberData]);
 
     expect(getSuggestedNames(store)).toEqual([]);
+  });
+
+  it('leaves out a peer who started the direct message', () => {
+    const store = setUpStore([
+      buildDirectMessageThread({
+        id: 'dm-bob',
+        peerWorkspaceMemberId: 'bob',
+        isCurrentMemberFirst: false,
+      }),
+    ]);
+
+    expect(getSuggestedNames(store)).not.toContain('Bob');
   });
 });

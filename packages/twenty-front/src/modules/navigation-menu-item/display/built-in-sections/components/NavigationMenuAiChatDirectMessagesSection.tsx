@@ -59,17 +59,15 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
     hasMoreItemsToLoad: inboxThreadList?.hasNextPage ?? false,
   });
 
+  const suggestionSlotCount = Math.max(
+    0,
+    (visibleItemLimit ?? INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT) -
+      visibleDirectMessages.length,
+  );
   const visibleSuggestedMembers =
     hiddenDirectMessages.length > 0
       ? []
-      : inboxDirectMessageSuggestedMembers.slice(
-          0,
-          Math.max(
-            0,
-            (visibleItemLimit ?? INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT) -
-              visibleDirectMessages.length,
-          ),
-        );
+      : inboxDirectMessageSuggestedMembers.slice(0, suggestionSlotCount);
 
   if (
     inboxDirectMessageSidebarItems.length === 0 &&
