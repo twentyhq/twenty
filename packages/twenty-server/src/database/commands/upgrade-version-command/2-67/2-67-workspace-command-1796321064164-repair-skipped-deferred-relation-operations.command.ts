@@ -14,7 +14,7 @@ import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migrati
 import { isIndexCreationDeferrable } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/index/utils/is-index-creation-deferrable.util';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 
-@RegisteredWorkspaceCommand('2.67.0', 1796316900452)
+@RegisteredWorkspaceCommand('2.67.0', 1796321064164)
 @Command({
   name: 'upgrade:2-67:repair-skipped-deferred-relation-operations',
   description:
@@ -121,12 +121,6 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
         return;
       }
 
-      for (const { tableName, foreignKeyName } of notValidForeignKeys) {
-        await queryRunner.query(
-          `ALTER TABLE ${escapeIdentifier(schemaName)}.${escapeIdentifier(tableName)} VALIDATE CONSTRAINT ${escapeIdentifier(foreignKeyName)}`,
-        );
-      }
-
       for (const flatIndexMetadata of flatIndexMetadatasToBuild) {
         await this.deferredWorkspaceOperationRunnerService.persist({
           deferredOperations: [
@@ -144,6 +138,18 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
 
       if (flatIndexMetadatasToBuild.length > 0) {
         await this.deferredWorkspaceOperationRunnerService.enqueue(workspaceId);
+      }
+
+      await queryRunner.query(`SET lock_timeout = '8s'`);
+
+      try {
+        for (const { tableName, foreignKeyName } of notValidForeignKeys) {
+          await queryRunner.query(
+            `ALTER TABLE ${escapeIdentifier(schemaName)}.${escapeIdentifier(tableName)} VALIDATE CONSTRAINT ${escapeIdentifier(foreignKeyName)}`,
+          );
+        }
+      } finally {
+        await queryRunner.query('RESET lock_timeout');
       }
     } finally {
       await queryRunner.release();
