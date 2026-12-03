@@ -4,6 +4,7 @@ import { useAddBuiltInAccount } from '@/settings/app-preferences/hooks/useAddBui
 import { useApplicationsWithPreferences } from '@/settings/app-preferences/hooks/useApplicationsWithPreferences';
 import { useMyAccountGroups } from '@/settings/app-preferences/hooks/useMyAccountGroups';
 import { type BuiltInAccountApp } from '@/settings/app-preferences/types/BuiltInAccountApp';
+import { getAccountGroupConnectionProviderLogoUrl } from '@/settings/app-preferences/utils/getAccountGroupConnectionProviderLogoUrl';
 import { getAccountGroupApplicationsWithSettings } from '@/settings/app-preferences/utils/getAccountGroupApplicationsWithSettings';
 import { getBuiltInAccountAppsUsingAccount } from '@/settings/app-preferences/utils/getBuiltInAccountAppsUsingAccount';
 import { SettingsApplicationTableHeaderRow } from '@/settings/applications/components/SettingsApplicationTableHeaderRow';
@@ -40,11 +41,6 @@ export const SettingsAccountGroupsSection = ({
   const { addBuiltInAccount } = useAddBuiltInAccount();
   const { groups: allGroups, loading } = useMyAccountGroups();
   const { applicationsWithPreferences } = useApplicationsWithPreferences();
-
-  const connectionProviders = applicationsWithPreferences.flatMap(
-    (applicationWithPreferences) =>
-      applicationWithPreferences.connectionProviders,
-  );
 
   const groups = isDefined(builtInAccountApp)
     ? allGroups.filter((group) =>
@@ -90,13 +86,9 @@ export const SettingsAccountGroupsSection = ({
                     }),
                   )}
                   builtInAccountApp={builtInAccountApp}
-                  connectionProviderLogoUrl={
-                    connectionProviders.find(
-                      (connectionProvider) =>
-                        connectionProvider.id ===
-                        group.appAccounts[0]?.connectionProviderId,
-                    )?.logoUrl
-                  }
+                  connectionProviderLogoUrl={getAccountGroupConnectionProviderLogoUrl(
+                    { group, applicationsWithPreferences },
+                  )}
                 />
               ))}
             </StyledTableRows>

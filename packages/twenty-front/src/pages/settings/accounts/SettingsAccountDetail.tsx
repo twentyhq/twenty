@@ -1,9 +1,11 @@
 import { SettingsAccountsCalendarChannelDetails } from '@/settings/accounts/components/SettingsAccountsCalendarChannelDetails';
 import { SETTINGS_APP_PREFERENCES_TAB_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabIds';
-import { SettingsConnectedAccountIcon } from '@/settings/accounts/components/SettingsConnectedAccountIcon';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID } from '@/settings/app-preferences/constants/SettingsAccountGroupTabListComponentId';
 import { useAccountGroupApplicationSettingsTabs } from '@/settings/app-preferences/hooks/useAccountGroupApplicationSettingsTabs';
+import { useApplicationsWithPreferences } from '@/settings/app-preferences/hooks/useApplicationsWithPreferences';
 import { useMyAccountGroups } from '@/settings/app-preferences/hooks/useMyAccountGroups';
+import { getAccountGroupConnectionProviderLogoUrl } from '@/settings/app-preferences/utils/getAccountGroupConnectionProviderLogoUrl';
 import { getConnectedAccountSettingsChannels } from '@/settings/app-preferences/utils/getConnectedAccountSettingsChannels';
 import { SettingsApplicationCustomSettingsSection } from '@/settings/applications/components/SettingsApplicationCustomSettingsSection';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -13,16 +15,15 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { Navigate, useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { IconCalendarEvent, IconMail } from 'twenty-ui/icon';
-import { useTheme } from 'twenty-ui/theme';
 import { SettingsAppPreferencesSelectedMessageChannelDetails } from '~/pages/settings/accounts/SettingsAppPreferencesSelectedMessageChannelDetails';
 
 export const SettingsAccountDetail = () => {
   const { t } = useLingui();
-  const theme = useTheme();
   const { connectedAccountId } = useParams<{ connectedAccountId: string }>();
   const { groups, loading } = useMyAccountGroups();
   const tabListComponentInstanceId = `${SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID}-${connectedAccountId}`;
@@ -32,6 +33,7 @@ export const SettingsAccountDetail = () => {
     getConnectedAccountSettingsChannels(group?.builtInAccount);
   const { applicationSettingsTabs, loading: applicationSettingsTabsLoading } =
     useAccountGroupApplicationSettingsTabs(group);
+  const { applicationsWithPreferences } = useApplicationsWithPreferences();
 
   const tabs = [
     isDefined(messageChannel)
@@ -62,9 +64,10 @@ export const SettingsAccountDetail = () => {
     return <SettingsSkeletonLoader />;
   }
 
-  const ProviderIcon = SettingsConnectedAccountIcon({
-    account: group.builtInAccount ?? group.appAccounts[0],
-  });
+  const account = group.builtInAccount ?? group.appAccounts[0];
+  const accountLabel = isNonEmptyString(account.name)
+    ? account.name
+    : group.handle;
 
   const renderContent = () => {
     if (activeTabId === 'emails' && isDefined(messageChannel)) {
@@ -96,8 +99,16 @@ export const SettingsAccountDetail = () => {
 
   return (
     <SettingsPageLayout
-      title={group.handle}
-      icon={<ProviderIcon size={theme.icon.size.md} />}
+      title={
+        <SettingsConnectedAccountName
+          connectedAccount={account}
+          connectionProviderLogoUrl={getAccountGroupConnectionProviderLogoUrl({
+            group,
+            applicationsWithPreferences,
+          })}
+        />
+      }
+      pageTitle={accountLabel}
       links={[
         {
           children: t`User`,
@@ -112,7 +123,7 @@ export const SettingsAccountDetail = () => {
             SETTINGS_APP_PREFERENCES_TAB_IDS.ACCOUNTS,
           ),
         },
-        { children: group.handle },
+        { children: accountLabel },
       ]}
       secondaryBar={
         tabs.length > 0 ? (

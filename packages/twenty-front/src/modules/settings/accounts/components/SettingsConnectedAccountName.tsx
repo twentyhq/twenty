@@ -23,7 +23,6 @@ const StyledLogo = styled.span`
 
 const StyledHandle = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
-  margin-left: ${themeCssVariables.spacing[1]};
 `;
 
 type SettingsConnectedAccountNameProps = {
@@ -63,19 +62,15 @@ export const SettingsConnectedAccountName = ({
           />
         )}
       </StyledLogo>
-      {hasDistinctName ? (
-        <OverflowingTextWithTooltip
-          text={
-            <>
-              {name}
-              <StyledHandle>{handle}</StyledHandle>
-            </>
-          }
-          tooltipContent={`${name} ${handle}`}
-        />
-      ) : (
-        <OverflowingTextWithTooltip text={handle} />
-      )}
+      <OverflowingTextWithTooltip
+        text={
+          <>
+            {hasDistinctName ? name : handle}
+            {hasDistinctName && <StyledHandle> {handle}</StyledHandle>}
+          </>
+        }
+        tooltipContent={hasDistinctName ? `${name} ${handle}` : handle}
+      />
     </StyledContainer>
   );
 };
