@@ -3,14 +3,17 @@ import { renderHook } from '@testing-library/react';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useRecordsForSelect } from '@/object-record/select/hooks/useRecordsForSelect';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
 jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
   useFindManyRecords: jest.fn(() => ({ loading: false, records: [] })),
 }));
 
-const Wrapper = getJestMetadataAndApolloMocksWrapper({});
-
-const renderRecordsForSelect = (objectNameSingular: string) =>
+const renderRecordsForSelect = (
+  objectNameSingular: string,
+  Wrapper = getJestMetadataAndApolloMocksWrapper({}),
+) =>
   renderHook(
     () =>
       useRecordsForSelect({
@@ -62,5 +65,27 @@ describe('useRecordsForSelect', () => {
     expect(getRecordsToSelectFilter()).toEqual({
       or: [{ title: { ilike: '%ada%' } }],
     });
+  });
+
+  it('does not narrow the list when the label identifier is a UUID', () => {
+    const objectMetadataItems = getTestEnrichedObjectMetadataItemsMock().map(
+      (objectMetadataItem) =>
+        objectMetadataItem.nameSingular === 'company'
+          ? {
+              ...objectMetadataItem,
+              labelIdentifierFieldMetadataId: getMockFieldMetadataItemOrThrow({
+                objectMetadataItem,
+                fieldName: 'id',
+              }).id,
+            }
+          : objectMetadataItem,
+    );
+
+    renderRecordsForSelect(
+      'company',
+      getJestMetadataAndApolloMocksWrapper({ objectMetadataItems }),
+    );
+
+    expect(getRecordsToSelectFilter()).toEqual({});
   });
 });
