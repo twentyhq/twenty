@@ -107,16 +107,16 @@ export const SuggestedMembers: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByRole('button', { name: 'Nora' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: /Nora$/ })).toBeVisible();
     await expect(
       await canvas.findAllByRole('img', { name: 'Online' }),
     ).toHaveLength(1);
-    await expect(canvas.getByRole('button', { name: 'Yuki' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: /Yuki$/ })).toBeVisible();
     await expect(
       canvas.queryByRole('button', { name: 'Show more' }),
     ).not.toBeInTheDocument();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Sam' }));
+    await userEvent.click(canvas.getByRole('button', { name: /Sam$/ }));
     await expect(args.onSelectSuggestedMember).toHaveBeenCalledTimes(1);
     await expect(args.onSelectSuggestedMember).toHaveBeenCalledWith('sam');
     await expect(args.onSelectThread).not.toHaveBeenCalled();
