@@ -5,7 +5,6 @@ import { useNavigationType } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
-import { getNextHiddenSplitViewPane } from '@/object-record/record-split-view/utils/getNextHiddenSplitViewPane';
 
 export const SplitViewSecondPaneRevealEffect = ({
   revealId,
@@ -32,14 +31,8 @@ export const SplitViewSecondPaneRevealEffect = ({
 
     const hiddenPaneAtom =
       splitViewHiddenPaneFamilyState.atomFamily(objectMetadataId);
-    const hiddenPane = store.get(hiddenPaneAtom);
-    const nextHiddenPane = getNextHiddenSplitViewPane({
-      hiddenPane,
-      pane: 'second',
-      action: 'reveal',
-    });
-    if (nextHiddenPane !== hiddenPane) {
-      store.set(hiddenPaneAtom, nextHiddenPane);
+    if (store.get(hiddenPaneAtom) === 'second') {
+      store.set(hiddenPaneAtom, null);
     }
   }, [store, navigationType, revealId, lastRevealId, objectMetadataId]);
   return null;

@@ -10,6 +10,6 @@ export type SplitViewPaneContextValue = {
     path: string;
     shouldStayInPane?: boolean;
     parentView?: RecordShowParentView;
-  }) => SplitViewPane | null;
+  }) => void;
   closeSecondPane: () => void;
 };

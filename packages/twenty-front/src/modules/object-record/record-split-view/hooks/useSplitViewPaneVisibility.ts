@@ -7,7 +7,6 @@ import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objec
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type SplitViewPanePage } from '@/app/routing/split-view/types/SplitViewPanePage';
-import { getNextHiddenSplitViewPane } from '@/object-record/record-split-view/utils/getNextHiddenSplitViewPane';
 
 const UNAVAILABLE_ATOM = atom(() => null);
 
@@ -48,12 +47,8 @@ export const useSplitViewPaneVisibility = (
       hiddenPane,
       togglePane: isDefined(hiddenPaneAtom)
         ? (pane: SplitViewPane) =>
-            store.set(hiddenPaneAtom, (currentPane) =>
-              getNextHiddenSplitViewPane({
-                hiddenPane: currentPane,
-                pane,
-                action: 'toggle',
-              }),
+            store.set(hiddenPaneAtom, (currentHiddenPane) =>
+              currentHiddenPane === pane ? null : pane,
             )
         : undefined,
     }),

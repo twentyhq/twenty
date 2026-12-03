@@ -60,6 +60,8 @@ it('keeps canonical hrefs and caller state across pane pushes, query replacement
   );
 
   expect(result.current.href).toBe('/object/person/b');
+  const { navigate: initialNavigate, navigateApp: initialNavigateApp } =
+    result.current;
   const state = ['customer-board'];
   await act(() =>
     result.current.navigateApp(
@@ -79,6 +81,8 @@ it('keeps canonical hrefs and caller state across pane pushes, query replacement
     'splitView.secondPaneRevealId',
   );
   expect(result.current.location.state).toEqual(state);
+  expect(result.current.navigate).toBe(initialNavigate);
+  expect(result.current.navigateApp).toBe(initialNavigateApp);
 
   await act(() =>
     result.current.navigate('?viewId=mine', {

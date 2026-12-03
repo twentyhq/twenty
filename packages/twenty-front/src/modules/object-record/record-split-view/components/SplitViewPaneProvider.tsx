@@ -3,6 +3,7 @@ import {
   WorkspaceSurfaceContext,
   type WorkspaceSurfaceContextValue,
 } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
+import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { type ReactNode, useContext, useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -39,43 +40,40 @@ export const SplitViewPaneProvider = ({
   const appNavigator = useContext(AppNavigatorContext);
   const parentSurface = useContext(WorkspaceSurfaceContext);
 
-  const paneControls = useMemo(() => {
+  const getSplitView = useStableCallback(() => splitView);
+
+  const paneNavigation = useMemo(
+    () => createSplitViewPaneNavigation({ pane, getSplitView, appNavigator }),
+    [pane, getSplitView, appNavigator],
+  );
+
+  const paneContextValue = useMemo(() => {
     if (!isDefined(splitView)) {
       return null;
     }
 
-    const { prepareNavigation, navigate, closeSecondPane } =
-      createSplitViewPaneNavigation({
-        pane,
-        splitView,
-        appNavigator,
-      });
     const { firstPaneLocation, secondPaneLocation } = splitView.paneLocations;
     const otherPane = pane === 'first' ? 'second' : 'first';
     const otherPaneLocation =
-      otherPane === 'first' ? firstPaneLocation : secondPaneLocation;
-
-    const { togglePane } = visibility;
+      pane === 'first' ? secondPaneLocation : firstPaneLocation;
+    const { hiddenPane, togglePane } = visibility;
 
     return {
-      prepareNavigation,
-      contextValue: {
-        pane,
-        isOtherPaneList: otherPaneLocation.type === 'list',
-        isOtherPaneHidden: visibility.hiddenPane === otherPane,
-        toggleOtherPane: isDefined(togglePane)
-          ? () => togglePane(otherPane)
-          : undefined,
-        navigate,
-        closeSecondPane,
-      },
+      pane,
+      isOtherPaneList: otherPaneLocation.type === 'list',
+      isOtherPaneHidden: hiddenPane === otherPane,
+      toggleOtherPane: isDefined(togglePane)
+        ? () => togglePane(otherPane)
+        : undefined,
+      navigate: paneNavigation.navigate,
+      closeSecondPane: paneNavigation.closeSecondPane,
     };
-  }, [pane, splitView, visibility, appNavigator]);
+  }, [pane, splitView, visibility, paneNavigation]);
 
   return (
     <SplitViewPaneNavigatorProvider
       pane={pane}
-      prepareNavigation={paneControls?.prepareNavigation}
+      prepareNavigation={paneNavigation.prepareNavigation}
     >
       <WorkspaceSurfaceContext.Provider
         value={
@@ -84,9 +82,7 @@ export const SplitViewPaneProvider = ({
             : parentSurface
         }
       >
-        <SplitViewPaneContext.Provider
-          value={paneControls?.contextValue ?? null}
-        >
+        <SplitViewPaneContext.Provider value={paneContextValue}>
           {children}
         </SplitViewPaneContext.Provider>
       </WorkspaceSurfaceContext.Provider>

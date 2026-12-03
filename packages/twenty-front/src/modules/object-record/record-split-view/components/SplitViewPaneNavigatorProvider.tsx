@@ -14,7 +14,7 @@ import { createSplitViewNavigator } from '@/object-record/record-split-view/util
 
 type SplitViewPaneNavigatorProviderProps = {
   pane: SplitViewPane;
-  prepareNavigation?: PrepareSplitViewNavigation;
+  prepareNavigation: PrepareSplitViewNavigation;
   children: ReactNode;
 };
 
@@ -25,26 +25,19 @@ export const SplitViewPaneNavigatorProvider = ({
 }: SplitViewPaneNavigatorProviderProps) => {
   const parentNavigationContext = useContext(UNSAFE_NavigationContext);
   const parentDataRouterContext = useContext(UNSAFE_DataRouterContext);
-  const parentAppNavigator = useContext(AppNavigatorContext);
 
-  const navigationContext = useMemo(() => {
-    if (!isDefined(prepareNavigation)) {
-      return parentNavigationContext;
-    }
-    return {
+  const navigationContext = useMemo(
+    () => ({
       ...parentNavigationContext,
       navigator: createSplitViewNavigator({
         navigator: parentNavigationContext.navigator,
         prepareNavigation,
       }),
-    };
-  }, [prepareNavigation, parentNavigationContext]);
+    }),
+    [prepareNavigation, parentNavigationContext],
+  );
   const dataRouterContext = useMemo(() => {
-    if (
-      pane !== 'first' ||
-      !isDefined(prepareNavigation) ||
-      !isDefined(parentDataRouterContext)
-    ) {
+    if (pane !== 'first' || !isDefined(parentDataRouterContext)) {
       return parentDataRouterContext;
     }
 
@@ -60,13 +53,7 @@ export const SplitViewPaneNavigatorProvider = ({
   return (
     <UNSAFE_DataRouterContext.Provider value={dataRouterContext}>
       <UNSAFE_NavigationContext.Provider value={navigationContext}>
-        <AppNavigatorContext.Provider
-          value={
-            isDefined(prepareNavigation)
-              ? navigationContext.navigator
-              : parentAppNavigator
-          }
-        >
+        <AppNavigatorContext.Provider value={navigationContext.navigator}>
           {pane === 'first' ? (
             <SplitViewCallerLocationProvider>
               {children}

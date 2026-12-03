@@ -1,5 +1,5 @@
 import { v4 } from 'uuid';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { type PrepareSplitViewNavigation } from '@/object-record/record-split-view/types/PrepareSplitViewNavigation';
@@ -11,15 +11,27 @@ import { buildSplitViewNavigationForSecondPaneClose } from '@/object-record/reco
 
 export const createSplitViewPaneNavigation = ({
   pane,
-  splitView,
+  getSplitView,
   appNavigator,
 }: {
   pane: SplitViewPane;
-  splitView: SplitViewRoute;
+  getSplitView: () => SplitViewRoute | null;
   appNavigator: AppNavigator | null;
 }) => {
-  const prepareNavigation: PrepareSplitViewNavigation = (target) =>
-    buildSplitViewNavigationFromPane({ ...target, pane, splitView, navigationId: v4() });
+  const prepareNavigation: PrepareSplitViewNavigation = (target) => {
+    const splitView = getSplitView();
+
+    if (!isDefined(splitView)) {
+      return { to: target.to, state: target.state };
+    }
+
+    return buildSplitViewNavigationFromPane({
+      ...target,
+      pane,
+      splitView,
+      navigationId: v4(),
+    });
+  };
 
   const navigate: SplitViewPaneContextValue['navigate'] = ({
     path,
@@ -35,12 +47,13 @@ export const createSplitViewPaneNavigation = ({
     });
 
     appNavigator.push(target.to, target.state);
-
-    return target.destinationPane;
   };
 
   const closeSecondPane = () => {
+    const splitView = getSplitView();
+
     assertIsDefinedOrThrow(appNavigator);
+    assertIsDefinedOrThrow(splitView);
 
     const target = buildSplitViewNavigationForSecondPaneClose(splitView);
 
