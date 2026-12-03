@@ -69,6 +69,56 @@ export default definePageLayout({
 * `position` sulle schede controlla il loro ordine. Usa valori più alti (ad es., 50) per posizionare le schede personalizzate dopo quelle integrate.
 * `twenty app pull` riscrive i layout di pagina con le relative schede e widget inclusi inline. Un widget che l'esportazione non può ancora gestire, ad esempio uno che fa riferimento a un componente frontale la cui origine non può essere recuperata, o uno del tipo `VIEW` deprecato, viene segnalato da pull anziché scritto; consulta [ciò che pull non scrive](/it/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
+### Visibilità delle schede e dei widget
+
+Imposta `conditionalAvailability` su una scheda o un widget per renderlo visibile quando una regola corrisponde. La stessa proprietà funziona nelle definizioni autonome e negli array `tabs` e `widgets`. Questo esempio aggiunge una scheda **Proposal** con un promemoria che appare solo quando l'opportunità è nella fase Proposal.
+
+```ts src/page-layout-tabs/proposal.page-layout-tab.ts
+import {
+  type ConditionalEvaluationNode,
+  definePageLayoutTab,
+  STANDARD_OBJECT,
+  STANDARD_PAGE_LAYOUT,
+} from 'twenty-sdk/define';
+
+const proposalStage: ConditionalEvaluationNode = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: {
+    type: 'FIELD',
+    record: 'currentRecord',
+    fieldUniversalIdentifier:
+      STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
+  },
+  right: { type: 'LITERAL', value: 'PROPOSAL' },
+};
+
+export default definePageLayoutTab({
+  universalIdentifier: '14c75240-f0f1-4804-8e10-e4eb94ca718e',
+  pageLayoutUniversalIdentifier:
+    STANDARD_PAGE_LAYOUT.opportunityRecordPage.universalIdentifier,
+  title: 'Proposal',
+  position: 100,
+  layoutMode: 'VERTICAL_LIST',
+  conditionalAvailability: proposalStage,
+  widgets: [
+    {
+      universalIdentifier: '6ed38651-556d-457b-b8bb-4122eab6b546',
+      title: 'Proposal follow-up',
+      type: 'STANDALONE_RICH_TEXT',
+      configuration: {
+        configurationType: 'STANDALONE_RICH_TEXT',
+        body: { markdown: 'Confirm who will review the proposal and when.' },
+      },
+    },
+  ],
+});
+```
+
+I nodi `FIELD` utilizzano l'identificatore universale del campo, pertanto la regola rimane valida anche se il campo viene rinominato. Quando l'app aggiunge o modifica una regola, la sincronizzazione verifica i riferimenti ai relativi campi nell'area di lavoro, inclusi i campi che l'app crea nella stessa sincronizzazione.
+
+La visibilità delle schede richiede il flag di funzionalità dell'area di lavoro `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. Se un widget dichiara sia `conditionalAvailability` sia JSON Logic legacy in `conditionalDisplay`, utilizza la regola nativa con il flag abilitato e la regola legacy con il flag disabilitato. Quando la regola nativa coincide con quella derivata da `conditionalDisplay`, `twenty app pull` scrive solo `conditionalDisplay`. La modifica di tale regola e l'applicazione dell'app rigenerano la regola nativa.
+
 ### Widget dei campi
 
 Un widget `FIELD` esegue il rendering di un campo del record corrente. Per i campi di relazione, può anche incorporare una vista dei record correlati al record corrente.

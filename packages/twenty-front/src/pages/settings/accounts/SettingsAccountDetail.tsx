@@ -1,6 +1,6 @@
 import { SettingsAccountsCalendarChannelDetails } from '@/settings/accounts/components/SettingsAccountsCalendarChannelDetails';
 import { SETTINGS_APP_PREFERENCES_TAB_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabIds';
-import { SettingsConnectedAccountIcon } from '@/settings/accounts/components/SettingsConnectedAccountIcon';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID } from '@/settings/app-preferences/constants/SettingsAccountGroupTabListComponentId';
 import { useAccountGroupApplicationSettingsTabs } from '@/settings/app-preferences/hooks/useAccountGroupApplicationSettingsTabs';
 import { useMyAccountGroups } from '@/settings/app-preferences/hooks/useMyAccountGroups';
@@ -17,12 +17,10 @@ import { Navigate, useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { IconCalendarEvent, IconMail } from 'twenty-ui/icon';
-import { useTheme } from 'twenty-ui/theme';
 import { SettingsAppPreferencesSelectedMessageChannelDetails } from '~/pages/settings/accounts/SettingsAppPreferencesSelectedMessageChannelDetails';
 
 export const SettingsAccountDetail = () => {
   const { t } = useLingui();
-  const theme = useTheme();
   const { connectedAccountId } = useParams<{ connectedAccountId: string }>();
   const { groups, loading } = useMyAccountGroups();
   const tabListComponentInstanceId = `${SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID}-${connectedAccountId}`;
@@ -62,10 +60,6 @@ export const SettingsAccountDetail = () => {
     return <SettingsSkeletonLoader />;
   }
 
-  const ProviderIcon = SettingsConnectedAccountIcon({
-    account: group.builtInAccount ?? group.appAccounts[0],
-  });
-
   const renderContent = () => {
     if (activeTabId === 'emails' && isDefined(messageChannel)) {
       return (
@@ -96,8 +90,13 @@ export const SettingsAccountDetail = () => {
 
   return (
     <SettingsPageLayout
-      title={group.handle}
-      icon={<ProviderIcon size={theme.icon.size.md} />}
+      title={
+        <SettingsConnectedAccountName
+          connectedAccount={
+            group.builtInAccount ?? group.appAccounts[0] ?? group
+          }
+        />
+      }
       links={[
         {
           children: t`User`,
