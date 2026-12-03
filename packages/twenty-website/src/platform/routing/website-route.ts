@@ -3,6 +3,7 @@ import { type MetadataRoute } from 'next';
 
 export type WebsiteRouteId =
   | 'apps'
+  | 'appsMeetPrivacy'
   | 'comparePricingDynamics'
   | 'comparePricingHubspot'
   | 'comparePricingPipedrive'

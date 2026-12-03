@@ -158,6 +158,15 @@ export const STATIC_WEBSITE_ROUTES: readonly WebsiteRoute[] = [
   },
   {
     changeFrequency: 'yearly',
+    description: msg`How the Meet app for Twenty accesses, uses, stores and shares the Google user data of the calls you import.`,
+    id: 'appsMeetPrivacy',
+    indexed: true,
+    path: '/apps/meet/privacy',
+    priority: 0.3,
+    title: msg`Meet App Privacy Notice | Twenty`,
+  },
+  {
+    changeFrequency: 'yearly',
     description: msg`How Twenty collects, uses, and protects your data — our GDPR- and CCPA-compliant privacy policy.`,
     id: 'privacyPolicy',
     indexed: true,

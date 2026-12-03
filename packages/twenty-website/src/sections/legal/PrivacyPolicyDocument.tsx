@@ -398,14 +398,6 @@ export function PrivacyPolicyDocument() {
       <ul>
         <li>
           <p>
-            <strong>Google Meet:</strong>
-            {
-              ' conference records and transcripts of calls you organize, the Gemini notes of those calls (read from Google Docs), and their recording files (read from Google Drive).'
-            }
-          </p>
-        </li>
-        <li>
-          <p>
             <strong>Gmail and Google Calendar:</strong>
             {
               ' the messages and events you choose to sync. When you use Twenty’s email and calendar features, we also send and draft emails and create calendar events on your behalf.'
@@ -425,14 +417,7 @@ export function PrivacyPolicyDocument() {
       <p>
         <strong>How we use it:</strong>
         {
-          ' We use Google user data only to provide and improve the user-facing features of Twenty that you see in the product, such as showing your calls, transcripts, notes and summaries in your workspace. We do not use Google user data for advertising, marketing, or market research, we do not sell it, and we do not use it to develop, improve, or train generalized or non-personalized AI and/or ML models.'
-        }
-      </p>
-
-      <p>
-        <strong>AI features:</strong>
-        {
-          ' When AI summaries are enabled, the call transcript is sent to an AI model provider acting as our processor, solely to generate the summary shown to you. That provider is not permitted to use it to train its models.'
+          ' We use Google user data only to provide and improve the user-facing features of Twenty that you see in the product, such as showing your emails and calendar events in your workspace. We do not use Google user data for advertising, marketing, or market research, we do not sell it, and we do not use it to develop, improve, or train generalized or non-personalized AI and/or ML models.'
         }
       </p>
 
@@ -466,6 +451,14 @@ export function PrivacyPolicyDocument() {
         </ExternalLink>
         {
           ', including the Limited Use requirements. For Google user data, this section prevails over any other section of this Privacy Policy.'
+        }
+      </p>
+
+      <p>
+        {'Apps you install from the '}
+        <LocalizedLink href="/apps">Twenty marketplace</LocalizedLink>
+        {
+          ' that connect to Google services with their own permissions publish their own privacy notice, which describes the Google user data they access and applies to that data.'
         }
       </p>
 

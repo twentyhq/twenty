@@ -25,6 +25,11 @@ person who **organizes** the call:
 **Free.** AI summaries use AI credits. Each member can turn them off for their
 own calls in **Settings**, under **Apps preferences**.
 
+## Privacy
+
+How this app handles your Google data on Twenty Cloud:
+[Meet app privacy notice](https://twenty.com/apps/meet/privacy).
+
 ## Getting started
 
 1. Install **Meet** from **Settings → Applications**.
