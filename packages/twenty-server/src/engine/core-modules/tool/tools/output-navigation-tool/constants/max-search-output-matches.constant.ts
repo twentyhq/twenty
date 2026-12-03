@@ -1,0 +1,1 @@
+export const MAX_SEARCH_OUTPUT_MATCHES = 100;

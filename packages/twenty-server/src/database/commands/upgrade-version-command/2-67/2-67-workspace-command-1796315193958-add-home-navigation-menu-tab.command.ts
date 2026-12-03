@@ -15,7 +15,7 @@ import { createStandardHomeTabFlatNavigationMenuItem } from 'src/engine/workspac
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.67.0', 1796309855500)
+@RegisteredWorkspaceCommand('2.67.0', 1796315193958)
 @Command({
   name: 'upgrade:2-67:add-home-navigation-menu-tab',
   description:
