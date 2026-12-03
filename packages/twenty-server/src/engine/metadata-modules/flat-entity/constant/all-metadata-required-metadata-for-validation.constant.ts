@@ -121,8 +121,6 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   pageLayoutWidget: {
     objectMetadata: true,
     pageLayoutTab: true,
-    pageLayoutFilter: true,
-    pageLayoutFilterBinding: true,
     frontComponent: true,
     fieldMetadata: true,
     commandMenuItem: true,
