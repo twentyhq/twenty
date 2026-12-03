@@ -39,6 +39,7 @@ export const WhatsappAccountField = ({
   importProgress,
 }: WhatsappAccountFieldProps) => {
   const labelId = useId();
+  const hasDistinctName = name !== handle;
 
   return (
     <Field.Root>
@@ -63,14 +64,8 @@ export const WhatsappAccountField = ({
         }
       >
         <StyledAccountName>
-          {name === handle ? (
-            handle
-          ) : (
-            <>
-              {name}
-              <StyledHandle>{handle}</StyledHandle>
-            </>
-          )}
+          {hasDistinctName ? name : handle}
+          {hasDistinctName && <StyledHandle>{handle}</StyledHandle>}
         </StyledAccountName>
       </InputGroup>
     </Field.Root>

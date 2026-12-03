@@ -72,6 +72,7 @@ export const LinkedinAccountField = ({
   importProgress,
 }: LinkedinAccountFieldProps) => {
   const labelId = useId();
+  const hasDistinctName = name !== handle;
 
   return (
     <StyledContainer>
@@ -79,14 +80,8 @@ export const LinkedinAccountField = ({
       <StyledValue aria-labelledby={labelId}>
         <StyledLogo src={getPublicAssetUrl('linkedin-logomark.svg')} alt="" />
         <StyledText>
-          {name === handle ? (
-            handle
-          ) : (
-            <>
-              {name}
-              <StyledHandle>{handle}</StyledHandle>
-            </>
-          )}
+          {hasDistinctName ? name : handle}
+          {hasDistinctName && <StyledHandle>{handle}</StyledHandle>}
         </StyledText>
         <StyledStatus>
           <LinkedinHistoryImportStatus
