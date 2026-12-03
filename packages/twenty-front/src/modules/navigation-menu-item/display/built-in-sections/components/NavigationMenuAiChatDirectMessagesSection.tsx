@@ -1,11 +1,15 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
-import { InboxOpenDirectMessageButton } from '@/inbox/components/InboxOpenDirectMessageButton';
+import { InboxNewDirectMessageButton } from '@/inbox/components/InboxNewDirectMessageButton';
 import { InboxThreadListFetchMoreTrigger } from '@/inbox/components/InboxThreadListFetchMoreTrigger';
 import { NavigationDrawerInboxDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxDirectMessageItem';
+import { NavigationDrawerInboxSuggestedDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxSuggestedDirectMessageItem';
+import { inboxDirectMessageSuggestedMembersSelector } from '@/inbox/states/selectors/inboxDirectMessageSuggestedMembersSelector';
+import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 import { INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxDirectMessagesNavigationSectionId';
 import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
@@ -40,6 +44,10 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
   const inboxDirectMessageSidebarItems = useAtomStateValue(
     inboxDirectMessageSidebarItemsSelector,
   );
+  const inboxDirectMessageSuggestedMembers = useAtomStateValue(
+    inboxDirectMessageSuggestedMembersSelector,
+  );
+  const { switchToNewAiChat } = useSwitchToNewAiChat();
   const {
     visibleItems: visibleDirectMessages,
     hiddenItems: hiddenDirectMessages,
@@ -49,6 +57,23 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
     visibleItemLimit,
     hasMoreItemsToLoad: inboxThreadList?.hasNextPage ?? false,
   });
+
+  const visibleSuggestedMembers = hasHiddenItems
+    ? []
+    : inboxDirectMessageSuggestedMembers.slice(
+        0,
+        isDefined(visibleItemLimit)
+          ? Math.max(0, visibleItemLimit - visibleDirectMessages.length)
+          : undefined,
+      );
+
+  if (
+    inboxDirectMessageSidebarItems.length === 0 &&
+    inboxDirectMessageSuggestedMembers.length === 0 &&
+    !isDefined(headerAction)
+  ) {
+    return null;
+  }
 
   const renderDirectMessage = (
     directMessage: InboxDirectMessageSidebarItem,
@@ -74,12 +99,23 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
       label={t`Direct messages`}
       rightIcon={
         headerAction ?? (
-          <InboxOpenDirectMessageButton shouldOpenInFullPage={false} />
+          <InboxNewDirectMessageButton shouldOpenInFullPage={false} />
         )
       }
       alwaysShowRightIcon
     >
       {visibleDirectMessages.map(renderDirectMessage)}
+      {visibleSuggestedMembers.map((member) => (
+        <NavigationDrawerInboxSuggestedDirectMessageItem
+          key={member.workspaceMemberId}
+          member={member}
+          onSelect={(workspaceMemberId) =>
+            switchToNewAiChat({
+              directMessageWorkspaceMemberIds: [workspaceMemberId],
+            })
+          }
+        />
+      ))}
       {hasHiddenItems && (
         <NavigationMenuSectionSeeMore
           sectionId={INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID}

@@ -71,6 +71,7 @@ export const NAVIGATION_MENU_BUILT_IN_SECTIONS = [
       FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
       FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
     ],
+    defaultVisibleItemLimit: 10,
   },
   {
     key: 'aiChatRecents',

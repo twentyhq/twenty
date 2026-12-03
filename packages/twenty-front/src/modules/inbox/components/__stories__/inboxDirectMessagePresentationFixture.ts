@@ -54,6 +54,51 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       isUnread: false,
     },
     {
+      threadId: 'dm-emma',
+      peer: {
+        workspaceMemberId: 'emma',
+        name: 'Emma',
+        email: 'emma@example.com',
+      },
+      isUnread: false,
+    },
+    {
+      threadId: 'dm-hugo',
+      peer: {
+        workspaceMemberId: 'hugo',
+        name: 'Hugo',
+        email: 'hugo@example.com',
+      },
+      isUnread: false,
+    },
+    {
+      threadId: 'dm-ines',
+      peer: {
+        workspaceMemberId: 'ines',
+        name: 'Ines',
+        email: 'ines@example.com',
+      },
+      isUnread: false,
+    },
+    {
+      threadId: 'dm-jules',
+      peer: {
+        workspaceMemberId: 'jules',
+        name: 'Jules',
+        email: 'jules@example.com',
+      },
+      isUnread: false,
+    },
+    {
+      threadId: 'dm-karim',
+      peer: {
+        workspaceMemberId: 'karim',
+        name: 'Karim',
+        email: 'karim@example.com',
+      },
+      isUnread: false,
+    },
+    {
       threadId: 'dm-lucas',
       peer: {
         workspaceMemberId: 'lucas',

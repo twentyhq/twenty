@@ -1,53 +1,10 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { isArray } from '@sniptt/guards';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
-import { graphql, HttpResponse } from 'msw';
-import { useLocation } from 'react-router-dom';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
-import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
-import { Text } from 'twenty-ui/primitives/typography';
 
 import { InboxDirectMessagePresentationExample } from '@/inbox/components/__stories__/InboxDirectMessagePresentationExample';
-import { InboxOpenDirectMessageButton } from '@/inbox/components/InboxOpenDirectMessageButton';
-import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
-import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import {
-  FeatureFlagKey,
-  type GetRecordPermissionsQuery,
-  type GetRecordPermissionsQueryVariables,
-  PermissionFlagType,
-} from '~/generated-metadata/graphql';
+import { INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE } from '@/inbox/components/__stories__/inboxDirectMessagePresentationFixture';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
-import { RootDecorator } from '~/testing/decorators/RootDecorator';
-import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
-import { graphqlMocks } from '~/testing/graphqlMocks';
-import {
-  mockCurrentWorkspace,
-  mockedUserData,
-  mockedWorkspaceMemberData,
-} from '~/testing/mock-data/users';
-import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
-import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
-
-const DIRECT_MESSAGE_THREAD_ID = '20202020-0000-4000-8000-000000000041';
-const DIRECT_MESSAGE_PEER_ID = '20202020-0000-4000-8000-000000000042';
-const openDirectMessageRequest = fn();
-
-const InboxDirectMessageRouteExample = () => {
-  const { pathname } = useLocation();
-
-  return (
-    <>
-      <InboxOpenDirectMessageButton />
-      <Text>{pathname}</Text>
-    </>
-  );
-};
 
 const meta = {
   title: 'Modules/AI/NavigationDrawerInboxDirectMessagesSection',
@@ -55,7 +12,7 @@ const meta = {
   decorators: [ComponentDecorator, MemoryRouterDecorator],
   args: {
     onSelectThread: fn(),
-    onSelectMember: fn(),
+    onSelectSuggestedMember: fn(),
   },
 } satisfies Meta<typeof InboxDirectMessagePresentationExample>;
 
@@ -135,260 +92,28 @@ export const Presence: Story = {
   },
 };
 
-export const SearchAndKeyboardSelection: Story = {
+export const SuggestedMembers: Story = {
+  args: {
+    directMessages:
+      INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE.directMessages.slice(0, 2),
+    suggestedMembers: [
+      { workspaceMemberId: 'nora', name: 'Nora' },
+      { workspaceMemberId: 'sam', name: 'Sam' },
+      { workspaceMemberId: 'yuki', name: 'Yuki' },
+    ],
+    onlineWorkspaceMemberIds: ['nora'],
+  },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
-    const trigger = canvas.getByRole('button', { name: 'New direct message' });
 
-    await expect(trigger).toBeVisible();
-    await userEvent.click(trigger);
-    const search = await body.findByRole('searchbox', {
-      name: 'Search members',
-    });
+    await expect(canvas.getByRole('button', { name: 'Nora' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Yuki' })).toBeVisible();
     await expect(
-      body.getByRole('dialog', { name: 'New direct message' }),
-    ).toBeVisible();
-    await waitFor(() => expect(search).toHaveFocus());
-    await expect(
-      body.queryByRole('option', { name: /Raphael/ }),
+      canvas.queryByRole('button', { name: 'Show more' }),
     ).not.toBeInTheDocument();
 
-    await userEvent.type(search, 'raphael');
-    await expect(body.getByRole('status')).toHaveTextContent(
-      'No members found',
-    );
-    await userEvent.clear(search);
-
-    await userEvent.type(search, 'ali');
-    await expect(body.getAllByRole('option')).toHaveLength(1);
-    await expect(body.getByRole('option', { name: /Alice/ })).toBeVisible();
-    await userEvent.keyboard('{ArrowDown}{Enter}');
-    await expect(args.onSelectMember).toHaveBeenCalledTimes(1);
-    await expect(args.onSelectMember).toHaveBeenCalledWith('alice');
-    await waitFor(() =>
-      expect(
-        body.queryByRole('dialog', { name: 'New direct message' }),
-      ).not.toBeInTheDocument(),
-    );
-    await waitFor(() => expect(trigger).toHaveFocus());
-
-    await userEvent.keyboard('{Enter}');
-    const reopenedSearch = await body.findByRole('searchbox', {
-      name: 'Search members',
-    });
-    await waitFor(() => expect(reopenedSearch).toHaveFocus());
-    await expect(reopenedSearch).toHaveValue('');
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() =>
-      expect(
-        body.queryByRole('dialog', { name: 'New direct message' }),
-      ).not.toBeInTheDocument(),
-    );
-    await waitFor(() => expect(trigger).toHaveFocus());
-    await expect(args.onSelectMember).toHaveBeenCalledTimes(1);
-  },
-};
-
-export const LoadingMembers: Story = {
-  args: { memberState: 'loading' },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
-
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'New direct message' }),
-    );
-
-    await expect(await body.findByRole('status')).toHaveTextContent(
-      'Loading members',
-    );
-    await expect(body.queryByRole('option')).not.toBeInTheDocument();
-  },
-};
-
-export const RefreshingMembersDisablesStaleRows: Story = {
-  args: { memberState: 'refreshing' },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
-
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'New direct message' }),
-    );
-    const search = await body.findByRole('searchbox', {
-      name: 'Search members',
-    });
-    await waitFor(() => expect(search).toHaveFocus());
-
-    await userEvent.type(search, 'anna');
-    await expect(body.getByRole('option', { name: /Anna/ })).toBeDisabled();
-    await userEvent.keyboard('{Enter}');
-    await expect(args.onSelectMember).not.toHaveBeenCalled();
-  },
-};
-
-export const OpenMemberConversation: Story = {
-  render: () => <InboxDirectMessageRouteExample />,
-  decorators: [ToastDecorator, RootDecorator],
-  beforeEach: () => {
-    openDirectMessageRequest.mockClear();
-    const noteMetadata = getMockObjectMetadataItemOrThrow(
-      StandardObjectNameSingular.Note,
-    );
-    const chatFields = noteMetadata.fields.filter((field) =>
-      ['id', 'title', 'createdAt', 'updatedAt', 'deletedAt'].includes(
-        field.name,
-      ),
-    );
-    setTestObjectMetadataItemsInMetadataStore(jotaiStore, [
-      {
-        ...noteMetadata,
-        nameSingular: StandardObjectNameSingular.AgentChatThread,
-        namePlural: 'inboxThreads',
-        labelSingular: 'Chat',
-        labelPlural: 'Chats',
-        fields: chatFields,
-        readableFields: chatFields,
-        updatableFields: chatFields,
-        indexMetadatas: [],
-        searchFieldMetadatas: [],
-      },
-    ]);
-    jotaiStore.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
-    jotaiStore.set(currentUserWorkspaceState.atom, {
-      ...mockedUserData.currentUserWorkspace,
-      permissionFlags: [
-        ...(mockedUserData.currentUserWorkspace.permissionFlags ?? []),
-        PermissionFlagType.AI,
-      ],
-    });
-    jotaiStore.set(currentWorkspaceState.atom, {
-      ...mockCurrentWorkspace,
-      featureFlags: [
-        ...mockCurrentWorkspace.featureFlags,
-        {
-          key: FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
-          value: true,
-        },
-      ],
-    });
-    jotaiStore.set(currentWorkspaceMembersState.atom, [
-      mockedWorkspaceMemberData,
-      {
-        ...mockedWorkspaceMemberData,
-        id: DIRECT_MESSAGE_PEER_ID,
-        name: { firstName: 'Alice', lastName: 'Example' },
-        userEmail: 'alice@example.com',
-      },
-    ]);
-  },
-  parameters: {
-    msw: {
-      handlers: [
-        graphql.mutation('OpenDirectMessage', ({ variables }) => {
-          openDirectMessageRequest(variables.workspaceMemberId);
-          return HttpResponse.json({
-            data: { openDirectMessage: DIRECT_MESSAGE_THREAD_ID },
-          });
-        }),
-        graphql.query('FindManyInboxThreads', () =>
-          HttpResponse.json({
-            data: {
-              inboxThreads: {
-                edges: [
-                  {
-                    cursor: DIRECT_MESSAGE_THREAD_ID,
-                    node: {
-                      __typename: 'InboxThread',
-                      id: DIRECT_MESSAGE_THREAD_ID,
-                      title: 'Alice Example',
-                      conversationType:
-                        AgentChatThreadConversationType.DIRECT_MESSAGE,
-                      createdAt: '2026-11-04T12:00:00.000Z',
-                      updatedAt: '2026-11-04T12:00:00.000Z',
-                      deletedAt: null,
-                      lastActivityAt: null,
-                      lastMessageText: null,
-                      lastMessageSenderWorkspaceMemberId: null,
-                      writerWorkspaceMemberIds: [],
-                      workspaceMemberId: null,
-                      assigneeId: null,
-                      channelId: null,
-                      channelArchivedAt: null,
-                      channelSnoozedUntil: null,
-                      pendingQuestionMessageId: null,
-                      totalInputTokens: 0,
-                      totalOutputTokens: 0,
-                      totalCacheReadTokens: 0,
-                      contextWindowTokens: null,
-                      conversationSize: 0,
-                      totalInputCredits: 0,
-                      totalOutputCredits: 0,
-                      participants: [],
-                    },
-                  },
-                ],
-                pageInfo: {
-                  hasNextPage: false,
-                  hasPreviousPage: false,
-                  startCursor: null,
-                  endCursor: null,
-                },
-                totalCount: 1,
-              },
-            },
-          }),
-        ),
-        graphql.query<
-          GetRecordPermissionsQuery,
-          GetRecordPermissionsQueryVariables
-        >('GetRecordPermissions', ({ variables }) =>
-          HttpResponse.json({
-            data: {
-              recordPermissions: (isArray(variables.targets)
-                ? variables.targets
-                : [variables.targets]
-              ).map((target) => ({
-                __typename: 'RecordPermissionsResult',
-                ...target,
-                permissions: {
-                  __typename: 'RecordPermissionsDTO',
-                  canRead: true,
-                  canUpdate: true,
-                  canDelete: false,
-                  canSoftDelete: false,
-                },
-              })),
-            },
-          }),
-        ),
-        ...graphqlMocks.handlers,
-      ],
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'New direct message' }),
-    );
-    await userEvent.type(
-      await body.findByRole('searchbox', { name: 'Search members' }),
-      'Alice',
-    );
-    await userEvent.click(
-      await body.findByRole('option', { name: /Alice Example/ }),
-    );
-    await waitFor(() =>
-      expect(openDirectMessageRequest).toHaveBeenCalledWith(
-        DIRECT_MESSAGE_PEER_ID,
-      ),
-    );
-    await expect(
-      await canvas.findByText(
-        getAppPath(AppPath.AiChat, { threadId: DIRECT_MESSAGE_THREAD_ID }),
-      ),
-    ).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Sam' }));
+    await expect(args.onSelectSuggestedMember).toHaveBeenCalledWith('sam');
+    await expect(args.onSelectThread).not.toHaveBeenCalled();
   },
 };

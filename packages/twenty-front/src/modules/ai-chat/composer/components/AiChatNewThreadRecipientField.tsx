@@ -1,6 +1,12 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type MouseEvent, useId, useRef, useState } from 'react';
+import {
+  type MouseEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { FormFieldRow } from 'twenty-ui/components/input';
@@ -16,6 +22,7 @@ import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantPro
 import { useAiChatNewThreadRecipientSuggestions } from '@/ai-chat/composer/hooks/useAiChatNewThreadRecipientSuggestions';
 import { aiChatChannelFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatChannelFamilySelector';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
+import { aiChatNewThreadRecipientFieldShouldFocusState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { AutocompleteRoot } from '@/ui/input/components/AutocompleteRoot';
@@ -29,6 +36,7 @@ import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentTyp
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
@@ -114,6 +122,21 @@ export const AiChatNewThreadRecipientField = () => {
       dropdownComponentInstanceIdFromProps: suggestionsDropdownId,
     });
   };
+
+  const [
+    aiChatNewThreadRecipientFieldShouldFocus,
+    setAiChatNewThreadRecipientFieldShouldFocus,
+  ] = useAtomState(aiChatNewThreadRecipientFieldShouldFocusState);
+
+  useLayoutEffect(() => {
+    if (!aiChatNewThreadRecipientFieldShouldFocus) {
+      return;
+    }
+
+    setAiChatNewThreadRecipientFieldShouldFocus(false);
+    focusAddRecipientsInput();
+    openSuggestions();
+  });
 
   const handleAddRecipientsInputFocus = () => {
     pushFocusItemToFocusStack({

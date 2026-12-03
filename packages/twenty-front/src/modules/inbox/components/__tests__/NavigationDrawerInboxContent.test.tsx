@@ -10,6 +10,7 @@ import { NavigationDrawerInboxContent } from '@/inbox/components/NavigationDrawe
 import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 import { type InboxThreadListItemData } from '@/inbox/types/InboxThreadListItemData';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
+import { type InboxDirectMessageMember } from '@/inbox/types/InboxDirectMessageMember';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -75,8 +76,23 @@ jest.mock('@/inbox/components/NavigationDrawerInboxDirectMessageItem', () => ({
   }) => <div>{directMessage.peer?.name}</div>,
 }));
 
-jest.mock('@/inbox/components/InboxOpenDirectMessageButton', () => ({
-  InboxOpenDirectMessageButton: () => null,
+jest.mock('@/inbox/components/InboxNewDirectMessageButton', () => ({
+  InboxNewDirectMessageButton: () => null,
+}));
+
+jest.mock(
+  '@/inbox/components/NavigationDrawerInboxSuggestedDirectMessageItem',
+  () => ({
+    NavigationDrawerInboxSuggestedDirectMessageItem: ({
+      member,
+    }: {
+      member: InboxDirectMessageMember;
+    }) => <div>{member.name}</div>,
+  }),
+);
+
+jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat', () => ({
+  useSwitchToNewAiChat: () => ({ switchToNewAiChat: jest.fn() }),
 }));
 
 jest.mock('@/inbox/components/NavigationDrawerInboxThreadItem', () => ({
@@ -221,6 +237,11 @@ describe('NavigationDrawerInboxContent', () => {
         id: DIRECT_MESSAGE_PEER_ID,
         name: { firstName: 'Alice', lastName: 'Example' },
       },
+      {
+        ...mockedWorkspaceMemberData,
+        id: 'suggested-member',
+        name: { firstName: 'Bob', lastName: 'Example' },
+      },
     ]);
 
     const { getByRole } = renderContent();
@@ -228,9 +249,24 @@ describe('NavigationDrawerInboxContent', () => {
     const directMessages = getByRole('region', { name: 'Direct messages' });
     const recents = getByRole('region', { name: 'Recent' });
 
-    expect(within(directMessages).getByText('Alice Example')).toBeVisible();
+    expect(within(directMessages).getAllByText('Alice Example')).toHaveLength(
+      1,
+    );
+    expect(within(directMessages).getByText('Bob Example')).toBeVisible();
     expect(within(recents).getByText('Pipeline review')).toBeVisible();
     expect(within(recents).queryByText('Direct message')).toBeNull();
+  });
+
+  it('hides direct messages for the only member of a workspace', () => {
+    setInboxThreadList(jotaiStore, mockThreads);
+    jotaiStore.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
+    jotaiStore.set(currentWorkspaceMembersState.atom, [
+      mockedWorkspaceMemberData,
+    ]);
+
+    const { queryByRole } = renderContent();
+
+    expect(queryByRole('region', { name: 'Direct messages' })).toBeNull();
   });
 
   it('keeps direct messages in Recent while direct messages are off', () => {

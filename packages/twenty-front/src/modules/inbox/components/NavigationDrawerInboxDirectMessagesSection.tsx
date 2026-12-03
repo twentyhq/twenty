@@ -1,7 +1,9 @@
 import { NavigationDrawerInboxDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxDirectMessageItem';
+import { NavigationDrawerInboxSuggestedDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxSuggestedDirectMessageItem';
 import { INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT } from '@/inbox/constants/InboxDirectMessagesCollapsedMaxCount';
 import { INBOX_DIRECT_MESSAGES_EXPANDED_MAX_COUNT } from '@/inbox/constants/InboxDirectMessagesExpandedMaxCount';
 import { INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxDirectMessagesNavigationSectionId';
+import { type InboxDirectMessageMember } from '@/inbox/types/InboxDirectMessageMember';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { getVisibleInboxDirectMessageSidebarItems } from '@/inbox/utils/getVisibleInboxDirectMessageSidebarItems';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
@@ -13,16 +15,20 @@ import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 
 type NavigationDrawerInboxDirectMessagesSectionProps = {
   directMessages: readonly InboxDirectMessageSidebarItem[];
+  suggestedMembers: readonly InboxDirectMessageMember[];
   currentThreadId: string | null;
   onSelect: (threadId: string) => void;
-  memberPicker: ReactNode;
+  onSelectSuggestedMember: (workspaceMemberId: string) => void;
+  headerAction: ReactNode;
 };
 
 export const NavigationDrawerInboxDirectMessagesSection = ({
   directMessages,
+  suggestedMembers,
   currentThreadId,
   onSelect,
-  memberPicker,
+  onSelectSuggestedMember,
+  headerAction,
 }: NavigationDrawerInboxDirectMessagesSectionProps) => {
   const { t } = useLingui();
   const isNavigationDrawerContentExpanded =
@@ -49,7 +55,7 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
     <CollapsibleNavigationDrawerSection
       sectionId={INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID}
       label={t`Direct messages`}
-      rightIcon={memberPicker}
+      rightIcon={headerAction}
       alwaysShowRightIcon
     >
       {visibleDirectMessages.map((directMessage) => (
@@ -58,6 +64,13 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
           directMessage={directMessage}
           isActive={directMessage.threadId === currentThreadId}
           onSelect={onSelect}
+        />
+      ))}
+      {suggestedMembers.map((member) => (
+        <NavigationDrawerInboxSuggestedDirectMessageItem
+          key={member.workspaceMemberId}
+          member={member}
+          onSelect={onSelectSuggestedMember}
         />
       ))}
       {hasMoreDirectMessages && isNavigationDrawerContentExpanded && (
