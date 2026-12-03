@@ -4,7 +4,7 @@ import { buildSplitViewPathWithListFirstAndRecordSecond } from '@/object-record/
 import { parseSplitViewPaneLocationsFromPath } from '@/object-record/record-split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { buildSplitViewPathFromPaneLocations } from '@/object-record/record-split-view/utils/buildSplitViewPathFromPaneLocations';
 
-it('round trips a record link with escaped IDs, global parameters and pane-local filters and tabs', () => {
+it('rebuilds the same split-view URL from its list and record panes', () => {
   const path = buildSplitViewPathWithListFirstAndRecordSecond({
     objectMetadataItem: { nameSingular: 'company', namePlural: 'companies' },
     objectRecordId: 'a/b',
