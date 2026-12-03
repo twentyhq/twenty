@@ -6,7 +6,7 @@ export function PrivacyPolicyDocument() {
     <>
       <p>
         <strong>Effective Date:</strong>
-        {' December 1, 2026'}
+        {' December 3, 2026'}
       </p>
 
       <h2>Introduction</h2>
@@ -182,10 +182,8 @@ export function PrivacyPolicyDocument() {
       <p>
         <strong>5. Information from Third Parties:</strong>
         {
-          ' We may receive information about you from third-party services that you choose to integrate or connect with Twenty. For example, if you use a single sign-on service or import data from another platform, we will collect the information you have authorized that service to share with us. We handle any such third-party-sourced information according to this Privacy Policy. Information we receive from Google APIs is described in, and subject to the stricter rules of, the '
+          ' We may receive information about you from third-party services that you choose to integrate or connect with Twenty. For example, if you use a single sign-on service or import data from another platform, we will collect the information you have authorized that service to share with us. We handle any such third-party-sourced information according to this Privacy Policy.'
         }
-        <strong>Google User Data and Limited Use</strong>
-        {' section below.'}
       </p>
 
       <p>
@@ -307,10 +305,7 @@ export function PrivacyPolicyDocument() {
 
       <p>
         We will not use Personal Data for any purpose that is incompatible with
-        the purposes outlined above without your consent. The purposes listed in
-        this section do not extend our use of Google user data, which is limited
-        to what is set out in the{' '}
-        <strong>Google User Data and Limited Use</strong> section below.
+        the purposes outlined above without your consent.
       </p>
 
       <h2>How We Share Your Information</h2>
@@ -390,211 +385,25 @@ export function PrivacyPolicyDocument() {
         Data to any third party without your knowledge, and we do not share
         personal information with third parties for their own direct marketing
         use. If we ever need to share your data in a materially different way,
-        we will update this Privacy Policy and notify you as required. Google
-        user data is shared only as set out in the{' '}
-        <strong>Google User Data and Limited Use</strong> section below.
+        we will update this Privacy Policy and notify you as required.
       </p>
 
-      <h2>Google User Data and Limited Use</h2>
+      <h2>Google User Data</h2>
 
       <p>
-        This section applies to information Twenty receives from Google APIs
-        when you sign in with Google or connect a Google account to the Service
-        (“<strong>Google user data</strong>”).{' '}
-        <strong>
-          Notwithstanding any other provision of this Privacy Policy, Twenty
-          uses Google user data obtained through Google APIs solely to provide
-          or improve user-facing features of the Service.
-        </strong>{' '}
-        If this section conflicts with any other section of this Privacy Policy,
-        this section prevails for Google user data.
-      </p>
-
-      <p>
-        Twenty’s use and transfer of information received from Google APIs to
-        any other app will adhere to the{' '}
+        {
+          'Information that Twenty receives from Google APIs is governed by our '
+        }
+        <LocalizedLink href="/privacy-policy/google-user-data">
+          Google User Data
+        </LocalizedLink>
+        {
+          ' page, which prevails over this Privacy Policy for that information. Twenty’s use and transfer of information received from Google APIs to any other app will adhere to the '
+        }
         <ExternalLink href="https://developers.google.com/terms/api-services-user-data-policy">
           Google API Services User Data Policy
         </ExternalLink>
         , including the Limited Use requirements.
-      </p>
-
-      <p>
-        <strong>Google User Data We Access:</strong>
-        {
-          ' We only access Google user data after you grant permission on Google’s consent screen, and only for the features you choose to use:'
-        }
-      </p>
-
-      <ul>
-        <li>
-          <p>
-            <strong>Sign in with Google:</strong>
-            {
-              ' your email address, name, and profile picture, to create and authenticate your Twenty account.'
-            }
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Gmail:</strong>
-            {
-              ' when you connect a Google account to sync email, the email addresses of that account and its emails: senders and recipients, subject, text body, date, conversation thread, labels, and the name, type, and size of attachments. Attachment contents are not copied to Twenty; they are retrieved from Gmail when a user opens them. Twenty sends emails and creates drafts in your Gmail account only when you ask it to, for example by sending an email from a record or through a workflow you set up.'
-            }
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Google Calendar:</strong>
-            {
-              ' when you connect a Google account to sync calendar, your events: title, description, location, start and end time, conference link, and participants with their response status. Twenty creates an event in your Google Calendar only when you create one from Twenty.'
-            }
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Google Meet:</strong>
-            {
-              ' when you install the Meet app and connect a Google account, the email address of that account and, for the meetings you organize, read-only access to conference records, transcripts, the notes that Gemini writes in Google Docs, and the recording files that Meet saves in Google Drive. Twenty does not access any other document or file in your Google Docs or Google Drive.'
-            }
-          </p>
-        </li>
-      </ul>
-
-      <p>
-        <strong>How We Use Google User Data:</strong>
-        {
-          ' We use Google user data only to provide or improve the features you see in Twenty: showing your emails, calendar events, and call recordings alongside the people, companies, and other records they relate to; creating contacts and companies from the people you exchange with, where you have enabled it; sending emails and creating events at your request; and running the searches, workflows, and AI features that you or your workspace use on this data.'
-        }
-      </p>
-
-      <p>
-        Google user data is not used for advertising, including retargeting,
-        personalized, or interest-based advertising, for marketing, for
-        profiling for advertising purposes, to determine creditworthiness or for
-        lending purposes, or for any unrelated business purpose. Twenty does not
-        sell Google user data and does not transfer it to advertising platforms,
-        data brokers, or information resellers.
-      </p>
-
-      <p>
-        <strong>AI Features:</strong>
-        {
-          ' Twenty does not use Google user data to develop, improve, or train generalized or non-personalized artificial intelligence or machine learning models, and does not transfer it to any third party for that purpose. When you or your workspace use an AI feature on Google user data, for example an AI agent that reads a record or an AI summary of a call transcript that has no Gemini notes, the content needed for that request is sent to the AI model provider configured for your workspace, solely to generate the result shown to you in Twenty. AI summaries of Google Meet calls can be turned off by each user in the Meet app’s settings.'
-        }
-      </p>
-
-      <p>
-        <strong>How We Share Google User Data:</strong>
-        {' We do not transfer Google user data to third parties, except:'}
-      </p>
-
-      <ul>
-        <li>
-          <p>
-            to the service providers that host and operate the Service on our
-            behalf, and to the AI model provider used for an AI feature as
-            described above, in each case only as needed to provide or improve
-            the user-facing features of the Service. Our subprocessors are
-            listed in our{' '}
-            <ExternalLink href="https://trust.twenty.com/">
-              Trust Center
-            </ExternalLink>
-            ;
-          </p>
-        </li>
-        <li>
-          <p>
-            to third parties that you or your workspace direct us to send it to,
-            for example through an integration, a workflow, a webhook, or our
-            API;
-          </p>
-        </li>
-        <li>
-          <p>
-            where necessary for security purposes, such as investigating abuse;
-          </p>
-        </li>
-        <li>
-          <p>to comply with applicable laws; or</p>
-        </li>
-        <li>
-          <p>
-            as part of a merger, acquisition, or sale of assets, only after
-            obtaining your explicit prior consent.
-          </p>
-        </li>
-      </ul>
-
-      <p>
-        Within Twenty, the emails, calendar events, and call recordings you sync
-        are visible to other members of your workspace according to the
-        visibility and permission settings chosen by you and your workspace
-        administrators.
-      </p>
-
-      <p>
-        <strong>Human Access:</strong>
-        {
-          ' Twenty personnel do not read Google user data unless (a) we have your affirmative agreement to view specific data, for example when you ask our support team to investigate an issue in your workspace; (b) it is necessary for security purposes, such as investigating a bug or abuse; (c) it is necessary to comply with applicable law; or (d) the data has been aggregated and anonymized and is used for internal operations in accordance with applicable law. A limited number of authorized Twenty personnel have the technical means to access workspace data: while the “Allow Support Team Access” setting is enabled for a workspace, our support team can sign in to it as one of its members, and designated administrators can export a workspace’s data. These means are used only in the cases listed above, and each use is logged. Workspace administrators can turn off our support team’s ability to sign in to their workspace at any time in the Service’s settings.'
-        }
-      </p>
-
-      <p>
-        <strong>Storage and Protection:</strong>
-        {
-          ' Google user data is stored in your workspace on the infrastructure described in this Privacy Policy and is encrypted in transit and at rest. The Google access and refresh tokens that let Twenty sync your account are stored encrypted. Signing in with Google does not store any Google access token.'
-        }
-      </p>
-
-      <p>
-        <strong>Retention and Deletion:</strong>
-        {
-          ' We keep Google user data in your workspace until you delete it or your workspace is deleted. You can stop access and delete this data at any time:'
-        }
-      </p>
-
-      <ul>
-        <li>
-          <p>
-            Disconnecting a Google account in the Service’s settings stops the
-            sync and deletes its access and refresh tokens from Twenty. The
-            emails and events already synced remain in your workspace until you
-            delete them.
-          </p>
-        </li>
-        <li>
-          <p>
-            Deleting a Google account and its synced data in the Service’s
-            settings permanently deletes the account, its tokens, and the emails
-            and calendar events synced from it, except those also synced from
-            another connected account.
-          </p>
-        </li>
-        <li>
-          <p>
-            Call recordings imported from Google Meet are records of your
-            workspace: they remain after you disconnect the account and can be
-            deleted from the Service at any time.
-          </p>
-        </li>
-        <li>
-          <p>
-            Deleting your workspace deletes all Google user data it contains, as
-            described in <strong>Data Retention</strong> below.
-          </p>
-        </li>
-      </ul>
-
-      <p>
-        {
-          'Disconnecting or deleting a Google account in Twenty removes the tokens Twenty holds, but Twenty may remain listed among the apps with access to your Google Account. You can remove that access at any time from your '
-        }
-        <ExternalLink href="https://myaccount.google.com/connections">
-          Google Account settings
-        </ExternalLink>
-        {', and you can ask us to delete your Google user data by writing to '}
-        <a href="mailto:privacy@twenty.com">privacy@twenty.com</a>.
       </p>
 
       <h2>Cookies and Tracking Technologies</h2>
