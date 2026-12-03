@@ -1,10 +1,29 @@
+import styled from '@emotion/styled';
+import { useId } from 'react';
 import { t } from 'twenty-sdk/front-component';
 import { getPublicAssetUrl } from 'twenty-sdk/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
-import { Field, Input, InputGroup } from 'twenty-ui/primitives/input';
+import { Field, InputGroup } from 'twenty-ui/primitives/input';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { WhatsappHistoryImportStatus } from 'src/front-components/components/WhatsappHistoryImportStatus';
 import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-import-state.type';
+
+const StyledAccountName = styled.span`
+  color: ${() => themeCssVariables.font.color.primary};
+  flex: 1;
+  font-size: ${() => themeCssVariables.font.size.md};
+  margin-left: ${() => themeCssVariables.spacing[1]};
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const StyledHandle = styled.span`
+  color: ${() => themeCssVariables.font.color.tertiary};
+  margin-left: ${() => themeCssVariables.spacing[1]};
+`;
 
 type WhatsappAccountFieldProps = {
   name: string;
@@ -18,29 +37,42 @@ export const WhatsappAccountField = ({
   handle,
   historyImport,
   importProgress,
-}: WhatsappAccountFieldProps) => (
-  <Field.Root>
-    <Field.Label>{t('Account')}</Field.Label>
-    <InputGroup
-      startElement={
-        <Avatar
-          src={getPublicAssetUrl('whatsapp-logomark.svg')}
-          name="WhatsApp"
-          size="sm"
-          shape="rounded-square"
-        />
-      }
-      endElement={
-        <WhatsappHistoryImportStatus
-          historyImport={historyImport}
-          progress={importProgress}
-        />
-      }
-    >
-      <Input
-        readOnly
-        value={name === handle ? handle : `${name} · ${handle}`}
-      />
-    </InputGroup>
-  </Field.Root>
-);
+}: WhatsappAccountFieldProps) => {
+  const labelId = useId();
+
+  return (
+    <Field.Root>
+      <Field.Label id={labelId}>{t('Account')}</Field.Label>
+      <InputGroup
+        aria-labelledby={labelId}
+        hasFocusRing={false}
+        startElement={
+          <Avatar
+            src={getPublicAssetUrl('whatsapp-logomark.svg')}
+            name="WhatsApp"
+            size="md"
+            shape="square"
+            variant="outline"
+          />
+        }
+        endElement={
+          <WhatsappHistoryImportStatus
+            historyImport={historyImport}
+            progress={importProgress}
+          />
+        }
+      >
+        <StyledAccountName>
+          {name === handle ? (
+            handle
+          ) : (
+            <>
+              {name}
+              <StyledHandle>{handle}</StyledHandle>
+            </>
+          )}
+        </StyledAccountName>
+      </InputGroup>
+    </Field.Root>
+  );
+};

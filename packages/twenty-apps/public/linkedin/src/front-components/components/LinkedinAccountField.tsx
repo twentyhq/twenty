@@ -50,6 +50,7 @@ const StyledText = styled.span`
 
 const StyledHandle = styled.span`
   color: ${() => themeCssVariables.font.color.tertiary};
+  margin-left: ${() => themeCssVariables.spacing[1]};
 `;
 
 const StyledStatus = styled.span`
@@ -78,7 +79,14 @@ export const LinkedinAccountField = ({
       <StyledValue aria-labelledby={labelId}>
         <StyledLogo src={getPublicAssetUrl('linkedin-logomark.svg')} alt="" />
         <StyledText>
-          {name} <StyledHandle>· {handle}</StyledHandle>
+          {name === handle ? (
+            handle
+          ) : (
+            <>
+              {name}
+              <StyledHandle>{handle}</StyledHandle>
+            </>
+          )}
         </StyledText>
         <StyledStatus>
           <LinkedinHistoryImportStatus
