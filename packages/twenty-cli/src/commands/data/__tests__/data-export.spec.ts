@@ -83,7 +83,6 @@ const fields = [
       { name: 'targetOpportunity', isActive: false },
     ],
   }),
-  // The head was renamed from recipient, which leaves its target's name unchanged
   ...morphFields({
     morphId: 'contact',
     members: [{ name: 'contact' }, { name: 'recipientPerson' }],
@@ -390,7 +389,7 @@ describe('twenty data export', () => {
       '{ node { id targetPersonId } }',
     ],
     [
-      'a renamed morph head through its targets own names',
+      'a morph head renamed after its targets were created, through their own names',
       'contact',
       '{ node { id recipientPersonId } }',
     ],

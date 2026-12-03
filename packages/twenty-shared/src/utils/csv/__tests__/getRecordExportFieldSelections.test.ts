@@ -47,10 +47,9 @@ describe('getRecordExportFieldSelections', () => {
     ).toEqual([]);
   });
 
-  it('selects one join column per many-to-one morph target, named after the target field', () => {
+  it('selects one join column per many-to-one morph target, named after the target field even once the morph field is renamed', () => {
     expect(
       getRecordExportFieldSelections({
-        // Renamed from recipient, which its targets keep
         name: 'contact',
         type: FieldMetadataType.MORPH_RELATION,
         morphRelations: [
