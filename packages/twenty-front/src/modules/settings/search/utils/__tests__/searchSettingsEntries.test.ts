@@ -4,16 +4,14 @@ import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearch
 import { searchSettingsEntries } from '@/settings/search/utils/searchSettingsEntries';
 
 const buildEntry = ({
-  kind = 'section',
   label,
   keywords = [],
   breadcrumb = [],
 }: Pick<SettingsSearchEntry, 'label'> &
   Partial<
-    Pick<SettingsSearchEntry, 'kind' | 'keywords' | 'breadcrumb'>
+    Pick<SettingsSearchEntry, 'keywords' | 'breadcrumb'>
   >): SettingsSearchEntry => ({
   id: [...breadcrumb, label].join('/'),
-  kind,
   label,
   keywords,
   breadcrumb,
@@ -22,15 +20,15 @@ const buildEntry = ({
 });
 
 const ENTRIES = [
-  buildEntry({ kind: 'page', label: 'Developers' }),
-  buildEntry({ kind: 'tab', label: 'API', breadcrumb: ['Developers'] }),
+  buildEntry({ label: 'Developers' }),
+  buildEntry({ label: 'API', breadcrumb: ['Developers'] }),
   buildEntry({ label: 'Documentation', breadcrumb: ['Developers', 'API'] }),
   buildEntry({
     label: 'API Keys',
     keywords: ['tokens', 'authentication'],
     breadcrumb: ['Developers', 'API'],
   }),
-  buildEntry({ kind: 'tab', label: 'Webhooks', breadcrumb: ['Developers'] }),
+  buildEntry({ label: 'Webhooks', breadcrumb: ['Developers'] }),
   buildEntry({ label: 'Subdomain', breadcrumb: ['General'] }),
   buildEntry({
     label: 'Allowed email domains',
@@ -39,8 +37,8 @@ const ENTRIES = [
   buildEntry({ label: 'Langue', breadcrumb: ['Expérience'] }),
 ];
 
-const searchLabels = (search: string) =>
-  searchSettingsEntries({ entries: ENTRIES, search }).map(({ label }) => label);
+const searchLabels = (search: string, entries = ENTRIES) =>
+  searchSettingsEntries({ entries, search }).map(({ label }) => label);
 
 describe('searchSettingsEntries', () => {
   it('should return nothing for a blank search', () => {
@@ -76,13 +74,10 @@ describe('searchSettingsEntries', () => {
 
   it('should treat a letter outside the basic plane before the match as part of the word', () => {
     expect(
-      searchSettingsEntries({
-        entries: [
-          buildEntry({ label: 'a𐐀key' }),
-          buildEntry({ label: 'Allowed key' }),
-        ],
-        search: 'key',
-      }).map(({ label }) => label),
+      searchLabels('key', [
+        buildEntry({ label: 'a𐐀key' }),
+        buildEntry({ label: 'Allowed key' }),
+      ]),
     ).toEqual(['Allowed key', 'a𐐀key']);
   });
 

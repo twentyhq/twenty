@@ -4,64 +4,36 @@ import { normalizeSearchText } from 'twenty-ui/utilities';
 
 import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearchEntry';
 
-type MatchStrength = 'none' | 'insideWord' | 'wordStart' | 'textStart';
-
 const WORD_CHARACTER = /[\p{L}\p{N}]/u;
 
-const LABEL_SCORE_BY_MATCH_STRENGTH: Record<MatchStrength, number> = {
-  none: 0,
-  insideWord: 60,
-  wordStart: 100,
-  textStart: 110,
-};
+const MATCH_TIER = {
+  EXACT: 0,
+  LABEL_PREFIX: 1,
+  LABEL_WORD_START: 2,
+  WORD_START: 3,
+  CONTAINS: 4,
+} as const;
 
-const KEYWORD_SCORE_BY_MATCH_STRENGTH: Record<MatchStrength, number> = {
-  none: 0,
-  insideWord: 30,
-  wordStart: 50,
-  textStart: 55,
-};
-
-const BREADCRUMB_SCORE_BY_MATCH_STRENGTH: Record<MatchStrength, number> = {
-  none: 0,
-  insideWord: 0,
-  wordStart: 16,
-  textStart: 18,
-};
-
-const EXACT_MATCH_BONUS = 60;
-const LABEL_PREFIX_BONUS = 30;
-
-const KIND_BONUS: Record<SettingsSearchEntry['kind'], number> = {
-  page: 4,
-  tab: 3,
-  section: 2,
-};
-
-const getMatchStrength = (text: string, token: string): MatchStrength => {
+const isAtWordStart = (text: string, token: string) => {
   let index = text.indexOf(token);
-  let strength: MatchStrength = 'none';
 
   while (index !== -1) {
-    if (index === 0) {
-      return 'textStart';
-    }
+    const previousCharacter = [...text.slice(0, index)].at(-1);
 
-    strength = WORD_CHARACTER.test([...text.slice(0, index)].at(-1) ?? '')
-      ? 'insideWord'
-      : 'wordStart';
-
-    if (strength === 'wordStart') {
-      return strength;
+    if (
+      !isDefined(previousCharacter) ||
+      !WORD_CHARACTER.test(previousCharacter)
+    ) {
+      return true;
     }
 
     index = text.indexOf(token, index + 1);
   }
 
-  return strength;
+  return false;
 };
 
-const getEntryScore = ({
+const getMatchTier = ({
   entry,
   tokens,
   normalizedSearch,
@@ -72,41 +44,41 @@ const getEntryScore = ({
 }): number | undefined => {
   const label = normalizeSearchText(entry.label);
   const keywords = entry.keywords.map(normalizeSearchText);
-  const breadcrumb = normalizeSearchText(entry.breadcrumb.join(' / '));
+  const breadcrumb = normalizeSearchText(entry.breadcrumb.join(' '));
+  const ownTexts = [label, ...keywords];
 
-  let score = 0;
-  let hasOwnMatch = false;
+  const isEveryTokenFound = tokens.every((token) =>
+    [...ownTexts, breadcrumb].some((text) => text.includes(token)),
+  );
+  const isAnyTokenInOwnTexts = tokens.some((token) =>
+    ownTexts.some((text) => text.includes(token)),
+  );
 
-  for (const token of tokens) {
-    const ownScore = Math.max(
-      LABEL_SCORE_BY_MATCH_STRENGTH[getMatchStrength(label, token)],
-      ...keywords.map(
-        (keyword) =>
-          KEYWORD_SCORE_BY_MATCH_STRENGTH[getMatchStrength(keyword, token)],
-      ),
-    );
-    const breadcrumbScore =
-      BREADCRUMB_SCORE_BY_MATCH_STRENGTH[getMatchStrength(breadcrumb, token)];
-
-    if (ownScore === 0 && breadcrumbScore === 0) {
-      return undefined;
-    }
-
-    hasOwnMatch = hasOwnMatch || ownScore > 0;
-    score += Math.max(ownScore, breadcrumbScore);
-  }
-
-  if (!hasOwnMatch) {
+  if (!isEveryTokenFound || !isAnyTokenInOwnTexts) {
     return undefined;
   }
 
   if (label === normalizedSearch || keywords.includes(normalizedSearch)) {
-    score += EXACT_MATCH_BONUS;
-  } else if (label.startsWith(normalizedSearch)) {
-    score += LABEL_PREFIX_BONUS;
+    return MATCH_TIER.EXACT;
   }
 
-  return score + KIND_BONUS[entry.kind];
+  if (label.startsWith(normalizedSearch)) {
+    return MATCH_TIER.LABEL_PREFIX;
+  }
+
+  if (tokens.every((token) => isAtWordStart(label, token))) {
+    return MATCH_TIER.LABEL_WORD_START;
+  }
+
+  if (
+    tokens.every((token) =>
+      [...ownTexts, breadcrumb].some((text) => isAtWordStart(text, token)),
+    )
+  ) {
+    return MATCH_TIER.WORD_START;
+  }
+
+  return MATCH_TIER.CONTAINS;
 };
 
 export const searchSettingsEntries = ({
@@ -130,14 +102,13 @@ export const searchSettingsEntries = ({
     .map((entry, index) => ({
       entry,
       index,
-      score: getEntryScore({ entry, tokens, normalizedSearch }),
+      tier: getMatchTier({ entry, tokens, normalizedSearch }),
     }))
-    .filter((result): result is typeof result & { score: number } =>
-      isDefined(result.score),
+    .filter((result): result is typeof result & { tier: number } =>
+      isDefined(result.tier),
     )
     .sort(
-      (first, second) =>
-        second.score - first.score || first.index - second.index,
+      (first, second) => first.tier - second.tier || first.index - second.index,
     )
     .map(({ entry }) => entry);
 };

@@ -4,7 +4,6 @@ import { normalizeSearchText } from 'twenty-ui/utilities';
 
 import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearchEntry';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
-import { type SettingsSectionDefinition } from '@/settings/types/SettingsSectionDefinition';
 
 type BuildSettingsSearchEntriesArgs = {
   pageDefinitions: SettingsPageDefinition[];
@@ -14,14 +13,6 @@ type BuildSettingsSearchEntriesArgs = {
 const isSameLabel = (label: string, otherLabel: string) =>
   normalizeSearchText(label) === normalizeSearchText(otherLabel);
 
-const getHash = ({
-  tabId,
-  sectionId,
-}: {
-  tabId?: string;
-  sectionId?: string;
-}) => (isDefined(sectionId) ? `${tabId ?? ''}/${sectionId}` : tabId);
-
 export const buildSettingsSearchEntries = ({
   pageDefinitions,
   translate,
@@ -30,65 +21,39 @@ export const buildSettingsSearchEntries = ({
     const pageLabel = translate(pageDefinition.label);
 
     const buildEntry = ({
-      kind,
       label,
       keywords = [],
       breadcrumb,
       Icon = pageDefinition.Icon,
-      tabId,
-      sectionId,
-    }: Pick<SettingsSearchEntry, 'kind' | 'label' | 'breadcrumb'> & {
-      Icon?: SettingsSearchEntry['Icon'];
+      hash,
+    }: Pick<SettingsSearchEntry, 'label' | 'breadcrumb'> & {
       keywords?: readonly MessageDescriptor[];
-      tabId?: string;
-      sectionId?: string;
-    }): SettingsSearchEntry => {
-      const hash = getHash({ tabId, sectionId });
-
-      return {
-        id: isDefined(hash)
-          ? `${pageDefinition.path}#${hash}`
-          : pageDefinition.path,
-        kind,
-        label,
-        keywords: keywords.map(translate),
-        breadcrumb,
-        Icon,
-        link: getSettingsPath(pageDefinition.path, undefined, undefined, hash),
-      };
-    };
-
-    const buildSectionEntries = ({
-      sections = {},
-      parentLabel,
+      Icon?: SettingsSearchEntry['Icon'];
+      hash?: string;
+    }): SettingsSearchEntry => ({
+      id: isDefined(hash)
+        ? `${pageDefinition.path}#${hash}`
+        : pageDefinition.path,
+      label,
+      keywords: keywords.map(translate),
       breadcrumb,
-      tabId,
-    }: {
-      sections?: Record<string, SettingsSectionDefinition>;
-      parentLabel: string;
-      breadcrumb: string[];
-      tabId?: string;
-    }) =>
-      Object.entries(sections).flatMap(([sectionId, section]) => {
-        const label = translate(section.label);
-
-        return isSameLabel(label, parentLabel)
-          ? []
-          : [
-              buildEntry({
-                kind: 'section',
-                label,
-                keywords: section.keywords,
-                breadcrumb,
-                tabId,
-                sectionId,
-              }),
-            ];
-      });
+      Icon,
+      link: getSettingsPath(pageDefinition.path, undefined, undefined, hash),
+    });
 
     const tabEntries = Object.entries(pageDefinition.tabs ?? {}).flatMap(
       ([tabId, tab]) => {
         const tabLabel = translate(tab.label);
+        const sections = Object.entries(tab.sections ?? {}).map(
+          ([sectionId, section]) => ({
+            sectionId,
+            section,
+            label: translate(section.label),
+          }),
+        );
+        const sectionsRepeatingTabLabel = sections.filter(({ label }) =>
+          isSameLabel(label, tabLabel),
+        );
         const isTabLabelSameAsPage = isSameLabel(tabLabel, pageLabel);
 
         return [
@@ -96,32 +61,30 @@ export const buildSettingsSearchEntries = ({
             ? []
             : [
                 buildEntry({
-                  kind: 'tab',
                   label: tabLabel,
+                  keywords: sectionsRepeatingTabLabel.flatMap(
+                    ({ section }) => section.keywords ?? [],
+                  ),
                   breadcrumb: [pageLabel],
                   Icon: tab.Icon,
-                  tabId,
+                  hash: tabId,
                 }),
               ]),
-          ...buildSectionEntries({
-            sections: tab.sections,
-            parentLabel: tabLabel,
-            breadcrumb: isTabLabelSameAsPage
-              ? [pageLabel]
-              : [pageLabel, tabLabel],
-            tabId,
-          }),
+          ...sections
+            .filter(({ label }) => !isSameLabel(label, tabLabel))
+            .map(({ sectionId, section, label }) =>
+              buildEntry({
+                label,
+                keywords: section.keywords,
+                breadcrumb: isTabLabelSameAsPage
+                  ? [pageLabel]
+                  : [pageLabel, tabLabel],
+                hash: `${tabId}/${sectionId}`,
+              }),
+            ),
         ];
       },
     );
 
-    return [
-      buildEntry({ kind: 'page', label: pageLabel, breadcrumb: [] }),
-      ...tabEntries,
-      ...buildSectionEntries({
-        sections: pageDefinition.sections,
-        parentLabel: pageLabel,
-        breadcrumb: [pageLabel],
-      }),
-    ];
+    return [buildEntry({ label: pageLabel, breadcrumb: [] }), ...tabEntries];
   });

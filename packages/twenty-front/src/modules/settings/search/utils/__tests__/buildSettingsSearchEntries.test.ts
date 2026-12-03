@@ -1,6 +1,6 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { SettingsPath } from 'twenty-shared/types';
-import { IconApi, IconCode, IconHierarchy, IconWebhook } from 'twenty-ui/icon';
+import { IconApi, IconCode, IconWebhook } from 'twenty-ui/icon';
 
 import { buildSettingsSearchEntries } from '@/settings/search/utils/buildSettingsSearchEntries';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
@@ -31,7 +31,12 @@ const DEVELOPERS_PAGE: SettingsPageDefinition = {
     webhooks: {
       label: message('Webhooks'),
       Icon: IconWebhook,
-      sections: { webhooks: { label: message('Webhooks') } },
+      sections: {
+        webhooks: {
+          label: message('Webhooks'),
+          keywords: [message('callbacks')],
+        },
+      },
     },
   },
 };
@@ -44,68 +49,53 @@ describe('buildSettingsSearchEntries', () => {
     });
 
     expect(
-      entries.map(({ kind, label, breadcrumb, keywords, link }) => ({
-        kind,
+      entries.map(({ label, breadcrumb, keywords, Icon, link }) => ({
         label,
         breadcrumb,
         keywords,
+        Icon,
         link,
       })),
     ).toEqual([
       {
-        kind: 'page',
         label: 'Developers',
         breadcrumb: [],
         keywords: [],
+        Icon: IconCode,
         link: '/settings/developers',
       },
       {
-        kind: 'tab',
         label: 'API',
         breadcrumb: ['Developers'],
         keywords: [],
+        Icon: IconApi,
         link: '/settings/developers#api',
       },
       {
-        kind: 'section',
         label: 'Documentation',
         breadcrumb: ['Developers', 'API'],
         keywords: [],
+        Icon: IconCode,
         link: '/settings/developers#api/documentation',
       },
       {
-        kind: 'section',
         label: 'API Keys',
         breadcrumb: ['Developers', 'API'],
         keywords: ['tokens'],
+        Icon: IconCode,
         link: '/settings/developers#api/api-keys',
       },
       {
-        kind: 'tab',
         label: 'Webhooks',
         breadcrumb: ['Developers'],
-        keywords: [],
+        keywords: ['callbacks'],
+        Icon: IconWebhook,
         link: '/settings/developers#webhooks',
       },
     ]);
   });
 
-  it('should show the tab icon on tab entries and the page icon on the others', () => {
-    const entries = buildSettingsSearchEntries({
-      pageDefinitions: [DEVELOPERS_PAGE],
-      translate,
-    });
-
-    expect(entries.map(({ label, Icon }) => ({ label, Icon }))).toEqual([
-      { label: 'Developers', Icon: IconCode },
-      { label: 'API', Icon: IconApi },
-      { label: 'Documentation', Icon: IconCode },
-      { label: 'API Keys', Icon: IconCode },
-      { label: 'Webhooks', Icon: IconWebhook },
-    ]);
-  });
-
-  it('should skip a tab or section that repeats the label of its parent', () => {
+  it('should skip a tab that repeats the page label and keep its sections under the page', () => {
     const entries = buildSettingsSearchEntries({
       pageDefinitions: [
         {
@@ -138,26 +128,5 @@ describe('buildSettingsSearchEntries', () => {
         link: '/settings/general#general/name',
       },
     ]);
-  });
-
-  it('should link sections of a page without tabs to their anchor', () => {
-    const entries = buildSettingsSearchEntries({
-      pageDefinitions: [
-        {
-          path: SettingsPath.Objects,
-          label: message('Data model'),
-          Icon: IconHierarchy,
-          sections: { objects: { label: message('Objects') } },
-        },
-      ],
-      translate,
-    });
-
-    expect(entries[1]).toMatchObject({
-      kind: 'section',
-      label: 'Objects',
-      breadcrumb: ['Data model'],
-      link: '/settings/objects#/objects',
-    });
   });
 });
