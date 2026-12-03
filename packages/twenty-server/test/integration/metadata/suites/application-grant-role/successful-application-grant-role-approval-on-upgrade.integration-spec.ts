@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
+import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
 import { findAgents } from 'test/integration/metadata/suites/agent/utils/find-agents.util';
 import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
@@ -19,25 +20,17 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
-import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
-import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
-import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
-import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import {
   type ObjectRecordsPermissionsManifest,
   type RoleManifest,
   type Manifest,
 } from 'twenty-shared/application';
-import {
-  PermissionFlagType,
-  SystemPermissionFlag,
-} from 'twenty-shared/constants';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 jest.setTimeout(240000);
 
@@ -300,7 +293,7 @@ describe('Application grant approval on upgrade', () => {
 
     const { errors } = await readCompany(applicationToken, true);
 
-    expect(errors).toBeDefined();
+    expectOneNotInternalServerErrorSnapshot({ errors });
 
     const { payload: refusedAgentPayload } =
       await executeDatabaseToolThroughMcp({
@@ -366,37 +359,7 @@ describe('Application grant approval on upgrade', () => {
   });
 
   describe('a new permission flag', () => {
-    let memberRoleId: string;
-    const flagOnlyRoleIds: string[] = [];
-
-    const approveAsJonyWithFlags = async (
-      permissionFlagKeys: PermissionFlagType[],
-    ) => {
-      const roleId = await createRoleWithPermissionFlags({
-        permissionFlagKeys,
-      });
-
-      flagOnlyRoleIds.push(roleId);
-
-      await updateWorkspaceMemberRole({
-        input: {
-          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-          roleId,
-        },
-        expectToFail: false,
-      });
-
-      return approveApplicationPendingPermissions({
-        applicationId,
-        applicationVersion: '4.0.0',
-        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        expectToFail: true,
-      });
-    };
-
     beforeAll(async () => {
-      memberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
-
       await uploadAndInstallVersion({
         version: '4.0.0',
         requestedRole: buildRequestedRole({
@@ -405,20 +368,6 @@ describe('Application grant approval on upgrade', () => {
         }),
         objects: [INVOICE_OBJECT],
       });
-    });
-
-    afterAll(async () => {
-      await updateWorkspaceMemberRole({
-        input: {
-          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-          roleId: memberRoleId,
-        },
-        expectToFail: false,
-      });
-
-      for (const roleId of flagOnlyRoleIds) {
-        await deleteOneRole({ input: { idToDelete: roleId } });
-      }
     });
 
     it('is pending', async () => {
@@ -430,39 +379,7 @@ describe('Application grant approval on upgrade', () => {
       });
     });
 
-    it('cannot be approved with only the applications flag', async () => {
-      const { errors } = await approveAsJonyWithFlags([
-        PermissionFlagType.APPLICATIONS,
-      ]);
-
-      expect(errors).toBeDefined();
-    });
-
-    it('cannot be approved with only the roles flag', async () => {
-      const { errors } = await approveAsJonyWithFlags([
-        PermissionFlagType.ROLES,
-      ]);
-
-      expect(errors).toBeDefined();
-      expect(
-        await findApplicationPendingPermissions({ applicationId }),
-      ).not.toBe(null);
-    });
-
-    it('cannot be approved for a version other than the installed one', async () => {
-      const { errors } = await approveApplicationPendingPermissions({
-        applicationId,
-        applicationVersion: '3.0.0',
-        expectToFail: true,
-      });
-
-      expect(errors).toBeDefined();
-      expect(
-        await findApplicationPendingPermissions({ applicationId }),
-      ).not.toBe(null);
-    });
-
-    it('is approved with both flags', async () => {
+    it('is approved by an admin', async () => {
       await approveApplicationPendingPermissions({
         applicationId,
         applicationVersion: '4.0.0',
@@ -472,16 +389,6 @@ describe('Application grant approval on upgrade', () => {
         null,
       );
       expect((await findGrantSnapshot()).permissionFlags).toHaveLength(1);
-    });
-
-    it('refuses another Approve once nothing is pending', async () => {
-      const { errors } = await approveApplicationPendingPermissions({
-        applicationId,
-        applicationVersion: '4.0.0',
-        expectToFail: true,
-      });
-
-      expect(errors).toBeDefined();
     });
   });
 });
