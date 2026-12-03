@@ -4218,6 +4218,9 @@ export default {
             ]
         },
         "CreatePageLayoutTabInput": {
+            "conditionalAvailability": [
+                356
+            ],
             "layoutMode": [
                 446
             ],
@@ -4448,6 +4451,9 @@ export default {
         "CreateViewFieldGroupInput": {
             "id": [
                 585
+            ],
+            "isCollapsedByDefault": [
+                1
             ],
             "isVisible": [
                 1
@@ -11207,6 +11213,9 @@ export default {
             "applicationId": [
                 585
             ],
+            "conditionalAvailability": [
+                356
+            ],
             "createdAt": [
                 235
             ],
@@ -15510,6 +15519,9 @@ export default {
             ]
         },
         "UpdatePageLayoutTabInput": {
+            "conditionalAvailability": [
+                356
+            ],
             "icon": [
                 4
             ],
@@ -15527,6 +15539,9 @@ export default {
             ]
         },
         "UpdatePageLayoutTabWithWidgetsInput": {
+            "conditionalAvailability": [
+                356
+            ],
             "icon": [
                 4
             ],
@@ -15845,6 +15860,9 @@ export default {
             ]
         },
         "UpdateViewFieldGroupInputUpdates": {
+            "isCollapsedByDefault": [
+                1
+            ],
             "isVisible": [
                 1
             ],
@@ -16288,6 +16306,9 @@ export default {
             ],
             "id": [
                 585
+            ],
+            "isCollapsedByDefault": [
+                1
             ],
             "isVisible": [
                 1
@@ -17323,6 +17344,9 @@ export default {
                 585
             ],
             "isActive": [
+                1
+            ],
+            "isCollapsedByDefault": [
                 1
             ],
             "isOverridden": [

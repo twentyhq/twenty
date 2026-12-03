@@ -14,6 +14,7 @@ type PageLayoutWidgetCardHeaderProps = {
   hasAccess?: boolean;
   isResizing?: boolean;
   title: string;
+  isTitleQuiet?: boolean;
   onRemove?: (e?: MouseEvent) => void;
   forbiddenDisplay?: ReactNode;
   className?: string;
@@ -26,6 +27,7 @@ export const PageLayoutWidgetCardHeader = ({
   hasAccess = true,
   isResizing,
   title,
+  isTitleQuiet,
   onRemove,
   forbiddenDisplay,
   className,
@@ -49,6 +51,7 @@ export const PageLayoutWidgetCardHeader = ({
       actions={hasAccess && <WidgetCardHeaderActionsRenderer />}
       isResizing={isResizing}
       title={title}
+      isTitleQuiet={isTitleQuiet}
       onRemove={onRemove}
       forbiddenDisplay={forbiddenDisplay}
     />

@@ -314,7 +314,7 @@ msgstr "{0, plural, other {# 객체}}"
 #. placeholder {0}: rules.length
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
-msgstr ""
+msgstr "{0, plural, other {레코드 수준 권한 #개}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -901,7 +901,7 @@ msgstr "{failingConnectionCount, plural, other {{failingConnectionCount}개의 {
 #. js-lingui-id: ExPsmk
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{fieldCount, plural, one {{allowedFieldCount} of # field} other {{allowedFieldCount} of # fields}}"
-msgstr ""
+msgstr "{fieldCount, plural, other {{allowedFieldCount}개 / 전체 #개 필드}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -1327,7 +1327,7 @@ msgstr "{roleTargetName}은(는) \"{newRoleName}\" 역할로 지정됩니다."
 #. js-lingui-id: GxEzql
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "{ruleCount, plural, one {through # record-level permission} other {through # record-level permissions}}"
-msgstr ""
+msgstr "{ruleCount, plural, other {#개의 레코드 수준 권한을 통해}}"
 
 #. js-lingui-id: uqrFkj
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
@@ -3193,7 +3193,7 @@ msgstr "고급 필터"
 #. js-lingui-id: miuPUc
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 msgid "Advanced objects"
-msgstr ""
+msgstr "고급 객체"
 
 #. js-lingui-id: x4BdSX
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
@@ -4006,7 +4006,7 @@ msgstr "대체 텍스트"
 #. js-lingui-id: 1t1TlJ
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Always editable"
-msgstr ""
+msgstr "항상 편집 가능"
 
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -6181,7 +6181,7 @@ msgstr "편집할 수 없음"
 #. js-lingui-id: c8FRJA
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be edited on any record"
-msgstr ""
+msgstr "어떤 레코드에서도 편집할 수 없음"
 
 #. js-lingui-id: XccYlu
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
@@ -6192,7 +6192,7 @@ msgstr "볼 수 없음"
 #. js-lingui-id: yw/XIn
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen on any record"
-msgstr ""
+msgstr "어떤 레코드에서도 볼 수 없음"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -7394,6 +7394,11 @@ msgstr "{heading} 접기"
 #: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Collapse all sections"
 msgstr "모든 섹션 접기"
+
+#. js-lingui-id: 7mhWJL
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Collapse by default"
+msgstr ""
 
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -10624,7 +10629,7 @@ msgstr "레코드 삭제"
 #. js-lingui-id: 2Zfr1T
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Delete record-level permission"
-msgstr ""
+msgstr "레코드 수준 권한 삭제"
 
 #. js-lingui-id: Ptdfm4
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
@@ -13466,6 +13471,11 @@ msgstr "{heading} 펼치기"
 #: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Expand all sections"
 msgstr "모든 섹션 펼치기"
+
+#. js-lingui-id: z8oOD1
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Expand by default"
+msgstr ""
 
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -20071,15 +20081,10 @@ msgstr ""
 #. js-lingui-id: 2FYpfJ
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
 #: src/modules/ui/layout/tab-list/components/TabMoreButton.tsx
 msgid "More"
 msgstr "더보기"
-
-#. js-lingui-id: G2I8i7
-#. placeholder {0}: hiddenFieldsWithOffsetGlobalIndex.length
-#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
-msgid "More ({0})"
-msgstr "더보기 ({0})"
 
 #. js-lingui-id: 5iROXL
 #: src/modules/ui/layout/details/components/DetailMessageCard.tsx
@@ -20794,7 +20799,7 @@ msgstr "새 비밀번호"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "New record-level permission"
-msgstr ""
+msgstr "새 레코드 수준 권한"
 
 #. js-lingui-id: ywJUqq
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
@@ -23658,6 +23663,11 @@ msgstr "페이지 레이아웃"
 msgid "page layout filter"
 msgstr "페이지 레이아웃 필터"
 
+#. js-lingui-id: rnAW8M
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter binding"
+msgstr ""
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -25460,17 +25470,17 @@ msgstr "레코드 유형"
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Record-level permission"
-msgstr ""
+msgstr "레코드 수준 권한"
 
 #. js-lingui-id: GFEOJU
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Record-level permissions"
-msgstr ""
+msgstr "레코드 수준 권한"
 
 #. js-lingui-id: RDaN0y
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Record-level permissions only add access, and this role already has full access to {objectLabelPlural}"
-msgstr ""
+msgstr "레코드 수준 권한은 액세스 권한만 추가하며, 이 역할에는 이미 {objectLabelPlural}에 대한 모든 액세스 권한이 있습니다"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -25930,7 +25940,7 @@ msgstr "로고 제거"
 #. js-lingui-id: PVDbdV
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 msgid "Remove Me value"
-msgstr ""
+msgstr "Me 값 제거"
 
 #. js-lingui-id: iW2ZAl
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionRow.tsx
@@ -26053,7 +26063,7 @@ msgstr "이 공급자를 제거하고 모든 모델의 연결을 해제합니다
 #. js-lingui-id: ygfVA+
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Remove this record-level permission from the role."
-msgstr ""
+msgstr "역할에서 이 레코드 수준 권한을 제거합니다."
 
 #. js-lingui-id: XrlYG5
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -35095,7 +35105,7 @@ msgstr "{applicationName}이 워크스페이스에 추가하는 항목"
 #. js-lingui-id: N9rwbF
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
-msgstr ""
+msgstr "이 레코드 수준 권한과 일치하는 {objectLabelPlural}에서 {roleLabel}이 수행할 수 있는 작업"
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -35265,7 +35275,7 @@ msgstr "이 모델이 Chain-of-Thought 추론을 지원하는지 여부"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Which {objectLabelPlural} this record-level permission applies to. Me is the person viewing."
-msgstr ""
+msgstr "이 레코드 수준 권한이 적용되는 {objectLabelPlural}입니다. Me는 현재 보고 있는 사람입니다."
 
 #. js-lingui-id: UbN9B0
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx

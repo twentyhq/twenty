@@ -314,7 +314,7 @@ msgstr "{0, plural, one {# شیء} other {# شیء}}"
 #. placeholder {0}: rules.length
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
-msgstr ""
+msgstr "{0, plural, one {# مجوز در سطح رکورد} other {# مجوز در سطح رکورد}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -901,7 +901,7 @@ msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} اتصا�
 #. js-lingui-id: ExPsmk
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{fieldCount, plural, one {{allowedFieldCount} of # field} other {{allowedFieldCount} of # fields}}"
-msgstr ""
+msgstr "{fieldCount, plural, one {{allowedFieldCount} از # فیلد} other {{allowedFieldCount} از # فیلد}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -1327,7 +1327,7 @@ msgstr "{roleTargetName} به نقش \"{newRoleName}\" اختصاص داده خ�
 #. js-lingui-id: GxEzql
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "{ruleCount, plural, one {through # record-level permission} other {through # record-level permissions}}"
-msgstr ""
+msgstr "{ruleCount, plural, one {از طریق # مجوز سطح رکورد} other {از طریق # مجوز سطح رکورد}}"
 
 #. js-lingui-id: uqrFkj
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
@@ -3193,7 +3193,7 @@ msgstr "فیلتر پیشرفته"
 #. js-lingui-id: miuPUc
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 msgid "Advanced objects"
-msgstr ""
+msgstr "اشیای پیشرفته"
 
 #. js-lingui-id: x4BdSX
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
@@ -4006,7 +4006,7 @@ msgstr "متن جایگزین"
 #. js-lingui-id: 1t1TlJ
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Always editable"
-msgstr ""
+msgstr "همیشه قابل ویرایش"
 
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -6181,7 +6181,7 @@ msgstr "قابل ویرایش نیست"
 #. js-lingui-id: c8FRJA
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be edited on any record"
-msgstr ""
+msgstr "در هیچ رکوردی قابل ویرایش نیست"
 
 #. js-lingui-id: XccYlu
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
@@ -6192,7 +6192,7 @@ msgstr "قابل مشاهده نیست"
 #. js-lingui-id: yw/XIn
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen on any record"
-msgstr ""
+msgstr "در هیچ رکوردی قابل مشاهده نیست"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -7394,6 +7394,11 @@ msgstr "جمع کردن {heading}"
 #: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Collapse all sections"
 msgstr "جمع کردن همه بخش‌ها"
+
+#. js-lingui-id: 7mhWJL
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Collapse by default"
+msgstr ""
 
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -10624,7 +10629,7 @@ msgstr "حذف رکورد"
 #. js-lingui-id: 2Zfr1T
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Delete record-level permission"
-msgstr ""
+msgstr "حذف مجوز سطح رکورد"
 
 #. js-lingui-id: Ptdfm4
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
@@ -13466,6 +13471,11 @@ msgstr "باز کردن {heading}"
 #: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Expand all sections"
 msgstr "گسترش همه بخش‌ها"
+
+#. js-lingui-id: z8oOD1
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Expand by default"
+msgstr ""
 
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -20071,15 +20081,10 @@ msgstr "ماه"
 #. js-lingui-id: 2FYpfJ
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
 #: src/modules/ui/layout/tab-list/components/TabMoreButton.tsx
 msgid "More"
 msgstr "بیشتر"
-
-#. js-lingui-id: G2I8i7
-#. placeholder {0}: hiddenFieldsWithOffsetGlobalIndex.length
-#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
-msgid "More ({0})"
-msgstr "بیشتر ({0})"
 
 #. js-lingui-id: 5iROXL
 #: src/modules/ui/layout/details/components/DetailMessageCard.tsx
@@ -20794,7 +20799,7 @@ msgstr "گذرواژه جدید"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "New record-level permission"
-msgstr ""
+msgstr "مجوز سطح رکورد جدید"
 
 #. js-lingui-id: ywJUqq
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
@@ -23658,6 +23663,11 @@ msgstr "چیدمان صفحه"
 msgid "page layout filter"
 msgstr "فیلتر طرح‌بندی صفحه"
 
+#. js-lingui-id: rnAW8M
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter binding"
+msgstr ""
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -25460,17 +25470,17 @@ msgstr "نوع رکورد"
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Record-level permission"
-msgstr ""
+msgstr "مجوز سطح رکورد"
 
 #. js-lingui-id: GFEOJU
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Record-level permissions"
-msgstr ""
+msgstr "مجوزهای سطح رکورد"
 
 #. js-lingui-id: RDaN0y
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Record-level permissions only add access, and this role already has full access to {objectLabelPlural}"
-msgstr ""
+msgstr "مجوزهای سطح رکورد فقط دسترسی اضافه می‌کنند و این نقش از قبل به {objectLabelPlural} دسترسی کامل دارد"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -25930,7 +25940,7 @@ msgstr "حذف نشان‌واره"
 #. js-lingui-id: PVDbdV
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 msgid "Remove Me value"
-msgstr ""
+msgstr "حذف مقدار من"
 
 #. js-lingui-id: iW2ZAl
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionRow.tsx
@@ -26053,7 +26063,7 @@ msgstr "این ارائه‌دهنده و اتصال همه مدل‌های آن
 #. js-lingui-id: ygfVA+
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Remove this record-level permission from the role."
-msgstr ""
+msgstr "این مجوز سطح رکورد را از نقش حذف کنید."
 
 #. js-lingui-id: XrlYG5
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -35095,7 +35105,7 @@ msgstr "آنچه {applicationName} به فضای کاری شما اضافه می
 #. js-lingui-id: N9rwbF
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
-msgstr ""
+msgstr "این‌که {roleLabel} برای {objectLabelPlural} منطبق با این مجوز سطح رکورد چه کاری می‌تواند انجام دهد."
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -35265,7 +35275,7 @@ msgstr "این‌که آیا این مدل از استدلال زنجیره‌ا
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Which {objectLabelPlural} this record-level permission applies to. Me is the person viewing."
-msgstr ""
+msgstr "این مجوز سطح رکورد برای کدام {objectLabelPlural} اعمال می‌شود. من شخصی است که مشاهده می‌کند."
 
 #. js-lingui-id: UbN9B0
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx

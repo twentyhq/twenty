@@ -7,7 +7,7 @@ export const teamsPostMessageInputSchema: InputJsonSchema = {
       type: 'string',
       label: 'Workspace member',
       description:
-        'The workspace member to notify. The bot sends a direct ("personal") Teams chat message to this member, branded as Twenty. The member must have messaged the Twenty bot in Teams at least once, otherwise there is no personal chat the bot can reach them in. Use this to notify the owner or assignee of a record from a workflow.',
+        'The workspace member to notify. The bot sends a direct ("personal") Teams chat message to this member, branded as Twenty. The member must have added the Twenty bot to their personal Teams chat or messaged it at least once, otherwise there is no personal chat the bot can reach them in. Use this to notify the owner or assignee of a record from a workflow.',
     },
     messageText: {
       type: 'string',

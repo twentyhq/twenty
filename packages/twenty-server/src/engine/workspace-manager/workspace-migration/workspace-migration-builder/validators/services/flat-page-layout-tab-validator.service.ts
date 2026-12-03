@@ -2,14 +2,17 @@ import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { PageLayoutExceptionCode } from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
+import { type UniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-tab.type';
 import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
+import { validatePageLayoutConditionalAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util';
 
 const PAGE_LAYOUT_TAB_EXCEPTION_CODE = {
   PAGE_LAYOUT_TAB_NOT_FOUND: 'PAGE_LAYOUT_TAB_NOT_FOUND',
@@ -44,6 +47,14 @@ export class FlatPageLayoutTabValidatorService {
         userFriendlyMessage: msg`Page layout not found`,
       });
     }
+
+    validationResult.errors.push(
+      ...validatePageLayoutConditionalAvailability({
+        conditionalAvailability:
+          this.getEffectiveTab(flatPageLayoutTab).conditionalAvailability,
+        metadataName: 'pageLayoutTab',
+      }),
+    );
 
     return validationResult;
   }
@@ -85,6 +96,7 @@ export class FlatPageLayoutTabValidatorService {
 
   public validateFlatPageLayoutTabUpdate({
     universalIdentifier,
+    flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutTabMaps: optimisticFlatPageLayoutTabMaps,
     },
@@ -114,6 +126,35 @@ export class FlatPageLayoutTabValidatorService {
       return validationResult;
     }
 
+    const previousEffectiveTab = this.getEffectiveTab(fromFlatPageLayoutTab);
+    const effectiveTab = this.getEffectiveTab({
+      ...fromFlatPageLayoutTab,
+      ...flatEntityUpdate,
+    });
+
+    if (
+      !fastDeepEqual(
+        previousEffectiveTab.conditionalAvailability,
+        effectiveTab.conditionalAvailability,
+      )
+    ) {
+      validationResult.errors.push(
+        ...validatePageLayoutConditionalAvailability({
+          conditionalAvailability: effectiveTab.conditionalAvailability,
+          metadataName: 'pageLayoutTab',
+        }),
+      );
+    }
+
     return validationResult;
+  }
+
+  private getEffectiveTab(
+    tab: UniversalFlatPageLayoutTab,
+  ): UniversalFlatPageLayoutTab {
+    return resolveEffectiveFlatEntity({
+      metadataName: 'pageLayoutTab',
+      flatEntity: tab,
+    });
   }
 }
