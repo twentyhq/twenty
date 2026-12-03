@@ -21,9 +21,12 @@ export const getForwardedEmailBody = (message: {
     );
 
   const headerLines = [
-    ['From', formatParticipantsWithRole(MessageParticipantRole.FROM)],
     [
-      'Date',
+      doNotTranslate('From'),
+      formatParticipantsWithRole(MessageParticipantRole.FROM),
+    ],
+    [
+      doNotTranslate('Date'),
       isDefined(message.receivedAt)
         ? formatDate(
             message.receivedAt,
@@ -31,9 +34,15 @@ export const getForwardedEmailBody = (message: {
           )
         : '',
     ],
-    ['Subject', message.subject ?? ''],
-    ['To', formatParticipantsWithRole(MessageParticipantRole.TO)],
-    ['Cc', formatParticipantsWithRole(MessageParticipantRole.CC)],
+    [doNotTranslate('Subject'), message.subject ?? ''],
+    [
+      doNotTranslate('To'),
+      formatParticipantsWithRole(MessageParticipantRole.TO),
+    ],
+    [
+      doNotTranslate('Cc'),
+      formatParticipantsWithRole(MessageParticipantRole.CC),
+    ],
   ]
     .filter(([, value]) => isNonEmptyString(value))
     .map(([name, value]) => `${name}: ${value}`);

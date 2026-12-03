@@ -85,8 +85,7 @@ export const EmailThreadComposer = ({
   const replyAllRecipients =
     replyMode === 'replyAll' ? replyContext.replyAll : null;
 
-  const forwardedEmail =
-    replyMode === 'forward' ? replyContext.forward : null;
+  const forwardedEmail = replyMode === 'forward' ? replyContext.forward : null;
 
   // A forward starts a new conversation, so it never goes through the thread's app channel.
   const composerAppReplyTarget = isDefined(forwardedEmail)
