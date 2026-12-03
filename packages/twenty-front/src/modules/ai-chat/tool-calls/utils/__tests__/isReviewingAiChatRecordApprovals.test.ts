@@ -1,6 +1,24 @@
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
 
+const RECORD_PROPOSAL = {
+  toolName: 'update_person',
+  toolLabel: 'Update person',
+  summary: 'Ana',
+  arguments: { id: 'person-1', city: 'Paris' },
+  template: 'recordUpdate' as const,
+  objectNameSingular: 'person',
+  recordId: 'person-1',
+};
+
+const EMAIL_PROPOSAL = {
+  toolName: 'send_email',
+  toolLabel: 'Send Email',
+  summary: 'Your renewal',
+  arguments: {},
+  template: 'email' as const,
+};
+
 const pendingRecordApproval = (toolCallId: string): AiChatToolCallRequest => ({
   status: 'pending',
   toolCallId,
@@ -8,15 +26,7 @@ const pendingRecordApproval = (toolCallId: string): AiChatToolCallRequest => ({
     toolCallId,
     kind: 'toolCallApproval',
     isPostedByWorkflow: false,
-    proposal: {
-      toolName: 'update_person',
-      toolLabel: 'Update person',
-      summary: 'Ana',
-      arguments: { id: 'person-1', city: 'Paris' },
-      template: 'recordUpdate',
-      objectNameSingular: 'person',
-      recordId: 'person-1',
-    },
+    proposal: RECORD_PROPOSAL,
   },
 });
 
@@ -26,7 +36,10 @@ const pendingForm = (toolCallId: string): AiChatToolCallRequest => ({
   pendingToolCall: { toolCallId, kind: 'form', fields: [] },
 });
 
-const answeredRequest = (toolCallId: string): AiChatToolCallRequest => ({
+const answeredApproval = (
+  toolCallId: string,
+  proposal: typeof RECORD_PROPOSAL | typeof EMAIL_PROPOSAL,
+): AiChatToolCallRequest => ({
   status: 'answered',
   toolCallId,
   toolPart: {
@@ -34,7 +47,7 @@ const answeredRequest = (toolCallId: string): AiChatToolCallRequest => ({
     toolCallId,
     state: 'output-available',
     input: {},
-    output: {},
+    output: { result: { status: 'queued', proposal } },
   },
 });
 
@@ -46,39 +59,28 @@ describe('isReviewingAiChatRecordApprovals', () => {
         pendingRecordApproval('call-1'),
         pendingRecordApproval('call-2'),
       ],
-      recordApprovalAnsweringToolCallIds: [],
       expected: true,
     },
     {
       name: 'shows a last record approval on its own',
       toolCallRequests: [pendingRecordApproval('call-1')],
-      recordApprovalAnsweringToolCallIds: [],
       expected: false,
     },
     {
-      name: 'keeps reviewing while the last record approval is being answered',
-      toolCallRequests: [pendingRecordApproval('call-1')],
-      recordApprovalAnsweringToolCallIds: ['call-1'],
+      name: 'keeps reviewing the record approvals left once some of them are answered',
+      toolCallRequests: [
+        answeredApproval('call-1', RECORD_PROPOSAL),
+        pendingRecordApproval('call-2'),
+      ],
       expected: true,
     },
     {
-      name: 'keeps reviewing the record approvals left once it answered some of them',
+      name: 'does not review once another kind of request of the batch is answered',
       toolCallRequests: [
-        answeredRequest('call-1'),
+        answeredApproval('call-1', EMAIL_PROPOSAL),
         pendingRecordApproval('call-2'),
         pendingRecordApproval('call-3'),
       ],
-      recordApprovalAnsweringToolCallIds: ['call-1'],
-      expected: true,
-    },
-    {
-      name: 'stops reviewing once a request was answered elsewhere',
-      toolCallRequests: [
-        answeredRequest('call-1'),
-        pendingRecordApproval('call-2'),
-        pendingRecordApproval('call-3'),
-      ],
-      recordApprovalAnsweringToolCallIds: [],
       expected: false,
     },
     {
@@ -88,18 +90,9 @@ describe('isReviewingAiChatRecordApprovals', () => {
         pendingRecordApproval('call-2'),
         pendingForm('call-3'),
       ],
-      recordApprovalAnsweringToolCallIds: [],
       expected: false,
     },
-  ])(
-    '$name',
-    ({ toolCallRequests, recordApprovalAnsweringToolCallIds, expected }) => {
-      expect(
-        isReviewingAiChatRecordApprovals({
-          toolCallRequests,
-          recordApprovalAnsweringToolCallIds,
-        }),
-      ).toBe(expected);
-    },
-  );
+  ])('$name', ({ toolCallRequests, expected }) => {
+    expect(isReviewingAiChatRecordApprovals(toolCallRequests)).toBe(expected);
+  });
 });

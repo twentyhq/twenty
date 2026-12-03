@@ -12,7 +12,6 @@ import {
 
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
-import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 
@@ -122,18 +121,23 @@ const RECORD_APPROVAL = {
   isPostedByWorkflow: false,
 };
 
-const buildQueuedApprovalPart = (toolCallId: string) => ({
+const buildQueuedApprovalPart = (
+  toolCallId: string,
+  proposal:
+    | typeof EMAIL_APPROVAL.proposal
+    | typeof RECORD_APPROVAL.proposal = EMAIL_APPROVAL.proposal,
+) => ({
   type: 'tool-propose_tool_call' as const,
   toolCallId,
   state: 'output-available' as const,
   input: {
-    toolName: EMAIL_APPROVAL.proposal.toolName,
-    arguments: EMAIL_APPROVAL.proposal.arguments,
-    summary: EMAIL_APPROVAL.proposal.summary,
+    toolName: proposal.toolName,
+    arguments: proposal.arguments,
+    summary: proposal.summary,
   },
   output: {
     success: true,
-    result: { status: 'queued', proposal: EMAIL_APPROVAL.proposal },
+    result: { status: 'queued', proposal },
   },
 });
 
@@ -145,10 +149,13 @@ const toPendingRequest = <TPendingToolCall extends { toolCallId: string }>(
   pendingToolCall,
 });
 
-const toAnsweredRequest = (toolCallId: string) => ({
+const toAnsweredRequest = (
+  toolCallId: string,
+  proposal?: Parameters<typeof buildQueuedApprovalPart>[1],
+) => ({
   status: 'answered',
   toolCallId,
-  toolPart: buildQueuedApprovalPart(toolCallId),
+  toolPart: buildQueuedApprovalPart(toolCallId, proposal),
 });
 
 const mockPendingToolCalls = <TPendingToolCall extends { toolCallId: string }>(
@@ -219,29 +226,14 @@ describe('AiChatPendingAskGate', () => {
     expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();
   });
 
-  it.each([
-    {
-      name: 'shows a last record approval on its own card',
-      answeringToolCallIds: [],
-      groupName: 'Tool call approval',
-    },
-    {
-      name: 'keeps the deck while its last record approval is being answered',
-      answeringToolCallIds: ['call-5'],
-      groupName: 'Record approvals',
-    },
-  ])('$name', ({ answeringToolCallIds, groupName }) => {
+  it('shows a last record approval on its own card', () => {
     mockPendingToolCalls([RECORD_APPROVAL]);
-    getDefaultStore().set(
-      aiChatRecordApprovalAnsweringToolCallIdsFamilyState.atomFamily({
-        threadId: 'thread-1',
-      }),
-      answeringToolCallIds,
-    );
 
     renderGate();
 
-    expect(screen.getByRole('group', { name: groupName })).toBeVisible();
+    expect(
+      screen.getByRole('group', { name: 'Tool call approval' }),
+    ).toBeVisible();
   });
 
   it('shows a form to fill in place of the composer', () => {
@@ -390,32 +382,21 @@ describe('AiChatPendingAskGate', () => {
 
   it.each([
     {
-      name: 'shows the record approvals left one by one once another request of the batch is answered',
-      answeringToolCallIds: [],
+      name: 'shows the record approvals left one by one once another kind of request of the batch is answered',
+      answeredProposal: EMAIL_APPROVAL.proposal,
       groupName: 'Tool call approval',
     },
     {
-      name: 'keeps the deck for the record approvals left once it answered some of them',
-      answeringToolCallIds: ['call-1'],
+      name: 'keeps the deck for the record approvals left once some of them are answered',
+      answeredProposal: RECORD_APPROVAL.proposal,
       groupName: 'Record approvals',
     },
-    {
-      name: 'keeps the deck while it answers its own record approvals',
-      answeringToolCallIds: ['call-1', 'call-5', 'call-6'],
-      groupName: 'Record approvals',
-    },
-  ])('$name', ({ answeringToolCallIds, groupName }) => {
+  ])('$name', ({ answeredProposal, groupName }) => {
     useAiChatToolCallRequests.mockReturnValue([
-      toAnsweredRequest('call-1'),
+      toAnsweredRequest('call-1', answeredProposal),
       toPendingRequest(RECORD_APPROVAL),
       toPendingRequest({ ...RECORD_APPROVAL, toolCallId: 'call-6' }),
     ]);
-    getDefaultStore().set(
-      aiChatRecordApprovalAnsweringToolCallIdsFamilyState.atomFamily({
-        threadId: 'thread-1',
-      }),
-      answeringToolCallIds,
-    );
 
     renderGate();
 

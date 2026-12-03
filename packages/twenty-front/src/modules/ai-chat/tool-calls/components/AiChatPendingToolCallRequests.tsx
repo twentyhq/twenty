@@ -11,13 +11,11 @@ import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChat
 import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
 import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
-import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
 import { getCurrentAiChatToolCallRequestIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatToolCallRequestIndex';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
 import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 const StyledRequests = styled.div`
   display: flex;
@@ -53,22 +51,12 @@ export const AiChatPendingToolCallRequests = () => {
     isAnsweredWhenPicked: false,
   });
 
-  const aiChatRecordApprovalAnsweringToolCallIds = useAtomFamilyStateValue(
-    aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
-    { threadId },
-  );
   const hasQueuedToolCall = useAtomFamilySelectorValue(
     aiChatThreadHasQueuedToolCallFamilySelector,
     { threadId },
   );
 
-  if (
-    isReviewingAiChatRecordApprovals({
-      toolCallRequests,
-      recordApprovalAnsweringToolCallIds:
-        aiChatRecordApprovalAnsweringToolCallIds,
-    })
-  ) {
+  if (isReviewingAiChatRecordApprovals(toolCallRequests)) {
     return (
       <AiChatRecordApprovalDeck
         recordApprovals={pendingToolCalls.filter(isAiChatPendingRecordApproval)}

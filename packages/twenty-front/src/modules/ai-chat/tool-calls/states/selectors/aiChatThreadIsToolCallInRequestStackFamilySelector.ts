@@ -1,4 +1,3 @@
-import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { aiChatThreadToolCallRequestsFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadToolCallRequestsFamilySelector';
 import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
@@ -13,13 +12,8 @@ export const aiChatThreadIsToolCallInRequestStackFamilySelector =
           aiChatThreadToolCallRequestsFamilySelector,
           { threadId },
         );
-        const isReviewingRecordApprovals = isReviewingAiChatRecordApprovals({
-          toolCallRequests,
-          recordApprovalAnsweringToolCallIds: get(
-            aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
-            { threadId },
-          ),
-        });
+        const isReviewingRecordApprovals =
+          isReviewingAiChatRecordApprovals(toolCallRequests);
 
         return toolCallRequests.some(
           (toolCallRequest) =>

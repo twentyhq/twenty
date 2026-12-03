@@ -8,7 +8,6 @@ import { Provider as JotaiProvider } from 'jotai';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
-import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import {
   jotaiStore,
@@ -129,12 +128,6 @@ describe('AiChatPausingToolStatusRenderer', () => {
           proposal: RECORD_PROPOSAL,
         }),
       ),
-    );
-    jotaiStore.set(
-      aiChatRecordApprovalAnsweringToolCallIdsFamilyState.atomFamily({
-        threadId: jotaiStore.get(newAiChatThreadIdState.atom),
-      }),
-      ['call-1'],
     );
 
     renderQueuedStatus({ isInThread: true });
