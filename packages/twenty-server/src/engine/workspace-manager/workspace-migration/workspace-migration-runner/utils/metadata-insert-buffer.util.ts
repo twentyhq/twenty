@@ -6,6 +6,30 @@ import { type ObjectLiteral, type QueryRunner } from 'typeorm';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
 
 const METADATA_INSERT_BUFFER_CHUNK_SIZE = 500;
+const MAX_UNIVERSAL_IDENTIFIERS_IN_ERROR = 10;
+
+export class MetadataInsertBufferFlushError extends Error {
+  constructor({
+    metadataName,
+    rows,
+    cause,
+  }: {
+    metadataName: AllMetadataName;
+    rows: ObjectLiteral[];
+    cause: unknown;
+  }) {
+    const universalIdentifiers = rows
+      .slice(0, MAX_UNIVERSAL_IDENTIFIERS_IN_ERROR)
+      .map((row) => row.universalIdentifier)
+      .join(', ');
+    const remainingRowCount = rows.length - MAX_UNIVERSAL_IDENTIFIERS_IN_ERROR;
+
+    super(
+      `Failed to insert ${rows.length} buffered ${metadataName} rows (${universalIdentifiers}${remainingRowCount > 0 ? ` and ${remainingRowCount} more` : ''}): ${cause instanceof Error ? cause.message : String(cause)}`,
+    );
+    this.name = 'MetadataInsertBufferFlushError';
+  }
+}
 
 type PendingMetadataInsert = {
   metadataName: AllMetadataName;
@@ -47,7 +71,15 @@ export const attachMetadataInsertBuffer = (
           .values(rowsChunk)
           .getQueryAndParameters();
 
-        await runQuery(query, parameters);
+        try {
+          await runQuery(query, parameters);
+        } catch (error) {
+          throw new MetadataInsertBufferFlushError({
+            metadataName,
+            rows: rowsChunk,
+            cause: error,
+          });
+        }
       }
     }
   };

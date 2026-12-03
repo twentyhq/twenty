@@ -40,7 +40,10 @@ import { deriveMetadataEventsFromCreateAction } from 'src/engine/workspace-manag
 import { deriveMetadataEventsFromDeleteAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/derive-metadata-events-from-delete-action.util';
 import { deriveMetadataEventsFromUpdateAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/derive-metadata-events-from-update-action.util';
 import { flatEntityToScalarFlatEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/flat-entity-to-scalar-flat-entity.util';
-import { findMetadataInsertBuffer } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/metadata-insert-buffer.util';
+import {
+  findMetadataInsertBuffer,
+  MetadataInsertBufferFlushError,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/metadata-insert-buffer.util';
 import { optimisticallyApplyCreateActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-create-action-on-all-flat-entity-maps.util';
 import { optimisticallyApplyDeleteActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-delete-action-on-all-flat-entity-maps.util';
 import { optimisticallyApplyUpdateActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-update-action-on-all-flat-entity-maps.util';
@@ -281,6 +284,15 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
           this.executeForWorkspaceSchema({ ...context, flatAction }),
       }),
     ]);
+
+    for (const result of [metadataResult, workspaceSchemaResult]) {
+      if (
+        result.status === 'rejected' &&
+        result.reason instanceof MetadataInsertBufferFlushError
+      ) {
+        throw result.reason;
+      }
+    }
 
     const hasMetadataError = metadataResult.status === 'rejected';
     const hasWorkspaceSchemaError = workspaceSchemaResult.status === 'rejected';
