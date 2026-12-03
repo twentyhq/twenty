@@ -1,6 +1,5 @@
 import { type AllMetadataName } from 'twenty-shared/metadata';
 
-// Creates of these metadata only insert their flat entity: a createMany inserts them without running their handler's executeForMetadata
 export const BATCHABLE_CREATE_METADATA_NAMES = [
   'agent',
   'agentChatChannel',

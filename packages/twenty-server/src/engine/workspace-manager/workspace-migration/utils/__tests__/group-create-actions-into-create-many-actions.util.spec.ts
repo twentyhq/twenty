@@ -1,30 +1,57 @@
+import { FieldMetadataType } from 'twenty-shared/types';
+
+import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
+import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
 import { buildUniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout.test-util';
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
-import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
 import { groupCreateActionsIntoCreateManyActions } from 'src/engine/workspace-manager/workspace-migration/utils/group-create-actions-into-create-many-actions.util';
+import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
+import { type UniversalCreateObjectAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/object/types/workspace-migration-object-action.type';
 import {
   type UniversalCreatePageLayoutAction,
   type UniversalDeletePageLayoutAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/types/workspace-migration-page-layout-action.type';
-import { type UniversalCreateObjectAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/object/types/workspace-migration-object-action.type';
 import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
 
-const buildCreatePageLayoutAction = ({
-  universalIdentifier,
-}: {
-  universalIdentifier: string;
-}): UniversalCreatePageLayoutAction => ({
+const createObject = (
+  universalIdentifier: string,
+): UniversalCreateObjectAction => ({
+  type: 'create',
+  metadataName: 'objectMetadata',
+  flatEntity: getFlatObjectMetadataMock({
+    universalIdentifier,
+    nameSingular: universalIdentifier,
+    namePlural: `${universalIdentifier}s`,
+  }),
+  universalFlatFieldMetadatas: [],
+});
+
+const createField = (
+  universalIdentifier: string,
+): UniversalCreateFieldAction => ({
+  type: 'create',
+  metadataName: 'fieldMetadata',
+  flatEntity: getFlatFieldMetadataMock({
+    universalIdentifier,
+    objectMetadataId: 'company',
+    objectMetadataUniversalIdentifier: 'company',
+    type: FieldMetadataType.TEXT,
+    name: universalIdentifier,
+  }),
+});
+
+const createPageLayout = (
+  universalIdentifier: string,
+): UniversalCreatePageLayoutAction => ({
   type: 'create',
   metadataName: 'pageLayout',
   flatEntity: buildUniversalFlatPageLayout({ universalIdentifier }),
 });
 
-const buildDeletePageLayoutAction = ({
-  universalIdentifier,
-}: {
-  universalIdentifier: string;
-}): UniversalDeletePageLayoutAction => ({
+const deletePageLayout = (
+  universalIdentifier: string,
+): UniversalDeletePageLayoutAction => ({
   type: 'delete',
   metadataName: 'pageLayout',
   universalIdentifier,
@@ -36,107 +63,59 @@ const buildDeletePageLayoutAction = ({
   },
 });
 
-const buildCreateObjectAction = ({
-  universalIdentifier,
-}: {
-  universalIdentifier: string;
-}): UniversalCreateObjectAction => ({
-  type: 'create',
-  metadataName: 'objectMetadata',
-  flatEntity: getFlatObjectMetadataMock({
-    universalIdentifier,
-    nameSingular: universalIdentifier,
-    namePlural: `${universalIdentifier}s`,
-  }),
-  universalFlatFieldMetadatas: [],
-});
-
-const buildCreatePageLayoutTabAction = ({
-  universalIdentifier,
-}: {
-  universalIdentifier: string;
-}): UniversalCreatePageLayoutTabAction => ({
+const createPageLayoutTab = (
+  universalIdentifier: string,
+): UniversalCreatePageLayoutTabAction => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
   flatEntity: buildUniversalFlatPageLayoutTab({
     universalIdentifier,
-    pageLayoutUniversalIdentifier: 'layout-1',
+    pageLayoutUniversalIdentifier: 'company-layout',
   }),
 });
 
 describe('groupCreateActionsIntoCreateManyActions', () => {
-  it('should group consecutive batchable creates of one metadata name and keep the action order', () => {
-    const firstLayout = buildCreatePageLayoutAction({
-      universalIdentifier: 'layout-1',
-    });
-    const secondLayout = buildCreatePageLayoutAction({
-      universalIdentifier: 'layout-2',
-    });
-    const firstTab = buildCreatePageLayoutTabAction({
-      universalIdentifier: 'tab-1',
-    });
-    const secondTab = buildCreatePageLayoutTabAction({
-      universalIdentifier: 'tab-2',
-    });
-    const thirdLayout = buildCreatePageLayoutAction({
-      universalIdentifier: 'layout-3',
-    });
+  it('should turn each run of consecutive batchable creates of one metadata name into a createMany and keep everything else in place', () => {
+    const companyObject = createObject('company');
+    const personObject = createObject('person');
+    const companyLayout = createPageLayout('company-layout');
+    const personLayout = createPageLayout('person-layout');
+    const companyNameField = createField('company-name');
+    const companyMainTab = createPageLayoutTab('company-main-tab');
+    const companyNotesTab = createPageLayoutTab('company-notes-tab');
+    const personMainTab = createPageLayoutTab('person-main-tab');
+    const oldLayoutDeletion = deletePageLayout('old-layout');
+    const pipelineLayout = createPageLayout('pipeline-layout');
 
     const groupedActions = groupCreateActionsIntoCreateManyActions([
-      firstLayout,
-      secondLayout,
-      firstTab,
-      secondTab,
-      thirdLayout,
+      companyObject,
+      personObject,
+      companyLayout,
+      personLayout,
+      companyNameField,
+      companyMainTab,
+      companyNotesTab,
+      personMainTab,
+      oldLayoutDeletion,
+      pipelineLayout,
     ]);
 
     expect(groupedActions).toEqual([
+      companyObject,
+      personObject,
       {
         type: 'createMany',
         metadataName: 'pageLayout',
-        actions: [firstLayout, secondLayout],
+        actions: [companyLayout, personLayout],
       },
+      companyNameField,
       {
         type: 'createMany',
         metadataName: 'pageLayoutTab',
-        actions: [firstTab, secondTab],
+        actions: [companyMainTab, companyNotesTab, personMainTab],
       },
-      thirdLayout,
+      oldLayoutDeletion,
+      pipelineLayout,
     ]);
-  });
-
-  it('should leave non batchable creates and other action types as they are', () => {
-    const firstObject = buildCreateObjectAction({
-      universalIdentifier: 'object-1',
-    });
-    const secondObject = buildCreateObjectAction({
-      universalIdentifier: 'object-2',
-    });
-    const firstDeletedLayout = buildDeletePageLayoutAction({
-      universalIdentifier: 'layout-1',
-    });
-    const secondDeletedLayout = buildDeletePageLayoutAction({
-      universalIdentifier: 'layout-2',
-    });
-    const firstTab = buildCreatePageLayoutTabAction({
-      universalIdentifier: 'tab-1',
-    });
-    const thirdDeletedLayout = buildDeletePageLayoutAction({
-      universalIdentifier: 'layout-3',
-    });
-    const secondTab = buildCreatePageLayoutTabAction({
-      universalIdentifier: 'tab-2',
-    });
-    const actions = [
-      firstObject,
-      secondObject,
-      firstDeletedLayout,
-      secondDeletedLayout,
-      firstTab,
-      thirdDeletedLayout,
-      secondTab,
-    ];
-
-    expect(groupCreateActionsIntoCreateManyActions(actions)).toEqual(actions);
   });
 });
