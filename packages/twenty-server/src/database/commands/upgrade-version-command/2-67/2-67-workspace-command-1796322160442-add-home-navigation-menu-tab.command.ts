@@ -1,7 +1,6 @@
 import { Inject } from '@nestjs/common';
 
 import { Command } from 'nest-commander';
-import { STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -9,9 +8,12 @@ import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import {
+  buildHomeNavigationMenuTabToCreate,
+  HOME_NAVIGATION_MENU_TAB_UNIVERSAL_IDENTIFIER,
+} from 'src/database/commands/upgrade-version-command/2-67/utils/build-home-navigation-menu-tab-to-create.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { createStandardHomeTabFlatNavigationMenuItem } from 'src/engine/workspace-manager/twenty-standard-application/utils/navigation-menu-item/create-standard-home-tab-flat-navigation-menu-item.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -48,8 +50,7 @@ export class AddHomeNavigationMenuTabCommand extends ProvisionedWorkspaceCommand
 
     const isHomeTabAlreadyThere = isDefined(
       flatNavigationMenuItemMaps.byUniversalIdentifier[
-        STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.homeTab
-          .universalIdentifier
+        HOME_NAVIGATION_MENU_TAB_UNIVERSAL_IDENTIFIER
       ],
     );
 
@@ -81,7 +82,7 @@ export class AddHomeNavigationMenuTabCommand extends ProvisionedWorkspaceCommand
           allFlatEntityOperationByMetadataName: {
             navigationMenuItem: {
               flatEntityToCreate: [
-                createStandardHomeTabFlatNavigationMenuItem({
+                buildHomeNavigationMenuTabToCreate({
                   navigationMenuItemId: v4(),
                   workspaceId,
                   twentyStandardApplicationId: twentyStandardFlatApplication.id,
