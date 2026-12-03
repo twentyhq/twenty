@@ -202,7 +202,9 @@ const findAgentChatChannelRoleUniversalFlatEntityMaps = ({
   flatAgentChatChannelRoleMaps,
   mapper = (source) => source,
 }: {
-  flatRole: FlatRole | undefined;
+  flatRole:
+    | Pick<FlatRole, 'agentChatChannelRoleUniversalIdentifiers'>
+    | undefined;
   flatAgentChatChannelRoleMaps: AllFlatEntityMaps['flatAgentChatChannelRoleMaps'];
   mapper?: (
     source: FlatAgentChatChannelRole,
