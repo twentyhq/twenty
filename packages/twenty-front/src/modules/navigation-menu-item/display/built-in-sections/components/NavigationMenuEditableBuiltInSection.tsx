@@ -25,13 +25,16 @@ export const NavigationMenuEditableBuiltInSection = ({
   section,
 }: NavigationMenuEditableBuiltInSectionProps) => {
   const { t } = useLingui();
-  const { isBuiltInSectionAvailable } =
+  const { isBuiltInSectionAvailable, hasBuiltInSectionFeatureFlags } =
     useNavigationMenuBuiltInSectionAvailability();
   const builtInSection = NAVIGATION_MENU_BUILT_IN_SECTIONS.find(
     ({ key }) => key === section.builtInSectionKey,
   );
 
-  if (builtInSection === undefined) {
+  if (
+    builtInSection === undefined ||
+    !hasBuiltInSectionFeatureFlags(builtInSection.key)
+  ) {
     return null;
   }
 

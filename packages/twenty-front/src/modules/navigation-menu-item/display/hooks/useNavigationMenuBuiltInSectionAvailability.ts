@@ -10,30 +10,39 @@ export const useNavigationMenuBuiltInSectionAvailability = () => {
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
   const featureFlagsMap = useWorkspaceFeatureFlagsMap();
 
+  const findBuiltInSection = (
+    builtInSectionKey: string | null | undefined,
+  ): NavigationMenuBuiltInSectionRequirements | undefined =>
+    NAVIGATION_MENU_BUILT_IN_SECTIONS.find(
+      ({ key }) => key === builtInSectionKey,
+    );
+
+  const hasBuiltInSectionFeatureFlags = (
+    builtInSectionKey: string | null | undefined,
+  ) =>
+    (findBuiltInSection(builtInSectionKey)?.requiredFeatureFlags ?? []).every(
+      (requiredFeatureFlag) => featureFlagsMap[requiredFeatureFlag],
+    );
+
   const isBuiltInSectionAvailable = (
     builtInSectionKey: string | null | undefined,
   ) => {
-    const builtInSection: NavigationMenuBuiltInSectionRequirements | undefined =
-      NAVIGATION_MENU_BUILT_IN_SECTIONS.find(
-        ({ key }) => key === builtInSectionKey,
-      );
+    const builtInSection = findBuiltInSection(builtInSectionKey);
 
     if (!isDefined(builtInSection)) {
       return false;
     }
 
-    const { requiredPermissionFlag, requiredFeatureFlags = [] } =
-      builtInSection;
+    const { requiredPermissionFlag } = builtInSection;
 
     const hasRequiredPermission =
       !isDefined(requiredPermissionFlag) ||
       permissionFlagMap[requiredPermissionFlag];
-    const hasRequiredFeatures = requiredFeatureFlags.every(
-      (requiredFeatureFlag) => featureFlagsMap[requiredFeatureFlag],
-    );
 
-    return hasRequiredPermission && hasRequiredFeatures;
+    return (
+      hasRequiredPermission && hasBuiltInSectionFeatureFlags(builtInSectionKey)
+    );
   };
 
-  return { isBuiltInSectionAvailable };
+  return { isBuiltInSectionAvailable, hasBuiltInSectionFeatureFlags };
 };
