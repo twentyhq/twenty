@@ -504,8 +504,11 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
+export type { RecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
+export { getRecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
 export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
 export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
+export { isRecordTableWidgetViewType } from './views/isRecordTableWidgetViewType';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
 export { isWidgetViewType } from './views/isWidgetViewType';
 export { normalizeRecordTableWidgetViewFields } from './views/normalizeRecordTableWidgetViewFields';

@@ -126,10 +126,7 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
     }
 
     // Only ACCESS tokens can carry impersonation; PLAYGROUND is always first-person.
-    if (
-      payload.type === JwtTokenTypeEnum.ACCESS &&
-      payload.isImpersonating === true
-    ) {
+    if (payload.type === JwtTokenTypeEnum.ACCESS && payload.isImpersonating) {
       context.impersonationContext = await this.validateImpersonation(payload);
     }
 

@@ -32,9 +32,11 @@ export const getToolIcon = ({
 
   const indexIconName = indexByName.get(unwrappedToolCall.toolName)?.icon;
 
+  const indexIcon = isNonEmptyString(indexIconName)
+    ? icons[indexIconName]
+    : undefined;
+
   return (
-    (isNonEmptyString(indexIconName) && icons[indexIconName]) ||
-    NATIVE_TOOL_ICONS.get(unwrappedToolCall.toolName) ||
-    IconTool
+    indexIcon ?? NATIVE_TOOL_ICONS.get(unwrappedToolCall.toolName) ?? IconTool
   );
 };

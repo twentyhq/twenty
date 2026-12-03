@@ -19,6 +19,5 @@ export type AgentRunSpec = AgentRunPersonaSpec & {
     // ask_question, request_form and propose_tool_call, answered from the conversation
     canAskHumans: boolean;
   };
-  additionalExcludedToolNames?: string[];
   toolLoadingStrategy?: AgentToolLoadingStrategy;
 };
