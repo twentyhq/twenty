@@ -4223,7 +4223,7 @@ msgstr "具有這些域電子郵件地址的任何人都可以註冊此工作區
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/components/PlaygroundSetupForm.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "API"
 msgstr "API"
 
@@ -4281,7 +4281,7 @@ msgid "API keys"
 msgstr "API 密鑰"
 
 #. js-lingui-id: FfSJ1Y
-#: src/pages/settings/developers/SettingsDevelopers.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "API Keys"
 msgstr "API 密鑰"
 
@@ -4598,6 +4598,7 @@ msgstr "應用程式"
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
@@ -4605,7 +4606,6 @@ msgstr "應用程式"
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
 msgid "Apps"
 msgstr "應用程式"
 
@@ -5168,6 +5168,11 @@ msgstr "身分驗證失敗於"
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Auth failure reason"
 msgstr "驗證失敗原因"
+
+#. js-lingui-id: 3nc5rG
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
+msgid "authentication"
+msgstr ""
 
 #. js-lingui-id: P8fBlG
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -7106,7 +7111,7 @@ msgid "Clear the field or \"X\" to revert to environment/default value."
 msgstr "清除該欄位或 \"X\" 以恢復為環境/默認值。"
 
 #. js-lingui-id: vPeGqc
-#: src/pages/settings/developers/SettingsDevelopers.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "CLI"
 msgstr "命令列介面"
 
@@ -11018,18 +11023,10 @@ msgstr "開發人員"
 
 #. js-lingui-id: n+SX4g
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
-#: src/pages/settings/applications/SettingsApplicationRegistrationMonitoring.tsx
-#: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
-#: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/developers/playground/SettingsGraphQLPlayground.tsx
 #: src/pages/settings/developers/playground/SettingsRestPlayground.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
 msgid "Developers"
 msgstr "開發人員"
 
@@ -11323,8 +11320,8 @@ msgid "Document"
 msgstr "文件"
 
 #. js-lingui-id: TvY/XA
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
 msgid "Documentation"
 msgstr "文檔"
 
@@ -32313,6 +32310,7 @@ msgstr "詞元使用情況"
 
 #. js-lingui-id: WOr+hW
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "tokens"
 msgstr "權杖"
 
@@ -35041,8 +35039,7 @@ msgstr "更新所需的 Webhook ID"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "Webhooks"
 msgstr "Webhooks"
 
