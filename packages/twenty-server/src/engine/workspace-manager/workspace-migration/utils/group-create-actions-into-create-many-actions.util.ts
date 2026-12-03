@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 import { type RunnableWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-create-many-workspace-migration-action.type';
 
@@ -9,45 +11,40 @@ export const groupCreateActionsIntoCreateManyActions = ({
   isBatchableCreateAction: (
     action: AllUniversalWorkspaceMigrationAction<'create'>,
   ) => boolean;
-}): RunnableWorkspaceMigrationAction[] => {
-  const groupedActions: RunnableWorkspaceMigrationAction[] = [];
-  let pendingCreateActions: AllUniversalWorkspaceMigrationAction<'create'>[] =
-    [];
+}): RunnableWorkspaceMigrationAction[] =>
+  actions.reduce<RunnableWorkspaceMigrationAction[]>(
+    (groupedActions, action) => {
+      const previousActions = groupedActions.slice(0, -1);
+      const lastAction = groupedActions[groupedActions.length - 1];
 
-  const flushPendingCreateActions = () => {
-    if (pendingCreateActions.length === 1) {
-      groupedActions.push(pendingCreateActions[0]);
-    }
+      if (
+        action.type !== 'create' ||
+        !isBatchableCreateAction(action) ||
+        !isDefined(lastAction) ||
+        lastAction.metadataName !== action.metadataName
+      ) {
+        return [...groupedActions, action];
+      }
 
-    if (pendingCreateActions.length > 1) {
-      groupedActions.push({
-        type: 'createMany',
-        metadataName: pendingCreateActions[0].metadataName,
-        actions: pendingCreateActions,
-      });
-    }
+      if (lastAction.type === 'createMany') {
+        return [
+          ...previousActions,
+          { ...lastAction, actions: [...lastAction.actions, action] },
+        ];
+      }
 
-    pendingCreateActions = [];
-  };
+      if (lastAction.type === 'create' && isBatchableCreateAction(lastAction)) {
+        return [
+          ...previousActions,
+          {
+            type: 'createMany',
+            metadataName: action.metadataName,
+            actions: [lastAction, action],
+          },
+        ];
+      }
 
-  for (const action of actions) {
-    if (action.type !== 'create' || !isBatchableCreateAction(action)) {
-      flushPendingCreateActions();
-      groupedActions.push(action);
-      continue;
-    }
-
-    if (
-      pendingCreateActions.length > 0 &&
-      pendingCreateActions[0].metadataName !== action.metadataName
-    ) {
-      flushPendingCreateActions();
-    }
-
-    pendingCreateActions.push(action);
-  }
-
-  flushPendingCreateActions();
-
-  return groupedActions;
-};
+      return [...groupedActions, action];
+    },
+    [],
+  );
