@@ -81,8 +81,6 @@ export const transformStripeSubscriptionEventToDatabaseSubscription = (
     cancellationDetails: toCancellationDetailsJson(
       subscription.cancellation_details,
     ),
-    // null, not undefined: upsert skips undefined columns, so a field Stripe
-    // clears (e.g. an undone cancellation) would keep its stale value
     endedAt: subscription.ended_at
       ? getDateFromTimestamp(subscription.ended_at)
       : null,
