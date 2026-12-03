@@ -9,12 +9,30 @@ export const getPageLayoutFilterBindings = ({
 }: {
   flatPageLayoutFilterBindingMaps: Pick<
     FlatPageLayoutFilterBindingMaps,
-    'bindingUniversalIdentifiersByFilterId' | 'byUniversalIdentifier'
-  >;
+    'byUniversalIdentifier'
+  > &
+    Partial<
+      Pick<
+        FlatPageLayoutFilterBindingMaps,
+        'bindingUniversalIdentifiersByFilterId'
+      >
+    >;
   filterIds: string[];
 }): FlatPageLayoutFilterBinding[] => {
   const { bindingUniversalIdentifiersByFilterId, byUniversalIdentifier } =
     flatPageLayoutFilterBindingMaps;
+
+  if (!isDefined(bindingUniversalIdentifiersByFilterId)) {
+    const requestedFilterIds = new Set(filterIds);
+
+    return Object.values(byUniversalIdentifier)
+      .filter(isDefined)
+      .filter(
+        (binding) =>
+          requestedFilterIds.has(binding.pageLayoutFilterId) &&
+          !isDefined(binding.deletedAt),
+      );
+  }
 
   return filterIds.flatMap((filterId) =>
     (bindingUniversalIdentifiersByFilterId[filterId] ?? [])
