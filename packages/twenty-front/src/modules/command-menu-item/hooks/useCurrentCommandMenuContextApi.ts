@@ -8,7 +8,7 @@ import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/
 import { getCommandMenuContextApiObjectPermissions } from '@/command-menu-item/utils/getCommandMenuContextApiObjectPermissions';
 import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
-import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
+import { isMainPanePageFamilySelector } from '@/pane-page/states/selectors/isMainPanePageFamilySelector';
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
@@ -49,8 +49,9 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const contextStoreInstanceId = useContextStoreInstanceId();
-  const mainPanePageInstanceId = useAtomStateValue(
-    mainPanePageInstanceIdSelector,
+  const isContextStoreOfMainPanePage = useAtomFamilySelectorValue(
+    isMainPanePageFamilySelector,
+    contextStoreInstanceId,
   );
   const location = useLocation();
 
@@ -174,8 +175,7 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   );
   const recordIndexId =
     isInSidePanel &&
-    (workspaceSurface.ownsRouteLocation ||
-      contextStoreInstanceId !== mainPanePageInstanceId)
+    (workspaceSurface.ownsRouteLocation || !isContextStoreOfMainPanePage)
       ? `${baseRecordIndexId}-${workspaceSurface.instanceId}`
       : baseRecordIndexId;
 

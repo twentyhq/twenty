@@ -5,7 +5,7 @@ import { RecordFilterGroupsComponentInstanceContext } from '@/object-record/reco
 import { RecordSelectionComponentInstanceContext } from '@/object-record/record-selection/states/contexts/RecordSelectionComponentInstanceContext';
 import { RecordFiltersComponentInstanceContext } from '@/object-record/record-filter/states/context/RecordFiltersComponentInstanceContext';
 import { RecordSortsComponentInstanceContext } from '@/object-record/record-sort/states/context/RecordSortsComponentInstanceContext';
-import { type PropsWithChildren } from 'react';
+import { type PropsWithChildren, useMemo } from 'react';
 
 export type RecordComponentInstanceContextsWrapperProps = PropsWithChildren<{
   componentInstanceId: string;
@@ -15,27 +15,32 @@ export const RecordComponentInstanceContextsWrapper = ({
   componentInstanceId,
   children,
 }: RecordComponentInstanceContextsWrapperProps) => {
+  const componentInstanceContextValue = useMemo(
+    () => ({ instanceId: componentInstanceId }),
+    [componentInstanceId],
+  );
+
   return (
     <RecordFilterGroupsComponentInstanceContext.Provider
-      value={{ instanceId: componentInstanceId }}
+      value={componentInstanceContextValue}
     >
       <RecordFiltersComponentInstanceContext.Provider
-        value={{ instanceId: componentInstanceId }}
+        value={componentInstanceContextValue}
       >
         <RecordSortsComponentInstanceContext.Provider
-          value={{ instanceId: componentInstanceId }}
+          value={componentInstanceContextValue}
         >
           <RecordFieldsComponentInstanceContext.Provider
-            value={{ instanceId: componentInstanceId }}
+            value={componentInstanceContextValue}
           >
             <RecordCalendarComponentInstanceContext.Provider
-              value={{ instanceId: componentInstanceId }}
+              value={componentInstanceContextValue}
             >
               <RecordListComponentInstanceContext.Provider
-                value={{ instanceId: componentInstanceId }}
+                value={componentInstanceContextValue}
               >
                 <RecordSelectionComponentInstanceContext.Provider
-                  value={{ instanceId: componentInstanceId }}
+                  value={componentInstanceContextValue}
                 >
                   {children}
                 </RecordSelectionComponentInstanceContext.Provider>

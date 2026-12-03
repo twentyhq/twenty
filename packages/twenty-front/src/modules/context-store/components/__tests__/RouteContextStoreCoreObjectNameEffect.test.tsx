@@ -5,6 +5,7 @@ import { type CommandMenuCoreObjectName } from 'twenty-shared/types';
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
 import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
 import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 
 const getMainContextStoreCoreObjectName = () =>
@@ -16,7 +17,11 @@ const getMainContextStoreCoreObjectName = () =>
 
 const renderEffect = (coreObjectName: CommandMenuCoreObjectName | null) => (
   <JotaiProvider store={jotaiStore}>
-    <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
+    <ContextStoreComponentInstanceContext.Provider
+      value={{ instanceId: INITIAL_PANE_PAGE_INSTANCE_ID }}
+    >
+      <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
+    </ContextStoreComponentInstanceContext.Provider>
   </JotaiProvider>
 );
 
