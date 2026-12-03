@@ -26,11 +26,7 @@ export const fetchExportFields = async ({
             morphId: true,
             isActive: true,
             isSystem: true,
-            relation: { type: true },
-            morphRelations: {
-              type: true,
-              targetObjectMetadata: { nameSingular: true, namePlural: true },
-            },
+            settings: true,
           },
         },
       },
