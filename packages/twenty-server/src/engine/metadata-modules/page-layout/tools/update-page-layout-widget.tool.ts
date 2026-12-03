@@ -1,4 +1,3 @@
-import omit from 'lodash.omit';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isEmptyObject } from 'twenty-shared/utils';
@@ -12,10 +11,6 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
-import {
-  PageLayoutWidgetException,
-  PageLayoutWidgetExceptionCode,
-} from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
@@ -106,18 +101,6 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
       const hasDisplaySettings =
         isDefined(fieldDisplayMode) || isDefined(isUIEditable);
 
-      if (
-        hasDisplaySettings &&
-        [configuration, rest.type, objectName, rest.objectMetadataId].some(
-          isDefined,
-        )
-      ) {
-        throw new PageLayoutWidgetException(
-          'Send display settings separately from configuration, type, objectName or objectMetadataId.',
-          PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
-        );
-      }
-
       const hasConfigurationUpdate =
         isDefined(configuration) && !isEmptyObject(configuration);
       const shouldResolveIdentifiers =
@@ -125,18 +108,6 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
 
       let resolvedObjectMetadataId = rest.objectMetadataId;
       let resolvedConfiguration: AllPageLayoutWidgetConfiguration | undefined;
-
-      if (hasDisplaySettings) {
-        resolvedConfiguration =
-          await this.pageLayoutToolService.getWidgetDisplayConfigurationOrThrow(
-            {
-              widgetId,
-              workspaceId: context.workspaceId,
-              fieldDisplayMode,
-              isUIEditable,
-            },
-          );
-      }
 
       if (
         configuration?.configurationType ===
@@ -194,6 +165,19 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         }
       }
 
+      if (hasDisplaySettings) {
+        resolvedConfiguration =
+          await this.pageLayoutToolService.getWidgetDisplayConfigurationOrThrow(
+            {
+              widgetId,
+              workspaceId: context.workspaceId,
+              configuration: resolvedConfiguration,
+              fieldDisplayMode,
+              isUIEditable,
+            },
+          );
+      }
+
       const updateData = Object.fromEntries(
         Object.entries({
           ...rest,
@@ -225,9 +209,13 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
           title: widget.title,
           type: widget.type,
           position: widget.position,
-          configuration: hasDisplaySettings
-            ? omit(widget.configuration, 'viewId')
-            : widget.configuration,
+          configuration:
+            await this.pageLayoutToolService.getWidgetConfigurationForToolOutput(
+              {
+                configuration: widget.configuration,
+                workspaceId: context.workspaceId,
+              },
+            ),
         },
       };
     } catch (error) {

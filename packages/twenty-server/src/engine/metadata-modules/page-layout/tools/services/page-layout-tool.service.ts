@@ -1,14 +1,15 @@
+import omit from 'lodash.omit';
 import { msg } from '@lingui/core/macro';
 import { Injectable } from '@nestjs/common';
 import { WIDGET_TYPE_TO_RELATION_FIELD_NAME } from 'twenty-shared/constants';
 import {
   FieldMetadataType,
   PageLayoutType,
+  RelationType,
   type PageLayoutWidgetPosition,
   WidgetType,
 } from 'twenty-shared/types';
 import {
-  getFieldWidgetDisplayModeConfig,
   isRecordTableWidgetViewType,
   isDefined,
   isFrontComponentAvailableInWidgetPicker,
@@ -105,14 +106,41 @@ export class PageLayoutToolService {
     return { widget, pageLayout, flatViewMaps };
   }
 
+  async getWidgetConfigurationForToolOutput({
+    configuration,
+    workspaceId,
+  }: {
+    configuration: AllPageLayoutWidgetConfiguration;
+    workspaceId: string;
+  }) {
+    if (!('viewId' in configuration) || !isDefined(configuration.viewId)) {
+      return configuration;
+    }
+    const { flatViewMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatViewMaps'],
+        },
+      );
+    const { view } = getPageLayoutWidgetLayoutAndView({
+      configuration,
+      flatViewMaps,
+    });
+
+    return isDefined(view) ? configuration : omit(configuration, 'viewId');
+  }
+
   async getWidgetDisplayConfigurationOrThrow({
     widgetId,
     workspaceId,
+    configuration: updatedConfiguration,
     fieldDisplayMode,
     isUIEditable,
   }: {
     widgetId: string;
     workspaceId: string;
+    configuration?: AllPageLayoutWidgetConfiguration;
     fieldDisplayMode?: FieldDisplayMode;
     isUIEditable?: boolean;
   }): Promise<AllPageLayoutWidgetConfiguration> {
@@ -126,11 +154,8 @@ export class PageLayoutToolService {
         PageLayoutWidgetExceptionCode.PAGE_LAYOUT_WIDGET_NOT_FOUND,
       );
     }
-    const {
-      widget: { configuration },
-      flatViewMaps,
-      pageLayout,
-    } = activeWidget;
+    const { widget, flatViewMaps, pageLayout } = activeWidget;
+    const configuration = updatedConfiguration ?? widget.configuration;
     if (
       isDefined(fieldDisplayMode) &&
       configuration.configurationType !== WidgetConfigurationType.FIELD
@@ -165,12 +190,11 @@ export class PageLayoutToolService {
     }
 
     if (
-      isDefined(fieldDisplayMode) &&
+      fieldDisplayMode === FieldDisplayMode.TABLE &&
       configuration.configurationType === WidgetConfigurationType.FIELD
     ) {
-      await this.assertFieldDisplayModeAllowedOrThrow({
+      await this.assertRelatedRecordsTableViewOrThrow({
         fieldConfiguration: configuration,
-        fieldDisplayMode,
         view,
         workspaceId,
       });
@@ -228,86 +252,52 @@ export class PageLayoutToolService {
     }
   }
 
-  private async assertFieldDisplayModeAllowedOrThrow({
+  private async assertRelatedRecordsTableViewOrThrow({
     fieldConfiguration,
-    fieldDisplayMode,
     view,
     workspaceId,
   }: {
     fieldConfiguration: Pick<
       FieldConfigurationDTO,
-      'fieldMetadataId' | 'fieldDisplayMode' | 'nestedRelationFieldMetadataId'
+      'fieldMetadataId' | 'nestedRelationFieldMetadataId' | 'fieldDisplayMode'
     >;
-    fieldDisplayMode: FieldDisplayMode;
     view: FlatView | null;
     workspaceId: string;
   }): Promise<void> {
-    const isNestedRelation = isDefined(
-      fieldConfiguration.nestedRelationFieldMetadataId,
-    );
-    const isRestoringTable =
-      fieldDisplayMode === FieldDisplayMode.TABLE &&
-      fieldConfiguration.fieldDisplayMode !== FieldDisplayMode.TABLE;
-
-    if (isNestedRelation && isRestoringTable) {
+    if (!isDefined(view)) {
       throw buildInvalidDisplaySettingsException(
-        'Choose the nested relation in Edit Layout to restore its table view.',
+        'Choose a Table layout in Edit Layout first to create a related-records view.',
       );
     }
-    if (isNestedRelation) {
+    if (fieldConfiguration.fieldDisplayMode === FieldDisplayMode.TABLE) {
       return;
     }
-    const { flatFieldMetadataMaps } =
+
+    const { flatFieldMetadataMaps, flatViewFilterMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatFieldMetadataMaps'],
+          flatMapsKeys: ['flatFieldMetadataMaps', 'flatViewFilterMaps'],
         },
       );
     const field = findActiveFlatFieldMetadataById(
       fieldConfiguration.fieldMetadataId,
       flatFieldMetadataMaps,
     );
-    if (!isDefined(field)) {
-      throw buildInvalidDisplaySettingsException(
-        'The field shown by this widget is unavailable.',
-      );
-    }
-    const relationSettings = isFlatFieldMetadataOfType(
-      field,
-      FieldMetadataType.RELATION,
-    )
-      ? field.settings
-      : undefined;
-    const availableModes = getFieldWidgetDisplayModeConfig({
-      fieldType: field.type,
-      relationType: relationSettings?.relationType,
-    }).availableDisplayModes;
-    if (!availableModes.includes(fieldDisplayMode)) {
-      throw buildInvalidDisplaySettingsException(
-        `Field "${field.name}" supports these display modes: ${availableModes.join(', ')}.`,
-      );
-    }
-
-    if (fieldDisplayMode !== FieldDisplayMode.TABLE) {
-      return;
-    }
-    if (!isDefined(view)) {
-      throw buildInvalidDisplaySettingsException(
-        'Choose a Table layout in Edit Layout first to create a related-records view.',
-      );
-    }
-    if (!isRestoringTable) {
-      return;
-    }
-    const inverseFieldMetadataId = field.relationTargetFieldMetadataId;
-    const { flatViewFilterMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatViewFilterMaps'],
-        },
-      );
+    const relationSettings =
+      isDefined(field) &&
+      isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION)
+        ? field.settings
+        : undefined;
+    const nestedField = findActiveFlatFieldMetadataById(
+      fieldConfiguration.nestedRelationFieldMetadataId,
+      flatFieldMetadataMaps,
+    );
+    const inverseFieldMetadataId =
+      isDefined(nestedField) &&
+      relationSettings?.relationType === RelationType.MANY_TO_ONE
+        ? nestedField.relationTargetFieldMetadataId
+        : field?.relationTargetFieldMetadataId;
     const filters = findManyFlatEntityByIdInFlatEntityMaps({
       flatEntityIds: view.viewFilterIds,
       flatEntityMaps: flatViewFilterMaps,
@@ -318,6 +308,8 @@ export class PageLayoutToolService {
     );
     if (
       !isRecordTableWidgetViewType(view.type) ||
+      (isDefined(nestedField) &&
+        view.objectMetadataId !== nestedField.relationTargetObjectMetadataId) ||
       junctionTarget?.type === FieldMetadataType.MORPH_RELATION ||
       !isDefined(inverseFieldMetadataId) ||
       !filters.some((filter) =>

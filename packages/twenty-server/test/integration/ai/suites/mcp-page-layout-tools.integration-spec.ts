@@ -278,6 +278,11 @@ describe('MCP page layout tools (integration)', () => {
     });
     expect(card).toMatchObject({ success: true });
     expect(card.result).not.toHaveProperty('configuration.viewId');
+    const renamed = await updateDisplay({
+      title: NAME_PREFIX + ' opportunity cards',
+    });
+    expect(renamed).toMatchObject({ success: true });
+    expect(renamed.result).not.toHaveProperty('configuration.viewId');
     expect(await readWidget()).toMatchObject({
       widget: { layout: 'CARD', isUIEditable: null },
       view: null,
@@ -328,7 +333,7 @@ describe('MCP page layout tools (integration)', () => {
         fieldDisplayMode: FieldDisplayMode.FIELD,
         type: WidgetType.RECORD_TABLE,
       },
-      'separately',
+      'configuration type',
     ],
   ] as const)(
     'rejects unsupported settings %j on a relation card',
@@ -345,7 +350,7 @@ describe('MCP page layout tools (integration)', () => {
     },
   );
 
-  it('changes Allow editing on a record table without replacing its configuration', async () => {
+  it('applies Allow editing and record-table configuration in a single update', async () => {
     const { data } = await createOnePageLayoutWidget({
       expectToFail: false,
       input: {
@@ -368,9 +373,28 @@ describe('MCP page layout tools (integration)', () => {
     });
     const widgetId = data.createPageLayoutWidget.id;
     try {
-      await runPageLayoutTool({
+      const updated = await runPageLayoutTool({
         toolName: 'update_page_layout_widget',
-        toolArguments: { widgetId, isUIEditable: false },
+        toolArguments: {
+          widgetId,
+          isUIEditable: false,
+          configuration: {
+            configurationType: WidgetConfigurationType.RECORD_TABLE,
+            viewId,
+            recordLimit: 15,
+          },
+        },
+      });
+      expect(updated).toMatchObject({
+        configuration: { viewId, recordLimit: 15, isUIEditable: false },
+      });
+      expect(
+        await runPageLayoutTool({
+          toolName: 'update_page_layout_widget',
+          toolArguments: { widgetId, title: NAME_PREFIX + ' renamed table' },
+        }),
+      ).toMatchObject({
+        configuration: { viewId, recordLimit: 15, isUIEditable: false },
       });
       expect(
         await runPageLayoutTool({
@@ -378,7 +402,7 @@ describe('MCP page layout tools (integration)', () => {
           toolArguments: { widgetId },
         }),
       ).toMatchObject({
-        widget: { isUIEditable: false, configuration: { recordLimit: 12 } },
+        widget: { isUIEditable: false, configuration: { recordLimit: 15 } },
         view: { id: viewId },
       });
     } finally {

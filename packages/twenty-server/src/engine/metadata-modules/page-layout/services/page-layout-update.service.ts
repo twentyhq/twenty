@@ -27,7 +27,7 @@ import { UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules
 import { UpdatePageLayoutWidgetWithIdInput } from 'src/engine/metadata-modules/page-layout-widget/dtos/inputs/update-page-layout-widget-with-id.input';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { validateChartConfigurationFieldReferencesOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-chart-configuration-field-references.util';
-import { validateFieldConfigurationNestedRelationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util';
+import { validateFieldConfigurationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util';
 import { UpdatePageLayoutWithTabsInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/update-page-layout-with-tabs.input';
 import { PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
 import {
@@ -596,6 +596,7 @@ export class PageLayoutUpdateService {
     for (const widgetInput of widgets) {
       this.validateConfigurationFieldReferences({
         widgetInput,
+        flatPageLayoutWidgetMaps,
         flatFieldMetadataMaps,
         flatFieldMetadataOptionMaps,
         flatObjectMetadataMaps,
@@ -922,11 +923,13 @@ export class PageLayoutUpdateService {
 
   private validateConfigurationFieldReferences({
     widgetInput,
+    flatPageLayoutWidgetMaps,
     flatFieldMetadataMaps,
     flatFieldMetadataOptionMaps,
     flatObjectMetadataMaps,
   }: {
     widgetInput: UpdatePageLayoutWidgetWithIdInput;
+    flatPageLayoutWidgetMaps: AllFlatEntityMaps['flatPageLayoutWidgetMaps'];
     flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
     flatFieldMetadataOptionMaps: AllFlatEntityMaps['flatFieldMetadataOptionMaps'];
     flatObjectMetadataMaps: AllFlatEntityMaps['flatObjectMetadataMaps'];
@@ -944,7 +947,23 @@ export class PageLayoutUpdateService {
       flatObjectMetadataMaps,
     });
 
-    validateFieldConfigurationNestedRelationOrThrow({
+    if (
+      widgetInput.configuration.configurationType !==
+      WidgetConfigurationType.FIELD
+    ) {
+      return;
+    }
+    const existingWidget = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: widgetInput.id,
+      flatEntityMaps: flatPageLayoutWidgetMaps,
+    });
+    validateFieldConfigurationOrThrow({
+      previousConfiguration:
+        isDefined(existingWidget) &&
+        (!isDefined(widgetInput.objectMetadataId) ||
+          widgetInput.objectMetadataId === existingWidget.objectMetadataId)
+          ? existingWidget.configuration
+          : undefined,
       widgetConfiguration: widgetInput.configuration,
       widgetObjectMetadataId: widgetInput.objectMetadataId,
       widgetTitle: widgetInput.title,
