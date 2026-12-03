@@ -1,4 +1,4 @@
-import { SettingsPath } from 'twenty-shared/types';
+import { type SettingsPath } from 'twenty-shared/types';
 
 import { useAuth } from '@/auth/hooks/useAuth';
 import { currentUserState } from '@/auth/states/currentUserState';
@@ -9,6 +9,7 @@ import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/Settin
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { supportChatState } from '@/client-config/states/supportChatState';
+import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAdminPage';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
@@ -29,7 +30,6 @@ import {
   IconDoorEnter,
   IconHelpCircle,
   IconMessage,
-  IconServer,
 } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { openUrlInNewTab } from '~/utils/openUrlInNewTab';
@@ -164,9 +164,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
       label: t`Other`,
       items: [
         {
-          label: t`Admin Panel`,
-          path: SettingsPath.AdminPanel,
-          Icon: IconServer,
+          label: t(SETTINGS_ADMIN_PAGE.label),
+          path: SETTINGS_ADMIN_PAGE.path,
+          Icon: SETTINGS_ADMIN_PAGE.Icon,
           isHidden: !isAdminEnabled,
         },
         {
