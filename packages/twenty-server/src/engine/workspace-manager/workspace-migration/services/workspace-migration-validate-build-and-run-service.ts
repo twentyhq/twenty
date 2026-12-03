@@ -530,6 +530,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
   private buildRunnableWorkspaceMigration(
     workspaceMigration: WorkspaceMigration,
   ): WorkspaceMigration<RunnableWorkspaceMigrationAction> {
+    // TODO(@charlesBochet): remove this check once insert batching is validated in production and always on
     if (
       !this.twentyConfigService.get(
         'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',

@@ -91,7 +91,7 @@ export class WorkspaceMigrationRunnerActionHandlerRegistryService implements OnM
     );
   }
 
-  async executeActionHandlersInBatch<
+  async executeActionHandlersInBatchOrThrow<
     T extends AllUniversalWorkspaceMigrationAction,
   >({
     actions,
