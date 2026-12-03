@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
+import { buildStandardSkillContentUpdate } from 'src/database/commands/upgrade-version-command/2-67/utils/build-standard-skill-content-update.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 import {
@@ -56,13 +57,14 @@ export class UpdateWorkflowBuildingSkillDraftEmailStepCommand extends Provisione
       return;
     }
 
-    const standardContent = this.getStandardContentOrThrow(existingSkill);
+    const skillToUpdate = buildStandardSkillContentUpdate({
+      skill: existingSkill,
+      standardContent: this.getStandardContentOrThrow(existingSkill),
+    });
 
-    if (existingSkill.content === standardContent) {
+    if (!isDefined(skillToUpdate)) {
       return;
     }
-
-    const skillToUpdate = { ...existingSkill, content: standardContent };
 
     this.logger.log(
       `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: updating the workflow-building skill content`,
