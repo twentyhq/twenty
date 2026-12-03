@@ -63,6 +63,7 @@ import { DEFAULT_RECALL_REGION } from 'src/logic-functions/constants/default-rec
 import { RECALL_ALLOWED_OUTBOUND_HOSTS } from 'src/logic-functions/constants/recall-allowed-outbound-hosts';
 import { RECALL_API_KEY_ENV_VAR_NAME } from 'src/logic-functions/constants/recall-api-key-env-var-name';
 import { RECALL_REGION_ENV_VAR_NAME } from 'src/logic-functions/constants/recall-region-env-var-name';
+import { RECALL_REGIONS } from 'src/logic-functions/constants/recall-regions';
 import { RECALL_WEBHOOK_SECRET_ENV_VAR_NAME } from 'src/logic-functions/constants/recall-webhook-secret-env-var-name';
 
 export default defineApplication({
@@ -261,12 +262,7 @@ export default defineApplication({
       description: `Recall.ai region used for API requests. Defaults to ${DEFAULT_RECALL_REGION} when unset. Europe Frankfurt is eu-central-1.`,
       isSecret: false,
       type: FieldType.SELECT,
-      options: [
-        { label: 'US West (us-west-2)', value: 'us-west-2' },
-        { label: 'US East (us-east-1)', value: 'us-east-1' },
-        { label: 'EU Frankfurt (eu-central-1)', value: 'eu-central-1' },
-        { label: 'Asia Tokyo (ap-northeast-1)', value: 'ap-northeast-1' },
-      ],
+      options: RECALL_REGIONS.map(({ label, value }) => ({ label, value })),
     },
     [CALL_RECORDER_RECORDING_RETENTION_HOURS_ENV_VAR_NAME]: {
       description: `How many hours Recall.ai retains recording media after processing. Defaults to ${DEFAULT_CALL_RECORDER_RECORDING_RETENTION_HOURS} hours (6 days and 22 hours) to stay below Recall.ai's 7-day free storage window. Values above 168 hours may incur Recall.ai storage charges.`,
