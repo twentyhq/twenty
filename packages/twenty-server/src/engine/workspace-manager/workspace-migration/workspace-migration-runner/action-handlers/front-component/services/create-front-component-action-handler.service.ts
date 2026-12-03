@@ -98,7 +98,7 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
 
     if (!builtExists) {
       throw new FrontComponentException(
-        `Front component built file missing before create (built: ${builtExists})`,
+        `Front component built file missing before create (built: ${builtExists}, path: ${builtComponentPath})`,
         FrontComponentExceptionCode.FRONT_COMPONENT_CREATE_FAILED,
       );
     }
