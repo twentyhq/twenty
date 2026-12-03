@@ -176,6 +176,7 @@ export type { TwentyRecord } from '@/sdk/define/objects/twenty-record.type';
 export { definePageLayout } from '@/sdk/define/page-layouts/define-page-layout';
 export { definePageLayoutTab } from '@/sdk/define/page-layouts/define-page-layout-tab';
 export { definePageLayoutWidget } from '@/sdk/define/page-layouts/define-page-layout-widget';
+export type { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 export type {
   PageLayoutConfig,
   PageLayoutTabConfig,
