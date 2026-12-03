@@ -236,7 +236,10 @@ export class MessageCampaignBatchDeliveryService {
     data,
     deliverableRecipientCount,
   }: {
-    data: SendCampaignEmailBatchJobData;
+    data: Pick<
+      SendCampaignEmailBatchJobData,
+      'workspaceId' | 'connectedAccountId'
+    >;
     deliverableRecipientCount: number;
   }): Promise<SendSlotRefusal | null> {
     if (deliverableRecipientCount === 0) {
