@@ -52,6 +52,7 @@ describe('MCP page layout tools (integration)', () => {
   let pageLayoutId: string;
   let pageLayoutTabId: string;
   let viewId: string;
+  let stageFieldMetadataId: string;
   let relatedRecordsWidgetId: string;
   let cardWidgetId: string;
   let inactiveWidgetId: string;
@@ -64,7 +65,7 @@ describe('MCP page layout tools (integration)', () => {
       objectMetadataId: companyObjectMetadataId,
       fieldName: 'opportunities',
     });
-    const stageFieldMetadataId = await findFieldMetadataIdByName({
+    stageFieldMetadataId = await findFieldMetadataIdByName({
       objectMetadataId: opportunityObjectMetadataId,
       fieldName: 'stage',
     });
@@ -214,5 +215,52 @@ describe('MCP page layout tools (integration)', () => {
       ]),
     );
     expect(listedWidgets?.map(({ id }) => id)).not.toContain(inactiveWidgetId);
+  });
+  it('reads the widget and returns a view ID the view tools can inspect', async () => {
+    const { widget, view } = await runPageLayoutTool<{
+      widget: { configuration: Record<string, unknown> };
+      view: { id: string };
+    }>({
+      toolName: 'get_page_layout_widget',
+      toolArguments: { widgetId: relatedRecordsWidgetId },
+    });
+
+    expect(widget).toMatchObject({
+      id: relatedRecordsWidgetId,
+      pageLayoutId,
+      pageLayoutTabId,
+      layout: 'KANBAN',
+      configuration: { fieldDisplayMode: FieldDisplayMode.TABLE },
+    });
+    expect(widget.configuration).not.toHaveProperty('viewId');
+    expect(view).toMatchObject({
+      id: viewId,
+      type: ViewType.KANBAN_WIDGET,
+      mainGroupByFieldMetadataId: stageFieldMetadataId,
+    });
+
+    const fields = await runPageLayoutTool({
+      toolName: 'get_view_fields',
+      toolArguments: { viewId: view.id },
+    });
+    expect(fields).toMatchObject({ viewFields: expect.any(Array) });
+  });
+
+  it('reads a card widget without an embedded table view', async () => {
+    expect(
+      await runPageLayoutTool({
+        toolName: 'get_page_layout_widget',
+        toolArguments: { widgetId: cardWidgetId },
+      }),
+    ).toMatchObject({ widget: { layout: 'CARD' }, view: null });
+  });
+
+  it('does not return an inactive widget by ID', async () => {
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'get_page_layout_widget',
+        toolArguments: { widgetId: inactiveWidgetId },
+      }),
+    ).toMatchObject({ success: false });
   });
 });

@@ -344,6 +344,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
         'create_complete_dashboard',
         'delete_page_layout_widget',
         'get_dashboard',
+        'get_page_layout_widget',
         'list_dashboards',
         'list_record_page_layouts',
         'place_front_component',
