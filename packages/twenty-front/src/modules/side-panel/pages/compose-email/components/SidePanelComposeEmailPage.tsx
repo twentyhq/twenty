@@ -97,13 +97,7 @@ export const SidePanelComposeEmailPage = () => {
         <EmailComposerFields
           composerState={composerState}
           contextRecord={composeEmailContextRecord}
-          shouldAutoFocusBody={
-            isNonEmptyString(composeEmailDefaultInReplyTo) ||
-            isNonEmptyString(composeEmailDefaultBody)
-          }
-          bodyAutoFocusPosition={
-            isNonEmptyString(composeEmailDefaultBody) ? 'start' : 'end'
-          }
+          shouldAutoFocusBody={isNonEmptyString(composeEmailDefaultInReplyTo)}
         />
       </StyledContent>
       <SidePanelFooter
