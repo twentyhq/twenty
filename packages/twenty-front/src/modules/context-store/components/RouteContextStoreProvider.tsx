@@ -1,12 +1,12 @@
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
 import { RouteContextStoreProviderEffect } from '@/context-store/components/RouteContextStoreProviderEffect';
-import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { useLastVisitedView } from '@/navigation/hooks/useLastVisitedView';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
@@ -88,7 +88,10 @@ export const RouteContextStoreProvider = () => {
   const viewIdQueryParamRaw = searchParams.get('viewId');
 
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-  const metadataStore = useAtomFamilyStateValue(metadataStoreState, 'views');
+  const areViewsUpToDate = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
+    'views',
+  );
   const views = useAtomStateValue(viewsSelector);
 
   const objectMetadataItem = objectMetadataItems.find(
@@ -143,7 +146,7 @@ export const RouteContextStoreProvider = () => {
       isStandalonePage ||
       isSettingsPage ||
       isCoreAgentPage) &&
-    metadataStore.status === 'up-to-date';
+    areViewsUpToDate;
 
   const coreObjectName =
     isCoreWorkflowIndexPage || isCoreWorkflowShowPage ? 'workflow' : null;
