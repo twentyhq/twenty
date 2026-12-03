@@ -27,6 +27,8 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { CoreObjectsCommands } from '@/object-core/commands/components/CoreObjectsCommands';
 import { useCoreObjectsCommands } from '@/object-core/commands/hooks/useCoreObjectsCommands';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { SettingsSearchCommandMenuItems } from '@/settings/search/components/SettingsSearchCommandMenuItems';
+import { useSettingsSearchCommandMenuEntries } from '@/settings/search/hooks/useSettingsSearchCommandMenuEntries';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useFilterCommandMenuItemsWithSidePanelSearch } from '@/side-panel/pages/root/hooks/useFilterCommandMenuItemsWithSidePanelSearch';
@@ -102,6 +104,8 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
+  const settingsSearchEntries =
+    useSettingsSearchCommandMenuEntries(sidePanelSearch);
   const setSidePanelSearchObjectFilter = useSetAtomState(
     sidePanelSearchObjectFilterState,
   );
@@ -292,6 +296,13 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
       return coreSelectionCommandIds;
     }
 
+    if (section === 'GO_TO') {
+      return [
+        ...getSectionAppActions(section).map((item) => item.id),
+        ...settingsSearchEntries.map((entry) => entry.id),
+      ];
+    }
+
     return getSectionAppActions(section).map((item) => item.id);
   };
 
@@ -473,6 +484,9 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
           </SelectableListItem>
         );
       })}
+      {section === 'GO_TO' && (
+        <SettingsSearchCommandMenuItems entries={settingsSearchEntries} />
+      )}
     </>
   );
 
