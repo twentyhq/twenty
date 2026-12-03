@@ -7,21 +7,16 @@ import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 export const getHiddenNavigationMenuTabs = <
   TNavigationMenuItem extends Pick<
     NavigationMenuItem,
-    'id' | 'type' | 'parentId' | 'position' | 'universalIdentifier'
+    'type' | 'parentId' | 'position' | 'universalIdentifier'
   >,
->({
-  workspaceNavigationMenuItemsWithHidden,
-  visibleIds,
-}: {
-  workspaceNavigationMenuItemsWithHidden: TNavigationMenuItem[];
-  visibleIds: Set<string>;
-}): TNavigationMenuItem[] =>
-  workspaceNavigationMenuItemsWithHidden
+>(
+  hiddenNavigationMenuItems: TNavigationMenuItem[],
+): TNavigationMenuItem[] =>
+  hiddenNavigationMenuItems
     .filter(
       (item) =>
         item.type === NavigationMenuItemType.TAB &&
         !isDefined(item.parentId) &&
-        !isHomeNavigationMenuTab(item) &&
-        !visibleIds.has(item.id),
+        !isHomeNavigationMenuTab(item),
     )
     .toSorted((tabA, tabB) => tabA.position - tabB.position);

@@ -16,8 +16,6 @@ import { navigationMenuItemsWithHiddenSelector } from '@/navigation-menu-item/co
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { ResetNavigationMenuHomeToDefaultDocument } from '~/generated-metadata/graphql';
 
-const SERVER_ECHO_WINDOW_IN_MS = 5000;
-
 export const useResetNavigationMenuHomeToDefault = () => {
   const [resetNavigationMenuHomeToDefaultMutation] = useMutation(
     ResetNavigationMenuHomeToDefaultDocument,
@@ -64,13 +62,18 @@ export const useResetNavigationMenuHomeToDefault = () => {
 
       let lastSyncedDraft = syncDraftWithStore();
 
-      const stopResyncingDraftOnServerEcho = store.sub(
+      const stopFollowingStore = () => {
+        stopFollowingStoreChanges();
+        stopFollowingEditModeExit();
+      };
+
+      const stopFollowingStoreChanges = store.sub(
         navigationMenuItemsSelector.atom,
         () => {
           if (
             store.get(navigationMenuItemsDraftState.atom) !== lastSyncedDraft
           ) {
-            stopResyncingDraftOnServerEcho();
+            stopFollowingStore();
 
             return;
           }
@@ -79,7 +82,10 @@ export const useResetNavigationMenuHomeToDefault = () => {
         },
       );
 
-      setTimeout(stopResyncingDraftOnServerEcho, SERVER_ECHO_WINDOW_IN_MS);
+      const stopFollowingEditModeExit = store.sub(
+        isLayoutCustomizationModeEnabledState.atom,
+        stopFollowingStore,
+      );
     } catch (error) {
       if (CombinedGraphQLErrors.is(error)) {
         handleMetadataError(error, {

@@ -10,9 +10,9 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconPlus } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { useRestoreHiddenNavigationMenuItem } from '@/navigation-menu-item/edit/hooks/useRestoreHiddenNavigationMenuItem';
 import { NAVIGATION_MENU_BUILT_IN_SECTIONS } from '@/navigation-menu-item/common/constants/NavigationMenuBuiltInSections';
 import { canAddBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canAddBuiltInSectionToContainer';
-import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { useIsNavigationMenuContainerEmpty } from '@/navigation-menu-item/display/hooks/useIsNavigationMenuContainerEmpty';
 import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
@@ -89,9 +89,8 @@ export const NavigationMenuAddSectionButton = ({
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
   );
-  const setNavigationMenuItemsDraft = useSetAtomState(
-    navigationMenuItemsDraftState,
-  );
+  const { restoreHiddenNavigationMenuItem } =
+    useRestoreHiddenNavigationMenuItem();
   const { closeDropdown } = useCloseDropdown();
   const { openDropdown } = useOpenDropdown();
   const dropdownId = `navigation-menu-add-section-${containerId ?? 'home'}`;
@@ -136,10 +135,10 @@ export const NavigationMenuAddSectionButton = ({
 
     animateNavigationMenuRowsChange(() => {
       if (isDefined(hiddenBuiltInSection)) {
-        setNavigationMenuItemsDraft((draft) => [
-          ...(draft ?? []),
-          { ...hiddenBuiltInSection, isActive: true },
-        ]);
+        restoreHiddenNavigationMenuItem({
+          navigationMenuItemId: hiddenBuiltInSection.id,
+          fallbackParentId: containerId,
+        });
 
         return;
       }

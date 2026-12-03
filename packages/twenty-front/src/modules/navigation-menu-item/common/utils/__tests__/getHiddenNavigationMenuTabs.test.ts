@@ -12,21 +12,13 @@ const buildTab = ({ id, position }: { id: string; position: number }) => ({
 });
 
 describe('getHiddenNavigationMenuTabs', () => {
-  it('should list the top-level tabs missing from the sidebar, in their order', () => {
-    const visibleTab = buildTab({ id: 'visible-tab', position: 0 });
-    const laterHiddenTab = buildTab({ id: 'later-hidden-tab', position: 3 });
-    const hiddenTab = buildTab({ id: 'hidden-tab', position: 1 });
+  it('should keep the hidden top-level tabs, in their order', () => {
+    const laterTab = buildTab({ id: 'later-tab', position: 3 });
+    const firstTab = buildTab({ id: 'first-tab', position: 1 });
 
     expect(
-      getHiddenNavigationMenuTabs({
-        workspaceNavigationMenuItemsWithHidden: [
-          visibleTab,
-          laterHiddenTab,
-          hiddenTab,
-        ],
-        visibleIds: new Set([visibleTab.id]),
-      }).map(({ id }) => id),
-    ).toEqual([hiddenTab.id, laterHiddenTab.id]);
+      getHiddenNavigationMenuTabs([laterTab, firstTab]).map(({ id }) => id),
+    ).toEqual([firstTab.id, laterTab.id]);
   });
 
   it('should leave out Home and anything that is not a top-level tab', () => {
@@ -45,11 +37,8 @@ describe('getHiddenNavigationMenuTabs', () => {
       parentId: 'parent-id',
     };
 
-    expect(
-      getHiddenNavigationMenuTabs({
-        workspaceNavigationMenuItemsWithHidden: [homeTab, section, nestedTab],
-        visibleIds: new Set(),
-      }),
-    ).toEqual([]);
+    expect(getHiddenNavigationMenuTabs([homeTab, section, nestedTab])).toEqual(
+      [],
+    );
   });
 });
