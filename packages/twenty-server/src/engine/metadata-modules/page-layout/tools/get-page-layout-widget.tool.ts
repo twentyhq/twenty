@@ -8,7 +8,7 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { PAGE_LAYOUT_WIDGET_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout-widget/constants/page-layout-widget-read-access-policy.constant';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
-import { getPageLayoutWidgetIsUIEditable } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-is-ui-editable.util';
+import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-inline-editing-setting.util';
 import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 
 const getPageLayoutWidgetSchema = z.object({
@@ -70,7 +70,7 @@ export class GetPageLayoutWidgetTool extends BaseTool<
           pageLayoutId: pageLayout.id,
           pageLayoutTabId: widget.pageLayoutTabId,
           layout,
-          isUIEditable: getPageLayoutWidgetIsUIEditable({
+          isUIEditable: getPageLayoutWidgetInlineEditingSetting({
             configuration: widget.configuration,
             view,
             pageLayoutType: pageLayout.type,

@@ -1,9 +1,9 @@
 import { PageLayoutType } from 'twenty-shared/types';
 
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { getPageLayoutWidgetIsUIEditable } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-is-ui-editable.util';
+import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-inline-editing-setting.util';
 
-describe('getPageLayoutWidgetIsUIEditable', () => {
+describe('getPageLayoutWidgetInlineEditingSetting', () => {
   it.each([
     [undefined, true],
     ['', true],
@@ -12,7 +12,7 @@ describe('getPageLayoutWidgetIsUIEditable', () => {
     'handles a record table with view ID %j and no readable view',
     (viewId, expected) => {
       expect(
-        getPageLayoutWidgetIsUIEditable({
+        getPageLayoutWidgetInlineEditingSetting({
           configuration: {
             configurationType: WidgetConfigurationType.RECORD_TABLE,
             viewId,

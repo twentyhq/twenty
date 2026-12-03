@@ -20,7 +20,7 @@ import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
 import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
-import { getPageLayoutWidgetIsUIEditable } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-is-ui-editable.util';
+import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-inline-editing-setting.util';
 import { isWidgetCurrentRecordFilter } from 'src/engine/metadata-modules/page-layout/tools/utils/is-widget-current-record-filter.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { type FieldConfigurationDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/field-configuration.dto';
@@ -152,7 +152,7 @@ export class PageLayoutToolService {
     if (
       isDefined(isUIEditable) &&
       !isDefined(
-        getPageLayoutWidgetIsUIEditable({
+        getPageLayoutWidgetInlineEditingSetting({
           configuration: nextConfiguration,
           view,
           pageLayoutType: pageLayout.type,

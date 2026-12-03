@@ -11,7 +11,7 @@ import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 
-export const getPageLayoutWidgetIsUIEditable = ({
+export const getPageLayoutWidgetInlineEditingSetting = ({
   configuration,
   view,
   pageLayoutType,
