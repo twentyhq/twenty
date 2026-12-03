@@ -450,6 +450,7 @@ export enum AllMetadataName {
   objectPermission = 'objectPermission',
   pageLayout = 'pageLayout',
   pageLayoutFilter = 'pageLayoutFilter',
+  pageLayoutFilterBinding = 'pageLayoutFilterBinding',
   pageLayoutTab = 'pageLayoutTab',
   pageLayoutWidget = 'pageLayoutWidget',
   permissionFlag = 'permissionFlag',
@@ -2048,6 +2049,7 @@ export type CreatePageLayoutInput = {
 };
 
 export type CreatePageLayoutTabInput = {
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   layoutMode?: InputMaybe<PageLayoutTabLayoutMode>;
   pageLayoutId: Scalars['UUID']['input'];
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -2130,6 +2132,7 @@ export type CreateValidationRuleInput = {
 
 export type CreateViewFieldGroupInput = {
   id?: InputMaybe<Scalars['UUID']['input']>;
+  isCollapsedByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   isVisible?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -6078,6 +6081,7 @@ export enum PageLayoutFilterType {
 export type PageLayoutTab = {
   __typename?: 'PageLayoutTab';
   applicationId: Scalars['UUID']['output'];
+  conditionalAvailability?: Maybe<Scalars['JSON']['output']>;
   createdAt: Scalars['DateTime']['output'];
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
@@ -8310,6 +8314,7 @@ export type UpdatePageLayoutInput = {
 };
 
 export type UpdatePageLayoutTabInput = {
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   layoutMode?: InputMaybe<PageLayoutTabLayoutMode>;
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -8317,6 +8322,7 @@ export type UpdatePageLayoutTabInput = {
 };
 
 export type UpdatePageLayoutTabWithWidgetsInput = {
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['UUID']['input'];
   layoutMode?: InputMaybe<PageLayoutTabLayoutMode>;
@@ -8446,6 +8452,7 @@ export type UpdateViewFieldGroupInput = {
 };
 
 export type UpdateViewFieldGroupInputUpdates = {
+  isCollapsedByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   isVisible?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -8632,6 +8639,7 @@ export type UpsertFieldsWidgetFieldInput = {
 export type UpsertFieldsWidgetGroupInput = {
   fields: Array<UpsertFieldsWidgetFieldInput>;
   id: Scalars['UUID']['input'];
+  isCollapsedByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   isVisible: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
   position: Scalars['Float']['input'];
@@ -9129,6 +9137,7 @@ export type ViewFieldGroup = {
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['UUID']['output'];
   isActive: Scalars['Boolean']['output'];
+  isCollapsedByDefault: Scalars['Boolean']['output'];
   /** @deprecated isOverridden is deprecated */
   isOverridden: Scalars['Boolean']['output'];
   isVisible: Scalars['Boolean']['output'];
@@ -9313,7 +9322,6 @@ export enum ViewType {
   CALENDAR = 'CALENDAR',
   CALENDAR_WIDGET = 'CALENDAR_WIDGET',
   FIELDS_WIDGET = 'FIELDS_WIDGET',
-  INBOX = 'INBOX',
   KANBAN = 'KANBAN',
   KANBAN_WIDGET = 'KANBAN_WIDGET',
   LIST = 'LIST',

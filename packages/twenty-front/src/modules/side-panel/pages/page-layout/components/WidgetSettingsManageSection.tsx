@@ -101,7 +101,7 @@ export const WidgetSettingsManageSection = ({
         {isWidgetConditionalAvailabilityEnabled && (
           <WidgetVisibilitySettingItem
             itemId={WIDGET_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
-            widget={widgetInEditMode}
+            conditionalAvailability={widgetInEditMode?.conditionalAvailability}
           />
         )}
         {!isWidgetConditionalAvailabilityEnabled && (
