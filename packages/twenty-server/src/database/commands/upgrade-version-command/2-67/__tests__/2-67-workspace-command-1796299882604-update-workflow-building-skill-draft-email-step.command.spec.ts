@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
-import { UpdateWorkflowBuildingSkillDraftEmailStepCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796274076238-update-workflow-building-skill-draft-email-step.command';
+import { UpdateWorkflowBuildingSkillDraftEmailStepCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796299882604-update-workflow-building-skill-draft-email-step.command';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
