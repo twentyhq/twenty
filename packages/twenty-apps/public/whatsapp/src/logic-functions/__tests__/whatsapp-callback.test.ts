@@ -34,6 +34,12 @@ const buildAccount = (name: string) => ({
   created_at: new Date().toISOString(),
 });
 
+const expectedProfileRequest = {
+  accountId: 'acc_1',
+  userId: 'me',
+  deadlineAtMs: expect.any(Number),
+};
+
 describe('whatsappCallbackHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -47,6 +53,7 @@ describe('whatsappCallbackHandler', () => {
       handle: '+33612345678',
       name: 'Ada Lovelace',
     });
+    expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith('acc_1');
     expect(mocks.getUnipileUser).not.toHaveBeenCalled();
   });
 
@@ -62,6 +69,10 @@ describe('whatsappCallbackHandler', () => {
       handle: '+33612345678',
       name: 'Ada Lovelace',
     });
+    expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith('acc_1');
+    expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith(
+      expectedProfileRequest,
+    );
   });
 
   it('names the connection after its number when no profile name can be read', async () => {
@@ -73,5 +84,8 @@ describe('whatsappCallbackHandler', () => {
       handle: '+33612345678',
       name: '+33612345678',
     });
+    expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith(
+      expectedProfileRequest,
+    );
   });
 });
