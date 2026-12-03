@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
@@ -20,7 +19,6 @@ export class CreateCalendarEventTool implements Tool {
   description =
     'Create a calendar event on a connected Google or Microsoft account. Requires CREATE_CALENDAR_EVENT_TOOL permission. Set sendInvitations to true to attach attendees and email them an invitation; when false the event is created with no attendees and nobody is notified.';
   inputSchema = CreateCalendarEventToolInputZodSchema;
-  flag = PermissionFlagType.CREATE_CALENDAR_EVENT_TOOL;
 
   constructor(
     private readonly calendarEventComposerService: CalendarEventComposerService,

@@ -65,6 +65,7 @@ To invoke a route-triggered logic function from a (headless) front component, se
 </Note>
 - **cron**: Runs your function on a schedule using a CRON expression. Set `spreadMs` to keep every workspace from running it at the same minute. See [Spread a cron across workspaces](#spread-a-cron-across-workspaces).
 - **databaseEvent**: Runs when records of an object are created, updated, deleted, destroyed, restored or upserted. You can limit it to updates of some fields and to records that meet a condition. See [Database event payloads](#database-event-trigger-payload).
+- **appEvent**: Runs when your app emits one of the events it declares. The function receives the event occurrence. See [Triggering a logic function](/developers/extend/apps/logic/events#triggering-a-logic-function).
 - **serverRoute**: Exposes a single registration-scoped HTTP route. A **resolver** function (declared with `serverRouteTriggerSettings`) runs in the owner workspace and either returns a sync `Response` or the target workspace AND logic function to enqueue; on the enqueue path the platform acks with `202` and runs that **target** on the worker queue. See [Server route trigger](#server-route-trigger).
 
 <Note>
@@ -83,6 +84,8 @@ You can watch logs with:
 ```bash filename="Terminal"
 twenty app logs
 ```
+
+Twenty replaces the value of every secret variable, as written or JSON-escaped, and anything shaped like a JSON Web Token (which covers the access tokens it injects, including ones from earlier runs), with `[REDACTED]` in a function's logs and error. A variable value shorter than 8 characters is left as written. Other encodings, such as base64, are not matched, so do not log a secret in another form. The data a function returns is not changed.
 
 </Note>
 

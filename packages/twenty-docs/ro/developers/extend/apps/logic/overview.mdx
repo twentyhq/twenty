@@ -71,13 +71,14 @@ import { CardTitle } from "/snippets/card-title.mdx"
 
 O funcție de logică alege unul sau mai multe declanșatoare — fiecare intrare de mai jos este un câmp separat pe `defineLogicFunction()`:
 
-| Declanșator                   | Când rulează                                                      | Setare                                        |
-| ----------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
-| **Rută HTTP**                 | O cerere ajunge la endpointul tău `/s/\<path>`   | `httpRouteTriggerSettings`                    |
-| **Cron**                      | O expresie CRON se potrivește                                     | `cronTriggerSettings`                         |
-| **Eveniment de bază de date** | O înregistrare din workspace este creată, actualizată sau ștearsă | `eventTriggerSettings` cu `on: 'recordEvent'` |
-| **Instrument IA**             | O funcționalitate IA din Twenty decide să apeleze funcția ta      | `toolTriggerSettings`                         |
-| **Acțiune Workflow**          | Un pas din workflow îți invocă funcția                            | `workflowActionTriggerSettings`               |
+| Declanșator                   | Când rulează                                                                               | Setare                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| **Rută HTTP**                 | O cerere ajunge la endpointul tău `/s/\<path>`                            | `httpRouteTriggerSettings`                    |
+| **Cron**                      | O expresie CRON se potrivește                                                              | `cronTriggerSettings`                         |
+| **Eveniment de bază de date** | O înregistrare din workspace este creată, actualizată sau ștearsă                          | `eventTriggerSettings` cu `on: 'recordEvent'` |
+| **Eveniment al aplicației**   | Aplicația dvs. emite unul dintre [evenimentele](/ro/developers/extend/apps/logic/events) sale | `eventTriggerSettings` cu `on: 'appEvent'`    |
+| **Instrument IA**             | O funcționalitate IA din Twenty decide să apeleze funcția ta                               | `toolTriggerSettings`                         |
+| **Acțiune Workflow**          | Un pas din workflow îți invocă funcția                                                     | `workflowActionTriggerSettings`               |
 
 Funcțiile rulează în sandbox, în procese Node.js izolate și accesează workspace-ul printr-un client API cu tipuri, limitat la rolul declarat în [`defineApplication()`](/ro/developers/extend/apps/config/application).
 

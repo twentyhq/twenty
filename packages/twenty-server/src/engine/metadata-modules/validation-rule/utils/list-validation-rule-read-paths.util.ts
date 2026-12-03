@@ -2,12 +2,12 @@
 
 import {
   type StoredExpressionTree,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
   buildExpressionFieldPrinter,
   isDefined,
-  listValidationRuleFieldNodes,
+  listStoredExpressionTreeFieldNodes,
 } from 'twenty-shared/utils';
 
 // Paths as the evaluator reads them: reading through a relation also reads the relation
@@ -16,14 +16,14 @@ export const listValidationRuleReadPaths = ({
   fields,
 }: {
   validationRules: { tree: StoredExpressionTree | null }[];
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): string[] => {
   const printField = buildExpressionFieldPrinter({ fields });
 
   return [
     ...new Set(
       validationRules.flatMap(({ tree }) =>
-        listValidationRuleFieldNodes({ tree }).flatMap((fieldNode) => [
+        listStoredExpressionTreeFieldNodes({ tree }).flatMap((fieldNode) => [
           ...(isDefined(fieldNode.relationFieldUniversalIdentifier)
             ? [
                 printField({

@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
+import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
 export const EXECUTE_TOOL_TOOL_NAME = 'execute_tool';
@@ -20,7 +21,7 @@ const executeToolInputZodSchema = z.object({
 
 export type ExecuteToolInput = z.infer<typeof executeToolInputZodSchema>;
 
-export const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
+const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
   () => {
     const schema = z.toJSONSchema(executeToolInputZodSchema, {
       target: 'draft-7',
@@ -70,15 +71,10 @@ export const createExecuteToolTool = (
     const isToolAllowed = options?.isToolAllowed?.(toolName);
 
     if (isDefined(isToolAllowed) && !isToolAllowed) {
-      return {
-        success: false,
-        message: `Tool "${toolName}" is not available`,
-        error: `Tool "${toolName}" is not available in this context and cannot be called here. Do not retry it.`,
-      };
+      return buildToolNotCallableOutput(toolName);
     }
 
     return toolRegistry.resolveAndExecute(toolName, args, context, {
-      shouldAddChatReferences: options?.shouldAddChatReferences,
       compactOutput: options?.compactOutput,
       spillLargeOutput: options?.spillLargeOutput,
     });

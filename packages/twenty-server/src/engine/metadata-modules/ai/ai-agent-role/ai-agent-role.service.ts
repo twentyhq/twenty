@@ -1,8 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { MEMBER_ROLE_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
-import { In, IsNull, Not } from 'typeorm';
 
 import {
   AiException,
@@ -101,32 +99,6 @@ export class AiAgentRoleService {
     });
   }
 
-  public async getAgentsAssignedToRole(
-    roleId: string,
-    workspaceId: string,
-  ): Promise<AgentEntity[]> {
-    const roleTargets = await this.roleTargetRepository.find(workspaceId, {
-      where: {
-        roleId,
-        agentId: Not(IsNull()),
-      },
-    });
-
-    const agentIds = roleTargets
-      .map((roleTarget) => roleTarget.agentId)
-      .filter((agentId): agentId is string => agentId !== null);
-
-    if (!agentIds.length) {
-      return [];
-    }
-
-    const agents = await this.agentRepository.find(workspaceId, {
-      where: { id: In(agentIds) },
-    });
-
-    return agents;
-  }
-
   private async validateAssignRoleInput({
     agentId,
     workspaceId,
@@ -178,47 +150,5 @@ export class AiAgentRoleService {
     return {
       roleToAssignIsSameAsCurrentRole: Boolean(existingRoleTarget),
     };
-  }
-
-  public async deleteAgentOnlyRoleIfUnused({
-    roleId,
-    roleTargetId,
-    workspaceId,
-  }: {
-    roleId: string;
-    roleTargetId: string;
-    workspaceId: string;
-  }): Promise<void> {
-    const role = await this.roleRepository.findOne(workspaceId, {
-      where: { id: roleId },
-    });
-
-    if (
-      !isDefined(role) ||
-      role.universalIdentifier === MEMBER_ROLE_UNIVERSAL_IDENTIFIER ||
-      !role.canBeAssignedToAgents ||
-      role.canBeAssignedToUsers ||
-      role.canBeAssignedToApiKeys
-    ) {
-      return;
-    }
-
-    const remainingAssignments = await this.roleTargetRepository.count(
-      workspaceId,
-      {
-        where: {
-          roleId,
-          id: Not(roleTargetId),
-        },
-      },
-    );
-
-    if (remainingAssignments === 0) {
-      await this.roleRepository.delete(workspaceId, { id: roleId });
-      await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-        'flatRoleMaps',
-        'flatRolePermissionFlagMaps',
-      ]);
-    }
   }
 }

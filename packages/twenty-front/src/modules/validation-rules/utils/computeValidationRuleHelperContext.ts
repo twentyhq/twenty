@@ -1,8 +1,5 @@
-import { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
-import {
-  isDefined,
-  tokenizeValidationRuleExpression,
-} from 'twenty-shared/utils';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
+import { isDefined, tokenizeExpression } from 'twenty-shared/utils';
 
 import { VALIDATION_RULE_KEYWORDS } from '@/validation-rules/constants/ValidationRuleKeywords';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
@@ -81,7 +78,7 @@ export const computeValidationRuleHelperContext = ({
   keywordDefinitions?: ValidationRuleSyntaxDefinition[];
 }): ValidationRuleHelperContext => {
   const cursorOffset = textBeforeCursor.length;
-  const lastToken = tokenizeValidationRuleExpression(textBeforeCursor).at(-1);
+  const lastToken = tokenizeExpression(textBeforeCursor).at(-1);
 
   if (lastToken?.type === 'unclosedString') {
     return { replaceFromOffset: cursorOffset, items: [] };
@@ -128,9 +125,9 @@ export const computeValidationRuleHelperContext = ({
   }
 
   const isPreviousValueContainer =
-    parentPath === VALIDATION_RULE_PREVIOUS_VARIABLE_NAME &&
+    parentPath === EXPRESSION_PREVIOUS_VARIABLE_NAME &&
     keywordDefinitions.some(
-      ({ name }) => name === VALIDATION_RULE_PREVIOUS_VARIABLE_NAME,
+      ({ name }) => name === EXPRESSION_PREVIOUS_VARIABLE_NAME,
     );
   const parentField = fields.find((field) => field.path === parentPath);
 

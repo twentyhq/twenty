@@ -1,9 +1,9 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { type ValidationRuleFunctionName } from 'twenty-shared/types';
+import { type ExpressionFunctionName } from 'twenty-shared/types';
 
 export const VALIDATION_RULE_FUNCTION_DESCRIPTIONS: Record<
-  ValidationRuleFunctionName,
+  ExpressionFunctionName,
   MessageDescriptor
 > = {
   isDefined: msg`True when the value is set, even to an empty text.`,

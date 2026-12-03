@@ -1,7 +1,7 @@
 import {
   FieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -16,7 +16,7 @@ const toScalarConditionField = ({
 }: Pick<
   DatabaseEventTriggerManifestField,
   'name' | 'type' | 'universalIdentifier'
->): ValidationRuleFieldDescriptor => ({
+>): ExpressionFieldDescriptor => ({
   name,
   type,
   universalIdentifier,
@@ -28,7 +28,7 @@ export const listDatabaseEventTriggerManifestConditionFields = ({
 }: {
   lookup: DatabaseEventTriggerManifestLookup;
   objectUniversalIdentifier: string;
-}): ValidationRuleFieldDescriptor[] =>
+}): ExpressionFieldDescriptor[] =>
   listDatabaseEventTriggerManifestObjectFields({
     lookup,
     objectUniversalIdentifier,

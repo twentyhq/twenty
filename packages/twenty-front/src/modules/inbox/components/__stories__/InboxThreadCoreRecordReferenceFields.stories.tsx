@@ -1,12 +1,13 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { DEFAULT_AI_CHAT_ASSISTANT_PROFILE } from 'twenty-shared/ai';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
-import { getInboxThreadCoreRecordReferenceFields } from '@/inbox/utils/getInboxThreadCoreRecordReferenceFields';
+import { INBOX_THREAD_CORE_RECORD_REFERENCE_FIELDS } from '@/inbox/constants/InboxThreadCoreRecordReferenceFields';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { CoreRecordReferenceFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/CoreRecordReferenceFieldDisplay';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
@@ -14,7 +15,6 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
-const INBOX_THREAD_OBJECT_NAME_SINGULAR = 'agentChatThread';
 const INBOX_THREAD_ID = '20202020-0000-4000-8000-000000000001';
 const SALES_CHANNEL_ID = '20202020-0000-4000-8000-000000000002';
 const FORMER_MEMBER_ID = '20202020-0000-4000-8000-000000000003';
@@ -27,9 +27,10 @@ type InboxThreadCoreRecordReferenceFieldStoryProps = {
 const InboxThreadCoreRecordReferenceFieldStory = ({
   fieldName,
 }: InboxThreadCoreRecordReferenceFieldStoryProps) => {
-  const coreRecordReferenceField = getInboxThreadCoreRecordReferenceFields(
-    INBOX_THREAD_OBJECT_NAME_SINGULAR,
-  ).find((inboxThreadField) => inboxThreadField.fieldName === fieldName);
+  const coreRecordReferenceField =
+    INBOX_THREAD_CORE_RECORD_REFERENCE_FIELDS.find(
+      (inboxThreadField) => inboxThreadField.fieldName === fieldName,
+    );
 
   if (!isDefined(coreRecordReferenceField)) {
     return null;
@@ -48,7 +49,8 @@ const InboxThreadCoreRecordReferenceFieldStory = ({
           type: FieldMetadataType.UUID,
           metadata: {
             fieldName,
-            objectMetadataNameSingular: INBOX_THREAD_OBJECT_NAME_SINGULAR,
+            objectMetadataNameSingular:
+              StandardObjectNameSingular.AgentChatThread,
           },
         },
       }}

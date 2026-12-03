@@ -1,11 +1,7 @@
-import { EmailOperation } from 'twenty-shared/types';
 import { useQuery } from '@apollo/client/react';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
-import {
-  canConnectedAccountPerformEmailOperation,
-  isDefined,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { IconPaperclip } from 'twenty-ui/icon';
 import { LightButton } from 'twenty-ui/components/input';
 import { Input } from 'twenty-ui/primitives/input';
@@ -22,6 +18,7 @@ import { type AppReplyTarget } from '@/activities/emails/types/AppReplyTarget';
 import { type EmailComposerState } from '@/activities/emails/types/EmailComposerState';
 import { getEmailComposerSenderPicker } from '@/activities/emails/utils/getEmailComposerSenderPicker';
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
+import { filterConnectedAccountsAbleToSendEmail } from '@/accounts/utils/filterConnectedAccountsAbleToSendEmail';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { Select } from '@/ui/input/components/Select';
 import { GET_MY_CONNECTED_ACCOUNTS } from '@/settings/accounts/graphql/queries/getMyConnectedAccounts';
@@ -66,6 +63,7 @@ type EmailComposerFieldsProps = {
   // For surfaces without a composer footer of their own.
   onAttachFiles?: () => void;
   appSender?: Pick<AppReplyTarget, 'connectedAccountId' | 'handle'> | null;
+  shouldAutoFocusBody?: boolean;
 };
 
 export const EmailComposerFields = ({
@@ -73,22 +71,24 @@ export const EmailComposerFields = ({
   contextRecord,
   onAttachFiles,
   appSender,
+  shouldAutoFocusBody = false,
 }: EmailComposerFieldsProps) => {
   const { t } = useLingui();
   const { uploadEmailImage } = useUploadEmailImage();
   const { data: accountsData } = useQuery<{
     myConnectedAccounts: Pick<
       ConnectedAccount,
-      'id' | 'handle' | 'handleAliases' | 'provider' | 'connectionParameters'
+      | 'id'
+      | 'handle'
+      | 'handleAliases'
+      | 'provider'
+      | 'connectionParameters'
+      | 'archivedAt'
     >[];
   }>(GET_MY_CONNECTED_ACCOUNTS);
 
-  const sendableAccounts = (accountsData?.myConnectedAccounts ?? []).filter(
-    (connectedAccount) =>
-      canConnectedAccountPerformEmailOperation({
-        connectedAccount,
-        operation: EmailOperation.SEND,
-      }),
+  const sendableAccounts = filterConnectedAccountsAbleToSendEmail(
+    accountsData?.myConnectedAccounts ?? [],
   );
 
   const {
@@ -154,6 +154,7 @@ export const EmailComposerFields = ({
           onChange={composerState.setBody}
           profile={INLINE_EMAIL_BODY_EDITOR_PROFILE}
           onImageUpload={uploadEmailImage}
+          autoFocus={shouldAutoFocusBody}
         />
       </StyledBody>
       {(composerState.files.length > 0 || isDefined(onAttachFiles)) && (

@@ -650,6 +650,7 @@
                       {
                         "group": "Feedback",
                         "pages": [
+                          "ui/components/feedback/approval-card",
                           "ui/components/feedback/callout",
                           "ui/components/feedback/inline-banner",
                           "ui/components/feedback/toast"
@@ -8514,6 +8515,594 @@
     {
       "source": "/ui/components/card-picker",
       "destination": "/ui/primitives/input/radio#card-options"
+    },
+    {
+      "source": "/user-guide/functions/api-webhooks",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/user-guide/getting-started/getting-around-twenty",
+      "destination": "/user-guide/getting-started/how-tos/navigate-around-twenty"
+    },
+    {
+      "source": "/developers/graphql",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/start/self-hosting/docker-compose",
+      "destination": "/developers/self-host/capabilities/docker-compose"
+    },
+    {
+      "source": "/user-guide/integrations-api/api-webhooks",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/self-host/docker-compose",
+      "destination": "/developers/self-host/capabilities/docker-compose"
+    },
+    {
+      "source": "/self-hosting/docker-compose",
+      "destination": "/developers/self-host/capabilities/docker-compose"
+    },
+    {
+      "source": "/user-guide/views/views-sort-filter",
+      "destination": "/user-guide/views-pipelines/capabilities/filters-and-sorting"
+    },
+    {
+      "source": "/user-guide/views/kanban-views",
+      "destination": "/user-guide/views-pipelines/capabilities/kanban-views"
+    },
+    {
+      "source": "/user-guide/views/overview",
+      "destination": "/user-guide/views-pipelines/overview"
+    },
+    {
+      "source": "/user-guide/views",
+      "destination": "/user-guide/views-pipelines/overview"
+    },
+    {
+      "source": "/developers/api",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/apis",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/api/overview",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/rest-api",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/rest-api/core",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/extend/rest-api",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/graphql-api",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/extend/graphql",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/graphql",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/extend/api/metadata",
+      "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/developers/webhooks",
+      "destination": "/developers/extend/webhooks"
+    },
+    {
+      "source": "/user-guide/settings/capabilities/releases-settings",
+      "destination": "/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/user-guide/settings/capabilities/updates-settings",
+      "destination": "/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/user-guide/settings/email-calendar-setup",
+      "destination": "/user-guide/calendar-emails/overview"
+    },
+    {
+      "source": "/user-guide/ai/mcp",
+      "destination": "/user-guide/ai/capabilities/mcp"
+    },
+    {
+      "source": "/developers/ai/mcp",
+      "destination": "/user-guide/ai/capabilities/mcp"
+    },
+    {
+      "source": "/developers/self-host/capabilities/upgrade",
+      "destination": "/developers/self-host/capabilities/upgrade-guide"
+    },
+    {
+      "source": "/start/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/getting-started/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/self-hosting/overview",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/developers/self-hosting/overview",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/developers/self-hosting/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/developers/docs/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/developers/section/self-hosting",
+      "destination": "/developers/self-host/self-host"
+    },
+    {
+      "source": "/ar/developers/extend/apps/building",
+      "destination": "/ar/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/ar/developers/extend/apps/cli-and-testing",
+      "destination": "/ar/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/ar/developers/extend/apps/data-model",
+      "destination": "/ar/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/ar/developers/extend/apps/front-components",
+      "destination": "/ar/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/ar/developers/extend/apps/logic-functions",
+      "destination": "/ar/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/ar/developers/extend/apps/publishing",
+      "destination": "/ar/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/ar/developers/extend/capabilities/apps",
+      "destination": "/ar/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ar/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ar/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ar/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ar/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ar/user-guide/settings/capabilities/updates-settings",
+      "destination": "/ar/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/cs/developers/extend/apps/building",
+      "destination": "/cs/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/cs/developers/extend/apps/data-model",
+      "destination": "/cs/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/cs/developers/extend/apps/front-components",
+      "destination": "/cs/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/cs/developers/extend/apps/logic-functions",
+      "destination": "/cs/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/cs/developers/extend/apps/publishing",
+      "destination": "/cs/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/cs/developers/extend/apps/skills-and-agents",
+      "destination": "/cs/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/cs/developers/extend/capabilities/apps",
+      "destination": "/cs/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/cs/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/cs/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/cs/user-guide/settings/capabilities/releases-settings",
+      "destination": "/cs/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/cs/user-guide/settings/capabilities/updates-settings",
+      "destination": "/cs/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/de/developers/extend/apps/building",
+      "destination": "/de/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/de/developers/extend/apps/cli-and-testing",
+      "destination": "/de/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/de/developers/extend/apps/data-model",
+      "destination": "/de/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/de/developers/extend/apps/front-components",
+      "destination": "/de/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/de/developers/extend/apps/logic-functions",
+      "destination": "/de/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/de/developers/extend/apps/publishing",
+      "destination": "/de/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/de/developers/extend/apps/skills-and-agents",
+      "destination": "/de/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/de/developers/extend/capabilities/apps",
+      "destination": "/de/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/de/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/de/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/de/user-guide/settings/capabilities/releases-settings",
+      "destination": "/de/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/de/user-guide/settings/capabilities/updates-settings",
+      "destination": "/de/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/es/developers/extend/capabilities/apps",
+      "destination": "/es/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/es/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/es/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/es/user-guide/settings/capabilities/releases-settings",
+      "destination": "/es/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/es/user-guide/settings/capabilities/updates-settings",
+      "destination": "/es/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/fr/developers/extend/capabilities/apps",
+      "destination": "/fr/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/fr/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/fr/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/fr/user-guide/settings/capabilities/releases-settings",
+      "destination": "/fr/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/fr/user-guide/settings/capabilities/updates-settings",
+      "destination": "/fr/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/it/developers/extend/apps/building",
+      "destination": "/it/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/it/developers/extend/apps/cli-and-testing",
+      "destination": "/it/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/it/developers/extend/apps/data-model",
+      "destination": "/it/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/it/developers/extend/apps/front-components",
+      "destination": "/it/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/it/developers/extend/apps/logic-functions",
+      "destination": "/it/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/it/developers/extend/apps/publishing",
+      "destination": "/it/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/it/developers/extend/apps/skills-and-agents",
+      "destination": "/it/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/it/developers/extend/capabilities/apps",
+      "destination": "/it/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/it/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/it/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/it/user-guide/settings/capabilities/releases-settings",
+      "destination": "/it/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/it/user-guide/settings/capabilities/updates-settings",
+      "destination": "/it/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ja/developers/extend/capabilities/apps",
+      "destination": "/ja/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ja/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ja/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ja/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ja/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ja/user-guide/settings/capabilities/updates-settings",
+      "destination": "/ja/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ko/developers/extend/capabilities/apps",
+      "destination": "/ko/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ko/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ko/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ko/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ko/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ko/user-guide/settings/capabilities/updates-settings",
+      "destination": "/ko/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/pt/developers/extend/apps/building",
+      "destination": "/pt/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/pt/developers/extend/apps/cli-and-testing",
+      "destination": "/pt/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/pt/developers/extend/apps/data-model",
+      "destination": "/pt/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/pt/developers/extend/apps/front-components",
+      "destination": "/pt/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/pt/developers/extend/apps/logic-functions",
+      "destination": "/pt/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/pt/developers/extend/apps/publishing",
+      "destination": "/pt/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/pt/developers/extend/apps/skills-and-agents",
+      "destination": "/pt/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/pt/developers/extend/capabilities/apps",
+      "destination": "/pt/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/pt/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/pt/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/pt/user-guide/settings/capabilities/releases-settings",
+      "destination": "/pt/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/pt/user-guide/settings/capabilities/updates-settings",
+      "destination": "/pt/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ro/developers/extend/apps/building",
+      "destination": "/ro/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/ro/developers/extend/apps/cli-and-testing",
+      "destination": "/ro/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/ro/developers/extend/apps/data-model",
+      "destination": "/ro/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/ro/developers/extend/apps/front-components",
+      "destination": "/ro/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/ro/developers/extend/apps/logic-functions",
+      "destination": "/ro/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/ro/developers/extend/apps/publishing",
+      "destination": "/ro/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/ro/developers/extend/apps/skills-and-agents",
+      "destination": "/ro/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/ro/developers/extend/capabilities/apps",
+      "destination": "/ro/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ro/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ro/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ro/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ro/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ro/user-guide/settings/capabilities/updates-settings",
+      "destination": "/ro/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/ru/developers/extend/apps/building",
+      "destination": "/ru/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/ru/developers/extend/apps/cli-and-testing",
+      "destination": "/ru/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/ru/developers/extend/apps/data-model",
+      "destination": "/ru/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/ru/developers/extend/apps/front-components",
+      "destination": "/ru/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/ru/developers/extend/apps/logic-functions",
+      "destination": "/ru/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/ru/developers/extend/apps/publishing",
+      "destination": "/ru/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/ru/developers/extend/apps/skills-and-agents",
+      "destination": "/ru/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/ru/developers/extend/capabilities/apps",
+      "destination": "/ru/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/ru/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/ru/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/ru/user-guide/settings/capabilities/releases-settings",
+      "destination": "/ru/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/tr/developers/extend/apps/building",
+      "destination": "/tr/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/tr/developers/extend/apps/cli-and-testing",
+      "destination": "/tr/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/tr/developers/extend/apps/data-model",
+      "destination": "/tr/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/tr/developers/extend/apps/front-components",
+      "destination": "/tr/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/tr/developers/extend/apps/logic-functions",
+      "destination": "/tr/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/tr/developers/extend/apps/publishing",
+      "destination": "/tr/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/tr/developers/extend/apps/skills-and-agents",
+      "destination": "/tr/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/tr/developers/extend/capabilities/apps",
+      "destination": "/tr/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/tr/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/tr/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/tr/user-guide/settings/capabilities/releases-settings",
+      "destination": "/tr/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/tr/user-guide/settings/capabilities/updates-settings",
+      "destination": "/tr/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/zh/developers/extend/apps/building",
+      "destination": "/zh/developers/extend/apps/getting-started/concepts"
+    },
+    {
+      "source": "/zh/developers/extend/apps/cli-and-testing",
+      "destination": "/zh/developers/extend/apps/operations/overview"
+    },
+    {
+      "source": "/zh/developers/extend/apps/data-model",
+      "destination": "/zh/developers/extend/apps/data/overview"
+    },
+    {
+      "source": "/zh/developers/extend/apps/front-components",
+      "destination": "/zh/developers/extend/apps/layout/front-components"
+    },
+    {
+      "source": "/zh/developers/extend/apps/logic-functions",
+      "destination": "/zh/developers/extend/apps/logic/logic-functions"
+    },
+    {
+      "source": "/zh/developers/extend/apps/publishing",
+      "destination": "/zh/developers/extend/apps/operations/publishing"
+    },
+    {
+      "source": "/zh/developers/extend/apps/skills-and-agents",
+      "destination": "/zh/developers/extend/apps/logic/skills-and-agents"
+    },
+    {
+      "source": "/zh/developers/extend/capabilities/apps",
+      "destination": "/zh/developers/extend/apps/getting-started/quick-start"
+    },
+    {
+      "source": "/zh/user-guide/billing/capabilities/workflow-credits",
+      "destination": "/zh/user-guide/billing/capabilities/credits"
+    },
+    {
+      "source": "/zh/user-guide/settings/capabilities/releases-settings",
+      "destination": "/zh/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/zh/user-guide/settings/capabilities/updates-settings",
+      "destination": "/zh/user-guide/settings/capabilities/community-settings"
     }
   ]
 }

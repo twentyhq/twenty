@@ -1,6 +1,6 @@
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { buildRequiredToolAuthContext } from 'src/engine/core-modules/tool-provider/utils/build-required-tool-auth-context.util';
 
 describe('buildRequiredToolAuthContext', () => {
@@ -10,9 +10,7 @@ describe('buildRequiredToolAuthContext', () => {
   const workspaceMemberId = '20202020-0000-4000-8000-000000000004';
   const applicationId = '20202020-0000-4000-8000-000000000005';
 
-  const buildContext = (
-    overrides?: Partial<ToolProviderContext>,
-  ): ToolProviderContext => ({
+  const buildContext = (overrides?: Partial<ToolContext>): ToolContext => ({
     workspaceId,
     ...overrides,
   });

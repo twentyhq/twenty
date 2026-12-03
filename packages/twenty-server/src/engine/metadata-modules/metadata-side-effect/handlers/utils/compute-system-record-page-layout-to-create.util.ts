@@ -109,6 +109,7 @@ export const computeSystemRecordPageLayoutToCreate = ({
       deletedAt: null,
       icon: tabProps.icon,
       layoutMode: tabProps.layoutMode,
+      conditionalAvailability: null,
       overrides: null,
     });
 
@@ -152,6 +153,7 @@ export const computeSystemRecordPageLayoutToCreate = ({
     tabUniversalIdentifiers: pageLayoutTabs.map(
       (tab) => tab.universalIdentifier,
     ),
+    filterUniversalIdentifiers: [],
     isSystemSideEffect: true,
     isFirstTabPinned: true,
     createdAt: now,
