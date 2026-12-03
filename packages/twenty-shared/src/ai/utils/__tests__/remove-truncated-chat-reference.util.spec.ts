@@ -9,6 +9,14 @@ describe('removeTruncatedChatReference', () => {
     ).toBe('Ask ');
   });
 
+  it('drops a cut mention written in the older format without a kind', () => {
+    expect(
+      removeTruncatedChatReference(
+        'Ask [[person:20202020-0000-4000-8000-000000000001:Al',
+      ),
+    ).toBe('Ask ');
+  });
+
   it('keeps text that only looks like the start of a mention', () => {
     expect(removeTruncatedChatReference('Write [[note: call me')).toBe(
       'Write [[note: call me',
