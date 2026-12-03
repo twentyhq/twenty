@@ -1383,6 +1383,49 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
     },
   },
+  pageLayoutFilterBinding: {
+    pageLayoutFilterId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'pageLayoutFilterUniversalIdentifier',
+    },
+    pageLayoutWidgetId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'pageLayoutWidgetUniversalIdentifier',
+    },
+    fieldMetadataId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'fieldMetadataUniversalIdentifier',
+    },
+    isActive: {
+      toCompare: true,
+      toStringify: false,
+      isOverridable: true,
+      universalProperty: undefined,
+    },
+    overrides: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
+    deletedAt: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    createdAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    updatedAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+  },
   skill: {
     name: { toCompare: true, toStringify: false, universalProperty: undefined },
     label: {

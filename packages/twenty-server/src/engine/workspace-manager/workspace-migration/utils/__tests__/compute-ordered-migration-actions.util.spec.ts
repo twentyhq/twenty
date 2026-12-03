@@ -289,6 +289,26 @@ describe('computeOrderedMigrationActions', () => {
       later: ['pageLayout', 'delete'],
     },
     {
+      title: 'pageLayoutFilter creates before pageLayoutFilterBinding creates',
+      earlier: ['pageLayoutFilter', 'create'],
+      later: ['pageLayoutFilterBinding', 'create'],
+    },
+    {
+      title: 'pageLayoutWidget creates before pageLayoutFilterBinding creates',
+      earlier: ['pageLayoutWidget', 'create'],
+      later: ['pageLayoutFilterBinding', 'create'],
+    },
+    {
+      title: 'pageLayoutFilterBinding deletes before pageLayoutFilter deletes',
+      earlier: ['pageLayoutFilterBinding', 'delete'],
+      later: ['pageLayoutFilter', 'delete'],
+    },
+    {
+      title: 'pageLayoutFilterBinding deletes before its replacement creates',
+      earlier: ['pageLayoutFilterBinding', 'delete'],
+      later: ['pageLayoutFilterBinding', 'create'],
+    },
+    {
       title: 'pageLayoutWidget updates before pageLayoutTab deletes',
       earlier: ['pageLayoutWidget', 'update'],
       later: ['pageLayoutTab', 'delete'],

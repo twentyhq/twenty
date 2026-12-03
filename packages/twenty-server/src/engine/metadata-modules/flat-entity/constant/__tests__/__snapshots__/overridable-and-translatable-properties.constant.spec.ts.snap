@@ -73,6 +73,9 @@ exports[`registry-derived override property maps derives the overridable propert
     "position",
     "isActive",
   ],
+  "pageLayoutFilterBinding": [
+    "isActive",
+  ],
   "pageLayoutTab": [
     "title",
     "position",
