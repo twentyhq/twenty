@@ -86,6 +86,7 @@ export const EmailThreadWidgetContent = ({
     (message: EmailThreadMessageWithSender) => {
       setClickedDraftPrefill(getEmailDraftPrefillFromMessage(message));
       setComposerIntent('opened');
+      setReplyMode('reply');
     },
     [],
   );
@@ -114,6 +115,17 @@ export const EmailThreadWidgetContent = ({
     (isDefined(trailingDraft)
       ? getEmailDraftPrefillFromMessage(trailingDraft)
       : null);
+  const isForwarding = replyMode === 'forward';
+  const composerDraftPrefill = isForwarding ? null : draftPrefill;
+  // A forward is a new conversation, so its draft must never reopen as a reply to this thread
+  const forwardDraftKey = isDefined(emailComposerDraftKey)
+    ? `${emailComposerDraftKey}:forward`
+    : undefined;
+  const replyDraftKey = isDefined(draftPrefill)
+    ? undefined
+    : emailComposerDraftKey;
+  const composerDraftKey = isForwarding ? forwardDraftKey : replyDraftKey;
+
   const isComposerOpen =
     composerIntent === 'opened' ||
     (composerIntent === null &&
@@ -148,7 +160,7 @@ export const EmailThreadWidgetContent = ({
       </StyledWidgetScrollContainer>
       {canReply && (
         <EmailThreadComposer
-          key={`${draftPrefill?.messageId ?? targetRecord.id}-${replyMode}`}
+          key={`${composerDraftPrefill?.messageId ?? targetRecord.id}-${replyMode}`}
           replyContext={replyContext}
           isInSidePanel={isInSidePanel}
           isComposerOpen={isComposerOpen}
@@ -156,8 +168,8 @@ export const EmailThreadWidgetContent = ({
           onComposerOpen={handleComposerOpen}
           onComposerClose={handleComposerClose}
           replyMode={replyMode}
-          draftPrefill={draftPrefill}
-          draftKey={isDefined(draftPrefill) ? undefined : emailComposerDraftKey}
+          draftPrefill={composerDraftPrefill}
+          draftKey={composerDraftKey}
           appReplyTarget={appReplyTarget}
         />
       )}

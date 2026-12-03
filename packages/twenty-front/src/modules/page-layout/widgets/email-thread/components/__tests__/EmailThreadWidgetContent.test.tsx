@@ -120,10 +120,30 @@ jest.mock('@/activities/components/CustomResolverFetchMoreLoader', () => ({
   CustomResolverFetchMoreLoader: () => null,
 }));
 
-const renderContent = ({ withSavedDraft = false } = {}) => {
+const DRAFT_KEY = `${mockedWorkspaceMemberData.id}:${THREAD_ID}`;
+
+const renderContent = ({
+  withSavedDraft = false,
+  withSavedForwardDraft = false,
+  lastMessage = LAST_MESSAGE,
+} = {}) => {
   const store = createStore();
 
   store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
+
+  if (withSavedForwardDraft) {
+    store.set(
+      emailComposerDraftFamilyState.atomFamily(`${DRAFT_KEY}:forward`),
+      {
+        recipientsByFieldId: { to: [], cc: [], bcc: [] },
+        subject: 'Fwd: Saved',
+        body: '',
+        files: [],
+        pickedSender: null,
+        pendingAppSend: null,
+      },
+    );
+  }
 
   if (withSavedDraft) {
     store.set(
@@ -146,7 +166,7 @@ const renderContent = ({ withSavedDraft = false } = {}) => {
       <I18nProvider i18n={i18n}>
         <EmailThreadWidgetContent
           messages={[]}
-          lastMessage={LAST_MESSAGE}
+          lastMessage={lastMessage}
           loading={false}
           onFetchMoreMessages={jest.fn()}
           messageChannelId={null}
@@ -200,6 +220,38 @@ describe('EmailThreadWidgetContent', () => {
     expect(
       screen.getByRole('button', { name: 'Cancel forward' }),
     ).toBeInTheDocument();
+  });
+
+  it('ignores the thread draft when forwarding', async () => {
+    renderContent({
+      lastMessage: { ...LAST_MESSAGE, isDraft: true, subject: 'Re: Draft' },
+    });
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Cancel reply' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Forward' }));
+
+    expect(await screen.findByRole('textbox', { name: 'Subject' })).toHaveValue(
+      'Fwd: Hello',
+    );
+  });
+
+  it('keeps a saved forward draft out of the reply composer', async () => {
+    renderContent({ withSavedForwardDraft: true });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
+
+    expect(await screen.findByRole('textbox', { name: 'Subject' })).toHaveValue(
+      'Re: Hello',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel reply' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Forward' }));
+
+    expect(await screen.findByRole('textbox', { name: 'Subject' })).toHaveValue(
+      'Fwd: Saved',
+    );
   });
 
   it('does not focus the body when a saved draft opens the composer', async () => {
