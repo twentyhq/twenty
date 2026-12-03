@@ -9,12 +9,13 @@ export const getDestinationPanePageInstanceIds = ({
   destinationPathname,
   newPanePageInstanceId,
 }: {
-  currentPanePageHistoryEntry: PanePageHistoryEntry | undefined;
+  currentPanePageHistoryEntry:
+    | Pick<PanePageHistoryEntry, 'pathname' | 'panePageInstanceIds'>
+    | undefined;
   destinationPathname: string | undefined;
   newPanePageInstanceId: string;
 }): PanePageInstanceIds => {
-  // TODO: decide each pane's page on its own once split view navigation rules
-  // exist; every navigation targets the first pane and empties the second for now
+  // TODO: decide each pane's page on its own once split view navigation rules exist
   if (!isDefined(currentPanePageHistoryEntry)) {
     return INITIAL_PANE_PAGE_INSTANCE_IDS;
   }

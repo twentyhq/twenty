@@ -33,50 +33,55 @@ jest.mock('@/views/components/ObjectViewsLoadEffect', () => ({
 }));
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
-  useAtomStateValue: ({ key }: { key: string }) =>
-    key === 'last-visited-views'
-      ? null
-      : key === 'object-metadata-items'
-        ? [
-            {
-              id: 'company-object',
-              namePlural: 'companies',
-              nameSingular: 'company',
-            },
-            {
-              id: 'person-object',
-              namePlural: 'people',
-              nameSingular: 'person',
-            },
-            {
-              id: 'new-object',
-              namePlural: 'new',
-              nameSingular: 'new',
-            },
-            {
-              id: 'chat-object',
-              namePlural: 'inboxThreads',
-              nameSingular: 'inboxThread',
-            },
-          ]
-        : [
-            {
-              id: 'company-view',
-              objectMetadataId: 'company-object',
-              type: 'TABLE',
-            },
-            {
-              id: 'company-index-view',
-              objectMetadataId: 'company-object',
-              type: 'TABLE',
-              key: 'INDEX',
-            },
-            {
-              id: 'person-view',
-              objectMetadataId: 'person-object',
-              type: 'TABLE',
-            },
-          ],
+  useAtomStateValue: ({ key }: { key: string }) => {
+    if (key === 'last-visited-views') {
+      return null;
+    }
+
+    if (key === 'object-metadata-items') {
+      return [
+        {
+          id: 'company-object',
+          namePlural: 'companies',
+          nameSingular: 'company',
+        },
+        {
+          id: 'person-object',
+          namePlural: 'people',
+          nameSingular: 'person',
+        },
+        {
+          id: 'new-object',
+          namePlural: 'new',
+          nameSingular: 'new',
+        },
+        {
+          id: 'chat-object',
+          namePlural: 'inboxThreads',
+          nameSingular: 'inboxThread',
+        },
+      ];
+    }
+
+    return [
+      {
+        id: 'company-view',
+        objectMetadataId: 'company-object',
+        type: 'TABLE',
+      },
+      {
+        id: 'company-index-view',
+        objectMetadataId: 'company-object',
+        type: 'TABLE',
+        key: 'INDEX',
+      },
+      {
+        id: 'person-view',
+        objectMetadataId: 'person-object',
+        type: 'TABLE',
+      },
+    ];
+  },
 }));
 
 jest.mock(

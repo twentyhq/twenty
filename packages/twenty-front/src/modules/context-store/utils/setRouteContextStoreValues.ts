@@ -13,6 +13,7 @@ import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromV
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { type useStore } from 'jotai';
 import { type Location, type Params } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
 
 export const setRouteContextStoreValues = ({
   store,
@@ -78,9 +79,9 @@ export const setRouteContextStoreValues = ({
     }),
     getViewType({
       isRecordIndexPage,
-      view: store.get(
-        viewFromViewIdFamilySelector.selectorFamily({ viewId: viewId ?? '' }),
-      ),
+      view: isDefined(viewId)
+        ? store.get(viewFromViewIdFamilySelector.selectorFamily({ viewId }))
+        : undefined,
     }),
   );
 

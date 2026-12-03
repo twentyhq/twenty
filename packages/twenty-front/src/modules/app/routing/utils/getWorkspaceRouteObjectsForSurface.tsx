@@ -43,8 +43,7 @@ const getWorkspaceRouteObjects = (
     ];
   });
 
-// One set of route context store effects per surface: the main one sits above its routes, while the
-// side panel remounts per location, so its effects live inside the routed tree.
+// The side panel remounts per location, so its route context store effects live inside the routed tree
 export const getWorkspaceRouteObjectsForSurface = (
   routeObjects: WorkspaceRouteObject[],
   surface: WorkspaceSurfaceType,

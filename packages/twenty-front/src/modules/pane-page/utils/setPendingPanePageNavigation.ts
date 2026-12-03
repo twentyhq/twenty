@@ -34,7 +34,6 @@ export const setPendingPanePageNavigation = ({
     destinationPanePageInstanceIds,
   });
 
-  // TODO: return the page of the pane being navigated once split view
-  // navigation rules exist; every navigation targets the first pane for now
+  // TODO: return the page of the navigated pane once split view navigation rules exist
   return destinationPanePageInstanceIds.first;
 };

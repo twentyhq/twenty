@@ -75,6 +75,19 @@ describe('syncPanePageHistoryWithRouterState', () => {
     expect(setPendingPanePageNavigation({ store, to: '?viewId=view-1' })).toBe(
       INITIAL_PANE_PAGE_INSTANCE_ID,
     );
+
+    syncPanePageHistoryWithRouterState({
+      store,
+      routerState: buildRouterState({
+        locationKey: 'location-2',
+        pathname: '/objects/people',
+        historyAction: NavigationType.Push,
+      }),
+    });
+
+    expect(store.get(panePagePointersSelector.atom).main).toBe(
+      INITIAL_PANE_PAGE_INSTANCE_ID,
+    );
   });
 
   it('should ignore a pending page when the router lands on another pathname', () => {
