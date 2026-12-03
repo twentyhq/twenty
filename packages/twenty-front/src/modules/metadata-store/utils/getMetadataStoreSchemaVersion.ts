@@ -1,6 +1,7 @@
 import { METADATA_ENTITY_QUERY_DOCUMENTS } from '@/metadata-store/constants/MetadataEntityQueryDocuments';
 import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
-import { computeStringHash } from '@/metadata-store/utils/computeStringHash';
+import { sha256 } from '@noble/hashes/sha2';
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
 import { print } from 'graphql';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -22,7 +23,9 @@ export const getMetadataStoreSchemaVersion = (
     return cachedSchemaVersion;
   }
 
-  const schemaVersion = computeStringHash(documents.map(print).join('\n'));
+  const schemaVersion = bytesToHex(
+    sha256(utf8ToBytes(documents.map(print).join('\n'))),
+  );
 
   schemaVersionByMetadataEntityKey.set(metadataEntityKey, schemaVersion);
 
