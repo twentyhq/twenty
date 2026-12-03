@@ -1,7 +1,7 @@
 import { type EachTestingContext } from 'twenty-shared/testing';
 
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
-import { type ObjectPermissionAction } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-action.type';
+import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
 import { computeApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-pending-permissions.util';
 import { computeApprovedApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-approved-application-grant-role-permissions.util';
 
@@ -14,7 +14,7 @@ const AI_FLAG = 'ai-flag-universal-identifier';
 const OWN_OBJECTS = new Set([OWN_INVOICE]);
 
 type ObjectPermissionValues = Partial<
-  Record<ObjectPermissionAction, boolean | null>
+  Record<ObjectPermissionColumn, boolean | null>
 >;
 
 const objectPermission = (
@@ -32,14 +32,16 @@ const objectPermission = (
 
 const pendingObjectPermission = (
   objectMetadataUniversalIdentifier: string,
-  actions: ObjectPermissionAction[],
+  pendingColumns: ObjectPermissionColumn[],
 ): GrantRolePermissions['objectPermissions'][number] => ({
   objectMetadataUniversalIdentifier,
-  canReadObjectRecords: actions.includes('canReadObjectRecords'),
-  canCreateObjectRecords: actions.includes('canCreateObjectRecords'),
-  canUpdateObjectRecords: actions.includes('canUpdateObjectRecords'),
-  canSoftDeleteObjectRecords: actions.includes('canSoftDeleteObjectRecords'),
-  canDestroyObjectRecords: actions.includes('canDestroyObjectRecords'),
+  canReadObjectRecords: pendingColumns.includes('canReadObjectRecords'),
+  canCreateObjectRecords: pendingColumns.includes('canCreateObjectRecords'),
+  canUpdateObjectRecords: pendingColumns.includes('canUpdateObjectRecords'),
+  canSoftDeleteObjectRecords: pendingColumns.includes(
+    'canSoftDeleteObjectRecords',
+  ),
+  canDestroyObjectRecords: pendingColumns.includes('canDestroyObjectRecords'),
 });
 
 const buildPermissions = ({

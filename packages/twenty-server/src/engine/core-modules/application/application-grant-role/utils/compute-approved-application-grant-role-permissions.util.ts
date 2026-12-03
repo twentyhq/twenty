@@ -1,7 +1,7 @@
-import { ALL_OBJECTS_SWITCH_BY_OBJECT_PERMISSION_ACTION } from 'src/engine/core-modules/application/application-grant-role/constants/all-objects-switch-by-object-permission-action.constant';
-import { GRANT_ROLE_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/grant-role-switches.constant';
-import { OBJECT_PERMISSION_ACTIONS } from 'src/engine/core-modules/application/application-grant-role/constants/object-permission-actions.constant';
-import { type ObjectPermissionAction } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-action.type';
+import { ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
+import { ROLE_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/role-permission-columns.constant';
+import { OBJECT_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/object-permission-columns.constant';
+import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { getDeclaredObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-permission.util';
 import { getEffectiveObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-effective-object-permission.util';
@@ -18,7 +18,7 @@ export const computeApprovedApplicationGrantRolePermissions = ({
   ownObjectUniversalIdentifiers: ReadonlySet<string>;
 }): GrantRolePermissions => {
   const role = Object.fromEntries(
-    GRANT_ROLE_SWITCHES.map((roleSwitch) => [
+    ROLE_PERMISSION_COLUMNS.map((roleSwitch) => [
       roleSwitch,
       requestedPermissions.role[roleSwitch] &&
         grantPermissions.role[roleSwitch],
@@ -47,17 +47,17 @@ export const computeApprovedApplicationGrantRolePermissions = ({
         {
           objectMetadataUniversalIdentifier: objectUniversalIdentifier,
           ...(Object.fromEntries(
-            OBJECT_PERMISSION_ACTIONS.map((action) => {
-              const allObjectsSwitch =
-                ALL_OBJECTS_SWITCH_BY_OBJECT_PERMISSION_ACTION[action];
-              const question = {
+            OBJECT_PERMISSION_COLUMNS.map((objectPermissionColumn) => {
+              const roleColumn =
+                ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn];
+              const lookup = {
                 permissions: requestedPermissions,
                 objectUniversalIdentifier,
-                action,
+                objectPermissionColumn,
               };
-              const requestedValue = getDeclaredObjectPermission(question);
+              const requestedValue = getDeclaredObjectPermission(lookup);
               const requestedEffectiveValue =
-                getEffectiveObjectPermission(question);
+                getEffectiveObjectPermission(lookup);
 
               const approvedValue = ownObjectUniversalIdentifiers.has(
                 objectUniversalIdentifier,
@@ -65,7 +65,7 @@ export const computeApprovedApplicationGrantRolePermissions = ({
                 ? requestedEffectiveValue
                 : requestedEffectiveValue &&
                   getEffectiveObjectPermission({
-                    ...question,
+                    ...lookup,
                     permissions: grantPermissions,
                   });
 
@@ -73,25 +73,25 @@ export const computeApprovedApplicationGrantRolePermissions = ({
               const canKeepRequestedValue =
                 approvedValue === requestedEffectiveValue &&
                 (requestedValue !== null ||
-                  role[allObjectsSwitch] ===
-                    requestedPermissions.role[allObjectsSwitch]);
+                  role[roleColumn] === requestedPermissions.role[roleColumn]);
 
               if (canKeepRequestedValue) {
-                return [action, requestedValue];
+                return [objectPermissionColumn, requestedValue];
               }
 
               return [
-                action,
-                approvedValue === role[allObjectsSwitch] ? null : approvedValue,
+                objectPermissionColumn,
+                approvedValue === role[roleColumn] ? null : approvedValue,
               ];
             }),
-          ) as Record<ObjectPermissionAction, boolean | null>),
+          ) as Record<ObjectPermissionColumn, boolean | null>),
         };
 
       const isKept =
         requestedObjectUniversalIdentifiers.has(objectUniversalIdentifier) ||
-        OBJECT_PERMISSION_ACTIONS.some(
-          (action) => objectPermission[action] !== null,
+        OBJECT_PERMISSION_COLUMNS.some(
+          (objectPermissionColumn) =>
+            objectPermission[objectPermissionColumn] !== null,
         );
 
       return isKept ? [objectPermission] : [];

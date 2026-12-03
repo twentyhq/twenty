@@ -1,12 +1,17 @@
-import { type ObjectPermissionQuestion } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-question.type';
+import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
+import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
 
 export const getDeclaredObjectPermission = ({
   permissions,
   objectUniversalIdentifier,
-  action,
-}: ObjectPermissionQuestion): boolean | null =>
+  objectPermissionColumn,
+}: {
+  permissions: GrantRolePermissions;
+  objectUniversalIdentifier: string;
+  objectPermissionColumn: ObjectPermissionColumn;
+}): boolean | null =>
   permissions.objectPermissions.find(
     (objectPermission) =>
       objectPermission.objectMetadataUniversalIdentifier ===
       objectUniversalIdentifier,
-  )?.[action] ?? null;
+  )?.[objectPermissionColumn] ?? null;

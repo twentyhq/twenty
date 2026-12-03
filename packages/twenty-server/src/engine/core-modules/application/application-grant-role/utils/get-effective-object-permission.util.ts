@@ -1,11 +1,22 @@
-import { ALL_OBJECTS_SWITCH_BY_OBJECT_PERMISSION_ACTION } from 'src/engine/core-modules/application/application-grant-role/constants/all-objects-switch-by-object-permission-action.constant';
-import { type ObjectPermissionQuestion } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-question.type';
+import { ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
+import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
+import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
 import { getDeclaredObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-permission.util';
 
-export const getEffectiveObjectPermission = (
-  question: ObjectPermissionQuestion,
-): boolean =>
-  getDeclaredObjectPermission(question) ??
-  question.permissions.role[
-    ALL_OBJECTS_SWITCH_BY_OBJECT_PERMISSION_ACTION[question.action]
+export const getEffectiveObjectPermission = ({
+  permissions,
+  objectUniversalIdentifier,
+  objectPermissionColumn,
+}: {
+  permissions: GrantRolePermissions;
+  objectUniversalIdentifier: string;
+  objectPermissionColumn: ObjectPermissionColumn;
+}): boolean =>
+  getDeclaredObjectPermission({
+    permissions,
+    objectUniversalIdentifier,
+    objectPermissionColumn,
+  }) ??
+  permissions.role[
+    ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
   ];
