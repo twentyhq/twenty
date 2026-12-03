@@ -2,7 +2,6 @@ import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMet
 import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
 import { type FlatView } from '@/metadata-store/types/FlatView';
 import { type FindMinimalMetadataQuery } from '@/metadata-store/types/MinimalMetadata';
-import { isMetadataEntityStaleWithChildren } from '@/metadata-store/utils/isMetadataEntityStaleWithChildren';
 import { useCallback } from 'react';
 
 export const useResetStaleViews = () => {
@@ -17,12 +16,7 @@ export const useResetStaleViews = () => {
       minimalViews: FindMinimalMetadataQuery['minimalMetadata']['views'];
       staleEntityKeys: MetadataEntityKey[];
     }) => {
-      if (
-        !isMetadataEntityStaleWithChildren({
-          metadataEntityKey: 'views',
-          staleEntityKeys,
-        })
-      ) {
+      if (!staleEntityKeys.includes('views')) {
         return;
       }
 
