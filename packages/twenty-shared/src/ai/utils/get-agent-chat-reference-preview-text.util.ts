@@ -1,5 +1,6 @@
 import { isString } from '@sniptt/guards';
 
+import { AGENT_CHAT_PREVIEW_TEXT_MAX_LENGTH } from '@/ai/constants/agent-chat-preview-text-max-length.const';
 import { type ChatReferenceMatch } from '@/ai/types/ChatReferenceMatch';
 import { getChatReferenceSegments } from '@/ai/utils/get-chat-reference-segments.util';
 import { isAgentChatAssistantReference } from '@/ai/utils/is-agent-chat-assistant-reference.util';
@@ -23,7 +24,11 @@ export const getAgentChatReferencePreviewText = ({
   text: string;
   assistantDisplayName: string;
 }): string =>
-  getChatReferenceSegments(removeTruncatedChatReference(text))
+  getChatReferenceSegments(
+    removeTruncatedChatReference(
+      text.slice(0, AGENT_CHAT_PREVIEW_TEXT_MAX_LENGTH),
+    ),
+  )
     .map((segment) =>
       isString(segment)
         ? segment
