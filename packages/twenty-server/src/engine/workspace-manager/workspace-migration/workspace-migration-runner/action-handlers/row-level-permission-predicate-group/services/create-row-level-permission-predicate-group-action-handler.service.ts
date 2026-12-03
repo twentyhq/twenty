@@ -27,7 +27,6 @@ export class CreateRowLevelPermissionPredicateGroupActionHandlerService extends 
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateRowLevelPermissionPredicateGroupAction>): Promise<
     FlatCreateRowLevelPermissionPredicateGroupAction['flatEntities'][number]
   > {
@@ -37,7 +36,6 @@ export class CreateRowLevelPermissionPredicateGroupActionHandlerService extends 
       parentRowLevelPermissionPredicateGroupId,
       rowLevelPermissionRuleId,
     } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

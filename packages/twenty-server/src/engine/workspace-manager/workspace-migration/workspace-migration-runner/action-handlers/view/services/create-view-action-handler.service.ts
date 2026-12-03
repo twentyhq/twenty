@@ -32,7 +32,6 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewAction>): Promise<
     FlatCreateViewAction['flatEntities'][number]
   > {
@@ -44,7 +43,6 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
       mainGroupByFieldMetadataId,
       objectMetadataId,
     } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

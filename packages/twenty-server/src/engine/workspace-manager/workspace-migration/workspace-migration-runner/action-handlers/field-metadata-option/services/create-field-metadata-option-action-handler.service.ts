@@ -25,12 +25,10 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateFieldMetadataOptionAction>): Promise<
     FlatCreateFieldMetadataOptionAction['flatEntities'][number]
   > {
     const { fieldMetadataId } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

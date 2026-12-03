@@ -23,12 +23,10 @@ export class CreateRolePermissionFlagActionHandlerService extends WorkspaceMigra
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateRolePermissionFlagAction>): Promise<
     FlatCreateRolePermissionFlagAction['flatEntities'][number]
   > {
     const relationIds = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

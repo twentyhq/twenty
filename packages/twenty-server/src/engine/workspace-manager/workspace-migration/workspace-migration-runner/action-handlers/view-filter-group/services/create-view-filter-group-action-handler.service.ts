@@ -25,13 +25,11 @@ export class CreateViewFilterGroupActionHandlerService extends WorkspaceMigratio
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewFilterGroupAction>): Promise<
     FlatCreateViewFilterGroupAction['flatEntities'][number]
   > {
     const { parentViewFilterGroupId, viewId } =
       resolveUniversalRelationIdentifiersToIds({
-        preallocatedIdByUniversalIdentifierByMetadataName,
         flatEntityMaps: allFlatEntityMaps,
         metadataName: action.metadataName,
         universalForeignKeyValues: universalFlatEntity,

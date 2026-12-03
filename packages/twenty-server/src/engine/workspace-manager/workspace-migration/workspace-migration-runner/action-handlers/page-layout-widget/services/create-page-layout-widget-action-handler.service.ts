@@ -44,13 +44,11 @@ export class CreatePageLayoutWidgetActionHandlerService extends WorkspaceMigrati
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreatePageLayoutWidgetAction>): Promise<
     FlatCreatePageLayoutWidgetAction['flatEntities'][number]
   > {
     const { pageLayoutTabId, objectMetadataId } =
       resolveUniversalRelationIdentifiersToIds({
-        preallocatedIdByUniversalIdentifierByMetadataName,
         flatEntityMaps: allFlatEntityMaps,
         metadataName: action.metadataName,
         universalForeignKeyValues: universalFlatEntity,

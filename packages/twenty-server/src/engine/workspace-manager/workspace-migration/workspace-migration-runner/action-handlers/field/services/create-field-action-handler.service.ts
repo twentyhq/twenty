@@ -43,11 +43,6 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   'create',
   'fieldMetadata',
 ) {
-  private readonly fieldIdByUniversalIdentifierMapByAction = new WeakMap<
-    UniversalCreateFieldAction,
-    Map<string, string>
-  >();
-
   constructor(
     private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,
   ) {
@@ -57,45 +52,17 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   override async transpileUniversalFlatEntityToFlatEntity(
     context: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateFieldAction>,
   ): Promise<FlatFieldMetadata> {
-    const { action, allFlatEntityMaps, universalFlatEntity, id } = context;
-
-    const allFieldIdToBeCreatedInActionByUniversalIdentifierMap =
-      this.getFieldIdToBeCreatedByUniversalIdentifierMap(action);
-
-    allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
-      universalFlatEntity.universalIdentifier,
-      id,
-    );
+    const { action, allFlatEntityMaps, universalFlatEntity } = context;
 
     return fromUniversalFlatFieldMetadataToFlatFieldMetadata({
       universalFlatFieldMetadata: universalFlatEntity,
-      allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
+      allFieldIdToBeCreatedInActionByUniversalIdentifierMap: new Map([
+        ...Object.entries(action.idByUniversalIdentifier ?? {}),
+        ...Object.entries(action.fieldIdByUniversalIdentifier ?? {}),
+      ]),
       allFlatEntityMaps,
       context,
     });
-  }
-
-  private getFieldIdToBeCreatedByUniversalIdentifierMap(
-    action: UniversalCreateFieldAction,
-  ): Map<string, string> {
-    const cachedFieldIdByUniversalIdentifierMap =
-      this.fieldIdByUniversalIdentifierMapByAction.get(action);
-
-    if (isDefined(cachedFieldIdByUniversalIdentifierMap)) {
-      return cachedFieldIdByUniversalIdentifierMap;
-    }
-
-    const fieldIdByUniversalIdentifierMap = new Map<string, string>([
-      ...Object.entries(action.idByUniversalIdentifier ?? {}),
-      ...Object.entries(action.fieldIdByUniversalIdentifier ?? {}),
-    ]);
-
-    this.fieldIdByUniversalIdentifierMapByAction.set(
-      action,
-      fieldIdByUniversalIdentifierMap,
-    );
-
-    return fieldIdByUniversalIdentifierMap;
   }
 
   async executeForMetadata(

@@ -27,7 +27,6 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateRelatedRecordPathAction>): Promise<
     FlatCreateRelatedRecordPathAction['flatEntities'][number]
   > {
@@ -37,7 +36,6 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
       secondFieldMetadataId,
       thirdFieldMetadataId,
     } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

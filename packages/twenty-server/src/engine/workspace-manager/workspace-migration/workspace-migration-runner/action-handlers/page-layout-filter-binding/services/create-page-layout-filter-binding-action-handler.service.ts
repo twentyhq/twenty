@@ -24,12 +24,10 @@ export class CreatePageLayoutFilterBindingActionHandlerService extends Workspace
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreatePageLayoutFilterBindingAction>): Promise<
     FlatCreatePageLayoutFilterBindingAction['flatEntities'][number]
   > {
     const foreignKeyIds = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

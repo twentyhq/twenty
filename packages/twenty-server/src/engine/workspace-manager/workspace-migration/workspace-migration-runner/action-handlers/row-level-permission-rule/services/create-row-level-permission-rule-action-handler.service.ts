@@ -27,13 +27,11 @@ export class CreateRowLevelPermissionRuleActionHandlerService extends WorkspaceM
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateRowLevelPermissionRuleAction>): Promise<
     FlatCreateRowLevelPermissionRuleAction['flatEntities'][number]
   > {
     const { objectMetadataId, roleId } =
       resolveUniversalRelationIdentifiersToIds({
-        preallocatedIdByUniversalIdentifierByMetadataName,
         flatEntityMaps: allFlatEntityMaps,
         metadataName: action.metadataName,
         universalForeignKeyValues: universalFlatEntity,

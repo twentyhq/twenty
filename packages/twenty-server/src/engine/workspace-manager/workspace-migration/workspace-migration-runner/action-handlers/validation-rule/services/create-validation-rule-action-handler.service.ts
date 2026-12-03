@@ -27,13 +27,11 @@ export class CreateValidationRuleActionHandlerService extends WorkspaceMigration
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateValidationRuleAction>): Promise<
     FlatCreateValidationRuleAction['flatEntities'][number]
   > {
     const { objectMetadataId, errorFieldMetadataId } =
       resolveUniversalRelationIdentifiersToIds({
-        preallocatedIdByUniversalIdentifierByMetadataName,
         flatEntityMaps: allFlatEntityMaps,
         metadataName: action.metadataName,
         universalForeignKeyValues: universalFlatEntity,

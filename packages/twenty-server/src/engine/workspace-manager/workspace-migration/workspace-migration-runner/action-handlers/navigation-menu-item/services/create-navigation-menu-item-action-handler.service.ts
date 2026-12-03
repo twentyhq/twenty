@@ -29,7 +29,6 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateNavigationMenuItemAction>): Promise<
     FlatCreateNavigationMenuItemAction['flatEntities'][number]
   > {
@@ -42,7 +41,6 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
       workflowId,
       agentId,
     } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

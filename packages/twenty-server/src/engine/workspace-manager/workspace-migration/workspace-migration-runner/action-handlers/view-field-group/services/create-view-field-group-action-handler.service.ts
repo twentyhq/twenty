@@ -26,12 +26,10 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewFieldGroupAction>): Promise<
     FlatCreateViewFieldGroupAction['flatEntities'][number]
   > {
     const { viewId } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

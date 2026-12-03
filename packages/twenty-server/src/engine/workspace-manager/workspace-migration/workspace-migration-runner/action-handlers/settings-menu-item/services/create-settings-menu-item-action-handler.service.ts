@@ -29,12 +29,10 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateSettingsMenuItemAction>): Promise<
     FlatCreateSettingsMenuItemAction['flatEntities'][number]
   > {
     const { frontComponentId } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

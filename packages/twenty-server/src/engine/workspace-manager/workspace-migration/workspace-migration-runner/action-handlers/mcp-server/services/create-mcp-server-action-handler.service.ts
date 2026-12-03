@@ -29,12 +29,10 @@ export class CreateMcpServerActionHandlerService extends WorkspaceMigrationRunne
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateMcpServerAction>): Promise<
     FlatCreateMcpServerAction['flatEntities'][number]
   > {
     const { connectionProviderId } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

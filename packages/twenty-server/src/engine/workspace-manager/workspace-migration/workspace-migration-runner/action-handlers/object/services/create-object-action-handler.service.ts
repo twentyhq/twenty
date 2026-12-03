@@ -26,6 +26,7 @@ import { fromUniversalFlatFieldMetadataToFlatFieldMetadata } from 'src/engine/wo
 import { fromUniversalFlatObjectMetadataToFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/object/services/utils/from-universal-flat-object-metadata-to-flat-object-metadata.util';
 import {
   type WorkspaceMigrationActionRunnerArgs,
+  type WorkspaceMigrationCreateEntityRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
 import { flatEntityToScalarFlatEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/flat-entity-to-scalar-flat-entity.util';
@@ -52,60 +53,67 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<UniversalCreateObjectAction>,
   ): Promise<FlatCreateObjectAction> {
-    const { action, allFlatEntityMaps } = context;
+    const { allFlatEntityMaps } = context;
 
-    const allFieldIdToBeCreatedInActionByUniversalIdentifierMap = new Map<
-      string,
-      string
-    >(
-      action.universalFlatFieldMetadatas.map(({ universalIdentifier }) => [
-        universalIdentifier,
-        action.fieldIdByUniversalIdentifier?.[universalIdentifier] ?? v4(),
-      ]),
+    const fieldIdByUniversalIdentifier: Record<string, string> =
+      Object.fromEntries(
+        context.action.universalFlatFieldMetadatas.map(
+          ({ universalIdentifier }) => [
+            universalIdentifier,
+            context.action.fieldIdByUniversalIdentifier?.[
+              universalIdentifier
+            ] ?? v4(),
+          ],
+        ),
+      );
+    const action = { ...context.action, fieldIdByUniversalIdentifier };
+
+    const flatAction = await super.transpileUniversalActionToFlatAction({
+      ...context,
+      action,
+    });
+
+    const allFieldIdToBeCreatedInActionByUniversalIdentifierMap = new Map(
+      Object.entries(fieldIdByUniversalIdentifier),
     );
 
-    const flatEntities: FlatCreateObjectAction['flatEntities'] = [];
-    const flatFieldMetadatas: FlatCreateObjectAction['flatFieldMetadatas'] = [];
-
-    for (const universalFlatObjectMetadata of action.flatEntities) {
-      const flatObjectMetadata =
-        fromUniversalFlatObjectMetadataToFlatObjectMetadata({
-          allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
-          allFlatEntityMaps,
-          context,
-          generatedId:
-            action.idByUniversalIdentifier?.[
-              universalFlatObjectMetadata.universalIdentifier
-            ] ?? v4(),
-          universalFlatObjectMetadata,
-        });
-
-      flatEntities.push(flatObjectMetadata);
-      flatFieldMetadatas.push(
-        ...action.universalFlatFieldMetadatas
-          .filter(
-            (universalFlatFieldMetadata) =>
-              universalFlatFieldMetadata.objectMetadataUniversalIdentifier ===
-              universalFlatObjectMetadata.universalIdentifier,
-          )
-          .map((universalFlatFieldMetadata) =>
-            fromUniversalFlatFieldMetadataToFlatFieldMetadata({
-              objectMetadataId: flatObjectMetadata.id,
-              universalFlatFieldMetadata,
-              allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
-              allFlatEntityMaps,
-              context,
-            }),
-          ),
-      );
-    }
-
     return {
-      type: action.type,
-      metadataName: action.metadataName,
-      flatEntities,
-      flatFieldMetadatas,
+      ...flatAction,
+      flatFieldMetadatas: flatAction.flatEntities.flatMap(
+        (flatObjectMetadata) =>
+          action.universalFlatFieldMetadatas
+            .filter(
+              (universalFlatFieldMetadata) =>
+                universalFlatFieldMetadata.objectMetadataUniversalIdentifier ===
+                flatObjectMetadata.universalIdentifier,
+            )
+            .map((universalFlatFieldMetadata) =>
+              fromUniversalFlatFieldMetadataToFlatFieldMetadata({
+                objectMetadataId: flatObjectMetadata.id,
+                universalFlatFieldMetadata,
+                allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
+                allFlatEntityMaps,
+                context,
+              }),
+            ),
+      ),
     };
+  }
+
+  override async transpileUniversalFlatEntityToFlatEntity(
+    context: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateObjectAction>,
+  ): Promise<FlatCreateObjectAction['flatEntities'][number]> {
+    const { action, allFlatEntityMaps, universalFlatEntity, id } = context;
+
+    return fromUniversalFlatObjectMetadataToFlatObjectMetadata({
+      allFieldIdToBeCreatedInActionByUniversalIdentifierMap: new Map(
+        Object.entries(action.fieldIdByUniversalIdentifier ?? {}),
+      ),
+      allFlatEntityMaps,
+      context,
+      generatedId: id,
+      universalFlatObjectMetadata: universalFlatEntity,
+    });
   }
 
   async executeForMetadata(

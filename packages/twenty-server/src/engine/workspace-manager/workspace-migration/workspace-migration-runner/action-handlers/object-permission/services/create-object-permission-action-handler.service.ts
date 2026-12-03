@@ -23,13 +23,11 @@ export class CreateObjectPermissionActionHandlerService extends WorkspaceMigrati
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateObjectPermissionAction>): Promise<
     FlatCreateObjectPermissionAction['flatEntities'][number]
   > {
     const { roleId, objectMetadataId } =
       resolveUniversalRelationIdentifiersToIds({
-        preallocatedIdByUniversalIdentifierByMetadataName,
         flatEntityMaps: allFlatEntityMaps,
         metadataName: action.metadataName,
         universalForeignKeyValues: universalFlatEntity,

@@ -24,13 +24,11 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewSortAction>): Promise<
     FlatCreateViewSortAction['flatEntities'][number]
   > {
     const { fieldMetadataId, viewId, relationTargetFieldMetadataId } =
       resolveUniversalRelationIdentifiersToIds({
-        preallocatedIdByUniversalIdentifierByMetadataName,
         flatEntityMaps: allFlatEntityMaps,
         metadataName: action.metadataName,
         universalForeignKeyValues: universalFlatEntity,

@@ -29,12 +29,10 @@ export class CreateAgentChatChannelRoleActionHandlerService extends WorkspaceMig
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateAgentChatChannelRoleAction>): Promise<
     FlatCreateAgentChatChannelRoleAction['flatEntities'][number]
   > {
     const { channelId, roleId } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

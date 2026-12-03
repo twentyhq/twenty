@@ -32,7 +32,6 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateCommandMenuItemAction>): Promise<
     FlatCreateCommandMenuItemAction['flatEntities'][number]
   > {
@@ -42,7 +41,6 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
       pageLayoutId,
       navigationTargetObjectMetadataId,
     } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

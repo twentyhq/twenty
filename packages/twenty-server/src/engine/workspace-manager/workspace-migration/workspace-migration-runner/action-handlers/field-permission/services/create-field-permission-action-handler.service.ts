@@ -23,7 +23,6 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateFieldPermissionAction>): Promise<
     FlatCreateFieldPermissionAction['flatEntities'][number]
   > {
@@ -35,7 +34,6 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
       rowLevelPermissionRuleId,
       sourceFieldMetadataId,
     } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

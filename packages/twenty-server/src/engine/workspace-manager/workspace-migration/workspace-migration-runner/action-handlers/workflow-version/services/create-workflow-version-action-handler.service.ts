@@ -29,12 +29,10 @@ export class CreateWorkflowVersionActionHandlerService extends WorkspaceMigratio
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateWorkflowVersionAction>): Promise<
     FlatCreateWorkflowVersionAction['flatEntities'][number]
   > {
     const { coreWorkflowId } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,

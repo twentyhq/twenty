@@ -83,63 +83,9 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   @Inject(MetricsService)
   protected readonly metricsService: MetricsService;
 
-  public async transpileUniversalActionToFlatAction(
+  public abstract transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
-  ): Promise<TFlatAction> {
-    const { action } = context;
-
-    if (action.type !== 'create') {
-      throw new WorkspaceMigrationRunnerException({
-        message: `No transpiler for '${action.type}' actions of '${this.metadataName}'`,
-        code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
-      });
-    }
-
-    const flatEntities: MetadataFlatEntity<TMetadataName>[] = [];
-
-    for (const universalFlatEntity of action.flatEntities) {
-      try {
-        flatEntities.push(
-          await this.transpileUniversalFlatEntityToFlatEntity({
-            ...context,
-            universalFlatEntity,
-            id:
-              action.idByUniversalIdentifier?.[
-                universalFlatEntity.universalIdentifier
-              ] ?? v4(),
-          } as WorkspaceMigrationCreateEntityRunnerArgs<
-            Extract<TUniversalAction, { type: 'create' }>
-          >),
-        );
-      } catch (error) {
-        throw new WorkspaceMigrationRunnerException({
-          action: {
-            ...action,
-            flatEntities: [universalFlatEntity],
-          } as AllUniversalWorkspaceMigrationAction,
-          errors: { actionTranspilation: error },
-          code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
-        });
-      }
-    }
-
-    return {
-      type: 'create',
-      metadataName: this.metadataName,
-      flatEntities,
-    } as TFlatAction;
-  }
-
-  protected transpileUniversalFlatEntityToFlatEntity(
-    _context: WorkspaceMigrationCreateEntityRunnerArgs<
-      Extract<TUniversalAction, { type: 'create' }>
-    >,
-  ): Promise<MetadataFlatEntity<TMetadataName>> {
-    throw new WorkspaceMigrationRunnerException({
-      message: `No entity transpiler for '${this.metadataName}'`,
-      code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
-    });
-  }
+  ): Promise<TFlatAction>;
 
   protected async insertFlatEntitiesInRepository({
     flatEntities,
@@ -426,6 +372,84 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   }
 }
 
+export abstract class BaseCreateWorkspaceMigrationRunnerActionHandlerService<
+  TMetadataName extends AllMetadataName,
+> extends BaseWorkspaceMigrationRunnerActionHandlerService<
+  'create',
+  TMetadataName
+> {
+  public async transpileUniversalActionToFlatAction(
+    context: WorkspaceMigrationActionRunnerArgs<
+      AllUniversalWorkspaceMigrationAction<'create', TMetadataName>
+    >,
+  ): Promise<AllFlatWorkspaceMigrationAction<'create', TMetadataName>> {
+    const { action } = context;
+
+    const idByUniversalIdentifier: Record<string, string> = Object.fromEntries(
+      action.flatEntities.map(({ universalIdentifier }) => [
+        universalIdentifier,
+        action.idByUniversalIdentifier?.[universalIdentifier] ?? v4(),
+      ]),
+    );
+
+    const flatEntities: MetadataFlatEntity<TMetadataName>[] = [];
+
+    for (const universalFlatEntity of action.flatEntities) {
+      try {
+        flatEntities.push(
+          await this.transpileUniversalFlatEntityToFlatEntity({
+            ...context,
+            action: { ...action, idByUniversalIdentifier },
+            universalFlatEntity,
+            id: idByUniversalIdentifier[
+              universalFlatEntity.universalIdentifier
+            ],
+          } as WorkspaceMigrationCreateEntityRunnerArgs<
+            AllUniversalWorkspaceMigrationAction<'create', TMetadataName>
+          >),
+        );
+      } catch (error) {
+        throw new WorkspaceMigrationRunnerException({
+          action: {
+            ...action,
+            flatEntities: [universalFlatEntity],
+          } as AllUniversalWorkspaceMigrationAction,
+          errors: { actionTranspilation: error },
+          code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
+        });
+      }
+    }
+
+    return {
+      type: 'create',
+      metadataName: this.metadataName,
+      flatEntities,
+    } as AllFlatWorkspaceMigrationAction<'create', TMetadataName>;
+  }
+
+  protected abstract transpileUniversalFlatEntityToFlatEntity(
+    context: WorkspaceMigrationCreateEntityRunnerArgs<
+      AllUniversalWorkspaceMigrationAction<'create', TMetadataName>
+    >,
+  ): Promise<MetadataFlatEntity<TMetadataName>>;
+}
+
+export function WorkspaceMigrationRunnerActionHandler<
+  TMetadataName extends AllMetadataName,
+>(
+  actionType: 'create',
+  metadataName: TMetadataName,
+): typeof BaseCreateWorkspaceMigrationRunnerActionHandlerService<TMetadataName>;
+export function WorkspaceMigrationRunnerActionHandler<
+  TActionType extends Exclude<WorkspaceMigrationActionType, 'create'>,
+  TMetadataName extends AllMetadataName,
+>(
+  actionType: TActionType,
+  metadataName: TMetadataName,
+): typeof BaseWorkspaceMigrationRunnerActionHandlerService<
+  TActionType,
+  TMetadataName
+>;
 export function WorkspaceMigrationRunnerActionHandler<
   TActionType extends WorkspaceMigrationActionType,
   TMetadataName extends AllMetadataName,
@@ -436,10 +460,16 @@ export function WorkspaceMigrationRunnerActionHandler<
   TActionType,
   TMetadataName
 > {
-  abstract class ActionHandlerService extends BaseWorkspaceMigrationRunnerActionHandlerService<
+  const ParentActionHandlerService = (
+    actionType === 'create'
+      ? BaseCreateWorkspaceMigrationRunnerActionHandlerService
+      : BaseWorkspaceMigrationRunnerActionHandlerService
+  ) as typeof BaseWorkspaceMigrationRunnerActionHandlerService<
     TActionType,
     TMetadataName
-  > {
+  >;
+
+  abstract class ActionHandlerService extends ParentActionHandlerService {
     actionType = actionType;
     metadataName = metadataName;
   }

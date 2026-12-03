@@ -25,7 +25,6 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
     workspaceId,
     universalFlatEntity,
     id,
-    preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationCreateEntityRunnerArgs<UniversalCreateViewFilterAction>): Promise<
     FlatCreateViewFilterAction['flatEntities'][number]
   > {
@@ -35,7 +34,6 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
       viewFilterGroupId,
       relationTargetFieldMetadataId,
     } = resolveUniversalRelationIdentifiersToIds({
-      preallocatedIdByUniversalIdentifierByMetadataName,
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
       universalForeignKeyValues: universalFlatEntity,
