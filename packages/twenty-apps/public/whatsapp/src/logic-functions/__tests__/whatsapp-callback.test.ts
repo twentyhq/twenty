@@ -75,6 +75,40 @@ describe('whatsappCallbackHandler', () => {
     );
   });
 
+  it('keeps a profile name made of emoji only', async () => {
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount('33612345678'));
+    mocks.getUnipileUser.mockResolvedValue({
+      id: '33612345678@s.whatsapp.net',
+      display_name: '❤️',
+    });
+
+    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: '❤️',
+    });
+    expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith(
+      expectedProfileRequest,
+    );
+  });
+
+  it('names the connection after its number when the profile is named by its number', async () => {
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount('33612345678'));
+    mocks.getUnipileUser.mockResolvedValue({
+      id: '33612345678@s.whatsapp.net',
+      display_name: '+33 6 12 34 56 78',
+    });
+
+    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: '+33612345678',
+    });
+    expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith(
+      expectedProfileRequest,
+    );
+  });
+
   it('names the connection after its number when no profile name can be read', async () => {
     mocks.getUnipileAccount.mockResolvedValue(buildAccount('33612345678'));
     mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
