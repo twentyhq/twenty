@@ -186,15 +186,28 @@ export function MenuDropdown({ items }: MenuDropdownProps) {
   const [activeHref, setActiveHref] = useState(items[0]?.href ?? '');
   const activeItem =
     items.find((item) => item.href === activeHref) ?? items[0] ?? null;
+  // The page's own entry: the most specific one whose path it is under, so
+  // /partners/integrators marks "Become an integrator", not "Partners" too.
+  const currentHref = items
+    .filter(
+      (item) =>
+        item.external !== true &&
+        (pathname === item.href || pathname.startsWith(`${item.href}/`)),
+    )
+    .reduce<string | null>(
+      (longest, item) =>
+        longest === null || item.href.length > longest.length
+          ? item.href
+          : longest,
+      null,
+    );
 
   return (
     <DropdownLayout>
       <DropdownList>
         {items.map((child) => {
           const IconComponent = child.icon;
-          const isCurrentPage =
-            child.external !== true &&
-            (pathname === child.href || pathname.startsWith(`${child.href}/`));
+          const isCurrentPage = child.href === currentHref;
           return (
             <li
               key={child.href}
