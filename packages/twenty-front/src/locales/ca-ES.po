@@ -23663,6 +23663,11 @@ msgstr "Disseny de pàgina"
 msgid "page layout filter"
 msgstr "filtre de disseny de pàgina"
 
+#. js-lingui-id: rnAW8M
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter binding"
+msgstr ""
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
