@@ -1,6 +1,6 @@
 import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
-import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { currentNavigationMenuItemFolderIdFamilyState } from '@/navigation-menu-item/common/states/currentNavigationMenuItemFolderIdFamilyState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
 import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
@@ -36,7 +36,6 @@ import {
   IconMessageCirclePlus,
   IconSearch,
 } from 'twenty-ui/icon';
-import { useIcons } from 'twenty-ui/icon/provider';
 import {
   FeatureFlagKey,
   PermissionFlagType,
@@ -81,7 +80,7 @@ export const useMobileNavigationBarItems = (): {
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
-  const { getIcon } = useIcons();
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const navigationMenuTabs = useWorkspaceNavigationMenuContainers({
     type: NavigationMenuItemType.TAB,
     containerId: null,
@@ -223,7 +222,7 @@ export const useMobileNavigationBarItems = (): {
             tabName: getNavigationMenuTabLabel(tab),
             attention,
           }),
-          Icon: getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT),
+          Icon: getNavigationMenuTabDisplay(tab).Icon,
           onClick: () => openHomePageOnTab(tab.id),
           attention,
           hasDividerAfter: index === navigationMenuTabs.length - 1,

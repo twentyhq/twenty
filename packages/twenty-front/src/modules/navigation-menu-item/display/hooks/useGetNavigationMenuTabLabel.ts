@@ -1,11 +1,11 @@
-import { useLingui } from '@lingui/react/macro';
-
-import { getNavigationMenuTabLabel } from '@/navigation-menu-item/common/utils/getNavigationMenuTabLabel';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 export const useGetNavigationMenuTabLabel = () => {
-  const { t } = useLingui();
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
 
-  return (tab: Pick<NavigationMenuItem, 'name'>) =>
-    getNavigationMenuTabLabel({ name: tab.name, fallbackLabel: t`Tab` });
+  return (
+    tab: Pick<NavigationMenuItem, 'name'> &
+      Partial<Pick<NavigationMenuItem, 'icon' | 'universalIdentifier'>>,
+  ) => getNavigationMenuTabDisplay({ icon: null, ...tab }).label;
 };

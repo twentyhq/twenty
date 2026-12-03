@@ -1,7 +1,6 @@
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { useIcons } from 'twenty-ui/icon/provider';
 
-import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
 import { useHiddenNavigationMenuTabs } from '@/navigation-menu-item/edit/hooks/useHiddenNavigationMenuTabs';
 import { useRestoreHiddenNavigationMenuItem } from '@/navigation-menu-item/edit/hooks/useRestoreHiddenNavigationMenuItem';
@@ -9,7 +8,7 @@ import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNaviga
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 
 export const MainNavigationDrawerRestoreTabOptions = () => {
-  const { getIcon } = useIcons();
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
   const hiddenTabs = useHiddenNavigationMenuTabs();
   const { restoreHiddenNavigationMenuItem } =
@@ -28,9 +27,7 @@ export const MainNavigationDrawerRestoreTabOptions = () => {
     <Dropdown.OptionItem
       key={tab.id}
       startIcon={
-        <SelectOptionIcon
-          Icon={getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT)}
-        />
+        <SelectOptionIcon Icon={getNavigationMenuTabDisplay(tab).Icon} />
       }
       onSelect={() => handleRestore(tab.id)}
     >

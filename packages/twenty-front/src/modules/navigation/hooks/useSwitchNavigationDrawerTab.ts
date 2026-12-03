@@ -9,6 +9,8 @@ import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNew
 import { getExpandedAiChatReturnLocation } from '@/ai-chat/utils/getExpandedAiChatReturnLocation';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
+import { isChatsNavigationMenuTab } from '@/navigation-menu-item/common/utils/isChatsNavigationMenuTab';
+import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { navigationMenuTabIdToOpenFirstItemState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToOpenFirstItemState';
 import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNavigationDrawerTab';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
@@ -62,6 +64,10 @@ export const useSwitchNavigationDrawerTab = () => {
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
+  const isAiChatInboxEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+  );
+  const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
 
   const { defaultHomePagePath } = useDefaultHomePagePath();
   const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel({
@@ -131,7 +137,17 @@ export const useSwitchNavigationDrawerTab = () => {
         return;
       }
 
-      store.set(navigationMenuTabIdToOpenFirstItemState.atom, tabId);
+      const isChatsTabWithoutInbox =
+        !isAiChatInboxEnabled &&
+        workspaceNavigationMenuItems.some(
+          (item) => item.id === tabId && isChatsNavigationMenuTab(item),
+        );
+
+      if (isChatsTabWithoutInbox) {
+        switchToNewAiChat();
+      } else {
+        store.set(navigationMenuTabIdToOpenFirstItemState.atom, tabId);
+      }
     }
 
     if (activeNavigationDrawerTab !== NAVIGATION_DRAWER_TABS.NAVIGATION_MENU) {

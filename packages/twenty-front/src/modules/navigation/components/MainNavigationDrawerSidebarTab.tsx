@@ -3,10 +3,9 @@ import { useLingui } from '@lingui/react/macro';
 import { type MouseEvent, useContext, useRef } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { useIcons } from 'twenty-ui/icon/provider';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
-import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
@@ -51,7 +50,7 @@ export const MainNavigationDrawerSidebarTab = ({
   attention,
 }: MainNavigationDrawerSidebarTabProps) => {
   const { t } = useLingui();
-  const { getIcon } = useIcons();
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
@@ -120,7 +119,7 @@ export const MainNavigationDrawerSidebarTab = ({
     <MainNavigationDrawerTab
       ref={sortableHandleRef}
       data-navigation-drawer-tab-key={tab.id}
-      Icon={getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT)}
+      Icon={getNavigationMenuTabDisplay(tab).Icon}
       label={tabLabel}
       isActive={isActive}
       isExpanded={isExpanded}
