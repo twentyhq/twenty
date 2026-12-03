@@ -1,5 +1,6 @@
 import { Field, Float, InputType } from '@nestjs/graphql';
 
+import { isUndefined } from '@sniptt/guards';
 import { Type } from 'class-transformer';
 import {
   ArrayUnique,
@@ -51,7 +52,7 @@ export class UpdatePageLayoutFilterInput {
   defaultValue?: PageLayoutFilterDefaultValueInput | null;
 
   @Field(() => [UpdatePageLayoutFilterBindingInput], { nullable: true })
-  @ValidateIf((_filter, value) => value !== undefined)
+  @ValidateIf((_filter, value) => !isUndefined(value))
   @IsArray()
   @ArrayUnique((binding: UpdatePageLayoutFilterBindingInput) =>
     binding.pageLayoutWidgetId.toLowerCase(),

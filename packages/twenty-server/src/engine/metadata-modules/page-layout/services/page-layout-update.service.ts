@@ -206,6 +206,7 @@ export class PageLayoutUpdateService {
           workspaceCustomApplication: workspaceCustomFlatApplication,
           pageLayoutId: id,
           filters,
+          createdFilters: pageLayoutFilterOperations?.flatEntityToCreate ?? [],
           tabs,
           changedTabs: [...tabsToCreate, ...tabsToUpdate],
           changedWidgets: [...widgetsToCreate, ...widgetsToUpdate],

@@ -23,7 +23,7 @@ describe('Saving and cleaning up page layout filter bindings', () => {
 
   it.each([false, true])(
     'switches off an incompatible binding on save (existing binding sent: %s)',
-    async (sendExistingBinding) => {
+    async (shouldSendExistingBinding) => {
       const widget = getOpportunityWidget();
       const filter = buildDateFilter();
       const filters = [
@@ -59,7 +59,7 @@ describe('Saving and cleaning up page layout filter bindings', () => {
       const { data, errors } = await updateOnePageLayoutWithTabsAndWidgets({
         input: {
           ...getLayoutInput(repurposedWidget),
-          ...(sendExistingBinding && { filters }),
+          ...(shouldSendExistingBinding && { filters }),
         },
         gqlFields: `${fixture.gqlFields} tabs { widgets { id objectMetadataId } }`,
       });

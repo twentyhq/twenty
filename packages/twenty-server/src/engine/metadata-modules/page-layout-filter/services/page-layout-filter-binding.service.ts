@@ -37,6 +37,7 @@ export class PageLayoutFilterBindingService {
     workspaceCustomApplication,
     pageLayoutId,
     filters,
+    createdFilters,
     tabs,
     changedTabs,
     changedWidgets,
@@ -51,6 +52,7 @@ export class PageLayoutFilterBindingService {
     >;
     pageLayoutId: string;
     filters: Pick<UpdatePageLayoutFilterInput, 'id' | 'type' | 'bindings'>[];
+    createdFilters: FlatEntityToCreateDeleteUpdate<'pageLayoutFilter'>['flatEntityToCreate'];
     tabs: Pick<UpdatePageLayoutTabWithWidgetsInput, 'id' | 'widgets'>[];
     changedTabs: FlatPageLayoutTab[];
     changedWidgets: FlatPageLayoutWidget[];
@@ -101,6 +103,11 @@ export class PageLayoutFilterBindingService {
     const changedTabsById = new Map(
       changedTabs.map((tab) => [tab.id.toLowerCase(), tab]),
     );
+    const createdFilterUniversalIdentifierById = new Map(
+      createdFilters.flatMap(({ id, universalIdentifier }) =>
+        isDefined(id) ? [[id, universalIdentifier] as const] : [],
+      ),
+    );
     const flatEntityToCreate: FlatPageLayoutFilterBinding[] = [];
     const flatEntityToUpdate: FlatPageLayoutFilterBinding[] = [];
     const bindingsToRemove: FlatPageLayoutFilterBinding[] = [];
@@ -112,6 +119,17 @@ export class PageLayoutFilterBindingService {
 
     for (const { id, type, bindings } of filtersWithBindings) {
       const filterId = id.toLowerCase();
+      const filterUniversalIdentifier =
+        flatPageLayoutFilterMaps.universalIdentifierById[filterId] ??
+        createdFilterUniversalIdentifierById.get(filterId);
+
+      if (!isDefined(filterUniversalIdentifier)) {
+        throw new PageLayoutFilterException({
+          message: `Filter ${filterId} is neither saved nor created by this update`,
+          code: PageLayoutFilterExceptionCode.PAGE_LAYOUT_FILTER_NOT_FOUND,
+        });
+      }
+
       const existingBindingsByWidgetId = new Map(
         (existingBindingsByFilterId[filterId] ?? []).map((binding) => [
           binding.pageLayoutWidgetId,
@@ -210,9 +228,7 @@ export class PageLayoutFilterBindingService {
             universalIdentifier: bindingId,
             workspaceId,
             pageLayoutFilterId: filterId,
-            pageLayoutFilterUniversalIdentifier:
-              flatPageLayoutFilterMaps.universalIdentifierById[filterId] ??
-              filterId,
+            pageLayoutFilterUniversalIdentifier: filterUniversalIdentifier,
             pageLayoutWidgetId: widgetId,
             pageLayoutWidgetUniversalIdentifier: widget.universalIdentifier,
             fieldMetadataId: field.id,
