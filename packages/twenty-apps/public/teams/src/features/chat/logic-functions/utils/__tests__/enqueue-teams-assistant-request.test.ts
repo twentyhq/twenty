@@ -10,10 +10,12 @@ import { type TeamsActivitiesDispatchPayload } from 'src/features/chat/logic-fun
 import { enqueueTeamsAssistantRequest } from 'src/features/chat/logic-functions/utils/enqueue-teams-assistant-request';
 
 const {
+  captureReferenceMock,
   enqueueTeamsAssistantRequestRecordMock,
   replyWithHelpMock,
   sendNoticeMock,
 } = vi.hoisted(() => ({
+  captureReferenceMock: vi.fn(),
   sendNoticeMock: vi.fn(),
   enqueueTeamsAssistantRequestRecordMock: vi.fn(),
   replyWithHelpMock: vi.fn(),
@@ -40,11 +42,7 @@ vi.mock('twenty-client-sdk/core', () => ({ CoreApiClient: vi.fn() }));
 
 vi.mock(
   'src/features/chat/logic-functions/utils/capture-teams-personal-conversation-reference',
-  () => ({
-    captureTeamsPersonalConversationReference: vi
-      .fn()
-      .mockResolvedValue(undefined),
-  }),
+  () => ({ captureTeamsPersonalConversationReference: captureReferenceMock }),
 );
 
 const PAYLOAD: TeamsActivitiesDispatchPayload = {
@@ -73,6 +71,7 @@ describe('enqueueTeamsAssistantRequest', () => {
     });
     replyWithHelpMock.mockResolvedValue({ ok: true });
     sendNoticeMock.mockResolvedValue(true);
+    captureReferenceMock.mockResolvedValue(undefined);
   });
 
   it('should answer a help request with the help text instead of running the assistant', async () => {
@@ -91,16 +90,41 @@ describe('enqueueTeamsAssistantRequest', () => {
     expect(enqueueTeamsAssistantRequestRecordMock).not.toHaveBeenCalled();
   });
 
+  const buildInstallPayload = () => ({
+    ...PAYLOAD,
+    activity: {
+      ...PAYLOAD.activity,
+      from: { id: '29:user-id', aadObjectId: 'aad-user' },
+      type: 'installationUpdate',
+      action: 'add',
+      text: undefined,
+    },
+  });
+
+  it('should capture the personal reference for every activity before the gates', async () => {
+    await enqueueTeamsAssistantRequest(buildInstallPayload());
+
+    expect(captureReferenceMock).toHaveBeenCalledExactlyOnceWith({
+      client: expect.anything(),
+      teamsTenantId: 'tenant-id',
+      teamsUserAadObjectId: 'aad-user',
+      conversationType: 'personal',
+      serviceUrl: PAYLOAD.serviceUrl,
+      conversationId: 'a:personal-conversation',
+    });
+  });
+
+  it('should still welcome when capturing the personal reference fails', async () => {
+    captureReferenceMock.mockRejectedValue(new Error('capture failed'));
+
+    expect(await enqueueTeamsAssistantRequest(buildInstallPayload())).toEqual({
+      ok: true,
+    });
+    expect(sendNoticeMock).toHaveBeenCalledOnce();
+  });
+
   it('should welcome the conversation when the bot is installed', async () => {
-    const installPayload = {
-      ...PAYLOAD,
-      activity: {
-        ...PAYLOAD.activity,
-        type: 'installationUpdate',
-        action: 'add',
-        text: undefined,
-      },
-    };
+    const installPayload = buildInstallPayload();
 
     expect(await enqueueTeamsAssistantRequest(installPayload)).toEqual({
       ok: true,

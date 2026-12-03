@@ -93,7 +93,7 @@ export default defineObject({
       type: FieldType.TEXT,
       label: 'Personal chat service URL',
       description:
-        'Bot Framework service URL of the member 1:1 chat with the bot, captured when they last messaged it in a personal conversation',
+        'Bot Framework service URL of the member 1:1 chat with the bot, captured when they last added or messaged it in a personal conversation',
       icon: 'IconServer',
       name: 'personalServiceUrl',
     },

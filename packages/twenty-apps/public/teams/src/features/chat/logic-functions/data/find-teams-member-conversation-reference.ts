@@ -23,6 +23,7 @@ const findTeamsUserLinksForMember = async ({
     teamsUserLinks: {
       __args: {
         filter: { workspaceMemberId: { eq: workspaceMemberId } },
+        orderBy: [{ updatedAt: 'DescNullsLast' }],
       },
       edges: {
         node: {

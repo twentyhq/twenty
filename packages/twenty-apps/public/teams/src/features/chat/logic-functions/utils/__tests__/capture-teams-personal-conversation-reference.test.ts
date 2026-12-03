@@ -81,6 +81,17 @@ describe('captureTeamsPersonalConversationReference', () => {
     expect(updateTeamsUserLinkMock).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['teamsTenantId', { teamsTenantId: '' }],
+    ['serviceUrl', { serviceUrl: '' }],
+    ['conversationId', { conversationId: '' }],
+  ])('should do nothing when %s is blank', async (_field, overrides) => {
+    await capture(overrides);
+
+    expect(findTeamsUserLinkMock).not.toHaveBeenCalled();
+    expect(updateTeamsUserLinkMock).not.toHaveBeenCalled();
+  });
+
   it('should do nothing when no link exists yet for the sender', async () => {
     findTeamsUserLinkMock.mockResolvedValue(undefined);
 

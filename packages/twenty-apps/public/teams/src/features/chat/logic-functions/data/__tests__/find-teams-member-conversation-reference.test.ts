@@ -95,6 +95,7 @@ describe('findTeamsMemberConversationReference', () => {
       teamsUserLinks: expect.objectContaining({
         __args: {
           filter: { workspaceMemberId: { eq: WORKSPACE_MEMBER_ID } },
+          orderBy: [{ updatedAt: 'DescNullsLast' }],
         },
       }),
     });
@@ -166,6 +167,62 @@ describe('findTeamsMemberConversationReference', () => {
       conversationId: CONVERSATION_ID,
     });
     expect(client.query).toHaveBeenCalledTimes(2);
+  });
+
+  it('should ignore a link with only one stored field and fall back to the latest request', async () => {
+    const client = buildClient({
+      linkNodes: [
+        {
+          teamsTenantId: TENANT_ID,
+          teamsUserAadObjectId: 'aad-1',
+          personalServiceUrl: STORED_SERVICE_URL,
+          personalConversationId: null,
+        },
+      ],
+      requestNode: {
+        teamsServiceUrl: SERVICE_URL,
+        teamsConversationId: CONVERSATION_ID,
+      },
+    });
+
+    await expect(findReference(client)).resolves.toEqual({
+      serviceUrl: SERVICE_URL,
+      conversationId: CONVERSATION_ID,
+    });
+    expect(client.query).toHaveBeenCalledTimes(2);
+  });
+
+  it('should return the stored reference from the first reachable link when several are stored', async () => {
+    const client = buildClient({
+      linkNodes: [
+        {
+          teamsTenantId: TENANT_ID,
+          teamsUserAadObjectId: 'aad-1',
+          personalServiceUrl: STORED_SERVICE_URL,
+          personalConversationId: STORED_CONVERSATION_ID,
+        },
+        {
+          teamsTenantId: TENANT_ID,
+          teamsUserAadObjectId: 'aad-4',
+          personalServiceUrl: SERVICE_URL,
+          personalConversationId: CONVERSATION_ID,
+        },
+      ],
+    });
+
+    await expect(findReference(client)).resolves.toEqual({
+      serviceUrl: STORED_SERVICE_URL,
+      conversationId: STORED_CONVERSATION_ID,
+    });
+    expect(client.query).toHaveBeenCalledTimes(1);
+    expect(client.query).toHaveBeenNthCalledWith(1, {
+      teamsUserLinks: expect.objectContaining({
+        __args: {
+          filter: { workspaceMemberId: { eq: WORKSPACE_MEMBER_ID } },
+          orderBy: [{ updatedAt: 'DescNullsLast' }],
+        },
+      }),
+    });
   });
 
   it('should fall back to the latest request when a reachable link has no stored reference', async () => {

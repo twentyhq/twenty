@@ -33,15 +33,6 @@ vi.mock('twenty-client-sdk/core', () => ({
 }));
 
 vi.mock(
-  'src/features/chat/logic-functions/utils/capture-teams-personal-conversation-reference',
-  () => ({
-    captureTeamsPersonalConversationReference: vi
-      .fn()
-      .mockResolvedValue(undefined),
-  }),
-);
-
-vi.mock(
   'src/features/chat/logic-functions/data/claim-teams-assistant-request',
   () => ({ claimTeamsAssistantRequest: claimMock }),
 );

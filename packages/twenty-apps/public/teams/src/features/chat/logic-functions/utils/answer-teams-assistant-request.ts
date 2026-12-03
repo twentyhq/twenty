@@ -12,7 +12,6 @@ import { type TeamsAssistantAnswerResult } from 'src/features/chat/logic-functio
 import { type TeamsAssistantRequestRecord } from 'src/features/chat/logic-functions/types/teams-assistant-request-record.type';
 import { buildTeamsAssistantAnswerText } from 'src/features/chat/logic-functions/utils/build-teams-assistant-answer-text';
 import { buildTeamsAssistantRequestName } from 'src/features/chat/logic-functions/utils/build-teams-assistant-request-name';
-import { captureTeamsPersonalConversationReference } from 'src/features/chat/logic-functions/utils/capture-teams-personal-conversation-reference';
 import { fetchWorkspaceBaseUrl } from 'src/features/chat/logic-functions/utils/fetch-workspace-base-url';
 import { getTeamsAssistantFailureText } from 'src/features/chat/logic-functions/utils/get-teams-assistant-failure-text';
 import { getTeamsConnectorAccessTokenOrThrow } from 'src/features/chat/logic-functions/utils/get-teams-connector-access-token-or-throw';
@@ -92,20 +91,6 @@ export const answerTeamsAssistantRequest = async ({
       requestText,
       name: buildTeamsAssistantRequestName(requestText),
     });
-
-    await captureTeamsPersonalConversationReference({
-      client,
-      teamsTenantId,
-      teamsUserAadObjectId,
-      conversationType: teamsConversationType,
-      serviceUrl: teamsServiceUrl,
-      conversationId: teamsConversationId,
-    }).catch((error: unknown) =>
-      console.warn(
-        `[teams] could not capture the personal chat of ${teamsConversationId}`,
-        error,
-      ),
-    );
 
     const [history, workspaceBaseUrl] = await Promise.all([
       findTeamsAssistantHistory({

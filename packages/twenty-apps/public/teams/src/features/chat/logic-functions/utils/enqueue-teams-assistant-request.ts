@@ -23,6 +23,23 @@ const CHAT_DISABLED_SKIP_REASON = 'Chat is disabled';
 export const enqueueTeamsAssistantRequest = async (
   payload: TeamsActivitiesDispatchPayload,
 ): Promise<TeamsActivitiesEnqueueResult> => {
+  // Store the 1:1 reference for every personal activity, before the chat-off
+  // gate and the help/empty early returns, so a member stays reachable however
+  // they interact. Capture is passive storage, not an outward reply.
+  await captureTeamsPersonalConversationReference({
+    client: new CoreApiClient(),
+    teamsTenantId: payload.tenantId,
+    teamsUserAadObjectId: payload.activity.from?.aadObjectId,
+    conversationType: getTeamsConversationType(payload.activity),
+    serviceUrl: payload.serviceUrl,
+    conversationId: payload.activity.conversation?.id ?? '',
+  }).catch((error: unknown) =>
+    console.warn(
+      '[teams] could not capture the personal chat reference',
+      error,
+    ),
+  );
+
   if (!isTeamsChatEnabled()) {
     await sendTeamsAssistantNotice({
       payload,
@@ -35,20 +52,6 @@ export const enqueueTeamsAssistantRequest = async (
   }
 
   if (isTeamsInstallActivity(payload.activity)) {
-    await captureTeamsPersonalConversationReference({
-      client: new CoreApiClient(),
-      teamsTenantId: payload.tenantId,
-      teamsUserAadObjectId: payload.activity.from?.aadObjectId,
-      conversationType: getTeamsConversationType(payload.activity),
-      serviceUrl: payload.serviceUrl,
-      conversationId: payload.activity.conversation?.id ?? '',
-    }).catch((error: unknown) =>
-      console.warn(
-        '[teams] could not capture the personal chat on install',
-        error,
-      ),
-    );
-
     const isWelcomeSent = await sendTeamsAssistantNotice({
       payload,
       kind: 'welcome',
