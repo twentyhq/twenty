@@ -56,6 +56,7 @@ export const useCreateFieldsWidgetEditorGroup = ({
               name,
               position: 0,
               isVisible: true,
+              isCollapsedByDefault: false,
               fields: ungroupedFields.map((field, index) => ({
                 ...field,
                 position: index,
@@ -106,6 +107,7 @@ export const useCreateFieldsWidgetEditorGroup = ({
               name,
               position: newPosition,
               isVisible: true,
+              isCollapsedByDefault: false,
               fields: [],
             },
           ],

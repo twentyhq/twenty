@@ -314,7 +314,7 @@ msgstr "{0, plural, one {# Element} few {# Elementy} many {# Elementów} other {
 #. placeholder {0}: rules.length
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
-msgstr ""
+msgstr "{0, plural, one {# uprawnienie na poziomie rekordu} few {# uprawnienia na poziomie rekordu} many {# uprawnień na poziomie rekordu} other {# uprawnienia na poziomie rekordu}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -901,7 +901,7 @@ msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} połącze
 #. js-lingui-id: ExPsmk
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{fieldCount, plural, one {{allowedFieldCount} of # field} other {{allowedFieldCount} of # fields}}"
-msgstr ""
+msgstr "{fieldCount, plural, one {{allowedFieldCount} z # pola} few {{allowedFieldCount} z # pól} many {{allowedFieldCount} z # pól} other {{allowedFieldCount} z # pól}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -1327,7 +1327,7 @@ msgstr "{roleTargetName} zostanie przypisany do roli \"{newRoleName}\"."
 #. js-lingui-id: GxEzql
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "{ruleCount, plural, one {through # record-level permission} other {through # record-level permissions}}"
-msgstr ""
+msgstr "{ruleCount, plural, one {za pośrednictwem # uprawnienia na poziomie rekordu} few {za pośrednictwem # uprawnień na poziomie rekordu} many {za pośrednictwem # uprawnień na poziomie rekordu} other {za pośrednictwem # uprawnień na poziomie rekordu}}"
 
 #. js-lingui-id: uqrFkj
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
@@ -3193,7 +3193,7 @@ msgstr "Zaawansowany filtr"
 #. js-lingui-id: miuPUc
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 msgid "Advanced objects"
-msgstr ""
+msgstr "Zaawansowane obiekty"
 
 #. js-lingui-id: x4BdSX
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
@@ -4006,7 +4006,7 @@ msgstr "Tekst alternatywny"
 #. js-lingui-id: 1t1TlJ
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Always editable"
-msgstr ""
+msgstr "Zawsze edytowalne"
 
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -4550,6 +4550,11 @@ msgstr "Zatwierdź wszystkie: {pendingCardCount}"
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
 msgid "Approve media access for {applicationName}?"
 msgstr "Zatwierdzić dostęp do multimediów dla {applicationName}?"
+
+#. js-lingui-id: 7kb4LU
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "Approved"
+msgstr ""
 
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
@@ -6181,7 +6186,7 @@ msgstr "Nie można edytować"
 #. js-lingui-id: c8FRJA
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be edited on any record"
-msgstr ""
+msgstr "Nie można edytować w żadnym rekordzie"
 
 #. js-lingui-id: XccYlu
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
@@ -6192,7 +6197,7 @@ msgstr "Nie można wyświetlić"
 #. js-lingui-id: yw/XIn
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen on any record"
-msgstr ""
+msgstr "Nie można wyświetlić w żadnym rekordzie"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -7394,6 +7399,11 @@ msgstr "Zwiń {heading}"
 #: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Collapse all sections"
 msgstr "Zwiń wszystkie sekcje"
+
+#. js-lingui-id: 7mhWJL
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Collapse by default"
+msgstr ""
 
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -10624,7 +10634,7 @@ msgstr "Usuń Rekord"
 #. js-lingui-id: 2Zfr1T
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Delete record-level permission"
-msgstr ""
+msgstr "Usuń uprawnienie na poziomie rekordu"
 
 #. js-lingui-id: Ptdfm4
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
@@ -12086,6 +12096,12 @@ msgstr "E-mail nie może być pusty"
 msgid "Email categories recipients can opt out of"
 msgstr "Kategorie e-mail, z których odbiorcy mogą zrezygnować"
 
+#. js-lingui-id: z83x/a
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Email changed"
+msgstr ""
+
 #. js-lingui-id: UZQ5eW
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
@@ -13466,6 +13482,11 @@ msgstr "Rozwiń {heading}"
 #: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Expand all sections"
 msgstr "Rozwiń wszystkie sekcje"
+
+#. js-lingui-id: z8oOD1
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Expand by default"
+msgstr ""
 
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -16749,7 +16770,6 @@ msgstr "Opcje nieaktywnej umiejętności"
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
-#: src/modules/views/types/ViewType.ts
 msgid "Inbox"
 msgstr "Skrzynka odbiorcza"
 
@@ -20071,15 +20091,10 @@ msgstr ""
 #. js-lingui-id: 2FYpfJ
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
 #: src/modules/ui/layout/tab-list/components/TabMoreButton.tsx
 msgid "More"
 msgstr "Więcej"
-
-#. js-lingui-id: G2I8i7
-#. placeholder {0}: hiddenFieldsWithOffsetGlobalIndex.length
-#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
-msgid "More ({0})"
-msgstr "Więcej ({0})"
 
 #. js-lingui-id: 5iROXL
 #: src/modules/ui/layout/details/components/DetailMessageCard.tsx
@@ -20681,6 +20696,11 @@ msgstr "Nowy pakiet kredytów"
 msgid "New direct message"
 msgstr "Nowa wiadomość bezpośrednia"
 
+#. js-lingui-id: xqAzrN
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "New email"
+msgstr ""
+
 #. js-lingui-id: 3RwJHq
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
 msgid "New Email"
@@ -20794,7 +20814,7 @@ msgstr "Nowe Hasło"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "New record-level permission"
-msgstr ""
+msgstr "Nowe uprawnienie na poziomie rekordu"
 
 #. js-lingui-id: ywJUqq
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
@@ -23658,6 +23678,11 @@ msgstr "Rozmieszczenie strony"
 msgid "page layout filter"
 msgstr "filtr układu strony"
 
+#. js-lingui-id: rnAW8M
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter binding"
+msgstr ""
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -24526,6 +24551,11 @@ msgstr "Poprzednie zatwierdzenie"
 #: src/modules/inbox/components/InboxThreadPagination.tsx
 msgid "Previous chat"
 msgstr "Poprzedni czat"
+
+#. js-lingui-id: 2Qa6Fd
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Previous email"
+msgstr ""
 
 #. js-lingui-id: QY5Szd
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
@@ -25460,17 +25490,17 @@ msgstr "Typ rekordu"
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Record-level permission"
-msgstr ""
+msgstr "Uprawnienie na poziomie rekordu"
 
 #. js-lingui-id: GFEOJU
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Record-level permissions"
-msgstr ""
+msgstr "Uprawnienia na poziomie rekordu"
 
 #. js-lingui-id: RDaN0y
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Record-level permissions only add access, and this role already has full access to {objectLabelPlural}"
-msgstr ""
+msgstr "Uprawnienia na poziomie rekordu jedynie dodają dostęp, a ta rola ma już pełny dostęp do {objectLabelPlural}"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -25667,6 +25697,7 @@ msgid "Reject"
 msgstr "Odrzuć"
 
 #. js-lingui-id: ekCRTP
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected"
 msgstr "Odrzucono"
@@ -25930,7 +25961,7 @@ msgstr "Usuń logo"
 #. js-lingui-id: PVDbdV
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 msgid "Remove Me value"
-msgstr ""
+msgstr "Usuń wartość Me"
 
 #. js-lingui-id: iW2ZAl
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionRow.tsx
@@ -26053,7 +26084,7 @@ msgstr "Usuń tego dostawcę i odłącz wszystkie jego modele"
 #. js-lingui-id: ygfVA+
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Remove this record-level permission from the role."
-msgstr ""
+msgstr "Usuń to uprawnienie na poziomie rekordu z roli."
 
 #. js-lingui-id: XrlYG5
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -35095,7 +35126,7 @@ msgstr "Co {applicationName} dodaje do Twojej przestrzeni roboczej"
 #. js-lingui-id: N9rwbF
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
-msgstr ""
+msgstr "Co {roleLabel} może robić na {objectLabelPlural} spełniających warunki tego uprawnienia na poziomie rekordu."
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -35265,7 +35296,7 @@ msgstr "Czy ten model obsługuje rozumowanie chain-of-thought"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Which {objectLabelPlural} this record-level permission applies to. Me is the person viewing."
-msgstr ""
+msgstr "Których {objectLabelPlural} dotyczy to uprawnienie na poziomie rekordu. Me oznacza osobę wyświetlającą."
 
 #. js-lingui-id: UbN9B0
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx

@@ -36,14 +36,13 @@ import {
   AgentChatStreamRecoveryService,
 } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type AgentChatTurnOutcome } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-turn-outcome.type';
 import {
   classifyAgentChatTurnOutcome,
   resolveSupersededTurnOutcome,
 } from 'src/engine/metadata-modules/ai/ai-chat/utils/classify-agent-chat-turn-outcome.util';
-import { findAwaitingCallText } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-awaiting-call-text.util';
 import { hasReplyText } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-reply-text.util';
-import { findLastMessageText } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-last-message-text.util';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import {
   mapErrorToStreamError,
@@ -177,6 +176,7 @@ export class AgentTurnStreamService {
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly turnRecorderService: AgentTurnRecorderService,
     private readonly threadService: AgentChatThreadService,
+    private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
   // Keeps the claim alive and stoppable while the work runs, and releases it however the work ends
@@ -596,9 +596,6 @@ export class AgentTurnStreamService {
   }): Promise<AgentTurnFinish | null> {
     const threadId = claim?.threadId ?? null;
     const { replyParts, assistantMessageId } = result;
-    // a turn that only waits on the member still needs a preview in chat lists
-    const replyText =
-      findLastMessageText(replyParts) ?? findAwaitingCallText(replyParts);
     const hasText = hasReplyText(replyParts);
     const awaitingParts = findAwaitingPausingToolParts(replyParts);
     // without an answerable call nothing can resume the turn, so fail rather than wait forever
@@ -672,6 +669,15 @@ export class AgentTurnStreamService {
       };
     }
 
+    const shouldRecordActivity =
+      !isQuiet && (!isBackgroundRun || isAwaitingAnswer);
+    const lastMessageText = shouldRecordActivity
+      ? await this.inboxThreadLastMessageTextService.fromReplyParts({
+          workspaceId,
+          replyParts,
+        })
+      : null;
+
     await this.conversationWriterService.upsertAssistantMessage({
       workspaceId,
       id: assistantMessageId,
@@ -686,8 +692,8 @@ export class AgentTurnStreamService {
       workspaceId,
       threadId: claim.threadId,
       streamId: claim.streamId,
-      lastMessageText: replyText,
-      shouldRecordActivity: !isQuiet && (!isBackgroundRun || isAwaitingAnswer),
+      lastMessageText,
+      shouldRecordActivity,
       usage: {
         contextWindowTokens: result.modelConfig?.contextWindowTokens ?? null,
         conversationSize: result.usage.conversationSize,
@@ -703,7 +709,7 @@ export class AgentTurnStreamService {
           .recordThreadActivity({
             workspaceId,
             threadId: claim.threadId,
-            text: replyText,
+            text: lastMessageText,
           })
           .catch((error: unknown) =>
             this.logger.warn(

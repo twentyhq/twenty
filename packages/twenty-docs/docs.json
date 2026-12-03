@@ -650,6 +650,7 @@
                       {
                         "group": "Feedback",
                         "pages": [
+                          "ui/components/feedback/approval-card",
                           "ui/components/feedback/callout",
                           "ui/components/feedback/inline-banner",
                           "ui/components/feedback/toast"
@@ -4020,6 +4021,7 @@
                       {
                         "group": "Feedback",
                         "pages": [
+                          "it/ui/components/feedback/approval-card",
                           "it/ui/components/feedback/callout",
                           "it/ui/components/feedback/inline-banner",
                           "it/ui/components/feedback/toast"
@@ -6056,6 +6058,7 @@
                       {
                         "group": "Feedback",
                         "pages": [
+                          "ro/ui/components/feedback/approval-card",
                           "ro/ui/components/feedback/callout",
                           "ro/ui/components/feedback/inline-banner",
                           "ro/ui/components/feedback/toast"

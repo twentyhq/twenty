@@ -99,6 +99,25 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     });
   });
 
+  it('should send the tab visibility rule, and null for a tab without one', () => {
+    const conditionalAvailability: ConditionalEvaluationNode = {
+      type: 'VARIABLE',
+      path: 'featureFlags.A',
+    };
+    const draft = makeDraft([
+      makeTab('tab-1', [], PageLayoutTabLayoutMode.GRID, {
+        conditionalAvailability,
+      }),
+      makeTab('tab-2', []),
+    ]);
+
+    const [firstTab, secondTab] =
+      convertPageLayoutDraftToUpdateInput(draft).tabs;
+
+    expect(firstTab.conditionalAvailability).toEqual(conditionalAvailability);
+    expect(secondTab.conditionalAvailability).toBeNull();
+  });
+
   it('should handle multiple widget types', () => {
     const fieldsWidget = makeWidget({ id: 'w1', type: WidgetType.FIELDS });
     const timelineWidget = makeWidget({
