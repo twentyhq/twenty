@@ -1,9 +1,7 @@
-import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { AI_CHAT_BUILT_IN_SECTION_KEYS } from '@/navigation-menu-item/common/constants/AiChatBuiltInSectionKeys';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
-
-const AI_CHAT_SECTION_KEYS = ['aiChatFavorites', 'aiChatRecents'];
 
 export const isAiChatNavigationMenuTab = ({
   tabId,
@@ -13,23 +11,24 @@ export const isAiChatNavigationMenuTab = ({
   tabId: string;
   navigationMenuItems: Pick<
     NavigationMenuItem,
-    'parentId' | 'type' | 'position' | 'builtInSectionKey'
+    'parentId' | 'position' | 'builtInSectionKey'
   >[];
   isBuiltInSectionAvailable: (builtInSectionKey: string) => boolean;
 }) => {
-  const firstAvailableSection = navigationMenuItems
+  const firstAvailableChild = navigationMenuItems
     .filter(
       (item) =>
         item.parentId === tabId &&
-        item.type === NavigationMenuItemType.SECTION &&
         (!isDefined(item.builtInSectionKey) ||
           isBuiltInSectionAvailable(item.builtInSectionKey)),
     )
-    .toSorted((sectionA, sectionB) => sectionA.position - sectionB.position)
+    .toSorted((itemA, itemB) => itemA.position - itemB.position)
     .at(0);
 
   return (
-    isDefined(firstAvailableSection?.builtInSectionKey) &&
-    AI_CHAT_SECTION_KEYS.includes(firstAvailableSection.builtInSectionKey)
+    isDefined(firstAvailableChild?.builtInSectionKey) &&
+    AI_CHAT_BUILT_IN_SECTION_KEYS.some(
+      (key) => key === firstAvailableChild.builtInSectionKey,
+    )
   );
 };

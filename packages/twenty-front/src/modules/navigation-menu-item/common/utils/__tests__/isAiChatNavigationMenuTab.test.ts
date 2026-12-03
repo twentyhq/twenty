@@ -62,4 +62,22 @@ describe('isAiChatNavigationMenuTab', () => {
       }),
     ).toBe(false);
   });
+
+  it('should not treat a tab whose first child is a view as a chat tab', () => {
+    expect(
+      isAiChatNavigationMenuTab({
+        tabId: 'tab-id',
+        navigationMenuItems: [
+          {
+            parentId: 'tab-id',
+            type: NavigationMenuItemType.VIEW,
+            position: 0,
+            builtInSectionKey: null,
+          },
+          buildSection({ position: 1, builtInSectionKey: 'aiChatRecents' }),
+        ],
+        isBuiltInSectionAvailable: isInboxSectionAvailable,
+      }),
+    ).toBe(false);
+  });
 });
