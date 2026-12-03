@@ -34,9 +34,11 @@ export const buildSettingsSearchEntries = ({
       label,
       keywords = [],
       breadcrumb,
+      Icon = pageDefinition.Icon,
       tabId,
       sectionId,
     }: Pick<SettingsSearchEntry, 'kind' | 'label' | 'breadcrumb'> & {
+      Icon?: SettingsSearchEntry['Icon'];
       keywords?: readonly MessageDescriptor[];
       tabId?: string;
       sectionId?: string;
@@ -51,7 +53,7 @@ export const buildSettingsSearchEntries = ({
         label,
         keywords: keywords.map(translate),
         breadcrumb,
-        Icon: pageDefinition.Icon,
+        Icon,
         link: getSettingsPath(pageDefinition.path, undefined, undefined, hash),
       };
     };
@@ -97,6 +99,7 @@ export const buildSettingsSearchEntries = ({
                   kind: 'tab',
                   label: tabLabel,
                   breadcrumb: [pageLabel],
+                  Icon: tab.Icon,
                   tabId,
                 }),
               ]),

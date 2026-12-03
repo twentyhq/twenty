@@ -74,6 +74,18 @@ describe('searchSettingsEntries', () => {
     ]);
   });
 
+  it('should treat a letter outside the basic plane before the match as part of the word', () => {
+    expect(
+      searchSettingsEntries({
+        entries: [
+          buildEntry({ label: 'a𐐀key' }),
+          buildEntry({ label: 'Allowed key' }),
+        ],
+        search: 'key',
+      }).map(({ label }) => label),
+    ).toEqual(['Allowed key', 'a𐐀key']);
+  });
+
   it('should ignore case and accents', () => {
     expect(searchLabels('LANGUE expe')).toEqual(['Langue']);
   });

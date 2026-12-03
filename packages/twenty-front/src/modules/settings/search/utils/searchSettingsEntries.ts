@@ -47,7 +47,7 @@ const getMatchStrength = (text: string, token: string): MatchStrength => {
       return 'textStart';
     }
 
-    strength = WORD_CHARACTER.test(text[index - 1])
+    strength = WORD_CHARACTER.test([...text.slice(0, index)].at(-1) ?? '')
       ? 'insideWord'
       : 'wordStart';
 

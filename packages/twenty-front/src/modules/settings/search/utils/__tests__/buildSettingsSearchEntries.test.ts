@@ -1,6 +1,6 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { SettingsPath } from 'twenty-shared/types';
-import { IconApi, IconCode, IconHierarchy } from 'twenty-ui/icon';
+import { IconApi, IconCode, IconHierarchy, IconWebhook } from 'twenty-ui/icon';
 
 import { buildSettingsSearchEntries } from '@/settings/search/utils/buildSettingsSearchEntries';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
@@ -30,7 +30,7 @@ const DEVELOPERS_PAGE: SettingsPageDefinition = {
     },
     webhooks: {
       label: message('Webhooks'),
-      Icon: IconApi,
+      Icon: IconWebhook,
       sections: { webhooks: { label: message('Webhooks') } },
     },
   },
@@ -87,6 +87,21 @@ describe('buildSettingsSearchEntries', () => {
         keywords: [],
         link: '/settings/developers#webhooks',
       },
+    ]);
+  });
+
+  it('should show the tab icon on tab entries and the page icon on the others', () => {
+    const entries = buildSettingsSearchEntries({
+      pageDefinitions: [DEVELOPERS_PAGE],
+      translate,
+    });
+
+    expect(entries.map(({ label, Icon }) => ({ label, Icon }))).toEqual([
+      { label: 'Developers', Icon: IconCode },
+      { label: 'API', Icon: IconApi },
+      { label: 'Documentation', Icon: IconCode },
+      { label: 'API Keys', Icon: IconCode },
+      { label: 'Webhooks', Icon: IconWebhook },
     ]);
   });
 
