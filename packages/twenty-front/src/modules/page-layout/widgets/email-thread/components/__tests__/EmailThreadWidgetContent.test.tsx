@@ -169,8 +169,12 @@ const SENDING_ACCOUNT: MyConnectedAccount = {
 
 const renderContent = ({
   withSavedDraft = false,
-  messages = [] as EmailThreadMessageWithSender[],
+  messages = [],
   connectedAccounts = [SENDING_ACCOUNT],
+}: {
+  withSavedDraft?: boolean;
+  messages?: EmailThreadMessageWithSender[];
+  connectedAccounts?: MyConnectedAccount[];
 } = {}) => {
   const store = createStore();
 
