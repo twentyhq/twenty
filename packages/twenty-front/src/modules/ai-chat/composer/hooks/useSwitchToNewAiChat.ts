@@ -1,7 +1,7 @@
 import { useStore } from 'jotai';
-import { isDefined } from 'twenty-shared/utils';
 
 import { useOpenAiChatThread } from '@/ai-chat/hooks/useOpenAiChatThread';
+import { getSwitchedAiChatNewThreadRecipients } from '@/ai-chat/composer/utils/getSwitchedAiChatNewThreadRecipients';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { aiChatNewThreadRecipientFieldShouldFocusFamilyState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
@@ -33,20 +33,12 @@ export const useSwitchToNewAiChat = ({
       aiChatComposerNewThreadRecipientsFamilyState.atomFamily(
         newAiChatThreadId,
       ),
-      (recipients) => {
-        if (isDefined(directMessageWorkspaceMemberIds)) {
-          return {
-            channelId: null,
-            isAssistantParticipant: false,
-            recipientWorkspaceMemberIds: directMessageWorkspaceMemberIds,
-          };
-        }
-
-        return {
-          ...recipients,
+      (recipients) =>
+        getSwitchedAiChatNewThreadRecipients({
+          recipients,
           channelId: isShownInPage ? inboxChannelId : null,
-        };
-      },
+          directMessageWorkspaceMemberIds,
+        }),
     );
 
     openAiChatThread({ threadId: newAiChatThreadId, shouldOpenInFullPage });
