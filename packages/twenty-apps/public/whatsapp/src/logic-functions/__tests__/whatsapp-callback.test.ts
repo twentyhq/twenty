@@ -1,0 +1,77 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  getUnipileAccount: vi.fn(),
+  getUnipileUser: vi.fn(),
+}));
+
+vi.mock('src/unipile/utils/get-unipile-account.util', () => ({
+  getUnipileAccount: mocks.getUnipileAccount,
+}));
+
+vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
+  getUnipileUser: mocks.getUnipileUser,
+}));
+
+const { whatsappCallbackHandler } =
+  await import('src/logic-functions/whatsapp-callback');
+
+const payload = {
+  connectionProviderId: 'provider-id',
+  connectionProviderName: 'whatsapp',
+  httpMethod: 'GET' as const,
+  queryStringParameters: { account_id: 'acc_1' },
+  headers: {},
+  body: null,
+  rawBody: null,
+};
+
+const buildAccount = (name: string) => ({
+  id: 'acc_1',
+  provider: 'whatsapp',
+  name,
+  user_id: '33612345678@s.whatsapp.net',
+  created_at: new Date().toISOString(),
+});
+
+describe('whatsappCallbackHandler', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('names the connection after the account when Unipile gives it a name', async () => {
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount('Ada Lovelace'));
+
+    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: 'Ada Lovelace',
+    });
+    expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+  });
+
+  it('names the connection after the WhatsApp profile when the account is named by its number', async () => {
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount('33612345678'));
+    mocks.getUnipileUser.mockResolvedValue({
+      id: '33612345678@s.whatsapp.net',
+      display_name: 'Ada Lovelace',
+    });
+
+    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: 'Ada Lovelace',
+    });
+  });
+
+  it('names the connection after its number when no profile name can be read', async () => {
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount('33612345678'));
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+
+    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: '+33612345678',
+    });
+  });
+});

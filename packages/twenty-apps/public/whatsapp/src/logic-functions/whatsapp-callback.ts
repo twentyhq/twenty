@@ -7,6 +7,7 @@ import {
 
 import { WHATSAPP_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
+import { getWhatsappAccountOwnerName } from 'src/logic-functions/utils/get-whatsapp-account-owner-name.util';
 import { getWhatsappAccountPhoneHandle } from 'src/logic-functions/utils/get-whatsapp-account-phone-handle.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
 
@@ -46,10 +47,13 @@ export const whatsappCallbackHandler = async ({
     );
   }
 
+  const handle =
+    getWhatsappAccountPhoneHandle(account) ?? account.name ?? account.user_id;
+
   return {
     externalAccountId: account.id,
-    handle:
-      getWhatsappAccountPhoneHandle(account) ?? account.name ?? account.user_id,
+    handle,
+    name: (await getWhatsappAccountOwnerName(account)) ?? handle,
   };
 };
 
