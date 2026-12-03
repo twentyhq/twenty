@@ -304,6 +304,16 @@ describe('computeOrderedMigrationActions', () => {
       later: ['pageLayoutFilter', 'delete'],
     },
     {
+      title: 'pageLayoutFilterBinding deletes before fieldMetadata deletes',
+      earlier: ['pageLayoutFilterBinding', 'delete'],
+      later: ['fieldMetadata', 'delete'],
+    },
+    {
+      title: 'pageLayoutFilterBinding deletes before pageLayoutWidget deletes',
+      earlier: ['pageLayoutFilterBinding', 'delete'],
+      later: ['pageLayoutWidget', 'delete'],
+    },
+    {
       title: 'pageLayoutFilterBinding deletes before its replacement creates',
       earlier: ['pageLayoutFilterBinding', 'delete'],
       later: ['pageLayoutFilterBinding', 'create'],

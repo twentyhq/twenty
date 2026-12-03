@@ -10,6 +10,10 @@ import {
   UniversalUpdatePageLayoutFilterBindingAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/types/workspace-migration-page-layout-filter-binding-action.type';
 import {
+  WorkspaceMigrationActionExecutionException,
+  WorkspaceMigrationActionExecutionExceptionCode,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-action-execution.exception';
+import {
   WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
@@ -55,9 +59,16 @@ export class UpdatePageLayoutFilterBindingActionHandlerService extends Workspace
         PageLayoutFilterBindingEntity,
       );
 
-    await pageLayoutFilterBindingRepository.update(
+    const { affected } = await pageLayoutFilterBindingRepository.update(
       { id: entityId, workspaceId },
       update,
     );
+
+    if (affected === 0) {
+      throw new WorkspaceMigrationActionExecutionException({
+        code: WorkspaceMigrationActionExecutionExceptionCode.FLAT_ENTITY_NOT_FOUND,
+        message: `Filter binding ${entityId} was removed before it could be updated`,
+      });
+    }
   }
 }
