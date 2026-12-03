@@ -125,7 +125,7 @@ export const buildRecordExportQuery = ({
   objectNamePlural: string;
   selections: RecordExportSelection[];
 }): { query: string; variables: Record<string, unknown> } => {
-  // The server derives resolver and type names through camelCase, which legacy names may not already be
+  // The server derives resolver and type names through camelCase, and legacy names may not be camelCase
   const typeName = pascalCase(objectNameSingular);
   const relationArgumentVariables =
     collectRelationArgumentVariables(selections);
