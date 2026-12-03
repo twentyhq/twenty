@@ -50,17 +50,33 @@ const getWorkspaceMembersStatus = ({
   return [isOnline ? t`${shortName} is online` : t`${shortName} is offline`];
 };
 
+const getAssistantStatus = ({
+  workspaceMembers,
+  isAssistantParticipant,
+  assistantDisplayName,
+}: Omit<GetAiChatDraftIntroStatusArgs, 'onlineWorkspaceMemberIds'>) => {
+  if (!isAssistantParticipant) {
+    return [];
+  }
+
+  if (workspaceMembers.length === 0) {
+    return [t`Your AI assistant`];
+  }
+
+  return [t`${assistantDisplayName} can join in`];
+};
+
 export const getAiChatDraftIntroStatus = ({
   workspaceMembers,
   onlineWorkspaceMemberIds,
   isAssistantParticipant,
   assistantDisplayName,
 }: GetAiChatDraftIntroStatusArgs) => {
-  const assistantStatus = !isAssistantParticipant
-    ? []
-    : workspaceMembers.length === 0
-      ? [t`Your AI assistant`]
-      : [t`${assistantDisplayName} can join in`];
+  const assistantStatus = getAssistantStatus({
+    workspaceMembers,
+    isAssistantParticipant,
+    assistantDisplayName,
+  });
 
   return [
     ...getWorkspaceMembersStatus({
