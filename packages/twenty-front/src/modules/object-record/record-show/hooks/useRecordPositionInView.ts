@@ -21,15 +21,15 @@ export const useRecordPositionInView = (record: {
 
   const [cached, setCached] =
     useState<ReturnType<typeof getRecordPositionInView>>(null);
+  const hasCountError = isDefined(before.error) || isDefined(list.error);
   const hasCounts =
     !countBeforeQuery.skip &&
     !before.loading &&
     !list.loading &&
-    !isDefined(before.error) &&
-    !isDefined(list.error);
+    !hasCountError;
   const position = getRecordPositionInView({
     record,
-    previous: isPositionUnsupported ? null : cached,
+    previous: isPositionUnsupported || hasCountError ? null : cached,
     countBefore: hasCounts ? before.totalCount : undefined,
     totalCount: hasCounts ? list.totalCount : undefined,
   });
