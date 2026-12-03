@@ -69,7 +69,7 @@ export const aggregateBatchableCreateActions = ({
   orchestratorActionsReport,
   isInsertBatchingEnabled,
 }: AggregateOrchestratorActionsReportArgs): OrchestratorActionsReport => {
-  if (isInsertBatchingEnabled !== true) {
+  if (!isInsertBatchingEnabled) {
     return orchestratorActionsReport;
   }
 

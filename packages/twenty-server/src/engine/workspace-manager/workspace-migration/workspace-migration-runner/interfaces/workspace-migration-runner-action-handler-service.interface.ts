@@ -1,4 +1,3 @@
-import { msg } from '@lingui/core/macro';
 import chunk from 'lodash.chunk';
 import { Inject, SetMetadata } from '@nestjs/common';
 
@@ -381,10 +380,10 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
       };
     }
 
-    for (const flatEntitiesChunk of chunk(
+    for (const [chunkIndex, flatEntitiesChunk] of chunk(
       flatEntities,
       MAX_FLAT_ENTITIES_PER_BATCHED_INSERT,
-    )) {
+    ).entries()) {
       try {
         await this.asyncMethodPerformanceMetricWrapper({
           label: 'executeForMetadata',
@@ -402,11 +401,15 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
           flatEntitiesChunk.length - universalIdentifiers.length;
 
         throw new WorkspaceMigrationRunnerException({
+          action:
+            universalCreateActions[
+              chunkIndex * MAX_FLAT_ENTITIES_PER_BATCHED_INSERT
+            ],
+          errors: { metadata: error },
+          code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
           message: `Batched create of ${flatEntitiesChunk.length} '${this.metadataName}' (universalIdentifiers: ${universalIdentifiers.join(', ')}${omittedCount > 0 ? ` and ${omittedCount} more` : ''}) failed: ${formatWorkspaceMigrationRunnerExecutionErrors(
             { metadata: error },
           )}`,
-          code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
-          userFriendlyMessage: msg`Migration execution failed.`,
         });
       }
     }

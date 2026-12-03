@@ -142,4 +142,39 @@ describe('computeFieldMetadataOptionEnumChanges', () => {
     ]);
     expect(enumChanges.has(OTHER_FIELD_UNIVERSAL_IDENTIFIER)).toBe(false);
   });
+
+  it('includes the option rows folded into a batched create', () => {
+    const enumChanges = computeFieldMetadataOptionEnumChanges({
+      actions: [
+        {
+          type: 'create',
+          metadataName: 'fieldMetadataOption',
+          flatEntity: buildOptionRow({
+            universalIdentifier: PAUSED_OPTION_ID,
+            value: 'PAUSED',
+            position: 2,
+          }),
+          additionalUniversalFlatEntities: [
+            buildOptionRow({
+              universalIdentifier: OTHER_FIELD_OPTION_ID,
+              value: 'OTHER',
+              position: 0,
+              fieldMetadataUniversalIdentifier:
+                OTHER_FIELD_UNIVERSAL_IDENTIFIER,
+            }),
+          ],
+        },
+      ] as unknown as AllUniversalWorkspaceMigrationAction[],
+      flatFieldMetadataOptionMaps,
+    });
+
+    expect(
+      toValues(enumChanges.get(FIELD_UNIVERSAL_IDENTIFIER)?.toOptionRows ?? []),
+    ).toEqual(['OPEN', 'CLOSED', 'PAUSED']);
+    expect(
+      toValues(
+        enumChanges.get(OTHER_FIELD_UNIVERSAL_IDENTIFIER)?.toOptionRows ?? [],
+      ),
+    ).toEqual(['OTHER']);
+  });
 });
