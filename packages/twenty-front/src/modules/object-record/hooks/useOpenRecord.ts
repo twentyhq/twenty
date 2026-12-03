@@ -81,14 +81,15 @@ export const useOpenRecord = (
 
       const shouldOpenInSplitView = openRecordIn === OpenRecordIn.SPLIT_VIEW;
 
-      const newSplitPath =
-        shouldOpenInSplitView && !isDefined(splitViewPane)
-          ? buildSplitViewPathWithListFirstAndRecordSecond({
-              objectMetadataItem,
-              objectRecordId: recordId,
-              listViewId,
-            })
-          : null;
+      let newSplitPath: string | null = null;
+      if (shouldOpenInSplitView && !isDefined(splitViewPane)) {
+        newSplitPath = buildSplitViewPathWithListFirstAndRecordSecond({
+          objectMetadataItem,
+          objectRecordId: recordId,
+          listViewId,
+        });
+      }
+
       if (isDefined(newSplitPath)) {
         appNavigator.push(
           newSplitPath,
