@@ -317,6 +317,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             metadataName: 'fieldMetadata',
             flatEntities: [fieldA, fieldB],
             idByUniversalIdentifier: {
+              [fieldA.universalIdentifier]: 'field-a-id',
               [fieldB.universalIdentifier]: 'field-b-id',
             },
           } satisfies UniversalCreateFieldAction,
@@ -335,6 +336,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
         flatEntities: [objectA, objectB],
         universalFlatFieldMetadatas: [fieldA, fieldB],
         fieldIdByUniversalIdentifier: {
+          [fieldA.universalIdentifier]: 'field-a-id',
           [fieldB.universalIdentifier]: 'field-b-id',
         },
       }),

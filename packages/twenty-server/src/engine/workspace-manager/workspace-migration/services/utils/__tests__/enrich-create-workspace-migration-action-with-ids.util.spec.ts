@@ -36,11 +36,13 @@ const buildUniversalFlatFieldMetadata = ({
       : null,
   });
 
-const buildCreateFieldAction = (
-  ...universalFlatFieldMetadatas: ReturnType<
+const buildCreateFieldAction = ({
+  universalFlatFieldMetadatas,
+}: {
+  universalFlatFieldMetadatas: ReturnType<
     typeof buildUniversalFlatFieldMetadata
-  >[]
-): UniversalCreateFieldAction => ({
+  >[];
+}): UniversalCreateFieldAction => ({
   type: 'create',
   metadataName: 'fieldMetadata',
   flatEntities: universalFlatFieldMetadatas,
@@ -72,10 +74,12 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
   it('should assign an id to every created field', () => {
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
       workspaceMigration: buildWorkspaceMigration([
-        buildCreateFieldAction(
-          buildUniversalFlatFieldMetadata({ fieldUniversalIdentifier: 'a' }),
-          buildUniversalFlatFieldMetadata({ fieldUniversalIdentifier: 'b' }),
-        ),
+        buildCreateFieldAction({
+          universalFlatFieldMetadatas: [
+            buildUniversalFlatFieldMetadata({ fieldUniversalIdentifier: 'a' }),
+            buildUniversalFlatFieldMetadata({ fieldUniversalIdentifier: 'b' }),
+          ],
+        }),
       ]),
       idByUniversalIdentifierByMetadataName: {},
     });
@@ -92,19 +96,20 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     );
   });
 
-  it('should give each side of a relation the id its pair references', () => {
+  it('should reference the id the relation target is created with', () => {
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
       workspaceMigration: buildWorkspaceMigration([
-        buildCreateFieldAction(
-          buildUniversalFlatFieldMetadata({
-            fieldUniversalIdentifier: 'source',
-            relationTargetFieldUniversalIdentifier: 'target',
-          }),
-          buildUniversalFlatFieldMetadata({
-            fieldUniversalIdentifier: 'target',
-            relationTargetFieldUniversalIdentifier: 'source',
-          }),
-        ),
+        buildCreateFieldAction({
+          universalFlatFieldMetadatas: [
+            buildUniversalFlatFieldMetadata({
+              fieldUniversalIdentifier: 'source',
+              relationTargetFieldUniversalIdentifier: 'target',
+            }),
+            buildUniversalFlatFieldMetadata({
+              fieldUniversalIdentifier: 'target',
+            }),
+          ],
+        }),
       ]),
       idByUniversalIdentifierByMetadataName: {},
     });
@@ -112,25 +117,32 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedAction.fieldIdByUniversalIdentifier).toEqual(
-      enrichedAction.idByUniversalIdentifier,
+    expect(enrichedAction.idByUniversalIdentifier?.target).toEqual(
+      expect.any(String),
     );
+    expect(enrichedAction.fieldIdByUniversalIdentifier).toEqual({
+      target: enrichedAction.idByUniversalIdentifier?.target,
+    });
   });
 
   it('should resolve a junction target field id to the id the target is created with', () => {
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
       workspaceMigration: buildWorkspaceMigration([
-        buildCreateFieldAction(
-          buildUniversalFlatFieldMetadata({
-            fieldUniversalIdentifier: 'junction',
-            junctionTargetFieldUniversalIdentifier: 'target',
-          }),
-        ),
-        buildCreateFieldAction(
-          buildUniversalFlatFieldMetadata({
-            fieldUniversalIdentifier: 'target',
-          }),
-        ),
+        buildCreateFieldAction({
+          universalFlatFieldMetadatas: [
+            buildUniversalFlatFieldMetadata({
+              fieldUniversalIdentifier: 'junction',
+              junctionTargetFieldUniversalIdentifier: 'target',
+            }),
+          ],
+        }),
+        buildCreateFieldAction({
+          universalFlatFieldMetadatas: [
+            buildUniversalFlatFieldMetadata({
+              fieldUniversalIdentifier: 'target',
+            }),
+          ],
+        }),
       ]),
       idByUniversalIdentifierByMetadataName: {},
     });
@@ -146,9 +158,11 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
   it('should use the provided external field id over a generated one', () => {
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
       workspaceMigration: buildWorkspaceMigration([
-        buildCreateFieldAction(
-          buildUniversalFlatFieldMetadata({ fieldUniversalIdentifier: 'a' }),
-        ),
+        buildCreateFieldAction({
+          universalFlatFieldMetadatas: [
+            buildUniversalFlatFieldMetadata({ fieldUniversalIdentifier: 'a' }),
+          ],
+        }),
       ]),
       idByUniversalIdentifierByMetadataName: {
         fieldMetadata: { a: 'external-id' },

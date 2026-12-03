@@ -82,6 +82,12 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
         UniversalCreatePageLayoutTabAction,
       ];
 
+    expect(enrichedPageLayoutAction.idByUniversalIdentifier?.layout).toEqual(
+      expect.any(String),
+    );
+    expect(enrichedPageLayoutTabAction.idByUniversalIdentifier?.tab).toEqual(
+      expect.any(String),
+    );
     expect(
       preallocatedIdByUniversalIdentifierByMetadataName.pageLayout?.layout,
     ).toBe(enrichedPageLayoutAction.idByUniversalIdentifier?.layout);
@@ -131,6 +137,7 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
           ),
       });
 
+    expect(defaultTabToFocusOnMobileAndSidePanelId).toEqual(expect.any(String));
     expect(defaultTabToFocusOnMobileAndSidePanelId).toBe(
       enrichedPageLayoutTabAction.idByUniversalIdentifier?.tab,
     );
