@@ -2,7 +2,7 @@ import {
   type FieldMetadataFormula,
   type FieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
   getFieldMetadataFormulaEvaluation,
@@ -33,7 +33,7 @@ const toScalarFieldDescriptor = ({
   type,
   universalIdentifier,
   formula,
-}: FormulaFieldDescriptorSource): ValidationRuleFieldDescriptor => {
+}: FormulaFieldDescriptorSource): ExpressionFieldDescriptor => {
   const formulaEvaluation = getFieldMetadataFormulaEvaluation({ formula });
 
   return {
@@ -53,7 +53,7 @@ export const buildFormulaFieldDescriptors = <
   findRelationTargetFlatFieldMetadatas,
 }: {
   flatFieldMetadatas: TFlatFieldMetadata[];
-} & FormulaFieldDescriptorSourceReader<TFlatFieldMetadata>): ValidationRuleFieldDescriptor[] => {
+} & FormulaFieldDescriptorSourceReader<TFlatFieldMetadata>): ExpressionFieldDescriptor[] => {
   const isStored = (flatFieldMetadata: TFlatFieldMetadata) =>
     !isQueryTimeFormulaFieldMetadata(flatFieldMetadata);
 

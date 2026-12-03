@@ -4,7 +4,7 @@ import {
   type ObjectFieldManifest,
   type ObjectManifest,
 } from 'twenty-shared/application';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { fromFlatFieldMetadataToFieldManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-field-metadata-to-field-manifest.util';
@@ -85,7 +85,7 @@ export const reconstructDataModelManifest = ({
   // A formula may read fields of other applications, so they are named from the whole workspace
   getFormulaFields: (
     objectUniversalIdentifier: string,
-  ) => ValidationRuleFieldDescriptor[];
+  ) => ExpressionFieldDescriptor[];
 }): {
   objects: ObjectManifest[];
   fields: FieldManifest[];

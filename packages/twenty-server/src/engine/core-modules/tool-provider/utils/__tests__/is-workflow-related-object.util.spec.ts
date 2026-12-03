@@ -1,0 +1,27 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+
+import { isWorkflowRelatedObject } from 'src/engine/core-modules/tool-provider/utils/is-workflow-related-object.util';
+
+describe('isWorkflowRelatedObject', () => {
+  it('should return true for workflow runs', () => {
+    expect(
+      isWorkflowRelatedObject({
+        universalIdentifier: STANDARD_OBJECTS.workflowRun.universalIdentifier,
+      }),
+    ).toBe(true);
+  });
+
+  it('should return false for non-workflow objects', () => {
+    expect(
+      isWorkflowRelatedObject({
+        universalIdentifier: STANDARD_OBJECTS.person.universalIdentifier,
+      }),
+    ).toBe(false);
+
+    expect(
+      isWorkflowRelatedObject({
+        universalIdentifier: 'some-custom-object-uuid',
+      }),
+    ).toBe(false);
+  });
+});

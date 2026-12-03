@@ -298,9 +298,7 @@ export class SecureHttpClientService {
 
   private getAllowedInternalHosts(): string[] {
     // Deprecated but still honoured so self-hosted setups that disabled it keep working.
-    if (
-      this.twentyConfigService.get('OUTBOUND_HTTP_SAFE_MODE_ENABLED') === false
-    ) {
+    if (!this.twentyConfigService.get('OUTBOUND_HTTP_SAFE_MODE_ENABLED')) {
       if (!this.hasWarnedAboutDeprecatedSafeModeFlag) {
         this.hasWarnedAboutDeprecatedSafeModeFlag = true;
         this.logger.warn(

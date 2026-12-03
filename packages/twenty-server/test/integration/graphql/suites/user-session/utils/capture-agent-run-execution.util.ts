@@ -30,7 +30,6 @@ export const captureAgentRunExecution = async ({
   const startTurnSpy = mockAgentRunTurns({
     result: {},
     usage: EMPTY_USAGE,
-    cacheCreationTokens: 0,
     nativeWebSearchCallCount: 0,
     stopReason: null,
     isPaused: false,

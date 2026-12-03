@@ -11,7 +11,10 @@ import { expectEventually } from 'test/integration/utils/expect-eventually.util'
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
-import { getFieldMetadataFormulaEvaluation } from 'twenty-shared/utils';
+import {
+  getFieldMetadataFormulaEvaluation,
+  isDefined,
+} from 'twenty-shared/utils';
 
 import { STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-debounce-ms.constant';
 import { type StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
@@ -33,6 +36,20 @@ type GadgetSupplierCounts = {
 
 const SUPPLIER_GQL_FIELDS =
   'gadgetCount stockValue lastReleasedAt averagePrice weightedCount doubledGadgetCount';
+
+const acquireRecomputeRunOrThrow = async (
+  storedFormulaFieldDirtyRecordService: StoredFormulaFieldDirtyRecordService,
+  runScope: { workspaceId: string; objectMetadataId: string },
+): Promise<string> => {
+  const runToken =
+    await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(runScope);
+
+  if (!isDefined(runToken)) {
+    throw new Error('Expected to acquire the recompute run');
+  }
+
+  return runToken;
+};
 
 describe('Stored formula fields', () => {
   let supplierObjectMetadataId: string;
@@ -233,6 +250,7 @@ describe('Stored formula fields', () => {
       name: 'gadgetCount',
       type: FieldMetadataType.NUMBER,
       expression: 'count(gadgets)',
+      evaluation: 'STORED',
     });
 
     gadgetCountFieldMetadataId = gadgetCountField.id;
@@ -244,18 +262,21 @@ describe('Stored formula fields', () => {
       name: 'stockValue',
       type: FieldMetadataType.NUMBER,
       expression: 'sum(gadgets.price, gadgets.quantity > 0)',
+      evaluation: 'STORED',
     });
     await createField({
       objectMetadataId: supplierObjectMetadataId,
       name: 'lastReleasedAt',
       type: FieldMetadataType.DATE_TIME,
       expression: 'max(gadgets.releasedAt)',
+      evaluation: 'STORED',
     });
     await createField({
       objectMetadataId: supplierObjectMetadataId,
       name: 'weightedCount',
       type: FieldMetadataType.NUMBER,
       expression: 'count(gadgets) * weight',
+      evaluation: 'STORED',
     });
 
     const averagePriceField = await createField({
@@ -461,9 +482,10 @@ describe('Stored formula fields', () => {
       objectMetadataId: supplierObjectMetadataId,
     };
 
-    expect(
-      await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(runScope),
-    ).toBe(true);
+    const runToken = await acquireRecomputeRunOrThrow(
+      storedFormulaFieldDirtyRecordService,
+      runScope,
+    );
 
     try {
       await createGadget({
@@ -482,11 +504,62 @@ describe('Stored formula fields', () => {
         gadgetCount: 2,
       });
     } finally {
-      await storedFormulaFieldDirtyRecordService.releaseRecomputeRun(runScope);
+      await storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+        ...runScope,
+        runToken,
+      });
     }
 
     expect(await findSupplier(firstSupplierId)).toMatchObject({
       gadgetCount: 3,
+    });
+  });
+
+  it('should keep a recompute lock that a run which lost it tries to release', async () => {
+    const storedFormulaFieldDirtyRecordService =
+      getAppProviderByClassName<StoredFormulaFieldDirtyRecordService>(
+        'StoredFormulaFieldDirtyRecordService',
+      );
+    const runScope = {
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      objectMetadataId: supplierObjectMetadataId,
+    };
+    const runToken = await acquireRecomputeRunOrThrow(
+      storedFormulaFieldDirtyRecordService,
+      runScope,
+    );
+
+    try {
+      expect(
+        await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(
+          runScope,
+        ),
+      ).toBeUndefined();
+
+      await storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+        ...runScope,
+        runToken: 'a run whose lock expired',
+      });
+
+      expect(
+        await storedFormulaFieldDirtyRecordService.acquireRecomputeRun(
+          runScope,
+        ),
+      ).toBeUndefined();
+    } finally {
+      await storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+        ...runScope,
+        runToken,
+      });
+    }
+
+    const nextRunToken = await acquireRecomputeRunOrThrow(
+      storedFormulaFieldDirtyRecordService,
+      runScope,
+    );
+    await storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+      ...runScope,
+      runToken: nextRunToken,
     });
   });
 
@@ -607,7 +680,10 @@ describe('Stored formula fields', () => {
       input: {
         idToUpdate: averagePriceFieldMetadataId,
         updatePayload: {
-          formula: { expression: 'count(gadgets, gadgets.quantity > 0)' },
+          formula: {
+            expression: 'count(gadgets, gadgets.quantity > 0)',
+            evaluation: 'STORED',
+          },
         },
       },
       gqlFields: 'id',

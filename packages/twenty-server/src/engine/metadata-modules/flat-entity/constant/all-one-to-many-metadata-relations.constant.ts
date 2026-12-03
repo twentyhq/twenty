@@ -304,6 +304,11 @@ export const ALL_ONE_TO_MANY_METADATA_RELATIONS = {
       flatEntityForeignKeyAggregator: 'tabIds',
       universalFlatEntityForeignKeyAggregator: 'tabUniversalIdentifiers',
     },
+    filters: {
+      metadataName: 'pageLayoutFilter',
+      flatEntityForeignKeyAggregator: 'filterIds',
+      universalFlatEntityForeignKeyAggregator: 'filterUniversalIdentifiers',
+    },
     navigationMenuItems: {
       metadataName: 'navigationMenuItem',
       flatEntityForeignKeyAggregator: 'navigationMenuItemIds',
@@ -318,6 +323,7 @@ export const ALL_ONE_TO_MANY_METADATA_RELATIONS = {
       universalFlatEntityForeignKeyAggregator: 'widgetUniversalIdentifiers',
     },
   },
+  pageLayoutFilter: {},
   pageLayoutWidget: {},
   rowLevelPermissionPredicate: {},
   rowLevelPermissionPredicateGroup: {

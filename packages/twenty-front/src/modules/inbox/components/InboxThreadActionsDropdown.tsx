@@ -1,14 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import { type MouseEvent } from 'react';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconDotsVertical, IconPencil, IconUnlink } from 'twenty-ui/icon';
 
 import { InboxThreadRowTriage } from '@/inbox/components/InboxThreadRowTriage';
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { AiChatThreadCommandMenuItems } from '@/ai-chat/threads/components/AiChatThreadCommandMenuItems';
 import { useRefreshAiChatThreadPermissions } from '@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions';
 import { useTargetAiChatThreadsInContextStore } from '@/ai-chat/threads/hooks/useTargetAiChatThreadsInContextStore';
@@ -50,9 +49,6 @@ export const InboxThreadActionsDropdown = ({
   shouldShowMore = true,
 }: InboxThreadActionsDropdownProps) => {
   const { t } = useLingui();
-  const inboxNamesByLegacyName = useAtomStateValue(
-    inboxNamesByLegacyNameSelector,
-  );
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
   const { targetAiChatThreadsInContextStore } =
     useTargetAiChatThreadsInContextStore();
@@ -61,7 +57,7 @@ export const InboxThreadActionsDropdown = ({
   const chatObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
-      objectName: inboxNamesByLegacyName.agentChatThread,
+      objectName: StandardObjectNameSingular.AgentChatThread,
       objectNameType: 'singular',
     },
   );
@@ -111,7 +107,7 @@ export const InboxThreadActionsDropdown = ({
                   partialRecords: [
                     {
                       __typename: getObjectTypename(
-                        inboxNamesByLegacyName.agentChatThread,
+                        StandardObjectNameSingular.AgentChatThread,
                       ),
                       id: thread.id,
                       title: thread.title ?? null,

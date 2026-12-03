@@ -9,18 +9,14 @@ import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectM
 
 const mockAsyncDownload = jest.fn().mockResolvedValue(undefined);
 const mockCancelAsyncDownload = jest.fn();
-const mockSingleRecordDownload = jest.fn().mockResolvedValue(undefined);
-const mockCancelSingleRecordDownload = jest.fn();
 const mockObjectMetadataItem = getMockObjectMetadataItemOrThrow('person');
-let mockRecordIndexId: string | undefined;
 
 jest.mock(
   '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi',
   () => ({
     useHeadlessCommandContextApi: () => ({
       objectMetadataItem: mockObjectMetadataItem,
-      recordIndexId: mockRecordIndexId,
-      selectedRecords: [{ id: 'selected-record' }],
+      recordIndexId: 'record-index',
     }),
   }),
 );
@@ -33,12 +29,6 @@ jest.mock(
     }),
   }),
 );
-jest.mock('@/object-record/record-show/hooks/useExportSingleRecord', () => ({
-  useExportSingleRecord: () => ({
-    download: mockSingleRecordDownload,
-    cancel: mockCancelSingleRecordDownload,
-  }),
-}));
 
 const renderExport = ({
   isStrictMode = false,
@@ -69,13 +59,11 @@ const renderExport = ({
 beforeEach(() => {
   jest.useRealTimers();
   jest.clearAllMocks();
-  mockRecordIndexId = 'record-index';
 });
 
 it('exports index records through the server', async () => {
   renderExport();
   await waitFor(() => expect(mockAsyncDownload).toHaveBeenCalledTimes(1));
-  expect(mockSingleRecordDownload).not.toHaveBeenCalled();
 });
 
 it('keeps index export active through StrictMode remounts', async () => {
@@ -87,19 +75,4 @@ it('keeps index export active through StrictMode remounts', async () => {
   unmount();
 
   await waitFor(() => expect(mockCancelAsyncDownload).toHaveBeenCalledTimes(1));
-});
-
-it('exports a single record through the server and cancels it on unmount', async () => {
-  mockRecordIndexId = undefined;
-  const { unmount } = renderExport();
-  await waitFor(() =>
-    expect(mockSingleRecordDownload).toHaveBeenCalledTimes(1),
-  );
-  expect(mockAsyncDownload).not.toHaveBeenCalled();
-
-  unmount();
-
-  await waitFor(() =>
-    expect(mockCancelSingleRecordDownload).toHaveBeenCalledTimes(1),
-  );
 });
