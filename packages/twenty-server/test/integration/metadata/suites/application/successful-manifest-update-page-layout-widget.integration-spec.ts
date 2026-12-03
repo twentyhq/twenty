@@ -8,8 +8,11 @@ import {
   type Manifest,
   type StandalonePageLayoutWidgetManifest,
 } from 'twenty-shared/application';
-import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
-import { STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import {
+  STANDARD_OBJECTS,
+  STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-shared/metadata';
 import { PageLayoutTabLayoutMode, WidgetType } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -137,8 +140,19 @@ describe('Manifest update - page layout widgets (standalone)', () => {
   }, 60000);
 
   it('should update a standalone widget and its visibility rule on second sync', async () => {
-    const conditionalAvailability =
-      buildDeviceConditionalEvaluationNode('DESKTOP');
+    const conditionalAvailability: ConditionalEvaluationNode = {
+      type: 'COMPARISON',
+      operator: 'EQUAL',
+      left: {
+        type: 'FIELD',
+        record: 'currentRecord',
+        relationFieldUniversalIdentifier:
+          STANDARD_OBJECTS.person.fields.company.universalIdentifier,
+        fieldUniversalIdentifier:
+          STANDARD_OBJECTS.company.fields.name.universalIdentifier,
+      },
+      right: { type: 'LITERAL', value: 'Acme' },
+    };
 
     await syncApplication({
       manifest: buildManifest({
@@ -178,6 +192,43 @@ describe('Manifest update - page layout widgets (standalone)', () => {
         index: 1500,
       },
     });
+  }, 60000);
+
+  it('should reject a widget rule referencing an unknown field', async () => {
+    const missingFieldUniversalIdentifier = uuidv4();
+    const { errors } = await syncApplication({
+      manifest: buildManifest({
+        pageLayoutWidgets: [
+          {
+            ...buildTimelineWidget({ title: 'Activity', index: 1000 }),
+            conditionalAvailability: {
+              type: 'FIELD',
+              record: 'currentRecord',
+              fieldUniversalIdentifier: missingFieldUniversalIdentifier,
+            },
+          },
+        ],
+      }),
+      expectToFail: true,
+    });
+
+    expect(errors?.[0]?.extensions).toMatchObject({
+      code: 'METADATA_VALIDATION_FAILED',
+      errors: {
+        pageLayoutWidget: [
+          {
+            errors: [
+              {
+                message: expect.stringContaining(
+                  missingFieldUniversalIdentifier,
+                ),
+              },
+            ],
+          },
+        ],
+      },
+    });
+    expect(await findStandardPersonHomeTabWidgets()).toHaveLength(0);
   }, 60000);
 
   it('should delete a standalone widget when removed from manifest on second sync', async () => {
