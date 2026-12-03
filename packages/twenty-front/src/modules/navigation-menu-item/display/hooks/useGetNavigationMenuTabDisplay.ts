@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 import { getNavigationMenuTabDisplayKeys } from '@/navigation-menu-item/common/utils/getNavigationMenuTabDisplayKeys';
@@ -24,6 +25,10 @@ export const useGetNavigationMenuTabDisplay = () => {
       tab,
       isAiChatInboxEnabled,
       aiTabLabel: t`AI`,
+      chatsTabDefaultNames: [
+        doNotTranslate('Chats'),
+        t({ message: 'Chats', context: 'navigationMenuItem.name' }),
+      ],
     });
 
     return {

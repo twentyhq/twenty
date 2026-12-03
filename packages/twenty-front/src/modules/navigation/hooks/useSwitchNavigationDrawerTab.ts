@@ -127,6 +127,12 @@ export const useSwitchNavigationDrawerTab = () => {
       isCustomizableSidebarEnabled &&
       !store.get(isLayoutCustomizationModeEnabledState.atom) &&
       tabId !== previousTabId;
+    const shouldOpenAiChatPage =
+      shouldOpenTabPage &&
+      !isAiChatInboxEnabled &&
+      workspaceNavigationMenuItems.some(
+        (item) => item.id === tabId && isChatsNavigationMenuTab(item),
+      );
 
     setCurrentNavigationMenuTabId(tabId);
     store.set(navigationMenuTabIdToOpenFirstItemState.atom, null);
@@ -137,21 +143,17 @@ export const useSwitchNavigationDrawerTab = () => {
         return;
       }
 
-      const isChatsTabWithoutInbox =
-        !isAiChatInboxEnabled &&
-        workspaceNavigationMenuItems.some(
-          (item) => item.id === tabId && isChatsNavigationMenuTab(item),
-        );
-
-      if (isChatsTabWithoutInbox) {
-        switchToNewAiChat();
-      } else {
+      if (!shouldOpenAiChatPage) {
         store.set(navigationMenuTabIdToOpenFirstItemState.atom, tabId);
       }
     }
 
     if (activeNavigationDrawerTab !== NAVIGATION_DRAWER_TABS.NAVIGATION_MENU) {
       switchToNavigationMenu();
+    }
+
+    if (shouldOpenAiChatPage) {
+      switchToNewAiChat();
     }
   };
 
