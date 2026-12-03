@@ -52,7 +52,7 @@ export class RecordExportResolver {
     @Args('input') input: CreateRecordExportInput,
     @Context() context: { req: Request },
   ): Promise<AsyncIterableIterator<RecordExportDTO>> {
-    return this.stream(input, context.req);
+    return this.stream({ parameters: input, request: context.req });
   }
 
   @Subscription(() => RecordExportDTO, {
@@ -62,14 +62,17 @@ export class RecordExportResolver {
     @Args('input') input: ExportQueryResultsInput,
     @Context() context: { req: Request },
   ): Promise<AsyncIterableIterator<RecordExportDTO>> {
-    return this.stream(input, context.req);
+    return this.stream({ parameters: input, request: context.req });
   }
 
   // The first page is read before the stream starts, so query runner errors surface here
-  private async stream(
-    parameters: CreateRecordExportInput | ExportQueryResultsInput,
-    request: Request,
-  ): Promise<AsyncIterableIterator<RecordExportDTO>> {
+  private async stream({
+    parameters,
+    request,
+  }: {
+    parameters: CreateRecordExportInput | ExportQueryResultsInput;
+    request: Request;
+  }): Promise<AsyncIterableIterator<RecordExportDTO>> {
     try {
       return await this.recordExportWorkspaceService.stream({
         parameters,
