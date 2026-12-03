@@ -41,7 +41,7 @@ export const buildSettingsSearchEntries = ({
       link: getSettingsPath(pageDefinition.path, undefined, undefined, hash),
     });
 
-    const tabEntries = Object.entries(pageDefinition.tabs ?? {}).flatMap(
+    const tabs = Object.entries(pageDefinition.tabs ?? {}).map(
       ([tabId, tab]) => {
         const tabLabel = translate(tab.label);
         const sections = Object.entries(tab.sections ?? {}).map(
@@ -51,40 +51,62 @@ export const buildSettingsSearchEntries = ({
             label: translate(section.label),
           }),
         );
-        const sectionsRepeatingTabLabel = sections.filter(({ label }) =>
-          isSameLabel(label, tabLabel),
-        );
-        const isTabLabelSameAsPage = isSameLabel(tabLabel, pageLabel);
 
-        return [
-          ...(isTabLabelSameAsPage
-            ? []
-            : [
-                buildEntry({
-                  label: tabLabel,
-                  keywords: sectionsRepeatingTabLabel.flatMap(
-                    ({ section }) => section.keywords ?? [],
-                  ),
-                  breadcrumb: [pageLabel],
-                  Icon: tab.Icon,
-                  hash: tabId,
-                }),
-              ]),
-          ...sections
-            .filter(({ label }) => !isSameLabel(label, tabLabel))
-            .map(({ sectionId, section, label }) =>
-              buildEntry({
-                label,
-                keywords: section.keywords,
-                breadcrumb: isTabLabelSameAsPage
-                  ? [pageLabel]
-                  : [pageLabel, tabLabel],
-                hash: `${tabId}/${sectionId}`,
-              }),
-            ),
-        ];
+        return {
+          tabId,
+          tab,
+          tabLabel,
+          isTabLabelSameAsPage: isSameLabel(tabLabel, pageLabel),
+          repeatedSectionKeywords: sections
+            .filter(({ label }) => isSameLabel(label, tabLabel))
+            .flatMap(({ section }) => section.keywords ?? []),
+          distinctSections: sections.filter(
+            ({ label }) => !isSameLabel(label, tabLabel),
+          ),
+        };
       },
     );
 
-    return [buildEntry({ label: pageLabel, breadcrumb: [] }), ...tabEntries];
+    const pageEntry = buildEntry({
+      label: pageLabel,
+      keywords: tabs
+        .filter(({ isTabLabelSameAsPage }) => isTabLabelSameAsPage)
+        .flatMap(({ repeatedSectionKeywords }) => repeatedSectionKeywords),
+      breadcrumb: [],
+    });
+
+    const tabEntries = tabs.flatMap(
+      ({
+        tabId,
+        tab,
+        tabLabel,
+        isTabLabelSameAsPage,
+        repeatedSectionKeywords,
+        distinctSections,
+      }) => [
+        ...(isTabLabelSameAsPage
+          ? []
+          : [
+              buildEntry({
+                label: tabLabel,
+                keywords: repeatedSectionKeywords,
+                breadcrumb: [pageLabel],
+                Icon: tab.Icon,
+                hash: tabId,
+              }),
+            ]),
+        ...distinctSections.map(({ sectionId, section, label }) =>
+          buildEntry({
+            label,
+            keywords: section.keywords,
+            breadcrumb: isTabLabelSameAsPage
+              ? [pageLabel]
+              : [pageLabel, tabLabel],
+            hash: `${tabId}/${sectionId}`,
+          }),
+        ),
+      ],
+    );
+
+    return [pageEntry, ...tabEntries];
   });

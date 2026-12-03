@@ -47,8 +47,10 @@ const getMatchTier = ({
   const breadcrumb = normalizeSearchText(entry.breadcrumb.join(' '));
   const ownTexts = [label, ...keywords];
 
-  const isEveryTokenFound = tokens.every((token) =>
-    [...ownTexts, breadcrumb].some((text) => text.includes(token)),
+  const isEveryTokenFound = tokens.every(
+    (token) =>
+      ownTexts.some((text) => text.includes(token)) ||
+      isAtWordStart(breadcrumb, token),
   );
   const isAnyTokenInOwnTexts = tokens.some((token) =>
     ownTexts.some((text) => text.includes(token)),

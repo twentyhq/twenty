@@ -65,6 +65,10 @@ describe('searchSettingsEntries', () => {
     expect(searchLabels('developers webhooks')).toEqual(['Webhooks']);
   });
 
+  it('should only match the breadcrumb at the start of a word', () => {
+    expect(searchLabels('webhooks lop')).toEqual([]);
+  });
+
   it('should rank a match at a word start above a match inside a word', () => {
     expect(searchLabels('domain')).toEqual([
       'Allowed email domains',

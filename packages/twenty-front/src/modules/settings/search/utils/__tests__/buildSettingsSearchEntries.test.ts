@@ -95,7 +95,7 @@ describe('buildSettingsSearchEntries', () => {
     ]);
   });
 
-  it('should skip a tab that repeats the page label and keep its sections under the page', () => {
+  it('should skip a tab that repeats the page label, keep its sections under the page and move a repeated section keywords to the page', () => {
     const entries = buildSettingsSearchEntries({
       pageDefinitions: [
         {
@@ -106,7 +106,13 @@ describe('buildSettingsSearchEntries', () => {
             general: {
               label: message('General'),
               Icon: IconCode,
-              sections: { name: { label: message('Name') } },
+              sections: {
+                general: {
+                  label: message('General'),
+                  keywords: [message('workspace')],
+                },
+                name: { label: message('Name') },
+              },
             },
           },
         },
@@ -115,16 +121,23 @@ describe('buildSettingsSearchEntries', () => {
     });
 
     expect(
-      entries.map(({ label, breadcrumb, link }) => ({
+      entries.map(({ label, breadcrumb, keywords, link }) => ({
         label,
         breadcrumb,
+        keywords,
         link,
       })),
     ).toEqual([
-      { label: 'General', breadcrumb: [], link: '/settings/general' },
+      {
+        label: 'General',
+        breadcrumb: [],
+        keywords: ['workspace'],
+        link: '/settings/general',
+      },
       {
         label: 'Name',
         breadcrumb: ['General'],
+        keywords: [],
         link: '/settings/general#general/name',
       },
     ]);
