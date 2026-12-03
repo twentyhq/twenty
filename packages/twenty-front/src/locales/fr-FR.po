@@ -23663,6 +23663,11 @@ msgstr "Mise en page"
 msgid "page layout filter"
 msgstr "filtre de mise en page"
 
+#. js-lingui-id: rnAW8M
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter binding"
+msgstr ""
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
