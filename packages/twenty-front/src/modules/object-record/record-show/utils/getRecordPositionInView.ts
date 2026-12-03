@@ -21,11 +21,10 @@ export const getRecordPositionInView = ({
   countBefore?: number;
   totalCount?: number;
 }): RecordPosition | null => {
-  const cached =
+  const hasCachedPositionForRecord =
     previous?.objectRecordId === record.objectRecordId &&
-    previous.objectNameSingular === record.objectNameSingular
-      ? previous
-      : null;
+    previous.objectNameSingular === record.objectNameSingular;
+  const cached = hasCachedPositionForRecord ? previous : null;
 
   if (!isDefined(countBefore) || !isDefined(totalCount)) {
     return cached;
