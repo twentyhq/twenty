@@ -14,7 +14,7 @@ const MATCH_TIER = {
   CONTAINS: 4,
 } as const;
 
-const isAtWordStart = (text: string, token: string) => {
+const isAtWordStart = ({ text, token }: { text: string; token: string }) => {
   let index = text.indexOf(token);
 
   while (index !== -1) {
@@ -38,7 +38,7 @@ const getMatchTier = ({
   tokens,
   normalizedSearch,
 }: {
-  entry: SettingsSearchEntry;
+  entry: Pick<SettingsSearchEntry, 'label' | 'keywords' | 'breadcrumb'>;
   tokens: string[];
   normalizedSearch: string;
 }): number | undefined => {
@@ -50,7 +50,7 @@ const getMatchTier = ({
   const isEveryTokenFound = tokens.every(
     (token) =>
       ownTexts.some((text) => text.includes(token)) ||
-      isAtWordStart(breadcrumb, token),
+      isAtWordStart({ text: breadcrumb, token }),
   );
   const isAnyTokenInOwnTexts = tokens.some((token) =>
     ownTexts.some((text) => text.includes(token)),
@@ -68,13 +68,13 @@ const getMatchTier = ({
     return MATCH_TIER.LABEL_PREFIX;
   }
 
-  if (tokens.every((token) => isAtWordStart(label, token))) {
+  if (tokens.every((token) => isAtWordStart({ text: label, token }))) {
     return MATCH_TIER.LABEL_WORD_START;
   }
 
   if (
     tokens.every((token) =>
-      [...ownTexts, breadcrumb].some((text) => isAtWordStart(text, token)),
+      [...ownTexts, breadcrumb].some((text) => isAtWordStart({ text, token })),
     )
   ) {
     return MATCH_TIER.WORD_START;
