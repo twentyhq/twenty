@@ -303,7 +303,7 @@ msgstr "Υπάρχει ήδη πεδίο με αυτό το όνομα."
 #. js-lingui-id: wsGP6b
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
-msgstr ""
+msgstr "Μια σύνδεση φίλτρου δεν μπορεί να μετακινηθεί σε άλλο φίλτρο ή γραφικό στοιχείο"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -3308,33 +3308,33 @@ msgstr "Συνομιλίες που συνδέονται με την ευκαι�
 #. js-lingui-id: DV0ojP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a chart or record table."
-msgstr ""
+msgstr "Επιλέξτε ένα γράφημα ή έναν πίνακα εγγραφών."
 
 #. js-lingui-id: NvuLLS
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a date or date-time field."
-msgstr ""
+msgstr "Επιλέξτε ένα πεδίο ημερομηνίας ή ημερομηνίας-ώρας."
 
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
-msgstr ""
+msgstr "Επιλέξτε ένα έγκυρο τμήμα του πεδίου."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active field from the widget's object."
-msgstr ""
+msgstr "Επιλέξτε ένα ενεργό πεδίο από το αντικείμενο του γραφικού στοιχείου."
 
 #. js-lingui-id: it28xQ
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active field on the related record."
-msgstr ""
+msgstr "Επιλέξτε ένα ενεργό πεδίο στη σχετική εγγραφή."
 
 #. js-lingui-id: pBTyRI
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active filter on this layout."
-msgstr ""
+msgstr "Επιλέξτε ένα ενεργό φίλτρο σε αυτήν τη διάταξη."
 
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
@@ -3345,7 +3345,7 @@ msgstr "Επιλέξτε μια ενεργή καρτέλα και μια θέσ
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active widget on this layout."
-msgstr ""
+msgstr "Επιλέξτε ένα ενεργό γραφικό στοιχείο σε αυτήν τη διάταξη."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -6441,7 +6441,7 @@ msgstr "Το πεδίο Files δεν υποστηρίζεται για μονα�
 #. js-lingui-id: dI5BVJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "Filter binding not found"
-msgstr ""
+msgstr "Η σύνδεση φίλτρου δεν βρέθηκε"
 
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11268,7 +11268,7 @@ msgstr "Δεν βρέθηκε η γονική ομάδα κατηγορημάτ�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "Parent view filter group must belong to the same view"
-msgstr ""
+msgstr "Η γονική ομάδα φίλτρων προβολής πρέπει να ανήκει στην ίδια προβολή"
 
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17792,13 +17792,13 @@ msgstr "Η ομάδα πεδίων προβολής υπάρχει ήδη"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 msgid "View field group cannot move to another view while it has view fields on its current view"
-msgstr ""
+msgstr "Η ομάδα πεδίων προβολής δεν μπορεί να μετακινηθεί σε άλλη προβολή ενώ έχει πεδία προβολής στην τρέχουσα προβολή της"
 
 #. js-lingui-id: Ar2PA/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
 msgid "View field group must belong to the same view"
-msgstr ""
+msgstr "Η ομάδα πεδίων προβολής πρέπει να ανήκει στην ίδια προβολή"
 
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -17906,7 +17906,7 @@ msgstr "Η ομάδα φίλτρων προβολής δεν μπορεί να �
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
-msgstr ""
+msgstr "Η ομάδα φίλτρων προβολής δεν μπορεί να μετακινηθεί σε άλλη προβολή ενώ έχει φίλτρα ή θυγατρικές ομάδες στην τρέχουσα προβολή της"
 
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17920,7 +17920,7 @@ msgstr "Η ιεραρχία ομάδας φίλτρων προβολής υπε�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 msgid "View filter group must belong to the same view"
-msgstr ""
+msgstr "Η ομάδα φίλτρων προβολής πρέπει να ανήκει στην ίδια προβολή"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -18140,22 +18140,22 @@ msgstr "Δεν είναι δυνατή η ανάγνωση του περιορι
 #. js-lingui-id: E4dLi3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
-msgstr ""
+msgstr "Δεν είναι δυνατή η πρόσβαση στο πεδίο περιορισμού ορατότητας \"{fieldUniversalIdentifier}\" μέσω της σχέσης \"{relationFieldUniversalIdentifier}\""
 
 #. js-lingui-id: Ds+/mk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
-msgstr ""
+msgstr "Το πεδίο περιορισμού ορατότητας \"{rootFieldUniversalIdentifier}\" δεν βρέθηκε στο αντικείμενο της διάταξης σελίδας"
 
 #. js-lingui-id: N4v+bf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction field was not found on the page layout's object"
-msgstr ""
+msgstr "Το πεδίο περιορισμού ορατότητας δεν βρέθηκε στο αντικείμενο της διάταξης σελίδας"
 
 #. js-lingui-id: v7PC6m
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction field was not found on the related object"
-msgstr ""
+msgstr "Το πεδίο περιορισμού ορατότητας δεν βρέθηκε στο σχετικό αντικείμενο"
 
 #. js-lingui-id: N6vpsk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
