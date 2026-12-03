@@ -38,4 +38,24 @@ describe('getFieldWidgetDisplayModeConfig', () => {
       });
     },
   );
+
+  it('keeps later calls independent of changes to a returned configuration', () => {
+    const field = {
+      fieldType: FieldMetadataType.RELATION,
+      relationType: RelationType.ONE_TO_MANY,
+    };
+    const config = getFieldWidgetDisplayModeConfig(field);
+
+    config.defaultDisplayMode = FieldDisplayMode.FIELD;
+    config.availableDisplayModes.pop();
+
+    expect(getFieldWidgetDisplayModeConfig(field)).toEqual({
+      defaultDisplayMode: FieldDisplayMode.CARD,
+      availableDisplayModes: [
+        FieldDisplayMode.FIELD,
+        FieldDisplayMode.CARD,
+        FieldDisplayMode.TABLE,
+      ],
+    });
+  });
 });

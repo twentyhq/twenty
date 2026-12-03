@@ -7,10 +7,10 @@ import {
 
 export const isCurrentRecordViewFilter = ({
   value,
-  requireExclusiveSelection = false,
+  isExclusiveSelectionRequired = false,
 }: {
   value: unknown;
-  requireExclusiveSelection?: boolean;
+  isExclusiveSelectionRequired?: boolean;
 }): boolean => {
   const schema = isString(value)
     ? jsonRelationFilterValueSchema
@@ -21,7 +21,7 @@ export const isCurrentRecordViewFilter = ({
     return false;
   }
   return (
-    !requireExclusiveSelection ||
+    !isExclusiveSelectionRequired ||
     (selection.selectedRecordIds.length === 0 &&
       !selection.isCurrentWorkspaceMemberSelected)
   );

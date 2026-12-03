@@ -21,7 +21,7 @@ describe('isCurrentRecordViewFilter', () => {
       true,
     );
     expect(
-      isCurrentRecordViewFilter({ value, requireExclusiveSelection: true }),
+      isCurrentRecordViewFilter({ value, isExclusiveSelectionRequired: true }),
     ).toBe(false);
   });
 

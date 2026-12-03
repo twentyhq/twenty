@@ -1,15 +1,12 @@
-import { getRecordTableWidgetIsUIEditable } from 'twenty-shared/utils';
-import {
-  PageLayoutType,
-  WidgetConfigurationType,
-} from '~/generated-metadata/graphql';
+import { PageLayoutType } from '@/types';
+import { getRecordTableWidgetIsUIEditable } from '@/utils/views/getRecordTableWidgetIsUIEditable';
 
 describe('getRecordTableWidgetIsUIEditable', () => {
   it('should return the configured value when it is set', () => {
     expect(
       getRecordTableWidgetIsUIEditable({
         configuration: {
-          configurationType: WidgetConfigurationType.RECORD_TABLE,
+          configurationType: 'RECORD_TABLE',
           isUIEditable: true,
         },
         pageLayoutType: PageLayoutType.DASHBOARD,
@@ -21,7 +18,7 @@ describe('getRecordTableWidgetIsUIEditable', () => {
     expect(
       getRecordTableWidgetIsUIEditable({
         configuration: {
-          configurationType: WidgetConfigurationType.RECORD_TABLE,
+          configurationType: 'RECORD_TABLE',
         },
         pageLayoutType: PageLayoutType.RECORD_PAGE,
       }),
@@ -32,7 +29,7 @@ describe('getRecordTableWidgetIsUIEditable', () => {
     expect(
       getRecordTableWidgetIsUIEditable({
         configuration: {
-          configurationType: WidgetConfigurationType.RECORD_TABLE,
+          configurationType: 'RECORD_TABLE',
         },
         pageLayoutType: PageLayoutType.DASHBOARD,
       }),
@@ -43,7 +40,7 @@ describe('getRecordTableWidgetIsUIEditable', () => {
     expect(
       getRecordTableWidgetIsUIEditable({
         configuration: {
-          configurationType: WidgetConfigurationType.RECORD_TABLE,
+          configurationType: 'RECORD_TABLE',
           isUIEditable: false,
         },
         pageLayoutType: PageLayoutType.RECORD_PAGE,
@@ -64,7 +61,7 @@ describe('getRecordTableWidgetIsUIEditable', () => {
     expect(
       getRecordTableWidgetIsUIEditable({
         configuration: {
-          configurationType: WidgetConfigurationType.FIELD,
+          configurationType: 'FIELD',
         },
         pageLayoutType: PageLayoutType.RECORD_PAGE,
       }),

@@ -106,6 +106,18 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
       const hasDisplaySettings =
         isDefined(fieldDisplayMode) || isDefined(isUIEditable);
 
+      if (
+        hasDisplaySettings &&
+        [configuration, rest.type, objectName, rest.objectMetadataId].some(
+          isDefined,
+        )
+      ) {
+        throw new PageLayoutWidgetException(
+          'Send display settings separately from configuration, type, objectName or objectMetadataId.',
+          PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+        );
+      }
+
       const hasConfigurationUpdate =
         isDefined(configuration) && !isEmptyObject(configuration);
       const shouldResolveIdentifiers =
@@ -115,16 +127,6 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
       let resolvedConfiguration: AllPageLayoutWidgetConfiguration | undefined;
 
       if (hasDisplaySettings) {
-        if (
-          [configuration, rest.type, objectName, rest.objectMetadataId].some(
-            isDefined,
-          )
-        ) {
-          throw new PageLayoutWidgetException(
-            'Send display settings separately from configuration, type, objectName or objectMetadataId.',
-            PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
-          );
-        }
         resolvedConfiguration =
           await this.pageLayoutToolService.getWidgetDisplayConfigurationOrThrow(
             {

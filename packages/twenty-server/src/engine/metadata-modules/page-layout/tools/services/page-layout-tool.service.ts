@@ -43,7 +43,7 @@ import { type PageLayoutIdentifierMaps } from 'src/engine/metadata-modules/page-
 import { type PageLayoutToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-dependencies.type';
 import { type WidgetConfigurationInput } from 'src/engine/metadata-modules/page-layout/tools/types/widget-configuration-input.type';
 
-const invalidDisplaySettings = (message: string) =>
+const buildInvalidDisplaySettingsException = (message: string) =>
   new PageLayoutWidgetException(
     message,
     PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
@@ -135,7 +135,7 @@ export class PageLayoutToolService {
       isDefined(fieldDisplayMode) &&
       configuration.configurationType !== WidgetConfigurationType.FIELD
     ) {
-      throw invalidDisplaySettings(
+      throw buildInvalidDisplaySettingsException(
         'fieldDisplayMode applies only to field widgets.',
       );
     }
@@ -159,7 +159,7 @@ export class PageLayoutToolService {
         }),
       )
     ) {
-      throw invalidDisplaySettings(
+      throw buildInvalidDisplaySettingsException(
         'Allow editing applies to Table and Kanban layouts.',
       );
     }
@@ -250,7 +250,7 @@ export class PageLayoutToolService {
       fieldConfiguration.fieldDisplayMode !== FieldDisplayMode.TABLE;
 
     if (isNestedRelation && isRestoringTable) {
-      throw invalidDisplaySettings(
+      throw buildInvalidDisplaySettingsException(
         'Choose the nested relation in Edit Layout to restore its table view.',
       );
     }
@@ -269,7 +269,7 @@ export class PageLayoutToolService {
       flatFieldMetadataMaps,
     );
     if (!isDefined(field)) {
-      throw invalidDisplaySettings(
+      throw buildInvalidDisplaySettingsException(
         'The field shown by this widget is unavailable.',
       );
     }
@@ -284,7 +284,7 @@ export class PageLayoutToolService {
       relationType: relationSettings?.relationType,
     }).availableDisplayModes;
     if (!availableModes.includes(fieldDisplayMode)) {
-      throw invalidDisplaySettings(
+      throw buildInvalidDisplaySettingsException(
         `Field "${field.name}" supports these display modes: ${availableModes.join(', ')}.`,
       );
     }
@@ -293,7 +293,7 @@ export class PageLayoutToolService {
       return;
     }
     if (!isDefined(view)) {
-      throw invalidDisplaySettings(
+      throw buildInvalidDisplaySettingsException(
         'Choose a Table layout in Edit Layout first to create a related-records view.',
       );
     }
@@ -324,7 +324,7 @@ export class PageLayoutToolService {
         isWidgetCurrentRecordFilter({ filter, inverseFieldMetadataId }),
       )
     ) {
-      throw invalidDisplaySettings(
+      throw buildInvalidDisplaySettingsException(
         'Choose a Table layout in Edit Layout to create a view scoped to the current record.',
       );
     }

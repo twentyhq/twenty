@@ -46,16 +46,12 @@ export const getFieldWidgetDisplayModeConfig = ({
     availableDisplayModes: [FieldDisplayMode.FIELD],
   };
 
-  if (
-    relationType === RelationType.ONE_TO_MANY ||
-    !config.availableDisplayModes.includes(FieldDisplayMode.TABLE)
-  ) {
-    return config;
-  }
   return {
     ...config,
     availableDisplayModes: config.availableDisplayModes.filter(
-      (mode) => mode !== FieldDisplayMode.TABLE,
+      (mode) =>
+        mode !== FieldDisplayMode.TABLE ||
+        relationType === RelationType.ONE_TO_MANY,
     ),
   };
 };

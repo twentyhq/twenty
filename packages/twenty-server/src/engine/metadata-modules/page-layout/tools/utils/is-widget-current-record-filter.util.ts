@@ -29,6 +29,6 @@ export const isWidgetCurrentRecordFilter = ({
   }
   return isCurrentRecordViewFilter({
     value: filter.value,
-    requireExclusiveSelection: true,
+    isExclusiveSelectionRequired: true,
   });
 };
