@@ -13,17 +13,13 @@ export const useIsAiChatNavigationMenuTab = () => {
   const { isBuiltInSectionAvailable } =
     useNavigationMenuBuiltInSectionAvailability();
 
-  return (tabId: string) => {
-    const isTabShown = workspaceNavigationMenuItems.some(
-      ({ id }) => id === tabId,
-    );
-
-    return isAiChatNavigationMenuTab({
+  return (tabId: string) =>
+    isAiChatNavigationMenuTab({
       tabId,
-      navigationMenuItems: isTabShown
-        ? workspaceNavigationMenuItems
-        : filterWorkspaceNavigationMenuItems(navigationMenuItemsWithHidden),
+      visibleNavigationMenuItems: workspaceNavigationMenuItems,
+      navigationMenuItemsWithHidden: filterWorkspaceNavigationMenuItems(
+        navigationMenuItemsWithHidden,
+      ),
       isBuiltInSectionAvailable,
     });
-  };
 };

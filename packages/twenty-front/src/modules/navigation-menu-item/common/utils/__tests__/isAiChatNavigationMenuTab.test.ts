@@ -11,11 +11,20 @@ const buildSection = ({
   builtInSectionKey?: string | null;
   parentId?: string;
 }) => ({
+  id: `section-${position}`,
   parentId,
   type: NavigationMenuItemType.SECTION,
   position,
   builtInSectionKey,
 });
+
+const TAB = {
+  id: 'tab-id',
+  parentId: null,
+  type: NavigationMenuItemType.TAB,
+  position: 0,
+  builtInSectionKey: null,
+};
 
 const isInboxSectionAvailable = (builtInSectionKey: string) =>
   !['aiChatChannels', 'aiChatDirectMessages'].includes(builtInSectionKey);
@@ -25,10 +34,12 @@ describe('isAiChatNavigationMenuTab', () => {
     expect(
       isAiChatNavigationMenuTab({
         tabId: 'tab-id',
-        navigationMenuItems: [
+        visibleNavigationMenuItems: [
+          TAB,
           buildSection({ position: 0, builtInSectionKey: 'aiChatChannels' }),
           buildSection({ position: 1, builtInSectionKey: 'aiChatRecents' }),
         ],
+        navigationMenuItemsWithHidden: [],
         isBuiltInSectionAvailable: isInboxSectionAvailable,
       }),
     ).toBe(true);
@@ -38,10 +49,12 @@ describe('isAiChatNavigationMenuTab', () => {
     expect(
       isAiChatNavigationMenuTab({
         tabId: 'tab-id',
-        navigationMenuItems: [
+        visibleNavigationMenuItems: [
+          TAB,
           buildSection({ position: 0 }),
           buildSection({ position: 1, builtInSectionKey: 'aiChatRecents' }),
         ],
+        navigationMenuItemsWithHidden: [],
         isBuiltInSectionAvailable: isInboxSectionAvailable,
       }),
     ).toBe(false);
@@ -51,13 +64,15 @@ describe('isAiChatNavigationMenuTab', () => {
     expect(
       isAiChatNavigationMenuTab({
         tabId: 'tab-id',
-        navigationMenuItems: [
+        visibleNavigationMenuItems: [
+          TAB,
           buildSection({
             position: 0,
             builtInSectionKey: 'aiChatRecents',
             parentId: 'other-tab-id',
           }),
         ],
+        navigationMenuItemsWithHidden: [],
         isBuiltInSectionAvailable: isInboxSectionAvailable,
       }),
     ).toBe(false);
@@ -67,8 +82,10 @@ describe('isAiChatNavigationMenuTab', () => {
     expect(
       isAiChatNavigationMenuTab({
         tabId: 'tab-id',
-        navigationMenuItems: [
+        visibleNavigationMenuItems: [
+          TAB,
           {
+            id: 'view',
             parentId: 'tab-id',
             type: NavigationMenuItemType.VIEW,
             position: 0,
@@ -76,8 +93,22 @@ describe('isAiChatNavigationMenuTab', () => {
           },
           buildSection({ position: 1, builtInSectionKey: 'aiChatRecents' }),
         ],
+        navigationMenuItemsWithHidden: [],
         isBuiltInSectionAvailable: isInboxSectionAvailable,
       }),
     ).toBe(false);
+  });
+
+  it('should read the sections of a deleted tab from the hidden items', () => {
+    expect(
+      isAiChatNavigationMenuTab({
+        tabId: 'tab-id',
+        visibleNavigationMenuItems: [],
+        navigationMenuItemsWithHidden: [
+          buildSection({ position: 0, builtInSectionKey: 'aiChatRecents' }),
+        ],
+        isBuiltInSectionAvailable: isInboxSectionAvailable,
+      }),
+    ).toBe(true);
   });
 });
