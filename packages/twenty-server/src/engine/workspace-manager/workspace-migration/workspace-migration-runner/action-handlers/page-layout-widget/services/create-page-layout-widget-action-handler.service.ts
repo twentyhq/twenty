@@ -99,18 +99,32 @@ export class CreatePageLayoutWidgetActionHandlerService extends WorkspaceMigrati
       queryRunner,
       flatEntities: flatAction.flatEntities.map((flatEntity) => ({
         ...flatEntity,
-        gridPosition:
-          flatEntity.gridPosition ??
-          (flatEntity.position?.layoutMode === PageLayoutTabLayoutMode.GRID
-            ? {
-                row: flatEntity.position.row,
-                column: flatEntity.position.column,
-                rowSpan: flatEntity.position.rowSpan,
-                columnSpan: flatEntity.position.columnSpan,
-              }
-            : DEFAULT_LEGACY_GRID_POSITION),
+        gridPosition: this.getGridPosition(flatEntity),
       })),
     });
+  }
+
+  private getGridPosition({
+    gridPosition,
+    position,
+  }: Pick<
+    FlatCreatePageLayoutWidgetAction['flatEntities'][number],
+    'gridPosition' | 'position'
+  >) {
+    if (isDefined(gridPosition)) {
+      return gridPosition;
+    }
+
+    if (position?.layoutMode !== PageLayoutTabLayoutMode.GRID) {
+      return DEFAULT_LEGACY_GRID_POSITION;
+    }
+
+    return {
+      row: position.row,
+      column: position.column,
+      rowSpan: position.rowSpan,
+      columnSpan: position.columnSpan,
+    };
   }
 
   async executeForWorkspaceSchema(

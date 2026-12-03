@@ -2,7 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
-// TODO: drop this split once the CLI reads flatEntities
+// TODO(@charlesBochet): drop this split once twenty-cli reads flatEntities from SyncAction
 type UniversalCreateAction = AllUniversalWorkspaceMigrationAction<'create'>;
 
 type SingleEntityUniversalCreateAction = Omit<
