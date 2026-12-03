@@ -90,7 +90,9 @@ const describeForeignKeyToValidate = ({
   tableName,
   foreignKeyName,
   expectedForeignKeyName,
-}: NotValidForeignKey & { expectedForeignKeyName: string }) =>
+}: Pick<NotValidForeignKey, 'tableName' | 'foreignKeyName'> & {
+  expectedForeignKeyName: string;
+}) =>
   foreignKeyName === expectedForeignKeyName
     ? `${tableName}.${foreignKeyName}`
     : `${tableName}.${foreignKeyName} renamed to ${expectedForeignKeyName}`;
