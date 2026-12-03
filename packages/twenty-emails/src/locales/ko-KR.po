@@ -246,8 +246,8 @@ msgstr "비밀번호가 업데이트되었습니다"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "앞으로 {remainingDays} {dayOrDays} 이내에 다시 활성화하시면, 모든 레코드, 보기 및 설정을 포함해 작업하던 그대로 다시 이어서 사용하실 수 있습니다."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
