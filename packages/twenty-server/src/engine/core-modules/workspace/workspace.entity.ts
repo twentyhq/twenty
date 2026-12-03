@@ -267,7 +267,6 @@ export class WorkspaceEntity {
   })
   @Column({
     type: 'enum',
-    enumName: 'workspace_type_enum',
     enum: WorkspaceType,
     default: WorkspaceType.CRM,
   })
