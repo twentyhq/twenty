@@ -17,6 +17,7 @@ import { restrictMarketplaceApplicationRoleAssignabilityThroughMutation } from '
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { assertConnectionProviderLogicFunctionsAreOwn } from 'src/engine/core-modules/application/application-manifest/utils/assert-connection-provider-logic-functions-are-own.util';
 import { resolveApplicationReferenceIdOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-application-reference-id-or-throw.util';
+import { resolveManifestWidgetViewReferencesOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-manifest-widget-view-references-or-throw.util';
 import {
   ApplicationException,
   ApplicationExceptionCode,
@@ -356,11 +357,17 @@ export class ApplicationManifestMigrationService {
         applicationDefaultRoleUniversalIdentifier:
           manifest.application.defaultRoleUniversalIdentifier,
         isMarketplaceApplication: isOwnerMarketplaceApplication,
-        manifestViewReferences: {
-          existingFlatViewMaps: existingAllFlatEntityMaps.flatViewMaps,
-          privateViewUniversalIdentifiers:
-            privateUniversalIdentifiersByMetadataName.view,
-        },
+        excludedViewReferenceUniversalIdentifiers:
+          privateUniversalIdentifiersByMetadataName.view,
+        prepareExpandedOperations: (expandedOperationsToMutate) =>
+          resolveManifestWidgetViewReferencesOrThrow({
+            submittedWidgetOperations:
+              allFlatEntityOperationRecordByMetadataName.pageLayoutWidget,
+            expandedOperationsToMutate,
+            existingFlatViewMaps: existingAllFlatEntityMaps.flatViewMaps,
+            privateViewUniversalIdentifiers:
+              privateUniversalIdentifiersByMetadataName.view,
+          }),
         idByUniversalIdentifierByMetadataName,
         dryRun: isDryRun,
         shouldDeferActions,

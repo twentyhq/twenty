@@ -41,10 +41,13 @@ const buildManifest = (
     overrides,
   });
 
-const buildManifestWithRecordTableDashboard = (
+const buildManifestWithRecordTableDashboard = ({
   viewUniversalIdentifier = TEST_VIEW_ID,
-  objectUniversalIdentifier: string = PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-) =>
+  objectUniversalIdentifier = PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
+}: {
+  viewUniversalIdentifier?: string;
+  objectUniversalIdentifier?: string;
+} = {}) =>
   buildManifest({
     views: [
       {
@@ -152,10 +155,10 @@ describe('Manifest sync - RECORD_TABLE widget view universal identifier', () => 
     });
     const { errors } = await syncApplication({
       manifest: {
-        ...buildManifestWithRecordTableDashboard(
-          indexViewUniversalIdentifier,
-          object.universalIdentifier,
-        ),
+        ...buildManifestWithRecordTableDashboard({
+          viewUniversalIdentifier: indexViewUniversalIdentifier,
+          objectUniversalIdentifier: object.universalIdentifier,
+        }),
         objects: [object],
         views: [],
       },
@@ -188,9 +191,9 @@ describe('Manifest sync - RECORD_TABLE widget view universal identifier', () => 
 
     try {
       const installed = await syncApplication({
-        manifest: buildManifestWithRecordTableDashboard(
-          view.universalIdentifier,
-        ),
+        manifest: buildManifestWithRecordTableDashboard({
+          viewUniversalIdentifier: view.universalIdentifier,
+        }),
       });
       expect(installed.errors).toBeUndefined();
 

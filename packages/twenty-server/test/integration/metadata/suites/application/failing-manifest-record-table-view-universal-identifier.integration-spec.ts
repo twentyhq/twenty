@@ -26,10 +26,10 @@ const UNKNOWN_VIEW_ID = 'b0000000-0000-4000-8000-00000000000b';
 const PERSON_OBJECT_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.person.universalIdentifier;
 
-const buildManifest = (
-  type: WidgetType,
-  configuration: PageLayoutWidgetManifest['configuration'],
-) =>
+const buildManifest = ({
+  type,
+  configuration,
+}: Pick<PageLayoutWidgetManifest, 'type' | 'configuration'>) =>
   buildBaseManifest({
     appId: TEST_APP_ID,
     roleId: TEST_ROLE_ID,
@@ -110,9 +110,12 @@ describe('Failing manifest sync - RECORD_TABLE widget with unknown view universa
 
   it('rejects a dashboard RECORD_TABLE widget whose target view does not exist', async () => {
     const { errors } = await syncApplication({
-      manifest: buildManifest(WidgetType.RECORD_TABLE, {
-        configurationType: 'RECORD_TABLE',
-        viewUniversalIdentifier: UNKNOWN_VIEW_ID,
+      manifest: buildManifest({
+        type: WidgetType.RECORD_TABLE,
+        configuration: {
+          configurationType: 'RECORD_TABLE',
+          viewUniversalIdentifier: UNKNOWN_VIEW_ID,
+        },
       }),
       expectToFail: true,
     });
@@ -129,9 +132,12 @@ describe('Failing manifest sync - RECORD_TABLE widget with unknown view universa
       ]) {
         for (const dryRun of [true, false]) {
           const { errors } = await syncApplication({
-            manifest: buildManifest(widgetType, {
-              configurationType: widgetType,
-              viewUniversalIdentifier,
+            manifest: buildManifest({
+              type: widgetType,
+              configuration: {
+                configurationType: widgetType,
+                viewUniversalIdentifier,
+              },
             }),
             dryRun,
             expectToFail: true,
@@ -151,12 +157,15 @@ describe('Failing manifest sync - RECORD_TABLE widget with unknown view universa
 
   it('clears the optional view when a FIELD widget is updated to reference a private view', async () => {
     const fieldWidgetManifest = (viewId: string) =>
-      buildManifest(WidgetType.FIELD, {
-        configurationType: 'FIELD',
-        fieldDisplayMode: 'VIEW',
-        fieldMetadataId:
-          STANDARD_OBJECTS.person.fields.jobTitle.universalIdentifier,
-        viewId,
+      buildManifest({
+        type: WidgetType.FIELD,
+        configuration: {
+          configurationType: 'FIELD',
+          fieldDisplayMode: 'VIEW',
+          fieldMetadataId:
+            STANDARD_OBJECTS.person.fields.jobTitle.universalIdentifier,
+          viewId,
+        },
       });
 
     const installed = await syncApplication({

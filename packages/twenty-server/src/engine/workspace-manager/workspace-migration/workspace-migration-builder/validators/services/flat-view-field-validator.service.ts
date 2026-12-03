@@ -134,7 +134,7 @@ export class FlatViewFieldValidatorService {
       universalIdentifier: updatedFlatViewField.viewUniversalIdentifier,
       flatEntityMaps: flatViewMaps,
       excludedUniversalIdentifiers:
-        buildOptions.privateViewUniversalIdentifiers,
+        buildOptions.excludedViewReferenceUniversalIdentifiers,
     });
 
     if (!isDefined(flatView)) {
@@ -306,7 +306,7 @@ export class FlatViewFieldValidatorService {
       universalIdentifier: flatViewFieldToValidate.viewUniversalIdentifier,
       flatEntityMaps: flatViewMaps,
       excludedUniversalIdentifiers:
-        buildOptions.privateViewUniversalIdentifiers,
+        buildOptions.excludedViewReferenceUniversalIdentifiers,
     });
 
     if (!isDefined(flatView)) {

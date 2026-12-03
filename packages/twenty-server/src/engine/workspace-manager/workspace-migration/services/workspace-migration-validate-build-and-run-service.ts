@@ -7,8 +7,6 @@ import {
 } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type MetadataFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-maps.type';
-import { resolveManifestWidgetViewReferencesOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-manifest-widget-view-references-or-throw.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
@@ -59,10 +57,10 @@ type ValidateBuildAndRunWorkspaceMigrationFromRecordArgs = {
   applicationUniversalIdentifier: string;
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
-  manifestViewReferences?: {
-    existingFlatViewMaps: MetadataFlatEntityMaps<'view'>;
-    privateViewUniversalIdentifiers: ReadonlySet<string>;
-  };
+  excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
+  prepareExpandedOperations?: (
+    expandedOperationsToMutate: AllFlatEntityOperationRecordByMetadataName,
+  ) => void;
   idByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
   dryRun?: boolean;
@@ -83,7 +81,7 @@ type ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs = {
   applicationUniversalIdentifier: string;
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
-  privateViewUniversalIdentifiers?: ReadonlySet<string>;
+  excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   providedIdByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
   dryRun?: boolean;
@@ -366,7 +364,8 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     applicationUniversalIdentifier,
     applicationDefaultRoleUniversalIdentifier,
     isMarketplaceApplication,
-    manifestViewReferences,
+    excludedViewReferenceUniversalIdentifiers,
+    prepareExpandedOperations,
     idByUniversalIdentifierByMetadataName,
     authContext,
     dryRun,
@@ -418,18 +417,9 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       cascadeDeletionParentByUniversalIdentifier =
         sideEffectExpansionResult.cascadeDeletionParentByUniversalIdentifier;
 
-      if (
-        isDefined(manifestViewReferences) &&
-        isDefined(allFlatEntityOperationRecordByMetadataName.pageLayoutWidget)
-      ) {
-        resolveManifestWidgetViewReferencesOrThrow({
-          submittedWidgetOperations:
-            allFlatEntityOperationRecordByMetadataName.pageLayoutWidget,
-          expandedOperationsToMutate:
-            resolvedFlatEntityOperationRecordByMetadataName,
-          ...manifestViewReferences,
-        });
-      }
+      prepareExpandedOperations?.(
+        resolvedFlatEntityOperationRecordByMetadataName,
+      );
     }
 
     const result =
@@ -441,8 +431,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         applicationUniversalIdentifier,
         applicationDefaultRoleUniversalIdentifier,
         isMarketplaceApplication,
-        privateViewUniversalIdentifiers:
-          manifestViewReferences?.privateViewUniversalIdentifiers,
+        excludedViewReferenceUniversalIdentifiers,
         providedIdByUniversalIdentifierByMetadataName:
           idByUniversalIdentifierByMetadataName,
         authContext,
@@ -467,7 +456,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     applicationUniversalIdentifier,
     applicationDefaultRoleUniversalIdentifier,
     isMarketplaceApplication,
-    privateViewUniversalIdentifiers,
+    excludedViewReferenceUniversalIdentifiers,
     providedIdByUniversalIdentifierByMetadataName,
     authContext,
     dryRun,
@@ -527,7 +516,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         applicationUniversalIdentifier,
         applicationDefaultRoleUniversalIdentifier,
         isMarketplaceApplication,
-        privateViewUniversalIdentifiers,
+        excludedViewReferenceUniversalIdentifiers,
         authContext,
       },
       fromToAllFlatEntityMaps,

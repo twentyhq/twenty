@@ -19,14 +19,14 @@ export const resolveManifestWidgetViewReferencesOrThrow = ({
   existingFlatViewMaps,
   privateViewUniversalIdentifiers,
 }: {
-  submittedWidgetOperations: FlatEntityOperationRecord<'pageLayoutWidget'>;
+  submittedWidgetOperations?: FlatEntityOperationRecord<'pageLayoutWidget'>;
   expandedOperationsToMutate: AllFlatEntityOperationRecordByMetadataName;
   existingFlatViewMaps: MetadataFlatEntityMaps<'view'>;
   privateViewUniversalIdentifiers: ReadonlySet<string>;
 }) => {
   const { pageLayoutWidget, view } = expandedOperationsToMutate;
 
-  if (!isDefined(pageLayoutWidget)) {
+  if (!isDefined(submittedWidgetOperations) || !isDefined(pageLayoutWidget)) {
     return;
   }
 
