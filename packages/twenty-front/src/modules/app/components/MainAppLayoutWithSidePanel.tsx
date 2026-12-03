@@ -64,7 +64,7 @@ export const MainAppLayoutWithSidePanel = () => {
   return (
     <StyledRow>
       <SidePanelPathUrlSyncEffect />
-      <PanePageProvider panePagePointer="first">
+      <PanePageProvider panePosition="first">
         <RouteContextStoreProvider />
         <StyledMainColumn>
           <StyledContent>

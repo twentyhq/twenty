@@ -101,7 +101,7 @@ const Providers = () => {
               <WorkspaceProviderEffect />
               <UserContextProvider>
                 <ApolloCoreClientMockedProvider>
-                  <PanePageProvider panePagePointer="main">
+                  <PanePageProvider panePosition="first">
                     <PreComputedChipGeneratorsProvider>
                       <FullHeightStorybookLayout>
                         <HelmetProvider>

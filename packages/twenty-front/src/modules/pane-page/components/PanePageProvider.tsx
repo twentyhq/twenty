@@ -4,24 +4,24 @@ import { isDefined } from 'twenty-shared/utils';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { panePageInstanceIdFamilySelector } from '@/pane-page/states/selectors/panePageInstanceIdFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { type PanePagePointers } from '@/pane-page/types/PanePagePointers';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 import {
   WorkspaceSurfaceContext,
   type WorkspaceSurfaceContextValue,
 } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 
 type PanePageProviderProps = {
-  panePagePointer: keyof PanePagePointers;
+  panePosition: PanePosition;
   children: ReactNode;
 };
 
 export const PanePageProvider = ({
-  panePagePointer,
+  panePosition,
   children,
 }: PanePageProviderProps) => {
   const panePageInstanceId = useAtomFamilySelectorValue(
     panePageInstanceIdFamilySelector,
-    panePagePointer,
+    panePosition,
   );
 
   const contextStoreValue = useMemo(
