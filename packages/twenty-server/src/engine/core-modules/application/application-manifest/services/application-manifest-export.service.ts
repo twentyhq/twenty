@@ -14,7 +14,6 @@ import { assertFlatApplicationIsExportable } from 'src/engine/core-modules/appli
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
-import { removePrivateMetadataFromAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/remove-private-metadata-from-all-flat-entity-maps.util';
 import { reconstructAgentsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-agents-manifest.util';
 import { buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
 import { reconstructEventsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-events-manifest.util';
@@ -112,15 +111,12 @@ export class ApplicationManifestExportService {
       },
     );
 
-    const applicationAllFlatEntityMaps =
-      removePrivateMetadataFromAllFlatEntityMaps({
-        allFlatEntityMaps: getApplicationSubAllFlatEntityMaps({
-          applicationIds: [flatApplication.id],
-          fromAllFlatEntityMaps: allFlatEntityMaps,
-        }),
-        privateUniversalIdentifiersByMetadataName:
-          getPrivateUniversalIdentifiersByMetadataName(allFlatEntityMaps),
-      });
+    const applicationAllFlatEntityMaps = getApplicationSubAllFlatEntityMaps({
+      applicationIds: [flatApplication.id],
+      fromAllFlatEntityMaps: allFlatEntityMaps,
+      privateUniversalIdentifiersByMetadataName:
+        getPrivateUniversalIdentifiersByMetadataName(allFlatEntityMaps),
+    });
 
     const {
       objects,

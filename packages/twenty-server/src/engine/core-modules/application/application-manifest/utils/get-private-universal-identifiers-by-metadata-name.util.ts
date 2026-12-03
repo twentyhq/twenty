@@ -16,7 +16,7 @@ const collectPrivateUniversalIdentifiers = <
   new Set(
     Object.values(byUniversalIdentifier)
       .filter(isDefined)
-      .filter((flatEntity) => isPrivate(flatEntity))
+      .filter(isPrivate)
       .map((flatEntity) => flatEntity.universalIdentifier),
   );
 

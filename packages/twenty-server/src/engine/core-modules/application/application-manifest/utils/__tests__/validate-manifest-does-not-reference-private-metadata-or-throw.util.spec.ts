@@ -1,4 +1,4 @@
-import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
+import { buildAllFlatEntityOperationRecordByMetadataNameFromFromTo } from 'src/engine/core-modules/application/application-manifest/utils/build-all-flat-entity-operation-record-by-metadata-name-from-from-to.util';
 import {
   buildAllFlatEntityMaps,
   NAVIGATION_MENU_ITEM,
@@ -9,27 +9,37 @@ import {
   SHARED_VIEW,
   viewNavigationMenuItem,
   WORKFLOW_VERSION,
-} from 'src/engine/core-modules/application/application-manifest/utils/__tests__/private-metadata-flat-entities.test-util';
+} from 'src/engine/core-modules/application/application-manifest/utils/__tests__/application-manifest-flat-entities.test-util';
 import { validateManifestDoesNotReferencePrivateMetadataOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/validate-manifest-does-not-reference-private-metadata-or-throw.util';
 import { FlatEntityMapsExceptionCode } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 
-const PRIVATE_UNIVERSAL_IDENTIFIERS_BY_METADATA_NAME =
-  getPrivateUniversalIdentifiersByMetadataName(
-    buildAllFlatEntityMaps({
-      views: [PRIVATE_VIEW],
-      agents: [PRIVATE_AGENT],
-      workflows: [PRIVATE_WORKFLOW],
-    }),
-  );
+const findFailureReport = ({
+  from = {},
+  to,
+}: {
+  from?: Parameters<typeof buildAllFlatEntityMaps>[0];
+  to: Parameters<typeof buildAllFlatEntityMaps>[0];
+}) => {
+  const allFlatEntityOperationRecordByMetadataName =
+    buildAllFlatEntityOperationRecordByMetadataNameFromFromTo({
+      fromAllFlatEntityMaps: buildAllFlatEntityMaps(from),
+      toAllUniversalFlatEntityMaps: buildAllFlatEntityMaps(to),
+      buildOptions: {
+        applicationUniversalIdentifier:
+          NAVIGATION_MENU_ITEM.applicationUniversalIdentifier,
+        isSystemBuild: false,
+      },
+    });
 
-const findFailureReport = (toAllUniversalFlatEntityMaps: AllFlatEntityMaps) => {
   try {
     validateManifestDoesNotReferencePrivateMetadataOrThrow({
-      toAllUniversalFlatEntityMaps,
-      privateUniversalIdentifiersByMetadataName:
-        PRIVATE_UNIVERSAL_IDENTIFIERS_BY_METADATA_NAME,
+      allFlatEntityOperationRecordByMetadataName,
+      privateUniversalIdentifiersByMetadataName: {
+        view: new Set([PRIVATE_VIEW.universalIdentifier]),
+        agent: new Set([PRIVATE_AGENT.universalIdentifier]),
+        workflow: new Set([PRIVATE_WORKFLOW.universalIdentifier]),
+      },
     });
   } catch (error) {
     if (error instanceof WorkspaceMigrationBuilderException) {
@@ -42,100 +52,85 @@ const findFailureReport = (toAllUniversalFlatEntityMaps: AllFlatEntityMaps) => {
   return undefined;
 };
 
-const notFoundFailure = ({
-  metadataName,
-  universalIdentifier,
-  parentMetadataName,
-  parentUniversalIdentifier,
-}: {
-  metadataName: string;
-  universalIdentifier: string;
-  parentMetadataName: string;
-  parentUniversalIdentifier: string;
-}) => ({
-  type: 'create',
-  metadataName,
-  flatEntityMinimalInformation: { universalIdentifier },
-  errors: [
-    expect.objectContaining({
-      code: FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
-      message: `${parentMetadataName} "${parentUniversalIdentifier}" not found`,
-    }),
-  ],
-});
-
 describe('validateManifestDoesNotReferencePrivateMetadataOrThrow', () => {
-  it('reports a navigation item on a private view as not found', () => {
-    const report = findFailureReport(
-      buildAllFlatEntityMaps({
-        navigationMenuItems: [viewNavigationMenuItem(PRIVATE_VIEW)],
-      }),
-    );
-
-    expect(report?.navigationMenuItem).toEqual([
-      notFoundFailure({
-        metadataName: 'navigationMenuItem',
-        universalIdentifier: NAVIGATION_MENU_ITEM.universalIdentifier,
-        parentMetadataName: 'view',
-        parentUniversalIdentifier: PRIVATE_VIEW.universalIdentifier,
-      }),
-    ]);
-  });
-
-  it('reports a role assignment to a private agent as not found', () => {
-    const report = findFailureReport(
-      buildAllFlatEntityMaps({
+  it.each([
+    {
+      type: 'create',
+      metadataName: 'navigationMenuItem',
+      universalIdentifier: NAVIGATION_MENU_ITEM.universalIdentifier,
+      from: {},
+      to: { navigationMenuItems: [viewNavigationMenuItem(PRIVATE_VIEW)] },
+      missingParent: `view "${PRIVATE_VIEW.universalIdentifier}"`,
+    },
+    {
+      type: 'update',
+      metadataName: 'navigationMenuItem',
+      universalIdentifier: NAVIGATION_MENU_ITEM.universalIdentifier,
+      from: { navigationMenuItems: [viewNavigationMenuItem(SHARED_VIEW)] },
+      to: { navigationMenuItems: [viewNavigationMenuItem(PRIVATE_VIEW)] },
+      missingParent: `view "${PRIVATE_VIEW.universalIdentifier}"`,
+    },
+    {
+      type: 'create',
+      metadataName: 'roleTarget',
+      universalIdentifier: ROLE_TARGET.universalIdentifier,
+      from: {},
+      to: {
         roleTargets: [
           {
             ...ROLE_TARGET,
             agentUniversalIdentifier: PRIVATE_AGENT.universalIdentifier,
           },
         ],
-      }),
-    );
-
-    expect(report?.roleTarget).toEqual([
-      notFoundFailure({
-        metadataName: 'roleTarget',
-        universalIdentifier: ROLE_TARGET.universalIdentifier,
-        parentMetadataName: 'agent',
-        parentUniversalIdentifier: PRIVATE_AGENT.universalIdentifier,
-      }),
-    ]);
-  });
-
-  it('reports a version of a private workflow as not found', () => {
-    const report = findFailureReport(
-      buildAllFlatEntityMaps({ workflowVersions: [WORKFLOW_VERSION] }),
-    );
-
-    expect(report?.workflowVersion).toEqual([
-      notFoundFailure({
-        metadataName: 'workflowVersion',
-        universalIdentifier: WORKFLOW_VERSION.universalIdentifier,
-        parentMetadataName: 'workflow',
-        parentUniversalIdentifier: PRIVATE_WORKFLOW.universalIdentifier,
-      }),
-    ]);
-  });
+      },
+      missingParent: `agent "${PRIVATE_AGENT.universalIdentifier}"`,
+    },
+    {
+      type: 'create',
+      metadataName: 'workflowVersion',
+      universalIdentifier: WORKFLOW_VERSION.universalIdentifier,
+      from: {},
+      to: { workflowVersions: [WORKFLOW_VERSION] },
+      missingParent: `workflow "${PRIVATE_WORKFLOW.universalIdentifier}"`,
+    },
+  ])(
+    'reports a $metadataName $type referencing private metadata',
+    ({ type, metadataName, universalIdentifier, from, to, missingParent }) => {
+      expect(findFailureReport({ from, to })).toMatchObject({
+        [metadataName]: [
+          {
+            type,
+            metadataName,
+            flatEntityMinimalInformation: { universalIdentifier },
+            errors: [
+              {
+                code: FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
+                message: `${missingParent} not found`,
+              },
+            ],
+          },
+        ],
+      });
+    },
+  );
 
   it('leaves a manifest entity that reuses a private identifier to the uniqueness validation', () => {
-    const report = findFailureReport(
-      buildAllFlatEntityMaps({
+    const report = findFailureReport({
+      to: {
         views: [{ ...PRIVATE_VIEW, isPrivate: false }],
-      }),
-    );
+      },
+    });
 
     expect(report).toBeUndefined();
   });
 
   it('accepts references to shared metadata', () => {
-    const report = findFailureReport(
-      buildAllFlatEntityMaps({
+    const report = findFailureReport({
+      to: {
         views: [SHARED_VIEW],
         navigationMenuItems: [viewNavigationMenuItem(SHARED_VIEW)],
-      }),
-    );
+      },
+    });
 
     expect(report).toBeUndefined();
   });

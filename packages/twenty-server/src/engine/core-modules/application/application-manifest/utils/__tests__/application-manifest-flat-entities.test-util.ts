@@ -1,10 +1,6 @@
-import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
-import {
-  NavigationMenuItemType,
-  ViewOpenRecordIn,
-  ViewType,
-} from 'twenty-shared/types';
+import { NavigationMenuItemType } from 'twenty-shared/types';
 
+import { fromViewManifestToUniversalFlatView } from 'src/engine/core-modules/application/application-manifest/converters/from-view-manifest-to-universal-flat-view.util';
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
@@ -16,7 +12,7 @@ import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
 
-const SYNCABLE = {
+export const APPLICATION_FLAT_ENTITY_PROPERTIES = {
   applicationId: 'application-id',
   applicationUniversalIdentifier: 'application-universal-identifier',
   workspaceId: 'workspace-id',
@@ -27,7 +23,7 @@ const SYNCABLE = {
 const MEMBER_USER_WORKSPACE_ID = 'a-member-user-workspace-id';
 
 export const ROLE_TARGET: FlatRoleTarget = {
-  ...SYNCABLE,
+  ...APPLICATION_FLAT_ENTITY_PROPERTIES,
   id: 'role-target-id',
   universalIdentifier: 'role-target-universal-identifier',
   roleId: 'role-id',
@@ -44,7 +40,7 @@ export const ROLE_TARGET: FlatRoleTarget = {
 };
 
 export const NAVIGATION_MENU_ITEM: FlatNavigationMenuItem = {
-  ...SYNCABLE,
+  ...APPLICATION_FLAT_ENTITY_PROPERTIES,
   id: 'navigation-menu-item-id',
   universalIdentifier: 'navigation-menu-item-universal-identifier',
   userWorkspaceId: null,
@@ -77,7 +73,7 @@ export const NAVIGATION_MENU_ITEM: FlatNavigationMenuItem = {
 };
 
 export const SHARED_AGENT: FlatAgent = {
-  ...SYNCABLE,
+  ...APPLICATION_FLAT_ENTITY_PROPERTIES,
   id: 'agent-id',
   universalIdentifier: 'agent-universal-identifier',
   name: 'researcher',
@@ -102,57 +98,32 @@ export const SHARED_AGENT: FlatAgent = {
 };
 
 export const SHARED_VIEW: FlatView = {
-  ...SYNCABLE,
+  ...fromViewManifestToUniversalFlatView({
+    viewManifest: {
+      universalIdentifier: 'view-universal-identifier',
+      name: 'All companies',
+      objectUniversalIdentifier: 'object-metadata-universal-identifier',
+    },
+    applicationUniversalIdentifier:
+      APPLICATION_FLAT_ENTITY_PROPERTIES.applicationUniversalIdentifier,
+    now: APPLICATION_FLAT_ENTITY_PROPERTIES.createdAt,
+  }),
+  ...APPLICATION_FLAT_ENTITY_PROPERTIES,
   id: 'view-id',
-  universalIdentifier: 'view-universal-identifier',
-  name: 'All companies',
   objectMetadataId: 'object-metadata-id',
-  objectMetadataUniversalIdentifier: 'object-metadata-universal-identifier',
-  type: ViewType.TABLE,
-  key: null,
-  icon: 'IconList',
-  position: 0,
-  isCompact: false,
-  openRecordIn: ViewOpenRecordIn.SIDE_PANEL,
-  kanbanAggregateOperation: null,
   kanbanAggregateOperationFieldMetadataId: null,
-  kanbanAggregateOperationFieldMetadataUniversalIdentifier: null,
-  calendarLayout: null,
   calendarFieldMetadataId: null,
-  calendarFieldMetadataUniversalIdentifier: null,
   calendarEndFieldMetadataId: null,
-  calendarEndFieldMetadataUniversalIdentifier: null,
   listPinnedFieldMetadataId: null,
-  listPinnedFieldMetadataUniversalIdentifier: null,
   mainGroupByFieldMetadataId: null,
-  mainGroupByFieldMetadataUniversalIdentifier: null,
-  shouldHideEmptyGroups: false,
-  shouldDisplayGroupsAsTabs: false,
-  kanbanColumnWidth: null,
-  groupLoadLimit: DEFAULT_VIEW_GROUP_LOAD_LIMIT,
-  anyFieldFilterValue: null,
-  presetFilter: null,
-  isPrivate: false,
-  isActive: true,
-  isSystemSideEffect: false,
-  createdByUserWorkspaceId: null,
   overrides: null,
-  universalOverrides: null,
   viewFieldIds: [],
-  viewFieldUniversalIdentifiers: [],
   viewFieldGroupIds: [],
-  viewFieldGroupUniversalIdentifiers: [],
   viewFilterIds: [],
-  viewFilterUniversalIdentifiers: [],
   viewSortIds: [],
-  viewSortUniversalIdentifiers: [],
   viewGroupIds: [],
-  viewGroupUniversalIdentifiers: [],
   viewFilterGroupIds: [],
-  viewFilterGroupUniversalIdentifiers: [],
   navigationMenuItemIds: [],
-  navigationMenuItemUniversalIdentifiers: [],
-  deletedAt: null,
 };
 
 export const PRIVATE_VIEW: FlatView = {
@@ -173,7 +144,7 @@ export const PRIVATE_AGENT: FlatAgent = {
 };
 
 export const PRIVATE_WORKFLOW: FlatWorkflow = {
-  ...SYNCABLE,
+  ...APPLICATION_FLAT_ENTITY_PROPERTIES,
   id: 'workflow-id',
   universalIdentifier: 'workflow-universal-identifier',
   name: 'Follow up',
@@ -188,7 +159,7 @@ export const PRIVATE_WORKFLOW: FlatWorkflow = {
 };
 
 export const WORKFLOW_VERSION: FlatWorkflowVersion = {
-  ...SYNCABLE,
+  ...APPLICATION_FLAT_ENTITY_PROPERTIES,
   id: 'workflow-version-id',
   universalIdentifier: 'workflow-version-universal-identifier',
   status: WorkflowVersionStatus.DRAFT,
@@ -201,7 +172,7 @@ export const WORKFLOW_VERSION: FlatWorkflowVersion = {
 };
 
 export const viewNavigationMenuItem = (
-  flatView: FlatView,
+  flatView: Pick<FlatView, 'id' | 'universalIdentifier'>,
 ): FlatNavigationMenuItem => ({
   ...NAVIGATION_MENU_ITEM,
   type: NavigationMenuItemType.VIEW,

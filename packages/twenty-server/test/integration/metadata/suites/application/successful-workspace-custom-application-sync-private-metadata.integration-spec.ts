@@ -1,26 +1,23 @@
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import { deleteCoreWorkflows } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { createMemberCoreWorkflow } from 'test/integration/graphql/suites/workflow/utils/create-member-core-workflow.util';
-import { findManyApplications } from 'test/integration/graphql/utils/find-many-applications.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { exportApplication } from 'test/integration/metadata/suites/application/utils/export-application.util';
+import { findWorkspaceCustomApplicationUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-workspace-custom-application-universal-identifier.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
-import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
-import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS, type SyncAction } from 'twenty-shared/metadata';
 import { NavigationMenuItemType, ViewType } from 'twenty-shared/types';
 import { v4 } from 'uuid';
 
-import { WORKSPACE_CUSTOM_APPLICATION_NAME } from 'src/engine/core-modules/application/constants/workspace-custom-application.constant';
-
 type CreatedEntity = { id: string; universalIdentifier: string };
 
 describe('workspace Custom application sync with private metadata', () => {
-  let customApplicationUniversalIdentifier: string;
+  let manifest: Manifest;
   let sharedView: CreatedEntity;
   let privateView: CreatedEntity;
   let privateAgent: CreatedEntity;
@@ -51,35 +48,16 @@ describe('workspace Custom application sync with private metadata', () => {
   };
 
   beforeAll(async () => {
-    const { data: applicationsData } = await findManyApplications({
-      expectToFail: false,
-    });
-    const customApplication = applicationsData.findManyApplications.find(
-      ({ name }) => name === WORKSPACE_CUSTOM_APPLICATION_NAME,
-    );
-
-    jestExpectToBeDefined(customApplication);
-    customApplicationUniversalIdentifier =
-      customApplication.universalIdentifier;
-
-    const personObject = (
-      await findManyObjectMetadata({
-        expectToFail: false,
-        input: { filter: {}, paging: { first: 1000 } },
-        gqlFields: 'id nameSingular',
-      })
-    ).objects.find(({ nameSingular }) => nameSingular === 'person');
-
-    jestExpectToBeDefined(personObject);
+    const personObjectId = await findObjectMetadataIdByName('person');
 
     sharedView = await createView({
       name: 'Shared people pruned by sync',
-      objectMetadataId: personObject.id,
+      objectMetadataId: personObjectId,
       isPrivate: false,
     });
     privateView = await createView({
       name: 'Private people kept by sync',
-      objectMetadataId: personObject.id,
+      objectMetadataId: personObjectId,
       isPrivate: true,
     });
 
@@ -111,6 +89,15 @@ describe('workspace Custom application sync with private metadata', () => {
       id: coreWorkflowId,
       universalIdentifier: workflowUniversalIdentifier,
     };
+
+    const { data } = await exportApplication({
+      universalIdentifier:
+        await findWorkspaceCustomApplicationUniversalIdentifier(
+          APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        ),
+    });
+
+    manifest = data.exportApplication.manifest;
   }, 60000);
 
   afterAll(async () => {
@@ -123,18 +110,7 @@ describe('workspace Custom application sync with private metadata', () => {
     await destroyOneView({ expectToFail: false, viewId: sharedView.id });
   });
 
-  const exportCustomApplicationManifest = async (): Promise<Manifest> => {
-    const { data } = await exportApplication({
-      universalIdentifier: customApplicationUniversalIdentifier,
-      expectToFail: false,
-    });
-
-    return data.exportApplication.manifest;
-  };
-
   it('deletes a shared view missing from the manifest and leaves private views, agents and workflows alone', async () => {
-    const manifest = await exportCustomApplicationManifest();
-
     expect(
       manifest.views.map(({ universalIdentifier }) => universalIdentifier),
     ).not.toContain(privateView.universalIdentifier);
@@ -190,8 +166,6 @@ describe('workspace Custom application sync with private metadata', () => {
   }, 60000);
 
   it('reports a navigation item on a private view as not found', async () => {
-    const manifest = await exportCustomApplicationManifest();
-
     const { errors } = await syncApplication({
       manifest: {
         ...manifest,
@@ -218,8 +192,6 @@ describe('workspace Custom application sync with private metadata', () => {
   }, 60000);
 
   it('refuses a manifest view that reuses the identifier of a private view', async () => {
-    const manifest = await exportCustomApplicationManifest();
-
     const { errors } = await syncApplication({
       manifest: {
         ...manifest,
@@ -246,7 +218,6 @@ describe('workspace Custom application sync with private metadata', () => {
   }, 60000);
 
   it('refuses a workflow step bound to an agent that reuses the identifier of a private agent', async () => {
-    const manifest = await exportCustomApplicationManifest();
     const stepUniversalIdentifier = v4();
 
     const { errors } = await syncApplication({
