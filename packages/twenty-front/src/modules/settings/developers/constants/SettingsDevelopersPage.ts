@@ -33,11 +33,6 @@ export const SETTINGS_DEVELOPERS_PAGE = {
     [SETTINGS_DEVELOPERS_TABS.TABS_IDS.WEBHOOKS]: {
       label: msg`Webhooks`,
       Icon: IconWebhook,
-      sections: {
-        [SETTINGS_DEVELOPERS_SECTION_IDS.WEBHOOKS]: {
-          label: msg`Webhooks`,
-        },
-      },
     },
     [SETTINGS_DEVELOPERS_TABS.TABS_IDS.APPS]: {
       label: msg`Apps`,
