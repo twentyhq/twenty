@@ -14,6 +14,7 @@ import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core
 
 const TEST_WORKSPACE_ID = SEED_APPLE_WORKSPACE_ID;
 const TEST_USER_ID = USER_DATA_SEED_IDS.JANE;
+const APPLE_WORKSPACE_ORIGIN = 'http://apple.localhost:3001';
 
 type TestRegistration = {
   id: string;
@@ -282,12 +283,14 @@ describe('OAuth (integration)', () => {
         $clientId: String!
         $redirectUrl: String!
         $state: String
+        $issuer: String
         $resource: String
       ) {
         authorizeApp(
           clientId: $clientId
           redirectUrl: $redirectUrl
           state: $state
+          issuer: $issuer
           resource: $resource
         ) {
           redirectUrl
@@ -390,6 +393,52 @@ describe('OAuth (integration)', () => {
         expect(response.body.errors?.[0]?.message).toContain(
           'Unknown resource',
         );
+      });
+
+      it('should name the issuer of the resource host when /authorize runs on another host of the workspace', async () => {
+        const metadata = await request(baseUrl)
+          .get('/.well-known/oauth-authorization-server')
+          .set('Host', new URL(APPLE_WORKSPACE_ORIGIN).host)
+          .expect(200);
+
+        expect(metadata.body.issuer).toBe(APPLE_WORKSPACE_ORIGIN);
+
+        const response = await authorizeForResource(
+          `${APPLE_WORKSPACE_ORIGIN}/mcp`,
+        );
+
+        expect(response.body.errors).toBeUndefined();
+
+        const callbackUrl = new URL(
+          response.body.data.authorizeApp.redirectUrl,
+        );
+        const code = callbackUrl.searchParams.get('code');
+
+        assertIsDefinedOrThrow(code);
+
+        const [issuedToken] = await ds.query(
+          `SELECT id FROM core."appToken" WHERE value = $1`,
+          [crypto.createHash('sha256').update(code).digest('hex')],
+        );
+
+        createdEntityIds.tokens.push(issuedToken.id);
+
+        expect(callbackUrl.searchParams.get('iss')).toBe(metadata.body.issuer);
+      });
+
+      it('should refuse to name an issuer this server does not publish', async () => {
+        const response = await makeMetadataApiRequest({
+          query: authorizeAppMutation,
+          variables: {
+            clientId: testRegistration.oAuthClientId,
+            redirectUrl: testRegistration.oAuthRedirectUris[0],
+            issuer: 'https://attacker.example.com',
+            resource: `${APPLE_WORKSPACE_ORIGIN}/mcp`,
+          },
+        });
+
+        expect(response.body.data).toBeNull();
+        expect(response.body.errors?.[0]?.message).toContain('Unknown issuer');
       });
 
       it('should exchange a code for the resource it was authorized for', async () => {
