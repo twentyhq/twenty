@@ -1,8 +1,8 @@
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { buildSplitViewPathWithListFirstAndRecordSecond } from '@/object-record/record-split-view/utils/buildSplitViewPathWithListFirstAndRecordSecond';
-import { parseSplitViewPaneLocationsFromPath } from '@/object-record/record-split-view/utils/parseSplitViewPaneLocationsFromPath';
-import { buildSplitViewPathFromPaneLocations } from '@/object-record/record-split-view/utils/buildSplitViewPathFromPaneLocations';
+import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
+import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 
 it('rebuilds the same split-view URL from its list and record panes', () => {
   const path = buildSplitViewPathWithListFirstAndRecordSecond({

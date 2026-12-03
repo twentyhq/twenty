@@ -2,13 +2,13 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { createPath, generatePath, type Path } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { SPLIT_VIEW_ROUTE_PATHS } from '@/object-record/record-split-view/constants/SplitViewRoutePaths';
-import { SPLIT_VIEW_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSearchParameterPrefix';
-import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneUrlFragmentSearchParameter';
-import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
-import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
-import { type SplitViewPanePage } from '@/object-record/record-split-view/types/SplitViewPanePage';
-import { parseSplitViewPageFromPanePathname } from '@/object-record/record-split-view/utils/parseSplitViewPageFromPanePathname';
+import { SPLIT_VIEW_ROUTE_PATHS } from '@/app/routing/split-view/constants/SplitViewRoutePaths';
+import { SPLIT_VIEW_SEARCH_PARAMETER_PREFIX } from '@/app/routing/split-view/constants/SplitViewSearchParameterPrefix';
+import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/app/routing/split-view/constants/SplitViewSecondPaneUrlFragmentSearchParameter';
+import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/app/routing/split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
+import { type SplitViewPaneLocations } from '@/app/routing/split-view/types/SplitViewPaneLocations';
+import { type SplitViewPanePage } from '@/app/routing/split-view/types/SplitViewPanePage';
+import { parseSplitViewPageFromPanePathname } from '@/app/routing/split-view/utils/parseSplitViewPageFromPanePathname';
 
 const LEADING_HASH = /^#/;
 const LEADING_SLASHES = /^\/+/;

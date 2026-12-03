@@ -1,7 +1,7 @@
 import { type Path } from 'react-router-dom';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SPLIT_VIEW_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSearchParameterPrefix';
-import { buildSplitViewPathFromPaneLocations } from '@/object-record/record-split-view/utils/buildSplitViewPathFromPaneLocations';
+import { SPLIT_VIEW_SEARCH_PARAMETER_PREFIX } from '@/app/routing/split-view/constants/SplitViewSearchParameterPrefix';
+import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
 import { isNonEmptyString } from '@sniptt/guards';
