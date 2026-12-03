@@ -60,6 +60,7 @@ import { DEFAULT_CALL_RECORDER_USE_WORKSPACE_LOGO } from 'src/logic-functions/co
 import { DEFAULT_MEMBER_INBOX_RECAPS_ENABLED } from 'src/logic-functions/constants/default-member-inbox-recaps-enabled';
 import { DEFAULT_MEMBER_RECORDING_PREFERENCE } from 'src/logic-functions/constants/default-member-recording-preference';
 import { DEFAULT_RECALL_REGION } from 'src/logic-functions/constants/default-recall-region';
+import { RECALL_ALLOWED_OUTBOUND_HOSTS } from 'src/logic-functions/constants/recall-allowed-outbound-hosts';
 import { RECALL_API_KEY_ENV_VAR_NAME } from 'src/logic-functions/constants/recall-api-key-env-var-name';
 import { RECALL_REGION_ENV_VAR_NAME } from 'src/logic-functions/constants/recall-region-env-var-name';
 import { RECALL_WEBHOOK_SECRET_ENV_VAR_NAME } from 'src/logic-functions/constants/recall-webhook-secret-env-var-name';
@@ -72,6 +73,7 @@ export default defineApplication({
   category: 'Productivity',
   author: 'Twenty',
   galleryImages: ['public/gallery/call-recorder-cover.png'],
+  allowedOutboundHosts: RECALL_ALLOWED_OUTBOUND_HOSTS,
   billing: {
     description:
       '$1.00 per recorded hour, prorated by duration. Billed to your Twenty credits.',
