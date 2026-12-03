@@ -12,7 +12,10 @@ const StyledPresence = styled.span`
   position: relative;
 `;
 
-const StyledDot = styled.span<{ isOnline: boolean }>`
+const StyledDot = styled.span<{
+  isOnline: boolean;
+  surface: AiChatMemberPresenceSurface;
+}>`
   background: ${({ isOnline }) =>
     isOnline
       ? themeCssVariables.color.green
@@ -20,7 +23,10 @@ const StyledDot = styled.span<{ isOnline: boolean }>`
   border-radius: ${themeCssVariables.border.radius.rounded};
   bottom: calc(-0.5 * ${themeCssVariables.spacing['0.5']});
   box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
-    ${themeCssVariables.background.primary};
+    ${({ surface }) =>
+      surface === 'sidebar'
+        ? themeCssVariables.grayScale.gray3
+        : themeCssVariables.background.primary};
   corner-shape: round;
   height: ${themeCssVariables.spacing['1.5']};
   position: absolute;
@@ -28,13 +34,17 @@ const StyledDot = styled.span<{ isOnline: boolean }>`
   width: ${themeCssVariables.spacing['1.5']};
 `;
 
+type AiChatMemberPresenceSurface = 'page' | 'sidebar';
+
 type AiChatMemberPresenceProps = {
   workspaceMemberId: string | undefined;
+  surface?: AiChatMemberPresenceSurface;
   children: ReactNode;
 };
 
 export const AiChatMemberPresence = ({
   workspaceMemberId,
+  surface = 'page',
   children,
 }: AiChatMemberPresenceProps) => {
   const { t } = useLingui();
@@ -55,6 +65,7 @@ export const AiChatMemberPresence = ({
         role="img"
         aria-label={isOnline ? t`Online` : t`Offline`}
         isOnline={isOnline}
+        surface={surface}
       />
     </StyledPresence>
   );

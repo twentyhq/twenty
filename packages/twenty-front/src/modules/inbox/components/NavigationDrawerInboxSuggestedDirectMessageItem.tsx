@@ -19,6 +19,7 @@ export const NavigationDrawerInboxSuggestedDirectMessageItem = ({
         name={member.name}
         avatarUrl={member.avatarUrl}
         colorSeed={member.workspaceMemberId}
+        isInSidebar
       />
     }
     onClick={() => onSelect(member.workspaceMemberId)}

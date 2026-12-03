@@ -45,6 +45,7 @@ export const NavigationDrawerInboxDirectMessageItem = ({
           colorSeed={
             directMessage.peer?.workspaceMemberId ?? directMessage.threadId
           }
+          isInSidebar
         />
       }
       active={isActive}

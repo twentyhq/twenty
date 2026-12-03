@@ -7,6 +7,7 @@ type InboxDirectMessageAvatarProps = {
   name: string;
   avatarUrl: string | null | undefined;
   colorSeed: string;
+  isInSidebar?: boolean;
 };
 
 export const InboxDirectMessageAvatar = ({
@@ -14,8 +15,12 @@ export const InboxDirectMessageAvatar = ({
   name,
   avatarUrl,
   colorSeed,
+  isInSidebar = false,
 }: InboxDirectMessageAvatarProps) => (
-  <AiChatMemberPresence workspaceMemberId={workspaceMemberId}>
+  <AiChatMemberPresence
+    workspaceMemberId={workspaceMemberId}
+    surface={isInSidebar ? 'sidebar' : 'page'}
+  >
     <Avatar
       name={name}
       src={avatarUrl}
