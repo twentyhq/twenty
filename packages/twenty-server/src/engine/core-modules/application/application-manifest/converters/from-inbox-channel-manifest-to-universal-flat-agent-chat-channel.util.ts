@@ -8,7 +8,10 @@ export const fromInboxChannelManifestToUniversalFlatAgentChatChannel = ({
   applicationUniversalIdentifier,
   now,
 }: {
-  inboxChannelManifest: InboxChannelManifest;
+  inboxChannelManifest: Pick<
+    InboxChannelManifest,
+    'universalIdentifier' | 'name' | 'icon' | 'color'
+  >;
   position: number;
   applicationUniversalIdentifier: string;
   now: string;

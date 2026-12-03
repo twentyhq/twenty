@@ -10,8 +10,7 @@ import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/a
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 
-// Name, icon and color are the workspace's once the channel exists, so the
-// sync never reads them back and the export can take them as they stand
+// The sync never reads name, icon and color back, so the export takes them as they stand
 export const reconstructInboxChannelsManifest = ({
   applicationAllFlatEntityMaps,
   resolvableRoleUniversalIdentifiers,

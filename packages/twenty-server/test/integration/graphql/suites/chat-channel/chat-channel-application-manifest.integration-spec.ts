@@ -1,5 +1,8 @@
 import { parse } from 'graphql';
-import { type InboxChannelManifest } from 'twenty-shared/application';
+import {
+  type InboxChannelManifest,
+  type SendInboxMessageInput,
+} from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
@@ -10,6 +13,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { waitForChannelGrantRewrites } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
@@ -116,18 +120,6 @@ const findGeneralChannelId = async (): Promise<string> =>
     )
   )[0].id;
 
-const waitFor = async (assertion: () => Promise<boolean>) => {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    if (await assertion()) {
-      return;
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-
-  throw new Error('Condition not met in time');
-};
-
 describe('Inbox channels declared in an application manifest', () => {
   const threadIds: string[] = [];
   const spies: jest.SpyInstance[] = [];
@@ -136,7 +128,7 @@ describe('Inbox channels declared in an application manifest', () => {
   let requestedRoleId: string;
   let grantRoleId: string;
 
-  const sendInboxMessage = (input: Record<string, unknown>) =>
+  const sendInboxMessage = (input: Partial<SendInboxMessageInput>) =>
     makeMetadataApiRequest(
       {
         query: SEND_INBOX_MESSAGE,
@@ -342,10 +334,10 @@ describe('Inbox channels declared in an application manifest', () => {
 
     const generalChannelId = await findGeneralChannelId();
 
-    await waitFor(async () =>
-      (await Promise.all(threadIds.map(readThreadChannelId))).every(
-        (channelId) => channelId === generalChannelId,
-      ),
+    await waitForChannelGrantRewrites();
+
+    expect(await Promise.all(threadIds.map(readThreadChannelId))).toEqual(
+      threadIds.map(() => generalChannelId),
     );
 
     expect(

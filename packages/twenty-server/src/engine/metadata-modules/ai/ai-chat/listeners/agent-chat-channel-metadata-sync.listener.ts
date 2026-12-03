@@ -3,9 +3,14 @@ import { OnEvent } from '@nestjs/event-emitter';
 
 import { isString } from '@sniptt/guards';
 
+import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
+import { AGENT_CHAT_CHANNEL_GRANTS_REWRITE_JOB_OPTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-grants-rewrite-job-options.constant';
+import { MOVE_DELETED_AGENT_CHAT_CHANNEL_THREADS_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/move-deleted-agent-chat-channel-threads-job-name.constant';
+import { type MoveDeletedAgentChatChannelThreadsJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/move-deleted-agent-chat-channel-threads-job.types';
 import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
-import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/metadata-event.type';
 
@@ -18,14 +23,14 @@ const getChannelId = (event: MetadataEvent): string | undefined => {
     : undefined;
 };
 
-// Application syncs and uninstalls change channels through migrations, which
-// skip the thread moves, grant rewrites and views the channel mutations handle
+// Owns the side effects of channel migrations, including application syncs and uninstalls
 @Injectable()
 export class AgentChatChannelMetadataSyncListener {
   constructor(
-    private readonly channelService: AgentChatChannelService,
     private readonly channelMetadataService: AgentChatChannelMetadataService,
     private readonly channelGrantService: AgentChatChannelGrantService,
+    @InjectMessageQueue(MessageQueue.workspaceQueue)
+    private readonly workspaceQueueService: MessageQueueService,
   ) {}
 
   @OnEvent('metadata.agentChatChannel.created')
@@ -40,10 +45,16 @@ export class AgentChatChannelMetadataSyncListener {
     workspaceId,
     events,
   }: MetadataEventBatch<'agentChatChannel'>): Promise<void> {
-    await this.channelService.moveThreadsOfDeletedChannelsToGeneral({
-      workspaceId,
-      channelIds: events.map(({ recordId }) => recordId),
-    });
+    // The channel is already gone, so a failed move must be retried
+    await this.workspaceQueueService.add<MoveDeletedAgentChatChannelThreadsJobData>(
+      MOVE_DELETED_AGENT_CHAT_CHANNEL_THREADS_JOB_NAME,
+      { workspaceId, channelIds: events.map(({ recordId }) => recordId) },
+      {
+        ...AGENT_CHAT_CHANNEL_GRANTS_REWRITE_JOB_OPTIONS,
+        workspaceId,
+        isWorkspaceJob: true,
+      },
+    );
   }
 
   @OnEvent('metadata.agentChatChannelRole.created')

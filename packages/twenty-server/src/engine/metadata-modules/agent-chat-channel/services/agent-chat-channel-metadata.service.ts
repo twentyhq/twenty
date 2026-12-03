@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { getApplicationGrantRoleUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined, removeUndefinedFields } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -23,21 +24,11 @@ import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/be
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
-import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
-
-// Grant roles are synced from the application's requested role, never edited by the workspace
-const isApplicationOnlyFlatRole = (flatRole: FlatRole | undefined) =>
-  isDefined(flatRole) &&
-  flatRole.canBeAssignedToApplications &&
-  !flatRole.canBeAssignedToUsers &&
-  !flatRole.canBeAssignedToAgents &&
-  !flatRole.canBeAssignedToApiKeys;
 
 type ChannelChanges = Partial<
   Pick<FlatAgentChatChannel, 'name' | 'icon' | 'color' | 'position'>
@@ -205,16 +196,25 @@ export class AgentChatChannelMetadataService {
       flatEntityMaps: channelMaps.flatAgentChatChannelRoleMaps,
     });
 
-    // Applications keep the access they give their roles and grant roles; the workspace manages the rest
+    // Grant roles are workspace-owned copies the application sync maintains
+    const grantRoleUniversalIdentifiers = new Set(
+      (
+        await this.applicationService.findManyInstalledFlatApplications(
+          workspaceId,
+        )
+      ).map((flatApplication) =>
+        getApplicationGrantRoleUniversalIdentifier({
+          grantedApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+        }),
+      ),
+    );
     const workspaceChannelRoles = currentChannelRoles.filter(
-      ({ applicationId, roleId }) =>
+      ({ applicationId, roleUniversalIdentifier }) =>
         applicationId === workspaceCustomFlatApplication.id &&
-        !isApplicationOnlyFlatRole(
-          findFlatEntityByIdInFlatEntityMaps({
-            flatEntityId: roleId,
-            flatEntityMaps: channelMaps.flatRoleMaps,
-          }),
-        ),
+        !grantRoleUniversalIdentifiers.has(roleUniversalIdentifier),
     );
 
     const requestedRoleUniversalIdentifiers = isDefined(roleIds)

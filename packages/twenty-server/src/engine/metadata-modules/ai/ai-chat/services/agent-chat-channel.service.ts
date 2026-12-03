@@ -218,20 +218,19 @@ export class AgentChatChannelService {
       ];
 
     if (!isDefined(generalChannel)) {
-      return;
+      throw new AiException(
+        'The General channel is missing',
+        AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
+      );
     }
 
-    for (const channelId of channelIds) {
-      if (!(await this.threadRepository.existsBy(workspaceId, { channelId }))) {
-        continue;
-      }
+    const movedThreads = await this.moveThreads({
+      workspaceId,
+      sourceChannelIds: channelIds,
+      destinationChannelId: generalChannel.id,
+    });
 
-      const movedThreads = await this.moveThreads({
-        workspaceId,
-        channelId,
-        destinationChannelId: generalChannel.id,
-      });
-
+    if (movedThreads.length > 0) {
       await this.threadRecordEventService.emitThreadsUpdated({
         workspaceId,
         threads: movedThreads,
@@ -299,16 +298,20 @@ export class AgentChatChannelService {
       );
     }
 
-    return this.moveThreads({ workspaceId, channelId, destinationChannelId });
+    return this.moveThreads({
+      workspaceId,
+      sourceChannelIds: [channelId],
+      destinationChannelId,
+    });
   }
 
   private async moveThreads({
     workspaceId,
-    channelId,
+    sourceChannelIds,
     destinationChannelId,
   }: {
     workspaceId: string;
-    channelId: string;
+    sourceChannelIds: string[];
     destinationChannelId: string;
   }): Promise<
     {
@@ -332,7 +335,7 @@ export class AgentChatChannelService {
               { shouldSkipEventEmission: true },
             );
           const threadsBefore = await threadRepository.find({
-            where: { channelId },
+            where: { channelId: Any(sourceChannelIds) },
             withDeleted: true,
           });
           const movedThreadIds = threadsBefore.map(({ id }) => id);
@@ -340,7 +343,7 @@ export class AgentChatChannelService {
           await WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
             threadRepository
               .createQueryBuilder()
-              .where({ channelId })
+              .where({ channelId: Any(sourceChannelIds) })
               .withDeleted(),
             'update',
           )
@@ -357,7 +360,7 @@ export class AgentChatChannelService {
             transactionScope,
             workspaceId,
             threadIds: movedThreadIds,
-            affectedChannelIds: [channelId, destinationChannelId],
+            affectedChannelIds: [...sourceChannelIds, destinationChannelId],
           });
 
           return { threadsBefore, threadsAfter };
