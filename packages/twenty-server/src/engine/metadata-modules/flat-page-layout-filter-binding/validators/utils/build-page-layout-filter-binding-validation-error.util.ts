@@ -8,6 +8,6 @@ export const buildPageLayoutFilterBindingValidationError = (
   userFriendlyMessage: MessageDescriptor,
 ): FlatEntityValidationError => ({
   code: ERROR_CODE,
-  message: userFriendlyMessage.message ?? userFriendlyMessage.id ?? ERROR_CODE,
+  message: userFriendlyMessage.message ?? userFriendlyMessage.id,
   userFriendlyMessage,
 });
