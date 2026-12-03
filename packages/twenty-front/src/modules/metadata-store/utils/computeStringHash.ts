@@ -1,4 +1,3 @@
-// 32-bit FNV-1a: cheap and stable, only used to compare cache shapes.
 export const computeStringHash = (value: string): string => {
   let hash = 0x811c9dc5;
 

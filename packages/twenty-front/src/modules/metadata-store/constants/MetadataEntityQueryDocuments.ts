@@ -12,7 +12,6 @@ import {
   FindManyViewsDocument,
 } from '~/generated-metadata/graphql';
 
-// The documents whose selection decides the shape of the rows cached for each entity.
 export const METADATA_ENTITY_QUERY_DOCUMENTS: Partial<
   Record<MetadataEntityKey, DocumentNode[]>
 > = {

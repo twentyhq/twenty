@@ -170,7 +170,6 @@ export const useLoadObjectViews = () => {
     [store, updateInDraft, applyChanges],
   );
 
-  // Displayed objects keep rendering their cached views while they reload; the others load again when displayed.
   const reloadStaleObjectViews = useCallback(async () => {
     const displayedObjectMetadataIds = [...displayedObjectViewsCounts.keys()];
 

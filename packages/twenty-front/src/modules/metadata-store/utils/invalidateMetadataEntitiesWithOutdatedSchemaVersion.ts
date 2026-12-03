@@ -6,7 +6,6 @@ import { getMetadataStoreSchemaVersion } from '@/metadata-store/utils/getMetadat
 import { type createStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 
-// Rows cached by a build that selected other fields keep a matching server hash, so drop the hash to refetch them
 export const invalidateMetadataEntitiesWithOutdatedSchemaVersion = (
   store: ReturnType<typeof createStore>,
 ) => {

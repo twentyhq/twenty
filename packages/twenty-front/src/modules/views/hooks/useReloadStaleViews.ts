@@ -22,7 +22,6 @@ export const useReloadStaleViews = () => {
       minimalViews: FindMinimalMetadataQuery['minimalMetadata']['views'];
       staleEntityKeys: MetadataEntityKey[];
     }) => {
-      // The minimal metadata is the only query listing every view of the workspace
       if (staleEntityKeys.includes('views')) {
         replaceDraft(
           'views',

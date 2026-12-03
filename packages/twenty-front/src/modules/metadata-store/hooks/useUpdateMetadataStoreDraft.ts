@@ -141,7 +141,6 @@ export const useUpdateMetadataStoreDraft = () => {
         );
 
         if (existingIndex >= 0) {
-          // Merged so fields the incoming row does not carry, like a view's child ids, are kept
           const mergedItem = { ...newItems[existingIndex], ...item };
 
           if (!isDeeplyEqual(newItems[existingIndex], mergedItem)) {
