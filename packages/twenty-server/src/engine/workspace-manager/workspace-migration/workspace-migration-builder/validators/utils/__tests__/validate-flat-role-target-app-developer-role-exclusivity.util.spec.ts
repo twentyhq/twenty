@@ -105,6 +105,24 @@ describe('validateFlatRoleTargetAppDeveloperRoleExclusivity', () => {
     ).toEqual([]);
   });
 
+  it('should allow any role when the App developer identifier is held by a role the workspace does not own', () => {
+    expect(
+      validateFlatRoleTargetAppDeveloperRoleExclusivity({
+        flatRole: ADMIN_ROLE,
+        flatRoleTarget: USER_ROLE_TARGET,
+        flatRoleMaps: {
+          byUniversalIdentifier: {
+            [APP_DEVELOPER_ROLE.universalIdentifier]: {
+              ...APP_DEVELOPER_ROLE,
+              applicationUniversalIdentifier: 'installed-application',
+            },
+          },
+        },
+        buildOptions: USER_BUILD_OPTIONS,
+      }),
+    ).toEqual([]);
+  });
+
   it('should allow any role in a system build', () => {
     expect(
       validateFlatRoleTargetAppDeveloperRoleExclusivity({

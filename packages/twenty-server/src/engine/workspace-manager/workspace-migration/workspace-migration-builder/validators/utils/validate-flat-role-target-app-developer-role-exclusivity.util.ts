@@ -37,13 +37,15 @@ export const validateFlatRoleTargetAppDeveloperRoleExclusivity = ({
     workspaceCustomApplicationUniversalIdentifier,
   },
 }: ValidateFlatRoleTargetAppDeveloperRoleExclusivityArgs): FlatEntityValidationError[] => {
+  const appDeveloperFlatRole =
+    flatRoleMaps.byUniversalIdentifier[APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER];
+
   if (
     isSystemBuild ||
-    !isDefined(
-      flatRoleMaps.byUniversalIdentifier[
-        APP_DEVELOPER_ROLE_UNIVERSAL_IDENTIFIER
-      ],
-    ) ||
+    !isDefined(appDeveloperFlatRole) ||
+    appDeveloperFlatRole.isEditable ||
+    appDeveloperFlatRole.applicationUniversalIdentifier !==
+      workspaceCustomApplicationUniversalIdentifier ||
     isDefined(flatRoleTarget.targetApplicationUniversalIdentifier)
   ) {
     return [];
