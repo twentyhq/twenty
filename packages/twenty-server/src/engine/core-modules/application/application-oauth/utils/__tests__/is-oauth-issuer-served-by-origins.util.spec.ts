@@ -11,7 +11,6 @@ describe('isOAuthIssuerServedByOrigins', () => {
     'https://api.twenty.com',
     'https://acme.twenty.com',
     'https://crm.acme.com',
-    'https://crm.acme.com/',
   ])('should accept %s', (issuer) => {
     expect(isOAuthIssuerServedByOrigins({ issuer, origins: ORIGINS })).toBe(
       true,
@@ -24,6 +23,9 @@ describe('isOAuthIssuerServedByOrigins', () => {
     'http://api.twenty.com',
     'https://api.twenty.com:8443',
     'https://other.twenty.com',
+    'https://crm.acme.com/',
+    'https://crm.acme.com:443',
+    'https://CRM.acme.com',
     'https://api.twenty.com/mcp',
     'https://api.twenty.com/?x=1',
     'https://api.twenty.com/#fragment',
