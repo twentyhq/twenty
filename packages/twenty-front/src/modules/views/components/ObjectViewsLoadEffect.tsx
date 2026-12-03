@@ -1,6 +1,6 @@
+import { useIsMetadataItemFullyLoaded } from '@/metadata-store/hooks/useIsMetadataItemFullyLoaded';
 import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAreObjectViewsLoaded } from '@/views/hooks/useAreObjectViewsLoaded';
 import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
 import { useEffect } from 'react';
 import { logError } from '~/utils/logError';
@@ -12,7 +12,10 @@ type ObjectViewsLoadEffectProps = {
 export const ObjectViewsLoadEffect = ({
   objectMetadataId,
 }: ObjectViewsLoadEffectProps) => {
-  const areObjectViewsLoaded = useAreObjectViewsLoaded(objectMetadataId);
+  const areObjectViewsLoaded = useIsMetadataItemFullyLoaded({
+    metadataEntityKey: 'objectMetadataItems',
+    id: objectMetadataId,
+  });
   const viewsStatus = useAtomFamilySelectorValue(
     metadataStoreStatusFamilySelector,
     'views',

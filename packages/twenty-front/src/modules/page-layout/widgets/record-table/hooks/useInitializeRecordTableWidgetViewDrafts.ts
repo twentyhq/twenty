@@ -1,6 +1,7 @@
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { type FlatView } from '@/metadata-store/types/FlatView';
+import { isMetadataItemFullyLoaded } from '@/metadata-store/utils/isMetadataItemFullyLoaded';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
 import { recordTableWidgetViewPersistedComponentState } from '@/page-layout/states/recordTableWidgetViewPersistedComponentState';
@@ -10,7 +11,6 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
-import { isViewLoaded } from '@/views/utils/isViewLoaded';
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
 
@@ -49,7 +49,14 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
         existingSnapshotsByWidgetId: store.get(recordTableWidgetViewDraftState),
         views: views.filter((view) =>
           flatViews.some(
-            (flatView) => flatView.id === view.id && isViewLoaded(flatView),
+            (flatView) =>
+              flatView.id === view.id &&
+              isMetadataItemFullyLoaded({
+                metadataEntityKey: 'views',
+                item: flatView,
+                getMetadataStoreItem: (metadataEntityKey) =>
+                  store.get(metadataStoreState.atomFamily(metadataEntityKey)),
+              }),
           ),
         ),
       });

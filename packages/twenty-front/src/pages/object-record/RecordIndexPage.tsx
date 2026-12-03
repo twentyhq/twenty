@@ -1,3 +1,4 @@
+import { useIsMetadataItemFullyLoaded } from '@/metadata-store/hooks/useIsMetadataItemFullyLoaded';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -9,7 +10,6 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
-import { useAreObjectViewsLoaded } from '@/views/hooks/useAreObjectViewsLoaded';
 import { isUndefined } from '@sniptt/guards';
 import { useParams } from 'react-router-dom';
 
@@ -27,9 +27,10 @@ export const RecordIndexPage = () => {
     'objectMetadataItems',
   );
 
-  const areObjectViewsLoaded = useAreObjectViewsLoaded(
-    contextStoreCurrentObjectMetadataItemId,
-  );
+  const areObjectViewsLoaded = useIsMetadataItemFullyLoaded({
+    metadataEntityKey: 'objectMetadataItems',
+    id: contextStoreCurrentObjectMetadataItemId,
+  });
 
   const routeObjectMetadataItem = objectMetadataItems.find(
     (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,
