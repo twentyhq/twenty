@@ -59,11 +59,11 @@ describe('transformStripeSubscriptionEventToDatabaseSubscription', () => {
         BillingSubscriptionCollectionMethod.CHARGE_AUTOMATICALLY,
       automaticTax: undefined,
       cancellationDetails: undefined,
-      endedAt: undefined,
-      trialStart: undefined,
-      trialEnd: undefined,
-      cancelAt: undefined,
-      canceledAt: undefined,
+      endedAt: null,
+      trialStart: null,
+      trialEnd: null,
+      cancelAt: null,
+      canceledAt: null,
       phases: [],
     });
   });
@@ -138,6 +138,26 @@ describe('transformStripeSubscriptionEventToDatabaseSubscription', () => {
       feedback: 'too_expensive',
       reason: 'cancellation_requested',
     });
+  });
+
+  it('should return null cancellation dates once a scheduled cancellation is undone', () => {
+    const mockData = createMockSubscriptionData({
+      cancel_at: null,
+      canceled_at: null,
+      cancellation_details: {
+        comment: null,
+        feedback: null,
+        reason: null,
+      },
+    });
+
+    const result = transformStripeSubscriptionEventToDatabaseSubscription(
+      mockWorkspaceId,
+      mockData as any,
+    );
+
+    expect(result.cancelAt).toBeNull();
+    expect(result.canceledAt).toBeNull();
   });
 
   it('should handle automatic tax information', () => {
