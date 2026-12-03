@@ -4551,6 +4551,11 @@ msgstr "全部核准 {pendingCardCount} 項"
 msgid "Approve media access for {applicationName}?"
 msgstr "要允許 {applicationName} 存取媒體嗎？"
 
+#. js-lingui-id: 7kb4LU
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "Approved"
+msgstr ""
+
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
 msgid "Approved access domain validated"
@@ -16765,7 +16770,6 @@ msgstr ""
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
-#: src/modules/views/types/ViewType.ts
 msgid "Inbox"
 msgstr "收件箱"
 
@@ -25693,6 +25697,7 @@ msgid "Reject"
 msgstr "拒絕"
 
 #. js-lingui-id: ekCRTP
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected"
 msgstr "已拒絕"

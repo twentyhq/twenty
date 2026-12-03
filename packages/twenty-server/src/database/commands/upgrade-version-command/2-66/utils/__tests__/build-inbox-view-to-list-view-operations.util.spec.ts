@@ -1,6 +1,7 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { ViewType } from 'twenty-shared/types';
 
+import { LEGACY_INBOX_VIEW_TYPE } from 'src/database/commands/upgrade-version-command/2-66/constants/legacy-inbox-view-type.constant';
 import { buildInboxViewToListViewOperations } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-view-to-list-view-operations.util';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 
@@ -30,11 +31,11 @@ const INBOX_THREAD_VIEW_FIELD_NAMES = [
 const buildInboxFlatView = ({
   universalIdentifier,
   applicationUniversalIdentifier,
-  type = ViewType.INBOX,
+  type = LEGACY_INBOX_VIEW_TYPE,
 }: {
   universalIdentifier: string;
   applicationUniversalIdentifier: string;
-  type?: ViewType;
+  type?: string;
 }) => ({
   universalIdentifier,
   applicationUniversalIdentifier,
