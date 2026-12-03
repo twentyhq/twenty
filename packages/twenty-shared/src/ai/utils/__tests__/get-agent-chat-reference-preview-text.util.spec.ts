@@ -6,7 +6,7 @@ describe('getAgentChatReferencePreviewText', () => {
       getAgentChatReferencePreviewText({
         text: '1. Company: Acme\n'.repeat(2_000),
         assistantDisplayName: 'Scout',
-      }).length,
-    ).toBeLessThanOrEqual(1_000);
+      }),
+    ).toBe(`${'1. Company: Acme '.repeat(58)}1. Company: Ac`);
   });
 });
