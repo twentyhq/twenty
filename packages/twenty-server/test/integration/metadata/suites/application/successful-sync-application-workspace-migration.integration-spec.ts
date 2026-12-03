@@ -272,9 +272,6 @@ describe('syncApplication', () => {
           reverseUniversalIdentifier,
       });
 
-      // Reverse MORPH_RELATION field on the standard object, under the
-      // name-free deterministic universal identifier, with the engine-pinned
-      // targetMorphId and the join column.
       expect(
         fieldCreateActionByUniversalIdentifier[reverseUniversalIdentifier]
           ?.flatEntity,
