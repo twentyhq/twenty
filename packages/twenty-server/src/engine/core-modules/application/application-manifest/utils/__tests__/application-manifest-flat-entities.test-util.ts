@@ -1,7 +1,9 @@
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
+import { fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem } from 'src/engine/core-modules/application/application-manifest/converters/from-navigation-menu-item-manifest-to-universal-flat-navigation-menu-item.util';
 import { fromViewManifestToUniversalFlatView } from 'src/engine/core-modules/application/application-manifest/converters/from-view-manifest-to-universal-flat-view.util';
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
+import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
@@ -19,6 +21,12 @@ export const APPLICATION_FLAT_ENTITY_PROPERTIES = {
   createdAt: '2026-08-27T00:00:00.000Z',
   updatedAt: '2026-08-27T00:00:00.000Z',
 } as const;
+
+const MANIFEST_CONVERSION_ARGS = {
+  applicationUniversalIdentifier:
+    APPLICATION_FLAT_ENTITY_PROPERTIES.applicationUniversalIdentifier,
+  now: APPLICATION_FLAT_ENTITY_PROPERTIES.createdAt,
+};
 
 const MEMBER_USER_WORKSPACE_ID = 'a-member-user-workspace-id';
 
@@ -40,73 +48,52 @@ export const ROLE_TARGET: FlatRoleTarget = {
 };
 
 export const NAVIGATION_MENU_ITEM: FlatNavigationMenuItem = {
+  ...fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem({
+    ...MANIFEST_CONVERSION_ARGS,
+    navigationMenuItemManifest: {
+      universalIdentifier: 'navigation-menu-item-universal-identifier',
+      type: NavigationMenuItemType.LINK,
+      name: 'App link',
+      link: 'https://example.com',
+      position: 0,
+    },
+  }),
   ...APPLICATION_FLAT_ENTITY_PROPERTIES,
   id: 'navigation-menu-item-id',
-  universalIdentifier: 'navigation-menu-item-universal-identifier',
-  userWorkspaceId: null,
-  targetRecordId: null,
   targetObjectMetadataId: null,
-  targetObjectMetadataUniversalIdentifier: null,
   viewId: null,
-  viewUniversalIdentifier: null,
-  type: NavigationMenuItemType.LINK,
-  name: 'App link',
-  link: 'https://example.com',
-  nativePageKey: null,
-  builtInSectionKey: null,
-  visibleItemLimit: null,
-  icon: null,
-  color: null,
   parentId: null,
-  parentUniversalIdentifier: null,
   pageLayoutId: null,
-  pageLayoutUniversalIdentifier: null,
   agentChatChannelId: null,
-  agentChatChannelUniversalIdentifier: null,
   workflowId: null,
-  workflowUniversalIdentifier: null,
   agentId: null,
-  agentUniversalIdentifier: null,
-  position: 0,
-  isActive: true,
-  overrides: null,
 };
 
 export const SHARED_AGENT: FlatAgent = {
+  ...fromAgentManifestToUniversalFlatAgent({
+    ...MANIFEST_CONVERSION_ARGS,
+    agentManifest: {
+      universalIdentifier: 'agent-universal-identifier',
+      name: 'researcher',
+      label: 'Researcher',
+      prompt: 'Research the company',
+      modelId: 'auto',
+      isSystem: true,
+    },
+  }),
   ...APPLICATION_FLAT_ENTITY_PROPERTIES,
   id: 'agent-id',
-  universalIdentifier: 'agent-universal-identifier',
-  name: 'researcher',
-  label: 'Researcher',
-  icon: null,
-  avatarColor: null,
-  avatarShape: null,
-  description: null,
-  prompt: 'Research the company',
-  modelId: 'auto',
-  responseFormat: { type: 'text' },
-  modelConfiguration: null,
-  triggers: [],
-  isSystem: true,
-  isActive: true,
-  isPrivate: false,
-  createdByUserWorkspaceId: null,
-  overrides: null,
   navigationMenuItemIds: [],
-  navigationMenuItemUniversalIdentifiers: [],
-  deletedAt: null,
 };
 
 export const SHARED_VIEW: FlatView = {
   ...fromViewManifestToUniversalFlatView({
+    ...MANIFEST_CONVERSION_ARGS,
     viewManifest: {
       universalIdentifier: 'view-universal-identifier',
       name: 'All companies',
       objectUniversalIdentifier: 'object-metadata-universal-identifier',
     },
-    applicationUniversalIdentifier:
-      APPLICATION_FLAT_ENTITY_PROPERTIES.applicationUniversalIdentifier,
-    now: APPLICATION_FLAT_ENTITY_PROPERTIES.createdAt,
   }),
   ...APPLICATION_FLAT_ENTITY_PROPERTIES,
   id: 'view-id',

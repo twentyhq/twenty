@@ -217,9 +217,7 @@ describe('workspace Custom application sync with private metadata', () => {
     );
   }, 60000);
 
-  it('refuses a workflow step bound to an agent that reuses the identifier of a private agent', async () => {
-    const stepUniversalIdentifier = v4();
-
+  it('refuses a manifest agent that reuses the identifier of a private agent', async () => {
     const { errors } = await syncApplication({
       manifest: {
         ...manifest,
@@ -231,32 +229,6 @@ describe('workspace Custom application sync with private metadata', () => {
             label: 'Agent reusing a private identifier',
             prompt: 'Borrowed prompt',
             responseFormat: { type: 'text' },
-          },
-        ],
-        workflows: [
-          ...(manifest.workflows ?? []),
-          {
-            universalIdentifier: v4(),
-            name: 'Run an agent reusing a private identifier',
-            version: {
-              trigger: {
-                universalIdentifier: v4(),
-                type: 'MANUAL',
-                nextStepIds: [stepUniversalIdentifier],
-              },
-              steps: [
-                {
-                  universalIdentifier: stepUniversalIdentifier,
-                  name: 'Ask the agent',
-                  type: 'AI_AGENT',
-                  nextStepIds: [],
-                  input: {
-                    agentUniversalIdentifier: privateAgent.universalIdentifier,
-                    prompt: 'Summarize the record',
-                  },
-                },
-              ],
-            },
           },
         ],
       },

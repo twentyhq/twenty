@@ -2,8 +2,7 @@ import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
-import { findPrivateParentUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/find-private-parent-universal-identifier.util';
-import { getPrivatableParentRelations } from 'src/engine/core-modules/application/application-manifest/utils/get-privatable-parent-relations.util';
+import { buildPrivateParentLookup } from 'src/engine/core-modules/application/application-manifest/utils/build-private-parent-lookup.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { getSubAllFlatEntityMapsByApplicationIdsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-all-flat-entity-maps-by-application-ids-or-throw.util';
 import { restrictFieldMetadataOptionsToSliceOptionRowsThroughMutation } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/restrict-field-metadata-options-to-slice-option-rows-through-mutation.util';
@@ -31,27 +30,18 @@ export const getApplicationSubAllFlatEntityMaps = ({
         const privateIdentifiers = isPrivatableMetadataName(metadataName)
           ? privateUniversalIdentifiersByMetadataName[metadataName]
           : undefined;
-        const privatableParentRelations = getPrivatableParentRelations({
+        const findPrivateParent = buildPrivateParentLookup({
           metadataName,
           privateUniversalIdentifiersByMetadataName,
         });
 
-        if (
-          !privateIdentifiers?.size &&
-          privatableParentRelations.length === 0
-        ) {
+        if (!privateIdentifiers?.size && !isDefined(findPrivateParent)) {
           return undefined;
         }
 
         return (flatEntity) =>
           !privateIdentifiers?.has(flatEntity.universalIdentifier) &&
-          !isDefined(
-            findPrivateParentUniversalIdentifier({
-              flatEntity,
-              privatableParentRelations,
-              privateUniversalIdentifiersByMetadataName,
-            }),
-          );
+          !isDefined(findPrivateParent?.(flatEntity));
       },
     });
 

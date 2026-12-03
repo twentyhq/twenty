@@ -1,10 +1,8 @@
 import { msg } from '@lingui/core/macro';
-import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
 import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
-import { findPrivateParentUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/find-private-parent-universal-identifier.util';
-import { getPrivatableParentRelations } from 'src/engine/core-modules/application/application-manifest/utils/get-privatable-parent-relations.util';
+import { buildPrivateParentLookup } from 'src/engine/core-modules/application/application-manifest/utils/build-private-parent-lookup.util';
 import { FlatEntityMapsExceptionCode } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
@@ -20,19 +18,19 @@ export const validateManifestDoesNotReferencePrivateMetadataOrThrow = ({
 }): void => {
   const report = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
 
-  for (const metadataName of Object.values(ALL_METADATA_NAME)) {
-    const operations = allFlatEntityOperationRecordByMetadataName[metadataName];
-
+  for (const [metadataName, operations] of typedObjectEntries(
+    allFlatEntityOperationRecordByMetadataName,
+  )) {
     if (!isDefined(operations)) {
       continue;
     }
 
-    const privatableParentRelations = getPrivatableParentRelations({
+    const findPrivateParent = buildPrivateParentLookup({
       metadataName,
       privateUniversalIdentifiersByMetadataName,
     });
 
-    if (privatableParentRelations.length === 0) {
+    if (!isDefined(findPrivateParent)) {
       continue;
     }
 
@@ -41,11 +39,7 @@ export const validateManifestDoesNotReferencePrivateMetadataOrThrow = ({
       ['update', operations.flatEntityToUpdate],
     ] as const) {
       for (const flatEntity of Object.values(entities).filter(isDefined)) {
-        const privateParent = findPrivateParentUniversalIdentifier({
-          flatEntity,
-          privatableParentRelations,
-          privateUniversalIdentifiersByMetadataName,
-        });
+        const privateParent = findPrivateParent(flatEntity);
 
         if (!isDefined(privateParent)) {
           continue;
