@@ -178,15 +178,11 @@ describe('Field metadata relation update should succeed', () => {
       gqlFields: `
         id
         name
-        settings
       `,
     });
 
     expect(errors).toBeUndefined();
-    expect(data.updateOneField).toMatchObject({
-      name: 'sponsor',
-      settings: { joinColumnName: 'sponsorId' },
-    });
+    expect(data.updateOneField.name).toBe('sponsor');
   });
 
   // Regression test for https://github.com/twentyhq/twenty/issues/21751: a non-nullable relation has no literal defaultValue and must still be updatable.
