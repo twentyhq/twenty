@@ -39,6 +39,7 @@ import { computeFieldMetadataOptionEnumChanges } from 'src/engine/workspace-mana
 import { FieldMetadataOptionEnumSchemaService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/field-metadata-option-enum-schema.service';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
+import { attachMetadataInsertBuffer } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/metadata-insert-buffer.util';
 
 @Injectable()
 export class WorkspaceMigrationRunnerService {
@@ -386,6 +387,12 @@ export class WorkspaceMigrationRunnerService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
+    const metadataInsertBuffer = this.twentyConfigService.get(
+      'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',
+    )
+      ? attachMetadataInsertBuffer(queryRunner)
+      : undefined;
+
     const allMetadataEvents: MetadataEvent[] = [];
     const allDeferredOperations: DeferredWorkspaceOperation[] = [];
 
@@ -476,6 +483,8 @@ export class WorkspaceMigrationRunnerService {
         );
       }
 
+      await metadataInsertBuffer?.flush();
+
       if (shouldDeferActions) {
         await this.deferredWorkspaceOperationRunnerService.persist({
           deferredOperations: allDeferredOperations,
@@ -523,6 +532,8 @@ export class WorkspaceMigrationRunnerService {
         }`,
         'Runner',
       );
+
+      metadataInsertBuffer?.detach();
 
       if (queryRunner.isTransactionActive && !queryRunner.isReleased) {
         await queryRunner
@@ -587,6 +598,8 @@ export class WorkspaceMigrationRunnerService {
         context: getFlatEntityMapsExceptionContext(error),
       });
     } finally {
+      metadataInsertBuffer?.detach();
+
       if (!queryRunner.isReleased) {
         await queryRunner.release();
       }

@@ -40,6 +40,7 @@ import { deriveMetadataEventsFromCreateAction } from 'src/engine/workspace-manag
 import { deriveMetadataEventsFromDeleteAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/derive-metadata-events-from-delete-action.util';
 import { deriveMetadataEventsFromUpdateAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/derive-metadata-events-from-update-action.util';
 import { flatEntityToScalarFlatEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/flat-entity-to-scalar-flat-entity.util';
+import { findMetadataInsertBuffer } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/metadata-insert-buffer.util';
 import { optimisticallyApplyCreateActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-create-action-on-all-flat-entity-maps.util';
 import { optimisticallyApplyDeleteActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-delete-action-on-all-flat-entity-maps.util';
 import { optimisticallyApplyUpdateActionOnAllFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/optimistically-apply-update-action-on-all-flat-entity-maps.util';
@@ -93,14 +94,23 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     queryRunner: QueryRunner;
     flatEntities: MetadataFlatEntity<TMetadataName>[];
   }) {
-    const metadataEntity =
-      ALL_METADATA_ENTITY_BY_METADATA_NAME[this.metadataName];
-    const repository = queryRunner.manager.getRepository(metadataEntity);
     const scalarFlatEntities = flatEntities.map((flatEntity) =>
       flatEntityToScalarFlatEntity({
         flatEntity,
         metadataName: this.metadataName,
       }),
+    );
+
+    const metadataInsertBuffer = findMetadataInsertBuffer(queryRunner);
+
+    if (isDefined(metadataInsertBuffer)) {
+      metadataInsertBuffer.add(this.metadataName, scalarFlatEntities);
+
+      return;
+    }
+
+    const repository = queryRunner.manager.getRepository(
+      ALL_METADATA_ENTITY_BY_METADATA_NAME[this.metadataName],
     );
 
     await repository.insert(scalarFlatEntities);
