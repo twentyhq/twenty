@@ -51,6 +51,8 @@ import {
   mockAgentRunTurns,
 } from 'test/utils/mock-agent-run-turns.util';
 import { type ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
+import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { type ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 
@@ -1004,6 +1006,27 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       return getInboxState(threadId);
     };
 
+    const spyOnThreadUpdates = () => {
+      const emit = jest.spyOn(
+        getAppProviderByClassName<WorkspaceEventEmitter>(
+          'WorkspaceEventEmitter',
+        ),
+        'emitDatabaseBatchEvent',
+      );
+
+      return (threadId: string) =>
+        emit.mock.calls.flatMap(([batch]) =>
+          batch?.objectMetadataNameSingular === 'inboxThread' &&
+          batch.action === DatabaseEventAction.UPDATED
+            ? batch.events
+                .filter(({ recordId }) => recordId === threadId)
+                .map(({ properties }) =>
+                  'updatedFields' in properties ? properties.updatedFields : [],
+                )
+            : [],
+        );
+    };
+
     it('queues a message the recipient sends while the agent works, and sends it once the run ends', async () => {
       let sentWhileWorking: Promise<request.Response> | undefined;
       let threadId: string | undefined;
@@ -1083,6 +1106,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
 
     it('records the conversation of an agent that answers without asking, filed under done', async () => {
       mockAgentRunTurns(replyingResult);
+      const getThreadUpdates = spyOnThreadUpdates();
       const finalStep = emptyStep();
       const agent = agentStep([finalStep.id]);
       const fixture = await createFixture({ steps: [agent, finalStep] });
@@ -1105,6 +1129,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
           ({ role }: { role: string }) => role,
         ),
       ).toEqual(['user', 'assistant']);
+      expect(getThreadUpdates(threadId)).toEqual([]);
     });
 
     it('keeps the usage and the conversation in the step log when its tool calls outgrow it', async () => {
@@ -1350,6 +1375,24 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       } finally {
         recordThreadActivity.mockRestore();
       }
+    });
+
+    it('emits the thread update that opens the question, so the inbox hears of it', async () => {
+      mockAgent();
+      const getThreadUpdates = spyOnThreadUpdates();
+      const { runId, threadId } = await startAskingRun();
+
+      await expectEventually(async () => {
+        expect(getThreadUpdates(threadId)).toContainEqual(
+          expect.arrayContaining([
+            'lastActivityAt',
+            'pendingQuestionMessageId',
+          ]),
+        );
+      });
+
+      expect((await answer({ threadId })).body.errors).toBeUndefined();
+      await waitForRun(runId, 'COMPLETED');
     });
 
     it('pauses the run on the question and lets the engine continue the agent, without running the step again', async () => {
