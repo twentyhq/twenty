@@ -83,6 +83,16 @@ type ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs = {
   shouldDeferActions?: boolean;
 } & FlatEntityMapsBundle;
 
+type ValidateBuildAndRunWorkspaceMigrationFromToArgs = Omit<
+  WorkspaceMigrationOrchestratorBuildArgs,
+  'buildOptions'
+> & {
+  buildOptions: WorkspaceMigrationBuilderOptions;
+  idByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
+  dryRun?: boolean;
+  shouldDeferActions?: boolean;
+};
+
 @Injectable()
 export class WorkspaceMigrationValidateBuildAndRunService {
   private readonly isDebugEnabled: boolean;
@@ -105,11 +115,28 @@ export class WorkspaceMigrationValidateBuildAndRunService {
   }
 
   public async validateBuildAndRunWorkspaceMigrationFromTo(
-    args: Omit<WorkspaceMigrationOrchestratorBuildArgs, 'buildOptions'> & {
-      buildOptions: WorkspaceMigrationBuilderOptions;
-      idByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
-      dryRun?: boolean;
-      shouldDeferActions?: boolean;
+    args: ValidateBuildAndRunWorkspaceMigrationFromToArgs,
+  ): Promise<
+    | WorkspaceMigrationOrchestratorFailedResult
+    | (WorkspaceMigrationOrchestratorSuccessfulResult & {
+        hasSchemaMetadataChanged: boolean;
+      })
+  > {
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId: args.workspaceId },
+      );
+
+    return await this.buildAndRunWorkspaceMigrationFromTo({
+      ...args,
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+    });
+  }
+
+  private async buildAndRunWorkspaceMigrationFromTo(
+    args: ValidateBuildAndRunWorkspaceMigrationFromToArgs & {
+      workspaceCustomApplicationUniversalIdentifier: string;
     },
   ): Promise<
     | WorkspaceMigrationOrchestratorFailedResult
@@ -121,13 +148,9 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       idByUniversalIdentifierByMetadataName,
       dryRun,
       shouldDeferActions,
+      workspaceCustomApplicationUniversalIdentifier,
       ...buildArgs
     } = args;
-
-    const { workspaceCustomFlatApplication } =
-      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-        { workspaceId: buildArgs.workspaceId },
-      );
 
     const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(buildArgs.workspaceId, [
@@ -141,8 +164,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
           ...buildArgs,
           buildOptions: {
             ...buildArgs.buildOptions,
-            workspaceCustomApplicationUniversalIdentifier:
-              workspaceCustomFlatApplication.universalIdentifier,
+            workspaceCustomApplicationUniversalIdentifier,
             flatApplicationMaps,
           },
         })
@@ -435,6 +457,11 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         hasSchemaMetadataChanged: boolean;
       })
   > {
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
     const {
       fromToAllFlatEntityMaps,
       inferDeletionFromMissingEntities,
@@ -446,6 +473,8 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         {
           allFlatEntityOperationRecordByMetadataName,
           applicationUniversalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
           flatApplicationMaps,
           allRelatedFlatEntityMaps,
           allMetadataNameCacheToCompute,
@@ -467,7 +496,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       }
     }
 
-    return await this.validateBuildAndRunWorkspaceMigrationFromTo({
+    return await this.buildAndRunWorkspaceMigrationFromTo({
       buildOptions: {
         isSystemBuild,
         inferDeletionFromMissingEntities,
@@ -479,11 +508,14 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       fromToAllFlatEntityMaps,
       workspaceId,
       dependencyAllFlatEntityMaps,
+      workspaceAllFlatEntityMaps: allRelatedFlatEntityMaps,
       additionalCacheDataMaps,
       idByUniversalIdentifierByMetadataName:
         mergedIdByUniversalIdentifierByMetadataName,
       dryRun,
       shouldDeferActions,
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
     });
   }
 }

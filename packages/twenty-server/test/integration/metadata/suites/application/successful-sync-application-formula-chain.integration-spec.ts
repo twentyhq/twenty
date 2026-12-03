@@ -75,7 +75,7 @@ const buildFormulaField = ({
   name,
   label: name,
   isNullable: true,
-  formula: { expression },
+  formula: { expression, evaluation: 'STORED' },
 });
 
 const OWN_COUNT_FIELD = buildFormulaField({

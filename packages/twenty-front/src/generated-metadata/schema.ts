@@ -449,6 +449,7 @@ export enum AllMetadataName {
   objectMetadata = 'objectMetadata',
   objectPermission = 'objectPermission',
   pageLayout = 'pageLayout',
+  pageLayoutFilter = 'pageLayoutFilter',
   pageLayoutTab = 'pageLayoutTab',
   pageLayoutWidget = 'pageLayoutWidget',
   permissionFlag = 'permissionFlag',
@@ -1521,6 +1522,12 @@ export type ChannelSyncSuccess = {
   success: Scalars['Boolean']['output'];
 };
 
+export type ChannelVisibilityBypassingRoles = {
+  __typename?: 'ChannelVisibilityBypassingRoles';
+  isAdminRoleIncluded: Scalars['Boolean']['output'];
+  otherRoleCount: Scalars['Int']['output'];
+};
+
 /** Format used to display the chart value */
 export enum ChartNumberFormat {
   FULL = 'FULL',
@@ -2130,6 +2137,7 @@ export type CreateValidationRuleInput = {
 
 export type CreateViewFieldGroupInput = {
   id?: InputMaybe<Scalars['UUID']['input']>;
+  isCollapsedByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   isVisible?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -2503,9 +2511,6 @@ export enum EngineComponentKey {
   EDIT_RECORD_PAGE_LAYOUT = 'EDIT_RECORD_PAGE_LAYOUT',
   EMAIL_BLOCK_SETTINGS = 'EMAIL_BLOCK_SETTINGS',
   EMAIL_PAGE_STYLE = 'EMAIL_PAGE_STYLE',
-  EXPORT_FROM_RECORD_INDEX = 'EXPORT_FROM_RECORD_INDEX',
-  EXPORT_FROM_RECORD_SHOW = 'EXPORT_FROM_RECORD_SHOW',
-  EXPORT_MULTIPLE_RECORDS = 'EXPORT_MULTIPLE_RECORDS',
   EXPORT_RECORDS = 'EXPORT_RECORDS',
   EXPORT_VIEW = 'EXPORT_VIEW',
   FRONT_COMPONENT_RENDERER = 'FRONT_COMPONENT_RENDERER',
@@ -2725,6 +2730,11 @@ export type ExecuteOneLogicFunctionInput = {
   payload: Scalars['JSON']['input'];
 };
 
+export type ExportQueryResultsInput = {
+  query: Scalars['String']['input'];
+  variables?: InputMaybe<Scalars['JSON']['input']>;
+};
+
 export type FeatureFlag = {
   __typename?: 'FeatureFlag';
   key: FeatureFlagKey;
@@ -2750,7 +2760,8 @@ export enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED',
+  IS_WORKSPACE_APPEARANCE_ENABLED = 'IS_WORKSPACE_APPEARANCE_ENABLED'
 }
 
 export type Field = {
@@ -6035,6 +6046,7 @@ export type PageLayout = {
   createdAt: Scalars['DateTime']['output'];
   defaultTabToFocusOnMobileAndSidePanelId?: Maybe<Scalars['UUID']['output']>;
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
+  filters: Array<PageLayoutFilter>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
@@ -6045,6 +6057,31 @@ export type PageLayout = {
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
+
+export type PageLayoutFilter = {
+  __typename?: 'PageLayoutFilter';
+  defaultValue?: Maybe<PageLayoutFilterDefaultValue>;
+  icon?: Maybe<Scalars['String']['output']>;
+  id: Scalars['UUID']['output'];
+  label: Scalars['String']['output'];
+  position: Scalars['Float']['output'];
+  type: PageLayoutFilterType;
+};
+
+export type PageLayoutFilterDefaultValue = {
+  __typename?: 'PageLayoutFilterDefaultValue';
+  operand: ViewFilterOperand;
+  value: Scalars['String']['output'];
+};
+
+export type PageLayoutFilterDefaultValueInput = {
+  operand: ViewFilterOperand;
+  value: Scalars['String']['input'];
+};
+
+export enum PageLayoutFilterType {
+  DATE = 'DATE'
+}
 
 export type PageLayoutTab = {
   __typename?: 'PageLayoutTab';
@@ -6317,11 +6354,13 @@ export type PublicImapSmtpCaldavConnectionParameters = {
 
 export type PublicWorkspaceData = {
   __typename?: 'PublicWorkspaceData';
+  accentColor?: Maybe<Scalars['String']['output']>;
   authBypassProviders?: Maybe<AuthBypassProviders>;
   authProviders: AuthProviders;
   displayName?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   logo?: Maybe<Scalars['String']['output']>;
+  uiScale?: Maybe<Scalars['String']['output']>;
   workspaceUrls: WorkspaceUrls;
 };
 
@@ -6485,6 +6524,7 @@ export type Query = {
   recordPermissions: Array<RecordPermissionsResult>;
   recordSharing: RecordSharingDto;
   relatedRecordPaths: Array<RelatedRecordPath>;
+  rolesBypassingChannelVisibility: RolesBypassingChannelVisibility;
   skill?: Maybe<Skill>;
   skills: Array<Skill>;
   timelineActivityTypes: Array<TimelineActivityType>;
@@ -7271,6 +7311,12 @@ export type RolePermissionFlag = {
   roleId: Scalars['UUID']['output'];
 };
 
+export type RolesBypassingChannelVisibility = {
+  __typename?: 'RolesBypassingChannelVisibility';
+  calendarEvents: ChannelVisibilityBypassingRoles;
+  messages: ChannelVisibilityBypassingRoles;
+};
+
 export type RotateClientSecret = {
   __typename?: 'RotateClientSecret';
   clientSecret: Scalars['String']['output'];
@@ -7720,6 +7766,8 @@ export type SubdomainAvailabilityDto = {
 export type Subscription = {
   __typename?: 'Subscription';
   eventLogsLive?: Maybe<Array<EventLogRecord>>;
+  exportQueryResults: RecordExport;
+  /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
   exportRecords: RecordExport;
   logicFunctionLogs: LogicFunctionLogs;
   onAgentChatEvent: AgentChatEvent;
@@ -7730,6 +7778,11 @@ export type Subscription = {
 export type SubscriptionEventLogsLiveArgs = {
   fieldFilters?: InputMaybe<Array<EventLogFieldFilterInput>>;
   table: EventLogTable;
+};
+
+
+export type SubscriptionExportQueryResultsArgs = {
+  input: ExportQueryResultsInput;
 };
 
 
@@ -7842,10 +7895,13 @@ export type ToolIndexEntry = {
   description: Scalars['String']['output'];
   frontComponentId?: Maybe<Scalars['String']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
+  /** @deprecated Use getToolInputSchema instead. */
   inputSchema?: Maybe<Scalars['JSON']['output']>;
   label: Scalars['String']['output'];
   name: Scalars['String']['output'];
   objectName?: Maybe<Scalars['String']['output']>;
+  operation?: Maybe<Scalars['String']['output']>;
+  /** @deprecated No longer set: a tool call renders with its frontComponentId, if any. */
   widgetName?: Maybe<Scalars['String']['output']>;
 };
 
@@ -8253,6 +8309,15 @@ export type UpdateOneObjectInput = {
   update: UpdateObjectPayload;
 };
 
+export type UpdatePageLayoutFilterInput = {
+  defaultValue?: InputMaybe<PageLayoutFilterDefaultValueInput>;
+  icon?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['UUID']['input'];
+  label: Scalars['String']['input'];
+  position: Scalars['Float']['input'];
+  type: PageLayoutFilterType;
+};
+
 export type UpdatePageLayoutInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
@@ -8302,6 +8367,7 @@ export type UpdatePageLayoutWidgetWithIdInput = {
 };
 
 export type UpdatePageLayoutWithTabsInput = {
+  filters?: InputMaybe<Array<UpdatePageLayoutFilterInput>>;
   isFirstTabPinned?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
@@ -8395,6 +8461,7 @@ export type UpdateViewFieldGroupInput = {
 };
 
 export type UpdateViewFieldGroupInputUpdates = {
+  isCollapsedByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   isVisible?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -8522,6 +8589,7 @@ export type UpdateWorkspaceIframeMediaPermissionsInput = {
 };
 
 export type UpdateWorkspaceInput = {
+  accentColor?: InputMaybe<Scalars['String']['input']>;
   aiAdditionalInstructions?: InputMaybe<Scalars['String']['input']>;
   aiAgentModelTier?: InputMaybe<AiModelTier>;
   aiChatAssistantProfile?: InputMaybe<AiChatAssistantProfileInput>;
@@ -8554,6 +8622,7 @@ export type UpdateWorkspaceInput = {
   logo?: InputMaybe<Scalars['String']['input']>;
   subdomain?: InputMaybe<Scalars['String']['input']>;
   trashRetentionDays?: InputMaybe<Scalars['Float']['input']>;
+  uiScale?: InputMaybe<Scalars['String']['input']>;
   workspaceDiscoverability?: InputMaybe<WorkspaceDiscoverability>;
 };
 
@@ -8579,6 +8648,7 @@ export type UpsertFieldsWidgetFieldInput = {
 export type UpsertFieldsWidgetGroupInput = {
   fields: Array<UpsertFieldsWidgetFieldInput>;
   id: Scalars['UUID']['input'];
+  isCollapsedByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   isVisible: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
   position: Scalars['Float']['input'];
@@ -9076,6 +9146,7 @@ export type ViewFieldGroup = {
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['UUID']['output'];
   isActive: Scalars['Boolean']['output'];
+  isCollapsedByDefault: Scalars['Boolean']['output'];
   /** @deprecated isOverridden is deprecated */
   isOverridden: Scalars['Boolean']['output'];
   isVisible: Scalars['Boolean']['output'];
@@ -9389,6 +9460,7 @@ export type WorkflowVersionConfiguration = {
 
 export type Workspace = {
   __typename?: 'Workspace';
+  accentColor: Scalars['String']['output'];
   activationStatus: WorkspaceActivationStatus;
   aiAdditionalInstructions?: Maybe<Scalars['String']['output']>;
   aiAgentModelTier: AiModelTier;
@@ -9442,6 +9514,7 @@ export type Workspace = {
   metadataVersion: Scalars['Float']['output'];
   subdomain: Scalars['String']['output'];
   trashRetentionDays: Scalars['Float']['output'];
+  uiScale: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   viewFields?: Maybe<Array<ViewField>>;
   viewFilterGroups?: Maybe<Array<ViewFilterGroup>>;

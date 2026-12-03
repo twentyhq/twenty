@@ -1,4 +1,5 @@
 import { SortableKeyboardPlugin } from '@dnd-kit/dom/sortable';
+import { useDragOperation } from '@dnd-kit/react';
 import { useSortable } from '@dnd-kit/react/sortable';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
@@ -8,6 +9,11 @@ import { SortableDropTargetRefContext } from '@/navigation-menu-item/common/cont
 const SORTABLE_COLLISION_PRIORITY = 3;
 
 const PLUGINS_WITHOUT_OPTIMISTIC = [SortableKeyboardPlugin];
+
+const DRAG_SOURCE_TRANSITION = {
+  duration: 0,
+  idle: false,
+};
 
 const StyledSortableRoot = styled.div`
   min-height: 0;
@@ -29,6 +35,8 @@ export const NavigationMenuItemSortableItem = ({
   disabled = false,
   children,
 }: NavigationMenuItemSortableItemProps) => {
+  const { source: dragSource } = useDragOperation();
+
   const { handleRef, ref, targetRef } = useSortable({
     id,
     index,
@@ -39,7 +47,7 @@ export const NavigationMenuItemSortableItem = ({
       sourceIndex: index,
     },
     disabled,
-    transition: null,
+    transition: dragSource?.id === id ? DRAG_SOURCE_TRANSITION : null,
     plugins: PLUGINS_WITHOUT_OPTIMISTIC,
     feedback: 'clone',
   });
@@ -47,6 +55,7 @@ export const NavigationMenuItemSortableItem = ({
   return (
     <SortableDropTargetRefContext.Provider value={targetRef}>
       <StyledSortableRoot
+        data-navigation-menu-row-key={id}
         ref={(el) => {
           ref(el);
           handleRef?.(el);

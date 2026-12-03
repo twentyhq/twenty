@@ -31,7 +31,11 @@ const getDateFilterValueFromRangeStart = ({
 }) =>
   filterType === 'DATE' || operand === ViewFilterOperand.IS
     ? startDay
-    : convertDateTimeFilterValue(startDay, operand, timeZone);
+    : (convertDateTimeFilterValue({
+        value: startDay,
+        targetOperand: operand,
+        timeZone,
+      }) ?? '');
 
 type WorkflowStepFilterOperandSelectProps = {
   stepFilter: StepFilter;

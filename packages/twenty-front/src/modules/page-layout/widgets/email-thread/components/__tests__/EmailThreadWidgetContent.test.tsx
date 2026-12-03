@@ -1,0 +1,184 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createStore, Provider as JotaiProvider } from 'jotai';
+import { ConnectedAccountProvider } from 'twenty-shared/types';
+
+import { emailComposerDraftFamilyState } from '@/activities/emails/states/emailComposerDraftFamilyState';
+import { type EmailThreadMessageWithSender } from '@/activities/emails/types/EmailThreadMessageWithSender';
+import { type WidgetCommandMenuItem } from '@/command-menu-item/types/WidgetCommandMenuItem';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { EmailThreadWidgetContent } from '@/page-layout/widgets/email-thread/components/EmailThreadWidgetContent';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
+
+const THREAD_ID = 'thread-1';
+
+const LAST_MESSAGE: EmailThreadMessageWithSender = {
+  __typename: 'EmailThreadMessage',
+  id: 'message-1',
+  text: 'Hello',
+  receivedAt: null,
+  subject: 'Hello',
+  headerMessageId: '<message-1@mail>',
+  messageThreadId: THREAD_ID,
+  messageParticipants: [],
+  messageThread: { id: THREAD_ID },
+  isDraft: false,
+};
+
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
+  useQuery: () => ({ data: undefined }),
+  useMutation: () => [jest.fn(), { loading: false }],
+}));
+
+jest.mock('@/object-metadata/hooks/useApolloCoreClient', () => ({
+  useApolloCoreClient: () => ({ refetchQueries: jest.fn() }),
+}));
+
+jest.mock('twenty-ui/components/feedback', () => ({
+  ...jest.requireActual('twenty-ui/components/feedback'),
+  useToast: () => ({ enqueueToast: jest.fn() }),
+}));
+
+jest.mock('@/ui/layout/contexts/useTargetRecord', () => ({
+  useTargetRecord: () => ({ id: THREAD_ID }),
+}));
+
+jest.mock('@/ui/layout/hooks/useWorkspaceSurface', () => ({
+  useWorkspaceSurface: () => ({ type: 'side-panel' }),
+}));
+
+jest.mock('@/activities/emails/hooks/useReplyContext', () => ({
+  useReplyContext: () => ({
+    loading: false,
+    to: 'ada@lovelace.com',
+    replyAll: { to: 'ada@lovelace.com', cc: 'grace@hopper.com' },
+    subject: 'Re: Hello',
+    inReplyTo: 'message-1',
+    connectedAccountId: 'account-1',
+    connectedAccountProvider: ConnectedAccountProvider.GOOGLE,
+    messageChannelHandle: null,
+  }),
+}));
+
+jest.mock('@/side-panel/hooks/useOpenRecordInSidePanel', () => ({
+  useOpenRecordInSidePanel: () => ({ openRecordInSidePanel: jest.fn() }),
+}));
+
+jest.mock('@/activities/emails/hooks/useUploadEmailImage', () => ({
+  useUploadEmailImage: () => ({ uploadEmailImage: jest.fn() }),
+}));
+
+jest.mock('@/activities/emails/hooks/useAttachEmailFiles', () => ({
+  useAttachEmailFiles: () => ({
+    openAttachmentPicker: jest.fn(),
+    discardPendingUploads: jest.fn(),
+    isUploadingAttachments: false,
+  }),
+}));
+
+jest.mock(
+  '@/activities/emails/recipients/components/EmailRecipientsFields',
+  () => ({ EmailRecipientsFields: () => null }),
+);
+
+jest.mock(
+  '@/page-layout/widgets/email-thread/components/EmailThreadComposerCommandMenuItemsEffect',
+  () => ({
+    EmailThreadComposerCommandMenuItemsEffect: ({
+      commandMenuItems,
+    }: {
+      commandMenuItems: WidgetCommandMenuItem[];
+    }) =>
+      commandMenuItems.map((commandMenuItem) => (
+        <button
+          key={commandMenuItem.id}
+          type="button"
+          onClick={commandMenuItem.onClick}
+        >
+          {commandMenuItem.label}
+        </button>
+      )),
+  }),
+);
+
+jest.mock('@/activities/emails/components/EmailThreadMessage', () => ({
+  EmailThreadMessage: () => null,
+}));
+
+jest.mock('@/page-layout/widgets/components/WidgetRelationsHeader', () => ({
+  WidgetRelationsHeader: () => null,
+}));
+
+jest.mock('@/activities/components/CustomResolverFetchMoreLoader', () => ({
+  CustomResolverFetchMoreLoader: () => null,
+}));
+
+const renderContent = ({ withSavedDraft = false } = {}) => {
+  const store = createStore();
+
+  store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
+
+  if (withSavedDraft) {
+    store.set(
+      emailComposerDraftFamilyState.atomFamily(
+        `${mockedWorkspaceMemberData.id}:${THREAD_ID}`,
+      ),
+      {
+        recipientsByFieldId: { to: [], cc: [], bcc: [] },
+        subject: 'Re: Hello',
+        body: '',
+        files: [],
+        pickedSender: null,
+        pendingAppSend: null,
+      },
+    );
+  }
+
+  return render(
+    <JotaiProvider store={store}>
+      <I18nProvider i18n={i18n}>
+        <EmailThreadWidgetContent
+          messages={[]}
+          lastMessage={LAST_MESSAGE}
+          loading={false}
+          onFetchMoreMessages={jest.fn()}
+          messageChannelId={null}
+        />
+      </I18nProvider>
+    </JotaiProvider>,
+  );
+};
+
+const getBody = () =>
+  screen
+    .getAllByRole('textbox')
+    .find((textbox) => textbox.getAttribute('aria-multiline') === 'true');
+
+describe('EmailThreadWidgetContent', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  it.each(['Reply', 'Reply all'])(
+    'focuses the body after clicking %s',
+    async (replyLabel) => {
+      renderContent();
+
+      await userEvent.click(screen.getByRole('button', { name: replyLabel }));
+
+      await waitFor(() => expect(getBody()).toHaveFocus());
+    },
+  );
+
+  it('does not focus the body when a saved draft opens the composer', async () => {
+    renderContent({ withSavedDraft: true });
+
+    await screen.findByRole('textbox', { name: 'Subject' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(getBody()).not.toHaveFocus();
+  });
+});

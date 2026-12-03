@@ -1,10 +1,8 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { assertUnreachable } from 'twenty-shared/utils';
 
-import {
-  EXECUTE_TOOL_TOOL_NAME,
-  LEARN_TOOLS_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools';
+import { EXECUTE_TOOL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import { LEARN_TOOLS_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 
 const getCategoryLabel = (category: ToolCategory): string => {

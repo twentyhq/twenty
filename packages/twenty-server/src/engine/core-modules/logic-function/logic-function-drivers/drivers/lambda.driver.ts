@@ -11,6 +11,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import { WARM_UP_INVOKE_TIMEOUT_MS } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
+import { LambdaExecutorCodeService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-code.service';
+import { LambdaExecutorConfigurationService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-configuration.service';
 import { LambdaExecutorManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-manager.service';
 import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
 import { LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
@@ -30,9 +32,9 @@ import {
   type LogicFunctionDriver,
   type LogicFunctionExecuteParams,
   type LogicFunctionExecuteResult,
-  type LogicFunctionInstallPrebuiltBundleParams,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
+  type LogicFunctionEnsureExecutorUpToDateParams,
   type LogicFunctionWarmUpParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import {
@@ -55,6 +57,7 @@ import {
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
+import { redactSecretValues } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-secret-values.util';
 
 export {
   type LambdaDriverOptions,
@@ -95,9 +98,12 @@ export class LambdaDriver implements LogicFunctionDriver {
     this.executorManager = new LambdaExecutorManagerService(
       options,
       this.awsClient,
-      this.layerManager,
+      new LambdaExecutorConfigurationService(this.awsClient, this.layerManager),
+      new LambdaExecutorCodeService(
+        this.awsClient,
+        options.logicFunctionResourceService,
+      ),
       options.cacheLockService,
-      options.logicFunctionResourceService,
       options.workspaceCacheService,
     );
   }
@@ -140,21 +146,20 @@ export class LambdaDriver implements LogicFunctionDriver {
     });
   }
 
-  async installPrebuiltBundle(
-    params: LogicFunctionInstallPrebuiltBundleParams,
-  ): Promise<void> {
-    await this.executorManager.installPrebuiltBundle(params);
-  }
-
-  async getInstalledBundleChecksum(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): Promise<string | null> {
-    return this.executorManager.getInstalledBundleChecksum(flatLogicFunction);
+  async ensureExecutorUpToDate({
+    flatLogicFunction,
+    flatApplication,
+  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
+    await this.executorManager.ensureExecutorUpToDate({
+      flatLogicFunction,
+      flatApplication,
+    });
   }
 
   async warmUp({
     flatLogicFunction,
     env,
+    secretValues,
   }: LogicFunctionWarmUpParams): Promise<void> {
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
     const warmUpPayload: LambdaDriverWarmUpPayload = {
@@ -162,19 +167,34 @@ export class LambdaDriver implements LogicFunctionDriver {
       env: env ?? {},
     };
 
-    const lambdaClient = await this.awsClient.getLambdaClient();
+    try {
+      const lambdaClient = await this.awsClient.getLambdaClient();
+      const result = await lambdaClient.send(
+        new InvokeCommand({
+          FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+          Payload: JSON.stringify(warmUpPayload),
+        }),
+        { abortSignal: AbortSignal.timeout(WARM_UP_INVOKE_TIMEOUT_MS) },
+      );
 
-    const result = await lambdaClient.send(
-      new InvokeCommand({
-        FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
-        Payload: JSON.stringify(warmUpPayload),
-      }),
-      { abortSignal: AbortSignal.timeout(WARM_UP_INVOKE_TIMEOUT_MS) },
-    );
-
-    if (isDefined(result.FunctionError)) {
+      if (isDefined(result.FunctionError)) {
+        this.logger.warn(
+          `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${redactSecretValues(
+            {
+              text: result.Payload?.transformToString() ?? result.FunctionError,
+              secretValues,
+            },
+          )}`,
+        );
+      }
+    } catch (error) {
       this.logger.warn(
-        `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${result.Payload?.transformToString() ?? result.FunctionError}`,
+        `Warm-up invoke of function '${flatLogicFunction.id}' failed: ${redactSecretValues(
+          {
+            text: error instanceof Error ? error.message : String(error),
+            secretValues,
+          },
+        )}`,
       );
     }
   }
@@ -186,9 +206,8 @@ export class LambdaDriver implements LogicFunctionDriver {
     context,
     env,
     timeoutMs = 900_000,
-    forceExecutionMode,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
-    const executionMode = forceExecutionMode ?? flatLogicFunction.executionMode;
+    const { executionMode } = flatLogicFunction;
 
     if (
       executionMode === LogicFunctionExecutionMode.PREBUILT &&
@@ -208,10 +227,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.executorManager.buildExecutor({
-        flatLogicFunction,
-        flatApplication,
-      });
+      await this.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;

@@ -5,9 +5,8 @@ import {
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewSortDirection,
-  ViewType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -18,7 +17,6 @@ import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-module
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
-import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
@@ -75,13 +73,6 @@ const EMPTY_SORT_OPS = {
   sortsToUpdate: [] as FlatViewSort[],
   sortsToRemove: [] as FlatViewSort[],
 };
-
-const ALLOWED_WIDGET_VIEW_TYPES: ViewType[] = [
-  ViewType.TABLE_WIDGET,
-  ViewType.KANBAN_WIDGET,
-  ViewType.LIST_WIDGET,
-  ViewType.CALENDAR_WIDGET,
-];
 
 @Injectable()
 export class ViewWidgetUpsertService {
@@ -201,7 +192,7 @@ export class ViewWidgetUpsertService {
     if (isDefined(input.view)) {
       if (
         isDefined(input.view.type) &&
-        !ALLOWED_WIDGET_VIEW_TYPES.includes(input.view.type)
+        !isRecordTableWidgetViewType(input.view.type)
       ) {
         throw new ViewException(
           t`Widget views must use a widget view type`,
@@ -330,35 +321,6 @@ export class ViewWidgetUpsertService {
         })
       : undefined;
 
-    const {
-      toHardDelete: filterGroupsToDelete,
-      toDeactivate: filterGroupsToDeactivate,
-    } = splitEntitiesByRemovalStrategy({
-      metadataName: 'viewFilterGroup',
-      entitiesToRemove: viewFilterGroupOperations.filterGroupsToRemove,
-      workspaceCustomApplicationUniversalIdentifier:
-        upsertContext.applicationUniversalIdentifier,
-      now: upsertContext.now,
-    });
-
-    const { toHardDelete: filtersToDelete, toDeactivate: filtersToDeactivate } =
-      splitEntitiesByRemovalStrategy({
-        metadataName: 'viewFilter',
-        entitiesToRemove: viewFilterOperations.filtersToRemove,
-        workspaceCustomApplicationUniversalIdentifier:
-          upsertContext.applicationUniversalIdentifier,
-        now: upsertContext.now,
-      });
-
-    const { toHardDelete: sortsToDelete, toDeactivate: sortsToDeactivate } =
-      splitEntitiesByRemovalStrategy({
-        metadataName: 'viewSort',
-        entitiesToRemove: viewSortOperations.sortsToRemove,
-        workspaceCustomApplicationUniversalIdentifier:
-          upsertContext.applicationUniversalIdentifier,
-        now: upsertContext.now,
-      });
-
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
@@ -387,27 +349,20 @@ export class ViewWidgetUpsertService {
             viewFilterGroup: {
               flatEntityToCreate:
                 viewFilterGroupOperations.filterGroupsToCreate,
-              flatEntityToDelete: filterGroupsToDelete,
-              flatEntityToUpdate: [
-                ...viewFilterGroupOperations.filterGroupsToUpdate,
-                ...filterGroupsToDeactivate,
-              ],
+              flatEntityToDelete:
+                viewFilterGroupOperations.filterGroupsToRemove,
+              flatEntityToUpdate:
+                viewFilterGroupOperations.filterGroupsToUpdate,
             },
             viewFilter: {
               flatEntityToCreate: viewFilterOperations.filtersToCreate,
-              flatEntityToDelete: filtersToDelete,
-              flatEntityToUpdate: [
-                ...viewFilterOperations.filtersToUpdate,
-                ...filtersToDeactivate,
-              ],
+              flatEntityToDelete: viewFilterOperations.filtersToRemove,
+              flatEntityToUpdate: viewFilterOperations.filtersToUpdate,
             },
             viewSort: {
               flatEntityToCreate: viewSortOperations.sortsToCreate,
-              flatEntityToDelete: sortsToDelete,
-              flatEntityToUpdate: [
-                ...viewSortOperations.sortsToUpdate,
-                ...sortsToDeactivate,
-              ],
+              flatEntityToDelete: viewSortOperations.sortsToRemove,
+              flatEntityToUpdate: viewSortOperations.sortsToUpdate,
             },
           },
           workspaceId: upsertContext.workspaceId,
@@ -1015,6 +970,10 @@ export class ViewWidgetUpsertService {
             },
           });
 
+        const createdAt = new Date(
+          new Date(now).getTime() + sortsToCreate.length,
+        ).toISOString();
+
         sortsToCreate.push({
           id: sortId,
           workspaceId,
@@ -1028,8 +987,8 @@ export class ViewWidgetUpsertService {
           direction: inputSort.direction ?? ViewSortDirection.ASC,
           relationTargetFieldMetadataId: null,
           relationTargetFieldMetadataUniversalIdentifier: null,
-          createdAt: now,
-          updatedAt: now,
+          createdAt,
+          updatedAt: createdAt,
           deletedAt: null,
         });
       } else {

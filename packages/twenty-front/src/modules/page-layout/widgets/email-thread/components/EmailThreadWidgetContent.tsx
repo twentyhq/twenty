@@ -152,6 +152,7 @@ export const EmailThreadWidgetContent = ({
           replyContext={replyContext}
           isInSidePanel={isInSidePanel}
           isComposerOpen={isComposerOpen}
+          shouldAutoFocusBody={composerIntent === 'opened'}
           onComposerOpen={handleComposerOpen}
           onComposerClose={handleComposerClose}
           replyMode={replyMode}
