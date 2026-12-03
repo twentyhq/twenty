@@ -435,6 +435,53 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     expect(await screen.findByText('Delete tab')).toBeInTheDocument();
   });
 
+  it('brings a deleted tab back with its sections from the add tab menu', async () => {
+    const deletedChatsTab = {
+      ...salesTab,
+      id: 'chats-tab-id',
+      name: 'Chats',
+      icon: 'IconMessage',
+      isActive: false,
+    };
+    const chatsSection = {
+      ...salesTab,
+      id: 'chats-section-id',
+      type: NavigationMenuItemType.SECTION,
+      name: 'Channels',
+      parentId: deletedChatsTab.id,
+    };
+    const { store } = renderTabSwitcher({
+      isLayoutCustomizationModeEnabled: true,
+      navigationMenuItems: [deletedChatsTab, chatsSection],
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add tab' }));
+
+    expect(
+      await screen.findByRole('menuitem', { name: 'New tab' }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Chats' }));
+
+    await waitFor(() =>
+      expect(store.get(navigationMenuItemsDraftState.atom)).toEqual([
+        expect.objectContaining({ id: deletedChatsTab.id, isActive: true }),
+        expect.objectContaining({ id: chatsSection.id }),
+      ]),
+    );
+  });
+
+  it('keeps the add tab button a plain button when no tab is deleted', async () => {
+    renderTabSwitcher({
+      isLayoutCustomizationModeEnabled: true,
+      navigationMenuItems: [],
+    });
+
+    expect(screen.getByRole('button', { name: 'Add tab' })).not.toHaveAttribute(
+      'aria-haspopup',
+    );
+  });
+
   it('resets Home from its tab menu in edit mode', async () => {
     const hiddenSection = {
       ...salesTab,

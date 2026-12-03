@@ -17,12 +17,17 @@ const isRowElementIn = (
   rowSnapshotByKey: Map<string, NavigationMenuRowSnapshot>,
 ) => row.element === rowSnapshotByKey.get(row.key)?.element;
 
+type NavigationMenuRowSlot = Pick<
+  NavigationMenuRowSnapshot,
+  'listElement' | 'followingElement'
+>;
+
 const isInSlotOf = ({
   row,
   slotRow,
 }: {
-  row: NavigationMenuRowSnapshot;
-  slotRow: NavigationMenuRowSnapshot;
+  row: NavigationMenuRowSlot;
+  slotRow: NavigationMenuRowSlot;
 }) => {
   if (row.listElement !== slotRow.listElement) {
     return false;

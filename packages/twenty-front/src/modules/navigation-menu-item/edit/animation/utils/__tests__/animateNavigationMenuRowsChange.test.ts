@@ -35,13 +35,16 @@ const getRowOrThrow = (key: string) => {
   return row;
 };
 
-const getAnimatedKeyframes = (element: HTMLElement) =>
+const getAnimateCalls = (element: HTMLElement) =>
   jest
     .mocked(element.animate)
-    .mock.calls.filter((_call, index) => {
-      return jest.mocked(element.animate).mock.contexts[index] === element;
-    })
-    .map(([keyframes]) => keyframes);
+    .mock.calls.filter(
+      (_call, index) =>
+        jest.mocked(element.animate).mock.contexts[index] === element,
+    );
+
+const getAnimatedKeyframes = (element: HTMLElement) =>
+  getAnimateCalls(element).map(([keyframes]) => keyframes);
 
 describe('animateNavigationMenuRowsChange', () => {
   beforeEach(() => {
@@ -126,8 +129,11 @@ describe('animateNavigationMenuRowsChange', () => {
       insertionPreviewReplacementDurationInMs: 150,
     });
 
-    expect(getAnimatedKeyframes(getRowOrThrow('tasks'))).toEqual([
-      [{ opacity: 0.4 }, { opacity: 1 }],
+    expect(getAnimateCalls(getRowOrThrow('tasks'))).toEqual([
+      [
+        [{ opacity: 0.4 }, { opacity: 1 }],
+        expect.objectContaining({ duration: 150 }),
+      ],
     ]);
   });
 
