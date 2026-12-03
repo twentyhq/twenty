@@ -21,7 +21,7 @@ import { syncApplication } from 'test/integration/metadata/suites/application/ut
 import { updateAdminApplicationRegistration } from 'test/integration/metadata/suites/application/utils/update-admin-application-registration.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
-import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
+import { type RoleManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
@@ -29,18 +29,22 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 
 jest.setTimeout(240000);
 
-const NARROW_REQUEST: Partial<LegacyCompliantRoleManifest> = {
-  objectPermissions: [
-    {
-      objectUniversalIdentifier: STANDARD_OBJECTS.person.universalIdentifier,
-      canReadObjectRecords: true,
-    },
-  ],
+type RoleRequest = Pick<RoleManifest, 'recordsPermissions'> &
+  Partial<Pick<RoleManifest, 'permissionFlagUniversalIdentifiers'>>;
+
+const NARROW_REQUEST: RoleRequest = {
+  recordsPermissions: {
+    objects: [
+      {
+        objectUniversalIdentifier: STANDARD_OBJECTS.person.universalIdentifier,
+        canReadAllRecords: true,
+      },
+    ],
+  },
 };
 
-const WIDE_REQUEST: Partial<LegacyCompliantRoleManifest> = {
-  canReadAllObjectRecords: true,
-  objectPermissions: [],
+const WIDE_REQUEST: RoleRequest = {
+  recordsPermissions: { canReadAllRecords: true, objects: [] },
 };
 
 const buildManifest = ({
@@ -51,7 +55,7 @@ const buildManifest = ({
   applicationUniversalIdentifier: string;
   requestedRoleUniversalIdentifier: string;
   // null declares no role, so the application has no requested role
-  request: Partial<LegacyCompliantRoleManifest> | null;
+  request: RoleRequest | null;
 }) =>
   buildBaseManifest({
     appId: applicationUniversalIdentifier,
@@ -98,7 +102,7 @@ describe('Application grant approval by source', () => {
     const applicationUniversalIdentifier = randomUUID();
     const requestedRoleUniversalIdentifier = randomUUID();
 
-    const sync = (request: Partial<LegacyCompliantRoleManifest>) =>
+    const sync = (request: RoleRequest) =>
       syncApplication({
         manifest: buildManifest({
           applicationUniversalIdentifier,
@@ -148,7 +152,7 @@ describe('Application grant approval by source', () => {
       applicationUniversalIdentifier: string;
       requestedRoleUniversalIdentifier: string;
       version: string;
-      request: Partial<LegacyCompliantRoleManifest> | null;
+      request: RoleRequest | null;
     }) => {
       const tarball = await createAppTarball({
         'manifest.json': JSON.stringify(
@@ -349,7 +353,7 @@ describe('Application grant approval by source', () => {
           applicationUniversalIdentifier,
           requestedRoleUniversalIdentifier,
           version: '2.0.0',
-          request: { recordsPermissions: { canReadAllRecords: true } },
+          request: WIDE_REQUEST,
         });
 
         expect(

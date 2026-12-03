@@ -25,7 +25,8 @@ import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delet
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import {
-  type LegacyCompliantRoleManifest,
+  type ObjectRecordsPermissionsManifest,
+  type RoleManifest,
   type Manifest,
 } from 'twenty-shared/application';
 import {
@@ -49,30 +50,33 @@ const INVOICE_OBJECT_UNIVERSAL_IDENTIFIER = randomUUID();
 const INVOICE_OBJECT_NAME_SINGULAR = 'grantApprovalInvoice';
 const COMPANY_NAME = `Grant approval company ${randomUUID()}`;
 
-const COMPANY_READ = {
+const COMPANY_READ: ObjectRecordsPermissionsManifest = {
   objectUniversalIdentifier: STANDARD_OBJECTS.company.universalIdentifier,
-  canReadObjectRecords: true,
+  canReadAllRecords: true,
 };
-const PERSON_READ = {
+const PERSON_READ: ObjectRecordsPermissionsManifest = {
   objectUniversalIdentifier: STANDARD_OBJECTS.person.universalIdentifier,
-  canReadObjectRecords: true,
+  canReadAllRecords: true,
 };
-const INVOICE_WRITE = {
+const INVOICE_WRITE: ObjectRecordsPermissionsManifest = {
   objectUniversalIdentifier: INVOICE_OBJECT_UNIVERSAL_IDENTIFIER,
-  canReadObjectRecords: true,
-  canUpdateObjectRecords: true,
+  canReadAllRecords: true,
+  canUpdateAllRecords: true,
 };
 
-const buildRequestedRole = (
-  overrides: Partial<LegacyCompliantRoleManifest>,
-): LegacyCompliantRoleManifest => ({
+const buildRequestedRole = ({
+  objects = [],
+  permissionFlagUniversalIdentifiers = [],
+}: {
+  objects?: ObjectRecordsPermissionsManifest[];
+  permissionFlagUniversalIdentifiers?: string[];
+} = {}): RoleManifest => ({
   universalIdentifier: REQUESTED_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Grant approval requested role',
   canBeAssignedToUsers: false,
   canBeAssignedToApiKeys: false,
-  objectPermissions: [],
-  permissionFlagUniversalIdentifiers: [],
-  ...overrides,
+  recordsPermissions: { objects },
+  permissionFlagUniversalIdentifiers,
 });
 
 const uploadAndInstallVersion = async ({
@@ -81,7 +85,7 @@ const uploadAndInstallVersion = async ({
   objects = [],
 }: {
   version: string;
-  requestedRole: LegacyCompliantRoleManifest;
+  requestedRole: RoleManifest;
   objects?: Manifest['objects'];
 }) => {
   const tarball = await createAppTarball({
@@ -98,7 +102,7 @@ const uploadAndInstallVersion = async ({
               canBeAssignedToUsers: false,
               canBeAssignedToApiKeys: false,
               canBeAssignedToAgents: true,
-              canReadAllObjectRecords: true,
+              recordsPermissions: { canReadAllRecords: true },
             },
           ],
           agents: [
@@ -180,7 +184,7 @@ describe('Application grant approval on upgrade', () => {
 
     await uploadAndInstallVersion({
       version: '1.0.0',
-      requestedRole: buildRequestedRole({ objectPermissions: [PERSON_READ] }),
+      requestedRole: buildRequestedRole({ objects: [PERSON_READ] }),
     });
 
     applicationId = (await findApplicationIdByUniversalIdentifier({
@@ -248,7 +252,7 @@ describe('Application grant approval on upgrade', () => {
 
     await uploadAndInstallVersion({
       version: '1.0.1',
-      requestedRole: buildRequestedRole({ objectPermissions: [PERSON_READ] }),
+      requestedRole: buildRequestedRole({ objects: [PERSON_READ] }),
     });
 
     expect(await findApplicationPendingPermissions({ applicationId })).toBe(
@@ -260,7 +264,7 @@ describe('Application grant approval on upgrade', () => {
   it('narrows the grant right away when an upgrade asks for less', async () => {
     await uploadAndInstallVersion({
       version: '1.1.0',
-      requestedRole: buildRequestedRole({}),
+      requestedRole: buildRequestedRole(),
     });
 
     expect(await findApplicationPendingPermissions({ applicationId })).toBe(
@@ -272,7 +276,7 @@ describe('Application grant approval on upgrade', () => {
   it('keeps wider access to a standard object pending, refused to the application and its agent until approved', async () => {
     await uploadAndInstallVersion({
       version: '2.0.0',
-      requestedRole: buildRequestedRole({ objectPermissions: [COMPANY_READ] }),
+      requestedRole: buildRequestedRole({ objects: [COMPANY_READ] }),
     });
 
     const pendingPermissions = await findApplicationPendingPermissions({
@@ -336,7 +340,7 @@ describe('Application grant approval on upgrade', () => {
     await uploadAndInstallVersion({
       version: '3.0.0',
       requestedRole: buildRequestedRole({
-        objectPermissions: [COMPANY_READ, INVOICE_WRITE],
+        objects: [COMPANY_READ, INVOICE_WRITE],
       }),
       objects: [INVOICE_OBJECT],
     });
@@ -390,7 +394,7 @@ describe('Application grant approval on upgrade', () => {
       await uploadAndInstallVersion({
         version: '4.0.0',
         requestedRole: buildRequestedRole({
-          objectPermissions: [COMPANY_READ, INVOICE_WRITE],
+          objects: [COMPANY_READ, INVOICE_WRITE],
           permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
         }),
         objects: [INVOICE_OBJECT],
