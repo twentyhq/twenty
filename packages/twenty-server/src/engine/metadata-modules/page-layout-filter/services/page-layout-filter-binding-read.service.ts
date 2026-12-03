@@ -1,14 +1,18 @@
 import { Injectable } from '@nestjs/common';
 
 import groupBy from 'lodash.groupby';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  fromArrayToUniqueKeyRecord,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { validatePageLayoutFilterBindingTarget } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util';
+import { type FlatPageLayoutFilter } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter.type';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { type PageLayoutFilterBindingDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter-binding.dto';
-import { type PageLayoutFilterDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter.dto';
 import { getPageLayoutFilterBindings } from 'src/engine/metadata-modules/page-layout-filter/utils/get-page-layout-filter-bindings.util';
-import { isActivePageLayoutFilterBinding } from 'src/engine/metadata-modules/page-layout-filter/utils/is-active-page-layout-filter-binding.util';
 
 @Injectable()
 export class PageLayoutFilterBindingReadService {
@@ -18,18 +22,15 @@ export class PageLayoutFilterBindingReadService {
 
   async findByFilters({
     workspaceId,
-    pageLayoutId,
     filters,
   }: {
     workspaceId: string;
-    pageLayoutId: string;
-    filters: Pick<PageLayoutFilterDTO, 'id' | 'type'>[];
+    filters: FlatPageLayoutFilter[];
   }): Promise<Record<string, PageLayoutFilterBindingDTO[]>> {
     if (!isNonEmptyArray(filters)) {
       return {};
     }
 
-    const filterTypeById = new Map(filters.map(({ id, type }) => [id, type]));
     const { flatPageLayoutFilterBindingMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -38,7 +39,7 @@ export class PageLayoutFilterBindingReadService {
         },
       );
     const bindings = getPageLayoutFilterBindings({
-      filterIds: Array.from(filterTypeById.keys()),
+      filterIds: filters.map(({ id }) => id),
       flatPageLayoutFilterBindingMaps,
     })
       .map((flatEntity) =>
@@ -65,20 +66,27 @@ export class PageLayoutFilterBindingReadService {
         },
       );
 
+    const flatEntityMaps = {
+      ...targetMaps,
+      flatPageLayoutFilterMaps: {
+        byUniversalIdentifier: fromArrayToUniqueKeyRecord({
+          array: filters,
+          uniqueKey: 'universalIdentifier',
+        }),
+      },
+    };
+
     return groupBy(
       bindings
-        .filter((binding) => {
-          const type = filterTypeById.get(binding.pageLayoutFilterId);
-
-          return (
-            isDefined(type) &&
-            isActivePageLayoutFilterBinding({
-              binding,
-              filter: { pageLayoutId, type },
-              ...targetMaps,
-            })
-          );
-        })
+        .filter(
+          (binding) =>
+            !isDefined(
+              validatePageLayoutFilterBindingTarget({
+                binding,
+                flatEntityMaps,
+              }),
+            ),
+        )
         .sort((first, second) =>
           first.pageLayoutWidgetId.localeCompare(second.pageLayoutWidgetId),
         ),

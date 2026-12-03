@@ -84,7 +84,6 @@ export class PageLayoutFilterService {
     const bindingsByFilterId =
       await this.pageLayoutFilterBindingReadService.findByFilters({
         workspaceId,
-        pageLayoutId: pageLayout.id,
         filters,
       });
 

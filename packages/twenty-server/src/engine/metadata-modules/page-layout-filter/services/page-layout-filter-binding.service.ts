@@ -157,14 +157,20 @@ export class PageLayoutFilterBindingService {
             })
           : undefined;
         const tabId = tabIdByWidgetId.get(widgetId);
-        const rawTab =
-          isDefined(tabId) && widget?.pageLayoutTabId.toLowerCase() === tabId
-            ? (changedTabsById.get(tabId) ??
-              findFlatEntityByIdInFlatEntityMaps({
-                flatEntityId: tabId,
-                flatEntityMaps: flatPageLayoutTabMaps,
-              }))
-            : undefined;
+        let rawTab: FlatPageLayoutTab | undefined;
+
+        if (
+          isDefined(tabId) &&
+          widget?.pageLayoutTabId.toLowerCase() === tabId
+        ) {
+          rawTab =
+            changedTabsById.get(tabId) ??
+            findFlatEntityByIdInFlatEntityMaps({
+              flatEntityId: tabId,
+              flatEntityMaps: flatPageLayoutTabMaps,
+            });
+        }
+
         const tab = isDefined(rawTab)
           ? resolveEffectiveFlatEntity({
               metadataName: 'pageLayoutTab',
@@ -267,6 +273,9 @@ export class PageLayoutFilterBindingService {
               ...existingBinding,
               fieldMetadataId: field.id,
               fieldMetadataUniversalIdentifier: field.universalIdentifier,
+              relationTargetFieldMetadataId: null,
+              relationTargetFieldMetadataUniversalIdentifier: null,
+              subFieldName: null,
               updatedAt: now,
             },
             isActive: true,
