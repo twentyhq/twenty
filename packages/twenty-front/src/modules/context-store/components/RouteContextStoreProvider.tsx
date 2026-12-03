@@ -1,3 +1,4 @@
+import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
 import { RouteContextStoreProviderEffect } from '@/context-store/components/RouteContextStoreProviderEffect';
@@ -49,13 +50,15 @@ const getViewId = ({
 export const RouteContextStoreProvider = () => {
   const location = useLocation();
   const routeObjects = useWorkspaceRouteObjects();
+  const recordPage = parseSplitViewPagesFromWorkspacePathname(
+    location.pathname,
+  )?.first;
   const isCoreWorkflowIndexPage = isMatchingLocation(
     location,
     AppPath.WorkflowIndexPage,
   );
   const isRecordIndexPage =
-    isCoreWorkflowIndexPage ||
-    isMatchingLocation(location, AppPath.RecordIndexPage);
+    isCoreWorkflowIndexPage || recordPage?.type === 'list';
   const isCoreWorkflowShowPage = isMatchingLocation(
     location,
     AppPath.WorkflowCoreShowPage,
@@ -68,9 +71,7 @@ export const RouteContextStoreProvider = () => {
     isMatchingLocation(location, AppPath.AiChat) ||
     isMatchingLocation(location, AppPath.AiChatInbox);
   const isRecordShowPage =
-    isCoreWorkflowShowPage ||
-    isAiChatPage ||
-    isMatchingLocation(location, AppPath.RecordShowPage);
+    isCoreWorkflowShowPage || isAiChatPage || recordPage?.type === 'record';
   const isStandalonePage = isMatchingLocation(location, AppPath.PageLayoutPage);
   const isCoreAgentPage =
     isMatchingLocation(location, AppPath.AgentIndexPage) ||
