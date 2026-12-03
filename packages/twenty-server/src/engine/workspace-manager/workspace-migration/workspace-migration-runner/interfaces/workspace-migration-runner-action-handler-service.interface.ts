@@ -1,8 +1,8 @@
 import { Inject, SetMetadata } from '@nestjs/common';
 
 import { AllMetadataName } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
-import { QueryRunner } from 'typeorm';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { In, QueryRunner } from 'typeorm';
 
 import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
 import { WORKSPACE_MIGRATION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/workspace-migration-duration-ms-bucket-boundaries.constant';
@@ -159,10 +159,17 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
           break;
         }
         case 'delete': {
-          await repository.delete({ id: flatAction.entityId, workspaceId });
           break;
         }
       }
+    }
+
+    const deletedEntityIds = flatActions.flatMap((flatAction) =>
+      flatAction.type === 'delete' ? [flatAction.entityId] : [],
+    );
+
+    if (isNonEmptyArray(deletedEntityIds)) {
+      await repository.delete({ id: In(deletedEntityIds), workspaceId });
     }
 
     await this.insertFlatEntitiesInRepository({

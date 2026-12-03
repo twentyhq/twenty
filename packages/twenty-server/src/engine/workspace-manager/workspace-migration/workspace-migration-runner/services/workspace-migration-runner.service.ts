@@ -419,13 +419,7 @@ export class WorkspaceMigrationRunnerService {
         },
       );
 
-      const actionBatches = groupWorkspaceMigrationActionsIntoBatches({
-        actions,
-        // TODO(@charlesBochet): remove once insert batching is validated in production and always on
-        isInsertBatchingEnabled: this.twentyConfigService.get(
-          'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',
-        ),
-      });
+      const actionBatches = groupWorkspaceMigrationActionsIntoBatches(actions);
 
       for (const actionBatch of actionBatches) {
         const [action] = actionBatch;

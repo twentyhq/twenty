@@ -84,32 +84,10 @@ const actions: AllUniversalWorkspaceMigrationAction[] = [
 ];
 
 describe('groupWorkspaceMigrationActionsIntoBatches', () => {
-  it('should only batch the two sides of a relation when insert batching is disabled', () => {
+  it('should batch consecutive creates of the same metadata and keep other actions alone', () => {
     expect(
       getBatchUniversalIdentifiers(
-        groupWorkspaceMigrationActionsIntoBatches({
-          actions,
-          isInsertBatchingEnabled: false,
-        }),
-      ),
-    ).toEqual([
-      ['target-task', 'attachments'],
-      ['standalone'],
-      ['tab-1'],
-      ['tab-2'],
-      ['tab-0'],
-      ['tab-00'],
-      ['tab-3'],
-    ]);
-  });
-
-  it('should batch consecutive creates of the same metadata when insert batching is enabled', () => {
-    expect(
-      getBatchUniversalIdentifiers(
-        groupWorkspaceMigrationActionsIntoBatches({
-          actions,
-          isInsertBatchingEnabled: true,
-        }),
+        groupWorkspaceMigrationActionsIntoBatches(actions),
       ),
     ).toEqual([
       ['target-task', 'attachments', 'standalone'],

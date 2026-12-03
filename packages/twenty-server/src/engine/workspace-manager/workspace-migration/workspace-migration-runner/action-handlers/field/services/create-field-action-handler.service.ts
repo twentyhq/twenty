@@ -10,6 +10,9 @@ import { getDeferredForeignKeyValidation } from 'src/engine/workspace-manager/wo
 import { getDeferredStoredFormulaFieldsComputation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/get-deferred-stored-formula-fields-computation.util';
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
+import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
+import { flatEntityToScalarFlatEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/flat-entity-to-scalar-flat-entity.util';
+import { insertInChunks } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/insert-in-chunks.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type MetadataFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -82,6 +85,26 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
         context,
       }),
     };
+  }
+
+  override async executeForMetadata(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldAction>,
+  ): Promise<void> {
+    const { flatActions, queryRunner } = context;
+
+    await insertInChunks({
+      repository: queryRunner.manager.getRepository(
+        ALL_METADATA_ENTITY_BY_METADATA_NAME['fieldMetadata'],
+      ),
+      rows: flatActions.map(({ flatEntity }) =>
+        flatEntityToScalarFlatEntity({
+          flatEntity,
+          metadataName: 'fieldMetadata',
+        }),
+      ),
+      shouldStayWithPreviousRow: ({ row, previousRow }) =>
+        previousRow.relationTargetFieldMetadataId === row.id,
+    });
   }
 
   override async executeForWorkspaceSchema(
