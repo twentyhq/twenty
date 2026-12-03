@@ -6,7 +6,7 @@ const KNOWN_KIND_CHAT_REFERENCE_START_PATTERN = `(?:${Object.keys(CHAT_REFERENCE
 const LEGACY_RECORD_CHAT_REFERENCE_START_PATTERN = `[a-zA-Z][a-zA-Z0-9]*:[0-9a-f-]*(?::${CHAT_REFERENCE_BODY_PATTERN})?`;
 
 const TRUNCATED_CHAT_REFERENCE_REGEX = new RegExp(
-  `^\\[\\[(?:${KNOWN_KIND_CHAT_REFERENCE_START_PATTERN}|${LEGACY_RECORD_CHAT_REFERENCE_START_PATTERN})(?:\\[[^\\[\\]\\n\\r]*)?$`,
+  `^\\[\\[(?:${KNOWN_KIND_CHAT_REFERENCE_START_PATTERN}|${LEGACY_RECORD_CHAT_REFERENCE_START_PATTERN})(?:\\[[^\\[\\]\\n\\r]*)?\\]?$`,
 );
 
 export const removeTruncatedChatReference = (text: string): string => {

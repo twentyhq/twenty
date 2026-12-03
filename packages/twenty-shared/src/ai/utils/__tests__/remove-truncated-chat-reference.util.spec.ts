@@ -9,6 +9,14 @@ describe('removeTruncatedChatReference', () => {
     ).toBe('Ask ');
   });
 
+  it('drops a mention cut between its closing brackets', () => {
+    expect(
+      removeTruncatedChatReference(
+        'Ask [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Acme]',
+      ),
+    ).toBe('Ask ');
+  });
+
   it('drops a cut mention written in the older format without a kind', () => {
     expect(
       removeTruncatedChatReference(
