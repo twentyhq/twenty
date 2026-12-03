@@ -17,7 +17,7 @@ const deleteInboxChannelInputSchema = z.object({
     .nullable()
     .optional()
     .describe(
-      "Channel to move the deleted channel's conversations to; omit or pass null to leave them out of any channel",
+      "Channel to move the deleted channel's conversations to; required when the channel still has conversations",
     ),
 });
 
@@ -26,7 +26,7 @@ const deleteInboxChannelInputSchema = z.object({
   isDestructive: true,
   category: ToolCategory.INBOX_CHANNEL,
   accessPolicy: AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
-  description: `Delete an inbox channel. Its conversations are kept and move to the destination channel, or out of any channel. Standard channels cannot be deleted. Requires the AI settings permission.`,
+  description: `Delete an inbox channel. Its conversations are kept and move to the destination channel, which is required while it has any. Standard channels cannot be deleted. Requires the AI settings permission.`,
 })
 export class DeleteInboxChannelTool extends BaseTool<
   typeof deleteInboxChannelInputSchema
