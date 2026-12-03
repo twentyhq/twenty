@@ -36,6 +36,8 @@ export const useGetNavigationMenuTabDisplay = () => {
     });
 
     return {
+      name,
+      iconKey,
       label: getNavigationMenuTabLabel({ name, fallbackLabel: t`Tab` }),
       Icon: getIcon(iconKey),
     };
