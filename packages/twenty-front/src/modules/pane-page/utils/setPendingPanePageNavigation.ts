@@ -8,7 +8,7 @@ import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePa
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getDestinationPanePageInstanceIds } from '@/pane-page/utils/getDestinationPanePageInstanceIds';
 
-export const assignPanePageInstanceIdsToNavigation = ({
+export const setPendingPanePageNavigation = ({
   store,
   to,
 }: {
