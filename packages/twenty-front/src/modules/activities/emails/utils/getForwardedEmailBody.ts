@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type EmailReplyParticipant } from '@/activities/emails/types/EmailReplyParticipant';
 import { formatReplyParticipants } from '@/activities/emails/utils/formatReplyParticipants';
+import { getUniqueReplyParticipants } from '@/activities/emails/utils/getUniqueReplyParticipants';
 import { formatDate } from '~/utils/date-utils';
 
 export const getForwardedEmailBody = (message: {
@@ -15,9 +16,12 @@ export const getForwardedEmailBody = (message: {
 }): string => {
   const formatParticipantsWithRole = (role: MessageParticipantRole) =>
     formatReplyParticipants(
-      message.messageParticipants.filter(
-        (participant) => participant.role === role,
-      ),
+      getUniqueReplyParticipants({
+        participants: message.messageParticipants.filter(
+          (participant) => participant.role === role,
+        ),
+        connectedAccountHandle: null,
+      }),
     );
 
   const headerLines = [

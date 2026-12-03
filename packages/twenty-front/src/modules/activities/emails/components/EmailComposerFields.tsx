@@ -64,6 +64,7 @@ type EmailComposerFieldsProps = {
   onAttachFiles?: () => void;
   appSender?: Pick<AppReplyTarget, 'connectedAccountId' | 'handle'> | null;
   shouldAutoFocusBody?: boolean;
+  bodyAutoFocusPosition?: 'start' | 'end';
 };
 
 export const EmailComposerFields = ({
@@ -72,6 +73,7 @@ export const EmailComposerFields = ({
   onAttachFiles,
   appSender,
   shouldAutoFocusBody = false,
+  bodyAutoFocusPosition = 'end',
 }: EmailComposerFieldsProps) => {
   const { t } = useLingui();
   const { uploadEmailImage } = useUploadEmailImage();
@@ -154,7 +156,7 @@ export const EmailComposerFields = ({
           onChange={composerState.setBody}
           profile={INLINE_EMAIL_BODY_EDITOR_PROFILE}
           onImageUpload={uploadEmailImage}
-          autoFocus={shouldAutoFocusBody}
+          autoFocus={shouldAutoFocusBody && bodyAutoFocusPosition}
         />
       </StyledBody>
       {(composerState.files.length > 0 || isDefined(onAttachFiles)) && (

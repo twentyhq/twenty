@@ -116,7 +116,7 @@ type FormAdvancedTextFieldInputProps = {
   enableFullScreen?: boolean;
   fullScreenBreadcrumbs?: BreadcrumbProps['links'];
   onEditorReady?: (editor: Editor | null) => void;
-  autoFocus?: boolean;
+  autoFocus?: boolean | 'start' | 'end';
 };
 
 export const FormAdvancedTextFieldInput = ({
@@ -165,7 +165,7 @@ export const FormAdvancedTextFieldInput = ({
     profile,
     placeholder: placeholder,
     readonly,
-    autofocus: autoFocus ? 'end' : false,
+    autofocus: autoFocus === true ? 'end' : autoFocus,
     defaultValue: isUndefined(value) ? defaultValue : value,
     editorProps: {
       attributes: {

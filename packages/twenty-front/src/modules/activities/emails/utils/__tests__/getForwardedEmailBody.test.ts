@@ -18,6 +18,11 @@ describe('getForwardedEmailBody', () => {
           handle: 'marketing@company.com',
           displayName: '',
         },
+        {
+          role: MessageParticipantRole.TO,
+          handle: 'Marketing@company.com',
+          displayName: '',
+        },
       ],
     });
 

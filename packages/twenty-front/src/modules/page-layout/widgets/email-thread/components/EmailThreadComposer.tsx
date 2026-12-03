@@ -255,6 +255,7 @@ export const EmailThreadComposer = ({
             appSender={composerAppReplyTarget}
             onAttachFiles={isInSidePanel ? undefined : openAttachmentPicker}
             shouldAutoFocusBody={shouldAutoFocusBody}
+            bodyAutoFocusPosition={isDefined(forwardedEmail) ? 'start' : 'end'}
           />
         </StyledComposerContainer>
       )}
