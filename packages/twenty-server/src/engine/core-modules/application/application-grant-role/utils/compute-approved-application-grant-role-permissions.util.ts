@@ -4,11 +4,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { APPLICATION_GRANT_ROLE_SETTINGS_SWITCHES } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-settings-switches.constant';
 import { RECORDS_PERMISSION_ACTIONS } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-actions.constant';
 import { type RolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/types/role-permissions-manifest.type';
-import {
-  getDeclaredObjectRecordsPermission,
-  getEffectiveObjectRecordsPermission,
-  getObjectsRecordsPermissions,
-} from 'src/engine/core-modules/application/application-grant-role/utils/get-object-records-permission.util';
+import { getDeclaredObjectRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-records-permission.util';
+import { getEffectiveObjectRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-effective-object-records-permission.util';
+import { getObjectsRecordsPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/get-objects-records-permissions.util';
 
 // The request without what is pending: the grant a sync writes while an approval waits.
 // With nothing pending, this is the request itself.
