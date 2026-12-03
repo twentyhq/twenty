@@ -54,7 +54,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
               areMetadataItemRelationsFullyLoaded({
                 metadataEntityKey: 'views',
                 item: flatView,
-                getMetadataStoreItem: (metadataEntityKey) =>
+                getMetadataStoreEntry: (metadataEntityKey) =>
                   store.get(metadataStoreState.atomFamily(metadataEntityKey)),
               }),
           ),

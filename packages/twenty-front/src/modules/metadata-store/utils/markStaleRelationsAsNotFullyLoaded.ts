@@ -8,7 +8,7 @@ import { getMetadataOneToManyRelations } from '@/metadata-store/utils/getMetadat
 import { type createStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 
-export const markRelationsWithStaleChildrenAsNotFullyLoaded = ({
+export const markStaleRelationsAsNotFullyLoaded = ({
   store,
   staleEntityKeys,
 }: {

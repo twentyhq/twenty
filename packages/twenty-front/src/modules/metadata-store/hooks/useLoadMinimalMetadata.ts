@@ -7,7 +7,7 @@ import {
 import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMetadataItem';
 import { type FindMinimalMetadataQuery } from '@/metadata-store/types/MinimalMetadata';
 import { invalidateMetadataEntitiesWithOutdatedSchemaVersion } from '@/metadata-store/utils/invalidateMetadataEntitiesWithOutdatedSchemaVersion';
-import { markRelationsWithStaleChildrenAsNotFullyLoaded } from '@/metadata-store/utils/markRelationsWithStaleChildrenAsNotFullyLoaded';
+import { markStaleRelationsAsNotFullyLoaded } from '@/metadata-store/utils/markStaleRelationsAsNotFullyLoaded';
 import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
@@ -69,7 +69,7 @@ export const useLoadMinimalMetadata = () => {
       }
     }
 
-    markRelationsWithStaleChildrenAsNotFullyLoaded({ store, staleEntityKeys });
+    markStaleRelationsAsNotFullyLoaded({ store, staleEntityKeys });
 
     const objectsEntry = store.get(
       metadataStoreState.atomFamily('objectMetadataItems'),

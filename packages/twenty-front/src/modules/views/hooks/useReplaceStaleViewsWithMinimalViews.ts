@@ -4,11 +4,11 @@ import { type FlatView } from '@/metadata-store/types/FlatView';
 import { type FindMinimalMetadataQuery } from '@/metadata-store/types/MinimalMetadata';
 import { useCallback } from 'react';
 
-export const useResetStaleViews = () => {
+export const useReplaceStaleViewsWithMinimalViews = () => {
   const { replaceDraft, removeOrphansFromDraft, applyChanges } =
     useUpdateMetadataStoreDraft();
 
-  const resetStaleViews = useCallback(
+  const replaceStaleViewsWithMinimalViews = useCallback(
     ({
       minimalViews,
       staleEntityKeys,
@@ -33,5 +33,5 @@ export const useResetStaleViews = () => {
     [replaceDraft, removeOrphansFromDraft, applyChanges],
   );
 
-  return { resetStaleViews };
+  return { replaceStaleViewsWithMinimalViews };
 };

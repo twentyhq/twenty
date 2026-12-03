@@ -7,7 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 const schemaVersionByMetadataEntityKey = new Map<MetadataEntityKey, string>();
 
-export const getMetadataStoreSchemaVersion = (
+export const getMetadataEntitySchemaVersion = (
   metadataEntityKey: MetadataEntityKey,
 ): string | undefined => {
   const documents = METADATA_ENTITY_QUERY_DOCUMENTS[metadataEntityKey];

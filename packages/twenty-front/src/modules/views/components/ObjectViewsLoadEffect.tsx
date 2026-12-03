@@ -1,5 +1,5 @@
 import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector';
-import { isMetadataFreshnessCheckedSelector } from '@/metadata-store/states/isMetadataFreshnessCheckedSelector';
+import { isMinimalMetadataLoadedSelector } from '@/metadata-store/states/isMinimalMetadataLoadedSelector';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -22,14 +22,14 @@ export const ObjectViewsLoadEffect = ({
     isMetadataStoreEntityUpToDateFamilySelector,
     'views',
   );
-  const isMetadataFreshnessChecked = useAtomStateValue(
-    isMetadataFreshnessCheckedSelector,
+  const isMinimalMetadataLoaded = useAtomStateValue(
+    isMinimalMetadataLoadedSelector,
   );
   const { loadObjectViews } = useLoadObjectViews();
 
   useEffect(() => {
     if (
-      !isMetadataFreshnessChecked ||
+      !isMinimalMetadataLoaded ||
       !areViewsUpToDate ||
       areObjectViewsFullyLoaded
     ) {
@@ -38,7 +38,7 @@ export const ObjectViewsLoadEffect = ({
 
     loadObjectViews(objectMetadataId).catch(logError);
   }, [
-    isMetadataFreshnessChecked,
+    isMinimalMetadataLoaded,
     areViewsUpToDate,
     areObjectViewsFullyLoaded,
     objectMetadataId,

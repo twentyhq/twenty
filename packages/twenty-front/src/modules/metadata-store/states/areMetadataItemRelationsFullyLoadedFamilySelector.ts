@@ -26,7 +26,7 @@ export const areMetadataItemRelationsFullyLoadedFamilySelector =
           areMetadataItemRelationsFullyLoaded({
             metadataEntityKey,
             item,
-            getMetadataStoreItem: (childMetadataEntityKey) =>
+            getMetadataStoreEntry: (childMetadataEntityKey) =>
               get(metadataStoreState, childMetadataEntityKey),
           })
         );

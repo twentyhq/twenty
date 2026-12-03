@@ -11,11 +11,11 @@ import { isDefined } from 'twenty-shared/utils';
 export const areMetadataItemRelationsFullyLoaded = ({
   metadataEntityKey,
   item,
-  getMetadataStoreItem,
+  getMetadataStoreEntry,
 }: {
   metadataEntityKey: MetadataEntityKey;
   item: { id: string };
-  getMetadataStoreItem: (
+  getMetadataStoreEntry: (
     metadataEntityKey: MetadataEntityKey,
   ) => MetadataStoreItem;
 }): boolean => {
@@ -32,7 +32,7 @@ export const areMetadataItemRelationsFullyLoaded = ({
       return (item as Record<string, unknown>)[fullyLoadedKey] === true;
     }
 
-    const childStoreItem = getMetadataStoreItem(childMetadataEntityKey);
+    const childStoreItem = getMetadataStoreEntry(childMetadataEntityKey);
 
     return (
       isMetadataStoreEntityUpToDate(childStoreItem) &&
@@ -44,7 +44,7 @@ export const areMetadataItemRelationsFullyLoaded = ({
           areMetadataItemRelationsFullyLoaded({
             metadataEntityKey: childMetadataEntityKey,
             item: child,
-            getMetadataStoreItem,
+            getMetadataStoreEntry,
           }),
         )
     );

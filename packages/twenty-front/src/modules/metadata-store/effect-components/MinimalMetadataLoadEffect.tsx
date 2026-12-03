@@ -5,11 +5,11 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { isCurrentUserLoadedState } from '@/auth/states/isCurrentUserLoadedState';
 import { useLoadMinimalMetadata } from '@/metadata-store/hooks/useLoadMinimalMetadata';
 import { useLoadStaleMetadataEntities } from '@/metadata-store/hooks/useLoadStaleMetadataEntities';
-import { metadataFreshnessCheckedVersionState } from '@/metadata-store/states/metadataFreshnessCheckedVersionState';
+import { minimalMetadataLoadedVersionState } from '@/metadata-store/states/minimalMetadataLoadedVersionState';
 import { metadataLoadedVersionState } from '@/metadata-store/states/metadataLoadedVersionState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-import { useResetStaleViews } from '@/views/hooks/useResetStaleViews';
+import { useReplaceStaleViewsWithMinimalViews } from '@/views/hooks/useReplaceStaleViewsWithMinimalViews';
 import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { isWorkspaceProvisioned } from 'twenty-shared/workspace';
@@ -21,13 +21,14 @@ export const MinimalMetadataLoadEffect = () => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const metadataLoadedVersion = useAtomStateValue(metadataLoadedVersionState);
   const [lastLoadedVersion, setLastLoadedVersion] = useState<number>(-1);
-  const setMetadataFreshnessCheckedVersion = useSetAtomState(
-    metadataFreshnessCheckedVersionState,
+  const setMinimalMetadataLoadedVersion = useSetAtomState(
+    minimalMetadataLoadedVersionState,
   );
 
   const { loadMinimalMetadata } = useLoadMinimalMetadata();
   const { loadStaleMetadataEntities } = useLoadStaleMetadataEntities();
-  const { resetStaleViews } = useResetStaleViews();
+  const { replaceStaleViewsWithMinimalViews } =
+    useReplaceStaleViewsWithMinimalViews();
 
   const isOnAuthOrOnboardingPage = useIsOnAuthOrOnboardingPage();
 
@@ -58,15 +59,15 @@ export const MinimalMetadataLoadEffect = () => {
           return;
         }
 
-        resetStaleViews({
+        replaceStaleViewsWithMinimalViews({
           minimalViews: result.minimalViews,
           staleEntityKeys: result.staleEntityKeys,
         });
-        setMetadataFreshnessCheckedVersion(metadataLoadedVersion);
+        setMinimalMetadataLoadedVersion(metadataLoadedVersion);
 
         await loadStaleMetadataEntities(result.staleEntityKeys);
       } finally {
-        setMetadataFreshnessCheckedVersion(metadataLoadedVersion);
+        setMinimalMetadataLoadedVersion(metadataLoadedVersion);
       }
     };
 
@@ -79,8 +80,8 @@ export const MinimalMetadataLoadEffect = () => {
     metadataLoadedVersion,
     loadMinimalMetadata,
     loadStaleMetadataEntities,
-    resetStaleViews,
-    setMetadataFreshnessCheckedVersion,
+    replaceStaleViewsWithMinimalViews,
+    setMinimalMetadataLoadedVersion,
   ]);
 
   return null;
