@@ -2,6 +2,7 @@ import { SettingsAccountsCalendarChannelDetails } from '@/settings/accounts/comp
 import { SETTINGS_APP_PREFERENCES_TAB_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabIds';
 import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID } from '@/settings/app-preferences/constants/SettingsAccountGroupTabListComponentId';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { useAccountGroupApplicationSettingsTabs } from '@/settings/app-preferences/hooks/useAccountGroupApplicationSettingsTabs';
 import { useMyAccountGroups } from '@/settings/app-preferences/hooks/useMyAccountGroups';
 import { getConnectedAccountSettingsChannels } from '@/settings/app-preferences/utils/getConnectedAccountSettingsChannels';
@@ -103,7 +104,7 @@ export const SettingsAccountDetail = () => {
           href: getSettingsPath(SettingsPath.ProfilePage),
         },
         {
-          children: t`Apps preferences`,
+          children: t(SETTINGS_APP_PREFERENCES_PAGE.label),
           href: getSettingsPath(
             SettingsPath.AppPreferences,
             undefined,
