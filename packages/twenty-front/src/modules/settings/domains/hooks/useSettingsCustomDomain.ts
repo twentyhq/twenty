@@ -60,7 +60,7 @@ export const useSettingsCustomDomain = () => {
         input: { customDomain: domainValue },
       },
       onCompleted: (data) => {
-        const savedCustomDomain = data.updateWorkspace.customDomain ?? null;
+        const savedCustomDomain = data.updateWorkspace.customDomain;
 
         setCustomDomain(savedCustomDomain ?? '');
         setCurrentWorkspace({
