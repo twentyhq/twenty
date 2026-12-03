@@ -43,6 +43,7 @@ import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
+import { countRunningJobs } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
@@ -814,6 +815,12 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     const runId = await runFixture(fixture);
 
     await waitForStep(runId, form.id, 'PENDING');
+    // the run job reads the status again once the step is pending, and would end a STOPPING run
+    await expectEventually(async () => {
+      expect(
+        await countRunningJobs({ queueName: MessageQueue.workflowQueue }),
+      ).toBe(0);
+    });
     await global.testDataSource.query(
       `UPDATE "${schema}"."workflowRun" SET status = 'STOPPING' WHERE id = $1`,
       [runId],
