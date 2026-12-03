@@ -63,7 +63,7 @@ describe('getRecordExportFieldSelections', () => {
           },
           {
             type: RelationType.MANY_TO_ONE,
-            sourceFieldMetadata: { name: 'recipient' },
+            sourceFieldMetadata: { name: 'contact' },
             targetObjectMetadata: {
               nameSingular: 'company',
               namePlural: 'companies',
@@ -78,7 +78,7 @@ describe('getRecordExportFieldSelections', () => {
       }),
     ).toEqual([
       { fieldName: 'recipientPersonId', selections: [] },
-      { fieldName: 'recipientCompanyId', selections: [] },
+      { fieldName: 'contactCompanyId', selections: [] },
     ]);
   });
 });
