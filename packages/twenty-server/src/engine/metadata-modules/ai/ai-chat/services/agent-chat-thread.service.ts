@@ -427,7 +427,7 @@ export class AgentChatThreadService {
     threadId: string;
     workspaceMemberId: string;
     workspaceId: string;
-    text: string;
+    text: string | null;
   }): Promise<void> {
     const thread = await this.getWritableThread({
       threadId,
