@@ -7,7 +7,8 @@ describe('includeFieldInRecordQueryFormulaMode', () => {
   const tree = { type: 'LITERAL', value: 1 } as const;
   const combine = (...formulas: (FieldMetadataFormula | null)[]) =>
     formulas.reduce<RecordQueryFormulaMode>(
-      includeFieldInRecordQueryFormulaMode,
+      (mode, formula) =>
+        includeFieldInRecordQueryFormulaMode({ mode, formula }),
       'none',
     );
 

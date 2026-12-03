@@ -13,7 +13,6 @@ import {
   type CommonSelectedFieldsResult,
 } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { type GroupByField } from 'src/engine/api/common/common-query-runners/types/group-by-field.type';
-import { type FilterFieldObserver } from 'src/engine/api/common/common-query-parsers/common-query-filter/common-query-filter-field.parser';
 import { CommonQueryFilterConditionParser } from 'src/engine/api/common/common-query-parsers/common-query-filter/common-query-filter-condition.parser';
 import { CommonQueryOrderGroupByParser } from 'src/engine/api/common/common-query-parsers/common-query-order/common-query-order-group-by.parser';
 import {
@@ -70,18 +69,15 @@ export class CommonQueryParser {
     queryBuilder,
     objectNameSingular,
     recordFilter,
-    onFilterField,
   }: {
     queryBuilder: WorkspaceSelectQueryBuilder;
     objectNameSingular: string;
     recordFilter: Partial<ObjectRecordFilter>;
-    onFilterField?: FilterFieldObserver;
   }): WorkspaceSelectQueryBuilder {
     return this.filterConditionParser.parse({
       queryBuilder,
       objectNameSingular,
       filter: recordFilter,
-      onFilterField,
     });
   }
 

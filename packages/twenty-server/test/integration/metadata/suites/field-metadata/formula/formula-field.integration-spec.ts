@@ -534,6 +534,7 @@ describe('Formula fields', () => {
     {
       selection: 'edges { node { id } }',
       args: 'orderBy: [{ total: AscNullsLast }]',
+      afterFirstPage: true,
       kind: 'sort_query_time_filter_none',
       phases: ['page'],
     },
@@ -548,6 +549,19 @@ describe('Formula fields', () => {
       args: 'filter: { total: { gt: 0 } }',
       kind: 'sort_none_filter_query_time',
       phases: ['page', 'total_count_with_aggregates'],
+    },
+    {
+      selection: 'totalCount',
+      list: 'formulaSuppliers',
+      args: 'filter: { or: [{ not: { gadgets: { total: { gt: 0 } } } }] }',
+      kind: 'sort_none_filter_query_time',
+      phases: ['page', 'total_count'],
+    },
+    {
+      selection: 'totalCount',
+      args: 'filter: { supplier: { position: { ltField: "gadgets.total" } } }',
+      kind: 'sort_none_filter_query_time',
+      phases: ['page', 'total_count'],
     },
     {
       selection: 'sumTotal',
@@ -569,7 +583,26 @@ describe('Formula fields', () => {
     },
   ])(
     'measures $phases for $kind',
-    async ({ selection, args, kind, phases }) => {
+    async ({
+      selection,
+      args,
+      kind,
+      phases,
+      list = 'formulaGadgets',
+      afterFirstPage,
+    }) => {
+      let pagination = '';
+
+      if (afterFirstPage) {
+        const firstPage = await makeGraphqlApiRequest({
+          query: gql`query { ${list}(${args}, first: 1) { pageInfo { endCursor } } }`,
+        });
+        expect(firstPage.body.errors).toBeUndefined();
+        const cursor = firstPage.body.data[list].pageInfo.endCursor;
+        expect(cursor).toEqual(expect.any(String));
+        pagination = `, after: ${JSON.stringify(cursor)}`;
+      }
+
       const histogram = jest.spyOn(
         getAppProviderByClassName<MetricsService>('MetricsService'),
         'recordHistogram',
@@ -577,7 +610,7 @@ describe('Formula fields', () => {
 
       try {
         const response = await makeGraphqlApiRequest({
-          query: gql`query { formulaGadgets(${args}) { ${selection} } }`,
+          query: gql`query { ${list}(${args}${pagination}) { ${selection} } }`,
         });
 
         expect(response.body.errors).toBeUndefined();
@@ -602,6 +635,49 @@ describe('Formula fields', () => {
       }
     },
   );
+
+  it('records an execution error when the list repository cannot be opened', async () => {
+    const histogram = jest.spyOn(
+      getAppProviderByClassName<MetricsService>('MetricsService'),
+      'recordHistogram',
+    );
+    const repository = jest
+      .spyOn(
+        getAppProviderByClassName<WorkspaceOrmManager>('WorkspaceOrmManager'),
+        'getRepository',
+      )
+      .mockImplementationOnce(() => {
+        throw new Error('test repository setup failure');
+      });
+
+    try {
+      const response = await makeGraphqlApiRequest({
+        query: gql`
+          query {
+            formulaGadgets {
+              totalCount
+            }
+          }
+        `,
+      });
+
+      expect(response.body.errors).toHaveLength(1);
+      expect(histogram).toHaveBeenCalledWith(
+        expect.objectContaining({
+          key: MetricsKeys.RecordQueryPhaseDurationMs,
+          attributes: expect.objectContaining({
+            actionType: 'findMany',
+            channel_type: 'CORE_GQL',
+            phase: 'execute',
+            outcome: 'error',
+          }),
+        }),
+      );
+    } finally {
+      repository.mockRestore();
+      histogram.mockRestore();
+    }
+  });
 
   it('records a failed page without attributing time to its requested count', async () => {
     const workspaceOrmManager = getAppProviderByClassName<WorkspaceOrmManager>(

@@ -142,35 +142,40 @@ export abstract class CommonBaseQueryRunnerService<
       apiType: isRootOperation ? getApiType() : undefined,
     });
 
-    const { commonQueryParser, processedArgs } = await measureQueryPhase(
-      'prepare',
-      () => this.prepareQuery(args, queryRunnerContext, isRootOperation),
-    );
+    const { commonQueryParser, processedArgs } = await measureQueryPhase({
+      phase: 'prepare',
+      run: () =>
+        this.prepareQuery({ args, queryRunnerContext, isRootOperation }),
+    });
 
     const { result, relationAggregatedValues } =
       await this.workspaceOrmManager.executeInWorkspaceContext(
         () =>
-          this.executeQueryAndEnrichResults(
+          this.executeQueryAndEnrichResults({
             processedArgs,
             queryRunnerContext,
             commonQueryParser,
             measureQueryPhase,
-          ),
+          }),
         queryRunnerContext.authContext,
         {
-          measureContextLoad: (load) =>
-            measureQueryPhase('workspace_context', load),
+          measureContextLoad: (run) =>
+            measureQueryPhase({ phase: 'workspace_context', run }),
         },
       );
 
     return { results: result, relationAggregatedValues, args: processedArgs };
   }
 
-  private async prepareQuery(
-    args: CommonInput<Args>,
-    queryRunnerContext: CommonBaseQueryRunnerContext,
-    isRootOperation: boolean,
-  ) {
+  private async prepareQuery({
+    args,
+    queryRunnerContext,
+    isRootOperation,
+  }: {
+    args: CommonInput<Args>;
+    queryRunnerContext: CommonBaseQueryRunnerContext;
+    isRootOperation: boolean;
+  }) {
     const {
       authContext,
       flatObjectMetadata,
@@ -291,41 +296,51 @@ export abstract class CommonBaseQueryRunnerService<
     return hookedArgs;
   }
 
-  private async executeQueryAndEnrichResults(
-    processedArgs: CommonExtendedInput<Args>,
-    queryRunnerContext: CommonBaseQueryRunnerContext,
-    commonQueryParser: CommonQueryParser,
-    measureQueryPhase: RecordQueryTimer,
-  ): Promise<CommonQueryRunResult<Output>> {
-    const extendedQueryRunnerContext =
-      await this.prepareExtendedQueryRunnerContextWithGlobalDatasource(
-        queryRunnerContext,
-      );
+  private async executeQueryAndEnrichResults({
+    processedArgs,
+    queryRunnerContext,
+    commonQueryParser,
+    measureQueryPhase,
+  }: {
+    processedArgs: CommonExtendedInput<Args>;
+    queryRunnerContext: CommonBaseQueryRunnerContext;
+    commonQueryParser: CommonQueryParser;
+    measureQueryPhase: RecordQueryTimer;
+  }): Promise<CommonQueryRunResult<Output>> {
+    const { result, relationAggregatedValues, extendedQueryRunnerContext } =
+      await measureQueryPhase({
+        phase: 'execute',
+        run: async () => {
+          const extendedQueryRunnerContext =
+            this.prepareExtendedQueryRunnerContextWithGlobalDatasource(
+              queryRunnerContext,
+            );
+          const queryResult = await this.run(processedArgs, {
+            ...extendedQueryRunnerContext,
+            commonQueryParser,
+            measureQueryPhase,
+          });
 
-    const { result, relationAggregatedValues } = await measureQueryPhase(
-      'execute',
-      () =>
-        this.run(processedArgs, {
-          ...extendedQueryRunnerContext,
-          commonQueryParser,
-          measureQueryPhase,
+          return { ...queryResult, extendedQueryRunnerContext };
+        },
+      });
+
+    const enrichedResult = await measureQueryPhase({
+      phase: 'enrich',
+      run: () =>
+        this.enrichResultsWithGettersAndHooks({
+          results: result,
+          selection: processedArgs.selectedFieldsResult,
+          operationName: this.operationName,
+          authContext: extendedQueryRunnerContext.authContext,
+          flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
+          flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
+          flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
+          transactionScope: queryRunnerContext.transactionScope,
+          recordReadRestrictions:
+            extendedQueryRunnerContext.recordReadRestrictions,
         }),
-    );
-
-    const enrichedResult = await measureQueryPhase('enrich', () =>
-      this.enrichResultsWithGettersAndHooks({
-        results: result,
-        selection: processedArgs.selectedFieldsResult,
-        operationName: this.operationName,
-        authContext: extendedQueryRunnerContext.authContext,
-        flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
-        flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
-        flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
-        transactionScope: queryRunnerContext.transactionScope,
-        recordReadRestrictions:
-          extendedQueryRunnerContext.recordReadRestrictions,
-      }),
-    );
+    });
 
     return { result: enrichedResult, relationAggregatedValues };
   }
@@ -387,13 +402,11 @@ export abstract class CommonBaseQueryRunnerService<
     return resultWithGetters as Output;
   }
 
-  private async prepareExtendedQueryRunnerContextWithGlobalDatasource(
+  private prepareExtendedQueryRunnerContextWithGlobalDatasource(
     queryRunnerContext: CommonBaseQueryRunnerContext,
-  ): Promise<
-    Omit<
-      CommonExtendedQueryRunnerContext,
-      'commonQueryParser' | 'measureQueryPhase'
-    >
+  ): Omit<
+    CommonExtendedQueryRunnerContext,
+    'commonQueryParser' | 'measureQueryPhase'
   > {
     const context = getWorkspaceContext();
 

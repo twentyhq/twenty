@@ -5,7 +5,6 @@ import {
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { CommonQueryFilterConditionParser } from 'src/engine/api/common/common-query-parsers/common-query-filter/common-query-filter-condition.parser';
 import { type ParentFilterScope } from 'src/engine/api/common/common-query-parsers/common-query-filter/common-query-filter-field.parser';
@@ -89,17 +88,7 @@ const personUpdatedAtField = createFlatFieldMetadata({
   universalIdentifier: 'person-updated-at-field-universal-id',
 });
 
-const personCompanyField = createFlatFieldMetadata({
-  id: 'person-company-field-id',
-  name: 'company',
-  type: FieldMetadataType.RELATION,
-  relationTargetObjectMetadataId: 'company-object-id',
-  relationTargetFieldMetadataId: companyPeopleField.id,
-  settings: { relationType: RelationType.MANY_TO_ONE },
-  universalIdentifier: 'person-company-field-universal-id',
-});
-
-const personFields = [personUpdatedAtField, personCompanyField];
+const personFields = [personUpdatedAtField];
 
 const companyObjectMetadata = {
   id: 'company-object-id',
@@ -170,43 +159,6 @@ const withNormalizedParameterKeys = (calls: RecordedWhereCall[]): unknown[] =>
   );
 
 describe('CommonQueryFilterConditionParser', () => {
-  it('observes explicit filter operands across a relation and its parent reference', () => {
-    const parser = new CommonQueryParser({
-      flatObjectMetadata: personObjectMetadata,
-      flatFieldMetadataMaps,
-      flatObjectMetadataMaps: {
-        byUniversalIdentifier: {
-          [companyObjectMetadata.universalIdentifier]: companyObjectMetadata,
-        },
-        universalIdentifierById: {
-          [companyObjectMetadata.id]: companyObjectMetadata.universalIdentifier,
-        },
-        universalIdentifiersByApplicationId: {},
-      },
-    });
-    const { queryBuilder } = buildQueryBuilder();
-    const onFilterField = jest.fn();
-
-    parser.applyFilterToBuilder({
-      queryBuilder,
-      objectNameSingular: 'person',
-      recordFilter: {
-        not: { company: { lastContactAt: { lteField: 'people.updatedAt' } } },
-      },
-      onFilterField,
-    });
-    parser.applyCursorFilterToBuilder({
-      queryBuilder,
-      objectNameSingular: 'person',
-      cursorFilter: { updatedAt: { gt: '2026-01-01' } },
-    });
-
-    expect(onFilterField.mock.calls).toEqual([
-      [lastContactAtField],
-      [personUpdatedAtField],
-    ]);
-  });
-
   describe('applyFilterEntriesToWhereBrackets', () => {
     it('emits the first entry with where and later entries with andWhere', () => {
       const calls = recordFilterEntries({

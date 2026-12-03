@@ -24,21 +24,26 @@ const getFieldMode = (formula?: FieldMetadataFormula | null): FieldMode => {
   }
 
   const evaluation = getFieldMetadataFormulaEvaluation({ formula });
-  const mode = !isDefined(evaluation)
-    ? 'ordinary'
-    : isFormulaEvaluationWrittenToColumn(evaluation)
+  let mode: FieldMode = 'ordinary';
+
+  if (isDefined(evaluation)) {
+    mode = isFormulaEvaluationWrittenToColumn(evaluation)
       ? 'stored'
       : 'query_time';
+  }
 
   modeByFormula.set(formula, mode);
 
   return mode;
 };
 
-export const includeFieldInRecordQueryFormulaMode = (
-  mode: RecordQueryFormulaMode,
-  formula?: FieldMetadataFormula | null,
-): RecordQueryFormulaMode => {
+export const includeFieldInRecordQueryFormulaMode = ({
+  mode,
+  formula,
+}: {
+  mode: RecordQueryFormulaMode;
+  formula?: FieldMetadataFormula | null;
+}): RecordQueryFormulaMode => {
   const fieldMode = getFieldMode(formula);
 
   if (fieldMode === 'ordinary') {

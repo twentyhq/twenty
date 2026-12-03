@@ -14,7 +14,15 @@ jest.mock('@sentry/node', () => ({
 
 describe('createRecordQueryTimer', () => {
   const recordHistogram = jest.fn();
-  const recordingSpan = { isRecording: () => true } as Sentry.Span;
+  const createRecordingSpan = () => {
+    const span = jest
+      .requireActual<typeof Sentry>('@sentry/node')
+      .startInactiveSpan({ name: 'test request' });
+
+    jest.spyOn(span, 'isRecording').mockReturnValue(true);
+
+    return span;
+  };
   const statementTimeout = Object.assign(
     new Error('canceling statement due to statement timeout'),
     { code: '57014' },
@@ -45,15 +53,15 @@ describe('createRecordQueryTimer', () => {
     const records = [{ id: 'record' }];
 
     await expect(
-      timer(
-        'page',
-        async () => {
+      timer({
+        phase: 'page',
+        kind: 'sort_query_time_filter_stored',
+        run: async () => {
           jest.advanceTimersByTime(23);
 
           return records;
         },
-        'sort_query_time_filter_stored',
-      ),
+      }),
     ).resolves.toBe(records);
 
     expect(recordHistogram).toHaveBeenCalledWith(
@@ -93,7 +101,7 @@ describe('createRecordQueryTimer', () => {
       const timer = createTimer('CORE_GQL');
 
       await expect(
-        timer('total_count', () => Promise.reject(error)),
+        timer({ phase: 'total_count', run: () => Promise.reject(error) }),
       ).rejects.toBe(error);
 
       expect(recordHistogram).toHaveBeenCalledWith(
@@ -112,12 +120,14 @@ describe('createRecordQueryTimer', () => {
   it('skips metrics and traces outside a public API request', async () => {
     const timer = createTimer(undefined);
 
-    await expect(timer('execute', () => 0)).resolves.toBe(0);
+    await expect(timer({ phase: 'execute', run: () => 0 })).resolves.toBe(0);
     expect(recordHistogram).not.toHaveBeenCalled();
     expect(Sentry.getActiveSpan).not.toHaveBeenCalled();
   });
 
   it('opens a child span for a sampled request', async () => {
+    const recordingSpan = createRecordingSpan();
+
     jest.mocked(Sentry.getActiveSpan).mockReturnValue(recordingSpan);
     jest
       .mocked(Sentry.startSpan)
@@ -126,7 +136,7 @@ describe('createRecordQueryTimer', () => {
     const timer = createTimer('CORE_GQL');
 
     await expect(
-      timer('page', () => 12, 'sort_stored_filter_none'),
+      timer({ phase: 'page', run: () => 12, kind: 'sort_stored_filter_none' }),
     ).resolves.toBe(12);
 
     expect(Sentry.startSpan).toHaveBeenCalledWith(
@@ -148,6 +158,8 @@ describe('createRecordQueryTimer', () => {
   it.each([false, true])(
     'preserves the query if tracing fails (callback started: %s)',
     async (callbackStarted) => {
+      const recordingSpan = createRecordingSpan();
+
       jest.mocked(Sentry.getActiveSpan).mockReturnValue(recordingSpan);
       jest.mocked(Sentry.startSpan).mockImplementation((_, run) => {
         if (callbackStarted) {
@@ -166,7 +178,7 @@ describe('createRecordQueryTimer', () => {
         throw queryError;
       });
 
-      await expect(timer('execute', run)).rejects.toBe(queryError);
+      await expect(timer({ phase: 'execute', run })).rejects.toBe(queryError);
       expect(run).toHaveBeenCalledTimes(1);
     },
   );

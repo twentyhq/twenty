@@ -1,9 +1,6 @@
 import { Brackets, NotBrackets, type WhereExpressionBuilder } from 'typeorm';
 
-import {
-  type CommonQueryFilterFieldParser,
-  type FilterFieldObserver,
-} from 'src/engine/api/common/common-query-parsers/common-query-filter/common-query-filter-field.parser';
+import { type CommonQueryFilterFieldParser } from 'src/engine/api/common/common-query-parsers/common-query-filter/common-query-filter-field.parser';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 
 type FilterWalkContext = {
@@ -11,7 +8,6 @@ type FilterWalkContext = {
   objectNameSingular: string;
   fieldParser: CommonQueryFilterFieldParser;
   useDirectTableReference: boolean;
-  onFilterField?: FilterFieldObserver;
 };
 
 export const applyFilterEntriesToWhereExpression = ({
@@ -21,7 +17,6 @@ export const applyFilterEntriesToWhereExpression = ({
   filter,
   fieldParser,
   useDirectTableReference = false,
-  onFilterField,
 }: {
   whereExpression: WhereExpressionBuilder;
   outerQueryBuilder: WorkspaceSelectQueryBuilder;
@@ -29,14 +24,12 @@ export const applyFilterEntriesToWhereExpression = ({
   filter: Record<string, unknown>;
   fieldParser: CommonQueryFilterFieldParser;
   useDirectTableReference?: boolean;
-  onFilterField?: FilterFieldObserver;
 }): void => {
   applyFilterEntries(whereExpression, filter, {
     outerQueryBuilder,
     objectNameSingular,
     fieldParser,
     useDirectTableReference,
-    onFilterField,
   });
 };
 
@@ -89,7 +82,6 @@ const applyFilterEntry = (
         filterValue,
         isFirst,
         useDirectTableReference: context.useDirectTableReference,
-        onFilterField: context.onFilterField,
       });
       break;
   }

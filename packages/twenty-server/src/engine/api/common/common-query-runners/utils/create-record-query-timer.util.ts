@@ -30,7 +30,7 @@ export type RecordQueryFormulaMode =
 export type RecordQueryFormulaKind =
   `sort_${RecordQueryFormulaMode}_filter_${RecordQueryFormulaMode}`;
 
-// The production collector keeps these attribute names when aggregating across pods.
+// The collector allowlists actionType. Renaming it would aggregate different record operations together.
 type RecordQueryPhaseAttributes = {
   actionType: CommonQueryNames;
   channel_type: ApiType;
@@ -38,11 +38,11 @@ type RecordQueryPhaseAttributes = {
   kind?: RecordQueryFormulaKind;
 };
 
-export type RecordQueryTimer = <TResult>(
-  phase: RecordQueryPhase,
-  run: () => TResult | Promise<TResult>,
-  kind?: RecordQueryFormulaKind,
-) => Promise<TResult>;
+export type RecordQueryTimer = <TResult>(options: {
+  phase: RecordQueryPhase;
+  run: () => TResult | Promise<TResult>;
+  kind?: RecordQueryFormulaKind;
+}) => Promise<TResult>;
 
 const getRecordQueryFailureOutcome = (error: unknown) => {
   if (
@@ -68,10 +68,13 @@ const getRecordQueryFailureOutcome = (error: unknown) => {
     : 'canceled';
 };
 
-const runWithRecordQuerySpan = async <TResult>(
-  attributes: RecordQueryPhaseAttributes,
-  run: () => TResult | Promise<TResult>,
-): Promise<TResult> => {
+const runWithRecordQuerySpan = async <TResult>({
+  attributes,
+  run,
+}: {
+  attributes: RecordQueryPhaseAttributes;
+  run: () => TResult | Promise<TResult>;
+}): Promise<TResult> => {
   let execution: Promise<TResult> | undefined;
 
   try {
@@ -110,7 +113,7 @@ export const createRecordQueryTimer =
     operation: CommonQueryNames;
     apiType: ApiType | undefined;
   }): RecordQueryTimer =>
-  async (phase, run, kind) => {
+  async ({ phase, run, kind }) => {
     if (!isDefined(apiType)) {
       return run();
     }
@@ -125,7 +128,7 @@ export const createRecordQueryTimer =
     let outcome = 'success';
 
     try {
-      return await runWithRecordQuerySpan(attributes, run);
+      return await runWithRecordQuerySpan({ attributes, run });
     } catch (error) {
       outcome = getRecordQueryFailureOutcome(error);
 
