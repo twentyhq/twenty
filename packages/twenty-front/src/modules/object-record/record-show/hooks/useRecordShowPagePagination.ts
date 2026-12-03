@@ -14,6 +14,7 @@ import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/state
 import { computeCursorArgFilter } from '@/object-record/graphql/utils/computeCursorArgFilter';
 import { extractOrderByFieldNames } from '@/object-record/graphql/utils/extractOrderByFieldNames';
 import { reverseOrderBy } from '@/object-record/graphql/utils/reverseOrderBy';
+import { recordShowParentViewFamilyState } from '@/object-record/record-show/states/recordShowParentViewFamilyState';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -67,6 +68,7 @@ export const useRecordShowPagePagination = (
   const { filter, orderBy, isSoftDeleteFilterActive } =
     useQueryVariablesFromParentView({
       objectMetadataItem,
+      recordId: objectRecordId,
     });
 
   const orderByGqlFields = extractOrderByFieldNames(orderBy);
@@ -189,6 +191,11 @@ export const useRecordShowPagePagination = (
 
   // oxlint-disable-next-line twenty/no-navigate-prefer-link
   const navigateToRecord = (targetRecordId: string) => {
+    store.set(
+      recordShowParentViewFamilyState.atomFamily(targetRecordId),
+      store.get(recordShowParentViewFamilyState.atomFamily(objectRecordId)),
+    );
+
     const destinationPath = `${getAppPath(
       AppPath.RecordShowPage,
       { objectNameSingular, objectRecordId: targetRecordId },

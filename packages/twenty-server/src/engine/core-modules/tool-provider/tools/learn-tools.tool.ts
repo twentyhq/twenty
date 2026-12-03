@@ -120,7 +120,7 @@ export const createLearnToolsTool = (
           : 'No matching tools found.',
     };
 
-    if (options?.spillLargeOutput !== true) {
+    if (!options?.spillLargeOutput) {
       return learnToolsResult;
     }
 
