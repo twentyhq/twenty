@@ -258,6 +258,55 @@ export const useUpdateMetadataStoreDraft = () => {
     [store],
   );
 
+  const replaceWithChildrenInDraft = useCallback(
+    <TParentEntityKey extends MetadataOneToManyParentEntityKey>({
+      key,
+      isReplaced,
+      items,
+      childItemsByMetadataEntityKey,
+    }: {
+      key: TParentEntityKey;
+      isReplaced: (item: MetadataEntityTypeMap[TParentEntityKey]) => boolean;
+      items: MetadataEntityTypeMap[TParentEntityKey][];
+      childItemsByMetadataEntityKey: Partial<{
+        [
+          TChildEntityKey in MetadataEntityKey
+        ]: MetadataEntityTypeMap[TChildEntityKey][];
+      }>;
+    }) => {
+      const storedItems = getDraftOrCurrentMetadataItems({
+        store,
+        metadataEntityKey: key,
+      });
+      const replacedItemIds = new Set(
+        [...storedItems.filter(isReplaced), ...items].map((item) => item.id),
+      );
+
+      replaceDraft(key, [
+        ...storedItems.filter((item) => !isReplaced(item)),
+        ...items,
+      ]);
+
+      for (const { childMetadataEntityKey, foreignKey } of Object.values(
+        getMetadataOneToManyRelations(key),
+      )) {
+        replaceDraft(childMetadataEntityKey, [
+          ...getDraftOrCurrentMetadataItems({
+            store,
+            metadataEntityKey: childMetadataEntityKey,
+          }).filter(
+            (child) =>
+              !replacedItemIds.has(
+                (child as Record<string, unknown>)[foreignKey] as string,
+              ),
+          ),
+          ...(childItemsByMetadataEntityKey[childMetadataEntityKey] ?? []),
+        ]);
+      }
+    },
+    [store, replaceDraft],
+  );
+
   const removeOrphansFromDraft = useCallback(
     ({
       parentMetadataEntityKey,
@@ -308,6 +357,7 @@ export const useUpdateMetadataStoreDraft = () => {
     addToDraft,
     updateInDraft,
     removeFromDraft,
+    replaceWithChildrenInDraft,
     removeOrphansFromDraft,
     resetMetadataStore: reset,
   };
