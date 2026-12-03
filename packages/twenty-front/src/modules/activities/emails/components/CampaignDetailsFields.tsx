@@ -5,10 +5,11 @@ import {
   ConnectedAccountProvider,
   StandardObjectNameSingular,
   MessageChannelType,
+  SettingsPath,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { InlineBanner } from 'twenty-ui/components/feedback';
-import { IconAlertTriangle } from 'twenty-ui/icon';
+import { IconAlertTriangle, IconPlus } from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -27,6 +28,9 @@ import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-typ
 import { Select } from '@/ui/input/components/Select';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useNavigateSettings } from '~/hooks/useNavigateSettings';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
 const StyledWarningContainer = styled.div`
@@ -51,6 +55,10 @@ export const CampaignDetailsFields = ({
   const instanceId = useId();
   const listDropdownId = `campaign-list-picker-${instanceId}`;
   const { openDropdown } = useOpenDropdown();
+  const navigateSettings = useNavigateSettings();
+  const hasWorkspacePermission = useHasPermissionFlag(
+    PermissionFlagType.WORKSPACE,
+  );
 
   const openDropdownById = (dropdownId: string) =>
     openDropdown({ dropdownComponentInstanceIdFromProps: dropdownId });
@@ -128,7 +136,17 @@ export const CampaignDetailsFields = ({
   const hasTopicOptions = topicOptions.length > 0;
   const hasSenderOptions = senderOptions.length > 0;
 
+  const addSharedInboxButton =
+    sharedInboxHandles.length === 0 && hasWorkspacePermission
+      ? {
+          text: t`Add shared inbox`,
+          Icon: IconPlus,
+          onClick: () => navigateSettings(SettingsPath.NewEmailGroupChannel),
+        }
+      : undefined;
+
   const isSenderSelectDisabled =
+    !isDefined(addSharedInboxButton) &&
     senderOptions.length <= 1 &&
     senderOptions.some((option) => option.value === detailsState.fromAddress);
   const isTopicSelectDisabled =
@@ -168,6 +186,7 @@ export const CampaignDetailsFields = ({
           value={detailsState.fromAddress}
           options={senderOptions}
           emptyOption={{ label: t`Select a sender`, value: '' }}
+          callToActionButton={addSharedInboxButton}
           onChange={detailsState.setFromAddress}
         />
       </ComposerFieldRow>

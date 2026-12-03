@@ -112,7 +112,7 @@ export class CampaignMailboxSendAllowanceService {
       `Inbox ${handle} has ${remainingCount} of its ${limit} daily campaign recipients left, and the campaign has ${recipientCount}`,
       EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
       {
-        userFriendlyMessage: msg`A personal inbox sends to up to ${limit} recipients a day. ${handle} has ${remainingCount} left today and this campaign has ${recipientCount}.`,
+        userFriendlyMessage: msg`A personal inbox sends to up to ${limit} recipients a day. ${handle} has ${remainingCount} left today and this campaign has ${recipientCount}. Send it from a shared inbox instead.`,
       },
     );
   }
