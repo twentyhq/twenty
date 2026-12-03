@@ -1038,7 +1038,7 @@ export interface BillingPlan {
 
 
 /** The different billing plans available */
-export type BillingPlanKey = 'ENTERPRISE' | 'ORGANIZATION_V2' | 'PRO' | 'PRO_V2'
+export type BillingPlanKey = 'APP_DEVELOPER' | 'ENTERPRISE' | 'ORGANIZATION_V2' | 'PRO' | 'PRO_V2'
 
 export interface BillingPriceLicensed {
     creditAmount?: Scalars['Float']
@@ -2536,6 +2536,8 @@ export interface Mutation {
     completeWorkspaceLogoUpload: FileWithSignedUrl
     completeWorkspaceMemberProfilePictureUpload: FileWithSignedUrl
     connectApplicationWithApiKey: Scalars['UUID']
+    convertWorkspaceToAppDeveloper: Scalars['Boolean']
+    convertWorkspaceToCrm: Scalars['Boolean']
     createAgentChatChannel: AgentChatChannel
     createApiKey: ApiKey
     createAppMessageChannel: MessageChannel
@@ -3492,6 +3494,7 @@ export interface Query {
     webhooks: Webhook[]
     workspaceApplicationAuthorizations: ApplicationAuthorization[]
     workspaceApplicationConnectedMemberCounts: ApplicationConnectedMemberCount[]
+    workspaceTypeConversionEligibility: WorkspaceTypeConversionEligibility
     __typename: 'Query'
 }
 
@@ -4724,6 +4727,14 @@ export interface WorkspaceNameAndId {
 export type WorkspacePersonEnrichmentOutcome = 'matched' | 'transientError' | 'unavailable'
 
 export type WorkspaceSetupChatOutcome = 'ALREADY_STARTED' | 'STARTED' | 'UNAVAILABLE'
+
+export type WorkspaceTypeConversionBlocker = 'ACTIVE_WORKFLOW' | 'CONNECTED_ACCOUNT' | 'MEMBER_WITHOUT_ADMIN_ROLE' | 'PAYMENT_METHOD_MISSING' | 'PENDING_SUBSCRIPTION_CHANGE' | 'SUBSCRIPTION_MISSING'
+
+export interface WorkspaceTypeConversionEligibility {
+    blockers: WorkspaceTypeConversionBlocker[]
+    canConvert: Scalars['Boolean']
+    __typename: 'WorkspaceTypeConversionEligibility'
+}
 
 export interface WorkspaceUrls {
     customUrl?: Scalars['String']
@@ -7584,6 +7595,8 @@ export interface MutationGenqlSelection{
     completeWorkspaceLogoUpload?: (FileWithSignedUrlGenqlSelection & { __args: {fileId: Scalars['String']} })
     completeWorkspaceMemberProfilePictureUpload?: (FileWithSignedUrlGenqlSelection & { __args: {fileId: Scalars['String']} })
     connectApplicationWithApiKey?: { __args: {input: ConnectApplicationWithApiKeyInput} }
+    convertWorkspaceToAppDeveloper?: boolean | number
+    convertWorkspaceToCrm?: { __args: {planKey: BillingPlanKey} }
     createAgentChatChannel?: (AgentChatChannelGenqlSelection & { __args: {input: CreateAgentChatChannelInput} })
     createApiKey?: (ApiKeyGenqlSelection & { __args: {input: CreateApiKeyInput} })
     createAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {input: CreateAppMessageChannelInput} })
@@ -8598,6 +8611,7 @@ export interface QueryGenqlSelection{
     webhooks?: WebhookGenqlSelection
     workspaceApplicationAuthorizations?: (ApplicationAuthorizationGenqlSelection & { __args?: {applicationId?: (Scalars['UUID'] | null)} })
     workspaceApplicationConnectedMemberCounts?: ApplicationConnectedMemberCountGenqlSelection
+    workspaceTypeConversionEligibility?: WorkspaceTypeConversionEligibilityGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -10212,6 +10226,13 @@ export interface WorkspaceMigrationGenqlSelection{
 export interface WorkspaceNameAndIdGenqlSelection{
     displayName?: boolean | number
     id?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface WorkspaceTypeConversionEligibilityGenqlSelection{
+    blockers?: boolean | number
+    canConvert?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -13311,6 +13332,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const WorkspaceTypeConversionEligibility_possibleTypes: string[] = ['WorkspaceTypeConversionEligibility']
+    export const isWorkspaceTypeConversionEligibility = (obj?: { __typename?: any } | null): obj is WorkspaceTypeConversionEligibility => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isWorkspaceTypeConversionEligibility"')
+      return WorkspaceTypeConversionEligibility_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const WorkspaceUrls_possibleTypes: string[] = ['WorkspaceUrls']
     export const isWorkspaceUrls = (obj?: { __typename?: any } | null): obj is WorkspaceUrls => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isWorkspaceUrls"')
@@ -13528,6 +13557,7 @@ export const enumBillingEntitlementKey = {
 }
 
 export const enumBillingPlanKey = {
+   APP_DEVELOPER: 'APP_DEVELOPER' as const,
    ENTERPRISE: 'ENTERPRISE' as const,
    ORGANIZATION_V2: 'ORGANIZATION_V2' as const,
    PRO: 'PRO' as const,
@@ -14447,4 +14477,13 @@ export const enumWorkspaceSetupChatOutcome = {
    ALREADY_STARTED: 'ALREADY_STARTED' as const,
    STARTED: 'STARTED' as const,
    UNAVAILABLE: 'UNAVAILABLE' as const
+}
+
+export const enumWorkspaceTypeConversionBlocker = {
+   ACTIVE_WORKFLOW: 'ACTIVE_WORKFLOW' as const,
+   CONNECTED_ACCOUNT: 'CONNECTED_ACCOUNT' as const,
+   MEMBER_WITHOUT_ADMIN_ROLE: 'MEMBER_WITHOUT_ADMIN_ROLE' as const,
+   PAYMENT_METHOD_MISSING: 'PAYMENT_METHOD_MISSING' as const,
+   PENDING_SUBSCRIPTION_CHANGE: 'PENDING_SUBSCRIPTION_CHANGE' as const,
+   SUBSCRIPTION_MISSING: 'SUBSCRIPTION_MISSING' as const
 }

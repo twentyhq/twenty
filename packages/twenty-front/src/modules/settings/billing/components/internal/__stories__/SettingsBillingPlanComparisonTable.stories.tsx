@@ -62,6 +62,10 @@ const meta = {
         [SubscriptionInterval.Year]: 19,
         [SubscriptionInterval.Month]: 25,
       },
+      [BillingPlanKey.APP_DEVELOPER]: {
+        [SubscriptionInterval.Year]: 0,
+        [SubscriptionInterval.Month]: 0,
+      },
     },
   },
   render: (args) => <BillingComparison {...args} />,

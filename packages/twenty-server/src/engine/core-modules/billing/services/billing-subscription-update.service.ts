@@ -233,6 +233,44 @@ export class BillingSubscriptionUpdateService {
     });
   }
 
+  async assertPlanIsAvailableForWorkspaceTypeConversionOrThrow({
+    workspaceId,
+    targetPlanKey,
+  }: {
+    workspaceId: string;
+    targetPlanKey: BillingPlanKey;
+  }): Promise<void> {
+    const billingSubscription =
+      await this.billingSubscriptionService.getCurrentBillingSubscriptionOrThrow(
+        { workspaceId },
+      );
+
+    findSellableBaseProductPriceOrThrow(
+      await this.billingProductService.getProductPrices({
+        interval: billingSubscription.interval,
+        planKey: targetPlanKey,
+      }),
+    );
+  }
+
+  async changePlanForWorkspaceTypeConversion({
+    workspaceId,
+    targetPlanKey,
+  }: {
+    workspaceId: string;
+    targetPlanKey: BillingPlanKey;
+  }): Promise<void> {
+    const billingSubscription =
+      await this.billingSubscriptionService.getCurrentBillingSubscriptionOrThrow(
+        { workspaceId },
+      );
+
+    await this.updateSubscription(workspaceId, billingSubscription.id, {
+      type: SubscriptionUpdateType.PLAN,
+      newPlan: targetPlanKey,
+    });
+  }
+
   async syncSeats({
     workspaceId,
     renewalDate,

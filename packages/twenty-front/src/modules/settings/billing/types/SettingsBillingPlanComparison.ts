@@ -4,11 +4,19 @@ import {
   type SubscriptionInterval,
 } from '~/generated-metadata/graphql';
 
+export type SettingsBillingComparedPlanKey = Exclude<
+  BillingPlanKey,
+  BillingPlanKey.APP_DEVELOPER
+>;
+
 export type SettingsBillingPlanInterval =
   | SubscriptionInterval.Month
   | SubscriptionInterval.Year;
 
-export type SettingsBillingComparedPlanKeys = [BillingPlanKey, BillingPlanKey];
+export type SettingsBillingComparedPlanKeys = [
+  SettingsBillingComparedPlanKey,
+  SettingsBillingComparedPlanKey,
+];
 
 export type SettingsBillingPlanPrices = Record<
   BillingPlanKey,
@@ -27,7 +35,10 @@ export type SettingsBillingPlanComparisonCategoryRow = {
 
 export type SettingsBillingPlanComparisonFeatureRow = {
   featureLabel: MessageDescriptor;
-  plans: Record<BillingPlanKey, SettingsBillingPlanComparisonCell>;
+  plans: Record<
+    SettingsBillingComparedPlanKey,
+    SettingsBillingPlanComparisonCell
+  >;
   type: 'feature';
 };
 

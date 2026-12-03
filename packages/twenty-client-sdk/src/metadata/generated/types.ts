@@ -129,7 +129,8 @@ export default {
         747,
         748,
         751,
-        752
+        752,
+        753
     ],
     "types": {
         "AccessGroupPropagationProgress": {
@@ -2244,7 +2245,7 @@ export default {
                 516
             ],
             "workspaceUrls": [
-                753
+                755
             ],
             "__typename": [
                 4
@@ -6274,7 +6275,7 @@ export default {
                 105
             ],
             "workspace": [
-                754
+                756
             ],
             "__typename": [
                 4
@@ -7724,6 +7725,18 @@ export default {
                     "input": [
                         180,
                         "ConnectApplicationWithApiKeyInput!"
+                    ]
+                }
+            ],
+            "convertWorkspaceToAppDeveloper": [
+                1
+            ],
+            "convertWorkspaceToCrm": [
+                1,
+                {
+                    "planKey": [
+                        130,
+                        "BillingPlanKey!"
                     ]
                 }
             ],
@@ -11744,7 +11757,7 @@ export default {
                 4
             ],
             "workspaceUrls": [
-                753
+                755
             ],
             "__typename": [
                 4
@@ -13004,6 +13017,9 @@ export default {
             "workspaceApplicationConnectedMemberCounts": [
                 68
             ],
+            "workspaceTypeConversionEligibility": [
+                754
+            ],
             "__typename": [
                 4
             ]
@@ -14222,7 +14238,7 @@ export default {
                 105
             ],
             "workspace": [
-                754
+                756
             ],
             "__typename": [
                 4
@@ -17115,7 +17131,7 @@ export default {
                 105
             ],
             "workspaceUrls": [
-                753
+                755
             ],
             "__typename": [
                 4
@@ -18017,7 +18033,7 @@ export default {
                 9
             ],
             "workspaceUrls": [
-                753
+                755
             ],
             "__typename": [
                 4
@@ -18204,6 +18220,18 @@ export default {
         },
         "WorkspacePersonEnrichmentOutcome": {},
         "WorkspaceSetupChatOutcome": {},
+        "WorkspaceTypeConversionBlocker": {},
+        "WorkspaceTypeConversionEligibility": {
+            "blockers": [
+                753
+            ],
+            "canConvert": [
+                1
+            ],
+            "__typename": [
+                4
+            ]
+        },
         "WorkspaceUrls": {
             "customUrl": [
                 4
@@ -18220,7 +18248,7 @@ export default {
                 585
             ],
             "workspaceUrls": [
-                753
+                755
             ],
             "__typename": [
                 4

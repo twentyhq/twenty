@@ -1,4 +1,5 @@
 import {
+  type SettingsBillingComparedPlanKey,
   type SettingsBillingPlanComparisonCell,
   type SettingsBillingPlanComparisonRow,
 } from '@/settings/billing/types/SettingsBillingPlanComparison';
@@ -8,7 +9,6 @@ import { Fragment } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { IconCheck, IconX } from 'twenty-ui/icon';
 import { MOBILE_VIEWPORT, themeCssVariables, useTheme } from 'twenty-ui/theme';
-import { type BillingPlanKey } from '~/generated-metadata/graphql';
 
 const StyledFeatureCell = styled.div<{
   hasTopBorder?: boolean;
@@ -154,7 +154,7 @@ export const SettingsBillingPlanComparisonTableRow = ({
   row,
 }: {
   hasTopBorder?: boolean;
-  planKeys: BillingPlanKey[];
+  planKeys: SettingsBillingComparedPlanKey[];
   row: SettingsBillingPlanComparisonRow;
 }) => {
   const { i18n } = useLingui();

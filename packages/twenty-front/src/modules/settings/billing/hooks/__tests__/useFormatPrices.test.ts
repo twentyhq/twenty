@@ -37,6 +37,10 @@ const UNIT_AMOUNTS: SettingsBillingPlanPrices = {
     [SubscriptionInterval.Month]: 3000,
     [SubscriptionInterval.Year]: 28800,
   },
+  [BillingPlanKey.APP_DEVELOPER]: {
+    [SubscriptionInterval.Month]: 0,
+    [SubscriptionInterval.Year]: 0,
+  },
 };
 
 describe('useFormatPrices', () => {
@@ -54,6 +58,10 @@ describe('useFormatPrices', () => {
     const { formatPrices } = useFormatPrices();
 
     expect(formatPrices).toEqual({
+      [BillingPlanKey.APP_DEVELOPER]: {
+        [SubscriptionInterval.Month]: 0,
+        [SubscriptionInterval.Year]: 0,
+      },
       [BillingPlanKey.ENTERPRISE]: {
         [SubscriptionInterval.Month]: 25,
         [SubscriptionInterval.Year]: 19,
@@ -81,6 +89,10 @@ describe('useFormatPrices', () => {
     const { formatPrices } = useFormatPrices();
 
     expect(formatPrices).toEqual({
+      [BillingPlanKey.APP_DEVELOPER]: {
+        [SubscriptionInterval.Month]: 0,
+        [SubscriptionInterval.Year]: 0,
+      },
       [BillingPlanKey.ENTERPRISE]: {
         [SubscriptionInterval.Month]: 25,
         [SubscriptionInterval.Year]: 19,

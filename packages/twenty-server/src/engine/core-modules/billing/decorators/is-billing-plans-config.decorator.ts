@@ -64,13 +64,14 @@ export class IsBillingPlansConfigValidator implements ValidatorConstraintInterfa
 
     return (
       sellablePlanKeys.length === 2 &&
+      !sellablePlanKeys.includes(BillingPlanKey.APP_DEVELOPER) &&
       isDefined(defaultPlanKey) &&
       sellablePlanKeys.includes(defaultPlanKey)
     );
   }
 
   defaultMessage(args: ValidationArguments) {
-    return `${args.property} must map billing plan keys to { isDefault?, upgradePlanKeys?, downgradePlanKeys? }, with exactly two plans reachable by a switch and exactly one of them marked isDefault`;
+    return `${args.property} must map billing plan keys to { isDefault?, upgradePlanKeys?, downgradePlanKeys? }, with exactly two plans reachable by a switch, none of them APP_DEVELOPER, and exactly one of them marked isDefault`;
   }
 }
 

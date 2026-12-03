@@ -1272,6 +1272,7 @@ export type BillingPlan = {
 
 /** The different billing plans available */
 export enum BillingPlanKey {
+  APP_DEVELOPER = 'APP_DEVELOPER',
   ENTERPRISE = 'ENTERPRISE',
   ORGANIZATION_V2 = 'ORGANIZATION_V2',
   PRO = 'PRO',
@@ -3866,6 +3867,8 @@ export type Mutation = {
   completeWorkspaceLogoUpload: FileWithSignedUrl;
   completeWorkspaceMemberProfilePictureUpload: FileWithSignedUrl;
   connectApplicationWithApiKey: Scalars['UUID']['output'];
+  convertWorkspaceToAppDeveloper: Scalars['Boolean']['output'];
+  convertWorkspaceToCrm: Scalars['Boolean']['output'];
   createAgentChatChannel: AgentChatChannel;
   createApiKey: ApiKey;
   createAppMessageChannel: MessageChannel;
@@ -4294,6 +4297,11 @@ export type MutationCompleteWorkspaceMemberProfilePictureUploadArgs = {
 
 export type MutationConnectApplicationWithApiKeyArgs = {
   input: ConnectApplicationWithApiKeyInput;
+};
+
+
+export type MutationConvertWorkspaceToCrmArgs = {
+  planKey: BillingPlanKey;
 };
 
 
@@ -6546,6 +6554,7 @@ export type Query = {
   webhooks: Array<Webhook>;
   workspaceApplicationAuthorizations: Array<ApplicationAuthorization>;
   workspaceApplicationConnectedMemberCounts: Array<ApplicationConnectedMemberCount>;
+  workspaceTypeConversionEligibility: WorkspaceTypeConversionEligibility;
 };
 
 
@@ -9671,6 +9680,21 @@ export enum WorkspaceSetupChatOutcome {
   STARTED = 'STARTED',
   UNAVAILABLE = 'UNAVAILABLE'
 }
+
+export enum WorkspaceTypeConversionBlocker {
+  ACTIVE_WORKFLOW = 'ACTIVE_WORKFLOW',
+  CONNECTED_ACCOUNT = 'CONNECTED_ACCOUNT',
+  MEMBER_WITHOUT_ADMIN_ROLE = 'MEMBER_WITHOUT_ADMIN_ROLE',
+  PAYMENT_METHOD_MISSING = 'PAYMENT_METHOD_MISSING',
+  PENDING_SUBSCRIPTION_CHANGE = 'PENDING_SUBSCRIPTION_CHANGE',
+  SUBSCRIPTION_MISSING = 'SUBSCRIPTION_MISSING'
+}
+
+export type WorkspaceTypeConversionEligibility = {
+  __typename?: 'WorkspaceTypeConversionEligibility';
+  blockers: Array<WorkspaceTypeConversionBlocker>;
+  canConvert: Scalars['Boolean']['output'];
+};
 
 export type WorkspaceUrls = {
   __typename?: 'WorkspaceUrls';

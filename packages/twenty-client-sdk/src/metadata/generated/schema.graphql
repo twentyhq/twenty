@@ -1187,6 +1187,7 @@ type BillingPlan {
 
 """The different billing plans available"""
 enum BillingPlanKey {
+  APP_DEVELOPER
   ENTERPRISE
   ORGANIZATION_V2
   PRO
@@ -3676,6 +3677,8 @@ type Mutation {
   completeWorkspaceLogoUpload(fileId: String!): FileWithSignedUrl!
   completeWorkspaceMemberProfilePictureUpload(fileId: String!): FileWithSignedUrl!
   connectApplicationWithApiKey(input: ConnectApplicationWithApiKeyInput!): UUID!
+  convertWorkspaceToAppDeveloper: Boolean!
+  convertWorkspaceToCrm(planKey: BillingPlanKey!): Boolean!
   createAgentChatChannel(input: CreateAgentChatChannelInput!): AgentChatChannel!
   createApiKey(input: CreateApiKeyInput!): ApiKey!
   createAppMessageChannel(input: CreateAppMessageChannelInput!): MessageChannel!
@@ -4734,6 +4737,7 @@ type Query {
   webhooks: [Webhook!]!
   workspaceApplicationAuthorizations(applicationId: UUID): [ApplicationAuthorization!]!
   workspaceApplicationConnectedMemberCounts: [ApplicationConnectedMemberCount!]!
+  workspaceTypeConversionEligibility: WorkspaceTypeConversionEligibility!
 }
 
 type RatioAggregateConfig {
@@ -7177,6 +7181,20 @@ enum WorkspaceSetupChatOutcome {
   ALREADY_STARTED
   STARTED
   UNAVAILABLE
+}
+
+enum WorkspaceTypeConversionBlocker {
+  ACTIVE_WORKFLOW
+  CONNECTED_ACCOUNT
+  MEMBER_WITHOUT_ADMIN_ROLE
+  PAYMENT_METHOD_MISSING
+  PENDING_SUBSCRIPTION_CHANGE
+  SUBSCRIPTION_MISSING
+}
+
+type WorkspaceTypeConversionEligibility {
+  blockers: [WorkspaceTypeConversionBlocker!]!
+  canConvert: Boolean!
 }
 
 type WorkspaceUrls {

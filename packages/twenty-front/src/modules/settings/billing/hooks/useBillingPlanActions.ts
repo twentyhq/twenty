@@ -32,7 +32,7 @@ import {
   IconCircleX,
 } from 'twenty-ui/icon';
 import {
-  type BillingPlanKey,
+  BillingPlanKey,
   PermissionFlagType,
   SubscriptionInterval,
   SubscriptionStatus,
@@ -62,9 +62,11 @@ export const useBillingPlanActions = ({
   const canCurrentPlanSwitch =
     isNonEmptyArray(currentPlan.upgradePlanKeys) ||
     isNonEmptyArray(currentPlan.downgradePlanKeys);
-  const displayedPlanKeys = comparedPlanKeys.includes(currentPlanKey)
-    ? comparedPlanKeys
-    : [currentPlanKey, ...comparedPlanKeys];
+  const displayedPlanKeys =
+    currentPlanKey === BillingPlanKey.APP_DEVELOPER ||
+    comparedPlanKeys.includes(currentPlanKey)
+      ? comparedPlanKeys
+      : [currentPlanKey, ...comparedPlanKeys];
   const hasShortChangeTitles = displayedPlanKeys.length > 2;
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const subscriptionStatus = useSubscriptionStatus();

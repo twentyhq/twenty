@@ -7,6 +7,7 @@ export enum BillingPlanKey {
   ENTERPRISE = 'ENTERPRISE',
   PRO_V2 = 'PRO_V2',
   ORGANIZATION_V2 = 'ORGANIZATION_V2',
+  APP_DEVELOPER = 'APP_DEVELOPER',
 }
 
 registerEnumType(BillingPlanKey, {

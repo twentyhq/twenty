@@ -8,4 +8,5 @@ export const BILLING_PLAN_LABELS: Record<BillingPlanKey, MessageDescriptor> = {
   [BillingPlanKey.ENTERPRISE]: msg`Organization`,
   [BillingPlanKey.PRO_V2]: msg`Pro`,
   [BillingPlanKey.ORGANIZATION_V2]: msg`Organization`,
+  [BillingPlanKey.APP_DEVELOPER]: msg`Developer`,
 };

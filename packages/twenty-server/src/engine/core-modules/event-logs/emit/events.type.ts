@@ -74,6 +74,10 @@ import {
   type WORKSPACE_CREATED_EVENT,
   type WorkspaceCreatedTrackEvent,
 } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/workspace/workspace-created';
+import {
+  type WORKSPACE_TYPE_CONVERTED_EVENT,
+  type WorkspaceTypeConvertedTrackEvent,
+} from 'src/engine/core-modules/event-logs/emit/events/workspace-event/workspace/workspace-type-converted';
 
 export type TrackEventName =
   | typeof AUTH_SESSION_EVENT
@@ -91,6 +95,7 @@ export type TrackEventName =
   | typeof USER_SIGNUP_EVENT
   | typeof USER_EMAIL_CHANGED_EVENT
   | typeof WORKSPACE_CREATED_EVENT
+  | typeof WORKSPACE_TYPE_CONVERTED_EVENT
   | typeof PAYMENT_RECEIVED_EVENT
   | typeof SERVER_ADMIN_ACCESS_CHANGED_EVENT
   | typeof WORKSPACE_DATA_EXPORT_REQUESTED_EVENT
@@ -112,6 +117,7 @@ export interface TrackEvents {
   [OBJECT_RECORD_RESTORED_EVENT]: ObjectRecordRestoredTrackEvent;
   [OBJECT_RECORD_DESTROYED_EVENT]: ObjectRecordDestroyedTrackEvent;
   [WORKSPACE_CREATED_EVENT]: WorkspaceCreatedTrackEvent;
+  [WORKSPACE_TYPE_CONVERTED_EVENT]: WorkspaceTypeConvertedTrackEvent;
   [PAYMENT_RECEIVED_EVENT]: PaymentReceivedTrackEvent;
   [SERVER_ADMIN_ACCESS_CHANGED_EVENT]: ServerAdminAccessChangedTrackEvent;
   [WORKSPACE_DATA_EXPORT_REQUESTED_EVENT]: WorkspaceDataExportRequestedTrackEvent;

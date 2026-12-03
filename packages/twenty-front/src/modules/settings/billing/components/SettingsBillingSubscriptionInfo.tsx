@@ -43,6 +43,7 @@ import {
   IconTag,
 } from 'twenty-ui/icon';
 import {
+  BillingPlanKey,
   CancelSwitchResourceCreditPriceDocument,
   PermissionFlagType,
   SubscriptionInterval,
@@ -353,9 +354,11 @@ export const SettingsBillingSubscriptionInfo = ({
   ];
 
   const personalAiUsageCell =
-    SETTINGS_BILLING_PERSONAL_AI_USAGE_COMPARISON_ROW.plans[
-      currentPlan.planKey
-    ];
+    currentPlan.planKey === BillingPlanKey.APP_DEVELOPER
+      ? undefined
+      : SETTINGS_BILLING_PERSONAL_AI_USAGE_COMPARISON_ROW.plans[
+          currentPlan.planKey
+        ];
 
   const resourceCreditUsage = isGetResourceCreditUsageQueryLoaded
     ? getResourceCreditUsage()
@@ -374,7 +377,7 @@ export const SettingsBillingSubscriptionInfo = ({
 
   const includedPerSeatItems = [
     ...(currentBillingSubscription.hasUserCredits &&
-    personalAiUsageCell.kind === 'text'
+    personalAiUsageCell?.kind === 'text'
       ? [
           {
             Icon: IconSparkles,

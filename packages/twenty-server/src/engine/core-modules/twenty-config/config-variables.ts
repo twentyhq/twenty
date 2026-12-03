@@ -1066,6 +1066,15 @@ export class ConfigVariables {
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.BILLING_CONFIG,
+    description:
+      'Let a workspace be converted to a free developer workspace, restricted to app management, and back. Requires billing and Stripe products with planKey APP_DEVELOPER',
+    type: ConfigVariableType.BOOLEAN,
+  })
+  @IsOptional()
+  IS_APP_DEVELOPER_WORKSPACE_ENABLED = false;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.BILLING_CONFIG,
     description: 'Link required for billing plan',
     type: ConfigVariableType.STRING,
   })

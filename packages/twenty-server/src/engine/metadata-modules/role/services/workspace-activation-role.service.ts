@@ -8,12 +8,15 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { buildWorkspaceCustomApplicationAppDeveloperFlatRolePermissionFlags } from 'src/engine/metadata-modules/flat-role-permission-flag/utils/build-workspace-custom-application-app-developer-flat-role-permission-flags.util';
 import { buildWorkspaceCustomApplicationAdminFlatRole } from 'src/engine/metadata-modules/flat-role/utils/build-workspace-custom-application-admin-flat-role.util';
+import { buildWorkspaceCustomApplicationAppDeveloperFlatRole } from 'src/engine/metadata-modules/flat-role/utils/build-workspace-custom-application-app-developer-flat-role.util';
 import { buildWorkspaceCustomApplicationGrantedFlatRole } from 'src/engine/metadata-modules/flat-role/utils/build-workspace-custom-application-granted-flat-role.util';
 import { type RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { RoleService } from 'src/engine/metadata-modules/role/role.service';
 import { MEMBER_ROLE_LABEL } from 'src/engine/permissions/role/constants/member-role-label.constants';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
+import { type UniversalFlatRolePermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-permission-flag.type';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 @Injectable()
@@ -66,6 +69,26 @@ export class WorkspaceActivationRoleService {
     });
   }
 
+  public async findOrCreateAppDeveloperRoleOrThrow({
+    workspaceId,
+    workspaceCustomFlatApplication,
+  }: {
+    workspaceId: string;
+    workspaceCustomFlatApplication: FlatApplication;
+  }): Promise<string> {
+    return this.findOrCreateFlatRoleOrThrow({
+      workspaceId,
+      flatRoleToCreate: buildWorkspaceCustomApplicationAppDeveloperFlatRole({
+        workspaceId,
+        ownerFlatApplication: workspaceCustomFlatApplication,
+      }),
+      flatRolePermissionFlagsToCreate:
+        buildWorkspaceCustomApplicationAppDeveloperFlatRolePermissionFlags({
+          ownerFlatApplication: workspaceCustomFlatApplication,
+        }),
+    });
+  }
+
   public async createMemberRoleOrThrow({
     workspaceId,
     workspaceCustomFlatApplication,
@@ -101,9 +124,13 @@ export class WorkspaceActivationRoleService {
   private async findOrCreateFlatRoleOrThrow({
     workspaceId,
     flatRoleToCreate,
+    flatRolePermissionFlagsToCreate = [],
   }: {
     workspaceId: string;
     flatRoleToCreate: FlatRole;
+    flatRolePermissionFlagsToCreate?: (UniversalFlatRolePermissionFlag & {
+      id: string;
+    })[];
   }): Promise<string> {
     const { flatRoleMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -128,6 +155,11 @@ export class WorkspaceActivationRoleService {
           allFlatEntityOperationByMetadataName: {
             role: {
               flatEntityToCreate: [flatRoleToCreate],
+              flatEntityToDelete: [],
+              flatEntityToUpdate: [],
+            },
+            rolePermissionFlag: {
+              flatEntityToCreate: flatRolePermissionFlagsToCreate,
               flatEntityToDelete: [],
               flatEntityToUpdate: [],
             },

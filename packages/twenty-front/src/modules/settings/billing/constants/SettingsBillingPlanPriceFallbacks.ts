@@ -22,4 +22,8 @@ export const SETTINGS_BILLING_PLAN_PRICE_FALLBACKS = {
     [SubscriptionInterval.Month]: 52,
     [SubscriptionInterval.Year]: 39,
   },
+  [BillingPlanKey.APP_DEVELOPER]: {
+    [SubscriptionInterval.Month]: 0,
+    [SubscriptionInterval.Year]: 0,
+  },
 } satisfies SettingsBillingPlanPrices;

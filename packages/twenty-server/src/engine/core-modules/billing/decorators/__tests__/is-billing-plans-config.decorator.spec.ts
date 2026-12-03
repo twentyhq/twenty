@@ -60,6 +60,10 @@ describe('IsBillingPlansConfig', () => {
       ORGANIZATION_V2: { downgradePlanKeys: ['PRO_V2'] },
     },
     {
+      PRO: { isDefault: true, downgradePlanKeys: ['APP_DEVELOPER'] },
+      APP_DEVELOPER: { upgradePlanKeys: ['PRO'] },
+    },
+    {
       UNKNOWN: { isDefault: true, upgradePlanKeys: ['ENTERPRISE'] },
       ENTERPRISE: { downgradePlanKeys: ['PRO'] },
     },

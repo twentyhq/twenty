@@ -22,6 +22,8 @@ export enum WorkspaceExceptionCode {
   AI_MODEL_PIN_NOT_VALID = 'AI_MODEL_PIN_NOT_VALID',
   AI_CHAT_ASSISTANT_PROFILE_NOT_VALID = 'AI_CHAT_ASSISTANT_PROFILE_NOT_VALID',
   EVENT_LOG_RETENTION_DISABLED = 'EVENT_LOG_RETENTION_DISABLED',
+  WORKSPACE_TYPE_CONVERSION_NOT_ELIGIBLE = 'WORKSPACE_TYPE_CONVERSION_NOT_ELIGIBLE',
+  WORKSPACE_TYPE_CONVERSION_IN_PROGRESS = 'WORKSPACE_TYPE_CONVERSION_IN_PROGRESS',
 }
 
 const getWorkspaceExceptionUserFriendlyMessage = (
@@ -58,6 +60,10 @@ const getWorkspaceExceptionUserFriendlyMessage = (
       return msg`Enter a name between 1 and ${AI_CHAT_ASSISTANT_DISPLAY_NAME_MAX_LENGTH} characters and supported assistant appearance options.`;
     case WorkspaceExceptionCode.EVENT_LOG_RETENTION_DISABLED:
       return msg`Changing log retention requires an Organization subscription.`;
+    case WorkspaceExceptionCode.WORKSPACE_TYPE_CONVERSION_NOT_ELIGIBLE:
+      return msg`This workspace cannot be converted yet.`;
+    case WorkspaceExceptionCode.WORKSPACE_TYPE_CONVERSION_IN_PROGRESS:
+      return msg`A conversion is already in progress. Please try again.`;
     default:
       assertUnreachable(code);
   }
