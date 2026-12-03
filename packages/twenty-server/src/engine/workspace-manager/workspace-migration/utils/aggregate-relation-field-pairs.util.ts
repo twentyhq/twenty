@@ -8,56 +8,45 @@ import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/wo
 export const aggregateRelationFieldPairs = ({
   orchestratorActionsReport,
 }: AggregateOrchestratorActionsReportArgs): OrchestratorActionsReport => {
-  const createFieldActions =
-    orchestratorActionsReport.fieldMetadata.create.flatMap(
-      splitUniversalCreateActionPerFlatEntity,
-    );
-
-  const actionByFieldUniversalIdentifier = new Map<
-    string,
-    UniversalCreateFieldAction
-  >();
-
-  for (const action of createFieldActions) {
-    const [flatFieldMetadata] = action.flatEntities;
-
-    actionByFieldUniversalIdentifier.set(
-      flatFieldMetadata.universalIdentifier,
-      action,
-    );
-  }
+  const singleFieldCreateByUniversalIdentifier = new Map(
+    orchestratorActionsReport.fieldMetadata.create
+      .flatMap(splitUniversalCreateActionPerFlatEntity)
+      .map((singleFieldCreate) => [
+        singleFieldCreate.universalFlatEntity.universalIdentifier,
+        singleFieldCreate,
+      ]),
+  );
 
   const processedFieldUniversalIdentifiers = new Set<string>();
   const aggregatedCreateFieldActions: UniversalCreateFieldAction[] = [];
 
   for (const [
     universalIdentifier,
-    action,
-  ] of actionByFieldUniversalIdentifier) {
+    { universalFlatEntity, singleEntityAction },
+  ] of singleFieldCreateByUniversalIdentifier) {
     if (processedFieldUniversalIdentifiers.has(universalIdentifier)) {
       continue;
     }
 
     processedFieldUniversalIdentifiers.add(universalIdentifier);
 
-    const [flatFieldMetadata] = action.flatEntities;
     const targetUniversalIdentifier =
-      flatFieldMetadata.relationTargetFieldMetadataUniversalIdentifier;
+      universalFlatEntity.relationTargetFieldMetadataUniversalIdentifier;
 
     if (!isDefined(targetUniversalIdentifier)) {
-      aggregatedCreateFieldActions.push(action);
+      aggregatedCreateFieldActions.push(singleEntityAction);
       continue;
     }
 
-    const targetAction = actionByFieldUniversalIdentifier.get(
+    const targetAction = singleFieldCreateByUniversalIdentifier.get(
       targetUniversalIdentifier,
-    );
+    )?.singleEntityAction;
 
     if (
       !isDefined(targetAction) ||
       processedFieldUniversalIdentifiers.has(targetUniversalIdentifier)
     ) {
-      aggregatedCreateFieldActions.push(action);
+      aggregatedCreateFieldActions.push(singleEntityAction);
       continue;
     }
 
@@ -66,9 +55,12 @@ export const aggregateRelationFieldPairs = ({
     aggregatedCreateFieldActions.push({
       type: 'create',
       metadataName: 'fieldMetadata',
-      flatEntities: [...action.flatEntities, ...targetAction.flatEntities],
+      flatEntities: [
+        ...singleEntityAction.flatEntities,
+        ...targetAction.flatEntities,
+      ],
       idByUniversalIdentifier: {
-        ...action.idByUniversalIdentifier,
+        ...singleEntityAction.idByUniversalIdentifier,
         ...targetAction.idByUniversalIdentifier,
       },
     });

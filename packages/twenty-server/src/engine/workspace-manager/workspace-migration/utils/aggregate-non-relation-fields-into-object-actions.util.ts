@@ -29,10 +29,10 @@ export const aggregateNonRelationFieldsIntoObjectActions = ({
 
   const remainingCreateFieldActions: UniversalCreateFieldAction[] = [];
 
-  for (const createFieldAction of createFieldActions.flatMap(
-    splitUniversalCreateActionPerFlatEntity,
-  )) {
-    const [flatFieldMetadata] = createFieldAction.flatEntities;
+  for (const {
+    universalFlatEntity: flatFieldMetadata,
+    singleEntityAction: createFieldAction,
+  } of createFieldActions.flatMap(splitUniversalCreateActionPerFlatEntity)) {
     const fieldId =
       createFieldAction.idByUniversalIdentifier?.[
         flatFieldMetadata.universalIdentifier
