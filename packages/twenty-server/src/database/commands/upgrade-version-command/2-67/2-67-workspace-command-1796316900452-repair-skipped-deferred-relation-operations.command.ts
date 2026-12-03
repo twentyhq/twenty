@@ -10,11 +10,14 @@ import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-m
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
+import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
+import { buildManyToOneForeignKeyDefinition } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/build-many-to-one-foreign-key-definition.util';
 import { isIndexCreationDeferrable } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/index/utils/is-index-creation-deferrable.util';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
@@ -83,6 +86,15 @@ const findNotValidForeignKeys = async ({
   );
 };
 
+const describeForeignKeyToValidate = ({
+  tableName,
+  foreignKeyName,
+  expectedForeignKeyName,
+}: NotValidForeignKey & { expectedForeignKeyName: string }) =>
+  foreignKeyName === expectedForeignKeyName
+    ? `${tableName}.${foreignKeyName}`
+    : `${tableName}.${foreignKeyName} renamed to ${expectedForeignKeyName}`;
+
 @RegisteredWorkspaceCommand('2.67.0', 1796316900452)
 @Command({
   name: 'upgrade:2-67:repair-skipped-deferred-relation-operations',
@@ -95,6 +107,7 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly deferredWorkspaceOperationRunnerService: DeferredWorkspaceOperationRunnerService,
     private readonly inFlightDeferredWorkspaceOperationsService: InFlightDeferredWorkspaceOperationsService,
+    private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,
   ) {
     super(workspaceIteratorService);
   }
@@ -166,6 +179,10 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
     const relationJoinColumns = [
       ...indexedRelationFlatFieldMetadatas.values(),
     ].flatMap((flatFieldMetadata) => {
+      if (!isMorphOrRelationFlatFieldMetadata(flatFieldMetadata)) {
+        return [];
+      }
+
       const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
         flatEntityMaps: flatObjectMetadataMaps,
         flatEntityId: flatFieldMetadata.objectMetadataId,
@@ -188,21 +205,12 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
         return [];
       }
 
-      const tableName = computeObjectTargetTable(flatObjectMetadata);
-      const columnName = computeMorphOrRelationFieldJoinColumnName({
-        name: flatFieldMetadata.name,
-      });
-
       return [
         {
-          tableName,
-          columnName,
-          expectedForeignKeyName: dataSource.namingStrategy.foreignKeyName(
-            tableName,
-            [columnName],
-            `${schemaName}.${computeObjectTargetTable(flatTargetObjectMetadata)}`,
-            ['id'],
-          ),
+          tableName: computeObjectTargetTable(flatObjectMetadata),
+          columnName: computeMorphOrRelationFieldJoinColumnName({
+            name: flatFieldMetadata.name,
+          }),
           flatFieldMetadata,
         },
       ];
@@ -241,9 +249,28 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
             computeJoinColumnKey(notValidForeignKey),
           );
 
-          return isDefined(relationJoinColumn)
-            ? [{ ...relationJoinColumn, ...notValidForeignKey }]
-            : [];
+          if (!isDefined(relationJoinColumn)) {
+            return [];
+          }
+
+          return [
+            {
+              ...notValidForeignKey,
+              flatFieldMetadata: relationJoinColumn.flatFieldMetadata,
+              expectedForeignKeyName:
+                this.workspaceSchemaManagerService.foreignKeyManager.computeForeignKeyName(
+                  {
+                    queryRunner,
+                    schemaName,
+                    foreignKey: buildManyToOneForeignKeyDefinition({
+                      flatFieldMetadata: relationJoinColumn.flatFieldMetadata,
+                      flatObjectMetadataMaps,
+                      tableName: relationJoinColumn.tableName,
+                    }),
+                  },
+                ),
+            },
+          ];
         },
       );
       const foreignKeysToRename = foreignKeysToValidate.filter(
@@ -261,8 +288,15 @@ export class RepairSkippedDeferredRelationOperationsCommand extends ProvisionedW
       const repairDescription = `${flatIndexMetadatasToBuild.length} missing relation index(es) and ${foreignKeysToValidate.length} not valid foreign key(s) in workspace ${workspaceId}`;
 
       if (options.dryRun) {
+        const indexNamesToBuild =
+          flatIndexMetadatasToBuild.map(({ name }) => name).join(', ') ||
+          'no index';
+        const foreignKeysToValidateDescription =
+          foreignKeysToValidate.map(describeForeignKeyToValidate).join(', ') ||
+          'no foreign key';
+
         this.logger.log(
-          `[DRY RUN] Would queue the repair of ${repairDescription}: build ${flatIndexMetadatasToBuild.map(({ name }) => name).join(', ') || 'no index'}; validate ${foreignKeysToValidate.map(({ tableName, foreignKeyName, expectedForeignKeyName }) => (foreignKeyName === expectedForeignKeyName ? `${tableName}.${foreignKeyName}` : `${tableName}.${foreignKeyName} renamed to ${expectedForeignKeyName}`)).join(', ') || 'no foreign key'}`,
+          `[DRY RUN] Would queue the repair of ${repairDescription}: build ${indexNamesToBuild}; validate ${foreignKeysToValidateDescription}`,
         );
 
         return;

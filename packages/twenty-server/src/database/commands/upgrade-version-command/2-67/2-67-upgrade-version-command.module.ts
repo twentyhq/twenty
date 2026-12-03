@@ -8,6 +8,7 @@ import { UpdateWorkflowBuildingSkillDraftEmailStepCommand } from 'src/database/c
 import { RepairSkippedDeferredRelationOperationsCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796316900452-repair-skipped-deferred-relation-operations.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { WorkspaceMetadataVersionModule } from 'src/engine/metadata-modules/workspace-metadata-version/workspace-metadata-version.module';
+import { WorkspaceSchemaManagerModule } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/workspace-migration-runner.module';
@@ -20,6 +21,7 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
     WorkspaceMetadataVersionModule,
     WorkspaceMigrationModule,
     WorkspaceMigrationRunnerModule,
+    WorkspaceSchemaManagerModule,
   ],
   providers: [
     HandOverMarketplaceApplicationStandaloneRolesCommand,
