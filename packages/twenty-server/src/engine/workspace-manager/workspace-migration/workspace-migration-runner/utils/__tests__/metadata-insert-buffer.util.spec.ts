@@ -71,12 +71,14 @@ describe('attachMetadataInsertBuffer', () => {
     expect(
       executedQueries.map(({ query, parameters }) => [
         query,
-        parameters?.length,
+        (parameters as { universalIdentifier: string }[]).map(
+          (row) => row.universalIdentifier,
+        ),
       ]),
     ).toEqual([
-      [`INSERT ${viewEntityName}`, 2],
-      [`INSERT ${viewFieldEntityName}`, 2],
-      [`INSERT ${viewEntityName}`, 1],
+      [`INSERT ${viewEntityName}`, ['view-a-0', 'view-b-0']],
+      [`INSERT ${viewFieldEntityName}`, ['view-field-0', 'view-field-1']],
+      [`INSERT ${viewEntityName}`, ['view-c-0']],
     ]);
   });
 
@@ -140,8 +142,32 @@ describe('attachMetadataInsertBuffer', () => {
       MetadataInsertBufferFlushError,
     );
     await expect(flushPromise).rejects.toThrow(
-      'Failed to insert 12 buffered viewField rows (view-field-0, view-field-1, view-field-2, view-field-3, view-field-4, view-field-5, view-field-6, view-field-7, view-field-8, view-field-9 and 2 more): duplicate key value violates unique constraint',
+      'Failed to insert 12 buffered viewField rows (view-field-0, view-field-1, view-field-2, view-field-3, view-field-4, view-field-5, view-field-6, view-field-7, view-field-8, view-field-9 and 2 more): [metadata] duplicate key value violates unique constraint',
     );
+  });
+
+  it('should not retry a failed insert after detach', async () => {
+    const { queryRunner, executedQueries, originalQuery } = buildQueryRunner({
+      failingQuery: `INSERT ${viewEntityName}`,
+    });
+    const metadataInsertBuffer = attachMetadataInsertBuffer(queryRunner);
+
+    metadataInsertBuffer.add('view', buildRows('view', 1));
+    metadataInsertBuffer.add('viewField', buildRows('view-field', 1));
+
+    await expect(metadataInsertBuffer.flush()).rejects.toBeInstanceOf(
+      MetadataInsertBufferFlushError,
+    );
+
+    metadataInsertBuffer.detach();
+
+    await queryRunner.query('ROLLBACK');
+
+    expect(queryRunner.query).toBe(originalQuery);
+    expect(executedQueries.map(({ query }) => query)).toEqual([
+      `INSERT ${viewEntityName}`,
+      'ROLLBACK',
+    ]);
   });
 
   it('should drop pending rows and restore the query runner on detach', async () => {

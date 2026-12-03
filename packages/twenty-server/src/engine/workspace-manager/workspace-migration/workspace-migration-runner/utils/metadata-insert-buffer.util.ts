@@ -4,11 +4,14 @@ import { isDefined } from 'twenty-shared/utils';
 import { type ObjectLiteral, type QueryRunner } from 'typeorm';
 
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
+import { formatWorkspaceMigrationRunnerExecutionErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/format-workspace-migration-runner-execution-errors.util';
 
 const METADATA_INSERT_BUFFER_CHUNK_SIZE = 500;
 const MAX_UNIVERSAL_IDENTIFIERS_IN_ERROR = 10;
 
 export class MetadataInsertBufferFlushError extends Error {
+  readonly cause: unknown;
+
   constructor({
     metadataName,
     rows,
@@ -25,9 +28,10 @@ export class MetadataInsertBufferFlushError extends Error {
     const remainingRowCount = rows.length - MAX_UNIVERSAL_IDENTIFIERS_IN_ERROR;
 
     super(
-      `Failed to insert ${rows.length} buffered ${metadataName} rows (${universalIdentifiers}${remainingRowCount > 0 ? ` and ${remainingRowCount} more` : ''}): ${cause instanceof Error ? cause.message : String(cause)}`,
+      `Failed to insert ${rows.length} buffered ${metadataName} rows (${universalIdentifiers}${remainingRowCount > 0 ? ` and ${remainingRowCount} more` : ''}): ${formatWorkspaceMigrationRunnerExecutionErrors({ metadata: cause })}`,
     );
     this.name = 'MetadataInsertBufferFlushError';
+    this.cause = cause;
   }
 }
 
