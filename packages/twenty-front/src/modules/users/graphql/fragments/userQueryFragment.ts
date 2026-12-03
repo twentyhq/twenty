@@ -87,7 +87,6 @@ export const USER_QUERY_FRAGMENT = gql`
       inviteHash
       allowImpersonation
       activationStatus
-      type
       isPublicInviteLinkEnabled
       isCampaignClickTrackingEnabled
       isCampaignOpenTrackingEnabled

@@ -59,7 +59,6 @@ import { UpdateWorkspaceIframeMediaPermissionsInput } from 'src/engine/core-modu
 import { UpdateWorkspaceInput } from 'src/engine/core-modules/workspace/dtos/update-workspace-input';
 import { WorkspaceUrlsDTO } from 'src/engine/core-modules/workspace/dtos/workspace-urls.dto';
 import { WorkspaceService } from 'src/engine/core-modules/workspace/services/workspace.service';
-import { WorkspaceType } from 'src/engine/core-modules/workspace/types/workspace-type.type';
 import { getAuthBypassProvidersByWorkspace } from 'src/engine/core-modules/workspace/utils/get-auth-bypass-providers-by-workspace.util';
 import { getAuthProvidersByWorkspace } from 'src/engine/core-modules/workspace/utils/get-auth-providers-by-workspace.util';
 import { workspaceGraphqlApiExceptionHandler } from 'src/engine/core-modules/workspace/utils/workspace-graphql-api-exception-handler.util';
@@ -337,12 +336,6 @@ export class WorkspaceResolver {
     const { uiScale } = await this.getWorkspaceAppearance(workspace);
 
     return uiScale;
-  }
-
-  @ResolveField(() => WorkspaceType)
-  @UseGuards(NoPermissionGuard)
-  type(@Parent() workspace: WorkspaceEntity): WorkspaceType {
-    return workspace.type ?? WorkspaceType.CRM;
   }
 
   private async getWorkspaceAppearance(

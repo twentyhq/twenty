@@ -13,7 +13,6 @@ import {
   SubscriptionStatus,
   WorkspaceActivationStatus,
   WorkspaceDiscoverability,
-  WorkspaceType,
 } from '~/generated-metadata/graphql';
 import { getJestMetadataAndApolloMocksAndCommandMenuWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksAndCommandMenuWrapper';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -36,7 +35,6 @@ describe('useColumnDefinitionsFromObjectMetadata', () => {
       allowImpersonation: false,
       subdomain: 'test',
       activationStatus: WorkspaceActivationStatus.ACTIVE,
-      type: WorkspaceType.CRM,
       hasValidSignedEnterpriseKey: false,
       hasValidEnterpriseValidityToken: false,
       isTrialAvailable: true,

@@ -14,7 +14,6 @@ import {
   AiModelTier,
   WorkspaceActivationStatus,
   WorkspaceDiscoverability,
-  WorkspaceType,
 } from '~/generated-metadata/graphql';
 
 enableFetchMocks();
@@ -66,7 +65,6 @@ const mockWorkspace = {
   metadataVersion: 1,
   allowImpersonation: false,
   activationStatus: WorkspaceActivationStatus.ACTIVE,
-  type: WorkspaceType.CRM,
   billingSubscriptions: [],
   billingEntitlements: [],
   currentBillingSubscription: null,

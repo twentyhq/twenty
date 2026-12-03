@@ -129,8 +129,7 @@ export default {
         747,
         748,
         751,
-        752,
-        753
+        752
     ],
     "types": {
         "AccessGroupPropagationProgress": {
@@ -2245,7 +2244,7 @@ export default {
                 516
             ],
             "workspaceUrls": [
-                754
+                753
             ],
             "__typename": [
                 4
@@ -6275,7 +6274,7 @@ export default {
                 105
             ],
             "workspace": [
-                755
+                754
             ],
             "__typename": [
                 4
@@ -11745,7 +11744,7 @@ export default {
                 4
             ],
             "workspaceUrls": [
-                754
+                753
             ],
             "__typename": [
                 4
@@ -14223,7 +14222,7 @@ export default {
                 105
             ],
             "workspace": [
-                755
+                754
             ],
             "__typename": [
                 4
@@ -17116,7 +17115,7 @@ export default {
                 105
             ],
             "workspaceUrls": [
-                754
+                753
             ],
             "__typename": [
                 4
@@ -17981,9 +17980,6 @@ export default {
             "trashRetentionDays": [
                 9
             ],
-            "type": [
-                753
-            ],
             "uiScale": [
                 4
             ],
@@ -18021,7 +18017,7 @@ export default {
                 9
             ],
             "workspaceUrls": [
-                754
+                753
             ],
             "__typename": [
                 4
@@ -18208,7 +18204,6 @@ export default {
         },
         "WorkspacePersonEnrichmentOutcome": {},
         "WorkspaceSetupChatOutcome": {},
-        "WorkspaceType": {},
         "WorkspaceUrls": {
             "customUrl": [
                 4
@@ -18225,7 +18220,7 @@ export default {
                 585
             ],
             "workspaceUrls": [
-                754
+                753
             ],
             "__typename": [
                 4

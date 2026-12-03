@@ -88,10 +88,6 @@ registerEnumType(WorkspaceDiscoverability, {
   name: 'WorkspaceDiscoverability',
 });
 
-registerEnumType(WorkspaceType, {
-  name: 'WorkspaceType',
-});
-
 @Check(
   'onboarded_workspace_requires_default_role',
   `"activationStatus" IN ('PENDING_CREATION', 'ONGOING_CREATION') OR "defaultRoleId" IS NOT NULL`,

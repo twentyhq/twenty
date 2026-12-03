@@ -19,7 +19,6 @@ export const fromWorkspaceEntityToFlat = (
   trashRetentionDays: entity.trashRetentionDays,
   eventLogRetentionDays: entity.eventLogRetentionDays,
   activationStatus: entity.activationStatus,
-  type: entity.type,
   metadataVersion: entity.metadataVersion,
   databaseSchema: entity.databaseSchema,
   subdomain: entity.subdomain,
