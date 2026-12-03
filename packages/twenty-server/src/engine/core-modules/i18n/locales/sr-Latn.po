@@ -116,8 +116,8 @@ msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
 msgstr "Pronađeno je {hostnameCount} naziva hosta za domen \"{domainName}\". Očekuje se 1."
 
 #. js-lingui-id: GLGs1+
-#: src/modules/dashboard/chart-data/utils/__tests__/get-aggregate-value-label.util.spec.ts
-#: src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util.ts
+#: src/engine/utils/__tests__/get-aggregate-value-label.util.spec.ts
+#: src/engine/utils/get-aggregate-value-label.util.ts
 msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{operationLabel} od {aggregateFieldLabel}"
 
@@ -268,6 +268,12 @@ msgstr "Kontrolna tabla"
 msgid "A database event trigger in this application is invalid."
 msgstr "Okidač događaja baze podataka u ovoj aplikaciji nije važeći."
 
+#. js-lingui-id: ePuBKW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A date filter cannot have a source field"
+msgstr "Filter datuma ne može imati izvorno polje"
+
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -294,10 +300,20 @@ msgstr "Došlo je do greške u menadžeru DNS-a."
 msgid "A field with this name already exists."
 msgstr "Polje sa ovim imenom već postoji."
 
+#. js-lingui-id: FEJqdp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter cannot be moved to another page layout"
+msgstr "Filter se ne može premestiti u drugi raspored stranice"
+
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "A formula cannot read its own value, directly or through other formulas"
 msgstr "Formula ne može da čita sopstvenu vrednost, direktno ili putem drugih formula"
+
+#. js-lingui-id: +dWILy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
+msgstr "Formula izračunata pri čitanju ne može se indeksirati. Najpre je izračunajte pri čuvanju ili u pozadini."
 
 #. js-lingui-id: 01ujS8
 #: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
@@ -490,6 +506,11 @@ msgstr "Odnos jedan-prema-više podržava samo operande IS_EMPTY i IS_NOT_EMPTY;
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-page-layout-reference-cross-entity.util.ts
 msgid "A page layout navigation menu item can only point to a standalone page"
 msgstr "Stavka menija za navigaciju rasporeda strane može da ukazuje samo na samostalnu stranu"
+
+#. js-lingui-id: VNDAe8
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
+msgstr "Raspored stranice sa filterima ne može postati raspored stranice tipa {pageLayoutType}"
 
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -2169,7 +2190,7 @@ msgid "Avatar URL"
 msgstr "URL avatara"
 
 #. js-lingui-id: 3uQmjD
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Average"
 msgstr "Prosek"
 
@@ -2950,6 +2971,11 @@ msgstr "Nije moguće dati dozvolu za pisanje bez dozvole za čitanje."
 msgid "Cannot have more than one active workflow version"
 msgstr "Ne može imati više od jedne aktivne verzije toka rada"
 
+#. js-lingui-id: JsRMVQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
+msgstr "Nije moguće indeksirati polje formule {fieldName}: izračunava se pri čitanju, pa nema sačuvanu vrednost"
+
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
 msgid "Cannot manage a blocklist entry of another workspace member."
@@ -3293,6 +3319,12 @@ msgstr "Izaberite jednu osobu ili jednu ulogu sa kojom ćete deliti."
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"
 msgstr "Izaberite događaj aplikacije koji pokreće radni tok"
+
+#. js-lingui-id: 3amuX+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Choose the date field on each widget binding"
+msgstr "Izaberite polje datuma u svakom povezivanju vidžeta"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -4015,43 +4047,43 @@ msgid "Could not resolve the existing object to reconcile its record-page label 
 msgstr "Nije moguće razrešiti postojeći objekat da bi se uskladilo njegovo polje identifikatora oznake prikaza stranice zapisa"
 
 #. js-lingui-id: wBMjJ2
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count"
 msgstr "Broj"
 
 #. js-lingui-id: EkZfen
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count all"
 msgstr "Broj sve"
 
 #. js-lingui-id: vQJINq
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count empty"
 msgstr "Broj praznih"
 
 #. js-lingui-id: sLDQbp
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count false"
 msgstr "Broj lažne"
 
 #. js-lingui-id: DzRsDJ
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count not empty"
 msgstr "Broj nepraznih"
 
 #. js-lingui-id: ft6dHY
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count true"
 msgstr "Broj istinito"
 
 #. js-lingui-id: 9FZBbf
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count unique values"
 msgstr "Broj jedinstvenih vrednosti"
 
 #. js-lingui-id: hYgDIe
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Create"
 msgstr "Kreirajte"
 
@@ -4384,6 +4416,11 @@ msgstr "Kontrolna tabla"
 msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "Izrada kontrolne table"
+
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr "Filteri kontrolne table su onemogućeni za ovaj radni prostor."
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
@@ -4745,8 +4782,8 @@ msgid "Default Workspace Member Layout"
 msgstr "Podrazumevani raspored člana radnog prostora"
 
 #. js-lingui-id: cnGeoo
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
 msgstr "Obriši"
 
@@ -4761,6 +4798,11 @@ msgstr "Obriši"
 msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "Obriši {objectLabel}"
+
+#. js-lingui-id: mEiksW
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Delete the indexes on this formula before computing it on read"
+msgstr "Izbrišite indekse ove formule pre nego što je izračunate pri čitanju"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -6354,6 +6396,12 @@ msgstr "Datoteke priložene uz poruku"
 msgid "Files field is not supported for unique fields"
 msgstr "Polje Files nije podržano za jedinstvena polja"
 
+#. js-lingui-id: rhr0z0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filter label is required"
+msgstr "Etiketa filtera je obavezna"
+
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-select-option-error.util.ts
@@ -6385,8 +6433,13 @@ msgstr "Vrednost filtera nije važeća za ovaj operand."
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Filtriranje ili sortiranje preko ove relacije nije podržano."
 
+#. js-lingui-id: cImqt9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filters can only be added to dashboards and standalone pages"
+msgstr "Filteri se mogu dodati samo na kontrolne table i samostalne stranice"
+
 #. js-lingui-id: KujtjC
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Pronađi"
 
@@ -6466,6 +6519,11 @@ msgstr "Akcija formulara mora imati bar jedno polje"
 msgid "Former member"
 msgstr "Bivši član"
 
+#. js-lingui-id: 9g4Ru/
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
+msgstr "Polje formule {fieldName} ne može se izračunavati pri čitanju dok ga indeksiraju: {indexNamesText}"
+
 #. js-lingui-id: Ngac6o
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formula fields are not enabled for this workspace"
@@ -6474,7 +6532,7 @@ msgstr "Polja formule nisu omogućena za ovaj radni prostor"
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "Formule koje se izračunavaju pri čuvanju čitaju ovu, pa i ona mora ostati izračunavana pri čuvanju: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -6833,7 +6891,7 @@ msgid "Google API authentication is disabled."
 msgstr "Google API autentifikacija je onemogućena."
 
 #. js-lingui-id: L8fEEm
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Group"
 msgstr "Grupa"
 
@@ -7603,14 +7661,9 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "Neispravan filter: koristite \"{joinColumnName}\" da biste filtrirali po ovom relacionom polju"
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Nevažeća formula: {errorMessage}"
-
-#. js-lingui-id: zd7E0B
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr "Nevažeća formula: nije mogla da se kompajlira zajedno sa formulama koje čita"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7802,6 +7855,11 @@ msgstr "Nevažeći ključ organizacije."
 #: src/engine/metadata-modules/page-layout/exceptions/page-layout.exception.ts
 msgid "Invalid page layout data."
 msgstr "Nevažeći podaci rasporeda stranice."
+
+#. js-lingui-id: ubOy9D
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Invalid page layout filter data."
+msgstr "Nevažeći podaci filtera rasporeda stranice."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -8978,7 +9036,7 @@ msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "Marketinško slanje je na čekanju dok se domen za odjavu ne verifikuje."
 
 #. js-lingui-id: CK1KXz
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Max"
 msgstr "Maksimum"
 
@@ -9109,7 +9167,7 @@ msgid "Mentions up to this time are resolved for the member"
 msgstr "Pominjanja do ovog vremena su razrešena za člana"
 
 #. js-lingui-id: UODtG8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Merge"
 msgstr "Spoji"
 
@@ -9618,7 +9676,7 @@ msgid "Migration execution failed."
 msgstr "Izvršavanje migracije nije uspelo."
 
 #. js-lingui-id: eTUF28
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Min"
 msgstr "Minimum"
 
@@ -11015,6 +11073,35 @@ msgctxt "fieldMetadata.description"
 msgid "Owner, sharing rule or application that granted the access"
 msgstr "Vlasnik, pravilo deljenja ili aplikacija koja je odobrila pristup"
 
+#. js-lingui-id: WS2BHO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter label is required"
+msgstr "Etiketa filtera rasporeda stranice je obavezna"
+
+#. js-lingui-id: UpZAoJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter not found"
+msgstr "Filter rasporeda stranice nije pronađen"
+
+#. js-lingui-id: gTF2ou
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Page layout filter not found."
+msgstr "Filter rasporeda stranice nije pronađen."
+
+#. js-lingui-id: Lexeir
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter page layout cannot be changed after creation"
+msgstr "Raspored stranice filtera rasporeda stranice ne može se promeniti nakon kreiranja"
+
+#. js-lingui-id: fMwiEQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
+msgstr "Filteri rasporeda stranice nisu podržani u rasporedima stranice tipa {pageLayoutType}"
+
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11022,6 +11109,8 @@ msgid "Page Layout ID"
 msgstr "ID rasporeda stranice"
 
 #. js-lingui-id: ZKtamk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
@@ -11266,12 +11355,12 @@ msgid "Per-step observability payload (token usage, tool calls, log entries)"
 msgstr "Podaci o opservabilnosti po koraku (korišćenje tokena, pozivi alata, unosi u log)"
 
 #. js-lingui-id: yIK1GU
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent empty"
 msgstr "Procenat prazno"
 
 #. js-lingui-id: PWLd4c
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Procenat nije prazno"
 
@@ -12393,6 +12482,11 @@ msgctxt "commandMenuItem.label"
 msgid "Remove from Favorites"
 msgstr "Ukloni iz favorita"
 
+#. js-lingui-id: UEx3Vw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "Remove the filters before changing this page to a type that does not support them"
+msgstr "Uklonite filtere pre nego što promenite ovu stranicu u tip koji ih ne podržava"
+
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts
 msgid "Remove the row-level permission rules that use this field before deleting it"
@@ -13025,7 +13119,7 @@ msgid "SDK client archive not found. The SDK client may not have been generated 
 msgstr "Arhiva SDK klijenta nije pronađena. SDK klijent možda nije generisan za ovu aplikaciju."
 
 #. js-lingui-id: A1taO8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Search"
 msgstr "Pretraga"
 
@@ -14048,7 +14142,7 @@ msgid "Subscription phase not found."
 msgstr "Faza pretplate nije pronađena."
 
 #. js-lingui-id: AxQiPW
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Sum"
 msgstr "Zbir"
 
@@ -14735,7 +14829,7 @@ msgid "The export failed. Please try again or export fewer records."
 msgstr "Izvoz nije uspeo. Pokušajte ponovo ili izvezite manje zapisa."
 
 #. js-lingui-id: 6jK2nv
-#: src/engine/core-modules/record-export/jobs/generate-record-export.job.ts
+#: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "The export file is too large. Please export fewer records."
 msgstr "Datoteka za izvoz je prevelika. Izvezite manje zapisa."
 
@@ -14743,6 +14837,31 @@ msgstr "Datoteka za izvoz je prevelika. Izvezite manje zapisa."
 #: src/engine/core-modules/workspace-data-export/workspace-data-export.exception.ts
 msgid "The export is missing data and could not be completed."
 msgstr "U izvozu nedostaju podaci i nije ga bilo moguće dovršiti."
+
+#. js-lingui-id: clF7Au
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query cannot use fragments or directives."
+msgstr "Upit za izvoz ne može da koristi fragmente ili direktive."
+
+#. js-lingui-id: /7mI9/
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgstr "Upit za izvoz mora da bude jedan findMany upit, kao što je { companies { edges { node { name } } } }."
+
+#. js-lingui-id: iyjId3
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query needs a value for {missingVariableName}."
+msgstr "Upitu za izvoz potrebna je vrednost za {missingVariableName}."
+
+#. js-lingui-id: vNCkSv
+#: src/engine/core-modules/record-export/services/record-export-query.service.ts
+msgid "The export query selects fields that cannot be exported."
+msgstr "Upit za izvoz bira polja koja se ne mogu izvesti."
+
+#. js-lingui-id: KMJqy5
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query uses {undeclaredVariableName} without declaring it."
+msgstr "Upit za izvoz koristi {undeclaredVariableName} bez njenog deklarisanja."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -15886,11 +16005,6 @@ msgstr "Ovaj filter evidencije nije važeći."
 msgid "This log table is not valid."
 msgstr "Ova tabela evidencije nije važeća."
 
-#. js-lingui-id: TgO+QD
-#: src/engine/api/mcp/exceptions/mcp.exception.ts
-msgid "This MCP method is not supported."
-msgstr "Ova MCP metoda nije podržana."
-
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17006,7 +17120,7 @@ msgstr "Nepoznata onemogućena radnja dozvole za objekt"
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
-msgstr ""
+msgstr "Nepoznato izračunavanje formule: koristite QUERY_TIME, WRITE_TIME ili STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -17127,8 +17241,8 @@ msgid "Untitled Rich Text"
 msgstr "Nenazvan formatiran tekst"
 
 #. js-lingui-id: EkH9pt
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Update"
 msgstr "Ažuriraj"
 
@@ -17247,7 +17361,7 @@ msgid "Updated field name is not synced with label"
 msgstr "Ažurirano ime polja nije sinhronizovano sa natpisom"
 
 #. js-lingui-id: waPPpZ
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
 msgstr "Upsert"
 
@@ -18617,6 +18731,11 @@ msgstr "Radni prostor"
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 msgid "Workspace {workspaceId} is not found."
 msgstr "Radni prostor {workspaceId} nije pronađen."
+
+#. js-lingui-id: bXO2zY
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "Workspace appearance is not enabled for this workspace."
+msgstr "Izgled radnog prostora nije omogućen za ovaj radni prostor."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

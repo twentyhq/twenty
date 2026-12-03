@@ -24,7 +24,7 @@ type BaseRegularFieldManifest<
   universalSettings?: FieldMetadataUniversalSettings<T>;
   formula?: Pick<
     FieldMetadataFormula,
-    'expression' | 'currencyCodeExpression'
+    'expression' | 'currencyCodeExpression' | 'evaluation'
   > | null;
   isUIEditable?: boolean;
   disabledFieldPermissionActions?: FieldPermissionAction[];

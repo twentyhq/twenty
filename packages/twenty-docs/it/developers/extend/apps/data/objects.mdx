@@ -201,7 +201,12 @@ Una `formula` rende un campo calcolato: il suo valore deriva da un'espressione s
 
 * `formula.expression` legge i campi del record per nome (`price * quantity`), le parti composite con un punto (`amount.amountMicros`), i campi di un record correlato molti-a-uno (`company.name`) e gli aggregati su una relazione uno-a-molti (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
 * Una formula `CURRENCY` calcola l'importo in micro e necessita anche di `formula.currencyCodeExpression`, ad esempio `"USD"` o `amount.currencyCode`.
-* `formula.evaluation` è `QUERY_TIME` (calcolato a ogni lettura) o `STORED` (scritto nella colonna e ricalcolato in background; restituisce `null` finché il relativo backfill non raggiunge un record). Se omesso, solo una formula con un aggregato viene memorizzata, a ogni sincronizzazione: scrivi `evaluation: 'STORED'` per mantenere memorizzata qualsiasi altra formula. Una formula con un aggregato deve essere `STORED` (altrimenti genera l'errore `AGGREGATE_IN_LIVE_FORMULA`), una formula `STORED` non può leggere `now` o `updatedAt` e solo le formule `STORED` possono essere lette da altre formule, quindi una formula letta da altre non può essere cambiata in `QUERY_TIME`.
+* `formula.evaluation` indica quando viene calcolato il valore:
+  * `QUERY_TIME`: a ogni lettura. Non viene mai scritto, quindi gli eventi, i webhook e i trigger dei workflow non lo includono e altre formule non possono leggerlo.
+  * `WRITE_TIME`: alla scrittura del relativo record. Il record salvato, il relativo evento e i relativi trigger includono subito il valore. Legge i campi del proprio record e altre formule `WRITE_TIME`: nessuna relazione, nessuna formula `STORED`.
+  * `STORED`: in background, poco dopo una scrittura del record o di un record correlato, effettua la lettura. Una formula con un aggregato deve essere `STORED` (altrimenti non riesce con `AGGREGATE_IN_LIVE_FORMULA`); una lookup molti-a-uno può anche essere `QUERY_TIME`.
+  * `WRITE_TIME` e `STORED` vengono scritti nella colonna: restituiscono `null` sui record esistenti finché il relativo backfill non li raggiunge e non possono leggere `now` o `updatedAt`. Una formula letta da altre non può essere modificata in `QUERY_TIME` e una letta da formule `WRITE_TIME` deve rimanere `WRITE_TIME`.
+  * Se omessa, la formula è `QUERY_TIME` a ogni sincronizzazione, pertanto una formula con un aggregato deve indicare `evaluation: 'STORED'`.
 * Un campo formula non può essere univoco, ricercabile né l'identificatore dell'etichetta dell'oggetto.
 
 ```ts

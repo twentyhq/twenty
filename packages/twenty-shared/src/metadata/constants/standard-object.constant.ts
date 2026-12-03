@@ -2,6 +2,7 @@ import { STANDARD_OBJECT_FIELDS } from '@/metadata/constants/standard-object-fie
 import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from '@/metadata/constants/standard-object-universal-identifiers.constant';
 import { buildStandardObjectIndexView } from '@/metadata/utils/internal/build-standard-object-index-view.util';
 import { buildStandardObjectRecordPageFieldsView } from '@/metadata/utils/internal/build-standard-object-record-page-fields-view.util';
+import { type StandardObjectDefinition } from '@/metadata/types/StandardObjectDefinition';
 
 // Never mutate an existing universal identifier, and delete one only rarely.
 // Group names passed to buildStandardObjectRecordPageFieldsView MUST match the server's standard view-field-group builders.
@@ -1696,22 +1697,4 @@ export const STANDARD_OBJECTS = {
       },
     },
   },
-} as const satisfies Record<
-  string,
-  {
-    universalIdentifier: string;
-    morphIds?: Record<string, { morphId: string }>;
-    fields: Record<string, { universalIdentifier: string }>;
-    indexes: Record<string, { universalIdentifier: string }>;
-    views?: Record<
-      string,
-      {
-        universalIdentifier: string;
-        viewFields: Record<string, { universalIdentifier: string }>;
-        viewFieldGroups?: Record<string, { universalIdentifier: string }>;
-        viewFilters?: Record<string, { universalIdentifier: string }>;
-        viewGroups?: Record<string, { universalIdentifier: string }>;
-      }
-    >;
-  }
->;
+} as const satisfies Record<string, StandardObjectDefinition>;

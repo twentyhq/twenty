@@ -7,10 +7,12 @@ export const getFieldDeletionConfirmationSubtitle = ({
   objectLabel,
   validationRulesWarning,
   validationRulesReadingField,
+  pageLayoutWidgetsWarning,
 }: {
   objectLabel: string;
   validationRulesWarning: string | undefined;
   validationRulesReadingField: ValidationRule[];
+  pageLayoutWidgetsWarning: string | undefined;
 }): string =>
   [
     t`This will permanently delete the field and all its data from ${objectLabel}.`,
@@ -18,6 +20,7 @@ export const getFieldDeletionConfirmationSubtitle = ({
     isNonEmptyArray(validationRulesReadingField)
       ? t`You'll need to edit any deactivated rule before turning it back on.`
       : undefined,
+    pageLayoutWidgetsWarning,
     t`Type "yes" to confirm.`,
   ]
     .filter(isDefined)
