@@ -1,31 +1,24 @@
-import { isString } from '@sniptt/guards';
 import chunk from 'lodash.chunk';
 import { Command } from 'nest-commander';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { In, type ObjectLiteral } from 'typeorm';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { type CalendarEventDuplicatePair } from 'src/database/commands/upgrade-version-command/2-66/types/calendar-event-duplicate-pair.type';
 import { type CalendarEventForeignKeyWithoutIndex } from 'src/database/commands/upgrade-version-command/2-66/types/calendar-event-foreign-key-without-index.type';
+import { type CalendarEventRecordMove } from 'src/database/commands/upgrade-version-command/2-66/types/calendar-event-record-move.type';
 import { buildCalendarEventDuplicatePairsQuery } from 'src/database/commands/upgrade-version-command/2-66/utils/build-calendar-event-duplicate-pairs-query.util';
 import { buildCalendarEventForeignKeysWithoutIndexQuery } from 'src/database/commands/upgrade-version-command/2-66/utils/build-calendar-event-foreign-keys-without-index-query.util';
-import { buildDeleteRecordsByCalendarEventIdsQuery } from 'src/database/commands/upgrade-version-command/2-66/utils/build-delete-records-by-calendar-event-ids-query.util';
-import { buildLockCalendarEventsQuery } from 'src/database/commands/upgrade-version-command/2-66/utils/build-lock-calendar-events-query.util';
-import { buildMoveMissingParticipantsToKeptCalendarEventsQuery } from 'src/database/commands/upgrade-version-command/2-66/utils/build-move-missing-participants-to-kept-calendar-events-query.util';
-import { buildMoveMissingTargetsToKeptCalendarEventsQuery } from 'src/database/commands/upgrade-version-command/2-66/utils/build-move-missing-targets-to-kept-calendar-events-query.util';
-import { buildMoveRecordsToKeptCalendarEventsQuery } from 'src/database/commands/upgrade-version-command/2-66/utils/build-move-records-to-kept-calendar-events-query.util';
+import { computeRecordsToMoveToKeptCalendarEvent } from 'src/database/commands/upgrade-version-command/2-66/utils/compute-records-to-move-to-kept-calendar-event.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { RecordAccessGroupInMemoryPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-in-memory-plan-executor.service';
-import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
-import { buildRecordPlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-plan-steps.util';
+import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -34,9 +27,14 @@ import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-s
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { type CallRecordingWorkspaceEntity } from 'src/modules/call-recording/standard-objects/call-recording.workspace-entity';
+import { type CalendarChannelEventAssociationWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-channel-event-association.workspace-entity';
+import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
+import { type CalendarEventTargetWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-target.workspace-entity';
 import { type CalendarEventWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event.workspace-entity';
+import { type TimelineActivityWorkspaceEntity } from 'src/modules/timeline/standard-objects/timeline-activity.workspace-entity';
 
-const MERGE_BATCH_SIZE = 1_000;
+const MERGE_BATCH_SIZE = 100;
 
 const TEMPORARY_INDEX_NAME_PREFIX = 'IDX_TMP_MERGE_CALENDAR_EVENTS_';
 
@@ -65,8 +63,6 @@ export class MergeDuplicateCalendarEventsCommand extends ProvisionedWorkspaceCom
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    private readonly recordAccessGroupInMemoryPlanExecutorService: RecordAccessGroupInMemoryPlanExecutorService,
-    private readonly recordAccessGroupPlanService: RecordAccessGroupPlanService,
     private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,
     @InjectWorkspaceScopedRepository(CalendarChannelEntity)
     private readonly calendarChannelRepository: WorkspaceScopedRepository<CalendarChannelEntity>,
@@ -129,10 +125,12 @@ export class MergeDuplicateCalendarEventsCommand extends ProvisionedWorkspaceCom
       return;
     }
 
-    const schemaName = getWorkspaceSchemaName(workspaceId);
-
-    const duplicatePairs = await dataSource.query<CalendarEventDuplicatePair[]>(
-      buildCalendarEventDuplicatePairsQuery(schemaName),
+    const duplicatePairs = await dataSource.query<
+      { duplicateId: string; keeperId: string }[]
+    >(
+      buildCalendarEventDuplicatePairsQuery(
+        getWorkspaceSchemaName(workspaceId),
+      ),
       [
         calendarChannels.map(({ id }) => id),
         calendarChannels.map(
@@ -153,6 +151,7 @@ export class MergeDuplicateCalendarEventsCommand extends ProvisionedWorkspaceCom
       return;
     }
 
+    const schemaName = getWorkspaceSchemaName(workspaceId);
     const temporaryIndexes = (
       await dataSource.query<CalendarEventForeignKeyWithoutIndex[]>(
         buildCalendarEventForeignKeysWithoutIndexQuery(schemaName),
@@ -165,8 +164,6 @@ export class MergeDuplicateCalendarEventsCommand extends ProvisionedWorkspaceCom
         columns: [columnName],
       },
     }));
-
-    const mergedDuplicateCounts: number[] = [];
     const queryRunner = dataSource.createQueryRunner();
 
     await queryRunner.connect();
@@ -191,19 +188,12 @@ export class MergeDuplicateCalendarEventsCommand extends ProvisionedWorkspaceCom
       }
 
       for (const batch of chunk(duplicatePairs, MERGE_BATCH_SIZE)) {
-        mergedDuplicateCounts.push(
-          await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
-            (transactionScope) =>
-              this.mergeBatch({
-                transactionScope,
-                workspaceId,
-                schemaName,
-                flatObjectMetadataMaps,
-                duplicatePairs: batch,
-              }),
-            buildSystemAuthContext(workspaceId),
+        await this.mergeBatch({
+          workspaceId,
+          keptCalendarEventIdByDuplicateId: new Map(
+            batch.map(({ duplicateId, keeperId }) => [duplicateId, keeperId]),
           ),
-        );
+        });
       }
     } finally {
       try {
@@ -220,187 +210,175 @@ export class MergeDuplicateCalendarEventsCommand extends ProvisionedWorkspaceCom
       }
     }
 
-    const mergedDuplicateCount = mergedDuplicateCounts.reduce(
-      (total, batchCount) => total + batchCount,
-      0,
-    );
-
     this.logger.log(
-      `Merged ${mergedDuplicateCount} of ${duplicatePairs.length} duplicate calendar events for workspace ${workspaceId}`,
+      `Merged ${duplicatePairs.length} duplicate calendar events for workspace ${workspaceId}`,
     );
   }
 
   private async mergeBatch({
-    transactionScope,
     workspaceId,
-    schemaName,
-    flatObjectMetadataMaps,
-    duplicatePairs,
+    keptCalendarEventIdByDuplicateId,
   }: {
-    transactionScope: WorkspaceTransactionScope;
     workspaceId: string;
-    schemaName: string;
-    flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
-    duplicatePairs: CalendarEventDuplicatePair[];
-  }): Promise<number> {
-    const calendarEventIdsStillPresent = new Set(
-      await this.executeQueryReturningIds({
-        transactionScope,
-        query: buildLockCalendarEventsQuery(schemaName),
-        parameters: [
-          [
-            ...new Set(
-              duplicatePairs.flatMap(({ duplicateId, keeperId }) => [
-                duplicateId,
-                keeperId,
-              ]),
-            ),
-          ],
-        ],
-      }),
-    );
-    const duplicatePairsStillPresent = duplicatePairs.filter(
-      ({ duplicateId, keeperId }) =>
-        calendarEventIdsStillPresent.has(duplicateId) &&
-        calendarEventIdsStillPresent.has(keeperId),
-    );
+    keptCalendarEventIdByDuplicateId: Map<string, string>;
+  }): Promise<void> {
+    const duplicateIds = [...keptCalendarEventIdByDuplicateId.keys()];
+    const duplicateAndKeptIds = [
+      ...new Set([
+        ...duplicateIds,
+        ...keptCalendarEventIdByDuplicateId.values(),
+      ]),
+    ];
+    const moveEveryRecord = (
+      records: { id: string; calendarEventId: string | null }[],
+    ): CalendarEventRecordMove[] =>
+      records.flatMap(({ id, calendarEventId }) => {
+        const keptCalendarEventId = isDefined(calendarEventId)
+          ? keptCalendarEventIdByDuplicateId.get(calendarEventId)
+          : undefined;
 
-    if (duplicatePairsStillPresent.length === 0) {
-      return 0;
-    }
-
-    const duplicateIds = duplicatePairsStillPresent.map(
-      ({ duplicateId }) => duplicateId,
-    );
-    const keeperIds = duplicatePairsStillPresent.map(
-      ({ keeperId }) => keeperId,
-    );
-
-    const movedAssociationIds = await this.executeQueryReturningIds({
-      transactionScope,
-      query: buildMoveRecordsToKeptCalendarEventsQuery({
-        schemaName,
-        tableName: 'calendarChannelEventAssociation',
-      }),
-      parameters: [duplicateIds, keeperIds],
-    });
-    const movedParticipantIds = await this.executeQueryReturningIds({
-      transactionScope,
-      query: buildMoveMissingParticipantsToKeptCalendarEventsQuery(schemaName),
-      parameters: [duplicateIds, keeperIds],
-    });
-    const movedTargetIds = await this.executeQueryReturningIds({
-      transactionScope,
-      query: buildMoveMissingTargetsToKeptCalendarEventsQuery(schemaName),
-      parameters: [duplicateIds, keeperIds],
-    });
-    const movedCallRecordingIds = await this.executeQueryReturningIds({
-      transactionScope,
-      query: buildMoveRecordsToKeptCalendarEventsQuery({
-        schemaName,
-        tableName: 'callRecording',
-      }),
-      parameters: [duplicateIds, keeperIds],
-    });
-
-    await transactionScope.executeRawQuery(
-      buildDeleteRecordsByCalendarEventIdsQuery({
-        schemaName,
-        tableName: 'timelineActivity',
-        calendarEventIdColumnName: 'linkedRecordId',
-      }),
-      [duplicateIds],
-    );
-    await transactionScope.executeRawQuery(
-      buildDeleteRecordsByCalendarEventIdsQuery({
-        schemaName,
-        tableName: 'calendarEventParticipant',
-        calendarEventIdColumnName: 'calendarEventId',
-      }),
-      [duplicateIds],
-    );
-    await transactionScope.executeRawQuery(
-      buildDeleteRecordsByCalendarEventIdsQuery({
-        schemaName,
-        tableName: 'calendarEventTarget',
-        calendarEventIdColumnName: 'calendarEventId',
-      }),
-      [duplicateIds],
-    );
-
-    const recordStockReleasingCalendarEventRepository =
-      transactionScope.getRepositoryWithoutPermissionChecks<CalendarEventWorkspaceEntity>(
-        'calendarEvent',
-        { shouldSkipEventEmission: true },
-      );
-
-    await recordStockReleasingCalendarEventRepository.delete(duplicateIds);
-
-    const accessGroupStepsSkippedOnLockedRecords =
-      await this.recordAccessGroupInMemoryPlanExecutorService.executePlan({
-        workspaceId,
-        steps: buildRecordPlanSteps(
-          [
-            {
-              universalIdentifier:
-                STANDARD_OBJECTS.calendarEvent.universalIdentifier,
-              recordIds: [...new Set(keeperIds)],
-            },
-            {
-              universalIdentifier:
-                STANDARD_OBJECTS.calendarChannelEventAssociation
-                  .universalIdentifier,
-              recordIds: movedAssociationIds,
-            },
-            {
-              universalIdentifier:
-                STANDARD_OBJECTS.calendarEventParticipant.universalIdentifier,
-              recordIds: movedParticipantIds,
-            },
-            {
-              universalIdentifier:
-                STANDARD_OBJECTS.calendarEventTarget.universalIdentifier,
-              recordIds: movedTargetIds,
-            },
-            {
-              universalIdentifier:
-                STANDARD_OBJECTS.callRecording.universalIdentifier,
-              recordIds: movedCallRecordingIds,
-            },
-          ].map(({ universalIdentifier, recordIds }) => ({
-            objectMetadataId:
-              findFlatEntityByUniversalIdentifierOrThrow<FlatObjectMetadata>({
-                flatEntityMaps: flatObjectMetadataMaps,
-                universalIdentifier,
-              }).id,
-            recordIds,
-          })),
-        ),
-        transactionScope,
-        maxRecordsPerStep: Infinity,
+        return isDefined(keptCalendarEventId)
+          ? [{ id, keptCalendarEventId }]
+          : [];
       });
 
-    transactionScope.afterCommit(() =>
-      this.recordAccessGroupPlanService.persistPlan({
-        workspaceId,
-        steps: accessGroupStepsSkippedOnLockedRecords,
-      }),
-    );
+    await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+      async (transactionScope) => {
+        const associationRepository =
+          this.getRepositoryWithoutEvents<CalendarChannelEventAssociationWorkspaceEntity>(
+            {
+              transactionScope,
+              objectName: 'calendarChannelEventAssociation',
+            },
+          );
+        const participantRepository =
+          this.getRepositoryWithoutEvents<CalendarEventParticipantWorkspaceEntity>(
+            {
+              transactionScope,
+              objectName: 'calendarEventParticipant',
+            },
+          );
+        const targetRepository =
+          this.getRepositoryWithoutEvents<CalendarEventTargetWorkspaceEntity>({
+            transactionScope,
+            objectName: 'calendarEventTarget',
+          });
+        const callRecordingRepository =
+          this.getRepositoryWithoutEvents<CallRecordingWorkspaceEntity>({
+            transactionScope,
+            objectName: 'callRecording',
+          });
+        const timelineActivityRepository =
+          this.getRepositoryWithoutEvents<TimelineActivityWorkspaceEntity>({
+            transactionScope,
+            objectName: 'timelineActivity',
+          });
+        const calendarEventRepository =
+          this.getRepositoryWithoutEvents<CalendarEventWorkspaceEntity>({
+            transactionScope,
+            objectName: 'calendarEvent',
+          });
 
-    return duplicatePairsStillPresent.length;
+        const associations = await associationRepository.find({
+          where: { calendarEventId: In(duplicateIds) },
+          withDeleted: true,
+        });
+
+        await this.moveRecordsToKeptCalendarEvents({
+          repository: associationRepository,
+          moves: moveEveryRecord(associations),
+        });
+
+        const participants = await participantRepository.find({
+          where: { calendarEventId: In(duplicateAndKeptIds) },
+        });
+
+        await this.moveRecordsToKeptCalendarEvents({
+          repository: participantRepository,
+          moves: computeRecordsToMoveToKeptCalendarEvent({
+            records: participants,
+            keptCalendarEventIdByDuplicateId,
+            getRecordKey: ({ handle }) => handle ?? '',
+          }),
+        });
+
+        const targets = await targetRepository.find({
+          where: { calendarEventId: In(duplicateAndKeptIds) },
+        });
+
+        await this.moveRecordsToKeptCalendarEvents({
+          repository: targetRepository,
+          moves: computeRecordsToMoveToKeptCalendarEvent({
+            records: targets,
+            keptCalendarEventIdByDuplicateId,
+            getRecordKey: ({
+              targetPersonId,
+              targetCompanyId,
+              targetOpportunityId,
+            }) =>
+              JSON.stringify([
+                targetPersonId,
+                targetCompanyId,
+                targetOpportunityId,
+              ]),
+          }),
+        });
+
+        const callRecordings = await callRecordingRepository.find({
+          where: { calendarEventId: In(duplicateIds) },
+          withDeleted: true,
+        });
+
+        await this.moveRecordsToKeptCalendarEvents({
+          repository: callRecordingRepository,
+          moves: moveEveryRecord(callRecordings),
+        });
+
+        const timelineActivities = await timelineActivityRepository.find({
+          where: { linkedRecordId: In(duplicateIds) },
+          withDeleted: true,
+        });
+
+        for (const timelineActivityIds of chunk(
+          timelineActivities.map(({ id }) => id),
+          QUERY_MAX_RECORDS,
+        )) {
+          await timelineActivityRepository.delete(timelineActivityIds);
+        }
+
+        await calendarEventRepository.delete(duplicateIds);
+      },
+      buildSystemAuthContext(workspaceId),
+    );
   }
 
-  private async executeQueryReturningIds({
+  private getRepositoryWithoutEvents<TEntity extends ObjectLiteral>({
     transactionScope,
-    query,
-    parameters,
+    objectName,
   }: {
     transactionScope: WorkspaceTransactionScope;
-    query: string;
-    parameters: string[][];
-  }): Promise<string[]> {
-    const rows = await transactionScope.executeRawQuery(query, parameters);
+    objectName: string;
+  }): WorkspaceRepository<TEntity> {
+    return transactionScope.getRepositoryWithoutPermissionChecks<TEntity>(
+      objectName,
+      { shouldSkipEventEmission: true },
+    );
+  }
 
-    return rows.map(({ id }) => id).filter(isString);
+  private async moveRecordsToKeptCalendarEvents<TEntity extends ObjectLiteral>({
+    repository,
+    moves,
+  }: {
+    repository: WorkspaceRepository<TEntity>;
+    moves: CalendarEventRecordMove[];
+  }): Promise<void> {
+    for (const movesInOneStatement of chunk(moves, QUERY_MAX_RECORDS)) {
+      await repository.updateMany(
+        movesInOneStatement.map(({ id, keptCalendarEventId }) => ({
+          criteria: id,
+          partialEntity: { calendarEventId: keptCalendarEventId },
+        })),
+      );
+    }
   }
 }
