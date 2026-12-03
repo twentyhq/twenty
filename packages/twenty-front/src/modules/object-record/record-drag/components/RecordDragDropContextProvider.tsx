@@ -1,10 +1,10 @@
 import { type Draggable } from '@dnd-kit/dom';
 import { DragDropProvider, DragOverlay } from '@dnd-kit/react';
 import { useStore } from 'jotai';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { RecordDragDropActiveDropTargetEffect } from '@/object-record/record-drag/components/RecordDragDropActiveDropTargetEffect';
+import { RecordDragDropActiveDropTargetProvider } from '@/object-record/record-drag/components/RecordDragDropActiveDropTargetProvider';
 import { useEndRecordDrag } from '@/object-record/record-drag/hooks/useEndRecordDrag';
 import { useStartRecordDrag } from '@/object-record/record-drag/hooks/useStartRecordDrag';
 import { type RecordDragData } from '@/object-record/record-drag/types/RecordDragData';
@@ -13,13 +13,9 @@ import { draggedRecordIdsComponentState } from '@/object-record/record-drag/stat
 import { selectedRecordIdsComponentSelector } from '@/object-record/record-selection/states/selectors/selectedRecordIdsComponentSelector';
 import { DND_KIT_PROVIDER_PLUGINS_WITHOUT_DROP_ANIMATION } from '@/ui/utilities/drag-and-drop/constants/DndKitProviderPluginsWithoutDropAnimation';
 import { DND_KIT_SENSORS } from '@/ui/utilities/drag-and-drop/constants/DndKitSensors';
-import { DragDropItemDndContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemDndContext';
 import { type DragDropItemData } from '@/ui/utilities/drag-and-drop/types/DragDropItemData';
 import { type DragDropProviderDragEndEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragEndEvent';
-import { type DragDropProviderDragMoveEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragMoveEvent';
-import { type DragDropProviderDragOverEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragOverEvent';
 import { type DragDropProviderDragStartEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragStartEvent';
-import { type DragDropProviderDropTarget } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDropTarget';
 import { getDestinationIndex } from '@/ui/utilities/drag-and-drop/utils/getDestinationIndex';
 import { resolveDropFromPointer } from '@/ui/utilities/drag-and-drop/utils/resolveDropFromPointer';
 import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
@@ -53,19 +49,6 @@ export const RecordDragDropContextProvider = ({
   const { startRecordDrag } = useStartRecordDrag();
   const { endRecordDrag } = useEndRecordDrag();
 
-  const [activeDropTargetIndex, setActiveDropTargetIndex] = useState<
-    number | null
-  >(null);
-  const [activeDroppableId, setActiveDroppableId] = useState<string | null>(
-    null,
-  );
-
-  const clearDragState = () => {
-    endRecordDrag();
-    setActiveDropTargetIndex(null);
-    setActiveDroppableId(null);
-  };
-
   const handleDragStart = (
     event: DragDropProviderDragStartEvent<DragDropItemData>,
   ) => {
@@ -81,42 +64,6 @@ export const RecordDragDropContextProvider = ({
     startRecordDrag(sourceData.recordId, currentSelectedRecordIds);
   };
 
-  const updateActiveDropTarget = ({
-    target,
-    pointer,
-  }: {
-    target: DragDropProviderDropTarget<DragDropItemData>;
-    pointer: { x: number; y: number };
-  }) => {
-    const resolvedDrop = resolveDropFromPointer({
-      target,
-      pointer,
-      defaultOrientation: 'horizontal',
-      getDroppableItemCount,
-    });
-
-    setActiveDropTargetIndex(resolvedDrop?.dropTargetIndex ?? null);
-    setActiveDroppableId(resolvedDrop?.droppableId ?? null);
-  };
-
-  const handleDragMove = (
-    event: DragDropProviderDragMoveEvent<DragDropItemData>,
-  ) => {
-    updateActiveDropTarget({
-      target: event.operation.target,
-      pointer: event.to ?? event.operation.position.current,
-    });
-  };
-
-  const handleDragOver = (
-    event: DragDropProviderDragOverEvent<DragDropItemData>,
-  ) => {
-    updateActiveDropTarget({
-      target: event.operation.target,
-      pointer: event.operation.position.current,
-    });
-  };
-
   const handleDragEnd = (
     event: DragDropProviderDragEndEvent<DragDropItemData>,
   ) => {
@@ -124,7 +71,7 @@ export const RecordDragDropContextProvider = ({
     const sourceData = source?.data as RecordDragData | undefined;
 
     if (event.canceled || !isDefined(source) || !isDefined(sourceData)) {
-      clearDragState();
+      endRecordDrag();
       return;
     }
 
@@ -136,7 +83,7 @@ export const RecordDragDropContextProvider = ({
     });
 
     if (!isDefined(resolvedDrop)) {
-      clearDragState();
+      endRecordDrag();
       return;
     }
 
@@ -158,7 +105,7 @@ export const RecordDragDropContextProvider = ({
       destinationIndex === sourceData.index &&
       !isMultiDrag
     ) {
-      clearDragState();
+      endRecordDrag();
       return;
     }
 
@@ -170,32 +117,28 @@ export const RecordDragDropContextProvider = ({
         destinationIndex,
       });
     } finally {
-      clearDragState();
+      endRecordDrag();
     }
   };
 
   return (
-    <DragDropItemDndContext.Provider
-      value={{ activeDropTargetIndex, activeDroppableId }}
+    <DragDropProvider<DragDropItemData>
+      sensors={DND_KIT_SENSORS}
+      plugins={DND_KIT_PROVIDER_PLUGINS_WITHOUT_DROP_ANIMATION}
+      onBeforeDragStart={(event) => {
+        if (isDefined(shouldPreventRecordDrag) && shouldPreventRecordDrag()) {
+          event.preventDefault();
+        }
+      }}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
     >
-      <DragDropProvider<DragDropItemData>
-        sensors={DND_KIT_SENSORS}
-        plugins={DND_KIT_PROVIDER_PLUGINS_WITHOUT_DROP_ANIMATION}
-        onBeforeDragStart={(event) => {
-          if (isDefined(shouldPreventRecordDrag) && shouldPreventRecordDrag()) {
-            event.preventDefault();
-          }
-        }}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
+      <RecordDragDropActiveDropTargetProvider
+        getDroppableItemCount={getDroppableItemCount}
       >
-        <RecordDragDropActiveDropTargetEffect
-          onDragMove={handleDragMove}
-          onDragOver={handleDragOver}
-        />
         {children}
         <DragOverlay>{renderDragOverlay}</DragOverlay>
-      </DragDropProvider>
-    </DragDropItemDndContext.Provider>
+      </RecordDragDropActiveDropTargetProvider>
+    </DragDropProvider>
   );
 };
