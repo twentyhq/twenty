@@ -5,7 +5,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { buildStandardSkillContentUpdate } from 'src/database/commands/upgrade-version-command/2-67/utils/build-standard-skill-content-update.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 import {
@@ -28,7 +27,6 @@ const WORKFLOW_BUILDING_SKILL_UNIVERSAL_IDENTIFIER =
     'Update the standard workflow-building skill so it documents the DRAFT_EMAIL step',
 })
 export class UpdateWorkflowBuildingSkillDraftEmailStepCommand extends ProvisionedWorkspaceCommandRunner {
-  // Same for every workspace, and building the standard definition is too slow to repeat ~6k times
   private cachedStandardContent: string | undefined;
 
   constructor(
@@ -57,12 +55,9 @@ export class UpdateWorkflowBuildingSkillDraftEmailStepCommand extends Provisione
       return;
     }
 
-    const skillToUpdate = buildStandardSkillContentUpdate({
-      skill: existingSkill,
-      standardContent: this.getStandardContentOrThrow(existingSkill),
-    });
+    const standardContent = this.getStandardContentOrThrow(existingSkill);
 
-    if (!isDefined(skillToUpdate)) {
+    if (existingSkill.content === standardContent) {
       return;
     }
 
@@ -86,7 +81,9 @@ export class UpdateWorkflowBuildingSkillDraftEmailStepCommand extends Provisione
             skill: {
               flatEntityToCreate: [],
               flatEntityToDelete: [],
-              flatEntityToUpdate: [skillToUpdate],
+              flatEntityToUpdate: [
+                { ...existingSkill, content: standardContent },
+              ],
             },
           },
         },
