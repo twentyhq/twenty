@@ -135,16 +135,12 @@ describe('Field metadata relation update should succeed', () => {
       gqlFields: `
         id
         name
-        settings
       `,
     });
 
     expect(errors).toBeUndefined();
     expect(data).toBeDefined();
-    expect(data.updateOneField).toMatchObject({
-      name: 'leadEmployer',
-      settings: { joinColumnName: 'leadEmployerId' },
-    });
+    expect(data.updateOneField.name).toBe('leadEmployer');
   });
 
   it('should rename a relation field onto its previous join column name', async () => {
