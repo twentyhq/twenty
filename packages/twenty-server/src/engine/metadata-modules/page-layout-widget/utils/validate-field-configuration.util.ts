@@ -78,12 +78,11 @@ export const validateFieldConfigurationOrThrow = ({
   const isNestedRelation = isDefined(nestedRelationFieldMetadataId);
   if (
     !isNestedRelation &&
-    (fieldDisplayMode === FieldDisplayMode.VIEW ||
-      (previousConfiguration?.configurationType ===
-        WidgetConfigurationType.FIELD &&
-        previousConfiguration.fieldMetadataId === fieldMetadataId &&
-        previousConfiguration.fieldDisplayMode === fieldDisplayMode &&
-        !isDefined(previousConfiguration.nestedRelationFieldMetadataId)))
+    previousConfiguration?.configurationType ===
+      WidgetConfigurationType.FIELD &&
+    previousConfiguration.fieldMetadataId === fieldMetadataId &&
+    previousConfiguration.fieldDisplayMode === fieldDisplayMode &&
+    !isDefined(previousConfiguration.nestedRelationFieldMetadataId)
   ) {
     return;
   }

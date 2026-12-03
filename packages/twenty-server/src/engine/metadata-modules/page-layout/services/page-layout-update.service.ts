@@ -957,15 +957,16 @@ export class PageLayoutUpdateService {
       flatEntityId: widgetInput.id,
       flatEntityMaps: flatPageLayoutWidgetMaps,
     });
+    const objectMetadataId = widgetInput.objectMetadataId ?? null;
+    const previousConfiguration =
+      existingWidget?.objectMetadataId === objectMetadataId
+        ? existingWidget.configuration
+        : undefined;
+
     validateFieldConfigurationOrThrow({
-      previousConfiguration:
-        isDefined(existingWidget) &&
-        (!isDefined(widgetInput.objectMetadataId) ||
-          widgetInput.objectMetadataId === existingWidget.objectMetadataId)
-          ? existingWidget.configuration
-          : undefined,
+      previousConfiguration,
       widgetConfiguration: widgetInput.configuration,
-      widgetObjectMetadataId: widgetInput.objectMetadataId,
+      widgetObjectMetadataId: objectMetadataId,
       widgetTitle: widgetInput.title,
       flatFieldMetadataMaps,
     });

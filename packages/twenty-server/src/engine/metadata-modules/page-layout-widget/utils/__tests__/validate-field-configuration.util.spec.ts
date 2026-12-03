@@ -132,25 +132,28 @@ describe('validateFieldConfigurationOrThrow', () => {
     ).not.toThrow();
   });
 
-  it('checks a newly selected display mode while allowing an existing one to be saved', () => {
-    const configuration = buildFieldConfiguration({
-      fieldDisplayMode: FieldDisplayMode.EDITOR,
-      nestedRelationFieldMetadataId: null,
-    });
-    expect(() =>
-      validateFieldConfigurationOrThrow({
-        widgetConfiguration: configuration,
-        flatFieldMetadataMaps,
-      }),
-    ).toThrow(/supports these display modes/);
-    expect(() =>
-      validateFieldConfigurationOrThrow({
-        widgetConfiguration: configuration,
-        previousConfiguration: configuration,
-        flatFieldMetadataMaps,
-      }),
-    ).not.toThrow();
-  });
+  it.each([FieldDisplayMode.EDITOR, FieldDisplayMode.VIEW])(
+    'rejects a new %s selection for a relation but preserves an existing selection',
+    (fieldDisplayMode) => {
+      const configuration = buildFieldConfiguration({
+        fieldDisplayMode,
+        nestedRelationFieldMetadataId: null,
+      });
+      expect(() =>
+        validateFieldConfigurationOrThrow({
+          widgetConfiguration: configuration,
+          flatFieldMetadataMaps,
+        }),
+      ).toThrow(/supports these display modes/);
+      expect(() =>
+        validateFieldConfigurationOrThrow({
+          widgetConfiguration: configuration,
+          previousConfiguration: configuration,
+          flatFieldMetadataMaps,
+        }),
+      ).not.toThrow();
+    },
+  );
 
   it('should throw when a nested relation is combined with an inline display mode', () => {
     expect(() =>
