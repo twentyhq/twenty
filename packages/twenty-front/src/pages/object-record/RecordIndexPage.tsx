@@ -1,4 +1,5 @@
-import { useIsMetadataItemFullyLoaded } from '@/metadata-store/hooks/useIsMetadataItemFullyLoaded';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { isMetadataItemFullyLoadedFamilySelector } from '@/metadata-store/states/isMetadataItemFullyLoadedFamilySelector';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -27,10 +28,13 @@ export const RecordIndexPage = () => {
     'objectMetadataItems',
   );
 
-  const areObjectViewsLoaded = useIsMetadataItemFullyLoaded({
-    metadataEntityKey: 'objectMetadataItems',
-    id: contextStoreCurrentObjectMetadataItemId,
-  });
+  const areObjectViewsLoaded = useAtomFamilySelectorValue(
+    isMetadataItemFullyLoadedFamilySelector,
+    {
+      metadataEntityKey: 'objectMetadataItems',
+      id: contextStoreCurrentObjectMetadataItemId ?? '',
+    },
+  );
 
   const routeObjectMetadataItem = objectMetadataItems.find(
     (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,

@@ -1,5 +1,5 @@
 import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
-import { getMetadataEntityKeyWithDescendants } from '@/metadata-store/utils/getMetadataEntityKeyWithDescendants';
+import { getMetadataEntityKeyWithChildren } from '@/metadata-store/utils/getMetadataEntityKeyWithChildren';
 
 export const isMetadataEntityStaleWithChildren = ({
   metadataEntityKey,
@@ -8,6 +8,6 @@ export const isMetadataEntityStaleWithChildren = ({
   metadataEntityKey: MetadataEntityKey;
   staleEntityKeys: MetadataEntityKey[];
 }): boolean =>
-  getMetadataEntityKeyWithDescendants(metadataEntityKey).some((entityKey) =>
+  getMetadataEntityKeyWithChildren(metadataEntityKey).some((entityKey) =>
     staleEntityKeys.includes(entityKey),
   );

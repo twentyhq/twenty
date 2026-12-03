@@ -3,7 +3,7 @@ import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreSta
 import { type MetadataOneToManyParentEntityKey } from '@/metadata-store/types/MetadataOneToManyParentEntityKey';
 import { getMetadataOneToManyRelations } from '@/metadata-store/utils/getMetadataOneToManyRelations';
 
-export const getMetadataEntityKeyWithDescendants = (
+export const getMetadataEntityKeyWithChildren = (
   metadataEntityKey: MetadataEntityKey,
 ): MetadataEntityKey[] => {
   if (!(metadataEntityKey in METADATA_ONE_TO_MANY_RELATIONS)) {
@@ -19,7 +19,7 @@ export const getMetadataEntityKeyWithDescendants = (
   return [
     ...new Set([
       metadataEntityKey,
-      ...childMetadataEntityKeys.flatMap(getMetadataEntityKeyWithDescendants),
+      ...childMetadataEntityKeys.flatMap(getMetadataEntityKeyWithChildren),
     ]),
   ];
 };
