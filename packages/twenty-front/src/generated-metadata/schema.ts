@@ -7602,11 +7602,12 @@ export type SendEmailViaDomainOutput = {
 
 export type SendInboxMessageInput = {
   idempotencyKey: Scalars['String']['input'];
+  inboxChannelUniversalIdentifier?: InputMaybe<Scalars['UUID']['input']>;
   text: Scalars['String']['input'];
   threadKey: Scalars['String']['input'];
   title: Scalars['String']['input'];
   toolCalls?: InputMaybe<Array<Scalars['JSON']['input']>>;
-  workspaceMemberIds: Array<Scalars['UUID']['input']>;
+  workspaceMemberIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
 };
 
 export type SendInboxMessageResult = {
