@@ -53,6 +53,7 @@ import { WorkspaceMigrationRunnerService } from 'src/engine/workspace-manager/wo
   ],
   exports: [
     WorkspaceMigrationRunnerService,
+    WorkspaceMigrationRunnerActionHandlerRegistryService,
     DeferredWorkspaceOperationRunnerService,
     DeferredWorkspaceOperationRecoveryService,
     DeferredWorkspaceOperationRecoveryCronCommand,

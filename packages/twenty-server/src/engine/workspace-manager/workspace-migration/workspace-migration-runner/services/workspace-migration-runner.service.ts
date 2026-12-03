@@ -39,6 +39,8 @@ import { getFlatEntityMapsKeysToInvalidateForWorkspaceMigration } from 'src/engi
 import { computeFieldMetadataOptionEnumChanges } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/compute-field-metadata-option-enum-changes.util';
 import { FieldMetadataOptionEnumSchemaService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/field-metadata-option-enum-schema.service';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
+import { flattenCreateManyActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/flatten-create-many-actions.util';
+import { type RunnableWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-create-many-workspace-migration-action.type';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
 
 @Injectable()
@@ -180,7 +182,7 @@ export class WorkspaceMigrationRunnerService {
   }
 
   run = async (args: {
-    workspaceMigration: WorkspaceMigration;
+    workspaceMigration: WorkspaceMigration<RunnableWorkspaceMigrationAction>;
     workspaceId: string;
     shouldDeferActions?: boolean;
   }): Promise<{
@@ -226,10 +228,12 @@ export class WorkspaceMigrationRunnerService {
     workspaceMigration: { actions },
     workspaceId,
   }: {
-    workspaceMigration: WorkspaceMigration;
+    workspaceMigration: WorkspaceMigration<RunnableWorkspaceMigrationAction>;
     workspaceId: string;
   }): Promise<void> => {
-    if (!isSchemaAffectingWorkspaceMigration(actions)) {
+    if (
+      !isSchemaAffectingWorkspaceMigration(flattenCreateManyActions(actions))
+    ) {
       return;
     }
 
@@ -239,11 +243,14 @@ export class WorkspaceMigrationRunnerService {
   };
 
   private executeRun = async ({
-    workspaceMigration: { actions, applicationUniversalIdentifier },
+    workspaceMigration: {
+      actions: runnableActions,
+      applicationUniversalIdentifier,
+    },
     workspaceId,
     shouldDeferActions = true,
   }: {
-    workspaceMigration: WorkspaceMigration;
+    workspaceMigration: WorkspaceMigration<RunnableWorkspaceMigrationAction>;
     workspaceId: string;
     shouldDeferActions?: boolean;
   }): Promise<{
@@ -251,6 +258,8 @@ export class WorkspaceMigrationRunnerService {
     metadataEvents: MetadataEvent[];
     hasSchemaMetadataChanged: boolean;
   }> => {
+    const actions = flattenCreateManyActions(runnableActions);
+
     if (this.twentyConfigService.get('WORKSPACE_SCHEMA_DDL_LOCKED')) {
       throw new WorkspaceMigrationRunnerException({
         message:
@@ -387,10 +396,6 @@ export class WorkspaceMigrationRunnerService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
-    const isInsertBatchingEnabled = this.twentyConfigService.get(
-      'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',
-    );
-
     const allMetadataEvents: MetadataEvent[] = [];
     const allDeferredOperations: DeferredWorkspaceOperation[] = [];
 
@@ -423,30 +428,7 @@ export class WorkspaceMigrationRunnerService {
         },
       );
 
-      const isBatchable = (action: (typeof actions)[number]) =>
-        isInsertBatchingEnabled &&
-        this.workspaceMigrationRunnerActionHandlerRegistry.isBatchableCreateAction(
-          action,
-        );
-      const actionBatches: (typeof actions)[] = [];
-
-      for (const action of actions) {
-        const lastBatch = actionBatches[actionBatches.length - 1];
-
-        if (
-          isDefined(lastBatch) &&
-          lastBatch[0].metadataName === action.metadataName &&
-          isBatchable(lastBatch[0]) &&
-          isBatchable(action)
-        ) {
-          lastBatch.push(action);
-        } else {
-          actionBatches.push([action]);
-        }
-      }
-
-      for (const actionBatch of actionBatches) {
-        const [firstAction] = actionBatch;
+      for (const runnableAction of runnableActions) {
         const batchStart = performance.now();
         const context = {
           flatApplication,
@@ -462,26 +444,29 @@ export class WorkspaceMigrationRunnerService {
 
         let results: ActionHandlerExecuteResult<AllMetadataName>[];
 
-        if (actionBatch.length > 1) {
+        if (runnableAction.type === 'createMany') {
           results =
             await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandlersInBatch(
-              { actions: actionBatch, context },
+              { actions: runnableAction.actions, context },
             );
         } else {
           results = [
             await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
               {
-                action: firstAction,
-                context: { ...context, action: firstAction },
+                action: runnableAction,
+                context: { ...context, action: runnableAction },
               },
             ),
           ];
         }
 
         const batchMs = performance.now() - batchStart;
-        const batchLabel = `${firstAction.type}:${firstAction.metadataName}${actionBatch.length > 1 ? ` x${actionBatch.length}` : ''}`;
+        const batchLabel =
+          runnableAction.type === 'createMany'
+            ? `createMany:${runnableAction.metadataName} x${runnableAction.actions.length}`
+            : `${runnableAction.type}:${runnableAction.metadataName}`;
 
-        actionCount += actionBatch.length;
+        actionCount += results.length;
 
         if (batchMs > slowestActionMs) {
           slowestActionMs = batchMs;
@@ -517,7 +502,7 @@ export class WorkspaceMigrationRunnerService {
           );
         }
 
-        if (firstAction.metadataName === 'searchFieldMetadata') {
+        if (runnableAction.metadataName === 'searchFieldMetadata') {
           searchFieldMetadatasByTsVectorFieldIdAccessor.invalidate();
         }
       }

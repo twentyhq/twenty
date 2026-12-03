@@ -38,6 +38,8 @@ import {
   WorkspaceMigrationOrchestratorSuccessfulResult,
 } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
+import { WorkspaceMigrationRunnerActionHandlerRegistryService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/registry/workspace-migration-runner-action-handler-registry.service';
+import { groupCreateActionsIntoCreateManyActions } from 'src/engine/workspace-manager/workspace-migration/utils/group-create-actions-into-create-many-actions.util';
 import { WorkspaceMigrationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/workspace-migration-runner.service';
 
 type ValidateBuildAndRunWorkspaceMigrationFromMatriceArgs = {
@@ -107,7 +109,8 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     private readonly logger: LoggerService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    twentyConfigService: TwentyConfigService,
+    private readonly workspaceMigrationRunnerActionHandlerRegistry: WorkspaceMigrationRunnerActionHandlerRegistryService,
+    private readonly twentyConfigService: TwentyConfigService,
   ) {
     const logLevels = twentyConfigService.get('LOG_LEVELS');
 
@@ -251,7 +254,20 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     const { hasSchemaMetadataChanged, metadataEvents } =
       await this.workspaceMigrationRunnerService.run({
         workspaceId: args.workspaceId,
-        workspaceMigration,
+        workspaceMigration: this.twentyConfigService.get(
+          'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',
+        )
+          ? {
+              ...workspaceMigration,
+              actions: groupCreateActionsIntoCreateManyActions({
+                actions: workspaceMigration.actions,
+                isBatchableCreateAction: (action) =>
+                  this.workspaceMigrationRunnerActionHandlerRegistry.isBatchableCreateAction(
+                    action,
+                  ),
+              }),
+            }
+          : workspaceMigration,
         shouldDeferActions,
       });
     const runMs = performance.now() - runStart;

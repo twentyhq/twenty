@@ -102,6 +102,13 @@ export class WorkspaceMigrationRunnerActionHandlerRegistryService implements OnM
   }) {
     const handler = this.getActionHandler(actions[0]);
 
+    if (!handler.isBatchableCreate) {
+      throw new WorkspaceMigrationActionExecutionException({
+        message: `Migration runner action handler ${buildActionHandlerKey(actions[0].type, actions[0].metadataName)} cannot execute actions in batch`,
+        code: WorkspaceMigrationActionExecutionExceptionCode.INVALID_ACTION_TYPE,
+      });
+    }
+
     return await handler.executeBatch({ actions, context });
   }
 
