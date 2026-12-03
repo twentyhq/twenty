@@ -7,7 +7,7 @@ import { useLoadMinimalMetadata } from '@/metadata-store/hooks/useLoadMinimalMet
 import { useLoadStaleMetadataEntities } from '@/metadata-store/hooks/useLoadStaleMetadataEntities';
 import { metadataLoadedVersionState } from '@/metadata-store/states/metadataLoadedVersionState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useReloadStaleViews } from '@/views/hooks/useReloadStaleViews';
+import { useResetStaleViews } from '@/views/hooks/useResetStaleViews';
 import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { isWorkspaceProvisioned } from 'twenty-shared/workspace';
@@ -22,7 +22,7 @@ export const MinimalMetadataLoadEffect = () => {
 
   const { loadMinimalMetadata } = useLoadMinimalMetadata();
   const { loadStaleMetadataEntities } = useLoadStaleMetadataEntities();
-  const { reloadStaleViews } = useReloadStaleViews();
+  const { resetStaleViews } = useResetStaleViews();
 
   const isOnAuthOrOnboardingPage = useIsOnAuthOrOnboardingPage();
 
@@ -52,13 +52,12 @@ export const MinimalMetadataLoadEffect = () => {
         return;
       }
 
-      await Promise.all([
-        reloadStaleViews({
-          minimalViews: result.minimalViews,
-          staleEntityKeys: result.staleEntityKeys,
-        }),
-        loadStaleMetadataEntities(result.staleEntityKeys),
-      ]);
+      resetStaleViews({
+        minimalViews: result.minimalViews,
+        staleEntityKeys: result.staleEntityKeys,
+      });
+
+      await loadStaleMetadataEntities(result.staleEntityKeys);
     };
 
     performLoad();
@@ -70,7 +69,7 @@ export const MinimalMetadataLoadEffect = () => {
     metadataLoadedVersion,
     loadMinimalMetadata,
     loadStaleMetadataEntities,
-    reloadStaleViews,
+    resetStaleViews,
   ]);
 
   return null;
