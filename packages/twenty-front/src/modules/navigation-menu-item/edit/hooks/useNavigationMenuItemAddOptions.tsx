@@ -1,7 +1,8 @@
+import { NATIVE_PAGE_KEYS_IN_DISPLAY_ORDER } from '@/navigation-menu-item/common/constants/NativePageKeysInDisplayOrder';
 import { type NavigationMenuItemAddStep } from '@/navigation-menu-item/edit/types/NavigationMenuItemAddStep';
 import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
-import { NavigationMenuItemType, NATIVE_PAGE_KEYS } from 'twenty-shared/types';
+import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { TintedIconTile } from 'twenty-ui/components/data-display';
 import {
@@ -134,37 +135,37 @@ export const useNavigationMenuItemAddOptions = ({
   const nativePageKeysAlreadyAdded = new Set(
     currentItems.map((item) => item.nativePageKey),
   );
-  const nativePageItems: NavigationMenuItemOption[] = NATIVE_PAGE_KEYS.filter(
-    (nativePageKey) =>
+  const nativePageItems: NavigationMenuItemOption[] =
+    NATIVE_PAGE_KEYS_IN_DISPLAY_ORDER.filter((nativePageKey) =>
       hasNativePagePermission({
         item: { nativePageKey },
         permissionFlagMap,
       }),
-  ).map((nativePageKey) => {
-    const { label, Icon } =
-      NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS[nativePageKey];
-    const isAlreadyInSidebar = nativePageKeysAlreadyAdded.has(nativePageKey);
+    ).map((nativePageKey) => {
+      const { label, Icon } =
+        NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS[nativePageKey];
+      const isAlreadyInSidebar = nativePageKeysAlreadyAdded.has(nativePageKey);
 
-    return {
-      id: nativePageKey,
-      label: t(label),
-      icon: (
-        <ColoredIcon
-          Icon={Icon}
-          color={getNavigationMenuItemColor({
+      return {
+        id: nativePageKey,
+        label: t(label),
+        icon: (
+          <ColoredIcon
+            Icon={Icon}
+            color={getNavigationMenuItemColor({
+              type: NavigationMenuItemType.NATIVE_PAGE,
+            })}
+          />
+        ),
+        isDisabled: isAlreadyInSidebar,
+        isAlreadyInSidebar,
+        onClick: () =>
+          addItem({
             type: NavigationMenuItemType.NATIVE_PAGE,
-          })}
-        />
-      ),
-      isDisabled: isAlreadyInSidebar,
-      isAlreadyInSidebar,
-      onClick: () =>
-        addItem({
-          type: NavigationMenuItemType.NATIVE_PAGE,
-          nativePageKey,
-        }),
-    };
-  });
+            nativePageKey,
+          }),
+      };
+    });
   const automationStepItemGroups = [
     { label: '', items: nativePageItems },
     ...(isAddingToFavorites ? [] : automationItemGroups),
@@ -178,16 +179,14 @@ export const useNavigationMenuItemAddOptions = ({
         {
           id: 'object',
           label: t`Object`,
-          icon: <TintedIconTile icon={<IconBox size={theme.icon.size.md} />} />,
+          Icon: IconBox,
           onClick: () => navigateToStep('object'),
           hasSubMenu: true,
         },
         {
           id: 'view',
           label: t`View`,
-          icon: (
-            <TintedIconTile icon={<IconTable size={theme.icon.size.md} />} />
-          ),
+          Icon: IconTable,
           onClick: () => navigateToStep('view'),
           hasSubMenu: true,
         },
@@ -243,11 +242,7 @@ export const useNavigationMenuItemAddOptions = ({
               {
                 id: 'automation',
                 label: t`Automations`,
-                icon: (
-                  <TintedIconTile
-                    icon={<IconSettingsAutomation size={theme.icon.size.md} />}
-                  />
-                ),
+                Icon: IconSettingsAutomation,
                 onClick: () => navigateToStep('automation'),
                 hasSubMenu: true,
               },
@@ -256,11 +251,7 @@ export const useNavigationMenuItemAddOptions = ({
         {
           id: 'page',
           label: t`Page`,
-          icon: (
-            <TintedIconTile
-              icon={<IconPerspective size={theme.icon.size.md} />}
-            />
-          ),
+          Icon: IconPerspective,
           onClick: () => navigateToStep('page'),
           hasSubMenu: true,
         },

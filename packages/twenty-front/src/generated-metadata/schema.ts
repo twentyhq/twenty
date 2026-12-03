@@ -4022,6 +4022,7 @@ export type Mutation = {
   resendWorkspaceInvitation: SendInvitations;
   resetAiChatAssistantProfile: AiChatAssistantProfile;
   resetCommandMenuItem: CommandMenuItem;
+  resetNavigationMenuHomeToDefault: Array<NavigationMenuItem>;
   resetPageLayoutTabToDefault: PageLayoutTab;
   resetPageLayoutToDefault: PageLayout;
   resetPageLayoutWidgetToDefault: PageLayoutWidget;

@@ -1,10 +1,16 @@
+import { isDefined } from 'twenty-shared/utils';
+
+import { NAVIGATION_MENU_INSERTION_PREVIEW_ROW_KEY } from '@/navigation-menu-item/edit/animation/constants/NavigationMenuInsertionPreviewRowKey';
 import { NAVIGATION_MENU_ROW_ANIMATION_ID } from '@/navigation-menu-item/edit/animation/constants/NavigationMenuRowAnimationId';
 import { NAVIGATION_MENU_ROW_LIST_SELECTOR } from '@/navigation-menu-item/edit/animation/constants/NavigationMenuRowListSelector';
 import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/animation/types/NavigationMenuRowSnapshot';
 import { animateEnteredNavigationMenuRows } from '@/navigation-menu-item/edit/animation/utils/animateEnteredNavigationMenuRows';
 import { animateGapsLeftByExitedNavigationMenuRows } from '@/navigation-menu-item/edit/animation/utils/animateGapsLeftByExitedNavigationMenuRows';
+import { animateNavigationMenuRow } from '@/navigation-menu-item/edit/animation/utils/animateNavigationMenuRow';
 import { animateReorderedNavigationMenuRows } from '@/navigation-menu-item/edit/animation/utils/animateReorderedNavigationMenuRows';
 import { getNavigationMenuRowSnapshotByKey } from '@/navigation-menu-item/edit/animation/utils/getNavigationMenuRowSnapshotByKey';
+
+const INSERTION_PREVIEW_REPLACEMENT_START_OPACITY = 0.4;
 
 const isRowElementIn = (
   row: NavigationMenuRowSnapshot,
@@ -15,10 +21,12 @@ const playNavigationMenuRowsChange = ({
   previousRowSnapshotByKey,
   previousListElements,
   durationInMs,
+  insertionPreviewReplacementDurationInMs,
 }: {
   previousRowSnapshotByKey: Map<string, NavigationMenuRowSnapshot>;
   previousListElements: Set<HTMLElement>;
   durationInMs: number;
+  insertionPreviewReplacementDurationInMs: number;
 }) => {
   const rowSnapshotByKey = getNavigationMenuRowSnapshotByKey();
   const rows = [...rowSnapshotByKey.values()];
@@ -32,16 +40,46 @@ const playNavigationMenuRowsChange = ({
     (previousRow) => !isRowElementIn(previousRow, rowSnapshotByKey),
   );
 
+  const exitedInsertionPreview = exitedRows.find(
+    ({ key }) => key === NAVIGATION_MENU_INSERTION_PREVIEW_ROW_KEY,
+  );
+  const rowReplacingInsertionPreview = isDefined(exitedInsertionPreview)
+    ? enteredRows.find(
+        ({ listElement, followingElement }) =>
+          listElement === exitedInsertionPreview.listElement &&
+          (isDefined(followingElement)
+            ? followingElement.contains(exitedInsertionPreview.followingElement)
+            : !isDefined(exitedInsertionPreview.followingElement)),
+      )
+    : undefined;
+  const isInsertionPreviewReplaced = isDefined(rowReplacingInsertionPreview);
+
   animateEnteredNavigationMenuRows({
-    enteredRows,
+    enteredRows: enteredRows.filter(
+      (row) => row !== rowReplacingInsertionPreview,
+    ),
     previousListElements,
     durationInMs,
   });
   animateGapsLeftByExitedNavigationMenuRows({
-    exitedRows,
+    exitedRows: isInsertionPreviewReplaced
+      ? exitedRows.filter((row) => row !== exitedInsertionPreview)
+      : exitedRows,
     enteredRows,
     durationInMs,
   });
+
+  if (isDefined(rowReplacingInsertionPreview)) {
+    animateNavigationMenuRow({
+      element: rowReplacingInsertionPreview.element,
+      keyframes: [
+        { opacity: INSERTION_PREVIEW_REPLACEMENT_START_OPACITY },
+        { opacity: 1 },
+      ],
+      durationInMs: insertionPreviewReplacementDurationInMs,
+    });
+  }
+
   animateReorderedNavigationMenuRows({
     keptRows,
     previousRowSnapshotByKey,
@@ -52,9 +90,11 @@ const playNavigationMenuRowsChange = ({
 export const animateNavigationMenuRowsChange = <TResult>({
   change,
   durationInMs,
+  insertionPreviewReplacementDurationInMs,
 }: {
   change: () => TResult;
   durationInMs: number;
+  insertionPreviewReplacementDurationInMs: number;
 }): TResult => {
   for (const animation of document.getAnimations()) {
     if (animation.id === NAVIGATION_MENU_ROW_ANIMATION_ID) {
@@ -74,6 +114,7 @@ export const animateNavigationMenuRowsChange = <TResult>({
       previousRowSnapshotByKey,
       previousListElements,
       durationInMs,
+      insertionPreviewReplacementDurationInMs,
     }),
   );
 

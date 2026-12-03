@@ -1,12 +1,12 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { NavigationMenuItemType } from 'twenty-shared/types';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconPlus } from 'twenty-ui/icon';
-import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
-import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { NavigationMenuItemAddDropdown } from '@/navigation-menu-item/edit/components/NavigationMenuItemAddDropdown';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -21,7 +21,6 @@ import {
 } from '~/generated-metadata/graphql';
 
 const MOCKED_AGENT_LABEL = 'Lead scorer';
-const HIDDEN_FOLDER_NAME = 'Archived projects';
 
 const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
   title: 'Modules/NavigationMenuItem/NavigationMenuItemAddDropdown',
@@ -74,11 +73,10 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
     jotaiStore.set(isLayoutCustomizationModeEnabledState.atom, true);
     jotaiStore.set(navigationMenuItemsDraftState.atom, []);
   },
-  render: ({ section, shouldShowHiddenItems }) => (
+  render: ({ section }) => (
     <NavigationMenuItemAddDropdown
       instanceId="workspace-header"
       section={section}
-      shouldShowHiddenItems={shouldShowHiddenItems}
       position={0}
     >
       <LightIconButton aria-label="Add">
@@ -147,34 +145,8 @@ export const FavoritesOfferOnlyNativePagesInAutomations: Story = {
 };
 
 export const WorkspaceHeaderShowsEveryItemTypeWithoutScrolling: Story = {
-  args: { section: 'workspace', shouldShowHiddenItems: true },
+  args: { section: 'workspace' },
   play: async ({ canvasElement }) => {
-    const navigationMenuItemsAtom = metadataStoreState.atomFamily(
-      'navigationMenuItems',
-    );
-
-    await waitFor(() =>
-      expect(jotaiStore.get(navigationMenuItemsAtom).status).toBe('up-to-date'),
-    );
-
-    const navigationMenuItems = jotaiStore.get(navigationMenuItemsAtom);
-
-    jotaiStore.set(navigationMenuItemsAtom, {
-      ...navigationMenuItems,
-      current: [
-        ...navigationMenuItems.current,
-        {
-          id: '20202020-0000-4000-8000-000000000003',
-          type: NavigationMenuItemType.FOLDER,
-          name: HIDDEN_FOLDER_NAME,
-          isActive: false,
-          parentId: null,
-          userWorkspaceId: null,
-          position: 0,
-        },
-      ],
-    });
-
     const picker = await openAddItemPicker(canvasElement);
 
     for (const label of [
@@ -185,11 +157,49 @@ export const WorkspaceHeaderShowsEveryItemTypeWithoutScrolling: Story = {
       'Link',
       'Automations',
       'Page',
-      HIDDEN_FOLDER_NAME,
     ]) {
       const item = await picker.findByText(label);
 
       await expect(item.closest('[data-scrollable]')).toBeNull();
     }
+  },
+};
+
+export const AddingAnItemSelectsOnlyFoldersAndLinks: Story = {
+  args: { section: 'workspace' },
+  play: async ({ canvasElement }) => {
+    jotaiStore.set(selectedNavigationMenuItemIdInEditModeState.atom, null);
+
+    const automationsPicker = await openAddItemPicker(canvasElement);
+
+    await userEvent.click(await automationsPicker.findByText('Automations'));
+    await userEvent.click(
+      await automationsPicker.findByText(MOCKED_AGENT_LABEL),
+    );
+
+    await waitFor(() =>
+      expect(jotaiStore.get(navigationMenuItemsDraftState.atom)).toHaveLength(
+        1,
+      ),
+    );
+    await expect(
+      jotaiStore.get(selectedNavigationMenuItemIdInEditModeState.atom),
+    ).toBeNull();
+
+    const folderPicker = await openAddItemPicker(canvasElement);
+
+    await userEvent.click(await folderPicker.findByText('Folder'));
+
+    await waitFor(() =>
+      expect(
+        jotaiStore
+          .get(navigationMenuItemsDraftState.atom)
+          ?.find(
+            ({ id }) =>
+              id ===
+              jotaiStore.get(selectedNavigationMenuItemIdInEditModeState.atom),
+          )?.type,
+      ).toBe(NavigationMenuItemType.FOLDER),
+    );
   },
 };

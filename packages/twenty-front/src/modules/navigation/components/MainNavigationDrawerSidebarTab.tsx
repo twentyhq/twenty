@@ -101,11 +101,19 @@ export const MainNavigationDrawerSidebarTab = ({
   const handleContextMenu = (event: MouseEvent<HTMLSpanElement>) => {
     event.preventDefault();
 
-    if (!isActive) {
+    if (isLayoutCustomizationModeEnabled && !isActive) {
       selectTab();
     }
 
     openTabMenu();
+  };
+
+  const handleTabMenuRequested = () => {
+    setNavigationMenuItemIdToRename(null);
+
+    if (!isActive) {
+      selectTab();
+    }
   };
 
   const tabButton = (
@@ -154,15 +162,10 @@ export const MainNavigationDrawerSidebarTab = ({
       {navigationMenuItemIdToRename === tab.id && (
         <NavigationMenuItemDropdownOpenEffect
           dropdownId={dropdownId}
-          onOpen={() => setNavigationMenuItemIdToRename(null)}
+          onOpen={handleTabMenuRequested}
         />
       )}
-      <StyledAnchor
-        ref={anchorRef}
-        onContextMenu={
-          isLayoutCustomizationModeEnabled ? handleContextMenu : undefined
-        }
-      >
+      <StyledAnchor ref={anchorRef} onContextMenu={handleContextMenu}>
         {isActive ? <Dropdown.Trigger render={tabButton} /> : tabButton}
       </StyledAnchor>
       <DropdownContent

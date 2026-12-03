@@ -88,6 +88,7 @@ describe('animateNavigationMenuRowsChange', () => {
     const result = animateNavigationMenuRowsChange({
       change: () => 'created-id',
       durationInMs: 300,
+      insertionPreviewReplacementDurationInMs: 150,
     });
 
     expect(result).toBe('created-id');
@@ -99,6 +100,7 @@ describe('animateNavigationMenuRowsChange', () => {
     animateNavigationMenuRowsChange({
       change: () => list.insertBefore(createRow('tasks'), trailingRow),
       durationInMs: 300,
+      insertionPreviewReplacementDurationInMs: 150,
     });
 
     expect(getAnimatedKeyframes(getRowOrThrow('tasks'))).toEqual([
@@ -111,12 +113,34 @@ describe('animateNavigationMenuRowsChange', () => {
     expect(getAnimatedKeyframes(getRowOrThrow('people'))).toEqual([]);
   });
 
+  it('should firm up a row in the slot the insertion preview held, without emptying it', () => {
+    const { list, trailingRow } = renderList(['companies']);
+    const insertionPreview = document.createElement('div');
+
+    insertionPreview.dataset.navigationMenuInsertionPreview = '';
+    list.insertBefore(insertionPreview, trailingRow);
+
+    animateNavigationMenuRowsChange({
+      change: () => insertionPreview.replaceWith(createRow('tasks')),
+      durationInMs: 300,
+      insertionPreviewReplacementDurationInMs: 150,
+    });
+
+    expect(jest.mocked(getRowOrThrow('tasks').animate).mock.calls).toEqual([
+      [
+        [{ opacity: 0.4 }, { opacity: 1 }],
+        expect.objectContaining({ duration: 150 }),
+      ],
+    ]);
+  });
+
   it('should close the gap a removed row leaves behind', () => {
     renderList(['companies', 'people', 'tasks']);
 
     animateNavigationMenuRowsChange({
       change: () => getRowOrThrow('people').remove(),
       durationInMs: 300,
+      insertionPreviewReplacementDurationInMs: 150,
     });
 
     expect(getAnimatedKeyframes(getRowOrThrow('tasks'))).toEqual([
@@ -132,6 +156,7 @@ describe('animateNavigationMenuRowsChange', () => {
       change: () =>
         list.insertBefore(getRowOrThrow('people'), getRowOrThrow('companies')),
       durationInMs: 300,
+      insertionPreviewReplacementDurationInMs: 150,
     });
 
     expect(getAnimatedKeyframes(getRowOrThrow('people'))).toEqual([
@@ -146,6 +171,7 @@ describe('animateNavigationMenuRowsChange', () => {
     animateNavigationMenuRowsChange({
       change: () => renderList(['companies', 'people']),
       durationInMs: 300,
+      insertionPreviewReplacementDurationInMs: 150,
     });
 
     expect(getAnimatedKeyframes(getRowOrThrow('companies'))).toEqual([]);

@@ -11,6 +11,7 @@ import { useGetNavigationMenuTabAttentionLabel } from '@/navigation-menu-item/di
 import { useNavigationMenuChatAttention } from '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { MainNavigationDrawerAddTabButton } from '@/navigation/components/MainNavigationDrawerAddTabButton';
+import { MainNavigationDrawerHomeTabMenu } from '@/navigation/components/MainNavigationDrawerHomeTabMenu';
 import { MainNavigationDrawerMoreTabsButton } from '@/navigation/components/MainNavigationDrawerMoreTabsButton';
 import { MainNavigationDrawerSidebarTab } from '@/navigation/components/MainNavigationDrawerSidebarTab';
 import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
@@ -173,6 +174,17 @@ export const MainNavigationDrawerTabSwitcher = ({
             ? getTabChatAttention(null)
             : null;
 
+        const isHomeTabInEditMode =
+          drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
+          isLayoutCustomizationModeEnabled;
+        const getDrawerTabTooltip = () => {
+          if (isDisabled) {
+            return disabledAiTabTooltip;
+          }
+
+          return isHomeTabInEditMode ? t`Standard tab` : label;
+        };
+
         const drawerTabButton = (
           <MainNavigationDrawerTab
             key={drawerTab}
@@ -182,8 +194,13 @@ export const MainNavigationDrawerTabSwitcher = ({
             isActive={isActive}
             isExpanded={isExpanded}
             isDisabled={isDisabled}
-            tooltip={isDisabled ? disabledAiTabTooltip : label}
-            shouldShowTooltip={shouldShowTooltips}
+            tooltip={getDrawerTabTooltip()}
+            tooltipDescription={
+              isHomeTabInEditMode
+                ? t`Customizable, but can't be deleted or reordered`
+                : undefined
+            }
+            shouldShowTooltip={shouldShowTooltips || isHomeTabInEditMode}
             isLabelHidden={isPinnedToBottom}
             ariaLabel={
               isUnread
@@ -226,7 +243,11 @@ export const MainNavigationDrawerTabSwitcher = ({
 
         return [
           <MainNavigationDrawerTabDropTarget key={drawerTab} tabId={null}>
-            {drawerTabButton}
+            <MainNavigationDrawerHomeTabMenu
+              tabButton={drawerTabButton}
+              isActive={isActive}
+              onSelect={() => switchNavigationDrawerTab(drawerTab)}
+            />
           </MainNavigationDrawerTabDropTarget>,
           ...visibleNavigationMenuTabs.map((tab, index) => {
             const isTabActive = activeNavigationMenuTab?.id === tab.id;

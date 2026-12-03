@@ -1,3 +1,4 @@
+import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
 import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
 import { currentNavigationMenuItemFolderIdFamilyState } from '@/navigation-menu-item/common/states/currentNavigationMenuItemFolderIdFamilyState';
@@ -31,7 +32,6 @@ import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 import {
   type IconComponent,
-  IconHome,
   IconInbox,
   IconMessageCirclePlus,
   IconSearch,
@@ -92,6 +92,8 @@ export const useMobileNavigationBarItems = (): {
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
+  const { homeNavigationMenuTabLabel, HomeNavigationMenuTabIcon } =
+    useHomeNavigationMenuTab();
   const setCurrentNavigationMenuTabId = useSetAtomState(
     currentNavigationMenuTabIdState,
   );
@@ -183,10 +185,10 @@ export const useMobileNavigationBarItems = (): {
       {
         name: 'home',
         label: getNavigationMenuTabAttentionLabel({
-          tabName: t`Home`,
+          tabName: homeNavigationMenuTabLabel,
           attention: homeChatAttention,
         }),
-        Icon: IconHome,
+        Icon: HomeNavigationMenuTabIcon,
         onClick: () => openHomePageOnTab(null),
         attention: homeChatAttention,
       },

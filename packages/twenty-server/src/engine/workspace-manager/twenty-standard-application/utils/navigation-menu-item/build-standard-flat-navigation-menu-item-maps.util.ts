@@ -11,6 +11,7 @@ import {
   STANDARD_NAVIGATION_MENU_ITEM_DEFAULT_COLORS,
   STANDARD_NAVIGATION_MENU_ITEMS,
 } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant';
+import { createStandardHomeTabFlatNavigationMenuItem } from 'src/engine/workspace-manager/twenty-standard-application/utils/navigation-menu-item/create-standard-home-tab-flat-navigation-menu-item.util';
 import { createStandardNavigationMenuItemFlatMetadata } from 'src/engine/workspace-manager/twenty-standard-application/utils/navigation-menu-item/create-standard-navigation-menu-item-flat-metadata.util';
 import {
   createStandardNavigationMenuItemFolderFlatMetadata,
@@ -107,6 +108,16 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
   for (const sectionName of HOME_BUILT_IN_SECTION_NAMES) {
     addBuiltInSection({ sectionName });
   }
+
+  addFlatNavigationMenuItemToMapsAndUpdateIndex({
+    flatNavigationMenuItem: createStandardHomeTabFlatNavigationMenuItem({
+      navigationMenuItemId: v4(),
+      workspaceId,
+      twentyStandardApplicationId,
+      now,
+    }),
+    flatNavigationMenuItemMaps,
+  });
 
   const chatsTabDefinition = STANDARD_NAVIGATION_MENU_ITEMS.chatsTab;
   const chatsTab: FlatNavigationMenuItem = {
