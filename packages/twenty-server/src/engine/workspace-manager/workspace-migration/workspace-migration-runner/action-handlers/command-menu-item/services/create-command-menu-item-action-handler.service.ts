@@ -22,6 +22,8 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
   'create',
   'commandMenuItem',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor() {
     super();
   }

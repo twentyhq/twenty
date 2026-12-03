@@ -19,6 +19,8 @@ export class CreateAgentActionHandlerService extends WorkspaceMigrationRunnerAct
   'create',
   'agent',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor() {
     super();
   }

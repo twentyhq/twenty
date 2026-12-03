@@ -21,6 +21,8 @@ export class CreateApplicationVariableActionHandlerService extends WorkspaceMigr
   'create',
   'applicationVariable',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor(
     private readonly secretEncryptionService: SecretEncryptionService,
   ) {

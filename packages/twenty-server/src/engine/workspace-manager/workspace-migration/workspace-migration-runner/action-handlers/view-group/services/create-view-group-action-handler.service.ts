@@ -20,6 +20,8 @@ export class CreateViewGroupActionHandlerService extends WorkspaceMigrationRunne
   'create',
   'viewGroup',
 ) {
+  override readonly isBatchableCreate = true;
+
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

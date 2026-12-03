@@ -22,6 +22,8 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
   'create',
   'relatedRecordPath',
 ) {
+  override readonly isBatchableCreate = true;
+
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

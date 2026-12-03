@@ -1,4 +1,3 @@
-import { msg } from '@lingui/core/macro';
 import isEqual from 'lodash.isequal';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -40,10 +39,8 @@ import { computeFieldMetadataOptionEnumChanges } from 'src/engine/workspace-mana
 import { FieldMetadataOptionEnumSchemaService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/field-metadata-option-enum-schema.service';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
-import {
-  attachMetadataInsertBuffer,
-  MetadataInsertBufferFlushError,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/metadata-insert-buffer.util';
+import { groupWorkspaceMigrationActionsIntoBatches } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/group-workspace-migration-actions-into-batches.util';
+import { MAX_WORKSPACE_MIGRATION_CREATE_BATCH_SIZE } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/max-workspace-migration-create-batch-size.constant';
 
 @Injectable()
 export class WorkspaceMigrationRunnerService {
@@ -391,11 +388,9 @@ export class WorkspaceMigrationRunnerService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
-    const metadataInsertBuffer = this.twentyConfigService.get(
+    const isInsertBatchingEnabled = this.twentyConfigService.get(
       'IS_WORKSPACE_MIGRATION_INSERT_BATCHING_ENABLED',
-    )
-      ? attachMetadataInsertBuffer(queryRunner)
-      : undefined;
+    );
 
     const allMetadataEvents: MetadataEvent[] = [];
     const allDeferredOperations: DeferredWorkspaceOperation[] = [];
@@ -429,65 +424,88 @@ export class WorkspaceMigrationRunnerService {
         },
       );
 
-      for (const action of actions) {
-        const actionStart = performance.now();
-        const { partialOptimisticCache, metadataEvents, deferredOperations } =
-          await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
-            {
-              action,
-              context: {
-                flatApplication,
-                action,
-                allFlatEntityMaps,
-                queryRunner,
-                workspaceId,
-                preallocatedIdByUniversalIdentifierByMetadataName,
-                getSearchFieldMetadatasByTsVectorFieldId:
-                  searchFieldMetadatasByTsVectorFieldIdAccessor.get,
-                fieldMetadataOptionEnumChanges,
-                shouldDeferActions,
-              },
-            },
-          );
+      const actionBatches = groupWorkspaceMigrationActionsIntoBatches({
+        actions,
+        isBatchable: (action) =>
+          isInsertBatchingEnabled &&
+          this.workspaceMigrationRunnerActionHandlerRegistry.isBatchableCreateAction(
+            action,
+          ),
+        maxBatchSize: MAX_WORKSPACE_MIGRATION_CREATE_BATCH_SIZE,
+      });
 
-        const actionMs = performance.now() - actionStart;
+      for (const actionBatch of actionBatches) {
+        const [firstAction] = actionBatch;
+        const batchStart = performance.now();
+        const context = {
+          flatApplication,
+          allFlatEntityMaps,
+          queryRunner,
+          workspaceId,
+          preallocatedIdByUniversalIdentifierByMetadataName,
+          getSearchFieldMetadatasByTsVectorFieldId:
+            searchFieldMetadatasByTsVectorFieldIdAccessor.get,
+          fieldMetadataOptionEnumChanges,
+          shouldDeferActions,
+        };
 
-        actionCount += 1;
+        const results =
+          actionBatch.length > 1
+            ? await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandlersInBatch(
+                { actions: actionBatch, context },
+              )
+            : [
+                await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
+                  {
+                    action: firstAction,
+                    context: { ...context, action: firstAction },
+                  },
+                ),
+              ];
 
-        if (actionMs > slowestActionMs) {
-          slowestActionMs = actionMs;
-          slowestActionLabel = `${action.type}:${action.metadataName}`;
+        const batchMs = performance.now() - batchStart;
+        const batchLabel = `${firstAction.type}:${firstAction.metadataName}${actionBatch.length > 1 ? ` x${actionBatch.length}` : ''}`;
+
+        actionCount += actionBatch.length;
+
+        if (batchMs > slowestActionMs) {
+          slowestActionMs = batchMs;
+          slowestActionLabel = batchLabel;
         }
 
-        if (actionMs > 50) {
+        if (batchMs > 50) {
           this.logger.perf(
-            `[install-perf] slow action ${action.type}:${action.metadataName} took ${actionMs.toFixed(1)}ms`,
+            `[install-perf] slow action ${batchLabel} took ${batchMs.toFixed(1)}ms`,
             'Runner',
           );
         }
 
-        allFlatEntityMaps = {
-          ...allFlatEntityMaps,
-          ...partialOptimisticCache,
-        } as typeof allFlatEntityMaps;
+        for (const {
+          partialOptimisticCache,
+          metadataEvents,
+          deferredOperations,
+        } of results) {
+          allFlatEntityMaps = {
+            ...allFlatEntityMaps,
+            ...partialOptimisticCache,
+          } as typeof allFlatEntityMaps;
 
-        if (action.metadataName === 'searchFieldMetadata') {
-          searchFieldMetadatasByTsVectorFieldIdAccessor.invalidate();
+          allMetadataEvents.push(...metadataEvents);
+          // Several actions can ask for the same operation, such as two formulas of one object: it runs once
+          allDeferredOperations.push(
+            ...deferredOperations.filter(
+              (deferredOperation) =>
+                !allDeferredOperations.some((collectedDeferredOperation) =>
+                  isEqual(collectedDeferredOperation, deferredOperation),
+                ),
+            ),
+          );
         }
 
-        allMetadataEvents.push(...metadataEvents);
-        // Several actions can ask for the same operation, such as two formulas of one object: it runs once
-        allDeferredOperations.push(
-          ...deferredOperations.filter(
-            (deferredOperation) =>
-              !allDeferredOperations.some((collectedDeferredOperation) =>
-                isEqual(collectedDeferredOperation, deferredOperation),
-              ),
-          ),
-        );
+        if (firstAction.metadataName === 'searchFieldMetadata') {
+          searchFieldMetadatasByTsVectorFieldIdAccessor.invalidate();
+        }
       }
-
-      await metadataInsertBuffer?.flush();
 
       if (shouldDeferActions) {
         await this.deferredWorkspaceOperationRunnerService.persist({
@@ -536,8 +554,6 @@ export class WorkspaceMigrationRunnerService {
         }`,
         'Runner',
       );
-
-      metadataInsertBuffer?.detach();
 
       if (queryRunner.isTransactionActive && !queryRunner.isReleased) {
         await queryRunner
@@ -596,22 +612,12 @@ export class WorkspaceMigrationRunnerService {
         throw error;
       }
 
-      if (error instanceof MetadataInsertBufferFlushError) {
-        throw new WorkspaceMigrationRunnerException({
-          message: error.message,
-          code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
-          userFriendlyMessage: msg`Migration execution failed.`,
-        });
-      }
-
       throw new WorkspaceMigrationRunnerException({
         message: error.message,
         code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
         context: getFlatEntityMapsExceptionContext(error),
       });
     } finally {
-      metadataInsertBuffer?.detach();
-
       if (!queryRunner.isReleased) {
         await queryRunner.release();
       }

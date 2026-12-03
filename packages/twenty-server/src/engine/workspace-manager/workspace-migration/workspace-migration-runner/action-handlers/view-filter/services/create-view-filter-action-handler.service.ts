@@ -20,6 +20,8 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
   'create',
   'viewFilter',
 ) {
+  override readonly isBatchableCreate = true;
+
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

@@ -18,6 +18,8 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
   'create',
   'fieldPermission',
 ) {
+  override readonly isBatchableCreate = true;
+
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

@@ -20,6 +20,8 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
   'create',
   'fieldMetadataOption',
 ) {
+  override readonly isBatchableCreate = true;
+
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

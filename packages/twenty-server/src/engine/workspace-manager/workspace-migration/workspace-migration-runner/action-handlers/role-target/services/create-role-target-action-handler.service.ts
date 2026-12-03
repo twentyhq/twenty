@@ -27,6 +27,8 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
   'create',
   'roleTarget',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {
     super();
   }

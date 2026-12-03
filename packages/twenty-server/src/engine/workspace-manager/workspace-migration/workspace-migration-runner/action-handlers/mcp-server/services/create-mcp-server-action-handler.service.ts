@@ -20,6 +20,8 @@ export class CreateMcpServerActionHandlerService extends WorkspaceMigrationRunne
   'create',
   'mcpServer',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor() {
     super();
   }

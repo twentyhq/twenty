@@ -19,6 +19,8 @@ export class CreateAgentChatChannelActionHandlerService extends WorkspaceMigrati
   'create',
   'agentChatChannel',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor() {
     super();
   }

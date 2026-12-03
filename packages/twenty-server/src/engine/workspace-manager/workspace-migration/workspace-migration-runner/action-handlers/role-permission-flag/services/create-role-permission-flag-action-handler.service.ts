@@ -18,6 +18,8 @@ export class CreateRolePermissionFlagActionHandlerService extends WorkspaceMigra
   'create',
   'rolePermissionFlag',
 ) {
+  override readonly isBatchableCreate = true;
+
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

@@ -19,6 +19,8 @@ export class CreateEventMetadataActionHandlerService extends WorkspaceMigrationR
   'create',
   'eventMetadata',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor() {
     super();
   }

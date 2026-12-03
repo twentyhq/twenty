@@ -18,6 +18,8 @@ export class CreatePermissionFlagActionHandlerService extends WorkspaceMigration
   'create',
   'permissionFlag',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor() {
     super();
   }

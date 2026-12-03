@@ -23,6 +23,8 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
   'create',
   'viewField',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor() {
     super();
   }

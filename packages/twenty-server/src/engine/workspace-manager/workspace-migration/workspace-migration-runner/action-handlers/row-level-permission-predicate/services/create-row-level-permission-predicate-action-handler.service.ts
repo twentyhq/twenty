@@ -22,6 +22,8 @@ export class CreateRowLevelPermissionPredicateActionHandlerService extends Works
   'create',
   'rowLevelPermissionPredicate',
 ) {
+  override readonly isBatchableCreate = true;
+
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,

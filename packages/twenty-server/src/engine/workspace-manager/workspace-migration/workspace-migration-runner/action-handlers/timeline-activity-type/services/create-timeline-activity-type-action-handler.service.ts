@@ -19,6 +19,8 @@ export class CreateTimelineActivityTypeActionHandlerService extends WorkspaceMig
   'create',
   'timelineActivityType',
 ) {
+  override readonly isBatchableCreate = true;
+
   constructor() {
     super();
   }

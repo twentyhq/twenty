@@ -84,6 +84,27 @@ export class WorkspaceMigrationRunnerActionHandlerRegistryService implements OnM
     return await handler.execute(context);
   }
 
+  isBatchableCreateAction(action: AllUniversalWorkspaceMigrationAction) {
+    return (
+      action.type === 'create' &&
+      this.getActionHandler(action).isBatchableCreate
+    );
+  }
+
+  async executeActionHandlersInBatch<
+    T extends AllUniversalWorkspaceMigrationAction,
+  >({
+    actions,
+    context,
+  }: {
+    actions: T[];
+    context: Omit<WorkspaceMigrationActionRunnerArgs<T>, 'action'>;
+  }) {
+    const handler = this.getActionHandler(actions[0]);
+
+    return await handler.executeBatch({ actions, context });
+  }
+
   async executeActionRollbackHandler<
     T extends AllUniversalWorkspaceMigrationAction,
   >({
