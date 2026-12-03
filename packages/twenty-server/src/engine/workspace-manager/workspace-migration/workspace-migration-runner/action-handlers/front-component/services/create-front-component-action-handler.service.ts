@@ -66,15 +66,19 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
 
     const applicationUniversalIdentifier = flatApplication.universalIdentifier;
 
-    for (const frontComponent of flatAction.flatEntities) {
-      if (isDefined(frontComponent.builtComponentChecksum)) {
-        await this.verifySourceAndBuiltFilesExist({
-          workspaceId,
-          applicationUniversalIdentifier,
-          builtComponentPath: frontComponent.builtComponentPath,
-        });
-      }
-    }
+    await Promise.all(
+      flatAction.flatEntities
+        .filter((frontComponent) =>
+          isDefined(frontComponent.builtComponentChecksum),
+        )
+        .map((frontComponent) =>
+          this.verifySourceAndBuiltFilesExist({
+            workspaceId,
+            applicationUniversalIdentifier,
+            builtComponentPath: frontComponent.builtComponentPath,
+          }),
+        ),
+    );
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
@@ -100,7 +104,7 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
 
     if (!builtExists) {
       throw new FrontComponentException(
-        `Front component built file missing before create (built: ${builtExists})`,
+        `Front component built file missing before create (built: ${builtComponentPath})`,
         FrontComponentExceptionCode.FRONT_COMPONENT_CREATE_FAILED,
       );
     }
