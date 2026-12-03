@@ -6,6 +6,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { v4, v5 } from 'uuid';
 
 import { addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-legacy-row-level-permission-rule-grants-to-grant-role-object-permissions.util';
+import { type ApplicationGrantRoleFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-flat-entity-maps.type';
+import { type ApplicationGrantRoleMetadataName } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-metadata-name.type';
 import { type RolePermissionsManifest } from 'src/engine/core-modules/application/application-grant-role/types/role-permissions-manifest.type';
 import { computeApplicationGrantRoleLabel } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-label.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -14,42 +16,10 @@ import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
 import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-universal-flat-entity-by-universal-identifiers-maps-or-throw.util';
-import { getMetadataRelatedMetadataNamesForValidation } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-related-metadata-names-for-validation.util';
-import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
-
-export const APPLICATION_GRANT_ROLE_METADATA_NAMES = [
-  'role',
-  'roleTarget',
-  'objectPermission',
-  'fieldPermission',
-  'rolePermissionFlag',
-  'rowLevelPermissionPredicateGroup',
-  'rowLevelPermissionPredicate',
-] as const;
-
-type ApplicationGrantRoleMetadataName =
-  (typeof APPLICATION_GRANT_ROLE_METADATA_NAMES)[number];
-
-// The grant's own maps plus what their validators look up, such as all roles for label uniqueness
-export const APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS = [
-  ...new Set(
-    APPLICATION_GRANT_ROLE_METADATA_NAMES.flatMap((metadataName) => [
-      metadataName,
-      ...getMetadataRelatedMetadataNamesForValidation(metadataName),
-    ]),
-  ),
-].map(getMetadataFlatEntityMapsKey);
-
-export type ApplicationGrantRoleFlatEntityMaps = Pick<
-  AllFlatEntityMaps,
-  MetadataToFlatEntityMapsKey<
-    Exclude<ApplicationGrantRoleMetadataName, 'roleTarget'>
-  >
->;
 
 type ApplicationGrantRoleUniversalFlatEntityMaps = Pick<
   AllUniversalFlatEntityMaps,
