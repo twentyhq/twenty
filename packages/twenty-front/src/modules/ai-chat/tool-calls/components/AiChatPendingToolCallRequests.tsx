@@ -36,6 +36,11 @@ const StyledBatchHint = styled.div`
   font-size: ${themeCssVariables.font.size.sm};
 `;
 
+const StyledAnsweredRequestCard = styled(StyledAiChatAskCard)`
+  max-height: calc(50dvh / var(--t-zoom, 1));
+  overflow-y: auto;
+`;
+
 type RequestSelection = {
   toolCallId: string | null;
   isAnsweredWhenPicked: boolean;
@@ -113,12 +118,12 @@ export const AiChatPendingToolCallRequests = () => {
               isActive={index === currentIndex}
             />
           ) : (
-            <StyledAiChatAskCard isPadded data-blocking-tool-card>
+            <StyledAnsweredRequestCard isPadded data-blocking-tool-card>
               <AiChatPausingToolStatusRenderer
                 toolPart={toolCallRequest.toolPart}
                 isStreaming={false}
               />
-            </StyledAiChatAskCard>
+            </StyledAnsweredRequestCard>
           )}
         </div>
       ))}
