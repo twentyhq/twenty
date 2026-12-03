@@ -143,7 +143,9 @@ describe('AI chat inbox command menu items', () => {
     expect(getAvailableSubscriptionCommands(true, false)).toEqual([]);
   });
 
-  it('keeps the assignee subscribed', () => {
-    expect(getAvailableSubscriptionCommands(true, 'assignedToMe')).toEqual([]);
+  it('offers unsubscribe on a chat assigned to the member', () => {
+    expect(getAvailableSubscriptionCommands(true, 'assignedToMe')).toEqual([
+      'unsubscribeFromAiChat',
+    ]);
   });
 });

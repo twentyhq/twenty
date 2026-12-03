@@ -20,7 +20,6 @@ import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-c
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
-  ASSIGN,
   SNOOZE_IN_CHANNEL,
   buildFutureSnoozedUntil,
   findChannelThreadIds,
@@ -59,14 +58,6 @@ const snoozeInChannel: ThreadStateStep = async (threadId) =>
     }),
   );
 
-const unassign: ThreadStateStep = async (threadId) =>
-  assertGraphQLSuccessfulResponse(
-    await makeMetadataApiRequest({
-      query: ASSIGN,
-      variables: { threadId, assigneeWorkspaceMemberId: null },
-    }),
-  );
-
 const mentionJane: ThreadStateStep = (threadId) =>
   addParticipants({
     threadId,
@@ -89,7 +80,7 @@ const PERSONAL_THREAD_STATES: ThreadStateStep[][] = [
   [runPersonalInboxAction('ARCHIVE'), addNewActivity],
   [runPersonalInboxAction('SNOOZE')],
   [runPersonalInboxAction('SNOOZE'), addNewActivity],
-  [unassign, runPersonalInboxAction('UNSUBSCRIBE')],
+  [runPersonalInboxAction('UNSUBSCRIBE')],
   [mentionJane],
   [mentionJane, runPersonalInboxAction('READ')],
 ];

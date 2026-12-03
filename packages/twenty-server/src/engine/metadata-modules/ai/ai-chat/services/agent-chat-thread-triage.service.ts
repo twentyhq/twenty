@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, IsNull, Not } from 'typeorm';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -25,6 +25,7 @@ import { findAgentChatSnoozeRemainingDelay } from 'src/engine/metadata-modules/a
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
+import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import {
   AiException,
@@ -41,6 +42,7 @@ export class AgentChatThreadTriageService {
     private readonly sharingService: AgentChatSharingService,
     private readonly participantService: AgentChatThreadParticipantService,
     private readonly threadRecordEventService: AgentChatThreadRecordEventService,
+    private readonly conversationWriterService: AgentConversationWriterService,
     @InjectMessageQueue(MessageQueue.delayedJobsQueue)
     private readonly delayedJobsQueueService: MessageQueueService,
   ) {}
@@ -57,6 +59,10 @@ export class AgentChatThreadTriageService {
     snoozedUntil: Date | null;
     isArchivedOnlyIfFollowing?: boolean;
   }): Promise<AgentChatThreadParticipantDTO[]> {
+    if (action === AgentChatInboxAction.UNSUBSCRIBE) {
+      await this.unassignMember({ ...memberArgs, threadIds });
+    }
+
     const change = buildAgentChatThreadTriageChange({ action, snoozedUntil });
     const assignedChannelThreads = isDefined(change)
       ? await this.findAssignedChannelThreads({ ...memberArgs, threadIds })
@@ -273,6 +279,52 @@ export class AgentChatThreadTriageService {
       workspaceId,
       threadBefore,
     });
+  }
+
+  private async unassignMember({
+    threadIds,
+    workspaceId,
+    workspaceMemberId,
+  }: Omit<AgentChatThreadAccessArgs, 'threadId'> & {
+    threadIds: string[];
+  }): Promise<void> {
+    const assignedThreads = await this.threadRepository.find(workspaceId, {
+      where: { id: In(threadIds), assigneeId: workspaceMemberId },
+    });
+
+    if (!isNonEmptyArray(assignedThreads)) {
+      return;
+    }
+
+    const unassignedThreads =
+      await this.conversationWriterService.runInTransaction({
+        workspaceId,
+        threadId: null,
+        work: async (scope) => {
+          const threadsUnassignedInWrite: AgentChatThreadWorkspaceEntity[] = [];
+
+          for (const thread of assignedThreads) {
+            const unassignedThreadCount = await scope.update({
+              name: 'agentChatThread',
+              where: { id: thread.id, assigneeId: workspaceMemberId },
+              values: { assigneeId: null },
+            });
+
+            if (unassignedThreadCount > 0) {
+              threadsUnassignedInWrite.push(thread);
+            }
+          }
+
+          return threadsUnassignedInWrite;
+        },
+      });
+
+    for (const threadBefore of unassignedThreads) {
+      await this.threadRecordEventService.emitThreadUpdated({
+        workspaceId,
+        threadBefore,
+      });
+    }
   }
 
   // Queued before the write, so no saved snooze lacks its end; the end of a

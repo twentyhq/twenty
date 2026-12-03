@@ -26,6 +26,7 @@ import {
   setShareWithMember,
   setShareWithJony,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
+import { watchThreadEvents } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 
 describe('Chat thread participant sharing, subscription and assignment through the authenticated API', () => {
   const { createTestThread } = setUpChatThreadParticipantTests();
@@ -334,9 +335,6 @@ describe('Chat thread participant sharing, subscription and assignment through t
 
   it('keeps an unsubscribed chat done through new activity', async () => {
     const threadId = await createTestThread();
-
-    await assign(threadId, null);
-
     const unsubscribed = await runInboxAction('UNSUBSCRIBE', threadId);
 
     expect(unsubscribed.body.errors).toBeUndefined();
@@ -375,7 +373,6 @@ describe('Chat thread participant sharing, subscription and assignment through t
   it('follows the chat again for a member who reopens, snoozes or writes in it', async () => {
     const threadId = await createTestThread();
 
-    await assign(threadId, null);
     await runInboxAction('UNSUBSCRIBE', threadId);
     await runInboxAction('MOVE_TO_INBOX', threadId);
 
@@ -506,43 +503,47 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ).toMatchObject({ isSubscribed: true });
   });
 
-  it('assigns a new chat to its creator, who cannot unsubscribe until unassigned', async () => {
+  it('assigns a new chat to its creator, who gives it up by unsubscribing', async () => {
     const threadId = await createTestThread();
 
     expect(await readAssigneeId(threadId)).toBe(
       WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
     );
 
-    const refusedResponse = await runInboxAction('UNSUBSCRIBE', threadId);
+    const response = await runInboxAction('UNSUBSCRIBE', threadId);
 
-    expect(refusedResponse.body.errors[0].extensions.code).toBe('CONFLICT');
-    expect(await findMyParticipant(threadId)).toMatchObject({
-      isSubscribed: true,
-    });
-
-    await assign(threadId, null);
-
-    const unsubscribedResponse = await runInboxAction('UNSUBSCRIBE', threadId);
-
-    expect(unsubscribedResponse.body.errors).toBeUndefined();
+    expect(response.body.errors).toBeUndefined();
+    expect(await readAssigneeId(threadId)).toBeNull();
     expect(await findMyParticipant(threadId)).toMatchObject({
       isSubscribed: false,
     });
   });
 
-  it('refuses to unsubscribe the assignee', async () => {
+  it('unassigns the assignee who unsubscribes, and sends the change', async () => {
     const threadId = await createTestThread();
 
     await assign(threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
 
+    const { findEmittedThreadEvent } = watchThreadEvents();
     const response = await runInboxAction('UNSUBSCRIBE', threadId, {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
 
-    expect(response.body.errors[0].extensions.code).toBe('CONFLICT');
+    expect(response.body.errors).toBeUndefined();
+    expect(await readAssigneeId(threadId)).toBeNull();
     expect(
       await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toMatchObject({ isSubscribed: true });
+    ).toMatchObject({ isSubscribed: false });
+    expect(findEmittedThreadEvent(threadId)).toMatchObject({
+      properties: {
+        diff: {
+          assignee: {
+            before: { id: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY },
+            after: { id: null },
+          },
+        },
+      },
+    });
   });
 
   it('refuses to assign a chat for a member who can only read it', async () => {
