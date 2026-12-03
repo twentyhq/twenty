@@ -26,6 +26,7 @@ import {
   WorkspaceMigrationRunnerException,
   WorkspaceMigrationRunnerExceptionCode,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception';
+import { type ActionHandlerExecuteResult } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 import { SCHEMA_AFFECTING_WORKSPACE_MIGRATION_METADATA_NAMES } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/schema-affecting-workspace-migration-metadata-names.constant';
 import { isSchemaAffectingWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/is-schema-affecting-workspace-migration.util';
@@ -459,19 +460,23 @@ export class WorkspaceMigrationRunnerService {
           shouldDeferActions,
         };
 
-        const results =
-          actionBatch.length > 1
-            ? await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandlersInBatch(
-                { actions: actionBatch, context },
-              )
-            : [
-                await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
-                  {
-                    action: firstAction,
-                    context: { ...context, action: firstAction },
-                  },
-                ),
-              ];
+        let results: ActionHandlerExecuteResult<AllMetadataName>[];
+
+        if (actionBatch.length > 1) {
+          results =
+            await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandlersInBatch(
+              { actions: actionBatch, context },
+            );
+        } else {
+          results = [
+            await this.workspaceMigrationRunnerActionHandlerRegistry.executeActionHandler(
+              {
+                action: firstAction,
+                context: { ...context, action: firstAction },
+              },
+            ),
+          ];
+        }
 
         const batchMs = performance.now() - batchStart;
         const batchLabel = `${firstAction.type}:${firstAction.metadataName}${actionBatch.length > 1 ? ` x${actionBatch.length}` : ''}`;

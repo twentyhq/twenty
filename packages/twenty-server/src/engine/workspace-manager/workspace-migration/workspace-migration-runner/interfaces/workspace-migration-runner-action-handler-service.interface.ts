@@ -325,9 +325,7 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
         });
       }
 
-      flatEntities.push(
-        flatAction.flatEntity as MetadataFlatEntity<TMetadataName>,
-      );
+      flatEntities.push(flatAction.flatEntity);
 
       const result = this.buildExecuteResult({ ...actionContext, flatAction });
 
