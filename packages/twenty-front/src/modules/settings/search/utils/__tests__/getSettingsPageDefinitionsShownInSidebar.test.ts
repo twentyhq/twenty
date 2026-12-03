@@ -3,7 +3,7 @@ import { SettingsPath } from 'twenty-shared/types';
 import { IconCode, IconCreditCard, IconUserCircle } from 'twenty-ui/icon';
 
 import { type SettingsNavigationSection } from '@/settings/hooks/useSettingsNavigationItems';
-import { getVisibleSettingsPageDefinitions } from '@/settings/search/utils/getVisibleSettingsPageDefinitions';
+import { getSettingsPageDefinitionsShownInSidebar } from '@/settings/search/utils/getSettingsPageDefinitionsShownInSidebar';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 
 const message = (text: string): MessageDescriptor => ({
@@ -29,7 +29,7 @@ const PAGE_DEFINITIONS: SettingsPageDefinition[] = [
   },
 ];
 
-describe('getVisibleSettingsPageDefinitions', () => {
+describe('getSettingsPageDefinitionsShownInSidebar', () => {
   it('should keep only the pages the settings sidebar shows', () => {
     const navigationSections: SettingsNavigationSection[] = [
       {
@@ -56,7 +56,7 @@ describe('getVisibleSettingsPageDefinitions', () => {
     ];
 
     expect(
-      getVisibleSettingsPageDefinitions({
+      getSettingsPageDefinitionsShownInSidebar({
         pageDefinitions: PAGE_DEFINITIONS,
         navigationSections,
       }).map(({ path }) => path),

@@ -21,6 +21,7 @@ import { interpolateCommandMenuItemFields } from '@/command-menu-item/display/ut
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
 import { getCommandMenuItemSectionPreview } from '@/command-menu-item/utils/getCommandMenuItemSectionPreview';
 import { groupCommandMenuItems } from '@/command-menu-item/utils/groupCommandMenuItems';
+import { getCommandMenuItemNavigationPaths } from '@/command-menu-item/utils/getCommandMenuItemNavigationPaths';
 import { groupCommandMenuItemsBySection } from '@/command-menu-item/utils/groupCommandMenuItemsBySection';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -104,8 +105,6 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
-  const settingsSearchEntries =
-    useSettingsSearchCommandMenuEntries(sidePanelSearch);
   const setSidePanelSearchObjectFilter = useSetAtomState(
     sidePanelSearchObjectFilterState,
   );
@@ -196,6 +195,13 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
 
   const commandMenuItemsBySection =
     groupCommandMenuItemsBySection(matchingItems);
+
+  const settingsSearchEntries = useSettingsSearchCommandMenuEntries({
+    search: sidePanelSearch,
+    excludedLinks: getCommandMenuItemNavigationPaths(
+      commandMenuItemsBySection.GO_TO,
+    ),
+  });
 
   const {
     inlineSearchResultItems,
@@ -395,12 +401,18 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     getCommandMenuItemSectionPreview({
       section,
       sectionHeading: getSectionHeading(section),
-      commandMenuItems: commandMenuItemsBySection[section].map((item) => ({
-        label: interpolateCommandMenuItemFields(item, commandMenuContextApi)
-          .label,
-        creationTargetObjectMetadataId: item.creationTargetObjectMetadataId,
-        navigationTargetObjectMetadataId: item.navigationTargetObjectMetadataId,
-      })),
+      commandMenuItems: [
+        ...commandMenuItemsBySection[section].map((item) => ({
+          label: interpolateCommandMenuItemFields(item, commandMenuContextApi)
+            .label,
+          creationTargetObjectMetadataId: item.creationTargetObjectMetadataId,
+          navigationTargetObjectMetadataId:
+            item.navigationTargetObjectMetadataId,
+        })),
+        ...(section === 'GO_TO'
+          ? settingsSearchEntries.map(({ label }) => ({ label }))
+          : []),
+      ],
       objectMetadataItems,
     });
 

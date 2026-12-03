@@ -6,14 +6,18 @@ import { SETTINGS_SEARCH_MAX_COMMAND_MENU_RESULTS } from '@/settings/search/cons
 import { SETTINGS_SEARCH_PAGE_DEFINITIONS } from '@/settings/search/constants/SettingsSearchPageDefinitions';
 import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearchEntry';
 import { buildSettingsSearchEntries } from '@/settings/search/utils/buildSettingsSearchEntries';
-import { getVisibleSettingsPageDefinitions } from '@/settings/search/utils/getVisibleSettingsPageDefinitions';
+import { getSettingsPageDefinitionsShownInSidebar } from '@/settings/search/utils/getSettingsPageDefinitionsShownInSidebar';
 import { searchSettingsEntries } from '@/settings/search/utils/searchSettingsEntries';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
-export const useSettingsSearchCommandMenuEntries = (
-  search: string,
-): SettingsSearchEntry[] => {
+export const useSettingsSearchCommandMenuEntries = ({
+  search,
+  excludedLinks,
+}: {
+  search: string;
+  excludedLinks: string[];
+}): SettingsSearchEntry[] => {
   const { t } = useLingui();
   const isSettingsSearchEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED,
@@ -25,12 +29,17 @@ export const useSettingsSearchCommandMenuEntries = (
   }
 
   const entries = buildSettingsSearchEntries({
-    pageDefinitions: getVisibleSettingsPageDefinitions({
+    pageDefinitions: getSettingsPageDefinitionsShownInSidebar({
       pageDefinitions: SETTINGS_SEARCH_PAGE_DEFINITIONS,
       navigationSections,
     }),
     translate: (message) => t(message),
-  });
+  })
+    .filter(({ link }) => !excludedLinks.includes(link))
+    .map((entry) => ({
+      ...entry,
+      breadcrumb: [t`Settings`, ...entry.breadcrumb],
+    }));
 
   return searchSettingsEntries({ entries, search }).slice(
     0,

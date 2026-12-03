@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type SettingsNavigationSection } from '@/settings/hooks/useSettingsNavigationItems';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 
-export const getVisibleSettingsPageDefinitions = ({
+export const getSettingsPageDefinitionsShownInSidebar = ({
   pageDefinitions,
   navigationSections,
 }: {

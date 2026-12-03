@@ -1,8 +1,8 @@
-import { useLingui } from '@lingui/react/macro';
 import { useNavigate } from 'react-router-dom';
 
 import { useCloseCommandMenu } from '@/command-menu-item/hooks/useCloseCommandMenu';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { useOpenSettingsMenu } from '@/navigation/hooks/useOpenSettings';
 import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearchEntry';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
@@ -13,15 +13,16 @@ type SettingsSearchCommandMenuItemsProps = {
 export const SettingsSearchCommandMenuItems = ({
   entries,
 }: SettingsSearchCommandMenuItemsProps) => {
-  const { t } = useLingui();
   const navigate = useNavigate();
   const { closeCommandMenu } = useCloseCommandMenu();
+  const { openSettingsMenu } = useOpenSettingsMenu();
 
   return (
     <>
       {entries.map((entry) => {
         const handleClick = () => {
           closeCommandMenu();
+          openSettingsMenu();
           navigate(entry.link);
         };
 
@@ -34,7 +35,7 @@ export const SettingsSearchCommandMenuItems = ({
             <CommandMenuItem
               id={entry.id}
               label={entry.label}
-              description={[t`Settings`, ...entry.breadcrumb].join(' / ')}
+              description={entry.breadcrumb.join(' / ')}
               Icon={entry.Icon}
               onClick={handleClick}
             />
