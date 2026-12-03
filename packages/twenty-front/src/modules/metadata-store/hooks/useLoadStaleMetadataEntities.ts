@@ -1,10 +1,10 @@
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
 import { splitObjectMetadataGqlResponse } from '@/metadata-store/utils/splitObjectMetadataGqlResponse';
+import { isMetadataEntityStaleWithChildren } from '@/metadata-store/utils/isMetadataEntityStaleWithChildren';
 import { splitPageLayoutWithRelated } from '@/metadata-store/utils/splitPageLayoutWithRelated';
 import { FIND_MANY_OBJECT_METADATA_ITEMS } from '@/object-metadata/graphql/queries';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
-import { VIEW_METADATA_ENTITY_KEYS } from '@/views/constants/ViewMetadataEntityKeys';
 import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
 import { useApolloClient } from '@apollo/client/react';
 import { useCallback } from 'react';
@@ -67,7 +67,12 @@ export const useLoadStaleMetadataEntities = () => {
         );
       }
 
-      if (hasOverlap(staleEntityKeys, [...VIEW_METADATA_ENTITY_KEYS])) {
+      if (
+        isMetadataEntityStaleWithChildren({
+          metadataEntityKey: 'views',
+          staleEntityKeys,
+        })
+      ) {
         fetchPromises.push(reloadStaleObjectViews());
       }
 
