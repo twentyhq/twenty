@@ -90,4 +90,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Workspace appearance`,
     description: msg`Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes.`,
   },
+  [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: {
+    label: msg`Settings search`,
+    description: msg`Find settings pages, tabs and sections from the command menu once you start typing.`,
+  },
 };
