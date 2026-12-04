@@ -9,6 +9,7 @@ import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/Settin
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { supportChatState } from '@/client-config/states/supportChatState';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
 import { type NavigationDrawerItemModifier } from '@/ui/navigation/navigation-drawer/types/NavigationDrawerItemModifier';
 import { type NavigationDrawerItemIndentationLevel } from '@/ui/navigation/navigation-drawer/types/NavigationDrawerItemIndentationLevel';
@@ -24,7 +25,6 @@ import {
   IconMessage,
   IconMessageCircle,
   IconServer,
-  IconSettings2,
   IconSparkles,
   IconUserCircle,
   IconUsers,
@@ -94,9 +94,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
       label: t`Workspace`,
       items: [
         {
-          label: t`General`,
-          path: SettingsPath.General,
-          Icon: IconSettings2,
+          label: t(SETTINGS_GENERAL_PAGE.label),
+          path: SETTINGS_GENERAL_PAGE.path,
+          Icon: SETTINGS_GENERAL_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
         },
         {

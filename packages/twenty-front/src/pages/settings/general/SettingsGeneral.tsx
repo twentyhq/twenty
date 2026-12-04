@@ -4,6 +4,7 @@ import { isMultiWorkspaceEnabledState } from '@/client-config/states/isMultiWork
 import { useIsLogConsoleAllowed } from '@/log-console/hooks/useIsLogConsoleAllowed';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
@@ -15,32 +16,28 @@ import { SettingsPrivacy } from '@/settings/privacy/components/SettingsPrivacy';
 import { useHasPrivacySettings } from '@/settings/privacy/hooks/useHasPrivacySettings';
 import { SettingsSecuritySettings } from '@/settings/security/components/SettingsSecuritySettings';
 import { NameField } from '@/settings/workspace/components/NameField';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
+import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
+import { SETTINGS_GENERAL_TABS } from '@/settings/workspace/constants/SettingsGeneralTabs';
 import { WorkspaceAccentColorPreview } from '@/settings/workspace/components/WorkspaceAccentColorPreview';
 import { WorkspaceInterfaceSection } from '@/settings/workspace/components/WorkspaceInterfaceSection';
 import { WorkspaceLogoUploader } from '@/settings/workspace/components/WorkspaceLogoUploader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Section } from 'twenty-ui/components/layout';
-import {
-  IconHistory,
-  IconKey,
-  IconSettings2,
-  IconShield,
-} from 'twenty-ui/icon';
+import { IconHistory, IconKey, IconShield } from 'twenty-ui/icon';
 import {
   FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 
-const SETTINGS_GENERAL_TABS_INSTANCE_ID = 'settings-general-tabs';
-
-const GENERAL_TAB_GENERAL = 'general';
-const GENERAL_TAB_SECURITY = 'security';
-const GENERAL_TAB_PRIVACY = 'privacy';
-const GENERAL_TAB_LOGS = 'logs';
+const GENERAL_TAB =
+  SETTINGS_GENERAL_PAGE.tabs[SETTINGS_GENERAL_TABS.TABS_IDS.GENERAL];
 
 export const SettingsGeneral = () => {
   const { t } = useLingui();
+
+  const pageLabel = t(SETTINGS_GENERAL_PAGE.label);
 
   const isMultiWorkspaceEnabled = useAtomStateValue(
     isMultiWorkspaceEnabledState,
@@ -57,37 +54,53 @@ export const SettingsGeneral = () => {
   );
 
   const privacyTabs = hasPrivacySettings
-    ? [{ id: GENERAL_TAB_PRIVACY, title: t`Privacy`, Icon: IconShield }]
+    ? [
+        {
+          id: SETTINGS_GENERAL_TABS.TABS_IDS.PRIVACY,
+          title: t`Privacy`,
+          Icon: IconShield,
+        },
+      ]
     : [];
 
   const tabs = [
     {
-      id: GENERAL_TAB_GENERAL,
-      title: t`General`,
-      Icon: IconSettings2,
+      id: SETTINGS_GENERAL_TABS.TABS_IDS.GENERAL,
+      title: t(GENERAL_TAB.label),
+      Icon: GENERAL_TAB.Icon,
     },
     ...(hasSecurityPermission
       ? [
-          { id: GENERAL_TAB_SECURITY, title: t`Security`, Icon: IconKey },
+          {
+            id: SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY,
+            title: t`Security`,
+            Icon: IconKey,
+          },
           ...privacyTabs,
           ...(isLogConsoleAllowed
             ? []
-            : [{ id: GENERAL_TAB_LOGS, title: t`Logs`, Icon: IconHistory }]),
+            : [
+                {
+                  id: SETTINGS_GENERAL_TABS.TABS_IDS.LOGS,
+                  title: t`Logs`,
+                  Icon: IconHistory,
+                },
+              ]),
         ]
       : []),
   ];
 
   const activeTabId = useSettingsActiveTabId(
-    SETTINGS_GENERAL_TABS_INSTANCE_ID,
+    SETTINGS_GENERAL_TABS.COMPONENT_INSTANCE_ID,
     tabs.map((tab) => tab.id),
   );
 
   const renderActiveTabContent = () => {
-    if (activeTabId === GENERAL_TAB_SECURITY) {
+    if (activeTabId === SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY) {
       return <SettingsSecuritySettings />;
     }
 
-    if (activeTabId === GENERAL_TAB_PRIVACY) {
+    if (activeTabId === SETTINGS_GENERAL_TABS.TABS_IDS.PRIVACY) {
       return <SettingsPrivacy />;
     }
 
@@ -102,17 +115,28 @@ export const SettingsGeneral = () => {
             />
           </Section.Root>
         )}
-        <Section.Root>
-          <Section.Header title={t`Picture`} />
-          <WorkspaceLogoUploader />
-        </Section.Root>
-        <Section.Root>
-          <Section.Header
-            title={t`Name`}
-            description={t`Name of your workspace`}
-          />
-          <NameField />
-        </Section.Root>
+        <SettingsSectionAnchor sectionId={SETTINGS_GENERAL_SECTION_IDS.PICTURE}>
+          <Section.Root>
+            <Section.Header
+              title={t(
+                GENERAL_TAB.sections[SETTINGS_GENERAL_SECTION_IDS.PICTURE]
+                  .label,
+              )}
+            />
+            <WorkspaceLogoUploader />
+          </Section.Root>
+        </SettingsSectionAnchor>
+        <SettingsSectionAnchor sectionId={SETTINGS_GENERAL_SECTION_IDS.NAME}>
+          <Section.Root>
+            <Section.Header
+              title={t(
+                GENERAL_TAB.sections[SETTINGS_GENERAL_SECTION_IDS.NAME].label,
+              )}
+              description={t`Name of your workspace`}
+            />
+            <NameField />
+          </Section.Root>
+        </SettingsSectionAnchor>
         {isWorkspaceAppearanceEnabled && <WorkspaceInterfaceSection />}
         {isMultiWorkspaceEnabled && (
           <Section.Root>
@@ -123,28 +147,39 @@ export const SettingsGeneral = () => {
             <SettingsWorkspaceDomainCard />
           </Section.Root>
         )}
-        <Section.Root>
-          <DeleteWorkspace />
-        </Section.Root>
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_GENERAL_SECTION_IDS.DANGER_ZONE}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(
+                GENERAL_TAB.sections[SETTINGS_GENERAL_SECTION_IDS.DANGER_ZONE]
+                  .label,
+              )}
+              description={t`Delete your whole workspace`}
+            />
+            <DeleteWorkspace />
+          </Section.Root>
+        </SettingsSectionAnchor>
       </>
     );
   };
 
   return (
     <SettingsPageLayout
-      title={t`General`}
+      title={pageLabel}
       secondaryBar={
         hasSecurityPermission ? (
           <SettingsTabBar
             aria-label={t`General settings`}
             tabs={tabs}
-            componentInstanceId={SETTINGS_GENERAL_TABS_INSTANCE_ID}
+            componentInstanceId={SETTINGS_GENERAL_TABS.COMPONENT_INSTANCE_ID}
           />
         ) : undefined
       }
-      links={[{ children: t`Workspace` }, { children: t`General` }]}
+      links={[{ children: t`Workspace` }, { children: pageLabel }]}
     >
-      {activeTabId === GENERAL_TAB_LOGS ? (
+      {activeTabId === SETTINGS_GENERAL_TABS.TABS_IDS.LOGS ? (
         <SettingsLogs />
       ) : (
         <SettingsPageContainer>
