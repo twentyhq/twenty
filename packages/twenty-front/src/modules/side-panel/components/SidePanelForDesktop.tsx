@@ -1,10 +1,11 @@
-import { ResizablePanelWidthChangingCleanupEffect } from '@/ui/layout/resizable-panel/components/ResizablePanelWidthChangingCleanupEffect';
-import { useResizablePanelWidthTransition } from '@/ui/layout/resizable-panel/hooks/useResizablePanelWidthTransition';
-import { isResizablePanelWidthChangingState } from '@/ui/layout/resizable-panel/states/isResizablePanelWidthChangingState';
+import { ResizablePanelWidthChangeEffect } from '@/ui/layout/resizable-panel/components/ResizablePanelWidthChangeEffect';
+import { useResizablePanelWidthChange } from '@/ui/layout/resizable-panel/hooks/useResizablePanelWidthChange';
 import { SidePanelRouter } from '@/side-panel/components/SidePanelRouter';
 import { SidePanelWidthEffect } from '@/side-panel/components/SidePanelWidthEffect';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
 import { SIDE_PANEL_CONSTRAINTS } from '@/side-panel/constants/SidePanelConstraints';
+import { SIDE_PANEL_SHRINK_WIDTH_CHANGE_SOURCE } from '@/side-panel/constants/SidePanelShrinkWidthChangeSource';
+import { SIDE_PANEL_WIDTH_CHANGE_SOURCE } from '@/side-panel/constants/SidePanelWidthChangeSource';
 import { useSidePanelCloseAnimationCompleteCleanup } from '@/side-panel/hooks/useSidePanelCloseAnimationCompleteCleanup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
@@ -20,7 +21,6 @@ import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 import { ParentClickOutsideIdContext } from '@/ui/utilities/pointer-event/contexts/ParentClickOutsideIdContext';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { styled } from '@linaria/react';
 import { useReducedMotion } from 'framer-motion';
 import { useStore } from 'jotai';
@@ -105,11 +105,8 @@ export const SidePanelForDesktop = () => {
   const isShrinkingFromFullWidth =
     isSidePanelShrinkingFromFullWidth && shouldReduceMotion !== true;
 
-  const setIsResizablePanelWidthChanging = useSetAtomState(
-    isResizablePanelWidthChangingState,
-  );
-
-  const widthTransitionHandlers = useResizablePanelWidthTransition();
+  const { startWidthChange, stopWidthChange, widthTransitionHandlers } =
+    useResizablePanelWidthChange(SIDE_PANEL_WIDTH_CHANGE_SOURCE);
 
   const shouldShowContent = isSidePanelOpened || shouldRenderContent;
 
@@ -139,7 +136,6 @@ export const SidePanelForDesktop = () => {
       return;
     }
 
-    widthTransitionHandlers.onAnimationEnd(event);
     setIsSidePanelShrinkingFromFullWidth(false);
     closeSidePanelContentIfClosed();
   };
@@ -156,9 +152,9 @@ export const SidePanelForDesktop = () => {
       setSidePanelWidth(width);
       setLiveWidth(null);
       setIsResizing(false);
-      setIsResizablePanelWidthChanging(false);
+      stopWidthChange();
     },
-    [setSidePanelWidth, setIsResizablePanelWidthChanging],
+    [setSidePanelWidth, stopWidthChange],
   );
 
   const handleWidthPreview = (width: number) => {
@@ -172,25 +168,31 @@ export const SidePanelForDesktop = () => {
   const handleResizeEnd = () => {
     setLiveWidth(null);
     setIsResizing(false);
-    setIsResizablePanelWidthChanging(false);
+    stopWidthChange();
   };
 
   const handleResizeStart = useCallback(() => {
     setIsResizing(true);
-    setIsResizablePanelWidthChanging(true);
-  }, [setIsResizablePanelWidthChanging]);
+    startWidthChange();
+  }, [startWidthChange]);
 
   const handleCollapse = useCallback(() => {
     closeSidePanelMenu();
     setLiveWidth(null);
     setIsResizing(false);
-    setIsResizablePanelWidthChanging(false);
-  }, [closeSidePanelMenu, setIsResizablePanelWidthChanging]);
+    stopWidthChange();
+  }, [closeSidePanelMenu, stopWidthChange]);
 
   return (
     <>
       <SidePanelWidthEffect />
-      <ResizablePanelWidthChangingCleanupEffect />
+      <ResizablePanelWidthChangeEffect
+        source={SIDE_PANEL_WIDTH_CHANGE_SOURCE}
+      />
+      <ResizablePanelWidthChangeEffect
+        source={SIDE_PANEL_SHRINK_WIDTH_CHANGE_SOURCE}
+        isChanging={isShrinkingFromFullWidth}
+      />
       {isSidePanelOpened && (
         <ResizeHandle
           edge="left"
@@ -214,7 +216,6 @@ export const SidePanelForDesktop = () => {
         onTransitionRun={widthTransitionHandlers.onTransitionRun}
         onTransitionEnd={handleTransitionEnd}
         onTransitionCancel={widthTransitionHandlers.onTransitionCancel}
-        onAnimationStart={widthTransitionHandlers.onAnimationStart}
         onAnimationEnd={handleAnimationEnd}
         data-shrink-from-full-width={isShrinkingFromFullWidth}
         data-side-panel=""

@@ -2,9 +2,9 @@ import { styled } from '@linaria/react';
 import { type ReactNode, useRef, useState } from 'react';
 
 import { useNavigationDrawerExpanded } from '@/ui/navigation/navigation-drawer/hooks/useNavigationDrawerExpanded';
-import { ResizablePanelWidthChangingCleanupEffect } from '@/ui/layout/resizable-panel/components/ResizablePanelWidthChangingCleanupEffect';
-import { useResizablePanelWidthTransition } from '@/ui/layout/resizable-panel/hooks/useResizablePanelWidthTransition';
-import { isResizablePanelWidthChangingState } from '@/ui/layout/resizable-panel/states/isResizablePanelWidthChangingState';
+import { ResizablePanelWidthChangeEffect } from '@/ui/layout/resizable-panel/components/ResizablePanelWidthChangeEffect';
+import { useResizablePanelWidthChange } from '@/ui/layout/resizable-panel/hooks/useResizablePanelWidthChange';
+import { NAVIGATION_DRAWER_WIDTH_CHANGE_SOURCE } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerWidthChangeSource';
 import { ResizeHandle } from 'twenty-ui/primitives/layout';
 import { useLingui } from '@lingui/react/macro';
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
@@ -107,13 +107,11 @@ export const NavigationDrawer = ({
   const setNavigationDrawerActiveTab = useSetAtomState(
     navigationDrawerActiveTabState,
   );
-  const setIsResizablePanelWidthChanging = useSetAtomState(
-    isResizablePanelWidthChangingState,
-  );
   const setShouldFocusNavigationDrawerExpandButton = useSetAtomState(
     shouldFocusNavigationDrawerExpandButtonState,
   );
-  const widthTransitionHandlers = useResizablePanelWidthTransition();
+  const { startWidthChange, stopWidthChange, widthTransitionHandlers } =
+    useResizablePanelWidthChange(NAVIGATION_DRAWER_WIDTH_CHANGE_SOURCE);
 
   const handleCollapse = () => {
     setShouldFocusNavigationDrawerExpandButton(
@@ -123,14 +121,14 @@ export const NavigationDrawer = ({
     setLiveWidth(null);
     setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
     setIsResizing(false);
-    setIsResizablePanelWidthChanging(false);
+    stopWidthChange();
   };
 
   const handleWidthChange = (width: number) => {
     setNavigationDrawerWidth(width);
     setLiveWidth(null);
     setIsResizing(false);
-    setIsResizablePanelWidthChanging(false);
+    stopWidthChange();
   };
 
   const handleWidthPreview = (width: number) => {
@@ -144,18 +142,20 @@ export const NavigationDrawer = ({
   const handleResizeEnd = () => {
     setLiveWidth(null);
     setIsResizing(false);
-    setIsResizablePanelWidthChanging(false);
+    stopWidthChange();
   };
 
   const handleResizeStart = () => {
     setIsResizing(true);
-    setIsResizablePanelWidthChanging(true);
+    startWidthChange();
   };
 
   return (
     <>
       <NavigationDrawerWidthEffect />
-      <ResizablePanelWidthChangingCleanupEffect />
+      <ResizablePanelWidthChangeEffect
+        source={NAVIGATION_DRAWER_WIDTH_CHANGE_SOURCE}
+      />
       <StyledAnimatedContainer
         className={className}
         data-click-outside-id={NAVIGATION_DRAWER_CLICK_OUTSIDE_ID}

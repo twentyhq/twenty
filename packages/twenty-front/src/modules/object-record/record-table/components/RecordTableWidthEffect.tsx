@@ -1,19 +1,19 @@
 import { recordTableWidthComponentState } from '@/object-record/record-table/states/recordTableWidthComponentState';
-import { isResizablePanelWidthChangingState } from '@/ui/layout/resizable-panel/states/isResizablePanelWidthChangingState';
+import { resizablePanelWidthChangeSourcesState } from '@/ui/layout/resizable-panel/states/resizablePanelWidthChangeSourcesState';
 import { useScrollWrapperHTMLElement } from '@/ui/utilities/scroll/hooks/useScrollWrapperHTMLElement';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { useEffect } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export const RecordTableWidthEffect = () => {
   const setRecordTableWidth = useSetAtomComponentState(
     recordTableWidthComponentState,
   );
 
-  const isResizablePanelWidthChanging = useAtomStateValue(
-    isResizablePanelWidthChangingState,
+  const isResizablePanelWidthChanging = isNonEmptyArray(
+    useAtomStateValue(resizablePanelWidthChangeSourcesState),
   );
 
   const { scrollWrapperHTMLElement } = useScrollWrapperHTMLElement();
