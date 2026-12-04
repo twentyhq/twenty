@@ -367,7 +367,7 @@ const PREDICATE_GROUP_OPERATIONS_GAP =
   'not in app manifests until the engine reads predicate group operations';
 
 const WORKSPACE_MEMBER_RELATION_GAP =
-  'no manifest slot yet for member values read through a relation of the workspace member';
+  'declared by an application, not written back on export yet';
 
 const ROW_LEVEL_PERMISSION_KIND_GAPS = {
   deletedAt:
