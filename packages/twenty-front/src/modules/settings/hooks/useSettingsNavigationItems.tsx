@@ -11,6 +11,7 @@ import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/Settin
 import { supportChatState } from '@/client-config/states/supportChatState';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
+import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
 import { SETTINGS_LAYOUT_PAGE } from '@/settings/layout/constants/SettingsLayoutPage';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
@@ -22,7 +23,6 @@ import { type NavigationDrawerItemIndentationLevel } from '@/ui/navigation/navig
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
-  IconApps,
   type IconComponent,
   IconDoorEnter,
   IconHelpCircle,
@@ -141,9 +141,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
         //   isHidden: !permissionFlagMap[PermissionFlagType.API_KEYS_AND_WEBHOOKS],
         // },
         {
-          label: t`Apps`,
-          path: SettingsPath.Applications,
-          Icon: IconApps,
+          label: t(SETTINGS_APPLICATIONS_PAGE.label),
+          path: SETTINGS_APPLICATIONS_PAGE.path,
+          Icon: SETTINGS_APPLICATIONS_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.APPLICATIONS],
         },
         {
