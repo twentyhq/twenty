@@ -12,6 +12,7 @@ export const METADATA_NAMES_WITH_AGGREGATED_CREATE_ACTIONS = [
   'index',
   'mcpServer',
   'messagingProvider',
+  'navigationMenuItem',
   'objectPermission',
   'pageLayout',
   'pageLayoutFilter',
