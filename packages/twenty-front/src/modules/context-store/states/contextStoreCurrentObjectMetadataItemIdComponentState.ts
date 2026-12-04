@@ -1,7 +1,7 @@
 import { createContextStoreComponentState } from '@/context-store/utils/createContextStoreComponentState';
 
 export const contextStoreCurrentObjectMetadataItemIdComponentState =
-  createContextStoreComponentState<string | undefined>({
+  createContextStoreComponentState({
     key: 'contextStoreCurrentObjectMetadataItemIdComponentState',
-    defaultValue: undefined,
+    fieldName: 'currentObjectMetadataItemId',
   });

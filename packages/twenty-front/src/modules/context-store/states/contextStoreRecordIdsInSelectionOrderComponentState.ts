@@ -3,7 +3,7 @@ import { createContextStoreComponentState } from '@/context-store/utils/createCo
 // The targeted records rule lists selected records in view order; this keeps
 // the order they were selected in.
 export const contextStoreRecordIdsInSelectionOrderComponentState =
-  createContextStoreComponentState<string[]>({
+  createContextStoreComponentState({
     key: 'contextStoreRecordIdsInSelectionOrderComponentState',
-    defaultValue: [],
+    fieldName: 'recordIdsInSelectionOrder',
   });

@@ -1,8 +1,7 @@
-import { type CommandMenuCoreObjectName } from 'twenty-shared/types';
 import { createContextStoreComponentState } from '@/context-store/utils/createContextStoreComponentState';
 
 export const contextStoreCurrentCoreObjectNameComponentState =
-  createContextStoreComponentState<CommandMenuCoreObjectName | null>({
+  createContextStoreComponentState({
     key: 'contextStoreCurrentCoreObjectNameComponentState',
-    defaultValue: null,
+    fieldName: 'currentCoreObjectName',
   });

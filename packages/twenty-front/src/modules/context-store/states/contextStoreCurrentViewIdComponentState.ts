@@ -1,7 +1,7 @@
 import { createContextStoreComponentState } from '@/context-store/utils/createContextStoreComponentState';
 
 export const contextStoreCurrentViewIdComponentState =
-  createContextStoreComponentState<string | undefined>({
+  createContextStoreComponentState({
     key: 'contextStoreCurrentViewIdComponentState',
-    defaultValue: undefined,
+    fieldName: 'currentViewId',
   });

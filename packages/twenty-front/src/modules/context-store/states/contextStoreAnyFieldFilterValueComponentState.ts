@@ -1,7 +1,7 @@
 import { createContextStoreComponentState } from '@/context-store/utils/createContextStoreComponentState';
 
 export const contextStoreAnyFieldFilterValueComponentState =
-  createContextStoreComponentState<string>({
+  createContextStoreComponentState({
     key: 'contextStoreAnyFieldFilterValueComponentState',
-    defaultValue: '',
+    fieldName: 'anyFieldFilterValue',
   });
