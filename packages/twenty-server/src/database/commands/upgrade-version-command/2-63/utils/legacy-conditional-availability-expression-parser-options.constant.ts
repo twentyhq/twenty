@@ -1,8 +1,5 @@
-import { Parser } from 'expr-eval-fork';
-import { CONDITIONAL_EVALUATION_FUNCTIONS } from 'twenty-shared/conditional-evaluation';
-
-// Kept apart from the call: the parser honours `array`, which its published types leave out
-const LEGACY_PARSER_OPTIONS = {
+// The parser visibility rules were read with in 2.63; unlike the formula parser, it reads length or round as names
+export const LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_PARSER_OPTIONS = {
   allowMemberAccess: true,
   operators: {
     comparison: true,
@@ -53,18 +50,4 @@ const LEGACY_PARSER_OPTIONS = {
     exp: false,
     sign: false,
   },
-};
-
-// The parser visibility rules were read with in 2.63; unlike the formula parser, it reads length or round as names
-export const LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_PARSER = new Parser(
-  LEGACY_PARSER_OPTIONS,
-);
-
-LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_PARSER.consts = {
-  true: true,
-  false: false,
-};
-
-LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_PARSER.functions = {
-  ...CONDITIONAL_EVALUATION_FUNCTIONS,
 };

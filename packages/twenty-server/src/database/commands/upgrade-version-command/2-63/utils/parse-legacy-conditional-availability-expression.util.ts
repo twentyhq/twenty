@@ -1,10 +1,11 @@
 import {
+  CONDITIONAL_EVALUATION_FUNCTIONS,
   type ConditionalEvaluationNode,
   validateConditionalEvaluationNode,
 } from 'twenty-shared/conditional-evaluation';
 import { parseExpressionNodeWithParser } from 'twenty-shared/utils';
 
-import { LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_PARSER } from 'src/database/commands/upgrade-version-command/2-63/utils/legacy-conditional-availability-expression-parser.constant';
+import { LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_PARSER_OPTIONS } from 'src/database/commands/upgrade-version-command/2-63/utils/legacy-conditional-availability-expression-parser-options.constant';
 
 const LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_MAX_LENGTH = 2000;
 
@@ -29,7 +30,9 @@ export const parseLegacyConditionalAvailabilityExpression = (
 
   const parsing = parseExpressionNodeWithParser({
     expression,
-    parser: LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_PARSER,
+    parserOptions: LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_PARSER_OPTIONS,
+    consts: { true: true, false: false },
+    functions: { ...CONDITIONAL_EVALUATION_FUNCTIONS },
   });
 
   if (!parsing.isValid) {
