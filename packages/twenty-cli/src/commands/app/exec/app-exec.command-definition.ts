@@ -27,6 +27,11 @@ export const APP_EXEC_COMMAND_DEFINITION: TargetCommandDefinition = {
       description: 'Execute the uninstall hook without uninstalling the app',
     },
     {
+      flags: '--post-approval',
+      description:
+        'Execute the post-approval hook without approving pending permissions',
+    },
+    {
       flags: '--payload <json>',
       description: 'JSON object, @file or - for stdin (default: {})',
     },
