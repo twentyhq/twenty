@@ -51,7 +51,10 @@ export class CreateAgentChatChannelRoleActionHandlerService extends WorkspaceMig
           channelId,
           roleId,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

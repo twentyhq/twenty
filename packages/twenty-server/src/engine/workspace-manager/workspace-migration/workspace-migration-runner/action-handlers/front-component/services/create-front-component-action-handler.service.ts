@@ -56,7 +56,10 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
               flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
             }),
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

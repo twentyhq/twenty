@@ -46,7 +46,10 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
           ...universalFlatEntity,
           fieldMetadataId,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

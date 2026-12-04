@@ -18,13 +18,11 @@ const buildField = (
   });
 
 const buildAction = (
-  flatEntity: FlatFieldMetadata,
-  relatedFlatFieldMetadata?: FlatFieldMetadata,
+  ...flatEntities: FlatFieldMetadata[]
 ): FlatCreateFieldAction => ({
   type: 'create',
   metadataName: 'fieldMetadata',
-  flatEntities: [flatEntity],
-  relatedFlatFieldMetadata,
+  flatEntities,
 });
 
 describe('getDeferredForeignKeyValidation', () => {

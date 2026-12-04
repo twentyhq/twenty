@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 // TODO(@charlesBochet): drop once twenty-cli reads flatEntities from SyncAction
@@ -9,7 +11,18 @@ export const fromWorkspaceMigrationActionsToSingleEntityActions = (
       return action;
     }
 
-    const { flatEntities, ...actionWithoutFlatEntities } = action;
+    const { flatEntities, idByUniversalIdentifier, ...actionWithoutEntities } =
+      action;
+    const [flatEntity, relatedFlatEntity] = flatEntities;
 
-    return { ...actionWithoutFlatEntities, flatEntity: flatEntities[0] };
+    return {
+      ...actionWithoutEntities,
+      flatEntity,
+      id: idByUniversalIdentifier?.[flatEntity.universalIdentifier],
+      ...(isDefined(relatedFlatEntity) && {
+        relatedUniversalFlatFieldMetadata: relatedFlatEntity,
+        relatedFieldId:
+          idByUniversalIdentifier?.[relatedFlatEntity.universalIdentifier],
+      }),
+    };
   });

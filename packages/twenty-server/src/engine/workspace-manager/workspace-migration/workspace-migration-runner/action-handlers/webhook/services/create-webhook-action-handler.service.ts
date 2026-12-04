@@ -41,7 +41,10 @@ export class CreateWebhookActionHandlerService extends WorkspaceMigrationRunnerA
         {
           ...universalFlatEntity,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

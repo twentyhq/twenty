@@ -237,6 +237,7 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     try {
       if (
         context.action.type === 'create' &&
+        context.action.metadataName !== 'fieldMetadata' &&
         context.action.flatEntities.length !== 1
       ) {
         throw new Error(
