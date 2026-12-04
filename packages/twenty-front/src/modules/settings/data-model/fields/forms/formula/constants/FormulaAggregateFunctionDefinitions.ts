@@ -40,4 +40,14 @@ export const FORMULA_AGGREGATE_FUNCTION_DEFINITIONS: ValidationRuleSyntaxDefinit
       signature: doNotTranslate('join(relation.field, condition?)'),
       description: msg`The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past 50 values the rest are counted, as in "+12". For example join(people.emails.primaryEmail).`,
     },
+    {
+      name: 'first',
+      signature: doNotTranslate('first(relation.field, condition?)'),
+      description: msg`The value of a field on the oldest related record that has one, or on the oldest of those matching the condition. For example first(people.emails.primaryEmail).`,
+    },
+    {
+      name: 'last',
+      signature: doNotTranslate('last(relation.field, condition?)'),
+      description: msg`The value of a field on the newest related record that has one, or on the newest of those matching the condition. For example last(people.jobTitle).`,
+    },
   ];

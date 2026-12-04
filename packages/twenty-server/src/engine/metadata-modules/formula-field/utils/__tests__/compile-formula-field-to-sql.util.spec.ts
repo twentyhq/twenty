@@ -181,6 +181,28 @@ describe('compileFormulaFieldToSql', () => {
     );
   });
 
+  it.each([
+    { functionName: 'first', direction: 'ASC' },
+    { functionName: 'last', direction: 'DESC' },
+  ])(
+    'should read the $functionName related value that is not empty',
+    ({ functionName, direction }) => {
+      expect(
+        compile({
+          type: FieldMetadataType.TEXT,
+          expression: `${functionName}(lines.name, lines.isActive)`,
+        }),
+      ).toEqual({
+        isValid: true,
+        expressions: [
+          {
+            expression: `(SELECT "aggregate_lines"."name" ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE)) AND NULLIF("aggregate_lines"."name", '') IS NOT NULL ORDER BY "aggregate_lines"."createdAt" ${direction}, "aggregate_lines"."id" ${direction} LIMIT 1)`,
+          },
+        ],
+      });
+    },
+  );
+
   it('should keep max of plain values a scalar function', () => {
     const compilation = compile({
       type: FieldMetadataType.NUMBER,
@@ -229,6 +251,17 @@ describe('compileFormulaFieldToSql', () => {
       type: FieldMetadataType.BOOLEAN,
       expression: 'countUnique(lines.name)',
       errorMessage: 'This field needs true or false, but got a number',
+    },
+    {
+      type: FieldMetadataType.TEXT,
+      expression: 'first(lines)',
+      errorMessage:
+        'first() needs a relation, for example count(tasks) or sum(deals.amount)',
+    },
+    {
+      type: FieldMetadataType.NUMBER,
+      expression: 'last(lines.name)',
+      errorMessage: 'This field needs a number, but got text',
     },
     {
       type: FieldMetadataType.NUMBER,

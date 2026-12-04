@@ -22,7 +22,7 @@ const assertAggregatedValueOrThrow = ({
 }: {
   functionName: Exclude<
     FormulaAggregateFunctionName,
-    'count' | 'countUnique' | 'join'
+    'count' | 'countUnique' | 'join' | 'first' | 'last'
   >;
   aggregatedValue: FormulaSqlValue;
 }): FormulaSqlValue => {
@@ -82,6 +82,30 @@ const compileJoinSql = ({
   return `NULLIF(CONCAT_WS(${separatorSql}, ${joinedValuesSql}, ${leftOutCountSql}), '')`;
 };
 
+// The values join() would list first or last, keeping their type
+const compileFirstOrLastSql = ({
+  functionName,
+  aggregatedValue,
+  alias,
+  fromSql,
+}: {
+  functionName: 'first' | 'last';
+  aggregatedValue: FormulaSqlValue;
+  alias: string;
+  fromSql: string;
+}): FormulaSqlValue => {
+  const valueTextSql = toTextSqlOrThrow({
+    value: aggregatedValue,
+    usage: `${functionName}()`,
+  });
+  const direction = functionName === 'first' ? 'ASC' : 'DESC';
+
+  return {
+    sql: `(SELECT ${aggregatedValue.sql} ${fromSql} AND NULLIF(${valueTextSql}, '') IS NOT NULL ORDER BY ${quoteColumn(alias, 'createdAt')} ${direction}, ${quoteColumn(alias, 'id')} ${direction} LIMIT 1)`,
+    type: aggregatedValue.type,
+  };
+};
+
 export const compileFormulaSqlAggregateOrThrow = ({
   aggregate,
   relationFieldName,
@@ -135,6 +159,15 @@ export const compileFormulaSqlAggregateOrThrow = ({
       type: 'number',
       isNeverNull: true,
     };
+  }
+
+  if (valueFunctionName === 'first' || valueFunctionName === 'last') {
+    return compileFirstOrLastSql({
+      functionName: valueFunctionName,
+      aggregatedValue,
+      alias,
+      fromSql,
+    });
   }
 
   const { sql, type } = assertAggregatedValueOrThrow({
