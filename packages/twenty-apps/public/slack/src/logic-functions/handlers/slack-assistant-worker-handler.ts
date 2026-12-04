@@ -156,6 +156,7 @@ export const slackAssistantWorkerHandler = async (
         reason: accessDecision.reason,
         slackAppSettingsUrl: buildSlackAppSettingsUrl({
           workspaceBaseUrl: workspaceBaseUrls[0],
+          applicationId: process.env.APPLICATION_ID,
         }),
       });
 

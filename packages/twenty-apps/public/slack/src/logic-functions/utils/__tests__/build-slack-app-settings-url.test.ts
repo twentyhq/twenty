@@ -1,33 +1,34 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { buildSlackAppSettingsUrl } from 'src/logic-functions/utils/build-slack-app-settings-url';
 
 describe('buildSlackAppSettingsUrl', () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it('should point to the installed application page of the workspace', () => {
-    vi.stubEnv('APPLICATION_ID', 'application-1');
-
+  it('should point to the Settings tab of the installed application page', () => {
     expect(
-      buildSlackAppSettingsUrl({ workspaceBaseUrl: 'https://acme.twenty.com' }),
-    ).toBe('https://acme.twenty.com/settings/applications/application-1');
+      buildSlackAppSettingsUrl({
+        workspaceBaseUrl: 'https://acme.twenty.com',
+        applicationId: 'application-1',
+      }),
+    ).toBe(
+      'https://acme.twenty.com/settings/applications/application-1#settings',
+    );
   });
 
   it('should return nothing when the workspace URL is unknown', () => {
-    vi.stubEnv('APPLICATION_ID', 'application-1');
-
     expect(
-      buildSlackAppSettingsUrl({ workspaceBaseUrl: undefined }),
+      buildSlackAppSettingsUrl({
+        workspaceBaseUrl: undefined,
+        applicationId: 'application-1',
+      }),
     ).toBeUndefined();
   });
 
   it('should return nothing when the application id is not provided', () => {
-    vi.stubEnv('APPLICATION_ID', '');
-
     expect(
-      buildSlackAppSettingsUrl({ workspaceBaseUrl: 'https://acme.twenty.com' }),
+      buildSlackAppSettingsUrl({
+        workspaceBaseUrl: 'https://acme.twenty.com',
+        applicationId: '',
+      }),
     ).toBeUndefined();
   });
 });
