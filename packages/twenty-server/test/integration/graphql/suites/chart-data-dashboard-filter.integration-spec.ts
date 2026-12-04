@@ -80,8 +80,11 @@ describe('Dashboard date filters on chart data', () => {
       queryName: 'pieChartData',
       inputType: 'PieChartDataInput',
       configurationType: WidgetConfigurationType.PIE_CHART,
-      fields: 'data { key value }',
-      expected: { data: [{ key: matchingName, value: 1 }] },
+      fields: 'data { key value } centerMetricRawValue',
+      expected: {
+        data: [{ key: matchingName, value: 1 }],
+        centerMetricRawValue: '1',
+      },
     },
   ] as const)(
     '$queryName counts only records that match both filters',

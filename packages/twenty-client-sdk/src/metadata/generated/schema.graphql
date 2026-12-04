@@ -4513,6 +4513,7 @@ type PieChartConfiguration {
 }
 
 type PieChartData {
+  centerMetricRawValue: String
   data: [PieChartDataItem!]!
   formattedToRawLookup: JSON!
   hasTooManyGroups: Boolean!

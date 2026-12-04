@@ -146,7 +146,7 @@ export class BarChartDataService {
       const { idByNameSingular: objectIdByNameSingular } =
         buildObjectIdByNameMaps(flatObjectMetadataMaps);
 
-      const rawResults = await this.chartDataQueryService.executeGroupByQuery({
+      const chartData = await this.chartDataQueryService.executeGroupByQuery({
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
@@ -174,6 +174,7 @@ export class BarChartDataService {
         secondaryAxisOrderBy: configuration.secondaryAxisOrderBy,
         splitMultiValueFields: configuration.splitMultiValueFields,
       });
+      const { rawResults } = chartData;
 
       const filteredResults = filterOutEmptyChartBuckets({
         rawResults,

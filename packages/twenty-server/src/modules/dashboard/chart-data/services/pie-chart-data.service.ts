@@ -119,7 +119,7 @@ export class PieChartDataService {
       const { idByNameSingular: objectIdByNameSingular } =
         buildObjectIdByNameMaps(flatObjectMetadataMaps);
 
-      const rawResults = await this.chartDataQueryService.executeGroupByQuery({
+      const chartData = await this.chartDataQueryService.executeGroupByQuery({
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
@@ -141,7 +141,10 @@ export class PieChartDataService {
         limit,
         primaryAxisOrderBy: configuration.orderBy,
         splitMultiValueFields: configuration.splitMultiValueFields,
+        includeUngroupedAggregate: true,
+        hideEmptyCategory: configuration.hideEmptyCategory,
       });
+      const { rawResults, ungroupedAggregate } = chartData;
 
       const filteredResults = filterOutEmptyChartBuckets({
         rawResults,
@@ -166,7 +169,7 @@ export class PieChartDataService {
         secondaryRelationLabelResolution: undefined,
       });
 
-      return transformToPieChartData({
+      const pieChartData = transformToPieChartData({
         filteredRawResults: resolvedResults,
         groupByField,
         configuration,
@@ -176,6 +179,8 @@ export class PieChartDataService {
           CalendarStartDay.MONDAY,
         relationLabelResolution: relationLabelResolutions.primary,
       });
+
+      return { ...pieChartData, centerMetricRawValue: ungroupedAggregate };
     } catch (error) {
       throw wrapChartDataQueryError(error, 'Pie chart data retrieval failed');
     }

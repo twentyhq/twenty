@@ -18,6 +18,9 @@ export class PieChartDataDTO {
   @Field(() => Boolean)
   showCenterMetric: boolean;
 
+  @Field(() => String, { nullable: true })
+  centerMetricRawValue?: string;
+
   @Field(() => Boolean)
   hasTooManyGroups: boolean;
 
