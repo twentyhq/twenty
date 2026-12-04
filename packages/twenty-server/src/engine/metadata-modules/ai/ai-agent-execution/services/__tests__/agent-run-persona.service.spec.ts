@@ -21,6 +21,7 @@ const buildService = (flatApplicationsById: Record<string, object>) =>
     {
       getOrRecompute: jest.fn().mockResolvedValue({
         flatApplicationMaps: { byId: flatApplicationsById },
+        flatRoleTargetByApplicationIdMaps: {},
       }),
     } as never,
     {} as never,
@@ -72,6 +73,7 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
         workspaceId: WORKSPACE_ID,
         persona: {
           agentId: 'agent-id',
+          applicationId: null,
           permissions: {
             scope: null,
             explicitObjectGrants: { objectPermissions: [] },
@@ -88,6 +90,7 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
         workspaceId: WORKSPACE_ID,
         persona: {
           agentId: null,
+          applicationId: null,
           permissions: {
             scope: null,
             explicitObjectGrants: null,
@@ -96,5 +99,94 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
         authContext,
       }),
     ).toBeUndefined();
+  });
+
+  describe("confining an installed application's agent", () => {
+    const WORKSPACE_CUSTOM_APPLICATION_ID = 'workspace-custom-application-id';
+    const workspace = {
+      id: WORKSPACE_ID,
+      workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
+    };
+    const workspaceCustomApplication = { id: WORKSPACE_CUSTOM_APPLICATION_ID };
+    const installedApplication = {
+      id: 'installed-application-id',
+      universalIdentifier: 'installed-application-universal-identifier',
+      requestedRoleId: 'requested-role-id',
+      deletedAt: null,
+    };
+    const serviceWithApplications = buildService({
+      [WORKSPACE_CUSTOM_APPLICATION_ID]: workspaceCustomApplication,
+      [installedApplication.id]: installedApplication,
+    });
+    const resolveFor = ({
+      applicationId,
+      callerAuthContext,
+    }: {
+      applicationId: string;
+      callerAuthContext: WorkspaceAuthContext;
+    }) =>
+      serviceWithApplications.resolveRunAuthContext({
+        workspaceId: WORKSPACE_ID,
+        persona: {
+          agentId: 'agent-id',
+          applicationId,
+          permissions: {
+            scope: null,
+            explicitObjectGrants: { objectPermissions: [] },
+          },
+        },
+        authContext: callerAuthContext,
+      });
+
+    it.each([
+      [
+        'a member',
+        {
+          type: 'user',
+          workspace,
+          workspaceMemberId: 'workspace-member-id',
+          application: workspaceCustomApplication,
+        },
+      ],
+      [
+        'the workspace custom application',
+        {
+          type: 'application',
+          workspace,
+          application: workspaceCustomApplication,
+        },
+      ],
+    ])(
+      'runs it for %s under its own application',
+      async (_, callerAuthContext) => {
+        expect(
+          await resolveFor({
+            applicationId: installedApplication.id,
+            callerAuthContext: callerAuthContext as WorkspaceAuthContext,
+          }),
+        ).toMatchObject({
+          type: callerAuthContext.type,
+          agentId: 'agent-id',
+          application: { id: installedApplication.id },
+        });
+      },
+    );
+
+    it("keeps the caller's application for a workspace custom application agent", async () => {
+      expect(
+        await resolveFor({
+          applicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
+          callerAuthContext: {
+            type: 'user',
+            workspace,
+            workspaceMemberId: 'workspace-member-id',
+            application: workspaceCustomApplication,
+          } as WorkspaceAuthContext,
+        }),
+      ).toMatchObject({
+        agentId: 'agent-id',
+        application: { id: WORKSPACE_CUSTOM_APPLICATION_ID },
+      });
+    });
   });
 });
