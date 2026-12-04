@@ -160,7 +160,6 @@ export class TwentyConfigService {
     usingDatabaseDriver: boolean;
     cacheStats?: {
       foundConfigValues: number;
-      knownMissingKeys: number;
       cacheKeys: string[];
     };
   } {
