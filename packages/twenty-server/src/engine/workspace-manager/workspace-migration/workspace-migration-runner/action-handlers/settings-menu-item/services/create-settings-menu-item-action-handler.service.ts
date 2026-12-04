@@ -30,10 +30,12 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateSettingsMenuItemAction>): Promise<FlatCreateSettingsMenuItemAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { frontComponentId } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -43,14 +45,16 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        frontComponentId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          frontComponentId,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -61,7 +65,7 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatAction.flatEntity],
+      flatEntities: flatAction.flatEntities,
     });
   }
 

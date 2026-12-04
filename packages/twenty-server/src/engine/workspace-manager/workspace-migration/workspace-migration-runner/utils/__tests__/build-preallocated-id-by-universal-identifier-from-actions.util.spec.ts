@@ -18,10 +18,12 @@ const buildCreatePageLayoutAction = ({
 }): UniversalCreatePageLayoutAction => ({
   type: 'create',
   metadataName: 'pageLayout',
-  flatEntity: buildUniversalFlatPageLayout({
-    universalIdentifier: pageLayoutUniversalIdentifier,
-    defaultTabUniversalIdentifier,
-  }),
+  flatEntities: [
+    buildUniversalFlatPageLayout({
+      universalIdentifier: pageLayoutUniversalIdentifier,
+      defaultTabUniversalIdentifier,
+    }),
+  ],
 });
 
 const buildCreatePageLayoutTabAction = ({
@@ -33,10 +35,12 @@ const buildCreatePageLayoutTabAction = ({
 }): UniversalCreatePageLayoutTabAction => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
-  flatEntity: buildUniversalFlatPageLayoutTab({
-    universalIdentifier: tabUniversalIdentifier,
-    pageLayoutUniversalIdentifier,
-  }),
+  flatEntities: [
+    buildUniversalFlatPageLayoutTab({
+      universalIdentifier: tabUniversalIdentifier,
+      pageLayoutUniversalIdentifier,
+    }),
+  ],
 });
 
 const buildWorkspaceMigration = (
@@ -118,7 +122,7 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
         metadataName: 'pageLayout',
         universalForeignKeyValues: {
           defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
-            enrichedPageLayoutAction.flatEntity
+            enrichedPageLayoutAction.flatEntities[0]
               .defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
         },
         preallocatedIdByUniversalIdentifierByMetadataName:

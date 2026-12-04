@@ -69,6 +69,56 @@ export default definePageLayout({
 * `position` pe file le controlează ordinea. Folosește valori mai mari (de ex., 50) pentru a plasa filele personalizate după cele integrate.
 * `twenty app pull` scrie aspectele paginilor înapoi, cu filele și widgeturile lor inline. Un widget pe care exportul nu îl poate transporta încă, cum ar fi unul care face referire la o componentă front al cărei cod sursă nu poate fi preluat sau unul de tipul depreciat `VIEW`, este raportat de pull în loc să fie scris; consultați [ce nu scrie pull](/ro/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
+### Vizibilitatea filelor și a widgeturilor
+
+Setați `conditionalAvailability` pentru o filă sau un widget pentru a-l afișa atunci când o regulă corespunde. Aceeași proprietate funcționează în definițiile autonome și în matricele `tabs` și `widgets`. Acest exemplu adaugă o filă **Propunere** cu un memento care apare doar cât timp oportunitatea se află în etapa Propunere.
+
+```ts src/page-layout-tabs/proposal.page-layout-tab.ts
+import {
+  type ConditionalEvaluationNode,
+  definePageLayoutTab,
+  STANDARD_OBJECT,
+  STANDARD_PAGE_LAYOUT,
+} from 'twenty-sdk/define';
+
+const proposalStage: ConditionalEvaluationNode = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: {
+    type: 'FIELD',
+    record: 'currentRecord',
+    fieldUniversalIdentifier:
+      STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
+  },
+  right: { type: 'LITERAL', value: 'PROPOSAL' },
+};
+
+export default definePageLayoutTab({
+  universalIdentifier: '14c75240-f0f1-4804-8e10-e4eb94ca718e',
+  pageLayoutUniversalIdentifier:
+    STANDARD_PAGE_LAYOUT.opportunityRecordPage.universalIdentifier,
+  title: 'Proposal',
+  position: 100,
+  layoutMode: 'VERTICAL_LIST',
+  conditionalAvailability: proposalStage,
+  widgets: [
+    {
+      universalIdentifier: '6ed38651-556d-457b-b8bb-4122eab6b546',
+      title: 'Proposal follow-up',
+      type: 'STANDALONE_RICH_TEXT',
+      configuration: {
+        configurationType: 'STANDALONE_RICH_TEXT',
+        body: { markdown: 'Confirm who will review the proposal and when.' },
+      },
+    },
+  ],
+});
+```
+
+Nodurile `FIELD` folosesc identificatorul universal al câmpului, astfel încât regula rămâne valabilă după redenumirea unui câmp. Când aplicația ta adaugă sau modifică o regulă, sincronizarea verifică referințele acesteia la câmpuri în raport cu spațiul de lucru, inclusiv câmpurile pe care aplicația le creează în cadrul aceleiași sincronizări.
+
+Vizibilitatea filei necesită indicatorul de funcționalitate al spațiului de lucru `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. Dacă un widget declară atât `conditionalAvailability`, cât și JSON Logic moștenit în `conditionalDisplay`, acesta utilizează regula nativă cu indicatorul activat și regula moștenită cu acesta dezactivat. Când regula nativă corespunde celei derivate din `conditionalDisplay`, `twenty app pull` scrie doar `conditionalDisplay`. Editarea acelei reguli și aplicarea aplicației regenerează regula nativă.
+
 ### Widget-uri Câmp
 
 Un widget `FIELD` redă un câmp al înregistrării curente. Pentru câmpurile de relație, acesta poate încorpora și o vizualizare a înregistrărilor asociate cu înregistrarea curentă.

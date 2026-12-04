@@ -22,7 +22,7 @@ const deriveAllMetadataEventsFromCreateAction = (
   switch (flatAction.metadataName) {
     case 'fieldMetadata': {
       const flatFieldMetadatas = [
-        flatAction.flatEntity,
+        flatAction.flatEntities[0],
         flatAction.relatedFlatFieldMetadata,
       ].filter(isDefined);
 
@@ -44,10 +44,10 @@ const deriveAllMetadataEventsFromCreateAction = (
       const objectEvent: CreateMetadataEvent<'objectMetadata'> = {
         type: 'created',
         metadataName: 'objectMetadata',
-        recordId: flatAction.flatEntity.id,
+        recordId: flatAction.flatEntities[0].id,
         properties: {
           after: flatEntityToScalarFlatEntity({
-            flatEntity: flatAction.flatEntity,
+            flatEntity: flatAction.flatEntities[0],
             metadataName: 'objectMetadata',
           }),
         },
@@ -118,11 +118,11 @@ const deriveAllMetadataEventsFromCreateAction = (
       return [
         {
           type: 'created',
-          recordId: flatAction.flatEntity.id,
+          recordId: flatAction.flatEntities[0].id,
           metadataName: flatAction.metadataName,
           properties: {
             after: flatEntityToScalarFlatEntity({
-              flatEntity: flatAction.flatEntity,
+              flatEntity: flatAction.flatEntities[0],
               metadataName: flatAction.metadataName,
             }),
           },

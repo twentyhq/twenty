@@ -28,6 +28,8 @@ export class CreateWorkflowActionHandlerService extends WorkspaceMigrationRunner
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateWorkflowAction>): Promise<FlatCreateWorkflowAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'workflow',
@@ -35,14 +37,16 @@ export class CreateWorkflowActionHandlerService extends WorkspaceMigrationRunner
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        navigationMenuItemIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          navigationMenuItemIds: [],
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -50,11 +54,11 @@ export class CreateWorkflowActionHandlerService extends WorkspaceMigrationRunner
     context: WorkspaceMigrationActionRunnerContext<FlatCreateWorkflowAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

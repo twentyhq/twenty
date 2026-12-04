@@ -65,6 +65,31 @@ export class AgentChatChannelAccessService {
     });
   }
 
+  async findCallerChannelByUniversalIdentifierOrThrow({
+    authContext,
+    universalIdentifier,
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    universalIdentifier: string;
+  }): Promise<FlatAgentChatChannelWithRoleIds> {
+    const { flatAgentChatChannelMaps } =
+      await this.workspaceCacheService.getOrRecompute(
+        authContext.workspace.id,
+        ['flatAgentChatChannelMaps'],
+      );
+    const channel =
+      flatAgentChatChannelMaps.byUniversalIdentifier[universalIdentifier];
+
+    if (!isDefined(channel)) {
+      return throwAgentChatChannelNotFound();
+    }
+
+    return this.assertCallerChannelAccessOrThrow({
+      authContext,
+      channelId: channel.id,
+    });
+  }
+
   async findCallerRoles(
     authContext: PermissionsAuthContext,
   ): Promise<FlatRole[]> {

@@ -51,8 +51,8 @@ import {
   type SignInUpBaseParams,
   type SignInUpNewUserPayload,
 } from 'src/engine/core-modules/auth/types/sign-in-up.type';
-import { assertIssuerIsPublishedOrThrow } from 'src/engine/core-modules/auth/utils/assert-issuer-is-published.util';
 import { assertUserPasswordIsValidOrThrow } from 'src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util';
+import { isOAuthIssuerServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-issuer-served-by-origins.util';
 import { isOAuthResourceServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-resource-served-by-origins.util';
 import { isLoopbackHostname } from 'src/engine/core-modules/auth/utils/is-loopback-hostname.util';
 import { validateRedirectUri } from 'src/engine/core-modules/auth/utils/validate-redirect-uri.util';
@@ -645,16 +645,23 @@ export class AuthService {
     }
 
     const { resource } = authorizeAppInput;
+    const servedOrigins = this.getServedOrigins({ workspace, requestBaseUrl });
 
     if (
       isDefined(resource) &&
-      !isOAuthResourceServedByOrigins({
-        resource,
-        origins: this.getServedOrigins({ workspace, requestBaseUrl }),
-      })
+      !isOAuthResourceServedByOrigins({ resource, origins: servedOrigins })
     ) {
       throw new AuthException(
         `Unknown resource '${resource}'`,
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
+
+    const issuer = authorizeAppInput.issuer ?? requestBaseUrl;
+
+    if (!isOAuthIssuerServedByOrigins({ issuer, origins: servedOrigins })) {
+      throw new AuthException(
+        `Unknown issuer '${issuer}'`,
         AuthExceptionCode.FORBIDDEN_EXCEPTION,
       );
     }
@@ -694,14 +701,6 @@ export class AuthService {
 
     redirectUriValidation.parsed.searchParams.set('code', authorizationCode);
 
-    const issuer = authorizeAppInput.issuer ?? requestBaseUrl;
-
-    assertIssuerIsPublishedOrThrow({
-      issuer,
-      requestBaseUrl,
-      serverUrl: this.twentyConfigService.get('SERVER_URL'),
-    });
-
     redirectUriValidation.parsed.searchParams.set('iss', issuer);
 
     if (authorizeAppInput.state) {
@@ -727,6 +726,7 @@ export class AuthService {
     return [
       requestBaseUrl,
       this.twentyConfigService.get('SERVER_URL'),
+      this.domainServerConfigService.getFrontUrl().toString(),
       this.domainServerConfigService.getBaseUrl().toString(),
       subdomainUrl,
       customUrl,

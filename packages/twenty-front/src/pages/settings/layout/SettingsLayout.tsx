@@ -4,6 +4,7 @@ import { SettingsDiscoveryHeroCard } from '@/settings/components/SettingsDiscove
 import { SettingsDiscoveryHeroCardFooter } from '@/settings/components/SettingsDiscoveryHeroCardFooter';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsLayoutItemsStats } from '@/settings/layout/components/SettingsLayoutItemsStats';
+import { SETTINGS_LAYOUT_PAGE } from '@/settings/layout/constants/SettingsLayoutPage';
 import { useLingui } from '@lingui/react/macro';
 import { useNavigate } from 'react-router-dom';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
@@ -18,6 +19,7 @@ const SETTINGS_LAYOUT_HERO_INSTANCE_ID_PREFIX = 'settings-layout-hero';
 
 export const SettingsLayout = () => {
   const { t } = useLingui();
+  const pageLabel = t(SETTINGS_LAYOUT_PAGE.label);
   const navigate = useNavigate();
   const { enterLayoutCustomizationMode } = useEnterLayoutCustomizationMode();
 
@@ -39,13 +41,13 @@ export const SettingsLayout = () => {
 
   return (
     <SettingsPageLayout
-      title={t`Layout`}
+      title={pageLabel}
       links={[
         {
           children: t`Workspace`,
           href: getSettingsPath(SettingsPath.General),
         },
-        { children: t`Layout` },
+        { children: pageLabel },
       ]}
     >
       <SettingsPageContainer>

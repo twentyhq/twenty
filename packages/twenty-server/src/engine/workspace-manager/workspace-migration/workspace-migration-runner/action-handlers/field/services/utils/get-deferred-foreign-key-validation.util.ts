@@ -22,7 +22,7 @@ export const getDeferredForeignKeyValidation = ({
   }
 
   const flatFieldMetadata = [
-    flatAction.flatEntity,
+    flatAction.flatEntities[0],
     flatAction.relatedFlatFieldMetadata,
   ]
     .filter(isDefined)

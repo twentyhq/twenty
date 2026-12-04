@@ -3074,6 +3074,7 @@ export interface PageLayout {
 }
 
 export interface PageLayoutFilter {
+    bindings: PageLayoutFilterBinding[]
     defaultValue?: PageLayoutFilterDefaultValue
     icon?: Scalars['String']
     id: Scalars['UUID']
@@ -3081,6 +3082,13 @@ export interface PageLayoutFilter {
     position: Scalars['Float']
     type: PageLayoutFilterType
     __typename: 'PageLayoutFilter'
+}
+
+export interface PageLayoutFilterBinding {
+    fieldMetadataId: Scalars['UUID']
+    id: Scalars['UUID']
+    pageLayoutWidgetId: Scalars['UUID']
+    __typename: 'PageLayoutFilterBinding'
 }
 
 export interface PageLayoutFilterDefaultValue {
@@ -8141,12 +8149,21 @@ export interface PageLayoutGenqlSelection{
 }
 
 export interface PageLayoutFilterGenqlSelection{
+    bindings?: PageLayoutFilterBindingGenqlSelection
     defaultValue?: PageLayoutFilterDefaultValueGenqlSelection
     icon?: boolean | number
     id?: boolean | number
     label?: boolean | number
     position?: boolean | number
     type?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface PageLayoutFilterBindingGenqlSelection{
+    fieldMetadataId?: boolean | number
+    id?: boolean | number
+    pageLayoutWidgetId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8958,7 +8975,7 @@ export interface SendEmailViaDomainOutputGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface SendInboxMessageInput {idempotencyKey: Scalars['String'],text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds: Scalars['UUID'][]}
+export interface SendInboxMessageInput {idempotencyKey: Scalars['String'],inboxChannelUniversalIdentifier?: (Scalars['UUID'] | null),text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds?: (Scalars['UUID'][] | null)}
 
 export interface SendInboxMessageResultGenqlSelection{
     threadId?: boolean | number
@@ -9369,7 +9386,9 @@ export interface UpdateOneObjectInput {
 /** The id of the object to update */
 id: Scalars['UUID'],update: UpdateObjectPayload}
 
-export interface UpdatePageLayoutFilterInput {defaultValue?: (PageLayoutFilterDefaultValueInput | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
+export interface UpdatePageLayoutFilterBindingInput {fieldMetadataId: Scalars['UUID'],pageLayoutWidgetId: Scalars['UUID']}
+
+export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
 
 export interface UpdatePageLayoutInput {name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
@@ -12205,6 +12224,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isPageLayoutFilter = (obj?: { __typename?: any } | null): obj is PageLayoutFilter => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilter"')
       return PageLayoutFilter_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const PageLayoutFilterBinding_possibleTypes: string[] = ['PageLayoutFilterBinding']
+    export const isPageLayoutFilterBinding = (obj?: { __typename?: any } | null): obj is PageLayoutFilterBinding => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilterBinding"')
+      return PageLayoutFilterBinding_possibleTypes.includes(obj.__typename)
     }
     
 

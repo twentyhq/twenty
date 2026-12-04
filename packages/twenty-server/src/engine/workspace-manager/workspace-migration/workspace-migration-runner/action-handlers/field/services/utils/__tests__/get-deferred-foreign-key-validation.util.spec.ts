@@ -23,7 +23,7 @@ const buildAction = (
 ): FlatCreateFieldAction => ({
   type: 'create',
   metadataName: 'fieldMetadata',
-  flatEntity,
+  flatEntities: [flatEntity],
   relatedFlatFieldMetadata,
 });
 

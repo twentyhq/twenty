@@ -33,7 +33,7 @@ export const validateNavigationMenuItemPageLayoutReferenceCrossEntity = ({
 
   const createdNavigationMenuItemUniversalIdentifiers = new Set(
     orchestratorActionsReport.navigationMenuItem.create.map(
-      (action) => action.flatEntity.universalIdentifier,
+      (action) => action.flatEntities[0].universalIdentifier,
     ),
   );
 
@@ -45,7 +45,7 @@ export const validateNavigationMenuItemPageLayoutReferenceCrossEntity = ({
 
   const touchedPageLayoutUniversalIdentifiers = new Set<string>([
     ...orchestratorActionsReport.pageLayout.create.map(
-      (action) => action.flatEntity.universalIdentifier,
+      (action) => action.flatEntities[0].universalIdentifier,
     ),
     ...orchestratorActionsReport.pageLayout.update.map(
       (action) => action.universalIdentifier,

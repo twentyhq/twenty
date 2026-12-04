@@ -1,5 +1,5 @@
 import { buildCursorKeysetCondition } from 'src/engine/api/utils/build-cursor-keyset-condition.util';
-import { type OrderByLeaf } from 'src/engine/api/utils/resolve-order-by-leaves.utils';
+import { type OrderByLeaf } from 'src/engine/api/utils/resolve-order-by-leaves.util';
 
 // Any nullable column can hold NULL whatever its type (empty text is stored as NULL).
 // Composite sub-columns and joined columns have no nullability metadata; a needless IS NULL branch matches nothing

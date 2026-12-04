@@ -30,6 +30,8 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateNavigationMenuItemAction>): Promise<FlatCreateNavigationMenuItemAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const {
       targetObjectMetadataId,
       parentId,
@@ -41,7 +43,7 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
     } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -51,20 +53,22 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        targetObjectMetadataId,
-        parentId,
-        viewId,
-        pageLayoutId,
-        agentChatChannelId,
-        workflowId,
-        agentId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          targetObjectMetadataId,
+          parentId,
+          viewId,
+          pageLayoutId,
+          agentChatChannelId,
+          workflowId,
+          agentId,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -72,11 +76,11 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
     context: WorkspaceMigrationActionRunnerContext<FlatCreateNavigationMenuItemAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

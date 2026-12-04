@@ -46,7 +46,7 @@ export class WorkspaceMigrationNavigationMenuItemActionsBuilderService extends W
       action: {
         type: 'create',
         metadataName: 'navigationMenuItem',
-        flatEntity: flatNavigationMenuItemToValidate,
+        flatEntities: [flatNavigationMenuItemToValidate],
       },
     };
   }

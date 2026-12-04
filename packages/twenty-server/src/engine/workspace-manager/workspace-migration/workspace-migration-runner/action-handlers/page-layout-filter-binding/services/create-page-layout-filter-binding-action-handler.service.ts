@@ -25,21 +25,25 @@ export class CreatePageLayoutFilterBindingActionHandlerService extends Workspace
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutFilterBindingAction>): Promise<FlatCreatePageLayoutFilterBindingAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const foreignKeyIds = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        ...foreignKeyIds,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          ...foreignKeyIds,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+        },
+      ],
     };
   }
 
@@ -47,11 +51,11 @@ export class CreatePageLayoutFilterBindingActionHandlerService extends Workspace
     context: WorkspaceMigrationActionRunnerContext<FlatCreatePageLayoutFilterBindingAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 }

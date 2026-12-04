@@ -6064,12 +6064,20 @@ export type PageLayout = {
 
 export type PageLayoutFilter = {
   __typename?: 'PageLayoutFilter';
+  bindings: Array<PageLayoutFilterBinding>;
   defaultValue?: Maybe<PageLayoutFilterDefaultValue>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
   position: Scalars['Float']['output'];
   type: PageLayoutFilterType;
+};
+
+export type PageLayoutFilterBinding = {
+  __typename?: 'PageLayoutFilterBinding';
+  fieldMetadataId: Scalars['UUID']['output'];
+  id: Scalars['UUID']['output'];
+  pageLayoutWidgetId: Scalars['UUID']['output'];
 };
 
 export type PageLayoutFilterDefaultValue = {
@@ -7603,11 +7611,12 @@ export type SendEmailViaDomainOutput = {
 
 export type SendInboxMessageInput = {
   idempotencyKey: Scalars['String']['input'];
+  inboxChannelUniversalIdentifier?: InputMaybe<Scalars['UUID']['input']>;
   text: Scalars['String']['input'];
   threadKey: Scalars['String']['input'];
   title: Scalars['String']['input'];
   toolCalls?: InputMaybe<Array<Scalars['JSON']['input']>>;
-  workspaceMemberIds: Array<Scalars['UUID']['input']>;
+  workspaceMemberIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
 };
 
 export type SendInboxMessageResult = {
@@ -8314,7 +8323,13 @@ export type UpdateOneObjectInput = {
   update: UpdateObjectPayload;
 };
 
+export type UpdatePageLayoutFilterBindingInput = {
+  fieldMetadataId: Scalars['UUID']['input'];
+  pageLayoutWidgetId: Scalars['UUID']['input'];
+};
+
 export type UpdatePageLayoutFilterInput = {
+  bindings?: InputMaybe<Array<UpdatePageLayoutFilterBindingInput>>;
   defaultValue?: InputMaybe<PageLayoutFilterDefaultValueInput>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['UUID']['input'];
