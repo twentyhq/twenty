@@ -97,15 +97,17 @@ const findFeedingPaths = ({
   objectMetadataId: string;
   objectNamesWithRlsRule: string[];
 }) =>
-  findRelatedRecordPathsFeedingAccessGroups(withRolesRowLevelRulesSummary({
-    rolesPermissions: buildRolesPermissions(objectNamesWithRlsRule),
-    resolvedRelatedRecordPaths: [
-      REGION_TO_COMPANY,
-      COMPANY_TO_PERSON,
-      COMPANY_TO_NOTE,
-    ],
-    objectMetadataId,
-  }));
+  findRelatedRecordPathsFeedingAccessGroups(
+    withRolesRowLevelRulesSummary({
+      rolesPermissions: buildRolesPermissions(objectNamesWithRlsRule),
+      resolvedRelatedRecordPaths: [
+        REGION_TO_COMPANY,
+        COMPANY_TO_PERSON,
+        COMPANY_TO_NOTE,
+      ],
+      objectMetadataId,
+    }),
+  );
 
 describe('findRelatedRecordPathsFeedingAccessGroups', () => {
   it('should feed nothing when no object has an RLS rule', () => {
@@ -146,18 +148,20 @@ describe('findRelatedRecordPathsFeedingAccessGroups', () => {
 
   it('should stop on inherent paths saved as a cycle', () => {
     expect(
-      findRelatedRecordPathsFeedingAccessGroups(withRolesRowLevelRulesSummary({
-        rolesPermissions: buildRolesPermissions([]),
-        resolvedRelatedRecordPaths: [
-          COMPANY_TO_NOTE,
-          buildPath({
-            source: NOTE,
-            target: COMPANY,
-            isInherent: true,
-          }),
-        ],
-        objectMetadataId: 'note',
-      })),
+      findRelatedRecordPathsFeedingAccessGroups(
+        withRolesRowLevelRulesSummary({
+          rolesPermissions: buildRolesPermissions([]),
+          resolvedRelatedRecordPaths: [
+            COMPANY_TO_NOTE,
+            buildPath({
+              source: NOTE,
+              target: COMPANY,
+              isInherent: true,
+            }),
+          ],
+          objectMetadataId: 'note',
+        }),
+      ),
     ).toEqual([]);
   });
 });

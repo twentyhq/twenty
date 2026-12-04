@@ -1,6 +1,7 @@
 import {
   type ObjectRecordsPermissions,
   type RowLevelPermissionPredicate,
+  type RowLevelRecordsPermissions,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -24,6 +25,21 @@ const buildPredicate = (
   ...predicate,
 });
 
+const buildRule = (
+  predicates: RowLevelPermissionPredicate[],
+): RowLevelRecordsPermissions => ({
+  ruleId: 'rule',
+  canCreateRecords: false,
+  canReadRecords: true,
+  canUpdateRecords: false,
+  canSoftDeleteRecords: false,
+  canDestroyRecords: false,
+  predicates,
+  predicateGroups: [],
+  unreadableFields: [],
+  uneditableFields: [],
+});
+
 const buildObjectPermissions = (
   predicates: RowLevelPermissionPredicate[] | undefined,
 ): ObjectRecordsPermissions => ({
@@ -35,20 +51,7 @@ const buildObjectPermissions = (
   unreadableFields: [],
   uneditableFields: [],
   rowLevelRecordsPermissions: isDefined(predicates)
-    ? [
-        {
-          ruleId: 'rule',
-          canCreateRecords: false,
-          canReadRecords: true,
-          canUpdateRecords: false,
-          canSoftDeleteRecords: false,
-          canDestroyRecords: false,
-          predicates,
-          predicateGroups: [],
-          unreadableFields: [],
-          uneditableFields: [],
-        },
-      ]
+    ? [buildRule(predicates)]
     : undefined,
 });
 

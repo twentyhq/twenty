@@ -60,55 +60,63 @@ const ROLE_WITH_RULE = buildRole({
 describe('isObjectRestrictedByRecordAccessGroups', () => {
   it('should not use record access groups when no role has a rule on the object', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups(withRolesRowLevelRulesSummary({
-        rolesPermissions: { admin: buildRole(allRecords) },
-        flatObjectMetadataMaps,
-        resolvedRelatedRecordPaths: [],
-        objectMetadataId: OBJECT_METADATA_ID,
-      })),
+      isObjectRestrictedByRecordAccessGroups(
+        withRolesRowLevelRulesSummary({
+          rolesPermissions: { admin: buildRole(allRecords) },
+          flatObjectMetadataMaps,
+          resolvedRelatedRecordPaths: [],
+          objectMetadataId: OBJECT_METADATA_ID,
+        }),
+      ),
     ).toBe(false);
   });
 
   it('should use record access groups once one role has a rule on the object', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups(withRolesRowLevelRulesSummary({
-        rolesPermissions: {
-          admin: buildRole(allRecords),
-          sales: ROLE_WITH_RULE,
-        },
-        flatObjectMetadataMaps,
-        resolvedRelatedRecordPaths: [],
-        objectMetadataId: OBJECT_METADATA_ID,
-      })),
+      isObjectRestrictedByRecordAccessGroups(
+        withRolesRowLevelRulesSummary({
+          rolesPermissions: {
+            admin: buildRole(allRecords),
+            sales: ROLE_WITH_RULE,
+          },
+          flatObjectMetadataMaps,
+          resolvedRelatedRecordPaths: [],
+          objectMetadataId: OBJECT_METADATA_ID,
+        }),
+      ),
     ).toBe(true);
   });
 
   it('should not use record access groups on a permission storage object', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups(withRolesRowLevelRulesSummary({
-        rolesPermissions: { sales: ROLE_WITH_RULE },
-        flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
-          flatEntity: getFlatObjectMetadataMock({
-            id: OBJECT_METADATA_ID,
-            universalIdentifier:
-              PERMISSION_STORAGE_OBJECT_UNIVERSAL_IDENTIFIERS[0],
+      isObjectRestrictedByRecordAccessGroups(
+        withRolesRowLevelRulesSummary({
+          rolesPermissions: { sales: ROLE_WITH_RULE },
+          flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
+            flatEntity: getFlatObjectMetadataMock({
+              id: OBJECT_METADATA_ID,
+              universalIdentifier:
+                PERMISSION_STORAGE_OBJECT_UNIVERSAL_IDENTIFIERS[0],
+            }),
+            flatEntityMaps: createEmptyFlatEntityMaps(),
           }),
-          flatEntityMaps: createEmptyFlatEntityMaps(),
+          resolvedRelatedRecordPaths: [],
+          objectMetadataId: OBJECT_METADATA_ID,
         }),
-        resolvedRelatedRecordPaths: [],
-        objectMetadataId: OBJECT_METADATA_ID,
-      })),
+      ),
     ).toBe(false);
   });
 
   it('should not use record access groups on an object that no longer exists', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups(withRolesRowLevelRulesSummary({
-        rolesPermissions: { sales: ROLE_WITH_RULE },
-        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-        resolvedRelatedRecordPaths: [],
-        objectMetadataId: OBJECT_METADATA_ID,
-      })),
+      isObjectRestrictedByRecordAccessGroups(
+        withRolesRowLevelRulesSummary({
+          rolesPermissions: { sales: ROLE_WITH_RULE },
+          flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+          resolvedRelatedRecordPaths: [],
+          objectMetadataId: OBJECT_METADATA_ID,
+        }),
+      ),
     ).toBe(false);
   });
 });

@@ -12,6 +12,7 @@ import {
 } from 'src/engine/permissions/internal/related-record-path/utils/build-related-record-path-join-sql-condition.util';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
 
 const WORKSPACE_ID = '20202020-0000-4000-8000-000000000000';
 const SCHEMA = getWorkspaceSchemaName(WORKSPACE_ID);
@@ -137,7 +138,7 @@ const buildMetadataMaps = ({
   paths: FlatRelatedRecordPath[];
   objectNamesWithRlsRule?: string[];
 }): PermissionsMetadataMaps =>
-  ({
+  withRolesRowLevelRulesSummary({
     featureFlagsMap: {},
     rolesPermissions: {
       sales: {
@@ -156,7 +157,7 @@ const buildMetadataMaps = ({
     ]),
     flatFieldMetadataMaps: buildFlatEntityMaps(fields),
     flatRelatedRecordPathMaps: buildFlatEntityMaps(paths),
-  }) as unknown as PermissionsMetadataMaps;
+  } as unknown as PermissionsMetadataMaps);
 
 const buildEntrySQLConditionFrom =
   (entryByObject: Record<string, boolean | 'owned'>): BuildEntrySQLCondition =>

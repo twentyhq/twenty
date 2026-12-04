@@ -29,57 +29,59 @@ const isAffecting = ({
   updatedFields: string[];
   workspaceMemberFieldMetadataId?: string | null;
 }) =>
-  isWorkspaceMemberUpdateAffectingAccessGroups(withRolesRowLevelRulesSummary({
-    updatedFields,
-    rolesPermissions: {
-      'role-id': {
-        canReadAllRecords: false,
-        canUpdateAllRecords: false,
-        canSoftDeleteAllRecords: false,
-        canDestroyAllRecords: false,
-        objects: {
-          'object-id': {
-            canCreateAllRecords: false,
-            canReadAllRecords: false,
-            canUpdateAllRecords: false,
-            canSoftDeleteAllRecords: false,
-            canDestroyAllRecords: false,
-            unreadableFields: [],
-            uneditableFields: [],
-            rowLevelRecordsPermissions: [
-              {
-                ruleId: 'rule-id',
-                canCreateRecords: true,
-                canReadRecords: true,
-                canUpdateRecords: true,
-                canSoftDeleteRecords: true,
-                canDestroyRecords: true,
-                predicateGroups: [],
-                predicates: [
-                  {
-                    id: 'predicate-id',
-                    roleId: 'role-id',
-                    objectMetadataId: 'object-id',
-                    fieldMetadataId: 'field-id',
-                    relationFieldMetadataId: null,
-                    rowLevelPermissionPredicateGroupId: null,
-                    operand: RowLevelPermissionPredicateOperand.IS,
-                    value: null,
-                    subFieldName: null,
-                    workspaceMemberFieldMetadataId,
-                    workspaceMemberSubFieldName: null,
-                  },
-                ],
-                unreadableFields: [],
-                uneditableFields: [],
-              },
-            ],
+  isWorkspaceMemberUpdateAffectingAccessGroups(
+    withRolesRowLevelRulesSummary({
+      updatedFields,
+      rolesPermissions: {
+        'role-id': {
+          canReadAllRecords: false,
+          canUpdateAllRecords: false,
+          canSoftDeleteAllRecords: false,
+          canDestroyAllRecords: false,
+          objects: {
+            'object-id': {
+              canCreateAllRecords: false,
+              canReadAllRecords: false,
+              canUpdateAllRecords: false,
+              canSoftDeleteAllRecords: false,
+              canDestroyAllRecords: false,
+              unreadableFields: [],
+              uneditableFields: [],
+              rowLevelRecordsPermissions: [
+                {
+                  ruleId: 'rule-id',
+                  canCreateRecords: true,
+                  canReadRecords: true,
+                  canUpdateRecords: true,
+                  canSoftDeleteRecords: true,
+                  canDestroyRecords: true,
+                  predicateGroups: [],
+                  predicates: [
+                    {
+                      id: 'predicate-id',
+                      roleId: 'role-id',
+                      objectMetadataId: 'object-id',
+                      fieldMetadataId: 'field-id',
+                      relationFieldMetadataId: null,
+                      rowLevelPermissionPredicateGroupId: null,
+                      operand: RowLevelPermissionPredicateOperand.IS,
+                      value: null,
+                      subFieldName: null,
+                      workspaceMemberFieldMetadataId,
+                      workspaceMemberSubFieldName: null,
+                    },
+                  ],
+                  unreadableFields: [],
+                  uneditableFields: [],
+                },
+              ],
+            },
           },
         },
       },
-    },
-    flatFieldMetadataMaps,
-  }));
+      flatFieldMetadataMaps,
+    }),
+  );
 
 describe('isWorkspaceMemberUpdateAffectingAccessGroups', () => {
   it('should be true when a rule reads the changed field or its join column', () => {
