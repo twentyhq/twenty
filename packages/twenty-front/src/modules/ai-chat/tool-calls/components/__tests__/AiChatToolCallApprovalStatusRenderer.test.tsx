@@ -2,6 +2,7 @@ import { AiChatTestInstance } from '@/ai-chat/testing/AiChatTestInstance';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { type ToolUIPart } from 'ai';
 import { Provider as JotaiProvider } from 'jotai';
 
@@ -205,7 +206,7 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
     expect(screen.getByText('Registry unavailable')).toBeInTheDocument();
   });
 
-  it('names an approved call by its summary', () => {
+  it('names an approved email by the action that ran', () => {
     renderStatus({
       state: 'output-available',
       input: { toolName: 'send_email', arguments: {}, summary: 'Follow up' },
@@ -224,8 +225,24 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
       },
     });
 
-    expect(screen.getByText('Follow up')).toBeInTheDocument();
+    expect(screen.getByText('Draft email')).toBeInTheDocument();
     expect(screen.queryByText('Approved')).not.toBeInTheDocument();
+  });
+
+  it('opens a call waiting for the rest of its batch', async () => {
+    jotaiStore.set(currentWorkspaceMemberState.atom, {
+      ...mockedWorkspaceMemberData,
+      id: 'member-me',
+    });
+
+    renderDecidedStatus({
+      status: 'queued',
+      decidedByWorkspaceMemberId: 'member-me',
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /Rename Acme/ }));
+
+    expect(screen.getByText('Approved')).toBeVisible();
   });
 
   it.each([undefined, 'Wait for the signed quote'])(

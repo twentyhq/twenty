@@ -105,7 +105,7 @@ export const validateFieldMetadataDefaultValueOptionCrossEntity = ({
 
   const createdFieldMetadataUniversalIdentifiers = new Set(
     orchestratorActionsReport.fieldMetadata.create.map(
-      ({ flatEntity }) => flatEntity.universalIdentifier,
+      ({ flatEntities }) => flatEntities[0].universalIdentifier,
     ),
   );
 
@@ -116,7 +116,7 @@ export const validateFieldMetadataDefaultValueOptionCrossEntity = ({
         ({ universalIdentifier }) => universalIdentifier,
       ),
       ...orchestratorActionsReport.fieldMetadataOption.create.map(
-        ({ flatEntity }) => flatEntity.fieldMetadataUniversalIdentifier,
+        ({ flatEntities }) => flatEntities[0].fieldMetadataUniversalIdentifier,
       ),
       ...orchestratorActionsReport.fieldMetadataOption.update.map(
         ({ universalIdentifier }) =>
@@ -148,7 +148,7 @@ export const validateFieldMetadataDefaultValueOptionCrossEntity = ({
     });
   const createdOptionUniversalIdentifiers = new Set(
     orchestratorActionsReport.fieldMetadataOption.create.map(
-      ({ flatEntity }) => flatEntity.universalIdentifier,
+      ({ flatEntities }) => flatEntities[0].universalIdentifier,
     ),
   );
   const fromInactiveOptionValuesByFieldMetadataUniversalIdentifier =

@@ -117,6 +117,24 @@ export default definePageLayoutTab({
 
 `FIELD` nodes use the field's universal identifier, so the rule survives a field rename. When your app adds or changes a rule, sync checks its field references against the workspace, including fields the app creates in the same sync.
 
+A rule can also depend on what the current member's role can do with an object. `currentRole.readableObjectUniversalIdentifiers` and `currentRole.updatableObjectUniversalIdentifiers` list the objects whose records the role can read and update. This rule matches members who can update companies:
+
+```ts
+const canUpdateCompanies: ConditionalEvaluationNode = {
+  type: 'FUNCTION_CALL',
+  functionName: 'includes',
+  arguments: [
+    {
+      type: 'VARIABLE',
+      path: 'currentRole.updatableObjectUniversalIdentifiers',
+    },
+    { type: 'LITERAL', value: STANDARD_OBJECT.company.universalIdentifier },
+  ],
+};
+```
+
+Visibility rules only hide tabs and widgets. Use [roles](/developers/extend/apps/config/roles) to control access to the records themselves.
+
 Tab visibility requires the workspace feature flag `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. If a widget declares both `conditionalAvailability` and legacy JSON Logic in `conditionalDisplay`, it uses the native rule with the flag enabled and the legacy rule with it disabled. When the native rule matches the one derived from `conditionalDisplay`, `twenty app pull` writes only `conditionalDisplay`. Editing that rule and applying the app regenerates the native rule.
 
 ### Field widgets
