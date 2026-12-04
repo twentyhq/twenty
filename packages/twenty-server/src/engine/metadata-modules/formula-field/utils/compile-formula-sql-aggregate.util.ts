@@ -56,7 +56,7 @@ export type FormulaSqlAggregate =
       aggregatedValue: FormulaSqlValue;
     };
 
-// Oldest related record first, empty values skipped, and the values past the cap counted as "+N"
+// The values past the cap are only counted, so a large relation is never collected in full
 const compileJoinSql = ({
   aggregatedValue,
   alias,
@@ -70,11 +70,16 @@ const compileJoinSql = ({
     value: aggregatedValue,
     usage: 'join()',
   });
-  const valuesSql = `${escapeIdentifier(`${alias}_values`)}."values"`;
+  const valuesAlias = escapeIdentifier(`${alias}_values`);
   const separatorSql = `'${FORMULA_JOIN_SEPARATOR}'`;
   const maximumValueCount = FORMULA_JOIN_MAXIMUM_VALUE_COUNT;
+  const nonEmptyFromSql = `${fromSql} AND NULLIF(${valueSql}, '') IS NOT NULL`;
+  const creationOrderSql = `${quoteColumn(alias, 'createdAt')}, ${quoteColumn(alias, 'id')}`;
 
-  return `(SELECT NULLIF(CONCAT_WS(${separatorSql}, array_to_string(trim_array(${valuesSql}, GREATEST(cardinality(${valuesSql}) - ${maximumValueCount}, 0)), ${separatorSql}), CASE WHEN cardinality(${valuesSql}) > ${maximumValueCount} THEN '+' || (cardinality(${valuesSql}) - ${maximumValueCount})::text END), '') FROM (SELECT array_remove(array_remove(ARRAY_AGG(${valueSql} ORDER BY ${quoteColumn(alias, 'createdAt')}, ${quoteColumn(alias, 'id')}), NULL), '') AS "values" ${fromSql}) AS ${escapeIdentifier(`${alias}_values`)})`;
+  const joinedValuesSql = `(SELECT string_agg(${valuesAlias}."value", ${separatorSql} ORDER BY ${valuesAlias}."createdAt", ${valuesAlias}."id") FROM (SELECT ${valueSql} AS "value", ${creationOrderSql} ${nonEmptyFromSql} ORDER BY ${creationOrderSql} LIMIT ${maximumValueCount}) AS ${valuesAlias})`;
+  const leftOutCountSql = `(SELECT '+' || (COUNT(*) - ${maximumValueCount})::text ${nonEmptyFromSql} HAVING COUNT(*) > ${maximumValueCount})`;
+
+  return `NULLIF(CONCAT_WS(${separatorSql}, ${joinedValuesSql}, ${leftOutCountSql}), '')`;
 };
 
 export const compileFormulaSqlAggregateOrThrow = ({

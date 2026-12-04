@@ -162,7 +162,7 @@ describe('compileFormulaFieldToSql', () => {
       isValid: true,
       expressions: [
         {
-          expression: `(SELECT NULLIF(CONCAT_WS(', ', array_to_string(trim_array("aggregate_lines_values"."values", GREATEST(cardinality("aggregate_lines_values"."values") - 50, 0)), ', '), CASE WHEN cardinality("aggregate_lines_values"."values") > 50 THEN '+' || (cardinality("aggregate_lines_values"."values") - 50)::text END), '') FROM (SELECT array_remove(array_remove(ARRAY_AGG("aggregate_lines"."name" ORDER BY "aggregate_lines"."createdAt", "aggregate_lines"."id"), NULL), '') AS "values" ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE))) AS "aggregate_lines_values")`,
+          expression: `NULLIF(CONCAT_WS(', ', (SELECT string_agg("aggregate_lines_values"."value", ', ' ORDER BY "aggregate_lines_values"."createdAt", "aggregate_lines_values"."id") FROM (SELECT "aggregate_lines"."name" AS "value", "aggregate_lines"."createdAt", "aggregate_lines"."id" ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE)) AND NULLIF("aggregate_lines"."name", '') IS NOT NULL ORDER BY "aggregate_lines"."createdAt", "aggregate_lines"."id" LIMIT 50) AS "aggregate_lines_values"), (SELECT '+' || (COUNT(*) - 50)::text ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE)) AND NULLIF("aggregate_lines"."name", '') IS NOT NULL HAVING COUNT(*) > 50)), '')`,
         },
       ],
     });

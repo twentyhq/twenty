@@ -7,6 +7,7 @@ import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 const TEAM_NAME_SINGULAR = 'aggregateFunctionTeam';
 const MEMBER_NAME_SINGULAR = 'aggregateFunctionMember';
@@ -59,9 +60,9 @@ describe('Stored formula aggregate functions', () => {
         type,
         objectMetadataId,
         isLabelSyncedWithName: false,
-        ...(expression === undefined
-          ? {}
-          : { formula: { expression, evaluation: 'STORED' } }),
+        ...(isDefined(expression)
+          ? { formula: { expression, evaluation: 'STORED' } }
+          : {}),
       },
     });
 
