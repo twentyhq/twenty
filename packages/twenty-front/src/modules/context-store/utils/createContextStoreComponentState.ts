@@ -1,17 +1,11 @@
-import { atom } from 'jotai';
-import { isDefined } from 'twenty-shared/utils';
-
-import { PANE_PAGE_POINTER_NAME_BY_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/PanePagePointerNameByContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { contextStorePageInstanceIdFamilySelector } from '@/context-store/states/selectors/contextStorePageInstanceIdFamilySelector';
+import { globalComponentInstanceContextMap } from '@/ui/utilities/state/component-state/utils/globalComponentInstanceContextMap';
 import { type ComponentState } from '@/ui/utilities/state/jotai/types/ComponentState';
-import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
+import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
+import { createAtomWritableFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomWritableFamilySelector';
 
-type ContextStoreAtom<ValueType> = ReturnType<
-  ComponentState<ValueType>['atomFamily']
->;
-
-// A pane id resolves to its page inside the store, so a page change only notifies readers whose value differs
+// Values live per page; a pane id reads the page that pane shows, so a page change only notifies readers whose value differs
 export const createContextStoreComponentState = <ValueType>({
   key,
   defaultValue,
@@ -19,64 +13,42 @@ export const createContextStoreComponentState = <ValueType>({
   key: string;
   defaultValue: ValueType;
 }): ComponentState<ValueType> => {
-  const pageComponentState = createAtomComponentState<ValueType>({
+  globalComponentInstanceContextMap.set(
     key,
+    ContextStoreComponentInstanceContext,
+  );
+
+  const contextStorePageFamilyState = createAtomFamilyState<ValueType, string>({
+    key: `${key}Page`,
     defaultValue,
-    componentInstanceContext: ContextStoreComponentInstanceContext,
   });
 
-  const panePageAtomCache = new Map<string, ContextStoreAtom<ValueType>>();
+  const contextStoreFamilySelector = createAtomWritableFamilySelector<
+    ValueType,
+    string
+  >({
+    key,
+    get:
+      (contextStoreInstanceId) =>
+      ({ get }) =>
+        get(
+          contextStorePageFamilyState,
+          get(contextStorePageInstanceIdFamilySelector, contextStoreInstanceId),
+        ),
+    set:
+      (contextStoreInstanceId) =>
+      ({ get, set }, newValue) =>
+        set(
+          contextStorePageFamilyState,
+          get(contextStorePageInstanceIdFamilySelector, contextStoreInstanceId),
+          newValue,
+        ),
+  });
 
   return {
-    ...pageComponentState,
-    atomFamily: ({ instanceId }) => {
-      const panePagePointerName =
-        PANE_PAGE_POINTER_NAME_BY_CONTEXT_STORE_INSTANCE_ID.get(instanceId);
-
-      if (!isDefined(panePagePointerName)) {
-        return pageComponentState.atomFamily({ instanceId });
-      }
-
-      const cachedPanePageAtom = panePageAtomCache.get(instanceId);
-
-      if (isDefined(cachedPanePageAtom)) {
-        return cachedPanePageAtom;
-      }
-
-      const panePageAtom: ContextStoreAtom<ValueType> = atom(
-        (get) => {
-          const panePageInstanceId = get(panePagePointersSelector.atom)[
-            panePagePointerName
-          ];
-
-          return isDefined(panePageInstanceId)
-            ? get(
-                pageComponentState.atomFamily({
-                  instanceId: panePageInstanceId,
-                }),
-              )
-            : defaultValue;
-        },
-        (get, set, valueOrUpdater) => {
-          const panePageInstanceId = get(panePagePointersSelector.atom)[
-            panePagePointerName
-          ];
-
-          if (!isDefined(panePageInstanceId)) {
-            return;
-          }
-
-          set(
-            pageComponentState.atomFamily({ instanceId: panePageInstanceId }),
-            valueOrUpdater,
-          );
-        },
-      );
-
-      panePageAtom.debugLabel = `${key}__${instanceId}`;
-      panePageAtomCache.set(instanceId, panePageAtom);
-
-      return panePageAtom;
-    },
+    type: 'ComponentState',
+    key,
+    atomFamily: ({ instanceId }) =>
+      contextStoreFamilySelector.selectorFamily(instanceId),
   };
 };
