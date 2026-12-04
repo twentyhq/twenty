@@ -17,7 +17,8 @@ const StyledCard = styled.button`
   font: inherit;
   gap: ${themeCssVariables.spacing[2]};
   max-width: 100%;
-  padding: ${themeCssVariables.spacing[2]};
+  overflow: hidden;
+  padding: 0 ${themeCssVariables.spacing[3]} 0 0;
   text-align: left;
   width: calc(${themeCssVariables.spacing[30]} * 2);
 
@@ -34,7 +35,6 @@ const StyledCard = styled.button`
 const StyledIconBox = styled.span`
   align-items: center;
   background: ${themeCssVariables.background.tertiary};
-  border-radius: ${themeCssVariables.border.radius.sm};
   display: flex;
   flex-shrink: 0;
   height: ${themeCssVariables.spacing[10]};
