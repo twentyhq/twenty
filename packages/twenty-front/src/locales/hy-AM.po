@@ -2469,6 +2469,11 @@ msgstr "Ավելացնել գործակալ"
 msgid "Add an API key to enable AI."
 msgstr "Ավելացրեք API բանալի՝ AI-ն միացնելու համար."
 
+#. js-lingui-id: bBELCi
+#: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
+msgid "Add an email address to send this campaign from."
+msgstr ""
+
 #. js-lingui-id: W5wF8J
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
 msgid "Add an email to the point of contact first"
@@ -2605,6 +2610,7 @@ msgid "Add Email"
 msgstr "Ավելացնել էլ․ նամակ"
 
 #. js-lingui-id: WT0Ie4
+#: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
 msgid "Add email channel"
 msgstr "Ավելացնել էլ. փոստի ալիք"
@@ -4848,6 +4854,11 @@ msgstr "Օրացույցի հաշիվ միացնելու համար աշխատա
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Ask a workspace admin for the User Apps permission to reconnect this account."
 msgstr "Այս հաշիվը վերամիացնելու համար աշխատանքային տարածքի ադմինիստրատորից խնդրեք User Apps թույլտվությունը։"
+
+#. js-lingui-id: ETUao+
+#: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
+msgid "Ask a workspace admin to add a sender."
+msgstr ""
 
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
@@ -21906,11 +21917,6 @@ msgstr "Ընտրության դաշտ չկա"
 msgid "No sender"
 msgstr "Ուղարկող չկա"
 
-#. js-lingui-id: dRi20n
-#: src/modules/activities/emails/components/CampaignDetailsFields.tsx
-msgid "No sending address. Connect a verified domain in Settings."
-msgstr "Ուղարկման հասցե չկա։ Կարգավորումներում միացրեք հաստատված տիրույթ։"
-
 #. js-lingui-id: JkPTT8
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
 msgid "No server administrators found."
@@ -30942,10 +30948,10 @@ msgstr "Դա մոտավորապես {formattedNewlyEarnedAiActions} AI գործ�
 msgid "The {pendingEndTypeLabel} arrangement stops applying now and stays in the history. It cannot be restarted: add a new one instead."
 msgstr "{pendingEndTypeLabel} պայմանավորվածությունն այսուհետ դադարում է կիրառվել և մնում է պատմության մեջ։ Այն չի կարող վերագործարկվել. փոխարենը ավելացրեք նորը։"
 
-#. js-lingui-id: Z4WP0F
+#. js-lingui-id: yWLbEI
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
-msgid "The address your workspace will send and receive email from (e.g. support@mycompany.com). Outbound sending requires the domain to be verified in Outbound Domains."
-msgstr "Հասցեն, որից ձեր աշխատանքային տարածքը կուղարկի և կստանա էլ. նամակներ (օր.՝ support@mycompany.com)։ Դեպի դուրս ուղարկելու համար անհրաժեշտ է, որ դոմենը հաստատված լինի Outbound Domains բաժնում։"
+msgid "The address your workspace will send and receive email from. After saving, you get the DNS records that verify its domain."
+msgstr ""
 
 #. js-lingui-id: PKwDg+
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -33328,6 +33334,7 @@ msgstr "Անհայտ թեմա"
 #. js-lingui-id: 63niL6
 #: src/modules/log-console/hooks/useLogConsoleMember.ts
 #: src/modules/settings/applications/utils/getApplicationConnectedMemberName.ts
+#: src/modules/settings/billing/hooks/useBillingApplicationConnectedAccountOwners.ts
 msgid "Unknown user"
 msgstr "Անհայտ օգտատեր"
 
