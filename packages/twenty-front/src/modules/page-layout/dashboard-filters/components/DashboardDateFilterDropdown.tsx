@@ -1,38 +1,33 @@
-import { DATE_PICKER_DROPDOWN_CONTENT_WIDTH } from '@/object-record/object-filter-dropdown/constants/DatePickerDropdownContentWidth';
+import { ObjectFilterDropdownCloseHeader } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCloseHeader';
+import { ObjectFilterDropdownContent } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownContentWrapper';
+import { ObjectFilterDropdownDateFilterInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateFilterInput';
+import { ObjectFilterDropdownOperandSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownOperandSelect';
 import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
-import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { getRecordFilterOperands } from '@/object-record/record-filter/utils/getRecordFilterOperands';
-import { DatePicker } from '@/ui/input/components/internal/date/components/DatePicker';
-import { DateTimePicker } from '@/ui/input/components/internal/date/components/DateTimePicker';
-import { DateRangePicker } from '@/ui/input/components/internal/date/components/DateRangePicker';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
-import { DropdownMenuHeader } from '@/ui/layout/dropdown/components/DropdownMenuHeader/DropdownMenuHeader';
-import { DropdownMenuHeaderLeftComponent } from '@/ui/layout/dropdown/components/DropdownMenuHeader/internal/DropdownMenuHeaderLeftComponent';
-import { DropdownMenuInnerSelect } from '@/ui/layout/dropdown/components/DropdownMenuInnerSelect';
-import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
+import { type RecordFilterOperand } from 'twenty-shared/types';
 import {
+  dateRangeFilterValueSchema,
   instantFilterValueSchema,
   isDefined,
   isRecordFilterOperandExpectingValue,
   plainDateFilterValueSchema,
   stringifyDateRangeFilterValue,
 } from 'twenty-shared/utils';
-import { IconX } from 'twenty-ui/icon';
-import { LightButton } from 'twenty-ui/components/input';
+import { LightIconButton } from 'twenty-ui/components/input';
+import { IconCalendarX } from 'twenty-ui/icon';
 import {
   type PageLayoutFilterDefaultValue,
   ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 
-const DATE_OPERANDS: ViewFilterOperand[] = getRecordFilterOperands({
-  filterType: 'DATE',
-})
-  .filter((operand) => operand !== ViewFilterOperand.IS_RELATIVE)
-  .map((operand) => ViewFilterOperand[operand]);
+const DATE_OPERANDS = getRecordFilterOperands({ filterType: 'DATE' }).filter(
+  (operand) => operand !== ViewFilterOperand.IS_RELATIVE,
+);
 
 type DashboardDateFilterDropdownProps = {
   dropdownId: string;
@@ -52,41 +47,56 @@ export const DashboardDateFilterDropdown = ({
   const { t } = useLingui();
   const { closeDropdown } = useCloseDropdown();
   const { userTimezone } = useUserTimezone();
-  const [selectedOperand, setSelectedOperand] = useState(
-    isDefined(value) && DATE_OPERANDS.includes(value.operand)
-      ? value.operand
-      : ViewFilterOperand.IS,
+  const [selectedOperand, setSelectedOperand] = useState<RecordFilterOperand>(
+    value?.operand ?? ViewFilterOperand.IS,
   );
-
-  const options = DATE_OPERANDS.map((operand) => ({
-    label: getOperandLabel(operand),
-    value: operand,
-  }));
-  const expectsValue = isRecordFilterOperandExpectingValue(selectedOperand);
   const selectedInstant = instantFilterValueSchema.safeParse(value?.value).data;
-  const selectedDateTime = selectedInstant?.toZonedDateTimeISO(userTimezone);
-  const selectedDate =
-    selectedDateTime?.toPlainDate() ??
-    plainDateFilterValueSchema.safeParse(value?.value).data;
   const usesTime =
     (supportsDateTime || isDefined(selectedInstant)) &&
     (selectedOperand === ViewFilterOperand.IS_AFTER ||
       selectedOperand === ViewFilterOperand.IS_BEFORE);
+  const hasCalendarClear =
+    !usesTime &&
+    selectedOperand !== ViewFilterOperand.IS_BETWEEN &&
+    isRecordFilterOperandExpectingValue(selectedOperand);
 
-  const handleOperandChange = (operand: ViewFilterOperand) => {
+  const handleOperandChange = (operand: RecordFilterOperand) => {
     setSelectedOperand(operand);
 
     if (!isRecordFilterOperandExpectingValue(operand)) {
-      onChange({ operand, value: '' });
-    } else if (
-      operand !== ViewFilterOperand.IS_BETWEEN &&
-      isDefined(selectedDate)
-    ) {
+      onChange({ operand: ViewFilterOperand[operand], value: '' });
+      return;
+    }
+
+    if (!isNonEmptyString(value?.value)) {
+      return;
+    }
+
+    if (operand === ViewFilterOperand.IS_BETWEEN) {
+      onChange({
+        operand,
+        value: stringifyDateRangeFilterValue(
+          getDateRangeFilterValueFromDateFilterValue({
+            value: value.value,
+            timeZone: userTimezone,
+          }),
+        ),
+      });
+      return;
+    }
+
+    const selectedDate =
+      selectedInstant?.toZonedDateTimeISO(userTimezone).toPlainDate() ??
+      plainDateFilterValueSchema.safeParse(value.value).data ??
+      dateRangeFilterValueSchema.safeParse(value.value).data?.start;
+
+    if (isDefined(selectedDate)) {
       const keepsTime =
         operand === ViewFilterOperand.IS_AFTER ||
         operand === ViewFilterOperand.IS_BEFORE;
+
       onChange({
-        operand,
+        operand: ViewFilterOperand[operand],
         value:
           keepsTime && isDefined(selectedInstant)
             ? selectedInstant.toString()
@@ -95,92 +105,49 @@ export const DashboardDateFilterDropdown = ({
     }
   };
 
-  const handleDateChange = (date: string | null) => {
-    onChange(
-      isDefined(date) ? { operand: selectedOperand, value: date } : null,
-    );
-  };
-
   return (
-    <LegacyDropdownContent widthInPixels={DATE_PICKER_DROPDOWN_CONTENT_WIDTH}>
-      <DropdownMenuHeader
-        StartComponent={
-          <DropdownMenuHeaderLeftComponent
-            onClick={() => closeDropdown(dropdownId)}
-            Icon={IconX}
+    <ObjectFilterDropdownContent filterType="DATE">
+      <ObjectFilterDropdownCloseHeader
+        label={label}
+        action={
+          isDefined(value) && !hasCalendarClear ? (
+            <LightIconButton
+              aria-label={t`Clear`}
+              title={t`Clear`}
+              emphasis="subtle"
+              size="sm"
+              onClick={() => {
+                onChange(null);
+                closeDropdown();
+              }}
+            >
+              <IconCalendarX />
+            </LightIconButton>
+          ) : undefined
+        }
+      />
+      <ObjectFilterDropdownDateFilterInput
+        dropdownId={dropdownId}
+        filterType={usesTime ? 'DATE_TIME' : 'DATE'}
+        operand={selectedOperand}
+        operandSelect={
+          <ObjectFilterDropdownOperandSelect
+            dropdownId={`${dropdownId}-inner-select-operand`}
+            operand={selectedOperand}
+            operands={DATE_OPERANDS}
+            isDateFilter
+            onChange={handleOperandChange}
           />
         }
-      >
-        {label}
-      </DropdownMenuHeader>
-      <DropdownMenuInnerSelect
-        dropdownId={`${dropdownId}-operand`}
-        aria-label={t`Operand`}
-        selectedOption={{
-          label: getOperandLabel(selectedOperand),
-          value: selectedOperand,
-        }}
-        options={options}
-        onChange={(option) => {
-          const operand = DATE_OPERANDS.find((value) => value === option.value);
-
-          if (isDefined(operand)) {
-            handleOperandChange(operand);
-          }
-        }}
-        widthInPixels={DATE_PICKER_DROPDOWN_CONTENT_WIDTH}
+        filter={value}
+        onChange={(date) =>
+          onChange(
+            isNonEmptyString(date)
+              ? { operand: ViewFilterOperand[selectedOperand], value: date }
+              : null,
+          )
+        }
       />
-      {expectsValue && (
-        <>
-          <DropdownMenuSeparator />
-          {selectedOperand === ViewFilterOperand.IS_BETWEEN ? (
-            <DateRangePicker
-              instanceId={dropdownId}
-              dateRange={getDateRangeFilterValueFromDateFilterValue({
-                value: value?.value,
-                timeZone: userTimezone,
-              })}
-              onChange={(dateRange) => {
-                onChange({
-                  operand: selectedOperand,
-                  value: stringifyDateRangeFilterValue(dateRange),
-                });
-              }}
-            />
-          ) : usesTime ? (
-            <DateTimePicker
-              instanceId={dropdownId}
-              date={
-                selectedDateTime ??
-                selectedDate?.toZonedDateTime(userTimezone) ??
-                null
-              }
-              onChange={(date) =>
-                handleDateChange(date?.toInstant().toString() ?? null)
-              }
-              clearable={false}
-            />
-          ) : (
-            <DatePicker
-              instanceId={dropdownId}
-              plainDateString={selectedDate?.toString() ?? null}
-              onChange={handleDateChange}
-              clearable={false}
-            />
-          )}
-        </>
-      )}
-      {isDefined(value) && (
-        <LightButton
-          emphasis="subtle"
-          onClick={() => {
-            onChange(null);
-            closeDropdown(dropdownId);
-          }}
-        >
-          {t`Clear`}
-        </LightButton>
-      )}
-    </LegacyDropdownContent>
+    </ObjectFilterDropdownContent>
   );
 };

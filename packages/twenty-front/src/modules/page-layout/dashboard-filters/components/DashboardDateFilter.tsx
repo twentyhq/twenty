@@ -6,6 +6,7 @@ import { useGetDateFilterDisplayValue } from '@/object-record/object-filter-drop
 import { useGetDateRangeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateRangeFilterDisplayValue';
 import { getOperandLabelShort } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { DashboardDateFilterDropdown } from '@/page-layout/dashboard-filters/components/DashboardDateFilterDropdown';
+import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { Dropdown } from '@/ui/layout/dropdown/components/Dropdown';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -32,8 +33,10 @@ const StyledTrigger = styled.button`
   border-radius: ${themeCssVariables.border.radius.smRound};
   padding: 0;
 
+  &[aria-expanded='true'],
+  &[data-selected='true'],
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.accent.accent9};
+    outline: 1px solid ${themeCssVariables.accent.accent9};
   }
 `;
 
@@ -42,6 +45,7 @@ type DashboardDateFilterProps = {
     bindings: Pick<PageLayoutFilter['bindings'][number], 'fieldMetadataId'>[];
   };
   onOpen?: () => void;
+  isSelected?: boolean;
   value: PageLayoutFilterDefaultValue | null;
   onChange: (value: PageLayoutFilterDefaultValue | null) => void;
 };
@@ -49,6 +53,7 @@ type DashboardDateFilterProps = {
 export const DashboardDateFilter = ({
   filter,
   onOpen,
+  isSelected = false,
   value,
   onChange,
 }: DashboardDateFilterProps) => {
@@ -99,11 +104,15 @@ export const DashboardDateFilter = ({
       onOpen={onOpen}
       dropdownPlacement="bottom-start"
       dropdownOffset={{ y: 8 }}
+      excludedClickOutsideIds={
+        onOpen ? [SIDE_PANEL_CLICK_OUTSIDE_ID] : undefined
+      }
       clickableComponentRole="presentation"
       clickableComponent={
         <StyledTrigger
           type="button"
           aria-expanded={isDropdownOpen}
+          data-selected={isSelected}
           aria-haspopup="dialog"
         >
           <SortOrFilterChip

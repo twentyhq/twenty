@@ -1,3 +1,6 @@
+import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants/GraphTypeInformation';
+import { getCurrentGraphTypeFromConfig } from '@/side-panel/pages/page-layout/utils/getCurrentGraphTypeFromConfig';
+import { isWidgetConfigurationOfTypeGraph } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfTypeGraph';
 import { useUpdateDraftDashboardDateFilter } from '@/page-layout/dashboard-filters/hooks/useUpdateDraftDashboardDateFilter';
 import { dashboardDateFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardDateFilterEditingIdComponentState';
 import { getDraftPageLayoutFilters } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilters';
@@ -14,12 +17,9 @@ import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { useId, useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import {
-  IconArrowUpRight,
-  IconCalendarEvent,
-  IconChartPie,
-} from 'twenty-ui/icon';
-import { Button, Input } from 'twenty-ui/primitives/input';
+import { IconCalendarEvent } from 'twenty-ui/icon';
+import { Input } from 'twenty-ui/primitives/input';
+import { ListItem } from 'twenty-ui/primitives/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContent = styled.div`
@@ -116,7 +116,21 @@ export const SidePanelDashboardDateFilterSettings = () => {
   const widgets = pageLayoutDraft.tabs
     .filter(({ isActive }) => isActive)
     .flatMap(({ widgets }) => widgets)
-    .filter(({ id, isActive }) => isActive && widgetIds.has(id));
+    .flatMap(({ id, title, isActive, configuration }) =>
+      isActive &&
+      widgetIds.has(id) &&
+      isWidgetConfigurationOfTypeGraph(configuration)
+        ? [
+            {
+              id,
+              title,
+              Icon: GRAPH_TYPE_INFORMATION[
+                getCurrentGraphTypeFromConfig(configuration)
+              ].icon,
+            },
+          ]
+        : [],
+    );
 
   return (
     <StyledContent>
@@ -134,25 +148,23 @@ export const SidePanelDashboardDateFilterSettings = () => {
       <StyledWidgets role="group" aria-label={t`Used by`}>
         <span>{t`Used by`}</span>
         {isNonEmptyArray(widgets) ? (
-          widgets.map((widget) => (
-            <Button
-              key={widget.id}
-              size="sm"
-              variant="outline"
-              startIcon={<IconChartPie />}
-              endIcon={<IconArrowUpRight />}
+          widgets.map(({ id, title, Icon }) => (
+            <ListItem
+              key={id}
+              render={<button type="button" />}
+              startIcon={<Icon />}
               onClick={() => {
                 closeAnyOpenDropdown();
-                setPageLayoutEditingWidgetId(widget.id);
+                setPageLayoutEditingWidgetId(id);
                 navigatePageLayoutSidePanel({
                   sidePanelPage: SidePanelPages.DashboardChartSettings,
-                  pageTitle: widget.title,
+                  pageTitle: title,
                   resetNavigationStack: true,
                 });
               }}
             >
-              {widget.title}
-            </Button>
+              {title}
+            </ListItem>
           ))
         ) : (
           <StyledDescription>{t`No connected widgets`}</StyledDescription>

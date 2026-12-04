@@ -1,3 +1,5 @@
+import { dashboardDateFilterSelectionComponentSelector } from '@/page-layout/dashboard-filters/states/dashboardDateFilterSelectionComponentSelector';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { DashboardDateFilter } from '@/page-layout/dashboard-filters/components/DashboardDateFilter';
 import { DashboardFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardFiltersBar';
 import { useUpdateDraftDashboardDateFilter } from '@/page-layout/dashboard-filters/hooks/useUpdateDraftDashboardDateFilter';
@@ -28,6 +30,10 @@ export const DashboardDateFiltersEditor = ({
   );
   const setDashboardDateFilterEditingId = useSetAtomComponentState(
     dashboardDateFilterEditingIdComponentState,
+    pageLayoutId,
+  );
+  const selection = useAtomComponentSelectorValue(
+    dashboardDateFilterSelectionComponentSelector,
     pageLayoutId,
   );
   const { navigatePageLayoutSidePanel } = useNavigatePageLayoutSidePanel();
@@ -61,6 +67,7 @@ export const DashboardDateFiltersEditor = ({
           key={input.id}
           filter={{ ...input, icon, bindings }}
           value={defaultValue}
+          isSelected={selection?.filterId === input.id}
           onOpen={() => {
             setDashboardDateFilterEditingId(input.id);
             navigatePageLayoutSidePanel({
