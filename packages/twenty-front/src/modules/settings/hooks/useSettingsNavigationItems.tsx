@@ -12,6 +12,7 @@ import { supportChatState } from '@/client-config/states/supportChatState';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
+import { SETTINGS_COMMUNITY_PAGE } from '@/settings/community/constants/SettingsCommunityPage';
 import { SETTINGS_LAYOUT_PAGE } from '@/settings/layout/constants/SettingsLayoutPage';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
@@ -29,7 +30,6 @@ import {
   IconHelpCircle,
   IconMessage,
   IconServer,
-  IconUsers,
 } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { openUrlInNewTab } from '~/utils/openUrlInNewTab';
@@ -170,9 +170,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !isAdminEnabled,
         },
         {
-          label: t`Community`,
-          path: SettingsPath.Community,
-          Icon: IconUsers,
+          label: t(SETTINGS_COMMUNITY_PAGE.label),
+          path: SETTINGS_COMMUNITY_PAGE.path,
+          Icon: SETTINGS_COMMUNITY_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
         },
         {
