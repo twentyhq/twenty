@@ -62,77 +62,79 @@ export default {
         334,
         340,
         342,
-        355,
-        362,
-        363,
-        364,
-        376,
-        378,
-        396,
-        397,
-        398,
-        399,
-        400,
+        350,
+        354,
+        360,
+        367,
+        368,
+        369,
+        381,
+        383,
         401,
+        402,
         403,
         404,
         405,
+        406,
         408,
         409,
-        411,
+        410,
+        413,
+        414,
         416,
         421,
-        425,
-        434,
-        441,
-        443,
+        426,
+        430,
+        439,
         446,
-        454,
-        456,
-        457,
+        448,
+        451,
+        459,
+        461,
         462,
-        466,
-        490,
-        492,
-        493,
-        501,
-        513,
-        514,
-        523,
+        467,
+        471,
+        495,
+        497,
+        498,
+        506,
+        518,
+        519,
         528,
-        550,
-        555,
-        566,
-        567,
-        569,
-        571,
-        597,
-        599,
-        601,
-        671,
-        692,
-        699,
-        701,
+        533,
+        556,
+        561,
+        572,
+        573,
+        575,
+        577,
+        603,
+        605,
+        607,
+        677,
+        698,
         705,
-        716,
-        730,
-        731,
-        733,
-        734,
-        735,
+        707,
+        711,
+        722,
+        736,
         737,
-        738,
+        739,
+        740,
         741,
-        742,
         743,
+        744,
+        747,
         748,
-        750,
-        753,
+        749,
+        754,
+        756,
         759,
-        760,
-        761,
-        764,
-        765
+        765,
+        766,
+        767,
+        770,
+        771
     ],
     "types": {
         "AccessGroupPropagationProgress": {
@@ -162,10 +164,10 @@ export default {
         "String": {},
         "AddAgentChatThreadParticipantsInput": {
             "threadId": [
-                597
+                603
             ],
             "workspaceMemberIds": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -176,7 +178,7 @@ export default {
                 4
             ],
             "operationSignature": [
-                362
+                367
             ],
             "queryId": [
                 4
@@ -187,7 +189,7 @@ export default {
         },
         "Agent": {
             "applicationId": [
-                597
+                603
             ],
             "avatarColor": [
                 4
@@ -205,7 +207,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -223,7 +225,7 @@ export default {
                 4
             ],
             "modelConfiguration": [
-                362
+                367
             ],
             "modelId": [
                 4
@@ -235,16 +237,16 @@ export default {
                 4
             ],
             "responseFormat": [
-                362
+                367
             ],
             "roleId": [
-                597
+                603
             ],
             "triggers": [
-                362
+                367
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
@@ -255,7 +257,7 @@ export default {
         },
         "AgentChatChannel": {
             "applicationId": [
-                597
+                603
             ],
             "color": [
                 4
@@ -264,7 +266,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isAccessible": [
                 1
@@ -279,7 +281,7 @@ export default {
                 9
             ],
             "roleIds": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -295,7 +297,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "label": [
                 4
@@ -312,7 +314,7 @@ export default {
                 2
             ],
             "channelId": [
-                597
+                603
             ],
             "doneCount": [
                 2
@@ -351,7 +353,7 @@ export default {
                 1
             ],
             "threadIds": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -360,7 +362,7 @@ export default {
         "AgentChatChannelThreadStatus": {},
         "AgentChatEvent": {
             "event": [
-                362
+                367
             ],
             "threadId": [
                 4
@@ -455,7 +457,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "isSubscribed": [
                 1
@@ -473,7 +475,7 @@ export default {
                 241
             ],
             "threadId": [
-                597
+                603
             ],
             "updatedAt": [
                 241
@@ -504,7 +506,7 @@ export default {
         },
         "AgentIdInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -512,13 +514,13 @@ export default {
         },
         "AgentMessage": {
             "agentId": [
-                597
+                603
             ],
             "createdAt": [
                 241
             ],
             "id": [
-                597
+                603
             ],
             "isBuiltInAssistant": [
                 1
@@ -536,19 +538,19 @@ export default {
                 4
             ],
             "senderApplicationId": [
-                597
+                603
             ],
             "senderWorkspaceMemberId": [
-                597
+                603
             ],
             "status": [
                 4
             ],
             "threadId": [
-                597
+                603
             ],
             "turnId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -565,7 +567,7 @@ export default {
                 4
             ],
             "fileId": [
-                597
+                603
             ],
             "fileMediaType": [
                 4
@@ -574,10 +576,10 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "messageId": [
-                597
+                603
             ],
             "orderIndex": [
                 2
@@ -586,7 +588,7 @@ export default {
                 1
             ],
             "providerMetadata": [
-                362
+                367
             ],
             "reasoningContent": [
                 4
@@ -622,13 +624,13 @@ export default {
                 4
             ],
             "toolInput": [
-                362
+                367
             ],
             "toolName": [
                 4
             ],
             "toolOutput": [
-                362
+                367
             ],
             "type": [
                 4
@@ -639,7 +641,7 @@ export default {
         },
         "AgentMessageReactionSummary": {
             "agentIds": [
-                597
+                603
             ],
             "emoji": [
                 4
@@ -648,7 +650,7 @@ export default {
                 1
             ],
             "workspaceMemberIds": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -659,7 +661,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "status": [
                 31
@@ -691,7 +693,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "input": [
                 4
@@ -715,7 +717,7 @@ export default {
                 31
             ],
             "threadId": [
-                597
+                603
             ],
             "threadTitle": [
                 4
@@ -729,7 +731,7 @@ export default {
         },
         "AgentRunInsights": {
             "agentId": [
-                597
+                603
             ],
             "averageDurationInMs": [
                 9
@@ -752,7 +754,7 @@ export default {
         },
         "AgentRunSummary": {
             "agentId": [
-                597
+                603
             ],
             "recentRuns": [
                 27
@@ -767,13 +769,13 @@ export default {
         "AgentTurnStatus": {},
         "AggregateChartConfiguration": {
             "aggregateFieldMetadataId": [
-                597
+                603
             ],
             "aggregateOperation": [
                 33
             ],
             "configurationType": [
-                741
+                747
             ],
             "description": [
                 4
@@ -782,7 +784,7 @@ export default {
                 1
             ],
             "filter": [
-                362
+                367
             ],
             "firstDayOfTheWeek": [
                 2
@@ -797,7 +799,7 @@ export default {
                 4
             ],
             "ratioAggregateConfig": [
-                485
+                490
             ],
             "suffix": [
                 4
@@ -973,7 +975,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "name": [
                 4
@@ -982,7 +984,7 @@ export default {
                 241
             ],
             "role": [
-                507
+                512
             ],
             "updatedAt": [
                 241
@@ -996,7 +998,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "name": [
                 4
@@ -1071,7 +1073,7 @@ export default {
                 54
             ],
             "value": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -1080,7 +1082,7 @@ export default {
         "AppKeyValueScope": {},
         "AppMessageAttachmentInput": {
             "fileId": [
-                597
+                603
             ],
             "label": [
                 4
@@ -1140,13 +1142,13 @@ export default {
                 4
             ],
             "personId": [
-                597
+                603
             ],
             "role": [
-                405
+                410
             ],
             "workspaceMemberId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -1160,7 +1162,7 @@ export default {
                 100
             ],
             "applicationRegistrationId": [
-                597
+                603
             ],
             "applicationVariables": [
                 104
@@ -1169,7 +1171,7 @@ export default {
                 1
             ],
             "availablePackages": [
-                362
+                367
             ],
             "canBeUninstalled": [
                 1
@@ -1184,7 +1186,7 @@ export default {
                 241
             ],
             "defaultLogicFunctionRole": [
-                507
+                512
             ],
             "defaultRoleId": [
                 4
@@ -1199,25 +1201,25 @@ export default {
                 4
             ],
             "grantRoleId": [
-                597
+                603
             ],
             "grantedIframeMediaPermissions": [
                 344
             ],
             "healthCheckLogicFunctionId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "isUninstallBlockedByOtherWorkspaceInstallations": [
                 1
             ],
             "logicFunctions": [
-                375
+                380
             ],
             "logoFileId": [
-                597
+                603
             ],
             "logoUrl": [
                 4
@@ -1226,34 +1228,34 @@ export default {
                 4
             ],
             "objects": [
-                427
+                432
             ],
             "packageJsonChecksum": [
                 4
             ],
             "packageJsonFileId": [
-                597
+                603
             ],
             "pendingPermissions": [
                 93
             ],
             "primaryPublicDomainId": [
-                597
+                603
             ],
             "requestedIframeMediaPermissions": [
                 344
             ],
             "requestedRoleId": [
-                597
+                603
             ],
             "runHealthCheckOnUserPreferences": [
                 1
             ],
             "settingsCustomTabFrontComponentId": [
-                597
+                603
             ],
             "settingsMenuItems": [
-                549
+                555
             ],
             "universalIdentifier": [
                 4
@@ -1265,7 +1267,7 @@ export default {
                 4
             ],
             "yarnLockFileId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -1273,7 +1275,7 @@ export default {
         },
         "ApplicationAuthorization": {
             "applicationId": [
-                597
+                603
             ],
             "applicationLogoUrl": [
                 4
@@ -1288,7 +1290,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "lastAuthorizedAt": [
                 241
@@ -1303,10 +1305,10 @@ export default {
                 4
             ],
             "userId": [
-                597
+                603
             ],
             "workspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -1347,7 +1349,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -1355,7 +1357,7 @@ export default {
         },
         "ApplicationConnectedAccountDTO": {
             "applicationId": [
-                597
+                603
             ],
             "archivedAt": [
                 241
@@ -1367,10 +1369,10 @@ export default {
                 4
             ],
             "connectionParameters": [
-                481
+                486
             ],
             "connectionProviderId": [
-                597
+                603
             ],
             "createdAt": [
                 241
@@ -1382,7 +1384,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isOwnedByCurrentUser": [
                 1
@@ -1409,7 +1411,7 @@ export default {
                 241
             ],
             "userWorkspaceId": [
-                597
+                603
             ],
             "visibility": [
                 4
@@ -1420,7 +1422,7 @@ export default {
         },
         "ApplicationConnectedMemberCount": {
             "applicationId": [
-                597
+                603
             ],
             "connectedMemberCount": [
                 2
@@ -1440,7 +1442,7 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "logoUrl": [
                 4
@@ -1595,7 +1597,7 @@ export default {
                 77
             ],
             "manifest": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -1652,7 +1654,7 @@ export default {
         },
         "ApplicationFileCompletionError": {
             "fileId": [
-                597
+                603
             ],
             "message": [
                 4
@@ -1700,7 +1702,7 @@ export default {
                 315
             ],
             "fileId": [
-                597
+                603
             ],
             "filePath": [
                 4
@@ -1910,7 +1912,7 @@ export default {
         },
         "ApplicationPendingObjectRecordsPermissions": {
             "objectMetadataId": [
-                597
+                603
             ],
             "objectUniversalIdentifier": [
                 4
@@ -1949,16 +1951,16 @@ export default {
         },
         "ApplicationPreferences": {
             "applicationId": [
-                597
+                603
             ],
             "connectionProviders": [
                 69
             ],
             "settingsMenuItems": [
-                549
+                555
             ],
             "variables": [
-                704
+                710
             ],
             "__typename": [
                 4
@@ -1973,7 +1975,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isConfigured": [
                 1
@@ -2003,7 +2005,7 @@ export default {
                 4
             ],
             "ownerWorkspaceId": [
-                597
+                603
             ],
             "sourcePackage": [
                 4
@@ -2042,7 +2044,7 @@ export default {
                 9
             ],
             "versionDistribution": [
-                714
+                720
             ],
             "__typename": [
                 4
@@ -2050,7 +2052,7 @@ export default {
         },
         "ApplicationRegistrationSummary": {
             "id": [
-                597
+                603
             ],
             "latestAvailableVersion": [
                 4
@@ -2073,7 +2075,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isDeprecated": [
                 1
@@ -2091,7 +2093,7 @@ export default {
                 4
             ],
             "options": [
-                362
+                367
             ],
             "type": [
                 4
@@ -2123,7 +2125,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isDeprecated": [
                 1
@@ -2141,7 +2143,7 @@ export default {
                 4
             ],
             "options": [
-                362
+                367
             ],
             "scope": [
                 105
@@ -2165,7 +2167,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isValidated": [
                 1
@@ -2176,10 +2178,10 @@ export default {
         },
         "ArchiveInboxThreadInput": {
             "threadId": [
-                597
+                603
             ],
             "workspaceMemberIds": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -2213,7 +2215,7 @@ export default {
                 1
             ],
             "sso": [
-                527
+                532
             ],
             "__typename": [
                 4
@@ -2273,7 +2275,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "inviteHash": [
                 4
@@ -2288,10 +2290,10 @@ export default {
                 4
             ],
             "sso": [
-                526
+                531
             ],
             "workspaceUrls": [
-                766
+                772
             ],
             "__typename": [
                 4
@@ -2322,7 +2324,7 @@ export default {
         "AxisNameDisplay": {},
         "BarChartConfiguration": {
             "aggregateFieldMetadataId": [
-                597
+                603
             ],
             "aggregateOperation": [
                 33
@@ -2334,7 +2336,7 @@ export default {
                 4
             ],
             "configurationType": [
-                741
+                747
             ],
             "description": [
                 4
@@ -2346,7 +2348,7 @@ export default {
                 1
             ],
             "filter": [
-                362
+                367
             ],
             "firstDayOfTheWeek": [
                 2
@@ -2367,10 +2369,10 @@ export default {
                 1
             ],
             "primaryAxisDateGranularity": [
-                441
+                446
             ],
             "primaryAxisGroupByFieldMetadataId": [
-                597
+                603
             ],
             "primaryAxisGroupBySubFieldName": [
                 4
@@ -2388,10 +2390,10 @@ export default {
                 9
             ],
             "secondaryAxisGroupByDateGranularity": [
-                441
+                446
             ],
             "secondaryAxisGroupByFieldMetadataId": [
-                597
+                603
             ],
             "secondaryAxisGroupBySubFieldName": [
                 4
@@ -2414,10 +2416,10 @@ export default {
         },
         "BarChartData": {
             "data": [
-                362
+                367
             ],
             "formattedToRawLookup": [
-                362
+                367
             ],
             "groupMode": [
                 122
@@ -2455,16 +2457,16 @@ export default {
         },
         "BarChartDataInput": {
             "configuration": [
-                362
+                367
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "pageFilterValues": [
-                447
+                452
             ],
             "widgetId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -2503,13 +2505,13 @@ export default {
         },
         "BillingApplicationConnectedAccountOwner": {
             "billingSubscriptionItemId": [
-                597
+                603
             ],
             "connectedAccountCount": [
                 2
             ],
             "userWorkspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -2520,13 +2522,13 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "stripeCustomerEmail": [
                 4
             ],
             "userCreditsFallback": [
-                705
+                711
             ],
             "__typename": [
                 4
@@ -2546,7 +2548,7 @@ export default {
                 1
             ],
             "status": [
-                567
+                573
             ],
             "__typename": [
                 4
@@ -2641,7 +2643,7 @@ export default {
                 1
             ],
             "recurringInterval": [
-                566
+                572
             ],
             "stripePriceId": [
                 4
@@ -2748,19 +2750,19 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "interval": [
-                566
+                572
             ],
             "metadata": [
-                362
+                367
             ],
             "phases": [
                 146
             ],
             "status": [
-                567
+                573
             ],
             "__typename": [
                 4
@@ -2787,7 +2789,7 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "quantity": [
                 9
@@ -2865,7 +2867,7 @@ export default {
                 187
             ],
             "connectedAccountId": [
-                597
+                603
             ],
             "contactAutoCreationPolicy": [
                 152
@@ -2880,7 +2882,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isContactAutoCreationEnabled": [
                 1
@@ -2919,7 +2921,7 @@ export default {
         "CalendarChannelVisibility": {},
         "CalendarConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -2949,7 +2951,7 @@ export default {
         "CalendarEventRecurrenceWeekday": {},
         "CallRecordingSummaryConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -2957,7 +2959,7 @@ export default {
         },
         "CallRecordingTranscriptConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -3045,7 +3047,7 @@ export default {
         "ChartNumberFormat": {},
         "ChatConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -3053,7 +3055,7 @@ export default {
         },
         "ChatStreamCatchupChunks": {
             "chunks": [
-                362
+                367
             ],
             "error": [
                 172
@@ -3078,7 +3080,7 @@ export default {
         },
         "ChatThreadsConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -3203,7 +3205,7 @@ export default {
                 9
             ],
             "modelFamily": [
-                421
+                426
             ],
             "modelFamilyLabel": [
                 4
@@ -3212,7 +3214,7 @@ export default {
                 4
             ],
             "nativeCapabilities": [
-                423
+                428
             ],
             "outputCostPerMillionTokens": [
                 9
@@ -3351,13 +3353,13 @@ export default {
                 180
             ],
             "publicFeatureFlags": [
-                479
+                484
             ],
             "publicFunctionDomain": [
                 4
             ],
             "sentry": [
-                547
+                552
             ],
             "serverUrl": [
                 4
@@ -3366,7 +3368,7 @@ export default {
                 1
             ],
             "support": [
-                568
+                574
             ],
             "webPushVapidPublicKey": [
                 4
@@ -3402,13 +3404,13 @@ export default {
         },
         "CommandMenuItem": {
             "applicationId": [
-                597
+                603
             ],
             "availabilityCoreObjectName": [
                 4
             ],
             "availabilityObjectMetadataId": [
-                597
+                603
             ],
             "availabilityType": [
                 183
@@ -3420,7 +3422,7 @@ export default {
                 4
             ],
             "coreWorkflowVersionId": [
-                597
+                603
             ],
             "createdAt": [
                 241
@@ -3432,7 +3434,7 @@ export default {
                 322
             ],
             "frontComponentId": [
-                597
+                603
             ],
             "hotKeys": [
                 4
@@ -3441,7 +3443,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -3453,10 +3455,10 @@ export default {
                 4
             ],
             "navigationTargetObjectMetadataId": [
-                597
+                603
             ],
             "pageLayoutId": [
-                597
+                603
             ],
             "payload": [
                 184
@@ -3468,13 +3470,13 @@ export default {
                 4
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
             ],
             "workflowVersionId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -3483,10 +3485,10 @@ export default {
         "CommandMenuItemAvailabilityType": {},
         "CommandMenuItemPayload": {
             "on_ObjectMetadataCommandMenuItemPayload": [
-                433
+                438
             ],
             "on_PathCommandMenuItemPayload": [
-                464
+                469
             ],
             "__typename": [
                 4
@@ -3508,13 +3510,13 @@ export default {
                 4
             ],
             "applicationId": [
-                597
+                603
             ],
             "providerName": [
                 4
             ],
             "reconnectingConnectedAccountId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -3522,7 +3524,7 @@ export default {
         },
         "ConnectedAccountPublicDTO": {
             "applicationId": [
-                597
+                603
             ],
             "archivedAt": [
                 241
@@ -3534,10 +3536,10 @@ export default {
                 4
             ],
             "connectionParameters": [
-                481
+                486
             ],
             "connectionProviderId": [
-                597
+                603
             ],
             "createdAt": [
                 241
@@ -3549,7 +3551,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "lastCredentialsRefreshedAt": [
                 241
@@ -3573,7 +3575,7 @@ export default {
                 241
             ],
             "userWorkspaceId": [
-                597
+                603
             ],
             "visibility": [
                 4
@@ -3591,13 +3593,13 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "provider": [
                 4
             ],
             "userWorkspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -3605,7 +3607,7 @@ export default {
         },
         "ConnectionCheckResult": {
             "connectedAccountId": [
-                597
+                603
             ],
             "result": [
                 83
@@ -3647,7 +3649,7 @@ export default {
                 4
             ],
             "roleIds": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -3673,7 +3675,7 @@ export default {
                 4
             ],
             "modelConfiguration": [
-                362
+                367
             ],
             "modelId": [
                 4
@@ -3685,13 +3687,13 @@ export default {
                 4
             ],
             "responseFormat": [
-                362
+                367
             ],
             "roleId": [
-                597
+                603
             ],
             "triggers": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -3708,7 +3710,7 @@ export default {
                 4
             ],
             "roleId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -3716,7 +3718,7 @@ export default {
         },
         "CreateAppMessageChannelInput": {
             "connectedAccountId": [
-                597
+                603
             ],
             "displayName": [
                 4
@@ -3725,13 +3727,13 @@ export default {
                 4
             ],
             "messagingProviderUniversalIdentifier": [
-                597
+                603
             ],
             "participantHandleFieldUniversalIdentifier": [
-                597
+                603
             ],
             "visibility": [
-                401
+                406
             ],
             "__typename": [
                 4
@@ -3853,7 +3855,7 @@ export default {
                 4
             ],
             "availabilityObjectMetadataId": [
-                597
+                603
             ],
             "availabilityType": [
                 183
@@ -3865,13 +3867,13 @@ export default {
                 4
             ],
             "coreWorkflowVersionId": [
-                597
+                603
             ],
             "engineComponentKey": [
                 277
             ],
             "frontComponentId": [
-                597
+                603
             ],
             "hotKeys": [
                 4
@@ -3886,13 +3888,13 @@ export default {
                 4
             ],
             "navigationTargetObjectMetadataId": [
-                597
+                603
             ],
             "pageLayoutId": [
-                597
+                603
             ],
             "payload": [
-                362
+                367
             ],
             "position": [
                 9
@@ -3901,7 +3903,7 @@ export default {
                 4
             ],
             "workflowVersionId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -3923,7 +3925,7 @@ export default {
                 4
             ],
             "messageChannel": [
-                395
+                400
             ],
             "__typename": [
                 4
@@ -3939,13 +3941,13 @@ export default {
         },
         "CreateFieldInput": {
             "defaultValue": [
-                362
+                367
             ],
             "description": [
                 4
             ],
             "formula": [
-                362
+                367
             ],
             "icon": [
                 4
@@ -3984,22 +3986,22 @@ export default {
                 4
             ],
             "morphRelationsCreationPayload": [
-                362
+                367
             ],
             "name": [
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "options": [
-                362
+                367
             ],
             "relationCreationPayload": [
-                362
+                367
             ],
             "settings": [
-                362
+                367
             ],
             "type": [
                 308
@@ -4022,7 +4024,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "name": [
                 4
@@ -4036,7 +4038,7 @@ export default {
         },
         "CreateIndexFieldInput": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
@@ -4050,10 +4052,10 @@ export default {
                 210
             ],
             "indexType": [
-                355
+                360
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4061,40 +4063,40 @@ export default {
         },
         "CreateLogicFunctionFromSourceInput": {
             "cronTriggerSettings": [
-                362
+                367
             ],
             "databaseEventTriggerSettings": [
-                362
+                367
             ],
             "description": [
                 4
             ],
             "httpRouteTriggerSettings": [
-                362
+                367
             ],
             "id": [
-                597
+                603
             ],
             "name": [
                 4
             ],
             "serverRouteTriggerSettings": [
-                362
+                367
             ],
             "source": [
-                362
+                367
             ],
             "timeoutSeconds": [
                 9
             ],
             "toolTriggerSettings": [
-                362
+                367
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "workflowActionTriggerSettings": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -4102,10 +4104,10 @@ export default {
         },
         "CreateMcpServerInput": {
             "connectionProviderId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -4131,7 +4133,7 @@ export default {
                 4
             ],
             "unsubscribeTopicId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4139,10 +4141,10 @@ export default {
         },
         "CreateNavigationMenuItemInput": {
             "agentChatChannelId": [
-                597
+                603
             ],
             "agentId": [
-                597
+                603
             ],
             "builtInSectionKey": [
                 4
@@ -4151,16 +4153,16 @@ export default {
                 4
             ],
             "conditionalAvailability": [
-                362
+                367
             ],
             "folderId": [
-                597
+                603
             ],
             "icon": [
                 4
             ],
             "id": [
-                597
+                603
             ],
             "link": [
                 4
@@ -4172,34 +4174,34 @@ export default {
                 4
             ],
             "pageLayoutId": [
-                597
+                603
             ],
             "parentId": [
-                597
+                603
             ],
             "position": [
                 9
             ],
             "targetObjectMetadataId": [
-                597
+                603
             ],
             "targetRecordId": [
-                597
+                603
             ],
             "type": [
-                425
+                430
             ],
             "userWorkspaceId": [
-                597
+                603
             ],
             "viewId": [
-                597
+                603
             ],
             "visibleItemLimit": [
                 2
             ],
             "workflowId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4237,7 +4239,7 @@ export default {
                 4
             ],
             "primaryKeyFieldMetadataSettings": [
-                362
+                367
             ],
             "shortcut": [
                 4
@@ -4278,10 +4280,10 @@ export default {
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "type": [
-                457
+                462
             ],
             "__typename": [
                 4
@@ -4289,13 +4291,13 @@ export default {
         },
         "CreatePageLayoutTabInput": {
             "conditionalAvailability": [
-                362
+                367
             ],
             "layoutMode": [
-                456
+                461
             ],
             "pageLayoutId": [
-                597
+                603
             ],
             "position": [
                 9
@@ -4309,25 +4311,25 @@ export default {
         },
         "CreatePageLayoutWidgetInput": {
             "conditionalAvailability": [
-                362
+                367
             ],
             "configuration": [
-                362
+                367
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "pageLayoutTabId": [
-                597
+                603
             ],
             "position": [
-                362
+                367
             ],
             "title": [
                 4
             ],
             "type": [
-                742
+                748
             ],
             "__typename": [
                 4
@@ -4335,16 +4337,16 @@ export default {
         },
         "CreateRecordExportInput": {
             "fieldMetadataIds": [
-                597
+                603
             ],
             "filter": [
-                362
+                367
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "orderBy": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -4352,19 +4354,19 @@ export default {
         },
         "CreateRelatedRecordPathInput": {
             "firstFieldMetadataId": [
-                597
+                603
             ],
             "isInherent": [
                 1
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "secondFieldMetadataId": [
-                597
+                603
             ],
             "thirdFieldMetadataId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4428,7 +4430,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "label": [
                 4
@@ -4448,7 +4450,7 @@ export default {
                 4
             ],
             "visibility": [
-                601
+                607
             ],
             "__typename": [
                 4
@@ -4465,7 +4467,7 @@ export default {
                 125
             ],
             "operationType": [
-                692
+                698
             ],
             "periodCount": [
                 2
@@ -4474,7 +4476,7 @@ export default {
                 4
             ],
             "resourceType": [
-                699
+                705
             ],
             "spenderId": [
                 4
@@ -4483,7 +4485,7 @@ export default {
                 4
             ],
             "unit": [
-                701
+                707
             ],
             "__typename": [
                 4
@@ -4494,7 +4496,7 @@ export default {
                 4
             ],
             "errorFieldMetadataId": [
-                597
+                603
             ],
             "expression": [
                 4
@@ -4512,7 +4514,7 @@ export default {
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4520,7 +4522,7 @@ export default {
         },
         "CreateViewFieldGroupInput": {
             "id": [
-                597
+                603
             ],
             "isCollapsedByDefault": [
                 1
@@ -4535,7 +4537,7 @@ export default {
                 9
             ],
             "viewId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4546,13 +4548,13 @@ export default {
                 33
             ],
             "conditionalAvailability": [
-                362
+                367
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "isCanonical": [
                 1
@@ -4567,19 +4569,19 @@ export default {
                 9
             ],
             "relationScope": [
-                725
+                731
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "size": [
                 9
             ],
             "viewFieldGroupId": [
-                597
+                603
             ],
             "viewId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4587,19 +4589,19 @@ export default {
         },
         "CreateViewFilterGroupInput": {
             "id": [
-                597
+                603
             ],
             "logicalOperator": [
-                730
+                736
             ],
             "parentViewFilterGroupId": [
-                597
+                603
             ],
             "positionInViewFilterGroup": [
                 9
             ],
             "viewId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4607,31 +4609,31 @@ export default {
         },
         "CreateViewFilterInput": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "operand": [
-                731
+                737
             ],
             "positionInViewFilterGroup": [
                 9
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
             ],
             "value": [
-                362
+                367
             ],
             "viewFilterGroupId": [
-                597
+                603
             ],
             "viewId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4642,7 +4644,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isVisible": [
                 1
@@ -4651,7 +4653,7 @@ export default {
                 9
             ],
             "viewId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4662,13 +4664,13 @@ export default {
                 4
             ],
             "calendarEndFieldMetadataId": [
-                597
+                603
             ],
             "calendarFieldMetadataId": [
-                597
+                603
             ],
             "calendarLayout": [
-                716
+                722
             ],
             "groupLoadLimit": [
                 2
@@ -4677,7 +4679,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isCompact": [
                 1
@@ -4689,34 +4691,34 @@ export default {
                 33
             ],
             "kanbanAggregateOperationFieldMetadataId": [
-                597
+                603
             ],
             "kanbanColumnWidth": [
                 2
             ],
             "key": [
-                733
+                739
             ],
             "listPinnedFieldMetadataId": [
-                597
+                603
             ],
             "mainGroupByFieldMetadataId": [
-                597
+                603
             ],
             "name": [
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "openRecordIn": [
-                734
+                740
             ],
             "position": [
                 9
             ],
             "presetFilter": [
-                735
+                741
             ],
             "shouldDisplayGroupsAsTabs": [
                 1
@@ -4725,7 +4727,7 @@ export default {
                 1
             ],
             "type": [
-                738
+                744
             ],
             "__typename": [
                 4
@@ -4733,22 +4735,22 @@ export default {
         },
         "CreateViewSortInput": {
             "direction": [
-                737
+                743
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
             ],
             "viewId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4759,13 +4761,13 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "operations": [
                 4
             ],
             "roleId": [
-                597
+                603
             ],
             "secret": [
                 4
@@ -4788,10 +4790,10 @@ export default {
                 4
             ],
             "operation": [
-                692
+                698
             ],
             "resource": [
-                699
+                705
             ],
             "__typename": [
                 4
@@ -4818,7 +4820,7 @@ export default {
         "DateTime": {},
         "DeleteApprovedAccessDomainInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4826,7 +4828,7 @@ export default {
         },
         "DeleteOneFieldInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4834,7 +4836,7 @@ export default {
         },
         "DeleteOneIndexInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4842,7 +4844,7 @@ export default {
         },
         "DeleteOneObjectInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4850,7 +4852,7 @@ export default {
         },
         "DeleteSso": {
             "identityProviderId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4858,7 +4860,7 @@ export default {
         },
         "DeleteSsoInput": {
             "identityProviderId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4874,7 +4876,7 @@ export default {
         },
         "DeleteViewFieldGroupInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4882,7 +4884,7 @@ export default {
         },
         "DeleteViewFieldInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4890,7 +4892,7 @@ export default {
         },
         "DeleteViewFilterInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4898,7 +4900,7 @@ export default {
         },
         "DeleteViewGroupInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4906,7 +4908,7 @@ export default {
         },
         "DeleteViewSortInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4917,7 +4919,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "name": [
                 325
@@ -4926,7 +4928,7 @@ export default {
                 4
             ],
             "userWorkspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4934,7 +4936,7 @@ export default {
         },
         "DestroyViewFieldGroupInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4942,7 +4944,7 @@ export default {
         },
         "DestroyViewFieldInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4950,7 +4952,7 @@ export default {
         },
         "DestroyViewFilterInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4958,7 +4960,7 @@ export default {
         },
         "DestroyViewGroupInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -4966,7 +4968,7 @@ export default {
         },
         "DestroyViewSortInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -5008,7 +5010,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isCustomDomainEnabled": [
                 1
@@ -5025,10 +5027,10 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "pageLayoutId": [
-                597
+                603
             ],
             "position": [
                 9
@@ -5051,7 +5053,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "memberCount": [
                 9
@@ -5071,7 +5073,7 @@ export default {
         },
         "EditSso": {
             "id": [
-                597
+                603
             ],
             "issuer": [
                 4
@@ -5080,7 +5082,7 @@ export default {
                 4
             ],
             "status": [
-                528
+                533
             ],
             "type": [
                 342
@@ -5091,10 +5093,10 @@ export default {
         },
         "EditSsoInput": {
             "id": [
-                597
+                603
             ],
             "status": [
-                528
+                533
             ],
             "__typename": [
                 4
@@ -5128,7 +5130,7 @@ export default {
         },
         "EmailThreadConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -5142,7 +5144,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "status": [
                 272
@@ -5151,13 +5153,13 @@ export default {
                 273
             ],
             "unsubscribeHostnameStatus": [
-                599
+                605
             ],
             "updatedAt": [
                 241
             ],
             "verificationRecords": [
-                711
+                717
             ],
             "verifiedAt": [
                 241
@@ -5170,7 +5172,7 @@ export default {
         "EmailingDomainTenantStatus": {},
         "EmailsConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -5187,7 +5189,7 @@ export default {
                 4
             ],
             "properties": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -5216,7 +5218,7 @@ export default {
                 4
             ],
             "payload": [
-                362
+                367
             ],
             "retryLimit": [
                 2
@@ -5230,7 +5232,7 @@ export default {
                 4
             ],
             "payload": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -5264,7 +5266,7 @@ export default {
                 4
             ],
             "payloads": [
-                362
+                367
             ],
             "retryLimit": [
                 2
@@ -5463,7 +5465,7 @@ export default {
                 4
             ],
             "properties": [
-                362
+                367
             ],
             "recordId": [
                 4
@@ -5481,7 +5483,7 @@ export default {
         "EventLogTable": {},
         "EventMetadata": {
             "applicationId": [
-                597
+                603
             ],
             "description": [
                 4
@@ -5490,7 +5492,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "label": [
                 4
@@ -5499,10 +5501,10 @@ export default {
                 4
             ],
             "schema": [
-                362
+                367
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -5513,13 +5515,13 @@ export default {
                 4
             ],
             "metadataEvents": [
-                410
+                415
             ],
             "objectRecordEventsWithQueryIds": [
-                440
+                445
             ],
             "queueJobEvents": [
-                365
+                370
             ],
             "__typename": [
                 4
@@ -5527,10 +5529,10 @@ export default {
         },
         "ExecuteOneLogicFunctionInput": {
             "id": [
-                597
+                603
             ],
             "payload": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -5541,7 +5543,7 @@ export default {
                 4
             ],
             "variables": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -5561,13 +5563,13 @@ export default {
         "FeatureFlagKey": {},
         "Field": {
             "applicationId": [
-                597
+                603
             ],
             "createdAt": [
                 241
             ],
             "defaultValue": [
-                362
+                367
             ],
             "description": [
                 4
@@ -5576,13 +5578,13 @@ export default {
                 4
             ],
             "formula": [
-                362
+                367
             ],
             "icon": [
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -5618,28 +5620,28 @@ export default {
                 4
             ],
             "morphId": [
-                597
+                603
             ],
             "morphRelations": [
-                500
+                505
             ],
             "name": [
                 4
             ],
             "object": [
-                427
+                432
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "options": [
-                362
+                367
             ],
             "relation": [
-                500
+                505
             ],
             "settings": [
-                362
+                367
             ],
             "type": [
                 308
@@ -5656,7 +5658,7 @@ export default {
         },
         "FieldConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "fieldDisplayMode": [
                 305
@@ -5682,7 +5684,7 @@ export default {
                 306
             ],
             "pageInfo": [
-                448
+                453
             ],
             "__typename": [
                 4
@@ -5705,7 +5707,7 @@ export default {
                 307
             ],
             "id": [
-                598
+                604
             ],
             "isActive": [
                 150
@@ -5720,7 +5722,7 @@ export default {
                 150
             ],
             "objectMetadataId": [
-                598
+                604
             ],
             "or": [
                 307
@@ -5738,19 +5740,19 @@ export default {
                 1
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "roleId": [
-                597
+                603
             ],
             "rowLevelPermissionPredicateGroupId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -5764,13 +5766,13 @@ export default {
                 1
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "rowLevelPermissionPredicateGroupId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -5778,7 +5780,7 @@ export default {
         },
         "FieldRichTextConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -5786,7 +5788,7 @@ export default {
         },
         "FieldsConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "newFieldDefaultVisibility": [
                 1
@@ -5806,7 +5808,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "path": [
                 4
@@ -5823,7 +5825,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -5838,7 +5840,7 @@ export default {
                 241
             ],
             "fileId": [
-                597
+                603
             ],
             "uploadUrl": [
                 4
@@ -5852,7 +5854,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "path": [
                 4
@@ -5869,7 +5871,7 @@ export default {
         },
         "FilesConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -5877,7 +5879,7 @@ export default {
         },
         "FindAvailableSSOIDP": {
             "id": [
-                597
+                603
             ],
             "issuer": [
                 4
@@ -5886,13 +5888,13 @@ export default {
                 4
             ],
             "status": [
-                528
+                533
             ],
             "type": [
                 342
             ],
             "workspace": [
-                763
+                769
             ],
             "__typename": [
                 4
@@ -5906,13 +5908,13 @@ export default {
                 2
             ],
             "reason": [
-                408
+                413
             ],
             "searchTerm": [
                 4
             ],
             "unsubscribeTopicId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -5920,7 +5922,7 @@ export default {
         },
         "FormFieldConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "fieldMetadataId": [
                 4
@@ -5940,7 +5942,7 @@ export default {
                 344
             ],
             "applicationId": [
-                597
+                603
             ],
             "applicationName": [
                 4
@@ -5949,7 +5951,7 @@ export default {
                 103
             ],
             "applicationVariables": [
-                362
+                367
             ],
             "builtComponentChecksum": [
                 4
@@ -5970,7 +5972,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isHeadless": [
                 1
@@ -5982,7 +5984,7 @@ export default {
                 4
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
@@ -5999,13 +6001,13 @@ export default {
         },
         "FrontComponentConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "frontComponentId": [
-                597
+                603
             ],
             "headerCommandMenuItemUniversalIdentifiers": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6013,10 +6015,10 @@ export default {
         },
         "FrontComponentWidgetAvailability": {
             "objectMetadataId": [
-                597
+                603
             ],
             "pageLayoutType": [
-                457
+                462
             ],
             "__typename": [
                 4
@@ -6035,7 +6037,7 @@ export default {
         },
         "GenerateInput": {
             "input": [
-                522
+                527
             ],
             "instructions": [
                 4
@@ -6044,13 +6046,13 @@ export default {
                 4
             ],
             "responseFormat": [
-                362
+                367
             ],
             "runId": [
-                597
+                603
             ],
             "scope": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -6061,10 +6063,10 @@ export default {
                 4
             ],
             "object": [
-                362
+                367
             ],
             "runId": [
-                597
+                603
             ],
             "success": [
                 1
@@ -6081,7 +6083,7 @@ export default {
         },
         "GetApiKeyInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6092,7 +6094,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "type": [
                 4
@@ -6103,7 +6105,7 @@ export default {
         },
         "GetAuthorizationUrlForSSOInput": {
             "identityProviderId": [
-                597
+                603
             ],
             "workspaceInviteHash": [
                 4
@@ -6208,7 +6210,7 @@ export default {
                 4
             ],
             "type": [
-                743
+                749
             ],
             "__typename": [
                 4
@@ -6230,7 +6232,7 @@ export default {
         },
         "GrantApplicationCapabilitiesInput": {
             "applicationId": [
-                597
+                603
             ],
             "capabilities": [
                 4
@@ -6260,7 +6262,7 @@ export default {
         "IdentityProviderType": {},
         "IframeConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "url": [
                 4
@@ -6347,21 +6349,59 @@ export default {
                 110
             ],
             "workspace": [
-                767
+                773
             ],
             "__typename": [
                 4
             ]
         },
+        "InboxAttentionLevel": {},
+        "InboxAttentionPreferences": {
+            "member": [
+                352
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "InboxPreference": {
+            "badge": [
+                350
+            ],
+            "key": [
+                354
+            ],
+            "push": [
+                1
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "InboxPreferenceInput": {
+            "badge": [
+                350
+            ],
+            "key": [
+                354
+            ],
+            "push": [
+                1
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "InboxPreferenceKey": {},
         "InboxThreadRecordInput": {
             "objectNameSingular": [
                 4
             ],
             "recordId": [
-                597
+                603
             ],
             "threadId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6369,19 +6409,19 @@ export default {
         },
         "Index": {
             "applicationId": [
-                597
+                603
             ],
             "createdAt": [
                 241
             ],
             "id": [
-                597
+                603
             ],
             "indexFieldMetadataList": [
-                353
+                358
             ],
             "indexType": [
-                355
+                360
             ],
             "indexWhereClause": [
                 4
@@ -6410,7 +6450,7 @@ export default {
                 191
             ],
             "node": [
-                351
+                356
             ],
             "__typename": [
                 4
@@ -6421,10 +6461,10 @@ export default {
                 241
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "order": [
                 9
@@ -6441,16 +6481,16 @@ export default {
         },
         "IndexFilter": {
             "and": [
-                354
+                359
             ],
             "id": [
-                598
+                604
             ],
             "isCustom": [
                 150
             ],
             "or": [
-                354
+                359
             ],
             "__typename": [
                 4
@@ -6459,7 +6499,7 @@ export default {
         "IndexType": {},
         "IngestAppMessagesInput": {
             "messageChannelId": [
-                597
+                603
             ],
             "messages": [
                 57
@@ -6470,7 +6510,7 @@ export default {
         },
         "IngestAppMessagesOutput": {
             "messages": [
-                358
+                363
             ],
             "__typename": [
                 4
@@ -6484,10 +6524,10 @@ export default {
                 1
             ],
             "messageId": [
-                597
+                603
             ],
             "messageThreadId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6549,7 +6589,7 @@ export default {
                 9
             ],
             "state": [
-                364
+                369
             ],
             "__typename": [
                 4
@@ -6557,7 +6597,7 @@ export default {
         },
         "LineChartConfiguration": {
             "aggregateFieldMetadataId": [
-                597
+                603
             ],
             "aggregateOperation": [
                 33
@@ -6569,7 +6609,7 @@ export default {
                 4
             ],
             "configurationType": [
-                741
+                747
             ],
             "description": [
                 4
@@ -6581,7 +6621,7 @@ export default {
                 1
             ],
             "filter": [
-                362
+                367
             ],
             "firstDayOfTheWeek": [
                 2
@@ -6599,10 +6639,10 @@ export default {
                 1
             ],
             "primaryAxisDateGranularity": [
-                441
+                446
             ],
             "primaryAxisGroupByFieldMetadataId": [
-                597
+                603
             ],
             "primaryAxisGroupBySubFieldName": [
                 4
@@ -6620,10 +6660,10 @@ export default {
                 9
             ],
             "secondaryAxisGroupByDateGranularity": [
-                441
+                446
             ],
             "secondaryAxisGroupByFieldMetadataId": [
-                597
+                603
             ],
             "secondaryAxisGroupBySubFieldName": [
                 4
@@ -6646,13 +6686,13 @@ export default {
         },
         "LineChartData": {
             "formattedToRawLookup": [
-                362
+                367
             ],
             "hasTooManyGroups": [
                 1
             ],
             "series": [
-                370
+                375
             ],
             "showDataLabels": [
                 1
@@ -6672,16 +6712,16 @@ export default {
         },
         "LineChartDataInput": {
             "configuration": [
-                362
+                367
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "pageFilterValues": [
-                447
+                452
             ],
             "widgetId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6700,7 +6740,7 @@ export default {
         },
         "LineChartSeries": {
             "data": [
-                369
+                374
             ],
             "key": [
                 4
@@ -6731,7 +6771,7 @@ export default {
         },
         "ListAppMessageChannelsInput": {
             "connectedAccountId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6739,7 +6779,7 @@ export default {
         },
         "ListAppMessageFoldersInput": {
             "messageChannelId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6758,7 +6798,7 @@ export default {
         },
         "LogicFunction": {
             "applicationId": [
-                597
+                603
             ],
             "canRunOnDemand": [
                 1
@@ -6767,25 +6807,25 @@ export default {
                 241
             ],
             "cronTriggerSettings": [
-                362
+                367
             ],
             "databaseEventTriggerSettings": [
-                362
+                367
             ],
             "description": [
                 4
             ],
             "executionMode": [
-                376
+                381
             ],
             "handlerName": [
                 4
             ],
             "httpRouteTriggerSettings": [
-                362
+                367
             ],
             "id": [
-                597
+                603
             ],
             "name": [
                 4
@@ -6800,16 +6840,16 @@ export default {
                 9
             ],
             "toolTriggerSettings": [
-                362
+                367
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
             ],
             "workflowActionTriggerSettings": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -6818,19 +6858,19 @@ export default {
         "LogicFunctionExecutionMode": {},
         "LogicFunctionExecutionResult": {
             "data": [
-                362
+                367
             ],
             "duration": [
                 9
             ],
             "error": [
-                362
+                367
             ],
             "logs": [
                 4
             ],
             "status": [
-                378
+                383
             ],
             "__typename": [
                 4
@@ -6853,7 +6893,7 @@ export default {
                 4
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6861,19 +6901,19 @@ export default {
         },
         "LogicFunctionLogsInput": {
             "applicationId": [
-                597
+                603
             ],
             "applicationUniversalIdentifier": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "name": [
                 4
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6889,10 +6929,10 @@ export default {
         },
         "MarkAppChannelThreadAsReadInput": {
             "messageChannelId": [
-                597
+                603
             ],
             "messageThreadId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -6986,13 +7026,13 @@ export default {
                 4
             ],
             "manifest": [
-                362
+                367
             ],
             "name": [
                 4
             ],
             "objects": [
-                386
+                391
             ],
             "pricingDescription": [
                 4
@@ -7004,7 +7044,7 @@ export default {
                 344
             ],
             "roles": [
-                387
+                392
             ],
             "screenshots": [
                 4
@@ -7065,7 +7105,7 @@ export default {
                 4
             ],
             "fieldPermissions": [
-                388
+                393
             ],
             "icon": [
                 4
@@ -7074,7 +7114,7 @@ export default {
                 4
             ],
             "objectPermissions": [
-                389
+                394
             ],
             "permissionFlagUniversalIdentifiers": [
                 4
@@ -7131,16 +7171,16 @@ export default {
         },
         "McpServer": {
             "applicationId": [
-                597
+                603
             ],
             "connectionProviderId": [
-                597
+                603
             ],
             "createdAt": [
                 241
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -7155,7 +7195,7 @@ export default {
                 193
             ],
             "tools": [
-                391
+                396
             ],
             "toolsSyncError": [
                 4
@@ -7175,13 +7215,13 @@ export default {
         },
         "McpServerTool": {
             "annotations": [
-                362
+                367
             ],
             "description": [
                 4
             ],
             "inputSchema": [
-                362
+                367
             ],
             "name": [
                 4
@@ -7192,7 +7232,7 @@ export default {
         },
         "MessageCampaignBodyConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -7200,7 +7240,7 @@ export default {
         },
         "MessageCampaignDetailsConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -7225,10 +7265,10 @@ export default {
                 187
             ],
             "connectedAccountId": [
-                597
+                603
             ],
             "contactAutoCreationPolicy": [
-                396
+                401
             ],
             "createdAt": [
                 241
@@ -7246,7 +7286,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "importProgress": [
                 2
@@ -7258,25 +7298,25 @@ export default {
                 1
             ],
             "messageFolderImportPolicy": [
-                403
+                408
             ],
             "messagingProviderUniversalIdentifier": [
-                597
+                603
             ],
             "participantHandleFieldUniversalIdentifier": [
-                597
+                603
             ],
             "pendingGroupEmailsAction": [
-                397
+                402
             ],
             "syncStage": [
-                398
+                403
             ],
             "syncStageStartedAt": [
                 241
             ],
             "syncStatus": [
-                399
+                404
             ],
             "syncedAt": [
                 241
@@ -7288,13 +7328,13 @@ export default {
                 241
             ],
             "type": [
-                400
+                405
             ],
             "updatedAt": [
                 241
             ],
             "visibility": [
-                401
+                406
             ],
             "__typename": [
                 4
@@ -7314,7 +7354,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isSentFolder": [
                 1
@@ -7323,7 +7363,7 @@ export default {
                 1
             ],
             "messageChannelId": [
-                597
+                603
             ],
             "name": [
                 4
@@ -7332,7 +7372,7 @@ export default {
                 4
             ],
             "pendingSyncAction": [
-                404
+                409
             ],
             "updatedAt": [
                 241
@@ -7352,16 +7392,16 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "reason": [
-                408
+                413
             ],
             "source": [
-                409
+                414
             ],
             "unsubscribeTopicId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -7369,7 +7409,7 @@ export default {
         },
         "MessageSuppressionList": {
             "records": [
-                406
+                411
             ],
             "totalCount": [
                 2
@@ -7385,13 +7425,13 @@ export default {
                 4
             ],
             "properties": [
-                439
+                444
             ],
             "recordId": [
                 4
             ],
             "type": [
-                411
+                416
             ],
             "updatedCollectionHash": [
                 4
@@ -7406,10 +7446,10 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "sharedWithUserWorkspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -7417,7 +7457,7 @@ export default {
         },
         "MetadataSharingDTO": {
             "shares": [
-                412
+                417
             ],
             "__typename": [
                 4
@@ -7434,16 +7474,16 @@ export default {
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "property": [
                 4
             ],
             "provenance": [
-                416
+                421
             ],
             "recordId": [
-                597
+                603
             ],
             "sourceValue": [
                 4
@@ -7472,13 +7512,13 @@ export default {
         "MetadataTranslationProvenance": {},
         "MetadataTranslationsInput": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "locale": [
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -7489,10 +7529,10 @@ export default {
                 181
             ],
             "objectMetadataItems": [
-                419
+                424
             ],
             "views": [
-                420
+                425
             ],
             "__typename": [
                 4
@@ -7506,7 +7546,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -7538,7 +7578,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -7547,22 +7587,22 @@ export default {
                 1
             ],
             "key": [
-                733
+                739
             ],
             "name": [
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "position": [
                 9
             ],
             "type": [
-                738
+                744
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -7571,16 +7611,16 @@ export default {
         "ModelFamily": {},
         "Mutation": {
             "activateSkill": [
-                558,
+                564,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "activateWorkspace": [
-                747,
+                753,
                 {
                     "data": [
                         3,
@@ -7596,13 +7636,13 @@ export default {
                         "String!"
                     ],
                     "messageId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "addAgentChatThreadParticipants": [
-                597,
+                603,
                 {
                     "input": [
                         5,
@@ -7623,7 +7663,7 @@ export default {
                 59,
                 {
                     "applicationId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "approvedIframeMediaPermissions": [
@@ -7636,7 +7676,7 @@ export default {
                 59,
                 {
                     "applicationId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "applicationVersion": [
@@ -7658,10 +7698,10 @@ export default {
                 1,
                 {
                     "assigneeWorkspaceMemberId": [
-                        597
+                        603
                     ],
                     "threadId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -7670,11 +7710,11 @@ export default {
                 1,
                 {
                     "agentId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "roleId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -7683,11 +7723,11 @@ export default {
                 1,
                 {
                     "apiKeyId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "roleId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -7696,7 +7736,7 @@ export default {
                 1,
                 {
                     "input": [
-                        350,
+                        355,
                         "InboxThreadRecordInput!"
                     ]
                 }
@@ -7767,7 +7807,7 @@ export default {
                         "BillingPlanKey!"
                     ],
                     "recurringInterval": [
-                        566,
+                        572,
                         "SubscriptionInterval!"
                     ],
                     "requirePaymentMethod": [
@@ -7792,7 +7832,7 @@ export default {
                 97,
                 {
                     "fileId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -7805,7 +7845,7 @@ export default {
                         "String!"
                     ],
                     "fileIds": [
-                        597,
+                        603,
                         "[UUID!]!"
                     ]
                 }
@@ -7851,7 +7891,7 @@ export default {
                 }
             ],
             "connectApplicationWithApiKey": [
-                597,
+                603,
                 {
                     "input": [
                         186,
@@ -7878,7 +7918,7 @@ export default {
                 }
             ],
             "createAppMessageChannel": [
-                395,
+                400,
                 {
                     "input": [
                         197,
@@ -7933,7 +7973,7 @@ export default {
                 19,
                 {
                     "channelId": [
-                        597
+                        603
                     ]
                 }
             ],
@@ -8010,7 +8050,7 @@ export default {
                 }
             ],
             "createManyNavigationMenuItems": [
-                424,
+                429,
                 {
                     "inputs": [
                         215,
@@ -8019,7 +8059,7 @@ export default {
                 }
             ],
             "createManyViewFieldGroups": [
-                719,
+                725,
                 {
                     "inputs": [
                         230,
@@ -8028,7 +8068,7 @@ export default {
                 }
             ],
             "createManyViewFields": [
-                718,
+                724,
                 {
                     "inputs": [
                         231,
@@ -8037,7 +8077,7 @@ export default {
                 }
             ],
             "createManyViewGroups": [
-                732,
+                738,
                 {
                     "inputs": [
                         234,
@@ -8046,7 +8086,7 @@ export default {
                 }
             ],
             "createMcpServer": [
-                390,
+                395,
                 {
                     "input": [
                         213,
@@ -8055,7 +8095,7 @@ export default {
                 }
             ],
             "createMessageSuppression": [
-                406,
+                411,
                 {
                     "input": [
                         214,
@@ -8064,7 +8104,7 @@ export default {
                 }
             ],
             "createNavigationMenuItem": [
-                424,
+                429,
                 {
                     "input": [
                         215,
@@ -8090,10 +8130,10 @@ export default {
                 }
             ],
             "createOIDCIdentityProvider": [
-                553,
+                559,
                 {
                     "input": [
-                        551,
+                        557,
                         "SetupOIDCSsoInput!"
                     ]
                 }
@@ -8106,14 +8146,14 @@ export default {
                         "String!"
                     ],
                     "objectMetadataId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "properties": [
-                        362
+                        367
                     ],
                     "recordId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8137,7 +8177,7 @@ export default {
                 }
             ],
             "createOneIndex": [
-                351,
+                356,
                 {
                     "input": [
                         218,
@@ -8146,7 +8186,7 @@ export default {
                 }
             ],
             "createOneLogicFunction": [
-                375,
+                380,
                 {
                     "input": [
                         212,
@@ -8155,7 +8195,7 @@ export default {
                 }
             ],
             "createOneObject": [
-                427,
+                432,
                 {
                     "input": [
                         219,
@@ -8164,7 +8204,7 @@ export default {
                 }
             ],
             "createOneRole": [
-                507,
+                512,
                 {
                     "createRoleInput": [
                         225,
@@ -8173,7 +8213,7 @@ export default {
                 }
             ],
             "createPageLayout": [
-                449,
+                454,
                 {
                     "input": [
                         220,
@@ -8182,7 +8222,7 @@ export default {
                 }
             ],
             "createPageLayoutTab": [
-                455,
+                460,
                 {
                     "input": [
                         221,
@@ -8191,7 +8231,7 @@ export default {
                 }
             ],
             "createPageLayoutWidget": [
-                458,
+                463,
                 {
                     "input": [
                         222,
@@ -8200,7 +8240,7 @@ export default {
                 }
             ],
             "createPublicDomain": [
-                478,
+                483,
                 {
                     "applicationId": [
                         4,
@@ -8213,7 +8253,7 @@ export default {
                 }
             ],
             "createRelatedRecordPath": [
-                499,
+                504,
                 {
                     "input": [
                         224,
@@ -8222,16 +8262,16 @@ export default {
                 }
             ],
             "createSAMLIdentityProvider": [
-                553,
+                559,
                 {
                     "input": [
-                        552,
+                        558,
                         "SetupSAMLSsoInput!"
                     ]
                 }
             ],
             "createSkill": [
-                558,
+                564,
                 {
                     "input": [
                         226,
@@ -8251,7 +8291,7 @@ export default {
                         "BillingPlanKey!"
                     ],
                     "recurringInterval": [
-                        566,
+                        572,
                         "SubscriptionInterval!"
                     ],
                     "requirePaymentMethod": [
@@ -8264,7 +8304,7 @@ export default {
                 }
             ],
             "createUnsubscribeTopic": [
-                600,
+                606,
                 {
                     "input": [
                         227,
@@ -8273,7 +8313,7 @@ export default {
                 }
             ],
             "createUsageLimit": [
-                690,
+                696,
                 {
                     "input": [
                         228,
@@ -8282,7 +8322,7 @@ export default {
                 }
             ],
             "createValidationRule": [
-                710,
+                716,
                 {
                     "input": [
                         229,
@@ -8291,7 +8331,7 @@ export default {
                 }
             ],
             "createView": [
-                715,
+                721,
                 {
                     "input": [
                         235,
@@ -8300,7 +8340,7 @@ export default {
                 }
             ],
             "createViewField": [
-                718,
+                724,
                 {
                     "input": [
                         231,
@@ -8309,7 +8349,7 @@ export default {
                 }
             ],
             "createViewFieldGroup": [
-                719,
+                725,
                 {
                     "input": [
                         230,
@@ -8318,7 +8358,7 @@ export default {
                 }
             ],
             "createViewFilter": [
-                728,
+                734,
                 {
                     "input": [
                         233,
@@ -8327,7 +8367,7 @@ export default {
                 }
             ],
             "createViewFilterGroup": [
-                729,
+                735,
                 {
                     "input": [
                         232,
@@ -8336,7 +8376,7 @@ export default {
                 }
             ],
             "createViewGroup": [
-                732,
+                738,
                 {
                     "input": [
                         234,
@@ -8345,7 +8385,7 @@ export default {
                 }
             ],
             "createViewSort": [
-                736,
+                742,
                 {
                     "input": [
                         236,
@@ -8354,7 +8394,7 @@ export default {
                 }
             ],
             "createWebhook": [
-                739,
+                745,
                 {
                     "input": [
                         237,
@@ -8363,10 +8403,10 @@ export default {
                 }
             ],
             "deactivateSkill": [
-                558,
+                564,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8375,11 +8415,11 @@ export default {
                 1,
                 {
                     "channelId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "destinationChannelId": [
-                        597
+                        603
                     ]
                 }
             ],
@@ -8396,10 +8436,10 @@ export default {
                 }
             ],
             "deleteAppMessageChannel": [
-                395,
+                400,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8426,7 +8466,7 @@ export default {
                 182,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8435,19 +8475,19 @@ export default {
                 187,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "deleteCurrentWorkspace": [
-                747
+                753
             ],
             "deleteEmailGroupChannel": [
-                395,
+                400,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8465,25 +8505,25 @@ export default {
                 322,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "deleteManyNavigationMenuItems": [
-                424,
+                429,
                 {
                     "ids": [
-                        597,
+                        603,
                         "[UUID!]!"
                     ]
                 }
             ],
             "deleteMcpServer": [
-                390,
+                395,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8492,16 +8532,16 @@ export default {
                 1,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "deleteNavigationMenuItem": [
-                424,
+                429,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8525,7 +8565,7 @@ export default {
                 }
             ],
             "deleteOneIndex": [
-                351,
+                356,
                 {
                     "input": [
                         244,
@@ -8534,16 +8574,16 @@ export default {
                 }
             ],
             "deleteOneLogicFunction": [
-                375,
+                380,
                 {
                     "input": [
-                        379,
+                        384,
                         "LogicFunctionIdInput!"
                     ]
                 }
             ],
             "deleteOneObject": [
-                427,
+                432,
                 {
                     "input": [
                         245,
@@ -8555,7 +8595,7 @@ export default {
                 4,
                 {
                     "roleId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8573,16 +8613,16 @@ export default {
                 1,
                 {
                     "messageId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "deleteRelatedRecordPath": [
-                499,
+                504,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8597,10 +8637,10 @@ export default {
                 }
             ],
             "deleteSkill": [
-                558,
+                564,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8609,7 +8649,7 @@ export default {
                 248,
                 {
                     "twoFactorAuthenticationMethodId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8627,16 +8667,16 @@ export default {
                 1,
                 {
                     "usageLimitId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "deleteUser": [
-                703
+                709
             ],
             "deleteUserFromWorkspace": [
-                707,
+                713,
                 {
                     "workspaceMemberIdToDelete": [
                         4,
@@ -8645,10 +8685,10 @@ export default {
                 }
             ],
             "deleteValidationRule": [
-                710,
+                716,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8663,7 +8703,7 @@ export default {
                 }
             ],
             "deleteViewField": [
-                718,
+                724,
                 {
                     "input": [
                         250,
@@ -8672,7 +8712,7 @@ export default {
                 }
             ],
             "deleteViewFieldGroup": [
-                719,
+                725,
                 {
                     "input": [
                         249,
@@ -8681,7 +8721,7 @@ export default {
                 }
             ],
             "deleteViewFilter": [
-                728,
+                734,
                 {
                     "input": [
                         251,
@@ -8699,7 +8739,7 @@ export default {
                 }
             ],
             "deleteViewGroup": [
-                732,
+                738,
                 {
                     "input": [
                         252,
@@ -8717,10 +8757,10 @@ export default {
                 }
             ],
             "deleteWebhook": [
-                739,
+                745,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8771,7 +8811,7 @@ export default {
                 }
             ],
             "destroyViewField": [
-                718,
+                724,
                 {
                     "input": [
                         256,
@@ -8780,7 +8820,7 @@ export default {
                 }
             ],
             "destroyViewFieldGroup": [
-                719,
+                725,
                 {
                     "input": [
                         255,
@@ -8789,7 +8829,7 @@ export default {
                 }
             ],
             "destroyViewFilter": [
-                728,
+                734,
                 {
                     "input": [
                         257,
@@ -8807,7 +8847,7 @@ export default {
                 }
             ],
             "destroyViewGroup": [
-                732,
+                738,
                 {
                     "input": [
                         258,
@@ -8828,7 +8868,7 @@ export default {
                 1,
                 {
                     "input": [
-                        350,
+                        355,
                         "InboxThreadRecordInput!"
                     ]
                 }
@@ -8837,7 +8877,7 @@ export default {
                 187,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8846,7 +8886,7 @@ export default {
                 263,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8855,7 +8895,7 @@ export default {
                 264,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8880,7 +8920,7 @@ export default {
                         "String!"
                     ],
                     "workspaceId": [
-                        597
+                        603
                     ]
                 }
             ],
@@ -8915,10 +8955,10 @@ export default {
                 }
             ],
             "enrichWorkspaceCompany": [
-                751
+                757
             ],
             "executeOneLogicFunction": [
-                377,
+                382,
                 {
                     "input": [
                         298,
@@ -8939,7 +8979,7 @@ export default {
                 51,
                 {
                     "apiKeyId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "expiresAt": [
@@ -8952,7 +8992,7 @@ export default {
                 103,
                 {
                     "applicationId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -8961,10 +9001,10 @@ export default {
                 110
             ],
             "generateTransientToken": [
-                578
+                584
             ],
             "generateTwoFactorAuthenticationBackupCodes": [
-                592,
+                598,
                 {
                     "otp": [
                         4
@@ -8972,13 +9012,13 @@ export default {
                 }
             ],
             "generateTwoFactorAuthenticationRecoveryCode": [
-                594,
+                600,
                 {
                     "otp": [
                         4
                     ],
                     "userId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9026,7 +9066,7 @@ export default {
                 }
             ],
             "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": [
-                595,
+                601,
                 {
                     "captchaToken": [
                         4
@@ -9055,7 +9095,7 @@ export default {
                 }
             ],
             "getLoginTokenFromCredentials": [
-                382,
+                387,
                 {
                     "captchaToken": [
                         4
@@ -9081,7 +9121,7 @@ export default {
                 }
             ],
             "goBackToPreviousOnboardingStep": [
-                444
+                449
             ],
             "grantApplicationCapabilities": [
                 66,
@@ -9096,26 +9136,26 @@ export default {
                 349,
                 {
                     "userId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "workspaceId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "ingestAppMessages": [
-                357,
+                362,
                 {
                     "input": [
-                        356,
+                        361,
                         "IngestAppMessagesInput!"
                     ]
                 }
             ],
             "initiateOTPProvisioning": [
-                359,
+                364,
                 {
                     "loginToken": [
                         4,
@@ -9128,7 +9168,7 @@ export default {
                 }
             ],
             "initiateOTPProvisioningForAuthenticatedUser": [
-                359
+                364
             ],
             "installApplication": [
                 59,
@@ -9158,7 +9198,7 @@ export default {
                 1,
                 {
                     "threadId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9167,7 +9207,7 @@ export default {
                 1,
                 {
                     "input": [
-                        383,
+                        388,
                         "MarkAppChannelThreadAsReadInput!"
                     ]
                 }
@@ -9176,19 +9216,19 @@ export default {
                 1,
                 {
                     "channelId": [
-                        597
+                        603
                     ],
                     "threadId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "openDirectMessage": [
-                597,
+                603,
                 {
                     "workspaceMemberId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9216,20 +9256,20 @@ export default {
                         "String!"
                     ],
                     "messageId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "removeMetadataShare": [
-                413,
+                418,
                 {
                     "metadata": [
-                        554,
+                        560,
                         "ShareableMetadataInput!"
                     ],
                     "sharedWithUserWorkspaceId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9238,20 +9278,20 @@ export default {
                 1,
                 {
                     "input": [
-                        502,
+                        507,
                         "RemoveQueryFromEventStreamInput!"
                     ]
                 }
             ],
             "removeRecordShare": [
-                494,
+                499,
                 {
                     "principal": [
-                        491,
+                        496,
                         "RecordSharePrincipalInput!"
                     ],
                     "target": [
-                        498,
+                        503,
                         "RecordTargetInput!"
                     ]
                 }
@@ -9260,7 +9300,7 @@ export default {
                 1,
                 {
                     "agentId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9287,7 +9327,7 @@ export default {
                 1,
                 {
                     "threadId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9296,13 +9336,13 @@ export default {
                 1,
                 {
                     "input": [
-                        503,
+                        508,
                         "ReportAppConnectionAuthFailureInput!"
                     ]
                 }
             ],
             "resendEmailVerificationToken": [
-                504,
+                509,
                 {
                     "affiliatePartnerName": [
                         4
@@ -9318,7 +9358,7 @@ export default {
                 }
             ],
             "resendWorkspaceInvitation": [
-                543,
+                548,
                 {
                     "appTokenId": [
                         4,
@@ -9333,16 +9373,16 @@ export default {
                 182,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "resetNavigationMenuHomeToDefault": [
-                424
+                429
             ],
             "resetPageLayoutTabToDefault": [
-                455,
+                460,
                 {
                     "id": [
                         4,
@@ -9351,7 +9391,7 @@ export default {
                 }
             ],
             "resetPageLayoutToDefault": [
-                449,
+                454,
                 {
                     "id": [
                         4,
@@ -9360,7 +9400,7 @@ export default {
                 }
             ],
             "resetPageLayoutWidgetToDefault": [
-                458,
+                463,
                 {
                     "id": [
                         4,
@@ -9369,22 +9409,22 @@ export default {
                 }
             ],
             "resetTimelineActivityType": [
-                573,
+                579,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "retryChatMessage": [
-                535,
+                540,
                 {
                     "modelId": [
                         4
                     ],
                     "threadId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9396,7 +9436,7 @@ export default {
                 49,
                 {
                     "input": [
-                        505,
+                        510,
                         "RevokeApiKeyInput!"
                     ]
                 }
@@ -9405,7 +9445,7 @@ export default {
                 1,
                 {
                     "applicationAuthorizationId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9414,7 +9454,7 @@ export default {
                 1,
                 {
                     "userId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9423,7 +9463,7 @@ export default {
                 1,
                 {
                     "userSessionId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9432,13 +9472,13 @@ export default {
                 1,
                 {
                     "applicationAuthorizationId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "rotateApplicationRegistrationClientSecret": [
-                510,
+                515,
                 {
                     "id": [
                         4,
@@ -9447,10 +9487,10 @@ export default {
                 }
             ],
             "runAgent": [
-                524,
+                529,
                 {
                     "input": [
-                        520,
+                        525,
                         "RunAgentInput!"
                     ]
                 }
@@ -9459,7 +9499,7 @@ export default {
                 83,
                 {
                     "applicationId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9468,7 +9508,7 @@ export default {
                 83,
                 {
                     "applicationId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9485,27 +9525,27 @@ export default {
                         "String!"
                     ],
                     "id": [
-                        597
+                        603
                     ]
                 }
             ],
             "sendAppChannelMessage": [
-                534,
+                539,
                 {
                     "input": [
-                        533,
+                        538,
                         "SendAppChannelMessageInput!"
                     ]
                 }
             ],
             "sendChatMessage": [
-                535,
+                540,
                 {
                     "browsingContext": [
-                        362
+                        367
                     ],
                     "channelId": [
-                        597
+                        603
                     ],
                     "fileAttachments": [
                         314,
@@ -9518,21 +9558,21 @@ export default {
                         1
                     ],
                     "mentionedWorkspaceMemberIds": [
-                        597,
+                        603,
                         "[UUID!]"
                     ],
                     "messageId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "modelId": [
                         4
                     ],
                     "quotedMessageId": [
-                        597
+                        603
                     ],
                     "recipientWorkspaceMemberIds": [
-                        597,
+                        603,
                         "[UUID!]"
                     ],
                     "shouldAssistantReply": [
@@ -9543,55 +9583,55 @@ export default {
                         "String!"
                     ],
                     "threadId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "sendEmail": [
-                538,
+                543,
                 {
                     "input": [
-                        537,
+                        542,
                         "SendEmailInput!"
                     ]
                 }
             ],
             "sendInboxMessage": [
-                542,
+                547,
                 {
                     "input": [
-                        541,
+                        546,
                         "SendInboxMessageInput!"
                     ]
                 }
             ],
             "sendInvitations": [
-                543,
+                548,
                 {
                     "emails": [
                         4,
                         "[String!]!"
                     ],
                     "roleId": [
-                        597
+                        603
                     ]
                 }
             ],
             "sendMessageCampaign": [
-                545,
+                550,
                 {
                     "input": [
-                        544,
+                        549,
                         "SendMessageCampaignInput!"
                     ]
                 }
             ],
             "sendMessageCampaignTest": [
-                540,
+                545,
                 {
                     "input": [
-                        546,
+                        551,
                         "SendMessageCampaignTestInput!"
                     ]
                 }
@@ -9600,13 +9640,13 @@ export default {
                 53,
                 {
                     "input": [
-                        548,
+                        553,
                         "SetAppKeyValueInput!"
                     ]
                 }
             ],
             "setApplicationPrimaryPublicDomain": [
-                478,
+                483,
                 {
                     "applicationId": [
                         4,
@@ -9636,45 +9676,54 @@ export default {
                     ]
                 }
             ],
+            "setInboxAttentionPreferences": [
+                713,
+                {
+                    "input": [
+                        554,
+                        "SetInboxAttentionPreferencesInput!"
+                    ]
+                }
+            ],
             "setMetadataShare": [
-                413,
+                418,
                 {
                     "metadata": [
-                        554,
+                        560,
                         "ShareableMetadataInput!"
                     ],
                     "sharedWithUserWorkspaceId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "setRecordPrivate": [
-                494,
+                499,
                 {
                     "isPrivate": [
                         1,
                         "Boolean!"
                     ],
                     "target": [
-                        498,
+                        503,
                         "RecordTargetInput!"
                     ]
                 }
             ],
             "setRecordShare": [
-                494,
+                499,
                 {
                     "accessLevel": [
-                        490,
+                        495,
                         "RecordShareAccessLevel!"
                     ],
                     "principal": [
-                        491,
+                        496,
                         "RecordSharePrincipalInput!"
                     ],
                     "target": [
-                        498,
+                        503,
                         "RecordTargetInput!"
                     ]
                 }
@@ -9744,15 +9793,15 @@ export default {
                 }
             ],
             "signUpInNewWorkspace": [
-                556,
+                562,
                 {
                     "input": [
-                        557
+                        563
                     ]
                 }
             ],
             "signUpInWorkspace": [
-                556,
+                562,
                 {
                     "captchaToken": [
                         4
@@ -9772,7 +9821,7 @@ export default {
                         4
                     ],
                     "workspaceId": [
-                        597
+                        603
                     ],
                     "workspaceInviteHash": [
                         4
@@ -9783,7 +9832,7 @@ export default {
                 }
             ],
             "skipSyncEmailOnboardingStep": [
-                445,
+                450,
                 {
                     "isAutoSkipped": [
                         1,
@@ -9799,16 +9848,16 @@ export default {
                         "DateTime!"
                     ],
                     "threadId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "startAppChannelConversation": [
-                534,
+                539,
                 {
                     "input": [
-                        560,
+                        566,
                         "StartAppChannelConversationInput!"
                     ]
                 }
@@ -9817,19 +9866,19 @@ export default {
                 167,
                 {
                     "connectedAccountId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "startWorkspaceSetupChat": [
-                561,
+                567,
                 {
                     "companyContext": [
-                        362
+                        367
                     ],
                     "personContext": [
-                        362
+                        367
                     ]
                 }
             ],
@@ -9837,7 +9886,7 @@ export default {
                 1,
                 {
                     "threadId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9846,13 +9895,13 @@ export default {
                 1,
                 {
                     "input": [
-                        562,
+                        568,
                         "StopGenerateInput!"
                     ]
                 }
             ],
             "stopImpersonation": [
-                563
+                569
             ],
             "switchBillingPlan": [
                 149,
@@ -9866,16 +9915,16 @@ export default {
                 149
             ],
             "syncAppMessageFolders": [
-                402,
+                407,
                 {
                     "input": [
-                        570,
+                        576,
                         "SyncAppMessageFoldersInput!"
                     ]
                 }
             ],
             "syncApplication": [
-                762,
+                768,
                 {
                     "dryRun": [
                         1
@@ -9884,7 +9933,7 @@ export default {
                         1
                     ],
                     "manifest": [
-                        362,
+                        367,
                         "JSON!"
                     ]
                 }
@@ -9893,10 +9942,10 @@ export default {
                 1
             ],
             "syncMcpServerTools": [
-                390,
+                395,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -9911,7 +9960,7 @@ export default {
                         4
                     ],
                     "properties": [
-                        362
+                        367
                     ],
                     "type": [
                         47,
@@ -9933,55 +9982,55 @@ export default {
                 }
             ],
             "triggerAddPeopleToMessageListJob": [
-                580,
+                586,
                 {
                     "input": [
-                        579,
+                        585,
                         "TriggerAddPeopleToMessageListJobInput!"
                     ]
                 }
             ],
             "triggerInstallApplication": [
-                584,
+                590,
                 {
                     "input": [
-                        581,
+                        587,
                         "TriggerInstallApplicationInput!"
                     ]
                 }
             ],
             "triggerInstallApplicationJob": [
-                583,
+                589,
                 {
                     "input": [
-                        582,
+                        588,
                         "TriggerInstallApplicationJobInput!"
                     ]
                 }
             ],
             "triggerUninstallApplication": [
-                588,
+                594,
                 {
                     "input": [
-                        585,
+                        591,
                         "TriggerUninstallApplicationInput!"
                     ]
                 }
             ],
             "triggerUninstallApplicationJob": [
-                587,
+                593,
                 {
                     "input": [
-                        586,
+                        592,
                         "TriggerUninstallApplicationJobInput!"
                     ]
                 }
             ],
             "triggerUpgradeApplication": [
-                590,
+                596,
                 {
                     "input": [
-                        589,
+                        595,
                         "TriggerUpgradeApplicationInput!"
                     ]
                 }
@@ -9999,11 +10048,11 @@ export default {
                 8,
                 {
                     "channelId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "input": [
-                        602,
+                        608,
                         "UpdateAgentChatChannelInput!"
                     ]
                 }
@@ -10019,7 +10068,7 @@ export default {
                         241
                     ],
                     "threadIds": [
-                        597,
+                        603,
                         "[UUID!]!"
                     ]
                 }
@@ -10028,16 +10077,16 @@ export default {
                 49,
                 {
                     "input": [
-                        604,
+                        610,
                         "UpdateApiKeyInput!"
                     ]
                 }
             ],
             "updateAppMessageChannel": [
-                395,
+                400,
                 {
                     "input": [
-                        605,
+                        611,
                         "UpdateAppMessageChannelInput!"
                     ]
                 }
@@ -10046,11 +10095,11 @@ export default {
                 59,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "input": [
-                        606,
+                        612,
                         "UpdateApplicationInput!"
                     ]
                 }
@@ -10059,7 +10108,7 @@ export default {
                 97,
                 {
                     "input": [
-                        607,
+                        613,
                         "UpdateApplicationRegistrationInput!"
                     ]
                 }
@@ -10068,7 +10117,7 @@ export default {
                 101,
                 {
                     "input": [
-                        609,
+                        615,
                         "UpdateApplicationRegistrationVariableInput!"
                     ]
                 }
@@ -10077,7 +10126,7 @@ export default {
                 151,
                 {
                     "input": [
-                        611,
+                        617,
                         "UpdateCalendarChannelInput!"
                     ]
                 }
@@ -10086,16 +10135,16 @@ export default {
                 182,
                 {
                     "input": [
-                        613,
+                        619,
                         "UpdateCommandMenuItemInput!"
                     ]
                 }
             ],
             "updateEmailGroupChannel": [
-                395,
+                400,
                 {
                     "input": [
-                        614,
+                        620,
                         "UpdateEmailGroupChannelInput!"
                     ]
                 }
@@ -10104,7 +10153,7 @@ export default {
                 322,
                 {
                     "input": [
-                        616,
+                        622,
                         "UpdateFrontComponentInput!"
                     ]
                 }
@@ -10113,16 +10162,16 @@ export default {
                 331,
                 {
                     "input": [
-                        618,
+                        624,
                         "UpdateGettingStartedInput!"
                     ]
                 }
             ],
             "updateInboxNotificationSettings": [
-                707,
+                713,
                 {
                     "input": [
-                        619,
+                        625,
                         "UpdateInboxNotificationSettingsInput!"
                     ]
                 }
@@ -10131,70 +10180,70 @@ export default {
                 300,
                 {
                     "input": [
-                        620,
+                        626,
                         "UpdateLabPublicFeatureFlagInput!"
                     ]
                 }
             ],
             "updateManyNavigationMenuItems": [
-                424,
+                429,
                 {
                     "inputs": [
-                        633,
+                        639,
                         "[UpdateOneNavigationMenuItemInput!]!"
                     ]
                 }
             ],
             "updateManyObjects": [
-                427,
+                432,
                 {
                     "inputs": [
-                        634,
+                        640,
                         "[UpdateOneObjectInput!]!"
                     ]
                 }
             ],
             "updateManyViewGroups": [
-                732,
+                738,
                 {
                     "inputs": [
-                        660,
+                        666,
                         "[UpdateViewGroupInput!]!"
                     ]
                 }
             ],
             "updateMcpServer": [
-                390,
+                395,
                 {
                     "input": [
-                        623,
+                        629,
                         "UpdateMcpServerInput!"
                     ]
                 }
             ],
             "updateMessageChannel": [
-                395,
+                400,
                 {
                     "input": [
-                        625,
+                        631,
                         "UpdateMessageChannelInput!"
                     ]
                 }
             ],
             "updateMessageFolder": [
-                402,
+                407,
                 {
                     "input": [
-                        627,
+                        633,
                         "UpdateMessageFolderInput!"
                     ]
                 }
             ],
             "updateMessageFolders": [
-                402,
+                407,
                 {
                     "input": [
-                        629,
+                        635,
                         "UpdateMessageFoldersInput!"
                     ]
                 }
@@ -10217,10 +10266,10 @@ export default {
                 }
             ],
             "updateNavigationMenuItem": [
-                424,
+                429,
                 {
                     "input": [
-                        633,
+                        639,
                         "UpdateOneNavigationMenuItemInput!"
                     ]
                 }
@@ -10229,7 +10278,7 @@ export default {
                 7,
                 {
                     "input": [
-                        603,
+                        609,
                         "UpdateAgentInput!"
                     ]
                 }
@@ -10238,7 +10287,7 @@ export default {
                 1,
                 {
                     "applicationId": [
-                        597
+                        603
                     ],
                     "key": [
                         4,
@@ -10254,7 +10303,7 @@ export default {
                 302,
                 {
                     "input": [
-                        632,
+                        638,
                         "UpdateOneFieldMetadataInput!"
                     ]
                 }
@@ -10263,83 +10312,83 @@ export default {
                 1,
                 {
                     "input": [
-                        621,
+                        627,
                         "UpdateLogicFunctionFromSourceInput!"
                     ]
                 }
             ],
             "updateOneObject": [
-                427,
+                432,
                 {
                     "input": [
-                        634,
+                        640,
                         "UpdateOneObjectInput!"
                     ]
                 }
             ],
             "updateOneRole": [
-                507,
+                512,
                 {
                     "updateRoleInput": [
-                        644,
+                        650,
                         "UpdateRoleInput!"
                     ]
                 }
             ],
             "updatePageLayout": [
-                449,
+                454,
                 {
                     "id": [
                         4,
                         "String!"
                     ],
                     "input": [
-                        637,
+                        643,
                         "UpdatePageLayoutInput!"
                     ]
                 }
             ],
             "updatePageLayoutTab": [
-                455,
+                460,
                 {
                     "id": [
                         4,
                         "String!"
                     ],
                     "input": [
-                        638,
+                        644,
                         "UpdatePageLayoutTabInput!"
                     ]
                 }
             ],
             "updatePageLayoutWidget": [
-                458,
+                463,
                 {
                     "id": [
                         4,
                         "String!"
                     ],
                     "input": [
-                        640,
+                        646,
                         "UpdatePageLayoutWidgetInput!"
                     ]
                 }
             ],
             "updatePageLayoutWithTabsAndWidgets": [
-                449,
+                454,
                 {
                     "id": [
                         4,
                         "String!"
                     ],
                     "input": [
-                        642,
+                        648,
                         "UpdatePageLayoutWithTabsInput!"
                     ]
                 }
             ],
             "updatePasswordViaResetToken": [
-                360,
+                365,
                 {
                     "newPassword": [
                         4,
@@ -10352,19 +10401,19 @@ export default {
                 }
             ],
             "updateRelatedRecordPath": [
-                499,
+                504,
                 {
                     "input": [
-                        643,
+                        649,
                         "UpdateRelatedRecordPathInput!"
                     ]
                 }
             ],
             "updateSkill": [
-                558,
+                564,
                 {
                     "input": [
-                        646,
+                        652,
                         "UpdateSkillInput!"
                     ]
                 }
@@ -10373,34 +10422,34 @@ export default {
                 1,
                 {
                     "input": [
-                        647,
+                        653,
                         "UpdateTabPresenceInput!"
                     ]
                 }
             ],
             "updateTimelineActivityType": [
-                573,
+                579,
                 {
                     "input": [
-                        648,
+                        654,
                         "UpdateTimelineActivityTypeInput!"
                     ]
                 }
             ],
             "updateUnsubscribeTopic": [
-                600,
+                606,
                 {
                     "input": [
-                        649,
+                        655,
                         "UpdateUnsubscribeTopicInput!"
                     ]
                 }
             ],
             "updateUsageLimit": [
-                690,
+                696,
                 {
                     "input": [
-                        650,
+                        656,
                         "UpdateUsageLimitInput!"
                     ]
                 }
@@ -10409,7 +10458,7 @@ export default {
                 128,
                 {
                     "userCreditsFallback": [
-                        705,
+                        711,
                         "UserCreditsFallback!"
                     ]
                 }
@@ -10427,130 +10476,130 @@ export default {
                 }
             ],
             "updateValidationRule": [
-                710,
+                716,
                 {
                     "input": [
-                        651,
+                        657,
                         "UpdateValidationRuleInput!"
                     ]
                 }
             ],
             "updateView": [
-                715,
+                721,
                 {
                     "id": [
                         4,
                         "String!"
                     ],
                     "input": [
-                        662,
+                        668,
                         "UpdateViewInput!"
                     ]
                 }
             ],
             "updateViewField": [
-                718,
+                724,
                 {
                     "input": [
-                        655,
+                        661,
                         "UpdateViewFieldInput!"
                     ]
                 }
             ],
             "updateViewFieldGroup": [
-                719,
+                725,
                 {
                     "input": [
-                        653,
+                        659,
                         "UpdateViewFieldGroupInput!"
                     ]
                 }
             ],
             "updateViewFilter": [
-                728,
+                734,
                 {
                     "input": [
-                        658,
+                        664,
                         "UpdateViewFilterInput!"
                     ]
                 }
             ],
             "updateViewFilterGroup": [
-                729,
+                735,
                 {
                     "id": [
                         4,
                         "String!"
                     ],
                     "input": [
-                        657,
+                        663,
                         "UpdateViewFilterGroupInput!"
                     ]
                 }
             ],
             "updateViewGroup": [
-                732,
+                738,
                 {
                     "input": [
-                        660,
+                        666,
                         "UpdateViewGroupInput!"
                     ]
                 }
             ],
             "updateViewSort": [
-                736,
+                742,
                 {
                     "input": [
-                        663,
+                        669,
                         "UpdateViewSortInput!"
                     ]
                 }
             ],
             "updateWebhook": [
-                739,
+                745,
                 {
                     "input": [
-                        665,
+                        671,
                         "UpdateWebhookInput!"
                     ]
                 }
             ],
             "updateWorkspace": [
-                747,
+                753,
                 {
                     "data": [
-                        669,
+                        675,
                         "UpdateWorkspaceInput!"
                     ]
                 }
             ],
             "updateWorkspaceAllowedEmbeddingOrigins": [
-                747,
+                753,
                 {
                     "data": [
-                        667,
+                        673,
                         "UpdateWorkspaceAllowedEmbeddingOriginsInput!"
                     ]
                 }
             ],
             "updateWorkspaceIframeMediaPermissions": [
-                747,
+                753,
                 {
                     "data": [
-                        668,
+                        674,
                         "UpdateWorkspaceIframeMediaPermissionsInput!"
                     ]
                 }
             ],
             "updateWorkspaceMemberRole": [
-                757,
+                763,
                 {
                     "roleId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "workspaceMemberId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -10559,7 +10608,7 @@ export default {
                 1,
                 {
                     "input": [
-                        670,
+                        676,
                         "UpdateWorkspaceMemberSettingsInput!"
                     ]
                 }
@@ -10568,7 +10617,7 @@ export default {
                 97,
                 {
                     "file": [
-                        671,
+                        677,
                         "Upload!"
                     ],
                     "universalIdentifier": [
@@ -10584,7 +10633,7 @@ export default {
                         "String!"
                     ],
                     "file": [
-                        671,
+                        677,
                         "Upload!"
                     ],
                     "fileFolder": [
@@ -10605,7 +10654,7 @@ export default {
                         "String!"
                     ],
                     "file": [
-                        671,
+                        677,
                         "Upload!"
                     ]
                 }
@@ -10614,7 +10663,7 @@ export default {
                 317,
                 {
                     "file": [
-                        671,
+                        677,
                         "Upload!"
                     ],
                     "workspaceId": [
@@ -10627,7 +10676,7 @@ export default {
                 317,
                 {
                     "file": [
-                        671,
+                        677,
                         "Upload!"
                     ]
                 }
@@ -10636,7 +10685,7 @@ export default {
                 317,
                 {
                     "file": [
-                        671,
+                        677,
                         "Upload!"
                     ]
                 }
@@ -10645,52 +10694,52 @@ export default {
                 309,
                 {
                     "upsertFieldPermissionsInput": [
-                        672,
+                        678,
                         "UpsertFieldPermissionsInput!"
                     ]
                 }
             ],
             "upsertFieldsWidget": [
-                715,
+                721,
                 {
                     "input": [
-                        675,
+                        681,
                         "UpsertFieldsWidgetInput!"
                     ]
                 }
             ],
             "upsertObjectPermissions": [
-                435,
+                440,
                 {
                     "upsertObjectPermissionsInput": [
-                        676,
+                        682,
                         "UpsertObjectPermissionsInput!"
                     ]
                 }
             ],
             "upsertPermissionFlags": [
-                508,
+                513,
                 {
                     "upsertPermissionFlagsInput": [
-                        677,
+                        683,
                         "UpsertPermissionFlagsInput!"
                     ]
                 }
             ],
             "upsertRowLevelPermissionRules": [
-                679,
+                685,
                 {
                     "input": [
-                        678,
+                        684,
                         "UpsertRowLevelPermissionRulesInput!"
                     ]
                 }
             ],
             "upsertViewWidget": [
-                715,
+                721,
                 {
                     "input": [
-                        680,
+                        686,
                         "UpsertViewWidgetInput!"
                     ]
                 }
@@ -10699,7 +10748,7 @@ export default {
                 1,
                 {
                     "input": [
-                        686,
+                        692,
                         "UpsertWebPushSubscriptionInput!"
                     ]
                 }
@@ -10708,13 +10757,13 @@ export default {
                 106,
                 {
                     "input": [
-                        708,
+                        714,
                         "ValidateApprovedAccessDomainInput!"
                     ]
                 }
             ],
             "verifyEmailAndGetLoginToken": [
-                712,
+                718,
                 {
                     "captchaToken": [
                         4
@@ -10759,7 +10808,7 @@ export default {
                 }
             ],
             "verifyTwoFactorAuthenticationMethodForAuthenticatedUser": [
-                713,
+                719,
                 {
                     "otp": [
                         4,
@@ -10784,13 +10833,13 @@ export default {
         },
         "NavigationMenuItem": {
             "agentChatChannelId": [
-                597
+                603
             ],
             "agentId": [
-                597
+                603
             ],
             "applicationId": [
-                597
+                603
             ],
             "builtInSectionKey": [
                 4
@@ -10799,19 +10848,19 @@ export default {
                 4
             ],
             "conditionalAvailability": [
-                362
+                367
             ],
             "createdAt": [
                 241
             ],
             "folderId": [
-                597
+                603
             ],
             "icon": [
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -10826,43 +10875,43 @@ export default {
                 4
             ],
             "pageLayoutId": [
-                597
+                603
             ],
             "parentId": [
-                597
+                603
             ],
             "position": [
                 9
             ],
             "targetObjectMetadataId": [
-                597
+                603
             ],
             "targetRecordId": [
-                597
+                603
             ],
             "targetRecordIdentifier": [
-                487
+                492
             ],
             "type": [
-                425
+                430
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
             ],
             "userWorkspaceId": [
-                597
+                603
             ],
             "viewId": [
-                597
+                603
             ],
             "visibleItemLimit": [
                 2
             ],
             "workflowId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -10871,7 +10920,7 @@ export default {
         "NavigationMenuItemType": {},
         "NotesConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -10879,7 +10928,7 @@ export default {
         },
         "Object": {
             "applicationId": [
-                597
+                603
             ],
             "color": [
                 4
@@ -10897,7 +10946,7 @@ export default {
                 4
             ],
             "fields": [
-                430,
+                435,
                 {
                     "filter": [
                         307,
@@ -10916,19 +10965,19 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "imageIdentifierFieldMetadataId": [
-                597
+                603
             ],
             "indexMetadataList": [
-                351
+                356
             ],
             "indexMetadatas": [
-                432,
+                437,
                 {
                     "filter": [
-                        354,
+                        359,
                         "IndexFilter!"
                     ],
                     "paging": [
@@ -10965,7 +11014,7 @@ export default {
                 1
             ],
             "labelIdentifierFieldMetadataId": [
-                597
+                603
             ],
             "labelPlural": [
                 4
@@ -10980,10 +11029,10 @@ export default {
                 4
             ],
             "openRecordIn": [
-                434
+                439
             ],
             "searchFieldMetadataList": [
-                530
+                535
             ],
             "shortcut": [
                 4
@@ -11000,10 +11049,10 @@ export default {
         },
         "ObjectConnection": {
             "edges": [
-                429
+                434
             ],
             "pageInfo": [
-                448
+                453
             ],
             "__typename": [
                 4
@@ -11014,7 +11063,7 @@ export default {
                 191
             ],
             "node": [
-                427
+                432
             ],
             "__typename": [
                 4
@@ -11025,7 +11074,7 @@ export default {
                 306
             ],
             "pageInfo": [
-                448
+                453
             ],
             "__typename": [
                 4
@@ -11033,10 +11082,10 @@ export default {
         },
         "ObjectFilter": {
             "and": [
-                431
+                436
             ],
             "id": [
-                598
+                604
             ],
             "isActive": [
                 150
@@ -11060,10 +11109,10 @@ export default {
                 150
             ],
             "or": [
-                431
+                436
             ],
             "universalIdentifier": [
-                598
+                604
             ],
             "__typename": [
                 4
@@ -11071,10 +11120,10 @@ export default {
         },
         "ObjectIndexMetadatasConnection": {
             "edges": [
-                352
+                357
             ],
             "pageInfo": [
-                448
+                453
             ],
             "__typename": [
                 4
@@ -11082,7 +11131,7 @@ export default {
         },
         "ObjectMetadataCommandMenuItemPayload": {
             "objectMetadataItemId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -11103,22 +11152,22 @@ export default {
                 1
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "restrictedFields": [
-                362
+                367
             ],
             "rowLevelPermissionPredicateGroups": [
-                512
+                517
             ],
             "rowLevelPermissionPredicates": [
-                511
+                516
             ],
             "uneditableFields": [
-                597
+                603
             ],
             "unreadableFields": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -11138,7 +11187,7 @@ export default {
                 1
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -11163,7 +11212,7 @@ export default {
                 4
             ],
             "properties": [
-                439
+                444
             ],
             "recordId": [
                 4
@@ -11180,13 +11229,13 @@ export default {
         },
         "ObjectRecordEventProperties": {
             "after": [
-                362
+                367
             ],
             "before": [
-                362
+                367
             ],
             "diff": [
-                362
+                367
             ],
             "updatedFields": [
                 4
@@ -11197,7 +11246,7 @@ export default {
         },
         "ObjectRecordEventWithQueryIds": {
             "objectRecordEvent": [
-                438
+                443
             ],
             "queryIds": [
                 4
@@ -11227,19 +11276,19 @@ export default {
                 1
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "restrictedFields": [
-                362
+                367
             ],
             "rowLevelRecordsPermissions": [
-                519
+                524
             ],
             "uneditableFields": [
-                597
+                603
             ],
             "unreadableFields": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -11248,10 +11297,10 @@ export default {
         "OnboardingStatus": {},
         "OnboardingStepNavigation": {
             "onboardingStatus": [
-                443
+                448
             ],
             "previousOnboardingStatus": [
-                443
+                448
             ],
             "__typename": [
                 4
@@ -11268,10 +11317,10 @@ export default {
         "OpenRecordIn": {},
         "PageFilterValueInput": {
             "operand": [
-                731
+                737
             ],
             "pageLayoutFilterId": [
-                597
+                603
             ],
             "value": [
                 4
@@ -11299,22 +11348,22 @@ export default {
         },
         "PageLayout": {
             "applicationId": [
-                597
+                603
             ],
             "createdAt": [
                 241
             ],
             "defaultTabToFocusOnMobileAndSidePanelId": [
-                597
+                603
             ],
             "deletedAt": [
                 241
             ],
             "filters": [
-                450
+                455
             ],
             "id": [
-                597
+                603
             ],
             "isFirstTabPinned": [
                 1
@@ -11326,16 +11375,16 @@ export default {
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "tabs": [
-                455
+                460
             ],
             "type": [
-                457
+                462
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
@@ -11346,16 +11395,16 @@ export default {
         },
         "PageLayoutFilter": {
             "bindings": [
-                451
+                456
             ],
             "defaultValue": [
-                452
+                457
             ],
             "icon": [
                 4
             ],
             "id": [
-                597
+                603
             ],
             "label": [
                 4
@@ -11364,7 +11413,7 @@ export default {
                 9
             ],
             "type": [
-                454
+                459
             ],
             "__typename": [
                 4
@@ -11372,13 +11421,13 @@ export default {
         },
         "PageLayoutFilterBinding": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "pageLayoutWidgetId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -11386,7 +11435,7 @@ export default {
         },
         "PageLayoutFilterDefaultValue": {
             "operand": [
-                731
+                737
             ],
             "value": [
                 4
@@ -11397,7 +11446,7 @@ export default {
         },
         "PageLayoutFilterDefaultValueInput": {
             "operand": [
-                731
+                737
             ],
             "value": [
                 4
@@ -11409,10 +11458,10 @@ export default {
         "PageLayoutFilterType": {},
         "PageLayoutTab": {
             "applicationId": [
-                597
+                603
             ],
             "conditionalAvailability": [
-                362
+                367
             ],
             "createdAt": [
                 241
@@ -11424,7 +11473,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -11436,10 +11485,10 @@ export default {
                 1
             ],
             "layoutMode": [
-                456
+                461
             ],
             "pageLayoutId": [
-                597
+                603
             ],
             "position": [
                 9
@@ -11448,13 +11497,13 @@ export default {
                 4
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
             ],
             "widgets": [
-                458
+                463
             ],
             "__typename": [
                 4
@@ -11467,22 +11516,22 @@ export default {
                 344
             ],
             "applicationId": [
-                597
+                603
             ],
             "applicationName": [
                 4
             ],
             "conditionalAvailability": [
-                362
+                367
             ],
             "conditionalAvailabilityExpression": [
                 4
             ],
             "conditionalDisplay": [
-                362
+                367
             ],
             "configuration": [
-                740
+                746
             ],
             "createdAt": [
                 241
@@ -11494,7 +11543,7 @@ export default {
                 341
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -11506,22 +11555,22 @@ export default {
                 1
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "pageLayoutTabId": [
-                597
+                603
             ],
             "position": [
-                461
+                466
             ],
             "title": [
                 4
             ],
             "type": [
-                742
+                748
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
@@ -11532,7 +11581,7 @@ export default {
         },
         "PageLayoutWidgetCanvasPosition": {
             "layoutMode": [
-                456
+                461
             ],
             "__typename": [
                 4
@@ -11546,7 +11595,7 @@ export default {
                 2
             ],
             "layoutMode": [
-                456
+                461
             ],
             "row": [
                 2
@@ -11560,13 +11609,13 @@ export default {
         },
         "PageLayoutWidgetPosition": {
             "on_PageLayoutWidgetCanvasPosition": [
-                459
+                464
             ],
             "on_PageLayoutWidgetGridPosition": [
-                460
+                465
             ],
             "on_PageLayoutWidgetVerticalListPosition": [
-                463
+                468
             ],
             "__typename": [
                 4
@@ -11575,13 +11624,13 @@ export default {
         "PageLayoutWidgetVerticalListHeightBehavior": {},
         "PageLayoutWidgetVerticalListPosition": {
             "heightBehavior": [
-                462
+                467
             ],
             "index": [
                 2
             ],
             "layoutMode": [
-                456
+                461
             ],
             "__typename": [
                 4
@@ -11597,7 +11646,7 @@ export default {
         },
         "PermissionFlag": {
             "applicationId": [
-                597
+                603
             ],
             "createdAt": [
                 241
@@ -11609,7 +11658,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "key": [
                 4
@@ -11621,7 +11670,7 @@ export default {
                 4
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
@@ -11633,7 +11682,7 @@ export default {
         "PermissionFlagType": {},
         "PieChartConfiguration": {
             "aggregateFieldMetadataId": [
-                597
+                603
             ],
             "aggregateOperation": [
                 33
@@ -11642,10 +11691,10 @@ export default {
                 4
             ],
             "configurationType": [
-                741
+                747
             ],
             "dateGranularity": [
-                441
+                446
             ],
             "description": [
                 4
@@ -11657,13 +11706,13 @@ export default {
                 1
             ],
             "filter": [
-                362
+                367
             ],
             "firstDayOfTheWeek": [
                 2
             ],
             "groupByFieldMetadataId": [
-                597
+                603
             ],
             "groupBySubFieldName": [
                 4
@@ -11698,10 +11747,10 @@ export default {
                 4
             ],
             "data": [
-                470
+                475
             ],
             "formattedToRawLookup": [
-                362
+                367
             ],
             "hasTooManyGroups": [
                 1
@@ -11721,16 +11770,16 @@ export default {
         },
         "PieChartDataInput": {
             "configuration": [
-                362
+                367
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "pageFilterValues": [
-                447
+                452
             ],
             "widgetId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -11755,7 +11804,7 @@ export default {
                 4
             ],
             "location": [
-                374
+                379
             ],
             "postcode": [
                 4
@@ -11797,7 +11846,7 @@ export default {
                 162
             ],
             "blockers": [
-                394
+                399
             ],
             "__typename": [
                 4
@@ -11805,7 +11854,7 @@ export default {
         },
         "PublicApplicationRegistration": {
             "id": [
-                597
+                603
             ],
             "isClaimingVerifiedClientName": [
                 1
@@ -11834,13 +11883,13 @@ export default {
                 187
             ],
             "connectedAccountId": [
-                597
+                603
             ],
             "handle": [
                 4
             ],
             "id": [
-                597
+                603
             ],
             "visibility": [
                 155
@@ -11868,7 +11917,7 @@ export default {
         },
         "PublicDomain": {
             "applicationId": [
-                597
+                603
             ],
             "createdAt": [
                 241
@@ -11877,7 +11926,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isValidated": [
                 1
@@ -11891,7 +11940,7 @@ export default {
                 301
             ],
             "metadata": [
-                480
+                485
             ],
             "__typename": [
                 4
@@ -11916,13 +11965,13 @@ export default {
         },
         "PublicImapSmtpCaldavConnectionParameters": {
             "CALDAV": [
-                477
+                482
             ],
             "IMAP": [
-                477
+                482
             ],
             "SMTP": [
-                477
+                482
             ],
             "__typename": [
                 4
@@ -11942,7 +11991,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "logo": [
                 4
@@ -11951,7 +12000,7 @@ export default {
                 4
             ],
             "workspaceUrls": [
-                766
+                772
             ],
             "__typename": [
                 4
@@ -11962,7 +12011,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "logo": [
                 4
@@ -11991,7 +12040,7 @@ export default {
                         10
                     ],
                     "channelId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "filter": [
@@ -12015,7 +12064,7 @@ export default {
                 29,
                 {
                     "agentId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "timeZone": [
@@ -12031,7 +12080,7 @@ export default {
                 28,
                 {
                     "agentId": [
-                        597,
+                        603,
                         "UUID!"
                     ],
                     "limit": [
@@ -12071,7 +12120,7 @@ export default {
                 52,
                 {
                     "filter": [
-                        371
+                        376
                     ]
                 }
             ],
@@ -12088,18 +12137,18 @@ export default {
                 }
             ],
             "appMessageChannels": [
-                395,
+                400,
                 {
                     "filter": [
-                        372
+                        377
                     ]
                 }
             ],
             "appMessageFolders": [
-                402,
+                407,
                 {
                     "filter": [
-                        373
+                        378
                     ]
                 }
             ],
@@ -12107,7 +12156,7 @@ export default {
                 67,
                 {
                     "applicationId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12116,7 +12165,7 @@ export default {
                 69,
                 {
                     "applicationId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12140,10 +12189,10 @@ export default {
                 }
             ],
             "applicationSdkClientChecksums": [
-                529,
+                534,
                 {
                     "applicationId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12178,13 +12227,13 @@ export default {
                 }
             ],
             "calendarChannels": [
-                476
+                481
             ],
             "callRecordingIdForCalendarEvent": [
-                597,
+                603,
                 {
                     "calendarEventId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12193,10 +12242,10 @@ export default {
                 24,
                 {
                     "agentUniversalIdentifier": [
-                        597
+                        603
                     ],
                     "threadId": [
-                        597
+                        603
                     ],
                     "threadKey": [
                         4
@@ -12207,10 +12256,10 @@ export default {
                 171,
                 {
                     "agentUniversalIdentifier": [
-                        597
+                        603
                     ],
                     "threadId": [
-                        597
+                        603
                     ],
                     "threadKey": [
                         4
@@ -12221,7 +12270,7 @@ export default {
                 19,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12239,7 +12288,7 @@ export default {
                 }
             ],
             "checkWorkspaceInviteHashIsValid": [
-                756,
+                762,
                 {
                     "inviteHash": [
                         4,
@@ -12248,7 +12297,7 @@ export default {
                 }
             ],
             "checkWorkspaceSubdomainAvailability": [
-                564,
+                570,
                 {
                     "subdomain": [
                         4,
@@ -12260,7 +12309,7 @@ export default {
                 182,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12272,22 +12321,22 @@ export default {
                 190,
                 {
                     "connectionProviderId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "currentUser": [
-                703
+                709
             ],
             "currentUserApplicationAuthorizations": [
                 60
             ],
             "currentUserSessions": [
-                706
+                712
             ],
             "currentWorkspace": [
-                747
+                753
             ],
             "enterpriseCheckoutSession": [
                 4,
@@ -12336,7 +12385,7 @@ export default {
                         1
                     ],
                     "universalIdentifier": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12345,7 +12394,7 @@ export default {
                 302,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12373,7 +12422,7 @@ export default {
                 }
             ],
             "findApplicationRegistrationByClientId": [
-                475,
+                480,
                 {
                     "clientId": [
                         4,
@@ -12441,7 +12490,7 @@ export default {
                 }
             ],
             "findInstallApplicationJobStatus": [
-                365,
+                370,
                 {
                     "jobId": [
                         4
@@ -12465,10 +12514,10 @@ export default {
                 296
             ],
             "findManyLogicFunctions": [
-                375
+                380
             ],
             "findManyMarketplaceApps": [
-                384,
+                389,
                 {
                     "universalIdentifiers": [
                         4,
@@ -12477,10 +12526,10 @@ export default {
                 }
             ],
             "findManyPublicDomains": [
-                478
+                483
             ],
             "findMarketplaceAppDetail": [
-                385,
+                390,
                 {
                     "universalIdentifier": [
                         4,
@@ -12501,10 +12550,10 @@ export default {
                 59,
                 {
                     "id": [
-                        597
+                        603
                     ],
                     "universalIdentifier": [
-                        597
+                        603
                     ]
                 }
             ],
@@ -12518,16 +12567,16 @@ export default {
                 }
             ],
             "findOneLogicFunction": [
-                375,
+                380,
                 {
                     "input": [
-                        379,
+                        384,
                         "LogicFunctionIdInput!"
                     ]
                 }
             ],
             "findUninstallApplicationJobStatus": [
-                365,
+                370,
                 {
                     "jobId": [
                         4
@@ -12539,7 +12588,7 @@ export default {
                 }
             ],
             "findUpgradeApplicationJobStatus": [
-                365,
+                370,
                 {
                     "jobId": [
                         4
@@ -12551,10 +12600,10 @@ export default {
                 }
             ],
             "findWorkspaceAiStats": [
-                749
+                755
             ],
             "findWorkspaceFromInviteHash": [
-                754,
+                760,
                 {
                     "inviteHash": [
                         4,
@@ -12563,13 +12612,13 @@ export default {
                 }
             ],
             "findWorkspaceInvitations": [
-                755
+                761
             ],
             "frontComponent": [
                 322,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12578,7 +12627,7 @@ export default {
                 322
             ],
             "getAddressDetails": [
-                471,
+                476,
                 {
                     "placeId": [
                         4,
@@ -12594,7 +12643,7 @@ export default {
                 43
             ],
             "getApiKeyRoles": [
-                507
+                512
             ],
             "getApprovedAccessDomains": [
                 106
@@ -12619,10 +12668,10 @@ export default {
                 }
             ],
             "getAvailablePackages": [
-                362,
+                367,
                 {
                     "input": [
-                        379,
+                        384,
                         "LogicFunctionIdInput!"
                     ]
                 }
@@ -12631,7 +12680,7 @@ export default {
                 189,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12640,10 +12689,10 @@ export default {
                 271
             ],
             "getInviteSuggestions": [
-                361
+                366
             ],
             "getJobs": [
-                365,
+                370,
                 {
                     "jobIds": [
                         4,
@@ -12655,13 +12704,13 @@ export default {
                 4,
                 {
                     "input": [
-                        379,
+                        384,
                         "LogicFunctionIdInput!"
                     ]
                 }
             ],
             "getPageLayout": [
-                449,
+                454,
                 {
                     "id": [
                         4,
@@ -12670,7 +12719,7 @@ export default {
                 }
             ],
             "getPageLayoutTab": [
-                455,
+                460,
                 {
                     "id": [
                         4,
@@ -12679,7 +12728,7 @@ export default {
                 }
             ],
             "getPageLayoutTabs": [
-                455,
+                460,
                 {
                     "pageLayoutId": [
                         4,
@@ -12688,7 +12737,7 @@ export default {
                 }
             ],
             "getPageLayoutWidget": [
-                458,
+                463,
                 {
                     "id": [
                         4,
@@ -12697,7 +12746,7 @@ export default {
                 }
             ],
             "getPageLayoutWidgets": [
-                458,
+                463,
                 {
                     "pageLayoutTabId": [
                         4,
@@ -12706,21 +12755,21 @@ export default {
                 }
             ],
             "getPageLayouts": [
-                449,
+                454,
                 {
                     "objectMetadataId": [
                         4
                     ],
                     "pageLayoutType": [
-                        457
+                        462
                     ]
                 }
             ],
             "getPermissionFlags": [
-                465
+                470
             ],
             "getPublicWorkspaceDataByDomain": [
-                482,
+                487,
                 {
                     "origin": [
                         4
@@ -12728,10 +12777,10 @@ export default {
                 }
             ],
             "getPublicWorkspaceDataById": [
-                483,
+                488,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12740,25 +12789,25 @@ export default {
                 141
             ],
             "getRole": [
-                507,
+                512,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "getRoles": [
-                507
+                512
             ],
             "getSSOIdentityProviders": [
                 319
             ],
             "getToolIndex": [
-                577
+                583
             ],
             "getToolInputSchema": [
-                362,
+                367,
                 {
                     "toolName": [
                         4,
@@ -12767,15 +12816,15 @@ export default {
                 }
             ],
             "getUsageAnalytics": [
-                687,
+                693,
                 {
                     "input": [
-                        688
+                        694
                     ]
                 }
             ],
             "getView": [
-                715,
+                721,
                 {
                     "id": [
                         4,
@@ -12784,7 +12833,7 @@ export default {
                 }
             ],
             "getViewField": [
-                718,
+                724,
                 {
                     "id": [
                         4,
@@ -12793,7 +12842,7 @@ export default {
                 }
             ],
             "getViewFieldGroup": [
-                719,
+                725,
                 {
                     "id": [
                         4,
@@ -12802,7 +12851,7 @@ export default {
                 }
             ],
             "getViewFieldGroups": [
-                719,
+                725,
                 {
                     "viewId": [
                         4,
@@ -12811,7 +12860,7 @@ export default {
                 }
             ],
             "getViewFields": [
-                718,
+                724,
                 {
                     "viewId": [
                         4,
@@ -12820,7 +12869,7 @@ export default {
                 }
             ],
             "getViewFilter": [
-                728,
+                734,
                 {
                     "id": [
                         4,
@@ -12829,7 +12878,7 @@ export default {
                 }
             ],
             "getViewFilterGroup": [
-                729,
+                735,
                 {
                     "id": [
                         4,
@@ -12838,7 +12887,7 @@ export default {
                 }
             ],
             "getViewFilterGroups": [
-                729,
+                735,
                 {
                     "viewId": [
                         4
@@ -12846,7 +12895,7 @@ export default {
                 }
             ],
             "getViewFilters": [
-                728,
+                734,
                 {
                     "viewId": [
                         4
@@ -12854,7 +12903,7 @@ export default {
                 }
             ],
             "getViewGroup": [
-                732,
+                738,
                 {
                     "id": [
                         4,
@@ -12863,7 +12912,7 @@ export default {
                 }
             ],
             "getViewGroups": [
-                732,
+                738,
                 {
                     "viewId": [
                         4
@@ -12871,7 +12920,7 @@ export default {
                 }
             ],
             "getViewSort": [
-                736,
+                742,
                 {
                     "id": [
                         4,
@@ -12880,7 +12929,7 @@ export default {
                 }
             ],
             "getViewSorts": [
-                736,
+                742,
                 {
                     "viewId": [
                         4
@@ -12888,19 +12937,19 @@ export default {
                 }
             ],
             "getViews": [
-                715,
+                721,
                 {
                     "objectMetadataId": [
                         4
                     ],
                     "viewTypes": [
-                        738,
+                        744,
                         "[ViewType!]"
                     ]
                 }
             ],
             "getWorkspaceCreationDefaults": [
-                752
+                758
             ],
             "gettingStartedProgress": [
                 331
@@ -12927,10 +12976,10 @@ export default {
                 }
             ],
             "lineChartData": [
-                367,
+                372,
                 {
                     "input": [
-                        368,
+                        373,
                         "LineChartDataInput!"
                     ]
                 }
@@ -12939,19 +12988,19 @@ export default {
                 135
             ],
             "mcpServer": [
-                390,
+                395,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "mcpServers": [
-                390
+                395
             ],
             "messageSuppressions": [
-                407,
+                412,
                 {
                     "input": [
                         320,
@@ -12960,31 +13009,31 @@ export default {
                 }
             ],
             "metadataSharing": [
-                413,
+                418,
                 {
                     "metadata": [
-                        554,
+                        560,
                         "ShareableMetadataInput!"
                     ]
                 }
             ],
             "metadataTranslations": [
-                414,
+                419,
                 {
                     "input": [
-                        417,
+                        422,
                         "MetadataTranslationsInput!"
                     ]
                 }
             ],
             "minimalMetadata": [
-                418
+                423
             ],
             "mostlyEmptyFieldMetadataIds": [
-                597,
+                603,
                 {
                     "objectMetadataId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
@@ -12996,7 +13045,7 @@ export default {
                 151,
                 {
                     "connectedAccountId": [
-                        597
+                        603
                     ]
                 }
             ],
@@ -13004,53 +13053,53 @@ export default {
                 187
             ],
             "myMessageChannels": [
-                395,
+                400,
                 {
                     "connectedAccountId": [
-                        597
+                        603
                     ]
                 }
             ],
             "myMessageFolders": [
-                402,
+                407,
                 {
                     "messageChannelId": [
-                        597
+                        603
                     ]
                 }
             ],
             "myUserApplicationVariables": [
-                758
+                764
             ],
             "navigationMenuItem": [
-                424,
+                429,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "navigationMenuItems": [
-                424
+                429
             ],
             "object": [
-                427,
+                432,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "objectRecordCounts": [
-                437
+                442
             ],
             "objects": [
-                428,
+                433,
                 {
                     "filter": [
-                        431,
+                        436,
                         "ObjectFilter!"
                     ],
                     "paging": [
@@ -13060,13 +13109,13 @@ export default {
                 }
             ],
             "onlineWorkspaceMemberIds": [
-                597
+                603
             ],
             "pieChartData": [
-                468,
+                473,
                 {
                     "input": [
-                        469,
+                        474,
                         "PieChartDataInput!"
                     ]
                 }
@@ -13075,22 +13124,22 @@ export default {
                 162,
                 {
                     "input": [
-                        472,
+                        477,
                         "PreviewMessageCampaignAudienceInput!"
                     ]
                 }
             ],
             "previewMessageCampaignSend": [
-                474,
+                479,
                 {
                     "input": [
-                        473,
+                        478,
                         "PreviewMessageCampaignSendInput!"
                     ]
                 }
             ],
             "publicMarketplaceAppDetail": [
-                385,
+                390,
                 {
                     "universalIdentifier": [
                         4,
@@ -13099,82 +13148,82 @@ export default {
                 }
             ],
             "publicMarketplaceApps": [
-                384
+                389
             ],
             "recordPermissions": [
-                489,
+                494,
                 {
                     "targets": [
-                        498,
+                        503,
                         "[RecordTargetInput!]!"
                     ]
                 }
             ],
             "recordSharing": [
-                494,
+                499,
                 {
                     "target": [
-                        498,
+                        503,
                         "RecordTargetInput!"
                     ]
                 }
             ],
             "relatedRecordPaths": [
-                499
+                504
             ],
             "rolesBypassingChannelVisibility": [
-                509
+                514
             ],
             "skill": [
-                558,
+                564,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "skills": [
-                558
+                564
             ],
             "timelineActivityTypes": [
-                573
+                579
             ],
             "twoFactorAuthenticationBackupCodeStatus": [
-                591
+                597
             ],
             "twoFactorAuthenticationRecoveryStatus": [
-                596,
+                602,
                 {
                     "userId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "unsubscribeTopics": [
-                600
+                606
             ],
             "usageLimits": [
-                690
+                696
             ],
             "usageQuotaDefinitions": [
-                694
+                700
             ],
             "usageQuotaScopeConsumption": [
-                696,
+                702,
                 {
                     "input": [
-                        697,
+                        703,
                         "UsageQuotaScopeInput!"
                     ]
                 }
             ],
             "usageQuotasWithConsumption": [
-                698
+                704
             ],
             "validatePasswordResetToken": [
-                709,
+                715,
                 {
                     "passwordResetToken": [
                         4,
@@ -13183,40 +13232,40 @@ export default {
                 }
             ],
             "validationRules": [
-                710,
+                716,
                 {
                     "objectMetadataId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "validationRulesReadingField": [
-                710,
+                716,
                 {
                     "fieldMetadataId": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "webhook": [
-                739,
+                745,
                 {
                     "id": [
-                        597,
+                        603,
                         "UUID!"
                     ]
                 }
             ],
             "webhooks": [
-                739
+                745
             ],
             "workspaceApplicationAuthorizations": [
                 60,
                 {
                     "applicationId": [
-                        597
+                        603
                     ]
                 }
             ],
@@ -13229,7 +13278,7 @@ export default {
         },
         "RatioAggregateConfig": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "optionValue": [
                 4
@@ -13249,7 +13298,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "progress": [
                 2
@@ -13260,7 +13309,7 @@ export default {
         },
         "RecordIdentifier": {
             "id": [
-                597
+                603
             ],
             "imageIdentifier": [
                 4
@@ -13291,13 +13340,13 @@ export default {
         },
         "RecordPermissionsResult": {
             "objectMetadataId": [
-                597
+                603
             ],
             "permissions": [
-                488
+                493
             ],
             "recordId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -13306,10 +13355,10 @@ export default {
         "RecordShareAccessLevel": {},
         "RecordSharePrincipalInput": {
             "roleId": [
-                597
+                603
             ],
             "workspaceMemberId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -13331,13 +13380,13 @@ export default {
                 1
             ],
             "permissions": [
-                488
+                493
             ],
             "roles": [
-                496
+                501
             ],
             "shares": [
-                495
+                500
             ],
             "__typename": [
                 4
@@ -13345,22 +13394,22 @@ export default {
         },
         "RecordSharingGrantDTO": {
             "accessLevel": [
-                490
+                495
             ],
             "id": [
                 20
             ],
             "principalId": [
-                597
+                603
             ],
             "principalRoleId": [
-                597
+                603
             ],
             "principalType": [
-                492
+                497
             ],
             "rowCause": [
-                493
+                498
             ],
             "__typename": [
                 4
@@ -13374,7 +13423,7 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "label": [
                 4
@@ -13385,7 +13434,7 @@ export default {
         },
         "RecordTableConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "isUIEditable": [
                 1
@@ -13402,10 +13451,10 @@ export default {
         },
         "RecordTargetInput": {
             "objectMetadataId": [
-                597
+                603
             ],
             "recordId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -13413,10 +13462,10 @@ export default {
         },
         "RelatedRecordPath": {
             "firstFieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -13425,13 +13474,13 @@ export default {
                 1
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "secondFieldMetadataId": [
-                597
+                603
             ],
             "thirdFieldMetadataId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -13442,16 +13491,16 @@ export default {
                 302
             ],
             "sourceObjectMetadata": [
-                427
+                432
             ],
             "targetFieldMetadata": [
                 302
             ],
             "targetObjectMetadata": [
-                427
+                432
             ],
             "type": [
-                501
+                506
             ],
             "__typename": [
                 4
@@ -13490,7 +13539,7 @@ export default {
         },
         "RevokeApiKeyInput": {
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -13518,7 +13567,7 @@ export default {
                 50
             ],
             "applicationId": [
-                597
+                603
             ],
             "areRecordPermissionsEditable": [
                 1
@@ -13563,7 +13612,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isEditable": [
                 1
@@ -13572,28 +13621,28 @@ export default {
                 4
             ],
             "objectPermissions": [
-                435
+                440
             ],
             "permissionFlags": [
-                508
+                513
             ],
             "rowLevelPermissionFieldPermissions": [
                 309
             ],
             "rowLevelPermissionPredicateGroups": [
-                512
+                517
             ],
             "rowLevelPermissionPredicates": [
-                511
+                516
             ],
             "rowLevelPermissionRules": [
-                515
+                520
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "workspaceMembers": [
-                757
+                763
             ],
             "__typename": [
                 4
@@ -13604,10 +13653,10 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "roleId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -13643,7 +13692,7 @@ export default {
                 4
             ],
             "operand": [
-                514
+                519
             ],
             "positionInRowLevelPermissionPredicateGroup": [
                 9
@@ -13664,7 +13713,7 @@ export default {
                 4
             ],
             "value": [
-                362
+                367
             ],
             "workspaceMemberFieldMetadataId": [
                 4
@@ -13702,7 +13751,7 @@ export default {
                 4
             ],
             "logicalOperator": [
-                513
+                518
             ],
             "objectMetadataId": [
                 4
@@ -13742,10 +13791,10 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -13768,13 +13817,13 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "predicateGroups": [
-                517
+                522
             ],
             "predicates": [
-                518
+                523
             ],
             "__typename": [
                 4
@@ -13782,19 +13831,19 @@ export default {
         },
         "RowLevelPermissionRulePredicateGroupInput": {
             "id": [
-                597
+                603
             ],
             "logicalOperator": [
-                513
+                518
             ],
             "position": [
                 9
             ],
             "predicateGroups": [
-                517
+                522
             ],
             "predicates": [
-                518
+                523
             ],
             "__typename": [
                 4
@@ -13802,34 +13851,34 @@ export default {
         },
         "RowLevelPermissionRulePredicateInput": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "operand": [
-                514
+                519
             ],
             "position": [
                 9
             ],
             "relationFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
             ],
             "value": [
-                362
+                367
             ],
             "workspaceMemberFieldMetadataId": [
                 4
             ],
             "workspaceMemberRelationFieldMetadataId": [
-                597
+                603
             ],
             "workspaceMemberRelationFilterFieldMetadataId": [
-                597
+                603
             ],
             "workspaceMemberRelationFilterValues": [
                 4
@@ -13858,19 +13907,19 @@ export default {
                 1
             ],
             "predicateGroups": [
-                512
+                517
             ],
             "predicates": [
-                511
+                516
             ],
             "ruleId": [
-                597
+                603
             ],
             "uneditableFields": [
-                597
+                603
             ],
             "unreadableFields": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -13884,22 +13933,22 @@ export default {
                 4
             ],
             "input": [
-                522
+                527
             ],
             "messages": [
-                522
+                527
             ],
             "prompt": [
                 4
             ],
             "responseFormat": [
-                362
+                367
             ],
             "runAsWorkspaceMemberId": [
-                597
+                603
             ],
             "thread": [
-                525
+                530
             ],
             "waitForCompletion": [
                 1
@@ -13910,7 +13959,7 @@ export default {
         },
         "RunAgentMessageAttachmentInput": {
             "fileId": [
-                597
+                603
             ],
             "filename": [
                 4
@@ -13921,13 +13970,13 @@ export default {
         },
         "RunAgentMessageInput": {
             "attachments": [
-                521
+                526
             ],
             "content": [
                 4
             ],
             "role": [
-                523
+                528
             ],
             "__typename": [
                 4
@@ -13939,10 +13988,10 @@ export default {
                 4
             ],
             "result": [
-                362
+                367
             ],
             "runId": [
-                597
+                603
             ],
             "status": [
                 4
@@ -13951,7 +14000,7 @@ export default {
                 1
             ],
             "threadId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -13970,7 +14019,7 @@ export default {
         },
         "SSOConnection": {
             "id": [
-                597
+                603
             ],
             "issuer": [
                 4
@@ -13979,7 +14028,7 @@ export default {
                 4
             ],
             "status": [
-                528
+                533
             ],
             "type": [
                 342
@@ -13990,7 +14039,7 @@ export default {
         },
         "SSOIdentityProvider": {
             "id": [
-                597
+                603
             ],
             "issuer": [
                 4
@@ -13999,7 +14048,7 @@ export default {
                 4
             ],
             "status": [
-                528
+                533
             ],
             "type": [
                 342
@@ -14025,16 +14074,16 @@ export default {
                 241
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "position": [
                 9
             ],
             "tsVectorFieldMetadataId": [
-                597
+                603
             ],
             "updatedAt": [
                 241
@@ -14045,7 +14094,7 @@ export default {
         },
         "SendAppChannelMessageAttachmentInput": {
             "id": [
-                597
+                603
             ],
             "name": [
                 4
@@ -14079,19 +14128,19 @@ export default {
         },
         "SendAppChannelMessageInput": {
             "attachments": [
-                531
+                536
             ],
             "email": [
-                532
+                537
             ],
             "idempotencyKey": [
-                597
+                603
             ],
             "messageChannelId": [
-                597
+                603
             ],
             "messageThreadId": [
-                597
+                603
             ],
             "text": [
                 4
@@ -14102,10 +14151,10 @@ export default {
         },
         "SendAppChannelMessageOutput": {
             "messageId": [
-                597
+                603
             ],
             "messageThreadId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -14113,7 +14162,7 @@ export default {
         },
         "SendChatMessageResult": {
             "mentionedParticipantWorkspaceMemberIds": [
-                597
+                603
             ],
             "messageId": [
                 4
@@ -14122,7 +14171,7 @@ export default {
                 1
             ],
             "recipientParticipantWorkspaceMemberIds": [
-                597
+                603
             ],
             "streamId": [
                 4
@@ -14159,7 +14208,7 @@ export default {
                 4
             ],
             "files": [
-                536
+                541
             ],
             "fromHandle": [
                 4
@@ -14171,7 +14220,7 @@ export default {
                 4
             ],
             "targetRecord": [
-                539
+                544
             ],
             "to": [
                 4
@@ -14199,7 +14248,7 @@ export default {
                 4
             ],
             "recordId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -14218,7 +14267,7 @@ export default {
                 4
             ],
             "inboxChannelUniversalIdentifier": [
-                597
+                603
             ],
             "text": [
                 4
@@ -14230,13 +14279,13 @@ export default {
                 4
             ],
             "toolCall": [
-                362
+                367
             ],
             "toolCalls": [
-                362
+                367
             ],
             "workspaceMemberIds": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -14244,7 +14293,7 @@ export default {
         },
         "SendInboxMessageResult": {
             "threadId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -14255,7 +14304,7 @@ export default {
                 4
             ],
             "result": [
-                755
+                761
             ],
             "success": [
                 1
@@ -14334,7 +14383,15 @@ export default {
                 54
             ],
             "value": [
-                362
+                367
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "SetInboxAttentionPreferencesInput": {
+            "preferences": [
+                353
             ],
             "__typename": [
                 4
@@ -14342,25 +14399,25 @@ export default {
         },
         "SettingsMenuItem": {
             "applicationId": [
-                597
+                603
             ],
             "createdAt": [
                 241
             ],
             "frontComponentId": [
-                597
+                603
             ],
             "icon": [
                 4
             ],
             "id": [
-                597
+                603
             ],
             "position": [
                 9
             ],
             "scope": [
-                550
+                556
             ],
             "slug": [
                 4
@@ -14369,7 +14426,7 @@ export default {
                 4
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
@@ -14404,7 +14461,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "issuer": [
                 4
@@ -14421,7 +14478,7 @@ export default {
         },
         "SetupSso": {
             "id": [
-                597
+                603
             ],
             "issuer": [
                 4
@@ -14430,7 +14487,7 @@ export default {
                 4
             ],
             "status": [
-                528
+                533
             ],
             "type": [
                 342
@@ -14441,10 +14498,10 @@ export default {
         },
         "ShareableMetadataInput": {
             "metadataId": [
-                597
+                603
             ],
             "metadataName": [
-                555
+                561
             ],
             "__typename": [
                 4
@@ -14456,7 +14513,7 @@ export default {
                 110
             ],
             "workspace": [
-                767
+                773
             ],
             "__typename": [
                 4
@@ -14481,7 +14538,7 @@ export default {
         },
         "Skill": {
             "applicationId": [
-                597
+                603
             ],
             "content": [
                 4
@@ -14496,7 +14553,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -14522,10 +14579,10 @@ export default {
         },
         "StandaloneRichTextConfiguration": {
             "body": [
-                506
+                511
             ],
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -14533,13 +14590,13 @@ export default {
         },
         "StartAppChannelConversationInput": {
             "idempotencyKey": [
-                597
+                603
             ],
             "messageChannelId": [
-                597
+                603
             ],
             "personId": [
-                597
+                603
             ],
             "text": [
                 4
@@ -14550,7 +14607,7 @@ export default {
         },
         "StartWorkspaceSetupChatResult": {
             "outcome": [
-                765
+                771
             ],
             "thread": [
                 19
@@ -14561,7 +14618,7 @@ export default {
         },
         "StopGenerateInput": {
             "runId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -14607,7 +14664,7 @@ export default {
                 }
             ],
             "exportQueryResults": [
-                486,
+                491,
                 {
                     "input": [
                         299,
@@ -14616,7 +14673,7 @@ export default {
                 }
             ],
             "exportRecords": [
-                486,
+                491,
                 {
                     "input": [
                         223,
@@ -14625,10 +14682,10 @@ export default {
                 }
             ],
             "logicFunctionLogs": [
-                380,
+                385,
                 {
                     "input": [
-                        381,
+                        386,
                         "LogicFunctionLogsInput!"
                     ]
                 }
@@ -14637,13 +14694,13 @@ export default {
                 16,
                 {
                     "agentUniversalIdentifier": [
-                        597
+                        603
                     ],
                     "runId": [
-                        597
+                        603
                     ],
                     "threadId": [
-                        597
+                        603
                     ],
                     "threadKey": [
                         4
@@ -14667,7 +14724,7 @@ export default {
         "SubscriptionStatus": {},
         "Support": {
             "supportDriver": [
-                569
+                575
             ],
             "supportFrontChatId": [
                 4
@@ -14682,7 +14739,7 @@ export default {
                 56
             ],
             "messageChannelId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -14691,7 +14748,7 @@ export default {
         "TabPresenceStatus": {},
         "TasksConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -14702,22 +14759,22 @@ export default {
                 4
             ],
             "applicationId": [
-                597
+                603
             ],
             "createdAt": [
                 241
             ],
             "emit": [
-                574
+                580
             ],
             "frontComponentUniversalIdentifier": [
-                597
+                603
             ],
             "icon": [
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -14729,13 +14786,13 @@ export default {
                 4
             ],
             "objectUniversalIdentifier": [
-                597
+                603
             ],
             "replacesTimelineActivityTypeUniversalIdentifier": [
-                597
+                603
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
@@ -14746,13 +14803,13 @@ export default {
         },
         "TimelineActivityTypeEmit": {
             "objectUniversalIdentifier": [
-                597
+                603
             ],
             "on": [
                 4
             ],
             "through": [
-                575
+                581
             ],
             "__typename": [
                 4
@@ -14760,13 +14817,13 @@ export default {
         },
         "TimelineActivityTypeEmitThrough": {
             "happensAtFieldUniversalIdentifier": [
-                597
+                603
             ],
             "relationFieldUniversalIdentifier": [
-                597
+                603
             ],
             "triggerFieldUniversalIdentifiers": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -14774,7 +14831,7 @@ export default {
         },
         "TimelineConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -14794,7 +14851,7 @@ export default {
                 4
             ],
             "inputSchema": [
-                362
+                367
             ],
             "label": [
                 4
@@ -14825,10 +14882,10 @@ export default {
         },
         "TriggerAddPeopleToMessageListJobInput": {
             "messageListId": [
-                597
+                603
             ],
             "personFilter": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -14949,7 +15006,7 @@ export default {
                 4
             ],
             "twoFactorAuthenticationMethodId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -14997,19 +15054,19 @@ export default {
         "UUID": {},
         "UUIDFilterComparison": {
             "eq": [
-                597
+                603
             ],
             "gt": [
-                597
+                603
             ],
             "gte": [
-                597
+                603
             ],
             "iLike": [
-                597
+                603
             ],
             "in": [
-                597
+                603
             ],
             "is": [
                 1
@@ -15018,25 +15075,25 @@ export default {
                 1
             ],
             "like": [
-                597
+                603
             ],
             "lt": [
-                597
+                603
             ],
             "lte": [
-                597
+                603
             ],
             "neq": [
-                597
+                603
             ],
             "notILike": [
-                597
+                603
             ],
             "notIn": [
-                597
+                603
             ],
             "notLike": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -15051,7 +15108,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "name": [
                 4
@@ -15060,7 +15117,7 @@ export default {
                 241
             ],
             "visibility": [
-                601
+                607
             ],
             "__typename": [
                 4
@@ -15081,7 +15138,7 @@ export default {
                 9
             ],
             "roleIds": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -15101,7 +15158,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -15113,7 +15170,7 @@ export default {
                 4
             ],
             "modelConfiguration": [
-                362
+                367
             ],
             "modelId": [
                 4
@@ -15125,13 +15182,13 @@ export default {
                 4
             ],
             "responseFormat": [
-                362
+                367
             ],
             "roleId": [
-                597
+                603
             ],
             "triggers": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -15142,7 +15199,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "name": [
                 4
@@ -15159,16 +15216,16 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isSyncEnabled": [
                 1
             ],
             "messagingProviderUniversalIdentifier": [
-                597
+                603
             ],
             "visibility": [
-                401
+                406
             ],
             "__typename": [
                 4
@@ -15187,7 +15244,7 @@ export default {
                 4
             ],
             "update": [
-                608
+                614
             ],
             "__typename": [
                 4
@@ -15212,7 +15269,7 @@ export default {
                 4
             ],
             "update": [
-                610
+                616
             ],
             "__typename": [
                 4
@@ -15234,10 +15291,10 @@ export default {
         },
         "UpdateCalendarChannelInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                612
+                618
             ],
             "__typename": [
                 4
@@ -15268,7 +15325,7 @@ export default {
                 4
             ],
             "availabilityObjectMetadataId": [
-                597
+                603
             ],
             "availabilityType": [
                 183
@@ -15283,7 +15340,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isPinned": [
                 1
@@ -15292,7 +15349,7 @@ export default {
                 4
             ],
             "pageLayoutId": [
-                597
+                603
             ],
             "position": [
                 9
@@ -15309,7 +15366,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -15317,13 +15374,13 @@ export default {
         },
         "UpdateFieldInput": {
             "defaultValue": [
-                362
+                367
             ],
             "description": [
                 4
             ],
             "formula": [
-                362
+                367
             ],
             "icon": [
                 4
@@ -15359,22 +15416,22 @@ export default {
                 4
             ],
             "morphRelationsUpdatePayload": [
-                362
+                367
             ],
             "name": [
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "options": [
-                362
+                367
             ],
             "settings": [
-                362
+                367
             ],
             "translations": [
-                415
+                420
             ],
             "universalIdentifier": [
                 4
@@ -15385,10 +15442,10 @@ export default {
         },
         "UpdateFrontComponentInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                617
+                623
             ],
             "__typename": [
                 4
@@ -15449,10 +15506,10 @@ export default {
         },
         "UpdateLogicFunctionFromSourceInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                622
+                628
             ],
             "__typename": [
                 4
@@ -15460,10 +15517,10 @@ export default {
         },
         "UpdateLogicFunctionFromSourceInputUpdates": {
             "cronTriggerSettings": [
-                362
+                367
             ],
             "databaseEventTriggerSettings": [
-                362
+                367
             ],
             "description": [
                 4
@@ -15472,7 +15529,7 @@ export default {
                 4
             ],
             "httpRouteTriggerSettings": [
-                362
+                367
             ],
             "name": [
                 4
@@ -15487,10 +15544,10 @@ export default {
                 9
             ],
             "toolTriggerSettings": [
-                362
+                367
             ],
             "workflowActionTriggerSettings": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -15498,10 +15555,10 @@ export default {
         },
         "UpdateMcpServerInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                624
+                630
             ],
             "__typename": [
                 4
@@ -15509,7 +15566,7 @@ export default {
         },
         "UpdateMcpServerInputUpdates": {
             "connectionProviderId": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -15532,10 +15589,10 @@ export default {
         },
         "UpdateMessageChannelInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                626
+                632
             ],
             "__typename": [
                 4
@@ -15543,7 +15600,7 @@ export default {
         },
         "UpdateMessageChannelInputUpdates": {
             "contactAutoCreationPolicy": [
-                396
+                401
             ],
             "excludeGroupEmails": [
                 1
@@ -15558,10 +15615,10 @@ export default {
                 1
             ],
             "messageFolderImportPolicy": [
-                403
+                408
             ],
             "visibility": [
-                401
+                406
             ],
             "__typename": [
                 4
@@ -15569,10 +15626,10 @@ export default {
         },
         "UpdateMessageFolderInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                628
+                634
             ],
             "__typename": [
                 4
@@ -15588,10 +15645,10 @@ export default {
         },
         "UpdateMessageFoldersInput": {
             "ids": [
-                597
+                603
             ],
             "update": [
-                628
+                634
             ],
             "__typename": [
                 4
@@ -15602,10 +15659,10 @@ export default {
                 4
             ],
             "conditionalAvailability": [
-                362
+                367
             ],
             "folderId": [
-                597
+                603
             ],
             "icon": [
                 4
@@ -15620,10 +15677,10 @@ export default {
                 4
             ],
             "pageLayoutId": [
-                597
+                603
             ],
             "parentId": [
-                597
+                603
             ],
             "position": [
                 9
@@ -15646,7 +15703,7 @@ export default {
                 4
             ],
             "imageIdentifierFieldMetadataId": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -15658,7 +15715,7 @@ export default {
                 1
             ],
             "labelIdentifierFieldMetadataId": [
-                597
+                603
             ],
             "labelPlural": [
                 4
@@ -15673,13 +15730,13 @@ export default {
                 4
             ],
             "openRecordIn": [
-                434
+                439
             ],
             "shortcut": [
                 4
             ],
             "translations": [
-                415
+                420
             ],
             "__typename": [
                 4
@@ -15687,10 +15744,10 @@ export default {
         },
         "UpdateOneFieldMetadataInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                615
+                621
             ],
             "__typename": [
                 4
@@ -15698,10 +15755,10 @@ export default {
         },
         "UpdateOneNavigationMenuItemInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                630
+                636
             ],
             "__typename": [
                 4
@@ -15709,10 +15766,10 @@ export default {
         },
         "UpdateOneObjectInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                631
+                637
             ],
             "__typename": [
                 4
@@ -15720,10 +15777,10 @@ export default {
         },
         "UpdatePageLayoutFilterBindingInput": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "pageLayoutWidgetId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -15731,16 +15788,16 @@ export default {
         },
         "UpdatePageLayoutFilterInput": {
             "bindings": [
-                635
+                641
             ],
             "defaultValue": [
-                453
+                458
             ],
             "icon": [
                 4
             ],
             "id": [
-                597
+                603
             ],
             "label": [
                 4
@@ -15749,7 +15806,7 @@ export default {
                 9
             ],
             "type": [
-                454
+                459
             ],
             "__typename": [
                 4
@@ -15760,10 +15817,10 @@ export default {
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "type": [
-                457
+                462
             ],
             "__typename": [
                 4
@@ -15771,13 +15828,13 @@ export default {
         },
         "UpdatePageLayoutTabInput": {
             "conditionalAvailability": [
-                362
+                367
             ],
             "icon": [
                 4
             ],
             "layoutMode": [
-                456
+                461
             ],
             "position": [
                 9
@@ -15791,16 +15848,16 @@ export default {
         },
         "UpdatePageLayoutTabWithWidgetsInput": {
             "conditionalAvailability": [
-                362
+                367
             ],
             "icon": [
                 4
             ],
             "id": [
-                597
+                603
             ],
             "layoutMode": [
-                456
+                461
             ],
             "position": [
                 9
@@ -15809,7 +15866,7 @@ export default {
                 4
             ],
             "widgets": [
-                641
+                647
             ],
             "__typename": [
                 4
@@ -15817,34 +15874,34 @@ export default {
         },
         "UpdatePageLayoutWidgetInput": {
             "conditionalAvailability": [
-                362
+                367
             ],
             "conditionalAvailabilityExpression": [
                 4
             ],
             "conditionalDisplay": [
-                362
+                367
             ],
             "configuration": [
-                362
+                367
             ],
             "isActive": [
                 1
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "pageLayoutTabId": [
-                597
+                603
             ],
             "position": [
-                362
+                367
             ],
             "title": [
                 4
             ],
             "type": [
-                742
+                748
             ],
             "__typename": [
                 4
@@ -15852,34 +15909,34 @@ export default {
         },
         "UpdatePageLayoutWidgetWithIdInput": {
             "conditionalAvailability": [
-                362
+                367
             ],
             "conditionalAvailabilityExpression": [
                 4
             ],
             "conditionalDisplay": [
-                362
+                367
             ],
             "configuration": [
-                362
+                367
             ],
             "id": [
-                597
+                603
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "pageLayoutTabId": [
-                597
+                603
             ],
             "position": [
-                362
+                367
             ],
             "title": [
                 4
             ],
             "type": [
-                742
+                748
             ],
             "__typename": [
                 4
@@ -15887,7 +15944,7 @@ export default {
         },
         "UpdatePageLayoutWithTabsInput": {
             "filters": [
-                636
+                642
             ],
             "isFirstTabPinned": [
                 1
@@ -15896,13 +15953,13 @@ export default {
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "tabs": [
-                639
+                645
             ],
             "type": [
-                457
+                462
             ],
             "__typename": [
                 4
@@ -15910,7 +15967,7 @@ export default {
         },
         "UpdateRelatedRecordPathInput": {
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -15924,10 +15981,10 @@ export default {
         },
         "UpdateRoleInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                645
+                651
             ],
             "__typename": [
                 4
@@ -15988,7 +16045,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -16005,7 +16062,7 @@ export default {
         },
         "UpdateTabPresenceInput": {
             "status": [
-                571
+                577
             ],
             "tabId": [
                 4
@@ -16019,7 +16076,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -16028,7 +16085,7 @@ export default {
                 4
             ],
             "translations": [
-                415
+                420
             ],
             "__typename": [
                 4
@@ -16045,7 +16102,7 @@ export default {
                 4
             ],
             "visibility": [
-                601
+                607
             ],
             "__typename": [
                 4
@@ -16053,7 +16110,7 @@ export default {
         },
         "UpdateUsageLimitInput": {
             "id": [
-                597
+                603
             ],
             "payload": [
                 228
@@ -16064,10 +16121,10 @@ export default {
         },
         "UpdateValidationRuleInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                652
+                658
             ],
             "__typename": [
                 4
@@ -16078,7 +16135,7 @@ export default {
                 4
             ],
             "errorFieldMetadataId": [
-                597
+                603
             ],
             "expression": [
                 4
@@ -16101,10 +16158,10 @@ export default {
         },
         "UpdateViewFieldGroupInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                654
+                660
             ],
             "__typename": [
                 4
@@ -16129,10 +16186,10 @@ export default {
         },
         "UpdateViewFieldInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                656
+                662
             ],
             "__typename": [
                 4
@@ -16143,7 +16200,7 @@ export default {
                 33
             ],
             "conditionalAvailability": [
-                362
+                367
             ],
             "isVisible": [
                 1
@@ -16155,16 +16212,16 @@ export default {
                 9
             ],
             "relationScope": [
-                725
+                731
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "size": [
                 9
             ],
             "viewFieldGroupId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16172,19 +16229,19 @@ export default {
         },
         "UpdateViewFilterGroupInput": {
             "id": [
-                597
+                603
             ],
             "logicalOperator": [
-                730
+                736
             ],
             "parentViewFilterGroupId": [
-                597
+                603
             ],
             "positionInViewFilterGroup": [
                 9
             ],
             "viewId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16192,10 +16249,10 @@ export default {
         },
         "UpdateViewFilterInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                659
+                665
             ],
             "__typename": [
                 4
@@ -16203,25 +16260,25 @@ export default {
         },
         "UpdateViewFilterInputUpdates": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "operand": [
-                731
+                737
             ],
             "positionInViewFilterGroup": [
                 9
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
             ],
             "value": [
-                362
+                367
             ],
             "viewFilterGroupId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16229,10 +16286,10 @@ export default {
         },
         "UpdateViewGroupInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                661
+                667
             ],
             "__typename": [
                 4
@@ -16240,7 +16297,7 @@ export default {
         },
         "UpdateViewGroupInputUpdates": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "fieldValue": [
                 4
@@ -16260,13 +16317,13 @@ export default {
                 4
             ],
             "calendarEndFieldMetadataId": [
-                597
+                603
             ],
             "calendarFieldMetadataId": [
-                597
+                603
             ],
             "calendarLayout": [
-                716
+                722
             ],
             "groupLoadLimit": [
                 2
@@ -16275,7 +16332,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isCompact": [
                 1
@@ -16287,22 +16344,22 @@ export default {
                 33
             ],
             "kanbanAggregateOperationFieldMetadataId": [
-                597
+                603
             ],
             "kanbanColumnWidth": [
                 2
             ],
             "listPinnedFieldMetadataId": [
-                597
+                603
             ],
             "mainGroupByFieldMetadataId": [
-                597
+                603
             ],
             "name": [
                 4
             ],
             "openRecordIn": [
-                734
+                740
             ],
             "position": [
                 9
@@ -16314,10 +16371,10 @@ export default {
                 1
             ],
             "translations": [
-                415
+                420
             ],
             "type": [
-                738
+                744
             ],
             "__typename": [
                 4
@@ -16325,10 +16382,10 @@ export default {
         },
         "UpdateViewSortInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                664
+                670
             ],
             "__typename": [
                 4
@@ -16336,10 +16393,10 @@ export default {
         },
         "UpdateViewSortInputUpdates": {
             "direction": [
-                737
+                743
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
@@ -16350,10 +16407,10 @@ export default {
         },
         "UpdateWebhookInput": {
             "id": [
-                597
+                603
             ],
             "update": [
-                666
+                672
             ],
             "__typename": [
                 4
@@ -16367,7 +16424,7 @@ export default {
                 4
             ],
             "roleId": [
-                597
+                603
             ],
             "secret": [
                 4
@@ -16433,7 +16490,7 @@ export default {
                 4
             ],
             "aiModelIdByTier": [
-                362
+                367
             ],
             "allowImpersonation": [
                 1
@@ -16442,7 +16499,7 @@ export default {
                 4
             ],
             "defaultRoleId": [
-                597
+                603
             ],
             "displayName": [
                 4
@@ -16508,7 +16565,7 @@ export default {
                 4
             ],
             "workspaceDiscoverability": [
-                753
+                759
             ],
             "__typename": [
                 4
@@ -16516,10 +16573,10 @@ export default {
         },
         "UpdateWorkspaceMemberSettingsInput": {
             "update": [
-                362
+                367
             ],
             "workspaceMemberId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16531,7 +16588,7 @@ export default {
                 310
             ],
             "roleId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16539,10 +16596,10 @@ export default {
         },
         "UpsertFieldsWidgetFieldInput": {
             "conditionalAvailability": [
-                362
+                367
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "isVisible": [
                 1
@@ -16551,7 +16608,7 @@ export default {
                 9
             ],
             "viewFieldId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16559,10 +16616,10 @@ export default {
         },
         "UpsertFieldsWidgetGroupInput": {
             "fields": [
-                673
+                679
             ],
             "id": [
-                597
+                603
             ],
             "isCollapsedByDefault": [
                 1
@@ -16582,13 +16639,13 @@ export default {
         },
         "UpsertFieldsWidgetInput": {
             "fields": [
-                673
+                679
             ],
             "groups": [
-                674
+                680
             ],
             "widgetId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16596,10 +16653,10 @@ export default {
         },
         "UpsertObjectPermissionsInput": {
             "objectPermissions": [
-                436
+                441
             ],
             "roleId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16610,7 +16667,7 @@ export default {
                 4
             ],
             "roleId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16618,13 +16675,13 @@ export default {
         },
         "UpsertRowLevelPermissionRulesInput": {
             "objectMetadataId": [
-                597
+                603
             ],
             "roleId": [
-                597
+                603
             ],
             "rules": [
-                516
+                521
             ],
             "__typename": [
                 4
@@ -16632,13 +16689,13 @@ export default {
         },
         "UpsertRowLevelPermissionRulesResult": {
             "predicateGroups": [
-                512
+                517
             ],
             "predicates": [
-                511
+                516
             ],
             "rules": [
-                515
+                520
             ],
             "__typename": [
                 4
@@ -16646,22 +16703,22 @@ export default {
         },
         "UpsertViewWidgetInput": {
             "view": [
-                684
+                690
             ],
             "viewFields": [
-                681
+                687
             ],
             "viewFilterGroups": [
-                682
+                688
             ],
             "viewFilters": [
-                683
+                689
             ],
             "viewSorts": [
-                685
+                691
             ],
             "widgetId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16672,7 +16729,7 @@ export default {
                 33
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "isVisible": [
                 1
@@ -16684,7 +16741,7 @@ export default {
                 9
             ],
             "viewFieldId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16692,13 +16749,13 @@ export default {
         },
         "UpsertViewWidgetViewFilterGroupInput": {
             "id": [
-                597
+                603
             ],
             "logicalOperator": [
-                730
+                736
             ],
             "parentViewFilterGroupId": [
-                597
+                603
             ],
             "positionInViewFilterGroup": [
                 9
@@ -16709,28 +16766,28 @@ export default {
         },
         "UpsertViewWidgetViewFilterInput": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "operand": [
-                731
+                737
             ],
             "positionInViewFilterGroup": [
                 9
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
             ],
             "value": [
-                362
+                367
             ],
             "viewFilterGroupId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16738,34 +16795,34 @@ export default {
         },
         "UpsertViewWidgetViewSettingsInput": {
             "calendarEndFieldMetadataId": [
-                597
+                603
             ],
             "calendarFieldMetadataId": [
-                597
+                603
             ],
             "calendarLayout": [
-                716
+                722
             ],
             "kanbanAggregateOperation": [
                 33
             ],
             "kanbanAggregateOperationFieldMetadataId": [
-                597
+                603
             ],
             "kanbanColumnWidth": [
                 2
             ],
             "mainGroupByFieldMetadataId": [
-                597
+                603
             ],
             "openRecordIn": [
-                734
+                740
             ],
             "shouldHideEmptyGroups": [
                 1
             ],
             "type": [
-                738
+                744
             ],
             "__typename": [
                 4
@@ -16773,13 +16830,13 @@ export default {
         },
         "UpsertViewWidgetViewSortInput": {
             "direction": [
-                737
+                743
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -16810,22 +16867,22 @@ export default {
                 241
             ],
             "timeSeries": [
-                700
+                706
             ],
             "usageByApplication": [
-                689
+                695
             ],
             "usageByModel": [
-                689
+                695
             ],
             "usageByOperationType": [
-                689
+                695
             ],
             "usageByUser": [
-                689
+                695
             ],
             "userDailyUsage": [
-                702
+                708
             ],
             "__typename": [
                 4
@@ -16833,7 +16890,7 @@ export default {
         },
         "UsageAnalyticsInput": {
             "operationTypes": [
-                692
+                698
             ],
             "periodEnd": [
                 241
@@ -16876,7 +16933,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "limitKind": [
                 4
@@ -16885,7 +16942,7 @@ export default {
                 125
             ],
             "operationType": [
-                692
+                698
             ],
             "periodCount": [
                 2
@@ -16894,7 +16951,7 @@ export default {
                 4
             ],
             "resourceType": [
-                699
+                705
             ],
             "spenderId": [
                 4
@@ -16903,7 +16960,7 @@ export default {
                 4
             ],
             "unit": [
-                701
+                707
             ],
             "updatedAt": [
                 241
@@ -16914,10 +16971,10 @@ export default {
         },
         "UsageLimitOperationDefinition": {
             "allowedUnits": [
-                701
+                707
             ],
             "operationType": [
-                692
+                698
             ],
             "__typename": [
                 4
@@ -16926,7 +16983,7 @@ export default {
         "UsageOperationType": {},
         "UsageQuotaDefinition": {
             "allowedOperations": [
-                691
+                697
             ],
             "allowedSpenderTypes": [
                 4
@@ -16935,10 +16992,10 @@ export default {
                 4
             ],
             "operatorOnlyScopes": [
-                695
+                701
             ],
             "resourceType": [
-                699
+                705
             ],
             "__typename": [
                 4
@@ -16946,7 +17003,7 @@ export default {
         },
         "UsageQuotaDefinitions": {
             "definitions": [
-                693
+                699
             ],
             "hasAllowancePeriod": [
                 1
@@ -16960,7 +17017,7 @@ export default {
         },
         "UsageQuotaOperatorOnlyScope": {
             "operationType": [
-                692
+                698
             ],
             "periodUnit": [
                 4
@@ -16969,7 +17026,7 @@ export default {
                 4
             ],
             "unit": [
-                701
+                707
             ],
             "__typename": [
                 4
@@ -16991,13 +17048,13 @@ export default {
         },
         "UsageQuotaScopeInput": {
             "operationType": [
-                692
+                698
             ],
             "periodUnit": [
                 4
             ],
             "resourceType": [
-                699
+                705
             ],
             "spenderId": [
                 4
@@ -17006,7 +17063,7 @@ export default {
                 4
             ],
             "unit": [
-                701
+                707
             ],
             "__typename": [
                 4
@@ -17017,7 +17074,7 @@ export default {
                 125
             ],
             "id": [
-                597
+                603
             ],
             "isEnforced": [
                 1
@@ -17026,7 +17083,7 @@ export default {
                 125
             ],
             "operationType": [
-                692
+                698
             ],
             "periodEnd": [
                 241
@@ -17041,7 +17098,7 @@ export default {
                 125
             ],
             "resourceType": [
-                699
+                705
             ],
             "spenderId": [
                 4
@@ -17053,7 +17110,7 @@ export default {
                 4
             ],
             "unit": [
-                701
+                707
             ],
             "__typename": [
                 4
@@ -17077,7 +17134,7 @@ export default {
         "UsageUnit": {},
         "UsageUserDaily": {
             "dailyUsage": [
-                700
+                706
             ],
             "userWorkspaceId": [
                 4
@@ -17100,10 +17157,10 @@ export default {
                 241
             ],
             "currentUserWorkspace": [
-                707
+                713
             ],
             "currentWorkspace": [
-                747
+                753
             ],
             "deletedAt": [
                 241
@@ -17124,7 +17181,7 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "isEmailVerified": [
                 1
@@ -17139,10 +17196,10 @@ export default {
                 4
             ],
             "onboardingStatus": [
-                443
+                448
             ],
             "previousOnboardingStatus": [
-                443
+                448
             ],
             "supportUserHash": [
                 4
@@ -17151,19 +17208,19 @@ export default {
                 241
             ],
             "userVars": [
-                363
+                368
             ],
             "userWorkspaces": [
-                707
+                713
             ],
             "workspaceMember": [
-                757
+                763
             ],
             "workspaceMembers": [
-                757
+                763
             ],
             "workspaces": [
-                707
+                713
             ],
             "__typename": [
                 4
@@ -17189,7 +17246,7 @@ export default {
                 4
             ],
             "options": [
-                362
+                367
             ],
             "type": [
                 4
@@ -17219,7 +17276,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "ipAddress": [
                 4
@@ -17240,7 +17297,7 @@ export default {
                 4
             ],
             "workspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17254,7 +17311,10 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
+            ],
+            "inboxAttentionPreferences": [
+                351
             ],
             "inboxNotificationLevel": [
                 4
@@ -17269,22 +17329,22 @@ export default {
                 4
             ],
             "objectRecordsPermissions": [
-                442
+                447
             ],
             "permissionFlags": [
-                466
+                471
             ],
             "twoFactorAuthenticationMethodSummary": [
-                593
+                599
             ],
             "updatedAt": [
                 241
             ],
             "user": [
-                703
+                709
             ],
             "userId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17292,7 +17352,7 @@ export default {
         },
         "ValidateApprovedAccessDomainInput": {
             "approvedAccessDomainId": [
-                597
+                603
             ],
             "validationToken": [
                 4
@@ -17309,7 +17369,7 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17320,7 +17380,7 @@ export default {
                 4
             ],
             "errorFieldMetadataId": [
-                597
+                603
             ],
             "expression": [
                 4
@@ -17329,7 +17389,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -17341,7 +17401,7 @@ export default {
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17372,7 +17432,7 @@ export default {
                 110
             ],
             "workspaceUrls": [
-                766
+                772
             ],
             "__typename": [
                 4
@@ -17405,22 +17465,22 @@ export default {
                 4
             ],
             "applicationId": [
-                597
+                603
             ],
             "calendarEndFieldMetadataId": [
-                597
+                603
             ],
             "calendarFieldMetadataId": [
-                597
+                603
             ],
             "calendarLayout": [
-                716
+                722
             ],
             "createdAt": [
                 241
             ],
             "createdByUserWorkspaceId": [
-                597
+                603
             ],
             "groupLoadLimit": [
                 2
@@ -17429,7 +17489,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -17450,34 +17510,34 @@ export default {
                 33
             ],
             "kanbanAggregateOperationFieldMetadataId": [
-                597
+                603
             ],
             "kanbanColumnWidth": [
                 2
             ],
             "key": [
-                733
+                739
             ],
             "listPinnedFieldMetadataId": [
-                597
+                603
             ],
             "mainGroupByFieldMetadataId": [
-                597
+                603
             ],
             "name": [
                 4
             ],
             "objectMetadataId": [
-                597
+                603
             ],
             "openRecordIn": [
-                734
+                740
             ],
             "position": [
                 9
             ],
             "presetFilter": [
-                735
+                741
             ],
             "shouldDisplayGroupsAsTabs": [
                 1
@@ -17486,34 +17546,34 @@ export default {
                 1
             ],
             "type": [
-                738
+                744
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
             ],
             "viewFieldGroups": [
-                719
+                725
             ],
             "viewFields": [
-                718
+                724
             ],
             "viewFilterGroups": [
-                729
+                735
             ],
             "viewFilters": [
-                728
+                734
             ],
             "viewGroups": [
-                732
+                738
             ],
             "viewSorts": [
-                736
+                742
             ],
             "workspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17522,7 +17582,7 @@ export default {
         "ViewCalendarLayout": {},
         "ViewConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -17533,19 +17593,19 @@ export default {
                 33
             ],
             "applicationId": [
-                597
+                603
             ],
             "conditionalAvailability": [
-                362
+                367
             ],
             "createdAt": [
                 241
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -17569,28 +17629,28 @@ export default {
                 9
             ],
             "relationScope": [
-                720
+                726
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "size": [
                 9
             ],
             "universalIdentifier": [
-                597
+                603
             ],
             "updatedAt": [
                 241
             ],
             "viewFieldGroupId": [
-                597
+                603
             ],
             "viewId": [
-                597
+                603
             ],
             "workspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17601,7 +17661,7 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "isActive": [
                 1
@@ -17625,13 +17685,13 @@ export default {
                 241
             ],
             "viewFields": [
-                718
+                724
             ],
             "viewId": [
-                597
+                603
             ],
             "workspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17642,16 +17702,16 @@ export default {
                 33
             ],
             "filterGroups": [
-                722
+                728
             ],
             "filters": [
-                721
+                727
             ],
             "limit": [
                 2
             ],
             "sorts": [
-                726
+                732
             ],
             "__typename": [
                 4
@@ -17659,25 +17719,25 @@ export default {
         },
         "ViewFieldRelationScopeFilter": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "filterGroupId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "operand": [
-                731
+                737
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
             ],
             "value": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -17685,13 +17745,13 @@ export default {
         },
         "ViewFieldRelationScopeFilterGroup": {
             "id": [
-                597
+                603
             ],
             "logicalOperator": [
-                730
+                736
             ],
             "parentFilterGroupId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17699,13 +17759,13 @@ export default {
         },
         "ViewFieldRelationScopeFilterGroupInput": {
             "id": [
-                597
+                603
             ],
             "logicalOperator": [
-                730
+                736
             ],
             "parentFilterGroupId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17713,25 +17773,25 @@ export default {
         },
         "ViewFieldRelationScopeFilterInput": {
             "fieldMetadataId": [
-                597
+                603
             ],
             "filterGroupId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "operand": [
-                731
+                737
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
             ],
             "value": [
-                362
+                367
             ],
             "__typename": [
                 4
@@ -17742,16 +17802,16 @@ export default {
                 33
             ],
             "filterGroups": [
-                723
+                729
             ],
             "filters": [
-                724
+                730
             ],
             "limit": [
                 2
             ],
             "sorts": [
-                727
+                733
             ],
             "__typename": [
                 4
@@ -17759,13 +17819,13 @@ export default {
         },
         "ViewFieldRelationScopeSort": {
             "direction": [
-                737
+                743
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
@@ -17776,13 +17836,13 @@ export default {
         },
         "ViewFieldRelationScopeSortInput": {
             "direction": [
-                737
+                743
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
@@ -17796,19 +17856,19 @@ export default {
                 241
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "operand": [
-                731
+                737
             ],
             "positionInViewFilterGroup": [
                 9
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
@@ -17817,16 +17877,16 @@ export default {
                 241
             ],
             "value": [
-                362
+                367
             ],
             "viewFilterGroupId": [
-                597
+                603
             ],
             "viewId": [
-                597
+                603
             ],
             "workspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17837,13 +17897,13 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "logicalOperator": [
-                730
+                736
             ],
             "parentViewFilterGroupId": [
-                597
+                603
             ],
             "positionInViewFilterGroup": [
                 9
@@ -17852,10 +17912,10 @@ export default {
                 241
             ],
             "viewId": [
-                597
+                603
             ],
             "workspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17871,7 +17931,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "isVisible": [
                 1
@@ -17883,10 +17943,10 @@ export default {
                 241
             ],
             "viewId": [
-                597
+                603
             ],
             "workspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17900,16 +17960,16 @@ export default {
                 241
             ],
             "direction": [
-                737
+                743
             ],
             "fieldMetadataId": [
-                597
+                603
             ],
             "id": [
-                597
+                603
             ],
             "relationTargetFieldMetadataId": [
-                597
+                603
             ],
             "subFieldName": [
                 4
@@ -17918,10 +17978,10 @@ export default {
                 241
             ],
             "viewId": [
-                597
+                603
             ],
             "workspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -17931,7 +17991,7 @@ export default {
         "ViewType": {},
         "Webhook": {
             "applicationId": [
-                597
+                603
             ],
             "createdAt": [
                 241
@@ -17943,13 +18003,13 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "operations": [
                 4
             ],
             "role": [
-                507
+                512
             ],
             "secret": [
                 4
@@ -18014,43 +18074,43 @@ export default {
                 343
             ],
             "on_LineChartConfiguration": [
-                366
+                371
             ],
             "on_MessageCampaignBodyConfiguration": [
-                392
+                397
             ],
             "on_MessageCampaignDetailsConfiguration": [
-                393
+                398
             ],
             "on_NotesConfiguration": [
-                426
+                431
             ],
             "on_PieChartConfiguration": [
-                467
+                472
             ],
             "on_RecordTableConfiguration": [
-                497
+                502
             ],
             "on_StandaloneRichTextConfiguration": [
-                559
+                565
             ],
             "on_TasksConfiguration": [
-                572
+                578
             ],
             "on_TimelineConfiguration": [
-                576
+                582
             ],
             "on_ViewConfiguration": [
-                717
+                723
             ],
             "on_WorkflowConfiguration": [
-                744
+                750
             ],
             "on_WorkflowRunConfiguration": [
-                745
+                751
             ],
             "on_WorkflowVersionConfiguration": [
-                746
+                752
             ],
             "__typename": [
                 4
@@ -18061,7 +18121,7 @@ export default {
         "WorkflowActionType": {},
         "WorkflowConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -18069,7 +18129,7 @@ export default {
         },
         "WorkflowRunConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -18077,7 +18137,7 @@ export default {
         },
         "WorkflowVersionConfiguration": {
             "configurationType": [
-                741
+                747
             ],
             "__typename": [
                 4
@@ -18088,7 +18148,7 @@ export default {
                 4
             ],
             "activationStatus": [
-                748
+                754
             ],
             "aiAdditionalInstructions": [
                 4
@@ -18115,7 +18175,7 @@ export default {
                 4
             ],
             "aiModelIdByTier": [
-                362
+                367
             ],
             "allowImpersonation": [
                 1
@@ -18145,7 +18205,7 @@ export default {
                 4
             ],
             "defaultRole": [
-                507
+                512
             ],
             "deletedAt": [
                 241
@@ -18169,7 +18229,7 @@ export default {
                 1
             ],
             "id": [
-                597
+                603
             ],
             "iframeMediaPermissions": [
                 344
@@ -18229,7 +18289,7 @@ export default {
                 4
             ],
             "logoFileId": [
-                597
+                603
             ],
             "metadataVersion": [
                 9
@@ -18247,22 +18307,22 @@ export default {
                 241
             ],
             "viewFields": [
-                718
+                724
             ],
             "viewFilterGroups": [
-                729
+                735
             ],
             "viewFilters": [
-                728
+                734
             ],
             "viewGroups": [
-                732
+                738
             ],
             "viewSorts": [
-                736
+                742
             ],
             "views": [
-                715
+                721
             ],
             "workspaceCustomApplication": [
                 59
@@ -18271,13 +18331,13 @@ export default {
                 4
             ],
             "workspaceDiscoverability": [
-                753
+                759
             ],
             "workspaceMembersCount": [
                 9
             ],
             "workspaceUrls": [
-                766
+                772
             ],
             "__typename": [
                 4
@@ -18301,16 +18361,16 @@ export default {
         "WorkspaceCompanyEnrichmentOutcome": {},
         "WorkspaceCompanyEnrichmentResult": {
             "enrichment": [
-                362
+                367
             ],
             "outcome": [
-                750
+                756
             ],
             "personEnrichment": [
-                362
+                367
             ],
             "personOutcome": [
-                764
+                770
             ],
             "__typename": [
                 4
@@ -18336,7 +18396,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "logo": [
                 4
@@ -18353,10 +18413,10 @@ export default {
                 241
             ],
             "id": [
-                597
+                603
             ],
             "roleId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -18381,10 +18441,10 @@ export default {
                 4
             ],
             "dateFormat": [
-                759
+                765
             ],
             "id": [
-                597
+                603
             ],
             "locale": [
                 4
@@ -18393,16 +18453,16 @@ export default {
                 325
             ],
             "numberFormat": [
-                760
+                766
             ],
             "openRecordIn": [
-                446
+                451
             ],
             "roles": [
-                507
+                512
             ],
             "timeFormat": [
-                761
+                767
             ],
             "timeZone": [
                 4
@@ -18414,10 +18474,10 @@ export default {
                 4
             ],
             "userId": [
-                597
+                603
             ],
             "userWorkspaceId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -18425,13 +18485,13 @@ export default {
         },
         "WorkspaceMemberApplicationVariables": {
             "userWorkspaceId": [
-                597
+                603
             ],
             "variables": [
-                704
+                710
             ],
             "workspaceMemberId": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -18442,7 +18502,7 @@ export default {
         "WorkspaceMemberTimeFormatEnum": {},
         "WorkspaceMigration": {
             "actions": [
-                362
+                367
             ],
             "applicationUniversalIdentifier": [
                 4
@@ -18456,7 +18516,7 @@ export default {
                 4
             ],
             "id": [
-                597
+                603
             ],
             "__typename": [
                 4
@@ -18477,10 +18537,10 @@ export default {
         },
         "WorkspaceUrlsAndId": {
             "id": [
-                597
+                603
             ],
             "workspaceUrls": [
-                766
+                772
             ],
             "__typename": [
                 4
