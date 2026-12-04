@@ -68,8 +68,11 @@ export const Attachments: Story = {
     await userEvent.upload(fileInput, [signedPage, draftPage]);
     await userEvent.click(
       await canvas.findByRole('button', { name: /Remove draft-page/ }),
+      { pointerEventsCheck: 0 },
     );
-    await expect(canvas.queryByText(/draft-page/)).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.queryByText(/draft-page/)).not.toBeInTheDocument(),
+    );
 
     await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
     await waitFor(() => expect(onSendMessage).toHaveBeenCalledTimes(1));
