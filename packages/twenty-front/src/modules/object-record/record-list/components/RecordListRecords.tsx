@@ -57,7 +57,7 @@ export const RecordListRecords = ({
         dndType={RECORD_LIST_ROW_DND_TYPE}
         index={records.length}
       >
-        {!loading && <RecordListAddNew />}
+        {(!loading || records.length > 0) && <RecordListAddNew />}
       </RecordDragEndDropZone>
     </>
   );

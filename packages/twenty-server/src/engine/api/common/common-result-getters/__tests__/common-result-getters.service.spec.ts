@@ -42,11 +42,28 @@ const fileField = getFlatFieldMetadataMock({
   name: 'file',
 });
 
+const targetAttachmentField = getFlatFieldMetadataMock({
+  universalIdentifier: 'note-target-target-attachment',
+  objectMetadataId: 'noteTarget',
+  type: FieldMetadataType.MORPH_RELATION,
+  name: 'targetAttachment',
+  morphId: 'note-target-target',
+  settings: { relationType: RelationType.MANY_TO_ONE },
+  relationTargetObjectMetadataId: 'attachment',
+});
+
 const company = getFlatObjectMetadataMock({
   id: 'company',
   universalIdentifier: 'company',
   nameSingular: 'company',
   fieldIds: [attachmentsField.id],
+});
+
+const noteTarget = getFlatObjectMetadataMock({
+  id: 'noteTarget',
+  universalIdentifier: 'noteTarget',
+  nameSingular: 'noteTarget',
+  fieldIds: [targetAttachmentField.id],
 });
 
 const attachment = getFlatObjectMetadataMock({
@@ -57,16 +74,22 @@ const attachment = getFlatObjectMetadataMock({
 });
 
 describe('CommonResultGettersService', () => {
-  it('signs files of records loaded under an aliased relation', async () => {
-    const signFileByIdUrl = jest.fn().mockResolvedValue('signed-url');
+  let service: CommonResultGettersService;
+  let signFileByIdUrl: jest.Mock;
+
+  beforeEach(async () => {
+    signFileByIdUrl = jest.fn().mockResolvedValue('signed-url');
     const module = await Test.createTestingModule({
       providers: [
         CommonResultGettersService,
         { provide: FileUrlService, useValue: { signFileByIdUrl } },
       ],
     }).compile();
-    const service = module.get(CommonResultGettersService);
 
+    service = module.get(CommonResultGettersService);
+  });
+
+  it('signs files of records loaded under an aliased relation', async () => {
     const processedRecord = await service.processRecord({
       record: {
         id: 'company-1',
@@ -111,6 +134,47 @@ describe('CommonResultGettersService', () => {
       fileId: 'file-1',
       workspaceId: 'workspace-id',
       fileFolder: FileFolder.FilesField,
+    });
+  });
+
+  it('signs files of records loaded under a morph relation', async () => {
+    const processedRecord = await service.processRecord({
+      record: {
+        id: 'note-target-1',
+        targetAttachment: {
+          id: 'attachment-1',
+          file: [{ fileId: 'file-1', label: 'a.png', extension: 'png' }],
+        },
+      },
+      flatObjectMetadata: noteTarget,
+      flatObjectMetadataMaps: buildFlatEntityMaps([noteTarget, attachment]),
+      flatFieldMetadataMaps: buildFlatEntityMaps([
+        targetAttachmentField,
+        fileField,
+      ]),
+      workspaceId: 'workspace-id',
+      selection: {
+        columns: {},
+        aggregates: {},
+        relations: {
+          targetAttachment: {
+            fieldName: 'targetAttachment',
+            selection: { columns: {}, aggregates: {}, relations: {} },
+          },
+        },
+      },
+    });
+
+    expect(processedRecord.targetAttachment).toEqual({
+      id: 'attachment-1',
+      file: [
+        {
+          fileId: 'file-1',
+          label: 'a.png',
+          extension: 'png',
+          url: 'signed-url',
+        },
+      ],
     });
   });
 });
