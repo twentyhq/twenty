@@ -1,3 +1,4 @@
+import { RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-by-object-permission-column.constant';
 import { ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
 import { type ApplicationGrantRoleObjectPermissionComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-object-permission-comparison.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
@@ -66,7 +67,7 @@ const compareObjectPermissionColumn = ({
   };
 };
 
-// Which columns of one object wait for an approval, and what the grant holds for the object meanwhile
+// What one object's records permissions wait for an approval, and what the grant holds for the object meanwhile
 export const compareApplicationGrantRoleObjectPermission = ({
   comparison,
   pendingRole,
@@ -106,15 +107,38 @@ export const compareApplicationGrantRoleObjectPermission = ({
     objectPermissionColumn: 'canDestroyObjectRecords',
   });
 
-  return {
-    pendingObjectPermission: {
-      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
-      canReadObjectRecords: readComparison.isPending,
-      canCreateObjectRecords: createComparison.isPending,
-      canUpdateObjectRecords: updateComparison.isPending,
-      canSoftDeleteObjectRecords: softDeleteComparison.isPending,
-      canDestroyObjectRecords: destroyComparison.isPending,
+  const pendingRecordsPermissions = [
+    {
+      recordsPermission:
+        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canReadObjectRecords,
+      isPending: readComparison.isPending,
     },
+    {
+      recordsPermission:
+        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canCreateObjectRecords,
+      isPending: createComparison.isPending,
+    },
+    {
+      recordsPermission:
+        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canUpdateObjectRecords,
+      isPending: updateComparison.isPending,
+    },
+    {
+      recordsPermission:
+        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canSoftDeleteObjectRecords,
+      isPending: softDeleteComparison.isPending,
+    },
+    {
+      recordsPermission:
+        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canDestroyObjectRecords,
+      isPending: destroyComparison.isPending,
+    },
+  ]
+    .filter(({ isPending }) => isPending)
+    .map(({ recordsPermission }) => recordsPermission);
+
+  return {
+    pendingRecordsPermissions,
     objectPermissionWithoutPending: {
       objectMetadataUniversalIdentifier: objectUniversalIdentifier,
       canReadObjectRecords: readComparison.valueWithoutPending,

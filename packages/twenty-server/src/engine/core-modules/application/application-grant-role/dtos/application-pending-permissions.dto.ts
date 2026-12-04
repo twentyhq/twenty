@@ -1,21 +1,16 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 
 import { ApplicationPendingRecordsPermissionsDTO } from 'src/engine/core-modules/application/application-grant-role/dtos/application-pending-records-permissions.dto';
+import { ApplicationSettingsPermission } from 'src/engine/core-modules/application/application-grant-role/enums/application-settings-permission.enum';
 
-// Each true value is asked for by the requested role and waits for an approval
+// What an approval adds to the application grant
 @ObjectType('ApplicationPendingPermissions')
 export class ApplicationPendingPermissionsDTO {
   @Field(() => ApplicationPendingRecordsPermissionsDTO)
   recordsPermissions: ApplicationPendingRecordsPermissionsDTO;
 
-  @Field()
-  canUpdateAllSettings: boolean;
-
-  @Field()
-  canAccessAllTools: boolean;
-
-  @Field()
-  canAccessAllAgentChatChannels: boolean;
+  @Field(() => [ApplicationSettingsPermission])
+  settings: ApplicationSettingsPermission[];
 
   @Field(() => [String])
   permissionFlagUniversalIdentifiers: string[];

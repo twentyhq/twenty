@@ -25,6 +25,7 @@ import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/su
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
+import { ApplicationRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/enums/application-records-permission.enum';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 jest.setTimeout(240000);
@@ -178,7 +179,11 @@ describe('Application grant approval by source', () => {
 
       expect(
         await findApplicationPendingPermissions({ applicationId }),
-      ).toMatchObject({ recordsPermissions: { canReadAllRecords: true } });
+      ).toMatchObject({
+        recordsPermissions: {
+          allRecords: [ApplicationRecordsPermission.CAN_READ_ALL_RECORDS],
+        },
+      });
     });
 
     it('keeps a wide request pending after an upgrade that had no requested role', async () => {
@@ -221,7 +226,9 @@ describe('Application grant approval by source', () => {
       expect(
         await findApplicationPendingPermissions({ applicationId }),
       ).toMatchObject({
-        recordsPermissions: { canReadAllRecords: true },
+        recordsPermissions: {
+          allRecords: [ApplicationRecordsPermission.CAN_READ_ALL_RECORDS],
+        },
         permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
       });
 
@@ -292,12 +299,14 @@ describe('Application grant approval by source', () => {
           await findApplicationPendingPermissions({ applicationId }),
         ).toMatchObject({
           recordsPermissions: {
-            canReadAllRecords: false,
+            allRecords: [],
             objects: [
               {
                 objectUniversalIdentifier:
                   STANDARD_OBJECTS.company.universalIdentifier,
-                canReadAllRecords: true,
+                recordsPermissions: [
+                  ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
+                ],
               },
             ],
           },
