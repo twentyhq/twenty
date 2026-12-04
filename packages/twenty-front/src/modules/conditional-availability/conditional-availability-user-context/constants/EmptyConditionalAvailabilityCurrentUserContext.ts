@@ -6,4 +6,6 @@ export const EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT: ConditionalAva
     permissionFlags: {},
     currentRole: { universalIdentifier: null },
     currentWorkspaceMember: { id: null },
+    targetObjectReadPermissions: {},
+    targetObjectWritePermissions: {},
   };

@@ -3,16 +3,13 @@ import { objectPermissionsByObjectMetadataIdSelector } from '@/object-metadata/s
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
-import { type CommandMenuContextApi } from 'twenty-shared/types';
 import { canAccessThroughAllRecordsOrRlsPermission } from 'twenty-shared/utils';
 
-export const commandMenuTargetObjectPermissionsSelector = createAtomSelector<
-  Pick<
-    CommandMenuContextApi,
-    'targetObjectReadPermissions' | 'targetObjectWritePermissions'
-  >
->({
-  key: 'commandMenuTargetObjectPermissionsSelector',
+export const targetObjectPermissionsSelector = createAtomSelector<{
+  targetObjectReadPermissions: Record<string, boolean>;
+  targetObjectWritePermissions: Record<string, boolean>;
+}>({
+  key: 'targetObjectPermissionsSelector',
   areEqual: isDeeplyEqual,
   get: ({ get }) => {
     const objectPermissionsByObjectMetadataId = get(

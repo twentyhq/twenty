@@ -142,6 +142,48 @@ describe('evaluateWidgetVisibility', () => {
     expect(resultDesktop).toBe(true);
   });
 
+  it('should gate on the current member object write permission', () => {
+    const conditionalDisplay: RulesLogic = {
+      '===': [{ var: 'targetObjectWritePermissions.company' }, true],
+    };
+
+    const evaluate = (canWriteCompany: boolean) =>
+      evaluateWidgetVisibility({
+        conditionalAvailabilityExpression: undefined,
+        conditionalDisplay,
+        context: {
+          device: 'DESKTOP',
+          selectedRecords: [],
+          ...EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
+          targetObjectWritePermissions: { company: canWriteCompany },
+        },
+      });
+
+    expect(evaluate(true)).toBe(true);
+    expect(evaluate(false)).toBe(false);
+  });
+
+  it('should gate on the current member object read permission through a native rule', () => {
+    const evaluate = (canReadCompany: boolean) =>
+      evaluateWidgetVisibility({
+        conditionalAvailabilityExpression: undefined,
+        conditionalDisplay: undefined,
+        conditionalAvailability: {
+          type: 'VARIABLE',
+          path: 'targetObjectReadPermissions.company',
+        },
+        context: {
+          device: 'DESKTOP',
+          selectedRecords: [],
+          ...EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
+          targetObjectReadPermissions: { company: canReadCompany },
+        },
+      });
+
+    expect(evaluate(true)).toBe(true);
+    expect(evaluate(false)).toBe(false);
+  });
+
   it('should throw error for invalid operator', () => {
     const invalidConditionalDisplay: RulesLogic<AdditionalOperation> = {
       invalidOperator: 'test',

@@ -6,7 +6,7 @@ import { PinnedCommandMenuItemButtons } from '@/command-menu-item/display/compon
 import { CommandMenuItemEditButton } from '@/command-menu-item/edit/components/CommandMenuItemEditButton';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
-import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
+import { targetObjectPermissionsSelector } from '@/object-metadata/states/targetObjectPermissionsSelector';
 import { doesCommandMenuItemMatchCoreObjectName } from '@/command-menu-item/utils/doesCommandMenuItemMatchCoreObjectName';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
@@ -40,7 +40,7 @@ export const StandalonePageCommandMenu = () => {
     isLayoutCustomizationModeEnabledState,
   );
   const { targetObjectReadPermissions, targetObjectWritePermissions } =
-    useAtomStateValue(commandMenuTargetObjectPermissionsSelector);
+    useAtomStateValue(targetObjectPermissionsSelector);
 
   const commandMenuContextApi = useMemo<CommandMenuContextApi>(() => {
     const featureFlags = getWorkspaceFeatureFlagsMap(

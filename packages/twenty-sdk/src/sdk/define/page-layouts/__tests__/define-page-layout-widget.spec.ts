@@ -37,6 +37,39 @@ describe('definePageLayoutWidget', () => {
     ]);
   });
 
+  it('accepts a conditionalDisplay reading the widget context', () => {
+    const result = definePageLayoutWidget({
+      ...WIDGET_CONFIG,
+      conditionalDisplay: {
+        and: [
+          { '===': [{ var: 'targetObjectWritePermissions.company' }, true] },
+          {
+            some: [
+              { var: 'selectedRecords' },
+              { '===': [{ var: 'stage' }, 'PROPOSAL'] },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects a conditionalDisplay reading a variable the widget context does not have', () => {
+    const result = definePageLayoutWidget({
+      ...WIDGET_CONFIG,
+      conditionalDisplay: {
+        '===': [{ var: 'objectPermissions.canUpdateObjectRecords' }, true],
+      },
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toEqual([
+      'pageLayoutWidget "Docs" has a conditionalDisplay reading unknown variable "objectPermissions"',
+    ]);
+  });
+
   it('rejects invalid header command menu item references like the other page layout definers', () => {
     const result = definePageLayoutWidget({
       ...WIDGET_CONFIG,

@@ -1,4 +1,5 @@
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { targetObjectPermissionsSelector } from '@/object-metadata/states/targetObjectPermissionsSelector';
 import { type ConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/types/ConditionalAvailabilityCurrentUserContext';
 import { buildConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/utils/buildConditionalAvailabilityCurrentUserContext';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
@@ -13,6 +14,8 @@ export const useConditionalAvailabilityCurrentUserContext =
     const currentWorkspaceMember = useAtomStateValue(
       currentWorkspaceMemberState,
     );
+    const { targetObjectReadPermissions, targetObjectWritePermissions } =
+      useAtomStateValue(targetObjectPermissionsSelector);
 
     return useMemo(
       () =>
@@ -20,7 +23,15 @@ export const useConditionalAvailabilityCurrentUserContext =
           featureFlags,
           permissionFlags: permissionFlagMap,
           currentWorkspaceMember,
+          targetObjectReadPermissions,
+          targetObjectWritePermissions,
         }),
-      [featureFlags, permissionFlagMap, currentWorkspaceMember],
+      [
+        featureFlags,
+        permissionFlagMap,
+        currentWorkspaceMember,
+        targetObjectReadPermissions,
+        targetObjectWritePermissions,
+      ],
     );
   };

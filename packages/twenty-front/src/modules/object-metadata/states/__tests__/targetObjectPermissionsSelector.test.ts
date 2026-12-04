@@ -1,14 +1,14 @@
 import { createStore } from 'jotai';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
-import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
+import { targetObjectPermissionsSelector } from '@/object-metadata/states/targetObjectPermissionsSelector';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
 const objectMetadataItems = getTestEnrichedObjectMetadataItemsMock();
 
-describe('commandMenuTargetObjectPermissionsSelector', () => {
+describe('targetObjectPermissionsSelector', () => {
   afterEach(() => {
     localStorage.clear();
   });
@@ -46,7 +46,7 @@ describe('commandMenuTargetObjectPermissionsSelector', () => {
     });
 
     const { targetObjectReadPermissions, targetObjectWritePermissions } =
-      store.get(commandMenuTargetObjectPermissionsSelector.atom);
+      store.get(targetObjectPermissionsSelector.atom);
 
     expect(targetObjectReadPermissions.company).toBe(true);
     expect(targetObjectWritePermissions.company).toBe(false);
@@ -66,7 +66,7 @@ describe('commandMenuTargetObjectPermissionsSelector', () => {
     });
 
     const { targetObjectReadPermissions, targetObjectWritePermissions } =
-      store.get(commandMenuTargetObjectPermissionsSelector.atom);
+      store.get(targetObjectPermissionsSelector.atom);
 
     expect(Object.keys(targetObjectReadPermissions)).toHaveLength(
       objectMetadataItems.length,

@@ -11,6 +11,8 @@ export const PAGE_LAYOUT_CONDITIONAL_EVALUATION_CONFIGURATION = {
     permissionFlags: true,
     currentRole: true,
     currentWorkspaceMember: true,
+    targetObjectReadPermissions: true,
+    targetObjectWritePermissions: true,
   },
   functions: CONDITIONAL_EVALUATION_FUNCTIONS,
   comparisonOperators: expressionComparisonOperatorSchema.options,

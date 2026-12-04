@@ -3,4 +3,6 @@ export type ConditionalAvailabilityCurrentUserContext = {
   permissionFlags: Record<string, boolean>;
   currentRole: { universalIdentifier: string | null };
   currentWorkspaceMember: { id: string | null };
+  targetObjectReadPermissions: Record<string, boolean>;
+  targetObjectWritePermissions: Record<string, boolean>;
 };
