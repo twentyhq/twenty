@@ -99,7 +99,7 @@ msgstr "· БЕСПЛАТНО"
 #. js-lingui-id: 4aQ2HL
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "\"{fieldName}\" has many records: read it inside an aggregate, such as count() or sum()"
-msgstr ""
+msgstr "\"{fieldName}\" содержит множество записей: обращайтесь к нему внутри агрегатной функции, например count() или sum()"
 
 #. js-lingui-id: Y/jWkl
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -314,7 +314,7 @@ msgstr "{0, plural, one {# Объект} few {# Объекта} many {# Объе
 #. placeholder {0}: names.length - AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS
 #: src/modules/ai-chat/composer/utils/formatAiChatParticipantNames.ts
 msgid "{0, plural, one {# other} other {# others}}"
-msgstr ""
+msgstr "{0, plural, one {# другой} few {# других} many {# других} other {# других}}"
 
 #. js-lingui-id: 9coNnw
 #. placeholder {0}: rules.length
@@ -717,7 +717,7 @@ msgstr "{appName} запрашивает:"
 #. js-lingui-id: VnHEQQ
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{assistantDisplayName} can join in"
-msgstr ""
+msgstr "{assistantDisplayName} может присоединиться"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -1175,7 +1175,7 @@ msgstr "{objectLabelSingular} до обновления"
 #. js-lingui-id: dAcTal
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{onlineCount, plural, one {# online} other {# online}}"
-msgstr ""
+msgstr "{onlineCount, plural, one {# в сети} few {# в сети} many {# в сети} other {# в сети}}"
 
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
@@ -1220,7 +1220,7 @@ msgstr "{peopleCount, plural, one {{formattedPeopleCount} человек} few {{
 #. js-lingui-id: LnOThU
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{peopleCount, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{peopleCount, plural, one {# человек} few {# человека} many {# человек} other {# человек}}"
 
 #. js-lingui-id: fbTMCq
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
@@ -1453,12 +1453,12 @@ msgstr "Сервис {serviceLabel} недоступен"
 #. js-lingui-id: ZlqcbR
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{shortName} is offline"
-msgstr ""
+msgstr "{shortName} не в сети"
 
 #. js-lingui-id: rahlEU
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{shortName} is online"
-msgstr ""
+msgstr "{shortName} в сети"
 
 #. js-lingui-id: uBc1fu
 #: src/modules/file/utils/formatFileSize.ts
@@ -2472,7 +2472,7 @@ msgstr "Добавьте ключ API, чтобы включить ИИ."
 #. js-lingui-id: bBELCi
 #: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 msgid "Add an email address to send this campaign from."
-msgstr ""
+msgstr "Добавьте адрес электронной почты, с которого будет отправлена эта кампания."
 
 #. js-lingui-id: W5wF8J
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
@@ -4420,7 +4420,7 @@ msgstr "Рабочая область владельца приложения"
 #. js-lingui-id: 8sHJNv
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "App permission approval"
-msgstr ""
+msgstr "Подтверждение разрешений приложения"
 
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4865,7 +4865,7 @@ msgstr "Обратитесь к администратору рабочей об
 #. js-lingui-id: ETUao+
 #: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 msgid "Ask a workspace admin to add a sender."
-msgstr ""
+msgstr "Попросите администратора рабочего пространства добавить отправителя."
 
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
@@ -6719,7 +6719,7 @@ msgstr "Чаты"
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 msgctxt "navigationMenuItem.name"
 msgid "Chats"
-msgstr ""
+msgstr "Чаты"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -9801,7 +9801,7 @@ msgstr "Настраиваемая боковая панель"
 #. js-lingui-id: rdArre
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
 msgid "Customizable, but can't be deleted or reordered"
-msgstr ""
+msgstr "Настраиваемый, но его нельзя удалить или изменить порядок"
 
 #. js-lingui-id: qqLY+j
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -16232,7 +16232,7 @@ msgstr "Наймите партнера, который поможет вам в
 #. js-lingui-id: tzpoU2
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it."
-msgstr ""
+msgstr "Ограничивать более широкий доступ, запрашиваемый обновлением приложения из Marketplace, пока его не одобрит участник, который может управлять приложениями и ролями."
 
 #. js-lingui-id: i0qMbr
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageActions.tsx
@@ -16243,7 +16243,7 @@ msgstr "Главная"
 #. js-lingui-id: Q26/wo
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 msgid "Home gets its default name, icon, sections and items back. What you added to Home is deleted, along with unsaved sidebar changes. This action cannot be undone."
-msgstr ""
+msgstr "Главная возвращает стандартные название, значок, разделы и элементы. Добавленное вами на Главную будет удалено вместе с несохранёнными изменениями боковой панели. Это действие нельзя отменить."
 
 #. js-lingui-id: Xkd22/
 #: src/modules/page-layout/utils/getWidgetTitle.ts
@@ -19098,7 +19098,7 @@ msgstr "Разрешения логики"
 #. js-lingui-id: z0t9bb
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Login"
-msgstr ""
+msgstr "Вход"
 
 #. js-lingui-id: VLuNNu
 #: src/modules/auth/components/TwoFactorAuthenticationProvisionEffect.tsx
@@ -26407,12 +26407,12 @@ msgstr "Сбросить все переопределения этого мак
 #. js-lingui-id: /IksN6
 #: src/modules/navigation/components/MainNavigationDrawerHomeTabEditMenuContent.tsx
 msgid "Reset Home"
-msgstr ""
+msgstr "Сбросить Главную"
 
 #. js-lingui-id: UDYDfH
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 msgid "Reset Home to default"
-msgstr ""
+msgstr "Сбросить Главную до значений по умолчанию"
 
 #. js-lingui-id: n8HLXo
 #: src/modules/ai-chat/usage/utils/getAiChatUsageLabel.ts
@@ -29295,7 +29295,7 @@ msgstr "Одно поле с интеллектуальными форматам
 #. js-lingui-id: xsXCll
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Single sign-on"
-msgstr ""
+msgstr "Единый вход"
 
 #. js-lingui-id: 5v3IHX
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithSso.tsx
@@ -29850,7 +29850,7 @@ msgstr "Стандартный"
 #. js-lingui-id: ysNw/g
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
 msgid "Standard tab"
-msgstr ""
+msgstr "Стандартная вкладка"
 
 #. js-lingui-id: TqGZ8Y
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -31001,7 +31001,7 @@ msgstr "Соглашение {pendingEndTypeLabel} перестает дейст
 #. js-lingui-id: yWLbEI
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 msgid "The address your workspace will send and receive email from. After saving, you get the DNS records that verify its domain."
-msgstr ""
+msgstr "Адрес, с которого ваше рабочее пространство будет отправлять и получать электронные письма. После сохранения вы получите DNS-записи, подтверждающие его домен."
 
 #. js-lingui-id: PKwDg+
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31263,7 +31263,7 @@ msgstr "Имя, которое получатели видят рядом с в�
 #. js-lingui-id: FCZlsq
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The number of different values of a field across the related records, or across those matching the condition. Empty values are not counted. For example countUnique(people.jobTitle)."
-msgstr ""
+msgstr "Количество различных значений поля в связанных записях или в записях, соответствующих условию. Пустые значения не учитываются. Например, countUnique(people.jobTitle)."
 
 #. js-lingui-id: ohrl9q
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -31435,12 +31435,12 @@ msgstr "Значение поля до обновления. Пусто при �
 #. js-lingui-id: Uq0vtS
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The value of a field on the newest related record that has one, or on the newest of those matching the condition. For example last(people.jobTitle)."
-msgstr ""
+msgstr "Значение поля в самой новой связанной записи, в которой оно есть, или в самой новой из тех, что соответствуют условию. Например, last(people.jobTitle)."
 
 #. js-lingui-id: 89jXdc
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The value of a field on the oldest related record that has one, or on the oldest of those matching the condition. For example first(people.emails.primaryEmail)."
-msgstr ""
+msgstr "Значение поля в самой старой связанной записи, в которой оно есть, или в самой старой из тех, что соответствуют условию. Например, first(people.emails.primaryEmail)."
 
 #. js-lingui-id: cXlUXr
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -31450,7 +31450,7 @@ msgstr "Значения, объединённые в один текст. Не 
 #. js-lingui-id: na4X8K
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} values the rest are counted, as in \"+12\". For example join(people.emails.primaryEmail)."
-msgstr ""
+msgstr "Значения поля во всех связанных записях, начиная с самой старой, разделённые запятыми. Пустые значения пропускаются, а после {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} значений остальные подсчитываются, например \"+12\". Например, join(people.emails.primaryEmail)."
 
 #. js-lingui-id: uWikAA
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -32682,7 +32682,7 @@ msgstr "Переводы"
 #. js-lingui-id: GQ3O42
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Trash"
-msgstr ""
+msgstr "Корзина"
 
 #. js-lingui-id: R3UKip
 #: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
@@ -36260,7 +36260,7 @@ msgstr "Вы достигли лимита использования AI."
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "Your AI assistant"
-msgstr ""
+msgstr "Ваш ИИ-ассистент"
 
 #. js-lingui-id: tOPGvO
 #: src/modules/apollo/services/ApolloFactory.ts

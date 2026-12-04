@@ -99,7 +99,7 @@ msgstr "· مجانًا"
 #. js-lingui-id: 4aQ2HL
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "\"{fieldName}\" has many records: read it inside an aggregate, such as count() or sum()"
-msgstr ""
+msgstr "\"{fieldName}\" له سجلات متعددة: اقرأه داخل دالة تجميع، مثل count() أو sum()"
 
 #. js-lingui-id: Y/jWkl
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -314,7 +314,7 @@ msgstr "{0, plural, zero {# كائن} one {# كائن} two {# كائنان} few 
 #. placeholder {0}: names.length - AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS
 #: src/modules/ai-chat/composer/utils/formatAiChatParticipantNames.ts
 msgid "{0, plural, one {# other} other {# others}}"
-msgstr ""
+msgstr "{0, plural, zero {لا أشخاص آخرين} one {# شخص آخر} two {# شخصين آخرين} few {# أشخاص آخرين} many {# شخصًا آخر} other {# شخص آخر}}"
 
 #. js-lingui-id: 9coNnw
 #. placeholder {0}: rules.length
@@ -717,7 +717,7 @@ msgstr "{appName} يرغب في:"
 #. js-lingui-id: VnHEQQ
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{assistantDisplayName} can join in"
-msgstr ""
+msgstr "يمكن لـ{assistantDisplayName} الانضمام"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -1175,7 +1175,7 @@ msgstr "{objectLabelSingular} قبل التحديث"
 #. js-lingui-id: dAcTal
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{onlineCount, plural, one {# online} other {# online}}"
-msgstr ""
+msgstr "{onlineCount, plural, zero {لا أحد متصل} one {# متصل} two {# متصلان} few {# متصلين} many {# متصلًا} other {# متصل}}"
 
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
@@ -1220,7 +1220,7 @@ msgstr "{peopleCount, plural, zero {{formattedPeopleCount} شخص} one {{formatt
 #. js-lingui-id: LnOThU
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{peopleCount, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{peopleCount, plural, zero {لا أشخاص} one {# شخص} two {# شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}"
 
 #. js-lingui-id: fbTMCq
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
@@ -1453,12 +1453,12 @@ msgstr "خدمة {serviceLabel} غير قابلة للوصول"
 #. js-lingui-id: ZlqcbR
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{shortName} is offline"
-msgstr ""
+msgstr "{shortName} غير متصل"
 
 #. js-lingui-id: rahlEU
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{shortName} is online"
-msgstr ""
+msgstr "{shortName} متصل"
 
 #. js-lingui-id: uBc1fu
 #: src/modules/file/utils/formatFileSize.ts
@@ -2472,7 +2472,7 @@ msgstr "أضف مفتاح API لتفعيل الذكاء الاصطناعي."
 #. js-lingui-id: bBELCi
 #: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 msgid "Add an email address to send this campaign from."
-msgstr ""
+msgstr "أضف عنوان بريد إلكتروني لإرسال هذه الحملة منه."
 
 #. js-lingui-id: W5wF8J
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
@@ -4420,7 +4420,7 @@ msgstr "مساحة عمل مالك التطبيق"
 #. js-lingui-id: 8sHJNv
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "App permission approval"
-msgstr ""
+msgstr "الموافقة على أذونات التطبيق"
 
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4865,7 +4865,7 @@ msgstr "اطلب من مسؤول مساحة العمل الحصول على إذ�
 #. js-lingui-id: ETUao+
 #: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 msgid "Ask a workspace admin to add a sender."
-msgstr ""
+msgstr "اطلب من مسؤول مساحة العمل إضافة مُرسِل."
 
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
@@ -6719,7 +6719,7 @@ msgstr "الدردشات"
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 msgctxt "navigationMenuItem.name"
 msgid "Chats"
-msgstr ""
+msgstr "الدردشات"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -9801,7 +9801,7 @@ msgstr "شريط جانبي قابل للتخصيص"
 #. js-lingui-id: rdArre
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
 msgid "Customizable, but can't be deleted or reordered"
-msgstr ""
+msgstr "قابل للتخصيص، لكن لا يمكن حذفه أو إعادة ترتيبه"
 
 #. js-lingui-id: qqLY+j
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -16232,7 +16232,7 @@ msgstr "استعن بشريك لمساعدتك في تنفيذ Twenty وتخصي
 #. js-lingui-id: tzpoU2
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it."
-msgstr ""
+msgstr "أجّل منح الوصول الأوسع الذي يطلبه تحديث تطبيق من Marketplace إلى أن يوافق عليه عضو يمكنه إدارة التطبيقات والأدوار."
 
 #. js-lingui-id: i0qMbr
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageActions.tsx
@@ -16243,7 +16243,7 @@ msgstr "الرئيسية"
 #. js-lingui-id: Q26/wo
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 msgid "Home gets its default name, icon, sections and items back. What you added to Home is deleted, along with unsaved sidebar changes. This action cannot be undone."
-msgstr ""
+msgstr "تستعيد الصفحة الرئيسية اسمها وأيقونتها وأقسامها وعناصرها الافتراضية. يُحذف ما أضفته إلى الصفحة الرئيسية، إلى جانب التغييرات غير المحفوظة في الشريط الجانبي. لا يمكن التراجع عن هذا الإجراء."
 
 #. js-lingui-id: Xkd22/
 #: src/modules/page-layout/utils/getWidgetTitle.ts
@@ -19098,7 +19098,7 @@ msgstr "أذونات المنطق"
 #. js-lingui-id: z0t9bb
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Login"
-msgstr ""
+msgstr "تسجيل الدخول"
 
 #. js-lingui-id: VLuNNu
 #: src/modules/auth/components/TwoFactorAuthenticationProvisionEffect.tsx
@@ -26407,12 +26407,12 @@ msgstr "إعادة تعيين جميع التجاوزات في هذا التخط
 #. js-lingui-id: /IksN6
 #: src/modules/navigation/components/MainNavigationDrawerHomeTabEditMenuContent.tsx
 msgid "Reset Home"
-msgstr ""
+msgstr "إعادة تعيين الصفحة الرئيسية"
 
 #. js-lingui-id: UDYDfH
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 msgid "Reset Home to default"
-msgstr ""
+msgstr "إعادة تعيين الصفحة الرئيسية إلى الإعداد الافتراضي"
 
 #. js-lingui-id: n8HLXo
 #: src/modules/ai-chat/usage/utils/getAiChatUsageLabel.ts
@@ -29295,7 +29295,7 @@ msgstr "حقل واحد بتنسيقات ذكية"
 #. js-lingui-id: xsXCll
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Single sign-on"
-msgstr ""
+msgstr "تسجيل الدخول لمرة واحدة"
 
 #. js-lingui-id: 5v3IHX
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithSso.tsx
@@ -29850,7 +29850,7 @@ msgstr "قياسي"
 #. js-lingui-id: ysNw/g
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
 msgid "Standard tab"
-msgstr ""
+msgstr "علامة تبويب قياسية"
 
 #. js-lingui-id: TqGZ8Y
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -31001,7 +31001,7 @@ msgstr "يتوقف تطبيق اتفاقية {pendingEndTypeLabel} الآن وت
 #. js-lingui-id: yWLbEI
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 msgid "The address your workspace will send and receive email from. After saving, you get the DNS records that verify its domain."
-msgstr ""
+msgstr "العنوان الذي سترسل مساحة العمل الخاصة بك رسائل البريد الإلكتروني وتستقبلها من خلاله. بعد الحفظ، ستحصل على سجلات DNS التي تتحقق من نطاقه."
 
 #. js-lingui-id: PKwDg+
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31263,7 +31263,7 @@ msgstr "الاسم الذي يراه المستلمون بجانب عنوانك.
 #. js-lingui-id: FCZlsq
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The number of different values of a field across the related records, or across those matching the condition. Empty values are not counted. For example countUnique(people.jobTitle)."
-msgstr ""
+msgstr "عدد القيم المختلفة لحقل عبر السجلات المرتبطة، أو عبر السجلات المطابقة للشرط. لا تُحتسب القيم الفارغة. على سبيل المثال countUnique(people.jobTitle)."
 
 #. js-lingui-id: ohrl9q
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -31435,12 +31435,12 @@ msgstr "القيمة التي كان للحقل قبل التحديث. تكون 
 #. js-lingui-id: Uq0vtS
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The value of a field on the newest related record that has one, or on the newest of those matching the condition. For example last(people.jobTitle)."
-msgstr ""
+msgstr "قيمة حقل في أحدث سجل ذي صلة يحتوي على واحد، أو في أحدث السجلات المطابقة للشرط. على سبيل المثال last(people.jobTitle)."
 
 #. js-lingui-id: 89jXdc
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The value of a field on the oldest related record that has one, or on the oldest of those matching the condition. For example first(people.emails.primaryEmail)."
-msgstr ""
+msgstr "قيمة حقل في أقدم سجل ذي صلة يحتوي على واحد، أو في أقدم السجلات المطابقة للشرط. على سبيل المثال first(people.emails.primaryEmail)."
 
 #. js-lingui-id: cXlUXr
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -31450,7 +31450,7 @@ msgstr "القيم المضمومة كنص واحد. تُتخطى القيم غ�
 #. js-lingui-id: na4X8K
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} values the rest are counted, as in \"+12\". For example join(people.emails.primaryEmail)."
-msgstr ""
+msgstr "قيم حقل عبر السجلات المرتبطة، مع أقدم سجل أولًا، مفصولة بفواصل. تُتخطى القيم الفارغة، وبعد {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} قيمة، تُحصى القيم المتبقية، كما في \"+12\". على سبيل المثال join(people.emails.primaryEmail)."
 
 #. js-lingui-id: uWikAA
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -32682,7 +32682,7 @@ msgstr "الترجمات"
 #. js-lingui-id: GQ3O42
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Trash"
-msgstr ""
+msgstr "سلة المهملات"
 
 #. js-lingui-id: R3UKip
 #: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
@@ -36260,7 +36260,7 @@ msgstr "لقد وصلت إلى حد استخدامك للذكاء الاصطنا
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "Your AI assistant"
-msgstr ""
+msgstr "مساعد الذكاء الاصطناعي الخاص بك"
 
 #. js-lingui-id: tOPGvO
 #: src/modules/apollo/services/ApolloFactory.ts

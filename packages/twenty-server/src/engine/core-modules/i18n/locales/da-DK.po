@@ -154,7 +154,7 @@ msgstr "Et {type}-navigationsmenupunkt kan ikke placeres i et indbygget afsnit"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 msgid "A {type} navigation menu item cannot be placed inside the Home tab"
-msgstr ""
+msgstr "Et navigationselement af typen {type} kan ikke placeres i fanen Hjem"
 
 #. js-lingui-id: OUcoW0
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -7055,7 +7055,7 @@ msgstr "Skjul slettede {objectLabelPlural}"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
 msgctxt "navigationMenuItem.name"
 msgid "Home"
-msgstr ""
+msgstr "Hjem"
 
 #. js-lingui-id: 52iQDS
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
@@ -14670,7 +14670,7 @@ msgstr "Applikationens kildekanal matcher ikke den forventede type."
 #. js-lingui-id: oEUbkC
 #: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
 msgid "The app that owns this filter binding must change its field."
-msgstr ""
+msgstr "Appen, der ejer denne filterbinding, skal ændre sit felt."
 
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
@@ -15648,7 +15648,7 @@ msgstr "Denne API-nøgle har ingen rolle tildelt."
 #. js-lingui-id: 6ap+Sw
 #: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
 msgid "This app has no pending permissions to approve."
-msgstr ""
+msgstr "Denne app har ingen afventende tilladelser, der skal godkendes."
 
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -15664,7 +15664,7 @@ msgstr "Denne app kræver en nyere version, end dette arbejdsområde er færdig 
 #. js-lingui-id: 4GLXWa
 #: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
 msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
-msgstr ""
+msgstr "Denne app blev opgraderet, siden du gennemgik dens tilladelser. Gennemgå dem igen, før du godkender."
 
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts
@@ -15866,7 +15866,7 @@ msgstr "Denne samtale afventer en tidligere anmodning. Send din besked, når den
 #. js-lingui-id: CjHu9x
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "This display mode is unavailable for the selected field."
-msgstr ""
+msgstr "Denne visningstilstand er ikke tilgængelig for det valgte felt."
 
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
