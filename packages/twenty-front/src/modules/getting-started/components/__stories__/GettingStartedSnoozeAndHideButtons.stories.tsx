@@ -1,11 +1,11 @@
 import { MockedProvider } from '@apollo/client/testing/react';
 import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { billingState } from '@/client-config/states/billingState';
-import { GettingStartedSnoozeMenu } from '@/getting-started/components/GettingStartedSnoozeMenu';
+import { GettingStartedSnoozeAndHideButtons } from '@/getting-started/components/GettingStartedSnoozeAndHideButtons';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { themeCssVariables } from 'twenty-ui/theme';
 import {
@@ -38,9 +38,9 @@ const StyledHeaderFrame = styled.div`
   width: 480px;
 `;
 
-const meta: Meta<typeof GettingStartedSnoozeMenu> = {
-  title: 'Modules/GettingStarted/GettingStartedSnoozeMenu',
-  component: GettingStartedSnoozeMenu,
+const meta: Meta<typeof GettingStartedSnoozeAndHideButtons> = {
+  title: 'Modules/GettingStarted/GettingStartedSnoozeAndHideButtons',
+  component: GettingStartedSnoozeAndHideButtons,
   decorators: [
     (Story) => (
       <StyledHeaderFrame>
@@ -62,7 +62,7 @@ const meta: Meta<typeof GettingStartedSnoozeMenu> = {
 
 export default meta;
 
-type Story = StoryObj<typeof GettingStartedSnoozeMenu>;
+type Story = StoryObj<typeof GettingStartedSnoozeAndHideButtons>;
 
 export const WithoutPaymentMethod: Story = {
   beforeEach: () => {
@@ -71,14 +71,12 @@ export const WithoutPaymentMethod: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Snooze Getting started' }),
-    );
-
-    const body = within(canvasElement.ownerDocument.body);
-
-    await expect(await body.findByText('Snooze')).toBeVisible();
-    await expect(body.queryByText('Hide for good')).not.toBeInTheDocument();
+    await expect(
+      await canvas.findByRole('button', { name: 'Snooze' }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Hide for good' }),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -89,13 +87,11 @@ export const WithPaymentMethod: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Snooze Getting started' }),
-    );
-
-    const body = within(canvasElement.ownerDocument.body);
-
-    await expect(await body.findByText('Snooze')).toBeVisible();
-    await expect(await body.findByText('Hide for good')).toBeVisible();
+    await expect(
+      await canvas.findByRole('button', { name: 'Snooze' }),
+    ).toBeVisible();
+    await expect(
+      await canvas.findByRole('button', { name: 'Hide for good' }),
+    ).toBeVisible();
   },
 };
