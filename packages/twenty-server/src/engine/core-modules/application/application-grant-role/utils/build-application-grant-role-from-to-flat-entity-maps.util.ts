@@ -222,29 +222,26 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
   const toObjectPermissionUniversalIdentifier = (
     objectUniversalIdentifier: string,
   ) => {
-    const requestedRoleObjectPermissionUniversalIdentifier =
-      requestedRoleObjectPermissionUniversalIdentifiers.get(
-        objectUniversalIdentifier,
-      );
-
-    if (isDefined(requestedRoleObjectPermissionUniversalIdentifier)) {
-      return toCopyUniversalIdentifier(
-        requestedRoleObjectPermissionUniversalIdentifier,
-      );
-    }
-
-    return (
+    const grantRoleObjectPermissionUniversalIdentifier =
       grantRoleObjectPermissionUniversalIdentifiers.get(
         objectUniversalIdentifier,
+      );
+
+    // The grant holds one row per object: updating it in place avoids a delete and create on the same object
+    if (isDefined(grantRoleObjectPermissionUniversalIdentifier)) {
+      return grantRoleObjectPermissionUniversalIdentifier;
+    }
+
+    return toCopyUniversalIdentifier(
+      requestedRoleObjectPermissionUniversalIdentifiers.get(
+        objectUniversalIdentifier,
       ) ??
-      toCopyUniversalIdentifier(
         getObjectPermissionUniversalIdentifier({
           applicationUniversalIdentifier:
             requestedFlatRole.applicationUniversalIdentifier,
           roleUniversalIdentifier: requestedFlatRole.universalIdentifier,
           objectUniversalIdentifier,
         }),
-      )
     );
   };
 
