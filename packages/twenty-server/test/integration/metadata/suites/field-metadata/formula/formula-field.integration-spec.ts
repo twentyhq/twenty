@@ -902,7 +902,7 @@ describe('Formula fields', () => {
       type: FieldMetadataType.NUMBER,
       expression: 'arrayLength(noteTargets)',
       message:
-        'Invalid formula: "noteTargets" has many records: read it inside count(), sum(), avg(), min() or max()',
+        'Invalid formula: "noteTargets" has many records: read it inside an aggregate, such as count() or sum()',
     },
     {
       reason: 'now in a formula that aggregates related records',

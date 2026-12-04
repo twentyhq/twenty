@@ -50,7 +50,8 @@ entries.
 `preparePullEntities` resolves the source layout once for current and baseline
 entities. Planning, overwrite reporting and nested-definition protection consume
 these prepared entities. A definition can leave a parent only when another
-retained or written file contains it, or its remote deletion is confirmed.
+retained or written file contains it, or its identifier has disappeared from
+the workspace export and coverage.
 
 Fields already declared with `defineField` stay in their existing files, even
 when the server exports them inside an object. Object generation excludes those
@@ -128,16 +129,17 @@ in the app.
 
 The loader never evaluates `.code.ts` files as app definitions, even if their
 source contains a `defineX` default export. They remain in the source inventory
-for fingerprints and reconciliation. Pull deletes the ones a regenerated or
-deleted workflow no longer references, even when the step survives under a new
-name.
+for fingerprints and reconciliation. Pull removes stale files when a workflow
+is regenerated, deleted or made private, including when a step survives under a
+new name.
 
 ## Skills and agents
 
 Skills and agents arrive in `manifest.skills` and `manifest.agents` and are
 written as `defineSkill` and `defineAgent` files, with no enum bindings. The
-server exports one only when its definition reproduces the stored entity;
-otherwise it is reported as `UNSUPPORTED` coverage, so its local file is kept.
+server omits private agents from both the manifest and coverage. For skills and
+shared agents, a definition the server cannot reproduce is reported as
+`UNSUPPORTED` coverage, so its local file is kept.
 
 ## Exported files and compatibility
 

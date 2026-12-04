@@ -96,10 +96,10 @@ msgstr ": Aujourd’hui{timeZoneAbbreviationSuffix}"
 msgid "· FREE"
 msgstr "· GRATUIT"
 
-#. js-lingui-id: eNVoMO
+#. js-lingui-id: 4aQ2HL
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
-msgid "\"{fieldName}\" has many records: read it inside count(), sum(), avg(), min() or max()"
-msgstr "\"{fieldName}\" comporte de nombreux enregistrements : lisez-le dans count(), sum(), avg(), min() ou max()"
+msgid "\"{fieldName}\" has many records: read it inside an aggregate, such as count() or sum()"
+msgstr ""
 
 #. js-lingui-id: Y/jWkl
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -309,6 +309,12 @@ msgstr "{0, plural, one {# objet} other {# objets}}"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, one {# Objet} other {# Objets}}"
+
+#. js-lingui-id: l3E3VM
+#. placeholder {0}: names.length - AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS
+#: src/modules/ai-chat/composer/utils/formatAiChatParticipantNames.ts
+msgid "{0, plural, one {# other} other {# others}}"
+msgstr ""
 
 #. js-lingui-id: 9coNnw
 #. placeholder {0}: rules.length
@@ -707,6 +713,11 @@ msgstr "Préférences de {appName}"
 #: src/pages/auth/Authorize.tsx
 msgid "{appName} would like to:"
 msgstr "{appName} souhaite :"
+
+#. js-lingui-id: VnHEQQ
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{assistantDisplayName} can join in"
+msgstr ""
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -1161,6 +1172,11 @@ msgstr "{numberOfSelectedItems} membres de l'espace de travail"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} avant mise à jour"
 
+#. js-lingui-id: dAcTal
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{onlineCount, plural, one {# online} other {# online}}"
+msgstr ""
+
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
@@ -1200,6 +1216,11 @@ msgstr "{participantLabels} seront ajoutés en tant que participants et auront a
 #: src/modules/getting-started/components/GettingStartedMailboxDoneDescription.tsx
 msgid "{peopleCount, plural, one {{formattedPeopleCount} person} other {{formattedPeopleCount} people}} and {companyCount, plural, one {{formattedCompanyCount} company} other {{formattedCompanyCount} companies}} in your workspace"
 msgstr "{peopleCount, plural, one {{formattedPeopleCount} personne} other {{formattedPeopleCount} personnes}} et {companyCount, plural, one {{formattedCompanyCount} entreprise} other {{formattedCompanyCount} entreprises}} dans votre espace de travail"
+
+#. js-lingui-id: LnOThU
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{peopleCount, plural, one {# person} other {# people}}"
+msgstr ""
 
 #. js-lingui-id: fbTMCq
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
@@ -1428,6 +1449,16 @@ msgstr "{senderName} peut enregistrer les liens sur lesquels vous cliquez dans s
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 msgid "{serviceLabel} service is unreachable"
 msgstr "Le service {serviceLabel} est inaccessible"
+
+#. js-lingui-id: ZlqcbR
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{shortName} is offline"
+msgstr ""
+
+#. js-lingui-id: rahlEU
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{shortName} is online"
+msgstr ""
 
 #. js-lingui-id: uBc1fu
 #: src/modules/file/utils/formatFileSize.ts
@@ -1802,6 +1833,11 @@ msgstr "200 OK - {duration}ms"
 msgid "24h"
 msgstr "24 h"
 
+#. js-lingui-id: Y+pzUq
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
+msgid "2FA"
+msgstr "Authentification à deux facteurs"
+
 #. js-lingui-id: hziCGA
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "2FA Method has been deleted successfully."
@@ -2113,8 +2149,8 @@ msgid "Account settings"
 msgstr "Paramètres du compte"
 
 #. js-lingui-id: bPwFdf
-#: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
-#: src/pages/settings/accounts/SettingsAccounts.tsx
+#: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
+#: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
 msgid "Accounts"
 msgstr "Comptes"
 
@@ -2433,6 +2469,11 @@ msgstr "Ajouter un agent"
 msgid "Add an API key to enable AI."
 msgstr "Ajoutez une clé API pour activer l’IA."
 
+#. js-lingui-id: bBELCi
+#: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
+msgid "Add an email address to send this campaign from."
+msgstr ""
+
 #. js-lingui-id: W5wF8J
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
 msgid "Add an email to the point of contact first"
@@ -2569,6 +2610,7 @@ msgid "Add Email"
 msgstr "Ajouter un e-mail"
 
 #. js-lingui-id: WT0Ie4
+#: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
 msgid "Add email channel"
 msgstr "Ajouter un canal e-mail"
@@ -2833,7 +2875,6 @@ msgstr "Ajouter un groupe de règles"
 #. js-lingui-id: RxFV0G
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
-#: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Add section"
 msgstr "Ajouter une section"
 
@@ -2857,6 +2898,7 @@ msgid "Add summary column"
 msgstr "Ajouter une colonne de synthèse"
 
 #. js-lingui-id: hjO0Mq
+#: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
@@ -3115,11 +3157,7 @@ msgid "Admin panel"
 msgstr "Panneau d'administration"
 
 #. js-lingui-id: g1in8j
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/admin-panel/SettingsAdmin.tsx
-#: src/pages/settings/admin-panel/SettingsAdmin.tsx
-#: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
-#: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Admin Panel"
 msgstr "Panneau d'administration"
 
@@ -3340,22 +3378,14 @@ msgid "Aggregates related records, so it is always updated in the background"
 msgstr "Agrège les enregistrements associés, elle est donc toujours mise à jour en arrière-plan"
 
 #. js-lingui-id: jsQZMk
+#: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 #: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
-#: src/modules/settings/ai/utils/getSettingsAiBreadcrumbLinks.ts
+#: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
-#: src/pages/settings/ai/components/SettingsAiOverview.tsx
-#: src/pages/settings/ai/components/SettingsAiOverview.tsx
-#: src/pages/settings/ai/SettingsAI.tsx
-#: src/pages/settings/ai/SettingsAI.tsx
-#: src/pages/settings/ai/SettingsAiPrompts.tsx
-#: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "AI"
 msgstr "IA"
 
@@ -4096,6 +4126,7 @@ msgstr "Une erreur s'est produite lors du téléversement de l'image."
 #: src/modules/logic-functions/hooks/usePersistLogicFunction.ts
 #: src/modules/logic-functions/hooks/usePersistLogicFunction.ts
 #: src/modules/logic-functions/hooks/usePersistLogicFunction.ts
+#: src/modules/navigation-menu-item/edit/reset-home/hooks/useResetNavigationMenuHomeToDefault.ts
 #: src/modules/object-metadata/hooks/useCreateOneFieldMetadataItem.ts
 #: src/modules/object-metadata/hooks/useCreateOneIndexMetadataItem.ts
 #: src/modules/object-metadata/hooks/useCreateOneObjectMetadataItem.ts
@@ -4403,8 +4434,7 @@ msgid "App URL"
 msgstr "URL de l'application"
 
 #. js-lingui-id: aAIQg2
-#: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
-#: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Appearance"
 msgstr "Apparence"
 
@@ -4554,7 +4584,7 @@ msgstr "Approuver l'accès aux médias pour {applicationName} ?"
 #. js-lingui-id: 7kb4LU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Approved"
-msgstr ""
+msgstr "Approuvé"
 
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
@@ -4572,7 +4602,7 @@ msgid "Approved by {teammateDeciderName}, runs once every request is answered"
 msgstr "Approuvé par {teammateDeciderName}, s'exécute une fois que chaque demande a reçu une réponse"
 
 #. js-lingui-id: 9tggYj
-#: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
+#: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Approved Domains"
 msgstr "Domaines approuvés"
 
@@ -4594,15 +4624,15 @@ msgstr "applications"
 #. js-lingui-id: VDvaN2
 #: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx
+#: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
+#: src/modules/settings/applications/constants/SettingsApplicationsPage.ts
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/pages/settings/accounts/SettingsAccounts.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
@@ -4610,14 +4640,7 @@ msgid "Apps"
 msgstr "Applications"
 
 #. js-lingui-id: THHN20
-#: src/modules/settings/app-preferences/hooks/useAccountsSettingsBreadcrumbLink.ts
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/accounts/SettingsAccountDetail.tsx
-#: src/pages/settings/accounts/SettingsAccounts.tsx
-#: src/pages/settings/accounts/SettingsApplicationPreferences.tsx
-#: src/pages/settings/accounts/SettingsApplicationPreferences.tsx
-#: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
-#: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
+#: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
 msgid "Apps preferences"
 msgstr "Préférences des applications"
 
@@ -4834,6 +4857,11 @@ msgstr "Demandez à un administrateur de l'espace de travail l'autorisation Appl
 msgid "Ask a workspace admin for the User Apps permission to reconnect this account."
 msgstr "Demandez à un administrateur de l'espace de travail l'autorisation Applications utilisateur pour reconnecter ce compte."
 
+#. js-lingui-id: ETUao+
+#: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
+msgid "Ask a workspace admin to add a sender."
+msgstr ""
+
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -4861,7 +4889,7 @@ msgid "Ask for human input"
 msgstr "Demander une intervention humaine"
 
 #. js-lingui-id: mc9nK2
-#: src/modules/ai-chat/composer/hooks/useAiChatEditor.ts
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Ask, search or make anything..."
 msgstr "Demandez, recherchez ou créez n'importe quoi..."
 
@@ -5140,7 +5168,7 @@ msgstr "Journaux d'audit"
 
 #. js-lingui-id: EPEFrH
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Audit Logs"
 msgstr "Journaux d'audit"
 
@@ -5172,10 +5200,10 @@ msgstr "Motif de l'échec d'authentification"
 #. js-lingui-id: 3nc5rG
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "authentication"
-msgstr ""
+msgstr "authentification"
 
 #. js-lingui-id: P8fBlG
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Authentication"
 msgstr "Authentification"
 
@@ -5336,6 +5364,7 @@ msgstr "Créneaux disponibles"
 
 #. js-lingui-id: kfcRb0
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon.tsx
 #: src/modules/ui/field/display/utils/getAvatarButtonRender.tsx
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -5571,16 +5600,11 @@ msgstr "Facturé mensuellement"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
-#: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
-#: src/modules/settings/billing/components/SettingsBillingPageLayout.tsx
-#: src/modules/settings/billing/components/SettingsBillingPageLayout.tsx
 #: src/modules/settings/billing/components/SettingsBillingTabBar.tsx
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
-#: src/pages/settings/billing/SettingsBillingNewLimit.tsx
-#: src/pages/settings/billing/SettingsUsage.tsx
-#: src/pages/settings/billing/SettingsUsageUserDetail.tsx
 msgid "Billing"
 msgstr "Facturation"
 
@@ -5660,9 +5684,9 @@ msgstr "Bloqué dans ce navigateur. Autorisez les notifications pour ce site dan
 #. js-lingui-id: K1172m
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistSection.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceBlocklistSection.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 #: src/pages/settings/communications/SettingsWorkspaceBlocklist.tsx
 #: src/pages/settings/communications/SettingsWorkspaceBlocklist.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Blocklist"
 msgstr "Liste de blocage"
 
@@ -6018,6 +6042,7 @@ msgstr "caldav.example.com"
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType.ts
+#: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
 #: src/modules/views/types/ViewType.ts
 #: src/pages/settings/accounts/SettingsAccountDetail.tsx
 #: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
@@ -6066,6 +6091,7 @@ msgstr "Paramètres du calendrier"
 
 #. js-lingui-id: xmUVPi
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Calendar start day"
 msgstr "Jour de début du calendrier"
 
@@ -6341,6 +6367,8 @@ msgstr "Annulé le"
 
 #. js-lingui-id: vv7kpg
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 msgid "Cancelled"
@@ -6554,6 +6582,11 @@ msgstr "Passer au thème système"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "Modifiez l'endroit où les fournisseurs d'IA traitent les demandes et ce qu'ils conservent"
 
+#. js-lingui-id: CWe7wB
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+msgid "Changelog"
+msgstr "Journal des modifications"
+
 #. js-lingui-id: a5zD9f
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -6603,7 +6636,7 @@ msgstr "Visibilité des canaux sur les clés API"
 #: src/modules/inbox/components/NavigationDrawerInboxChannelsSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
-#: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Channels"
 msgstr "Canaux"
@@ -6676,6 +6709,12 @@ msgstr "ChatGPT"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Chats"
 msgstr "Chats"
+
+#. js-lingui-id: bK/UPN
+#: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
+msgctxt "navigationMenuItem.name"
+msgid "Chats"
+msgstr ""
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7408,7 +7447,7 @@ msgstr "Réduire toutes les sections"
 #. js-lingui-id: 7mhWJL
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 msgid "Collapse by default"
-msgstr ""
+msgstr "Réduire par défaut"
 
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -7575,23 +7614,14 @@ msgid "Committed seats"
 msgstr "Places engagées"
 
 #. js-lingui-id: hZotg6
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
-#: src/pages/settings/communications/SettingsWorkspaceBlocklist.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
-#: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
-#: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
-#: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Communication"
 msgstr "Communication"
 
 #. js-lingui-id: chL5IG
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/community/SettingsCommunity.tsx
-#: src/pages/settings/community/SettingsCommunity.tsx
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Community"
 msgstr "Communauté"
 
@@ -9762,6 +9792,11 @@ msgstr "Personnalisez les champs disponibles dans les vues de {objectLabelSingul
 msgid "Customizable sidebar"
 msgstr "Barre latérale personnalisable"
 
+#. js-lingui-id: rdArre
+#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
+msgid "Customizable, but can't be deleted or reordered"
+msgstr ""
+
 #. js-lingui-id: qqLY+j
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
@@ -9887,10 +9922,10 @@ msgstr "Quotidien, conservé 30 jours"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
-#: src/modules/settings/profile/components/DeleteAccount.tsx
-#: src/modules/settings/profile/components/DeleteWorkspace.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
@@ -9911,6 +9946,11 @@ msgstr "Danois"
 #: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
 msgid "Dark"
 msgstr "Sombre"
+
+#. js-lingui-id: yB1YpA
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
+msgid "Dark mode"
+msgstr "Mode sombre"
 
 #. js-lingui-id: 7p5kLi
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -9971,9 +10011,7 @@ msgid "Data Labels"
 msgstr "Étiquettes de données"
 
 #. js-lingui-id: 5cNMFz
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/validation-rules/components/SettingsValidationRulePageLayout.tsx
-#: src/pages/settings/data-model/SettingsObjects.tsx
+#: src/modules/settings/data-model/constants/SettingsDataModelPage.ts
 msgid "Data model"
 msgstr "Modèle de données"
 
@@ -10088,6 +10126,7 @@ msgstr "Champ de date"
 
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Date format"
 msgstr "Format de date"
 
@@ -10237,7 +10276,6 @@ msgstr "Diminuer la valeur"
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
-#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Default"
@@ -10272,6 +10310,7 @@ msgstr "Rôle par défaut"
 
 #. js-lingui-id: CGhRMh
 #: src/modules/settings/roles/components/SettingsRolesDefaultRole.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Default Role"
 msgstr "Rôle par défaut"
 
@@ -10465,6 +10504,7 @@ msgstr "Supprimer {target}"
 #: src/modules/settings/members/components/MemberInfosTab.tsx
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 #: src/modules/settings/profile/components/DeleteAccount.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 msgid "Delete account"
 msgstr "Supprimer le compte"
 
@@ -10780,11 +10820,12 @@ msgstr "Supprimer les workflows"
 #. js-lingui-id: kYu0eF
 #: src/modules/settings/profile/components/DeleteWorkspace.tsx
 #: src/modules/settings/profile/components/DeleteWorkspace.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Delete workspace"
 msgstr "Supprimer l'espace de travail"
 
 #. js-lingui-id: mk2Ygs
-#: src/modules/settings/profile/components/DeleteWorkspace.tsx
+#: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Delete your whole workspace"
 msgstr "Supprimer l'ensemble de l'espace de travail"
 
@@ -11177,6 +11218,11 @@ msgstr "Déconnecté"
 #: src/modules/settings/app-preferences/utils/getAccountGroupActionFailureMessage.ts
 msgid "Disconnected {successfulCount} of {totalCount} connections. Could not disconnect: {failedLabels}."
 msgstr "Déconnexion de {successfulCount} connexions sur {totalCount}. Impossible de déconnecter : {failedLabels}."
+
+#. js-lingui-id: OdPOhy
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+msgid "Discord"
+msgstr "Discord"
 
 #. js-lingui-id: H6Ma8Z
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
@@ -11996,6 +12042,7 @@ msgstr "Modifier le nom de votre sous-domaine ou définir un domaine personnalis
 #. js-lingui-id: xMkLkW
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Editable Profile Fields"
 msgstr "Champs de profil modifiables"
 
@@ -12035,8 +12082,10 @@ msgstr "sinon si"
 #: src/modules/object-record/record-field/ui/meta-types/input/components/EmailsFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormEmailsFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
+#: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/members/components/MemberInfosTab.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
@@ -12046,7 +12095,6 @@ msgstr "sinon si"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
 msgid "Email"
 msgstr "Courriel"
 
@@ -12097,7 +12145,7 @@ msgstr "Catégories d'e-mails dont les destinataires peuvent se désinscrire"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Email changed"
-msgstr ""
+msgstr "E-mail modifié"
 
 #. js-lingui-id: UZQ5eW
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
@@ -12219,9 +12267,9 @@ msgstr "emails"
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 #: src/pages/settings/accounts/SettingsAccountDetail.tsx
 #: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Emails"
 msgstr "Courriels"
 
@@ -12287,7 +12335,7 @@ msgid "Embedded website media access"
 msgstr "Accès aux médias des sites web intégrés"
 
 #. js-lingui-id: OgVoD0
-#: src/modules/settings/security/components/SettingsSecurityIframeOrigins.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Embedding this workspace"
 msgstr "Intégration de cet espace de travail"
 
@@ -13483,7 +13531,7 @@ msgstr "Développer toutes les sections"
 #. js-lingui-id: z8oOD1
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 msgid "Expand by default"
-msgstr ""
+msgstr "Développer par défaut"
 
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -13549,9 +13597,8 @@ msgid "Expected Response Body"
 msgstr "Corps de la réponse attendu"
 
 #. js-lingui-id: bKBhgb
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Experience"
 msgstr "Expérience"
 
@@ -14392,7 +14439,7 @@ msgid "Feature Flags"
 msgstr "Drapeaux de fonctionnalité"
 
 #. js-lingui-id: PpZkda
-#: src/pages/settings/community/SettingsCommunity.tsx
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Features"
 msgstr "Fonctionnalités"
 
@@ -14809,7 +14856,7 @@ msgstr "Filtres"
 #. js-lingui-id: u3U/7W
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr ""
+msgstr "Trouvez des pages, des onglets et des sections de paramètres depuis le menu de commandes dès que vous commencez à taper."
 
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -15068,7 +15115,7 @@ msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
 msgstr "Format : [Minute] [Heure] [Jour du Mois] [Mois] [Jour de la Semaine]"
 
 #. js-lingui-id: 4JsQoY
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Formats"
 msgstr "Formats"
 
@@ -15113,7 +15160,7 @@ msgstr "Les champs de formule ne peuvent pas être uniques"
 #: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
 #: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
 msgid "Forward"
-msgstr ""
+msgstr "Transférer"
 
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -15284,6 +15331,7 @@ msgstr "Nom complet"
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Full page"
 msgstr "Page complète"
 
@@ -15385,16 +15433,12 @@ msgstr "Gemini CLI"
 #: src/modules/page-layout/widgets/fields/hooks/useFieldsWidgetGroupsForDisplay.ts
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
-#: src/modules/settings/domains/components/SettingsCustomDomain.tsx
-#: src/modules/settings/domains/components/SettingsSubdomain.tsx
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
 msgid "General"
 msgstr "Général"
 
@@ -16180,12 +16224,14 @@ msgstr "Faites appel à un partenaire pour vous aider à mettre en œuvre et à 
 
 #. js-lingui-id: i0qMbr
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageActions.tsx
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemActions.tsx
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
-#: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
-#: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
+#: src/modules/navigation-menu-item/display/hooks/useHomeNavigationMenuTab.ts
 msgid "Home"
 msgstr "Accueil"
+
+#. js-lingui-id: Q26/wo
+#: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
+msgid "Home gets its default name, icon, sections and items back. What you added to Home is deleted, along with unsaved sidebar changes. This action cannot be undone."
+msgstr ""
 
 #. js-lingui-id: Xkd22/
 #: src/modules/page-layout/utils/getWidgetTitle.ts
@@ -16218,11 +16264,6 @@ msgstr "Heures"
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
 msgid "Hours between triggers"
 msgstr "Heures entre déclencheurs"
-
-#. js-lingui-id: 3WYTm2
-#: src/modules/ai-chat/composer/components/AiChatSuggestedPrompts.tsx
-msgid "How can I help you?"
-msgstr "Comment puis-je vous aider ?"
 
 #. js-lingui-id: xUNmcx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
@@ -16479,6 +16520,7 @@ msgstr "iFrame"
 
 #. js-lingui-id: 28sfnx
 #: src/modules/page-layout/utils/getWidgetTitle.ts
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Iframe"
 msgstr "IFrame"
 
@@ -17054,8 +17096,8 @@ msgstr "Installation"
 
 #. js-lingui-id: eQkgKV
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
+#: src/modules/settings/applications/constants/SettingsApplicationsPage.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
-#: src/pages/settings/applications/SettingsApplications.tsx
 msgid "Installed"
 msgstr "Installée"
 
@@ -17132,8 +17174,8 @@ msgstr "Intelligence"
 
 #. js-lingui-id: GfnKOF
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Interface"
 msgstr "Interface"
 
@@ -17141,6 +17183,11 @@ msgstr "Interface"
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Interface size for members who have not picked their own"
 msgstr "Taille de l'interface pour les membres qui n'ont pas choisi la leur"
+
+#. js-lingui-id: a75gi0
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
+msgid "Internal emails"
+msgstr "E-mails internes"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -17330,15 +17377,16 @@ msgstr "Accès par invitation"
 #. js-lingui-id: ZR1dJ4
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/components/WorkspacesForSignUp.tsx
+#: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Invitations"
 msgstr "Invitations"
 
 #. js-lingui-id: MFKlMB
 #: src/modules/getting-started/components/GettingStartedInviteAction.tsx
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
+#: src/modules/settings/members/constants/SettingsMembersPage.ts
 #: src/modules/workspace/components/WorkspaceInviteTeam.tsx
 #: src/pages/onboarding/InviteTeam.tsx
-#: src/pages/settings/members/SettingsWorkspaceMembers.tsx
 #: src/utils/title-utils.ts
 msgid "Invite"
 msgstr "Inviter"
@@ -17360,7 +17408,7 @@ msgid "Invite as {0}"
 msgstr "Inviter en tant que {0}"
 
 #. js-lingui-id: 0M8+El
-#: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
+#: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Invite by email"
 msgstr "Inviter par email"
 
@@ -17400,6 +17448,11 @@ msgstr "Invitez votre équipe"
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "Invoice amount may vary if you add members or credits between periods"
 msgstr "Le montant de la facture peut varier si vous ajoutez des membres ou des crédits entre les périodes"
+
+#. js-lingui-id: F7nA5/
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
+msgid "Invoices"
+msgstr "Factures"
 
 #. js-lingui-id: CUvG5b
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -17673,7 +17726,7 @@ msgid "Join our Discord"
 msgstr "Rejoignez notre serveur Discord"
 
 #. js-lingui-id: cIo6Vk
-#: src/pages/settings/community/SettingsCommunity.tsx
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Join the community"
 msgstr "Rejoindre la communauté"
 
@@ -17797,6 +17850,11 @@ msgstr "Mot-clé"
 msgid "Korean"
 msgstr "Coréen"
 
+#. js-lingui-id: zrpwCd
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+msgid "Lab"
+msgstr "Lab"
+
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerLabelField.tsx
@@ -17837,6 +17895,7 @@ msgid "Labels and text in other languages"
 msgstr "Libellés et texte dans d'autres langues"
 
 #. js-lingui-id: vXIe7J
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -18175,7 +18234,7 @@ msgstr "disposition"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/layout/constants/SettingsLayoutPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
@@ -18186,8 +18245,6 @@ msgstr "disposition"
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
-#: src/pages/settings/layout/SettingsLayout.tsx
-#: src/pages/settings/layout/SettingsLayout.tsx
 msgid "Layout"
 msgstr "Disposition"
 
@@ -18337,11 +18394,6 @@ msgstr "Autoriser {host} à utiliser votre microphone"
 msgid "Let {host} use your microphone and camera"
 msgstr "Autoriser {host} à utiliser votre microphone et votre caméra"
 
-#. js-lingui-id: 7zeBl5
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr "Permettre aux administrateurs de choisir la couleur d'accentuation de l'espace de travail et l'échelle par défaut de l'interface. Activer une fois la mise à niveau de l'instance terminée."
-
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
@@ -18351,6 +18403,11 @@ msgstr "Permet aux tableaux de bord d'avoir des filtres que les utilisateurs peu
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 msgid "Let each member decide for themselves"
 msgstr "Laisser chaque membre décider"
+
+#. js-lingui-id: 4xSVLl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let fields compute their value from an expression over the record and its related records."
+msgstr "Permettre aux champs de calculer leur valeur à partir d'une expression portant sur l'enregistrement et ses enregistrements associés."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -18366,11 +18423,6 @@ msgstr "Permettre aux membres de connecter leurs propres comptes"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let people restrict and share individual records."
 msgstr "Permettre aux utilisateurs de restreindre et de partager des enregistrements individuels."
-
-#. js-lingui-id: oKfDGp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let text, number, boolean and date fields compute their value from an expression over the record and its related records."
-msgstr "Permet aux champs de texte, numériques, booléens et de date de calculer leur valeur à partir d'une expression portant sur l'enregistrement et ses enregistrements associés."
 
 #. js-lingui-id: HRo4g8
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
@@ -18967,6 +19019,7 @@ msgstr "Se déconnecter de tous les autres appareils"
 #. js-lingui-id: qakNlV
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Log retention"
 msgstr "Rétention des journaux"
 
@@ -19029,6 +19082,11 @@ msgstr "Fonctions logiques"
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
 msgid "Logic permissions"
 msgstr "Autorisations de logique"
+
+#. js-lingui-id: z0t9bb
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Login"
+msgstr ""
 
 #. js-lingui-id: VLuNNu
 #: src/modules/auth/components/TwoFactorAuthenticationProvisionEffect.tsx
@@ -19175,7 +19233,7 @@ msgid "Manage billing and subscriptions"
 msgstr "Gérer les facturations et les abonnements"
 
 #. js-lingui-id: nvgUPq
-#: src/modules/settings/billing/components/SettingsBillingContent.tsx
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Manage billing information"
@@ -19219,7 +19277,7 @@ msgid "Manage MCP, API keys, and webhooks"
 msgstr "Gérer MCP, les clés API et les webhooks"
 
 #. js-lingui-id: T6YjCk
-#: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
+#: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Manage Members"
 msgstr "Gérer les membres"
 
@@ -19376,7 +19434,7 @@ msgid "Marked as done {eventTime}"
 msgstr "Marqué comme terminé {eventTime}"
 
 #. js-lingui-id: Zt5PUS
-#: src/pages/settings/applications/SettingsApplications.tsx
+#: src/modules/settings/applications/constants/SettingsApplicationsPage.ts
 msgid "Marketplace"
 msgstr "Marketplace"
 
@@ -19466,7 +19524,7 @@ msgid "Maximum values"
 msgstr "Valeurs maximales"
 
 #. js-lingui-id: nA8kxD
-#: src/modules/settings/ai/utils/getSettingsAiTabs.ts
+#: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 #: src/pages/settings/applications/components/SettingsAvailableApplicationCard.tsx
 msgid "MCP"
@@ -19613,15 +19671,10 @@ msgstr ""
 #. js-lingui-id: wlQNTg
 #: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/members/constants/SettingsMembersPage.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
-#: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
-#: src/pages/settings/members/SettingsWorkspaceMember.tsx
-#: src/pages/settings/members/SettingsWorkspaceMembers.tsx
-#: src/pages/settings/members/SettingsWorkspaceMembers.tsx
-#: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
 msgid "Members"
 msgstr "Membres"
 
@@ -19729,6 +19782,7 @@ msgstr "Message"
 
 #. js-lingui-id: bCYjwr
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Message {recipientName}"
 msgstr "Envoyer un message à {recipientName}"
@@ -19829,7 +19883,7 @@ msgid "Microphone and camera access enabled"
 msgstr "Accès au microphone et à la caméra activé"
 
 #. js-lingui-id: MwKzii
-#: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissions.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Microphone and camera in iframes"
 msgstr "Microphone et caméra dans les iframes"
 
@@ -19994,7 +20048,7 @@ msgid "Model used when you chat with Twenty"
 msgstr "Modèle utilisé lorsque vous discutez avec Twenty"
 
 #. js-lingui-id: //nm2/
-#: src/modules/settings/ai/utils/getSettingsAiTabs.ts
+#: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
 msgid "Models"
@@ -20408,6 +20462,7 @@ msgstr "N/A"
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/members/components/MemberInfosTab.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -20419,6 +20474,7 @@ msgstr "N/A"
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
 #: src/modules/settings/workspace/components/NameField.tsx
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -20435,9 +20491,7 @@ msgstr "N/A"
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
 #: src/testing/mock-data/tableData.ts
 msgid "Name"
 msgstr "Nom"
@@ -20517,7 +20571,7 @@ msgstr "Barre de navigation"
 
 #. js-lingui-id: UxKoFf
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Navigation"
 msgstr "Navigation"
 
@@ -20707,7 +20761,7 @@ msgstr "Nouveau message direct"
 #. js-lingui-id: xqAzrN
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "New email"
-msgstr ""
+msgstr "Nouvel e-mail"
 
 #. js-lingui-id: 3RwJHq
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
@@ -20862,6 +20916,7 @@ msgid "New SSO provider"
 msgstr "Nouveau fournisseur SSO"
 
 #. js-lingui-id: 3YvS+c
+#: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
 #: src/modules/navigation/hooks/useCreateNavigationMenuTab.ts
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 msgid "New tab"
@@ -21881,11 +21936,6 @@ msgstr "Aucun champ de sélection"
 msgid "No sender"
 msgstr "Aucun expéditeur"
 
-#. js-lingui-id: dRi20n
-#: src/modules/activities/emails/components/CampaignDetailsFields.tsx
-msgid "No sending address. Connect a verified domain in Settings."
-msgstr "Aucune adresse d'envoi. Connectez un domaine vérifié dans les paramètres."
-
 #. js-lingui-id: JkPTT8
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
 msgid "No server administrators found."
@@ -22442,6 +22492,7 @@ msgstr "Champ numérique"
 
 #. js-lingui-id: bR2sEm
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartNumberFormatSelectionDropdownContent.tsx
 msgid "Number format"
 msgstr "Format de nombre"
@@ -22651,6 +22702,7 @@ msgid "Official app"
 msgstr "Application officielle"
 
 #. js-lingui-id: 6Aih4U
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
 msgid "Offline"
 msgstr "Hors ligne"
@@ -22813,6 +22865,7 @@ msgid "One-to-one conversations between people"
 msgstr "Conversations individuelles entre personnes"
 
 #. js-lingui-id: oXOSPE
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
 msgid "Online"
 msgstr "En ligne"
@@ -23218,6 +23271,11 @@ msgstr "Opportunités"
 msgid "Opt out of tracking"
 msgstr "Se désinscrire du suivi"
 
+#. js-lingui-id: IBUMsZ
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
+msgid "Opt-out"
+msgstr "Désinscription"
+
 #. js-lingui-id: IclqIc
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribersList.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
@@ -23424,7 +23482,7 @@ msgstr "Message d'origine indisponible"
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 #: src/modules/settings/admin-panel/constants/BillingArrangementReasonLabels.ts
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/pages/settings/admin-panel/SettingsAdmin.tsx
@@ -23689,7 +23747,7 @@ msgstr "filtre de mise en page"
 #. js-lingui-id: rnAW8M
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout filter binding"
-msgstr ""
+msgstr "liaison du filtre de mise en page"
 
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -23794,7 +23852,7 @@ msgid "Partner codes can only be added during the free trial."
 msgstr "Les codes partenaires ne peuvent être ajoutés que pendant l'essai gratuit."
 
 #. js-lingui-id: mPkInZ
-#: src/pages/settings/community/SettingsCommunity.tsx
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Partners"
 msgstr "Partenaires"
 
@@ -23802,6 +23860,7 @@ msgstr "Partenaires"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Password"
 msgstr "Mot de passe"
 
@@ -23900,6 +23959,11 @@ msgstr "En pause"
 msgid "Payment issue"
 msgstr "Problème de paiement"
 
+#. js-lingui-id: ENEPLY
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
+msgid "Payment method"
+msgstr "Mode de paiement"
+
 #. js-lingui-id: twOnMk
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 msgid "Payment method added."
@@ -23927,11 +23991,6 @@ msgstr "PDF"
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsApprovedAccessDomainsListCard.tsx
 msgid "Pending"
 msgstr "En attente"
-
-#. js-lingui-id: 2B0V9T
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
-msgid "Pending requests"
-msgstr "Demandes en attente"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -24207,8 +24266,8 @@ msgstr "Choisissez le type d’index. BTREE couvre la plupart des requêtes ; GI
 
 #. js-lingui-id: N0+GsR
 #: src/modules/settings/members/components/MemberInfosTab.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Picture"
 msgstr "Photo"
 
@@ -24563,7 +24622,7 @@ msgstr "Discussion précédente"
 #. js-lingui-id: 2Qa6Fd
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Previous email"
-msgstr ""
+msgstr "E-mail précédent"
 
 #. js-lingui-id: QY5Szd
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
@@ -24759,10 +24818,8 @@ msgid "profession"
 msgstr "profession"
 
 #. js-lingui-id: vERlcd
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
-#: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 msgid "Profile"
 msgstr "Profil"
 
@@ -25263,7 +25320,7 @@ msgid "Recent runs"
 msgstr "Exécutions récentes"
 
 #. js-lingui-id: EoiSFI
-#: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Recent Users"
 msgstr "Utilisateurs récents"
 
@@ -26262,6 +26319,7 @@ msgid "requests"
 msgstr "requêtes"
 
 #. js-lingui-id: PWfg7v
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "Requêtes"
@@ -26310,6 +26368,7 @@ msgstr "Renvoyer l'invitation"
 
 #. js-lingui-id: OfhWJH
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
+#: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -26332,6 +26391,16 @@ msgstr "Réinitialiser 2FA"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 msgid "Reset all overrides on this layout to return it to the app default"
 msgstr "Réinitialiser toutes les personnalisations de cette mise en page pour la rétablir aux paramètres par défaut de l’application"
+
+#. js-lingui-id: /IksN6
+#: src/modules/navigation/components/MainNavigationDrawerHomeTabEditMenuContent.tsx
+msgid "Reset Home"
+msgstr ""
+
+#. js-lingui-id: UDYDfH
+#: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
+msgid "Reset Home to default"
+msgstr ""
 
 #. js-lingui-id: n8HLXo
 #: src/modules/ai-chat/usage/utils/getAiChatUsageLabel.ts
@@ -26708,10 +26777,10 @@ msgstr "Rôle mis à jour avec succès"
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/members/constants/SettingsMembersPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
-#: src/pages/settings/members/SettingsWorkspaceMembers.tsx
 msgid "Roles"
 msgstr "Rôles"
 
@@ -26904,6 +26973,7 @@ msgstr "Exécution de l'outil..."
 
 #. js-lingui-id: LTC198
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Running..."
 msgstr "Exécution en cours..."
@@ -27107,6 +27177,7 @@ msgstr "Créez la structure d'une application, enregistrez-la dans cet espace de
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -27796,7 +27867,7 @@ msgstr "Rubriques"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/pages/settings/general/SettingsGeneral.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/security/SettingsSecuritySsoIdentifyProvider.tsx
 msgid "Security"
 msgstr "Sécurité"
@@ -28730,6 +28801,7 @@ msgid "Setting up your <0>database</0>..."
 msgstr "Configuration de votre <0>base de données</0>..."
 
 #. js-lingui-id: Tz0i8g
+#: src/modules/ai-chat/message-content/components/InternalMarkdownLink.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
@@ -28776,7 +28848,7 @@ msgstr "Autorisation des paramètres"
 #. js-lingui-id: DmycZp
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Settings search"
-msgstr ""
+msgstr "Recherche dans les paramètres"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx
@@ -28864,6 +28936,11 @@ msgstr "Partagée par clé, entre les exécutions"
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Shared email"
 msgstr "E-mail partagé"
+
+#. js-lingui-id: YpRmvo
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
+msgid "Shared inbox"
+msgstr "Boîte de réception partagée"
 
 #. js-lingui-id: iZYfeB
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -29103,6 +29180,7 @@ msgstr "Affiché au-dessus des champs, par exemple ce qu'il faut remplir et pour
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Side panel"
 msgstr "Panneau latéral"
 
@@ -29202,6 +29280,11 @@ msgstr "Modification individuelle"
 msgid "Single field with smart formats"
 msgstr "Champ unique avec des formats intelligents"
 
+#. js-lingui-id: xsXCll
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Single sign-on"
+msgstr ""
+
 #. js-lingui-id: 5v3IHX
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithSso.tsx
 msgid "Single sign-on (SSO)"
@@ -29238,11 +29321,6 @@ msgstr "Sixième"
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Size"
 msgstr "Taille"
-
-#. js-lingui-id: H5nubH
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
-msgid "Size of the interface"
-msgstr "Taille de l'interface"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -29290,7 +29368,7 @@ msgstr "Compétence introuvable"
 #. js-lingui-id: PCSkw2
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenuSkillsPage.tsx
-#: src/modules/settings/ai/utils/getSettingsAiTabs.ts
+#: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/pages/settings/ai/components/SettingsAgentSkillsTab.tsx
 msgid "Skills"
@@ -29705,7 +29783,7 @@ msgstr "Vue fractionnée"
 
 #. js-lingui-id: vnS6Rf
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "SSO"
 msgstr "SSO"
 
@@ -29756,6 +29834,11 @@ msgstr "Autonome"
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Standard"
 msgstr "Standard"
+
+#. js-lingui-id: ysNw/g
+#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
+msgid "Standard tab"
+msgstr ""
 
 #. js-lingui-id: TqGZ8Y
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -30454,7 +30537,7 @@ msgstr "Basculé vers une instance de production."
 
 #. js-lingui-id: Nu4DdT
 #: src/modules/settings/accounts/components/SettingsAccountsChannelSyncSection.tsx
-#: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Sync"
 msgstr "Synchroniser"
 
@@ -30612,7 +30695,7 @@ msgid "System skills"
 msgstr "Compétences système"
 
 #. js-lingui-id: HuA3RU
-#: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel.ts
+#: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
 msgid "Tab"
@@ -30632,12 +30715,13 @@ msgstr "Onglet {tabNumber} : {0}"
 
 #. js-lingui-id: OqZEsq
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
-#: src/modules/navigation/components/MainNavigationDrawerSidebarTab.tsx
+#: src/modules/navigation/components/MainNavigationDrawerTabMenu.tsx
 msgid "Tab actions"
 msgstr "Actions de l'onglet"
 
 #. js-lingui-id: FFaDQL
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuTabMenuContent.tsx
+#: src/modules/navigation/components/MainNavigationDrawerHomeTabEditMenuContent.tsx
 msgid "Tab name"
 msgstr "Nom de l'onglet"
 
@@ -30732,7 +30816,7 @@ msgid "Task Title"
 msgstr "Titre de la tâche"
 
 #. js-lingui-id: KM6m8p
-#: src/pages/settings/members/SettingsWorkspaceMembers.tsx
+#: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Team"
 msgstr "Équipe"
 
@@ -30902,10 +30986,10 @@ msgstr "Cela représente environ {formattedNewlyEarnedAiActions} actions d'IA. L
 msgid "The {pendingEndTypeLabel} arrangement stops applying now and stays in the history. It cannot be restarted: add a new one instead."
 msgstr "L'accord {pendingEndTypeLabel} cesse de s'appliquer maintenant et reste dans l'historique. Il ne peut pas être redémarré : ajoutez-en un nouveau à la place."
 
-#. js-lingui-id: Z4WP0F
+#. js-lingui-id: yWLbEI
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
-msgid "The address your workspace will send and receive email from (e.g. support@mycompany.com). Outbound sending requires the domain to be verified in Outbound Domains."
-msgstr "L’adresse à partir de laquelle votre espace de travail enverra et recevra des e-mails (par exemple support@mycompany.com). L’envoi sortant nécessite que le domaine soit vérifié dans Outbound Domains."
+msgid "The address your workspace will send and receive email from. After saving, you get the DNS records that verify its domain."
+msgstr ""
 
 #. js-lingui-id: PKwDg+
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31164,6 +31248,11 @@ msgstr "Le nom que les destinataires voient à côté de votre adresse dans leur
 msgid "The name recipients see next to your address. It is set when the channel is created."
 msgstr "Le nom que les destinataires voient à côté de votre adresse. Il est défini lors de la création du canal."
 
+#. js-lingui-id: FCZlsq
+#: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
+msgid "The number of different values of a field across the related records, or across those matching the condition. Empty values are not counted. For example countUnique(people.jobTitle)."
+msgstr ""
+
 #. js-lingui-id: ohrl9q
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The number of items in the list, or 0 when it is not a list."
@@ -31331,10 +31420,25 @@ msgstr "L'utilisation à laquelle cette limite s'applique."
 msgid "The value a field had before the update. Empty when the record is created."
 msgstr "La valeur qu'un champ avait avant la mise à jour. Vide lorsque l'enregistrement est créé."
 
+#. js-lingui-id: Uq0vtS
+#: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
+msgid "The value of a field on the newest related record that has one, or on the newest of those matching the condition. For example last(people.jobTitle)."
+msgstr ""
+
+#. js-lingui-id: 89jXdc
+#: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
+msgid "The value of a field on the oldest related record that has one, or on the oldest of those matching the condition. For example first(people.emails.primaryEmail)."
+msgstr ""
+
 #. js-lingui-id: cXlUXr
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The values joined as one text. Values that are not set are skipped."
 msgstr "Les valeurs jointes en un seul texte. Les valeurs qui ne sont pas définies sont ignorées."
+
+#. js-lingui-id: na4X8K
+#: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
+msgid "The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} values the rest are counted, as in \"+12\". For example join(people.emails.primaryEmail)."
+msgstr ""
 
 #. js-lingui-id: uWikAA
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -31364,6 +31468,7 @@ msgstr "L’espace de travail qui a revendiqué cet enregistrement d’applicati
 #. js-lingui-id: FEr96N
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownThemesComponents.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Theme"
 msgstr "Thème"
 
@@ -32133,6 +32238,7 @@ msgstr "Heure"
 
 #. js-lingui-id: n9nSNJ
 #: src/modules/settings/experience/components/DateTimeSettingsTimeFormatSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Time format"
 msgstr "Format de l'heure"
 
@@ -32142,6 +32248,7 @@ msgstr "Format de l'heure"
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsTimeZoneSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 msgid "Time zone"
 msgstr "Fuseau horaire"
@@ -32408,7 +32515,7 @@ msgstr "Outil introuvable"
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
-#: src/modules/settings/ai/utils/getSettingsAiTabs.ts
+#: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Tools"
@@ -32488,16 +32595,18 @@ msgstr "Suivre également les factures ?"
 
 #. js-lingui-id: tdtdiH
 #: src/modules/settings/workspace/components/ClickTrackingSwitch.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Track link clicks"
 msgstr "Suivre les clics sur les liens"
 
 #. js-lingui-id: zoE6gY
 #: src/modules/settings/workspace/components/OpenTrackingSwitch.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Track opens"
 msgstr "Suivre les ouvertures"
 
 #. js-lingui-id: U0HZma
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Tracking"
 msgstr "Suivi"
 
@@ -32559,6 +32668,11 @@ msgstr "Traduire ou renommer ?"
 #: src/pages/settings/data-model/SettingsObjectTranslations.tsx
 msgid "Translations"
 msgstr "Traductions"
+
+#. js-lingui-id: GQ3O42
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Trash"
+msgstr ""
 
 #. js-lingui-id: R3UKip
 #: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
@@ -32864,6 +32978,11 @@ msgstr "Équipe Twenty"
 msgid "Twenty works better with your team"
 msgstr "Twenty fonctionne mieux avec votre équipe"
 
+#. js-lingui-id: 0F2sI+
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+msgid "Twitter"
+msgstr "Twitter"
+
 #. js-lingui-id: YIjS4q
 #: src/modules/ai/hooks/useAgentModelCapabilities.ts
 msgid "Twitter/X Search"
@@ -32880,8 +32999,8 @@ msgid "Two columns side by side"
 msgstr "Deux colonnes côte à côte"
 
 #. js-lingui-id: tuvLv1
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/security/components/TwoFactorAuthenticationSwitch.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
 msgid "Two Factor Authentication"
 msgstr "Authentification à deux facteurs"
@@ -33275,6 +33394,7 @@ msgstr "Sujet inconnu"
 #. js-lingui-id: 63niL6
 #: src/modules/log-console/hooks/useLogConsoleMember.ts
 #: src/modules/settings/applications/utils/getApplicationConnectedMemberName.ts
+#: src/modules/settings/billing/hooks/useBillingApplicationConnectedAccountOwners.ts
 msgid "Unknown user"
 msgstr "Utilisateur inconnu"
 
@@ -33391,7 +33511,7 @@ msgstr "Annuler la planification de la campagne"
 
 #. js-lingui-id: SMaFdc
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribePreview.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
@@ -33997,7 +34117,7 @@ msgstr "us-east-1"
 #: src/modules/log-console/constants/LogConsoleUsageEventColumns.tsx
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
-#: src/modules/settings/ai/utils/getSettingsAiTabs.ts
+#: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
@@ -35149,11 +35269,6 @@ msgstr "Ce que {roleLabel} peut faire sur les {objectLabelPlural} correspondant 
 msgid "What AI model should your agent run on"
 msgstr "Sur quel modèle d'IA votre agent doit-il s'exécuter ?"
 
-#. js-lingui-id: Itn+J7
-#: src/modules/ai-chat/composer/components/AiChatSuggestedPrompts.tsx
-msgid "What can I help you with?"
-msgstr "En quoi puis-je vous aider ?"
-
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "What can you do?"
@@ -35644,11 +35759,6 @@ msgstr "Espace de travail"
 msgid "Workspace access is also managed by an application."
 msgstr "L'accès à l'espace de travail est également géré par une application."
 
-#. js-lingui-id: OUOMBl
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Workspace appearance"
-msgstr "Apparence de l'espace de travail"
-
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Workspace Apps"
@@ -35719,6 +35829,11 @@ msgstr "Instructions de l'espace de travail"
 msgid "Workspace lists by upgrade status"
 msgstr "Listes des espaces de travail par statut de mise à niveau"
 
+#. js-lingui-id: Y0Fj4S
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Workspace logo"
+msgstr "Logo de l'espace de travail"
+
 #. js-lingui-id: yz2+6L
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
 msgid "Workspace logo upload failed"
@@ -35748,6 +35863,11 @@ msgstr "ID du membre de l'espace de travail"
 #: src/pages/settings/members/SettingsWorkspaceMembers.tsx
 msgid "Workspace members"
 msgstr "Membres de l'espace de travail"
+
+#. js-lingui-id: CozWO1
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Workspace name"
+msgstr "Nom de l'espace de travail"
 
 #. js-lingui-id: Smg70n
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -35832,7 +35952,8 @@ msgid "Write a message"
 msgstr "Écrire un message"
 
 #. js-lingui-id: PxYBOj
-#: src/modules/ai-chat/composer/hooks/useAiChatEditor.ts
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Write a message..."
 msgstr "Écrivez un message..."
 
@@ -36124,6 +36245,11 @@ msgstr "Vous êtes sur le point de changer le sous-domaine de votre espace de tr
 #: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
 msgid "You’ve reached your AI usage limit."
 msgstr "Vous avez atteint votre limite d'utilisation de l'IA."
+
+#. js-lingui-id: typL0S
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "Your AI assistant"
+msgstr ""
 
 #. js-lingui-id: tOPGvO
 #: src/modules/apollo/services/ApolloFactory.ts

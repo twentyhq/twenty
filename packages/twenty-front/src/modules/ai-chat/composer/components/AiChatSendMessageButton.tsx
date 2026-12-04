@@ -9,19 +9,15 @@ import { IconArrowUp, IconPlayerStop } from 'twenty-ui/icon';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useLingui } from '@lingui/react/macro';
-import { type Editor } from '@tiptap/react';
-import { isDefined } from 'twenty-shared/utils';
 
 import { useSendAiChatComposerMessage } from '@/ai-chat/composer/hooks/useSendAiChatComposerMessage';
 
 type AiChatSendMessageButtonProps = {
   isDisabled?: boolean;
-  editor: Editor | null;
 };
 
 export const AiChatSendMessageButton = ({
   isDisabled = false,
-  editor,
 }: AiChatSendMessageButtonProps) => {
   const { t } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
@@ -41,11 +37,7 @@ export const AiChatSendMessageButton = ({
   const { sendAiChatComposerMessage } = useSendAiChatComposerMessage();
 
   const handleSendClick = () => {
-    sendAiChatComposerMessage(
-      isDefined(editor)
-        ? { element: editor.view.dom, text: editor.getText() }
-        : undefined,
-    );
+    sendAiChatComposerMessage();
   };
   const aiChatIsAssistantReplyPending = useAtomFamilySelectorValue(
     aiChatIsAssistantReplyPendingFamilySelector,

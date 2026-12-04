@@ -198,7 +198,7 @@ Modificările aduse proprietății `isNullable` sunt aplicate la fiecare sincron
 
 O `formula` face ca un câmp să fie calculat: valoarea sa provine dintr-o expresie bazată pe alte câmpuri, iar înregistrările nu îi pot scrie valoarea. Este o proprietate a câmpului, alături de `universalSettings`, nu în interiorul acestuia, și se aplică câmpurilor `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `RATING` și `CURRENCY`.
 
-* `formula.expression` citește câmpurile înregistrării după nume (`price * quantity`), părțile compuse cu un punct (`amount.amountMicros`), câmpurile unei înregistrări relaționate de tip many-to-one (`company.name`) și agregările pentru o relație one-to-many (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
+* `formula.expression` citește câmpurile înregistrării după nume (`price * quantity`), părți compuse cu un punct (`amount.amountMicros`), câmpurile unei înregistrări asociate de tip many-to-one (`company.name`) și agregări într-o relație one-to-many (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`, `join(people.emails.primaryEmail)`).
 * O formulă `CURRENCY` calculează suma în micros și necesită, de asemenea, `formula.currencyCodeExpression`, cum ar fi `"USD"` sau `amount.currencyCode`.
 * `formula.evaluation` indică momentul în care este calculată valoarea:
   * `QUERY_TIME`: la fiecare citire. Nu este niciodată scrisă, astfel încât evenimentele, webhooks și declanșatoarele fluxurilor de lucru nu o includ, iar alte formule nu o pot citi.

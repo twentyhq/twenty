@@ -207,6 +207,9 @@ export class WorkspaceResolver {
           ...(isString(data.displayName)
             ? { displayName: data.displayName.trim() }
             : {}),
+          ...(isString(data.customDomain)
+            ? { customDomain: data.customDomain.trim().toLowerCase() }
+            : {}),
           id: workspace.id,
         },
         userWorkspaceId,
@@ -320,38 +323,14 @@ export class WorkspaceResolver {
 
   @ResolveField(() => String)
   @UseGuards(NoPermissionGuard)
-  async accentColor(
-    @Parent() workspace: WorkspaceEntity,
-  ): Promise<WorkspaceAccentColor> {
-    const { accentColor } = await this.getWorkspaceAppearance(workspace);
-
-    return accentColor;
+  accentColor(@Parent() workspace: WorkspaceEntity): WorkspaceAccentColor {
+    return resolveWorkspaceAppearance(workspace).accentColor;
   }
 
   @ResolveField(() => String)
   @UseGuards(NoPermissionGuard)
-  async uiScale(
-    @Parent() workspace: WorkspaceEntity,
-  ): Promise<WorkspaceUiScale> {
-    const { uiScale } = await this.getWorkspaceAppearance(workspace);
-
-    return uiScale;
-  }
-
-  private async getWorkspaceAppearance(
-    workspace: Pick<WorkspaceEntity, 'id'> &
-      Partial<Pick<WorkspaceEntity, 'accentColor' | 'uiScale'>>,
-  ) {
-    const isWorkspaceAppearanceEnabled =
-      await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
-        workspace.id,
-      );
-
-    return resolveWorkspaceAppearance({
-      workspace,
-      isWorkspaceAppearanceEnabled,
-    });
+  uiScale(@Parent() workspace: WorkspaceEntity): WorkspaceUiScale {
+    return resolveWorkspaceAppearance(workspace).uiScale;
   }
 
   @Mutation(() => WorkspaceEntity)
@@ -650,8 +629,7 @@ export class WorkspaceResolver {
         });
       }
 
-      const { accentColor, uiScale } =
-        await this.getWorkspaceAppearance(workspace);
+      const { accentColor, uiScale } = resolveWorkspaceAppearance(workspace);
 
       return {
         id: workspace.id,

@@ -2,6 +2,9 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
+import { SETTINGS_EXPERIENCE_SECTION_IDS } from '@/settings/experience/constants/SettingsExperienceSectionIds';
+import { SETTINGS_EXPERIENCE_TAB_ID } from '@/settings/experience/constants/SettingsExperienceTabId';
 // Salesfarce: on removal, import useColorScheme from '@/workspace-member/hooks/useColorScheme'
 import { useSalesfarceColorScheme } from '@/salesfarce/hooks/useSalesfarceColorScheme';
 // Salesfarce: remove with the theme
@@ -24,8 +27,14 @@ const StyledChoices = styled.div`
   }
 `;
 
+const APPEARANCE_SECTION =
+  SETTINGS_EXPERIENCE_PAGE.tabs[SETTINGS_EXPERIENCE_TAB_ID].sections[
+    SETTINGS_EXPERIENCE_SECTION_IDS.APPEARANCE
+  ];
+
 export const SettingsAppearance = () => {
   const { t } = useLingui();
+  const appearanceLabel = t(APPEARANCE_SECTION.label);
   // Salesfarce: on removal, call useColorScheme() instead
   const { colorScheme, setColorScheme } = useSalesfarceColorScheme();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -43,11 +52,11 @@ export const SettingsAppearance = () => {
 
   return (
     <Section.Root>
-      <Section.Header title={t`Appearance`} />
+      <Section.Header title={appearanceLabel} />
       <RadioGroup
         orientation="horizontal"
         render={<StyledChoices />}
-        aria-label={t`Appearance`}
+        aria-label={appearanceLabel}
         value={colorScheme}
         disabled={!isDefined(currentWorkspaceMember)}
         // Salesfarce: on removal, drop the Salesfarce union

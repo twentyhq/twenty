@@ -290,7 +290,7 @@ describe('reconstructWorkflowsManifest', () => {
     );
   });
 
-  it('reports every workflow it does not export', () => {
+  it('reports system and unsupported workflows', () => {
     const manifest = (universalIdentifier: string) =>
       createRecordWorkflow({
         universalIdentifier,
@@ -300,10 +300,6 @@ describe('reconstructWorkflowsManifest', () => {
       syncWorkflow({
         manifest: manifest('b0000000-0000-4000-8000-000000000000'),
         workflowOverrides: { isSystem: true },
-      }),
-      syncWorkflow({
-        manifest: manifest('b1000000-0000-4000-8000-000000000000'),
-        workflowOverrides: { isPrivate: true },
       }),
       syncWorkflow({
         manifest: manifest('b2000000-0000-4000-8000-000000000000'),
@@ -339,12 +335,6 @@ describe('reconstructWorkflowsManifest', () => {
           universalIdentifier: 'b0000000-0000-4000-8000-000000000000',
           status: ApplicationExportCoverageStatus.EXCLUDED,
           reason: 'system workflow',
-        },
-        {
-          metadataName: 'workflow',
-          universalIdentifier: 'b1000000-0000-4000-8000-000000000000',
-          status: ApplicationExportCoverageStatus.EXCLUDED,
-          reason: 'private workflow',
         },
         ...[
           'b2000000-0000-4000-8000-000000000000',

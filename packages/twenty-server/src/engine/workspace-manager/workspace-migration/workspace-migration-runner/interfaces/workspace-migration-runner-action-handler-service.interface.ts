@@ -1,5 +1,6 @@
 import { Inject, SetMetadata } from '@nestjs/common';
 
+import chunk from 'lodash.chunk';
 import { AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 import { QueryRunner } from 'typeorm';
@@ -8,6 +9,9 @@ import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
 import { WORKSPACE_MIGRATION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/workspace-migration-duration-ms-bucket-boundaries.constant';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
+import { METADATA_NAMES_WITH_AGGREGATED_CREATE_ACTIONS } from 'src/engine/workspace-manager/workspace-migration/constant/metadata-names-with-aggregated-create-actions.constant';
+import { WorkspaceMigrationRunnerEntityTranspilationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner-entity-transpilation.error';
+import { CREATE_ACTION_INSERT_CHUNK_SIZE } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/create-action-insert-chunk-size.constant';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -76,6 +80,14 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   public actionType: TActionType;
   public metadataName: TMetadataName;
 
+  protected get maxEntityCountPerCreateAction(): number {
+    return METADATA_NAMES_WITH_AGGREGATED_CREATE_ACTIONS.some(
+      (metadataName) => metadataName === this.metadataName,
+    )
+      ? Number.POSITIVE_INFINITY
+      : 1;
+  }
+
   @Inject(LoggerService)
   protected readonly logger: LoggerService;
 
@@ -103,7 +115,36 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
       }),
     );
 
-    await repository.insert(scalarFlatEntities);
+    for (const scalarFlatEntitiesChunk of chunk(
+      scalarFlatEntities,
+      CREATE_ACTION_INSERT_CHUNK_SIZE,
+    )) {
+      await repository.insert(scalarFlatEntitiesChunk);
+    }
+  }
+
+  protected transpileUniversalFlatEntitiesOrThrow<
+    TUniversalFlatEntity extends { universalIdentifier: string },
+    TFlatEntity,
+  >({
+    universalFlatEntities,
+    transpileUniversalFlatEntity,
+  }: {
+    universalFlatEntities: TUniversalFlatEntity[];
+    transpileUniversalFlatEntity: (
+      universalFlatEntity: TUniversalFlatEntity,
+    ) => TFlatEntity;
+  }): TFlatEntity[] {
+    return universalFlatEntities.map((universalFlatEntity) => {
+      try {
+        return transpileUniversalFlatEntity(universalFlatEntity);
+      } catch (error) {
+        throw new WorkspaceMigrationRunnerEntityTranspilationError({
+          universalIdentifier: universalFlatEntity.universalIdentifier,
+          transpilationError: error,
+        });
+      }
+    });
   }
 
   protected transpileUniversalDeleteActionToFlatDeleteAction(
@@ -235,6 +276,17 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     context: WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
   ): Promise<TFlatAction> {
     try {
+      if (
+        context.action.type === 'create' &&
+        (context.action.flatEntities.length < 1 ||
+          context.action.flatEntities.length >
+            this.maxEntityCountPerCreateAction)
+      ) {
+        throw new Error(
+          `Create action for '${context.action.metadataName}' must hold between 1 and ${this.maxEntityCountPerCreateAction} entities`,
+        );
+      }
+
       const sanitizedUniversalAction = this.sanitizeUniversalAction(
         context.action,
       );
@@ -244,11 +296,19 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
         action: sanitizedUniversalAction,
       });
     } catch (error) {
+      const isEntityTranspilationError =
+        error instanceof WorkspaceMigrationRunnerEntityTranspilationError;
+
       throw new WorkspaceMigrationRunnerException({
         action: context.action,
         errors: {
-          actionTranspilation: error,
+          actionTranspilation: isEntityTranspilationError
+            ? error.transpilationError
+            : error,
         },
+        failedEntityUniversalIdentifier: isEntityTranspilationError
+          ? error.universalIdentifier
+          : undefined,
         code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
       });
     }

@@ -6,7 +6,6 @@ import { graphql, HttpResponse } from 'msw';
 import { Suspense, useEffect, useState } from 'react';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ThemeProvider } from 'twenty-ui/theme';
 
@@ -102,19 +101,10 @@ const newChatParameters = {
 
 const expectNewChatWelcome = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
-  const heading = await canvas.findByRole('heading', {
-    name: 'How can I help you?',
-  });
+  const heading = await canvas.findByRole('heading', { name: 'Ada' });
 
   await expect(heading).toBeVisible();
-
-  const avatar = heading.previousElementSibling;
-
-  assertIsDefinedOrThrow(avatar);
-
-  const avatarStyle = getComputedStyle(avatar);
-
-  await expect(avatarStyle.width).toBe(avatarStyle.height);
+  await expect(canvas.getByText('Your AI assistant')).toBeVisible();
 
   await expect(
     canvas.getByRole('button', { name: 'Create a workflow' }),

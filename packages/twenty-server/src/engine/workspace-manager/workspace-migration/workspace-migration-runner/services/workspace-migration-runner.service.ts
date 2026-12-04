@@ -321,7 +321,7 @@ export class WorkspaceMigrationRunnerService {
       (action) =>
         action.metadataName === 'fieldMetadata' &&
         (action.type === 'create'
-          ? action.flatEntity
+          ? action.flatEntities[0]
           : cachedAllFlatEntityMaps.flatFieldMetadataMaps
               ?.byUniversalIdentifier[action.universalIdentifier]
         )?.type === FieldMetadataType.MORPH_RELATION,
@@ -464,7 +464,9 @@ export class WorkspaceMigrationRunnerService {
           searchFieldMetadatasByTsVectorFieldIdAccessor.invalidate();
         }
 
-        allMetadataEvents.push(...metadataEvents);
+        for (const metadataEvent of metadataEvents) {
+          allMetadataEvents.push(metadataEvent);
+        }
         // Several actions can ask for the same operation, such as two formulas of one object: it runs once
         allDeferredOperations.push(
           ...deferredOperations.filter(

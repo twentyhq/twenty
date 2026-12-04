@@ -1,3 +1,4 @@
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { useApplicationsWithPreferences } from '@/settings/app-preferences/hooks/useApplicationsWithPreferences';
 import { SettingsApplicationLoadErrorBanner } from '@/settings/applications/components/SettingsApplicationLoadErrorBanner';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -35,14 +36,14 @@ export const SettingsApplicationPreferences = () => {
   if (isDefined(error)) {
     return (
       <SettingsPageLayout
-        title={t`Apps preferences`}
+        title={t(SETTINGS_APP_PREFERENCES_PAGE.label)}
         links={[
           {
             children: t`User`,
             href: getSettingsPath(SettingsPath.ProfilePage),
           },
           {
-            children: t`Apps preferences`,
+            children: t(SETTINGS_APP_PREFERENCES_PAGE.label),
             href: getSettingsPath(SettingsPath.AppPreferences),
           },
         ]}
