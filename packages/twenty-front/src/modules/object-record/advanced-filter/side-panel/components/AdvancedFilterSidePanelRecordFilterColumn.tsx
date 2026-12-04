@@ -13,6 +13,8 @@ import { type RecordFilterGroup } from '@/object-record/record-filter-group/type
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
+import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div`
@@ -20,6 +22,17 @@ const StyledContainer = styled.div`
   flex-direction: row;
   gap: ${themeCssVariables.spacing[1]};
   justify-content: space-between;
+`;
+
+const StyledValueInput = styled.div`
+  align-items: start;
+  display: flex;
+  gap: ${themeCssVariables.spacing[1]};
+
+  > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
 `;
 
 type AdvancedFilterSidePanelRecordFilterColumnProps = {
@@ -33,7 +46,14 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
   recordFilter,
   recordFilterIndex,
 }: AdvancedFilterSidePanelRecordFilterColumnProps) => {
-  const { readonly } = useContext(AdvancedFilterContext);
+  const { readonly, renderRootFilterValueAction } = useContext(
+    AdvancedFilterContext,
+  );
+  const valueAction =
+    !isDefined(recordFilterGroup.parentRecordFilterGroupId) &&
+    recordFilterGroup.logicalOperator === RecordFilterGroupLogicalOperator.AND
+      ? renderRootFilterValueAction?.(recordFilter)
+      : undefined;
 
   return (
     <ObjectFilterDropdownComponentInstanceContext.Provider
@@ -67,9 +87,18 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
         <AdvancedFilterSidePanelRecordFilterOperandSelect
           recordFilterId={recordFilter.id}
         />
-        <AdvancedFilterSidePanelValueFormInput
-          recordFilterId={recordFilter.id}
-        />
+        {isDefined(valueAction) ? (
+          <StyledValueInput>
+            <AdvancedFilterSidePanelValueFormInput
+              recordFilterId={recordFilter.id}
+            />
+            {valueAction}
+          </StyledValueInput>
+        ) : (
+          <AdvancedFilterSidePanelValueFormInput
+            recordFilterId={recordFilter.id}
+          />
+        )}
       </AdvancedFilterSidePanelColumn>
     </ObjectFilterDropdownComponentInstanceContext.Provider>
   );

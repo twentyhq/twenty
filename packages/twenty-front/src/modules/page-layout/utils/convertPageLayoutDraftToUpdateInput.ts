@@ -1,5 +1,6 @@
 import { DEFAULT_WIDGET_SIZE } from 'twenty-shared/constants';
 
+import { getDraftPageLayoutFilters } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilters';
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { getWidgetGridPosition } from '@/page-layout/utils/getWidgetGridPosition';
@@ -52,7 +53,14 @@ const buildWidgetPosition = (
 export const convertPageLayoutDraftToUpdateInput = (
   pageLayoutDraft: DraftPageLayout,
 ): UpdatePageLayoutWithTabsInput => {
+  const editedFilters = isDefined(pageLayoutDraft.dateFilterEdits)
+    ? getDraftPageLayoutFilters(pageLayoutDraft)
+    : [];
+
   return {
+    ...(editedFilters.some(({ input }) => isDefined(input.bindings))
+      ? { filters: editedFilters.map(({ input }) => input) }
+      : {}),
     name: pageLayoutDraft.name,
     type: pageLayoutDraft.type,
     objectMetadataId: pageLayoutDraft.objectMetadataId ?? null,

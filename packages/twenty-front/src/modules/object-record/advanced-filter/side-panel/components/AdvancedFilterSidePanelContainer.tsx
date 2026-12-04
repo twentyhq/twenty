@@ -7,6 +7,8 @@ import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/adva
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { isRecordFilterGroupChildARecordFilterGroup } from '@/object-record/advanced-filter/utils/isRecordFilterGroupChildARecordFilterGroup';
+import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { type ReactNode } from 'react';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { styled } from '@linaria/react';
@@ -32,6 +34,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   onUpdate?: () => void;
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
+  renderRootFilterValueAction?: (recordFilter: RecordFilter) => ReactNode;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
 };
@@ -41,6 +44,7 @@ export const AdvancedFilterSidePanelContainer = ({
   onUpdate,
   objectMetadataItem,
   VariablePicker,
+  renderRootFilterValueAction,
   isWorkflowFindRecords,
   shouldHideRelationFields,
 }: AdvancedFilterSidePanelContainerProps) => {
@@ -60,6 +64,9 @@ export const AdvancedFilterSidePanelContainer = ({
         isWorkflowFindRecords,
         readonly,
         VariablePicker,
+        renderRootFilterValueAction: readonly
+          ? undefined
+          : renderRootFilterValueAction,
         objectMetadataItem,
         shouldHideRelationFields,
       }}

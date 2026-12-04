@@ -10,4 +10,14 @@ export type DraftPageLayout = Pick<
   | 'tabs'
   | 'defaultTabToFocusOnMobileAndSidePanelId'
   | 'isFirstTabPinned'
->;
+> & {
+  dateFilterEdits?: Record<string, DraftDateFilterEdit>;
+};
+
+type DraftDateFilterEdit = {
+  label: string;
+  widgetBindings: Record<
+    string,
+    { fieldMetadataId: string; objectMetadataId: string } | null
+  >;
+};
