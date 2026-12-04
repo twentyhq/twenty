@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { doesFieldMetadataItemMatchFieldMetadataId } from '@/object-metadata/utils/doesFieldMetadataItemMatchFieldMetadataId';
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import {
@@ -16,7 +17,7 @@ type UseRuleConditionFilterInitializationProps = {
   roleId: string;
   rowLevelPermissionRuleId: string;
   settingsDraftRole: RoleWithPartialMembers;
-  filterableFieldMetadataItems: FieldMetadataItem[];
+  ruleConditionFieldMetadataItems: FieldMetadataItem[];
   setCurrentRecordFilters: (filters: RecordFilter[]) => void;
   setCurrentRecordFilterGroups: (groups: RecordFilterGroup[]) => void;
   setRecordFilterUsedInAdvancedFilterDropdownRow: (
@@ -28,7 +29,7 @@ export const useRuleConditionFilterInitialization = ({
   roleId,
   rowLevelPermissionRuleId,
   settingsDraftRole,
-  filterableFieldMetadataItems,
+  ruleConditionFieldMetadataItems,
   setCurrentRecordFilters,
   setCurrentRecordFilterGroups,
   setRecordFilterUsedInAdvancedFilterDropdownRow,
@@ -51,9 +52,12 @@ export const useRuleConditionFilterInitialization = ({
 
     return rulePredicates
       .map((predicate) => {
-        const fieldMetadataItem = filterableFieldMetadataItems.find(
+        const fieldMetadataItem = ruleConditionFieldMetadataItems.find(
           (fieldMetadataItemToFind) =>
-            fieldMetadataItemToFind.id === predicate.fieldMetadataId,
+            doesFieldMetadataItemMatchFieldMetadataId({
+              fieldMetadataItem: fieldMetadataItemToFind,
+              fieldMetadataId: predicate.fieldMetadataId,
+            }),
         );
         return convertPredicateToRecordFilter(predicate, fieldMetadataItem);
       })
@@ -61,7 +65,7 @@ export const useRuleConditionFilterInitialization = ({
   }, [
     settingsDraftRole.rowLevelPermissionPredicates,
     rowLevelPermissionRuleId,
-    filterableFieldMetadataItems,
+    ruleConditionFieldMetadataItems,
   ]);
 
   const initialFilterGroups = useMemo(

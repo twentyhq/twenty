@@ -14,10 +14,10 @@ import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/co
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { isRecordFilterGroupChildARecordFilterGroup } from '@/object-record/advanced-filter/utils/isRecordFilterGroupChildARecordFilterGroup';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
-import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { SettingsRoleRuleConditionFilterRow } from '@/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFilterRow';
+import { useRuleConditionFieldMetadataItems } from '@/settings/roles/role-permissions/rule-conditions/hooks/useRuleConditionFieldMetadataItems';
 import { useRuleConditionFilterActions } from '@/settings/roles/role-permissions/rule-conditions/hooks/useRuleConditionFilterActions';
 import { useRuleConditionFilterInitialization } from '@/settings/roles/role-permissions/rule-conditions/hooks/useRuleConditionFilterInitialization';
 import { useRuleConditionSyncToDraftRole } from '@/settings/roles/role-permissions/rule-conditions/hooks/useRuleConditionSyncToDraftRole';
@@ -63,9 +63,8 @@ export const SettingsRoleRuleConditionFilterBuilderContent = ({
     roleId,
   );
 
-  const { filterableFieldMetadataItems } = useFilterableFieldMetadataItems(
-    objectMetadataItem.id,
-  );
+  const { ruleConditionFieldMetadataItems } =
+    useRuleConditionFieldMetadataItems(objectMetadataItem);
 
   const setCurrentRecordFilters = useSetAtomComponentState(
     currentRecordFiltersComponentState,
@@ -99,7 +98,7 @@ export const SettingsRoleRuleConditionFilterBuilderContent = ({
     roleId,
     rowLevelPermissionRuleId,
     settingsDraftRole,
-    filterableFieldMetadataItems,
+    ruleConditionFieldMetadataItems,
     setCurrentRecordFilters,
     setCurrentRecordFilterGroups,
     setRecordFilterUsedInAdvancedFilterDropdownRow,
@@ -112,7 +111,7 @@ export const SettingsRoleRuleConditionFilterBuilderContent = ({
     currentRecordFilters,
     currentRecordFilterGroups,
     hasInitialized,
-    filterableFieldMetadataItems,
+    ruleConditionFieldMetadataItems,
   });
 
   const { handleCreateFirstFilter, handleAddFilter } =
