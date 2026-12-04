@@ -7,7 +7,6 @@ import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 
 import { useAiChatFileUpload } from '@/ai-chat/composer/hooks/useAiChatFileUpload';
 import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
-import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { AppToaster } from '@/ui/feedback/toast/components/AppToaster';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -90,7 +89,7 @@ describe('useAiChatFileUpload', () => {
 
       await act(async () => {
         jotaiStore.set(
-          aiChatComposerUploadingFilesFamilyState.atomFamily({
+          aiChatComposerLocalFilesFamilyState.atomFamily({
             threadId: DIRECT_MESSAGE_THREAD_ID,
           }),
           [],
@@ -134,7 +133,7 @@ describe('useAiChatFileUpload', () => {
     ).toBeInTheDocument();
     expect(
       jotaiStore.get(
-        aiChatComposerUploadingFilesFamilyState.atomFamily({
+        aiChatComposerLocalFilesFamilyState.atomFamily({
           threadId: NEW_THREAD_ID,
         }),
       ),
@@ -153,10 +152,6 @@ describe('useAiChatFileUpload', () => {
     const localFilesAtom = aiChatComposerLocalFilesFamilyState.atomFamily({
       threadId: FAILED_UPLOAD_THREAD_ID,
     });
-    const uploadingFilesAtom =
-      aiChatComposerUploadingFilesFamilyState.atomFamily({
-        threadId: FAILED_UPLOAD_THREAD_ID,
-      });
 
     await act(async () => {
       await result.current.uploadFiles({
@@ -166,23 +161,21 @@ describe('useAiChatFileUpload', () => {
     });
 
     expect(jotaiStore.get(localFilesAtom)).toEqual([
-      expect.objectContaining({ file, hasUploadFailed: true }),
+      expect.objectContaining({ file, status: 'failed' }),
     ]);
-    expect(jotaiStore.get(uploadingFilesAtom)).toEqual([]);
 
     act(() => {
       result.current.retryUpload({ file, threadId: FAILED_UPLOAD_THREAD_ID });
     });
 
     expect(jotaiStore.get(localFilesAtom)).toEqual([
-      expect.objectContaining({ file, hasUploadFailed: false }),
+      expect.objectContaining({ file, status: 'uploading' }),
     ]);
-    expect(jotaiStore.get(uploadingFilesAtom)).toEqual([file]);
 
     await waitFor(() => expect(putFile).toHaveBeenCalledTimes(2));
 
     act(() => {
-      jotaiStore.set(uploadingFilesAtom, []);
+      jotaiStore.set(localFilesAtom, []);
     });
   });
 });

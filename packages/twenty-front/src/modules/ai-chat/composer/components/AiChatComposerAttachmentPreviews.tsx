@@ -1,7 +1,6 @@
 import { useAiChatFileUpload } from '@/ai-chat/composer/hooks/useAiChatFileUpload';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
 import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
-import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
 import { type AiChatComposerAttachmentItem } from '@/ai-chat/composer/types/AiChatComposerAttachmentItem';
 import { getAiChatComposerAttachmentItems } from '@/ai-chat/composer/utils/getAiChatComposerAttachmentItems';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
@@ -16,8 +15,6 @@ import { isDefined } from 'twenty-shared/utils';
 export const AiChatComposerAttachmentPreviews = () => {
   const { threadId } = useAiChatInstanceOrThrow();
   const { retryUpload } = useAiChatFileUpload();
-  const [aiChatComposerUploadingFiles, setAiChatComposerUploadingFiles] =
-    useAtomFamilyState(aiChatComposerUploadingFilesFamilyState, { threadId });
   const [aiChatComposerAttachments, setAiChatComposerAttachments] =
     useAtomFamilyState(aiChatComposerAttachmentsFamilyState, { threadId });
   const [aiChatComposerLocalFiles, setAiChatComposerLocalFiles] =
@@ -26,7 +23,6 @@ export const AiChatComposerAttachmentPreviews = () => {
 
   const items = getAiChatComposerAttachmentItems({
     attachments: aiChatComposerAttachments,
-    uploadingFiles: aiChatComposerUploadingFiles,
     localFiles: aiChatComposerLocalFiles,
   });
 
@@ -46,9 +42,6 @@ export const AiChatComposerAttachmentPreviews = () => {
       return;
     }
 
-    setAiChatComposerUploadingFiles(
-      aiChatComposerUploadingFiles.filter((file) => file !== localFile.file),
-    );
     setAiChatComposerLocalFiles(
       aiChatComposerLocalFiles.filter(
         (currentLocalFile) => currentLocalFile !== localFile,
@@ -68,7 +61,7 @@ export const AiChatComposerAttachmentPreviews = () => {
             file={localFile?.file}
             url={attachment?.url}
             isUploading={isUploading}
-            hasUploadFailed={localFile?.hasUploadFailed}
+            hasUploadFailed={localFile?.status === 'failed'}
             onRetry={
               isDefined(localFile)
                 ? () => retryUpload({ file: localFile.file, threadId })

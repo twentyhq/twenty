@@ -9,10 +9,9 @@ import { AI_CHAT_RESTORE_EDITOR_CONTENT_EVENT_NAME } from '@/ai-chat/composer/co
 import { useOpenNewAiChatAsDirectMessage } from '@/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage';
 import { useSendAiChatMessageToThread } from '@/ai-chat/composer/hooks/useSendAiChatMessageToThread';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
-import { hasAiChatComposerFailedUploads } from '@/ai-chat/composer/utils/hasAiChatComposerFailedUploads';
+import { hasAiChatComposerLocalFileWithStatus } from '@/ai-chat/composer/utils/hasAiChatComposerLocalFileWithStatus';
 import { removeAiChatComposerSentLocalFiles } from '@/ai-chat/composer/utils/removeAiChatComposerSentLocalFiles';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
-import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
 import { type AiChatRestoreEditorContentEventDetail } from '@/ai-chat/composer/types/AiChatRestoreEditorContentEventDetail';
 import { type AiChatSendTarget } from '@/ai-chat/composer/types/AiChatSendTarget';
 import { getAiChatMessageContentToSend } from '@/ai-chat/composer/utils/getAiChatMessageContentToSend';
@@ -167,11 +166,13 @@ export const useSendAiChatMessage = () => {
         return;
       }
 
-      const aiChatComposerUploadingFiles = store.get(
-        aiChatComposerUploadingFilesFamilyState.atomFamily({ threadId }),
-      );
-
-      if (aiChatComposerUploadingFiles.length > 0) {
+      if (
+        hasAiChatComposerLocalFileWithStatus({
+          store,
+          threadId,
+          status: 'uploading',
+        })
+      ) {
         enqueueToast({
           status: 'error',
           children: t`Wait for the attachments to finish uploading.`,
@@ -180,7 +181,13 @@ export const useSendAiChatMessage = () => {
         return;
       }
 
-      if (hasAiChatComposerFailedUploads({ store, threadId })) {
+      if (
+        hasAiChatComposerLocalFileWithStatus({
+          store,
+          threadId,
+          status: 'failed',
+        })
+      ) {
         enqueueToast({
           status: 'error',
           children: t`Retry or remove the attachments that failed to upload.`,

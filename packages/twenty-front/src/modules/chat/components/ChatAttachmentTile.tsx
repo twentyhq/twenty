@@ -96,7 +96,6 @@ type ChatAttachmentTileProps = {
   fileName: string;
   file?: File;
   url?: string;
-  previewCacheKey?: string;
   isUploading?: boolean;
   hasUploadFailed?: boolean;
   onRetry?: () => void;
@@ -108,7 +107,6 @@ export const ChatAttachmentTile = ({
   fileName,
   file,
   url,
-  previewCacheKey,
   isUploading = false,
   hasUploadFailed = false,
   onRetry,
@@ -156,8 +154,6 @@ export const ChatAttachmentTile = ({
             fileName={fileName}
             fileCategory={fileCategory}
             file={file}
-            url={url}
-            previewCacheKey={previewCacheKey}
             isUploading={isUploading}
           />
         )}

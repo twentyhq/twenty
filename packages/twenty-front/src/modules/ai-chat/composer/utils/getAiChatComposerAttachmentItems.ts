@@ -6,11 +6,9 @@ import { type AiChatFileUIPart } from '@/ai-chat/types/AiChatFileUIPart';
 
 export const getAiChatComposerAttachmentItems = ({
   attachments,
-  uploadingFiles,
   localFiles,
 }: {
   attachments: AiChatFileUIPart[];
-  uploadingFiles: File[];
   localFiles: AiChatComposerLocalFile[];
 }): AiChatComposerAttachmentItem[] => {
   const getSelectionIndex = (localFile: AiChatComposerLocalFile | undefined) =>
@@ -32,16 +30,13 @@ export const getAiChatComposerAttachmentItems = ({
   });
 
   const pendingItems = localFiles
-    .filter(
-      (localFile) =>
-        localFile.hasUploadFailed || uploadingFiles.includes(localFile.file),
-    )
+    .filter((localFile) => localFile.status !== 'uploaded')
     .map((localFile) => ({
       key: localFile.id,
       selectionIndex: getSelectionIndex(localFile),
       fileName: localFile.file.name,
       localFile,
-      isUploading: !localFile.hasUploadFailed,
+      isUploading: localFile.status === 'uploading',
     }));
 
   return [...attachmentItems, ...pendingItems].sort(

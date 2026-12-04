@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
-import { useInView } from 'react-intersection-observer';
 import { useLingui } from '@lingui/react/macro';
 import { type AttachmentFileCategory } from '@/activities/files/types/AttachmentFileCategory';
+import { isDefined } from 'twenty-shared/utils';
 import { Loader } from 'twenty-ui/primitives/feedback';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -62,8 +62,6 @@ type ChatAttachmentTileDocumentProps = {
   fileName: string;
   fileCategory: AttachmentFileCategory;
   file?: File;
-  url?: string;
-  previewCacheKey?: string;
   isUploading: boolean;
 };
 
@@ -71,23 +69,11 @@ export const ChatAttachmentTileDocument = ({
   fileName,
   fileCategory,
   file,
-  url,
-  previewCacheKey,
   isUploading,
 }: ChatAttachmentTileDocumentProps) => {
   const { t } = useLingui();
-  const { ref, inView } = useInView({
-    triggerOnce: true,
-    rootMargin: '200px',
-    fallbackInView: true,
-  });
-  const documentPreview = useChatAttachmentDocumentPreview({
-    fileName,
-    file,
-    url,
-    cacheKey: previewCacheKey,
-    shouldLoad: inView,
-  });
+  const documentPreview = useChatAttachmentDocumentPreview({ fileName, file });
+  const hasPreview = isDefined(documentPreview);
 
   const renderPreview = () => {
     if (documentPreview?.type === 'pdf') {
@@ -113,11 +99,13 @@ export const ChatAttachmentTileDocument = ({
 
   return (
     <>
-      <StyledPreview ref={ref}>{renderPreview()}</StyledPreview>
+      <StyledPreview>{renderPreview()}</StyledPreview>
       <StyledFooter>
-        <StyledFooterSlot>
-          <FileIcon fileCategory={fileCategory} size="small" />
-        </StyledFooterSlot>
+        {hasPreview && (
+          <StyledFooterSlot>
+            <FileIcon fileCategory={fileCategory} size="small" />
+          </StyledFooterSlot>
+        )}
         <OverflowingTextWithTooltip text={fileName} />
         {isUploading && (
           <StyledFooterSlot>

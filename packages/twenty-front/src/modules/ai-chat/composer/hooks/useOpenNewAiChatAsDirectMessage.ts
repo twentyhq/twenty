@@ -2,7 +2,7 @@ import { useApolloClient } from '@apollo/client/react';
 import { t } from '@lingui/core/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { assertIsDefinedOrThrow, isNonEmptyArray } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS } from '@/ai-chat/composer/constants/AiChatNewThreadDefaultRecipients';
@@ -10,8 +10,7 @@ import { useLoadAiChatThread } from '@/ai-chat/threads/hooks/useLoadAiChatThread
 import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatComposerDraftsState';
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
-import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
-import { hasAiChatComposerFailedUploads } from '@/ai-chat/composer/utils/hasAiChatComposerFailedUploads';
+import { hasAiChatComposerLocalFileWithStatus } from '@/ai-chat/composer/utils/hasAiChatComposerLocalFileWithStatus';
 import { removeAiChatComposerSentLocalFiles } from '@/ai-chat/composer/utils/removeAiChatComposerSentLocalFiles';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
@@ -34,13 +33,11 @@ export const useOpenNewAiChatAsDirectMessage = () => {
       serializedDraft: string;
     }) => {
       if (
-        isNonEmptyArray(
-          store.get(
-            aiChatComposerUploadingFilesFamilyState.atomFamily({
-              threadId: newChatThreadId,
-            }),
-          ),
-        )
+        hasAiChatComposerLocalFileWithStatus({
+          store,
+          threadId: newChatThreadId,
+          status: 'uploading',
+        })
       ) {
         enqueueToast({
           status: 'error',
@@ -51,7 +48,11 @@ export const useOpenNewAiChatAsDirectMessage = () => {
       }
 
       if (
-        hasAiChatComposerFailedUploads({ store, threadId: newChatThreadId })
+        hasAiChatComposerLocalFileWithStatus({
+          store,
+          threadId: newChatThreadId,
+          status: 'failed',
+        })
       ) {
         enqueueToast({
           status: 'error',

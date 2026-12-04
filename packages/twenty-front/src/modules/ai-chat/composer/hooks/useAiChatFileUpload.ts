@@ -1,4 +1,3 @@
-import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
 import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
@@ -27,9 +26,7 @@ export const useAiChatFileUpload = () => {
   }: {
     file: File;
     threadId: string;
-    update: Partial<
-      Pick<AiChatComposerLocalFile, 'fileId' | 'hasUploadFailed'>
-    >;
+    update: Partial<Pick<AiChatComposerLocalFile, 'fileId' | 'status'>>;
   }) =>
     store.set(
       aiChatComposerLocalFilesFamilyState.atomFamily({ threadId }),
@@ -46,13 +43,14 @@ export const useAiChatFileUpload = () => {
     file: File;
     threadId: string;
   }): Promise<AiChatFileUIPart | null> => {
-    const uploadingFilesAtom =
-      aiChatComposerUploadingFilesFamilyState.atomFamily({
-        threadId,
-      });
+    const localFilesAtom = aiChatComposerLocalFilesFamilyState.atomFamily({
+      threadId,
+    });
+    const isStillSelected = () =>
+      store.get(localFilesAtom).some((localFile) => localFile.file === file);
     const abortController = new AbortController();
-    const unsubscribeFromUploadingFiles = store.sub(uploadingFilesAtom, () => {
-      if (!store.get(uploadingFilesAtom).includes(file)) {
+    const unsubscribeFromLocalFiles = store.sub(localFilesAtom, () => {
+      if (!isStillSelected()) {
         abortController.abort();
       }
     });
@@ -63,7 +61,7 @@ export const useAiChatFileUpload = () => {
         signal: abortController.signal,
       });
 
-      if (!store.get(uploadingFilesAtom).includes(file)) {
+      if (!isStillSelected()) {
         return null;
       }
 
@@ -75,10 +73,12 @@ export const useAiChatFileUpload = () => {
         type: 'file',
       };
 
-      updateLocalFile({ file, threadId, update: { fileId: uploadedFile.id } });
-      const localFiles = store.get(
-        aiChatComposerLocalFilesFamilyState.atomFamily({ threadId }),
-      );
+      updateLocalFile({
+        file,
+        threadId,
+        update: { fileId: uploadedFile.id, status: 'uploaded' },
+      });
+      const localFiles = store.get(localFilesAtom);
       const getSelectionIndex = ({
         fileId,
       }: Pick<AiChatFileUIPart, 'fileId'>) =>
@@ -97,15 +97,12 @@ export const useAiChatFileUpload = () => {
       return attachment;
     } catch {
       if (!abortController.signal.aborted) {
-        updateLocalFile({ file, threadId, update: { hasUploadFailed: true } });
+        updateLocalFile({ file, threadId, update: { status: 'failed' } });
       }
 
       return null;
     } finally {
-      unsubscribeFromUploadingFiles();
-      store.set(uploadingFilesAtom, (previousUploadingFiles) =>
-        previousUploadingFiles.filter((selectedFile) => selectedFile !== file),
-      );
+      unsubscribeFromLocalFiles();
     }
   };
 
@@ -139,17 +136,13 @@ export const useAiChatFileUpload = () => {
     }
 
     store.set(
-      aiChatComposerUploadingFilesFamilyState.atomFamily({ threadId }),
-      (previousUploadingFiles) => [...previousUploadingFiles, ...acceptedFiles],
-    );
-    store.set(
       aiChatComposerLocalFilesFamilyState.atomFamily({ threadId }),
       (previousLocalFiles) => [
         ...previousLocalFiles,
-        ...acceptedFiles.map((file) => ({
+        ...acceptedFiles.map((file): AiChatComposerLocalFile => ({
           id: v4(),
           file,
-          hasUploadFailed: false,
+          status: 'uploading',
         })),
       ],
     );
@@ -168,11 +161,7 @@ export const useAiChatFileUpload = () => {
     file: File;
     threadId: string;
   }) => {
-    updateLocalFile({ file, threadId, update: { hasUploadFailed: false } });
-    store.set(
-      aiChatComposerUploadingFilesFamilyState.atomFamily({ threadId }),
-      (previousUploadingFiles) => [...previousUploadingFiles, file],
-    );
+    updateLocalFile({ file, threadId, update: { status: 'uploading' } });
 
     await uploadComposerFile({ file, threadId });
   };
