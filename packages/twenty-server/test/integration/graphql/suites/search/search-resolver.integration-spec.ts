@@ -231,31 +231,36 @@ describe('SearchResolver', () => {
         },
         eval: {
           orderedRecordIds: [
+            francoisPersonNoAccent.id,
+            francoisPerson.id,
+            josePersonNoAccent.id,
+            josePerson.id,
+            multiEmailPerson.id,
+            multiPhonePerson.id,
             searchInput1Person.id,
             searchInput2Person.id,
             searchInput3Person.id,
-            josePerson.id,
-            francoisPerson.id,
-            josePersonNoAccent.id,
-            francoisPersonNoAccent.id,
-            multiEmailPerson.id,
-            multiPhonePerson.id,
-            naiveCorp.id,
             cafeCorp.id,
+            naiveCorp.id,
+            cafePet.id,
+            naivePet.id,
             searchInput1Pet.id,
             searchInput2Pet.id,
             cjkPet.id,
-            cafePet.id,
-            naivePet.id,
           ],
           pageInfo: {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
               lastRecordIdsPerObject: {
-                person: multiPhonePerson.id,
-                company: cafeCorp.id,
-                pet: naivePet.id,
+                person: searchInput3Person.id,
+                company: naiveCorp.id,
+                pet: cjkPet.id,
+              },
+              lastLabelIdentifierValuesPerObject: {
+                person: ['searchInput3', null],
+                company: ['Naïve Solutions'],
+                pet: ['示例商业线索'],
               },
             },
           },
@@ -304,18 +309,21 @@ describe('SearchResolver', () => {
         },
         eval: {
           orderedRecordIds: [
+            cafePet.id,
+            naivePet.id,
             searchInput1Pet.id,
             searchInput2Pet.id,
             cjkPet.id,
-            cafePet.id,
-            naivePet.id,
           ],
           pageInfo: {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
               lastRecordIdsPerObject: {
-                pet: naivePet.id,
+                pet: cjkPet.id,
+              },
+              lastLabelIdentifierValuesPerObject: {
+                pet: ['示例商业线索'],
               },
             },
           },
@@ -340,21 +348,25 @@ describe('SearchResolver', () => {
         },
         eval: {
           orderedRecordIds: [
-            naiveCorp.id,
             cafeCorp.id,
+            naiveCorp.id,
+            cafePet.id,
+            naivePet.id,
             searchInput1Pet.id,
             searchInput2Pet.id,
             cjkPet.id,
-            cafePet.id,
-            naivePet.id,
           ],
           pageInfo: {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
               lastRecordIdsPerObject: {
-                company: cafeCorp.id,
-                pet: naivePet.id,
+                company: naiveCorp.id,
+                pet: cjkPet.id,
+              },
+              lastLabelIdentifierValuesPerObject: {
+                company: ['Naïve Solutions'],
+                pet: ['示例商业线索'],
               },
             },
           },
@@ -383,6 +395,9 @@ describe('SearchResolver', () => {
               lastRecordIdsPerObject: {
                 pet: searchInput1Pet.id,
               },
+              lastLabelIdentifierValuesPerObject: {
+                pet: ['searchInput1'],
+              },
             },
           },
         },
@@ -402,9 +417,9 @@ describe('SearchResolver', () => {
         },
         eval: {
           orderedRecordIds: [
-            searchInput1Person.id,
-            searchInput2Person.id,
-            searchInput3Person.id,
+            francoisPersonNoAccent.id,
+            francoisPerson.id,
+            josePersonNoAccent.id,
             josePerson.id,
           ],
           pageInfo: {
@@ -413,6 +428,9 @@ describe('SearchResolver', () => {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
               lastRecordIdsPerObject: {
                 person: josePerson.id,
+              },
+              lastLabelIdentifierValuesPerObject: {
+                person: ['José', 'García'],
               },
             },
           },
@@ -432,13 +450,16 @@ describe('SearchResolver', () => {
           limit: 2,
         },
         eval: {
-          orderedRecordIds: [searchInput1Person.id, searchInput2Person.id],
+          orderedRecordIds: [francoisPersonNoAccent.id, francoisPerson.id],
           pageInfo: {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
               lastRecordIdsPerObject: {
-                person: searchInput2Person.id,
+                person: francoisPerson.id,
+              },
+              lastLabelIdentifierValuesPerObject: {
+                person: ['François', 'Müller'],
               },
             },
           },
@@ -458,19 +479,25 @@ describe('SearchResolver', () => {
           after: encodeCursorData({
             lastRanks: { tsRank: 0, tsRankCD: 0 },
             lastRecordIdsPerObject: {
-              person: searchInput2Person.id,
+              person: francoisPerson.id,
+            },
+            lastLabelIdentifierValuesPerObject: {
+              person: ['François', 'Müller'],
             },
           }),
           limit: 2,
         },
         eval: {
-          orderedRecordIds: [searchInput3Person.id, josePerson.id],
+          orderedRecordIds: [josePersonNoAccent.id, josePerson.id],
           pageInfo: {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
               lastRecordIdsPerObject: {
                 person: josePerson.id,
+              },
+              lastLabelIdentifierValuesPerObject: {
+                person: ['José', 'García'],
               },
             },
           },
@@ -618,13 +645,16 @@ describe('SearchResolver', () => {
           limit: 1,
         },
         eval: {
-          orderedRecordIds: [naiveCorp.id],
+          orderedRecordIds: [cafeCorp.id],
           pageInfo: {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
               lastRecordIdsPerObject: {
-                company: naiveCorp.id,
+                company: cafeCorp.id,
+              },
+              lastLabelIdentifierValuesPerObject: {
+                company: ['Café Corp'],
               },
             },
           },
@@ -645,13 +675,16 @@ describe('SearchResolver', () => {
           limit: 1,
         },
         eval: {
-          orderedRecordIds: [searchInput1Pet.id],
+          orderedRecordIds: [cafePet.id],
           pageInfo: {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
               lastRecordIdsPerObject: {
-                pet: searchInput1Pet.id,
+                pet: cafePet.id,
+              },
+              lastLabelIdentifierValuesPerObject: {
+                pet: ['Café'],
               },
             },
           },
@@ -1376,6 +1409,47 @@ describe('SearchResolver', () => {
       );
     },
   );
+
+  it('should page through an empty search in label order without gaps or repeats', async () => {
+    const pagedRecordIds: string[] = [];
+    let after: string | undefined;
+    let hasNextPage = true;
+
+    while (hasNextPage) {
+      const response = await search({
+        searchInput: '',
+        includedObjectNameSingulars: ['person', 'pet'],
+        limit: 3,
+        after,
+        expectToFail: false,
+      });
+
+      const { edges, pageInfo } = response.data.search;
+
+      pagedRecordIds.push(
+        ...edges.map((edge: SearchResultEdgeDTO) => edge.node.recordId),
+      );
+      after = pageInfo.endCursor ?? undefined;
+      hasNextPage = pageInfo.hasNextPage;
+    }
+
+    expect(pagedRecordIds).toEqual([
+      francoisPersonNoAccent.id,
+      francoisPerson.id,
+      josePersonNoAccent.id,
+      josePerson.id,
+      multiEmailPerson.id,
+      multiPhonePerson.id,
+      searchInput1Person.id,
+      searchInput2Person.id,
+      searchInput3Person.id,
+      cafePet.id,
+      naivePet.id,
+      searchInput1Pet.id,
+      searchInput2Pet.id,
+      cjkPet.id,
+    ]);
+  });
 
   it('should return cursor for each search edge', async () => {
     const response = await search({
