@@ -9,6 +9,7 @@ import { writeLogEvent } from './utils/write-log-event';
 
 const DEFAULT_PORT = 3128;
 const TLS_PORT = 443;
+const TUNNEL_IDLE_TIMEOUT_MS = 5 * 60_000;
 
 const tokenPublicKeys = (process.env.EGRESS_PROXY_TOKEN_PUBLIC_KEYS ?? '')
   .split(',')
@@ -25,6 +26,7 @@ createEgressProxyServer({
     ),
   ),
   allowedPort: TLS_PORT,
+  idleTimeoutMs: TUNNEL_IDLE_TIMEOUT_MS,
   lookupAddresses: async (hostname) =>
     (await lookup(hostname, { all: true })).map(({ address }) => address),
   isAllowedAddress: isPublicAddress,

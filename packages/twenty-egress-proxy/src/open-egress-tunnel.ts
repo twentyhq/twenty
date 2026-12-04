@@ -10,6 +10,7 @@ import {
 } from 'twenty-shared/utils';
 
 import {
+  type EgressProxyCloseReason,
   type EgressProxyLogEvent,
   type EgressProxyRefusalReason,
 } from './types/egress-proxy-log-event.type';
@@ -22,6 +23,7 @@ import { readClientHello } from './utils/read-client-hello';
 export type EgressProxyOptions = {
   tokenPublicKeys: CryptoKey[];
   allowedPort: number;
+  idleTimeoutMs: number;
   lookupAddresses: (hostname: string) => Promise<string[]>;
   isAllowedAddress: (address: string) => boolean;
   log: (logEvent: EgressProxyLogEvent) => void;
@@ -146,31 +148,46 @@ export const openEgressTunnel = async ({
     return refuse({ reason: 'server-name-mismatch', statusCode: null });
   }
 
+  const tunnel = {
+    workspaceId: claims.workspaceId,
+    logicFunctionId: claims.logicFunctionId,
+    host: hostname,
+    port: connectTarget.port,
+    address,
+  };
+
+  options.log({ event: 'opened', ...tunnel });
+
   let isClosed = false;
 
-  const close = () => {
+  const close = (closeReason: EgressProxyCloseReason) => {
     if (isClosed) {
       return;
     }
 
     isClosed = true;
+    clearTimeout(tokenExpiryTimeout);
     clientSocket.destroy();
     upstreamSocket.destroy();
     options.log({
       event: 'closed',
-      workspaceId: claims.workspaceId,
-      logicFunctionId: claims.logicFunctionId,
-      host: hostname,
-      port: connectTarget.port,
-      address,
+      ...tunnel,
+      closeReason,
       bytesSent: upstreamSocket.bytesWritten,
       bytesReceived: upstreamSocket.bytesRead,
       durationMs: Date.now() - startedAt,
     });
   };
 
-  clientSocket.on('close', close);
-  upstreamSocket.on('close', close);
+  // The token is only checked at CONNECT, so a tunnel kept open must not outlive it.
+  const tokenExpiryTimeout = setTimeout(
+    () => close('token-expired'),
+    claims.exp * 1_000 - Date.now(),
+  );
+
+  upstreamSocket.setTimeout(options.idleTimeoutMs, () => close('idle'));
+  clientSocket.on('close', () => close('ended'));
+  upstreamSocket.on('close', () => close('ended'));
   upstreamSocket.write(clientHello.data);
   clientSocket.pipe(upstreamSocket);
   upstreamSocket.pipe(clientSocket);

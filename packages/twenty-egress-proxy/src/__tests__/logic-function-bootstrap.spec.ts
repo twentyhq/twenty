@@ -90,6 +90,7 @@ describe('logic function bootstrap through the egress proxy', () => {
     proxyServer = createEgressProxyServer({
       tokenPublicKeys: [publicKey],
       allowedPort: upstreamPort,
+      idleTimeoutMs: 60_000,
       lookupAddresses: async () => ['127.0.0.1'],
       isAllowedAddress: () => true,
       log: (logEvent) => logEvents.push(logEvent),
@@ -119,9 +120,15 @@ describe('logic function bootstrap through the egress proxy', () => {
 
     expect(logEvents).toEqual([
       expect.objectContaining({
+        event: 'opened',
+        ...RUN_IDENTITY,
+        host: 'api.example.test',
+      }),
+      expect.objectContaining({
         event: 'closed',
         ...RUN_IDENTITY,
         host: 'api.example.test',
+        closeReason: 'ended',
       }),
       expect.objectContaining({
         event: 'refused',

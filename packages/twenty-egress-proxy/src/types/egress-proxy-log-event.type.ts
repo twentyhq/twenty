@@ -8,9 +8,17 @@ export type EgressProxyRefusalReason =
   | 'upstream-unreachable'
   | 'server-name-mismatch';
 
+export type EgressProxyCloseReason = 'ended' | 'idle' | 'token-expired';
+
 type EgressProxyRunIdentity = {
   workspaceId: string | null;
   logicFunctionId: string | null;
+};
+
+type EgressProxyTunnel = EgressProxyRunIdentity & {
+  host: string;
+  port: number;
+  address: string;
 };
 
 export type EgressProxyLogEvent =
@@ -19,11 +27,10 @@ export type EgressProxyLogEvent =
       reason: EgressProxyRefusalReason;
       target: string | null;
     })
-  | (EgressProxyRunIdentity & {
+  | (EgressProxyTunnel & { event: 'opened' })
+  | (EgressProxyTunnel & {
       event: 'closed';
-      host: string;
-      port: number;
-      address: string;
+      closeReason: EgressProxyCloseReason;
       bytesSent: number;
       bytesReceived: number;
       durationMs: number;

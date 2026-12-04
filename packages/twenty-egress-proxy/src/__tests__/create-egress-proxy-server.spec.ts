@@ -10,6 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createEgressProxyServer } from '../create-egress-proxy-server';
+import { type EgressProxyOptions } from '../open-egress-tunnel';
 import { type EgressProxyLogEvent } from '../types/egress-proxy-log-event.type';
 import { listenOnRandomPort } from './utils/listen-on-random-port';
 
@@ -28,6 +29,8 @@ describe('createEgressProxyServer', () => {
   let upstreamReceivedData: Buffer[];
   let logEvents: EgressProxyLogEvent[];
   let allowedAddress: string;
+  let isUpstreamKeptOpen: boolean;
+  let proxyOptions: EgressProxyOptions;
 
   const signToken = (claims: Partial<EgressProxyTokenClaims> = {}) =>
     signEgressProxyToken({
@@ -89,11 +92,16 @@ describe('createEgressProxyServer', () => {
     upstreamReceivedData = [];
     logEvents = [];
     allowedAddress = '127.0.0.1';
+    isUpstreamKeptOpen = false;
 
     upstreamServer = createServer((socket) => {
+      socket.on('error', () => socket.destroy());
       socket.on('data', (data) => {
         upstreamReceivedData.push(data);
-        socket.destroy();
+
+        if (!isUpstreamKeptOpen) {
+          socket.destroy();
+        }
       });
     });
     upstreamPort = await listenOnRandomPort(upstreamServer);
@@ -104,14 +112,16 @@ describe('createEgressProxyServer', () => {
     ]);
 
     privateKey = keyPair.privateKey;
-    proxyServer = createEgressProxyServer({
+    proxyOptions = {
       tokenPublicKeys: [keyPair.publicKey],
       allowedPort: upstreamPort,
+      idleTimeoutMs: 60_000,
       lookupAddresses: async (hostname) =>
         hostname.endsWith('.test') ? ['127.0.0.1'] : [],
       isAllowedAddress: (address) => address === allowedAddress,
       log: (logEvent) => logEvents.push(logEvent),
-    });
+    };
+    proxyServer = createEgressProxyServer(proxyOptions);
     proxyPort = await listenOnRandomPort(proxyServer);
   });
 
@@ -131,14 +141,52 @@ describe('createEgressProxyServer', () => {
 
     expect(upstreamReceivedData[0]?.[0]).toBe(0x16);
     expect(logEvents).toEqual([
+      {
+        event: 'opened',
+        ...RUN_IDENTITY,
+        host: ALLOWED_HOST,
+        port: upstreamPort,
+        address: '127.0.0.1',
+      },
       expect.objectContaining({
         event: 'closed',
         ...RUN_IDENTITY,
         host: ALLOWED_HOST,
         port: upstreamPort,
         address: '127.0.0.1',
+        closeReason: 'ended',
       }),
     ]);
+  });
+
+  it('closes a tunnel when its token expires', async () => {
+    isUpstreamKeptOpen = true;
+
+    const { socket } = await sendConnect({
+      token: await signToken({ exp: Math.floor(Date.now() / 1_000) + 1 }),
+    });
+
+    await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
+
+    expect(logEvents.at(-1)).toEqual(
+      expect.objectContaining({
+        event: 'closed',
+        closeReason: 'token-expired',
+      }),
+    );
+  });
+
+  it('closes a tunnel that stays idle', async () => {
+    isUpstreamKeptOpen = true;
+    proxyOptions.idleTimeoutMs = 50;
+
+    const { socket } = await sendConnect({ token: await signToken() });
+
+    await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
+
+    expect(logEvents.at(-1)).toEqual(
+      expect.objectContaining({ event: 'closed', closeReason: 'idle' }),
+    );
   });
 
   it('allows any host when the token lists none', async () => {
