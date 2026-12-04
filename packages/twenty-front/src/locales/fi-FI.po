@@ -4403,8 +4403,7 @@ msgid "App URL"
 msgstr "Sovelluksen URL-osoite"
 
 #. js-lingui-id: aAIQg2
-#: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
-#: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Appearance"
 msgstr "Ulkoasu"
 
@@ -6066,6 +6065,7 @@ msgstr "Kalenteriasetukset"
 
 #. js-lingui-id: xmUVPi
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Calendar start day"
 msgstr "Kalenterin aloituspäivä"
 
@@ -9912,6 +9912,11 @@ msgstr "Tanska"
 msgid "Dark"
 msgstr "Tumma"
 
+#. js-lingui-id: yB1YpA
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
+msgid "Dark mode"
+msgstr ""
+
 #. js-lingui-id: 7p5kLi
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "Dashboard"
@@ -10086,6 +10091,7 @@ msgstr "Päivämääräkenttä"
 
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Date format"
 msgstr "Päiväysmuoto"
 
@@ -13547,9 +13553,8 @@ msgid "Expected Response Body"
 msgstr "Vastauksen odotettu viestirunko"
 
 #. js-lingui-id: bKBhgb
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Experience"
 msgstr "Kokemus"
 
@@ -15066,7 +15071,7 @@ msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
 msgstr "Muoto: [Minuutti] [Tunti] [Kuukauden päivä] [Kuukausi] [Viikonpäivä]"
 
 #. js-lingui-id: 4JsQoY
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Formats"
 msgstr "Muodot"
 
@@ -15282,6 +15287,7 @@ msgstr "Koko nimi"
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Full page"
 msgstr "Koko sivu"
 
@@ -17130,8 +17136,8 @@ msgstr "Älykkyys"
 
 #. js-lingui-id: GfnKOF
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Interface"
 msgstr "Käyttöliittymä"
 
@@ -17835,6 +17841,7 @@ msgid "Labels and text in other languages"
 msgstr "Tunnisteet ja teksti muilla kielillä"
 
 #. js-lingui-id: vXIe7J
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -20515,7 +20522,7 @@ msgstr "Ylävalikko"
 
 #. js-lingui-id: UxKoFf
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Navigation"
 msgstr "Navigointi"
 
@@ -22440,6 +22447,7 @@ msgstr "Numerokenttä"
 
 #. js-lingui-id: bR2sEm
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartNumberFormatSelectionDropdownContent.tsx
 msgid "Number format"
 msgstr "Numeromuoto"
@@ -27101,6 +27109,7 @@ msgstr "Luo sovelluksen runko, rekisteröi se tähän työtilaan ja synkronoi mu
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -29097,6 +29106,7 @@ msgstr "Näytetään kenttien yläpuolella, esimerkiksi mitä täytetään ja mi
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Side panel"
 msgstr "Sivupaneeli"
 
@@ -31358,6 +31368,7 @@ msgstr "Työtila, joka on ottanut tämän sovellusrekisteröinnin omistukseensa"
 #. js-lingui-id: FEr96N
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownThemesComponents.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Theme"
 msgstr "Teema"
 
@@ -32125,6 +32136,7 @@ msgstr "Aika"
 
 #. js-lingui-id: n9nSNJ
 #: src/modules/settings/experience/components/DateTimeSettingsTimeFormatSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Time format"
 msgstr "Aikaformaatti"
 
@@ -32134,6 +32146,7 @@ msgstr "Aikaformaatti"
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsTimeZoneSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 msgid "Time zone"
 msgstr "Aikavyöhyke"
