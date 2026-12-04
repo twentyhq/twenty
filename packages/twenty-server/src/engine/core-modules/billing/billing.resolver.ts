@@ -460,7 +460,7 @@ export class BillingResolver {
     };
   }
 
-  // Reveals who connected private accounts, so it needs member access on top of billing
+  // Reveals who connected private accounts: Settings UI only, with member access on top of billing
   @Query(() => [BillingApplicationConnectedAccountOwnerDTO])
   @UseGuards(
     AccessPolicyGuard({
@@ -468,11 +468,11 @@ export class BillingResolver {
         userSession: {
           standard: true,
           impersonated: true,
-          playground: true,
+          playground: false,
           workspaceAgnostic: false,
         },
-        apiKey: true,
-        oauthClient: true,
+        apiKey: false,
+        oauthClient: false,
         application: false,
       },
       requiredPermissionFlags: [
