@@ -99,8 +99,8 @@ const resolve = ({
   memberRules: RowLevelRecordsPermissions[];
   agentRules?: RowLevelRecordsPermissions[];
 }) =>
-  resolveUnreadableFieldsOnMatchingRecords(
-    withComputedRecordPermissions({
+  resolveUnreadableFieldsOnMatchingRecords({
+    ...withComputedRecordPermissions({
       principals: {
         workspaceId: 'workspace-id',
         mainPrincipal: {
@@ -141,11 +141,11 @@ const resolve = ({
           },
         },
       },
-      flatObjectMetadata: invoice,
-      records: [],
-      findRelationJoinValues: jest.fn(),
     }),
-  );
+    flatObjectMetadata: invoice,
+    records: [],
+    findRelationJoinValues: jest.fn(),
+  });
 
 describe('resolveUnreadableFieldsOnMatchingRecords', () => {
   it('should take the hidden fields and filter of the main role only', async () => {
