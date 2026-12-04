@@ -460,7 +460,7 @@ export class BillingResolver {
     };
   }
 
-  // Reveals who connected private accounts: Settings UI only, with member access on top of billing
+  // Exposes who connected private accounts, hence WORKSPACE_MEMBERS
   @Query(() => [BillingApplicationConnectedAccountOwnerDTO])
   @UseGuards(
     AccessPolicyGuard({
