@@ -8,10 +8,12 @@ export const startUnipileChat = async ({
   accountId,
   userId,
   text,
+  isInmail = false,
 }: {
   accountId: string;
   userId: string;
   text: string;
+  isInmail?: boolean;
 }): Promise<{ chatId: string; messageId: string }> => {
   const { data } = await requestUnipile(
     'start chat',
@@ -19,7 +21,13 @@ export const startUnipileChat = async ({
       new UnipileMessaging().startChat({
         ...getUnipileRequestOptions(),
         path: { account_id: accountId },
-        body: { text, users_ids: userId },
+        body: {
+          text,
+          users_ids: userId,
+          ...(isInmail && {
+            specifics: { linkedin: { classic: { inmail: true } } },
+          }),
+        },
       }),
     { deadlineAtMs: Date.now() },
   );

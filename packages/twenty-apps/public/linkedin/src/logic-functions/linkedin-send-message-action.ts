@@ -16,6 +16,7 @@ type LinkedinSendMessageActionInput = {
   sender?: string;
   recipientProfileUrl?: string;
   messageText?: string;
+  sendAsInmail?: boolean;
 };
 
 type LinkedinSendMessageActionResult = {
@@ -46,6 +47,12 @@ const linkedinSendMessageActionInputSchema: InputJsonSchema = {
       multiline: true,
       description: 'The plain text message to send.',
     },
+    sendAsInmail: {
+      type: 'boolean',
+      label: 'Send as InMail',
+      description:
+        'Optional. Starts the conversation with an InMail, to reach someone who is not a connection. Needs InMail credits, except for open profiles. Ignored when a conversation already exists.',
+    },
   },
   required: ['recipientProfileUrl', 'messageText'],
   additionalProperties: false,
@@ -55,7 +62,12 @@ const toErrorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 export const linkedinSendMessageActionHandler = async (
-  { sender, recipientProfileUrl, messageText }: LinkedinSendMessageActionInput,
+  {
+    sender,
+    recipientProfileUrl,
+    messageText,
+    sendAsInmail,
+  }: LinkedinSendMessageActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<LinkedinSendMessageActionResult> => {
   if (!isNonEmptyString(messageText?.trim())) {
@@ -83,6 +95,7 @@ export const linkedinSendMessageActionHandler = async (
       ...actionSender,
       profileIdentifier: recipientProfileIdentifier,
       text: messageText,
+      isInmail: sendAsInmail === true,
     });
 
     return { success: true, chatId, messageId };

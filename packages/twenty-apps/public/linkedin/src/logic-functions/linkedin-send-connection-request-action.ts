@@ -6,14 +6,10 @@ import {
   type LogicFunctionExecutionContext,
 } from 'twenty-sdk/logic-function';
 
-import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SEND_CONNECTION_REQUEST_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
-import { findLinkedinActionSender } from 'src/logic-functions/utils/find-linkedin-action-sender.util';
-import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier.util';
+import { runLinkedinProfileAction } from 'src/logic-functions/utils/run-linkedin-profile-action.util';
 import { createUnipileRelationRequest } from 'src/unipile/utils/create-unipile-relation-request.util';
-import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
 type LinkedinSendConnectionRequestActionInput = {
   sender?: string;
@@ -54,58 +50,29 @@ const linkedinSendConnectionRequestActionInputSchema: InputJsonSchema = {
   additionalProperties: false,
 };
 
-const toErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
-
-export const linkedinSendConnectionRequestActionHandler = async (
+export const linkedinSendConnectionRequestActionHandler = (
   {
     sender,
     recipientProfileUrl,
     note,
   }: LinkedinSendConnectionRequestActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
-): Promise<LinkedinSendConnectionRequestActionResult> => {
-  const recipientProfileIdentifier =
-    getLinkedinActionRecipientIdentifier(recipientProfileUrl);
+): Promise<LinkedinSendConnectionRequestActionResult> =>
+  runLinkedinProfileAction({
+    sender,
+    recipientProfileUrl,
+    context,
+    action: async ({ unipileAccountId, profile }) => {
+      const trimmedNote = note?.trim();
+      const invitationId = await createUnipileRelationRequest({
+        accountId: unipileAccountId,
+        userId: profile.id,
+        message: isNonEmptyString(trimmedNote) ? trimmedNote : undefined,
+      });
 
-  if (!isNonEmptyString(recipientProfileIdentifier)) {
-    return {
-      success: false,
-      error: `"${recipientProfileUrl ?? ''}" is not a LinkedIn profile URL.`,
-    };
-  }
-
-  try {
-    const actionSender = await findLinkedinActionSender(sender, context);
-
-    if ('error' in actionSender) {
-      return { success: false, error: actionSender.error };
-    }
-
-    const { unipileAccountId } = actionSender;
-
-    await consumeLinkedinProfileLookupOrThrow({
-      unipileAccountId,
-      dailyLimit: LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT,
-    });
-
-    const recipient = await getUnipileUser({
-      accountId: unipileAccountId,
-      userId: recipientProfileIdentifier,
-    });
-
-    const trimmedNote = note?.trim();
-    const invitationId = await createUnipileRelationRequest({
-      accountId: unipileAccountId,
-      userId: recipient.id,
-      message: isNonEmptyString(trimmedNote) ? trimmedNote : undefined,
-    });
-
-    return { success: true, invitationId };
-  } catch (error) {
-    return { success: false, error: toErrorMessage(error) };
-  }
-};
+      return { invitationId };
+    },
+  });
 
 export default defineLogicFunction({
   universalIdentifier:

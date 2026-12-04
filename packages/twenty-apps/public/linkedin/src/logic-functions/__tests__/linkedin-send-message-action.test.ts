@@ -97,6 +97,7 @@ describe('linkedinSendMessageActionHandler', () => {
       unipileAccountId: 'acc_ada',
       profileIdentifier: 'Grace-Hopper',
       text: 'Hello Grace',
+      isInmail: false,
     });
   });
 
@@ -213,5 +214,16 @@ describe('linkedinSendMessageActionHandler', () => {
 
     expect(result.success).toBe(false);
     expect(mocks.sendLinkedinMessageToProfile).not.toHaveBeenCalled();
+  });
+
+  it('starts the conversation with an InMail when asked', async () => {
+    await linkedinSendMessageActionHandler(
+      { ...INPUT, sendAsInmail: true },
+      ADA_CONTEXT,
+    );
+
+    expect(mocks.sendLinkedinMessageToProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ isInmail: true }),
+    );
   });
 });

@@ -1,0 +1,1 @@
+export const LINKEDIN_LAST_POSTS_SCAN_COUNT = 5;
