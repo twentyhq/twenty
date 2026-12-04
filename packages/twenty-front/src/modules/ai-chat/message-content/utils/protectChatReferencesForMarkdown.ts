@@ -9,7 +9,6 @@ import { getMarkdownTextChatReferences } from 'twenty-shared/markdown';
 const escapeChatReferenceBrackets = (reference: string): string =>
   `\\[\\[${reference.slice(2, -2)}\\]\\]`;
 
-// GFM links emails and URLs even when escaped, so a marker goes where a link needs a dot or "://".
 const preventMarkdownAutolinks = (escapedDisplayName: string): string =>
   escapedDisplayName
     .replaceAll('\\.', `${PROTECTED_CHAT_REFERENCE_MARKER}\\.`)
