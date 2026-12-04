@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isString } from '@sniptt/guards';
 import {
   type AppConnection,
   listConnections,
@@ -12,22 +12,31 @@ type LinkedinActionSender =
   { connectedAccountId: string; unipileAccountId: string } | { error: string };
 
 // listConnections runs as the application and also returns other members' personal accounts
-const isAllowedSenderConnection = (
-  connection: AppConnection,
-  userWorkspaceId: string | null,
-): boolean =>
+const isAllowedSenderConnection = ({
+  connection,
+  userWorkspaceId,
+}: {
+  connection: AppConnection;
+  userWorkspaceId: string | null;
+}): boolean =>
   connection.scope === 'WORKSPACE' ||
   (isDefined(userWorkspaceId) &&
     connection.userWorkspaceId === userWorkspaceId);
 
-export const findLinkedinActionSender = async (
-  sender: string | undefined,
-  context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
-): Promise<LinkedinActionSender> => {
+export const findLinkedinActionSender = async ({
+  sender,
+  context,
+}: {
+  sender: unknown;
+  context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>;
+}): Promise<LinkedinActionSender> => {
   const connections = (
     await listConnections({ providerName: LINKEDIN_PROVIDER_NAME })
   ).filter((connection) =>
-    isAllowedSenderConnection(connection, context.userWorkspaceId),
+    isAllowedSenderConnection({
+      connection,
+      userWorkspaceId: context.userWorkspaceId,
+    }),
   );
 
   if (connections.length === 0) {
@@ -38,11 +47,11 @@ export const findLinkedinActionSender = async (
     };
   }
 
-  const senderName = sender?.trim().toLowerCase();
+  const senderName = isString(sender) ? sender.trim() : '';
   const senderConnections = isNonEmptyString(senderName)
     ? connections.filter((connection) =>
         [connection.id, connection.name, connection.handle].some(
-          (value) => value?.trim().toLowerCase() === senderName,
+          (value) => value?.trim().toLowerCase() === senderName.toLowerCase(),
         ),
       )
     : connections;
@@ -53,7 +62,7 @@ export const findLinkedinActionSender = async (
     return {
       error:
         senderConnections.length === 0
-          ? `No LinkedIn account you can send from matches "${sender ?? ''}". Available accounts: ${connectionNames}.`
+          ? `No LinkedIn account you can send from matches "${senderName}". Available accounts: ${connectionNames}.`
           : `Several LinkedIn accounts are available, set the sender to one of: ${connectionNames}.`,
     };
   }

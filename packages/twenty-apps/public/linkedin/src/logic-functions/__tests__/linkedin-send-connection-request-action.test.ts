@@ -87,14 +87,16 @@ describe('linkedinSendConnectionRequestActionHandler', () => {
     );
 
     expect(result).toEqual({ success: true, invitationId: 'invitation-1' });
-    expect(mocks.consumeLinkedinProfileLookupOrThrow).toHaveBeenCalledWith(
+    expect(
+      mocks.consumeLinkedinProfileLookupOrThrow,
+    ).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ unipileAccountId: 'acc_ada' }),
     );
-    expect(mocks.getUnipileUser).toHaveBeenCalledWith({
+    expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'grace-hopper',
     });
-    expect(mocks.createUnipileRelationRequest).toHaveBeenCalledWith({
+    expect(mocks.createUnipileRelationRequest).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'ACoGRACE',
       message: 'Nice meeting you',
@@ -110,7 +112,7 @@ describe('linkedinSendConnectionRequestActionHandler', () => {
       ADA_CONTEXT,
     );
 
-    expect(mocks.createUnipileRelationRequest).toHaveBeenCalledWith({
+    expect(mocks.createUnipileRelationRequest).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'ACoGRACE',
       message: undefined,

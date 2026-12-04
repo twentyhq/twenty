@@ -92,7 +92,7 @@ describe('linkedinSendMessageActionHandler', () => {
       chatId: 'chat-1',
       messageId: 'message-1',
     });
-    expect(mocks.sendLinkedinMessageToProfile).toHaveBeenCalledWith({
+    expect(mocks.sendLinkedinMessageToProfile).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-ada',
       unipileAccountId: 'acc_ada',
       profileIdentifier: 'Grace-Hopper',
@@ -112,7 +112,7 @@ describe('linkedinSendMessageActionHandler', () => {
       ADA_CONTEXT,
     );
 
-    expect(mocks.sendLinkedinMessageToProfile).toHaveBeenCalledWith(
+    expect(mocks.sendLinkedinMessageToProfile).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ unipileAccountId: 'acc_alan' }),
     );
   });
@@ -132,6 +132,23 @@ describe('linkedinSendMessageActionHandler', () => {
       success: false,
       error:
         'Several LinkedIn accounts are available, set the sender to one of: Ada Lovelace, Alan Turing.',
+    });
+    expect(mocks.sendLinkedinMessageToProfile).not.toHaveBeenCalled();
+  });
+
+  it('rejects inputs that are not text instead of throwing', async () => {
+    const result = await linkedinSendMessageActionHandler(
+      {
+        recipientProfileUrl: 42,
+        messageText: { text: 'Hello' },
+        sender: ['Ada Lovelace'],
+      } as unknown as typeof INPUT,
+      ADA_CONTEXT,
+    );
+
+    expect(result).toEqual({
+      success: false,
+      error: 'messageText is required.',
     });
     expect(mocks.sendLinkedinMessageToProfile).not.toHaveBeenCalled();
   });

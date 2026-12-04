@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   type InputJsonSchema,
@@ -71,12 +71,12 @@ export const linkedinSendConnectionRequestActionHandler = async (
   if (!isNonEmptyString(recipientProfileIdentifier)) {
     return {
       success: false,
-      error: `"${recipientProfileUrl ?? ''}" is not a LinkedIn profile URL.`,
+      error: `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
     };
   }
 
   try {
-    const actionSender = await findLinkedinActionSender(sender, context);
+    const actionSender = await findLinkedinActionSender({ sender, context });
 
     if ('error' in actionSender) {
       return { success: false, error: actionSender.error };
@@ -94,7 +94,7 @@ export const linkedinSendConnectionRequestActionHandler = async (
       userId: recipientProfileIdentifier,
     });
 
-    const trimmedNote = note?.trim();
+    const trimmedNote = isString(note) ? note.trim() : undefined;
     const invitationId = await createUnipileRelationRequest({
       accountId: unipileAccountId,
       userId: recipient.id,
