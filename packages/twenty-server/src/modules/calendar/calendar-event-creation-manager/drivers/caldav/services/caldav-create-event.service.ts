@@ -2,11 +2,13 @@ import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import ical from 'ical-generator';
+import { type DAVCalendar, type DAVClient, DAVNamespaceShort } from 'tsdav';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuid } from 'uuid';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { CalDavInvitationService } from 'src/modules/calendar/calendar-event-creation-manager/drivers/caldav/services/caldav-invitation.service';
+import { isWritableCalDavCalendar } from 'src/modules/calendar/calendar-event-creation-manager/drivers/utils/is-writable-caldav-calendar.util';
 import { toICalTimeZone } from 'src/modules/calendar/calendar-event-creation-manager/drivers/utils/to-ical-time-zone.util';
 import {
   CalendarEventCreationException,
@@ -18,6 +20,7 @@ import { toCalendarEventTemporalDateTime } from 'src/modules/calendar/calendar-e
 import { toICalRecurrenceRule } from 'src/modules/calendar/calendar-event-creation-manager/utils/to-ical-recurrence-rule.util';
 import { CalDavClientProvider } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/providers/caldav-client.provider';
 import { CalDavFetchEventsService } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/services/caldav-fetch-events.service';
+import { isEventCalendar } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/utils/is-event-calendar.util';
 import { CalendarEventParticipantResponseStatus } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
 import {
   type FetchedCalendarEvent,
@@ -44,8 +47,7 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         connectedAccount.id,
       );
 
-      const [targetCalendar] =
-        await this.calDavFetchEventsService.listEventCalendars(client);
+      const [targetCalendar] = await this.listWritableEventCalendars(client);
 
       if (!targetCalendar) {
         throw new CalendarEventCreationException(
@@ -119,6 +121,13 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         filename,
         iCalString: calendar.toString(),
       });
+
+      if (!createResponse.ok) {
+        throw new CalendarEventCreationException(
+          `CalDAV server rejected event creation in ${targetCalendar.url}: ${createResponse.status} ${createResponse.statusText}`,
+          CalendarEventCreationExceptionCode.PROVIDER_REQUEST_FAILED,
+        );
+      }
 
       // Source the resource href from the server through the same path the
       // import keys on, so a later sync reconciles this event instead of
@@ -205,6 +214,24 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         CalendarEventCreationExceptionCode.PROVIDER_REQUEST_FAILED,
       );
     }
+  }
+
+  private async listWritableEventCalendars(
+    client: DAVClient,
+  ): Promise<DAVCalendar[]> {
+    const calendars = await client.fetchCalendars({
+      props: {
+        [`${DAVNamespaceShort.DAV}:resourcetype`]: {},
+        [`${DAVNamespaceShort.CALDAV}:supported-calendar-component-set`]: {},
+        [`${DAVNamespaceShort.DAV}:current-user-privilege-set`]: {},
+      },
+      projectedProps: { currentUserPrivilegeSet: true },
+    });
+
+    return calendars.filter(
+      (calendar) =>
+        isEventCalendar(calendar) && isWritableCalDavCalendar(calendar),
+    );
   }
 
   private resolveCreatedEventUrl({
