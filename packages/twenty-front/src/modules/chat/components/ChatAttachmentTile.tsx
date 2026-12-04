@@ -12,6 +12,7 @@ import { ChatAttachmentTileDocument } from '@/chat/components/ChatAttachmentTile
 import { ChatAttachmentTileMediaUploadIndicator } from '@/chat/components/ChatAttachmentTileMediaUploadIndicator';
 import { ChatAttachmentTileUploadFailed } from '@/chat/components/ChatAttachmentTileUploadFailed';
 import { useFileObjectUrl } from '@/chat/hooks/useFileObjectUrl';
+import { useStableMediaUrl } from '@/chat/hooks/useStableMediaUrl';
 
 const StyledRemoveButton = styled.div`
   opacity: 0;
@@ -120,8 +121,10 @@ export const ChatAttachmentTile = ({
   const isVideo = fileCategory === FILE_CATEGORIES.VIDEO;
   const isMedia = fileCategory === FILE_CATEGORIES.IMAGE || isVideo;
   const fileObjectUrl = useFileObjectUrl(isMedia ? file : undefined);
-  const mediaUrl = isDefined(file) ? fileObjectUrl : url;
-  const shouldShowMedia = isMedia && (isDefined(file) || isDefined(url));
+  const { mediaUrl, hasMediaFailedToLoad, handleMediaError } =
+    useStableMediaUrl(isDefined(file) ? fileObjectUrl : url);
+  const shouldShowMedia =
+    isMedia && (isDefined(file) || isDefined(url)) && !hasMediaFailedToLoad;
 
   return (
     <StyledTile data-upload-failed={hasUploadFailed || undefined}>
@@ -133,10 +136,20 @@ export const ChatAttachmentTile = ({
         data-dimmed={hasUploadFailed || undefined}
       >
         {shouldShowMedia && isDefined(mediaUrl) && isVideo && (
-          <StyledVideo src={mediaUrl} muted preload="metadata" />
+          <StyledVideo
+            src={mediaUrl}
+            muted
+            preload="metadata"
+            onError={handleMediaError}
+          />
         )}
         {shouldShowMedia && isDefined(mediaUrl) && !isVideo && (
-          <StyledImage src={mediaUrl} alt="" draggable={false} />
+          <StyledImage
+            src={mediaUrl}
+            alt=""
+            draggable={false}
+            onError={handleMediaError}
+          />
         )}
         {!shouldShowMedia && (
           <ChatAttachmentTileDocument

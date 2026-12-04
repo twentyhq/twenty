@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 export const readChatAttachmentResponseBody = async ({
   response,
   maxSizeInBytes,
@@ -7,7 +9,7 @@ export const readChatAttachmentResponseBody = async ({
 }): Promise<{ blob: Blob; isTruncated: boolean }> => {
   const reader = response.body?.getReader();
 
-  if (!reader) {
+  if (!isDefined(reader)) {
     const blob = await response.blob();
 
     return {
