@@ -13,30 +13,33 @@ const POSE_ROW = {
   surprised: doNotTranslate('var(--assistant-avatar-surprised-row, 15)'),
   sleepy: '20',
   love: doNotTranslate('var(--assistant-avatar-love-row, 25)'),
-  left: '40',
-  right: '45',
+  left: doNotTranslate('var(--assistant-avatar-left-row, 30)'),
+  right: doNotTranslate('var(--assistant-avatar-right-row, 35)'),
 } as const;
+
+type AssistantAvatarFaceAsset = Exclude<
+  AssistantAvatarFace,
+  'curious' | 'playful'
+>;
 
 type AssistantAvatarLayerProps = {
   className?: string;
-  faceAssets: Record<AssistantAvatarFace, string>;
-  pose: AssistantAvatarFace | 'left' | 'right';
+  face: AssistantAvatarFace | 'left' | 'right';
+  isSmall: boolean;
 };
 
 export const AssistantAvatarLayer = ({
   className,
-  faceAssets,
-  pose,
+  face,
+  isSmall,
 }: AssistantAvatarLayerProps) => {
   const renderLayer = (
-    asset: string,
+    asset: AssistantAvatarFaceAsset,
     row: keyof typeof POSE_ROW,
     eye?: 'left' | 'right',
   ) => {
-    const style: CSSProperties &
-      Record<'--front-eye-image', string> &
-      Record<'--expression-row', string> = {
-      '--front-eye-image': `url("${asset}")`,
+    const hasSmallAsset = asset === 'love' || asset === 'surprised';
+    const style: CSSProperties & Record<'--expression-row', string> = {
       '--expression-row': POSE_ROW[row],
       ...(eye && {
         clipPath: doNotTranslate(
@@ -50,27 +53,30 @@ export const AssistantAvatarLayer = ({
       <span
         aria-hidden="true"
         className={clsx(styles.layer, styles.projected, className)}
+        data-face-asset={isSmall && hasSmallAsset ? `${asset}-small` : asset}
         style={style}
       />
     );
   };
 
-  if (pose === 'curious' || pose === 'playful') {
+  if (face === 'curious') {
     return (
       <>
-        {renderLayer(
-          faceAssets[pose],
-          pose === 'curious' ? 'default' : 'happy',
-          'left',
-        )}
-        {pose === 'curious'
-          ? renderLayer(faceAssets.surprised, 'surprised', 'right')
-          : renderLayer(faceAssets.love, 'love', 'right')}
+        {renderLayer('default', 'default', 'left')}
+        {renderLayer('surprised', 'surprised', 'right')}
       </>
     );
   }
-  return renderLayer(
-    faceAssets[pose === 'left' || pose === 'right' ? 'default' : pose],
-    pose,
-  );
+  if (face === 'playful') {
+    return (
+      <>
+        {renderLayer('happy', 'happy', 'left')}
+        {renderLayer('love', 'love', 'right')}
+      </>
+    );
+  }
+  if (face === 'left' || face === 'right') {
+    return renderLayer('default', face);
+  }
+  return renderLayer(face, face);
 };
