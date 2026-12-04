@@ -85,16 +85,15 @@ export class RecordEventPermissionsReadService {
     const readableEvents = events.filter((event) =>
       readableRecordIds.has(event.recordId),
     );
-    const recordsPermissions = getPermissionsPrincipalsRecordsPermissions({
-      principals,
-      metadataMaps,
-    });
+    const computedRecordPermissions =
+      getPermissionsPrincipalsRecordsPermissions({ principals, metadataMaps });
 
     const eventsWithoutUnreadableFields = omitUnreadableFieldsFromEvents({
       unreadableFieldsOnMatchingRecords:
         await resolveUnreadableFieldsOnMatchingRecords({
           principals,
           metadataMaps,
+          computedRecordPermissions,
           flatObjectMetadata: eventBatch.objectMetadata,
           records: resolveEventRecordSnapshots(readableEvents),
           findRelationJoinValues: (args) =>
@@ -105,7 +104,7 @@ export class RecordEventPermissionsReadService {
         }),
       events: readableEvents,
       objectMetadata: eventBatch.objectMetadata,
-      recordsPermissions,
+      recordsPermissions: computedRecordPermissions,
       metadataMaps,
     });
 
@@ -114,7 +113,7 @@ export class RecordEventPermissionsReadService {
       events: eventsWithoutUnreadableFields,
       permissionsPrincipals: principals,
       recordReadRestrictions: buildRecordReadRestrictions({
-        recordsPermissions,
+        recordsPermissions: computedRecordPermissions,
       }),
       flatObjectMetadataMaps: metadataMaps.flatObjectMetadataMaps,
       flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
@@ -229,9 +228,15 @@ export class RecordEventPermissionsReadService {
       }
 
       // a destroyed record has no row left to query, so only its last snapshot can be checked
+      const loadedMetadataMaps = await loadMetadataMaps();
+
       return findAccessibleRecordIds({
         principals,
-        metadataMaps: await loadMetadataMaps(),
+        metadataMaps: loadedMetadataMaps,
+        computedRecordPermissions: getPermissionsPrincipalsRecordsPermissions({
+          principals,
+          metadataMaps: loadedMetadataMaps,
+        }),
         flatObjectMetadata: objectMetadata,
         operationType: 'read',
         records: resolveEventRecordSnapshots(events),

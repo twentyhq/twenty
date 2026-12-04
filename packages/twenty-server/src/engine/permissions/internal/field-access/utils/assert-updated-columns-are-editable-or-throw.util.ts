@@ -15,10 +15,12 @@ import {
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 export const assertUpdatedColumnsAreEditableOrThrow = async ({
   principals,
   metadataMaps,
+  computedRecordPermissions,
   flatObjectMetadata,
   updates,
   formatRecords,
@@ -26,6 +28,7 @@ export const assertUpdatedColumnsAreEditableOrThrow = async ({
 }: {
   principals: PermissionsPrincipalsWithRolesContext;
   metadataMaps: PermissionsMetadataMaps;
+  computedRecordPermissions: RoleRecordsPermissions;
   flatObjectMetadata: FlatObjectMetadata;
   updates: {
     rawRecordBefore: ObjectRecord;
@@ -38,6 +41,7 @@ export const assertUpdatedColumnsAreEditableOrThrow = async ({
     await resolveUneditableFieldsOnMatchingRecords({
       principals,
       metadataMaps,
+      computedRecordPermissions,
       flatObjectMetadata,
       records: formatRecords(
         updates.map(({ rawRecordBefore }) => rawRecordBefore),
