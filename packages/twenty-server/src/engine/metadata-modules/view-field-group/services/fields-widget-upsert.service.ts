@@ -276,6 +276,9 @@ export class FieldsWidgetUpsertService {
               name: inputGroup.name,
               position: inputGroup.position,
               isVisible: inputGroup.isVisible,
+              ...(isDefined(inputGroup.isCollapsedByDefault)
+                ? { isCollapsedByDefault: inputGroup.isCollapsedByDefault }
+                : {}),
             },
             shouldOverride,
             callerApplicationUniversalIdentifier:
@@ -907,6 +910,7 @@ export class FieldsWidgetUpsertService {
       name: inputGroup.name,
       position: inputGroup.position,
       isVisible: inputGroup.isVisible,
+      isCollapsedByDefault: inputGroup.isCollapsedByDefault ?? false,
       viewId,
       viewUniversalIdentifier,
       isActive: true,
@@ -932,7 +936,9 @@ export class FieldsWidgetUpsertService {
     return (
       effectiveExisting.name !== input.name ||
       effectiveExisting.position !== input.position ||
-      effectiveExisting.isVisible !== input.isVisible
+      effectiveExisting.isVisible !== input.isVisible ||
+      (isDefined(input.isCollapsedByDefault) &&
+        effectiveExisting.isCollapsedByDefault !== input.isCollapsedByDefault)
     );
   }
 }

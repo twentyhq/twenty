@@ -4,15 +4,14 @@ import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
   type AskQuestionsToolResult,
   type AskQuestionToolResult,
+  getChatReferencePlainText,
 } from 'twenty-shared/ai';
 import { IconHelpCircle } from 'twenty-ui/icon';
 
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatQuestionAnsweredDetails } from '@/ai-chat/tool-calls/components/AiChatQuestionAnsweredDetails';
-import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/useIsAiChatToolCallAskedInComposer';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
 import { getAskedQuestionEntries } from '@/ai-chat/tool-calls/utils/getAskedQuestionEntries';
 
 export const AiChatQuestionStatusRenderer = ({
@@ -23,9 +22,6 @@ export const AiChatQuestionStatusRenderer = ({
   isStreaming: boolean;
 }) => {
   const { t } = useLingui();
-  const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
-    toolPart.toolCallId,
-  );
 
   const result = (
     toolPart.output as {
@@ -34,10 +30,6 @@ export const AiChatQuestionStatusRenderer = ({
   )?.result;
   const status = result?.status ?? 'pending';
   const entries = getAskedQuestionEntries(result);
-
-  if (isAskedInComposer) {
-    return null;
-  }
 
   if (status === 'pending') {
     if (entries.length !== 1) {

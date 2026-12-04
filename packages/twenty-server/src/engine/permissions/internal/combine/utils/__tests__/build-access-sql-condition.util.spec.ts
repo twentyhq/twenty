@@ -21,6 +21,7 @@ import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissio
 import { renderRlsRecordFilterToSql } from 'src/engine/permissions/internal/rls/utils/render-rls-record-filter-to-sql.util';
 import { resolveRlsRuleRecordFilter } from 'src/engine/permissions/internal/rls/utils/resolve-rls-rule-record-filter.util';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
+import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
 
 jest.mock(
   'src/engine/permissions/internal/rls/utils/render-rls-record-filter-to-sql.util',
@@ -114,11 +115,11 @@ const metadataMaps: PermissionsMetadataMaps = {
 const buildSQLCondition = (
   request: Omit<
     Parameters<typeof buildAccessSQLCondition>[0],
-    'recordShareTableExpression'
+    'recordShareTableExpression' | 'computedRecordPermissions'
   >,
 ) =>
   buildAccessSQLCondition({
-    ...request,
+    ...withComputedRecordPermissions(request),
     recordShareTableExpression: '"workspace"."recordShare"',
   });
 

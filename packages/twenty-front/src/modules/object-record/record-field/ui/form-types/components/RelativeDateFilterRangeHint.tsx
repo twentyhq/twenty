@@ -44,7 +44,7 @@ export const RelativeDateFilterRangeHint = ({
 
   let rangeLabel: string | null = null;
 
-  if (isDateTimeField === true) {
+  if (isDateTimeField) {
     const resolved = resolveRelativeDateTimeFilterStringified(
       relativeDateFilterValue,
     );

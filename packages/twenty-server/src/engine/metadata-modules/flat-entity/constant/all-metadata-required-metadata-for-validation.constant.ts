@@ -103,12 +103,25 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   pageLayout: {
     objectMetadata: true,
     pageLayoutTab: true,
+    pageLayoutFilter: true,
   },
   pageLayoutTab: {
     pageLayout: true,
+    fieldMetadata: true,
+  },
+  pageLayoutFilterBinding: {
+    pageLayoutFilter: true,
+    pageLayoutTab: true,
+    pageLayoutWidget: true,
+    fieldMetadata: true,
+  },
+  pageLayoutFilter: {
+    pageLayout: true,
+    fieldMetadata: true,
   },
   pageLayoutWidget: {
     objectMetadata: true,
+    pageLayout: true,
     pageLayoutTab: true,
     frontComponent: true,
     fieldMetadata: true,

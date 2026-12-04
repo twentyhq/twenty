@@ -18,6 +18,7 @@ import {
   type AgentManifest,
   type ConnectionProviderManifest,
   type FieldManifest,
+  type InboxChannelManifest,
   type McpServerManifest,
   type MessagingProviderManifest,
   type NavigationMenuItemManifest,
@@ -54,6 +55,7 @@ export type DefinableEntity =
   | ViewConfig
   | StandaloneViewFieldManifest
   | NavigationMenuItemManifest
+  | InboxChannelManifest
   | RelatedRecordPathManifest
   | PageLayoutConfig
   | PageLayoutTabConfig

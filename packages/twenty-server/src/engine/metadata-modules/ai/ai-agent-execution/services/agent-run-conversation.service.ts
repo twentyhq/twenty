@@ -89,7 +89,7 @@ export class AgentRunConversationService {
       threadId,
       run: {
         jobName,
-        jobData: { ...jobData, parkId: undefined },
+        jobData,
         scope: await this.agentRunJobScopeService.resolve({
           workspaceId,
           spec,

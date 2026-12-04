@@ -30,6 +30,7 @@ type UseEmailComposerStateArgs = {
   defaultTo?: string;
   defaultCc?: string;
   defaultSubject?: string;
+  defaultBody?: string;
   defaultInReplyTo?: string;
   contextRecord?: EmailComposerContextRecord | null;
   appReplyTarget?: AppReplyTarget | null;
@@ -48,6 +49,7 @@ export const useEmailComposerState = ({
   defaultTo = '',
   defaultCc = '',
   defaultSubject = '',
+  defaultBody = '',
   defaultInReplyTo,
   contextRecord,
   appReplyTarget,
@@ -62,7 +64,8 @@ export const useEmailComposerState = ({
     },
     subject: draftPrefill?.subject ?? defaultSubject,
     body:
-      draftPrefill?.body ?? serializePlainTextAsAdvancedTextEditorDocument(''),
+      draftPrefill?.body ??
+      serializePlainTextAsAdvancedTextEditorDocument(defaultBody),
     files: [],
     pickedSender: null,
     pendingAppSend: null,

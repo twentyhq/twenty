@@ -108,7 +108,7 @@ export const WorkspaceSectionListDndKit = ({
   };
 
   return (
-    <StyledList>
+    <StyledList data-navigation-menu-row-list>
       {filteredItems.map((item, index) => {
         const row = (
           <StyledListItemRow key={item.id} topSpacing={getRowTopSpacing(index)}>

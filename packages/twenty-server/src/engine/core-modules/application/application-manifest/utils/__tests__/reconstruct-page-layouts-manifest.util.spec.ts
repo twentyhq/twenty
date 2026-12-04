@@ -199,6 +199,7 @@ const buildFlatPageLayout = ({
   defaultTabToFocusOnMobileAndSidePanelId: null,
   navigationMenuItemIds: [],
   tabIds: [],
+  filterIds: [],
   ...flatPageLayoutProperties,
 });
 
@@ -681,6 +682,60 @@ describe('reconstructPageLayoutsManifest', () => {
     );
   });
 
+  it('should export visibility rules on standalone tabs and widgets', () => {
+    const conditionalAvailability =
+      buildDeviceConditionalEvaluationNode('MOBILE');
+    const widgetManifest = buildNotesWidgetManifest('conditional-widget');
+    const { pageLayoutTabs, pageLayoutWidgets, coverage } = reconstruct({
+      applicationAllFlatEntityMaps: buildMaps({
+        objects: [petObject],
+        pageLayoutTabs: [
+          buildFlatPageLayoutTab({
+            pageLayoutTabManifest: {
+              universalIdentifier: COMPANY_TAB_UID,
+              title: 'Tagline',
+              position: 60,
+              layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+            },
+            pageLayoutUniversalIdentifier: COMPANY_PAGE_UID,
+            conditionalAvailability,
+          }),
+        ],
+        pageLayoutWidgets: [
+          buildFlatPageLayoutWidget({
+            pageLayoutWidgetManifest: widgetManifest,
+            pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
+            conditionalAvailability,
+          }),
+        ],
+      }),
+    });
+
+    expect(pageLayoutTabs).toEqual([
+      {
+        universalIdentifier: COMPANY_TAB_UID,
+        pageLayoutUniversalIdentifier: COMPANY_PAGE_UID,
+        title: 'Tagline',
+        position: 60,
+        layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+        conditionalAvailability,
+      },
+    ]);
+    expect(pageLayoutWidgets).toEqual([
+      {
+        ...widgetManifest,
+        pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
+        conditionalAvailability,
+      },
+    ]);
+    expect(statusOf(coverage, COMPANY_TAB_UID)?.status).toBe(
+      ApplicationExportCoverageStatus.EXPORTED,
+    );
+    expect(statusOf(coverage, widgetManifest.universalIdentifier)?.status).toBe(
+      ApplicationExportCoverageStatus.EXPORTED,
+    );
+  });
+
   it('should refuse an unsupported page layout together with its tab and widget', () => {
     const { pageLayouts, pageLayoutTabs, coverage } = reconstruct({
       applicationAllFlatEntityMaps: buildMaps({
@@ -945,14 +1000,6 @@ describe('reconstructPageLayoutsManifest', () => {
             conditionalAvailabilityExpression: 'device === "mobile"',
           }),
           buildFlatPageLayoutWidget({
-            pageLayoutWidgetManifest: buildNotesWidgetManifest(
-              'conditional-tree-widget',
-            ),
-            pageLayoutTabUniversalIdentifier: OVERVIEW_TAB_UID,
-            conditionalAvailability:
-              buildDeviceConditionalEvaluationNode('MOBILE'),
-          }),
-          buildFlatPageLayoutWidget({
             pageLayoutWidgetManifest: {
               ...buildNotesWidgetManifest('missing-object-widget'),
               objectUniversalIdentifier: MISSING_UID,
@@ -1064,9 +1111,6 @@ describe('reconstructPageLayoutsManifest', () => {
     );
     expect(reasonOf(coverage, 'conditional-widget')).toBe(
       'page layout widget with a conditional availability expression',
-    );
-    expect(reasonOf(coverage, 'conditional-tree-widget')).toBe(
-      'page layout widget with a conditional availability tree',
     );
     expect(reasonOf(coverage, 'missing-object-widget')).toBe(
       'page layout widget on an object that does not exist',

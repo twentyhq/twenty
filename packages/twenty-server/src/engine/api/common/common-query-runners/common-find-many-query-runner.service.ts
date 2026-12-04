@@ -49,7 +49,7 @@ import { computeCursorArgFilter } from 'src/engine/api/utils/compute-cursor-arg-
 import {
   buildOrderByFromLeaves,
   resolveOrderByLeaves,
-} from 'src/engine/api/utils/resolve-order-by-leaves.utils';
+} from 'src/engine/api/utils/resolve-order-by-leaves.util';
 import { type CommonQueryResultProcessingArgs } from 'src/engine/api/common/types/common-query-result-processing-args.type';
 
 @Injectable()

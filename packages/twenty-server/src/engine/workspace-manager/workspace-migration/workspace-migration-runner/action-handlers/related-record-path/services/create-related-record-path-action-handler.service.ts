@@ -28,6 +28,8 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRelatedRecordPathAction>): Promise<FlatCreateRelatedRecordPathAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const {
       objectMetadataId,
       firstFieldMetadataId,
@@ -36,7 +38,7 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
     } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -46,17 +48,19 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        objectMetadataId,
-        firstFieldMetadataId,
-        secondFieldMetadataId,
-        thirdFieldMetadataId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          objectMetadataId,
+          firstFieldMetadataId,
+          secondFieldMetadataId,
+          thirdFieldMetadataId,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -64,11 +68,11 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
     context: WorkspaceMigrationActionRunnerContext<FlatCreateRelatedRecordPathAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

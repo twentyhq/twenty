@@ -28,6 +28,8 @@ export class CreateRowLevelPermissionPredicateGroupActionHandlerService extends 
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRowLevelPermissionPredicateGroupAction>): Promise<FlatCreateRowLevelPermissionPredicateGroupAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const {
       objectMetadataId,
       roleId,
@@ -36,7 +38,7 @@ export class CreateRowLevelPermissionPredicateGroupActionHandlerService extends 
     } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -46,19 +48,21 @@ export class CreateRowLevelPermissionPredicateGroupActionHandlerService extends 
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        objectMetadataId,
-        roleId,
-        parentRowLevelPermissionPredicateGroupId,
-        rowLevelPermissionRuleId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        rowLevelPermissionPredicateIds: [],
-        childRowLevelPermissionPredicateGroupIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          objectMetadataId,
+          roleId,
+          parentRowLevelPermissionPredicateGroupId,
+          rowLevelPermissionRuleId,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          rowLevelPermissionPredicateIds: [],
+          childRowLevelPermissionPredicateGroupIds: [],
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -66,11 +70,11 @@ export class CreateRowLevelPermissionPredicateGroupActionHandlerService extends 
     context: WorkspaceMigrationActionRunnerContext<FlatCreateRowLevelPermissionPredicateGroupAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

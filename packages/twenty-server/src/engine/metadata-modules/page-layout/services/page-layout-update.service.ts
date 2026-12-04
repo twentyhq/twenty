@@ -22,6 +22,8 @@ import { fromPageLayoutWidgetConfigurationToUniversalConfiguration } from 'src/e
 import { fromPageLayoutWidgetOverridesToUniversalOverrides } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/from-page-layout-widget-overrides-to-universal-overrides.util';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 import { reconstructFlatPageLayoutWithTabsAndWidgets } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
+import { PageLayoutFilterBindingService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service';
+import { PageLayoutFilterService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter.service';
 import { UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/update-page-layout-tab-with-widgets.input';
 import { UpdatePageLayoutWidgetWithIdInput } from 'src/engine/metadata-modules/page-layout-widget/dtos/inputs/update-page-layout-widget-with-id.input';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -62,6 +64,8 @@ export class PageLayoutUpdateService {
     private readonly applicationService: ApplicationService,
     private readonly dashboardSyncService: DashboardSyncService,
     private readonly viewService: ViewService,
+    private readonly pageLayoutFilterService: PageLayoutFilterService,
+    private readonly pageLayoutFilterBindingService: PageLayoutFilterBindingService,
   ) {}
 
   async updatePageLayoutWithTabs({
@@ -109,7 +113,15 @@ export class PageLayoutUpdateService {
         { workspaceId },
       );
 
-    const { tabs, ...updateData } = input;
+    const { tabs, filters, ...updateData } = input;
+    const pageLayoutFilterOperations = isDefined(filters)
+      ? await this.pageLayoutFilterService.computeOperations({
+          pageLayout: existingPageLayout,
+          workspaceId,
+          workspaceCustomApplication: workspaceCustomFlatApplication,
+          filters,
+        })
+      : undefined;
 
     const flatPageLayoutToUpdate: FlatPageLayout = {
       ...existingPageLayout,
@@ -188,11 +200,32 @@ export class PageLayoutUpdateService {
       tabsToDelete,
       flatPageLayoutWidgetMaps,
     });
+    const pageLayoutFilterBindingOperations = isDefined(filters)
+      ? await this.pageLayoutFilterBindingService.computeOperationsOrThrow({
+          workspaceId,
+          workspaceCustomApplication: workspaceCustomFlatApplication,
+          pageLayoutId: id,
+          filters,
+          createdFilters: pageLayoutFilterOperations?.flatEntityToCreate ?? [],
+          tabs,
+          changedTabs: [...tabsToCreate, ...tabsToUpdate],
+          changedWidgets: [...widgetsToCreate, ...widgetsToUpdate],
+          flatPageLayoutTabMaps,
+          flatPageLayoutWidgetMaps,
+          flatFieldMetadataMaps,
+        })
+      : undefined;
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
           allFlatEntityOperationByMetadataName: {
+            ...(isDefined(pageLayoutFilterOperations) && {
+              pageLayoutFilter: pageLayoutFilterOperations,
+            }),
+            ...(isDefined(pageLayoutFilterBindingOperations) && {
+              pageLayoutFilterBinding: pageLayoutFilterBindingOperations,
+            }),
             pageLayout: {
               flatEntityToCreate: [],
               flatEntityToDelete: [],
@@ -336,6 +369,7 @@ export class PageLayoutUpdateService {
           widgetUniversalIdentifiers: [],
           icon: null,
           layoutMode: tabInput.layoutMode ?? PageLayoutTabLayoutMode.GRID,
+          conditionalAvailability: tabInput.conditionalAvailability ?? null,
           overrides: null,
           isActive: true,
           isSystemSideEffect: false,
@@ -364,6 +398,9 @@ export class PageLayoutUpdateService {
           position: tabInput.position,
           ...(tabInput.icon !== undefined && { icon: tabInput.icon }),
           layoutMode: tabInput.layoutMode ?? existingTab.layoutMode,
+          ...(tabInput.conditionalAvailability !== undefined && {
+            conditionalAvailability: tabInput.conditionalAvailability,
+          }),
         };
 
         const { overrides, updatedEditableProperties } =
@@ -407,6 +444,9 @@ export class PageLayoutUpdateService {
           position: tabInput.position,
           ...(tabInput.icon !== undefined && { icon: tabInput.icon }),
           layoutMode: tabInput.layoutMode ?? existingTab.layoutMode,
+          ...(tabInput.conditionalAvailability !== undefined && {
+            conditionalAvailability: tabInput.conditionalAvailability,
+          }),
         };
 
         const { overrides, updatedEditableProperties } =

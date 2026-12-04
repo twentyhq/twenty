@@ -38,7 +38,7 @@ export const buildPreallocatedIdByUniversalIdentifierFromActions = (
 
     registerId({
       metadataName: action.metadataName,
-      universalIdentifier: action.flatEntity.universalIdentifier,
+      universalIdentifier: action.flatEntities[0].universalIdentifier,
       id: action.id,
     });
 
@@ -57,16 +57,14 @@ export const buildPreallocatedIdByUniversalIdentifierFromActions = (
       }
     }
 
-    if (
-      action.metadataName === 'fieldMetadata' &&
-      isDefined(action.relatedUniversalFlatFieldMetadata)
-    ) {
-      registerId({
-        metadataName: 'fieldMetadata',
-        universalIdentifier:
-          action.relatedUniversalFlatFieldMetadata.universalIdentifier,
-        id: action.relatedFieldId,
-      });
+    if (action.metadataName === 'fieldMetadata') {
+      for (const { universalIdentifier } of action.flatEntities.slice(1)) {
+        registerId({
+          metadataName: 'fieldMetadata',
+          universalIdentifier,
+          id: action.fieldIdByUniversalIdentifier?.[universalIdentifier],
+        });
+      }
     }
   }
 

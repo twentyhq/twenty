@@ -19,7 +19,7 @@ export const aggregateNonRelationFieldsIntoObjectActions = ({
 
   for (const createObjectAction of createObjectActions) {
     createObjectActionByObjectUniversalIdentifier.set(
-      createObjectAction.flatEntity.universalIdentifier,
+      createObjectAction.flatEntities[0].universalIdentifier,
       createObjectAction,
     );
   }
@@ -27,7 +27,7 @@ export const aggregateNonRelationFieldsIntoObjectActions = ({
   const remainingCreateFieldActions: UniversalCreateFieldAction[] = [];
 
   for (const createFieldAction of createFieldActions) {
-    const flatFieldMetadata = createFieldAction.flatEntity;
+    const flatFieldMetadata = createFieldAction.flatEntities[0];
 
     if (isMorphOrRelationFieldMetadataType(flatFieldMetadata.type)) {
       remainingCreateFieldActions.push(createFieldAction);

@@ -29,13 +29,11 @@ export class LoggerService implements LoggerServiceInterface {
     );
   }
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  log(message: any, category: string, ...optionalParams: any[]) {
+  log(message: unknown, category: string, ...optionalParams: unknown[]) {
     this.driver.log.apply(this.driver, [message, category, ...optionalParams]);
   }
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  error(message: any, category: string, ...optionalParams: any[]) {
+  error(message: unknown, category: string, ...optionalParams: unknown[]) {
     this.driver.error.apply(this.driver, [
       message,
       category,
@@ -43,13 +41,11 @@ export class LoggerService implements LoggerServiceInterface {
     ]);
   }
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  warn(message: any, category: string, ...optionalParams: any[]) {
+  warn(message: unknown, category: string, ...optionalParams: unknown[]) {
     this.driver.warn.apply(this.driver, [message, category, ...optionalParams]);
   }
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  debug?(message: any, category: string, ...optionalParams: any[]) {
+  debug?(message: unknown, category: string, ...optionalParams: unknown[]) {
     this.driver.debug?.apply(this.driver, [
       message,
       category,
@@ -57,8 +53,7 @@ export class LoggerService implements LoggerServiceInterface {
     ]);
   }
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  verbose?(message: any, category: string, ...optionalParams: any[]) {
+  verbose?(message: unknown, category: string, ...optionalParams: unknown[]) {
     this.driver.verbose?.apply(this.driver, [
       message,
       category,
@@ -70,8 +65,7 @@ export class LoggerService implements LoggerServiceInterface {
     this.driver.setLogLevels?.apply(this.driver, [levels]);
   }
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  perf(message: any, category: string, ...optionalParams: any[]) {
+  perf(message: unknown, category: string, ...optionalParams: unknown[]) {
     if (!this.isPerfLoggingEnabled()) {
       return;
     }

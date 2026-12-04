@@ -9,17 +9,17 @@ import { IconEye, IconEyeX } from 'twenty-ui/icon';
 
 type WidgetVisibilitySettingItemProps = {
   itemId: string;
-  widget: Pick<PageLayoutWidget, 'conditionalAvailability'> | undefined;
+  conditionalAvailability: PageLayoutWidget['conditionalAvailability'];
 };
 
 export const WidgetVisibilitySettingItem = ({
   itemId,
-  widget,
+  conditionalAvailability,
 }: WidgetVisibilitySettingItemProps) => {
   const { t } = useLingui();
   const { navigateToSidePanelSubPage } = useSidePanelSubPageHistory();
 
-  const hasConditionalAvailability = isDefined(widget?.conditionalAvailability);
+  const hasConditionalAvailability = isDefined(conditionalAvailability);
 
   const handleClick = () => {
     navigateToSidePanelSubPage(SidePanelSubPages.PageLayoutWidgetVisibility);

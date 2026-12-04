@@ -246,8 +246,8 @@ msgstr "Parol yangilandi"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Uni keyingi {remainingDays} {dayOrDays} ichida qayta faollashtirsangiz, barcha yozuvlar, koʻrinishlar va sozlamalar bilan aynan qoldirgan joyingizdan davom etasiz."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Uni keyingi {remainingDays, plural, one {# kun} other {# kun}} ichida qayta faollashtiring va barcha yozuvlar, ko‘rinishlar va sozlamalar bilan aynan qoldirgan joyingizdan davom etasiz."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
