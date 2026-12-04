@@ -10,6 +10,7 @@ import { useCurrentUserWorkspaceTwoFactorAuthentication } from '@/settings/two-f
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useLingui } from '@lingui/react/macro';
+import { useStore } from 'jotai';
 import { useEffect } from 'react';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -28,6 +29,7 @@ export const TwoFactorAuthenticationSetupEffect = () => {
   const qrCode = useAtomStateValue(qrCodeState);
   const setQrCode = useSetAtomState(qrCodeState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
+  const store = useStore();
 
   const { t } = useLingui();
 
@@ -35,6 +37,10 @@ export const TwoFactorAuthenticationSetupEffect = () => {
     if (isDefined(qrCode)) {
       return;
     }
+
+    // A response for a login that has since been replaced must not land on the new one.
+    const isLoginTokenStale = () =>
+      store.get(loginTokenState.atom) !== loginToken;
 
     const handleTwoFactorAuthenticationProvisioningInitiation = async () => {
       try {
@@ -55,7 +61,10 @@ export const TwoFactorAuthenticationSetupEffect = () => {
             },
           });
 
-        if (!initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri) {
+        if (
+          isLoginTokenStale() ||
+          !initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri
+        ) {
           return;
         }
 
@@ -63,6 +72,10 @@ export const TwoFactorAuthenticationSetupEffect = () => {
           initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri,
         );
       } catch (error) {
+        if (isLoginTokenStale()) {
+          return;
+        }
+
         if (isGraphqlErrorOfType(error, 'RECOVERY_ENROLLMENT_RESTRICTED')) {
           setSignInUpStep(SignInUpStep.TwoFactorAuthenticationRecovery);
         }

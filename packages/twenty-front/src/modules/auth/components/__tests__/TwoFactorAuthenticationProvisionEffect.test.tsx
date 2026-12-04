@@ -1,7 +1,7 @@
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
@@ -77,6 +77,38 @@ describe('TwoFactorAuthenticationSetupEffect', () => {
     renderEffect();
 
     await waitFor(() => expect(jotaiStore.get(qrCodeState.atom)).toBe(uri));
+  });
+
+  it('ignores a provisioning response that arrives after another login started', async () => {
+    let resolveProvisioning: (value: unknown) => void = () => undefined;
+
+    mockInitiateCurrentUserWorkspaceOtpProvisioning.mockReturnValue(
+      new Promise((resolve) => {
+        resolveProvisioning = resolve;
+      }),
+    );
+
+    renderEffect();
+
+    await waitFor(() =>
+      expect(
+        mockInitiateCurrentUserWorkspaceOtpProvisioning,
+      ).toHaveBeenCalledTimes(1),
+    );
+
+    jotaiStore.set(loginTokenState.atom, 'other-login-token');
+
+    await act(async () => {
+      resolveProvisioning({
+        data: {
+          initiateOTPProvisioning: {
+            uri: 'otpauth://totp/Twenty:previous@example.com?secret=PREVIOUS',
+          },
+        },
+      });
+    });
+
+    expect(jotaiStore.get(qrCodeState.atom)).toBeNull();
   });
 
   it('sends the member to the recovery code step when setup is reserved for a recovery', async () => {

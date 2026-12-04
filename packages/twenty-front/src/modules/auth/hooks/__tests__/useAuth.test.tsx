@@ -11,6 +11,7 @@ import {
   queries,
   results,
   token,
+  variables,
 } from '@/auth/hooks/__mocks__/useAuth';
 import { affiliatePartnerNameState } from '@/auth/states/affiliatePartnerNameState';
 import { isEmailVerificationRequiredState } from '@/client-config/states/isEmailVerificationRequiredState';
@@ -143,6 +144,10 @@ describe('useAuth', () => {
       await result.current.getAuthTokensFromLoginToken(token);
     });
 
+    expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalledTimes(1);
+    expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalledWith(
+      variables.getAuthTokensFromLoginToken,
+    );
     expect(getDefaultStore().get(loginTokenState.atom)).toBe(token);
     expect(getDefaultStore().get(qrCodeState.atom)).toBeNull();
   });
