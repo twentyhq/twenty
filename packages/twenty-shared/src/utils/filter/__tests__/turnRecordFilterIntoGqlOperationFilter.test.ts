@@ -1230,7 +1230,7 @@ describe('turnRecordFilterIntoRecordGqlOperationFilter', () => {
       expect(result).toBeDefined();
     });
 
-    it('should match additionalEmails case insensitively on CONTAINS', () => {
+    it('should use ilike on additionalEmails for CONTAINS', () => {
       const result = turnRecordFilterIntoRecordGqlOperationFilter({
         filterValueDependencies,
         recordFilter: makeFilter(
