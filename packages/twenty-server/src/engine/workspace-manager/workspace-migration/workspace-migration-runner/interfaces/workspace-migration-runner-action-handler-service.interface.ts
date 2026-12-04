@@ -76,6 +76,8 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   public actionType: TActionType;
   public metadataName: TMetadataName;
 
+  protected readonly maxEntityCountPerCreateAction: number = 1;
+
   @Inject(LoggerService)
   protected readonly logger: LoggerService;
 
@@ -237,11 +239,12 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     try {
       if (
         context.action.type === 'create' &&
-        context.action.metadataName !== 'fieldMetadata' &&
-        context.action.flatEntities.length !== 1
+        (context.action.flatEntities.length < 1 ||
+          context.action.flatEntities.length >
+            this.maxEntityCountPerCreateAction)
       ) {
         throw new Error(
-          `Create action for '${context.action.metadataName}' must hold exactly one entity`,
+          `Create action for '${context.action.metadataName}' must hold between 1 and ${this.maxEntityCountPerCreateAction} entities`,
         );
       }
 
