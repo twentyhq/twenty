@@ -15645,6 +15645,11 @@ msgstr "Tento klíč API vypršel. Vytvořte si nový."
 msgid "This API key has no role assigned."
 msgstr "Tomuto klíči API není přiřazena žádná role."
 
+#. js-lingui-id: 6ap+Sw
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app has no pending permissions to approve."
+msgstr ""
+
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -15655,6 +15660,11 @@ msgstr "Tato aplikace vyžaduje novější verzi serveru Twenty. Aktualizujte pr
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This app requires a newer version than this workspace has finished upgrading to. Please try again once the workspace upgrade completes."
 msgstr "Tato aplikace vyžaduje novější verzi, než na jakou má tento pracovní prostor dokončenou aktualizaci. Zkuste to prosím znovu po dokončení aktualizace pracovního prostoru."
+
+#. js-lingui-id: 4GLXWa
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
+msgstr ""
 
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts

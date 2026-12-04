@@ -15645,6 +15645,11 @@ msgstr "이 API 키의 기한이 만료되었습니다. 새 키를 만드십시�
 msgid "This API key has no role assigned."
 msgstr "이 API 키에는 역할이 할당되어 있지 않습니다."
 
+#. js-lingui-id: 6ap+Sw
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app has no pending permissions to approve."
+msgstr ""
+
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -15655,6 +15660,11 @@ msgstr "이 앱을 사용하려면 더 최신 버전의 Twenty 서버가 필요�
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This app requires a newer version than this workspace has finished upgrading to. Please try again once the workspace upgrade completes."
 msgstr "이 앱은 현재 워크스페이스가 업그레이드를 완료한 버전보다 더 높은 버전을 필요로 합니다. 워크스페이스 업그레이드가 완료된 후 다시 시도하세요."
+
+#. js-lingui-id: 4GLXWa
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
+msgstr ""
 
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts

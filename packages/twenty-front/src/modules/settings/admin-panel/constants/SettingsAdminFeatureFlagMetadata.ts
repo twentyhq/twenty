@@ -94,4 +94,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Settings search`,
     description: msg`Find settings pages, tabs and sections from the command menu once you start typing.`,
   },
+  [FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED]: {
+    label: msg`App permission approval`,
+    description: msg`Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it.`,
+  },
 };

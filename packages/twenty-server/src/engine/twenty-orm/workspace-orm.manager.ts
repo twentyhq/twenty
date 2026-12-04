@@ -96,9 +96,14 @@ export class WorkspaceOrmManager {
     options?: ExecuteInWorkspaceContextOptions,
   ): Promise<T> {
     const resolvedAuthContext = authContext ?? getWorkspaceAuthContext();
-    const context = options?.lite
-      ? await this.loadLiteWorkspaceContext(resolvedAuthContext)
-      : await this.loadWorkspaceContext(resolvedAuthContext);
+    const { lite = false, measureContextLoad } = options ?? {};
+    const loadContext = () =>
+      lite
+        ? this.loadLiteWorkspaceContext(resolvedAuthContext)
+        : this.loadWorkspaceContext(resolvedAuthContext);
+    const context = await (isDefined(measureContextLoad)
+      ? measureContextLoad(loadContext)
+      : loadContext());
 
     return withWorkspaceContext(context, fn);
   }

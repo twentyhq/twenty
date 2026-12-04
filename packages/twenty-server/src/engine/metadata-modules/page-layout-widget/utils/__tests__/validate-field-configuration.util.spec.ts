@@ -6,7 +6,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
-import { validateFieldConfigurationNestedRelationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util';
+import { validateFieldConfigurationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util';
 
 const COMPANY_OBJECT_ID = 'company-object-id';
 const PERSON_OBJECT_ID = 'person-object-id';
@@ -97,10 +97,10 @@ const buildFieldConfiguration = (
     ...overrides,
   }) as AllPageLayoutWidgetConfiguration;
 
-describe('validateFieldConfigurationNestedRelationOrThrow', () => {
+describe('validateFieldConfigurationOrThrow', () => {
   it('should pass for a valid one-to-many chain', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration(),
         widgetObjectMetadataId: COMPANY_OBJECT_ID,
         flatFieldMetadataMaps,
@@ -110,7 +110,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
 
   it('should ignore non-FIELD configurations', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: {
           configurationType: WidgetConfigurationType.IFRAME,
         } as AllPageLayoutWidgetConfiguration,
@@ -120,9 +120,9 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
     ).not.toThrow();
   });
 
-  it('should ignore FIELD configurations without a nested relation', () => {
+  it('should accept table mode for a direct one-to-many relation', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           nestedRelationFieldMetadataId: null,
         }),
@@ -132,9 +132,32 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
     ).not.toThrow();
   });
 
+  it.each([FieldDisplayMode.EDITOR, FieldDisplayMode.VIEW])(
+    'rejects a new %s selection for a relation but preserves an existing selection',
+    (fieldDisplayMode) => {
+      const configuration = buildFieldConfiguration({
+        fieldDisplayMode,
+        nestedRelationFieldMetadataId: null,
+      });
+      expect(() =>
+        validateFieldConfigurationOrThrow({
+          widgetConfiguration: configuration,
+          flatFieldMetadataMaps,
+        }),
+      ).toThrow(/supports these display modes/);
+      expect(() =>
+        validateFieldConfigurationOrThrow({
+          widgetConfiguration: configuration,
+          previousConfiguration: configuration,
+          flatFieldMetadataMaps,
+        }),
+      ).not.toThrow();
+    },
+  );
+
   it('should throw when a nested relation is combined with an inline display mode', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           fieldDisplayMode: FieldDisplayMode.FIELD,
         }),
@@ -146,7 +169,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
 
   it('should throw when the source field does not exist', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           fieldMetadataId: 'unknown-field-id',
         }),
@@ -158,7 +181,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
 
   it('should pass for a valid many-to-one first hop chain', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           fieldMetadataId: PERSON_COMPANY_FIELD_ID,
           nestedRelationFieldMetadataId: PEOPLE_FIELD_ID,
@@ -171,7 +194,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
 
   it('should throw when the source field is not a relation', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           fieldMetadataId: COMPANY_NAME_FIELD_ID,
         }),
@@ -183,7 +206,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
 
   it('should throw when the source field belongs to another object', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration(),
         widgetObjectMetadataId: PERSON_OBJECT_ID,
         flatFieldMetadataMaps,
@@ -193,7 +216,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
 
   it('should throw when the nested field does not exist', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           nestedRelationFieldMetadataId: 'unknown-nested-field-id',
         }),
@@ -205,7 +228,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
 
   it('should throw when the nested field is not a one-to-many relation', () => {
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           nestedRelationFieldMetadataId: PERSON_COMPANY_FIELD_ID,
         }),
@@ -231,7 +254,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
     });
 
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           fieldMetadataId: junctionSourceField.id,
         }),
@@ -260,7 +283,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
     });
 
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           nestedRelationFieldMetadataId: junctionField.id,
         }),
@@ -287,7 +310,7 @@ describe('validateFieldConfigurationNestedRelationOrThrow', () => {
     });
 
     expect(() =>
-      validateFieldConfigurationNestedRelationOrThrow({
+      validateFieldConfigurationOrThrow({
         widgetConfiguration: buildFieldConfiguration({
           nestedRelationFieldMetadataId: opportunityStagesField.id,
         }),
