@@ -49,9 +49,10 @@ const assertAggregatedValueOrThrow = ({
 export type FormulaSqlAggregate =
   | { functionName: 'count' }
   | {
-      functionName: Exclude<FormulaAggregateFunctionName, 'count'>;
+      functionName: Exclude<FormulaAggregateFunctionName, 'count' | 'join'>;
       aggregatedValue: FormulaSqlValue;
-    };
+    }
+  | { functionName: 'join'; aggregatedValue: FormulaSqlValue };
 
 // Oldest related record first, empty values skipped, and the values past the cap counted as "+N"
 const compileJoinSql = ({
@@ -71,7 +72,7 @@ const compileJoinSql = ({
   const separatorSql = `'${FORMULA_JOIN_SEPARATOR}'`;
   const maximumValueCount = FORMULA_JOIN_MAXIMUM_VALUE_COUNT;
 
-  return `(SELECT NULLIF(CONCAT_WS(${separatorSql}, array_to_string(${valuesSql}[1:${maximumValueCount}], ${separatorSql}), CASE WHEN cardinality(${valuesSql}) > ${maximumValueCount} THEN '+' || (cardinality(${valuesSql}) - ${maximumValueCount})::text END), '') FROM (SELECT array_remove(array_remove(ARRAY_AGG(${valueSql} ORDER BY ${quoteColumn(alias, 'createdAt')}, ${quoteColumn(alias, 'id')}), NULL), '') AS "values" ${fromSql}) AS ${escapeIdentifier(`${alias}_values`)})`;
+  return `(SELECT NULLIF(CONCAT_WS(${separatorSql}, array_to_string(trim_array(${valuesSql}, GREATEST(cardinality(${valuesSql}) - ${maximumValueCount}, 0)), ${separatorSql}), CASE WHEN cardinality(${valuesSql}) > ${maximumValueCount} THEN '+' || (cardinality(${valuesSql}) - ${maximumValueCount})::text END), '') FROM (SELECT array_remove(array_remove(ARRAY_AGG(${valueSql} ORDER BY ${quoteColumn(alias, 'createdAt')}, ${quoteColumn(alias, 'id')}), NULL), '') AS "values" ${fromSql}) AS ${escapeIdentifier(`${alias}_values`)})`;
 };
 
 export const compileFormulaSqlAggregateOrThrow = ({

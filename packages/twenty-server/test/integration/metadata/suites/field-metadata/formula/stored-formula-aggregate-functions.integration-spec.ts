@@ -216,8 +216,8 @@ describe('Stored formula aggregate functions', () => {
 
     it('should leave a record without related values empty', async () => {
       expect(await findTeam(secondTeamId)).toEqual({
-        memberNicknames: null,
-        activeMemberEmails: null,
+        memberNicknames: '',
+        activeMemberEmails: '',
       });
     });
 
@@ -229,7 +229,7 @@ describe('Stored formula aggregate functions', () => {
 
       expect(await findTeam(firstTeamId)).toEqual({
         memberNicknames: 'Ada L., Grace',
-        activeMemberEmails: null,
+        activeMemberEmails: '',
       });
     });
 

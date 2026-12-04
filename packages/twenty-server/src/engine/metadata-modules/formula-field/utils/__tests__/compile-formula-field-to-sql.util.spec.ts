@@ -162,7 +162,7 @@ describe('compileFormulaFieldToSql', () => {
       isValid: true,
       expressions: [
         {
-          expression: `(SELECT NULLIF(CONCAT_WS(', ', array_to_string("aggregate_lines_values"."values"[1:50], ', '), CASE WHEN cardinality("aggregate_lines_values"."values") > 50 THEN '+' || (cardinality("aggregate_lines_values"."values") - 50)::text END), '') FROM (SELECT array_remove(array_remove(ARRAY_AGG("aggregate_lines"."name" ORDER BY "aggregate_lines"."createdAt", "aggregate_lines"."id"), NULL), '') AS "values" ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE))) AS "aggregate_lines_values")`,
+          expression: `(SELECT NULLIF(CONCAT_WS(', ', array_to_string(trim_array("aggregate_lines_values"."values", GREATEST(cardinality("aggregate_lines_values"."values") - 50, 0)), ', '), CASE WHEN cardinality("aggregate_lines_values"."values") > 50 THEN '+' || (cardinality("aggregate_lines_values"."values") - 50)::text END), '') FROM (SELECT array_remove(array_remove(ARRAY_AGG("aggregate_lines"."name" ORDER BY "aggregate_lines"."createdAt", "aggregate_lines"."id"), NULL), '') AS "values" ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE))) AS "aggregate_lines_values")`,
         },
       ],
     });
