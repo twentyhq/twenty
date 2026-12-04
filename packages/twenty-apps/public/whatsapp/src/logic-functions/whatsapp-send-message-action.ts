@@ -13,9 +13,9 @@ import { getWhatsappPhoneHandleFromNumber } from 'src/logic-functions/utils/get-
 import { sendWhatsappMessageToPhone } from 'src/logic-functions/utils/send-whatsapp-message-to-phone.util';
 
 type WhatsappSendMessageActionInput = {
-  sender?: string;
-  recipientPhoneNumber?: string;
-  messageText?: string;
+  sender?: unknown;
+  recipientPhoneNumber?: unknown;
+  messageText?: unknown;
 };
 
 type WhatsappSendMessageActionResult = {

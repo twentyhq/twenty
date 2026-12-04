@@ -138,7 +138,7 @@ describe('whatsappSendMessageActionHandler', () => {
         recipientPhoneNumber: 33612345678,
         messageText: { text: 'Hello' },
         sender: ['+33600000000'],
-      } as unknown as typeof INPUT,
+      },
       ADA_CONTEXT,
     );
 

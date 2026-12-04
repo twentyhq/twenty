@@ -17,7 +17,7 @@ const isAllowedSenderConnection = ({
   connection,
   userWorkspaceId,
 }: {
-  connection: AppConnection;
+  connection: Pick<AppConnection, 'scope' | 'userWorkspaceId'>;
   userWorkspaceId: string | null;
 }): boolean =>
   connection.scope === 'WORKSPACE' ||
