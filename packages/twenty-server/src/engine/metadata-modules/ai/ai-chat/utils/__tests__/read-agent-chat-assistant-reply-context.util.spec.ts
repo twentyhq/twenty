@@ -29,43 +29,33 @@ describe('readAgentChatAssistantReplyContext', () => {
     ).toEqual(context);
   });
 
-  it('reads a context persisted with the retired continuation flag', () => {
-    expect(
-      readAgentChatAssistantReplyContext([
-        {
-          type: 'text',
-          providerMetadata: {
-            twenty: {
-              assistantReplyContext: {
-                isAssistantMentioned: false,
-                isDirectAssistantChat: true,
-                isStructuredRequestContinuation: false,
+  it.each([
+    {
+      isStructuredRequestContinuation: false,
+      expected: { isAssistantMentioned: false, isDirectAssistantChat: false },
+    },
+    { isStructuredRequestContinuation: true, expected: undefined },
+  ])(
+    'reads a context saved with the retired continuation flag $isStructuredRequestContinuation',
+    ({ isStructuredRequestContinuation, expected }) => {
+      expect(
+        readAgentChatAssistantReplyContext([
+          {
+            type: 'text',
+            providerMetadata: {
+              twenty: {
+                assistantReplyContext: {
+                  isAssistantMentioned: false,
+                  isDirectAssistantChat: false,
+                  isStructuredRequestContinuation,
+                },
               },
             },
           },
-        },
-      ]),
-    ).toEqual({ isAssistantMentioned: false, isDirectAssistantChat: true });
-  });
-
-  it('reads an answer message saved with the retired continuation flag like a turn without a message', () => {
-    expect(
-      readAgentChatAssistantReplyContext([
-        {
-          type: 'text',
-          providerMetadata: {
-            twenty: {
-              assistantReplyContext: {
-                isAssistantMentioned: false,
-                isDirectAssistantChat: false,
-                isStructuredRequestContinuation: true,
-              },
-            },
-          },
-        },
-      ]),
-    ).toBeUndefined();
-  });
+        ]),
+      ).toEqual(expected);
+    },
+  );
 
   it('leaves legacy text without policy provenance unclassified', () => {
     expect(

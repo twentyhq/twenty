@@ -111,10 +111,7 @@ export class AgentChatActorService {
     workspaceId: string;
     threadId: string;
     turnId: string;
-  }): Promise<Pick<
-    AgentMessageWorkspaceEntity,
-    'senderWorkspaceMemberId' | 'senderApplicationId'
-  > | null> {
+  }) {
     const turn = await this.turns.findOne(workspaceId, {
       where: { id: turnId, threadId },
     });

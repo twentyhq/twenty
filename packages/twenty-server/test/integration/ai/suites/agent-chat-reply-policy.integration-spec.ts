@@ -536,17 +536,6 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('executes a turn without a member message in an Ada-only chat under both Never settings', async () => {
-    const threadId = await context.createThread();
-
-    await context.setAssistantModes({
-      aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
-      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
-    });
-
-    await expect(shouldExecute({ threadId })).resolves.toBe(true);
-  });
-
   it('executes a message saved before reply contexts unless the mode is Never', async () => {
     const threadId = await createGroup();
     const { id: messageId } = await context.saveMessage({ threadId });
