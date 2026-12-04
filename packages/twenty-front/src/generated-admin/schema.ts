@@ -2,15 +2,15 @@ export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  BigInt: { input: any; output: any; }
-  DateTime: { input: string; output: string; }
-  JSON: { input: any; output: any; }
-  UUID: { input: string; output: string; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
+  BigInt: { input: any; output: any };
+  DateTime: { input: string; output: string };
+  JSON: { input: any; output: any };
+  UUID: { input: string; output: string };
 };
 
 export type AdminAiModelConfig = {
@@ -115,7 +115,7 @@ export type AdminPanelHealthServiceData = {
 
 export enum AdminPanelHealthServiceStatus {
   OPERATIONAL = 'OPERATIONAL',
-  OUTAGE = 'OUTAGE'
+  OUTAGE = 'OUTAGE',
 }
 
 export type AdminPanelRecentUser = {
@@ -299,7 +299,7 @@ export type AdminWorkspaceChatThread = {
 export enum AgentMessageRole {
   ASSISTANT = 'ASSISTANT',
   SYSTEM = 'SYSTEM',
-  USER = 'USER'
+  USER = 'USER',
 }
 
 export enum AiModelTier {
@@ -307,7 +307,7 @@ export enum AiModelTier {
   extraFast = 'extraFast',
   extraSmart = 'extraSmart',
   fast = 'fast',
-  smart = 'smart'
+  smart = 'smart',
 }
 
 export type ApplicationMonitoringActivityBucket = {
@@ -402,7 +402,7 @@ export type ApplicationRegistration = {
 export enum ApplicationRegistrationConfigurationIssue {
   MISSING_OWNER_WORKSPACE = 'MISSING_OWNER_WORKSPACE',
   MISSING_REQUIRED_SERVER_VARIABLES = 'MISSING_REQUIRED_SERVER_VARIABLES',
-  NOT_INSTALLED_ON_OWNER_WORKSPACE = 'NOT_INSTALLED_ON_OWNER_WORKSPACE'
+  NOT_INSTALLED_ON_OWNER_WORKSPACE = 'NOT_INSTALLED_ON_OWNER_WORKSPACE',
 }
 
 export type ApplicationRegistrationInstalledWorkspaces = {
@@ -417,7 +417,7 @@ export enum ApplicationRegistrationSourceType {
   LOCAL = 'LOCAL',
   NPM = 'NPM',
   OAUTH_ONLY = 'OAUTH_ONLY',
-  TARBALL = 'TARBALL'
+  TARBALL = 'TARBALL',
 }
 
 export type ApplicationRegistrationStats = {
@@ -451,13 +451,13 @@ export type ApplicationRegistrationVariable = {
 export enum BillingArrangementLabel {
   APP_OWNER_WORKSPACE = 'APP_OWNER_WORKSPACE',
   COMPENSATION = 'COMPENSATION',
-  OTHER = 'OTHER'
+  OTHER = 'OTHER',
 }
 
 /** Whether members above committed seats are billed or blocked */
 export enum BillingArrangementSeatCapMode {
   HARD = 'HARD',
-  SOFT = 'SOFT'
+  SOFT = 'SOFT',
 }
 
 /** Whether a billing arrangement applies now, later, no longer, or only once */
@@ -465,7 +465,7 @@ export enum BillingArrangementStatus {
   ACTIVE = 'ACTIVE',
   ENDED = 'ENDED',
   ONE_TIME = 'ONE_TIME',
-  SCHEDULED = 'SCHEDULED'
+  SCHEDULED = 'SCHEDULED',
 }
 
 /** The kind of commercial exception a billing arrangement grants */
@@ -477,7 +477,7 @@ export enum BillingArrangementType {
   LIMIT_OVERRIDE = 'LIMIT_OVERRIDE',
   REFUND = 'REFUND',
   TRIAL_EXTENSION = 'TRIAL_EXTENSION',
-  WORKSPACE_CREDIT_ALLOWANCE = 'WORKSPACE_CREDIT_ALLOWANCE'
+  WORKSPACE_CREDIT_ALLOWANCE = 'WORKSPACE_CREDIT_ALLOWANCE',
 }
 
 /** The origin of a batch of credits granted to a workspace */
@@ -486,13 +486,13 @@ export enum BillingCreditGrantType {
   ONBOARDING_REWARD = 'ONBOARDING_REWARD',
   PURCHASE = 'PURCHASE',
   ROLLOVER = 'ROLLOVER',
-  SALES = 'SALES'
+  SALES = 'SALES',
 }
 
 export enum ConfigSource {
   DATABASE = 'DATABASE',
   DEFAULT = 'DEFAULT',
-  ENVIRONMENT = 'ENVIRONMENT'
+  ENVIRONMENT = 'ENVIRONMENT',
 }
 
 export type ConfigVariable = {
@@ -513,7 +513,7 @@ export enum ConfigVariableType {
   ENUM = 'ENUM',
   JSON = 'JSON',
   NUMBER = 'NUMBER',
-  STRING = 'STRING'
+  STRING = 'STRING',
 }
 
 export type ConfigVariables = {
@@ -541,7 +541,7 @@ export enum ConfigVariablesGroup {
   SSL = 'SSL',
   STORAGE_CONFIG = 'STORAGE_CONFIG',
   SUPPORT_CHAT_CONFIG = 'SUPPORT_CHAT_CONFIG',
-  TOKENS_DURATION = 'TOKENS_DURATION'
+  TOKENS_DURATION = 'TOKENS_DURATION',
 }
 
 export type ConfigVariablesGroupData = {
@@ -599,6 +599,7 @@ export enum FeatureFlagKey {
   IS_AI_CHAT_COMPONENT_BUILDER_ENABLED = 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
+  IS_APPLICATION_GRANT_APPROVAL_ENABLED = 'IS_APPLICATION_GRANT_APPROVAL_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_CUSTOMIZABLE_SIDEBAR_ENABLED = 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED',
@@ -612,7 +613,7 @@ export enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED',
 }
 
 export type FindApplicationRegistrationInstalledWorkspacesInput = {
@@ -627,7 +628,7 @@ export enum HealthIndicatorId {
   connectedAccount = 'connectedAccount',
   database = 'database',
   redis = 'redis',
-  worker = 'worker'
+  worker = 'worker',
 }
 
 export type InstalledWorkspace = {
@@ -669,7 +670,7 @@ export enum JobState {
   FAILED = 'FAILED',
   PRIORITIZED = 'PRIORITIZED',
   WAITING = 'WAITING',
-  WAITING_CHILDREN = 'WAITING_CHILDREN'
+  WAITING_CHILDREN = 'WAITING_CHILDREN',
 }
 
 export type LatestUpgradeCommand = {
@@ -693,7 +694,7 @@ export enum ModelFamily {
   GEMINI = 'GEMINI',
   GPT = 'GPT',
   GROK = 'GROK',
-  MISTRAL = 'MISTRAL'
+  MISTRAL = 'MISTRAL',
 }
 
 export type ModelsDevModelSuggestion = {
@@ -750,24 +751,20 @@ export type Mutation = {
   updateWorkspaceFeatureFlag: Scalars['Boolean']['output'];
 };
 
-
 export type MutationAddAiProviderArgs = {
   providerConfig: Scalars['JSON']['input'];
   providerName: Scalars['String']['input'];
 };
-
 
 export type MutationAddModelToProviderArgs = {
   modelConfig: Scalars['JSON']['input'];
   providerName: Scalars['String']['input'];
 };
 
-
 export type MutationCreateDatabaseConfigVariableArgs = {
   key: Scalars['String']['input'];
   value: Scalars['JSON']['input'];
 };
-
 
 export type MutationCreateWorkspaceBillingArrangementArgs = {
   comment?: InputMaybe<Scalars['String']['input']>;
@@ -780,11 +777,9 @@ export type MutationCreateWorkspaceBillingArrangementArgs = {
   workspaceId: Scalars['UUID']['input'];
 };
 
-
 export type MutationCreateWorkspaceDataExportArgs = {
   workspaceId: Scalars['UUID']['input'];
 };
-
 
 export type MutationCreateWorkspaceUsageLimitArgs = {
   comment?: InputMaybe<Scalars['String']['input']>;
@@ -794,36 +789,31 @@ export type MutationCreateWorkspaceUsageLimitArgs = {
   workspaceId: Scalars['UUID']['input'];
 };
 
-
 export type MutationDeleteDatabaseConfigVariableArgs = {
   key: Scalars['String']['input'];
 };
-
 
 export type MutationDeleteJobsArgs = {
   jobIds: Array<Scalars['String']['input']>;
   queueName: Scalars['String']['input'];
 };
 
-
 export type MutationDeleteWorkspaceUsageLimitArgs = {
   usageLimitId: Scalars['UUID']['input'];
   workspaceId: Scalars['UUID']['input'];
 };
-
 
 export type MutationEndWorkspaceBillingArrangementArgs = {
   billingArrangementId: Scalars['UUID']['input'];
   workspaceId: Scalars['UUID']['input'];
 };
 
-
-export type MutationGenerateTwoFactorAuthenticationRecoveryCodeAsServerAdminArgs = {
-  otp?: InputMaybe<Scalars['String']['input']>;
-  userId: Scalars['UUID']['input'];
-  workspaceId: Scalars['UUID']['input'];
-};
-
+export type MutationGenerateTwoFactorAuthenticationRecoveryCodeAsServerAdminArgs =
+  {
+    otp?: InputMaybe<Scalars['String']['input']>;
+    userId: Scalars['UUID']['input'];
+    workspaceId: Scalars['UUID']['input'];
+  };
 
 export type MutationGrantWorkspaceCreditsArgs = {
   amount: Scalars['Float']['input'];
@@ -834,52 +824,43 @@ export type MutationGrantWorkspaceCreditsArgs = {
   workspaceId: Scalars['UUID']['input'];
 };
 
-
 export type MutationRemoveAiProviderArgs = {
   providerName: Scalars['String']['input'];
 };
-
 
 export type MutationRemoveModelFromProviderArgs = {
   modelName: Scalars['String']['input'];
   providerName: Scalars['String']['input'];
 };
 
-
 export type MutationRetryJobsArgs = {
   jobIds: Array<Scalars['String']['input']>;
   queueName: Scalars['String']['input'];
 };
 
-
 export type MutationRevokeSigningKeyArgs = {
   id: Scalars['UUID']['input'];
 };
-
 
 export type MutationRevokeWorkspaceCreditGrantArgs = {
   creditGrantId: Scalars['UUID']['input'];
   workspaceId: Scalars['UUID']['input'];
 };
 
-
 export type MutationSetAdminAiModelEnabledArgs = {
   enabled: Scalars['Boolean']['input'];
   modelId: Scalars['String']['input'];
 };
-
 
 export type MutationSetAdminAiModelsEnabledArgs = {
   enabled: Scalars['Boolean']['input'];
   modelIds: Array<Scalars['String']['input']>;
 };
 
-
 export type MutationSetAdminDefaultAiModelArgs = {
   modelId: Scalars['String']['input'];
   tier: AiModelTier;
 };
-
 
 export type MutationSetMaintenanceModeArgs = {
   endAt: Scalars['DateTime']['input'];
@@ -887,22 +868,18 @@ export type MutationSetMaintenanceModeArgs = {
   startAt: Scalars['DateTime']['input'];
 };
 
-
 export type MutationUpdateAdminApplicationRegistrationArgs = {
   input: AdminUpdateApplicationRegistrationInput;
 };
-
 
 export type MutationUpdateAdminApplicationRegistrationVariableArgs = {
   input: UpdateApplicationRegistrationVariableInput;
 };
 
-
 export type MutationUpdateDatabaseConfigVariableArgs = {
   key: Scalars['String']['input'];
   value: Scalars['JSON']['input'];
 };
-
 
 export type MutationUpdateServerAdminAccessArgs = {
   canAccessFullAdminPanel?: InputMaybe<Scalars['Boolean']['input']>;
@@ -910,7 +887,6 @@ export type MutationUpdateServerAdminAccessArgs = {
   otp?: InputMaybe<Scalars['String']['input']>;
   userId: Scalars['UUID']['input'];
 };
-
 
 export type MutationUpdateWorkspaceFeatureFlagArgs = {
   featureFlag: Scalars['String']['input'];
@@ -964,26 +940,21 @@ export type Query = {
   workspaceUsageLimits: AdminPanelWorkspaceUsageLimits;
 };
 
-
 export type QueryAdminPanelRecentUsersArgs = {
   searchTerm?: InputMaybe<Scalars['String']['input']>;
 };
-
 
 export type QueryAdminPanelTopWorkspacesArgs = {
   searchTerm?: InputMaybe<Scalars['String']['input']>;
 };
 
-
 export type QueryFindAdminApplicationRegistrationClaimsArgs = {
   applicationRegistrationId: Scalars['String']['input'];
 };
 
-
 export type QueryFindAdminApplicationRegistrationInstalledWorkspacesArgs = {
   input: FindApplicationRegistrationInstalledWorkspacesInput;
 };
-
 
 export type QueryFindAdminApplicationRegistrationMonitoringArgs = {
   id: Scalars['String']['input'];
@@ -992,18 +963,15 @@ export type QueryFindAdminApplicationRegistrationMonitoringArgs = {
   workspaceId?: InputMaybe<Scalars['String']['input']>;
 };
 
-
 export type QueryFindAdminApplicationRegistrationStatsArgs = {
   id: Scalars['String']['input'];
   periodEnd?: InputMaybe<Scalars['DateTime']['input']>;
   periodStart?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
-
 export type QueryFindAdminApplicationRegistrationVariablesArgs = {
   applicationRegistrationId: Scalars['String']['input'];
 };
-
 
 export type QueryFindAllApplicationRegistrationsArgs = {
   isConfigured?: InputMaybe<Scalars['Boolean']['input']>;
@@ -1015,43 +983,35 @@ export type QueryFindAllApplicationRegistrationsArgs = {
   sourceTypes?: InputMaybe<Array<ApplicationRegistrationSourceType>>;
 };
 
-
 export type QueryFindOneAdminApplicationRegistrationArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type QueryGetAdminAiUsageByWorkspaceArgs = {
   periodEnd?: InputMaybe<Scalars['DateTime']['input']>;
   periodStart?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
-
 export type QueryGetAdminChatThreadMessagesArgs = {
   threadId: Scalars['UUID']['input'];
   workspaceId: Scalars['UUID']['input'];
 };
 
-
 export type QueryGetAdminWorkspaceChatThreadsArgs = {
   workspaceId: Scalars['UUID']['input'];
 };
-
 
 export type QueryGetDatabaseConfigVariableArgs = {
   key: Scalars['String']['input'];
 };
 
-
 export type QueryGetIndicatorHealthStatusArgs = {
   indicatorId: HealthIndicatorId;
 };
 
-
 export type QueryGetModelsDevSuggestionsArgs = {
   providerType: Scalars['String']['input'];
 };
-
 
 export type QueryGetQueueJobsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -1060,42 +1020,34 @@ export type QueryGetQueueJobsArgs = {
   state: JobState;
 };
 
-
 export type QueryGetQueueMetricsArgs = {
   queueName: Scalars['String']['input'];
   timeRange?: InputMaybe<QueueMetricsTimeRange>;
 };
 
-
 export type QueryGetUpgradeStatusArgs = {
   workspaceIds: Array<Scalars['UUID']['input']>;
 };
-
 
 export type QueryUserLookupAdminPanelArgs = {
   userIdentifier: Scalars['String']['input'];
 };
 
-
 export type QueryWorkspaceBillingAdminPanelArgs = {
   workspaceId: Scalars['UUID']['input'];
 };
-
 
 export type QueryWorkspaceBillingArrangementsArgs = {
   workspaceId: Scalars['UUID']['input'];
 };
 
-
 export type QueryWorkspaceDataExportsArgs = {
   workspaceId: Scalars['UUID']['input'];
 };
 
-
 export type QueryWorkspaceLookupAdminPanelArgs = {
   workspaceId: Scalars['UUID']['input'];
 };
-
 
 export type QueryWorkspaceUsageLimitsArgs = {
   workspaceId: Scalars['UUID']['input'];
@@ -1152,7 +1104,7 @@ export enum QueueMetricsTimeRange {
   OneDay = 'OneDay',
   OneHour = 'OneHour',
   SevenDays = 'SevenDays',
-  TwelveHours = 'TwelveHours'
+  TwelveHours = 'TwelveHours',
 }
 
 export type QueueRetentionConfig = {
@@ -1198,7 +1150,7 @@ export type SigningKeysAdminPanelDto = {
 
 export enum SubscriptionInterval {
   Month = 'Month',
-  Year = 'Year'
+  Year = 'Year',
 }
 
 export enum SubscriptionStatus {
@@ -1209,7 +1161,7 @@ export enum SubscriptionStatus {
   PastDue = 'PastDue',
   Paused = 'Paused',
   Trialing = 'Trialing',
-  Unpaid = 'Unpaid'
+  Unpaid = 'Unpaid',
 }
 
 export type SystemHealth = {
@@ -1244,7 +1196,7 @@ export type UpdateApplicationRegistrationVariablePayload = {
 export enum UpgradeHealth {
   BEHIND = 'BEHIND',
   FAILED = 'FAILED',
-  UP_TO_DATE = 'UP_TO_DATE'
+  UP_TO_DATE = 'UP_TO_DATE',
 }
 
 export type UsageBreakdownItem = {
@@ -1289,7 +1241,7 @@ export enum UsageOperationType {
   SUBSCRIPTION = 'SUBSCRIPTION',
   WEBHOOK_CALL = 'WEBHOOK_CALL',
   WEB_SEARCH = 'WEB_SEARCH',
-  WORKFLOW_EXECUTION = 'WORKFLOW_EXECUTION'
+  WORKFLOW_EXECUTION = 'WORKFLOW_EXECUTION',
 }
 
 export enum UsageResourceType {
@@ -1302,7 +1254,7 @@ export enum UsageResourceType {
   RECORD = 'RECORD',
   STORAGE = 'STORAGE',
   WEBHOOK = 'WEBHOOK',
-  WORKFLOW = 'WORKFLOW'
+  WORKFLOW = 'WORKFLOW',
 }
 
 export enum UsageUnit {
@@ -1317,7 +1269,7 @@ export enum UsageUnit {
   REQUEST = 'REQUEST',
   SEAT = 'SEAT',
   TOKEN = 'TOKEN',
-  USER_CREDIT = 'USER_CREDIT'
+  USER_CREDIT = 'USER_CREDIT',
 }
 
 export type UserInfo = {
@@ -1367,7 +1319,7 @@ export enum WorkspaceActivationStatus {
   INACTIVE = 'INACTIVE',
   ONGOING_CREATION = 'ONGOING_CREATION',
   PENDING_CREATION = 'PENDING_CREATION',
-  SUSPENDED = 'SUSPENDED'
+  SUSPENDED = 'SUSPENDED',
 }
 
 export type WorkspaceDataExport = {
@@ -1393,7 +1345,7 @@ export type WorkspaceDataExportObject = {
 export enum WorkspaceDataExportStatus {
   COMPLETED = 'COMPLETED',
   FAILED = 'FAILED',
-  PENDING = 'PENDING'
+  PENDING = 'PENDING',
 }
 
 export type WorkspaceInfo = {
