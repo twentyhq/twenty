@@ -1,13 +1,20 @@
 import { ManagedIframeEnableButton } from '@/media-access/components/ManagedIframeEnableButton';
 import { ManagedIframeMediaAccessSessionEffect } from '@/media-access/components/ManagedIframeMediaAccessSessionEffect';
+import { ManagedIframeRevokedApprovalEffect } from '@/media-access/components/ManagedIframeRevokedApprovalEffect';
+import { activatedIframeMediaPermissionFamilyState } from '@/media-access/states/activatedIframeMediaPermissionFamilyState';
 import { type ManagedIframeElementProps } from '@/media-access/types/ManagedIframeElementProps';
 import { getDelegatedIframeMediaPermission } from '@/media-access/utils/getDelegatedIframeMediaPermission';
 import { isIframeMediaPermissionCovered } from '@/media-access/utils/isIframeMediaPermissionCovered';
+import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Fragment, useCallback, useId, useState } from 'react';
 import { type IframeMediaPermission } from 'twenty-shared/types';
-import { getIframeMediaAllow, isDefined } from 'twenty-shared/utils';
+import {
+  getIframeMediaAllow,
+  getUrlSafely,
+  isDefined,
+} from 'twenty-shared/utils';
 
 type ManagedIframeSessionProps = ManagedIframeElementProps & {
   ownerId: string;
@@ -51,8 +58,15 @@ export const ManagedIframeSession = ({
   const mediaAccessSessionId = useId();
   const [nativeIframeElement, setNativeIframeElement] =
     useState<HTMLIFrameElement | null>(null);
-  const [activatedPermission, setActivatedPermission] =
-    useState<IframeMediaPermission | null>(null);
+  const [activatedPermission, setActivatedPermission] = useAtomFamilyState(
+    activatedIframeMediaPermissionFamilyState,
+    {
+      ownerId,
+      origin: isNonEmptyString(src)
+        ? (getUrlSafely(src)?.origin ?? null)
+        : null,
+    },
+  );
   const delegatedPermission = getDelegatedIframeMediaPermission({
     activatedPermission,
     permission,
@@ -64,15 +78,12 @@ export const ManagedIframeSession = ({
       permission,
       coveringPermission: delegatedPermission,
     });
-
-  if (isDefined(activatedPermission) && !isActivated) {
-    setActivatedPermission(null);
-  }
+  const isApprovalRevoked = isDefined(activatedPermission) && !isActivated;
 
   const anchorElement = iframeElement ?? nativeIframeElement;
   const handleDeactivate = useCallback(() => {
     setActivatedPermission(null);
-  }, []);
+  }, [setActivatedPermission]);
   const handleEnable = () => {
     if (!isDefined(permission)) {
       return;
@@ -108,6 +119,9 @@ export const ManagedIframeSession = ({
 
   return (
     <>
+      {isApprovalRevoked && (
+        <ManagedIframeRevokedApprovalEffect onRevoked={handleDeactivate} />
+      )}
       {isDefined(delegatedPermission) && (
         <ManagedIframeMediaAccessSessionEffect
           id={mediaAccessSessionId}

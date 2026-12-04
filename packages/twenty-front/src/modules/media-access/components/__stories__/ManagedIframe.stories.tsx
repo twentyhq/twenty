@@ -68,6 +68,7 @@ const ManagedIframePreview = ({
   iframeContainerStyle?: CSSProperties;
 }) => {
   const [isHidden, setIsHidden] = useState(false);
+  const [recordIndex, setRecordIndex] = useState(0);
   const [isGranted, setIsGranted] = useState(true);
   const [permission, setPermission] = useState(initialPermission);
   const [store] = useState(() => {
@@ -100,7 +101,13 @@ const ManagedIframePreview = ({
       >
         {permission.camera ? 'Revoke camera' : 'Grant camera'}
       </Button>
-      <div style={{ width: 500, height: 250, ...iframeContainerStyle }}>
+      <Button onClick={() => setRecordIndex(recordIndex + 1)}>
+        Open next record
+      </Button>
+      <div
+        key={recordIndex}
+        style={{ width: 500, height: 250, ...iframeContainerStyle }}
+      >
         <ManagedIframe
           owner={{ type: ownerType, id: 'phone', name: 'Aircall' }}
           iframeMediaPermissions={isGranted ? [permission] : []}
@@ -230,6 +237,36 @@ export const ConfirmsOutsideAppControlledContent: StoryObj<
     } finally {
       confirm.mockReset().mockReturnValue(true);
     }
+  },
+};
+
+export const RemembersApprovalAcrossRemounts: StoryObj<typeof ManagedIframe> = {
+  render: () => <ManagedIframePreview ownerType="application" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const confirm = mocked(window.confirm);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Enable microphone' }),
+    );
+
+    const enabledFrame = canvas.getByTitle('Aircall phone');
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open next record' }),
+    );
+
+    const remountedFrame = canvas.getByTitle('Aircall phone');
+
+    await expect(remountedFrame).not.toBe(enabledFrame);
+    await expect(remountedFrame).toHaveAttribute(
+      'allow',
+      "microphone https://example.com; camera 'none'; encrypted-media",
+    );
+    await expect(
+      canvas.queryByRole('button', { name: 'Enable microphone' }),
+    ).not.toBeInTheDocument();
+    await expect(confirm).toHaveBeenCalledTimes(1);
   },
 };
 
