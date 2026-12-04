@@ -15,12 +15,7 @@ const StyledUploadFailed = styled.div`
   gap: ${themeCssVariables.spacing[1]};
   inset: 0;
   justify-content: center;
-  pointer-events: none;
   position: absolute;
-
-  & > * {
-    pointer-events: auto;
-  }
 `;
 
 type ChatAttachmentTileUploadFailedProps = {
