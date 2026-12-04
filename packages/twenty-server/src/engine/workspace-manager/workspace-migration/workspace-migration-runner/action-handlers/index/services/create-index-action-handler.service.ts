@@ -134,7 +134,10 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     },
     flatIndexMetadata,
   }: {
-    context: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>;
+    context: Pick<
+      WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>,
+      'shouldDeferActions' | 'allFlatEntityMaps'
+    >;
     flatIndexMetadata: FlatCreateIndexAction['flatEntities'][number];
   }): boolean {
     if (!shouldDeferActions) {
