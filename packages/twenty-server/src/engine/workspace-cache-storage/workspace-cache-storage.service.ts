@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import crypto from 'crypto';
+import { isNonEmptyString } from '@sniptt/guards';
 
 import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interfaces/feature-flag-map.interface';
 
@@ -92,7 +93,9 @@ export class WorkspaceCacheStorageService {
     workspaceId: string,
     applicationId?: string,
   ): string {
-    const applicationSuffix = applicationId ? `:${applicationId}` : '';
+    const applicationSuffix = isNonEmptyString(applicationId)
+      ? `:${applicationId}`
+      : '';
 
     return `${WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}${applicationSuffix}`;
   }
