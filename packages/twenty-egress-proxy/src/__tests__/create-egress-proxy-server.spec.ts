@@ -3,6 +3,7 @@ import { type Server } from 'node:http';
 import { connect, createServer, type Socket } from 'node:net';
 import { connect as connectTls } from 'node:tls';
 
+import { MAX_ALLOWED_OUTBOUND_HOSTS } from 'twenty-shared/constants';
 import {
   type EgressProxyTokenClaims,
   signEgressProxyToken,
@@ -187,6 +188,23 @@ describe('createEgressProxyServer', () => {
     expect(logEvents.at(-1)).toEqual(
       expect.objectContaining({ event: 'closed', closeReason: 'idle' }),
     );
+  });
+
+  it('accepts a token carrying the longest host list an app can declare', async () => {
+    const longHosts = Array.from(
+      { length: MAX_ALLOWED_OUTBOUND_HOSTS },
+      (_, index) =>
+        `${index}${'a'.repeat(60)}.${'b'.repeat(60)}.${'c'.repeat(60)}.${'d'.repeat(60)}.test`,
+    );
+    const { statusCode, socket } = await sendConnect({
+      token: await signToken({
+        allowedOutboundHosts: [ALLOWED_HOST, ...longHosts],
+      }),
+    });
+
+    socket.destroy();
+
+    expect(statusCode).toBe(200);
   });
 
   it('allows any host when the token lists none', async () => {
