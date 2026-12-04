@@ -65,7 +65,6 @@ const meta: Meta<PageDecoratorArgs> = {
                 availablePackages: {},
                 requestedIframeMediaPermissions: [],
                 grantedIframeMediaPermissions: [],
-                pendingPermissions: null,
                 applicationVariables: [],
                 agents: [],
                 frontComponents: [],

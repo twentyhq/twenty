@@ -2,8 +2,7 @@ import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummar
 import { type RecordAccess } from '@/marketplace/types/RecordAccess';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { plural } from '@lingui/core/macro';
-import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
-import { type ObjectRecordsPermissionsManifest } from 'twenty-shared/application';
+import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { IconAddressBook } from 'twenty-ui/icon';
 
@@ -19,17 +18,18 @@ const getAccessBeyondRole = ({
   objectPermission,
   roleAccess,
 }: {
-  objectPermission: ObjectRecordsPermissionsManifest;
+  objectPermission: NonNullable<
+    LegacyCompliantRoleManifest['objectPermissions']
+  >[number];
   roleAccess: RecordAccess;
 }): RecordAccess => ({
-  canRead: (objectPermission.canReadAllRecords ?? false) && !roleAccess.canRead,
+  canRead:
+    (objectPermission.canReadObjectRecords ?? false) && !roleAccess.canRead,
   canWrite:
-    ((objectPermission.canUpdateAllRecords ?? false) ||
-      (objectPermission.canCreateAllRecords ?? false)) &&
-    !roleAccess.canWrite,
+    (objectPermission.canUpdateObjectRecords ?? false) && !roleAccess.canWrite,
   canDelete:
-    ((objectPermission.canSoftDeleteAllRecords ?? false) ||
-      (objectPermission.canDestroyAllRecords ?? false)) &&
+    ((objectPermission.canSoftDeleteObjectRecords ?? false) ||
+      (objectPermission.canDestroyObjectRecords ?? false)) &&
     !roleAccess.canDelete,
 });
 
@@ -37,12 +37,12 @@ const groupObjectPermissionsByAccess = ({
   defaultRole,
   roleAccess,
 }: {
-  defaultRole: PermissionSummaryRole;
+  defaultRole: LegacyCompliantRoleManifest;
   roleAccess: RecordAccess;
 }): ObjectPermissionGroup[] => {
   const groupsByAccessKey = new Map<string, ObjectPermissionGroup>();
 
-  for (const objectPermission of defaultRole.recordsPermissions.objects ?? []) {
+  for (const objectPermission of defaultRole.objectPermissions ?? []) {
     const access = getAccessBeyondRole({ objectPermission, roleAccess });
 
     if (!access.canRead && !access.canWrite && !access.canDelete) {
@@ -76,7 +76,7 @@ export const buildObjectRecordsPermissionSummary = ({
   roleAccess,
   objectLabelsByUniversalIdentifier,
 }: {
-  defaultRole: PermissionSummaryRole;
+  defaultRole: LegacyCompliantRoleManifest;
   roleAccess: RecordAccess;
   objectLabelsByUniversalIdentifier: Record<string, string>;
 }): PermissionSummaryItem[] =>

@@ -1,18 +1,13 @@
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
-import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
 import { type RecordAccess } from '@/marketplace/types/RecordAccess';
 import { buildObjectRecordsPermissionSummary } from '@/marketplace/utils/buildObjectRecordsPermissionSummary';
 import { buildPermissionFlagSummary } from '@/marketplace/utils/buildPermissionFlagSummary';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { t } from '@lingui/core/macro';
+import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
-import {
-  IconAddressBook,
-  IconHash,
-  IconSettings,
-  IconTool,
-} from 'twenty-ui/icon';
+import { IconAddressBook, IconSettings, IconTool } from 'twenty-ui/icon';
 
 export type { PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
 
@@ -21,20 +16,18 @@ export type BuildPermissionSummaryOptions = {
   appObjectUniversalIdentifiers?: ReadonlySet<string>;
 };
 
-const getRoleAccess = ({
-  recordsPermissions,
-}: PermissionSummaryRole): RecordAccess => ({
-  canRead: recordsPermissions.canReadAllRecords ?? false,
-  canWrite:
-    (recordsPermissions.canUpdateAllRecords ?? false) ||
-    (recordsPermissions.canCreateAllRecords ?? false),
+const getRoleAccess = (
+  defaultRole: LegacyCompliantRoleManifest,
+): RecordAccess => ({
+  canRead: defaultRole.canReadAllObjectRecords ?? false,
+  canWrite: defaultRole.canUpdateAllObjectRecords ?? false,
   canDelete:
-    (recordsPermissions.canSoftDeleteAllRecords ?? false) ||
-    (recordsPermissions.canDestroyAllRecords ?? false),
+    (defaultRole.canSoftDeleteAllObjectRecords ?? false) ||
+    (defaultRole.canDestroyAllObjectRecords ?? false),
 });
 
 export const buildPermissionSummaryFromRoleManifest = (
-  defaultRole: PermissionSummaryRole,
+  defaultRole: LegacyCompliantRoleManifest,
   {
     objectLabelsByUniversalIdentifier = {},
     appObjectUniversalIdentifiers = new Set(),
@@ -42,15 +35,12 @@ export const buildPermissionSummaryFromRoleManifest = (
 ): PermissionSummaryItem[] => {
   const roleAccess = getRoleAccess(defaultRole);
 
-  const roleWithoutAppObjectPermissions: PermissionSummaryRole = {
+  const roleWithoutAppObjectPermissions: LegacyCompliantRoleManifest = {
     ...defaultRole,
-    recordsPermissions: {
-      ...defaultRole.recordsPermissions,
-      objects: (defaultRole.recordsPermissions.objects ?? []).filter(
-        ({ objectUniversalIdentifier }) =>
-          !appObjectUniversalIdentifiers.has(objectUniversalIdentifier),
-      ),
-    },
+    objectPermissions: (defaultRole.objectPermissions ?? []).filter(
+      ({ objectUniversalIdentifier }) =>
+        !appObjectUniversalIdentifiers.has(objectUniversalIdentifier),
+    ),
   };
 
   const allRecordsLabel = getRecordAccessLabel({
@@ -80,9 +70,6 @@ export const buildPermissionSummaryFromRoleManifest = (
       : []),
     ...(defaultRole.canAccessAllTools
       ? [{ Icon: IconTool, label: t`Use all tools` }]
-      : []),
-    ...(defaultRole.canAccessAllAgentChatChannels
-      ? [{ Icon: IconHash, label: t`Read and reply in all channels` }]
       : []),
     ...buildPermissionFlagSummary(
       permissionFlagUniversalIdentifiers.filter(
