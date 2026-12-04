@@ -238,7 +238,7 @@ describe('slackAssistantWorkerHandler', () => {
     const linkedDenialText = buildSlackAccessDeniedText({
       reason: 'NOT_A_MEMBER',
       slackAppSettingsUrl:
-        'https://acme.twenty.com/settings/applications/application-1',
+        'https://acme.twenty.com/settings/applications/application-1#settings',
     });
 
     expect(sendSlackMessageMock).toHaveBeenCalledExactlyOnceWith(
