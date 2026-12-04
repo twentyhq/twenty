@@ -365,7 +365,7 @@ export class MessageCampaignMaterializationService {
   }: {
     workspaceId: string;
     campaignId: string;
-    messageChannel: MessageChannelDTO;
+    messageChannel: Pick<MessageChannelDTO, 'id' | 'type'>;
     userWorkspaceId: string;
     recipients: CampaignMessageRecipient[];
   }): Promise<void> {
@@ -430,7 +430,7 @@ export class MessageCampaignMaterializationService {
     workspaceId: string;
     userWorkspaceId: string;
     campaignId: string;
-    messageChannel: MessageChannelDTO;
+    messageChannel: Pick<MessageChannelDTO, 'id' | 'type' | 'handle'>;
     fromAddress: string;
     subjectTemplate: string;
     text: string;

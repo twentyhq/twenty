@@ -586,14 +586,14 @@ export class MessageCampaignService {
 
     const {
       entries: [{ messageId, headerMessageId, errorMessage }],
-    } = await this.campaignSenderService.sendBatch(
-      {
+    } = await this.campaignSenderService.sendBatch({
+      campaignBatch: {
         template,
         recipients: [{ email: toAddress, replacements: {} }],
         unsubscribeTopicId,
       },
       connectedAccount,
-    );
+    });
 
     if (!isDefined(messageId)) {
       throw new EmailingDomainException(
@@ -674,7 +674,7 @@ export class MessageCampaignService {
     recipientCount,
     sendAt,
   }: {
-    messageChannel: MessageChannelEntity;
+    messageChannel: Pick<MessageChannelEntity, 'id' | 'connectedAccount'>;
     recipientCount: number;
     sendAt: Date;
   }): Promise<void> {

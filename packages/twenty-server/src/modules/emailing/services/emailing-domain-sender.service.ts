@@ -45,8 +45,9 @@ export class EmailingDomainSenderService {
     emailingDomainId: string,
     emailContent: EmailingDomainEmailContent,
   ): Promise<EmailingDomainSendEmailResult> {
-    const emailingDomain = await this.findEmailingDomainOrThrow(workspaceId, {
-      id: emailingDomainId,
+    const emailingDomain = await this.findEmailingDomainOrThrow({
+      workspaceId,
+      where: { id: emailingDomainId },
     });
 
     this.assertDomainCanSend(emailingDomain, emailContent.from);
@@ -99,8 +100,9 @@ export class EmailingDomainSenderService {
     recipients: EmailingDomainBatchRecipient[];
     unsubscribeTopicId?: string;
   }): Promise<EmailingDomainSendEmailBatchResult> {
-    const emailingDomain = await this.findEmailingDomainOrThrow(workspaceId, {
-      domain: getDomainFromEmail(from)?.toLowerCase(),
+    const emailingDomain = await this.findEmailingDomainOrThrow({
+      workspaceId,
+      where: { domain: getDomainFromEmail(from)?.toLowerCase() },
     });
 
     this.assertDomainCanSend(emailingDomain, from);
@@ -157,10 +159,13 @@ export class EmailingDomainSenderService {
       : undefined;
   }
 
-  private async findEmailingDomainOrThrow(
-    workspaceId: string,
-    where: Partial<Pick<EmailingDomainEntity, 'id' | 'domain'>>,
-  ): Promise<EmailingDomainEntity> {
+  private async findEmailingDomainOrThrow({
+    workspaceId,
+    where,
+  }: {
+    workspaceId: string;
+    where: Partial<Pick<EmailingDomainEntity, 'id' | 'domain'>>;
+  }): Promise<EmailingDomainEntity> {
     const emailingDomain = await this.emailingDomainRepository.findOne(
       workspaceId,
       { where },

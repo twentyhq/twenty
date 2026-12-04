@@ -2,6 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
+import {
+  EmailingDomainDriverException,
+  EmailingDomainDriverExceptionCode,
+} from 'src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception';
 import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-batch-result.type';
 import { RecipientLinksService } from 'src/engine/core-modules/emailing-domain/services/recipient-links.service';
 import { UnsubscribeContentService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-content.service';
@@ -22,10 +26,13 @@ export class CampaignSenderService {
     private readonly unsubscribeContentService: UnsubscribeContentService,
   ) {}
 
-  async sendBatch(
-    campaignBatch: CampaignBatch,
-    connectedAccount: ConnectedAccountEntity,
-  ): Promise<EmailingDomainSendEmailBatchResult> {
+  async sendBatch({
+    campaignBatch,
+    connectedAccount,
+  }: {
+    campaignBatch: CampaignBatch;
+    connectedAccount: ConnectedAccountEntity;
+  }): Promise<EmailingDomainSendEmailBatchResult> {
     switch (connectedAccount.provider) {
       case ConnectedAccountProvider.EMAIL_GROUP:
         return this.emailingDomainSenderService.sendEmailBatch({
@@ -35,18 +42,22 @@ export class CampaignSenderService {
           from: connectedAccount.handle,
         });
       case ConnectedAccountProvider.GOOGLE:
-        return this.sendBatchFromMailbox(campaignBatch, connectedAccount);
+        return this.sendBatchFromMailbox({ campaignBatch, connectedAccount });
       default:
-        throw new Error(
+        throw new EmailingDomainDriverException(
           `Provider ${connectedAccount.provider} does not support sending campaigns`,
+          EmailingDomainDriverExceptionCode.CONFIGURATION_ERROR,
         );
     }
   }
 
-  private async sendBatchFromMailbox(
-    campaignBatch: CampaignBatch,
-    connectedAccount: ConnectedAccountEntity,
-  ): Promise<EmailingDomainSendEmailBatchResult> {
+  private async sendBatchFromMailbox({
+    campaignBatch,
+    connectedAccount,
+  }: {
+    campaignBatch: CampaignBatch;
+    connectedAccount: ConnectedAccountEntity;
+  }): Promise<EmailingDomainSendEmailBatchResult> {
     const { workspaceId, handle } = connectedAccount;
 
     const unsubscribeBaseUrl = await this.recipientLinksService.getBaseUrl({

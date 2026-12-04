@@ -242,7 +242,7 @@ export class MessageCampaignBatchDeliveryService {
     recipients,
   }: {
     workspaceId: string;
-    campaign: MessageCampaignWorkspaceEntity;
+    campaign: Pick<MessageCampaignWorkspaceEntity, 'unsubscribeTopicId'>;
     recipients: BatchRecipient[];
   }): Promise<BatchRecipient[]> {
     const blockedAddresses =
@@ -397,9 +397,7 @@ export class MessageCampaignBatchDeliveryService {
         return { template, replacementsByDeliveryId };
       });
 
-    // Resolved here, immediately before the handoff, and never taken from the
-    // caller: everything between choosing recipients and sending them is time
-    // in which one of them can unsubscribe.
+    // Resolved again right before the handoff, since a recipient can unsubscribe in between
     const deliverableRecipients = await this.findDeliverableRecipients({
       workspaceId,
       campaign,
@@ -515,10 +513,10 @@ export class MessageCampaignBatchDeliveryService {
       );
     }
 
-    return this.campaignSenderService.sendBatch(
+    return this.campaignSenderService.sendBatch({
       campaignBatch,
-      messageChannel.connectedAccount,
-    );
+      connectedAccount: messageChannel.connectedAccount,
+    });
   }
 
   private async settleDeliveredBatch({
