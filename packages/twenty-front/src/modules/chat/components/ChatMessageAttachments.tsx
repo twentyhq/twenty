@@ -43,13 +43,19 @@ const getAttachmentFileName = ({
     ? `${label}${extension}`
     : label;
 
-const isDocumentTile = (attachment: FieldFilesValue) => {
+const isTileAttachment = ({
+  attachment,
+  shouldIncludeImages,
+}: {
+  attachment: FieldFilesValue;
+  shouldIncludeImages: boolean;
+}) => {
   const fileCategory = getFieldFilesValueCategory(attachment);
 
   return (
     isNonEmptyString(attachment.url) &&
     !attachment.isDeleted &&
-    fileCategory !== FILE_CATEGORIES.IMAGE &&
+    (shouldIncludeImages || fileCategory !== FILE_CATEGORIES.IMAGE) &&
     fileCategory !== FILE_CATEGORIES.VIDEO &&
     fileCategory !== FILE_CATEGORIES.AUDIO
   );
@@ -65,8 +71,12 @@ export const ChatMessageAttachments = ({
   isRightAligned,
 }: ChatMessageAttachmentsProps) => {
   const { openFilePreview } = useOpenFilePreview();
-  const { gridImages, standaloneAttachments } =
-    getChatMessageAttachmentGroups(files);
+  const hasDocumentTiles = files.some((attachment) =>
+    isTileAttachment({ attachment, shouldIncludeImages: false }),
+  );
+  const { gridImages, standaloneAttachments } = hasDocumentTiles
+    ? { gridImages: [], standaloneAttachments: files }
+    : getChatMessageAttachmentGroups(files);
 
   return (
     <StyledAttachments isRightAligned={isRightAligned}>
@@ -76,7 +86,10 @@ export const ChatMessageAttachments = ({
       {isNonEmptyArray(standaloneAttachments) && (
         <StyledStandaloneAttachments isRightAligned={isRightAligned}>
           {standaloneAttachments.map((attachment) =>
-            isDocumentTile(attachment) ? (
+            isTileAttachment({
+              attachment,
+              shouldIncludeImages: hasDocumentTiles,
+            }) ? (
               <ChatAttachmentTile
                 key={attachment.fileId}
                 fileName={getAttachmentFileName(attachment)}
