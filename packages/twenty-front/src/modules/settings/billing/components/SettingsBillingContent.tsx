@@ -10,6 +10,7 @@ import { UpdatePaymentMethodModal } from '@/settings/billing/components/UpdatePa
 import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
 import { SETTINGS_BILLING_SECTION_IDS } from '@/settings/billing/constants/SettingsBillingSectionIds';
 import { SETTINGS_BILLING_TAB_ID } from '@/settings/billing/constants/SettingsBillingTabId';
+import { useBillingApplicationConnectedAccountOwners } from '@/settings/billing/hooks/useBillingApplicationConnectedAccountOwners';
 import { useCurrentBillingFlags } from '@/settings/billing/hooks/useCurrentBillingFlags';
 import { useGetResourceCreditUsage } from '@/settings/billing/hooks/useGetResourceCreditUsage';
 import { usePaymentMethodFlow } from '@/settings/billing/hooks/usePaymentMethodFlow';
@@ -23,7 +24,10 @@ import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconCircleX, IconCreditCard } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { SubscriptionStatus } from '~/generated-metadata/graphql';
+import {
+  ApplicationBillingPriceUnit,
+  SubscriptionStatus,
+} from '~/generated-metadata/graphql';
 
 const BILLING_SECTIONS =
   SETTINGS_BILLING_PAGE.tabs[SETTINGS_BILLING_TAB_ID].sections;
@@ -60,6 +64,14 @@ export const SettingsBillingContent = () => {
       currentBillingSubscription?.billingSubscriptionItems,
     );
   const { isYearlyPlan } = useCurrentBillingFlags();
+
+  const connectedAccountOwnersBySubscriptionItemId =
+    useBillingApplicationConnectedAccountOwners({
+      skip: !applicationSubscriptionItems.some(
+        ({ applicationPricePer }) =>
+          applicationPricePer === ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+      ),
+    });
 
   const displayTrialNoPaymentMethodCard =
     subscriptionStatus === SubscriptionStatus.Trialing &&
@@ -107,7 +119,15 @@ export const SettingsBillingContent = () => {
         )}
       {hasNotCanceledCurrentSubscription && (
         <SettingsBillingApplicationsSection
-          applicationSubscriptionItems={applicationSubscriptionItems}
+          applicationSubscriptionItems={applicationSubscriptionItems.map(
+            (applicationSubscriptionItem) => ({
+              ...applicationSubscriptionItem,
+              connectedAccountOwners:
+                connectedAccountOwnersBySubscriptionItemId.get(
+                  applicationSubscriptionItem.id,
+                ),
+            }),
+          )}
           applicationsCount={applicationsCount}
           isYearlyPlan={isYearlyPlan}
         />

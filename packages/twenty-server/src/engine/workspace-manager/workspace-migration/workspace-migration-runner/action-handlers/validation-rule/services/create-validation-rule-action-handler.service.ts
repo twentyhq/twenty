@@ -50,7 +50,10 @@ export class CreateValidationRuleActionHandlerService extends WorkspaceMigration
           objectMetadataId,
           errorFieldMetadataId,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

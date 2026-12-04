@@ -55,7 +55,10 @@ export class CreateApplicationVariableActionHandlerService extends WorkspaceMigr
                   { workspaceId },
                 ),
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

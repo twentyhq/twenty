@@ -84,7 +84,10 @@ export class CreatePageLayoutWidgetActionHandlerService extends WorkspaceMigrati
           pageLayoutTabId,
           objectMetadataId,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },
