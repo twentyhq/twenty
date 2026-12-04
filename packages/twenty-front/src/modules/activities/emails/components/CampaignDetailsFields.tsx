@@ -116,16 +116,15 @@ export const CampaignDetailsFields = ({
       (option) => option.value === detailsState.fromAddress,
     );
 
-  const senderOptions: SelectOption<string>[] = isSenderUnavailable
-    ? [
-        ...availableSenderOptions,
-        {
-          label: detailsState.fromAddress,
-          value: detailsState.fromAddress,
-          description: t`This inbox is not connected to your account.`,
-          disabled: true,
-        },
-      ]
+  const unavailableSenderOption: SelectOption<string> = {
+    label: detailsState.fromAddress,
+    value: detailsState.fromAddress,
+    description: t`This inbox is not connected to your account.`,
+    disabled: true,
+  };
+
+  const senderOptions = isSenderUnavailable
+    ? [...availableSenderOptions, unavailableSenderOption]
     : availableSenderOptions;
 
   const addSharedInboxButton =

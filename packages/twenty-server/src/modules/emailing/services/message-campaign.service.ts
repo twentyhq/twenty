@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { subHours } from 'date-fns';
 import { CAMPAIGN_INBOX_SEND_LIMITS } from 'twenty-shared/constants';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import { MessageCampaignStatus, MessageChannelType } from 'twenty-shared/types';
@@ -60,8 +61,6 @@ import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/mes
 type SendableCampaign = z.infer<typeof sendableCampaignSchema>;
 
 const TEST_SEND_THROTTLE = { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 };
-
-const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class MessageCampaignService {
@@ -725,7 +724,7 @@ export class MessageCampaignService {
 
     const sentEmailCount = await this.countEmailsSentFromMailbox({
       messageChannelId: messageChannel.id,
-      sentAfter: new Date(sendAt.getTime() - ONE_DAY_IN_MS),
+      sentAfter: subHours(sendAt, 24),
     });
 
     const remainingEmailCount = Math.max(emailsPerDay - sentEmailCount, 0);
