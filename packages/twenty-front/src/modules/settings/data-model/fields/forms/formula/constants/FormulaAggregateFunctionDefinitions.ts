@@ -1,4 +1,5 @@
 import { msg } from '@lingui/core/macro';
+import { FORMULA_JOIN_MAXIMUM_VALUE_COUNT } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { type ValidationRuleSyntaxDefinition } from '@/validation-rules/types/ValidationRuleSyntaxDefinition';
@@ -38,7 +39,7 @@ export const FORMULA_AGGREGATE_FUNCTION_DEFINITIONS: ValidationRuleSyntaxDefinit
     {
       name: 'join',
       signature: doNotTranslate('join(relation.field, condition?)'),
-      description: msg`The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past 50 values the rest are counted, as in "+12". For example join(people.emails.primaryEmail).`,
+      description: msg`The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past ${FORMULA_JOIN_MAXIMUM_VALUE_COUNT} values the rest are counted, as in "+12". For example join(people.emails.primaryEmail).`,
     },
     {
       name: 'first',
