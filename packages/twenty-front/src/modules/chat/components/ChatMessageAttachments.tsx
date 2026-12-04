@@ -2,7 +2,6 @@ import { styled } from '@linaria/react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { ChatAttachmentDocumentCard } from '@/chat/components/ChatAttachmentDocumentCard';
 import { ChatAttachmentTile } from '@/chat/components/ChatAttachmentTile';
 import { ChatMessageAttachment } from '@/chat/components/ChatMessageAttachment';
 import { ChatMessageImageGrid } from '@/chat/components/ChatMessageImageGrid';
@@ -33,15 +32,6 @@ const StyledStandaloneAttachments = styled.div<{ isRightAligned: boolean }>`
   gap: ${themeCssVariables.spacing[2]};
   justify-content: ${({ isRightAligned }) =>
     isRightAligned ? 'flex-end' : 'flex-start'};
-  width: 100%;
-`;
-
-const StyledDocumentCards = styled.div<{ isRightAligned: boolean }>`
-  align-items: ${({ isRightAligned }) =>
-    isRightAligned ? 'flex-end' : 'flex-start'};
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
   width: 100%;
 `;
 
@@ -90,12 +80,10 @@ export const ChatMessageAttachments = ({
   isRightAligned,
 }: ChatMessageAttachmentsProps) => {
   const { openFilePreview } = useOpenFilePreview();
-  const documents = files.filter(isDocumentAttachment);
-  const media = files.filter((file) => !documents.includes(file));
-  const hasDocuments = isNonEmptyArray(documents);
+  const hasDocuments = files.some(isDocumentAttachment);
   const { gridImages, standaloneAttachments } = hasDocuments
-    ? { gridImages: [], standaloneAttachments: media }
-    : getChatMessageAttachmentGroups(media);
+    ? { gridImages: [], standaloneAttachments: files }
+    : getChatMessageAttachmentGroups(files);
 
   return (
     <StyledAttachments isRightAligned={isRightAligned}>
@@ -105,11 +93,13 @@ export const ChatMessageAttachments = ({
       {isNonEmptyArray(standaloneAttachments) && (
         <StyledStandaloneAttachments isRightAligned={isRightAligned}>
           {standaloneAttachments.map((attachment) =>
-            hasDocuments && isImageOrVideoAttachment(attachment) ? (
+            isDocumentAttachment(attachment) ||
+            (hasDocuments && isImageOrVideoAttachment(attachment)) ? (
               <ChatAttachmentTile
                 key={attachment.fileId}
                 fileName={getAttachmentFileName(attachment)}
                 url={attachment.url}
+                previewCacheKey={attachment.fileId}
                 onClick={() => openFilePreview(attachment)}
               />
             ) : (
@@ -120,17 +110,6 @@ export const ChatMessageAttachments = ({
             ),
           )}
         </StyledStandaloneAttachments>
-      )}
-      {hasDocuments && (
-        <StyledDocumentCards isRightAligned={isRightAligned}>
-          {documents.map((documentAttachment) => (
-            <ChatAttachmentDocumentCard
-              key={documentAttachment.fileId}
-              fileName={getAttachmentFileName(documentAttachment)}
-              onClick={() => openFilePreview(documentAttachment)}
-            />
-          ))}
-        </StyledDocumentCards>
       )}
     </StyledAttachments>
   );

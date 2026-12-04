@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { useInView } from 'react-intersection-observer';
 import { type AttachmentFileCategory } from '@/activities/files/types/AttachmentFileCategory';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -42,6 +43,8 @@ type ChatAttachmentTileDocumentProps = {
   fileName: string;
   fileCategory: AttachmentFileCategory;
   file?: File;
+  url?: string;
+  previewCacheKey?: string;
   isUploading: boolean;
 };
 
@@ -49,9 +52,22 @@ export const ChatAttachmentTileDocument = ({
   fileName,
   fileCategory,
   file,
+  url,
+  previewCacheKey,
   isUploading,
 }: ChatAttachmentTileDocumentProps) => {
-  const documentPreview = useChatAttachmentDocumentPreview({ fileName, file });
+  const { ref, inView } = useInView({
+    triggerOnce: true,
+    rootMargin: '200px',
+    fallbackInView: true,
+  });
+  const documentPreview = useChatAttachmentDocumentPreview({
+    fileName,
+    file,
+    url,
+    cacheKey: previewCacheKey,
+    shouldLoad: inView,
+  });
   const hasPreview = isDefined(documentPreview);
 
   const renderPreview = () => {
@@ -78,7 +94,7 @@ export const ChatAttachmentTileDocument = ({
 
   return (
     <>
-      <StyledPreview>{renderPreview()}</StyledPreview>
+      <StyledPreview ref={ref}>{renderPreview()}</StyledPreview>
       <ChatAttachmentTileFooter
         fileName={fileName}
         fileCategory={fileCategory}
