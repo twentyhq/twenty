@@ -14,7 +14,7 @@ import { type RlsWorkspaceMember } from 'src/engine/permissions/internal/rls/typ
 import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
 import { AccessGroupReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group-read.repository';
 import { attachRlsRelationValues } from 'src/engine/permissions/internal/rls/utils/attach-rls-relation-values.util';
-import { type RolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/types/roles-row-level-rules-summary.type';
+import { type RlsCache } from 'src/engine/permissions/internal/rls/types/rls-cache.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -27,7 +27,7 @@ export class AccessGroupReadService {
 
   async findPrincipalsAccessGroupCompactIds({
     principals,
-    rolesRowLevelRulesSummary,
+    rlsCache,
     objectMetadataId,
     operationType,
   }: {
@@ -35,10 +35,7 @@ export class AccessGroupReadService {
       PermissionsPrincipalsWithRolesContext,
       'workspaceId' | 'mainPrincipal'
     >;
-    rolesRowLevelRulesSummary: Pick<
-      RolesRowLevelRulesSummary,
-      'workspaceMemberRelationPredicates'
-    >;
+    rlsCache: Pick<RlsCache, 'workspaceMemberRelationPredicates'>;
     objectMetadataId: string;
     operationType: ObjectRecordsOperationType;
   }): Promise<number[]> {
@@ -51,7 +48,7 @@ export class AccessGroupReadService {
 
     const workspaceMember = await this.findPrincipalWorkspaceMember({
       principals,
-      rolesRowLevelRulesSummary,
+      rlsCache,
     });
     const workspaceMembers = [workspaceMember].filter(isDefined);
 
@@ -126,8 +123,7 @@ export class AccessGroupReadService {
       workspaceMembers: [
         await this.findPrincipalWorkspaceMember({
           principals: request.principals,
-          rolesRowLevelRulesSummary:
-            request.metadataMaps.rolesRowLevelRulesSummary,
+          rlsCache: request.metadataMaps.rlsCache,
         }),
       ].filter(isDefined),
       flatFieldMetadataMaps,
@@ -136,16 +132,13 @@ export class AccessGroupReadService {
 
   private async findPrincipalWorkspaceMember({
     principals: { workspaceId, mainPrincipal },
-    rolesRowLevelRulesSummary,
+    rlsCache,
   }: {
     principals: Pick<
       PermissionsPrincipalsWithRolesContext,
       'workspaceId' | 'mainPrincipal'
     >;
-    rolesRowLevelRulesSummary: Pick<
-      RolesRowLevelRulesSummary,
-      'workspaceMemberRelationPredicates'
-    >;
+    rlsCache: Pick<RlsCache, 'workspaceMemberRelationPredicates'>;
   }): Promise<RlsWorkspaceMember | undefined> {
     if (!isPermissionMainPrincipalWorkspaceMember(mainPrincipal)) {
       return undefined;
@@ -160,9 +153,7 @@ export class AccessGroupReadService {
 
     if (
       !isDefined(workspaceMember) ||
-      !isNonEmptyArray(
-        rolesRowLevelRulesSummary.workspaceMemberRelationPredicates,
-      )
+      !isNonEmptyArray(rlsCache.workspaceMemberRelationPredicates)
     ) {
       return workspaceMember;
     }

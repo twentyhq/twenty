@@ -4,9 +4,9 @@ import { type RowLevelPermissionPredicate } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
-  type RolesRowLevelRulesSummary,
+  type RlsCache,
   type WorkspaceMemberBoundPredicate,
-} from 'src/engine/permissions/internal/rls/types/roles-row-level-rules-summary.type';
+} from 'src/engine/permissions/internal/rls/types/rls-cache.type';
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
@@ -15,9 +15,9 @@ const isWorkspaceMemberBoundPredicate = (
 ): predicate is WorkspaceMemberBoundPredicate =>
   isDefined(predicate.workspaceMemberFieldMetadataId);
 
-export const buildRolesRowLevelRulesSummary = (
+export const buildRlsCache = (
   rolesPermissions: Record<string, RoleRecordsPermissions>,
-): RolesRowLevelRulesSummary => {
+): RlsCache => {
   const workspaceMemberBoundPredicates: WorkspaceMemberBoundPredicate[] = [];
   const workspaceMemberRelationPredicateByMemberFieldKey = new Map<
     string,

@@ -3,7 +3,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
-import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
+import { withRlsCache } from 'src/engine/permissions/internal/rls/utils/with-rls-cache.util';
 import { resolveRelatedRecordPaths } from 'src/engine/permissions/internal/related-record-path/utils/resolve-related-record-paths.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -32,7 +32,7 @@ export class RecordAccessGroupMetadataMapsService {
         'flatRelatedRecordPathMaps',
       ]);
 
-    return withRolesRowLevelRulesSummary({
+    return withRlsCache({
       ...metadataMaps,
       resolvedRelatedRecordPaths: resolveRelatedRecordPaths({
         ...metadataMaps,

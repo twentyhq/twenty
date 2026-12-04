@@ -22,7 +22,7 @@ export const findRelatedRecordPathsExtendingAccess = ({
   }
 
   return findRelatedRecordPathsFeedingAccessGroups({
-    rolesRowLevelRulesSummary: metadataMaps.rolesRowLevelRulesSummary,
+    rlsCache: metadataMaps.rlsCache,
     resolvedRelatedRecordPaths: resolveRelatedRecordPaths(metadataMaps),
     objectMetadataId: flatObjectMetadata.id,
   });

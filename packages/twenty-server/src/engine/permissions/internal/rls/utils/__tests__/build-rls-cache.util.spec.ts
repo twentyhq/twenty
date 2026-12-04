@@ -6,7 +6,7 @@ import {
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { buildRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/build-roles-row-level-rules-summary.util';
+import { buildRlsCache } from 'src/engine/permissions/internal/rls/utils/build-rls-cache.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const buildPredicate = (
@@ -93,31 +93,28 @@ const rolesPermissions: Record<string, RoleRecordsPermissions> = {
   }),
 };
 
-describe('buildRolesRowLevelRulesSummary', () => {
+describe('buildRlsCache', () => {
   it('should list the predicates bound to a workspace member across every role', () => {
     expect(
-      buildRolesRowLevelRulesSummary(rolesPermissions)
-        .workspaceMemberBoundPredicates,
+      buildRlsCache(rolesPermissions).workspaceMemberBoundPredicates,
     ).toEqual([ownedByMember, sameTeamForSales, sameTeamForSupport]);
   });
 
   it('should keep one workspace member relation predicate per member field', () => {
     expect(
-      buildRolesRowLevelRulesSummary(rolesPermissions)
-        .workspaceMemberRelationPredicates,
+      buildRlsCache(rolesPermissions).workspaceMemberRelationPredicates,
     ).toEqual([sameTeamForSupport]);
   });
 
   it('should mark an object restricted when any role has row level rules on it, even an empty list', () => {
     expect([
-      ...buildRolesRowLevelRulesSummary(rolesPermissions)
-        .objectMetadataIdsRestrictedByRlsRule,
+      ...buildRlsCache(rolesPermissions).objectMetadataIdsRestrictedByRlsRule,
     ]).toEqual(['opportunity', 'task']);
   });
 
-  it('should only summarize the roles it is given', () => {
+  it('should only read the roles it is given', () => {
     expect(
-      buildRolesRowLevelRulesSummary({ sales: rolesPermissions.sales })
+      buildRlsCache({ sales: rolesPermissions.sales })
         .workspaceMemberRelationPredicates,
     ).toEqual([sameTeamForSales]);
   });

@@ -6,7 +6,7 @@ import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-obje
 import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { PERMISSION_STORAGE_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/constants/permission-storage-object-universal-identifiers.constant';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
+import { withRlsCache } from 'src/engine/permissions/internal/rls/utils/with-rls-cache.util';
 
 const OBJECT_METADATA_ID = 'object-metadata-id';
 
@@ -61,7 +61,7 @@ describe('isObjectRestrictedByRecordAccessGroups', () => {
   it('should not use record access groups when no role has a rule on the object', () => {
     expect(
       isObjectRestrictedByRecordAccessGroups(
-        withRolesRowLevelRulesSummary({
+        withRlsCache({
           rolesPermissions: { admin: buildRole(allRecords) },
           flatObjectMetadataMaps,
           resolvedRelatedRecordPaths: [],
@@ -74,7 +74,7 @@ describe('isObjectRestrictedByRecordAccessGroups', () => {
   it('should use record access groups once one role has a rule on the object', () => {
     expect(
       isObjectRestrictedByRecordAccessGroups(
-        withRolesRowLevelRulesSummary({
+        withRlsCache({
           rolesPermissions: {
             admin: buildRole(allRecords),
             sales: ROLE_WITH_RULE,
@@ -90,7 +90,7 @@ describe('isObjectRestrictedByRecordAccessGroups', () => {
   it('should not use record access groups on a permission storage object', () => {
     expect(
       isObjectRestrictedByRecordAccessGroups(
-        withRolesRowLevelRulesSummary({
+        withRlsCache({
           rolesPermissions: { sales: ROLE_WITH_RULE },
           flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
             flatEntity: getFlatObjectMetadataMock({
@@ -110,7 +110,7 @@ describe('isObjectRestrictedByRecordAccessGroups', () => {
   it('should not use record access groups on an object that no longer exists', () => {
     expect(
       isObjectRestrictedByRecordAccessGroups(
-        withRolesRowLevelRulesSummary({
+        withRlsCache({
           rolesPermissions: { sales: ROLE_WITH_RULE },
           flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
           resolvedRelatedRecordPaths: [],

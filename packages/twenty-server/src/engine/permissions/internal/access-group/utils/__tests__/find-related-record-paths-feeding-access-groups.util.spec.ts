@@ -5,7 +5,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
+import { withRlsCache } from 'src/engine/permissions/internal/rls/utils/with-rls-cache.util';
 
 const buildObject = (objectName: string): FlatObjectMetadata =>
   getFlatObjectMetadataMock({
@@ -98,7 +98,7 @@ const findFeedingPaths = ({
   objectNamesWithRlsRule: string[];
 }) =>
   findRelatedRecordPathsFeedingAccessGroups(
-    withRolesRowLevelRulesSummary({
+    withRlsCache({
       rolesPermissions: buildRolesPermissions(objectNamesWithRlsRule),
       resolvedRelatedRecordPaths: [
         REGION_TO_COMPANY,
@@ -149,7 +149,7 @@ describe('findRelatedRecordPathsFeedingAccessGroups', () => {
   it('should stop on inherent paths saved as a cycle', () => {
     expect(
       findRelatedRecordPathsFeedingAccessGroups(
-        withRolesRowLevelRulesSummary({
+        withRlsCache({
           rolesPermissions: buildRolesPermissions([]),
           resolvedRelatedRecordPaths: [
             COMPANY_TO_NOTE,

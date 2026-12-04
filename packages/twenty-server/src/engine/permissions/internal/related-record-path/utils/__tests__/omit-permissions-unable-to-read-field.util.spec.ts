@@ -119,15 +119,13 @@ describe('omitPermissionsUnableToReadField', () => {
     });
   });
 
-  it('should summarize the narrowed roles, marking the object restricted once a role loses some of its records', () => {
+  it('should rebuild the rls cache from the narrowed roles, marking the object restricted once a role loses some of its records', () => {
     expect(
       omitPermissionsUnableToReadField({
         metadataMaps: buildCompanyPermissions({}),
         objectMetadataId: 'company',
         fieldMetadataId: 'companyOpportunities',
-      }).rolesRowLevelRulesSummary.objectMetadataIdsRestrictedByRlsRule.has(
-        'company',
-      ),
+      }).rlsCache.objectMetadataIdsRestrictedByRlsRule.has('company'),
     ).toBe(true);
   });
 });

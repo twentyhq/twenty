@@ -3,19 +3,16 @@
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
-import { type RolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/types/roles-row-level-rules-summary.type';
+import { type RlsCache } from 'src/engine/permissions/internal/rls/types/rls-cache.type';
 import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/utils/temporary-exclude-permission-storage-object.util';
 
 export const findRelatedRecordPathsFeedingAccessGroups = ({
-  rolesRowLevelRulesSummary,
+  rlsCache,
   resolvedRelatedRecordPaths,
   objectMetadataId,
   visitedObjectMetadataIds = [],
 }: {
-  rolesRowLevelRulesSummary: Pick<
-    RolesRowLevelRulesSummary,
-    'objectMetadataIdsRestrictedByRlsRule'
-  >;
+  rlsCache: Pick<RlsCache, 'objectMetadataIdsRestrictedByRlsRule'>;
   resolvedRelatedRecordPaths: ResolvedRelatedRecordPath[];
   objectMetadataId: string;
   visitedObjectMetadataIds?: string[];
@@ -29,14 +26,14 @@ export const findRelatedRecordPathsFeedingAccessGroups = ({
     ({ isInherent, sourceFlatObjectMetadata, targetObjectMetadataId }) =>
       targetObjectMetadataId === objectMetadataId &&
       !temporaryExcludePermissionStorageObject(sourceFlatObjectMetadata) &&
-      (rolesRowLevelRulesSummary.objectMetadataIdsRestrictedByRlsRule.has(
+      (rlsCache.objectMetadataIdsRestrictedByRlsRule.has(
         sourceFlatObjectMetadata.id,
       ) ||
         (isInherent &&
           !nextVisitedObjectMetadataIds.includes(sourceFlatObjectMetadata.id) &&
           isNonEmptyArray(
             findRelatedRecordPathsFeedingAccessGroups({
-              rolesRowLevelRulesSummary,
+              rlsCache,
               resolvedRelatedRecordPaths,
               objectMetadataId: sourceFlatObjectMetadata.id,
               visitedObjectMetadataIds: nextVisitedObjectMetadataIds,

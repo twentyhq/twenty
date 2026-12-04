@@ -17,7 +17,7 @@ import { type RecordShareGrant } from 'src/engine/permissions/internal/record-sh
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { type TemporaryChannelWriteAccess } from 'src/engine/permissions/channel-visibility/types/temporary-channel-write-access.type';
-import { type RolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/types/roles-row-level-rules-summary.type';
+import { type RlsCache } from 'src/engine/permissions/internal/rls/types/rls-cache.type';
 
 export type PermissionsMetadataMaps = {
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
@@ -25,7 +25,7 @@ export type PermissionsMetadataMaps = {
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   featureFlagsMap: Partial<Record<FeatureFlagKey, boolean>>;
   rolesPermissions: Record<string, RoleRecordsPermissions>;
-  rolesRowLevelRulesSummary: RolesRowLevelRulesSummary;
+  rlsCache: RlsCache;
   flatWorkspaceMemberMaps?: FlatWorkspaceMemberMaps;
   rlsWorkspaceMemberRelationValueMaps?: RlsWorkspaceMemberRelationValueMaps;
   flatRelatedRecordPathMaps?: FlatRelatedRecordPathMaps;

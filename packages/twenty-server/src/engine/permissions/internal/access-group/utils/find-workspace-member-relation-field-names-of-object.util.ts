@@ -6,17 +6,14 @@ import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-m
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { type RolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/types/roles-row-level-rules-summary.type';
+import { type RlsCache } from 'src/engine/permissions/internal/rls/types/rls-cache.type';
 
 export const findWorkspaceMemberRelationFieldNamesOfObject = ({
-  rolesRowLevelRulesSummary,
+  rlsCache,
   flatFieldMetadataMaps,
   objectMetadataId,
 }: {
-  rolesRowLevelRulesSummary: Pick<
-    RolesRowLevelRulesSummary,
-    'workspaceMemberRelationPredicates'
-  >;
+  rlsCache: Pick<RlsCache, 'workspaceMemberRelationPredicates'>;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   objectMetadataId: string;
 }): string[] => {
@@ -28,29 +25,26 @@ export const findWorkspaceMemberRelationFieldNamesOfObject = ({
         })
       : undefined;
 
-  return rolesRowLevelRulesSummary.workspaceMemberRelationPredicates.flatMap(
-    (predicate) => {
-      const relationFieldMetadata = findField(
-        predicate.workspaceMemberRelationFieldMetadataId,
-      );
+  return rlsCache.workspaceMemberRelationPredicates.flatMap((predicate) => {
+    const relationFieldMetadata = findField(
+      predicate.workspaceMemberRelationFieldMetadataId,
+    );
 
-      if (
-        relationFieldMetadata?.relationTargetObjectMetadataId !==
-        objectMetadataId
-      ) {
-        return [];
-      }
+    if (
+      relationFieldMetadata?.relationTargetObjectMetadataId !== objectMetadataId
+    ) {
+      return [];
+    }
 
-      return [
-        findField(relationFieldMetadata.relationTargetFieldMetadataId),
-        findField(predicate.workspaceMemberFieldMetadataId),
-        findField(predicate.workspaceMemberRelationFilterFieldMetadataId),
-      ]
-        .filter(isDefined)
-        .flatMap(({ name }) => [
-          name,
-          computeMorphOrRelationFieldJoinColumnName({ name }),
-        ]);
-    },
-  );
+    return [
+      findField(relationFieldMetadata.relationTargetFieldMetadataId),
+      findField(predicate.workspaceMemberFieldMetadataId),
+      findField(predicate.workspaceMemberRelationFilterFieldMetadataId),
+    ]
+      .filter(isDefined)
+      .flatMap(({ name }) => [
+        name,
+        computeMorphOrRelationFieldJoinColumnName({ name }),
+      ]);
+  });
 };

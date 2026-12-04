@@ -8,7 +8,7 @@ import { buildTemporaryChannelWriteAccess } from 'src/engine/permissions/channel
 import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { type WorkspaceCacheDataMap } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
-import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
+import { withRlsCache } from 'src/engine/permissions/internal/rls/utils/with-rls-cache.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -50,37 +50,35 @@ export class PermissionsMetadataMapsService {
       'flatRoleMaps',
     ]);
 
-    const metadataMaps: PermissionsMetadataMaps = withRolesRowLevelRulesSummary(
-      {
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
-        flatFieldMetadataOptionMaps,
+    const metadataMaps: PermissionsMetadataMaps = withRlsCache({
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+      flatFieldMetadataOptionMaps,
+      featureFlagsMap,
+      rolesPermissions,
+      flatRelatedRecordPathMaps,
+      // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
+      temporaryChannelWriteAccess: buildTemporaryChannelWriteAccess({
         featureFlagsMap,
-        rolesPermissions,
-        flatRelatedRecordPathMaps,
-        // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
-        temporaryChannelWriteAccess: buildTemporaryChannelWriteAccess({
-          featureFlagsMap,
-          flatRoleMaps,
-          flatObjectMetadataMaps,
-        }),
-      },
-    );
-    const { rolesRowLevelRulesSummary } = metadataMaps;
+        flatRoleMaps,
+        flatObjectMetadataMaps,
+      }),
+    });
+    const { rlsCache } = metadataMaps;
 
     const [flatWorkspaceMemberMaps, rlsWorkspaceMemberRelationValueMaps] =
       await Promise.all([
         this.findCacheValueWhenPredicatesExist({
           workspaceId,
           hasPredicates: isNonEmptyArray(
-            rolesRowLevelRulesSummary.workspaceMemberBoundPredicates,
+            rlsCache.workspaceMemberBoundPredicates,
           ),
           cacheKeyName: 'flatWorkspaceMemberMaps',
         }),
         this.findCacheValueWhenPredicatesExist({
           workspaceId,
           hasPredicates: isNonEmptyArray(
-            rolesRowLevelRulesSummary.workspaceMemberRelationPredicates,
+            rlsCache.workspaceMemberRelationPredicates,
           ),
           cacheKeyName: 'rlsWorkspaceMemberRelationValueMaps',
         }),

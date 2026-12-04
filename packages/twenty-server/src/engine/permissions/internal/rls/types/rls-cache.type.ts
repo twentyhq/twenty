@@ -6,7 +6,7 @@ export type WorkspaceMemberBoundPredicate = RowLevelPermissionPredicate & {
   workspaceMemberFieldMetadataId: string;
 };
 
-export type RolesRowLevelRulesSummary = {
+export type RlsCache = {
   workspaceMemberBoundPredicates: WorkspaceMemberBoundPredicate[];
   workspaceMemberRelationPredicates: RowLevelPermissionPredicate[];
   objectMetadataIdsRestrictedByRlsRule: Set<string>;

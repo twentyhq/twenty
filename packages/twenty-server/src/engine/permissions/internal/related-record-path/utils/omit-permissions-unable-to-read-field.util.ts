@@ -3,7 +3,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
-import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
+import { withRlsCache } from 'src/engine/permissions/internal/rls/utils/with-rls-cache.util';
 import { isFieldUnreadableByRole } from 'src/engine/permissions/internal/related-record-path/utils/is-field-unreadable-by-role.util';
 import { isFieldUnreadableByRule } from 'src/engine/permissions/internal/related-record-path/utils/is-field-unreadable-by-rule.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -77,8 +77,7 @@ export const omitPermissionsUnableToReadField = <
   metadataMaps: TMetadataMaps;
   objectMetadataId: string;
   fieldMetadataId: string;
-}): TMetadataMaps &
-  Pick<PermissionsMetadataMaps, 'rolesRowLevelRulesSummary'> => {
+}): TMetadataMaps & Pick<PermissionsMetadataMaps, 'rlsCache'> => {
   const rolesPermissions = Object.fromEntries(
     Object.entries(metadataMaps.rolesPermissions).map(
       ([roleId, roleRecordsPermissions]) => [
@@ -92,5 +91,5 @@ export const omitPermissionsUnableToReadField = <
     ),
   );
 
-  return withRolesRowLevelRulesSummary({ ...metadataMaps, rolesPermissions });
+  return withRlsCache({ ...metadataMaps, rolesPermissions });
 };
