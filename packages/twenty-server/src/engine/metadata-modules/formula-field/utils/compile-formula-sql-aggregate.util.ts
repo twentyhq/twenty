@@ -20,7 +20,10 @@ const assertAggregatedValueOrThrow = ({
   functionName,
   aggregatedValue,
 }: {
-  functionName: Exclude<FormulaAggregateFunctionName, 'count' | 'join'>;
+  functionName: Exclude<
+    FormulaAggregateFunctionName,
+    'count' | 'countUnique' | 'join'
+  >;
   aggregatedValue: FormulaSqlValue;
 }): FormulaSqlValue => {
   const usage = `${functionName}()`;
@@ -49,10 +52,9 @@ const assertAggregatedValueOrThrow = ({
 export type FormulaSqlAggregate =
   | { functionName: 'count' }
   | {
-      functionName: Exclude<FormulaAggregateFunctionName, 'count' | 'join'>;
+      functionName: Exclude<FormulaAggregateFunctionName, 'count'>;
       aggregatedValue: FormulaSqlValue;
-    }
-  | { functionName: 'join'; aggregatedValue: FormulaSqlValue };
+    };
 
 // Oldest related record first, empty values skipped, and the values past the cap counted as "+N"
 const compileJoinSql = ({
@@ -107,21 +109,36 @@ export const compileFormulaSqlAggregateOrThrow = ({
     };
   }
 
-  if (aggregate.functionName === 'join') {
+  const { functionName: valueFunctionName, aggregatedValue } = aggregate;
+
+  if (valueFunctionName === 'join') {
     return {
-      sql: compileJoinSql({
-        aggregatedValue: aggregate.aggregatedValue,
-        alias,
-        fromSql,
-      }),
+      sql: compileJoinSql({ aggregatedValue, alias, fromSql }),
       type: 'text',
     };
   }
 
-  const { sql, type } = assertAggregatedValueOrThrow(aggregate);
+  if (valueFunctionName === 'countUnique') {
+    // Compared as text, as join() lists them, so an empty text is not counted as a value
+    const valueSql = toTextSqlOrThrow({
+      value: aggregatedValue,
+      usage: 'countUnique()',
+    });
+
+    return {
+      sql: `(SELECT COUNT(DISTINCT NULLIF(${valueSql}, ''))::numeric ${fromSql})`,
+      type: 'number',
+      isNeverNull: true,
+    };
+  }
+
+  const { sql, type } = assertAggregatedValueOrThrow({
+    functionName: valueFunctionName,
+    aggregatedValue,
+  });
 
   return {
-    sql: `(SELECT ${functionName.toUpperCase()}(${sql}) ${fromSql})`,
+    sql: `(SELECT ${valueFunctionName.toUpperCase()}(${sql}) ${fromSql})`,
     type,
   };
 };

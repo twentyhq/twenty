@@ -116,13 +116,13 @@ describe('Stored formula aggregate functions', () => {
       variables: { id, data },
     });
 
-  const findTeam = async (id: string) => {
+  const findTeam = async (id: string, gqlFields = TEAM_GQL_FIELDS) => {
     await waitForAllJobsToFinish();
 
     return (
       await runGraphqlOperation({
         query: `query FindTeam($id: UUID!) {
-          aggregateFunctionTeam(filter: { id: { eq: $id } }) { ${TEAM_GQL_FIELDS} }
+          aggregateFunctionTeam(filter: { id: { eq: $id } }) { ${gqlFields} }
         }`,
         variables: { id },
       })
@@ -252,6 +252,53 @@ describe('Stored formula aggregate functions', () => {
       expect(values).toHaveLength(51);
       expect(values.at(-1)).toBe('+2');
       expect(new Set(values.slice(0, 50)).size).toBe(50);
+    });
+  });
+
+  describe('countUnique', () => {
+    const COUNT_UNIQUE_GQL_FIELDS = 'nicknameCount activeEmailCount';
+
+    beforeAll(async () => {
+      await createField({
+        objectMetadataId: teamObjectMetadataId,
+        name: 'nicknameCount',
+        type: FieldMetadataType.NUMBER,
+        expression: 'countUnique(members.nickname)',
+      });
+      await createField({
+        objectMetadataId: teamObjectMetadataId,
+        name: 'activeEmailCount',
+        type: FieldMetadataType.NUMBER,
+        expression:
+          'countUnique(members.emails.primaryEmail, members.isActive)',
+      });
+    });
+
+    it('should backfill the number of different values, leaving out empty ones', async () => {
+      expect(await findTeam(firstTeamId, COUNT_UNIQUE_GQL_FIELDS)).toEqual({
+        nicknameCount: 2,
+        activeEmailCount: 0,
+      });
+      expect(await findTeam(secondTeamId, COUNT_UNIQUE_GQL_FIELDS)).toEqual({
+        nicknameCount: 52,
+        activeEmailCount: 0,
+      });
+    });
+
+    it('should count a repeated value once', async () => {
+      for (const email of ['grace@example.com', 'grace@example.com']) {
+        await createMember({
+          nickname: 'Grace',
+          isActive: true,
+          emails: { primaryEmail: email },
+          teamId: firstTeamId,
+        });
+      }
+
+      expect(await findTeam(firstTeamId, COUNT_UNIQUE_GQL_FIELDS)).toEqual({
+        nicknameCount: 2,
+        activeEmailCount: 1,
+      });
     });
   });
 });
