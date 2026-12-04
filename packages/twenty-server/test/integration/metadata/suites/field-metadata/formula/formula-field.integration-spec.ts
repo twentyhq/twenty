@@ -1,6 +1,7 @@
 import gql from 'graphql-tag';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
 import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
@@ -9,6 +10,14 @@ import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+
+import { type MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
+import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
+import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const SUPPLIER_NAME_SINGULAR = 'formulaSupplier';
 const GADGET_NAME_SINGULAR = 'formulaGadget';
@@ -522,6 +531,239 @@ describe('Formula fields', () => {
     ).toEqual(['Widget', 'Orphan']);
   });
 
+  it.each([
+    {
+      label: 'the next page of a formula sort',
+      selection: 'edges { node { id } }',
+      args: 'orderBy: [{ total: AscNullsLast }]',
+      afterFirstPage: true,
+      kind: 'sort_query_time_filter_none',
+      phases: ['page'],
+    },
+    {
+      label: 'a filter comparing a field to a formula',
+      selection: 'edges { node { id } } totalCount',
+      args: 'orderBy: [{ total: AscNullsLast }], filter: { price: { ltField: "total" } }',
+      kind: 'sort_query_time_filter_query_time',
+      phases: ['page', 'total_count'],
+    },
+    {
+      label: 'a count combined with a sum',
+      selection: 'totalCount sumTotal',
+      args: 'filter: { total: { gt: 0 } }',
+      kind: 'sort_none_filter_query_time',
+      phases: ['page', 'total_count_with_aggregates'],
+    },
+    {
+      label: 'a formula filter on a to-many relation',
+      selection: 'totalCount',
+      list: 'formulaSuppliers',
+      args: 'filter: { or: [{ not: { gadgets: { total: { gt: 0 } } } }] }',
+      kind: 'sort_none_filter_query_time',
+      phases: ['page', 'total_count'],
+    },
+    {
+      label: 'a related field compared to a parent formula',
+      selection: 'totalCount',
+      args: 'filter: { supplier: { position: { ltField: "gadgets.total" } } }',
+      kind: 'sort_none_filter_query_time',
+      phases: ['page', 'total_count'],
+    },
+    {
+      label: 'a sum without a count',
+      selection: 'sumTotal',
+      args: 'orderBy: [{ price: AscNullsLast }]',
+      kind: 'sort_ordinary_filter_none',
+      phases: ['page', 'aggregates'],
+    },
+    {
+      label: 'an empty sort and filter',
+      selection: 'totalCount',
+      args: 'orderBy: [{}], filter: {}',
+      kind: 'sort_none_filter_none',
+      phases: ['page', 'total_count'],
+    },
+    {
+      label: 'an explicit id sort and ordinary filter',
+      selection: 'edges { node { id } }',
+      args: 'orderBy: [{ id: AscNullsLast }], filter: { price: { gt: 0 } }',
+      kind: 'sort_ordinary_filter_ordinary',
+      phases: ['page'],
+    },
+  ])(
+    'records list phases for $label',
+    async ({
+      selection,
+      args,
+      kind,
+      phases,
+      list = 'formulaGadgets',
+      afterFirstPage,
+    }) => {
+      let pagination = '';
+
+      if (afterFirstPage) {
+        const firstPage = await makeGraphqlApiRequest({
+          query: gql`query { ${list}(${args}, first: 1) { pageInfo { endCursor } } }`,
+        });
+        expect(firstPage.body.errors).toBeUndefined();
+        const cursor = firstPage.body.data[list].pageInfo.endCursor;
+        expect(cursor).toEqual(expect.any(String));
+        pagination = `, after: ${JSON.stringify(cursor)}`;
+      }
+
+      const histogram = jest.spyOn(
+        getAppProviderByClassName<MetricsService>('MetricsService'),
+        'recordHistogram',
+      );
+
+      try {
+        const response = await makeGraphqlApiRequest({
+          query: gql`query { ${list}(${args}${pagination}) { ${selection} } }`,
+        });
+
+        expect(response.body.errors).toBeUndefined();
+        const measuredPhases = histogram.mock.calls
+          .map(([observation]) => observation)
+          .filter(
+            ({ key, attributes }) =>
+              key === MetricsKeys.RecordQueryPhaseDurationMs &&
+              attributes?.actionType === 'findMany' &&
+              attributes?.channel_type === 'CORE_GQL' &&
+              isDefined(attributes?.kind),
+          )
+          .map(({ attributes }) => attributes);
+
+        expect(measuredPhases).toEqual(
+          phases.map((phase) =>
+            expect.objectContaining({ phase, kind, outcome: 'success' }),
+          ),
+        );
+      } finally {
+        histogram.mockRestore();
+      }
+    },
+  );
+
+  it('records an execution error when the list repository cannot be opened', async () => {
+    const histogram = jest.spyOn(
+      getAppProviderByClassName<MetricsService>('MetricsService'),
+      'recordHistogram',
+    );
+    const repository = jest
+      .spyOn(
+        getAppProviderByClassName<WorkspaceOrmManager>('WorkspaceOrmManager'),
+        'getRepository',
+      )
+      .mockImplementationOnce(() => {
+        throw new Error('test repository setup failure');
+      });
+
+    try {
+      const response = await makeGraphqlApiRequest({
+        query: gql`
+          query {
+            formulaGadgets {
+              totalCount
+            }
+          }
+        `,
+      });
+
+      expect(response.body.errors).toHaveLength(1);
+      expect(histogram).toHaveBeenCalledWith(
+        expect.objectContaining({
+          key: MetricsKeys.RecordQueryPhaseDurationMs,
+          attributes: expect.objectContaining({
+            actionType: 'findMany',
+            channel_type: 'CORE_GQL',
+            phase: 'execute',
+            outcome: 'error',
+          }),
+        }),
+      );
+    } finally {
+      repository.mockRestore();
+      histogram.mockRestore();
+    }
+  });
+
+  it.each([
+    { outcome: 'error', error: new Error('test page read failure') },
+    {
+      outcome: 'canceled',
+      error: Object.assign(
+        new Error('canceling statement due to user request'),
+        {
+          code: POSTGRESQL_ERROR_CODES.QUERY_CANCELED,
+        },
+      ),
+    },
+    {
+      outcome: 'timeout',
+      error: Object.assign(
+        new Error('canceling statement due to statement timeout'),
+        {
+          code: POSTGRESQL_ERROR_CODES.QUERY_CANCELED,
+        },
+      ),
+    },
+  ])(
+    'records a page $outcome without timing the skipped count',
+    async ({ outcome, error }) => {
+      const workspaceOrmManager =
+        getAppProviderByClassName<WorkspaceOrmManager>('WorkspaceOrmManager');
+      const builderPrototype: WorkspaceSelectQueryBuilder =
+        await workspaceOrmManager.executeInWorkspaceContext(
+          () =>
+            Object.getPrototypeOf(
+              workspaceOrmManager
+                .getRepositoryWithoutPermissionChecks(GADGET_NAME_SINGULAR)
+                .createQueryBuilder(),
+            ),
+          buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
+        );
+      const histogram = jest.spyOn(
+        getAppProviderByClassName<MetricsService>('MetricsService'),
+        'recordHistogram',
+      );
+      const failedRead = jest
+        .spyOn(builderPrototype, 'getRawAndEntities')
+        .mockRejectedValueOnce(error);
+
+      try {
+        const response = await makeGraphqlApiRequest({
+          query: gql`
+            query {
+              formulaGadgets(orderBy: [{ total: AscNullsLast }]) {
+                edges {
+                  node {
+                    id
+                  }
+                }
+                totalCount
+              }
+            }
+          `,
+        });
+
+        expect(response.body.errors).toHaveLength(1);
+        const listPhases = histogram.mock.calls
+          .map(([{ attributes }]) => attributes)
+          .filter(
+            (attributes) => attributes?.kind === 'sort_query_time_filter_none',
+          );
+
+        expect(listPhases).toEqual([
+          expect.objectContaining({ phase: 'page', outcome }),
+        ]);
+      } finally {
+        failedRead.mockRestore();
+        histogram.mockRestore();
+      }
+    },
+  );
+
   it('should aggregate a formula field', async () => {
     const response = await makeGraphqlApiRequest({
       query: gql`
@@ -660,7 +902,7 @@ describe('Formula fields', () => {
       type: FieldMetadataType.NUMBER,
       expression: 'arrayLength(noteTargets)',
       message:
-        'Invalid formula: "noteTargets" has many records: read it inside count(), sum(), avg(), min() or max()',
+        'Invalid formula: "noteTargets" has many records: read it inside an aggregate, such as count() or sum()',
     },
     {
       reason: 'now in a formula that aggregates related records',

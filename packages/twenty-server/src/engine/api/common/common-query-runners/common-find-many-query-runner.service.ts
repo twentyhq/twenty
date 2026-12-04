@@ -23,6 +23,7 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import { computeMaxFieldCountPerRecord } from 'src/engine/api/common/common-query-runners/utils/compute-max-field-count-per-record.util';
+import { getFindManyFormulaMetricKind } from 'src/engine/api/common/common-query-runners/metrics/get-find-many-formula-metric-kind.util';
 import { getFindManyPageSize } from 'src/engine/api/common/common-query-runners/utils/get-find-many-page-size.util';
 import { CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
 import { type CommonQueryRunResult } from 'src/engine/api/common/types/common-query-result.type';
@@ -49,7 +50,7 @@ import { computeCursorArgFilter } from 'src/engine/api/utils/compute-cursor-arg-
 import {
   buildOrderByFromLeaves,
   resolveOrderByLeaves,
-} from 'src/engine/api/utils/resolve-order-by-leaves.utils';
+} from 'src/engine/api/utils/resolve-order-by-leaves.util';
 import { type CommonQueryResultProcessingArgs } from 'src/engine/api/common/types/common-query-result-processing-args.type';
 
 @Injectable()
@@ -69,6 +70,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       commonQueryParser,
+      measureQueryPhase,
     } = queryRunnerContext;
 
     const readRepository = this.getReadRepository(queryRunnerContext);
@@ -103,6 +105,11 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       strictValidation: true,
     });
     const orderByWithIdCondition = buildOrderByFromLeaves(orderByLeaves);
+    const formulaMetricKind = getFindManyFormulaMetricKind({
+      args,
+      orderByLeaves,
+      queryRunnerContext,
+    });
 
     const isForwardPagination = !isDefined(args.before);
 
@@ -198,7 +205,11 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     // Raw rows carry the ordered join columns, so cursors get relation values whatever the client selected
     const { entities: fetchedObjectRecords, raw: fetchedRawRows } =
-      (await queryBuilder.getRawAndEntities()) as {
+      (await measureQueryPhase({
+        phase: 'page',
+        run: () => queryBuilder.getRawAndEntities(),
+        kind: formulaMetricKind,
+      })) as {
         entities: ObjectRecord[];
         raw: Record<string, unknown>[];
       };
@@ -225,15 +236,31 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       flatFieldMetadataMaps,
       orderByValuesByRecordId,
     });
-    const aggregatedValues = isEmptyObject(args.selectedFieldsResult.aggregates)
-      ? undefined
-      : await aggregateQueryBuilder.getRawOne<CommonAggregatedValues>();
+    const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
+    const aggregatedValues =
+      aggregateNames.length > 0
+        ? await measureQueryPhase({
+            phase: this.getAggregatePhase(aggregateNames),
+            run: () =>
+              aggregateQueryBuilder.getRawOne<CommonAggregatedValues>(),
+            kind: formulaMetricKind,
+          })
+        : undefined;
 
-    const relationAggregatedValues = await this.processNestedRelations({
-      records: objectRecords,
-      selection: args.selectedFieldsResult,
-      queryRunnerContext,
-    });
+    const relationAggregatedValues = isEmptyObject(
+      args.selectedFieldsResult.relations,
+    )
+      ? {}
+      : await measureQueryPhase({
+          phase: 'relations',
+          run: () =>
+            this.processNestedRelations({
+              records: objectRecords,
+              selection: args.selectedFieldsResult,
+              queryRunnerContext,
+            }),
+          kind: formulaMetricKind,
+        });
 
     return {
       result: {
@@ -246,6 +273,16 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       },
       relationAggregatedValues,
     };
+  }
+
+  private getAggregatePhase(aggregateNames: string[]) {
+    if (!aggregateNames.includes('totalCount')) {
+      return 'aggregates';
+    }
+
+    return aggregateNames.length === 1
+      ? 'total_count'
+      : 'total_count_with_aggregates';
   }
 
   async computeArgs(

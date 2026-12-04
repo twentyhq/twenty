@@ -610,6 +610,7 @@ export type Application = {
   objects: Array<Object>;
   packageJsonChecksum?: Maybe<Scalars['String']['output']>;
   packageJsonFileId?: Maybe<Scalars['UUID']['output']>;
+  pendingPermissions?: Maybe<ApplicationPendingPermissions>;
   primaryPublicDomainId?: Maybe<Scalars['UUID']['output']>;
   requestedIframeMediaPermissions: Array<IframeMediaPermission>;
   requestedRoleId?: Maybe<Scalars['UUID']['output']>;
@@ -930,6 +931,26 @@ export type ApplicationMonitoringVersion = {
   version: Scalars['String']['output'];
 };
 
+export type ApplicationPendingObjectRecordsPermissions = {
+  __typename?: 'ApplicationPendingObjectRecordsPermissions';
+  objectMetadataId: Scalars['UUID']['output'];
+  objectUniversalIdentifier: Scalars['String']['output'];
+  recordsPermissions: Array<ApplicationRecordsPermission>;
+};
+
+export type ApplicationPendingPermissions = {
+  __typename?: 'ApplicationPendingPermissions';
+  permissionFlagUniversalIdentifiers: Array<Scalars['String']['output']>;
+  recordsPermissions: ApplicationPendingRecordsPermissions;
+  settings: Array<ApplicationSettingsPermission>;
+};
+
+export type ApplicationPendingRecordsPermissions = {
+  __typename?: 'ApplicationPendingRecordsPermissions';
+  allRecords: Array<ApplicationRecordsPermission>;
+  objects: Array<ApplicationPendingObjectRecordsPermissions>;
+};
+
 export type ApplicationPreferences = {
   __typename?: 'ApplicationPreferences';
   applicationId: Scalars['UUID']['output'];
@@ -937,6 +958,14 @@ export type ApplicationPreferences = {
   settingsMenuItems: Array<SettingsMenuItem>;
   variables: Array<UserApplicationVariableValue>;
 };
+
+export enum ApplicationRecordsPermission {
+  CAN_CREATE_ALL_RECORDS = 'CAN_CREATE_ALL_RECORDS',
+  CAN_DESTROY_ALL_RECORDS = 'CAN_DESTROY_ALL_RECORDS',
+  CAN_READ_ALL_RECORDS = 'CAN_READ_ALL_RECORDS',
+  CAN_SOFT_DELETE_ALL_RECORDS = 'CAN_SOFT_DELETE_ALL_RECORDS',
+  CAN_UPDATE_ALL_RECORDS = 'CAN_UPDATE_ALL_RECORDS'
+}
 
 export type ApplicationRegistration = {
   __typename?: 'ApplicationRegistration';
@@ -1001,6 +1030,12 @@ export type ApplicationRegistrationVariable = {
   updatedAt: Scalars['DateTime']['output'];
   value?: Maybe<Scalars['String']['output']>;
 };
+
+export enum ApplicationSettingsPermission {
+  CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS = 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS',
+  CAN_ACCESS_ALL_TOOLS = 'CAN_ACCESS_ALL_TOOLS',
+  CAN_UPDATE_ALL_SETTINGS = 'CAN_UPDATE_ALL_SETTINGS'
+}
 
 export type ApplicationTokenPair = {
   __typename?: 'ApplicationTokenPair';
@@ -1197,6 +1232,13 @@ export type Billing = {
   isBillingEnabled: Scalars['Boolean']['output'];
   stripePublishableKey?: Maybe<Scalars['String']['output']>;
   trialPeriods: Array<BillingTrialPeriod>;
+};
+
+export type BillingApplicationConnectedAccountOwner = {
+  __typename?: 'BillingApplicationConnectedAccountOwner';
+  billingSubscriptionItemId: Scalars['UUID']['output'];
+  connectedAccountCount: Scalars['Int']['output'];
+  userWorkspaceId: Scalars['UUID']['output'];
 };
 
 export type BillingCustomer = {
@@ -2749,6 +2791,7 @@ export enum FeatureFlagKey {
   IS_AI_CHAT_COMPONENT_BUILDER_ENABLED = 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
+  IS_APPLICATION_GRANT_APPROVAL_ENABLED = 'IS_APPLICATION_GRANT_APPROVAL_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_CUSTOMIZABLE_SIDEBAR_ENABLED = 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED',
@@ -2762,8 +2805,8 @@ export enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED',
-  IS_WORKSPACE_APPEARANCE_ENABLED = 'IS_WORKSPACE_APPEARANCE_ENABLED'
+  IS_SETTINGS_SEARCH_ENABLED = 'IS_SETTINGS_SEARCH_ENABLED',
+  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 }
 
 export type Field = {
@@ -3822,10 +3865,16 @@ export type MinimalObjectMetadata = {
 
 export type MinimalView = {
   __typename?: 'MinimalView';
+  icon: Scalars['String']['output'];
   id: Scalars['UUID']['output'];
+  isActive: Scalars['Boolean']['output'];
+  isPrivate: Scalars['Boolean']['output'];
   key?: Maybe<ViewKey>;
+  name: Scalars['String']['output'];
   objectMetadataId: Scalars['UUID']['output'];
+  position: Scalars['Float']['output'];
   type: ViewType;
+  universalIdentifier: Scalars['UUID']['output'];
 };
 
 export enum ModelFamily {
@@ -3844,6 +3893,7 @@ export type Mutation = {
   addAgentChatThreadParticipants: Array<Scalars['UUID']['output']>;
   addQueryToEventStream: Scalars['Boolean']['output'];
   approveApplicationIframeMediaPermissions: Application;
+  approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
@@ -4022,6 +4072,7 @@ export type Mutation = {
   resendWorkspaceInvitation: SendInvitations;
   resetAiChatAssistantProfile: AiChatAssistantProfile;
   resetCommandMenuItem: CommandMenuItem;
+  resetNavigationMenuHomeToDefault: Array<NavigationMenuItem>;
   resetPageLayoutTabToDefault: PageLayoutTab;
   resetPageLayoutToDefault: PageLayout;
   resetPageLayoutWidgetToDefault: PageLayoutWidget;
@@ -4194,6 +4245,12 @@ export type MutationAddQueryToEventStreamArgs = {
 export type MutationApproveApplicationIframeMediaPermissionsArgs = {
   applicationId: Scalars['UUID']['input'];
   approvedIframeMediaPermissions: Array<IframeMediaPermissionInput>;
+};
+
+
+export type MutationApproveApplicationPendingPermissionsArgs = {
+  applicationId: Scalars['UUID']['input'];
+  applicationVersion: Scalars['String']['input'];
 };
 
 
@@ -6062,12 +6119,20 @@ export type PageLayout = {
 
 export type PageLayoutFilter = {
   __typename?: 'PageLayoutFilter';
+  bindings: Array<PageLayoutFilterBinding>;
   defaultValue?: Maybe<PageLayoutFilterDefaultValue>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
   position: Scalars['Float']['output'];
   type: PageLayoutFilterType;
+};
+
+export type PageLayoutFilterBinding = {
+  __typename?: 'PageLayoutFilterBinding';
+  fieldMetadataId: Scalars['UUID']['output'];
+  id: Scalars['UUID']['output'];
+  pageLayoutWidgetId: Scalars['UUID']['output'];
 };
 
 export type PageLayoutFilterDefaultValue = {
@@ -6400,6 +6465,7 @@ export type Query = {
   applicationRegistrationTarballUrl?: Maybe<Scalars['String']['output']>;
   applicationSdkClientChecksums?: Maybe<SdkClientChecksums>;
   barChartData: BarChartData;
+  billingApplicationConnectedAccountOwners: Array<BillingApplicationConnectedAccountOwner>;
   billingPartnerCode: BillingPartnerCode;
   billingPlans: Array<BillingPlan>;
   billingPortalSession: BillingSession;
@@ -7601,11 +7667,12 @@ export type SendEmailViaDomainOutput = {
 
 export type SendInboxMessageInput = {
   idempotencyKey: Scalars['String']['input'];
+  inboxChannelUniversalIdentifier?: InputMaybe<Scalars['UUID']['input']>;
   text: Scalars['String']['input'];
   threadKey: Scalars['String']['input'];
   title: Scalars['String']['input'];
   toolCalls?: InputMaybe<Array<Scalars['JSON']['input']>>;
-  workspaceMemberIds: Array<Scalars['UUID']['input']>;
+  workspaceMemberIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
 };
 
 export type SendInboxMessageResult = {
@@ -8313,7 +8380,13 @@ export type UpdateOneObjectInput = {
   update: UpdateObjectPayload;
 };
 
+export type UpdatePageLayoutFilterBindingInput = {
+  fieldMetadataId: Scalars['UUID']['input'];
+  pageLayoutWidgetId: Scalars['UUID']['input'];
+};
+
 export type UpdatePageLayoutFilterInput = {
+  bindings?: InputMaybe<Array<UpdatePageLayoutFilterBindingInput>>;
   defaultValue?: InputMaybe<PageLayoutFilterDefaultValueInput>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['UUID']['input'];

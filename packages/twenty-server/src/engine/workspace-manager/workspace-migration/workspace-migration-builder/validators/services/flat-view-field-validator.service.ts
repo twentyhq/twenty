@@ -141,6 +141,8 @@ export class FlatViewFieldValidatorService {
     const flatView = findFlatEntityByUniversalIdentifier({
       universalIdentifier: updatedFlatViewField.viewUniversalIdentifier,
       flatEntityMaps: flatViewMaps,
+      excludedUniversalIdentifiers:
+        buildOptions.excludedViewReferenceUniversalIdentifiers,
     });
 
     if (!isDefined(flatView)) {
@@ -317,6 +319,8 @@ export class FlatViewFieldValidatorService {
     const flatView = findFlatEntityByUniversalIdentifier({
       universalIdentifier: flatViewFieldToValidate.viewUniversalIdentifier,
       flatEntityMaps: flatViewMaps,
+      excludedUniversalIdentifiers:
+        buildOptions.excludedViewReferenceUniversalIdentifiers,
     });
 
     if (!isDefined(flatView)) {

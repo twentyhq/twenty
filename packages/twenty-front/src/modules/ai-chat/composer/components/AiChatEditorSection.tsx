@@ -9,6 +9,8 @@ import { useLingui } from '@lingui/react/macro';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
+import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
+import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { AiChatInlineBanner } from '@/ai-chat/components/AiChatInlineBanner';
 import { AiChatEmptyState } from '@/ai-chat/composer/components/AiChatEmptyState';
@@ -32,7 +34,7 @@ import { useAiChatEditor } from '@/ai-chat/composer/hooks/useAiChatEditor';
 import { useInsertDictatedText } from '@/ai-chat/dictation/hooks/useInsertDictatedText';
 import { AI_CHAT_PAGE_CONTENT_INLINE_PADDING } from '@/ai-chat/constants/AiChatPageContentInlinePadding';
 import { useHasAiChatPageContentInset } from '@/ai-chat/hooks/useHasAiChatPageContentInset';
-import { useIsAiChatComposerCentered } from '@/ai-chat/composer/hooks/useIsAiChatComposerCentered';
+import { useIsAiChatAssistantParticipant } from '@/ai-chat/composer/hooks/useIsAiChatAssistantParticipant';
 import { useHasReachedAiChatCreditsCap } from '@/ai-chat/usage/hooks/useHasReachedAiChatCreditsCap';
 import { useHasReachedAiChatUsageLimit } from '@/ai-chat/usage/hooks/useHasReachedAiChatUsageLimit';
 import { aiChatHasMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatHasMessageFamilySelector';
@@ -45,7 +47,6 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 
 const StyledInputArea = styled(StyledAiChatContentContainer)<{
   isMobile: boolean;
-  isCentered?: boolean;
   hasPageContentInset: boolean;
 }>`
   align-items: flex-end;
@@ -55,17 +56,10 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
   flex-shrink: 0;
   gap: ${themeCssVariables.spacing[2]};
   margin-top: auto;
-  padding-block: ${({ isMobile, isCentered }) => {
-    if (isMobile) {
-      return '0';
-    }
-
-    return isCentered
-      ? themeCssVariables.spacing[3]
-      : themeCssVariables.spacing[2];
-  }};
-  padding-inline: ${({ isCentered, hasPageContentInset }) =>
-    hasPageContentInset && !isCentered
+  padding-block: ${({ isMobile }) =>
+    isMobile ? '0' : AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK};
+  padding-inline: ${({ hasPageContentInset }) =>
+    hasPageContentInset
       ? AI_CHAT_PAGE_CONTENT_INLINE_PADDING
       : themeCssVariables.spacing[4]};
 `;
@@ -78,7 +72,7 @@ const StyledViewOnlyRow = styled.div`
 
 const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
   min-height: ${({ isMobile }) =>
-    isMobile ? 'auto' : themeCssVariables.spacing[20]};
+    isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
 `;
 
 const StyledComposerStack = styled.div`
@@ -129,32 +123,12 @@ const StyledMessageListPlaceholder = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;
-`;
-
-const StyledComposerBottomSpacer = styled.div`
-  flex-basis: 0;
-  flex-grow: 0;
-  flex-shrink: 0;
-  transition-duration: calc(
-    ${themeCssVariables.animation.duration.normal} * 1s
-  );
-  transition-property: flex-grow;
-  transition-timing-function: ease-out;
-
-  &.is-centered {
-    flex-grow: 1;
-    transition-property: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition-property: none;
-  }
+  position: relative;
 `;
 
 const EditableAiChatEditorSection = () => {
   const { t } = useLingui();
   const isMobile = useIsMobile();
-  const isComposerCentered = useIsAiChatComposerCentered();
   const hasPageContentInset = useHasAiChatPageContentInset();
   const hasReachedAiChatCreditsCap = useHasReachedAiChatCreditsCap();
   const hasReachedAiChatUsageLimit = useHasReachedAiChatUsageLimit();
@@ -168,6 +142,8 @@ const EditableAiChatEditorSection = () => {
     aiChatThreadIsDirectMessageFamilySelector,
     threadId,
   );
+  const isAssistantParticipant = useIsAiChatAssistantParticipant();
+  const isAssistantInConversation = !isDirectMessage && isAssistantParticipant;
 
   const { sendAiChatComposerMessage } = useSendAiChatComposerMessage();
   const { editor } = useAiChatEditor({ onSend: sendAiChatComposerMessage });
@@ -190,15 +166,13 @@ const EditableAiChatEditorSection = () => {
           <AiChatComposerLeftActions
             editor={editor}
             isDirectMessage={isDirectMessage}
+            isContextUsageHidden={!isAssistantInConversation}
           />
         }
         modelTierDropdownId="ai-chat-model-tier-dropdown"
-        isModelPickerHidden={isDirectMessage}
+        isModelPickerHidden={!isAssistantInConversation}
         sendButton={
-          <AiChatSendMessageButton
-            isDisabled={!canSendAiChatMessage}
-            editor={editor}
-          />
+          <AiChatSendMessageButton isDisabled={!canSendAiChatMessage} />
         }
       />
     </StyledInputBox>
@@ -218,36 +192,31 @@ const EditableAiChatEditorSection = () => {
       )}
       {!aiChatHasMessage && (
         <StyledMessageListPlaceholder>
-          {!isComposerCentered && !isDirectMessage && <AiChatEmptyState />}
+          {!isDirectMessage && <AiChatEmptyState />}
           <AiChatStandaloneError />
         </StyledMessageListPlaceholder>
       )}
 
       <StyledInputArea
         isMobile={isMobile}
-        isCentered={isComposerCentered}
         hasPageContentInset={hasPageContentInset}
       >
-        {isComposerCentered && <AiChatEmptyState isCentered />}
-        {hasNoEnabledModels && !isDirectMessage && (
+        {hasNoEnabledModels && isAssistantInConversation && (
           <AiChatInlineBanner>{t`No AI provider is configured on this instance.`}</AiChatInlineBanner>
         )}
-        {hasReachedAiChatCreditsCap && !isDirectMessage && (
+        {hasReachedAiChatCreditsCap && isAssistantInConversation && (
           <AiChatWorkspaceCreditsExhaustedBanner />
         )}
-        {shouldShowUsageLimitBanner && !isDirectMessage && (
+        {shouldShowUsageLimitBanner && isAssistantInConversation && (
           <AiChatUsageLimitReachedBanner />
         )}
-        {!isDirectMessage && <AiChatUserCreditsExhaustedBanner />}
+        {isAssistantInConversation && <AiChatUserCreditsExhaustedBanner />}
         {!isDirectMessage && <AiChatParticipantMentionBar editor={editor} />}
         <StyledComposerStack>
           <AiChatQueuedMessages />
           <AiChatPendingAskGate>{composer}</AiChatPendingAskGate>
         </StyledComposerStack>
       </StyledInputArea>
-      <StyledComposerBottomSpacer
-        className={isComposerCentered ? 'is-centered' : undefined}
-      />
     </>
   );
 };

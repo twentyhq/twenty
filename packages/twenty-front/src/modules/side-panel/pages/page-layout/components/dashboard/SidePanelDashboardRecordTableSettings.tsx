@@ -5,11 +5,7 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { useRecordTableWidgetFieldCallbacks } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetFieldCallbacks';
 import { useRecordTableWidgetLayoutCallbacks } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetLayoutCallbacks';
-import { getRecordTableWidgetIsUIEditable } from '@/page-layout/widgets/record-table/utils/getRecordTableWidgetIsUIEditable';
-import {
-  getRecordTableWidgetLayoutViewType,
-  isRecordTableWidgetContentEditingSupported,
-} from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
+import { getRecordTableWidgetLayoutViewType } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { WidgetComponentInstanceContext } from '@/page-layout/widgets/states/contexts/WidgetComponentInstanceContext';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
@@ -31,7 +27,11 @@ import { SelectableListItem } from '@/ui/layout/selectable-list/components/Selec
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  isRecordTableWidgetContentEditingSupported,
+  isDefined,
+  getRecordTableWidgetIsUIEditable,
+} from 'twenty-shared/utils';
 import {
   IconArrowBarToDownDashed,
   IconBox,
@@ -88,10 +88,10 @@ export const SidePanelDashboardRecordTableSettings = () => {
       ? (configuration.recordLimit as number)
       : undefined;
 
-  const isUIEditable = getRecordTableWidgetIsUIEditable(
+  const isUIEditable = getRecordTableWidgetIsUIEditable({
     configuration,
-    pageLayoutDraft.type,
-  );
+    pageLayoutType: pageLayoutDraft.type,
+  });
 
   const { updateCurrentWidgetConfig } =
     useUpdateCurrentWidgetConfig(pageLayoutId);

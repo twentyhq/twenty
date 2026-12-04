@@ -13,6 +13,7 @@ import { type ApplicationExport } from 'src/engine/core-modules/application/appl
 import { assertFlatApplicationIsExportable } from 'src/engine/core-modules/application/application-manifest/utils/assert-flat-application-is-exportable.util';
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
+import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import { reconstructAgentsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-agents-manifest.util';
 import { buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
 import { reconstructEventsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-events-manifest.util';
@@ -20,6 +21,7 @@ import { reconstructDataModelManifest } from 'src/engine/core-modules/applicatio
 import { getResolvableReferenceUniversalIdentifiers } from 'src/engine/core-modules/application/application-manifest/utils/get-resolvable-reference-universal-identifiers.util';
 import { reconstructNavigationMenuItemsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-navigation-menu-items-manifest.util';
 import { reconstructPageLayoutsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-page-layouts-manifest.util';
+import { reconstructInboxChannelsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-inbox-channels-manifest.util';
 import { reconstructRolesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-roles-manifest.util';
 import { reconstructRelatedRecordPathsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-related-record-paths-manifest.util';
 import { reconstructSkillsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-skills-manifest.util';
@@ -110,9 +112,12 @@ export class ApplicationManifestExportService {
       },
     );
 
+    const privateUniversalIdentifiersByMetadataName =
+      getPrivateUniversalIdentifiersByMetadataName(allFlatEntityMaps);
     const applicationAllFlatEntityMaps = getApplicationSubAllFlatEntityMaps({
       applicationIds: [flatApplication.id],
       fromAllFlatEntityMaps: allFlatEntityMaps,
+      privateUniversalIdentifiersByMetadataName,
     });
 
     const {
@@ -283,6 +288,15 @@ export class ApplicationManifestExportService {
       });
     const { relatedRecordPaths, coverage: relatedRecordPathsCoverage } =
       reconstructRelatedRecordPathsManifest({ applicationAllFlatEntityMaps });
+    const { inboxChannels, coverage: inboxChannelsCoverage } =
+      reconstructInboxChannelsManifest({
+        applicationAllFlatEntityMaps,
+        resolvableRoleUniversalIdentifiers:
+          getResolvableReferenceUniversalIdentifiers({
+            coverage: rolesCoverage,
+            metadataName: 'role',
+          }),
+      });
     const translations = isDefined(flatApplication.applicationRegistrationId)
       ? await this.applicationTranslationCacheService.getCatalogsByLocale(
           flatApplication.applicationRegistrationId,
@@ -332,6 +346,7 @@ export class ApplicationManifestExportService {
       timelineActivityTypes: [],
       settingsMenuItems: [],
       relatedRecordPaths,
+      inboxChannels,
       workflows,
       validationRules,
       ...(isDefined(translations) ? { translations } : {}),
@@ -346,6 +361,7 @@ export class ApplicationManifestExportService {
       manifest,
       coverage: [
         ...classifyApplicationFlatEntities({
+          privateUniversalIdentifiersByMetadataName,
           flatApplication,
           applicationAllFlatEntityMaps,
           allFlatEntityMaps,
@@ -363,6 +379,7 @@ export class ApplicationManifestExportService {
             ...skillsCoverage,
             ...validationRulesCoverage,
             ...relatedRecordPathsCoverage,
+            ...inboxChannelsCoverage,
           ],
         }),
         ...publicAssetCoverage,

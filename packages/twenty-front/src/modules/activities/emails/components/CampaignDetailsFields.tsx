@@ -13,8 +13,7 @@ import {
   SettingsPath,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { InlineBanner } from 'twenty-ui/components/feedback';
-import { IconAlertTriangle, IconPlus } from 'twenty-ui/icon';
+import { IconPlus } from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -22,6 +21,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { filterConnectedAccountsAbleToSendEmail } from '@/accounts/utils/filterConnectedAccountsAbleToSendEmail';
 import { ComposerFieldRow } from '@/activities/components/ComposerFieldRow';
 import { CampaignEnvelopeBox } from '@/activities/emails/components/CampaignEnvelopeBox';
+import { CampaignMissingSenderBanner } from '@/activities/emails/components/CampaignMissingSenderBanner';
 import { CampaignVariablePicker } from '@/activities/emails/components/CampaignVariablePicker';
 import { useCampaignDetailsState } from '@/activities/emails/hooks/useCampaignDetailsState';
 import { useUnsubscribeTopics } from '@/activities/emails/hooks/useUnsubscribeTopics';
@@ -68,10 +68,11 @@ export const CampaignDetailsFields = ({
 
   const openDropdownById = (dropdownId: string) =>
     openDropdown({ dropdownComponentInstanceIdFromProps: dropdownId });
-  const { channels, loading: channelsLoading } = useMyMessageChannels();
-  const { accounts, loading: accountsLoading } = useMyConnectedAccounts({
+  const { channels, hasLoaded: hasLoadedChannels } = useMyMessageChannels();
+  const { accounts, hasLoaded: hasLoadedAccounts } = useMyConnectedAccounts({
     providers: MAILBOX_SENDER_PROVIDERS,
   });
+  const hasLoadedSenders = hasLoadedChannels && hasLoadedAccounts;
   const { unsubscribeTopics } = useUnsubscribeTopics();
   const { createOneRecord: createMessageList } = useCreateOneRecord({
     objectNameSingular: StandardObjectNameSingular.MessageList,
@@ -122,8 +123,7 @@ export const CampaignDetailsFields = ({
   // Another member's inbox: shared inboxes are all listed above, and only the
   // owner can pick or send from a personal one.
   const isOtherMembersInbox =
-    !channelsLoading &&
-    !accountsLoading &&
+    hasLoadedSenders &&
     isNonEmptyString(detailsState.fromAddress) &&
     !ownSenderOptions.some(
       (option) => option.value === detailsState.fromAddress,
@@ -187,13 +187,10 @@ export const CampaignDetailsFields = ({
     <CampaignEnvelopeBox
       onBlur={() => detailsState.flush()}
       below={
+        hasLoadedSenders &&
         !hasSenderOptions && (
           <StyledWarningContainer>
-            <InlineBanner
-              embedded
-              status="error"
-              icon={<IconAlertTriangle aria-hidden="true" />}
-            >{t`No sending address. Connect an email account or a verified domain in Settings.`}</InlineBanner>
+            <CampaignMissingSenderBanner />
           </StyledWarningContainer>
         )
       }

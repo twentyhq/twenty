@@ -46,7 +46,7 @@ export class WorkspaceMigrationSearchFieldMetadataActionsBuilderService extends 
       action: {
         type: 'create',
         metadataName: 'searchFieldMetadata',
-        flatEntity: flatSearchFieldMetadataToValidate,
+        flatEntities: [flatSearchFieldMetadataToValidate],
       },
     };
   }
