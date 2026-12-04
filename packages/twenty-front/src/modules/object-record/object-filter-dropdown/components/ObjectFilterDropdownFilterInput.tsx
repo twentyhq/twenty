@@ -1,5 +1,6 @@
-import { ObjectFilterDropdownDateRangeInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateRangeInput';
-import { ObjectFilterDropdownDateInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateInput';
+import { ObjectFilterDropdownDateFilterInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateFilterInput';
+import { useApplyObjectFilterDropdownFilterValue } from '@/object-record/object-filter-dropdown/hooks/useApplyObjectFilterDropdownFilterValue';
+import { objectFilterDropdownCurrentRecordFilterComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownCurrentRecordFilterComponentState';
 import { ObjectFilterDropdownNumberInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownNumberInput';
 import { ObjectFilterDropdownOptionSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect';
 import { ObjectFilterDropdownRatingInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownRatingInput';
@@ -9,7 +10,6 @@ import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownM
 import { ViewFilterOperand } from 'twenty-shared/types';
 
 import { ObjectFilterDropdownBooleanSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect';
-import { ObjectFilterDropdownDateTimeInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateTimeInput';
 import { ObjectFilterDropdownInnerSelectOperandDropdown } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown';
 import { ObjectFilterDropdownTextInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownTextInput';
 import { NUMBER_FILTER_TYPES } from '@/object-record/object-filter-dropdown/constants/NumberFilterTypes';
@@ -23,6 +23,35 @@ import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
 type ObjectFilterDropdownFilterInputProps = {
   filterDropdownId: string;
   recordFilterId?: string;
+};
+
+type ObjectFilterDropdownRecordDateFilterInputProps = {
+  dropdownId: string;
+  filterType: 'DATE' | 'DATE_TIME';
+  operand: ViewFilterOperand | null | undefined;
+};
+
+const ObjectFilterDropdownRecordDateFilterInput = ({
+  dropdownId,
+  filterType,
+  operand,
+}: ObjectFilterDropdownRecordDateFilterInputProps) => {
+  const objectFilterDropdownCurrentRecordFilter = useAtomComponentStateValue(
+    objectFilterDropdownCurrentRecordFilterComponentState,
+  );
+  const { applyObjectFilterDropdownFilterValue } =
+    useApplyObjectFilterDropdownFilterValue();
+
+  return (
+    <ObjectFilterDropdownDateFilterInput
+      dropdownId={dropdownId}
+      filterType={filterType}
+      operand={operand}
+      operandSelect={<ObjectFilterDropdownInnerSelectOperandDropdown />}
+      filter={objectFilterDropdownCurrentRecordFilter}
+      onChange={applyObjectFilterDropdownFilterValue}
+    />
+  );
 };
 
 export const ObjectFilterDropdownFilterInput = ({
@@ -61,52 +90,20 @@ export const ObjectFilterDropdownFilterInput = ({
     filterValueFieldMetadataItem.type,
   );
 
-  const isOnlyOperand = !isOperandWithFilterValue;
-
-  const isDateRangeFilter =
-    (filterType === 'DATE' || filterType === 'DATE_TIME') &&
-    selectedOperandInDropdown === ViewFilterOperand.IS_BETWEEN;
-
-  if (isOnlyOperand) {
+  if (filterType === 'DATE' || filterType === 'DATE_TIME') {
     return (
-      <>
-        <ObjectFilterDropdownInnerSelectOperandDropdown />
-      </>
-    );
-  } else if (isDateRangeFilter) {
-    return (
-      <>
-        <ObjectFilterDropdownInnerSelectOperandDropdown />
-        <DropdownMenuSeparator />
-        <ObjectFilterDropdownDateRangeInput />
-      </>
-    );
-  } else if (filterType === 'DATE') {
-    return (
-      <>
-        <ObjectFilterDropdownInnerSelectOperandDropdown />
-        <DropdownMenuSeparator />
-        <ObjectFilterDropdownDateInput />
-      </>
-    );
-  } else if (filterType === 'DATE_TIME') {
-    if (selectedOperandInDropdown === ViewFilterOperand.IS) {
-      return (
-        <>
-          <ObjectFilterDropdownInnerSelectOperandDropdown />
-          <DropdownMenuSeparator />
-          <ObjectFilterDropdownDateInput />
-        </>
-      );
-    }
-    return (
-      <>
-        <ObjectFilterDropdownInnerSelectOperandDropdown />
-        <DropdownMenuSeparator />
-        <ObjectFilterDropdownDateTimeInput />
-      </>
+      <ObjectFilterDropdownRecordDateFilterInput
+        dropdownId={filterDropdownId}
+        filterType={filterType}
+        operand={selectedOperandInDropdown}
+      />
     );
   }
+
+  if (!isOperandWithFilterValue) {
+    return <ObjectFilterDropdownInnerSelectOperandDropdown />;
+  }
+
   return (
     <>
       <ObjectFilterDropdownInnerSelectOperandDropdown />
