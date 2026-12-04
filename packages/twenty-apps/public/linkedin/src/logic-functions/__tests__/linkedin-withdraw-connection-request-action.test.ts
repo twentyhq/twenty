@@ -75,7 +75,7 @@ describe('linkedinWithdrawConnectionRequestActionHandler', () => {
     );
 
     expect(result).toEqual({ success: true, withdrawn: true });
-    expect(mocks.cancelUnipileRelationRequest).toHaveBeenCalledWith({
+    expect(mocks.cancelUnipileRelationRequest).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       requestId: 'invitation-1',
     });

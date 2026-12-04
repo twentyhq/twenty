@@ -19,8 +19,8 @@ export const runLinkedinProfileAction = async <TResult extends object>({
   context,
   action,
 }: {
-  sender: string | undefined;
-  recipientProfileUrl: string | undefined;
+  sender: unknown;
+  recipientProfileUrl: unknown;
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>;
   action: (parameters: {
     unipileAccountId: string;
@@ -33,12 +33,12 @@ export const runLinkedinProfileAction = async <TResult extends object>({
   if (!isNonEmptyString(recipientProfileIdentifier)) {
     return {
       success: false,
-      error: `"${recipientProfileUrl ?? ''}" is not a LinkedIn profile URL.`,
+      error: `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
     };
   }
 
   try {
-    const actionSender = await findLinkedinActionSender(sender, context);
+    const actionSender = await findLinkedinActionSender({ sender, context });
 
     if ('error' in actionSender) {
       return { success: false, error: actionSender.error };

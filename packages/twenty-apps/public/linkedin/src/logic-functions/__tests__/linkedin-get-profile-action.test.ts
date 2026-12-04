@@ -82,7 +82,7 @@ describe('linkedinGetProfileActionHandler', () => {
         isPremium: true,
       }),
     );
-    expect(mocks.getUnipileLinkedinProfile).toHaveBeenCalledWith({
+    expect(mocks.getUnipileLinkedinProfile).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'grace-hopper',
     });

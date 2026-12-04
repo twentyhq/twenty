@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   type InputJsonSchema,
@@ -70,7 +70,7 @@ export const linkedinSendMessageActionHandler = async (
   }: LinkedinSendMessageActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<LinkedinSendMessageActionResult> => {
-  if (!isNonEmptyString(messageText?.trim())) {
+  if (!isString(messageText) || !isNonEmptyString(messageText.trim())) {
     return { success: false, error: 'messageText is required.' };
   }
 
@@ -80,12 +80,12 @@ export const linkedinSendMessageActionHandler = async (
   if (!isNonEmptyString(recipientProfileIdentifier)) {
     return {
       success: false,
-      error: `"${recipientProfileUrl ?? ''}" is not a LinkedIn profile URL.`,
+      error: `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
     };
   }
 
   try {
-    const actionSender = await findLinkedinActionSender(sender, context);
+    const actionSender = await findLinkedinActionSender({ sender, context });
 
     if ('error' in actionSender) {
       return { success: false, error: actionSender.error };

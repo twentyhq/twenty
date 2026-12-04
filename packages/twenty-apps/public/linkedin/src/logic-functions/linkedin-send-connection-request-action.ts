@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   type InputJsonSchema,
@@ -63,7 +63,7 @@ export const linkedinSendConnectionRequestActionHandler = (
     recipientProfileUrl,
     context,
     action: async ({ unipileAccountId, profile }) => {
-      const trimmedNote = note?.trim();
+      const trimmedNote = isString(note) ? note.trim() : undefined;
       const invitationId = await createUnipileRelationRequest({
         accountId: unipileAccountId,
         userId: profile.id,

@@ -72,7 +72,7 @@ describe('linkedinVisitProfileActionHandler', () => {
     const result = await linkedinVisitProfileActionHandler(INPUT, CONTEXT);
 
     expect(result).toEqual({ success: true });
-    expect(mocks.visitUnipileUserProfile).toHaveBeenCalledWith({
+    expect(mocks.visitUnipileUserProfile).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       notifyVisitToken: 'visit-token',
     });

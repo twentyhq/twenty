@@ -93,10 +93,10 @@ describe('linkedinLikeLastPostActionHandler', () => {
       liked: true,
       postUrl: 'https://www.linkedin.com/posts/post-2',
     });
-    expect(mocks.listUnipileUserPosts).toHaveBeenCalledWith(
+    expect(mocks.listUnipileUserPosts).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ accountId: 'acc_ada', userId: 'ACoGRACE' }),
     );
-    expect(mocks.addUnipilePostReaction).toHaveBeenCalledWith({
+    expect(mocks.addUnipilePostReaction).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       postId: 'post-2',
       reaction: 'linkedin_celebrate',
@@ -111,7 +111,7 @@ describe('linkedinLikeLastPostActionHandler', () => {
       CONTEXT,
     );
 
-    expect(mocks.addUnipilePostReaction).toHaveBeenCalledWith(
+    expect(mocks.addUnipilePostReaction).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ reaction: 'linkedin_like' }),
     );
   });

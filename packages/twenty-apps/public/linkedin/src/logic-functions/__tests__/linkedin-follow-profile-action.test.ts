@@ -67,7 +67,7 @@ describe('linkedinFollowProfileActionHandler', () => {
     const result = await linkedinFollowProfileActionHandler(INPUT, CONTEXT);
 
     expect(result).toEqual({ success: true });
-    expect(mocks.followUnipileUser).toHaveBeenCalledWith({
+    expect(mocks.followUnipileUser).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'ACoGRACE',
     });
