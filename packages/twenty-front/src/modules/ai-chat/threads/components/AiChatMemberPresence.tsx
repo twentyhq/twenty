@@ -12,30 +12,48 @@ const StyledPresence = styled.span`
   position: relative;
 `;
 
-const StyledDot = styled.span<{ isOnline: boolean }>`
+const PRESENCE_DOT_GEOMETRY_BY_SIZE = {
+  sm: {
+    diameter: themeCssVariables.spacing['1.5'],
+    offset: `calc(-0.5 * ${themeCssVariables.spacing['0.5']})`,
+    zIndex: 'auto',
+  },
+  lg: {
+    diameter: `calc(${themeCssVariables.spacing[5]} / 2)`,
+    offset: '0',
+    zIndex: '1',
+  },
+} as const;
+
+type PresenceDotSize = keyof typeof PRESENCE_DOT_GEOMETRY_BY_SIZE;
+
+const StyledDot = styled.span<{ isOnline: boolean; size: PresenceDotSize }>`
   background: ${({ isOnline }) =>
     isOnline
       ? themeCssVariables.color.green
       : themeCssVariables.grayScale.gray9};
   border-radius: ${themeCssVariables.border.radius.rounded};
-  bottom: calc(-0.5 * ${themeCssVariables.spacing['0.5']});
+  bottom: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].offset};
   box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
     ${themeCssVariables.background.primary};
   corner-shape: round;
-  height: ${themeCssVariables.spacing['1.5']};
+  height: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].diameter};
   position: absolute;
-  right: calc(-0.5 * ${themeCssVariables.spacing['0.5']});
-  width: ${themeCssVariables.spacing['1.5']};
+  right: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].offset};
+  width: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].diameter};
+  z-index: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].zIndex};
 `;
 
 type AiChatMemberPresenceProps = {
   workspaceMemberId: string | undefined;
   children: ReactNode;
+  size?: PresenceDotSize;
 };
 
 export const AiChatMemberPresence = ({
   workspaceMemberId,
   children,
+  size = 'sm',
 }: AiChatMemberPresenceProps) => {
   const { t } = useLingui();
   const onlineWorkspaceMemberIds = useAtomStateValue(
@@ -55,6 +73,7 @@ export const AiChatMemberPresence = ({
         role="img"
         aria-label={isOnline ? t`Online` : t`Offline`}
         isOnline={isOnline}
+        size={size}
       />
     </StyledPresence>
   );
