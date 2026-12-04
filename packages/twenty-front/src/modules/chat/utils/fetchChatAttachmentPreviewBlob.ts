@@ -1,5 +1,6 @@
 import { CHAT_ATTACHMENT_PDF_PREVIEW_MAX_SIZE_IN_BYTES } from '@/chat/constants/ChatAttachmentPdfPreviewMaxSizeInBytes';
 import { CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH } from '@/chat/constants/ChatAttachmentTextPreviewMaxLength';
+import { readChatAttachmentResponseBody } from '@/chat/utils/readChatAttachmentResponseBody';
 
 export const fetchChatAttachmentPreviewBlob = async ({
   url,
@@ -9,25 +10,27 @@ export const fetchChatAttachmentPreviewBlob = async ({
   url: string;
   extension: string;
   signal: AbortSignal;
-}): Promise<Blob | null> => {
+}): Promise<Blob | null | undefined> => {
+  const isPdf = extension === '.pdf';
   const response = await fetch(url, {
     signal,
-    headers:
-      extension === '.pdf'
-        ? undefined
-        : { Range: `bytes=0-${CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH - 1}` },
+    headers: isPdf
+      ? undefined
+      : { Range: `bytes=0-${CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH - 1}` },
   });
 
-  const contentLength = Number(response.headers.get('content-length'));
-  const isTooLargeToPreview =
-    extension === '.pdf' &&
-    contentLength > CHAT_ATTACHMENT_PDF_PREVIEW_MAX_SIZE_IN_BYTES;
-
-  if (!response.ok || isTooLargeToPreview) {
+  if (!response.ok) {
     await response.body?.cancel();
 
-    return null;
+    return undefined;
   }
 
-  return response.blob();
+  const { blob, isTruncated } = await readChatAttachmentResponseBody({
+    response,
+    maxSizeInBytes: isPdf
+      ? CHAT_ATTACHMENT_PDF_PREVIEW_MAX_SIZE_IN_BYTES
+      : CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH,
+  });
+
+  return isPdf && isTruncated ? null : blob;
 };

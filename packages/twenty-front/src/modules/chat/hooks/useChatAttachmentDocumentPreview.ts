@@ -57,13 +57,15 @@ export const useChatAttachmentDocumentPreview = ({
           });
 
     loadBlob()
-      .then((blob) =>
-        isNull(blob)
-          ? null
-          : loadChatAttachmentDocumentPreview({ extension, blob }),
-      )
+      .then((blob) => {
+        if (isUndefined(blob) || isNull(blob)) {
+          return blob;
+        }
+
+        return loadChatAttachmentDocumentPreview({ extension, blob });
+      })
       .then((loadedPreview) => {
-        if (abortController.signal.aborted) {
+        if (abortController.signal.aborted || isUndefined(loadedPreview)) {
           return;
         }
 
