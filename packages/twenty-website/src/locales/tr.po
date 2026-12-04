@@ -8,7 +8,7 @@ msgstr ""
 "Language: tr\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-18 18:13\n"
+"PO-Revision-Date: 2026-12-03 14:17\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -4621,6 +4621,16 @@ msgstr "Google ve Microsoft e-posta ve takvim senkronizasyonu"
 msgid "Google Calendar Integration"
 msgstr "Google Takvim Entegrasyonu"
 
+#. js-lingui-id: ufa9Gq
+#: src/app/[locale]/(site)/privacy-policy/google-user-data/page.tsx
+msgid "Google User Data"
+msgstr "Google Kullanıcı Verileri"
+
+#. js-lingui-id: Sd4rz/
+#: src/platform/routing/static-website-routes.ts
+msgid "Google User Data | Twenty"
+msgstr "Google Kullanıcı Verileri | Twenty"
+
 #. js-lingui-id: lW8GOS
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Granola meeting notes in Twenty"
@@ -4900,6 +4910,11 @@ msgid ""
 msgstr ""
 "Ekipler\n"
 "*Twenty ile nasıl inşa ediyor*"
+
+#. js-lingui-id: OvyVf2
+#: src/platform/routing/static-website-routes.ts
+msgid "How Twenty accesses, uses, shares, stores, and deletes the Google user data of Gmail, Google Calendar, and Google Meet, under Google's Limited Use requirements."
+msgstr "Twenty'nin, Google'ın Sınırlı Kullanım şartları kapsamında Gmail, Google Takvim ve Google Meet'in Google kullanıcı verilerine nasıl eriştiği, bunları kullandığı, paylaştığı, sakladığı ve sildiği."
 
 #. js-lingui-id: Z3Cabh
 #: src/platform/routing/static-website-routes.ts

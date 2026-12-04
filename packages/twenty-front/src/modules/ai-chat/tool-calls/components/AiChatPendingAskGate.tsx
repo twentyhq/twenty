@@ -16,13 +16,9 @@ const StyledBlockingToolInset = styled.div`
   width: 100%;
 
   &[data-docked] {
+    --dock-bottom-border-width: 0;
+    --dock-bottom-radius: 0;
     padding: 0 ${themeCssVariables.spacing[2]};
-  }
-
-  &[data-docked] [data-blocking-tool-card] {
-    border-bottom: 0;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
   }
 `;
 
@@ -45,7 +41,7 @@ export const AiChatPendingAskGate = ({
     <StyledInputStack>
       {hasPendingToolCalls && (
         <StyledBlockingToolInset data-docked={isComposerShown || undefined}>
-          <AiChatPendingToolCallRequests pendingToolCalls={pendingToolCalls} />
+          <AiChatPendingToolCallRequests />
         </StyledBlockingToolInset>
       )}
       {isComposerShown && children}

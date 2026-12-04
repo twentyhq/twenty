@@ -43,7 +43,7 @@ const build = (
     recipientWorkspaceMemberId: ME,
     workspaceMemberById,
     isPreviewEnabled: true,
-    assistantDisplayName: 'Twenty AI',
+    assistantDisplayName: 'Scout',
     ...overrides,
   });
 
@@ -71,16 +71,39 @@ describe('buildAgentChatWebPushNotification', () => {
     ).toBe('Felix Martin');
   });
 
-  it('should show the message like the inbox preview', () => {
+  it('should show the stored plain text as is', () => {
+    expect(
+      build({
+        thread: {
+          ...channelThread,
+          lastMessageText: 'Ask @Scout *helper* about the 2. draft',
+        },
+      }).body,
+    ).toBe('Ask @Scout *helper* about the 2. draft');
+  });
+
+  it('should turn mentions left in an older preview into names', () => {
     expect(
       build({
         thread: {
           ...channelThread,
           lastMessageText:
-            '**Ship it** with [[record:agentChatAssistant:agentChatAssistant:Ada]] and [[record:workspaceMember:20202020-0000-4000-8000-000000000001:Jane Austen]]',
+            'Ask [[record:agentChatAssistant:agentChatAssistant:Ada]] to call [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Acme]] today',
         },
       }).body,
-    ).toBe('Ship it with @Twenty AI and Jane Austen');
+    ).toBe('Ask @Scout to call Acme today');
+  });
+
+  it('should fall back to New message when an older preview is only a cut mention', () => {
+    expect(
+      build({
+        thread: {
+          ...channelThread,
+          lastMessageText:
+            '[[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Acm',
+        },
+      }).body,
+    ).toBe('New message');
   });
 
   it('should hide the sender, the chat and the message text when the preview is off', () => {

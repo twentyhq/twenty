@@ -8,7 +8,7 @@ msgstr ""
 "Language: ru\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-18 18:13\n"
+"PO-Revision-Date: 2026-12-03 14:17\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
 "Plural-Forms: nplurals=4; plural=((n%10==1 && n%100!=11) ? 0 : ((n%10 >= 2 && n%10 <=4 && (n%100 < 12 || n%100 > 14)) ? 1 : ((n%10 == 0 || (n%10 >= 5 && n%10 <=9)) || (n%100 >= 11 && n%100 <= 14)) ? 2 : 3));\n"
@@ -4621,6 +4621,16 @@ msgstr "Синхронизация почты и календаря Google и Mi
 msgid "Google Calendar Integration"
 msgstr "Интеграция Google Calendar"
 
+#. js-lingui-id: ufa9Gq
+#: src/app/[locale]/(site)/privacy-policy/google-user-data/page.tsx
+msgid "Google User Data"
+msgstr "Данные пользователей Google"
+
+#. js-lingui-id: Sd4rz/
+#: src/platform/routing/static-website-routes.ts
+msgid "Google User Data | Twenty"
+msgstr "Данные пользователей Google | Twenty"
+
 #. js-lingui-id: lW8GOS
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Granola meeting notes in Twenty"
@@ -4900,6 +4910,11 @@ msgid ""
 msgstr ""
 "Как команды\n"
 "*строят с Twenty*"
+
+#. js-lingui-id: OvyVf2
+#: src/platform/routing/static-website-routes.ts
+msgid "How Twenty accesses, uses, shares, stores, and deletes the Google user data of Gmail, Google Calendar, and Google Meet, under Google's Limited Use requirements."
+msgstr "Как Twenty получает доступ к данным пользователей Google в Gmail, Google Календаре и Google Meet, использует, передаёт, хранит и удаляет их в соответствии с требованиями Google по ограниченному использованию."
 
 #. js-lingui-id: Z3Cabh
 #: src/platform/routing/static-website-routes.ts

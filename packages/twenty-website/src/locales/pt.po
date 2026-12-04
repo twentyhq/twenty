@@ -8,7 +8,7 @@ msgstr ""
 "Language: pt\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-18 18:13\n"
+"PO-Revision-Date: 2026-12-03 14:17\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -4621,6 +4621,16 @@ msgstr "Sincronização de e-mail e calendário do Google e Microsoft"
 msgid "Google Calendar Integration"
 msgstr "Integração com Google Calendar"
 
+#. js-lingui-id: ufa9Gq
+#: src/app/[locale]/(site)/privacy-policy/google-user-data/page.tsx
+msgid "Google User Data"
+msgstr "Dados do usuário do Google"
+
+#. js-lingui-id: Sd4rz/
+#: src/platform/routing/static-website-routes.ts
+msgid "Google User Data | Twenty"
+msgstr "Dados do usuário do Google | Twenty"
+
 #. js-lingui-id: lW8GOS
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Granola meeting notes in Twenty"
@@ -4900,6 +4910,11 @@ msgid ""
 msgstr ""
 "Como as equipes\n"
 "*construíram com a Twenty*"
+
+#. js-lingui-id: OvyVf2
+#: src/platform/routing/static-website-routes.ts
+msgid "How Twenty accesses, uses, shares, stores, and deletes the Google user data of Gmail, Google Calendar, and Google Meet, under Google's Limited Use requirements."
+msgstr "Como a Twenty acessa, usa, compartilha, armazena e exclui os dados de usuários do Google do Gmail, Google Calendar e Google Meet, de acordo com os requisitos de Uso Limitado do Google."
 
 #. js-lingui-id: Z3Cabh
 #: src/platform/routing/static-website-routes.ts

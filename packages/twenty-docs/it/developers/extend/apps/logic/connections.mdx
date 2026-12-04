@@ -302,8 +302,11 @@ type IdentifyAccountPayload = {
   connectionProviderId: string;
   connectionProviderName: string; // e.g. 'slack'
   accessToken: string;
+  idToken?: string; // OpenID Connect providers only
 };
 ```
+
+`idToken` è il valore non elaborato di `id_token` di un provider OpenID Connect, per i provider che identificano l'account nelle relative attestazioni anziché tramite un endpoint "chi sono io". Twenty lo riceve direttamente dall'endpoint del token del provider tramite TLS, il caso in cui OpenID Connect consente a un client di fare affidamento sulla connessione anziché sulla firma; pertanto Twenty non verifica la firma e non invia alcun `nonce`. Decodificalo e verifica `iss` e `aud` prima di considerare attendibile un'attestazione. È incluso in Twenty 2.67.0: se la tua funzione lo legge, dichiara `"engines": { "twenty": ">=2.67.0" }` nel `package.json` dell'app.
 
 **Risultato.** Restituisci l'id dell'account e, facoltativamente, un handle da visualizzare:
 

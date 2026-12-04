@@ -18,7 +18,16 @@ export const fetchExportFields = async ({
         },
         pageInfo: { hasNextPage: true, endCursor: true },
         edges: {
-          node: { id: true, name: true, isActive: true, isSystem: true },
+          node: {
+            id: true,
+            universalIdentifier: true,
+            name: true,
+            type: true,
+            morphId: true,
+            isActive: true,
+            isSystem: true,
+            settings: true,
+          },
         },
       },
     });
