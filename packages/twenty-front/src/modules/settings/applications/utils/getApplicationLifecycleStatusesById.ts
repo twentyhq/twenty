@@ -7,7 +7,10 @@ export const getApplicationLifecycleStatusesById = ({
   applications,
   lifecycleJobs,
 }: {
-  applications: Pick<ApplicationWithoutRelation, 'id' | 'universalIdentifier'>[];
+  applications: Pick<
+    ApplicationWithoutRelation,
+    'id' | 'universalIdentifier'
+  >[];
   lifecycleJobs: SettingsApplicationLifecycleJob[];
 }): Record<string, SettingsWorkspaceApplicationStatus[]> => {
   const applicationIdByUniversalIdentifier = new Map(
