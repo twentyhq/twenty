@@ -13,7 +13,7 @@ import {
 import { includeFieldInFormulaMetricMode } from 'src/engine/api/common/common-query-runners/metrics/include-field-in-formula-metric-mode.util';
 import { type CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
 import { type FindManyQueryArgs } from 'src/engine/api/common/types/common-query-args.type';
-import { type OrderByLeaf } from 'src/engine/api/utils/resolve-order-by-leaves.utils';
+import { type OrderByLeaf } from 'src/engine/api/utils/resolve-order-by-leaves.util';
 import { getApiType } from 'src/engine/core-modules/usage/storage/api-request-context.storage';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatFieldMetadataByName } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-flat-field-metadata-by-name.util';
