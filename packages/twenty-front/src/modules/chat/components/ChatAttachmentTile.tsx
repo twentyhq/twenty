@@ -9,6 +9,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { getFileType } from '@/activities/files/utils/getFileType';
 import { ChatAttachmentTileDocument } from '@/chat/components/ChatAttachmentTileDocument';
+import { ChatAttachmentTileFooter } from '@/chat/components/ChatAttachmentTileFooter';
 import { ChatAttachmentTileMediaUploadIndicator } from '@/chat/components/ChatAttachmentTileMediaUploadIndicator';
 import { ChatAttachmentTileUploadFailed } from '@/chat/components/ChatAttachmentTileUploadFailed';
 import { useFileObjectUrl } from '@/chat/hooks/useFileObjectUrl';
@@ -86,7 +87,8 @@ const StyledImage = styled.img`
 
 const StyledVideo = styled.video`
   display: block;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   object-fit: cover;
   pointer-events: none;
   width: 100%;
@@ -134,12 +136,20 @@ export const ChatAttachmentTile = ({
         data-dimmed={hasUploadFailed || undefined}
       >
         {shouldShowMedia && isDefined(mediaUrl) && isVideo && (
-          <StyledVideo
-            src={mediaUrl}
-            muted
-            preload="metadata"
-            onError={handleMediaError}
-          />
+          <>
+            <StyledVideo
+              src={`${mediaUrl}#t=0.1`}
+              muted
+              preload="metadata"
+              onError={handleMediaError}
+            />
+            <ChatAttachmentTileFooter
+              fileName={fileName}
+              fileCategory={fileCategory}
+              isUploading={isUploading}
+              shouldShowIcon
+            />
+          </>
         )}
         {shouldShowMedia && isDefined(mediaUrl) && !isVideo && (
           <StyledImage
@@ -158,7 +168,7 @@ export const ChatAttachmentTile = ({
           />
         )}
       </StyledOpenButton>
-      {shouldShowMedia && (
+      {shouldShowMedia && !isVideo && (
         <ChatAttachmentTileMediaUploadIndicator
           fileName={fileName}
           isUploading={isUploading}

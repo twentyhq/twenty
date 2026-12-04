@@ -1,11 +1,9 @@
 import { styled } from '@linaria/react';
-import { useLingui } from '@lingui/react/macro';
 import { type AttachmentFileCategory } from '@/activities/files/types/AttachmentFileCategory';
 import { isDefined } from 'twenty-shared/utils';
-import { Loader } from 'twenty-ui/primitives/feedback';
-import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { ChatAttachmentTileFooter } from '@/chat/components/ChatAttachmentTileFooter';
 import { useChatAttachmentDocumentPreview } from '@/chat/hooks/useChatAttachmentDocumentPreview';
 import { FileIcon } from '@/file/components/FileIcon';
 
@@ -40,24 +38,6 @@ const StyledIconPreview = styled.div`
   justify-content: center;
 `;
 
-const StyledFooter = styled.div`
-  align-items: center;
-  background: ${themeCssVariables.background.secondary};
-  border-top: 1px solid ${themeCssVariables.border.color.medium};
-  color: ${themeCssVariables.font.color.primary};
-  display: flex;
-  flex-shrink: 0;
-  font-size: ${themeCssVariables.font.size.xs};
-  gap: ${themeCssVariables.spacing[1]};
-  min-width: 0;
-  padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
-`;
-
-const StyledFooterSlot = styled.span`
-  display: flex;
-  flex-shrink: 0;
-`;
-
 type ChatAttachmentTileDocumentProps = {
   fileName: string;
   fileCategory: AttachmentFileCategory;
@@ -71,7 +51,6 @@ export const ChatAttachmentTileDocument = ({
   file,
   isUploading,
 }: ChatAttachmentTileDocumentProps) => {
-  const { t } = useLingui();
   const documentPreview = useChatAttachmentDocumentPreview({ fileName, file });
   const hasPreview = isDefined(documentPreview);
 
@@ -100,19 +79,12 @@ export const ChatAttachmentTileDocument = ({
   return (
     <>
       <StyledPreview>{renderPreview()}</StyledPreview>
-      <StyledFooter>
-        {hasPreview && (
-          <StyledFooterSlot>
-            <FileIcon fileCategory={fileCategory} size="small" />
-          </StyledFooterSlot>
-        )}
-        <OverflowingTextWithTooltip text={fileName} />
-        {isUploading && (
-          <StyledFooterSlot>
-            <Loader role="status" aria-label={t`Uploading ${fileName}`} />
-          </StyledFooterSlot>
-        )}
-      </StyledFooter>
+      <ChatAttachmentTileFooter
+        fileName={fileName}
+        fileCategory={fileCategory}
+        isUploading={isUploading}
+        shouldShowIcon={hasPreview}
+      />
     </>
   );
 };
