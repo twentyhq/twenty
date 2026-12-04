@@ -82,6 +82,6 @@ export default definePostInstallLogicFunction({
     'Lets members reply from Twenty in LinkedIn conversations connected before replies existed, and keeps connections made before Selected chats became the default import policy on All chats.',
   timeoutSeconds: 60,
   shouldRunOnVersionUpgrade: true,
-  shouldRunSynchronously: false,
+  shouldRunSynchronously: true,
   handler: linkedinPostInstallHandler,
 });

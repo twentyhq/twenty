@@ -86,6 +86,10 @@ describe('linkedinOnConnectHandler', () => {
       undefined,
       { scope: 'SERVER' },
     );
+    expect(mocks.kvSet).toHaveBeenCalledWith(
+      'linkedin-settings:connected-account-id',
+      { importPolicy: 'SELECTED' },
+    );
     expect(mocks.enqueueJobs).not.toHaveBeenCalled();
   });
 
@@ -120,6 +124,10 @@ describe('linkedinOnConnectHandler', () => {
     });
     expect(mocks.createMessageChannel).not.toHaveBeenCalled();
     expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.kvSet).not.toHaveBeenCalledWith(
+      'linkedin-settings:connected-account-id',
+      expect.anything(),
+    );
     expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
   });
 
