@@ -10,6 +10,7 @@ import { useCurrentUserWorkspaceTwoFactorAuthentication } from '@/settings/two-f
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useLingui } from '@lingui/react/macro';
+import { useStore } from 'jotai';
 import { useEffect } from 'react';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -28,6 +29,7 @@ export const TwoFactorAuthenticationSetupEffect = () => {
   const qrCode = useAtomStateValue(qrCodeState);
   const setQrCode = useSetAtomState(qrCodeState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
+  const store = useStore();
 
   const { t } = useLingui();
 
@@ -35,6 +37,12 @@ export const TwoFactorAuthenticationSetupEffect = () => {
     if (isDefined(qrCode)) {
       return;
     }
+
+    let hasLeftSetup = false;
+
+    // A late response must not land after leaving setup or on another login.
+    const isResponseStale = () =>
+      hasLeftSetup || store.get(loginTokenState.atom) !== loginToken;
 
     const handleTwoFactorAuthenticationProvisioningInitiation = async () => {
       try {
@@ -55,7 +63,10 @@ export const TwoFactorAuthenticationSetupEffect = () => {
             },
           });
 
-        if (!initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri) {
+        if (
+          isResponseStale() ||
+          !initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri
+        ) {
           return;
         }
 
@@ -63,6 +74,10 @@ export const TwoFactorAuthenticationSetupEffect = () => {
           initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri,
         );
       } catch (error) {
+        if (isResponseStale()) {
+          return;
+        }
+
         if (isGraphqlErrorOfType(error, 'RECOVERY_ENROLLMENT_RESTRICTED')) {
           setSignInUpStep(SignInUpStep.TwoFactorAuthenticationRecovery);
         }
@@ -79,6 +94,10 @@ export const TwoFactorAuthenticationSetupEffect = () => {
     };
 
     handleTwoFactorAuthenticationProvisioningInitiation();
+
+    return () => {
+      hasLeftSetup = true;
+    };
 
     // Two factor authentication provisioning only needs to run once at mount
     // oxlint-disable-next-line react-hooks/exhaustive-deps
