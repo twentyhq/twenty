@@ -495,9 +495,7 @@ export const WithVideoInWideWidget: Story = {
       name: 'Transcript',
     });
 
-    expect(transcriptRegion.getBoundingClientRect().height).toBeGreaterThan(
-      0,
-    );
+    expect(transcriptRegion.getBoundingClientRect().height).toBeGreaterThan(0);
   },
 };
 
