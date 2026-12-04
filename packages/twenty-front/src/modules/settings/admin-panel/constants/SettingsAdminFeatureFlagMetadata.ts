@@ -68,7 +68,7 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   },
   [FeatureFlagKey.IS_FORMULA_FIELD_ENABLED]: {
     label: msg`Formula fields`,
-    description: msg`Let text, number, boolean and date fields compute their value from an expression over the record and its related records.`,
+    description: msg`Let fields compute their value from an expression over the record and its related records.`,
   },
   [FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED]: {
     label: msg`Lookup columns`,
