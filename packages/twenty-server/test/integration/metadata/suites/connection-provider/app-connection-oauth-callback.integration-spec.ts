@@ -35,6 +35,8 @@ const PROVIDER_IDENTIFIER = v4();
 const IDENTIFY_ACCOUNT_IDENTIFIER = v4();
 const ON_CONNECT_IDENTIFIER = v4();
 const TOKEN_ENDPOINT = 'https://connection-provider.example.com/token';
+// Telegram's OpenID Connect login rejects a longer state
+const PROVIDER_STATE_MAX_LENGTH = 256;
 
 // The token endpoint echoes the authorization code as the access token, and
 // the identify function reads the account from its "<account>:<suffix>" shape.
@@ -155,7 +157,7 @@ describe('app connection OAuth callback', () => {
     const state = authorizationUrl.searchParams.get('state');
 
     assertIsDefinedOrThrow(state);
-    expect(state.length).toBeLessThanOrEqual(256);
+    expect(state.length).toBeLessThanOrEqual(PROVIDER_STATE_MAX_LENGTH);
 
     return state;
   };
