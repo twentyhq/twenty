@@ -6,6 +6,7 @@ import {
 } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { deleteFlatEntityFromFlatEntityMapsIdIndexesThroughMutation } from 'src/engine/workspace-manager/workspace-migration/utils/delete-flat-entity-from-flat-entity-maps-id-indexes-through-mutation.util';
 
 export type DeleteFlatEntityFromFlatEntityMapsThroughMutationOrThrowArgs<
   T extends SyncableFlatEntity,
@@ -43,26 +44,12 @@ export const deleteFlatEntityFromFlatEntityMapsThroughMutationOrThrow = <
     universalIdentifierToDelete
   ];
 
-  delete flatEntityMapsToMutate.universalIdentifierById[entityToDeleteId];
-
-  if (isDefined(entityToDelete?.applicationId)) {
-    const universalIdentifiers =
-      flatEntityMapsToMutate.universalIdentifiersByApplicationId[
-        entityToDelete.applicationId
-      ];
-
-    if (isDefined(universalIdentifiers)) {
-      const index = universalIdentifiers.indexOf(universalIdentifierToDelete);
-
-      if (index !== -1) {
-        universalIdentifiers.splice(index, 1);
-      }
-
-      if (universalIdentifiers.length === 0) {
-        delete flatEntityMapsToMutate.universalIdentifiersByApplicationId[
-          entityToDelete.applicationId
-        ];
-      }
-    }
-  }
+  deleteFlatEntityFromFlatEntityMapsIdIndexesThroughMutation({
+    flatEntity: {
+      id: entityToDeleteId,
+      universalIdentifier: universalIdentifierToDelete,
+      applicationId: entityToDelete?.applicationId,
+    },
+    flatEntityMapsToMutate,
+  });
 };

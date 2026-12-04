@@ -15,6 +15,7 @@ import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-m
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { addUniversalFlatEntityToUniversalFlatEntityAndRelatedEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/add-universal-flat-entity-to-universal-flat-entity-and-related-entity-maps-through-mutation-or-throw.util';
+import { addFlatEntityToFlatEntityMapsIdIndexesThroughMutation } from 'src/engine/workspace-manager/workspace-migration/utils/add-flat-entity-to-flat-entity-maps-id-indexes-through-mutation.util';
 import { replaceFlatEntityInFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/utils/replace-flat-entity-in-flat-entity-maps-through-mutation-or-throw.util';
 
 type AddFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrowArgs<
@@ -43,12 +44,13 @@ export const addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow
       },
     );
 
-    const flatEntityMapsKey = getMetadataFlatEntityMapsKey(metadataName);
-    const selfFlatEntityMaps =
-      flatEntityAndRelatedMapsToMutate[flatEntityMapsKey];
-
-    selfFlatEntityMaps.universalIdentifierById[flatEntity.id] =
-      flatEntity.universalIdentifier;
+    addFlatEntityToFlatEntityMapsIdIndexesThroughMutation({
+      flatEntity,
+      flatEntityMapsToMutate:
+        flatEntityAndRelatedMapsToMutate[
+          getMetadataFlatEntityMapsKey(metadataName)
+        ],
+    });
 
     const manyToOneRelations = ALL_MANY_TO_ONE_METADATA_RELATIONS[metadataName];
 

@@ -6,6 +6,7 @@ import {
 } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { addFlatEntityToFlatEntityMapsIdIndexesThroughMutation } from 'src/engine/workspace-manager/workspace-migration/utils/add-flat-entity-to-flat-entity-maps-id-indexes-through-mutation.util';
 
 type AddFlatEntityToFlatEntityMapsThroughMutationOrThrowArgs<
   T extends SyncableFlatEntity,
@@ -44,21 +45,8 @@ export const addFlatEntityToFlatEntityMapsThroughMutationOrThrow = <
   flatEntityMapsToMutate.byUniversalIdentifier[flatEntity.universalIdentifier] =
     flatEntity;
 
-  flatEntityMapsToMutate.universalIdentifierById[flatEntity.id] =
-    flatEntity.universalIdentifier;
-
-  if (isDefined(flatEntity.applicationId)) {
-    const existingUniversalIdentifiers =
-      flatEntityMapsToMutate.universalIdentifiersByApplicationId[
-        flatEntity.applicationId
-      ];
-
-    if (isDefined(existingUniversalIdentifiers)) {
-      existingUniversalIdentifiers.push(flatEntity.universalIdentifier);
-    } else {
-      flatEntityMapsToMutate.universalIdentifiersByApplicationId[
-        flatEntity.applicationId
-      ] = [flatEntity.universalIdentifier];
-    }
-  }
+  addFlatEntityToFlatEntityMapsIdIndexesThroughMutation({
+    flatEntity,
+    flatEntityMapsToMutate,
+  });
 };

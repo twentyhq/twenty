@@ -14,6 +14,7 @@ import { type MetadataFlatEntityAndRelatedFlatEntityMaps } from 'src/engine/meta
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { deleteUniversalFlatEntityFromUniversalFlatEntityAndRelatedEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/delete-universal-flat-entity-from-universal-flat-entity-and-related-entity-maps-through-mutation-or-throw.util';
+import { deleteFlatEntityFromFlatEntityMapsIdIndexesThroughMutation } from 'src/engine/workspace-manager/workspace-migration/utils/delete-flat-entity-from-flat-entity-maps-id-indexes-through-mutation.util';
 import { replaceFlatEntityInFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/utils/replace-flat-entity-in-flat-entity-maps-through-mutation-or-throw.util';
 
 type DeleteFlatEntityFromFlatEntityAndRelatedEntityMapsThroughMutationOrThrowArgs<
@@ -38,6 +39,14 @@ export const deleteFlatEntityFromFlatEntityAndRelatedEntityMapsThroughMutationOr
           flatEntityAndRelatedMapsToMutate,
       },
     );
+
+    deleteFlatEntityFromFlatEntityMapsIdIndexesThroughMutation({
+      flatEntity,
+      flatEntityMapsToMutate:
+        flatEntityAndRelatedMapsToMutate[
+          getMetadataFlatEntityMapsKey(metadataName)
+        ],
+    });
 
     const manyToOneRelations = ALL_MANY_TO_ONE_METADATA_RELATIONS[metadataName];
 
