@@ -13,7 +13,7 @@ export const FORMULA_AGGREGATE_FUNCTION_DEFINITIONS: ValidationRuleSyntaxDefinit
     {
       name: 'countUnique',
       signature: doNotTranslate('countUnique(relation.field, condition?)'),
-      description: msg`The number of different values of a field across the related records, or across those matching the condition. Empty values are not counted. For example countUnique(people.city).`,
+      description: msg`The number of different values of a field across the related records, or across those matching the condition. Empty values are not counted. For example countUnique(people.jobTitle).`,
     },
     {
       name: 'sum',
