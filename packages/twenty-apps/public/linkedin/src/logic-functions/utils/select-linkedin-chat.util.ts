@@ -42,8 +42,7 @@ const writeSelectedChatUntilKept = async ({
   }
 };
 
-// Settings are one KV value with no atomic update: re-reading after each write
-// restores a chat a concurrent write dropped. Never throws, the message is already sent.
+// No atomic KV update, so re-read after each write; never throws as the message is sent
 export const selectLinkedinChat = async (args: {
   connectedAccountId: string;
   chat: LinkedinSelectedChat;

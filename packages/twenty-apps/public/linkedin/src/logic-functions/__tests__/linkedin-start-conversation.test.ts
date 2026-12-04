@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   sendUnipileChatMessage: vi.fn(),
   startUnipileChat: vi.fn(),
   selectLinkedinChat: vi.fn(),
-  assertLinkedinChatCanBeSelected: vi.fn(),
+  assertLinkedinChatCanBeSelectedOrThrow: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -34,9 +34,10 @@ vi.mock('src/logic-functions/utils/select-linkedin-chat.util', () => ({
 }));
 
 vi.mock(
-  'src/logic-functions/utils/assert-linkedin-chat-can-be-selected.util',
+  'src/logic-functions/utils/assert-linkedin-chat-can-be-selected-or-throw.util',
   () => ({
-    assertLinkedinChatCanBeSelected: mocks.assertLinkedinChatCanBeSelected,
+    assertLinkedinChatCanBeSelectedOrThrow:
+      mocks.assertLinkedinChatCanBeSelectedOrThrow,
   }),
 );
 
@@ -117,7 +118,7 @@ describe('linkedinStartConversationHandler', () => {
     });
     expect(mocks.sendUnipileChatMessage).not.toHaveBeenCalled();
     expect(
-      mocks.assertLinkedinChatCanBeSelected,
+      mocks.assertLinkedinChatCanBeSelectedOrThrow,
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connected-account-id',
       existingChatId: null,
@@ -167,7 +168,7 @@ describe('linkedinStartConversationHandler', () => {
   });
 
   it('sends nothing when the chat could not be selected for import', async () => {
-    mocks.assertLinkedinChatCanBeSelected.mockRejectedValue(
+    mocks.assertLinkedinChatCanBeSelectedOrThrow.mockRejectedValue(
       new Error('LinkedIn only imports your 200 selected conversations'),
     );
 

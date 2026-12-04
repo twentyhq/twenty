@@ -2,7 +2,7 @@ import { LINKEDIN_SELECTED_CHATS_MAX_COUNT } from 'src/constants/linkedin-select
 import { getLinkedinSettings } from 'src/logic-functions/utils/get-linkedin-settings.util';
 import { isLinkedinChatSelected } from 'src/logic-functions/utils/is-linkedin-chat-selected.util';
 
-export const assertLinkedinChatCanBeSelected = async ({
+export const assertLinkedinChatCanBeSelectedOrThrow = async ({
   connectedAccountId,
   existingChatId,
 }: {

@@ -9,7 +9,7 @@ import {
 import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_START_CONVERSATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { assertLinkedinChatCanBeSelected } from 'src/logic-functions/utils/assert-linkedin-chat-can-be-selected.util';
+import { assertLinkedinChatCanBeSelectedOrThrow } from 'src/logic-functions/utils/assert-linkedin-chat-can-be-selected-or-throw.util';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
 import { findPersonLinkedinUrl } from 'src/logic-functions/utils/find-person-linkedin-url.util';
@@ -99,7 +99,10 @@ export const linkedinStartConversationHandler = async ({
   });
 
   // Checked before sending: a chat that cannot be selected would drop its replies
-  await assertLinkedinChatCanBeSelected({ connectedAccountId, existingChatId });
+  await assertLinkedinChatCanBeSelectedOrThrow({
+    connectedAccountId,
+    existingChatId,
+  });
 
   const { chatId, messageId } = await sendFirstLinkedinMessage({
     unipileAccountId,
