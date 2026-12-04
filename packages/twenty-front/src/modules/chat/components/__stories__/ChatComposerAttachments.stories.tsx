@@ -1,49 +1,92 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
-import { type ExtendedFileUIPart } from 'twenty-shared/ai';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { ChatComposerAttachments } from '@/chat/components/ChatComposerAttachments';
-import { ChatFilePreview } from '@/chat/components/ChatFilePreview';
+import { ChatAttachmentTile } from '@/chat/components/ChatAttachmentTile';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 
-const ATTACHMENTS: ExtendedFileUIPart[] = [
+const createSampleImageFile = ({
+  fileName,
+  width,
+  height,
+  color,
+}: {
+  fileName: string;
+  width: number;
+  height: number;
+  color: string;
+}) =>
+  new File(
+    [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${color}"/><circle cx="${width / 2}" cy="${height / 2}" r="${Math.min(width, height) / 3}" fill="white" fill-opacity="0.6"/></svg>`,
+    ],
+    fileName,
+    { type: 'image/svg+xml' },
+  );
+
+const LOCAL_FILES: {
+  file: File;
+  isUploading: boolean;
+  hasUploadFailed?: boolean;
+}[] = [
   {
-    type: 'file',
-    filename: 'Pets.csv',
-    mediaType: 'text/csv',
-    url: 'https://example.com/pets.csv',
-    fileId: 'pets-file-id',
+    file: createSampleImageFile({
+      fileName: 'Portrait.svg',
+      width: 300,
+      height: 600,
+      color: '#7f9c86',
+    }),
+    isUploading: false,
   },
   {
-    type: 'file',
-    filename: 'Contract.pdf',
-    mediaType: 'application/pdf',
-    url: 'https://example.com/contract.pdf',
-    fileId: 'contract-file-id',
+    file: createSampleImageFile({
+      fileName: 'Landscape.svg',
+      width: 800,
+      height: 400,
+      color: '#c98a6b',
+    }),
+    isUploading: true,
+  },
+  {
+    file: new File(
+      ['Name,Species,Age\nRex,Dog,4\nTom,Cat,2\nNemo,Fish,1\n'],
+      'Pets.csv',
+      { type: 'text/csv' },
+    ),
+    isUploading: false,
+  },
+  {
+    file: new File(['PK'], 'Archive.zip', { type: 'application/zip' }),
+    isUploading: true,
+  },
+  {
+    file: new File(['%PDF'], 'Contract.pdf', { type: 'application/pdf' }),
+    isUploading: false,
+    hasUploadFailed: true,
   },
 ];
 
-const ChatComposerAttachmentsDemo = ({
-  initialAttachments,
-}: {
-  initialAttachments: ExtendedFileUIPart[];
-}) => {
-  const [attachments, setAttachments] = useState(initialAttachments);
+const ChatComposerPreviewsDemo = () => {
+  const [localFiles, setLocalFiles] = useState(LOCAL_FILES);
 
   return (
     <StyledChatComposerBox>
-      <ChatComposerAttachments hasAttachments={attachments.length > 0}>
-        {attachments.map((attachment) => (
-          <ChatFilePreview
-            key={attachment.fileId}
-            file={attachment}
+      <ChatComposerAttachments hasAttachments={localFiles.length > 0}>
+        {localFiles.map((localFile) => (
+          <ChatAttachmentTile
+            key={localFile.file.name}
+            fileName={localFile.file.name}
+            localFile={localFile.file}
+            isUploading={localFile.isUploading}
+            hasUploadFailed={localFile.hasUploadFailed}
+            onRetry={() => {}}
             onRemove={() =>
-              setAttachments((currentAttachments) =>
-                currentAttachments.filter(
-                  (currentAttachment) => currentAttachment !== attachment,
+              setLocalFiles((currentLocalFiles) =>
+                currentLocalFiles.filter(
+                  (currentLocalFile) => currentLocalFile !== localFile,
                 ),
               )
             }
@@ -64,26 +107,42 @@ const meta: Meta<typeof ChatComposerAttachments> = {
 export default meta;
 type Story = StoryObj<typeof ChatComposerAttachments>;
 
-export const WithAttachments: Story = {
-  render: () => (
-    <ChatComposerAttachmentsDemo initialAttachments={ATTACHMENTS} />
-  ),
+export const WithPreviews: Story = {
+  render: () => <ChatComposerPreviewsDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    await expect(
+      await canvas.findByRole('status', {
+        name: 'Uploading Landscape.svg',
+      }),
+    ).toBeVisible();
+    await expect(await canvas.findByText(/Rex,Dog,4/)).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Retry uploading Contract.pdf' }),
+    ).toBeVisible();
+
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Remove Pets.csv' }),
+      canvas.getByRole('button', { name: 'Remove Landscape.svg' }),
+      { pointerEventsCheck: 0 },
     );
 
     await expect(
-      canvas.queryByRole('button', { name: 'Pets.csv' }),
+      canvas.queryByRole('button', { name: 'Landscape.svg' }),
     ).not.toBeInTheDocument();
     await expect(
-      canvas.getByRole('button', { name: 'Contract.pdf' }),
-    ).toBeVisible();
+      canvas.getByRole('button', { name: 'Portrait.svg' }),
+    ).toBeInTheDocument();
   },
 };
 
 export const Empty: Story = {
-  render: () => <ChatComposerAttachmentsDemo initialAttachments={[]} />,
+  render: () => (
+    <StyledChatComposerBox>
+      <ChatComposerAttachments hasAttachments={false}>
+        {null}
+      </ChatComposerAttachments>
+      <span>Write a message</span>
+    </StyledChatComposerBox>
+  ),
 };

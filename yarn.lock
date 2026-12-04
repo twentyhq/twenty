@@ -45005,6 +45005,7 @@ __metadata:
     oxlint: "npm:^1.51.0"
     oxlint-tsgolint: "npm:^0.16.0"
     papaparse: "npm:^5.4.1"
+    pdfjs-dist: "npm:4.8.69"
     playwright: "npm:^1.65.0"
     pluralize: "npm:^8.0.0"
     prettier: "npm:^3.1.1"

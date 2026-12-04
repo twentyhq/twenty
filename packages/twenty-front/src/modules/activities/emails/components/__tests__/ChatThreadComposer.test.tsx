@@ -15,10 +15,6 @@ jest.mock('twenty-ui/components/feedback', () => ({
   useToast: () => ({ enqueueToast: mockEnqueueToast }),
 }));
 
-jest.mock('@/chat/components/ChatFilePreview', () => ({
-  ChatFilePreview: ({ file }: { file: File }) => <span>{file.name}</span>,
-}));
-
 const getComposerFileInputOrThrow = (container: HTMLElement) => {
   const fileInput = container.querySelector('input[type="file"]');
 
@@ -212,6 +208,8 @@ describe('ChatThreadComposer', () => {
   });
 
   it('attaches files pasted into the message box', async () => {
+    global.URL.createObjectURL = jest.fn(() => 'blob:screenshot-preview');
+
     render(
       <I18nProvider i18n={i18n}>
         <ChatThreadComposer
@@ -235,7 +233,9 @@ describe('ChatThreadComposer', () => {
     await userEvent.click(screen.getByRole('textbox'));
     await userEvent.paste(clipboardData);
 
-    expect(screen.getByText('screenshot.png')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'screenshot.png' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('textbox')).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
   });
