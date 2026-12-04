@@ -79,7 +79,7 @@ const ChatComposerPreviewsDemo = () => {
           <ChatAttachmentTile
             key={localFile.file.name}
             fileName={localFile.file.name}
-            localFile={localFile.file}
+            file={localFile.file}
             isUploading={localFile.isUploading}
             hasUploadFailed={localFile.hasUploadFailed}
             onRetry={() => {}}

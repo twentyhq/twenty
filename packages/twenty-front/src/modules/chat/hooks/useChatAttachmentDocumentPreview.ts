@@ -9,6 +9,31 @@ import { getFileNameAndExtension } from '~/utils/file/getFileNameAndExtension';
 
 const PDF_PREVIEW_WIDTH_IN_PIXELS = 192;
 
+const fetchAttachmentPreviewBlob = async ({
+  source,
+  extension,
+}: {
+  source: File | string;
+  extension: string;
+}): Promise<Blob> => {
+  if (source instanceof File) {
+    return source;
+  }
+
+  const response = await fetch(
+    source,
+    extension === '.pdf'
+      ? undefined
+      : {
+          headers: {
+            Range: `bytes=0-${CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH - 1}`,
+          },
+        },
+  );
+
+  return response.blob();
+};
+
 const loadDocumentPreview = async ({
   extension,
   blob,
@@ -34,11 +59,11 @@ const loadDocumentPreview = async ({
 
 export const useChatAttachmentDocumentPreview = ({
   fileName,
-  localFile,
+  file,
   url,
 }: {
   fileName: string;
-  localFile?: File;
+  file?: File;
   url?: string;
 }) => {
   const [preview, setPreview] = useState<ChatAttachmentDocumentPreview>();
@@ -49,7 +74,7 @@ export const useChatAttachmentDocumentPreview = ({
     CHAT_ATTACHMENT_TEXT_PREVIEW_EXTENSIONS.includes(extension);
 
   useEffect(() => {
-    const source = localFile ?? url;
+    const source = file ?? url;
 
     if (!isPreviewable || !isDefined(source) || source === '') {
       return;
@@ -57,26 +82,7 @@ export const useChatAttachmentDocumentPreview = ({
 
     let isCancelled = false;
 
-    const loadBlob = async (): Promise<Blob> => {
-      if (source instanceof File) {
-        return source;
-      }
-
-      const response = await fetch(
-        source,
-        extension === '.pdf'
-          ? undefined
-          : {
-              headers: {
-                Range: `bytes=0-${CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH - 1}`,
-              },
-            },
-      );
-
-      return response.blob();
-    };
-
-    loadBlob()
+    fetchAttachmentPreviewBlob({ source, extension })
       .then((blob) => loadDocumentPreview({ extension, blob }))
       .then((loadedPreview) => {
         if (!isCancelled) {
@@ -92,7 +98,7 @@ export const useChatAttachmentDocumentPreview = ({
     return () => {
       isCancelled = true;
     };
-  }, [extension, isPreviewable, localFile, url]);
+  }, [extension, isPreviewable, file, url]);
 
   return preview;
 };

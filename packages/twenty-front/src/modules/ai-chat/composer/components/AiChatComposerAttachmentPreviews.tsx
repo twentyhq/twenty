@@ -2,9 +2,9 @@ import { useAiChatFileUpload } from '@/ai-chat/composer/hooks/useAiChatFileUploa
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
 import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
 import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
-import { type AiChatComposerLocalFile } from '@/ai-chat/composer/types/AiChatComposerLocalFile';
+import { type AiChatComposerAttachmentItem } from '@/ai-chat/composer/types/AiChatComposerAttachmentItem';
+import { getAiChatComposerAttachmentItems } from '@/ai-chat/composer/utils/getAiChatComposerAttachmentItems';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
-import { type AiChatFileUIPart } from '@/ai-chat/types/AiChatFileUIPart';
 import { ChatAttachmentTile } from '@/chat/components/ChatAttachmentTile';
 import { ChatComposerAttachments } from '@/chat/components/ChatComposerAttachments';
 import { getFieldFilesValueFromFilePart } from '@/chat/utils/getFieldFilesValueFromFilePart';
@@ -13,15 +13,6 @@ import { filePreviewState } from '@/ui/field/display/states/filePreviewState';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { isDefined } from 'twenty-shared/utils';
-
-type ComposerAttachmentItem = {
-  key: string;
-  selectionIndex: number;
-  fileName: string;
-  localFile?: AiChatComposerLocalFile;
-  attachment?: AiChatFileUIPart;
-  isUploading: boolean;
-};
 
 export const AiChatComposerAttachmentPreviews = () => {
   const { threadId } = useAiChatInstanceOrThrow();
@@ -34,45 +25,16 @@ export const AiChatComposerAttachmentPreviews = () => {
     useAtomFamilyState(aiChatComposerLocalFilesFamilyState, { threadId });
   const setFilePreview = useSetAtomState(filePreviewState);
 
-  const getSelectionIndex = (localFile: AiChatComposerLocalFile | undefined) =>
-    isDefined(localFile) ? aiChatComposerLocalFiles.indexOf(localFile) : -1;
+  const items = getAiChatComposerAttachmentItems({
+    attachments: aiChatComposerAttachments,
+    uploadingFiles: aiChatComposerUploadingFiles,
+    localFiles: aiChatComposerLocalFiles,
+  });
 
-  const attachmentItems: ComposerAttachmentItem[] =
-    aiChatComposerAttachments.map((attachment) => {
-      const localFile = aiChatComposerLocalFiles.find(
-        (candidate) => candidate.fileId === attachment.fileId,
-      );
-
-      return {
-        key: localFile?.id ?? attachment.fileId,
-        selectionIndex: getSelectionIndex(localFile),
-        fileName: attachment.filename,
-        localFile,
-        attachment,
-        isUploading: false,
-      };
-    });
-
-  const pendingItems: ComposerAttachmentItem[] = aiChatComposerLocalFiles
-    .filter(
-      (localFile) =>
-        localFile.hasUploadFailed ||
-        aiChatComposerUploadingFiles.includes(localFile.file),
-    )
-    .map((localFile) => ({
-      key: localFile.id,
-      selectionIndex: getSelectionIndex(localFile),
-      fileName: localFile.file.name,
-      localFile,
-      isUploading: !localFile.hasUploadFailed,
-    }));
-
-  const items = [...attachmentItems, ...pendingItems].sort(
-    (firstItem, secondItem) =>
-      firstItem.selectionIndex - secondItem.selectionIndex,
-  );
-
-  const handleRemove = ({ localFile, attachment }: ComposerAttachmentItem) => {
+  const handleRemove = ({
+    localFile,
+    attachment,
+  }: AiChatComposerAttachmentItem) => {
     if (isDefined(attachment)) {
       setAiChatComposerAttachments(
         aiChatComposerAttachments.filter(
@@ -105,7 +67,7 @@ export const AiChatComposerAttachmentPreviews = () => {
           <ChatAttachmentTile
             key={key}
             fileName={fileName}
-            localFile={localFile?.file}
+            file={localFile?.file}
             url={attachment?.url}
             isUploading={isUploading}
             hasUploadFailed={localFile?.hasUploadFailed}

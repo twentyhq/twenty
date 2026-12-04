@@ -1,19 +1,17 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { FILE_CATEGORIES } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
-import { IconRefresh, IconX } from 'twenty-ui/icon';
-import { Loader } from 'twenty-ui/primitives/feedback';
+import { IconX } from 'twenty-ui/icon';
 import { ButtonGroup } from 'twenty-ui/primitives/input';
-import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { getFileType } from '@/activities/files/utils/getFileType';
-import { useChatAttachmentDocumentPreview } from '@/chat/hooks/useChatAttachmentDocumentPreview';
+import { ChatAttachmentTileDocument } from '@/chat/components/ChatAttachmentTileDocument';
+import { ChatAttachmentTileMediaUploadIndicator } from '@/chat/components/ChatAttachmentTileMediaUploadIndicator';
+import { ChatAttachmentTileUploadFailed } from '@/chat/components/ChatAttachmentTileUploadFailed';
 import { getFileObjectUrl } from '@/chat/utils/getFileObjectUrl';
-import { FileIcon } from '@/file/components/FileIcon';
 
 const StyledRemoveButton = styled.div`
   opacity: 0;
@@ -51,23 +49,6 @@ const StyledTile = styled.div`
   }
 `;
 
-const StyledUploadFailed = styled.div`
-  align-items: center;
-  color: ${themeCssVariables.font.color.danger};
-  display: flex;
-  flex-direction: column;
-  font-size: ${themeCssVariables.font.size.xs};
-  gap: ${themeCssVariables.spacing[1]};
-  inset: 0;
-  justify-content: center;
-  pointer-events: none;
-  position: absolute;
-
-  & > * {
-    pointer-events: auto;
-  }
-`;
-
 const StyledOpenButton = styled.button`
   background: transparent;
   border: 0;
@@ -95,78 +76,24 @@ const StyledOpenButton = styled.button`
   }
 `;
 
-const StyledMedia = styled.img`
+const StyledImage = styled.img`
   display: block;
   height: 100%;
-  min-height: 0;
   object-fit: cover;
-  object-position: top;
   width: 100%;
 `;
 
 const StyledVideo = styled.video`
   display: block;
   height: 100%;
-  min-height: 0;
   object-fit: cover;
   pointer-events: none;
   width: 100%;
 `;
 
-const StyledDocumentPreview = styled.div`
-  background: ${themeCssVariables.background.primary};
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-`;
-
-const StyledTextPreview = styled.div`
-  color: ${themeCssVariables.font.color.tertiary};
-  font-size: ${themeCssVariables.font.size.xs};
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  padding: ${themeCssVariables.spacing[2]};
-  white-space: pre-wrap;
-`;
-
-const StyledIconPreview = styled.div`
-  align-items: center;
-  display: flex;
-  height: 100%;
-  justify-content: center;
-`;
-
-const StyledFooter = styled.div`
-  align-items: center;
-  background: ${themeCssVariables.background.secondary};
-  border-top: 1px solid ${themeCssVariables.border.color.medium};
-  color: ${themeCssVariables.font.color.primary};
-  display: flex;
-  flex-shrink: 0;
-  font-size: ${themeCssVariables.font.size.xs};
-  gap: ${themeCssVariables.spacing[1]};
-  min-width: 0;
-  padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
-`;
-
-const StyledFooterSlot = styled.span`
-  display: flex;
-  flex-shrink: 0;
-`;
-
-const StyledMediaUploadIndicator = styled(motion.span)`
-  background: ${themeCssVariables.background.primary};
-  border-radius: ${themeCssVariables.border.radius.pill};
-  bottom: ${themeCssVariables.spacing[1]};
-  display: flex;
-  padding: ${themeCssVariables.spacing[1]};
-  position: absolute;
-  right: ${themeCssVariables.spacing[1]};
-`;
-
 type ChatAttachmentTileProps = {
   fileName: string;
-  localFile?: File;
+  file?: File;
   url?: string;
   isUploading?: boolean;
   hasUploadFailed?: boolean;
@@ -177,7 +104,7 @@ type ChatAttachmentTileProps = {
 
 export const ChatAttachmentTile = ({
   fileName,
-  localFile,
+  file,
   url,
   isUploading = false,
   hasUploadFailed = false,
@@ -186,50 +113,12 @@ export const ChatAttachmentTile = ({
   onRemove,
 }: ChatAttachmentTileProps) => {
   const { t } = useLingui();
-  const theme = useTheme();
-  const shouldReduceMotion = useReducedMotion();
 
   const fileCategory = getFileType(fileName);
-  const isMedia =
-    fileCategory === FILE_CATEGORIES.IMAGE ||
-    fileCategory === FILE_CATEGORIES.VIDEO;
-  const mediaUrl =
-    isMedia && isDefined(localFile) ? getFileObjectUrl(localFile) : url;
-
-  const documentPreview = useChatAttachmentDocumentPreview({
-    fileName,
-    localFile: isMedia ? undefined : localFile,
-    url: isMedia ? undefined : url,
-  });
-
-  const uploadLoader = (
-    <Loader role="status" aria-label={t`Uploading ${fileName}`} />
-  );
-
-  const renderMedia = () =>
-    fileCategory === FILE_CATEGORIES.VIDEO ? (
-      <StyledVideo src={mediaUrl} muted preload="metadata" />
-    ) : (
-      <StyledMedia src={mediaUrl} alt="" draggable={false} />
-    );
-
-  const renderDocumentPreview = () => {
-    if (documentPreview?.type === 'pdf') {
-      return (
-        <StyledMedia src={documentPreview.imageUrl} alt="" draggable={false} />
-      );
-    }
-
-    if (documentPreview?.type === 'text') {
-      return <StyledTextPreview>{documentPreview.text}</StyledTextPreview>;
-    }
-
-    return (
-      <StyledIconPreview>
-        <FileIcon fileCategory={fileCategory} />
-      </StyledIconPreview>
-    );
-  };
+  const isVideo = fileCategory === FILE_CATEGORIES.VIDEO;
+  const isMedia = fileCategory === FILE_CATEGORIES.IMAGE || isVideo;
+  const mediaUrl = isMedia && isDefined(file) ? getFileObjectUrl(file) : url;
+  const shouldShowMedia = isMedia && isDefined(mediaUrl);
 
   return (
     <StyledTile data-upload-failed={hasUploadFailed || undefined}>
@@ -240,58 +129,30 @@ export const ChatAttachmentTile = ({
         onClick={onClick}
         data-dimmed={hasUploadFailed || undefined}
       >
-        {isMedia && isDefined(mediaUrl) ? (
-          renderMedia()
-        ) : (
-          <>
-            <StyledDocumentPreview>
-              {renderDocumentPreview()}
-            </StyledDocumentPreview>
-            <StyledFooter>
-              <StyledFooterSlot>
-                <FileIcon fileCategory={fileCategory} size="small" />
-              </StyledFooterSlot>
-              <OverflowingTextWithTooltip text={fileName} />
-              {isUploading && (
-                <StyledFooterSlot>{uploadLoader}</StyledFooterSlot>
-              )}
-            </StyledFooter>
-          </>
+        {shouldShowMedia && isVideo && (
+          <StyledVideo src={mediaUrl} muted preload="metadata" />
+        )}
+        {shouldShowMedia && !isVideo && (
+          <StyledImage src={mediaUrl} alt="" draggable={false} />
+        )}
+        {!shouldShowMedia && (
+          <ChatAttachmentTileDocument
+            fileName={fileName}
+            fileCategory={fileCategory}
+            file={file}
+            url={url}
+            isUploading={isUploading}
+          />
         )}
       </StyledOpenButton>
-      {isMedia && (
-        <AnimatePresence initial={false}>
-          {isUploading && (
-            <StyledMediaUploadIndicator
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{
-                duration: shouldReduceMotion
-                  ? 0
-                  : theme.animation.duration.fast,
-              }}
-            >
-              {uploadLoader}
-            </StyledMediaUploadIndicator>
-          )}
-        </AnimatePresence>
+      {shouldShowMedia && (
+        <ChatAttachmentTileMediaUploadIndicator
+          fileName={fileName}
+          isUploading={isUploading}
+        />
       )}
       {hasUploadFailed && (
-        <StyledUploadFailed>
-          {isDefined(onRetry) && (
-            <ButtonGroup aria-label={fileName} framed attached={false}>
-              <LightIconButton
-                size="xs"
-                aria-label={t`Retry uploading ${fileName}`}
-                onClick={onRetry}
-              >
-                <IconRefresh />
-              </LightIconButton>
-            </ButtonGroup>
-          )}
-          <span>{t`Upload failed`}</span>
-        </StyledUploadFailed>
+        <ChatAttachmentTileUploadFailed fileName={fileName} onRetry={onRetry} />
       )}
       {isDefined(onRemove) && (
         <StyledRemoveButton>

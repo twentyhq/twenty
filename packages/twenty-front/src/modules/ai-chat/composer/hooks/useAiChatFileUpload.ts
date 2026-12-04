@@ -10,6 +10,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { v4 } from 'uuid';
 
+import { type AiChatComposerLocalFile } from '@/ai-chat/composer/types/AiChatComposerLocalFile';
 import { type AiChatFileUIPart } from '@/ai-chat/types/AiChatFileUIPart';
 import { FileFolder } from '~/generated-metadata/graphql';
 
@@ -19,22 +20,22 @@ export const useAiChatFileUpload = () => {
   const { enqueueToast } = useToast();
   const store = useStore();
 
-  const setLocalFileUploadFailed = ({
+  const updateLocalFile = ({
     file,
     threadId,
-    hasUploadFailed,
+    update,
   }: {
     file: File;
     threadId: string;
-    hasUploadFailed: boolean;
+    update: Partial<
+      Pick<AiChatComposerLocalFile, 'fileId' | 'hasUploadFailed'>
+    >;
   }) =>
     store.set(
       aiChatComposerLocalFilesFamilyState.atomFamily({ threadId }),
       (previousLocalFiles) =>
         previousLocalFiles.map((localFile) =>
-          localFile.file === file
-            ? { ...localFile, hasUploadFailed }
-            : localFile,
+          localFile.file === file ? { ...localFile, ...update } : localFile,
         ),
     );
 
@@ -74,15 +75,7 @@ export const useAiChatFileUpload = () => {
         type: 'file',
       };
 
-      store.set(
-        aiChatComposerLocalFilesFamilyState.atomFamily({ threadId }),
-        (previousLocalFiles) =>
-          previousLocalFiles.map((localFile) =>
-            localFile.file === file
-              ? { ...localFile, fileId: uploadedFile.id }
-              : localFile,
-          ),
-      );
+      updateLocalFile({ file, threadId, update: { fileId: uploadedFile.id } });
       store.set(
         aiChatComposerAttachmentsFamilyState.atomFamily({ threadId }),
         (previousUploadedFiles) => [...previousUploadedFiles, attachment],
@@ -91,7 +84,7 @@ export const useAiChatFileUpload = () => {
       return attachment;
     } catch {
       if (!abortController.signal.aborted) {
-        setLocalFileUploadFailed({ file, threadId, hasUploadFailed: true });
+        updateLocalFile({ file, threadId, update: { hasUploadFailed: true } });
       }
 
       return null;
@@ -162,7 +155,7 @@ export const useAiChatFileUpload = () => {
     file: File;
     threadId: string;
   }) => {
-    setLocalFileUploadFailed({ file, threadId, hasUploadFailed: false });
+    updateLocalFile({ file, threadId, update: { hasUploadFailed: false } });
     store.set(
       aiChatComposerUploadingFilesFamilyState.atomFamily({ threadId }),
       (previousUploadingFiles) => [...previousUploadingFiles, file],

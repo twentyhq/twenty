@@ -76,7 +76,7 @@ export const ChatThreadPendingMessage = ({
             <ChatAttachmentTile
               key={`${index}-${file.name}`}
               fileName={file.name}
-              localFile={file}
+              file={file}
             />
           ))}
         </StyledFiles>

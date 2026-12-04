@@ -313,7 +313,7 @@ export const ChatThreadComposer = ({
             <ChatAttachmentTile
               key={id}
               fileName={file.name}
-              localFile={file}
+              file={file}
               onRemove={() => {
                 setComposerFiles((currentComposerFiles) =>
                   currentComposerFiles.filter(
