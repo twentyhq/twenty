@@ -1805,7 +1805,7 @@ msgstr "24h"
 #. js-lingui-id: Y+pzUq
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 msgid "2FA"
-msgstr ""
+msgstr "Autenticació de dos factors"
 
 #. js-lingui-id: hziCGA
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
@@ -6539,7 +6539,7 @@ msgstr "Canvieu on els proveïdors d'IA processen les sol·licituds i què conse
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
-msgstr ""
+msgstr "Registre de canvis"
 
 #. js-lingui-id: a5zD9f
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -9893,7 +9893,7 @@ msgstr "Fosc"
 #. js-lingui-id: yB1YpA
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Dark mode"
-msgstr ""
+msgstr "Mode fosc"
 
 #. js-lingui-id: 7p5kLi
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -11165,7 +11165,7 @@ msgstr "S'han desconnectat {successfulCount} de {totalCount} connexions. No s'ha
 #. js-lingui-id: OdPOhy
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Discord"
-msgstr ""
+msgstr "Discord"
 
 #. js-lingui-id: H6Ma8Z
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
@@ -17131,7 +17131,7 @@ msgstr "Mida de la interfície per als membres que no n'han triat una de pròpia
 #. js-lingui-id: a75gi0
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Internal emails"
-msgstr ""
+msgstr "Correus electrònics interns"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -17396,7 +17396,7 @@ msgstr "L'import de la factura pot variar si afegeixes membres o crèdits entre 
 #. js-lingui-id: F7nA5/
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 msgid "Invoices"
-msgstr ""
+msgstr "Factures"
 
 #. js-lingui-id: CUvG5b
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -17797,7 +17797,7 @@ msgstr "Coreà"
 #. js-lingui-id: zrpwCd
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Lab"
-msgstr ""
+msgstr "Laboratori"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
@@ -23218,7 +23218,7 @@ msgstr "Desactiva el seguiment"
 #. js-lingui-id: IBUMsZ
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Opt-out"
-msgstr ""
+msgstr "Exclusió voluntària"
 
 #. js-lingui-id: IclqIc
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribersList.tsx
@@ -23905,7 +23905,7 @@ msgstr "Problema de pagament"
 #. js-lingui-id: ENEPLY
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 msgid "Payment method"
-msgstr ""
+msgstr "Mètode de pagament"
 
 #. js-lingui-id: twOnMk
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
@@ -28870,7 +28870,7 @@ msgstr "Correu electrònic compartit"
 #. js-lingui-id: YpRmvo
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Shared inbox"
-msgstr ""
+msgstr "Safata d'entrada compartida"
 
 #. js-lingui-id: iZYfeB
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -32878,7 +32878,7 @@ msgstr "Twenty funciona millor amb el vostre equip"
 #. js-lingui-id: 0F2sI+
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Twitter"
-msgstr ""
+msgstr "Twitter"
 
 #. js-lingui-id: YIjS4q
 #: src/modules/ai/hooks/useAgentModelCapabilities.ts
@@ -35738,7 +35738,7 @@ msgstr "Llistes d'espais de treball per estat de l'actualització"
 #. js-lingui-id: Y0Fj4S
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Workspace logo"
-msgstr ""
+msgstr "Logotip de l'espai de treball"
 
 #. js-lingui-id: yz2+6L
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -35773,7 +35773,7 @@ msgstr "Membres de l'espai de treball"
 #. js-lingui-id: CozWO1
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Workspace name"
-msgstr ""
+msgstr "Nom de l'espai de treball"
 
 #. js-lingui-id: Smg70n
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx

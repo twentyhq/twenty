@@ -1805,7 +1805,7 @@ msgstr "24h"
 #. js-lingui-id: Y+pzUq
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 msgid "2FA"
-msgstr ""
+msgstr "Tvåfaktorsautentisering"
 
 #. js-lingui-id: hziCGA
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
@@ -6539,7 +6539,7 @@ msgstr "Ändra var AI-leverantörer behandlar förfrågningar och vad de behåll
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
-msgstr ""
+msgstr "Ändringslogg"
 
 #. js-lingui-id: a5zD9f
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -9893,7 +9893,7 @@ msgstr "Mörkt"
 #. js-lingui-id: yB1YpA
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Dark mode"
-msgstr ""
+msgstr "Mörkt läge"
 
 #. js-lingui-id: 7p5kLi
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -11165,7 +11165,7 @@ msgstr "Kopplade från {successfulCount} av {totalCount} anslutningar. Kunde int
 #. js-lingui-id: OdPOhy
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Discord"
-msgstr ""
+msgstr "Discord"
 
 #. js-lingui-id: H6Ma8Z
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
@@ -17131,7 +17131,7 @@ msgstr "Gränssnittsstorlek för medlemmar som inte har valt en egen"
 #. js-lingui-id: a75gi0
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Internal emails"
-msgstr ""
+msgstr "Interna e-postmeddelanden"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -17396,7 +17396,7 @@ msgstr "Fakturabeloppet kan variera om du lägger till medlemmar eller krediter 
 #. js-lingui-id: F7nA5/
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 msgid "Invoices"
-msgstr ""
+msgstr "Fakturor"
 
 #. js-lingui-id: CUvG5b
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -17797,7 +17797,7 @@ msgstr "Koreanska"
 #. js-lingui-id: zrpwCd
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Lab"
-msgstr ""
+msgstr "Laboratorium"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
@@ -23220,7 +23220,7 @@ msgstr "Välj bort spårning"
 #. js-lingui-id: IBUMsZ
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Opt-out"
-msgstr ""
+msgstr "Avregistrera"
 
 #. js-lingui-id: IclqIc
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribersList.tsx
@@ -23907,7 +23907,7 @@ msgstr "Betalningsproblem"
 #. js-lingui-id: ENEPLY
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 msgid "Payment method"
-msgstr ""
+msgstr "Betalningsmetod"
 
 #. js-lingui-id: twOnMk
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
@@ -28874,7 +28874,7 @@ msgstr "Delad e-post"
 #. js-lingui-id: YpRmvo
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Shared inbox"
-msgstr ""
+msgstr "Delad inkorg"
 
 #. js-lingui-id: iZYfeB
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -32886,7 +32886,7 @@ msgstr "Twenty fungerar bättre med ditt team"
 #. js-lingui-id: 0F2sI+
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Twitter"
-msgstr ""
+msgstr "Twitter"
 
 #. js-lingui-id: YIjS4q
 #: src/modules/ai/hooks/useAgentModelCapabilities.ts
@@ -35746,7 +35746,7 @@ msgstr "Listor över arbetsytor efter uppgraderingsstatus"
 #. js-lingui-id: Y0Fj4S
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Workspace logo"
-msgstr ""
+msgstr "Arbetsytans logotyp"
 
 #. js-lingui-id: yz2+6L
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -35781,7 +35781,7 @@ msgstr "Arbetsytamedlemmar"
 #. js-lingui-id: CozWO1
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Workspace name"
-msgstr ""
+msgstr "Arbetsytans namn"
 
 #. js-lingui-id: Smg70n
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
