@@ -42,4 +42,24 @@ describe('areAiChatMessagesGrouped', () => {
       areAiChatMessagesGrouped({ previousMessage: buildMessage({}), message }),
     ).toBe(expected);
   });
+
+  it.each([
+    {
+      description: 'groups replies from the same agent in a row',
+      agentId: 'agent',
+      expected: true,
+    },
+    {
+      description: 'splits replies from different agents',
+      agentId: 'other-agent',
+      expected: false,
+    },
+  ])('$description', ({ agentId, expected }) => {
+    expect(
+      areAiChatMessagesGrouped({
+        previousMessage: { role: 'assistant', metadata: { agentId: 'agent' } },
+        message: { role: 'assistant', metadata: { agentId } },
+      }),
+    ).toBe(expected);
+  });
 });

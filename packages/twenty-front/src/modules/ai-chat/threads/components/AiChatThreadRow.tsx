@@ -186,7 +186,7 @@ export const AiChatThreadRow = ({
       $isActionMenuOpen={isActionMenuOpen}
       $hasActions={isDefined(actions)}
     >
-      {isCompact && isStreaming && <StyledStreamingIcon />}
+      {isCompact && isStreaming && <StyledStreamingIcon size={14} />}
       {activityTime}
     </StyledTime>
   );

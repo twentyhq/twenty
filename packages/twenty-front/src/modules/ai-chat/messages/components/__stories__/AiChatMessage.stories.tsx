@@ -955,7 +955,7 @@ export const AnsweredQuestionExpanded: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const row = await canvas.findByRole('button', {
-      name: 'Who should own the Linear onboarding?',
+      name: 'Question answered: Who should own the Linear onboarding?',
     });
 
     await expect(row).toHaveAttribute('aria-expanded', 'false');
@@ -1407,7 +1407,7 @@ export const AgentLookupFailure: Story = {
       await body.findByText('Failed to load agent details.'),
     ).toBeVisible();
     expect(body.getAllByText('Failed to load agent details.')).toHaveLength(1);
-    expect(canvas.getAllByText('Agent')).toHaveLength(2);
+    expect(canvas.getAllByText('Agent')).toHaveLength(1);
   },
 };
 

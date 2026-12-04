@@ -27,6 +27,7 @@ import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { ScrollWrapperComponentInstanceContext } from '@/ui/utilities/scroll/states/contexts/ScrollWrapperComponentInstanceContext';
 import { styled } from '@linaria/react';
 import { Suspense, useCallback, useContext } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -99,9 +100,15 @@ export const AiChatTabMessageList = () => {
             getScrollBottomInPx(scrollWrapperElement),
           ),
       });
+      const prefersReducedMotion =
+        isDefined(window.matchMedia) &&
+        window.matchMedia(doNotTranslate('(prefers-reduced-motion: reduce)'))
+          .matches;
       const stopSticking = watchStickToBottomScroll({
         scrollContainerElement: scrollWrapperElement,
         scrollContentElement: messageListContentElement,
+        scrollBehavior: prefersReducedMotion ? 'instant' : 'smooth',
+        manualResizeSelector: '[data-thinking-steps]',
       });
 
       return () => {

@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 
 import { AiChatMessageAuthorAvatar } from '@/ai-chat/messages/components/AiChatMessageAuthorAvatar';
@@ -12,6 +13,8 @@ type AiChatMessageAuthorHeaderProps = {
   role: ExtendedUIMessage['role'];
   metadata: ExtendedUIMessage['metadata'];
   createdAt?: Date | string;
+  status?: ReactNode;
+  isAvatarAnimated?: boolean;
 };
 
 export const AiChatMessageAuthorHeader = ({
@@ -19,6 +22,8 @@ export const AiChatMessageAuthorHeader = ({
   role,
   metadata,
   createdAt,
+  status,
+  isAvatarAnimated,
 }: AiChatMessageAuthorHeaderProps) => {
   const aiChatMessageAuthorLookup = useAtomStateValue(
     aiChatMessageAuthorLookupSelector,
@@ -32,9 +37,20 @@ export const AiChatMessageAuthorHeader = ({
     <AiChatMessageAuthorResolver author={author}>
       {(resolvedAuthor) => (
         <ChatMessageHeader
-          avatar={<AiChatMessageAuthorAvatar author={resolvedAuthor} />}
+          avatar={
+            <AiChatMessageAuthorAvatar
+              author={resolvedAuthor}
+              isAnimated={isAvatarAnimated}
+            />
+          }
           name={resolvedAuthor.name}
+          ignoreMessageHoverOnName={
+            resolvedAuthor.type === 'builtInAssistant' ||
+            resolvedAuthor.type === 'agent' ||
+            (resolvedAuthor.type === 'unknown' && role === 'assistant')
+          }
           createdAt={createdAt}
+          status={status}
         />
       )}
     </AiChatMessageAuthorResolver>

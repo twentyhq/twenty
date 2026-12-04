@@ -35,6 +35,7 @@ export const AiChatFormStatusRenderer = ({
   if (status === 'answered') {
     return (
       <ThinkingStepRowLayout
+        alignWithAvatar
         icon={<IconListDetails size={14} />}
         label={t`Request form`}
         isActive={false}

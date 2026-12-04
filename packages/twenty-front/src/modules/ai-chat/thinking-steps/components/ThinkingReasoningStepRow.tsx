@@ -30,7 +30,9 @@ export const ThinkingReasoningStepRow = ({
   part,
 }: ThinkingReasoningStepRowProps) => (
   <ThinkingStepRowLayout
-    icon={isActive ? <ThinkingOrbitLoaderIcon /> : <IconCpu size={14} />}
+    icon={
+      isActive ? <ThinkingOrbitLoaderIcon size={14} /> : <IconCpu size={14} />
+    }
     label={getReasoningStepLabel({ text: part.text, isActive })}
     isActive={isActive}
     details={

@@ -1,6 +1,6 @@
 import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
 
-import { groupContiguousThinkingStepParts } from '@/ai-chat/messages/utils/groupContiguousThinkingStepParts';
+import { splitAiChatMessageParts } from '@/ai-chat/messages/utils/splitAiChatMessageParts';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 
 const createReasoningPart = ({
@@ -38,8 +38,8 @@ const createToolPart = ({
     state,
   }) as ThinkingStepPart;
 
-describe('groupContiguousThinkingStepParts', () => {
-  it('should group contiguous reasoning and tool parts', () => {
+describe('splitAiChatMessageParts', () => {
+  it('collects activity and body content in their respective chronological order', () => {
     const parts = [
       { type: 'text', text: 'hello' } as ExtendedUIMessagePart,
       { type: 'step-start' } as ExtendedUIMessagePart,
@@ -60,24 +60,28 @@ describe('groupContiguousThinkingStepParts', () => {
       }) as ExtendedUIMessagePart,
     ];
 
-    const groupedParts = groupContiguousThinkingStepParts(parts);
+    expect(splitAiChatMessageParts(parts)).toEqual({
+      thinkingSteps: [parts[2], parts[3], parts[4], parts[7]],
+      bodyParts: [parts[0], parts[6]],
+      endsWithThinkingStep: true,
+    });
+  });
 
-    expect(groupedParts).toHaveLength(4);
-    expect(groupedParts[0]).toEqual({
-      type: 'part',
-      part: parts[0],
-    });
-    expect(groupedParts[1]).toMatchObject({
-      type: 'thinking-steps',
-      parts: [parts[2], parts[3], parts[4]],
-    });
-    expect(groupedParts[2]).toEqual({
-      type: 'part',
-      part: parts[6],
-    });
-    expect(groupedParts[3]).toMatchObject({
-      type: 'thinking-steps',
-      parts: [parts[7]],
-    });
+  it('treats a step that started after reply text as trailing activity', () => {
+    const parts = [
+      { type: 'text', text: 'first answer' } as ExtendedUIMessagePart,
+      { type: 'step-start' } as ExtendedUIMessagePart,
+    ];
+
+    expect(splitAiChatMessageParts(parts).endsWithThinkingStep).toBe(true);
+  });
+
+  it('ends on body content once text follows the new step', () => {
+    const parts = [
+      { type: 'step-start' } as ExtendedUIMessagePart,
+      { type: 'text', text: 'final answer' } as ExtendedUIMessagePart,
+    ];
+
+    expect(splitAiChatMessageParts(parts).endsWithThinkingStep).toBe(false);
   });
 });

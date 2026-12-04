@@ -130,6 +130,7 @@ export const AiChatToolCallApprovalStatusRenderer = ({
 
     return (
       <ThinkingStepRowLayout
+        alignWithAvatar
         icon={
           hasFailed ? (
             <IconAlertTriangle

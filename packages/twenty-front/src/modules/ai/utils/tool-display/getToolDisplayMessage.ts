@@ -11,6 +11,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { ACTION_TOOL_STATUS_LABELS } from '@/ai/constants/ActionToolStatusLabels';
+import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { type ToolDisplayContext } from '@/ai/types/ToolDisplayContext';
 import { type ToolInput } from '@/ai/types/ToolInput';
 import { buildAttachConversationToRecordsStatusMessage } from '@/ai/utils/tool-display/buildAttachConversationToRecordsStatusMessage';
@@ -18,6 +19,7 @@ import { buildCrudToolStatusMessage } from '@/ai/utils/tool-display/buildCrudToo
 import { buildNamedItemsStatusMessage } from '@/ai/utils/tool-display/buildNamedItemsStatusMessage';
 import { extractSearchQuery } from '@/ai/utils/tool-display/extractSearchQuery';
 import { hasToolOutputFailed } from '@/ai/utils/tool-display/hasToolOutputFailed';
+import { humanizeToolName } from '@/ai/utils/tool-display/humanizeToolName';
 import { pickStatusLabel } from '@/ai/utils/tool-display/pickStatusLabel';
 import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
@@ -178,7 +180,17 @@ export const getToolDisplayMessage = ({
         });
       }
 
-      const label = displayContext.labelByName.get(toolName) ?? toolName;
+      const indexLabel = displayContext.labelByName.get(toolName);
+
+      if (!isDefined(indexLabel) && toolName === EXECUTE_TOOL_NAME) {
+        return pickStatusLabel({
+          isFinished,
+          loadingLabel: t`Using a tool`,
+          completedLabel: t`Used a tool`,
+        });
+      }
+
+      const label = indexLabel ?? humanizeToolName(toolName);
 
       return pickStatusLabel({
         isFinished,
