@@ -10,14 +10,29 @@ import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-functio
 const EXECUTOR_DIRECTORY_PATH = join(__dirname, '..', 'executor');
 
 const PREBUILT_BUNDLE = `
+import https from 'node:https';
+
+const keptAgent = new https.Agent({ keepAlive: true });
+
 const describeFetch = (url) =>
   fetch(url).then(
     (response) => response.text(),
     () => 'failed',
   );
 
+const describeKeptAgentGet = (url) =>
+  new Promise((resolve) =>
+    https
+      .get(url, { agent: keptAgent }, (response) => {
+        response.resume();
+        resolve('ok');
+      })
+      .on('error', () => resolve('failed')),
+  );
+
 export const main = async ({ internalApiUrl }) => ({
   externalHost: await describeFetch('https://api.example.com/'),
+  keptAgent: await describeKeptAgentGet('https://kept-agent.example.com/'),
   internalApi: await describeFetch(internalApiUrl),
 });
 `;
@@ -48,13 +63,23 @@ const internalApiUrl = 'http://localhost:' + internalApi.address().port;
 const invoke = (env) =>
   handler({ params: { internalApiUrl }, context: {}, env, handlerName: 'main' });
 
-const throughProxy = await invoke({
-  TWENTY_EGRESS_PROXY_URL:
-    'http://twenty:run-token@127.0.0.1:' + proxy.address().port,
-  TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['api.example.com', 'localhost']),
-  TWENTY_INTERNAL_API_URL: internalApiUrl,
-});
-const proxyRequestsAfterProxiedRun = proxyRequests.length;
+const invokeThroughProxy = (token) =>
+  invoke({
+    TWENTY_EGRESS_PROXY_URL:
+      'http://twenty:' + token + '@127.0.0.1:' + proxy.address().port,
+    TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify([
+      'api.example.com',
+      'kept-agent.example.com',
+      'localhost',
+    ]),
+    TWENTY_INTERNAL_API_URL: internalApiUrl,
+  });
+
+const throughProxy = await invokeThroughProxy('run-one');
+
+await invokeThroughProxy('run-two');
+
+const proxyRequestsAfterProxiedRuns = proxyRequests.length;
 
 const withoutProxy = await invoke({
   TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['localhost']),
@@ -69,7 +94,7 @@ console.log(
     proxyRequests,
     withoutProxy: {
       internalApi: withoutProxy.internalApi,
-      proxyRequests: proxyRequests.length - proxyRequestsAfterProxiedRun,
+      proxyRequests: proxyRequests.length - proxyRequestsAfterProxiedRuns,
     },
   }),
 );
@@ -97,7 +122,7 @@ describe('executor egress proxy routing', () => {
     await fs.rm(executorDirectory, { recursive: true, force: true });
   });
 
-  it('sends a run through the proxy with its token, except the internal API, and only that run', async () => {
+  it("sends each run through the proxy with that run's token, from agents built in earlier runs too, except the internal API", async () => {
     const { stdout } = await promisify(execFile)(
       process.execPath,
       ['scenario.mjs'],
@@ -107,14 +132,15 @@ describe('executor egress proxy routing', () => {
     expect(JSON.parse(stdout)).toEqual({
       throughProxy: {
         externalHost: 'failed',
+        keptAgent: 'failed',
         internalApi: 'internal',
       },
-      proxyRequests: [
-        {
-          target: 'api.example.com:443',
-          proxyAuthorization: `Basic ${Buffer.from('twenty:run-token').toString('base64')}`,
-        },
-      ],
+      proxyRequests: ['run-one', 'run-two'].flatMap((token) =>
+        ['api.example.com:443', 'kept-agent.example.com:443'].map((target) => ({
+          target,
+          proxyAuthorization: `Basic ${Buffer.from(`twenty:${token}`).toString('base64')}`,
+        })),
+      ),
       withoutProxy: { internalApi: 'internal', proxyRequests: 0 },
     });
   });

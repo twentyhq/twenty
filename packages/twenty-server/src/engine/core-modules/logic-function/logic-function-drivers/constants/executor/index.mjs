@@ -1,7 +1,10 @@
 import { promises as fs } from 'fs';
 import { createHash } from 'crypto';
 import http from 'http';
+import https from 'https';
+import { syncBuiltinESMExports } from 'module';
 
+import { startEgressRelay } from './egress-relay.mjs';
 import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
 
 // The runtime parses each event with the global JSON.parse, so a warm container's
@@ -14,28 +17,56 @@ Object.defineProperty(globalThis, 'JSON', {
 
 const outboundHostGuard = claimOutboundHostGuardOrThrow();
 
-let restoreDirectEgress = null;
+const EGRESS_RELAY_HOST = '127.0.0.1';
 
-// Returns the proxy host, which the guard must allow since it sees connections to the proxy.
-const routeEgress = (env) => {
-  restoreDirectEgress?.();
-  restoreDirectEgress = null;
+let egressRelay = null;
 
+// Agents built by app code keep the proxy URL they were created with, so they get the relay's, which never changes.
+const defaultHttpsAgentsToProxy = (proxyEnv) => {
+  https.Agent = new Proxy(https.Agent, {
+    construct: (target, [options, ...otherArguments], newTarget) =>
+      Reflect.construct(
+        target,
+        [
+          options?.proxyEnv === undefined ? { ...options, proxyEnv } : options,
+          ...otherArguments,
+        ],
+        newTarget,
+      ),
+  });
+  syncBuiltinESMExports();
+};
+
+// Returns the hosts the guard must allow: the relay agents connect to, and the proxy the relay connects to.
+const routeEgress = async (env) => {
   const egressProxyUrl = env?.TWENTY_EGRESS_PROXY_URL;
 
-  if (!egressProxyUrl) {
+  if (!egressProxyUrl && !egressRelay) {
     return [];
   }
 
-  restoreDirectEgress = http.setGlobalProxyFromEnv({
-    HTTP_PROXY: egressProxyUrl,
-    HTTPS_PROXY: egressProxyUrl,
-    NO_PROXY: env.TWENTY_INTERNAL_API_URL
-      ? new URL(env.TWENTY_INTERNAL_API_URL).hostname
-      : '',
-  });
+  if (!egressRelay) {
+    egressRelay = await startEgressRelay();
 
-  return [new URL(egressProxyUrl).hostname.replace(/^\[|\]$/g, '')];
+    const proxyEnv = {
+      HTTPS_PROXY: egressRelay.url,
+      NO_PROXY: env.TWENTY_INTERNAL_API_URL
+        ? new URL(env.TWENTY_INTERNAL_API_URL).hostname
+        : '',
+    };
+
+    http.setGlobalProxyFromEnv(proxyEnv);
+    defaultHttpsAgentsToProxy(proxyEnv);
+  }
+
+  egressRelay.setUpstreamProxy(egressProxyUrl);
+
+  return egressProxyUrl
+    ? [
+        EGRESS_RELAY_HOST,
+        new URL(egressProxyUrl).hostname.replace(/^\[|\]$/g, ''),
+      ]
+    : [EGRESS_RELAY_HOST];
 };
 
 export const handler = async (event) => {
@@ -48,7 +79,7 @@ export const handler = async (event) => {
     // oxlint-disable-next-line no-undef
     process.env = { ...process.env, ...(env ?? {}) };
 
-    const egressProxyHosts = routeEgress(env);
+    const egressProxyHosts = await routeEgress(env);
 
     // Not lifted on return, so work the bundle deferred stays restricted until the next invocation.
     if (env?.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
