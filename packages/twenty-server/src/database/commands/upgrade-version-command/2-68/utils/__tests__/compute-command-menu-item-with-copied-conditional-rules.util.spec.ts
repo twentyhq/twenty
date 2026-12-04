@@ -48,18 +48,44 @@ describe('computeCommandMenuItemWithCopiedConditionalRules', () => {
     ).toEqual({ commandMenuItemToUpdate: undefined, unreadableRuleMessages: [] });
   });
 
-  it('keeps a tree that is already there', () => {
-    const existingTree = { type: 'LITERAL' as const, value: true };
-
+  it('keeps a tree that matches its expression', () => {
     expect(
       computeCommandMenuItemWithCopiedConditionalRules({
         flatCommandMenuItem: buildCommandMenuItem({
-          conditionalAvailability: existingTree,
-          conditionalAvailabilityExpression: 'isInSidePanel',
+          conditionalPinned: { type: 'VARIABLE', path: 'isInSidePanel' },
+          conditionalPinnedExpression: 'isInSidePanel',
         }),
         now: NOW,
       }).commandMenuItemToUpdate,
     ).toBeUndefined();
+  });
+
+  it('rebuilds a tree that no longer matches its expression', () => {
+    const { commandMenuItemToUpdate } =
+      computeCommandMenuItemWithCopiedConditionalRules({
+        flatCommandMenuItem: buildCommandMenuItem({
+          conditionalPinned: { type: 'VARIABLE', path: 'isInSidePanel' },
+          conditionalPinnedExpression: 'isSelectAll',
+        }),
+        now: NOW,
+      });
+
+    expect(commandMenuItemToUpdate?.conditionalPinned).toEqual({
+      type: 'VARIABLE',
+      path: 'isSelectAll',
+    });
+  });
+
+  it('clears a tree whose expression was removed', () => {
+    const { commandMenuItemToUpdate } =
+      computeCommandMenuItemWithCopiedConditionalRules({
+        flatCommandMenuItem: buildCommandMenuItem({
+          conditionalPinned: { type: 'VARIABLE', path: 'isInSidePanel' },
+        }),
+        now: NOW,
+      });
+
+    expect(commandMenuItemToUpdate?.conditionalPinned).toBeNull();
   });
 
   it('reports an unreadable expression and still copies the readable one', () => {

@@ -208,6 +208,23 @@ describe('2-68 workspace command - copy command menu item rules to trees (integr
     expect(await readPlantedRules()).toEqual(rules);
   });
 
+  it('rebuilds a tree that no longer matches its expression', async () => {
+    await writeRules({
+      [AVAILABILITY_RULE_ITEM_UNIVERSAL_IDENTIFIER]: {
+        ...PLANTED_RULES[AVAILABILITY_RULE_ITEM_UNIVERSAL_IDENTIFIER],
+        conditionalAvailability: parseOrThrow('numberOfSelectedRecords > 0'),
+        conditionalAvailabilityExpression: 'numberOfSelectedRecords > 1',
+      },
+    });
+
+    await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGS);
+
+    expect(
+      (await readPlantedRules())[AVAILABILITY_RULE_ITEM_UNIVERSAL_IDENTIFIER]
+        .conditionalAvailability,
+    ).toEqual(parseOrThrow('numberOfSelectedRecords > 1'));
+  });
+
   it('keeps the workspace on its expressions while one of them cannot be read', async () => {
     await writeRules(PLANTED_RULES);
 

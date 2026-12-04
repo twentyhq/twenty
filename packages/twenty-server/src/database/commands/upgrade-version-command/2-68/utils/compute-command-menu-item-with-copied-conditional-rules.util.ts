@@ -1,8 +1,8 @@
+import isEqual from 'lodash.isequal';
 import {
   type ConditionalEvaluationNode,
   parseConditionalEvaluationExpression,
 } from 'twenty-shared/conditional-evaluation';
-import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 
@@ -35,16 +35,13 @@ export const computeCommandMenuItemWithCopiedConditionalRules = <
   const copiedRules: Partial<
     Record<
       'conditionalAvailability' | 'conditionalPinned',
-      ConditionalEvaluationNode
+      ConditionalEvaluationNode | null
     >
   > = {};
   const unreadableRuleMessages: string[] = [];
 
+  // Rebuilds trees that the previous release left stale while it still served, so a re-run after the rollout repairs them
   for (const [expressionProperty, ruleProperty] of EXPRESSION_AND_RULE_PROPERTIES) {
-    if (isDefined(flatCommandMenuItem[ruleProperty])) {
-      continue;
-    }
-
     const parseResult = parseConditionalEvaluationExpression({
       expression: flatCommandMenuItem[expressionProperty],
       metadataName: 'commandMenuItem',
@@ -57,8 +54,10 @@ export const computeCommandMenuItemWithCopiedConditionalRules = <
       continue;
     }
 
-    if (isDefined(parseResult.node)) {
-      copiedRules[ruleProperty] = parseResult.node;
+    const rule = parseResult.node ?? null;
+
+    if (!isEqual(flatCommandMenuItem[ruleProperty], rule)) {
+      copiedRules[ruleProperty] = rule;
     }
   }
 
