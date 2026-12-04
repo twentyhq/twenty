@@ -11,7 +11,7 @@ import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-obje
 import { omitUnreadableFieldsFromEvents } from 'src/engine/permissions/internal/field-access/utils/omit-unreadable-fields-from-events.util';
 import { type UnreadableFieldsOnMatchingRecords } from 'src/engine/permissions/internal/field-access/types/unreadable-fields-on-matching-records.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { withRlsCache } from 'src/engine/permissions/internal/rls/utils/with-rls-cache.util';
+import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 const OBJECT_METADATA_ID = 'invoice-object-id';
 
@@ -93,7 +93,7 @@ const filter = ({
     objectMetadata: invoice,
     recordsPermissions,
     unreadableFieldsOnMatchingRecords,
-    metadataMaps: withRlsCache({
+    metadataMaps: withRlsWorkspaceMemberPredicates({
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),

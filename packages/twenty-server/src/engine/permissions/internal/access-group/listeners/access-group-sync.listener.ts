@@ -14,7 +14,7 @@ import { findWorkspaceMemberRelationFieldNamesOfObject } from 'src/engine/permis
 import { isWorkspaceMemberUpdateAffectingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-workspace-member-update-affecting-access-groups.util';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
-import { buildRlsCache } from 'src/engine/permissions/internal/rls/utils/build-rls-cache.util';
+import { buildRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/build-rls-workspace-member-predicates.util';
 
 @Injectable()
 export class AccessGroupSyncListener {
@@ -69,7 +69,8 @@ export class AccessGroupSyncListener {
         updatedFields: events.flatMap(
           ({ properties }) => properties.updatedFields,
         ),
-        rlsCache: buildRlsCache(rolesPermissions),
+        rlsWorkspaceMemberPredicates:
+          buildRlsWorkspaceMemberPredicates(rolesPermissions),
         flatFieldMetadataMaps,
       })
     ) {
@@ -151,7 +152,8 @@ export class AccessGroupSyncListener {
       ]);
 
     return findWorkspaceMemberRelationFieldNamesOfObject({
-      rlsCache: buildRlsCache(rolesPermissions),
+      rlsWorkspaceMemberPredicates:
+        buildRlsWorkspaceMemberPredicates(rolesPermissions),
       flatFieldMetadataMaps,
       objectMetadataId,
     });

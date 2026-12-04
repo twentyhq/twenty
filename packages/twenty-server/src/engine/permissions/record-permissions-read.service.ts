@@ -479,7 +479,8 @@ export class RecordPermissionsReadService {
 
     return this.accessGroupReadService.findPrincipalsAccessGroupCompactIds({
       principals: objectAccessRequest.principals,
-      rlsCache: objectAccessRequest.metadataMaps.rlsCache,
+      rlsWorkspaceMemberPredicates:
+        objectAccessRequest.metadataMaps.rlsWorkspaceMemberPredicates,
       objectMetadataId: objectAccessRequest.flatObjectMetadata.id,
       operationType: 'read',
     });

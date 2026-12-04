@@ -22,7 +22,7 @@ import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/wo
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/types/workspace-cache-provider-context.type';
-import { buildRlsCache } from 'src/engine/permissions/internal/rls/utils/build-rls-cache.util';
+import { buildRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/build-rls-workspace-member-predicates.util';
 
 @Injectable()
 @WorkspaceCache('rlsWorkspaceMemberRelationValueMaps', {
@@ -49,8 +49,8 @@ export class RlsWorkspaceMemberRelationValueMapsCacheService extends WorkspaceCa
       'flatObjectMetadataMaps',
       'flatFieldMetadataMapsOrm',
     ]);
-    const lookups = buildRlsCache(rolesPermissions)
-      .workspaceMemberRelationPredicates.map((predicate) => ({
+    const lookups = buildRlsWorkspaceMemberPredicates(rolesPermissions)
+      .relation.map((predicate) => ({
         memberFieldKey: buildMemberFieldKey(predicate),
         lookup: this.buildLookup({
           predicate,

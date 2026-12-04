@@ -4,9 +4,9 @@ import { type RowLevelPermissionPredicate } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
-  type RlsCache,
+  type RlsWorkspaceMemberPredicates,
   type WorkspaceMemberBoundPredicate,
-} from 'src/engine/permissions/internal/rls/types/rls-cache.type';
+} from 'src/engine/permissions/internal/rls/types/rls-workspace-member-predicates.type';
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
@@ -15,30 +15,20 @@ const isWorkspaceMemberBoundPredicate = (
 ): predicate is WorkspaceMemberBoundPredicate =>
   isDefined(predicate.workspaceMemberFieldMetadataId);
 
-export const buildRlsCache = (
+export const buildRlsWorkspaceMemberPredicates = (
   rolesPermissions: Record<string, RoleRecordsPermissions>,
-): RlsCache => {
+): RlsWorkspaceMemberPredicates => {
   const workspaceMemberBoundPredicates: WorkspaceMemberBoundPredicate[] = [];
   const workspaceMemberRelationPredicateByMemberFieldKey = new Map<
     string,
     RowLevelPermissionPredicate
   >();
-  const objectMetadataIdsRestrictedByRlsRule = new Set<string>();
 
   for (const { objects } of Object.values(rolesPermissions)) {
-    for (const [objectMetadataId, objectRecordsPermissions] of Object.entries(
-      objects,
-    )) {
-      const rowLevelRecordsPermissions =
-        objectRecordsPermissions?.rowLevelRecordsPermissions;
-
-      if (!isDefined(rowLevelRecordsPermissions)) {
-        continue;
-      }
-
-      objectMetadataIdsRestrictedByRlsRule.add(objectMetadataId);
-
-      for (const { predicates } of rowLevelRecordsPermissions) {
+    for (const objectRecordsPermissions of Object.values(objects)) {
+      for (const {
+        predicates,
+      } of objectRecordsPermissions?.rowLevelRecordsPermissions ?? []) {
         for (const predicate of predicates) {
           if (!isWorkspaceMemberBoundPredicate(predicate)) {
             continue;
@@ -58,10 +48,7 @@ export const buildRlsCache = (
   }
 
   return {
-    workspaceMemberBoundPredicates,
-    workspaceMemberRelationPredicates: [
-      ...workspaceMemberRelationPredicateByMemberFieldKey.values(),
-    ],
-    objectMetadataIdsRestrictedByRlsRule,
+    bound: workspaceMemberBoundPredicates,
+    relation: [...workspaceMemberRelationPredicateByMemberFieldKey.values()],
   };
 };

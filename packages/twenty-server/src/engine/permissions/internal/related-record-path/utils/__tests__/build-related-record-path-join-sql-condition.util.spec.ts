@@ -12,7 +12,7 @@ import {
 } from 'src/engine/permissions/internal/related-record-path/utils/build-related-record-path-join-sql-condition.util';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
-import { withRlsCache } from 'src/engine/permissions/internal/rls/utils/with-rls-cache.util';
+import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 const WORKSPACE_ID = '20202020-0000-4000-8000-000000000000';
 const SCHEMA = getWorkspaceSchemaName(WORKSPACE_ID);
@@ -138,7 +138,7 @@ const buildMetadataMaps = ({
   paths: FlatRelatedRecordPath[];
   objectNamesWithRlsRule?: string[];
 }): PermissionsMetadataMaps =>
-  withRlsCache({
+  withRlsWorkspaceMemberPredicates({
     featureFlagsMap: {},
     rolesPermissions: {
       sales: {

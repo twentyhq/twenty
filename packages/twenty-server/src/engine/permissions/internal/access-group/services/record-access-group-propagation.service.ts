@@ -308,7 +308,7 @@ export class RecordAccessGroupPropagationService {
   }: {
     metadataMaps: Pick<
       RecordAccessGroupComputationMetadataMaps,
-      'rlsCache' | 'resolvedRelatedRecordPaths'
+      'rolesPermissions' | 'resolvedRelatedRecordPaths'
     >;
     objectMetadataId: string;
   }): ResolvedRelatedRecordPath[] {

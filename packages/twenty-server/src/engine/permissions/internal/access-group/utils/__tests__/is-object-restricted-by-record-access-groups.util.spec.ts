@@ -6,7 +6,6 @@ import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-obje
 import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { PERMISSION_STORAGE_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/constants/permission-storage-object-universal-identifiers.constant';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { withRlsCache } from 'src/engine/permissions/internal/rls/utils/with-rls-cache.util';
 
 const OBJECT_METADATA_ID = 'object-metadata-id';
 
@@ -60,63 +59,55 @@ const ROLE_WITH_RULE = buildRole({
 describe('isObjectRestrictedByRecordAccessGroups', () => {
   it('should not use record access groups when no role has a rule on the object', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups(
-        withRlsCache({
-          rolesPermissions: { admin: buildRole(allRecords) },
-          flatObjectMetadataMaps,
-          resolvedRelatedRecordPaths: [],
-          objectMetadataId: OBJECT_METADATA_ID,
-        }),
-      ),
+      isObjectRestrictedByRecordAccessGroups({
+        rolesPermissions: { admin: buildRole(allRecords) },
+        flatObjectMetadataMaps,
+        resolvedRelatedRecordPaths: [],
+        objectMetadataId: OBJECT_METADATA_ID,
+      }),
     ).toBe(false);
   });
 
   it('should use record access groups once one role has a rule on the object', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups(
-        withRlsCache({
-          rolesPermissions: {
-            admin: buildRole(allRecords),
-            sales: ROLE_WITH_RULE,
-          },
-          flatObjectMetadataMaps,
-          resolvedRelatedRecordPaths: [],
-          objectMetadataId: OBJECT_METADATA_ID,
-        }),
-      ),
+      isObjectRestrictedByRecordAccessGroups({
+        rolesPermissions: {
+          admin: buildRole(allRecords),
+          sales: ROLE_WITH_RULE,
+        },
+        flatObjectMetadataMaps,
+        resolvedRelatedRecordPaths: [],
+        objectMetadataId: OBJECT_METADATA_ID,
+      }),
     ).toBe(true);
   });
 
   it('should not use record access groups on a permission storage object', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups(
-        withRlsCache({
-          rolesPermissions: { sales: ROLE_WITH_RULE },
-          flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
-            flatEntity: getFlatObjectMetadataMock({
-              id: OBJECT_METADATA_ID,
-              universalIdentifier:
-                PERMISSION_STORAGE_OBJECT_UNIVERSAL_IDENTIFIERS[0],
-            }),
-            flatEntityMaps: createEmptyFlatEntityMaps(),
+      isObjectRestrictedByRecordAccessGroups({
+        rolesPermissions: { sales: ROLE_WITH_RULE },
+        flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
+          flatEntity: getFlatObjectMetadataMock({
+            id: OBJECT_METADATA_ID,
+            universalIdentifier:
+              PERMISSION_STORAGE_OBJECT_UNIVERSAL_IDENTIFIERS[0],
           }),
-          resolvedRelatedRecordPaths: [],
-          objectMetadataId: OBJECT_METADATA_ID,
+          flatEntityMaps: createEmptyFlatEntityMaps(),
         }),
-      ),
+        resolvedRelatedRecordPaths: [],
+        objectMetadataId: OBJECT_METADATA_ID,
+      }),
     ).toBe(false);
   });
 
   it('should not use record access groups on an object that no longer exists', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups(
-        withRlsCache({
-          rolesPermissions: { sales: ROLE_WITH_RULE },
-          flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-          resolvedRelatedRecordPaths: [],
-          objectMetadataId: OBJECT_METADATA_ID,
-        }),
-      ),
+      isObjectRestrictedByRecordAccessGroups({
+        rolesPermissions: { sales: ROLE_WITH_RULE },
+        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+        resolvedRelatedRecordPaths: [],
+        objectMetadataId: OBJECT_METADATA_ID,
+      }),
     ).toBe(false);
   });
 });

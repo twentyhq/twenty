@@ -6,18 +6,18 @@ import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-m
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { type RlsCache } from 'src/engine/permissions/internal/rls/types/rls-cache.type';
+import { type RlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/types/rls-workspace-member-predicates.type';
 
 export const isWorkspaceMemberUpdateAffectingAccessGroups = ({
   updatedFields,
-  rlsCache,
+  rlsWorkspaceMemberPredicates,
   flatFieldMetadataMaps,
 }: {
   updatedFields: string[];
-  rlsCache: Pick<RlsCache, 'workspaceMemberBoundPredicates'>;
+  rlsWorkspaceMemberPredicates: Pick<RlsWorkspaceMemberPredicates, 'bound'>;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
 }): boolean =>
-  rlsCache.workspaceMemberBoundPredicates.some(
+  rlsWorkspaceMemberPredicates.bound.some(
     ({
       workspaceMemberFieldMetadataId,
       workspaceMemberRelationFieldMetadataId,

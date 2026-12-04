@@ -5,7 +5,6 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { withRlsCache } from 'src/engine/permissions/internal/rls/utils/with-rls-cache.util';
 
 const buildObject = (objectName: string): FlatObjectMetadata =>
   getFlatObjectMetadataMock({
@@ -97,17 +96,15 @@ const findFeedingPaths = ({
   objectMetadataId: string;
   objectNamesWithRlsRule: string[];
 }) =>
-  findRelatedRecordPathsFeedingAccessGroups(
-    withRlsCache({
-      rolesPermissions: buildRolesPermissions(objectNamesWithRlsRule),
-      resolvedRelatedRecordPaths: [
-        REGION_TO_COMPANY,
-        COMPANY_TO_PERSON,
-        COMPANY_TO_NOTE,
-      ],
-      objectMetadataId,
-    }),
-  );
+  findRelatedRecordPathsFeedingAccessGroups({
+    rolesPermissions: buildRolesPermissions(objectNamesWithRlsRule),
+    resolvedRelatedRecordPaths: [
+      REGION_TO_COMPANY,
+      COMPANY_TO_PERSON,
+      COMPANY_TO_NOTE,
+    ],
+    objectMetadataId,
+  });
 
 describe('findRelatedRecordPathsFeedingAccessGroups', () => {
   it('should feed nothing when no object has an RLS rule', () => {
@@ -148,20 +145,18 @@ describe('findRelatedRecordPathsFeedingAccessGroups', () => {
 
   it('should stop on inherent paths saved as a cycle', () => {
     expect(
-      findRelatedRecordPathsFeedingAccessGroups(
-        withRlsCache({
-          rolesPermissions: buildRolesPermissions([]),
-          resolvedRelatedRecordPaths: [
-            COMPANY_TO_NOTE,
-            buildPath({
-              source: NOTE,
-              target: COMPANY,
-              isInherent: true,
-            }),
-          ],
-          objectMetadataId: 'note',
-        }),
-      ),
+      findRelatedRecordPathsFeedingAccessGroups({
+        rolesPermissions: buildRolesPermissions([]),
+        resolvedRelatedRecordPaths: [
+          COMPANY_TO_NOTE,
+          buildPath({
+            source: NOTE,
+            target: COMPANY,
+            isInherent: true,
+          }),
+        ],
+        objectMetadataId: 'note',
+      }),
     ).toEqual([]);
   });
 });

@@ -7,16 +7,17 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
-import { type RlsCache } from 'src/engine/permissions/internal/rls/types/rls-cache.type';
+import { isObjectRestrictedByRlsRule } from 'src/engine/permissions/internal/rls/utils/is-object-restricted-by-rls-rule.util';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/utils/temporary-exclude-permission-storage-object.util';
 
 export const isObjectRestrictedByRecordAccessGroups = ({
-  rlsCache,
+  rolesPermissions,
   flatObjectMetadataMaps,
   resolvedRelatedRecordPaths,
   objectMetadataId,
 }: {
-  rlsCache: Pick<RlsCache, 'objectMetadataIdsRestrictedByRlsRule'>;
+  rolesPermissions: Record<string, RoleRecordsPermissions>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   resolvedRelatedRecordPaths: ResolvedRelatedRecordPath[];
   objectMetadataId: string;
@@ -29,10 +30,10 @@ export const isObjectRestrictedByRecordAccessGroups = ({
   return (
     isDefined(flatObjectMetadata) &&
     !temporaryExcludePermissionStorageObject(flatObjectMetadata) &&
-    (rlsCache.objectMetadataIdsRestrictedByRlsRule.has(objectMetadataId) ||
+    (isObjectRestrictedByRlsRule({ rolesPermissions, objectMetadataId }) ||
       isNonEmptyArray(
         findRelatedRecordPathsFeedingAccessGroups({
-          rlsCache,
+          rolesPermissions,
           resolvedRelatedRecordPaths,
           objectMetadataId,
         }),

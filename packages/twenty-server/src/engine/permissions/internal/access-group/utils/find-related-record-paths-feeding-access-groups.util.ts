@@ -3,16 +3,17 @@
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
-import { type RlsCache } from 'src/engine/permissions/internal/rls/types/rls-cache.type';
+import { isObjectRestrictedByRlsRule } from 'src/engine/permissions/internal/rls/utils/is-object-restricted-by-rls-rule.util';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/utils/temporary-exclude-permission-storage-object.util';
 
 export const findRelatedRecordPathsFeedingAccessGroups = ({
-  rlsCache,
+  rolesPermissions,
   resolvedRelatedRecordPaths,
   objectMetadataId,
   visitedObjectMetadataIds = [],
 }: {
-  rlsCache: Pick<RlsCache, 'objectMetadataIdsRestrictedByRlsRule'>;
+  rolesPermissions: Record<string, RoleRecordsPermissions>;
   resolvedRelatedRecordPaths: ResolvedRelatedRecordPath[];
   objectMetadataId: string;
   visitedObjectMetadataIds?: string[];
@@ -26,14 +27,15 @@ export const findRelatedRecordPathsFeedingAccessGroups = ({
     ({ isInherent, sourceFlatObjectMetadata, targetObjectMetadataId }) =>
       targetObjectMetadataId === objectMetadataId &&
       !temporaryExcludePermissionStorageObject(sourceFlatObjectMetadata) &&
-      (rlsCache.objectMetadataIdsRestrictedByRlsRule.has(
-        sourceFlatObjectMetadata.id,
-      ) ||
+      (isObjectRestrictedByRlsRule({
+        rolesPermissions,
+        objectMetadataId: sourceFlatObjectMetadata.id,
+      }) ||
         (isInherent &&
           !nextVisitedObjectMetadataIds.includes(sourceFlatObjectMetadata.id) &&
           isNonEmptyArray(
             findRelatedRecordPathsFeedingAccessGroups({
-              rlsCache,
+              rolesPermissions,
               resolvedRelatedRecordPaths,
               objectMetadataId: sourceFlatObjectMetadata.id,
               visitedObjectMetadataIds: nextVisitedObjectMetadataIds,

@@ -6,14 +6,14 @@ import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-m
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { type RlsCache } from 'src/engine/permissions/internal/rls/types/rls-cache.type';
+import { type RlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/types/rls-workspace-member-predicates.type';
 
 export const findWorkspaceMemberRelationFieldNamesOfObject = ({
-  rlsCache,
+  rlsWorkspaceMemberPredicates,
   flatFieldMetadataMaps,
   objectMetadataId,
 }: {
-  rlsCache: Pick<RlsCache, 'workspaceMemberRelationPredicates'>;
+  rlsWorkspaceMemberPredicates: Pick<RlsWorkspaceMemberPredicates, 'relation'>;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   objectMetadataId: string;
 }): string[] => {
@@ -25,7 +25,7 @@ export const findWorkspaceMemberRelationFieldNamesOfObject = ({
         })
       : undefined;
 
-  return rlsCache.workspaceMemberRelationPredicates.flatMap((predicate) => {
+  return rlsWorkspaceMemberPredicates.relation.flatMap((predicate) => {
     const relationFieldMetadata = findField(
       predicate.workspaceMemberRelationFieldMetadataId,
     );
