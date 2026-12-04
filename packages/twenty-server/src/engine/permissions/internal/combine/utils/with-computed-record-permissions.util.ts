@@ -12,7 +12,9 @@ export const withComputedRecordPermissions = <
   },
 >(
   request: TRequest,
-): TRequest & { computedRecordPermissions: RoleRecordsPermissions } => ({
+): NoInfer<TRequest> & {
+  computedRecordPermissions: RoleRecordsPermissions;
+} => ({
   ...request,
   computedRecordPermissions: getPermissionsPrincipalsRecordsPermissions({
     principals: request.principals,
