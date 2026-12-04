@@ -8,9 +8,11 @@ import { generateSeedId } from 'src/engine/workspace-manager/dev-seeder/core/uti
 export const getNavigationMenuItemFlatEntitySeeds = ({
   workspaceId,
   flatApplication,
+  workspaceSection,
 }: {
   workspaceId: string;
   flatApplication: FlatApplication;
+  workspaceSection: Pick<FlatNavigationMenuItem, 'id' | 'universalIdentifier'>;
 }): FlatNavigationMenuItem[] => {
   const now = new Date().toISOString();
 
@@ -39,8 +41,8 @@ export const getNavigationMenuItemFlatEntitySeeds = ({
       targetObjectMetadataUniversalIdentifier: null,
       viewId: null,
       viewUniversalIdentifier: null,
-      parentId: null,
-      parentUniversalIdentifier: null,
+      parentId: workspaceSection.id,
+      parentUniversalIdentifier: workspaceSection.universalIdentifier,
       pageLayoutId: generateSeedId(
         workspaceId,
         PAGE_LAYOUT_SEEDS.DOCUMENTATION_STANDALONE_PAGE,

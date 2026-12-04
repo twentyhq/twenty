@@ -255,7 +255,6 @@ export class AgentChatMemberMessageSenderService {
         isAssistantMentioned: assistant.isMentioned,
         isDirectAssistantChat:
           replyDecision === AgentChatReplyDecision.ASSISTANT_CHAT_REPLY,
-        isStructuredRequestContinuation: false,
       },
     };
     let result: AgentChatMemberMessageResult;

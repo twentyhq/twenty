@@ -34,6 +34,7 @@ export type PermissionsMetadataMaps = {
 export type PermissionsRowAccessRequest = {
   principals: PermissionsPrincipalsWithRolesContext;
   metadataMaps: PermissionsMetadataMaps;
+  computedRecordPermissions: RoleRecordsPermissions;
   flatObjectMetadata: FlatObjectMetadata;
   operationType: ObjectRecordsOperationType;
   hypotheticalRecordShareAccessLevel?: RecordShareAccessLevel;
@@ -41,7 +42,11 @@ export type PermissionsRowAccessRequest = {
 
 export type PermissionsObjectAccessRequest = Pick<
   PermissionsRowAccessRequest,
-  'principals' | 'metadataMaps' | 'flatObjectMetadata' | 'operationType'
+  | 'principals'
+  | 'metadataMaps'
+  | 'computedRecordPermissions'
+  | 'flatObjectMetadata'
+  | 'operationType'
 >;
 
 export type RowAccessRecord = { id: string } & Record<string, unknown>;

@@ -117,6 +117,24 @@ export default definePageLayoutTab({
 
 Nodurile `FIELD` folosesc identificatorul universal al câmpului, astfel încât regula rămâne valabilă după redenumirea unui câmp. Când aplicația ta adaugă sau modifică o regulă, sincronizarea verifică referințele acesteia la câmpuri în raport cu spațiul de lucru, inclusiv câmpurile pe care aplicația le creează în cadrul aceleiași sincronizări.
 
+O regulă poate depinde și de ceea ce poate face rolul curent al membrului cu un obiect. `currentRole.readableObjectUniversalIdentifiers` și `currentRole.updatableObjectUniversalIdentifiers` enumeră obiectele ale căror înregistrări pot fi citite și actualizate de rol. Această regulă se potrivește membrilor care pot actualiza companii:
+
+```ts
+const canUpdateCompanies: ConditionalEvaluationNode = {
+  type: 'FUNCTION_CALL',
+  functionName: 'includes',
+  arguments: [
+    {
+      type: 'VARIABLE',
+      path: 'currentRole.updatableObjectUniversalIdentifiers',
+    },
+    { type: 'LITERAL', value: STANDARD_OBJECT.company.universalIdentifier },
+  ],
+};
+```
+
+Regulile de vizibilitate ascund doar filele și widgeturile. Folosește [roluri](/ro/developers/extend/apps/config/roles) pentru a controla accesul la înregistrările în sine.
+
 Vizibilitatea filei necesită indicatorul de funcționalitate al spațiului de lucru `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. Dacă un widget declară atât `conditionalAvailability`, cât și JSON Logic moștenit în `conditionalDisplay`, acesta utilizează regula nativă cu indicatorul activat și regula moștenită cu acesta dezactivat. Când regula nativă corespunde celei derivate din `conditionalDisplay`, `twenty app pull` scrie doar `conditionalDisplay`. Editarea acelei reguli și aplicarea aplicației regenerează regula nativă.
 
 ### Widget-uri Câmp

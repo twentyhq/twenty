@@ -96,10 +96,10 @@ msgstr ": 오늘{timeZoneAbbreviationSuffix}"
 msgid "· FREE"
 msgstr "· 무료"
 
-#. js-lingui-id: eNVoMO
+#. js-lingui-id: 4aQ2HL
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
-msgid "\"{fieldName}\" has many records: read it inside count(), sum(), avg(), min() or max()"
-msgstr "\"{fieldName}\"에 레코드가 많습니다. count(), sum(), avg(), min() 또는 max() 내부에서 읽으세요"
+msgid "\"{fieldName}\" has many records: read it inside an aggregate, such as count() or sum()"
+msgstr ""
 
 #. js-lingui-id: Y/jWkl
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -309,6 +309,12 @@ msgstr "{0, plural, other {#개의 객체}}"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, other {# 객체}}"
+
+#. js-lingui-id: l3E3VM
+#. placeholder {0}: names.length - AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS
+#: src/modules/ai-chat/composer/utils/formatAiChatParticipantNames.ts
+msgid "{0, plural, one {# other} other {# others}}"
+msgstr ""
 
 #. js-lingui-id: 9coNnw
 #. placeholder {0}: rules.length
@@ -707,6 +713,11 @@ msgstr "{appName} 환경설정"
 #: src/pages/auth/Authorize.tsx
 msgid "{appName} would like to:"
 msgstr "{appName}이(가) 다음 권한을 요청합니다:"
+
+#. js-lingui-id: VnHEQQ
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{assistantDisplayName} can join in"
+msgstr ""
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -1161,6 +1172,11 @@ msgstr "워크스페이스 구성원 {numberOfSelectedItems}명"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} 업데이트 전"
 
+#. js-lingui-id: dAcTal
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{onlineCount, plural, one {# online} other {# online}}"
+msgstr ""
+
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
@@ -1200,6 +1216,11 @@ msgstr "이 채팅의 참여자로 {participantLabels}을 추가하고 액세스
 #: src/modules/getting-started/components/GettingStartedMailboxDoneDescription.tsx
 msgid "{peopleCount, plural, one {{formattedPeopleCount} person} other {{formattedPeopleCount} people}} and {companyCount, plural, one {{formattedCompanyCount} company} other {{formattedCompanyCount} companies}} in your workspace"
 msgstr "작업 공간의 {peopleCount, plural, other {{formattedPeopleCount}명}} 및 {companyCount, plural, other {{formattedCompanyCount}개 회사}}"
+
+#. js-lingui-id: LnOThU
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{peopleCount, plural, one {# person} other {# people}}"
+msgstr ""
 
 #. js-lingui-id: fbTMCq
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
@@ -1428,6 +1449,16 @@ msgstr "{senderName}에서 이메일의 어떤 링크를 클릭했는지 기록�
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 msgid "{serviceLabel} service is unreachable"
 msgstr "{serviceLabel} 서비스에 연결할 수 없습니다"
+
+#. js-lingui-id: ZlqcbR
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{shortName} is offline"
+msgstr ""
+
+#. js-lingui-id: rahlEU
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "{shortName} is online"
+msgstr ""
 
 #. js-lingui-id: uBc1fu
 #: src/modules/file/utils/formatFileSize.ts
@@ -1805,7 +1836,7 @@ msgstr "24시간제"
 #. js-lingui-id: Y+pzUq
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 msgid "2FA"
-msgstr ""
+msgstr "2단계 인증"
 
 #. js-lingui-id: hziCGA
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
@@ -2438,6 +2469,11 @@ msgstr "에이전트 추가"
 msgid "Add an API key to enable AI."
 msgstr "AI를 활성화하려면 API 키를 추가하세요."
 
+#. js-lingui-id: bBELCi
+#: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
+msgid "Add an email address to send this campaign from."
+msgstr ""
+
 #. js-lingui-id: W5wF8J
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
 msgid "Add an email to the point of contact first"
@@ -2574,6 +2610,7 @@ msgid "Add Email"
 msgstr "이메일 추가"
 
 #. js-lingui-id: WT0Ie4
+#: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
 msgid "Add email channel"
 msgstr "이메일 채널 추가"
@@ -3120,11 +3157,7 @@ msgid "Admin panel"
 msgstr "관리자 패널"
 
 #. js-lingui-id: g1in8j
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/admin-panel/SettingsAdmin.tsx
-#: src/pages/settings/admin-panel/SettingsAdmin.tsx
-#: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
-#: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Admin Panel"
 msgstr "관리자 패널"
 
@@ -4591,12 +4624,12 @@ msgstr "앱"
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
+#: src/modules/settings/applications/constants/SettingsApplicationsPage.ts
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -4822,6 +4855,11 @@ msgstr "캘린더 계정을 연결하려면 워크스페이스 관리자에게 �
 msgid "Ask a workspace admin for the User Apps permission to reconnect this account."
 msgstr "이 계정을 다시 연결하려면 워크스페이스 관리자에게 사용자 앱 권한을 요청하세요."
 
+#. js-lingui-id: ETUao+
+#: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
+msgid "Ask a workspace admin to add a sender."
+msgstr ""
+
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -4849,7 +4887,7 @@ msgid "Ask for human input"
 msgstr "사람의 입력 요청"
 
 #. js-lingui-id: mc9nK2
-#: src/modules/ai-chat/composer/hooks/useAiChatEditor.ts
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Ask, search or make anything..."
 msgstr "무엇이든 질문하고, 검색하거나, 생성해 보세요..."
 
@@ -5128,7 +5166,7 @@ msgstr "감사 로그"
 
 #. js-lingui-id: EPEFrH
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Audit Logs"
 msgstr "감사 로그"
 
@@ -5163,7 +5201,7 @@ msgid "authentication"
 msgstr "인증"
 
 #. js-lingui-id: P8fBlG
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Authentication"
 msgstr "인증"
 
@@ -5644,9 +5682,9 @@ msgstr "이 브라우저에서 차단되었습니다. 브라우저 설정에서 
 #. js-lingui-id: K1172m
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistSection.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceBlocklistSection.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 #: src/pages/settings/communications/SettingsWorkspaceBlocklist.tsx
 #: src/pages/settings/communications/SettingsWorkspaceBlocklist.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Blocklist"
 msgstr "차단 목록"
 
@@ -6327,6 +6365,8 @@ msgstr ""
 
 #. js-lingui-id: vv7kpg
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 msgid "Cancelled"
@@ -6540,6 +6580,11 @@ msgstr "테마를 시스템 설정으로 변경"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "AI 제공업체가 요청을 처리하는 위치와 보관하는 데이터를 변경"
 
+#. js-lingui-id: CWe7wB
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+msgid "Changelog"
+msgstr "변경 로그"
+
 #. js-lingui-id: a5zD9f
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -6589,7 +6634,7 @@ msgstr "API 키의 채널 표시 여부"
 #: src/modules/inbox/components/NavigationDrawerInboxChannelsSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
-#: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Channels"
 msgstr "채널"
@@ -7561,23 +7606,14 @@ msgid "Committed seats"
 msgstr "약정 좌석 수"
 
 #. js-lingui-id: hZotg6
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
-#: src/pages/settings/communications/SettingsWorkspaceBlocklist.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
-#: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
-#: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
-#: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Communication"
 msgstr "커뮤니케이션"
 
 #. js-lingui-id: chL5IG
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/community/SettingsCommunity.tsx
-#: src/pages/settings/community/SettingsCommunity.tsx
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Community"
 msgstr "커뮤니티"
 
@@ -9901,7 +9937,7 @@ msgstr "다크"
 #. js-lingui-id: yB1YpA
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Dark mode"
-msgstr ""
+msgstr "다크 모드"
 
 #. js-lingui-id: 7p5kLi
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -10262,6 +10298,7 @@ msgstr "기본 역할"
 
 #. js-lingui-id: CGhRMh
 #: src/modules/settings/roles/components/SettingsRolesDefaultRole.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Default Role"
 msgstr "기본 역할"
 
@@ -11170,6 +11207,11 @@ msgstr "연결 해제됨"
 msgid "Disconnected {successfulCount} of {totalCount} connections. Could not disconnect: {failedLabels}."
 msgstr "총 {totalCount}개의 연결 중 {successfulCount}개를 연결 해제했습니다. 연결 해제하지 못한 연결: {failedLabels}."
 
+#. js-lingui-id: OdPOhy
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+msgid "Discord"
+msgstr "디스코드"
+
 #. js-lingui-id: H6Ma8Z
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
 msgid "Discount"
@@ -11988,6 +12030,7 @@ msgstr "하위 도메인 이름을 편집하거나 사용자 지정 도메인을
 #. js-lingui-id: xMkLkW
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Editable Profile Fields"
 msgstr ""
 
@@ -12212,9 +12255,9 @@ msgstr "이메일"
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 #: src/pages/settings/accounts/SettingsAccountDetail.tsx
 #: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Emails"
 msgstr "이메일"
 
@@ -12280,7 +12323,7 @@ msgid "Embedded website media access"
 msgstr "임베드된 웹사이트 미디어 액세스"
 
 #. js-lingui-id: OgVoD0
-#: src/modules/settings/security/components/SettingsSecurityIframeOrigins.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Embedding this workspace"
 msgstr "이 워크스페이스 임베드"
 
@@ -14384,7 +14427,7 @@ msgid "Feature Flags"
 msgstr "기능 플래그"
 
 #. js-lingui-id: PpZkda
-#: src/pages/settings/community/SettingsCommunity.tsx
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Features"
 msgstr "기능"
 
@@ -15378,7 +15421,7 @@ msgstr "Gemini CLI"
 #: src/modules/page-layout/widgets/fields/hooks/useFieldsWidgetGroupsForDisplay.ts
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -16208,11 +16251,6 @@ msgstr "시간"
 msgid "Hours between triggers"
 msgstr "트리거 간의 시간"
 
-#. js-lingui-id: 3WYTm2
-#: src/modules/ai-chat/composer/components/AiChatSuggestedPrompts.tsx
-msgid "How can I help you?"
-msgstr "무엇을 도와드릴까요?"
-
 #. js-lingui-id: xUNmcx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "How credits work"
@@ -16468,6 +16506,7 @@ msgstr "iFrame"
 
 #. js-lingui-id: 28sfnx
 #: src/modules/page-layout/utils/getWidgetTitle.ts
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Iframe"
 msgstr "IFrame"
 
@@ -17043,8 +17082,8 @@ msgstr "설치"
 
 #. js-lingui-id: eQkgKV
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
+#: src/modules/settings/applications/constants/SettingsApplicationsPage.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
-#: src/pages/settings/applications/SettingsApplications.tsx
 msgid "Installed"
 msgstr "설치됨"
 
@@ -17130,6 +17169,11 @@ msgstr "인터페이스"
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Interface size for members who have not picked their own"
 msgstr "자체 설정을 선택하지 않은 멤버의 인터페이스 크기"
+
+#. js-lingui-id: a75gi0
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
+msgid "Internal emails"
+msgstr "내부 이메일"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -17394,7 +17438,7 @@ msgstr "기간 사이에 멤버나 크레딧을 추가하면 청구 금액이 �
 #. js-lingui-id: F7nA5/
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 msgid "Invoices"
-msgstr ""
+msgstr "송장"
 
 #. js-lingui-id: CUvG5b
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -17668,7 +17712,7 @@ msgid "Join our Discord"
 msgstr "디스코드에 참여하기"
 
 #. js-lingui-id: cIo6Vk
-#: src/pages/settings/community/SettingsCommunity.tsx
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Join the community"
 msgstr "커뮤니티에 참여"
 
@@ -17791,6 +17835,11 @@ msgstr "키워드"
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Korean"
 msgstr "한국어"
+
+#. js-lingui-id: zrpwCd
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+msgid "Lab"
+msgstr "실험실"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
@@ -18171,7 +18220,7 @@ msgstr "레이아웃"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/layout/constants/SettingsLayoutPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
@@ -18182,8 +18231,6 @@ msgstr "레이아웃"
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
-#: src/pages/settings/layout/SettingsLayout.tsx
-#: src/pages/settings/layout/SettingsLayout.tsx
 msgid "Layout"
 msgstr "레이아웃"
 
@@ -18963,6 +19010,7 @@ msgstr "다른 모든 기기에서 로그아웃"
 #. js-lingui-id: qakNlV
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Log retention"
 msgstr "로그 보존 기간"
 
@@ -19025,6 +19073,11 @@ msgstr "로직 함수"
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
 msgid "Logic permissions"
 msgstr "로직 권한"
+
+#. js-lingui-id: z0t9bb
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Login"
+msgstr ""
 
 #. js-lingui-id: VLuNNu
 #: src/modules/auth/components/TwoFactorAuthenticationProvisionEffect.tsx
@@ -19372,7 +19425,7 @@ msgid "Marked as done {eventTime}"
 msgstr "완료로 표시됨 {eventTime}"
 
 #. js-lingui-id: Zt5PUS
-#: src/pages/settings/applications/SettingsApplications.tsx
+#: src/modules/settings/applications/constants/SettingsApplicationsPage.ts
 msgid "Marketplace"
 msgstr "마켓플레이스"
 
@@ -19720,6 +19773,7 @@ msgstr "메시지"
 
 #. js-lingui-id: bCYjwr
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Message {recipientName}"
 msgstr "{recipientName}에게 메시지 보내기"
@@ -19820,7 +19874,7 @@ msgid "Microphone and camera access enabled"
 msgstr "마이크 및 카메라 액세스 활성화됨"
 
 #. js-lingui-id: MwKzii
-#: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissions.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Microphone and camera in iframes"
 msgstr "iframe의 마이크 및 카메라"
 
@@ -21872,11 +21926,6 @@ msgstr "선택 필드 없음"
 msgid "No sender"
 msgstr "보낸 사람 없음"
 
-#. js-lingui-id: dRi20n
-#: src/modules/activities/emails/components/CampaignDetailsFields.tsx
-msgid "No sending address. Connect a verified domain in Settings."
-msgstr "보내는 주소가 없습니다. 설정에서 확인된 도메인을 연결하세요."
-
 #. js-lingui-id: JkPTT8
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
 msgid "No server administrators found."
@@ -22643,6 +22692,7 @@ msgid "Official app"
 msgstr "공식 앱"
 
 #. js-lingui-id: 6Aih4U
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
 msgid "Offline"
 msgstr "오프라인"
@@ -22805,6 +22855,7 @@ msgid "One-to-one conversations between people"
 msgstr "사람 간 일대일 대화"
 
 #. js-lingui-id: oXOSPE
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
 msgid "Online"
 msgstr "온라인"
@@ -23210,6 +23261,11 @@ msgstr "기회"
 msgid "Opt out of tracking"
 msgstr "추적 수신 거부"
 
+#. js-lingui-id: IBUMsZ
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
+msgid "Opt-out"
+msgstr "수신 거부"
+
 #. js-lingui-id: IclqIc
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribersList.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
@@ -23416,7 +23472,7 @@ msgstr "원본 메시지를 사용할 수 없음"
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 #: src/modules/settings/admin-panel/constants/BillingArrangementReasonLabels.ts
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/pages/settings/admin-panel/SettingsAdmin.tsx
@@ -23786,7 +23842,7 @@ msgid "Partner codes can only be added during the free trial."
 msgstr "파트너 코드는 무료 평가판 기간에만 추가할 수 있습니다."
 
 #. js-lingui-id: mPkInZ
-#: src/pages/settings/community/SettingsCommunity.tsx
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Partners"
 msgstr "파트너"
 
@@ -23794,6 +23850,7 @@ msgstr "파트너"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Password"
 msgstr "비밀번호"
 
@@ -23895,7 +23952,7 @@ msgstr "결제 문제"
 #. js-lingui-id: ENEPLY
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 msgid "Payment method"
-msgstr ""
+msgstr "결제 수단"
 
 #. js-lingui-id: twOnMk
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
@@ -25253,7 +25310,7 @@ msgid "Recent runs"
 msgstr "최근 실행"
 
 #. js-lingui-id: EoiSFI
-#: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Recent Users"
 msgstr "최근 사용자"
 
@@ -26896,6 +26953,7 @@ msgstr "도구 실행 중..."
 #. js-lingui-id: LTC198
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Running..."
 msgstr "실행 중..."
 
@@ -27788,7 +27846,7 @@ msgstr "섹션"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/pages/settings/general/SettingsGeneral.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/security/SettingsSecuritySsoIdentifyProvider.tsx
 msgid "Security"
 msgstr "보안"
@@ -28857,6 +28915,11 @@ msgstr "실행 전반에 걸쳐 키로 공유"
 msgid "Shared email"
 msgstr "공유 이메일"
 
+#. js-lingui-id: YpRmvo
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
+msgid "Shared inbox"
+msgstr "공유 받은 편지함"
+
 #. js-lingui-id: iZYfeB
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Shared inbox emails"
@@ -29194,6 +29257,11 @@ msgstr "개별 편집"
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Single field with smart formats"
 msgstr "스마트 서식이 적용된 단일 필드"
+
+#. js-lingui-id: xsXCll
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Single sign-on"
+msgstr ""
 
 #. js-lingui-id: 5v3IHX
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithSso.tsx
@@ -29698,7 +29766,7 @@ msgstr "분할 보기"
 
 #. js-lingui-id: vnS6Rf
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "SSO"
 msgstr "SSO"
 
@@ -30447,7 +30515,7 @@ msgstr "프로덕션 인스턴스로 전환되었습니다."
 
 #. js-lingui-id: Nu4DdT
 #: src/modules/settings/accounts/components/SettingsAccountsChannelSyncSection.tsx
-#: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Sync"
 msgstr "동기화"
 
@@ -30895,10 +30963,10 @@ msgstr "이는 약 {formattedNewlyEarnedAiActions}개의 AI 작업에 해당합�
 msgid "The {pendingEndTypeLabel} arrangement stops applying now and stays in the history. It cannot be restarted: add a new one instead."
 msgstr "{pendingEndTypeLabel} 약정은 지금부터 적용되지 않으며 기록에 유지됩니다. 다시 시작할 수 없으므로 대신 새 약정을 추가하세요."
 
-#. js-lingui-id: Z4WP0F
+#. js-lingui-id: yWLbEI
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
-msgid "The address your workspace will send and receive email from (e.g. support@mycompany.com). Outbound sending requires the domain to be verified in Outbound Domains."
-msgstr "워크스페이스에서 이메일을 보내고 받을 주소입니다(예: support@mycompany.com). 발송 메일을 사용하려면 아웃바운드 도메인에서 해당 도메인이 인증되어야 합니다."
+msgid "The address your workspace will send and receive email from. After saving, you get the DNS records that verify its domain."
+msgstr ""
 
 #. js-lingui-id: PKwDg+
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31328,6 +31396,11 @@ msgstr "업데이트 전에 필드가 가졌던 값입니다. 레코드가 생�
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The values joined as one text. Values that are not set are skipped."
 msgstr "하나의 텍스트로 결합된 값입니다. 설정되지 않은 값은 건너뜁니다."
+
+#. js-lingui-id: na4X8K
+#: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
+msgid "The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} values the rest are counted, as in \"+12\". For example join(people.emails.primaryEmail)."
+msgstr ""
 
 #. js-lingui-id: uWikAA
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -32482,16 +32555,18 @@ msgstr "청구서도 추적할까요?"
 
 #. js-lingui-id: tdtdiH
 #: src/modules/settings/workspace/components/ClickTrackingSwitch.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Track link clicks"
 msgstr "링크 클릭 추적"
 
 #. js-lingui-id: zoE6gY
 #: src/modules/settings/workspace/components/OpenTrackingSwitch.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Track opens"
 msgstr "열람 추적"
 
 #. js-lingui-id: U0HZma
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Tracking"
 msgstr "추적"
 
@@ -32553,6 +32628,11 @@ msgstr "번역하거나 이름을 바꾸시겠습니까?"
 #: src/pages/settings/data-model/SettingsObjectTranslations.tsx
 msgid "Translations"
 msgstr "번역"
+
+#. js-lingui-id: GQ3O42
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Trash"
+msgstr ""
 
 #. js-lingui-id: R3UKip
 #: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
@@ -32857,6 +32937,11 @@ msgstr "Twenty 팀"
 #: src/modules/onboarding/components/OnboardingInviteTeamSkipDialog.tsx
 msgid "Twenty works better with your team"
 msgstr "Twenty는 팀과 함께 사용할 때 더 효과적입니다"
+
+#. js-lingui-id: 0F2sI+
+#: src/modules/settings/community/constants/SettingsCommunityPage.ts
+msgid "Twitter"
+msgstr "트위터"
 
 #. js-lingui-id: YIjS4q
 #: src/modules/ai/hooks/useAgentModelCapabilities.ts
@@ -33269,6 +33354,7 @@ msgstr "알 수 없는 주제"
 #. js-lingui-id: 63niL6
 #: src/modules/log-console/hooks/useLogConsoleMember.ts
 #: src/modules/settings/applications/utils/getApplicationConnectedMemberName.ts
+#: src/modules/settings/billing/hooks/useBillingApplicationConnectedAccountOwners.ts
 msgid "Unknown user"
 msgstr "알 수 없는 사용자"
 
@@ -33385,7 +33471,7 @@ msgstr "캠페인 예약 취소"
 
 #. js-lingui-id: SMaFdc
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribePreview.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
+#: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
@@ -35143,11 +35229,6 @@ msgstr "이 레코드 수준 권한과 일치하는 {objectLabelPlural}에서 {r
 msgid "What AI model should your agent run on"
 msgstr "에이전트는 어떤 AI 모델에서 실행되어야 하나요"
 
-#. js-lingui-id: Itn+J7
-#: src/modules/ai-chat/composer/components/AiChatSuggestedPrompts.tsx
-msgid "What can I help you with?"
-msgstr "무엇을 도와드릴까요?"
-
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "What can you do?"
@@ -35716,7 +35797,7 @@ msgstr "업그레이드 상태별 워크스페이스 목록"
 #. js-lingui-id: Y0Fj4S
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Workspace logo"
-msgstr ""
+msgstr "워크스페이스 로고"
 
 #. js-lingui-id: yz2+6L
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -35751,7 +35832,7 @@ msgstr "워크스페이스 구성원"
 #. js-lingui-id: CozWO1
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Workspace name"
-msgstr ""
+msgstr "워크스페이스 이름"
 
 #. js-lingui-id: Smg70n
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -35836,7 +35917,8 @@ msgid "Write a message"
 msgstr "메시지 작성"
 
 #. js-lingui-id: PxYBOj
-#: src/modules/ai-chat/composer/hooks/useAiChatEditor.ts
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Write a message..."
 msgstr "메시지 작성..."
 
@@ -36128,6 +36210,11 @@ msgstr "워크스페이스 서브도메인을 변경하려고 합니다. 이 작
 #: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
 msgid "You’ve reached your AI usage limit."
 msgstr "AI 사용 한도에 도달했습니다."
+
+#. js-lingui-id: typL0S
+#: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
+msgid "Your AI assistant"
+msgstr ""
 
 #. js-lingui-id: tOPGvO
 #: src/modules/apollo/services/ApolloFactory.ts

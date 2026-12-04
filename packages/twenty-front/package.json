@@ -57,6 +57,7 @@
     "@nivo/core": "^0.99.0",
     "@nivo/line": "^0.99.0",
     "@nivo/pie": "^0.99.0",
+    "@noble/hashes": "^1.8.0",
     "@react-spring/web": "10.0.1",
     "@scalar/api-reference-react": "^0.9.83",
     "@sentry/react": "^10.51.0",

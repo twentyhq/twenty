@@ -4,6 +4,7 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 import { IconTrash } from 'twenty-ui/icon';
 
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
 import { useNavigationMenuContainerReorderOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions';
@@ -32,10 +33,17 @@ export const NavigationMenuTabMenuContent = ({
     onMoved: () => closeDropdown(),
   });
 
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
+  const tabDisplay = getNavigationMenuTabDisplay(tab);
+
   return (
     <>
       <NavigationMenuItemContainerNameEditor
-        item={tab}
+        item={{
+          ...tab,
+          name: tabDisplay.name ?? null,
+          icon: tabDisplay.iconKey,
+        }}
         placeholder={t`Tab name`}
         hasIconPicker
         onSubmit={() => closeDropdown()}

@@ -21,6 +21,16 @@ jest.mock('@/views/states/selectors/viewsSelector', () => ({
   viewsSelector: { key: 'views' },
 }));
 
+const mockObjectViewsLoadEffect = jest.fn();
+
+jest.mock('@/views/components/ObjectViewsLoadEffect', () => ({
+  ObjectViewsLoadEffect: (props: { objectMetadataId: string }) => {
+    mockObjectViewsLoadEffect(props);
+
+    return null;
+  },
+}));
+
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
   useAtomStateValue: ({ key }: { key: string }) =>
     key === 'object-metadata-items'
@@ -66,9 +76,12 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
         ],
 }));
 
-jest.mock('@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue', () => ({
-  useAtomFamilyStateValue: () => ({ status: 'up-to-date' }),
-}));
+jest.mock(
+  '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue',
+  () => ({
+    useAtomFamilySelectorValue: () => true,
+  }),
+);
 
 jest.mock('@/context-store/components/RouteContextStoreProviderEffect', () => ({
   RouteContextStoreProviderEffect: ({
@@ -198,6 +211,14 @@ const renderAt = (initialEntry: string, children: ReactNode) =>
   );
 
 describe('RouteContextStoreProvider', () => {
+  it('loads the views of the route object', () => {
+    renderAt('/objects/companies', <MainSurfaceRoutes />);
+
+    expect(mockObjectViewsLoadEffect).toHaveBeenLastCalledWith({
+      objectMetadataId: 'company-object',
+    });
+  });
+
   it('accepts a query-param view owned by the route object', () => {
     renderAt('/objects/companies?viewId=company-view', <MainSurfaceRoutes />);
 

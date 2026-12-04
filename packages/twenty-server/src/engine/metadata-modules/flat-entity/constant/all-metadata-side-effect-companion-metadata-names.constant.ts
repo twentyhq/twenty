@@ -29,6 +29,11 @@ export const ALL_METADATA_SIDE_EFFECT_COMPANION_METADATA_NAMES = {
     'pageLayoutWidget',
     'commandMenuItem',
   ],
+  pageLayoutWidget: [
+    'pageLayoutFilter',
+    'pageLayoutFilterBinding',
+    'fieldMetadata',
+  ],
   agentChatChannel: [
     'agentChatChannelRole',
     'navigationMenuItem',

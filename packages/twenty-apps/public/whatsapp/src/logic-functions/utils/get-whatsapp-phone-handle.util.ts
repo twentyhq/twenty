@@ -28,12 +28,20 @@ const getPhoneDigits = (value: string | undefined): string | undefined => {
     : undefined;
 };
 
-// WhatsApp ids ending in @lid hide the phone number, so those users get no handle
-export const getWhatsappPhoneHandle = (
-  user: Pick<UnipileUser, 'id' | 'public_identifier'>,
+export const getWhatsappPhoneHandleFromNumber = (
+  phone: string | undefined,
 ): string | undefined => {
-  const digits =
-    getPhoneDigits(user.public_identifier) ?? getPhoneDigits(user.id);
+  const digits = getPhoneDigits(phone);
 
   return isNonEmptyString(digits) ? `+${digits}` : undefined;
 };
+
+export const toWhatsappPhoneJid = (phoneHandle: string): string =>
+  `${phoneHandle.replace(/\D/g, '')}@s.whatsapp.net`;
+
+// WhatsApp ids ending in @lid hide the phone number, so those users get no handle
+export const getWhatsappPhoneHandle = (
+  user: Pick<UnipileUser, 'id' | 'public_identifier'>,
+): string | undefined =>
+  getWhatsappPhoneHandleFromNumber(user.public_identifier) ??
+  getWhatsappPhoneHandleFromNumber(user.id);

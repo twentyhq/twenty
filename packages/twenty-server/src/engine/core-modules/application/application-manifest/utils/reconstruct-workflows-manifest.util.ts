@@ -117,14 +117,6 @@ export const reconstructWorkflowsManifest = ({
     connectedAccounts,
   };
 
-  const getExclusionReason = (flatWorkflow: FlatWorkflow) => {
-    if (flatWorkflow.isSystem) {
-      return 'system workflow';
-    }
-
-    return flatWorkflow.isPrivate ? 'private workflow' : undefined;
-  };
-
   const convertFlatWorkflow = (
     flatWorkflow: FlatWorkflow,
   ): { manifest: WorkflowManifest } | { reason: string } => {
@@ -159,14 +151,13 @@ export const reconstructWorkflowsManifest = ({
     applicationAllFlatEntityMaps.flatWorkflowMaps,
   )) {
     const { universalIdentifier } = flatWorkflow;
-    const exclusionReason = getExclusionReason(flatWorkflow);
 
-    if (isDefined(exclusionReason)) {
+    if (flatWorkflow.isSystem) {
       coverage.push({
         metadataName: 'workflow',
         universalIdentifier,
         status: ApplicationExportCoverageStatus.EXCLUDED,
-        reason: exclusionReason,
+        reason: 'system workflow',
       });
       continue;
     }

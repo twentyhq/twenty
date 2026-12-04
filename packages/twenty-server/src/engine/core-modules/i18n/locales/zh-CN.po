@@ -14655,6 +14655,11 @@ msgstr "应用程序清单声明了无效的服务器版本要求。"
 msgid "The app source channel does not match the expected type."
 msgstr "应用源通道与预期类型不匹配。"
 
+#. js-lingui-id: oEUbkC
+#: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
+msgid "The app that owns this filter binding must change its field."
+msgstr ""
+
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The application key-value entry could not be saved. Please try again."

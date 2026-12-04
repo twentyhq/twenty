@@ -23,6 +23,10 @@ import { getSettingsPath } from 'twenty-shared/utils';
 import { useDebounce } from 'use-debounce';
 
 import { currentUserState } from '@/auth/states/currentUserState';
+import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAdminPage';
+import { SETTINGS_ADMIN_SECTION_IDS } from '@/settings/admin-panel/constants/SettingsAdminSectionIds';
+import { SETTINGS_ADMIN_TABS } from '@/settings/admin-panel/constants/SettingsAdminTabs';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { Section } from 'twenty-ui/components/layout';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { IconChevronRight } from 'twenty-ui/icon';
@@ -46,6 +50,11 @@ const StyledSearchInputContainer = styled.div`
 
 const RECENT_USERS_GRID_TEMPLATE_COLUMNS = '1fr 2fr 1fr 36px';
 const TOP_WORKSPACES_GRID_TEMPLATE_COLUMNS = '2fr 1fr 36px';
+
+const RECENT_USERS_SECTION =
+  SETTINGS_ADMIN_PAGE.tabs[SETTINGS_ADMIN_TABS.GENERAL].sections[
+    SETTINGS_ADMIN_SECTION_IDS.RECENT_USERS
+  ];
 
 export const SettingsAdminGeneral = () => {
   const { t } = useLingui();
@@ -105,107 +114,111 @@ export const SettingsAdminGeneral = () => {
       )}
 
       {(canImpersonate || canAccessFullAdminPanel) && (
-        <Section.Root>
-          <Section.Header
-            title={t`Recent Users`}
-            description={
-              canManageFeatureFlags
-                ? t`Last 10 users created. Click to manage feature flags or impersonate.`
-                : t`Last 10 users created. Click to impersonate.`
-            }
-          />
-          <StyledSearchInputContainer>
-            <SettingsTextInput
-              instanceId="admin-panel-user-search"
-              value={userSearchTerm}
-              onChange={setUserSearchTerm}
-              placeholder={t`Search by name, email, or user ID...`}
-              fullWidth
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_ADMIN_SECTION_IDS.RECENT_USERS}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(RECENT_USERS_SECTION.label)}
+              description={
+                canManageFeatureFlags
+                  ? t`Last 10 users created. Click to manage feature flags or impersonate.`
+                  : t`Last 10 users created. Click to impersonate.`
+              }
             />
-          </StyledSearchInputContainer>
-          {isLoadingUsers ? (
-            <SettingsSectionSkeletonLoader />
-          ) : recentUsers.length === 0 ? (
-            <StyledEmptyState>
-              {t`No users found matching your search criteria.`}
-            </StyledEmptyState>
-          ) : (
-            <Table>
-              <TableRow
-                gridTemplateColumns={RECENT_USERS_GRID_TEMPLATE_COLUMNS}
-              >
-                <TableHeader>{t`Name`}</TableHeader>
-                <TableHeader>{t`Email`}</TableHeader>
-                <TableHeader>{t`Workspace`}</TableHeader>
-                <TableHeader />
-              </TableRow>
-              <TableBody>
-                {recentUsers.map((user) => (
-                  <TableRow
-                    key={user.id}
-                    gridTemplateColumns={RECENT_USERS_GRID_TEMPLATE_COLUMNS}
-                    to={getSettingsPath(SettingsPath.AdminPanelUserDetail, {
-                      userId: user.id,
-                    })}
-                  >
-                    <TableCell
-                      color={themeCssVariables.font.color.primary}
-                      gap={themeCssVariables.spacing[2]}
-                      overflow="hidden"
+            <StyledSearchInputContainer>
+              <SettingsTextInput
+                instanceId="admin-panel-user-search"
+                value={userSearchTerm}
+                onChange={setUserSearchTerm}
+                placeholder={t`Search by name, email, or user ID...`}
+                fullWidth
+              />
+            </StyledSearchInputContainer>
+            {isLoadingUsers ? (
+              <SettingsSectionSkeletonLoader />
+            ) : recentUsers.length === 0 ? (
+              <StyledEmptyState>
+                {t`No users found matching your search criteria.`}
+              </StyledEmptyState>
+            ) : (
+              <Table>
+                <TableRow
+                  gridTemplateColumns={RECENT_USERS_GRID_TEMPLATE_COLUMNS}
+                >
+                  <TableHeader>{t`Name`}</TableHeader>
+                  <TableHeader>{t`Email`}</TableHeader>
+                  <TableHeader>{t`Workspace`}</TableHeader>
+                  <TableHeader />
+                </TableRow>
+                <TableBody>
+                  {recentUsers.map((user) => (
+                    <TableRow
+                      key={user.id}
+                      gridTemplateColumns={RECENT_USERS_GRID_TEMPLATE_COLUMNS}
+                      to={getSettingsPath(SettingsPath.AdminPanelUserDetail, {
+                        userId: user.id,
+                      })}
                     >
-                      <Avatar
-                        src={getAbsoluteImageUrl(user.avatarUrl)}
-                        name={
-                          `${user.firstName || ''} ${user.lastName || ''}`.trim() ||
-                          user.email
-                        }
-                        colorSeed={user.id}
-                        size="md"
-                        shape="circle"
-                      />
-                      <OverflowingTextWithTooltip
-                        text={
-                          `${user.firstName || ''} ${user.lastName || ''}`.trim() ||
+                      <TableCell
+                        color={themeCssVariables.font.color.primary}
+                        gap={themeCssVariables.spacing[2]}
+                        overflow="hidden"
+                      >
+                        <Avatar
+                          src={getAbsoluteImageUrl(user.avatarUrl)}
+                          name={
+                            `${user.firstName || ''} ${user.lastName || ''}`.trim() ||
+                            user.email
+                          }
+                          colorSeed={user.id}
+                          size="md"
+                          shape="circle"
+                        />
+                        <OverflowingTextWithTooltip
+                          text={
+                            `${user.firstName || ''} ${user.lastName || ''}`.trim() ||
+                            '\u2014'
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>{user.email}</TableCell>
+                      <TableCell
+                        gap={themeCssVariables.spacing[2]}
+                        overflow="hidden"
+                      >
+                        {user.workspaceId ? (
+                          <>
+                            <Avatar
+                              src={getAbsoluteImageUrl(user.workspaceLogo)}
+                              name={user.workspaceName || ''}
+                              colorSeed={getWorkspaceAvatarColorSeed(
+                                user.workspaceName,
+                              )}
+                              size="sm"
+                            />
+                            <OverflowingTextWithTooltip
+                              text={user.workspaceName || '\u2014'}
+                            />
+                          </>
+                        ) : (
                           '\u2014'
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell
-                      gap={themeCssVariables.spacing[2]}
-                      overflow="hidden"
-                    >
-                      {user.workspaceId ? (
-                        <>
-                          <Avatar
-                            src={getAbsoluteImageUrl(user.workspaceLogo)}
-                            name={user.workspaceName || ''}
-                            colorSeed={getWorkspaceAvatarColorSeed(
-                              user.workspaceName,
-                            )}
-                            size="sm"
-                          />
-                          <OverflowingTextWithTooltip
-                            text={user.workspaceName || '\u2014'}
-                          />
-                        </>
-                      ) : (
-                        '\u2014'
-                      )}
-                    </TableCell>
-                    <TableCell align="center">
-                      <IconChevronRight
-                        size={theme.icon.size.md}
-                        stroke={theme.icon.stroke.sm}
-                        color={theme.font.color.tertiary}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </Section.Root>
+                        )}
+                      </TableCell>
+                      <TableCell align="center">
+                        <IconChevronRight
+                          size={theme.icon.size.md}
+                          stroke={theme.icon.stroke.sm}
+                          color={theme.font.color.tertiary}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </Section.Root>
+        </SettingsSectionAnchor>
       )}
 
       {canImpersonate && (

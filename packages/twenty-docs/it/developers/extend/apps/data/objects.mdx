@@ -199,7 +199,7 @@ Le modifiche a `isNullable` vengono applicate a ogni sincronizzazione, incluse q
 
 Una `formula` rende un campo calcolato: il suo valore deriva da un'espressione su altri campi e i record non possono scriverlo. È una proprietà del campo, accanto a `universalSettings`, non al suo interno, e si applica ai campi `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `RATING` e `CURRENCY`.
 
-* `formula.expression` legge i campi del record per nome (`price * quantity`), le parti composite con un punto (`amount.amountMicros`), i campi di un record correlato molti-a-uno (`company.name`) e gli aggregati su una relazione uno-a-molti (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
+* `formula.expression` legge i campi del record in base al nome (`price * quantity`), le parti composte con un punto (`amount.amountMicros`), i campi di un record correlato molti-a-uno (`company.name`) e le aggregazioni su una relazione uno-a-molti (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`, `join(people.emails.primaryEmail)`).
 * Una formula `CURRENCY` calcola l'importo in micro e necessita anche di `formula.currencyCodeExpression`, ad esempio `"USD"` o `amount.currencyCode`.
 * `formula.evaluation` indica quando viene calcolato il valore:
   * `QUERY_TIME`: a ogni lettura. Non viene mai scritto, quindi gli eventi, i webhook e i trigger dei workflow non lo includono e altre formule non possono leggerlo.

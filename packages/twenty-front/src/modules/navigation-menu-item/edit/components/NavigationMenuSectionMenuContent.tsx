@@ -5,14 +5,13 @@ import { Dropdown, useDropdownPage } from 'twenty-ui/components/navigation';
 import {
   IconEye,
   IconFolderSymlink,
-  IconHome,
   IconPlus,
   IconTrash,
 } from 'twenty-ui/icon';
-import { useIcons } from 'twenty-ui/icon/provider';
 import { isDefined } from 'twenty-shared/utils';
 
-import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
+import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { canMoveBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canMoveBuiltInSectionToContainer';
 import { isNavigationMenuItemBuiltInSection } from '@/navigation-menu-item/common/utils/isNavigationMenuItemBuiltInSection';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
@@ -48,7 +47,9 @@ export const NavigationMenuSectionMenuContent = ({
 }: NavigationMenuSectionMenuContentProps) => {
   const { t } = useLingui();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
-  const { getIcon } = useIcons();
+  const { homeNavigationMenuTabLabel, HomeNavigationMenuTabIcon } =
+    useHomeNavigationMenuTab();
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const { goToPage } = useDropdownPage();
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const { remove, moveToFolder } = useNavigationMenuItemMoveRemove('workspace');
@@ -90,15 +91,15 @@ export const NavigationMenuSectionMenuContent = ({
   const tabOptions: NavigationMenuItemOption[] = [
     {
       id: 'home',
-      label: t`Home`,
-      Icon: IconHome,
+      label: homeNavigationMenuTabLabel,
+      Icon: HomeNavigationMenuTabIcon,
       isDisabled: !canMoveTo(null),
       onClick: () => moveTo(null),
     },
     ...tabs.map((tab) => ({
       id: tab.id,
       label: getNavigationMenuTabLabel(tab),
-      Icon: getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT),
+      Icon: getNavigationMenuTabDisplay(tab).Icon,
       isDisabled: !canMoveTo(tab.id),
       onClick: () => moveTo(tab.id),
     })),

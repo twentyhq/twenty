@@ -113,7 +113,12 @@ export const NavigationMenuItemAddDropdownContent = ({
       targetIndex: position,
     });
     onClose();
-    setSelectedNavigationMenuItemIdInEditMode(itemId);
+    if (
+      input.type === NavigationMenuItemType.FOLDER ||
+      input.type === NavigationMenuItemType.LINK
+    ) {
+      setSelectedNavigationMenuItemIdInEditMode(itemId);
+    }
     if (input.type === NavigationMenuItemType.FOLDER) {
       setNavigationMenuItemIdToRename(itemId);
     }

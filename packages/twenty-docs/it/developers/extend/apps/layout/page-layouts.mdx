@@ -117,6 +117,24 @@ export default definePageLayoutTab({
 
 I nodi `FIELD` utilizzano l'identificatore universale del campo, pertanto la regola rimane valida anche se il campo viene rinominato. Quando l'app aggiunge o modifica una regola, la sincronizzazione verifica i riferimenti ai relativi campi nell'area di lavoro, inclusi i campi che l'app crea nella stessa sincronizzazione.
 
+Una regola può anche dipendere da ciò che il ruolo attuale del membro può fare con un oggetto. `currentRole.readableObjectUniversalIdentifiers` e `currentRole.updatableObjectUniversalIdentifiers` elencano gli oggetti i cui record il ruolo può leggere e aggiornare. Questa regola corrisponde ai membri che possono aggiornare le aziende:
+
+```ts
+const canUpdateCompanies: ConditionalEvaluationNode = {
+  type: 'FUNCTION_CALL',
+  functionName: 'includes',
+  arguments: [
+    {
+      type: 'VARIABLE',
+      path: 'currentRole.updatableObjectUniversalIdentifiers',
+    },
+    { type: 'LITERAL', value: STANDARD_OBJECT.company.universalIdentifier },
+  ],
+};
+```
+
+Le regole di visibilità nascondono solo le schede e i widget. Utilizza [ruoli](/it/developers/extend/apps/config/roles) per controllare l'accesso ai record stessi.
+
 La visibilità delle schede richiede il flag di funzionalità dell'area di lavoro `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. Se un widget dichiara sia `conditionalAvailability` sia JSON Logic legacy in `conditionalDisplay`, utilizza la regola nativa con il flag abilitato e la regola legacy con il flag disabilitato. Quando la regola nativa coincide con quella derivata da `conditionalDisplay`, `twenty app pull` scrive solo `conditionalDisplay`. La modifica di tale regola e l'applicazione dell'app rigenerano la regola nativa.
 
 ### Widget dei campi
