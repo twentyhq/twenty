@@ -5,7 +5,7 @@ import {
 } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { useAddressField } from '@/object-record/record-field/ui/meta-types/hooks/useAddressField';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
@@ -70,7 +70,7 @@ const AddressInputWithContext = ({
   onShiftTab,
   surface = {
     type: 'main',
-    instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+    instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
     ownsRouteLocation: true,
   },
 }: AddressInputWithContextProps) => {

@@ -1,4 +1,4 @@
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { createContext } from 'react';
 
 export type WorkspaceSurfaceContextValue = {
@@ -12,6 +12,6 @@ export type WorkspaceSurfaceContextValue = {
 export const WorkspaceSurfaceContext =
   createContext<WorkspaceSurfaceContextValue>({
     type: 'main',
-    instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+    instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
     ownsRouteLocation: true,
   });

@@ -16,7 +16,7 @@ import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getCommandMenuDropdownIdFromCommandMenuId';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { INBOX_INSTANCE_ID } from '@/inbox/constants/InboxInstanceId';
@@ -476,14 +476,14 @@ describe('InboxPage', () => {
       metaKey: true,
     });
 
-    expect(getTargetedThreadIds(INITIAL_PANE_PAGE_INSTANCE_ID)).toEqual({
+    expect(getTargetedThreadIds(MAIN_CONTEXT_STORE_INSTANCE_ID)).toEqual({
       mode: 'selection',
       selectedRecordIds: [firstThread.id, thirdThread.id],
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
 
-    expect(getTargetedThreadIds(INITIAL_PANE_PAGE_INSTANCE_ID)).toEqual({
+    expect(getTargetedThreadIds(MAIN_CONTEXT_STORE_INSTANCE_ID)).toEqual({
       mode: 'selection',
       selectedRecordIds: [],
     });
@@ -708,7 +708,7 @@ describe('InboxPage', () => {
 
       expect(screen.getByText('1 selected')).toBeInTheDocument();
       expect(screen.queryByText('1 chat selected')).not.toBeInTheDocument();
-      expect(getTargetedThreadIds(INITIAL_PANE_PAGE_INSTANCE_ID)).toEqual({
+      expect(getTargetedThreadIds(MAIN_CONTEXT_STORE_INSTANCE_ID)).toEqual({
         mode: 'selection',
         selectedRecordIds: [secondThread.id],
       });

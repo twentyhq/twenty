@@ -1,3 +1,4 @@
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { getRecordIndexId } from '@/command-menu-item/edit/utils/getRecordIndexId';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
@@ -10,7 +11,9 @@ import { isDefined } from 'twenty-shared/utils';
 
 export const useSelectFirstRecordForEditMode = () => {
   const store = useStore();
-  const { resetRecordIndexSelection } = useResetRecordIndexSelection();
+  const { resetRecordIndexSelection } = useResetRecordIndexSelection(
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  );
 
   const selectFirstRecordForEditMode = useCallback(() => {
     const recordIndexId = getRecordIndexId(store);

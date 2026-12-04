@@ -1,8 +1,7 @@
-import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { type RecordSort } from '@/object-record/record-sort/types/RecordSort';
-import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
+import { createContextStoreComponentState } from '@/context-store/utils/createContextStoreComponentState';
 
 type RecordShowParentViewComponentState = {
   parentViewComponentId: string;
@@ -13,10 +12,9 @@ type RecordShowParentViewComponentState = {
 };
 
 export const contextStoreRecordShowParentViewComponentState =
-  createAtomComponentState<
+  createContextStoreComponentState<
     RecordShowParentViewComponentState | undefined | null
   >({
     key: 'contextStoreRecordShowParentViewComponentState',
     defaultValue: undefined,
-    componentInstanceContext: ContextStoreComponentInstanceContext,
   });

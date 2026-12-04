@@ -1,16 +1,16 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+
 export const getAiChatContextStoreInstanceId = ({
   isOnAiChatPage,
   isSidePanelOpened,
   currentSidePanelPageId,
-  mainContextStoreInstanceId,
 }: {
   isOnAiChatPage: boolean;
   isSidePanelOpened: boolean;
   currentSidePanelPageId: string | undefined;
-  mainContextStoreInstanceId: string;
 }): string =>
   isOnAiChatPage && isSidePanelOpened && isDefined(currentSidePanelPageId)
     ? currentSidePanelPageId
-    : mainContextStoreInstanceId;
+    : MAIN_CONTEXT_STORE_INSTANCE_ID;

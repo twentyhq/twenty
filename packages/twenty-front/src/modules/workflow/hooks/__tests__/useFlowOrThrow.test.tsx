@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useFlowOrThrow } from '@/workflow/hooks/useFlowOrThrow';
@@ -27,7 +27,7 @@ const buildWrapper =
           instanceId:
             surfaceType === 'side-panel'
               ? 'side-panel-page'
-              : INITIAL_PANE_PAGE_INSTANCE_ID,
+              : MAIN_CONTEXT_STORE_INSTANCE_ID,
           ownsRouteLocation: surfaceType === 'main',
         }}
       >

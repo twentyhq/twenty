@@ -4,7 +4,7 @@ import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useIdentifyActiveNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useIdentifyActiveNavigationMenuItems';
@@ -55,7 +55,7 @@ const renderUseIdentifyActiveNavigationMenuItems = (pathname: string) => {
   });
   jotaiStore.set(
     contextStoreCurrentViewIdComponentState.atomFamily({
-      instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+      instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
     }),
     PEOPLE_VIEW_ID,
   );

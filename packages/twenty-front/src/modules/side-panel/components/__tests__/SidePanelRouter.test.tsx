@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { SidePanelPages } from 'twenty-shared/types';
 import { IconTable } from 'twenty-ui/icon';
 
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
@@ -86,13 +86,13 @@ const initializeStoreAfterLeavingDashboard = (
   );
   store.set(
     contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
-      instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+      instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
     }),
     getMockObjectMetadataItemOrThrow('company').id,
   );
   store.set(
     contextStoreTargetedRecordsRuleComponentState.atomFamily({
-      instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+      instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
     }),
     { mode: 'selection', selectedRecordIds: [] },
   );

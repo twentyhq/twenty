@@ -14,7 +14,7 @@ import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
@@ -162,7 +162,7 @@ const SelectedCompaniesInProspectsViewDecorator: Decorator = (Story) => {
 
   jotaiStore.set(
     contextStoreTargetedRecordsRuleComponentState.atomFamily({
-      instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+      instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
     }),
     {
       mode: 'selection',
@@ -174,7 +174,7 @@ const SelectedCompaniesInProspectsViewDecorator: Decorator = (Story) => {
 
   jotaiStore.set(
     contextStoreCurrentViewIdComponentState.atomFamily({
-      instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+      instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
     }),
     PROSPECTS_VIEW.id,
   );

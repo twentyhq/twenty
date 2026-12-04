@@ -6,7 +6,7 @@ import {
 import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { ObjectOptionsDropdownContent } from '@/object-record/object-options-dropdown/components/ObjectOptionsDropdownContent';
@@ -165,7 +165,7 @@ const createCurrentViewDecorator =
   (Story) => {
     const setContextStoreCurrentViewId = useSetAtomComponentState(
       contextStoreCurrentViewIdComponentState,
-      INITIAL_PANE_PAGE_INSTANCE_ID,
+      MAIN_CONTEXT_STORE_INSTANCE_ID,
     );
 
     useEffect(() => {

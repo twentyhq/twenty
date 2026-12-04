@@ -3,6 +3,7 @@ import { isNavigationMenuAddSectionRequestedState } from '@/navigation-menu-item
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { navigationMenuSectionIdAddingItemState } from '@/navigation-menu-item/common/states/navigationMenuSectionIdAddingItemState';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
@@ -18,7 +19,9 @@ export const useExitLayoutCustomizationMode = () => {
   const store = useStore();
 
   const { closeSidePanelMenu } = useSidePanelMenu();
-  const { resetRecordIndexSelection } = useResetRecordIndexSelection();
+  const { resetRecordIndexSelection } = useResetRecordIndexSelection(
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  );
 
   const setNavigationMenuItemsDraft = useSetAtomState(
     navigationMenuItemsDraftState,

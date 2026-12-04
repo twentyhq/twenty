@@ -8,7 +8,7 @@ import { commandMenuItemProgressFamilyState } from '@/command-menu-item/states/c
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -31,7 +31,7 @@ const meta: Meta<typeof RecordPageSidePanelCommandMenuDropdown> = {
   decorators: [
     (Story) => (
       <ContextStoreComponentInstanceContext.Provider
-        value={{ instanceId: INITIAL_PANE_PAGE_INSTANCE_ID }}
+        value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
       >
         <JestContextStoreSetter
           contextStoreTargetedRecordsRule={{

@@ -3,25 +3,20 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type CommandMenuCoreObjectName } from 'twenty-shared/types';
 
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
-import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 
 const getMainContextStoreCoreObjectName = () =>
   jotaiStore.get(
     contextStoreCurrentCoreObjectNameComponentState.atomFamily({
-      instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+      instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
     }),
   );
 
 const renderEffect = (coreObjectName: CommandMenuCoreObjectName | null) => (
   <JotaiProvider store={jotaiStore}>
-    <ContextStoreComponentInstanceContext.Provider
-      value={{ instanceId: INITIAL_PANE_PAGE_INSTANCE_ID }}
-    >
-      <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
-    </ContextStoreComponentInstanceContext.Provider>
+    <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
   </JotaiProvider>
 );
 

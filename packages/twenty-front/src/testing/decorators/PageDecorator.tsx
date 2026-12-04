@@ -22,7 +22,8 @@ import { mockedApolloClient } from '~/testing/mockedApolloClient';
 
 import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
-import { PanePageProvider } from '@/pane-page/components/PanePageProvider';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { WorkspaceProviderEffect } from '@/workspace/components/WorkspaceProviderEffect';
@@ -101,7 +102,9 @@ const Providers = () => {
               <WorkspaceProviderEffect />
               <UserContextProvider>
                 <ApolloCoreClientMockedProvider>
-                  <PanePageProvider panePosition="first">
+                  <ContextStoreComponentInstanceContext.Provider
+                    value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+                  >
                     <PreComputedChipGeneratorsProvider>
                       <FullHeightStorybookLayout>
                         <HelmetProvider>
@@ -114,7 +117,7 @@ const Providers = () => {
                       </FullHeightStorybookLayout>
                     </PreComputedChipGeneratorsProvider>
                     <RouteContextStoreEffects />
-                  </PanePageProvider>
+                  </ContextStoreComponentInstanceContext.Provider>
                 </ApolloCoreClientMockedProvider>
               </UserContextProvider>
             </ClientConfigProvider>

@@ -11,7 +11,7 @@ import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
@@ -336,7 +336,7 @@ describe('PageChangeEffect', () => {
     act(() => {
       jotaiStore.set(
         contextStoreCurrentViewIdComponentState.atomFamily({
-          instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
         }),
         viewId,
       );

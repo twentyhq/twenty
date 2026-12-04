@@ -4,7 +4,7 @@ import { CommandMenuContextProvider } from '@/command-menu-item/contexts/Command
 import { recordShowPageWidgetHeaderCommandMenuItemsState } from '@/command-menu-item/states/recordShowPageWidgetHeaderCommandMenuItemsState';
 import { PinnedCommandMenuItemButtons } from '@/command-menu-item/display/components/PinnedCommandMenuItemButtons';
 import { CommandMenuItemEditButton } from '@/command-menu-item/edit/components/CommandMenuItemEditButton';
-import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
@@ -14,23 +14,19 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { isDefined } from 'twenty-shared/utils';
 
 export const RecordShowCommandMenu = () => {
-  const mainPanePageInstanceId = useAtomStateValue(
-    mainPanePageInstanceIdSelector,
-  );
-
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
-    mainPanePageInstanceId,
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
   const contextStoreCurrentCoreObjectName = useAtomComponentStateValue(
     contextStoreCurrentCoreObjectNameComponentState,
-    mainPanePageInstanceId,
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
   const contextStoreTargetedRecordsRule = useAtomComponentStateValue(
     contextStoreTargetedRecordsRuleComponentState,
-    mainPanePageInstanceId,
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
   const hasSelectedRecord =

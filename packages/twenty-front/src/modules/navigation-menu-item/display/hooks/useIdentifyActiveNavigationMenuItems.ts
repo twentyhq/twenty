@@ -3,7 +3,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
-import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { lastClickedNavigationMenuItemIdState } from '@/navigation-menu-item/common/states/lastClickedNavigationMenuItemIdState';
 import { isAutomationNavigationMenuItemType } from '@/navigation-menu-item/common/utils/isAutomationNavigationMenuItemType';
@@ -60,13 +60,9 @@ export const useIdentifyActiveNavigationMenuItems = (): {
       }) + '/',
     );
 
-  const mainPanePageInstanceId = useAtomStateValue(
-    mainPanePageInstanceIdSelector,
-  );
-
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
-    mainPanePageInstanceId,
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
   const { activeNavigationMenuItemIds, objectMetadataIdForOpenedSection } =

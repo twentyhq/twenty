@@ -19,6 +19,7 @@ import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useQueryVariablesFromParentView } from '@/views/hooks/useQueryVariablesFromParentView';
 import {
   AppPath,
@@ -50,6 +51,10 @@ export const useRecordShowPagePagination = (
     workspaceSurface.ownsRouteLocation;
   const [searchParams] = useSearchParams();
   const viewIdQueryParam = searchParams.get('viewId');
+
+  const setLastShowPageRecordId = useSetAtomComponentState(
+    lastShowPageRecordIdState,
+  );
 
   const objectNameSingular = propsObjectNameSingular || paramObjectNameSingular;
   const objectRecordId = propsObjectRecordId || paramObjectRecordId;
@@ -186,6 +191,12 @@ export const useRecordShowPagePagination = (
   const recordAfter = recordsAfter[0];
 
   const navigateToRecord = (targetRecordId: string) => {
+    const parentView = store.get(
+      contextStoreRecordShowParentViewComponentState.atomFamily({
+        instanceId: contextStoreInstanceId,
+      }),
+    );
+
     const { destinationPageInstanceId } = navigateApp(
       AppPath.RecordShowPage,
       { objectNameSingular, objectRecordId: targetRecordId },
@@ -201,11 +212,7 @@ export const useRecordShowPagePagination = (
       contextStoreRecordShowParentViewComponentState.atomFamily({
         instanceId: destinationPageInstanceId,
       }),
-      store.get(
-        contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: contextStoreInstanceId,
-        }),
-      ),
+      parentView,
     );
   };
 
@@ -286,22 +293,12 @@ export const useRecordShowPagePagination = (
       return;
     }
 
-    const { destinationPageInstanceId } = navigateApp(
+    navigateApp(
       AppPath.RecordIndexPage,
       { objectNamePlural: objectMetadataItem.namePlural },
       { viewId: viewIdQueryParam },
     );
-
-    if (!isDefined(destinationPageInstanceId)) {
-      return;
-    }
-
-    store.set(
-      lastShowPageRecordIdState.atomFamily({
-        instanceId: destinationPageInstanceId,
-      }),
-      objectRecordId,
-    );
+    setLastShowPageRecordId(objectRecordId);
   };
 
   const rankInView = isDefined(totalCountBefore) ? totalCountBefore : -1;

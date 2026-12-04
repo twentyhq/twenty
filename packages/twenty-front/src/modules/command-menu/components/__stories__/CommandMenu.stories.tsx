@@ -22,7 +22,7 @@ import {
 
 import { type SidePanelCommandMenuItemDisplayPage } from '@/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
@@ -107,19 +107,19 @@ const meta: Meta<typeof SidePanelCommandMenuItemDisplayPage> = {
 
       jotaiStore.set(
         contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
-          instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
         }),
         companyMetadataItem.id,
       );
       jotaiStore.set(
         contextStoreCurrentViewTypeComponentState.atomFamily({
-          instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
         }),
         ContextStoreViewType.Table,
       );
       jotaiStore.set(
         contextStoreCurrentPageTypeComponentState.atomFamily({
-          instanceId: INITIAL_PANE_PAGE_INSTANCE_ID,
+          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
         }),
         ContextStorePageType.Index,
       );

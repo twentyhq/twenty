@@ -2,7 +2,6 @@ import { CommandMenuForMobile } from '@/command-menu/components/CommandMenuForMo
 import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
 import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 import { LogConsole } from '@/log-console/components/LogConsole';
-import { PanePageProvider } from '@/pane-page/components/PanePageProvider';
 import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop';
 import { SidePanelPathUrlSyncEffect } from '@/side-panel/routing/components/SidePanelPathUrlSyncEffect';
 import { useIsMobile } from 'twenty-ui/utilities';
@@ -63,17 +62,15 @@ export const MainAppLayoutWithSidePanel = () => {
 
   return (
     <StyledRow>
+      <RouteContextStoreEffects />
       <SidePanelPathUrlSyncEffect />
-      {/* TODO(bosiraphael): mount the second pane in its own PanePageProvider once split view ships */}
-      <PanePageProvider panePosition="first">
-        <RouteContextStoreEffects />
-        <StyledMainColumn>
-          <StyledContent>
-            <Outlet />
-          </StyledContent>
-          <LogConsole />
-        </StyledMainColumn>
-      </PanePageProvider>
+      {/* TODO(bosiraphael): mount each pane under its own context store instance id once split view ships */}
+      <StyledMainColumn>
+        <StyledContent>
+          <Outlet />
+        </StyledContent>
+        <LogConsole />
+      </StyledMainColumn>
       {isMobile ? <CommandMenuForMobile /> : <SidePanelForDesktop />}
     </StyledRow>
   );

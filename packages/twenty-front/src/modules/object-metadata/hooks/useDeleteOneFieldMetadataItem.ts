@@ -1,18 +1,19 @@
 import { useMutation } from '@apollo/client/react';
 import { DeleteOneFieldMetadataItemDocument } from '~/generated-metadata/graphql';
 
-import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { recordIndexGroupAggregateFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupAggregateFieldMetadataItemComponentState';
 import { recordIndexGroupAggregateOperationComponentState } from '@/object-record/record-index/states/recordIndexGroupAggregateOperationComponentState';
 import { AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { CrudOperationType } from 'twenty-shared/types';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useLingui } from '@lingui/react/macro';
-import { useStore } from 'jotai';
 
 export const useDeleteOneFieldMetadataItem = () => {
   const { t } = useLingui();
@@ -24,29 +25,29 @@ export const useDeleteOneFieldMetadataItem = () => {
   const { enqueueToast } = useToast();
   const { removeFromDraft, applyChanges } = useUpdateMetadataStoreDraft();
 
-  const store = useStore();
+  const setRecordIndexGroupAggregateOperation = useSetAtomComponentState(
+    recordIndexGroupAggregateOperationComponentState,
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  );
 
-  const resetRecordIndexKanbanAggregateOperation = (idToDelete: string) => {
-    const instanceId = store.get(mainPanePageInstanceIdSelector.atom);
-    const recordIndexGroupAggregateFieldMetadataItemAtom =
-      recordIndexGroupAggregateFieldMetadataItemComponentState.atomFamily({
-        instanceId,
-      });
+  const recordIndexGroupAggregateFieldMetadataItem = useAtomComponentStateValue(
+    recordIndexGroupAggregateFieldMetadataItemComponentState,
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  );
 
-    if (
-      store.get(recordIndexGroupAggregateFieldMetadataItemAtom)?.id !==
-      idToDelete
-    ) {
-      return;
-    }
-
-    store.set(
-      recordIndexGroupAggregateOperationComponentState.atomFamily({
-        instanceId,
-      }),
-      AggregateOperations.COUNT,
+  const setRecordIndexGroupAggregateFieldMetadataItem =
+    useSetAtomComponentState(
+      recordIndexGroupAggregateFieldMetadataItemComponentState,
+      MAIN_CONTEXT_STORE_INSTANCE_ID,
     );
-    store.set(recordIndexGroupAggregateFieldMetadataItemAtom, null);
+
+  const resetRecordIndexKanbanAggregateOperation = async (
+    idToDelete: string,
+  ) => {
+    if (recordIndexGroupAggregateFieldMetadataItem?.id === idToDelete) {
+      setRecordIndexGroupAggregateOperation(AggregateOperations.COUNT);
+      setRecordIndexGroupAggregateFieldMetadataItem(null);
+    }
   };
 
   const deleteOneFieldMetadataItem = async ({
@@ -69,7 +70,7 @@ export const useDeleteOneFieldMetadataItem = () => {
       applyChanges();
 
       // TODO: see if we can remove this line altogether
-      resetRecordIndexKanbanAggregateOperation(idToDelete);
+      await resetRecordIndexKanbanAggregateOperation(idToDelete);
 
       return {
         status: 'successful',
