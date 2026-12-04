@@ -867,29 +867,19 @@ type ApplicationMonitoringVersion {
 }
 
 type ApplicationPendingObjectRecordsPermissions {
-  canCreateAllRecords: Boolean!
-  canDestroyAllRecords: Boolean!
-  canReadAllRecords: Boolean!
-  canSoftDeleteAllRecords: Boolean!
-  canUpdateAllRecords: Boolean!
   objectMetadataId: UUID!
   objectUniversalIdentifier: String!
+  recordsPermissions: [ApplicationRecordsPermission!]!
 }
 
 type ApplicationPendingPermissions {
-  canAccessAllAgentChatChannels: Boolean!
-  canAccessAllTools: Boolean!
-  canUpdateAllSettings: Boolean!
   permissionFlagUniversalIdentifiers: [String!]!
   recordsPermissions: ApplicationPendingRecordsPermissions!
+  settings: [ApplicationSettingsPermission!]!
 }
 
 type ApplicationPendingRecordsPermissions {
-  canCreateAllRecords: Boolean!
-  canDestroyAllRecords: Boolean!
-  canReadAllRecords: Boolean!
-  canSoftDeleteAllRecords: Boolean!
-  canUpdateAllRecords: Boolean!
+  allRecords: [ApplicationRecordsPermission!]!
   objects: [ApplicationPendingObjectRecordsPermissions!]!
 }
 
@@ -898,6 +888,14 @@ type ApplicationPreferences {
   connectionProviders: [ApplicationConnectionProvider!]!
   settingsMenuItems: [SettingsMenuItem!]!
   variables: [UserApplicationVariableValue!]!
+}
+
+enum ApplicationRecordsPermission {
+  CAN_CREATE_ALL_RECORDS
+  CAN_DESTROY_ALL_RECORDS
+  CAN_READ_ALL_RECORDS
+  CAN_SOFT_DELETE_ALL_RECORDS
+  CAN_UPDATE_ALL_RECORDS
 }
 
 type ApplicationRegistration {
@@ -958,6 +956,12 @@ type ApplicationRegistrationVariable {
   type: String!
   updatedAt: DateTime!
   value: String
+}
+
+enum ApplicationSettingsPermission {
+  CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS
+  CAN_ACCESS_ALL_TOOLS
+  CAN_UPDATE_ALL_SETTINGS
 }
 
 type ApplicationTokenPair {
