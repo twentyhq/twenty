@@ -9231,6 +9231,9 @@ export default {
                     ]
                 }
             ],
+            "resetNavigationMenuHomeToDefault": [
+                416
+            ],
             "resetPageLayoutTabToDefault": [
                 447,
                 {

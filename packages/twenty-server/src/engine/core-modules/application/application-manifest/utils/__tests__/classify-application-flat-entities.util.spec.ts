@@ -3,7 +3,14 @@ import {
   FieldMetadataType,
 } from 'twenty-shared/types';
 
+import {
+  buildAllFlatEntityMaps,
+  PRIVATE_AGENT,
+  PRIVATE_VIEW,
+  ROLE_TARGET,
+} from 'src/engine/core-modules/application/application-manifest/utils/__tests__/application-manifest-flat-entities.test-util';
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
+import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
@@ -126,14 +133,13 @@ const buildMaps = ({
   objects,
   fields,
   roles,
-  roleTargets,
+  ...relatedEntities
 }: {
   objects: FlatObjectMetadata[];
   fields: FlatFieldMetadata[];
   roles: FlatRole[];
-  roleTargets: FlatRoleTarget[];
-}): AllFlatEntityMaps => {
-  const maps = createEmptyAllFlatEntityMaps();
+} & Parameters<typeof buildAllFlatEntityMaps>[0]): AllFlatEntityMaps => {
+  const maps = buildAllFlatEntityMaps(relatedEntities);
 
   for (const flatEntity of objects) {
     maps.flatObjectMetadataMaps = addFlatEntityToFlatEntityMapsOrThrow({
@@ -153,25 +159,47 @@ const buildMaps = ({
       flatEntityMaps: maps.flatRoleMaps,
     });
   }
-  for (const flatEntity of roleTargets) {
-    maps.flatRoleTargetMaps = addFlatEntityToFlatEntityMapsOrThrow({
-      flatEntity,
-      flatEntityMaps: maps.flatRoleTargetMaps,
-    });
-  }
 
   return maps;
 };
 
 describe('classifyApplicationFlatEntities', () => {
+  const foreignOwnership = {
+    applicationId: CUSTOM_APP_ID,
+    applicationUniversalIdentifier: CUSTOM_APP_UID,
+  };
+  const privateAgentRoleTarget = {
+    ...ROLE_TARGET,
+    ...foreignOwnership,
+    roleId: applicationRole.id,
+    roleUniversalIdentifier: ROLE_UID,
+    agentId: PRIVATE_AGENT.id,
+    agentUniversalIdentifier: PRIVATE_AGENT.universalIdentifier,
+  };
+  const allFlatEntityMaps = buildMaps({
+    objects: [petObject],
+    fields: [ageField, customField, companyPetField],
+    roles: [applicationRole],
+    roleTargets: [
+      ownMemberRoleTarget,
+      foreignMemberRoleTarget,
+      privateAgentRoleTarget,
+    ],
+    agents: [{ ...PRIVATE_AGENT, ...foreignOwnership }],
+    views: [
+      {
+        ...PRIVATE_VIEW,
+        ...foreignOwnership,
+        objectMetadataId: petObject.id,
+        objectMetadataUniversalIdentifier: PET_UID,
+      },
+    ],
+  });
   const coverage = classifyApplicationFlatEntities({
     flatApplication,
-    allFlatEntityMaps: buildMaps({
-      objects: [petObject],
-      fields: [ageField, customField, companyPetField],
-      roles: [applicationRole],
-      roleTargets: [ownMemberRoleTarget, foreignMemberRoleTarget],
-    }),
+    allFlatEntityMaps,
+    privateUniversalIdentifiersByMetadataName:
+      getPrivateUniversalIdentifiersByMetadataName(allFlatEntityMaps),
     applicationAllFlatEntityMaps: buildMaps({
       objects: [petObject],
       fields: [ageField],
@@ -220,6 +248,8 @@ describe('classifyApplicationFlatEntities', () => {
       classifyApplicationFlatEntities({
         flatApplication,
         allFlatEntityMaps: maps,
+        privateUniversalIdentifiersByMetadataName:
+          getPrivateUniversalIdentifiersByMetadataName(maps),
         applicationAllFlatEntityMaps: maps,
         reconstructedCoverage: [],
       }).find(
@@ -253,6 +283,11 @@ describe('classifyApplicationFlatEntities', () => {
       status: ApplicationExportCoverageStatus.EXCLUDED,
       reason: 'member, API key, webhook or application role assignment',
     });
+  });
+
+  it('omits foreign private views and private agent assignments on exported objects and roles', () => {
+    expect(entryOf(PRIVATE_VIEW.universalIdentifier)).toBeUndefined();
+    expect(entryOf(privateAgentRoleTarget.universalIdentifier)).toBeUndefined();
   });
 
   it('should ignore a foreign field that only references an exported object as a relation target', () => {
@@ -326,6 +361,8 @@ const classifyCommandMenuItem = (flatCommandMenuItem: FlatCommandMenuItem) => {
   return classifyApplicationFlatEntities({
     flatApplication,
     allFlatEntityMaps: maps,
+    privateUniversalIdentifiersByMetadataName:
+      getPrivateUniversalIdentifiersByMetadataName(maps),
     applicationAllFlatEntityMaps: maps,
     reconstructedCoverage: [],
   }).find((entry) => entry.universalIdentifier === COMMAND_MENU_ITEM_UID);
@@ -396,6 +433,8 @@ describe('classifyApplicationFlatEntities workflow versions', () => {
       classifyApplicationFlatEntities({
         flatApplication,
         allFlatEntityMaps: maps,
+        privateUniversalIdentifiersByMetadataName:
+          getPrivateUniversalIdentifiersByMetadataName(maps),
         applicationAllFlatEntityMaps: maps,
         reconstructedCoverage: [],
       }).find(

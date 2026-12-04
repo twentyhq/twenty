@@ -12,6 +12,11 @@ export const FORMULA_AGGREGATE_FUNCTION_DEFINITIONS: ValidationRuleSyntaxDefinit
       description: msg`The number of related records, or of those matching the condition. For example count(tasks, tasks.status == "TODO").`,
     },
     {
+      name: 'countUnique',
+      signature: doNotTranslate('countUnique(relation.field, condition?)'),
+      description: msg`The number of different values of a field across the related records, or across those matching the condition. Empty values are not counted. For example countUnique(people.jobTitle).`,
+    },
+    {
       name: 'sum',
       signature: doNotTranslate('sum(relation.field, condition?)'),
       description: msg`The total of a number field over the related records, or over those matching the condition.`,
