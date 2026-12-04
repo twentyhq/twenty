@@ -3,14 +3,13 @@ import { useId } from 'react';
 import { CAMPAIGN_SENDING_PROVIDERS } from 'twenty-shared/constants';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { InlineBanner } from 'twenty-ui/components/feedback';
-import { IconAlertTriangle } from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ComposerFieldRow } from '@/activities/components/ComposerFieldRow';
 import { CampaignEnvelopeBox } from '@/activities/emails/components/CampaignEnvelopeBox';
+import { CampaignMissingSenderBanner } from '@/activities/emails/components/CampaignMissingSenderBanner';
 import { CampaignVariablePicker } from '@/activities/emails/components/CampaignVariablePicker';
 import { useCampaignDetailsState } from '@/activities/emails/hooks/useCampaignDetailsState';
 import { useUnsubscribeTopics } from '@/activities/emails/hooks/useUnsubscribeTopics';
@@ -47,7 +46,9 @@ export const CampaignDetailsFields = ({
 
   const openDropdownById = (dropdownId: string) =>
     openDropdown({ dropdownComponentInstanceIdFromProps: dropdownId });
-  const { accounts } = useMyConnectedAccounts({ providers: SENDER_PROVIDERS });
+  const { accounts, hasLoaded } = useMyConnectedAccounts({
+    providers: SENDER_PROVIDERS,
+  });
   const { unsubscribeTopics } = useUnsubscribeTopics();
   const { createOneRecord: createMessageList } = useCreateOneRecord({
     objectNameSingular: StandardObjectNameSingular.MessageList,
@@ -110,13 +111,10 @@ export const CampaignDetailsFields = ({
     <CampaignEnvelopeBox
       onBlur={() => detailsState.flush()}
       below={
+        hasLoaded &&
         !hasSenderOptions && (
           <StyledWarningContainer>
-            <InlineBanner
-              embedded
-              status="error"
-              icon={<IconAlertTriangle aria-hidden="true" />}
-            >{t`No sending address. Connect a Google account or a verified domain in Settings.`}</InlineBanner>
+            <CampaignMissingSenderBanner />
           </StyledWarningContainer>
         )
       }

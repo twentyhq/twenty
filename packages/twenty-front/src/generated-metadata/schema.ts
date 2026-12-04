@@ -1199,6 +1199,13 @@ export type Billing = {
   trialPeriods: Array<BillingTrialPeriod>;
 };
 
+export type BillingApplicationConnectedAccountOwner = {
+  __typename?: 'BillingApplicationConnectedAccountOwner';
+  billingSubscriptionItemId: Scalars['UUID']['output'];
+  connectedAccountCount: Scalars['Int']['output'];
+  userWorkspaceId: Scalars['UUID']['output'];
+};
+
 export type BillingCustomer = {
   __typename?: 'BillingCustomer';
   hasPaymentMethod?: Maybe<Scalars['Boolean']['output']>;
@@ -6409,6 +6416,7 @@ export type Query = {
   applicationRegistrationTarballUrl?: Maybe<Scalars['String']['output']>;
   applicationSdkClientChecksums?: Maybe<SdkClientChecksums>;
   barChartData: BarChartData;
+  billingApplicationConnectedAccountOwners: Array<BillingApplicationConnectedAccountOwner>;
   billingPartnerCode: BillingPartnerCode;
   billingPlans: Array<BillingPlan>;
   billingPortalSession: BillingSession;

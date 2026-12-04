@@ -67,6 +67,7 @@ export { FORBIDDEN_PROPERTY_NAMES } from './ForbiddenPropertyNames';
 export { FORMULA_AGGREGATE_FUNCTION_NAMES } from './FormulaAggregateFunctionNames';
 export { FORMULA_AGGREGATE_MAXIMUM_ARGUMENT_COUNT } from './FormulaAggregateMaximumArgumentCount';
 export { FORMULA_FIELD_METADATA_TYPES } from './FormulaFieldMetadataTypes';
+export { FORMULA_JOIN_MAXIMUM_VALUE_COUNT } from './FormulaJoinMaximumValueCount';
 export { GIN_COMPATIBLE_FIELD_TYPES } from './GinCompatibleFieldTypes';
 export { GROUP_BY_DATE_GRANULARITY_THAT_REQUIRE_TIME_ZONE } from './GroupByDateGranularityThatRequireTimeZone';
 export { IANA_TIME_ZONES } from './IanaTimeZones';

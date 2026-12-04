@@ -5,4 +5,5 @@ export const FORMULA_AGGREGATE_FUNCTION_NAMES = [
   'avg',
   'min',
   'max',
+  'join',
 ] as const;

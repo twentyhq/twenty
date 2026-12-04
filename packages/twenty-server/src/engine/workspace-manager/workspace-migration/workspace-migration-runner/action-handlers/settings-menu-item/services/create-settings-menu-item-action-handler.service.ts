@@ -50,7 +50,10 @@ export class CreateSettingsMenuItemActionHandlerService extends WorkspaceMigrati
           ...universalFlatEntity,
           frontComponentId,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },
