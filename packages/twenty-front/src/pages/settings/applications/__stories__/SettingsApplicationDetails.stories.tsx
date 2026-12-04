@@ -195,7 +195,6 @@ const buildApplicationHandlers = ({
           availablePackages: {},
           requestedIframeMediaPermissions: [],
           grantedIframeMediaPermissions: [],
-          pendingPermissions: null,
           applicationVariables: [USER_VARIABLE, buildWorkspaceVariable()],
           agents: [],
           frontComponents: [],
