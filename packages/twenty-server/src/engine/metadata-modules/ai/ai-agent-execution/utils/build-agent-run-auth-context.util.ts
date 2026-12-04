@@ -34,7 +34,11 @@ export const buildAgentRunAuthContext = ({
         application: application ?? authContext.application,
       };
     case 'application':
-      return { ...authContext, ...narrowing };
+      return {
+        ...authContext,
+        ...narrowing,
+        application: application ?? authContext.application,
+      };
     default:
       throw new AiException(
         `An agent cannot run with a ${authContext.type} auth context`,

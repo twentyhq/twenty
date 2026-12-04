@@ -3,10 +3,12 @@ import { Injectable } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type AgentRunPersonaSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { buildAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-auth-context.util';
+import { findAgentRunConfiningApplication } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/find-agent-run-confining-application.util';
 import { buildRoleExplicitObjectGrants } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-role-explicit-object-grants.util';
 import { resolveAgentRunPersonaFromAgent } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-persona-from-agent.util';
 import { resolveAgentRunPersonaFromInlineConfig } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-persona-from-inline-config.util';
@@ -87,12 +89,16 @@ export class AgentRunPersonaService {
     workspaceId,
     persona: {
       agentId,
+      applicationId,
       permissions: { scope, explicitObjectGrants },
     },
     authContext,
   }: {
     workspaceId: string;
-    persona: Pick<ResolvedAgentRunPersona, 'agentId' | 'permissions'>;
+    persona: Pick<
+      ResolvedAgentRunPersona,
+      'agentId' | 'applicationId' | 'permissions'
+    >;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<WorkspaceAuthContext | undefined> {
     if (!isDefined(authContext) || !isDefined(explicitObjectGrants)) {
@@ -103,11 +109,21 @@ export class AgentRunPersonaService {
       return authContext;
     }
 
+    const narrowing = {
+      authContext,
+      agentId: agentId ?? undefined,
+      application: isDefined(agentId)
+        ? await this.findConfiningApplication({
+            workspaceId,
+            applicationId,
+            workspaceCustomApplicationId:
+              authContext.workspace.workspaceCustomApplicationId,
+          })
+        : undefined,
+    };
+
     if (!isDefined(scope)) {
-      return buildAgentRunAuthContext({
-        authContext,
-        agentId: agentId ?? undefined,
-      });
+      return buildAgentRunAuthContext(narrowing);
     }
 
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
@@ -119,13 +135,36 @@ export class AgentRunPersonaService {
       );
 
     return buildAgentRunAuthContext({
-      authContext,
-      agentId: agentId ?? undefined,
+      ...narrowing,
       runtimeLimitingRole: resolveRuntimeLimitingRole({
         scope,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
       }),
+    });
+  }
+
+  private async findConfiningApplication({
+    workspaceId,
+    applicationId,
+    workspaceCustomApplicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string | null;
+    workspaceCustomApplicationId: string;
+  }): Promise<FlatApplication | undefined> {
+    const { flatApplicationMaps, flatRoleTargetByApplicationIdMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+        'flatRoleTargetByApplicationIdMaps',
+      ]);
+
+    return findAgentRunConfiningApplication({
+      applicationId,
+      workspaceId,
+      workspaceCustomApplicationId,
+      flatApplicationMaps,
+      flatRoleTargetByApplicationIdMaps,
     });
   }
 
