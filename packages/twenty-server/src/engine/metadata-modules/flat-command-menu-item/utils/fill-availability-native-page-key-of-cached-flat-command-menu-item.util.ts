@@ -16,12 +16,17 @@ export const fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem = ({
   availabilityNativePageKey,
   availabilityCoreObjectName,
   ...flatCommandMenuItem
-}: CachedFlatCommandMenuItem): FlatCommandMenuItem => ({
-  ...flatCommandMenuItem,
-  availabilityNativePageKey: isUndefined(availabilityNativePageKey)
-    ? availabilityCoreObjectName ===
+}: CachedFlatCommandMenuItem): FlatCommandMenuItem => {
+  if (!isUndefined(availabilityNativePageKey)) {
+    return { ...flatCommandMenuItem, availabilityNativePageKey };
+  }
+
+  return {
+    ...flatCommandMenuItem,
+    availabilityNativePageKey:
+      availabilityCoreObjectName ===
       DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.coreObjectName
-      ? DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
-      : null
-    : availabilityNativePageKey,
-});
+        ? DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
+        : null,
+  };
+};
