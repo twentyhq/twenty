@@ -1,3 +1,5 @@
+import { isNonEmptyString } from '@sniptt/guards';
+
 const LINKEDIN_PROFILE_IDENTIFIER_PATTERN = /linkedin\.com\/in\/([^/?#]+)/i;
 
 const decodeIdentifier = (identifier: string): string => {
@@ -12,5 +14,7 @@ const decodeIdentifier = (identifier: string): string => {
 export const getLinkedinProfileIdentifier = (url: string): string | null => {
   const identifier = LINKEDIN_PROFILE_IDENTIFIER_PATTERN.exec(url)?.[1];
 
-  return identifier ? decodeIdentifier(identifier).normalize('NFC') : null;
+  return isNonEmptyString(identifier)
+    ? decodeIdentifier(identifier).normalize('NFC')
+    : null;
 };
