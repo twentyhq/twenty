@@ -29,7 +29,6 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { EMAIL_GROUP_SEND_THROTTLE } from 'src/modules/messaging/message-outbound-manager/drivers/email-group/constants/email-group-send-throttle.constant';
-import { type CampaignOutboundDriver } from 'src/modules/messaging/message-outbound-manager/interfaces/campaign-outbound-driver.interface';
 import { type MessageOutboundDriver } from 'src/modules/messaging/message-outbound-manager/interfaces/message-outbound-driver.interface';
 import { type CampaignBatch } from 'src/modules/messaging/message-outbound-manager/types/campaign-batch.type';
 import { type SendMessageInput } from 'src/modules/messaging/message-outbound-manager/types/send-message-input.type';
@@ -37,9 +36,7 @@ import { type SendMessageResult } from 'src/modules/messaging/message-outbound-m
 import { buildOutboundThreadingHeaders } from 'src/modules/messaging/message-outbound-manager/utils/build-outbound-threading-headers.util';
 
 @Injectable()
-export class EmailGroupMessageOutboundService
-  implements MessageOutboundDriver, CampaignOutboundDriver
-{
+export class EmailGroupMessageOutboundService implements MessageOutboundDriver {
   constructor(
     @InjectWorkspaceScopedRepository(EmailingDomainEntity)
     private readonly emailingDomainRepository: WorkspaceScopedRepository<EmailingDomainEntity>,

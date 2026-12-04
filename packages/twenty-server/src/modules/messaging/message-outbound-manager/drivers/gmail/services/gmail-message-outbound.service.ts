@@ -5,7 +5,6 @@ import { type gmail_v1, google, type people_v1 } from 'googleapis';
 import MailComposer from 'nodemailer/lib/mail-composer';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type CampaignOutboundDriver } from 'src/modules/messaging/message-outbound-manager/interfaces/campaign-outbound-driver.interface';
 import { type MessageOutboundDriver } from 'src/modules/messaging/message-outbound-manager/interfaces/message-outbound-driver.interface';
 
 import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-batch-result.type';
@@ -24,9 +23,7 @@ import { getConnectedAccountSendableHandleOrThrow } from 'src/modules/messaging/
 import { toMailComposerOptions } from 'src/modules/messaging/message-outbound-manager/utils/to-mail-composer-options.util';
 
 @Injectable()
-export class GmailMessageOutboundService
-  implements MessageOutboundDriver, CampaignOutboundDriver
-{
+export class GmailMessageOutboundService implements MessageOutboundDriver {
   private readonly logger = new Logger(GmailMessageOutboundService.name);
 
   constructor(
