@@ -1,6 +1,5 @@
+import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
-import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
-import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { useNavigationMenuItemsByFolder } from '@/navigation-menu-item/display/folder/hooks/useNavigationMenuItemsByFolder';
 import { useNavigationMenuItemSectionItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemSectionItems';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
@@ -15,7 +14,6 @@ import { filterReadableActiveObjectMetadataItems } from '@/object-metadata/utils
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -29,17 +27,14 @@ export const useDefaultHomePagePath = () => {
   const currentUser = useAtomStateValue(currentUserState);
   const isMobile = useIsMobile();
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
-  const metadataStore = useAtomFamilyStateValue(
-    metadataStoreState,
+  const areObjectMetadataItemsLoaded = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
     'objectMetadataItems',
   );
-  const areObjectMetadataItemsLoaded = metadataStore.status === 'up-to-date';
-  const navigationMenuItemsStatus = useAtomFamilySelectorValue(
-    metadataStoreStatusFamilySelector,
+  const areNavigationMenuItemsLoaded = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
     'navigationMenuItems',
   );
-  const areNavigationMenuItemsLoaded =
-    navigationMenuItemsStatus === 'up-to-date';
 
   const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
