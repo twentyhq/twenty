@@ -14015,6 +14015,9 @@ export default {
             "idempotencyKey": [
                 4
             ],
+            "inboxChannelUniversalIdentifier": [
+                585
+            ],
             "text": [
                 4
             ],

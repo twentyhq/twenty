@@ -5,6 +5,8 @@ import { WorkflowVersionOnDeleteSideEffectHandlerService } from 'src/engine/meta
 import { WorkflowVersionDependenciesOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow-version/services/workflow-version-dependencies-on-delete-side-effect-handler.service';
 import { Module } from '@nestjs/common';
 
+import { AgentChatChannelDependentsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/agent-chat-channel/services/agent-chat-channel-dependents-on-delete-side-effect-handler.service';
+
 import { FieldRelatedRecordPathsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-related-record-paths-on-delete-side-effect-handler.service';
 import { FieldRelationScopeViewFieldsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-relation-scope-view-fields-on-delete-side-effect-handler.service';
 import { FieldRelationTargetViewSortsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-relation-target-view-sorts-on-delete-side-effect-handler.service';
@@ -42,6 +44,7 @@ import { ObjectValidationRulesOnDeleteSideEffectHandlerService } from 'src/engin
 
 @Module({
   providers: [
+    AgentChatChannelDependentsOnDeleteSideEffectHandlerService,
     WorkflowVersionOnUpdateSideEffectHandlerService,
     WorkflowVersionOnCreateSideEffectHandlerService,
     WorkflowVersionOnDeleteSideEffectHandlerService,

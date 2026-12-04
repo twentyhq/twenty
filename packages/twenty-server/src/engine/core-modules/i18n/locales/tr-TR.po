@@ -300,6 +300,11 @@ msgstr "Bir DNS yöneticisi hatası oluştu."
 msgid "A field with this name already exists."
 msgstr "Bu isimde bir alan zaten mevcut."
 
+#. js-lingui-id: wsGP6b
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "A filter binding cannot be moved to another filter or widget"
+msgstr "Bir filtre bağlaması başka bir filtreye veya bileşene taşınamaz"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
@@ -3300,10 +3305,47 @@ msgctxt "fieldMetadata.description"
 msgid "Chats tied to the opportunity"
 msgstr "Fırsatla ilgili sohbetler"
 
+#. js-lingui-id: DV0ojP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a chart or record table."
+msgstr "Bir grafik veya kayıt tablosu seçin."
+
+#. js-lingui-id: NvuLLS
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a date or date-time field."
+msgstr "Bir tarih veya tarih-saat alanı seçin."
+
+#. js-lingui-id: lCaBzt
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a valid part of the field."
+msgstr "Alanın geçerli bir bölümünü seçin."
+
+#. js-lingui-id: LSi09r
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active field from the widget's object."
+msgstr "Bileşenin nesnesinden etkin bir alan seçin."
+
+#. js-lingui-id: it28xQ
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active field on the related record."
+msgstr "İlişkili kayıtta etkin bir alan seçin."
+
+#. js-lingui-id: pBTyRI
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active filter on this layout."
+msgstr "Bu düzende etkin bir filtre seçin."
+
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "Choose an active tab and a widget position matching its layout mode."
 msgstr "Etkin bir sekme ve düzen moduna uygun bir bileşen konumu seçin."
+
+#. js-lingui-id: 4fbUaG
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active widget on this layout."
+msgstr "Bu düzende etkin bir bileşen seçin."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -6395,6 +6437,11 @@ msgstr "İletiye eklenen dosyalar"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
 msgid "Files field is not supported for unique fields"
 msgstr "Files alanı benzersiz alanlar için desteklenmiyor"
+
+#. js-lingui-id: dI5BVJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "Filter binding not found"
+msgstr "Filtre bağlaması bulunamadı"
 
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11217,6 +11264,12 @@ msgstr "Üst gezinme menüsü öğesi bulunamadı"
 msgid "Parent row level permission predicate group not found"
 msgstr "Üst satır düzeyi izin koşulu grubu bulunamadı"
 
+#. js-lingui-id: kaTZeE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "Parent view filter group must belong to the same view"
+msgstr "Üst görünüm filtre grubu aynı görünüme ait olmalıdır"
+
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -15708,6 +15761,11 @@ msgstr "Bu değişiklik iş akışını bozar, bu nedenle kaydedilmedi"
 msgid "This channel access no longer exists."
 msgstr "Bu kanal erişimi artık mevcut değil."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Bu kanal bir uygulamayla birlikte gelir. Silmek için uygulamadan kaldırın veya uygulamayı kaldırın."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."
@@ -16379,11 +16437,6 @@ msgstr "Bu sürüm, halihazırda dağıtılmış sürümden daha yüksek değil.
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This version of the application is already installed in this workspace."
 msgstr "Uygulamanın bu sürümü bu çalışma alanında zaten yüklü."
-
-#. js-lingui-id: lJw5/K
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
-msgid "This view type is not available on this object"
-msgstr "Bu görünüm türü bu nesnede kullanılamaz"
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
@@ -17740,6 +17793,18 @@ msgstr "Alan görünümü zaten mevcut."
 msgid "View field group already exists"
 msgstr "Görünüm alan grubu zaten mevcut"
 
+#. js-lingui-id: fim/Dg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+msgid "View field group cannot move to another view while it has view fields on its current view"
+msgstr "Görünüm alan grubu, mevcut görünümünde görünüm alanları varken başka bir görünüme taşınamaz"
+
+#. js-lingui-id: Ar2PA/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+msgid "View field group must belong to the same view"
+msgstr "Görünüm alan grubu aynı görünüme ait olmalıdır"
+
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -17842,11 +17907,25 @@ msgstr "Görünüm filtre grubu zaten mevcut"
 msgid "View filter group cannot be its own parent"
 msgstr "Görünüm filtre grubu kendi üstü olamaz"
 
+#. js-lingui-id: 2p4If6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
+msgstr "Görünüm filtre grubu, mevcut görünümünde filtreler veya alt gruplar varken başka bir görünüme taşınamaz"
+
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "Görünüm filtre grubu hiyerarşisi, azami derinlik olan {VIEW_FILTER_GROUP_MAX_DEPTH} değerini aşıyor"
+
+#. js-lingui-id: LDRmbx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter group must belong to the same view"
+msgstr "Görünüm filtre grubu aynı görünüme ait olmalıdır"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -18028,11 +18107,6 @@ msgstr "Yok edilecek görünüm bulunamadı"
 msgid "View to update not found"
 msgstr "Güncellenecek görünüm bulunamadı"
 
-#. js-lingui-id: OZdSbV
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
-msgid "View type is not available on the view object"
-msgstr "Görünüm türü görünüm nesnesinde kullanılamaz"
-
 #. js-lingui-id: RvdHYC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 msgid "View with same universal identifier already exists"
@@ -18067,6 +18141,26 @@ msgstr "Bir görünüm sıralaması oluşturmak için GörünümKimliği gerekli
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "Görünürlük kısıtlaması okunamıyor"
+
+#. js-lingui-id: E4dLi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
+msgstr "Görünürlük kısıtlaması alanı \"{fieldUniversalIdentifier}\", \"{relationFieldUniversalIdentifier}\" ilişkisi aracılığıyla erişilemez"
+
+#. js-lingui-id: Ds+/mk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
+msgstr "Görünürlük kısıtlaması alanı \"{rootFieldUniversalIdentifier}\", sayfa düzeninin nesnesinde bulunamadı"
+
+#. js-lingui-id: N4v+bf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the page layout's object"
+msgstr "Görünürlük kısıtlaması alanı, sayfa düzeninin nesnesinde bulunamadı"
+
+#. js-lingui-id: v7PC6m
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the related object"
+msgstr "İlgili nesnede görünürlük kısıtlama alanı bulunamadı"
 
 #. js-lingui-id: N6vpsk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts

@@ -246,8 +246,8 @@ msgstr "パスワードが更新されました"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "今後 {remainingDays} {dayOrDays} 以内に再有効化していただければ、すべてのレコード、ビュー、設定を含め、作業を中断したところからそのまま再開できます。"
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "今後 {remainingDays, plural, other {# 日}} 以内に再有効化していただければ、すべてのレコード、ビュー、設定を含め、作業を中断したところからそのまま再開できます。"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

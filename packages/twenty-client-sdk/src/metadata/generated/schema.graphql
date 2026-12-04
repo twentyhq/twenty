@@ -2627,6 +2627,7 @@ enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
+  IS_SETTINGS_SEARCH_ENABLED
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
   IS_WORKSPACE_APPEARANCE_ENABLED
 }
@@ -5196,12 +5197,13 @@ type SendEmailViaDomainOutput {
 
 input SendInboxMessageInput {
   idempotencyKey: String!
+  inboxChannelUniversalIdentifier: UUID
   text: String!
   threadKey: String!
   title: String!
   toolCall: JSON @deprecated(reason: "Use toolCalls instead.")
   toolCalls: [JSON!]
-  workspaceMemberIds: [UUID!]!
+  workspaceMemberIds: [UUID!]
 }
 
 type SendInboxMessageResult {
@@ -6873,7 +6875,6 @@ enum ViewType {
   CALENDAR
   CALENDAR_WIDGET
   FIELDS_WIDGET
-  INBOX
   KANBAN
   KANBAN_WIDGET
   LIST

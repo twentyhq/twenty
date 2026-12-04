@@ -60,6 +60,7 @@ export const buildMcpServerInstructions = ({
     `  VIEW:             get_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
     `  WEBHOOK:          list/create/update/delete_webhook`,
     `  NAVIGATION:       list/create/update/delete_navigation_menu_item`,
+    `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel`,
     ...(isDirectMode
       ? [
           `  LOGIC_FUNCTION:   app_{function_name} — workspace-specific; listed with the other tools`,

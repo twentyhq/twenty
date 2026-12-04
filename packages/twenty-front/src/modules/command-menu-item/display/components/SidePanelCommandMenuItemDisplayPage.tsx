@@ -21,12 +21,15 @@ import { interpolateCommandMenuItemFields } from '@/command-menu-item/display/ut
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
 import { getCommandMenuItemSectionPreview } from '@/command-menu-item/utils/getCommandMenuItemSectionPreview';
 import { groupCommandMenuItems } from '@/command-menu-item/utils/groupCommandMenuItems';
+import { getCommandMenuItemNavigationPaths } from '@/command-menu-item/utils/getCommandMenuItemNavigationPaths';
 import { groupCommandMenuItemsBySection } from '@/command-menu-item/utils/groupCommandMenuItemsBySection';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { CoreObjectsCommands } from '@/object-core/commands/components/CoreObjectsCommands';
 import { useCoreObjectsCommands } from '@/object-core/commands/hooks/useCoreObjectsCommands';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { SettingsSearchCommandMenuItems } from '@/settings/search/components/SettingsSearchCommandMenuItems';
+import { useSettingsSearchCommandMenuEntries } from '@/settings/search/hooks/useSettingsSearchCommandMenuEntries';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useFilterCommandMenuItemsWithSidePanelSearch } from '@/side-panel/pages/root/hooks/useFilterCommandMenuItemsWithSidePanelSearch';
@@ -193,6 +196,13 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const commandMenuItemsBySection =
     groupCommandMenuItemsBySection(matchingItems);
 
+  const settingsSearchEntries = useSettingsSearchCommandMenuEntries({
+    search: sidePanelSearch,
+    excludedLinks: getCommandMenuItemNavigationPaths(
+      commandMenuItemsBySection.GO_TO,
+    ),
+  });
+
   const {
     inlineSearchResultItems,
     shouldDisplaySeeInSearchResults,
@@ -292,6 +302,13 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
       return coreSelectionCommandIds;
     }
 
+    if (section === 'GO_TO') {
+      return [
+        ...getSectionAppActions(section).map((item) => item.id),
+        ...settingsSearchEntries.map((entry) => entry.id),
+      ];
+    }
+
     return getSectionAppActions(section).map((item) => item.id);
   };
 
@@ -384,12 +401,18 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     getCommandMenuItemSectionPreview({
       section,
       sectionHeading: getSectionHeading(section),
-      commandMenuItems: commandMenuItemsBySection[section].map((item) => ({
-        label: interpolateCommandMenuItemFields(item, commandMenuContextApi)
-          .label,
-        creationTargetObjectMetadataId: item.creationTargetObjectMetadataId,
-        navigationTargetObjectMetadataId: item.navigationTargetObjectMetadataId,
-      })),
+      commandMenuItems: [
+        ...commandMenuItemsBySection[section].map((item) => ({
+          label: interpolateCommandMenuItemFields(item, commandMenuContextApi)
+            .label,
+          creationTargetObjectMetadataId: item.creationTargetObjectMetadataId,
+          navigationTargetObjectMetadataId:
+            item.navigationTargetObjectMetadataId,
+        })),
+        ...(section === 'GO_TO'
+          ? settingsSearchEntries.map(({ label }) => ({ label }))
+          : []),
+      ],
       objectMetadataItems,
     });
 
@@ -473,6 +496,9 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
           </SelectableListItem>
         );
       })}
+      {section === 'GO_TO' && (
+        <SettingsSearchCommandMenuItems entries={settingsSearchEntries} />
+      )}
     </>
   );
 
