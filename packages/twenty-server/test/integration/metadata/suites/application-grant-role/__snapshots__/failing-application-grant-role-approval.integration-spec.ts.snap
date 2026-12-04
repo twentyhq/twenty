@@ -58,6 +58,18 @@ exports[`Approving application pending permissions should fail should refuse an 
 }
 `;
 
+exports[`Approving application pending permissions should fail should refuse an approval while the approval feature flag is off 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "This app has no pending permissions to approve.",
+  },
+  "message": "Application <applicationId> has no pending permissions to approve",
+  "name": "UserInputError",
+}
+`;
+
 exports[`Approving application pending permissions should fail should refuse an unknown application 1`] = `
 {
   "extensions": {
