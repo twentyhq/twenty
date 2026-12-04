@@ -1,6 +1,22 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
+import { SettingsPath } from 'twenty-shared/types';
+import {
+  getSettingsPath,
+  isDefined,
+  isSafeInternalPath,
+} from 'twenty-shared/utils';
 import { type ApplicationHealthCheckResultFieldsFragment } from '~/generated-metadata/graphql';
+
+const APP_PREFERENCES_PATH = getSettingsPath(SettingsPath.AppPreferences);
+
+const isAppPreferencesPath = (path: string) => {
+  const pathname = path.split(/[?#]/)[0];
+
+  return (
+    pathname === APP_PREFERENCES_PATH ||
+    pathname.startsWith(`${APP_PREFERENCES_PATH}/`)
+  );
+};
 
 type ApplicationHealthBanner = {
   status: ApplicationHealthCheckResultFieldsFragment['status'];
@@ -12,9 +28,11 @@ type ApplicationHealthBanner = {
 export const getApplicationHealthBanner = ({
   healthCheckResult,
   fallbackLocation,
+  canAccessAppPreferences = true,
 }: {
   healthCheckResult?: ApplicationHealthCheckResultFieldsFragment | null;
   fallbackLocation?: string;
+  canAccessAppPreferences?: boolean;
 }): ApplicationHealthBanner | undefined => {
   if (!isDefined(healthCheckResult)) {
     return undefined;
@@ -43,6 +61,11 @@ export const getApplicationHealthBanner = ({
   // An app supplies this string, so anything that could leave the workspace
   // loses its button rather than becoming a redirect to somewhere else.
   if (!isDefined(to) || !isSafeInternalPath(to)) {
+    return banner;
+  }
+
+  // The route guard would bounce the member to their profile.
+  if (!canAccessAppPreferences && isAppPreferencesPath(to)) {
     return banner;
   }
 

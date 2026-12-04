@@ -131,4 +131,48 @@ describe('getApplicationHealthBanner', () => {
       })?.action,
     ).toBeUndefined();
   });
+
+  it('should drop an app preferences action for a member who cannot open them', () => {
+    const banner = getApplicationHealthBanner({
+      healthCheckResult: buildResult({
+        status: ApplicationHealthStatus.INFO,
+        action: {
+          label: 'Open app preferences',
+          location: '/settings/app-preferences/app-id',
+        },
+      }),
+      canAccessAppPreferences: false,
+    });
+
+    expect(banner?.title).toBe('Your key was revoked');
+    expect(banner?.action).toBeUndefined();
+  });
+
+  it('should keep an app preferences action for a member who can open them', () => {
+    expect(
+      getApplicationHealthBanner({
+        healthCheckResult: buildResult({
+          action: {
+            label: 'Open app preferences',
+            location: '/settings/app-preferences/app-id',
+          },
+        }),
+        canAccessAppPreferences: true,
+      })?.action,
+    ).toEqual({
+      label: 'Open app preferences',
+      to: '/settings/app-preferences/app-id',
+    });
+  });
+
+  it('should keep other actions for a member who cannot open app preferences', () => {
+    expect(
+      getApplicationHealthBanner({
+        healthCheckResult: buildResult({
+          action: { label: 'Add credits', location: '/settings/billing' },
+        }),
+        canAccessAppPreferences: false,
+      })?.action,
+    ).toEqual({ label: 'Add credits', to: '/settings/billing' });
+  });
 });
