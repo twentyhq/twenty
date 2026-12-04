@@ -92,8 +92,7 @@ const toRecordVariableFieldNode = ({
     : undefined;
 };
 
-// A path naming no field is kept as written, so the expression still reports it as unknown.
-// With recordVariableNames, fields are only read through those variables (currentRecord.stage), never by bare name.
+// A path naming no field is kept as written, so the expression still reports it as unknown
 export const resolveExpressionFieldReferences = ({
   node,
   fields,

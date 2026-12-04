@@ -2,6 +2,7 @@ import { parseConditionalEvaluationExpression } from '@/conditional-evaluation/e
 import { printConditionalEvaluationNode } from '@/conditional-evaluation/nodes-to-expression/utils/printConditionalEvaluationNode';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { RelationType } from '@/types/RelationType';
 import { isDefined } from '@/utils/validation/isDefined';
 
 const FIELDS: ExpressionFieldDescriptor[] = [
@@ -13,6 +14,7 @@ const FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'company',
     type: FieldMetadataType.RELATION,
+    relationType: RelationType.MANY_TO_ONE,
     universalIdentifier: 'company-universal-identifier',
     relationTargetFields: [
       {

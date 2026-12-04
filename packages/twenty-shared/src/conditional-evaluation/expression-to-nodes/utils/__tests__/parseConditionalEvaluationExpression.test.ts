@@ -2,6 +2,7 @@ import { parseConditionalEvaluationExpression } from '@/conditional-evaluation/e
 import { EXPRESSION_MAX_LENGTH } from '@/constants/ExpressionMaxLength';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { RelationType } from '@/types/RelationType';
 
 const FIELDS: ExpressionFieldDescriptor[] = [
   {
@@ -15,8 +16,27 @@ const FIELDS: ExpressionFieldDescriptor[] = [
     universalIdentifier: 'device-field-universal-identifier',
   },
   {
+    name: 'amount',
+    type: FieldMetadataType.CURRENCY,
+    universalIdentifier: 'amount-universal-identifier',
+  },
+  {
+    name: 'people',
+    type: FieldMetadataType.RELATION,
+    relationType: RelationType.ONE_TO_MANY,
+    universalIdentifier: 'people-universal-identifier',
+    relationTargetFields: [
+      {
+        name: 'city',
+        type: FieldMetadataType.TEXT,
+        universalIdentifier: 'person-city-universal-identifier',
+      },
+    ],
+  },
+  {
     name: 'company',
     type: FieldMetadataType.RELATION,
+    relationType: RelationType.MANY_TO_ONE,
     universalIdentifier: 'company-universal-identifier',
     relationTargetFields: [
       {
@@ -246,16 +266,36 @@ describe('parseConditionalEvaluationExpression', () => {
       });
     });
 
-    it.each(['currentRecord.stag', 'currentRecord.company.nam'])(
-      'should refuse %p, which names no field',
-      (path) => {
-        expect(parseWidgetRule(`${path} == "x"`)).toMatchObject({
-          isValid: false,
-          errorCode: 'UNKNOWN_NAME',
-          errorParams: { name: path },
-        });
-      },
-    );
+    it('should read a subfield of a composite field', () => {
+      expect(
+        parseWidgetRule('currentRecord.amount.amountMicros > 0'),
+      ).toMatchObject({
+        isValid: true,
+        node: {
+          left: {
+            type: 'FIELD',
+            record: 'currentRecord',
+            fieldUniversalIdentifier: 'amount-universal-identifier',
+            subFieldName: 'amountMicros',
+          },
+        },
+      });
+    });
+
+    it.each([
+      ['currentRecord.stag', 'UNKNOWN_FIELD'],
+      ['currentRecord.company.nam', 'UNKNOWN_RELATION_TARGET_FIELD'],
+      ['currentRecord.amount.amuntMicros', 'UNKNOWN_SUBFIELD'],
+      ['currentRecord.amount.amountMicros.extra', 'SUBFIELD_TOO_DEEP'],
+      ['currentRecord.stage.value', 'SUBFIELD_TOO_DEEP'],
+      ['currentRecord.people.city', 'NOT_A_TO_ONE_RELATION'],
+      ['currentRecord.previous.stage', 'UNKNOWN_FIELD'],
+    ])('should refuse %p', (path, errorCode) => {
+      expect(parseWidgetRule(`${path} == "x"`)).toMatchObject({
+        isValid: false,
+        errorCode,
+      });
+    });
 
     it('should refuse a field named without its record', () => {
       expect(parseWidgetRule('stage == "PROPOSAL"')).toMatchObject({

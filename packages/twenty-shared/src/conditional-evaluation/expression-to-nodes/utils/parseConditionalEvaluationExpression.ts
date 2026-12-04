@@ -3,8 +3,8 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { CONDITIONAL_EVALUATION_CONFIGURATION_BY_METADATA_NAME } from '@/conditional-evaluation/common/constants/ConditionalEvaluationConfigurationByMetadataName';
 import { type ConditionalEvaluationMetadataName } from '@/conditional-evaluation/common/types/ConditionalEvaluationMetadataName';
 import { type ConditionalEvaluationParseResult } from '@/conditional-evaluation/expression-to-nodes/types/ConditionalEvaluationParseResult';
+import { findConditionalEvaluationRecordPathError } from '@/conditional-evaluation/expression-to-nodes/utils/internal/findConditionalEvaluationRecordPathError';
 import { findConditionalEvaluationUnsupportedToken } from '@/conditional-evaluation/expression-to-nodes/utils/internal/findConditionalEvaluationUnsupportedToken';
-import { listConditionalEvaluationNodes } from '@/conditional-evaluation/validate/utils/listConditionalEvaluationNodes';
 import { validateConditionalEvaluationNode } from '@/conditional-evaluation/validate/utils/validateConditionalEvaluationNode';
 import { EXPRESSION_MAX_LENGTH } from '@/constants/ExpressionMaxLength';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
@@ -56,37 +56,21 @@ export const parseConditionalEvaluationExpression = ({
   const { recordVariables } =
     CONDITIONAL_EVALUATION_CONFIGURATION_BY_METADATA_NAME[metadataName];
 
+  const recordPathError = findConditionalEvaluationRecordPathError({
+    node: parsing.node,
+    fields,
+    recordVariables,
+  });
+
+  if (isDefined(recordPathError)) {
+    return recordPathError;
+  }
+
   const node = resolveExpressionFieldReferences({
     node: parsing.node,
     fields,
     recordVariableNames: recordVariables,
   });
 
-  const validation = validateConditionalEvaluationNode({ node, metadataName });
-
-  if (!validation.isValid || !isDefined(validation.node)) {
-    return validation;
-  }
-
-  // A record path left unresolved names no field, which a stored tree would read by name and break on rename
-  const unknownFieldVariable = listConditionalEvaluationNodes({
-    node: validation.node,
-  }).find(
-    (candidateNode) =>
-      candidateNode.type === 'VARIABLE' &&
-      recordVariables.some((recordVariable) =>
-        candidateNode.path.startsWith(`${recordVariable}.`),
-      ),
-  );
-
-  if (unknownFieldVariable?.type === 'VARIABLE') {
-    return {
-      isValid: false,
-      errorCode: 'UNKNOWN_NAME',
-      errorMessage: `"${unknownFieldVariable.path}" is not a field of the record`,
-      errorParams: { name: unknownFieldVariable.path },
-    };
-  }
-
-  return validation;
+  return validateConditionalEvaluationNode({ node, metadataName });
 };
