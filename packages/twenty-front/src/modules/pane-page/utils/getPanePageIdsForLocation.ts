@@ -21,6 +21,6 @@ export const getPanePageIdsForLocation = ({
   return getDestinationPanePageIds({
     currentPanePageHistoryEntry,
     destinationPathname: pathname,
-    newPanePageId: v4(),
+    newPanePageIds: { first: v4(), second: v4() },
   });
 };
