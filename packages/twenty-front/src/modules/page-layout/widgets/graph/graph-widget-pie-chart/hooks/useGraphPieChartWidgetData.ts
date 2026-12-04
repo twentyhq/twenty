@@ -1,3 +1,4 @@
+import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type PieChartDataItemWithColor } from '@/page-layout/widgets/graph/graph-widget-pie-chart/types/PieChartDataItem';
@@ -19,6 +20,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 type UseGraphPieChartWidgetDataProps = {
+  widgetId?: string;
   objectMetadataItemId: string;
   configuration: PieChartConfiguration;
 };
@@ -34,15 +36,19 @@ type UseGraphPieChartWidgetDataResult = {
   colorMode: GraphColorMode;
   showDataLabels: boolean;
   showCenterMetric: boolean;
+  filteredCenterMetric?: string | null;
 };
 
 export const useGraphPieChartWidgetData = ({
+  widgetId,
   objectMetadataItemId,
   configuration,
 }: UseGraphPieChartWidgetDataProps): UseGraphPieChartWidgetDataResult => {
   const { objectMetadataItem } = useObjectMetadataItemById({
     objectId: objectMetadataItemId,
   });
+
+  const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
 
   const dataConfiguration = useMemo(
     () => extractPieChartDataConfiguration(configuration),
@@ -57,7 +63,11 @@ export const useGraphPieChartWidgetData = ({
     variables: {
       input: {
         objectMetadataId: objectMetadataItemId,
-        configuration: dataConfiguration,
+        ...dashboardFilterInput?.input,
+        configuration: {
+          ...dataConfiguration,
+          ...dashboardFilterInput?.configuration,
+        },
       },
     },
   });
@@ -108,6 +118,9 @@ export const useGraphPieChartWidgetData = ({
     showLegend: configuration.displayLegend ?? true,
     showDataLabels: configuration.displayDataLabel ?? false,
     showCenterMetric: configuration.showCenterMetric ?? true,
+    filteredCenterMetric: isDefined(dashboardFilterInput)
+      ? (queryData?.pieChartData?.centerMetricRawValue ?? null)
+      : undefined,
     hasTooManyGroups: queryData?.pieChartData?.hasTooManyGroups ?? false,
     colorMode,
     formattedToRawLookup,
