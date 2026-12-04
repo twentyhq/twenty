@@ -6,6 +6,7 @@ import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-obje
 import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { PERMISSION_STORAGE_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/constants/permission-storage-object-universal-identifiers.constant';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
+import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
 
 const OBJECT_METADATA_ID = 'object-metadata-id';
 
@@ -59,18 +60,18 @@ const ROLE_WITH_RULE = buildRole({
 describe('isObjectRestrictedByRecordAccessGroups', () => {
   it('should not use record access groups when no role has a rule on the object', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups({
+      isObjectRestrictedByRecordAccessGroups(withRolesRowLevelRulesSummary({
         rolesPermissions: { admin: buildRole(allRecords) },
         flatObjectMetadataMaps,
         resolvedRelatedRecordPaths: [],
         objectMetadataId: OBJECT_METADATA_ID,
-      }),
+      })),
     ).toBe(false);
   });
 
   it('should use record access groups once one role has a rule on the object', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups({
+      isObjectRestrictedByRecordAccessGroups(withRolesRowLevelRulesSummary({
         rolesPermissions: {
           admin: buildRole(allRecords),
           sales: ROLE_WITH_RULE,
@@ -78,13 +79,13 @@ describe('isObjectRestrictedByRecordAccessGroups', () => {
         flatObjectMetadataMaps,
         resolvedRelatedRecordPaths: [],
         objectMetadataId: OBJECT_METADATA_ID,
-      }),
+      })),
     ).toBe(true);
   });
 
   it('should not use record access groups on a permission storage object', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups({
+      isObjectRestrictedByRecordAccessGroups(withRolesRowLevelRulesSummary({
         rolesPermissions: { sales: ROLE_WITH_RULE },
         flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
           flatEntity: getFlatObjectMetadataMock({
@@ -96,18 +97,18 @@ describe('isObjectRestrictedByRecordAccessGroups', () => {
         }),
         resolvedRelatedRecordPaths: [],
         objectMetadataId: OBJECT_METADATA_ID,
-      }),
+      })),
     ).toBe(false);
   });
 
   it('should not use record access groups on an object that no longer exists', () => {
     expect(
-      isObjectRestrictedByRecordAccessGroups({
+      isObjectRestrictedByRecordAccessGroups(withRolesRowLevelRulesSummary({
         rolesPermissions: { sales: ROLE_WITH_RULE },
         flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
         resolvedRelatedRecordPaths: [],
         objectMetadataId: OBJECT_METADATA_ID,
-      }),
+      })),
     ).toBe(false);
   });
 });

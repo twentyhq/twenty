@@ -13,6 +13,7 @@ import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/
 import { resolveRelatedRecordPaths } from 'src/engine/permissions/internal/related-record-path/utils/resolve-related-record-paths.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
+import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
 
 jest.mock(
   'src/engine/permissions/internal/related-record-path/utils/resolve-related-record-paths.util',
@@ -100,7 +101,7 @@ const buildPrincipalsAccessGroupObjectMetadataIds = ({
       principals,
       flatObjectMetadata: ATTACHMENT,
       operationType,
-      metadataMaps: {
+      metadataMaps: withRolesRowLevelRulesSummary({
         featureFlagsMap: {},
         rolesPermissions: {
           sales: {
@@ -123,7 +124,7 @@ const buildPrincipalsAccessGroupObjectMetadataIds = ({
         flatObjectMetadataMaps,
         flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
         flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
-      },
+      }),
     }),
     workspaceMembers: [],
     flatFieldMetadataMaps: createEmptyFlatEntityMaps(),

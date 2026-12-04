@@ -6,15 +6,17 @@ import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-m
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { findWorkspaceMemberRelationPredicates } from 'src/engine/permissions/internal/rls/utils/find-workspace-member-relation-predicates.util';
-import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
+import { type RolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/types/roles-row-level-rules-summary.type';
 
 export const findWorkspaceMemberRelationFieldNamesOfObject = ({
-  rolesPermissions,
+  rolesRowLevelRulesSummary,
   flatFieldMetadataMaps,
   objectMetadataId,
 }: {
-  rolesPermissions: Record<string, RoleRecordsPermissions>;
+  rolesRowLevelRulesSummary: Pick<
+    RolesRowLevelRulesSummary,
+    'workspaceMemberRelationPredicates'
+  >;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   objectMetadataId: string;
 }): string[] => {
@@ -26,7 +28,7 @@ export const findWorkspaceMemberRelationFieldNamesOfObject = ({
         })
       : undefined;
 
-  return findWorkspaceMemberRelationPredicates(rolesPermissions).flatMap(
+  return rolesRowLevelRulesSummary.workspaceMemberRelationPredicates.flatMap(
     (predicate) => {
       const relationFieldMetadata = findField(
         predicate.workspaceMemberRelationFieldMetadataId,

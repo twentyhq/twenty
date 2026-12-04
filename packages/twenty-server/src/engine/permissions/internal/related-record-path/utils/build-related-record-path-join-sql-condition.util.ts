@@ -157,7 +157,7 @@ export const buildRelatedRecordPathJoinSQLCondition = ({
 
     const pathsSQLCondition = combineSQLConditionOutcomesWithOr(
       findRelatedRecordPathsFeedingAccessGroups({
-        rolesPermissions: metadataMaps.rolesPermissions,
+        rolesRowLevelRulesSummary: metadataMaps.rolesRowLevelRulesSummary,
         resolvedRelatedRecordPaths,
         objectMetadataId: flatObjectMetadata.id,
       }).map((resolvedPath) =>

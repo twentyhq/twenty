@@ -10,17 +10,12 @@ import {
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
-const summaryByRolesPermissions = new WeakMap<
-  Record<string, RoleRecordsPermissions>,
-  RolesRowLevelRulesSummary
->();
-
 const isWorkspaceMemberBoundPredicate = (
   predicate: RowLevelPermissionPredicate,
 ): predicate is WorkspaceMemberBoundPredicate =>
   isDefined(predicate.workspaceMemberFieldMetadataId);
 
-const buildRolesRowLevelRulesSummary = (
+export const buildRolesRowLevelRulesSummary = (
   rolesPermissions: Record<string, RoleRecordsPermissions>,
 ): RolesRowLevelRulesSummary => {
   const workspaceMemberBoundPredicates: WorkspaceMemberBoundPredicate[] = [];
@@ -69,20 +64,4 @@ const buildRolesRowLevelRulesSummary = (
     ],
     objectMetadataIdsRestrictedByRlsRule,
   };
-};
-
-export const summarizeRolesRowLevelRules = (
-  rolesPermissions: Record<string, RoleRecordsPermissions>,
-): RolesRowLevelRulesSummary => {
-  const cachedSummary = summaryByRolesPermissions.get(rolesPermissions);
-
-  if (isDefined(cachedSummary)) {
-    return cachedSummary;
-  }
-
-  const summary = buildRolesRowLevelRulesSummary(rolesPermissions);
-
-  summaryByRolesPermissions.set(rolesPermissions, summary);
-
-  return summary;
 };

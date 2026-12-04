@@ -7,6 +7,7 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { isWorkspaceMemberUpdateAffectingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-workspace-member-update-affecting-access-groups.util';
+import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
 
 const FIELD_ID = 'team-field-id';
 
@@ -28,7 +29,7 @@ const isAffecting = ({
   updatedFields: string[];
   workspaceMemberFieldMetadataId?: string | null;
 }) =>
-  isWorkspaceMemberUpdateAffectingAccessGroups({
+  isWorkspaceMemberUpdateAffectingAccessGroups(withRolesRowLevelRulesSummary({
     updatedFields,
     rolesPermissions: {
       'role-id': {
@@ -78,7 +79,7 @@ const isAffecting = ({
       },
     },
     flatFieldMetadataMaps,
-  });
+  }));
 
 describe('isWorkspaceMemberUpdateAffectingAccessGroups', () => {
   it('should be true when a rule reads the changed field or its join column', () => {

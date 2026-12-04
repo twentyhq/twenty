@@ -14,6 +14,7 @@ import { resolveRowAccessOutcome } from 'src/engine/permissions/internal/combine
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
+import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
 
 const APPLICATION_ID = 'application-id';
 const APPLICATION_ROLE_ID = 'application-role';
@@ -71,7 +72,7 @@ const resolveOutcome = ({
   resolveRowAccessOutcome(
     withComputedRecordPermissions({
       principals,
-      metadataMaps: {
+      metadataMaps: withRolesRowLevelRulesSummary({
         flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
         flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
         flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
@@ -88,7 +89,7 @@ const resolveOutcome = ({
         featureFlagsMap: Object.fromEntries(
           featureFlagKeys.map((featureFlagKey) => [featureFlagKey, true]),
         ),
-      },
+      }),
       flatObjectMetadata: {
         ...flatObjectMetadata,
         disabledObjectPermissionActions,

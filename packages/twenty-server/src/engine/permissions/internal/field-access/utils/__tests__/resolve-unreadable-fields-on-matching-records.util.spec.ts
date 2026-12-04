@@ -12,6 +12,7 @@ import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-obje
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { resolveUnreadableFieldsOnMatchingRecords } from 'src/engine/permissions/internal/field-access/utils/resolve-unreadable-fields-on-matching-records.util';
 import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
+import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
 
 const OBJECT_METADATA_ID = 'invoice-object-id';
 const MEMBER_ROLE_ID = 'member-role-id';
@@ -115,7 +116,7 @@ const resolve = ({
         },
         applicationPrincipal: { type: 'customApplication' },
       },
-      metadataMaps: {
+      metadataMaps: withRolesRowLevelRulesSummary({
         flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
           flatEntity: invoice,
           flatEntityMaps: createEmptyFlatEntityMaps(),
@@ -140,7 +141,7 @@ const resolve = ({
             },
           },
         },
-      },
+      }),
     }),
     flatObjectMetadata: invoice,
     records: [],

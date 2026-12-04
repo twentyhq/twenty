@@ -17,6 +17,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
+import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
 
 const PERSON_ID = 'person-id';
 const COMPANY_ID = 'company-id';
@@ -313,7 +314,7 @@ describe('resolveRuntimeLimitingRole', () => {
                 ? { runtimeLimitingRole }
                 : {}),
             },
-            metadataMaps: {
+            metadataMaps: withRolesRowLevelRulesSummary({
               flatObjectMetadataMaps,
               flatFieldMetadataMaps,
               flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
@@ -334,7 +335,7 @@ describe('resolveRuntimeLimitingRole', () => {
                 },
               },
               featureFlagsMap: {},
-            },
+            }),
             flatObjectMetadata: flatObjectMetadataMaps.byUniversalIdentifier
               .campaign as FlatObjectMetadata,
             operationType: 'create',

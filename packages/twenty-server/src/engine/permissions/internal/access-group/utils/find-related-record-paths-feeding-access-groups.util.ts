@@ -3,17 +3,19 @@
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
-import { isObjectRestrictedByRlsRule } from 'src/engine/permissions/internal/rls/utils/is-object-restricted-by-rls-rule.util';
-import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
+import { type RolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/types/roles-row-level-rules-summary.type';
 import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/utils/temporary-exclude-permission-storage-object.util';
 
 export const findRelatedRecordPathsFeedingAccessGroups = ({
-  rolesPermissions,
+  rolesRowLevelRulesSummary,
   resolvedRelatedRecordPaths,
   objectMetadataId,
   visitedObjectMetadataIds = [],
 }: {
-  rolesPermissions: Record<string, RoleRecordsPermissions>;
+  rolesRowLevelRulesSummary: Pick<
+    RolesRowLevelRulesSummary,
+    'objectMetadataIdsRestrictedByRlsRule'
+  >;
   resolvedRelatedRecordPaths: ResolvedRelatedRecordPath[];
   objectMetadataId: string;
   visitedObjectMetadataIds?: string[];
@@ -27,15 +29,14 @@ export const findRelatedRecordPathsFeedingAccessGroups = ({
     ({ isInherent, sourceFlatObjectMetadata, targetObjectMetadataId }) =>
       targetObjectMetadataId === objectMetadataId &&
       !temporaryExcludePermissionStorageObject(sourceFlatObjectMetadata) &&
-      (isObjectRestrictedByRlsRule({
-        rolesPermissions,
-        objectMetadataId: sourceFlatObjectMetadata.id,
-      }) ||
+      (rolesRowLevelRulesSummary.objectMetadataIdsRestrictedByRlsRule.has(
+        sourceFlatObjectMetadata.id,
+      ) ||
         (isInherent &&
           !nextVisitedObjectMetadataIds.includes(sourceFlatObjectMetadata.id) &&
           isNonEmptyArray(
             findRelatedRecordPathsFeedingAccessGroups({
-              rolesPermissions,
+              rolesRowLevelRulesSummary,
               resolvedRelatedRecordPaths,
               objectMetadataId: sourceFlatObjectMetadata.id,
               visitedObjectMetadataIds: nextVisitedObjectMetadataIds,

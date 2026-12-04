@@ -5,6 +5,7 @@ import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-obje
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { resolveRecordsAccessSQLConditionStrategy } from 'src/engine/permissions/internal/access-group/utils/resolve-records-access-sql-condition-strategy.util';
 import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
 
 const ROLE_ID = 'role-id';
 const flatObjectMetadata = getFlatObjectMetadataMock({
@@ -60,7 +61,7 @@ const buildRequest = ({
     },
     applicationPrincipal: { type: 'customApplication' },
   },
-  metadataMaps: {
+  metadataMaps: withRolesRowLevelRulesSummary({
     flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
     flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
     flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
@@ -71,7 +72,7 @@ const buildRequest = ({
         objects: { [flatObjectMetadata.id]: objectRecordsPermissions },
       },
     },
-  },
+  }),
   flatObjectMetadata,
 });
 
@@ -106,7 +107,7 @@ describe('resolveRecordsAccessSQLConditionStrategy', () => {
             applicationId: 'application-id',
           },
         },
-        metadataMaps: {
+        metadataMaps: withRolesRowLevelRulesSummary({
           ...request.metadataMaps,
           rolesPermissions: {
             ...request.metadataMaps.rolesPermissions,
@@ -115,7 +116,7 @@ describe('resolveRecordsAccessSQLConditionStrategy', () => {
               objects: { [flatObjectMetadata.id]: withRlsRule },
             },
           },
-        },
+        }),
       }),
     ).toBe('accessGroups');
   });

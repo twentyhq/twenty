@@ -14,12 +14,10 @@ import {
 import { setTimeout as sleep } from 'node:timers/promises';
 import { v4 } from 'uuid';
 
-import { type AccessGroupReadService } from 'src/engine/permissions/internal/access-group/services/access-group-read.service';
 import { type AccessGroupSyncSchedulerService } from 'src/engine/permissions/internal/access-group/services/access-group-sync-scheduler.service';
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
 import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type AccessGroupPropagationProgressDTO } from 'src/engine/permissions/dtos/access-group-propagation-progress.dto';
-import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/principal/utils/build-role-permissions-principals.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
@@ -55,14 +53,10 @@ const readAccessGroups = async (): Promise<
 
 describe('access group sync (integration)', () => {
   let accessGroupSyncService: AccessGroupSyncService;
-  let accessGroupReadService: AccessGroupReadService;
 
   beforeAll(() => {
     accessGroupSyncService = getAppProviderByClassName<AccessGroupSyncService>(
       'AccessGroupSyncService',
-    );
-    accessGroupReadService = getAppProviderByClassName<AccessGroupReadService>(
-      'AccessGroupReadService',
     );
   });
 
@@ -195,17 +189,11 @@ describe('access group sync (integration)', () => {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
     });
 
-    const principals = buildRolePermissionsPrincipals({
+    const compactIds = await findRoleAccessGroupCompactIds({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      roleIds: [await findAdminRoleId()],
+      roleId: await findAdminRoleId(),
+      objectMetadataId: await findPersonObjectMetadataId(),
     });
-    const objectMetadataId = await findPersonObjectMetadataId();
-    const compactIds =
-      await accessGroupReadService.findPrincipalsAccessGroupCompactIds({
-        principals,
-        objectMetadataId,
-        operationType: 'read',
-      });
     const storedCompactIds = (await readAccessGroups()).map(
       ({ compactId }) => compactId,
     );

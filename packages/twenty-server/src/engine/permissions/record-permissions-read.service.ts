@@ -479,6 +479,8 @@ export class RecordPermissionsReadService {
 
     return this.accessGroupReadService.findPrincipalsAccessGroupCompactIds({
       principals: objectAccessRequest.principals,
+      rolesRowLevelRulesSummary:
+        objectAccessRequest.metadataMaps.rolesRowLevelRulesSummary,
       objectMetadataId: objectAccessRequest.flatObjectMetadata.id,
       operationType: 'read',
     });

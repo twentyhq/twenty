@@ -5,7 +5,7 @@ import {
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { summarizeRolesRowLevelRules } from 'src/engine/permissions/internal/rls/utils/summarize-roles-row-level-rules.util';
+import { buildRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/build-roles-row-level-rules-summary.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const buildPredicate = (
@@ -90,37 +90,31 @@ const rolesPermissions: Record<string, RoleRecordsPermissions> = {
   }),
 };
 
-describe('summarizeRolesRowLevelRules', () => {
+describe('buildRolesRowLevelRulesSummary', () => {
   it('should list the predicates bound to a workspace member across every role', () => {
     expect(
-      summarizeRolesRowLevelRules(rolesPermissions)
+      buildRolesRowLevelRulesSummary(rolesPermissions)
         .workspaceMemberBoundPredicates,
     ).toEqual([ownedByMember, sameTeamForSales, sameTeamForSupport]);
   });
 
   it('should keep one workspace member relation predicate per member field', () => {
     expect(
-      summarizeRolesRowLevelRules(rolesPermissions)
+      buildRolesRowLevelRulesSummary(rolesPermissions)
         .workspaceMemberRelationPredicates,
     ).toEqual([sameTeamForSupport]);
   });
 
   it('should mark an object restricted when any role has row level rules on it, even an empty list', () => {
     expect([
-      ...summarizeRolesRowLevelRules(rolesPermissions)
+      ...buildRolesRowLevelRulesSummary(rolesPermissions)
         .objectMetadataIdsRestrictedByRlsRule,
     ]).toEqual(['opportunity', 'task']);
   });
 
-  it('should return the same summary for the same roles permissions snapshot', () => {
-    expect(summarizeRolesRowLevelRules(rolesPermissions)).toBe(
-      summarizeRolesRowLevelRules(rolesPermissions),
-    );
-  });
-
-  it('should summarize another snapshot on its own', () => {
+  it('should only summarize the roles it is given', () => {
     expect(
-      summarizeRolesRowLevelRules({ sales: rolesPermissions.sales })
+      buildRolesRowLevelRulesSummary({ sales: rolesPermissions.sales })
         .workspaceMemberRelationPredicates,
     ).toEqual([sameTeamForSales]);
   });

@@ -18,11 +18,11 @@ import { type RlsWorkspaceMemberRelationValueMaps } from 'src/engine/permissions
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
 import { findRelationJoinColumnsOrThrow } from 'src/engine/permissions/internal/rls/utils/find-relation-join-columns-or-throw.util';
 import { findWorkspaceMemberRelationColumnName } from 'src/engine/permissions/internal/rls/utils/find-workspace-member-relation-column-name.util';
-import { findWorkspaceMemberRelationPredicates } from 'src/engine/permissions/internal/rls/utils/find-workspace-member-relation-predicates.util';
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/types/workspace-cache-provider-context.type';
+import { buildRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/build-roles-row-level-rules-summary.util';
 
 @Injectable()
 @WorkspaceCache('rlsWorkspaceMemberRelationValueMaps', {
@@ -49,8 +49,8 @@ export class RlsWorkspaceMemberRelationValueMapsCacheService extends WorkspaceCa
       'flatObjectMetadataMaps',
       'flatFieldMetadataMapsOrm',
     ]);
-    const lookups = findWorkspaceMemberRelationPredicates(rolesPermissions)
-      .map((predicate) => ({
+    const lookups = buildRolesRowLevelRulesSummary(rolesPermissions)
+      .workspaceMemberRelationPredicates.map((predicate) => ({
         memberFieldKey: buildMemberFieldKey(predicate),
         lookup: this.buildLookup({
           predicate,

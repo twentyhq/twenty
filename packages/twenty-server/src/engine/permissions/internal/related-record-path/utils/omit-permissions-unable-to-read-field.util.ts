@@ -3,6 +3,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { withRolesRowLevelRulesSummary } from 'src/engine/permissions/internal/rls/utils/with-roles-row-level-rules-summary.util';
 import { isFieldUnreadableByRole } from 'src/engine/permissions/internal/related-record-path/utils/is-field-unreadable-by-role.util';
 import { isFieldUnreadableByRule } from 'src/engine/permissions/internal/related-record-path/utils/is-field-unreadable-by-rule.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -66,31 +67,6 @@ const omitObjectRecordsIfFieldUnreadable = ({
   };
 };
 
-const narrowedRolesPermissionsBySnapshot = new WeakMap<
-  Record<string, RoleRecordsPermissions>,
-  Map<string, Record<string, RoleRecordsPermissions>>
->();
-
-const narrowRolesPermissions = ({
-  rolesPermissions,
-  objectMetadataId,
-  fieldMetadataId,
-}: {
-  rolesPermissions: Record<string, RoleRecordsPermissions>;
-  objectMetadataId: string;
-  fieldMetadataId: string;
-}): Record<string, RoleRecordsPermissions> =>
-  Object.fromEntries(
-    Object.entries(rolesPermissions).map(([roleId, roleRecordsPermissions]) => [
-      roleId,
-      omitObjectRecordsIfFieldUnreadable({
-        roleRecordsPermissions,
-        objectMetadataId,
-        fieldMetadataId,
-      }),
-    ]),
-  );
-
 export const omitPermissionsUnableToReadField = <
   TMetadataMaps extends Pick<PermissionsMetadataMaps, 'rolesPermissions'>,
 >({
@@ -101,31 +77,20 @@ export const omitPermissionsUnableToReadField = <
   metadataMaps: TMetadataMaps;
   objectMetadataId: string;
   fieldMetadataId: string;
-}): TMetadataMaps => {
-  const { rolesPermissions } = metadataMaps;
-  const fieldKey = `${objectMetadataId}:${fieldMetadataId}`;
-  const cachedNarrowedByField =
-    narrowedRolesPermissionsBySnapshot.get(rolesPermissions);
-  const cachedNarrowedRolesPermissions = cachedNarrowedByField?.get(fieldKey);
+}): TMetadataMaps &
+  Pick<PermissionsMetadataMaps, 'rolesRowLevelRulesSummary'> => {
+  const rolesPermissions = Object.fromEntries(
+    Object.entries(metadataMaps.rolesPermissions).map(
+      ([roleId, roleRecordsPermissions]) => [
+        roleId,
+        omitObjectRecordsIfFieldUnreadable({
+          roleRecordsPermissions,
+          objectMetadataId,
+          fieldMetadataId,
+        }),
+      ],
+    ),
+  );
 
-  if (isDefined(cachedNarrowedRolesPermissions)) {
-    return {
-      ...metadataMaps,
-      rolesPermissions: cachedNarrowedRolesPermissions,
-    };
-  }
-
-  const narrowedRolesPermissions = narrowRolesPermissions({
-    rolesPermissions,
-    objectMetadataId,
-    fieldMetadataId,
-  });
-  const narrowedByField =
-    cachedNarrowedByField ??
-    new Map<string, Record<string, RoleRecordsPermissions>>();
-
-  narrowedByField.set(fieldKey, narrowedRolesPermissions);
-  narrowedRolesPermissionsBySnapshot.set(rolesPermissions, narrowedByField);
-
-  return { ...metadataMaps, rolesPermissions: narrowedRolesPermissions };
+  return withRolesRowLevelRulesSummary({ ...metadataMaps, rolesPermissions });
 };
