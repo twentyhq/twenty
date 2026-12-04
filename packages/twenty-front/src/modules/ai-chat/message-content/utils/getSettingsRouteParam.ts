@@ -1,7 +1,6 @@
 import { matchPath } from 'react-router-dom';
 import { type SettingsPath } from 'twenty-shared/types';
-
-import { getSettingsRoutePattern } from '@/ai-chat/message-content/utils/getSettingsRoutePattern';
+import { getSettingsPath } from 'twenty-shared/utils';
 
 export const getSettingsRouteParam = ({
   pathname,
@@ -12,4 +11,4 @@ export const getSettingsRouteParam = ({
   settingsPath: SettingsPath;
   paramName: string;
 }): string | undefined =>
-  matchPath(getSettingsRoutePattern(settingsPath), pathname)?.params[paramName];
+  matchPath(getSettingsPath(settingsPath), pathname)?.params[paramName];

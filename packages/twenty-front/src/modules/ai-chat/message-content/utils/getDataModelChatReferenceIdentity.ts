@@ -1,10 +1,9 @@
 import { matchPath } from 'react-router-dom';
 import { type ChatReferenceIdentity } from 'twenty-shared/ai';
 import { SettingsPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 
 import { type ChatReferenceObjectMetadataItem } from '@/ai-chat/message-content/types/ChatReferenceObjectMetadataItem';
-import { getSettingsRoutePattern } from '@/ai-chat/message-content/utils/getSettingsRoutePattern';
 
 export const getDataModelChatReferenceIdentity = ({
   pathname,
@@ -14,11 +13,11 @@ export const getDataModelChatReferenceIdentity = ({
   objectMetadataItems: ChatReferenceObjectMetadataItem[];
 }): ChatReferenceIdentity | null => {
   const fieldMatch = matchPath(
-    getSettingsRoutePattern(SettingsPath.ObjectFieldEdit),
+    getSettingsPath(SettingsPath.ObjectFieldEdit),
     pathname,
   );
   const objectMatch = matchPath(
-    getSettingsRoutePattern(SettingsPath.ObjectDetail),
+    getSettingsPath(SettingsPath.ObjectDetail),
     pathname,
   );
   const objectNamePlural = (fieldMatch ?? objectMatch)?.params.objectNamePlural;
