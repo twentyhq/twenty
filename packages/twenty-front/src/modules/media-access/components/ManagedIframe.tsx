@@ -2,6 +2,7 @@ import { ManagedIframeSession } from '@/media-access/components/ManagedIframeSes
 import { type ManagedIframeProps } from '@/media-access/types/ManagedIframeProps';
 import { getManagedIframeMediaPermission } from '@/media-access/utils/getManagedIframeMediaPermission';
 import { getMediaAccessOwnerId } from '@/media-access/utils/getMediaAccessOwnerId';
+import { MEDIA_CAPABILITIES } from 'twenty-shared/constants';
 
 export const ManagedIframe = ({
   src,
@@ -31,6 +32,13 @@ export const ManagedIframe = ({
     iframeMediaPermissions,
     hostOrigin: window.location.origin,
   });
+  const grantedPermission = getManagedIframeMediaPermission({
+    src,
+    srcDoc,
+    requestedMediaCapabilities: MEDIA_CAPABILITIES,
+    iframeMediaPermissions,
+    hostOrigin: window.location.origin,
+  });
   const ownerId = getMediaAccessOwnerId(owner);
 
   return (
@@ -54,6 +62,7 @@ export const ManagedIframe = ({
       enableButtonClassName={enableButtonClassName}
       ownerId={ownerId}
       ownerName={owner.name}
+      grantedPermission={grantedPermission}
       permission={permission}
     />
   );

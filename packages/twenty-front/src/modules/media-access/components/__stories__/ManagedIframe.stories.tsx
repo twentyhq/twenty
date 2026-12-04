@@ -270,6 +270,70 @@ export const RemembersApprovalAcrossRemounts: StoryObj<typeof ManagedIframe> = {
   },
 };
 
+const SiblingIframesPreview = () => {
+  const [store] = useState(() => createStore());
+  const owner = { type: 'application' as const, id: 'phone', name: 'Aircall' };
+
+  return (
+    <Provider store={store}>
+      <div style={{ width: 500, height: 250 }}>
+        <ManagedIframe
+          owner={owner}
+          iframeMediaPermissions={[{ ...MICROPHONE_PERMISSION, camera: true }]}
+          requestedMediaCapabilities={['microphone', 'camera']}
+          src="https://example.com"
+          title="Aircall video"
+          width="100%"
+          height="100%"
+          allow="microphone *; camera *"
+        />
+      </div>
+      <div style={{ width: 500, height: 250 }}>
+        <ManagedIframe
+          owner={owner}
+          iframeMediaPermissions={[{ ...MICROPHONE_PERMISSION, camera: true }]}
+          requestedMediaCapabilities={['microphone']}
+          src="https://example.com"
+          title="Aircall phone"
+          width="100%"
+          height="100%"
+          allow="microphone *"
+        />
+      </div>
+    </Provider>
+  );
+};
+
+export const SiblingIframesShareApproval: StoryObj<typeof ManagedIframe> = {
+  render: () => <SiblingIframesPreview />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: 'Enable microphone and camera',
+      }),
+    );
+
+    const videoFrame = canvas.getByTitle('Aircall video');
+
+    await waitFor(() =>
+      expect(canvas.getByTitle('Aircall phone')).toHaveAttribute(
+        'allow',
+        "microphone https://example.com; camera 'none'",
+      ),
+    );
+    await expect(canvas.getByTitle('Aircall video')).toBe(videoFrame);
+    await expect(videoFrame).toHaveAttribute(
+      'allow',
+      'microphone https://example.com; camera https://example.com',
+    );
+    await expect(
+      canvas.queryByRole('button', { name: /^Enable/ }),
+    ).not.toBeInTheDocument();
+  },
+};
+
 export const RevokedPermission: StoryObj<typeof ManagedIframe> = {
   render: () => <ManagedIframePreview />,
   play: async ({ canvasElement }) => {
