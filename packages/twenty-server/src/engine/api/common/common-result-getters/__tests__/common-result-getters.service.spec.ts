@@ -176,5 +176,11 @@ describe('CommonResultGettersService', () => {
         },
       ],
     });
+    expect(signFileByIdUrl).toHaveBeenCalledTimes(1);
+    expect(signFileByIdUrl).toHaveBeenCalledWith({
+      fileId: 'file-1',
+      workspaceId: 'workspace-id',
+      fileFolder: FileFolder.FilesField,
+    });
   });
 });
