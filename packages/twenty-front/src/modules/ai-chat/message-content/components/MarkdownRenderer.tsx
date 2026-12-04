@@ -5,7 +5,6 @@ import {
 import { MarkdownCodeBlock } from '@/ai-chat/message-content/components/MarkdownCodeBlock';
 import { ChatReferenceSegments } from '@/ai-chat/message-content/components/ChatReferenceSegments';
 import { getProtectedChatReferenceSegments } from '@/ai-chat/message-content/utils/getProtectedChatReferenceSegments';
-import { remarkJoinSplitChatReferences } from '@/ai-chat/message-content/utils/remarkJoinSplitChatReferences';
 import { cloneElement, isValidElement } from 'react';
 import { getSafeUrl, isDefined } from 'twenty-shared/utils';
 import { lazyWithPreload } from '~/utils/lazyWithPreload';
@@ -133,7 +132,7 @@ export const MarkdownRenderer = lazyWithPreload<MarkdownRendererProps>(
       import('remark-gfm'),
     ]);
 
-    const remarkPlugins = [remarkGfm, remarkJoinSplitChatReferences];
+    const remarkPlugins = [remarkGfm];
 
     return {
       default: ({ children, noImage }: MarkdownRendererProps) => (
