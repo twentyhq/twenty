@@ -6,7 +6,7 @@
 
 - **WhatsApp conversations in your CRM**: reply, or start a new conversation from a person, without leaving Twenty
 - **Contacts can be created automatically**
-- **Send WhatsApp messages from workflows** with the Send WhatsApp Message action
+- **Send WhatsApp messages from workflows** with the Send WhatsApp Message action, in workflows you run manually
 - **Personal chats stay personal**: imported conversations are private by default
 
 ## Billing
