@@ -86,10 +86,9 @@ export class WorkspaceIteratorService {
       interrupted: false,
     };
 
-    const workspaceIdsToProcess =
-      options.workspaceIds && options.workspaceIds.length > 0
-        ? options.workspaceIds
-        : await this.fetchWorkspaceIds(options);
+    const workspaceIdsToProcess = isDefined(options.workspaceIds)
+      ? options.workspaceIds
+      : await this.fetchWorkspaceIds(options);
 
     if (options.dryRun) {
       this.logger.log(chalk.yellow('Dry run mode: No changes will be applied'));

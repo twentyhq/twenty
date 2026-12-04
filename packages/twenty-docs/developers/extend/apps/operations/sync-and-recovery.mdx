@@ -139,6 +139,7 @@ If dependency installation fails for a new project, the scaffold is kept. Run `y
 - page layouts, with their tabs and widgets inline;
 - tabs your app added to page layouts it does not own, as standalone `definePageLayoutTab()` files;
 - navigation menu items, as `defineNavigationMenuItem()` files, folders included;
+- inbox channels, as `defineInboxChannel()` files, with the roles your app opens them to. Access given to the workspace's own roles stays in the workspace;
 - widgets your app added to tabs it does not own, as standalone `definePageLayoutWidget()` files;
 - workflows, as `defineWorkflow()` files, with each Code step's source in its own `<workflow-file-name>/<step-name>.code.ts` file beside the workflow. These files contain workspace-authored code, read as text during pull and build rather than executed as app definitions. Workflows are pulled when their stored version is the one the last sync wrote. For the workspace Custom application, it is the active version, whether a sync or the workflow builder published it, and apply publishes a changed definition as a new version, as described in [Workflows](/developers/extend/apps/logic/workflows#workflows-of-the-workspace-custom-application);
 - skills, as `defineSkill()` files;

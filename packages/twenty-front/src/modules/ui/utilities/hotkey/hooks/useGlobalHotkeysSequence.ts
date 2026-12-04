@@ -16,7 +16,7 @@ export const useGlobalHotkeysSequence = (
     enableOnFormTags: true,
     preventDefault: true,
   },
-  deps: any[] = [],
+  deps: unknown[] = [],
 ) => {
   const [pendingHotkey, setPendingHotkey] = useAtomState(pendingHotkeyState);
 

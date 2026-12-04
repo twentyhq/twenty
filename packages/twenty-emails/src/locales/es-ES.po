@@ -247,7 +247,7 @@ msgstr "Contraseña actualizada"
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
 msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr ""
+msgstr "Reactívalo en los próximos {remainingDays, plural, one {# día} other {# días}} y retomarás exactamente donde lo dejaste, con todos los registros, vistas y ajustes justo donde los dejaste."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

@@ -3,6 +3,7 @@ import { isNonEmptyArray } from '@sniptt/guards';
 import { clsx } from 'clsx';
 import { Children, type CSSProperties, isValidElement } from 'react';
 
+import { AVATAR_PROPERTIES_BY_SIZE } from '@ui/primitives/data-display/Avatar/constants/AvatarPropertiesBySize';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { type AvatarGroupProps } from './types/AvatarGroupProps';
@@ -18,6 +19,7 @@ export const AvatarGroup = ({
   total,
   renderOverflow,
   overflowShape = 'square',
+  overflowSize,
   overlap = 'right',
   overlapOffset = '3px',
   render,
@@ -40,7 +42,19 @@ export const AvatarGroup = ({
     (hasCustomOverflow ? (
       renderOverflow(hiddenCount)
     ) : (
-      <span className={styles.overflowCount} data-shape={overflowShape}>
+      <span
+        className={styles.overflowCount}
+        data-shape={overflowShape}
+        data-size={overflowSize}
+        style={
+          isDefined(overflowSize)
+            ? ({
+                '--avatar-group-overflow-size':
+                  AVATAR_PROPERTIES_BY_SIZE[overflowSize].width,
+              } as CSSProperties)
+            : undefined
+        }
+      >
         +{hiddenCount}
       </span>
     ));
