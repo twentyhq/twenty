@@ -14,11 +14,7 @@ type NullableRowLevelPermissionRuleLink = {
 type FlatPredicateGroup = LegacyRowLevelPermissionPredicateGroupManifest &
   NullableRowLevelPermissionRuleLink;
 
-type FlatPredicate = RowLevelPermissionRulePredicateManifest &
-  Pick<
-    LegacyRowLevelPermissionPredicateManifest,
-    'objectUniversalIdentifier' | 'predicateGroupUniversalIdentifier'
-  > &
+type FlatPredicate = LegacyRowLevelPermissionPredicateManifest &
   NullableRowLevelPermissionRuleLink;
 
 const withoutRuleLink = <TManifest extends NullableRowLevelPermissionRuleLink>({

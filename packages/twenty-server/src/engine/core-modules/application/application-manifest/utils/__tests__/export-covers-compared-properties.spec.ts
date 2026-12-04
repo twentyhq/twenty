@@ -6,7 +6,7 @@ import {
   type PermissionFlagManifest,
   type LegacyCompliantRoleManifest,
   type LegacyRowLevelPermissionPredicateGroupManifest,
-  type FlattenedRowLevelPermissionPredicateManifest,
+  type LegacyRowLevelPermissionPredicateManifest,
   type PageLayoutManifest,
   type NormalizedPageLayoutTabManifest,
   type NormalizedPageLayoutWidgetManifest,
@@ -339,25 +339,19 @@ const ROW_LEVEL_PERMISSION_PREDICATE_GROUP_MANIFEST: LegacyRowLevelPermissionPre
     position: 1,
   };
 
-const ROW_LEVEL_PERMISSION_PREDICATE_MANIFEST: Omit<
-  FlattenedRowLevelPermissionPredicateManifest,
-  'rowLevelPermissionRuleUniversalIdentifier'
-> = {
-  universalIdentifier: ROW_LEVEL_PERMISSION_PREDICATE_UID,
-  objectUniversalIdentifier: OBJECT_UID,
-  fieldUniversalIdentifier: FIELD_UID,
-  operand: RowLevelPermissionPredicateOperand.IS,
-  value: 'acme',
-  subFieldName: 'primaryLinkUrl',
-  workspaceMemberFieldUniversalIdentifier: FIELD_UID,
-  workspaceMemberSubFieldName: 'primaryEmail',
-  relationFieldUniversalIdentifier: FIELD_UID,
-  workspaceMemberRelationFieldUniversalIdentifier: FIELD_UID,
-  workspaceMemberRelationFilterFieldUniversalIdentifier: FIELD_UID,
-  workspaceMemberRelationFilterValues: ['LEAD'],
-  predicateGroupUniversalIdentifier: ROW_LEVEL_PERMISSION_PREDICATE_GROUP_UID,
-  position: 0,
-};
+const ROW_LEVEL_PERMISSION_PREDICATE_MANIFEST: LegacyRowLevelPermissionPredicateManifest =
+  {
+    universalIdentifier: ROW_LEVEL_PERMISSION_PREDICATE_UID,
+    objectUniversalIdentifier: OBJECT_UID,
+    fieldUniversalIdentifier: FIELD_UID,
+    operand: RowLevelPermissionPredicateOperand.IS,
+    value: 'acme',
+    subFieldName: 'primaryLinkUrl',
+    workspaceMemberFieldUniversalIdentifier: FIELD_UID,
+    workspaceMemberSubFieldName: 'primaryEmail',
+    predicateGroupUniversalIdentifier: ROW_LEVEL_PERMISSION_PREDICATE_GROUP_UID,
+    position: 0,
+  };
 
 const ALL_RECORDS_UNDER_RECORDS_PERMISSIONS =
   'written as can…AllRecords under recordsPermissions';
@@ -371,6 +365,9 @@ const NESTED_IN_RULE =
   'a predicate and a predicate group are written under their rule';
 const PREDICATE_GROUP_OPERATIONS_GAP =
   'not in app manifests until the engine reads predicate group operations';
+
+const WORKSPACE_MEMBER_RELATION_GAP =
+  'declared by an application, not written back on export yet';
 
 const ROW_LEVEL_PERMISSION_KIND_GAPS = {
   deletedAt:
@@ -898,16 +895,17 @@ const EXPORTED_KINDS: ExportedKind[] = [
       positionInRowLevelPermissionPredicateGroup: 'position',
       workspaceMemberFieldMetadataUniversalIdentifier:
         'workspaceMemberFieldUniversalIdentifier',
-      relationFieldMetadataUniversalIdentifier:
-        'relationFieldUniversalIdentifier',
-      workspaceMemberRelationFieldMetadataUniversalIdentifier:
-        'workspaceMemberRelationFieldUniversalIdentifier',
-      workspaceMemberRelationFilterFieldMetadataUniversalIdentifier:
-        'workspaceMemberRelationFilterFieldUniversalIdentifier',
     },
     workspaceLocalProperties: [],
     knownGaps: {
       ...ROW_LEVEL_PERMISSION_KIND_GAPS,
+      relationFieldMetadataUniversalIdentifier:
+        'no manifest slot yet for a predicate reached through a relation',
+      workspaceMemberRelationFieldMetadataUniversalIdentifier:
+        WORKSPACE_MEMBER_RELATION_GAP,
+      workspaceMemberRelationFilterFieldMetadataUniversalIdentifier:
+        WORKSPACE_MEMBER_RELATION_GAP,
+      workspaceMemberRelationFilterValues: WORKSPACE_MEMBER_RELATION_GAP,
       rowLevelPermissionRuleUniversalIdentifier: NESTED_IN_RULE,
     },
   },
