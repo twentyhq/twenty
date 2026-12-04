@@ -146,7 +146,7 @@ export class ApplicationGrantRoleService {
     // An upgrade rewrites the requested role before it records its version, so wait for it to finish
     await this.cacheLockService.withLock(
       () =>
-        this.approvePendingPermissionsOutsideUpgrades({
+        this.approvePendingPermissionsInner({
           workspaceId,
           applicationId,
           applicationVersion,
@@ -159,7 +159,7 @@ export class ApplicationGrantRoleService {
     );
   }
 
-  private async approvePendingPermissionsOutsideUpgrades({
+  private async approvePendingPermissionsInner({
     workspaceId,
     applicationId,
     applicationVersion,
