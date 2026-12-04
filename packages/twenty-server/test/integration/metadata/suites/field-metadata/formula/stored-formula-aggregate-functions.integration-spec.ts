@@ -117,7 +117,13 @@ describe('Stored formula aggregate functions', () => {
       variables: { id, data },
     });
 
-  const findTeam = async (id: string, gqlFields = TEAM_GQL_FIELDS) => {
+  const findTeam = async ({
+    id,
+    gqlFields = TEAM_GQL_FIELDS,
+  }: {
+    id: string;
+    gqlFields?: string;
+  }) => {
     await waitForAllJobsToFinish();
 
     return (
@@ -209,14 +215,14 @@ describe('Stored formula aggregate functions', () => {
 
   describe('join', () => {
     it('should backfill the values of the related records, oldest first, skipping empty ones', async () => {
-      expect(await findTeam(firstTeamId)).toEqual({
+      expect(await findTeam({ id: firstTeamId })).toEqual({
         memberNicknames: 'Ada, Grace',
         activeMemberEmails: 'ada@example.com',
       });
     });
 
     it('should leave a record without related values empty', async () => {
-      expect(await findTeam(secondTeamId)).toEqual({
+      expect(await findTeam({ id: secondTeamId })).toEqual({
         memberNicknames: '',
         activeMemberEmails: '',
       });
@@ -228,7 +234,7 @@ describe('Stored formula aggregate functions', () => {
         data: { nickname: 'Ada L.', isActive: false },
       });
 
-      expect(await findTeam(firstTeamId)).toEqual({
+      expect(await findTeam({ id: firstTeamId })).toEqual({
         memberNicknames: 'Ada L., Grace',
         activeMemberEmails: '',
       });
@@ -247,7 +253,7 @@ describe('Stored formula aggregate functions', () => {
         },
       });
 
-      const { memberNicknames } = await findTeam(secondTeamId);
+      const { memberNicknames } = await findTeam({ id: secondTeamId });
       const values = memberNicknames.split(', ');
 
       expect(values).toHaveLength(51);
@@ -260,27 +266,35 @@ describe('Stored formula aggregate functions', () => {
     const COUNT_UNIQUE_GQL_FIELDS = 'nicknameCount activeEmailCount';
 
     beforeAll(async () => {
-      await createField({
-        objectMetadataId: teamObjectMetadataId,
-        name: 'nicknameCount',
-        type: FieldMetadataType.NUMBER,
-        expression: 'countUnique(members.nickname)',
-      });
-      await createField({
-        objectMetadataId: teamObjectMetadataId,
-        name: 'activeEmailCount',
-        type: FieldMetadataType.NUMBER,
-        expression:
+      for (const [name, expression] of [
+        ['nicknameCount', 'countUnique(members.nickname)'],
+        [
+          'activeEmailCount',
           'countUnique(members.emails.primaryEmail, members.isActive)',
-      });
+        ],
+      ]) {
+        await createField({
+          objectMetadataId: teamObjectMetadataId,
+          name,
+          type: FieldMetadataType.NUMBER,
+          expression,
+        });
+      }
     });
 
     it('should backfill the number of different values, leaving out empty ones', async () => {
-      expect(await findTeam(firstTeamId, COUNT_UNIQUE_GQL_FIELDS)).toEqual({
+      expect(
+        await findTeam({ id: firstTeamId, gqlFields: COUNT_UNIQUE_GQL_FIELDS }),
+      ).toEqual({
         nicknameCount: 2,
         activeEmailCount: 0,
       });
-      expect(await findTeam(secondTeamId, COUNT_UNIQUE_GQL_FIELDS)).toEqual({
+      expect(
+        await findTeam({
+          id: secondTeamId,
+          gqlFields: COUNT_UNIQUE_GQL_FIELDS,
+        }),
+      ).toEqual({
         nicknameCount: 52,
         activeEmailCount: 0,
       });
@@ -296,7 +310,9 @@ describe('Stored formula aggregate functions', () => {
         });
       }
 
-      expect(await findTeam(firstTeamId, COUNT_UNIQUE_GQL_FIELDS)).toEqual({
+      expect(
+        await findTeam({ id: firstTeamId, gqlFields: COUNT_UNIQUE_GQL_FIELDS }),
+      ).toEqual({
         nicknameCount: 2,
         activeEmailCount: 1,
       });
