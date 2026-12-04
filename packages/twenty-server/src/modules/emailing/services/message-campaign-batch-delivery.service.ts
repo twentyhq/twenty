@@ -398,7 +398,6 @@ export class MessageCampaignBatchDeliveryService {
         return { template, replacementsByDeliveryId };
       });
 
-    // Resolved again right before the handoff, since a recipient can unsubscribe in between
     const deliverableRecipients = await this.findDeliverableRecipients({
       workspaceId,
       campaign,
