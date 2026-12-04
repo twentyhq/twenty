@@ -1199,6 +1199,12 @@ export type Billing = {
   trialPeriods: Array<BillingTrialPeriod>;
 };
 
+export type BillingApplicationConnectedAccountOwner = {
+  __typename?: 'BillingApplicationConnectedAccountOwner';
+  connectedAccountCount: Scalars['Int']['output'];
+  userWorkspaceId: Scalars['UUID']['output'];
+};
+
 export type BillingCustomer = {
   __typename?: 'BillingCustomer';
   hasPaymentMethod?: Maybe<Scalars['Boolean']['output']>;
@@ -1350,6 +1356,7 @@ export enum BillingSubscriptionCollectionMethod {
 
 export type BillingSubscriptionItem = {
   __typename?: 'BillingSubscriptionItem';
+  applicationConnectedAccountOwners?: Maybe<Array<BillingApplicationConnectedAccountOwner>>;
   applicationLogoUrl?: Maybe<Scalars['String']['output']>;
   applicationName?: Maybe<Scalars['String']['output']>;
   applicationPricePer?: Maybe<ApplicationBillingPriceUnit>;

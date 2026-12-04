@@ -6,12 +6,19 @@ import {
   StyledSettingsBillingCardTitle,
   StyledSettingsBillingCardTitleLabel,
 } from '@/settings/billing/components/internal/SettingsBillingCard';
+import { type BillingApplicationConnectedAccountOwner } from '@/settings/billing/types/BillingApplicationConnectedAccountOwner';
 import { getMonthlyAmountFromBillingPeriodCents } from '@/settings/billing/utils/getMonthlyAmountFromBillingPeriodCents';
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import {
+  assertUnreachable,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconApps } from 'twenty-ui/icon';
+import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
@@ -35,6 +42,19 @@ const StyledApplicationAmount = styled.div`
   white-space: nowrap;
 `;
 
+const StyledTooltipRows = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing[1]};
+`;
+
+const StyledTooltipRow = styled.div`
+  display: flex;
+  gap: ${themeCssVariables.spacing[4]};
+  justify-content: space-between;
+  white-space: nowrap;
+`;
+
 type SettingsBillingApplicationsSectionProps = {
   applicationSubscriptionItems: {
     id: string;
@@ -43,6 +63,7 @@ type SettingsBillingApplicationsSectionProps = {
     applicationPricePer?: ApplicationBillingPriceUnit | null;
     applicationName?: string | null;
     applicationLogoUrl?: string | null;
+    connectedAccountOwners?: BillingApplicationConnectedAccountOwner[];
   }[];
   applicationsCount: number;
   isYearlyPlan: boolean;
@@ -128,9 +149,41 @@ export const SettingsBillingApplicationsSection = ({
                   }}
                 />
                 <StyledApplicationAmount>
-                  <Text render={<span />} size="md" color="tertiary">
-                    {`${formatQuantity({ quantity, applicationPricePer: applicationSubscriptionItem.applicationPricePer })} × ${formatMonthlyAmount(unitAmountCents)} · `}
-                  </Text>
+                  <Tooltip
+                    side="top"
+                    delay={TooltipDelay.shortDelay}
+                    positionMethod="fixed"
+                    disabled={
+                      !isNonEmptyArray(
+                        applicationSubscriptionItem.connectedAccountOwners,
+                      )
+                    }
+                    content={
+                      <StyledTooltipRows>
+                        {applicationSubscriptionItem.connectedAccountOwners?.map(
+                          (connectedAccountOwner) => (
+                            <StyledTooltipRow
+                              key={connectedAccountOwner.userWorkspaceId}
+                            >
+                              <span>{connectedAccountOwner.name}</span>
+                              <span>
+                                {formatQuantity({
+                                  quantity:
+                                    connectedAccountOwner.connectedAccountCount,
+                                  applicationPricePer:
+                                    ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+                                })}
+                              </span>
+                            </StyledTooltipRow>
+                          ),
+                        )}
+                      </StyledTooltipRows>
+                    }
+                  >
+                    <Text render={<span />} size="md" color="tertiary">
+                      {`${formatQuantity({ quantity, applicationPricePer: applicationSubscriptionItem.applicationPricePer })} × ${formatMonthlyAmount(unitAmountCents)} · `}
+                    </Text>
+                  </Tooltip>
                   <Text render={<span />} size="md">
                     {formatMonthlyAmount(quantity * unitAmountCents)}
                   </Text>

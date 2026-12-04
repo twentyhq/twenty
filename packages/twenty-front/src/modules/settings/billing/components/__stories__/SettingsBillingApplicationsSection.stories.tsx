@@ -1,5 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { CatalogDecorator, ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsBillingApplicationsSection } from '@/settings/billing/components/SettingsBillingApplicationsSection';
@@ -13,6 +13,18 @@ const APPLICATION_SUBSCRIPTION_ITEMS = [
     applicationPricePer: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
     applicationName: 'LinkedIn',
     applicationLogoUrl: null,
+    connectedAccountOwners: [
+      {
+        userWorkspaceId: 'jane-doe',
+        name: 'Jane Doe',
+        connectedAccountCount: 2,
+      },
+      {
+        userWorkspaceId: 'john-smith',
+        name: 'John Smith',
+        connectedAccountCount: 1,
+      },
+    ],
   },
   {
     id: 'slack',
@@ -53,6 +65,21 @@ export const Monthly: Story = {
     expect(await canvas.findByText('LinkedIn')).toBeVisible();
     expect(await canvas.findByText('3 accounts × $7 ·')).toBeVisible();
     expect(await canvas.findByText('$21')).toBeVisible();
+  },
+};
+
+export const ConnectedAccountOwnersTooltip: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.hover(await canvas.findByText('3 accounts × $7 ·'));
+
+    const body = within(canvasElement.ownerDocument.body);
+
+    expect(await body.findByText('Jane Doe')).toBeVisible();
+    expect(await body.findByText('2 accounts')).toBeVisible();
+    expect(await body.findByText('John Smith')).toBeVisible();
+    expect(await body.findByText('1 account')).toBeVisible();
   },
 };
 
