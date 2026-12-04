@@ -82,7 +82,6 @@ const compileJoinSql = ({
   return `NULLIF(CONCAT_WS(${separatorSql}, ${joinedValuesSql}, ${leftOutCountSql}), '')`;
 };
 
-// The values join() would list first or last, keeping their type
 const compileFirstOrLastSql = ({
   functionName,
   aggregatedValue,
@@ -100,8 +99,11 @@ const compileFirstOrLastSql = ({
   });
   const direction = functionName === 'first' ? 'ASC' : 'DESC';
 
+  const sql = `(SELECT ${aggregatedValue.sql} ${fromSql} AND NULLIF(${valueTextSql}, '') IS NOT NULL ORDER BY ${quoteColumn(alias, 'createdAt')} ${direction}, ${quoteColumn(alias, 'id')} ${direction} LIMIT 1)`;
+
+  // A formula boolean is never NULL, so a record without related values reads false
   return {
-    sql: `(SELECT ${aggregatedValue.sql} ${fromSql} AND NULLIF(${valueTextSql}, '') IS NOT NULL ORDER BY ${quoteColumn(alias, 'createdAt')} ${direction}, ${quoteColumn(alias, 'id')} ${direction} LIMIT 1)`,
+    sql: aggregatedValue.type === 'boolean' ? `COALESCE(${sql}, FALSE)` : sql,
     type: aggregatedValue.type,
   };
 };

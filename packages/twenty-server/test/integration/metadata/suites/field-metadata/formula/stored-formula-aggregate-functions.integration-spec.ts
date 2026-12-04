@@ -304,7 +304,8 @@ describe('Stored formula aggregate functions', () => {
   });
 
   describe('first and last', () => {
-    const FIRST_AND_LAST_GQL_FIELDS = 'firstNickname lastActiveEmail';
+    const FIRST_AND_LAST_GQL_FIELDS =
+      'firstNickname lastActiveEmail lastMemberIsActive';
 
     beforeAll(async () => {
       await createField({
@@ -319,12 +320,19 @@ describe('Stored formula aggregate functions', () => {
         type: FieldMetadataType.TEXT,
         expression: 'last(members.emails.primaryEmail, members.isActive)',
       });
+      await createField({
+        objectMetadataId: teamObjectMetadataId,
+        name: 'lastMemberIsActive',
+        type: FieldMetadataType.BOOLEAN,
+        expression: 'last(members.isActive)',
+      });
     });
 
     it('should backfill the values of the oldest and newest related records that have one', async () => {
       expect(await findTeam(firstTeamId, FIRST_AND_LAST_GQL_FIELDS)).toEqual({
         firstNickname: 'Ada L.',
         lastActiveEmail: 'grace@example.com',
+        lastMemberIsActive: true,
       });
     });
 
@@ -334,6 +342,7 @@ describe('Stored formula aggregate functions', () => {
       expect(await findTeam(firstTeamId, FIRST_AND_LAST_GQL_FIELDS)).toEqual({
         firstNickname: 'Grace',
         lastActiveEmail: 'grace@example.com',
+        lastMemberIsActive: true,
       });
     });
 
@@ -343,6 +352,7 @@ describe('Stored formula aggregate functions', () => {
       expect(await findTeam(teamId, FIRST_AND_LAST_GQL_FIELDS)).toEqual({
         firstNickname: '',
         lastActiveEmail: '',
+        lastMemberIsActive: false,
       });
     });
   });
