@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   sendUnipileChatMessage: vi.fn(),
   startUnipileChat: vi.fn(),
   selectWhatsappChat: vi.fn(),
-  assertWhatsappChatCanBeSelected: vi.fn(),
+  assertWhatsappChatCanBeSelectedOrThrow: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -24,9 +24,10 @@ vi.mock('src/logic-functions/utils/select-whatsapp-chat.util', () => ({
 }));
 
 vi.mock(
-  'src/logic-functions/utils/assert-whatsapp-chat-can-be-selected.util',
+  'src/logic-functions/utils/assert-whatsapp-chat-can-be-selected-or-throw.util',
   () => ({
-    assertWhatsappChatCanBeSelected: mocks.assertWhatsappChatCanBeSelected,
+    assertWhatsappChatCanBeSelectedOrThrow:
+      mocks.assertWhatsappChatCanBeSelectedOrThrow,
   }),
 );
 
@@ -87,7 +88,7 @@ describe('whatsappStartConversationHandler', () => {
     });
     expect(mocks.sendUnipileChatMessage).not.toHaveBeenCalled();
     expect(
-      mocks.assertWhatsappChatCanBeSelected,
+      mocks.assertWhatsappChatCanBeSelectedOrThrow,
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connected-account-id',
       existingChatId: null,
@@ -133,7 +134,7 @@ describe('whatsappStartConversationHandler', () => {
   });
 
   it('sends nothing when the chat could not be selected for import', async () => {
-    mocks.assertWhatsappChatCanBeSelected.mockRejectedValue(
+    mocks.assertWhatsappChatCanBeSelectedOrThrow.mockRejectedValue(
       new Error('WhatsApp only imports your 200 selected conversations'),
     );
 

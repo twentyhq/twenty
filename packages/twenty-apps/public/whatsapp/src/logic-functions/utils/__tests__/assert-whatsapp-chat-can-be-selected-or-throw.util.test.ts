@@ -1,20 +1,28 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ settings: null as unknown }));
+import { type WhatsappSettings } from 'src/types/whatsapp-settings.type';
+
+const mocks = vi.hoisted(() => {
+  const state: { settings: Partial<WhatsappSettings> | null } = {
+    settings: null,
+  };
+
+  return state;
+});
 
 vi.mock('twenty-sdk/logic-function', () => ({
   kv: { get: vi.fn(async () => mocks.settings) },
 }));
 
-const { assertWhatsappChatCanBeSelected } =
-  await import('src/logic-functions/utils/assert-whatsapp-chat-can-be-selected.util');
+const { assertWhatsappChatCanBeSelectedOrThrow } =
+  await import('src/logic-functions/utils/assert-whatsapp-chat-can-be-selected-or-throw.util');
 
 const FULL_SELECTION = Array.from({ length: 200 }, (_, index) => ({
   id: `chat-${index}`,
   name: `Chat ${index}`,
 }));
 
-describe('assertWhatsappChatCanBeSelected', () => {
+describe('assertWhatsappChatCanBeSelectedOrThrow', () => {
   beforeEach(() => {
     mocks.settings = {
       importPolicy: 'SELECTED',
@@ -24,7 +32,7 @@ describe('assertWhatsappChatCanBeSelected', () => {
 
   it('refuses a new chat when the selection is full', async () => {
     await expect(
-      assertWhatsappChatCanBeSelected({
+      assertWhatsappChatCanBeSelectedOrThrow({
         connectedAccountId: 'connected-account-id',
         existingChatId: null,
       }),
@@ -33,7 +41,7 @@ describe('assertWhatsappChatCanBeSelected', () => {
 
   it('accepts a chat that is already selected', async () => {
     await expect(
-      assertWhatsappChatCanBeSelected({
+      assertWhatsappChatCanBeSelectedOrThrow({
         connectedAccountId: 'connected-account-id',
         existingChatId: 'chat-7',
       }),
@@ -44,7 +52,7 @@ describe('assertWhatsappChatCanBeSelected', () => {
     mocks.settings = { importPolicy: 'ALL', selectedChats: FULL_SELECTION };
 
     await expect(
-      assertWhatsappChatCanBeSelected({
+      assertWhatsappChatCanBeSelectedOrThrow({
         connectedAccountId: 'connected-account-id',
         existingChatId: null,
       }),

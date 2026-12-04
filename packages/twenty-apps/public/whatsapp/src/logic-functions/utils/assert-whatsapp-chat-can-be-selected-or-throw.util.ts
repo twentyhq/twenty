@@ -2,7 +2,7 @@ import { WHATSAPP_SELECTED_CHATS_MAX_COUNT } from 'src/constants/whatsapp-select
 import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
 import { isWhatsappChatSelected } from 'src/logic-functions/utils/is-whatsapp-chat-selected.util';
 
-export const assertWhatsappChatCanBeSelected = async ({
+export const assertWhatsappChatCanBeSelectedOrThrow = async ({
   connectedAccountId,
   existingChatId,
 }: {

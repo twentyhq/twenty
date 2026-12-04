@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { type WhatsappSettings } from 'src/types/whatsapp-settings.type';
+
 const mocks = vi.hoisted(() => ({
-  store: new Map<string, unknown>(),
+  store: new Map<string, Partial<WhatsappSettings>>(),
   kvSet: vi.fn(),
 }));
 
@@ -23,8 +25,7 @@ const GRACE = { id: 'chat-1', name: 'Grace Hopper' };
 
 const LINUS = { id: 'chat-2', name: 'Linus Torvalds' };
 
-const getSelectedChats = () =>
-  (mocks.store.get(SETTINGS_KEY) as { selectedChats: unknown[] }).selectedChats;
+const getSelectedChats = () => mocks.store.get(SETTINGS_KEY)?.selectedChats;
 
 describe('selectWhatsappChat', () => {
   beforeEach(() => {
@@ -35,9 +36,11 @@ describe('selectWhatsappChat', () => {
       importPolicy: 'SELECTED',
       selectedChats: [ADA],
     });
-    mocks.kvSet.mockImplementation(async (key: string, value: unknown) => {
-      mocks.store.set(key, value);
-    });
+    mocks.kvSet.mockImplementation(
+      async (key: string, value: Partial<WhatsappSettings>) => {
+        mocks.store.set(key, value);
+      },
+    );
   });
 
   it('adds the chat to the selected chats of a SELECTED import policy', async () => {
@@ -62,13 +65,15 @@ describe('selectWhatsappChat', () => {
   });
 
   it('adds the chat again when a concurrent write dropped it', async () => {
-    mocks.kvSet.mockImplementationOnce(async (key: string, value: unknown) => {
-      mocks.store.set(key, value);
-      mocks.store.set(key, {
-        importPolicy: 'SELECTED',
-        selectedChats: [ADA, LINUS],
-      });
-    });
+    mocks.kvSet.mockImplementationOnce(
+      async (key: string, value: Partial<WhatsappSettings>) => {
+        mocks.store.set(key, value);
+        mocks.store.set(key, {
+          importPolicy: 'SELECTED',
+          selectedChats: [ADA, LINUS],
+        });
+      },
+    );
 
     await selectWhatsappChat({
       connectedAccountId: 'connected-account-id',

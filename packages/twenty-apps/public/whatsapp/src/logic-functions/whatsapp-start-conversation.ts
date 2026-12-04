@@ -8,7 +8,7 @@ import {
 
 import { WHATSAPP_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/whatsapp-send-message-timeout-seconds.constant';
 import { WHATSAPP_START_CONVERSATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { assertWhatsappChatCanBeSelected } from 'src/logic-functions/utils/assert-whatsapp-chat-can-be-selected.util';
+import { assertWhatsappChatCanBeSelectedOrThrow } from 'src/logic-functions/utils/assert-whatsapp-chat-can-be-selected-or-throw.util';
 import { findPersonWhatsappPhone } from 'src/logic-functions/utils/find-person-whatsapp-phone.util';
 import {
   getWhatsappPhoneHandleFromNumber,
@@ -94,7 +94,10 @@ export const whatsappStartConversationHandler = async ({
   });
 
   // Checked before sending: a chat that cannot be selected would drop its replies
-  await assertWhatsappChatCanBeSelected({ connectedAccountId, existingChatId });
+  await assertWhatsappChatCanBeSelectedOrThrow({
+    connectedAccountId,
+    existingChatId,
+  });
 
   const { chatId, messageId } = await sendFirstWhatsappMessage({
     unipileAccountId,
