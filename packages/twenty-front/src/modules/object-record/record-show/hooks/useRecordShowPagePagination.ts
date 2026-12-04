@@ -197,20 +197,20 @@ export const useRecordShowPagePagination = (
       }),
     );
 
-    const { destinationPageInstanceId } = navigateApp(
+    const { destinationPageId } = navigateApp(
       AppPath.RecordShowPage,
       { objectNameSingular, objectRecordId: targetRecordId },
       { viewId: viewIdQueryParam },
       { replace: ownsSidePanelRoute, hash: location.hash },
     );
 
-    if (!isDefined(destinationPageInstanceId)) {
+    if (!isDefined(destinationPageId)) {
       return;
     }
 
     store.set(
       contextStoreRecordShowParentViewComponentState.atomFamily({
-        instanceId: destinationPageInstanceId,
+        instanceId: destinationPageId,
       }),
       parentView,
     );

@@ -35,10 +35,10 @@ jest.mock('@/object-metadata/utils/getFieldMetadataItemById', () => ({
 }));
 
 const CURRENT_PAGE_INSTANCE_ID = 'current-page-instance-id';
-const DESTINATION_PAGE_INSTANCE_ID = 'destination-page-instance-id';
+const DESTINATION_PAGE_ID = 'destination-page-id';
 
 const mockNavigateApp = jest.fn(() => ({
-  destinationPageInstanceId: DESTINATION_PAGE_INSTANCE_ID,
+  destinationPageId: DESTINATION_PAGE_ID,
 }));
 const mockRequestApplicationAccessTokenRefresh = jest.fn();
 const mockOpenConfirmationModal = jest.fn();
@@ -538,7 +538,7 @@ describe('useFrontComponentExecutionContext', () => {
         };
         const destinationParentViewState =
           contextStoreRecordShowParentViewComponentState.atomFamily({
-            instanceId: DESTINATION_PAGE_INSTANCE_ID,
+            instanceId: DESTINATION_PAGE_ID,
           });
 
         store.set(destinationParentViewState, undefined);

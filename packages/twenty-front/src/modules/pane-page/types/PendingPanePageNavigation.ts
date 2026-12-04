@@ -1,6 +1,6 @@
-import { type PanePageInstanceIds } from '@/pane-page/types/PanePageInstanceIds';
+import { type PanePageIds } from '@/pane-page/types/PanePageIds';
 
 export type PendingPanePageNavigation = {
   destinationPathname: string | undefined;
-  destinationPanePageInstanceIds: PanePageInstanceIds;
+  destinationPanePageIds: PanePageIds;
 };

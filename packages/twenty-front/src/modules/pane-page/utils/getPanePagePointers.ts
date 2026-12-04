@@ -1,14 +1,14 @@
-import { type PanePageInstanceIds } from '@/pane-page/types/PanePageInstanceIds';
+import { type PanePageIds } from '@/pane-page/types/PanePageIds';
 import { type PanePagePointers } from '@/pane-page/types/PanePagePointers';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const getPanePagePointers = ({
-  panePageInstanceIds,
+  panePageIds,
   focusedPanePosition,
 }: {
-  panePageInstanceIds: PanePageInstanceIds;
+  panePageIds: PanePageIds;
   focusedPanePosition: PanePosition;
 }): PanePagePointers => ({
-  ...panePageInstanceIds,
-  main: panePageInstanceIds[focusedPanePosition] ?? panePageInstanceIds.first,
+  ...panePageIds,
+  main: panePageIds[focusedPanePosition] ?? panePageIds.first,
 });

@@ -19,10 +19,10 @@ import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceCo
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
-const MAIN_PANE_PAGE_INSTANCE_ID = 'main-pane-page-instance-id';
+const MAIN_PANE_PAGE_ID = 'main-pane-page-id';
 
 const navigateAppMock = jest.fn(() => ({
-  destinationPageInstanceId: MAIN_PANE_PAGE_INSTANCE_ID,
+  destinationPageId: MAIN_PANE_PAGE_ID,
 }));
 const closeSidePanelMenuMock = jest.fn();
 const closeDropdownMock = jest.fn();
@@ -211,7 +211,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
     expect(
       getStore().get(
         contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: MAIN_PANE_PAGE_INSTANCE_ID,
+          instanceId: MAIN_PANE_PAGE_ID,
         }),
       ),
     ).toBeUndefined();
@@ -236,7 +236,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
     expect(
       getStore().get(
         contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: MAIN_PANE_PAGE_INSTANCE_ID,
+          instanceId: MAIN_PANE_PAGE_ID,
         }),
       ),
     ).toMatchObject(parentView);

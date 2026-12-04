@@ -18,7 +18,7 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
 import { ContextStoreViewType } from '@/context-store/types/ContextStoreViewType';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
-import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
+import { mainPanePageIdSelector } from '@/pane-page/states/selectors/mainPanePageIdSelector';
 import { useActiveRecordBoardCard } from '@/object-record/record-board/hooks/useActiveRecordBoardCard';
 import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/useFocusedRecordBoardCard';
 import { useResetFocusStackToRecordIndex } from '@/object-record/record-index/hooks/useResetFocusStackToRecordIndex';
@@ -48,14 +48,12 @@ export const PageChangeEffect = () => {
   const store = useStore();
   const navigate = useNavigate();
 
-  const mainPanePageInstanceId = useAtomStateValue(
-    mainPanePageInstanceIdSelector,
-  );
+  const mainPanePageId = useAtomStateValue(mainPanePageIdSelector);
 
   const [previousLocation, setPreviousLocation] = useState('');
   // TODO(bosiraphael): run the leave cleanup of each pane's page once split view is mounted
-  const [previousMainPanePageInstanceId, setPreviousMainPanePageInstanceId] =
-    useState(mainPanePageInstanceId);
+  const [previousMainPanePageId, setPreviousMainPanePageId] =
+    useState(mainPanePageId);
 
   const location = useLocation();
   const workspaceRouteObjects = useWorkspaceRouteObjects();
@@ -83,12 +81,12 @@ export const PageChangeEffect = () => {
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
-    previousMainPanePageInstanceId,
+    previousMainPanePageId,
   );
 
   const contextStoreCurrentViewType = useAtomComponentStateValue(
     contextStoreCurrentViewTypeComponentState,
-    previousMainPanePageInstanceId,
+    previousMainPanePageId,
   );
 
   const recordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
@@ -165,7 +163,7 @@ export const PageChangeEffect = () => {
       }
 
       setPreviousLocation(location.pathname);
-      setPreviousMainPanePageInstanceId(mainPanePageInstanceId);
+      setPreviousMainPanePageId(mainPanePageId);
       executeTasksOnAnyLocationChange();
       store.set(isLogConsoleFullScreenState.atom, false);
 
@@ -179,7 +177,7 @@ export const PageChangeEffect = () => {
   }, [
     location,
     previousLocation,
-    mainPanePageInstanceId,
+    mainPanePageId,
     executeTasksOnAnyLocationChange,
     store,
     hasRoutedSidePanelTarget,

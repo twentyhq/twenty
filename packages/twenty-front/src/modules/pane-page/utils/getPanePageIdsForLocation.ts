@@ -1,11 +1,11 @@
 import { v4 } from 'uuid';
 
 import { type PanePageHistoryEntry } from '@/pane-page/types/PanePageHistoryEntry';
-import { type PanePageInstanceIds } from '@/pane-page/types/PanePageInstanceIds';
+import { type PanePageIds } from '@/pane-page/types/PanePageIds';
 import { type PendingPanePageNavigation } from '@/pane-page/types/PendingPanePageNavigation';
-import { getDestinationPanePageInstanceIds } from '@/pane-page/utils/getDestinationPanePageInstanceIds';
+import { getDestinationPanePageIds } from '@/pane-page/utils/getDestinationPanePageIds';
 
-export const getPanePageInstanceIdsForLocation = ({
+export const getPanePageIdsForLocation = ({
   pendingPanePageNavigation,
   currentPanePageHistoryEntry,
   pathname,
@@ -13,14 +13,14 @@ export const getPanePageInstanceIdsForLocation = ({
   pendingPanePageNavigation: PendingPanePageNavigation | null;
   currentPanePageHistoryEntry: PanePageHistoryEntry | undefined;
   pathname: string;
-}): PanePageInstanceIds => {
+}): PanePageIds => {
   if (pendingPanePageNavigation?.destinationPathname === pathname) {
-    return pendingPanePageNavigation.destinationPanePageInstanceIds;
+    return pendingPanePageNavigation.destinationPanePageIds;
   }
 
-  return getDestinationPanePageInstanceIds({
+  return getDestinationPanePageIds({
     currentPanePageHistoryEntry,
     destinationPathname: pathname,
-    newPanePageInstanceId: v4(),
+    newPanePageId: v4(),
   });
 };

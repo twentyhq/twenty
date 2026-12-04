@@ -58,7 +58,7 @@ export const SidePanelRouteNavigatorProvider = ({
           .at(-1);
 
         return {
-          destinationPageInstanceId: openRoutedPageInSidePanel({
+          destinationPageId: openRoutedPageInSidePanel({
             path,
             state,
             replaceCurrent: method === 'replace',

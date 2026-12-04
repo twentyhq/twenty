@@ -1,4 +1,4 @@
-import { INITIAL_PANE_PAGE_INSTANCE_IDS } from '@/pane-page/constants/InitialPanePageInstanceIds';
+import { INITIAL_PANE_PAGE_IDS } from '@/pane-page/constants/InitialPanePageIds';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { type PanePagePointers } from '@/pane-page/types/PanePagePointers';
@@ -10,9 +10,9 @@ export const panePagePointersSelector = createAtomSelector<PanePagePointers>({
   key: 'pane-page/panePagePointersSelector',
   get: ({ get }) =>
     getPanePagePointers({
-      panePageInstanceIds:
+      panePageIds:
         getCurrentPanePageHistoryEntry(get(panePageHistoryState))
-          ?.panePageInstanceIds ?? INITIAL_PANE_PAGE_INSTANCE_IDS,
+          ?.panePageIds ?? INITIAL_PANE_PAGE_IDS,
       focusedPanePosition: get(focusedPanePositionState),
     }),
 });

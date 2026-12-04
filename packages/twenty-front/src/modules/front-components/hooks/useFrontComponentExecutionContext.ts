@@ -208,17 +208,14 @@ export const useFrontComponentExecutionContext = ({
       }),
     );
 
-    const { destinationPageInstanceId } = navigateApp(
+    const { destinationPageId } = navigateApp(
       to as AppPath,
       params as Parameters<typeof navigateApp>[1],
       queryParams,
       options,
     );
 
-    if (
-      to !== AppPath.RecordShowPage ||
-      !isDefined(destinationPageInstanceId)
-    ) {
+    if (to !== AppPath.RecordShowPage || !isDefined(destinationPageId)) {
       return;
     }
 
@@ -236,7 +233,7 @@ export const useFrontComponentExecutionContext = ({
 
     store.set(
       contextStoreRecordShowParentViewComponentState.atomFamily({
-        instanceId: destinationPageInstanceId,
+        instanceId: destinationPageId,
       }),
       parentView,
     );

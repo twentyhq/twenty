@@ -1,7 +1,7 @@
-import { type PanePageInstanceIds } from '@/pane-page/types/PanePageInstanceIds';
+import { type PanePageIds } from '@/pane-page/types/PanePageIds';
 
 export type PanePageHistoryEntry = {
   locationKey: string;
   pathname: string;
-  panePageInstanceIds: PanePageInstanceIds;
+  panePageIds: PanePageIds;
 };

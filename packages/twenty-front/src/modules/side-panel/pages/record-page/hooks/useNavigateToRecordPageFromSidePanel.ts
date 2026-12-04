@@ -50,7 +50,7 @@ export const useNavigateToRecordPageFromSidePanel = () => {
           ? 'richText'
           : 'timeline';
 
-      const { destinationPageInstanceId } = navigateApp(
+      const { destinationPageId } = navigateApp(
         AppPath.RecordShowPage,
         { objectNameSingular, objectRecordId: recordId },
         isDefined(expandedRoutedLocation)
@@ -74,10 +74,10 @@ export const useNavigateToRecordPageFromSidePanel = () => {
           )
         : undefined;
 
-      if (isDefined(destinationPageInstanceId)) {
+      if (isDefined(destinationPageId)) {
         store.set(
           contextStoreRecordShowParentViewComponentState.atomFamily({
-            instanceId: destinationPageInstanceId,
+            instanceId: destinationPageId,
           }),
           sidePanelParentView?.parentViewObjectNameSingular ===
             objectNameSingular

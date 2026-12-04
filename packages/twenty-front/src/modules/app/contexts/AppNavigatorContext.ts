@@ -5,7 +5,7 @@ type AppNavigate = (
   to: To,
   state?: unknown,
   options?: NavigateOptions,
-) => { destinationPageInstanceId: string | null };
+) => { destinationPageId: string | null };
 
 export type AppNavigator = {
   push: AppNavigate;

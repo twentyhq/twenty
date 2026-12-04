@@ -1,5 +1,5 @@
-import { type PanePageInstanceIds } from '@/pane-page/types/PanePageInstanceIds';
+import { type PanePageIds } from '@/pane-page/types/PanePageIds';
 
-export type PanePagePointers = PanePageInstanceIds & {
+export type PanePagePointers = PanePageIds & {
   main: string;
 };

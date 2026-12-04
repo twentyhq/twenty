@@ -7,7 +7,7 @@ import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
-import { getPanePageInstanceIdsForLocation } from '@/pane-page/utils/getPanePageInstanceIdsForLocation';
+import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
 
 export const syncPanePageHistoryWithRouterState = ({
   store,
@@ -30,7 +30,7 @@ export const syncPanePageHistoryWithRouterState = ({
 
   store.set(pendingPanePageNavigationState.atom, null);
 
-  const panePageInstanceIds = getPanePageInstanceIdsForLocation({
+  const panePageIds = getPanePageIdsForLocation({
     pendingPanePageNavigation,
     currentPanePageHistoryEntry,
     pathname: location.pathname,
@@ -42,7 +42,7 @@ export const syncPanePageHistoryWithRouterState = ({
     panePageHistoryEntry: {
       locationKey: location.key,
       pathname: location.pathname,
-      panePageInstanceIds,
+      panePageIds,
     },
   });
 
@@ -53,8 +53,7 @@ export const syncPanePageHistoryWithRouterState = ({
   if (isDefined(nextPanePageHistoryEntry)) {
     setRouteContextStoreValues({
       store,
-      contextStoreInstanceId:
-        nextPanePageHistoryEntry.panePageInstanceIds.first,
+      contextStoreInstanceId: nextPanePageHistoryEntry.panePageIds.first,
       location,
       routeParams: matches.at(-1)?.params,
     });

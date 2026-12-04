@@ -6,7 +6,7 @@ import { v4 } from 'uuid';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
-import { getDestinationPanePageInstanceIds } from '@/pane-page/utils/getDestinationPanePageInstanceIds';
+import { getDestinationPanePageIds } from '@/pane-page/utils/getDestinationPanePageIds';
 
 export const setPendingPanePageNavigation = ({
   store,
@@ -23,17 +23,17 @@ export const setPendingPanePageNavigation = ({
     (isString(to) ? parsePath(to) : to).pathname ??
     currentPanePageHistoryEntry?.pathname;
 
-  const destinationPanePageInstanceIds = getDestinationPanePageInstanceIds({
+  const destinationPanePageIds = getDestinationPanePageIds({
     currentPanePageHistoryEntry,
     destinationPathname,
-    newPanePageInstanceId: v4(),
+    newPanePageId: v4(),
   });
 
   store.set(pendingPanePageNavigationState.atom, {
     destinationPathname,
-    destinationPanePageInstanceIds,
+    destinationPanePageIds,
   });
 
   // TODO(bosiraphael): return the page of the navigated pane once split view navigation rules exist
-  return destinationPanePageInstanceIds.first;
+  return destinationPanePageIds.first;
 };
