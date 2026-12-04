@@ -201,6 +201,19 @@ export class NavigationMenuItemResolver {
     });
   }
 
+  @Mutation(() => [NavigationMenuItemDTO])
+  @UseGuards(AccessPolicyGuard(NAVIGATION_MENU_ITEM_WRITE_ACCESS_POLICY))
+  async resetNavigationMenuHomeToDefault(
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
+  ): Promise<NavigationMenuItemDTO[]> {
+    return await this.navigationMenuItemService.resetHomeToDefault({
+      workspaceId: workspace.id,
+      authUserWorkspaceId: userWorkspaceId,
+    });
+  }
+
   @ResolveField(() => RecordIdentifierDTO, { nullable: true })
   @UseGuards(NoPermissionGuard)
   async targetRecordIdentifier(
