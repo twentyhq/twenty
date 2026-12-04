@@ -7,6 +7,7 @@ export const METADATA_NAMES_WITH_AGGREGATED_CREATE_ACTIONS = [
   'commandMenuItem',
   'connectionProvider',
   'eventMetadata',
+  'fieldMetadataOption',
   'fieldPermission',
   'index',
   'mcpServer',
