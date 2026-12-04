@@ -17,6 +17,7 @@ import {
   ChartDataExceptionCode,
   generateChartDataExceptionMessage,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
+import { type ChartDataInput } from 'src/modules/dashboard/chart-data/dtos/inputs/chart-data.input';
 import { ChartDataQueryService } from 'src/modules/dashboard/chart-data/services/chart-data-query.service';
 import { ChartRelationLabelService } from 'src/modules/dashboard/chart-data/services/chart-relation-label.service';
 import { filterOutEmptyChartBuckets } from 'src/modules/dashboard/chart-data/utils/filter-out-empty-chart-buckets.util';
@@ -25,7 +26,10 @@ import { getFieldMetadata } from 'src/modules/dashboard/chart-data/utils/get-fie
 import { wrapChartDataQueryError } from 'src/modules/dashboard/chart-data/utils/wrap-chart-data-query-error.util';
 import { transformToPieChartData } from 'src/modules/dashboard/chart-data/utils/transform-to-pie-chart-data.util';
 
-type GetPieChartDataParams = {
+type GetPieChartDataParams = Pick<
+  ChartDataInput,
+  'widgetId' | 'pageFilterValues'
+> & {
   workspaceId: string;
   objectMetadataId: string;
   configuration: PieChartConfigurationDTO;
@@ -44,6 +48,8 @@ export class PieChartDataService {
     workspaceId,
     objectMetadataId,
     configuration,
+    widgetId,
+    pageFilterValues,
     authContext,
   }: GetPieChartDataParams): Promise<PieChartDataDTO> {
     try {
@@ -124,6 +130,9 @@ export class PieChartDataService {
         aggregateFieldMetadataId: configuration.aggregateFieldMetadataId,
         aggregateOperation: configuration.aggregateOperation,
         filter: configuration.filter,
+        configurationType: configuration.configurationType,
+        widgetId,
+        pageFilterValues,
         dateGranularity: configuration.dateGranularity,
         userTimezone: configuration.timezone ?? 'UTC',
         firstDayOfTheWeek:
