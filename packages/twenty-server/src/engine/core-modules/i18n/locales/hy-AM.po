@@ -18843,11 +18843,6 @@ msgstr "Workspace"
 msgid "Workspace {workspaceId} is not found."
 msgstr "Աշխատատարածք {workspaceId}-ը չի գտնվել։"
 
-#. js-lingui-id: bXO2zY
-#: src/engine/core-modules/workspace/services/workspace.service.ts
-msgid "Workspace appearance is not enabled for this workspace."
-msgstr "Աշխատանքային տարածքի տեսքը միացված չէ այս աշխատանքային տարածքի համար։"
-
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Workspace cannot be deleted: subscription is not yet canceled."

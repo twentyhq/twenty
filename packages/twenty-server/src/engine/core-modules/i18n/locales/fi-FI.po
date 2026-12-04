@@ -18843,11 +18843,6 @@ msgstr "Työtila"
 msgid "Workspace {workspaceId} is not found."
 msgstr "Työtilaa {workspaceId} ei löytynyt."
 
-#. js-lingui-id: bXO2zY
-#: src/engine/core-modules/workspace/services/workspace.service.ts
-msgid "Workspace appearance is not enabled for this workspace."
-msgstr "Työtilan ulkoasua ei ole otettu käyttöön tässä työtilassa."
-
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Workspace cannot be deleted: subscription is not yet canceled."
