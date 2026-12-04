@@ -6,14 +6,14 @@ export const RECALL_REGIONS: {
   {
     label: 'US West (us-west-2)',
     value: 'us-west-2',
-    // Recall's us-west-2 bucket is the only one without a region prefix.
-    mediaBucketHostname: 'recallai-production-bot-data.s3.amazonaws.com',
+    mediaBucketHostname:
+      'us-west-2-recallai-production-bot-data.s3.amazonaws.com',
   },
   {
     label: 'US East (us-east-1)',
     value: 'us-east-1',
-    mediaBucketHostname:
-      'us-east-1-recallai-production-bot-data.s3.amazonaws.com',
+    // Recall's us-east-1 bucket is the only one without a region prefix.
+    mediaBucketHostname: 'recallai-production-bot-data.s3.amazonaws.com',
   },
   {
     label: 'EU Frankfurt (eu-central-1)',
