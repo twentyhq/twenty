@@ -143,7 +143,7 @@ describe('linkedinSendMessageActionHandler', () => {
         recipientProfileUrl: 42,
         messageText: { text: 'Hello' },
         sender: ['Ada Lovelace'],
-      } as unknown as typeof INPUT,
+      },
       ADA_CONTEXT,
     );
 

@@ -12,8 +12,8 @@ import { runLinkedinProfileAction } from 'src/logic-functions/utils/run-linkedin
 import { cancelUnipileRelationRequest } from 'src/unipile/utils/cancel-unipile-relation-request.util';
 
 type LinkedinWithdrawConnectionRequestActionInput = {
-  sender?: string;
-  recipientProfileUrl?: string;
+  sender?: unknown;
+  recipientProfileUrl?: unknown;
 };
 
 const linkedinWithdrawConnectionRequestActionInputSchema: InputJsonSchema = {

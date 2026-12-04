@@ -15,9 +15,9 @@ import { addUnipilePostReaction } from 'src/unipile/utils/add-unipile-post-react
 import { listUnipileUserPosts } from 'src/unipile/utils/list-unipile-user-posts.util';
 
 type LinkedinLikeLastPostActionInput = {
-  sender?: string;
-  recipientProfileUrl?: string;
-  reaction?: string;
+  sender?: unknown;
+  recipientProfileUrl?: unknown;
+  reaction?: unknown;
 };
 
 const linkedinLikeLastPostActionInputSchema: InputJsonSchema = {

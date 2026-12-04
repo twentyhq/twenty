@@ -12,8 +12,8 @@ import { runLinkedinProfileAction } from 'src/logic-functions/utils/run-linkedin
 import { visitUnipileUserProfile } from 'src/unipile/utils/visit-unipile-user-profile.util';
 
 type LinkedinVisitProfileActionInput = {
-  sender?: string;
-  recipientProfileUrl?: string;
+  sender?: unknown;
+  recipientProfileUrl?: unknown;
 };
 
 const linkedinVisitProfileActionInputSchema: InputJsonSchema = {

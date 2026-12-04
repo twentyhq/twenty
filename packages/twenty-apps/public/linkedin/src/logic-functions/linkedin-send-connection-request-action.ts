@@ -12,9 +12,9 @@ import { runLinkedinProfileAction } from 'src/logic-functions/utils/run-linkedin
 import { createUnipileRelationRequest } from 'src/unipile/utils/create-unipile-relation-request.util';
 
 type LinkedinSendConnectionRequestActionInput = {
-  sender?: string;
-  recipientProfileUrl?: string;
-  note?: string;
+  sender?: unknown;
+  recipientProfileUrl?: unknown;
+  note?: unknown;
 };
 
 type LinkedinSendConnectionRequestActionResult = {

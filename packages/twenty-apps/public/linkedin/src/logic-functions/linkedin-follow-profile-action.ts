@@ -12,8 +12,8 @@ import { runLinkedinProfileAction } from 'src/logic-functions/utils/run-linkedin
 import { followUnipileUser } from 'src/unipile/utils/follow-unipile-user.util';
 
 type LinkedinFollowProfileActionInput = {
-  sender?: string;
-  recipientProfileUrl?: string;
+  sender?: unknown;
+  recipientProfileUrl?: unknown;
 };
 
 const linkedinFollowProfileActionInputSchema: InputJsonSchema = {
