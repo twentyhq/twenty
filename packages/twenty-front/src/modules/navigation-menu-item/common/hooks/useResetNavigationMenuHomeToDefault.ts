@@ -8,6 +8,7 @@ import { useToast } from 'twenty-ui/components/feedback';
 
 import { objectColorsDraftState } from '@/layout-customization/states/objectColorsDraftState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isLayoutCustomizationSavingState } from '@/layout-customization/states/isLayoutCustomizationSavingState';
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
@@ -26,6 +27,7 @@ export const useResetNavigationMenuHomeToDefault = () => {
   const store = useStore();
 
   const resetNavigationMenuHomeToDefault = async () => {
+    store.set(isLayoutCustomizationSavingState.atom, true);
     try {
       const result = await resetNavigationMenuHomeToDefaultMutation();
       const workspaceNavigationMenuItems =
@@ -95,6 +97,8 @@ export const useResetNavigationMenuHomeToDefault = () => {
       } else {
         enqueueToast({ status: 'error', children: t`An error occurred.` });
       }
+    } finally {
+      store.set(isLayoutCustomizationSavingState.atom, false);
     }
   };
 
