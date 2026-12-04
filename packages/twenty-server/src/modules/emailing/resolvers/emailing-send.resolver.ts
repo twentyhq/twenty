@@ -68,6 +68,7 @@ export class EmailingSendResolver {
       applicationId: application?.id,
       campaignId: input.campaignId,
       scheduledAt: input.scheduledAt,
+      spreadOverMinutes: input.spreadOverMinutes,
     });
   }
 

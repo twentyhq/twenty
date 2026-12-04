@@ -12,4 +12,5 @@ export type MaterializeCampaignChunkJobData = {
   // exist and only the send job is missing.
   shouldCreateMessages: boolean;
   recipients: CampaignMessageRecipient[];
+  recipientIntervalMs?: number;
 };

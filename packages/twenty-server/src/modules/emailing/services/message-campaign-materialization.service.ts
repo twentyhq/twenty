@@ -18,7 +18,6 @@ import { type SendCampaignEmailBatchJobData } from 'src/engine/core-modules/emai
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { type MessageQueueLimiter } from 'src/engine/core-modules/message-queue/types/message-queue-limiter.type';
 import {
   EmailingDomainException,
   EmailingDomainExceptionCode,
@@ -37,6 +36,7 @@ import { type CampaignMessageRecipient } from 'src/modules/emailing/types/campai
 import { buildCampaignMessageId } from 'src/modules/emailing/utils/build-campaign-message-id.util';
 import { buildCampaignThreadExternalId } from 'src/modules/emailing/utils/build-campaign-thread-external-id.util';
 import { compileCampaignEmailContent } from 'src/modules/emailing/utils/compile-campaign-email-content.util';
+import { computeCampaignSendPace } from 'src/modules/emailing/utils/compute-campaign-send-pace.util';
 import { MessageDirection } from 'src/modules/messaging/common/enums/message-direction.enum';
 import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
@@ -51,11 +51,6 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 const MATERIALIZATION_CHUNK_SIZE = 500;
-
-const MAILBOX_SEND_PACE = {
-  batchSize: 1,
-  limiter: { max: 1, durationMs: 1_500 },
-};
 
 type CampaignMessageRow = {
   recipient: CampaignMessageRecipient;
@@ -84,6 +79,7 @@ export class MessageCampaignMaterializationService {
     messageChannelId,
     userWorkspaceId,
     recipients,
+    spreadOverMinutes = 0,
   }: MaterializeCampaignJobData): Promise<void> {
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const campaignRepository =
@@ -134,6 +130,9 @@ export class MessageCampaignMaterializationService {
         (recipient) => !existingMessageIds.has(recipient.messageId),
       );
 
+      const recipientCount =
+        recipientsToCreate.length + recipientsStrandedByAnEarlierAttempt.length;
+
       const enqueuedChunkCount = await this.enqueueMaterializationChunks({
         workspaceId,
         campaignId,
@@ -141,6 +140,7 @@ export class MessageCampaignMaterializationService {
         userWorkspaceId,
         recipientsToCreate,
         recipientsStrandedByAnEarlierAttempt,
+        recipientIntervalMs: (spreadOverMinutes * 60_000) / recipientCount,
       });
 
       // Only finalize here when there is no chunk left to run. Doing it while
@@ -162,6 +162,7 @@ export class MessageCampaignMaterializationService {
     userWorkspaceId,
     recipientsToCreate,
     recipientsStrandedByAnEarlierAttempt,
+    recipientIntervalMs,
   }: {
     workspaceId: string;
     campaignId: string;
@@ -169,6 +170,7 @@ export class MessageCampaignMaterializationService {
     userWorkspaceId: string;
     recipientsToCreate: CampaignMessageRecipient[];
     recipientsStrandedByAnEarlierAttempt: CampaignMessageRecipient[];
+    recipientIntervalMs: number;
   }): Promise<number> {
     const receivedAtIso = new Date().toISOString();
 
@@ -188,6 +190,7 @@ export class MessageCampaignMaterializationService {
       receivedAtIso,
       shouldCreateMessages,
       recipients,
+      recipientIntervalMs,
     }));
 
     if (chunks.length === 0) {
@@ -215,6 +218,7 @@ export class MessageCampaignMaterializationService {
     receivedAtIso,
     shouldCreateMessages,
     recipients,
+    recipientIntervalMs = 0,
   }: MaterializeCampaignChunkJobData): Promise<void> {
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const campaignRepository =
@@ -281,9 +285,10 @@ export class MessageCampaignMaterializationService {
       await this.enqueueSendJobs({
         workspaceId,
         campaignId,
-        messageChannel,
+        messageChannelType: messageChannel.type,
         userWorkspaceId,
         recipients,
+        recipientIntervalMs,
       });
 
       await this.messageCampaignLifecycleService.finalizeCampaignIfComplete({
@@ -359,22 +364,29 @@ export class MessageCampaignMaterializationService {
   private async enqueueSendJobs({
     workspaceId,
     campaignId,
-    messageChannel,
+    messageChannelType,
     userWorkspaceId,
     recipients,
+    recipientIntervalMs,
   }: {
     workspaceId: string;
     campaignId: string;
-    messageChannel: Pick<MessageChannelDTO, 'id' | 'type'>;
+    messageChannelType: MessageChannelType;
     userWorkspaceId: string;
     recipients: CampaignMessageRecipient[];
+    recipientIntervalMs: number;
   }): Promise<void> {
     if (recipients.length === 0) {
       return;
     }
 
-    const { batchSize, limiter } = this.getSendPace(messageChannel.type);
-    const pace = { groupKey: messageChannel.id, limiter };
+    const { batchSize, batchIntervalMs } = computeCampaignSendPace({
+      messageChannelType,
+      maxBatchSize: resolveCampaignSendBatchSize(
+        this.twentyConfigService.get('EMAIL_SEND_RATE_LIMITING_LIMIT'),
+      ),
+      recipientIntervalMs,
+    });
 
     await this.campaignSendQueueService.bulkAdd<SendCampaignEmailBatchJobData>(
       SEND_CAMPAIGN_EMAIL_BATCH_JOB,
@@ -388,7 +400,6 @@ export class MessageCampaignMaterializationService {
             personId: recipient.personId,
             email: recipient.email,
           })),
-          pace,
         },
         workspaceId,
         isWorkspaceJob: true,
@@ -396,25 +407,10 @@ export class MessageCampaignMaterializationService {
       {
         retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,
         backoff: CAMPAIGN_SEND_RETRY_BACKOFF,
-        ...pace,
+        groupKey: campaignId,
+        limiter: { max: 1, durationMs: batchIntervalMs },
       },
     );
-  }
-
-  private getSendPace(messageChannelType: MessageChannelType): {
-    batchSize: number;
-    limiter?: MessageQueueLimiter;
-  } {
-    switch (messageChannelType) {
-      case MessageChannelType.EMAIL:
-        return MAILBOX_SEND_PACE;
-      default:
-        return {
-          batchSize: resolveCampaignSendBatchSize(
-            this.twentyConfigService.get('EMAIL_SEND_RATE_LIMITING_LIMIT'),
-          ),
-        };
-    }
   }
 
   private async insertCampaignMessages({

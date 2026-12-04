@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { CAMPAIGN_INBOX_SEND_LIMITS } from 'twenty-shared/constants';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import { MessageCampaignStatus, MessageChannelType } from 'twenty-shared/types';
 import { getDomainFromEmail, isDefined } from 'twenty-shared/utils';
@@ -60,7 +61,7 @@ type SendableCampaign = z.infer<typeof sendableCampaignSchema>;
 
 const TEST_SEND_THROTTLE = { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 };
 
-const MAILBOX_SEND_LIMIT = { maxEmails: 500, windowMs: 24 * 60 * 60 * 1000 };
+const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class MessageCampaignService {
@@ -89,11 +90,13 @@ export class MessageCampaignService {
     workspaceId,
     userWorkspaceId,
     campaignId,
+    spreadOverMinutes,
     expectedRecipientCount,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     campaignId: string;
+    spreadOverMinutes?: number;
     expectedRecipientCount?: number;
   }): Promise<SendCampaignResult> {
     const prepared = await this.prepareCampaignSendOrThrow({
@@ -110,6 +113,7 @@ export class MessageCampaignService {
       prepared,
       from: prepared.expectedStatus,
       fromScheduledAt: prepared.expectedScheduledAt ?? undefined,
+      spreadOverMinutes,
     });
   }
 
@@ -286,6 +290,7 @@ export class MessageCampaignService {
 
     await this.validateSenderOrThrow({
       workspaceId,
+      userWorkspaceId,
       fromAddress,
       messageChannel,
       recipientCount: sendableRecipients.length,
@@ -322,6 +327,7 @@ export class MessageCampaignService {
     prepared,
     from,
     fromScheduledAt,
+    spreadOverMinutes,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
@@ -329,6 +335,7 @@ export class MessageCampaignService {
     prepared: PreparedCampaignSend;
     from: MessageCampaignStatus;
     fromScheduledAt?: Date;
+    spreadOverMinutes?: number;
   }): Promise<SendCampaignResult> {
     const { roleIds, messageChannelId, sendableRecipients } = prepared;
 
@@ -359,6 +366,7 @@ export class MessageCampaignService {
           messageChannelId,
           userWorkspaceId,
           recipients: sendableRecipients,
+          spreadOverMinutes,
         },
         {
           retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,
@@ -465,6 +473,7 @@ export class MessageCampaignService {
 
     await this.validateSenderOrThrow({
       workspaceId,
+      userWorkspaceId: spenders.userWorkspaceId,
       fromAddress,
       messageChannel,
       recipientCount: 1,
@@ -644,17 +653,37 @@ export class MessageCampaignService {
 
   private async validateSenderOrThrow({
     workspaceId,
+    userWorkspaceId,
     fromAddress,
     messageChannel,
     recipientCount,
     sendAt,
   }: {
     workspaceId: string;
+    userWorkspaceId?: string | null;
     fromAddress: string;
     messageChannel: MessageChannelEntity | null;
     recipientCount: number;
     sendAt: Date;
   }): Promise<void> {
+    const isInboxOfAnotherMember =
+      !isDefined(messageChannel) &&
+      (await this.messageChannelMetadataService.isInboxOfAnotherMember({
+        handle: fromAddress,
+        userWorkspaceId,
+        workspaceId,
+      }));
+
+    if (isInboxOfAnotherMember) {
+      throw new EmailingDomainException(
+        `${fromAddress} is the personal inbox of another member`,
+        EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
+        {
+          userFriendlyMessage: msg`Only its owner can send from the personal inbox ${fromAddress}. Pick another sender.`,
+        },
+      );
+    }
+
     switch (messageChannel?.type) {
       case MessageChannelType.EMAIL:
         await this.validateMailboxOrThrow({
@@ -692,19 +721,21 @@ export class MessageCampaignService {
       );
     }
 
-    const { maxEmails, windowMs } = MAILBOX_SEND_LIMIT;
+    const { emailsPerDay } = CAMPAIGN_INBOX_SEND_LIMITS;
 
     const sentEmailCount = await this.countEmailsSentFromMailbox({
       messageChannelId: messageChannel.id,
-      sentAfter: new Date(sendAt.getTime() - windowMs),
+      sentAfter: new Date(sendAt.getTime() - ONE_DAY_IN_MS),
     });
 
-    if (sentEmailCount + recipientCount > maxEmails) {
+    const remainingEmailCount = Math.max(emailsPerDay - sentEmailCount, 0);
+
+    if (recipientCount > remainingEmailCount) {
       throw new EmailingDomainException(
         `Message channel ${messageChannel.id} sent ${sentEmailCount} email(s) in the last day and cannot send ${recipientCount} more`,
         EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_USAGE_LIMIT_REACHED,
         {
-          userFriendlyMessage: msg`This inbox can send ${maxEmails} emails a day. Send to a smaller list, or use a shared inbox on a verified domain.`,
+          userFriendlyMessage: msg`A personal inbox can send ${emailsPerDay} emails a day. ${handle} has ${remainingEmailCount} left and this campaign has ${recipientCount}. Use a shared inbox instead.`,
         },
       );
     }

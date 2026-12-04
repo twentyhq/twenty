@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { In } from 'typeorm';
+import { MessageChannelType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -20,6 +21,7 @@ import { applyReplacementTags } from 'src/engine/core-modules/emailing-domain/ut
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { MessageChannelMetadataService } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.service';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -193,11 +195,19 @@ export class MessageCampaignBatchDeliveryService {
       return;
     }
 
+    const messageChannel =
+      await this.messageChannelMetadataService.findCampaignChannel({
+        fromAddress: campaign.fromAddress?.primaryEmail ?? '',
+        userWorkspaceId: data.userWorkspaceId,
+        workspaceId,
+      });
+
     const sendSlotRefusal =
       deliverableRecipientCount === 0
         ? null
-        : await this.campaignSendSlotService.findSendSlotRefusal({
+        : await this.findSendSlotRefusal({
             workspaceId,
+            messageChannel,
             requestedSlotCount: deliverableRecipientCount,
           });
 
@@ -231,9 +241,32 @@ export class MessageCampaignBatchDeliveryService {
     await this.deliverBatch({
       data,
       campaign: campaignStillRunning,
+      messageChannel,
       claimToken,
       claimedRecipients,
     });
+  }
+
+  private async findSendSlotRefusal({
+    workspaceId,
+    messageChannel,
+    requestedSlotCount,
+  }: {
+    workspaceId: string;
+    messageChannel: MessageChannelEntity | null;
+    requestedSlotCount: number;
+  }): Promise<SendSlotRefusal | null> {
+    switch (messageChannel?.type) {
+      case MessageChannelType.EMAIL:
+        return this.campaignSendSlotService.findInboxSendSlotRefusal(
+          messageChannel.id,
+        );
+      default:
+        return this.campaignSendSlotService.findSendSlotRefusal({
+          workspaceId,
+          requestedSlotCount,
+        });
+    }
   }
 
   private async findDeliverableRecipients({
@@ -322,7 +355,6 @@ export class MessageCampaignBatchDeliveryService {
         delay,
         retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,
         backoff: CAMPAIGN_SEND_RETRY_BACKOFF,
-        ...data.pace,
       },
     );
   }
@@ -330,15 +362,17 @@ export class MessageCampaignBatchDeliveryService {
   private async deliverBatch({
     data,
     campaign,
+    messageChannel,
     claimToken,
     claimedRecipients,
   }: {
     data: SendCampaignEmailBatchJobData;
     campaign: MessageCampaignWorkspaceEntity;
+    messageChannel: MessageChannelEntity | null;
     claimToken: string;
     claimedRecipients: BatchRecipient[];
   }): Promise<void> {
-    const { workspaceId, campaignId, userWorkspaceId } = data;
+    const { workspaceId, campaignId } = data;
     const fromAddress = campaign.fromAddress?.primaryEmail ?? '';
 
     const { template, plainTextSourceHtml, campaignVariables } =
@@ -418,8 +452,7 @@ export class MessageCampaignBatchDeliveryService {
     }
 
     const providerOutcome = await this.sendBatch({
-      workspaceId,
-      userWorkspaceId,
+      messageChannel,
       fromAddress,
       campaignBatch: {
         template: trackedBatch.template,
@@ -489,23 +522,14 @@ export class MessageCampaignBatchDeliveryService {
   }
 
   private async sendBatch({
-    workspaceId,
-    userWorkspaceId,
+    messageChannel,
     fromAddress,
     campaignBatch,
   }: {
-    workspaceId: string;
-    userWorkspaceId: string;
+    messageChannel: MessageChannelEntity | null;
     fromAddress: string;
     campaignBatch: CampaignBatch;
   }): Promise<EmailingDomainSendEmailBatchResult> {
-    const messageChannel =
-      await this.messageChannelMetadataService.findCampaignChannel({
-        fromAddress,
-        userWorkspaceId,
-        workspaceId,
-      });
-
     if (!isDefined(messageChannel)) {
       throw new EmailingDomainDriverException(
         `No message channel can send a campaign from ${fromAddress}`,

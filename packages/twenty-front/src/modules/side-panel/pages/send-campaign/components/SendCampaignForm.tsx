@@ -2,6 +2,7 @@ import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
 import { Key } from 'ts-key-enum';
+import { CAMPAIGN_SPREAD_DURATIONS_IN_MINUTES } from 'twenty-shared/constants';
 import {
   StandardObjectNameSingular,
   MessageCampaignStatus,
@@ -10,7 +11,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { SegmentedControl } from 'twenty-ui/components/input';
 import { IconClock, IconSend } from 'twenty-ui/icon';
-import { Button, Field } from 'twenty-ui/primitives/input';
+import { Button, Field, type SelectOption } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useCampaignSendPreview } from '@/activities/emails/hooks/useCampaignSendPreview';
@@ -29,8 +30,10 @@ import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { SendCampaignRecipientsCard } from '@/side-panel/pages/send-campaign/components/SendCampaignRecipientsCard';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
+import { Select } from '@/ui/input/components/Select';
 import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 
 const StyledContainer = styled.div`
@@ -47,6 +50,8 @@ const StyledContent = styled.div`
   overflow-y: auto;
   padding: ${themeCssVariables.spacing[4]} ${themeCssVariables.spacing[3]};
 `;
+
+const PACE_DROPDOWN_ID = 'send-campaign-pace';
 
 type SendCampaignFormProps = {
   campaign: MessageCampaign;
@@ -69,6 +74,20 @@ export const SendCampaignForm = ({ campaign }: SendCampaignFormProps) => {
   const [scheduledAt, setScheduledAt] = useState<string | null>(
     campaign.scheduledAt,
   );
+  const [spreadOverMinutes, setSpreadOverMinutes] = useState<number | null>(
+    null,
+  );
+
+  const paceOptions: SelectOption<number | null>[] = [
+    { value: null, label: t`As fast as possible` },
+    ...CAMPAIGN_SPREAD_DURATIONS_IN_MINUTES.map((minutes) => ({
+      value: minutes,
+      label: plural(minutes / 60, {
+        one: 'Spread over # hour',
+        other: 'Spread over # hours',
+      }),
+    })),
+  ];
 
   const { record: list } = useFindOneRecord({
     objectNameSingular: StandardObjectNameSingular.MessageList,
@@ -131,6 +150,7 @@ export const SendCampaignForm = ({ campaign }: SendCampaignFormProps) => {
     const isSent = await sendMessageCampaign({
       campaignId: campaign.id,
       scheduledAt: isScheduling ? (scheduledAt ?? undefined) : undefined,
+      spreadOverMinutes: spreadOverMinutes ?? undefined,
       wasAlreadyScheduled: isAlreadyScheduled,
     });
 
@@ -201,6 +221,17 @@ export const SendCampaignForm = ({ campaign }: SendCampaignFormProps) => {
             onChange={setScheduledAt}
           />
         )}
+        <FormFieldInputContainer>
+          <Field.Label>{t`Pace`}</Field.Label>
+          <Select
+            dropdownId={PACE_DROPDOWN_ID}
+            ariaLabel={t`Pace`}
+            fullWidth
+            value={spreadOverMinutes}
+            options={paceOptions}
+            onChange={setSpreadOverMinutes}
+          />
+        </FormFieldInputContainer>
       </StyledContent>
       <SidePanelFooter
         actions={[

@@ -7642,6 +7642,7 @@ export type SendInvitations = {
 export type SendMessageCampaignInput = {
   campaignId: Scalars['String']['input'];
   scheduledAt?: InputMaybe<Scalars['DateTime']['input']>;
+  spreadOverMinutes?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type SendMessageCampaignOutputDto = {

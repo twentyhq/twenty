@@ -14,7 +14,6 @@ import { ShortLinkModule } from 'src/engine/core-modules/short-link/short-link.m
 import { ClickHouseModule } from 'src/database/clickhouse/clickhouse.module';
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
 import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
-import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { MessageChannelMetadataModule } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
@@ -85,11 +84,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     ClickHouseModule,
     MetricsModule,
     ShortLinkModule,
-    TypeOrmModule.forFeature([
-      ConnectedAccountEntity,
-      EmailingDomainEntity,
-      WorkspaceEntity,
-    ]),
+    TypeOrmModule.forFeature([EmailingDomainEntity, WorkspaceEntity]),
   ],
   controllers: [UnsubscribeController, CampaignTrackingController],
   providers: [

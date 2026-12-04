@@ -5228,6 +5228,7 @@ type SendInvitations {
 input SendMessageCampaignInput {
   campaignId: String!
   scheduledAt: DateTime
+  spreadOverMinutes: Int
 }
 
 type SendMessageCampaignOutputDTO {

@@ -42,6 +42,8 @@ export class CampaignSenderService {
           from: connectedAccount.handle,
         });
       case ConnectedAccountProvider.GOOGLE:
+      case ConnectedAccountProvider.MICROSOFT:
+      case ConnectedAccountProvider.IMAP_SMTP_CALDAV:
         return this.sendBatchFromMailbox({ campaignBatch, connectedAccount });
       default:
         throw new EmailingDomainDriverException(

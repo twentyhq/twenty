@@ -4,12 +4,16 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { CAMPAIGN_SENDING_PROVIDERS } from 'twenty-shared/constants';
-import { getDomainFromEmail, isDefined } from 'twenty-shared/utils';
-import { In, IsNull, Repository } from 'typeorm';
+import {
+  canConnectedAccountPerformEmailOperation,
+  getDomainFromEmail,
+  isDefined,
+} from 'twenty-shared/utils';
+import { In, IsNull, Not, Repository } from 'typeorm';
 
 import {
   ConnectedAccountProvider,
+  EmailOperation,
   MessageChannelContactAutoCreationPolicy,
   MessageChannelPendingGroupEmailsAction,
   MessageChannelSyncStage,
@@ -388,13 +392,9 @@ export class MessageChannelMetadataService {
       return emailGroupChannel;
     }
 
-    const baseWhere = {
-      handle: fromAddress,
-      provider: In(CAMPAIGN_SENDING_PROVIDERS),
-      archivedAt: IsNull(),
-    };
+    const baseWhere = { handle: fromAddress, archivedAt: IsNull() };
 
-    return this.repository.findOne({
+    const inboxChannels = await this.repository.find({
       where: {
         workspaceId,
         type: MessageChannelType.EMAIL,
@@ -406,6 +406,38 @@ export class MessageChannelMetadataService {
           : { ...baseWhere, scope: 'WORKSPACE' },
       },
       relations: { connectedAccount: true },
+    });
+
+    return (
+      inboxChannels.find(({ connectedAccount }) =>
+        canConnectedAccountPerformEmailOperation({
+          connectedAccount,
+          operation: EmailOperation.SEND,
+        }),
+      ) ?? null
+    );
+  }
+
+  async isInboxOfAnotherMember({
+    handle,
+    userWorkspaceId,
+    workspaceId,
+  }: {
+    handle: string;
+    userWorkspaceId?: string | null;
+    workspaceId: string;
+  }): Promise<boolean> {
+    return this.repository.exists({
+      where: {
+        workspaceId,
+        type: MessageChannelType.EMAIL,
+        connectedAccount: {
+          handle,
+          scope: 'USER',
+          userWorkspaceId: Not(userWorkspaceId ?? IsNull()),
+          archivedAt: IsNull(),
+        },
+      },
     });
   }
 
