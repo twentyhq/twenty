@@ -11,6 +11,7 @@ import {
 } from 'tsdav';
 import { isDefined } from 'twenty-shared/utils';
 
+import { CALDAV_CALENDAR_PROPS } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/constants/caldav-calendar-props.constant';
 import { CALDAV_UNVERSIONED_RESOURCE } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/constants/caldav-unversioned-resource.constant';
 import { type CalDavSyncCursor } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/types/caldav-sync-cursor.type';
 import { extractICalData } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/utils/extract-ical-data.util';
@@ -43,7 +44,10 @@ export class CalDavFetchEventsService {
   private static readonly FUTURE_DAYS_WINDOW = 365;
 
   async listEventCalendars(client: DAVClient): Promise<DAVCalendar[]> {
-    const calendars = await client.fetchCalendars();
+    const calendars = await client.fetchCalendars({
+      props: CALDAV_CALENDAR_PROPS,
+      projectedProps: { currentUserPrivilegeSet: true },
+    });
 
     return calendars.filter(isEventCalendar);
   }

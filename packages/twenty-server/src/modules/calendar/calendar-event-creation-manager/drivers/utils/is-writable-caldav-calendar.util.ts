@@ -4,8 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { CALDAV_CREATE_GRANTING_PRIVILEGES } from 'src/modules/calendar/calendar-event-creation-manager/drivers/constants/caldav-create-granting-privileges.constant';
 
-// Servers that omit current-user-privilege-set are assumed writable, so they
-// keep working; the PUT status check catches the rest.
+// Unreported privileges are assumed writable; a rejected PUT still fails.
 export const isWritableCalDavCalendar = (
   calendar: Pick<DAVCalendar, 'projectedProps'>,
 ): boolean => {

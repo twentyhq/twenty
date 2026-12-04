@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import ical from 'ical-generator';
-import { type DAVCalendar, type DAVClient, DAVNamespaceShort } from 'tsdav';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuid } from 'uuid';
 
@@ -20,7 +19,6 @@ import { toCalendarEventTemporalDateTime } from 'src/modules/calendar/calendar-e
 import { toICalRecurrenceRule } from 'src/modules/calendar/calendar-event-creation-manager/utils/to-ical-recurrence-rule.util';
 import { CalDavClientProvider } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/providers/caldav-client.provider';
 import { CalDavFetchEventsService } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/services/caldav-fetch-events.service';
-import { isEventCalendar } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/utils/is-event-calendar.util';
 import { CalendarEventParticipantResponseStatus } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
 import {
   type FetchedCalendarEvent,
@@ -47,7 +45,9 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         connectedAccount.id,
       );
 
-      const [targetCalendar] = await this.listWritableEventCalendars(client);
+      const [targetCalendar] = (
+        await this.calDavFetchEventsService.listEventCalendars(client)
+      ).filter(isWritableCalDavCalendar);
 
       if (!targetCalendar) {
         throw new CalendarEventCreationException(
@@ -214,24 +214,6 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         CalendarEventCreationExceptionCode.PROVIDER_REQUEST_FAILED,
       );
     }
-  }
-
-  private async listWritableEventCalendars(
-    client: DAVClient,
-  ): Promise<DAVCalendar[]> {
-    const calendars = await client.fetchCalendars({
-      props: {
-        [`${DAVNamespaceShort.DAV}:resourcetype`]: {},
-        [`${DAVNamespaceShort.CALDAV}:supported-calendar-component-set`]: {},
-        [`${DAVNamespaceShort.DAV}:current-user-privilege-set`]: {},
-      },
-      projectedProps: { currentUserPrivilegeSet: true },
-    });
-
-    return calendars.filter(
-      (calendar) =>
-        isEventCalendar(calendar) && isWritableCalDavCalendar(calendar),
-    );
   }
 
   private resolveCreatedEventUrl({

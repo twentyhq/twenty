@@ -10,6 +10,7 @@ describe('isWritableCalDavCalendar', () => {
               { read: {} },
               { readCurrentUserPrivilegeSet: {} },
               { writeProperties: {} },
+              { writeContent: {} },
             ],
           },
         },
@@ -17,7 +18,7 @@ describe('isWritableCalDavCalendar', () => {
     ).toBe(false);
   });
 
-  it.each(['write', 'writeContent', 'bind', 'all'])(
+  it.each(['write', 'bind', 'all'])(
     'accepts a calendar granting %s',
     (privilege) => {
       expect(
