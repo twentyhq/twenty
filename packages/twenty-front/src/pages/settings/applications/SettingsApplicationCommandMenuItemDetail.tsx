@@ -1,6 +1,7 @@
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
+import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
 import { useQuery } from '@apollo/client/react';
 import { useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
@@ -44,7 +45,7 @@ export const SettingsApplicationCommandMenuItemDetail = () => {
       href: getSettingsPath(SettingsPath.General),
     },
     {
-      children: t`Applications`,
+      children: t(SETTINGS_APPLICATIONS_PAGE.label),
       href: getSettingsPath(SettingsPath.Applications),
     },
     { children: application?.name ?? '', href: applicationContentHref },

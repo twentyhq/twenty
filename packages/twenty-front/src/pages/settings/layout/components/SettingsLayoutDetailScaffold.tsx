@@ -6,6 +6,7 @@ import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
+import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { SettingsPath } from 'twenty-shared/types';
@@ -59,7 +60,7 @@ export const SettingsLayoutDetailScaffold = ({
   const breadcrumbLinks = [
     { children: t`Workspace`, href: getSettingsPath(SettingsPath.General) },
     {
-      children: t`Applications`,
+      children: t(SETTINGS_APPLICATIONS_PAGE.label),
       href: getSettingsPath(SettingsPath.Applications),
     },
     { children: applicationName ?? '', href: applicationContentHref },
