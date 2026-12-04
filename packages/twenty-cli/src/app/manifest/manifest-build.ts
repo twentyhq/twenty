@@ -56,6 +56,7 @@ import {
   type PageLayoutManifest,
   type PageLayoutTabManifest,
   type PermissionFlagManifest,
+  type PostApprovalLogicFunctionApplicationManifest,
   type PostInstallLogicFunctionApplicationManifest,
   type PreInstallLogicFunctionApplicationManifest,
   type UninstallLogicFunctionApplicationManifest,
@@ -145,6 +146,8 @@ export const buildManifest = async (
   const preInstallLogicFunctions: PreInstallLogicFunctionApplicationManifest[] =
     [];
   const uninstallLogicFunctions: UninstallLogicFunctionApplicationManifest[] =
+    [];
+  const postApprovalLogicFunctions: PostApprovalLogicFunctionApplicationManifest[] =
     [];
   const healthCheckLogicFunctions: HealthCheckLogicFunctionApplicationManifest[] =
     [];
@@ -435,6 +438,12 @@ export const buildManifest = async (
           });
         }
 
+        if (targetFunctionName === 'definePostApprovalLogicFunction') {
+          postApprovalLogicFunctions.push({
+            universalIdentifier: extract.config.universalIdentifier,
+          });
+        }
+
         if (targetFunctionName === 'defineHealthCheck') {
           healthCheckLogicFunctions.push({
             universalIdentifier: extract.config.universalIdentifier,
@@ -692,6 +701,12 @@ export const buildManifest = async (
     errors.push('Only one uninstall logic function is allowed per application');
   }
 
+  if (postApprovalLogicFunctions.length > 1) {
+    errors.push(
+      'Only one post approval logic function is allowed per application',
+    );
+  }
+
   if (healthCheckLogicFunctions.length > 1) {
     errors.push('Only one health check is allowed per application');
   }
@@ -774,6 +789,9 @@ export const buildManifest = async (
               : {}),
             ...(uninstallLogicFunctions.length >= 1
               ? { uninstallLogicFunction: uninstallLogicFunctions[0] }
+              : {}),
+            ...(postApprovalLogicFunctions.length >= 1
+              ? { postApprovalLogicFunction: postApprovalLogicFunctions[0] }
               : {}),
             ...(isDefined(healthCheckLogicFunction)
               ? { healthCheckLogicFunction }
