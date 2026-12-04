@@ -4,6 +4,7 @@ import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/Settin
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
+import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 
@@ -15,4 +16,5 @@ export const SETTINGS_SEARCH_PAGE_DEFINITIONS: SettingsPageDefinition[] = [
   SETTINGS_BILLING_PAGE,
   SETTINGS_MEMBERS_PAGE,
   SETTINGS_AI_PAGE,
+  SETTINGS_PROFILE_PAGE,
 ];

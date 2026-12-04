@@ -11,6 +11,7 @@ import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/Settin
 import { supportChatState } from '@/client-config/states/supportChatState';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
+import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
@@ -27,7 +28,6 @@ import {
   IconMessage,
   IconMessageCircle,
   IconServer,
-  IconUserCircle,
   IconUsers,
 } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
@@ -74,9 +74,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
       label: t`User`,
       items: [
         {
-          label: t`Profile`,
-          path: SettingsPath.ProfilePage,
-          Icon: IconUserCircle,
+          label: t(SETTINGS_PROFILE_PAGE.label),
+          path: SETTINGS_PROFILE_PAGE.path,
+          Icon: SETTINGS_PROFILE_PAGE.Icon,
         },
         {
           label: t(SETTINGS_EXPERIENCE_PAGE.label),
