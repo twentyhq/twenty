@@ -37,7 +37,10 @@ export const WhatsappAccountField = ({
         />
       }
     >
-      <Input readOnly value={`${name} · ${handle}`} />
+      <Input
+        readOnly
+        value={name === handle ? handle : `${name} · ${handle}`}
+      />
     </InputGroup>
   </Field.Root>
 );

@@ -246,8 +246,8 @@ msgstr "Password aggiornata"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Riattivalo entro i prossimi {remainingDays} {dayOrDays} e riprenderai esattamente da dove avevi interrotto, con ogni record, vista e impostazione esattamente dove l’avevi lasciata."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Riattivalo entro i prossimi {remainingDays, plural, one {# giorno} other {# giorni}} e riprenderai esattamente da dove avevi interrotto, con ogni record, vista e impostazione esattamente dove l’avevi lasciata."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

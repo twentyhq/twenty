@@ -151,6 +151,10 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
     entityKind: 'page layout filter',
     getCandidates: () => NO_MANIFEST_CANDIDATES,
   },
+  pageLayoutFilterBinding: {
+    entityKind: 'page layout filter binding',
+    getCandidates: () => NO_MANIFEST_CANDIDATES,
+  },
   pageLayoutWidget: {
     entityKind: 'page layout widget',
     getCandidates: (manifest) => [
@@ -356,8 +360,9 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
       toCandidates(manifest.validationRules, (rule) => rule.name),
   },
   agentChatChannel: {
-    entityKind: 'chat channel',
-    getCandidates: () => NO_MANIFEST_CANDIDATES,
+    entityKind: 'inbox channel',
+    getCandidates: (manifest) =>
+      toCandidates(manifest.inboxChannels, (channel) => channel.name),
   },
   agentChatChannelRole: {
     entityKind: 'chat channel role',

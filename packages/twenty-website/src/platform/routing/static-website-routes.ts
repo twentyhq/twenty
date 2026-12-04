@@ -167,6 +167,15 @@ export const STATIC_WEBSITE_ROUTES: readonly WebsiteRoute[] = [
   },
   {
     changeFrequency: 'yearly',
+    description: msg`How Twenty accesses, uses, shares, stores, and deletes the Google user data of Gmail, Google Calendar, and Google Meet, under Google's Limited Use requirements.`,
+    id: 'privacyPolicyGoogleUserData',
+    indexed: true,
+    path: '/privacy-policy/google-user-data',
+    priority: 0.3,
+    title: msg`Google User Data | Twenty`,
+  },
+  {
+    changeFrequency: 'yearly',
     description: msg`Get help with Twenty, whether you run it on our cloud or host it yourself, including the Twenty app for Slack.`,
     id: 'support',
     indexed: true,

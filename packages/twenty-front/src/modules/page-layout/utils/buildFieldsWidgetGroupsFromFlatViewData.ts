@@ -36,6 +36,7 @@ export const buildFieldsWidgetGroupsFromFlatViewData = ({
       name: group.name,
       position: group.position,
       isVisible: group.isVisible,
+      isCollapsedByDefault: group.isCollapsedByDefault,
       fields: flatViewFields
         .filter((field) => field.viewFieldGroupId === group.id)
         .sort((a, b) => a.position - b.position)

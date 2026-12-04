@@ -840,18 +840,47 @@ export default defineFrontComponent({
 });
 ```
 
-Componenta se montează imediat ce agentul a terminat transmiterea în flux a argumentelor sale, astfel încât gestionează întregul apel, nu doar rezultatul. `toolCall.status` trece prin `input-available`, stările de aprobare atunci când instrumentul are nevoie de aprobare, apoi prin `output-available`, `output-denied` sau `output-error`; `input` este ceea ce a propus agentul, iar `output` este ceea ce a returnat handlerul dvs. Afișați fiecare stare care vă interesează, deoarece rândul de pași nu mai este disponibil pentru a le acoperi.
+Componenta se montează imediat ce agentul a terminat transmiterea în flux a argumentelor sale, astfel încât gestionează întregul apel, nu doar rezultatul. Când apelul nu necesită aprobare, `toolCall.status` trece prin `input-available` și apoi prin `output-available`, `output-denied` sau `output-error`; `input` este ceea ce a propus agentul, iar `output` este ceea ce a returnat gestionarul tău. Afișați fiecare stare care vă interesează, deoarece rândul de pași nu mai este disponibil pentru a le acoperi.
 
-Când agentul propune un apel care așteaptă aprobarea unei persoane, cardul de aprobare afișează aceeași componentă în locul argumentelor JSON brute. Cardul își păstrează antetul, **Respinge** și **Aprobă**. Cât timp `toolCall.status` este `approval-requested`, `input` conține argumentele pe care le va trimite **Aprobă**, iar componenta le poate modifica folosind `setToolCallArguments`:
+Când agentul propune un apel care așteaptă aprobarea unei persoane, componenta afișează întregul card de aprobare, inclusiv butoanele, în timp ce `toolCall.status` este `approval-requested`, apoi `approval-responded` în timp ce răspunsul este trimis. După ce persoana decide, conversația afișează decizia, argumentele și orice feedback în propriul card și nu mai redă componenta ta pentru acel apel. Folosește [`ApprovalCard`](/ro/ui/components/feedback/approval-card) pentru a te alinia cardurilor încorporate și răspunde cu `useToolCallApproval()`:
 
 ```tsx
-import { setToolCallArguments, useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const toolCall = useToolCall();
+const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
-// Approve now runs the tool with decision DECLINE and the reason.
-setToolCallArguments({ ...toolCall?.input, decision: 'DECLINE', reason });
+<ApprovalCard
+  title="Decline booking"
+  actions={
+    <>
+      <Button
+        size="sm"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'reject'}
+        onClick={() => reject()}
+      >
+        Keep it
+      </Button>
+      <Button
+        size="sm"
+        variant="solid"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'approve'}
+        onClick={() => approve({ ...toolCall?.input, decision: 'DECLINE' })}
+      >
+        Decline
+      </Button>
+    </>
+  }
+>
+  Intro call with Ada, Tuesday 10:00
+</ApprovalCard>;
 ```
+
+`approve(arguments?)` rulează instrumentul cu argumentele pe care le transmiteți sau cu cele propuse de agent dacă nu transmiteți niciun argument. `reject()` omite apelul. Dacă componenta nu se poate încărca sau se blochează, chatul afișează în schimb cardul standard. Chatul fixează în zona de compunere fiecare card de nivel superior pe care îl redă componenta dvs., fie un `ApprovalCard`, fie orice `Card`, așadar redați un singur card la nivelul superior.
 
 Atât `input`, cât și `output` sunt tipizate ca `Record\<string, unknown>`, așa că restrângeți tipul fiecărui câmp înainte de a-l utiliza, în loc să faceți conversii de tip. Acest lucru contează cel mai mult pentru orice transmiteți DOM-ului: o valoare pe care o introduceți într-un `href` fără să verificați că este un șir este un link controlat de rezultatul instrumentului.
 

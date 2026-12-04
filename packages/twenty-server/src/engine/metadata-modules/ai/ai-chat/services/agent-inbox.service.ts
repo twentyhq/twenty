@@ -12,6 +12,7 @@ import { AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai
 import { AgentChatInboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-participant-writer.service';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type AgentInboxDelivery } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-delivery.type';
 import { type AgentInboxSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-sender.type';
 import { resolveEmailToolCallProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/resolve-email-tool-call-proposal.util';
@@ -66,6 +67,7 @@ export class AgentInboxService {
     private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
     private readonly inboxParticipantWriterService: AgentChatInboxParticipantWriterService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
+    private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
   // Every record has an id derived from the keys: the thread key picks the
@@ -77,6 +79,7 @@ export class AgentInboxService {
     sender,
     input,
     buildAwaitingToolCall,
+    fileThreadInChannel,
     resolveProposal = async (proposeToolCallInput) =>
       resolveEmailToolCallProposal(proposeToolCallInput),
   }: {
@@ -88,6 +91,7 @@ export class AgentInboxService {
     };
     // without a resolver, only emails can be proposed: they need no tool of the sender's
     resolveProposal?: ResolveInboxProposal;
+    fileThreadInChannel?: (threadId: string) => Promise<void>;
     // a pausing call the server resolves, with its pending output, only when the message is written,
     // so a message delivered earlier is found even once the call could no longer be resolved
     buildAwaitingToolCall?: (postedCall: {
@@ -117,14 +121,37 @@ export class AgentInboxService {
 
     // opened on every send, so members a later send lists join the
     // conversation, even when the message it repeats was already written
-    const openThread = () =>
-      this.openThread({
+    const openThread = async () => {
+      const openedThread = await this.openThread({
         workspaceId,
         sender,
-        workspaceMemberIds: input.workspaceMemberIds,
+        workspaceMemberIds: input.workspaceMemberIds ?? [],
         threadKey: input.threadKey,
         title: input.title,
       });
+      const { thread } = openedThread;
+
+      // A retry files a conversation no one owns too, since outside a channel no one reads it
+      const shouldFileInChannel =
+        isDefined(fileThreadInChannel) &&
+        !isDefined(thread.deletedAt) &&
+        (openedThread.isCreated ||
+          (!isDefined(thread.channelId) &&
+            !isDefined(thread.workspaceMemberId)));
+
+      if (!shouldFileInChannel) {
+        return openedThread;
+      }
+
+      await fileThreadInChannel(thread.id);
+
+      return {
+        ...openedThread,
+        thread:
+          (await this.findThread({ workspaceId, threadId })) ??
+          throwAgentChatThreadNotFound(),
+      };
+    };
 
     if (await this.messageExists({ workspaceId, id: messageId })) {
       await openThread();
@@ -176,6 +203,12 @@ export class AgentInboxService {
       ...toolCallParts.parts,
     ];
 
+    const lastMessageText =
+      await this.inboxThreadLastMessageTextService.toPlainText({
+        workspaceId,
+        markdown: input.text,
+      });
+
     const isWritten = await this.ignoreDuplicate(() =>
       this.conversationWriterService.insertMessage({
         workspaceId,
@@ -203,7 +236,7 @@ export class AgentInboxService {
       await this.threadService.recordThreadActivity({
         workspaceId,
         threadId,
-        text: input.text,
+        text: lastMessageText,
         threadBefore: thread,
       });
     }

@@ -55,6 +55,7 @@ const deriveAllMetadataEventsFromDeleteAction = ({
     case 'pageLayoutWidget':
     case 'pageLayoutTab':
     case 'pageLayoutFilter':
+    case 'pageLayoutFilterBinding':
     case 'commandMenuItem':
     case 'frontComponent':
     case 'navigationMenuItem':
