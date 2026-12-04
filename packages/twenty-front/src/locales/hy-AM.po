@@ -310,11 +310,11 @@ msgstr "{0, plural, one {# օբյեկտ} other {# օբյեկտ}}"
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, one {# օբյեկտ} other {# օբյեկտ}}"
 
-#. js-lingui-id: BPBz8e
-#. placeholder {0}: recordReferences.length
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRecordsDetail.tsx
-msgid "{0, plural, one {# record} other {# records}}"
-msgstr "{0, plural, one {# գրառում} other {# գրառումներ}}"
+#. js-lingui-id: 9coNnw
+#. placeholder {0}: rules.length
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
+msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
+msgstr "{0, plural, one {# գրանցման մակարդակի թույլտվություն} other {# գրանցման մակարդակի թույլտվություններ}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -465,7 +465,7 @@ msgstr "{0} ԿԲ"
 
 #. js-lingui-id: Zo6POu
 #. placeholder {0}: recordPageLayoutObject.labelPlural
-#: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
+#: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
 msgid "{0} layout edition"
 msgstr "{0} դասավորության խմբագրում"
 
@@ -512,12 +512,6 @@ msgstr "{0} հրաժարվել են այս թեմայից"
 #: src/modules/side-panel/pages/workflow/step/settings/components/SidePanelWorkflowStepSettingsContent.tsx
 msgid "{0} retries"
 msgstr "{0} կրկնափորձեր"
-
-#. js-lingui-id: nrONSU
-#. placeholder {0}: rules.length
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
-msgid "{0} rules"
-msgstr "{0} կանոն"
 
 #. js-lingui-id: fvImQM
 #. placeholder {0}: formatNumber(numberOfSelectedRecords)
@@ -654,14 +648,9 @@ msgid "{aggregateLabel} of {fieldLabel}"
 msgstr "{fieldLabel}-ի {aggregateLabel}"
 
 #. js-lingui-id: zEkduP
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{allowedFieldCount} of {fieldCount}"
 msgstr "{fieldCount}-ի {allowedFieldCount}"
-
-#. js-lingui-id: LoDOIo
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-msgid "{allowedFieldCount} of {fieldCount} fields"
-msgstr "{allowedFieldCount}-ը {fieldCount} դաշտերից"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -908,6 +897,11 @@ msgstr "{failedCount, plural, one {# աշխատանքային տարածքը ձ�
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
 msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} միացումը պահանջում է գործողություն} other {{failingConnectionCount} {providerDisplayName} միացումները պահանջում են գործողություն}}"
+
+#. js-lingui-id: ExPsmk
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
+msgid "{fieldCount, plural, one {{allowedFieldCount} of # field} other {{allowedFieldCount} of # fields}}"
+msgstr "{fieldCount, plural, one {{allowedFieldCount}՝ # դաշտից} other {{allowedFieldCount}՝ # դաշտից}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -1167,6 +1161,26 @@ msgstr "{numberOfSelectedItems} աշխատանքային տարածքի անդա
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular}-ը թարմացումից առաջ"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ {otherRoleCount} դեր կարող է կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ կատարած ձեր ընտրությունից։} other {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ {otherRoleCount} դեր կարող են կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ կատարած ձեր ընտրությունից։}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ {otherRoleCount} դեր կարող է տեսնել ձեր բոլոր իրադարձությունները՝ անկախ այստեղ կատարած ձեր ընտրությունից։} other {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ {otherRoleCount} դեր կարող են տեսնել ձեր բոլոր իրադարձությունները՝ անկախ այստեղ կատարած ձեր ընտրությունից։}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները և {otherRoleCount} այլ դեր կարող են կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ կատարած ձեր ընտրությունից։} other {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները և {otherRoleCount} այլ դեր կարող են կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ կատարած ձեր ընտրությունից։}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները և {otherRoleCount} այլ դեր կարող են տեսնել ձեր բոլոր միջոցառումները՝ անկախ այստեղ ձեր կատարած ընտրությունից։} other {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները և {otherRoleCount} այլ դերեր կարող են տեսնել ձեր բոլոր միջոցառումները՝ անկախ այստեղ ձեր կատարած ընտրությունից։}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -1310,6 +1324,11 @@ msgstr "{roleLabel} արդեն տեսնում է յուրաքանչյուր {obj
 msgid "{roleTargetName} will be assigned to the \"{newRoleName}\" role."
 msgstr "{roleTargetName}-ը կնշանակվի \"{newRoleName}\" դերին։"
 
+#. js-lingui-id: GxEzql
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
+msgid "{ruleCount, plural, one {through # record-level permission} other {through # record-level permissions}}"
+msgstr "{ruleCount, plural, one {# գրառման մակարդակի թույլտվության միջոցով} other {# գրառման մակարդակի թույլտվությունների միջոցով}}"
+
 #. js-lingui-id: uqrFkj
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "{ruleOperationsLabel} when {ruleLabel}"
@@ -1434,6 +1453,11 @@ msgstr "{stepNumber}. Օրացույց"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "{storedToolName} (not available to you)"
 msgstr "{storedToolName} (ձեզ հասանելի չէ)"
+
+#. js-lingui-id: NE1omc
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
+msgid "{tabLabel} tab actions"
+msgstr "{tabLabel} ներդիրի գործողություններ"
 
 #. js-lingui-id: VfeUjs
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
@@ -1680,11 +1704,6 @@ msgstr "0"
 msgid "0 */1 * * *"
 msgstr "0 */1 * * *"
 
-#. js-lingui-id: mLPvCl
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "0 bugs"
-msgstr "0 սխալ"
-
 #. js-lingui-id: gPLARo
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "1 credit is enough for one of these on average"
@@ -1773,11 +1792,6 @@ msgstr "2 տարի"
 msgid "2. Configure field"
 msgstr "2. Կարգավորել դաշտը"
 
-#. js-lingui-id: 23g1gf
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "200 OK"
-msgstr "200 ԼԱՎ"
-
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
 msgid "200 OK - {duration}ms"
@@ -1820,11 +1834,6 @@ msgstr "30+"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "4 credits/user/month"
 msgstr "4 կրեդիտ/օգտվող/ամիս"
-
-#. js-lingui-id: oaKnWD
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "418 I'm a teapot"
-msgstr "418 Ես թեյնիկ եմ"
 
 #. js-lingui-id: ts2Gq2
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1874,6 +1883,16 @@ msgstr "Աշխատահոսքը գործարկող անձի համար բացվո
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run. To ask someone for an answer or an approval in their inbox, use a Send to Inbox step instead."
 msgstr "Ձևը բացվում է աշխատանքային հոսքը գործարկող անձի համար և լրացվում տեղում։ Այս գործարկիչով այն ցուցադրվում է միայն աշխատանքային հոսքի գործարկման ընթացքում։ Ինչ-որ մեկից իր մուտքի արկղում պատասխան կամ հաստատում խնդրելու համար փոխարենը օգտագործեք «Ուղարկել մուտքի արկղ» քայլը։"
+
+#. js-lingui-id: iTJnvF
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A formula computed on save cannot read \"{fieldName}\", which is computed in the background. Compute it in the background too."
+msgstr "Պահպանելիս հաշվարկվող բանաձևը չի կարող կարդալ \"{fieldName}\"-ը, որը հաշվարկվում է հետին պլանում։ Այն նույնպես հաշվարկեք հետին պլանում։"
+
+#. js-lingui-id: c2pEm+
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A formula computed on save reads only its own record, and \"{fieldName}\" is a relation. Compute it in the background instead."
+msgstr "Պահպանելիս հաշվարկվող բանաձևը կարդում է միայն իր սեփական գրառումը, իսկ \"{fieldName}\"-ը կապ է։ Փոխարենը այն հաշվարկեք հետին պլանում։"
 
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -2013,6 +2032,12 @@ msgstr "Ձեր հավելվածի մասին"
 msgid "Above the commitment"
 msgstr "Պարտավորությունից վեր"
 
+#. js-lingui-id: lBdPxu
+#: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Accent color"
+msgstr "Շեշտադրման գույն"
+
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "Accepted and signed DPAs for this workspace, with their template version and date."
@@ -2076,6 +2101,7 @@ msgid "Account Deletion"
 msgstr "Հաշվի ջնջում"
 
 #. js-lingui-id: pd81Qb
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 msgid "Account Owner"
 msgstr "Հաշվի սեփականատեր"
@@ -2164,6 +2190,7 @@ msgid "Actions in the command menu"
 msgstr "Գործողություններ հրամանների ընտրացանկում"
 
 #. js-lingui-id: FQBaXG
+#: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionLifecycleButton.tsx
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
@@ -2832,6 +2859,7 @@ msgstr "Ավելացնել ամփոփ սյունակ"
 #. js-lingui-id: hjO0Mq
 #: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 msgid "Add tab"
 msgstr "Ավելացնել ներդիր"
 
@@ -3146,6 +3174,7 @@ msgstr "Ադմինիստրատորներ"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Advanced"
@@ -3160,6 +3189,11 @@ msgstr "Ընդլայնված գաղտնագրում"
 #: src/modules/views/components/ViewBarFilterDropdownAdvancedFilterButton.tsx
 msgid "Advanced filter"
 msgstr "Ընդլայնված ֆիլտր"
+
+#. js-lingui-id: miuPUc
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
+msgid "Advanced objects"
+msgstr "Ընդլայնված օբյեկտներ"
 
 #. js-lingui-id: x4BdSX
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
@@ -3300,10 +3334,10 @@ msgstr "Ագրեգացնել"
 msgid "Aggregate Chart"
 msgstr "Ագրեգացված գծապատկեր"
 
-#. js-lingui-id: Iqhast
+#. js-lingui-id: D6oEIs
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Aggregates related records, so it is always stored and updated in the background"
-msgstr "Համախմբում է կապակցված գրառումները, ուստի միշտ պահվում և թարմացվում է հետին պլանում"
+msgid "Aggregates related records, so it is always updated in the background"
+msgstr "Ամփոփում է կապված գրառումները, ուստի միշտ թարմացվում է հետին պլանում"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -3642,8 +3676,8 @@ msgid "All failed jobs have been retried"
 msgstr "Բոլոր ձախողված առաջադրանքները կրկին գործարկվել են"
 
 #. js-lingui-id: 3xugyj
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 msgid "All fields"
 msgstr "Բոլոր դաշտերը"
@@ -3870,6 +3904,11 @@ msgstr "Թույլատրել մուտք գործել Microsoft-ի single sign-on
 msgid "Allow media access for {applicationName}?"
 msgstr "Թույլատրե՞լ մեդիայի հասանելիությունը {applicationName}-ի համար։"
 
+#. js-lingui-id: 42cV18
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
+msgid "Allow metadata access"
+msgstr "Թույլատրել մետատվյալների հասանելիությունը"
+
 #. js-lingui-id: pf6MGm
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Allow Microsoft-based login for users with SSO bypass permissions."
@@ -3899,6 +3938,11 @@ msgstr "Թույլատրել նոր օգտատերերի հրավիրումը՝ 
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
 msgid "Allow this browser to show new inbox messages as notifications"
 msgstr "Թույլատրել այս դիտարկչին ցուցադրել մուտքային արկղի նոր հաղորդագրությունները որպես ծանուցումներ"
+
+#. js-lingui-id: WlVkUG
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
+msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
+msgstr "Թույլատրե՞լ այս նախադիտմանը կարդալ աշխատանքային տարածքի մետատվյալները, օրինակ՝ դաշտերի անուններն ու ընտրանքները: Բաղադրիչը կարող է այդ տվյալներն ուղարկել արտաքին ծառայություններին։"
 
 #. js-lingui-id: JBjv4v
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -3949,14 +3993,30 @@ msgstr "Արդեն կողային վահանակում է"
 msgid "Already in this section"
 msgstr "Արդեն այս բաժնում է"
 
+#. js-lingui-id: HAcLtF
+#: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
+msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
+msgstr "Նաև հասանելի է հավելվածի ցանկացած վայրից՝ հրամանների ընտրացանկից ({commandMenuShortcut}) կամ {logConsoleShortcut}-ի միջոցով։"
+
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Alt text"
 msgstr "Այլընտրանքային տեքստ"
 
+#. js-lingui-id: 1t1TlJ
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+msgid "Always editable"
+msgstr "Միշտ խմբագրելի"
+
+#. js-lingui-id: KpAXBD
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
+msgstr "Միշտ արդիական է, սակայն ավտոմատացումները, վեբհուկերը և այլ բանաձևերը չեն կարող այն կարդալ։ Դրանով տեսակավորումն ու զտումը կարող են դանդաղ լինել մեծ օբյեկտների դեպքում"
+
 #. js-lingui-id: Lz58MZ
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Always visible"
 msgstr "Միշտ տեսանելի"
 
@@ -3990,6 +4050,11 @@ msgstr "Գումար"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 msgid "Amount Micros"
 msgstr "Գումարը միկրոներով (Micros)"
+
+#. js-lingui-id: cWvO4Z
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "An aggregate is too costly to compute on every read"
+msgstr "Ամփոփումը չափազանց ծախսատար է յուրաքանչյուր ընթերցման ժամանակ հաշվարկելու համար"
 
 #. js-lingui-id: Vw8l6h
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -4054,10 +4119,10 @@ msgstr "Նկարը վերբեռնելիս տեղի ունեցավ սխալ։"
 msgid "An error occurred."
 msgstr "Տեղի ունեցավ սխալ։"
 
-#. js-lingui-id: CKXJCD
-#: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
-msgid "An export field is no longer available."
-msgstr "Արտահանման դաշտն այլևս հասանելի չէ։"
+#. js-lingui-id: fK2RVN
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+msgid "An event emitted by this agent's app"
+msgstr "Այս գործակալի հավելվածի կողմից թողարկված իրադարձություն"
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -4090,7 +4155,6 @@ msgid "An unexpected error occurred"
 msgstr "Տեղի ունեցավ անսպասելի սխալ"
 
 #. js-lingui-id: HZFm5R
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
 #: src/utils/date-utils.ts
 msgid "and"
@@ -4159,7 +4223,7 @@ msgstr "Այս դոմենների էլփոստի հասցե ունեցող ցա�
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/components/PlaygroundSetupForm.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "API"
 msgstr "API"
 
@@ -4217,7 +4281,7 @@ msgid "API keys"
 msgstr "API բանալիներ"
 
 #. js-lingui-id: FfSJ1Y
-#: src/pages/settings/developers/SettingsDevelopers.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "API Keys"
 msgstr "API բանալիներ"
 
@@ -4301,6 +4365,11 @@ msgstr "Հավելվածի կազմաձևումը չհաջողվեց բեռնե�
 msgid "App deleted successfully"
 msgstr "Հավելվածը հաջողությամբ ջնջվեց"
 
+#. js-lingui-id: 1mPfpo
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
+msgid "App event"
+msgstr "Հավելվածի իրադարձություն"
+
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -4334,8 +4403,7 @@ msgid "App URL"
 msgstr "Հավելվածի URL"
 
 #. js-lingui-id: aAIQg2
-#: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
-#: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Appearance"
 msgstr "Տեսք"
 
@@ -4482,15 +4550,40 @@ msgstr "Հաստատել բոլոր {pendingCardCount}-ը"
 msgid "Approve media access for {applicationName}?"
 msgstr "Հաստատե՞լ մեդիայի հասանելիությունը {applicationName}-ի համար:"
 
+#. js-lingui-id: 7kb4LU
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "Approved"
+msgstr "Հաստատված"
+
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
 msgid "Approved access domain validated"
 msgstr "Հաստատված մուտքի դոմենը վավերացվեց"
 
+#. js-lingui-id: f6cHac
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}"
+msgstr "Հաստատվել է {teammateDeciderName}-ի կողմից"
+
+#. js-lingui-id: CvMQWl
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}, runs once every request is answered"
+msgstr "Հաստատվել է {teammateDeciderName}-ի կողմից, գործարկվում է յուրաքանչյուր հարցման պատասխանելուց հետո"
+
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Հաստատված տիրույթներ"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Հաստատված հարցումները կգործարկվեն, երբ այս մեկին պատասխան տրվի"
+
+#. js-lingui-id: bT4kG1
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved, runs once every request is answered"
+msgstr "Հաստատվել է, գործարկվում է յուրաքանչյուր հարցման պատասխանելուց հետո"
 
 #. js-lingui-id: at3eOk
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -4504,13 +4597,14 @@ msgstr "հավելվածներ"
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
 #: src/pages/settings/accounts/SettingsAccounts.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
 msgid "Apps"
 msgstr "Հավելվածներ"
 
@@ -5074,6 +5168,11 @@ msgstr "Նույնականացումը ձախողվեց ժամը"
 msgid "Auth failure reason"
 msgstr "Նույնականացման ձախողման պատճառ"
 
+#. js-lingui-id: 3nc5rG
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
+msgid "authentication"
+msgstr "նույնականացում"
+
 #. js-lingui-id: P8fBlG
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Authentication"
@@ -5471,16 +5570,11 @@ msgstr "Ամսական վճարումով"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
-#: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
-#: src/modules/settings/billing/components/SettingsBillingPageLayout.tsx
-#: src/modules/settings/billing/components/SettingsBillingPageLayout.tsx
 #: src/modules/settings/billing/components/SettingsBillingTabBar.tsx
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
-#: src/pages/settings/billing/SettingsBillingNewLimit.tsx
-#: src/pages/settings/billing/SettingsUsage.tsx
-#: src/pages/settings/billing/SettingsUsageUserDetail.tsx
 msgid "Billing"
 msgstr "Վճարում"
 
@@ -5827,10 +5921,10 @@ msgstr "հեղինակ՝ {author}"
 msgid "by {trimmedAuthor}"
 msgstr "հեղինակ՝ {trimmedAuthor}"
 
-#. js-lingui-id: 8Pfllj
+#. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-msgid "By using Twenty, you agree to the"
-msgstr "Օգտագործելով Twenty-ն՝ դուք համաձայնվում եք"
+msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Twenty-ն օգտագործելով՝ դուք համաձայնում եք <0>Ծառայությունների մատուցման պայմաններին</0> և <1>Գաղտնիության քաղաքականությանը</1>։"
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -5966,6 +6060,7 @@ msgstr "Օրացույցի կարգավորումներ"
 
 #. js-lingui-id: xmUVPi
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Calendar start day"
 msgstr "Օրացույցի մեկնարկի օր"
 
@@ -6084,14 +6179,25 @@ msgid "Campaign unscheduled and back in your drafts"
 msgstr "Արշավի պլանավորումը չեղարկվել է, և այն վերադարձել է ձեր սևագրեր"
 
 #. js-lingui-id: AnhtKd
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
 msgid "Can't be edited"
 msgstr "Չի կարող խմբագրվել"
 
+#. js-lingui-id: c8FRJA
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+msgid "Can't be edited on any record"
+msgstr "Չի կարող խմբագրվել որևէ գրառման մեջ"
+
 #. js-lingui-id: XccYlu
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen"
 msgstr "Չի կարող տեսանելի լինել"
+
+#. js-lingui-id: yw/XIn
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+msgid "Can't be seen on any record"
+msgstr "Չի կարող դիտվել որևէ գրառման մեջ"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -6657,11 +6763,6 @@ msgstr "Չինարեն — պարզեցված"
 msgid "Chinese — Traditional"
 msgstr "Չինարեն — ավանդական"
 
-#. js-lingui-id: 8ANnQ+
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "chmod +x you"
-msgstr "chmod +x you"
-
 #. js-lingui-id: fb0Jyp
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
 msgid "Choice"
@@ -7005,7 +7106,7 @@ msgid "Clear the field or \"X\" to revert to environment/default value."
 msgstr "Մաքրեք դաշտը կամ սեղմեք \"X\"-ի վրա՝ վերադառնալու միջավայրի/նախնական արժեքին։"
 
 #. js-lingui-id: vPeGqc
-#: src/pages/settings/developers/SettingsDevelopers.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "CLI"
 msgstr "Հրամանային տողային միջերես"
 
@@ -7265,11 +7366,6 @@ msgstr "Կոդ, որը գործարկում են հավելվածներն ու �
 msgid "Code your function"
 msgstr "Ծածկագրեք ձեր ֆունկցիան"
 
-#. js-lingui-id: CYfIP5
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "coffee.exe: on"
-msgstr "coffee.exe: միացված"
-
 #. js-lingui-id: ZjnNYv
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
 msgid "collapse"
@@ -7303,6 +7399,11 @@ msgstr "Ծալել {heading}"
 #: src/modules/navigation/components/MainNavigationDrawerContextMenuContent.tsx
 msgid "Collapse all sections"
 msgstr "Ծալել բոլոր բաժինները"
+
+#. js-lingui-id: 7mhWJL
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Collapse by default"
+msgstr "Լռելյայն ծալել"
 
 #. js-lingui-id: kBUgVh
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
@@ -7598,22 +7699,27 @@ msgid "Computation"
 msgstr "Հաշվարկ"
 
 #. js-lingui-id: LzmTuU
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
 msgstr "Հաշվարկեք գումարը այլ դաշտերից՝ միկրոմիավորներով. 1 միավորը 1,000,000 է։ Թողեք դատարկ՝ արժեքները ձեռքով մուտքագրելու համար։"
 
+#. js-lingui-id: jBCG+s
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Compute the value"
+msgstr "Հաշվարկել արժեքը"
+
 #. js-lingui-id: Y+aLgd
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. Leave empty to enter values by hand."
 msgstr "Հաշվարկեք այս դաշտը այլ դաշտերից։ Թողեք դատարկ՝ արժեքները ձեռքով մուտքագրելու համար։"
 
 #. js-lingui-id: 5uQ2yY
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. The formula must return a number from 1 to 5. Leave empty to rate by hand."
 msgstr "Հաշվարկեք այս դաշտը այլ դաշտերից։ Բանաձևը պետք է վերադարձնի 1-ից 5 թիվ։ Թողեք դատարկ՝ ձեռքով գնահատելու համար։"
 
 #. js-lingui-id: egFQhc
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. The formula must return one of the option values, in quotes. Leave empty to pick values by hand."
 msgstr "Հաշվարկեք այս դաշտը այլ դաշտերից։ Բանաձևը պետք է վերադարձնի տարբերակի արժեքներից մեկը՝ չակերտների մեջ։ Թողեք դատարկ՝ արժեքները ձեռքով ընտրելու համար։"
 
@@ -7622,10 +7728,10 @@ msgstr "Հաշվարկեք այս դաշտը այլ դաշտերից։ Բանա�
 msgid "Computed at"
 msgstr "Հաշվարկված ժամանակը"
 
-#. js-lingui-id: ar9eMS
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Computed on every read; other formulas cannot read it"
-msgstr "Հաշվարկվում է յուրաքանչյուր ընթերցման ժամանակ. այլ բանաձևերը չեն կարող այն կարդալ"
+#. js-lingui-id: 2UXnEP
+#: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
+msgid "Computed on read, so it has no stored value to index"
+msgstr "Հաշվարկվում է ընթերցման ժամանակ, ուստի ինդեքսավորելու համար պահպանված արժեք չունի"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -8793,6 +8899,7 @@ msgid "create"
 msgstr "ստեղծել"
 
 #. js-lingui-id: hYgDIe
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -9718,6 +9825,7 @@ msgstr "Կարգավորել կողային վահանակը"
 
 #. js-lingui-id: CZs1kG
 #: src/modules/navigation-menu-item/display/containers/components/NavigationMenuTabContent.tsx
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent.tsx
 msgid "Customize tab"
 msgstr "Հարմարեցնել ներդիրը"
 
@@ -9775,8 +9883,9 @@ msgstr "Ամենօրյա, պահվում է 30 օր"
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/components/DeleteAccount.tsx
-#: src/modules/settings/profile/components/DeleteWorkspace.tsx
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
@@ -9798,6 +9907,11 @@ msgstr "Դանիերեն"
 msgid "Dark"
 msgstr "Մուգ"
 
+#. js-lingui-id: yB1YpA
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
+msgid "Dark mode"
+msgstr ""
+
 #. js-lingui-id: 7p5kLi
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "Dashboard"
@@ -9811,7 +9925,7 @@ msgstr "Վահանակը հաջողությամբ կրկնօրինակվեց"
 #. js-lingui-id: OFfvOb
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Dashboard filters"
-msgstr ""
+msgstr "Վահանակի զտիչներ"
 
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -9857,9 +9971,7 @@ msgid "Data Labels"
 msgstr "Տվյալների պիտակներ"
 
 #. js-lingui-id: 5cNMFz
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/validation-rules/components/SettingsValidationRulePageLayout.tsx
-#: src/pages/settings/data-model/SettingsObjects.tsx
+#: src/modules/settings/data-model/constants/SettingsDataModelPage.ts
 msgid "Data model"
 msgstr "Տվյալների մոդել"
 
@@ -9974,6 +10086,7 @@ msgstr "Ամսաթվի դաշտ"
 
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Date format"
 msgstr "Ամսաթվի ձևաչափ"
 
@@ -10042,6 +10155,7 @@ msgid "Days between triggers"
 msgstr "Օրերը գործարկումների միջև"
 
 #. js-lingui-id: 5y3O+A
+#: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionLifecycleButton.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
@@ -10122,7 +10236,7 @@ msgstr "Նվազեցնել արժեքը"
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Default"
@@ -10171,6 +10285,11 @@ msgstr "Կանխադրված արժեք"
 msgid "Default View"
 msgstr "Լռելյայն տեսք"
 
+#. js-lingui-id: aZXWXt
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Defaults for how the workspace looks to everyone in it"
+msgstr "Լռելյայն կարգավորումներ՝ աշխատատարածքի տեսքի համար՝ այնտեղ գտնվող բոլորի համար"
+
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Defaults to the step name"
@@ -10197,11 +10316,19 @@ msgid "Define what this tool does"
 msgstr "Նկարագրեք, թե ինչ է անում այս գործիքը"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքում մյուս օգտատերերին"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները կարող են կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ ձեր կատարած ընտրությունից։"
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները կարող են տեսնել ձեր բոլոր միջոցառումները՝ անկախ այստեղ ձեր կատարած ընտրությունից։"
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -10508,6 +10635,11 @@ msgstr "Ջնջել կամ փոխանցել այս հավելվածի գրանց�
 msgid "Delete Record"
 msgstr "Ջնջել գրառումը"
 
+#. js-lingui-id: 2Zfr1T
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "Delete record-level permission"
+msgstr "Ջնջել գրառման մակարդակի թույլտվությունը"
+
 #. js-lingui-id: Ptdfm4
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
 msgid "Delete Related {relationObjectLabelSingular}"
@@ -10532,11 +10664,6 @@ msgstr "Վերջնական ջնջել դերը"
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorTableHandleMenu.tsx
 msgid "Delete row"
 msgstr "Ջնջել տողը"
-
-#. js-lingui-id: 39Aq/E
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
-msgid "Delete rule"
-msgstr "Ջնջել կանոնը"
 
 #. js-lingui-id: rvJGTw
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
@@ -10652,11 +10779,12 @@ msgstr "Ջնջել աշխատահոսքերը"
 #. js-lingui-id: kYu0eF
 #: src/modules/settings/profile/components/DeleteWorkspace.tsx
 #: src/modules/settings/profile/components/DeleteWorkspace.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Delete workspace"
 msgstr "Ջնջել աշխատանքային տարածքը"
 
 #. js-lingui-id: mk2Ygs
-#: src/modules/settings/profile/components/DeleteWorkspace.tsx
+#: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Delete your whole workspace"
 msgstr "Ջնջեք ձեր ամբողջ աշխատանքային տարածքը"
 
@@ -10718,6 +10846,11 @@ msgstr "Առաքում"
 msgid "Deny"
 msgstr "Մերժել"
 
+#. js-lingui-id: 54JiGG
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
+msgid "Deny access"
+msgstr "Մերժել հասանելիությունը"
+
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
 #: src/modules/settings/applications/components/SettingsApplicationVariableLabelRow.tsx
@@ -10745,6 +10878,11 @@ msgstr "Նվազող"
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "Describe a {objectLabel} and what changed on it"
 msgstr "Նկարագրեք {objectLabel}-ը և թե ինչ է փոխվել դրանում"
+
+#. js-lingui-id: KiVyCa
+#: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
+msgid "Describe the event and its properties"
+msgstr "Նկարագրեք իրադարձությունը և դրա հատկությունները"
 
 #. js-lingui-id: 3QTkmB
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
@@ -10885,18 +11023,10 @@ msgstr "Ծրագրավորող"
 
 #. js-lingui-id: n+SX4g
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
-#: src/pages/settings/applications/SettingsApplicationRegistrationMonitoring.tsx
-#: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
-#: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/developers/playground/SettingsGraphQLPlayground.tsx
 #: src/pages/settings/developers/playground/SettingsRestPlayground.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
 msgid "Developers"
 msgstr "Ծրագրավորողներ"
 
@@ -11190,8 +11320,8 @@ msgid "Document"
 msgstr "Փաստաթուղթ"
 
 #. js-lingui-id: TvY/XA
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
 msgid "Documentation"
 msgstr "Փաստաթղթավորում"
 
@@ -11210,6 +11340,7 @@ msgstr "Չի պարունակում"
 #: src/modules/object-record/record-form/components/RecordFormLinksFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
 msgid "Domain"
@@ -11283,6 +11414,11 @@ msgstr "Ավարտել {fieldLabel}-ի խմբագրումը"
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
 msgid "Dots and comma"
 msgstr "Կետեր և ստորակետ"
+
+#. js-lingui-id: xMRg82
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Double-click to put it back at the top"
+msgstr "Կրկնակի սեղմեք՝ այն վերև վերադարձնելու համար"
 
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -11414,6 +11550,11 @@ msgstr "Միայն սևագրեր։ Դուք վերանայում և ուղար�
 #: src/modules/activities/files/components/DropZone.tsx
 msgid "Drag and Drop Here"
 msgstr "Քաշեք և գցեք այստեղ"
+
+#. js-lingui-id: 85Fz0S
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Drag to move"
+msgstr "Քաշեք՝ տեղափոխելու համար"
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -11952,6 +12093,12 @@ msgstr "Էլ․ փոստի դաշտը չի կարող դատարկ լինել"
 msgid "Email categories recipients can opt out of"
 msgstr "Էլ. փոստի կատեգորիաներ, որոնցից ստացողները կարող են հրաժարվել"
 
+#. js-lingui-id: z83x/a
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Email changed"
+msgstr "Էլ. փոստը փոխվել է"
+
 #. js-lingui-id: UZQ5eW
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
@@ -12098,6 +12245,11 @@ msgstr "Մատակարարին արդեն փոխանցված էլ. նամակն�
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "Էլ. նամակները կարող են ուղարկվել։ Արշավներ ուղարկելու համար ավելացրեք բաժանորդագրությունից հրաժարման գրառումը։"
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "Այս հասցեից նամակներ հնարավոր չէ ուղարկել, մինչև հաշիվը կրկին չմիացվի։ Ընտրեք այլ հասցե կամ կրկին միացրեք այն։"
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -12996,6 +13148,8 @@ msgstr "իրադարձություն"
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Event"
 msgstr "Իրադարձություն"
@@ -13326,6 +13480,11 @@ msgstr "Ընդարձակել {heading}"
 msgid "Expand all sections"
 msgstr "Ընդլայնել բոլոր բաժինները"
 
+#. js-lingui-id: z8oOD1
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
+msgid "Expand by default"
+msgstr "Լռելյայն ընդլայնել"
+
 #. js-lingui-id: JjrOSL
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Expand card"
@@ -13390,9 +13549,8 @@ msgid "Expected Response Body"
 msgstr "Սպասվող պատասխան մարմին"
 
 #. js-lingui-id: bKBhgb
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Experience"
 msgstr "Փորձառություն"
 
@@ -13455,21 +13613,6 @@ msgstr "Բացատրի՛ր, թե ինչ է անում այս աշխատահոս�
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "Ուսումնասիրեք ձեր տվյալները"
-
-#. js-lingui-id: GS+Mus
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export"
-msgstr "Արտահանել"
-
-#. js-lingui-id: Whzf47
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({exportedCount})"
-msgstr "Արտահանել ({exportedCount})"
-
-#. js-lingui-id: 85QrFr
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({percentageValue}%)"
-msgstr "Արտահանել ({percentageValue}%)"
 
 #. js-lingui-id: 2KAI4N
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -14181,6 +14324,11 @@ msgstr "Չհաջողվեց վերբեռնել ֆայլը․ {fileName}"
 msgid "Failed to upload picture"
 msgstr "Չհաջողվեց վերբեռնել նկարը"
 
+#. js-lingui-id: DdVD/P
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Failed, approved by {teammateDeciderName}"
+msgstr "Չհաջողվեց, հաստատվել է {teammateDeciderName}-ի կողմից"
+
 #. js-lingui-id: D98pOW
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failure rate"
@@ -14380,7 +14528,7 @@ msgstr "Դաշտի մակարդակի թույլտվություններ"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetFieldDropdownContent.tsx
@@ -14432,12 +14580,12 @@ msgid "Fields shown in each view, and their order"
 msgstr "Յուրաքանչյուր տեսքում ցուցադրվող դաշտերը և դրանց հերթականությունը"
 
 #. js-lingui-id: RWZvyt
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "Fields to edit"
 msgstr "Խմբագրվող դաշտեր"
 
 #. js-lingui-id: YsJAML
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "Fields to see"
 msgstr "Տեսանելի դաշտեր"
 
@@ -14657,6 +14805,11 @@ msgstr "ֆիլտրացում"
 msgid "Filters"
 msgstr "Ֆիլտրեր"
 
+#. js-lingui-id: u3U/7W
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Find settings pages, tabs and sections from the command menu once you start typing."
+msgstr "Հենց սկսեք մուտքագրել, հրամանների ընտրացանկից գտեք կարգավորումների էջերը, ներդիրներն ու բաժինները։"
+
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Finding {objectLabel}"
@@ -14686,11 +14839,6 @@ msgstr "Ավարտեք դասավորության խմբագրումը՝ AI-ն �
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
 msgid "Finish editing the layout to open Inbox"
 msgstr "Ավարտեք դասավորության խմբագրումը՝ մուտքի արկղը բացելու համար"
-
-#. js-lingui-id: 6cOXRd
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "Finish editing the layout to open Settings"
-msgstr "Ավարտեք դասավորության խմբագրումը՝ Կարգավորումները բացելու համար"
 
 #. js-lingui-id: aFsDUw
 #: src/modules/navigation/components/MultiWorkspaceDropdown/MultiWorkspaceDropdownButton.tsx
@@ -14843,6 +14991,11 @@ msgstr "Թղթապանակներ"
 msgid "Follow us on X"
 msgstr "Հետևեք մեզ X-ում"
 
+#. js-lingui-id: 2LsdFn
+#: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
+msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
+msgstr "Հետևեք, թե ինչ է տեղի ունենում ձեր աշխատանքային տարածքում՝ գրանցումների փոփոխություններ, հավելվածի մատյաններ, webhook-ի կանչեր, անվտանգության իրադարձություններ և օգտագործում։"
+
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
 msgid "Font size"
@@ -14914,7 +15067,7 @@ msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
 msgstr "Ձևաչափը՝ [րոպե] [ժամ] [ամսվա օր] [ամիս] [շաբաթվա օր]"
 
 #. js-lingui-id: 4JsQoY
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Formats"
 msgstr "Ձևաչափեր"
 
@@ -14933,15 +15086,15 @@ msgid "Forms are meant for manual triggers"
 msgstr "Ձևերը նախատեսված են ձեռքով գործարկիչների համար"
 
 #. js-lingui-id: lpxWKi
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "Բանաձև"
 
 #. js-lingui-id: 2eN5Wv
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Formula currency"
 msgstr "Բանաձևի արժույթ"
 
@@ -14954,6 +15107,12 @@ msgstr "Բանաձևի դաշտեր"
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
 msgid "Formula fields cannot be unique"
 msgstr "Բանաձևի դաշտերը չեն կարող լինել եզակի"
+
+#. js-lingui-id: rxWGWX
+#: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
+#: src/modules/activities/emails/hooks/useForwardEmailCommandMenuItem.ts
+msgid "Forward"
+msgstr "Վերահասցեավորել"
 
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -15124,6 +15283,7 @@ msgstr "Անուն և ազգանուն"
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Full page"
 msgstr "Ամբողջական էջ"
 
@@ -15226,15 +15386,11 @@ msgstr "Gemini CLI"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
-#: src/modules/settings/domains/components/SettingsCustomDomain.tsx
-#: src/modules/settings/domains/components/SettingsSubdomain.tsx
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
 msgid "General"
 msgstr "Ընդհանուր"
 
@@ -15868,11 +16024,6 @@ msgstr "Առողջության կարգավիճակ"
 msgid "Hebrew"
 msgstr "Եբրայերեն"
 
-#. js-lingui-id: haUdlP
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "hello, world"
-msgstr "բարև, աշխարհ"
-
 #. js-lingui-id: c3XJ18
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
 msgid "Help"
@@ -16257,6 +16408,7 @@ msgstr "Պատկերակներ"
 #. js-lingui-id: S0kLOH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect.tsx
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 msgid "ID"
 msgstr "ID"
@@ -16563,6 +16715,11 @@ msgstr "{dateDiff}-ից"
 msgid "In {listName}"
 msgstr "{listName}-ից"
 
+#. js-lingui-id: gnVxUW
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "In background"
+msgstr "Ֆոնում"
+
 #. js-lingui-id: k4hbKL
 #: src/modules/settings/developers/utils/formatExpiration.ts
 msgid "In less than a day"
@@ -16617,7 +16774,6 @@ msgstr "Անգործուն հմտության ընտրանքներ"
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
-#: src/modules/views/types/ViewType.ts
 msgid "Inbox"
 msgstr "Մուտքային փոստարկղ"
 
@@ -16972,9 +17128,15 @@ msgstr "Խելացիություն"
 
 #. js-lingui-id: GfnKOF
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Interface"
 msgstr "Ինտերֆեյս"
+
+#. js-lingui-id: gRHvJ/
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Interface size for members who have not picked their own"
+msgstr "Ինտերֆեյսի չափը անդամների համար, որոնք չեն ընտրել իրենցը"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -17234,6 +17396,11 @@ msgstr "Հրավիրեք ձեր թիմին"
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "Invoice amount may vary if you add members or credits between periods"
 msgstr "Հաշվի գումարը կարող է տարբերվել, եթե շրջանների միջև ավելացնեք անդամներ կամ կրեդիտներ"
+
+#. js-lingui-id: F7nA5/
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
+msgid "Invoices"
+msgstr ""
 
 #. js-lingui-id: CUvG5b
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -17671,8 +17838,10 @@ msgid "Labels and text in other languages"
 msgstr "Պիտակներ և տեքստ այլ լեզուներով"
 
 #. js-lingui-id: vXIe7J
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Language"
 msgstr "Լեզու"
 
@@ -17688,7 +17857,7 @@ msgid "Languages without a translation show the source text."
 msgstr "Առանց թարգմանության լեզուներում ցուցադրվում է սկզբնաղբյուր տեքստը։"
 
 #. js-lingui-id: k7rCa/
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Large"
 msgstr "Մեծ"
 
@@ -17703,7 +17872,7 @@ msgid "Large section heading"
 msgstr "Մեծ բաժնի վերնագիր"
 
 #. js-lingui-id: ke14uo
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Larger"
 msgstr "Ավելի մեծ"
 
@@ -18030,7 +18199,7 @@ msgid "Layout All Access"
 msgstr "Դասավորության լիարժեք հասանելիություն"
 
 #. js-lingui-id: W4nIBb
-#: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
+#: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
 msgid "Layout customization"
 msgstr "Դասավորության հարմարեցում"
 
@@ -18170,15 +18339,25 @@ msgstr "Թույլատրել {host}-ին օգտագործել ձեր խոսափ�
 msgid "Let {host} use your microphone and camera"
 msgstr "Թույլատրել {host}-ին օգտագործել ձեր խոսափողն ու տեսախցիկը"
 
+#. js-lingui-id: 7zeBl5
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
+msgstr "Թույլ տվեք ադմինիստրատորներին ընտրել աշխատանքային տարածքի շեշտադրման գույնը և միջերեսի լռելյայն մասշտաբը։ Միացրեք օրինակի թարմացման ավարտից հետո։"
+
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
-msgstr ""
+msgstr "Թույլ տվեք վահանակներին ունենալ զտիչներ, որոնք դիտողները կարող են փոխել։ Յուրաքանչյուր զտիչ կիրառվում է այն օգտագործող վիջեթների նկատմամբ։"
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 msgid "Let each member decide for themselves"
 msgstr "Թող յուրաքանչյուր անդամ որոշի ինքնուրույն"
+
+#. js-lingui-id: 4xSVLl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let fields compute their value from an expression over the record and its related records."
+msgstr "Թույլ տվեք դաշտերին հաշվարկել իրենց արժեքը գրառման և դրա առնչվող գրառումների վրա հիմնված արտահայտությունից:"
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -18194,11 +18373,6 @@ msgstr "Թույլատրել անդամներին միացնել իրենց սե
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let people restrict and share individual records."
 msgstr "Թույլատրել մարդկանց սահմանափակել և համօգտագործել առանձին գրառումներ։"
-
-#. js-lingui-id: oKfDGp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let text, number, boolean and date fields compute their value from an expression over the record and its related records."
-msgstr "Թույլ տվեք տեքստային, թվային, բուլյան և ամսաթվի դաշտերին հաշվարկել իրենց արժեքը գրառման և դրա կապված գրառումների վրա հիմնված արտահայտությունից։"
 
 #. js-lingui-id: HRo4g8
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
@@ -18531,6 +18705,11 @@ msgstr "Ցուցակ"
 msgid "Listings"
 msgstr "Հայտարարություններ"
 
+#. js-lingui-id: A/ArJw
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
+msgid "Live metadata access was not granted for this preview."
+msgstr "Այս նախադիտման համար իրական ժամանակի մետատվյալների հասանելիությունը չի տրամադրվել։"
+
 #. js-lingui-id: C5bVie
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
@@ -18768,6 +18947,11 @@ msgstr "Կողպել գծապատկերը"
 msgid "Log a new deal (company, amount, stage, expected close). Details: "
 msgstr "Գրանցել նոր գործարք (ընկերություն, գումար, փուլ, սպասվող փակման ամսաթիվ): Մանրամասներ՝ "
 
+#. js-lingui-id: qLzdcJ
+#: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
+msgid "Log console"
+msgstr "Մատյանների վահանակ"
+
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -18860,9 +19044,9 @@ msgstr "Ելք համակարգից"
 
 #. js-lingui-id: w/bY7R
 #: src/modules/logic-functions/components/LogicFunctionLogs.tsx
-#: src/modules/navigation/hooks/useLogsSwitchTypingSequence.ts
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Logs"
 msgstr "Մատյաններ"
@@ -18940,6 +19124,11 @@ msgstr "macOS-ը կարող է արգելափակել ծանուցումները
 msgid "Mail Account"
 msgstr "Փոստային հաշիվ"
 
+#. js-lingui-id: s2675d
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+msgid "Main actions, focus and selection"
+msgstr "Հիմնական գործողություններ, ֆոկուս և ընտրություն"
+
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 msgid "Maintenance"
@@ -18988,7 +19177,7 @@ msgid "Manage billing and subscriptions"
 msgstr "Կառավարել վճարումները և բաժանորդագրությունները"
 
 #. js-lingui-id: nvgUPq
-#: src/modules/settings/billing/components/SettingsBillingContent.tsx
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Manage billing information"
@@ -19345,7 +19534,6 @@ msgstr "ես"
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 #: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "Me"
@@ -19912,15 +20100,11 @@ msgstr "ամիսներ"
 
 #. js-lingui-id: 2FYpfJ
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
 #: src/modules/ui/layout/tab-list/components/TabMoreButton.tsx
 msgid "More"
 msgstr "Ավելին"
-
-#. js-lingui-id: G2I8i7
-#. placeholder {0}: hiddenFieldsWithOffsetGlobalIndex.length
-#: src/modules/page-layout/widgets/fields/components/FieldsWidget.tsx
-msgid "More ({0})"
-msgstr "Ավելին ({0})"
 
 #. js-lingui-id: 5iROXL
 #: src/modules/ui/layout/details/components/DetailMessageCard.tsx
@@ -19979,6 +20163,11 @@ msgstr "Լրացուցիչ ընտրանքներ"
 msgid "More reactions"
 msgstr "Ավելի շատ արձագանքներ"
 
+#. js-lingui-id: IG1VEv
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
+msgid "More tabs"
+msgstr "Ավելի շատ ներդիրներ"
+
 #. js-lingui-id: 7D4pqg
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
 msgctxt "Field type"
@@ -20017,6 +20206,11 @@ msgstr "Շարժել ներքև"
 #: src/modules/inbox/components/NavigationDrawerInboxChannelActionsDropdown.tsx
 msgid "Move its chats to"
 msgstr "Տեղափոխել դրա զրույցները"
+
+#. js-lingui-id: G4b/rb
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Move layout customization bar"
+msgstr "Տեղափոխել դասավորության անհատականացման վահանակը"
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -20226,6 +20420,8 @@ msgstr "N/A"
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
 #: src/modules/settings/workspace/components/NameField.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -20242,7 +20438,6 @@ msgstr "N/A"
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 #: src/pages/settings/profile/SettingsProfile.tsx
 #: src/testing/mock-data/tableData.ts
@@ -20324,7 +20519,7 @@ msgstr "Նավիգացիոն վահանակ"
 
 #. js-lingui-id: UxKoFf
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Navigation"
 msgstr "Նավարկում"
 
@@ -20511,6 +20706,11 @@ msgstr "Նոր կրեդիտների փաթեթ"
 msgid "New direct message"
 msgstr "Նոր ուղիղ հաղորդագրություն"
 
+#. js-lingui-id: xqAzrN
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "New email"
+msgstr "Նոր էլ․ նամակ"
+
 #. js-lingui-id: 3RwJHq
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
 msgid "New Email"
@@ -20620,6 +20820,12 @@ msgstr "Նոր օբյեկտ"
 msgid "New Password"
 msgstr "Նոր գաղտնաբառ"
 
+#. js-lingui-id: b7dIer
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "New record-level permission"
+msgstr "Նոր գրառման մակարդակի թույլտվություն"
+
 #. js-lingui-id: ywJUqq
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
 msgid "New rollover limit"
@@ -20627,8 +20833,6 @@ msgstr "Նոր տեղափոխման (rollover) սահմանաչափ"
 
 #. js-lingui-id: yBF5J5
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "New rule"
 msgstr "Նոր կանոն"
 
@@ -20660,7 +20864,7 @@ msgid "New SSO provider"
 msgstr "Նոր SSO մատակարար"
 
 #. js-lingui-id: 3YvS+c
-#: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
+#: src/modules/navigation/hooks/useCreateNavigationMenuTab.ts
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 msgid "New tab"
 msgstr "Նոր ներդիր"
@@ -20712,7 +20916,6 @@ msgid "Newsletters"
 msgstr "Տեղեկագրեր"
 
 #. js-lingui-id: hXzOVo
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision.tsx
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
@@ -20778,11 +20981,6 @@ msgstr "Հաջորդ զույգը"
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
 msgid "Next period"
 msgstr "Հաջորդ շրջափուլ"
-
-#. js-lingui-id: jdU2p1
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
-msgid "Next question"
-msgstr "Հաջորդ հարցը"
 
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -21066,7 +21264,7 @@ msgid "No compatible fields"
 msgstr "Համատեղելի դաշտեր չկան"
 
 #. js-lingui-id: RY3VxI
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRuleRow.tsx
 msgid "No condition"
 msgstr "Պայման չկա"
 
@@ -21245,7 +21443,7 @@ msgid "No field configured"
 msgstr "Դաշտը կարգավորված չէ"
 
 #. js-lingui-id: gRHpoy
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "No fields"
 msgstr "Դաշտեր չկան"
 
@@ -21258,7 +21456,7 @@ msgstr "Դաշտեր հասանելի չեն"
 
 #. js-lingui-id: VEYHd4
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
@@ -21984,6 +22182,11 @@ msgstr "Ոչ մեկը"
 msgid "None, only send the message"
 msgstr "Ոչ մեկը, միայն ուղարկել հաղորդագրությունը"
 
+#. js-lingui-id: CsekCi
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
+msgid "Normal"
+msgstr "Սովորական"
+
 #. js-lingui-id: 1IipHp
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Norwegian"
@@ -22092,6 +22295,11 @@ msgstr "Չի ձայնագրվել"
 msgid "Not run: the record changed"
 msgstr "Չի գործարկվել. գրառումը փոխվել է"
 
+#. js-lingui-id: zKAk2O
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Not run: the record changed after {teammateDeciderName} approved"
+msgstr "Չի գործարկվել. գրառումը փոխվել է {teammateDeciderName}-ի հաստատումից հետո"
+
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -22148,6 +22356,11 @@ msgstr "Այս շրջանակի համար դեռ ոչինչ չի հաշվարկ
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Դեռ ոչինչ չի ուղարկվել։ Արշավը կվերադառնա ձեր սևագրեր, և դուք կարող եք այն խմբագրել կամ կրկին պլանավորել։"
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Ոչինչ չի գործարկվի, մինչև բոլոր հարցումներին պատասխան չտրվի"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -22199,11 +22412,6 @@ msgstr "հիմա"
 msgid "NPM"
 msgstr "Էն Փի Էմ"
 
-#. js-lingui-id: TbACTY
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "npm i confidence"
-msgstr "npm i confidence"
-
 #. js-lingui-id: OduKuG
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 msgid "Npm package"
@@ -22236,6 +22444,7 @@ msgstr "Թվային դաշտ"
 
 #. js-lingui-id: bR2sEm
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartNumberFormatSelectionDropdownContent.tsx
 msgid "Number format"
 msgstr "Թվի ձևաչափ"
@@ -22419,6 +22628,11 @@ msgstr "Օբյեկտների և դաշտերի թույլտվություննե�
 msgid "Objects, fields and indexes that shape your records."
 msgstr "Օբյեկտներ, դաշտեր և ինդեքսներ, որոնք ձևավորում են ձեր գրառումները։"
 
+#. js-lingui-id: tSPnfm
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
+msgid "Occurred at"
+msgstr "Տեղի է ունեցել"
+
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "of"
@@ -22493,6 +22707,16 @@ msgstr "Ժամանակացույցով"
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "On date"
 msgstr "Ամսաթվին"
+
+#. js-lingui-id: rwm/r3
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "On read"
+msgstr "Ընթերցելիս"
+
+#. js-lingui-id: 0WXZgQ
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "On save"
+msgstr "Պահպանելիս"
 
 #. js-lingui-id: gzokj+
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstallStats.tsx
@@ -22641,6 +22865,11 @@ msgstr "Միայն ամսաթիվը և մասնակիցները կկիսվեն �
 msgid "Only enable for steps that are safe to run twice: a failed attempt may already have written data or sent messages."
 msgstr "Միացրեք միայն այն քայլերի համար, որոնք անվտանգ է երկու անգամ գործարկել. անհաջող փորձն արդեն կարող է տվյալներ գրած կամ հաղորդագրություններ ուղարկած լինել։"
 
+#. js-lingui-id: M/khxc
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Only for a formula that reads its own record"
+msgstr "Միայն իր սեփական գրառումը կարդացող բանաձևի համար"
+
 #. js-lingui-id: KsHGCA
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
 msgid "Only if a Twenty partner referred you. Once applied, it can't be changed."
@@ -22672,6 +22901,11 @@ msgstr "միայն {remainingMonths}-ում և {0}-ում"
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
 msgid "Only members who can manage apps can grant access. Ask your workspace administrator."
 msgstr "Միայն հավելվածները կառավարելու իրավունք ունեցող անդամները կարող են հասանելիություն տրամադրել։ Դիմեք ձեր աշխատանքային տարածքի ադմինիստրատորին։"
+
+#. js-lingui-id: PnIXht
+#: src/modules/ai-chat/tool-calls/utils/fetchFrontComponentPreviewMetadataQueryOrThrow.ts
+msgid "Only Metadata API queries are available in previews."
+msgstr "Նախադիտումներում հասանելի են միայն Metadata API հարցումները։"
 
 #. js-lingui-id: G+ijJ2
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -23450,6 +23684,16 @@ msgstr "էջի դասավորություն"
 msgid "Page layout"
 msgstr "Էջի դասավորություն"
 
+#. js-lingui-id: ZsnvvS
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter"
+msgstr "էջի դասավորության զտիչ"
+
+#. js-lingui-id: rnAW8M
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "page layout filter binding"
+msgstr "էջի դասավորության զտիչի կապում"
+
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout tab"
@@ -23659,6 +23903,11 @@ msgstr "Դադարեցված"
 msgid "Payment issue"
 msgstr "Վճարման խնդիր"
 
+#. js-lingui-id: ENEPLY
+#: src/modules/settings/billing/constants/SettingsBillingPage.ts
+msgid "Payment method"
+msgstr ""
+
 #. js-lingui-id: twOnMk
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 msgid "Payment method added."
@@ -23686,11 +23935,6 @@ msgstr "PDF"
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsApprovedAccessDomainsListCard.tsx
 msgid "Pending"
 msgstr "Սպասման մեջ"
-
-#. js-lingui-id: 2B0V9T
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
-msgid "Pending requests"
-msgstr "Սպասող հարցումներ"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -23898,6 +24142,12 @@ msgstr "Ընտրեք ամսաթիվ"
 msgid "Pick a send time in the future."
 msgstr "Ընտրեք ապագա ուղարկման ժամանակ։"
 
+#. js-lingui-id: Taz9VV
+#: src/modules/settings/components/SettingsImageInput.tsx
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
+msgstr "Ընտրեք քառակուսի PNG, JPEG, GIF կամ WebP՝ մինչև {maxSizeInMb} ՄԲ չափով:"
+
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Pick a starting point, then make it yours"
@@ -23922,6 +24172,11 @@ msgstr "Ընտրեք ձեզ հարմար ժամ"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Ընտրեք հասցե, որից պետք է ուղարկել, կամ սահմանեք աշխատանքային տարածքի անդամ՝ որպես փոփոխական"
+
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Ընտրեք այլ հասցե կամ խնդրեք աշխատանքային տարածքի ադմինիստրատորին «Օգտատիրոջ հավելվածներ» թույլտվություն՝ այս հաշիվը կրկին միացնելու համար։"
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -23955,7 +24210,7 @@ msgstr "Ընտրեք ինդեքսի տիպը։ BTREE-ն ընդգրկում է հ
 
 #. js-lingui-id: N0+GsR
 #: src/modules/settings/members/components/MemberInfosTab.tsx
-#: src/pages/settings/general/SettingsGeneral.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/profile/SettingsProfile.tsx
 msgid "Picture"
 msgstr "Նկար"
@@ -24262,8 +24517,7 @@ msgstr "Կանխել նույն արժեքը տարբեր գրառումների
 
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
-#: src/modules/settings/data-model/components/SettingsDataModelPreviewFormCard.tsx
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectSettingsFormCard.tsx
+#: src/modules/settings/components/SettingsPreviewCard.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
@@ -24282,7 +24536,6 @@ msgid "Preview of the page recipients see when they unsubscribe"
 msgstr "Էջի նախադիտումը, որը տեսնում են ստացողները, երբ հրաժարվում են բաժանորդագրությունից"
 
 #. js-lingui-id: DHhJ7s
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 #: src/modules/settings/components/layout/SettingsWizardStepBar.tsx
@@ -24309,6 +24562,11 @@ msgstr "Նախորդ հաստատումը"
 #: src/modules/inbox/components/InboxThreadPagination.tsx
 msgid "Previous chat"
 msgstr "Նախորդ զրույց"
+
+#. js-lingui-id: 2Qa6Fd
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Previous email"
+msgstr "Նախորդ էլ. փոստը"
 
 #. js-lingui-id: QY5Szd
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
@@ -24440,7 +24698,6 @@ msgstr "Գաղտնիություն"
 
 #. js-lingui-id: LcET2C
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Privacy Policy"
 msgstr "Գաղտնիության քաղաքականություն"
 
@@ -24532,6 +24789,7 @@ msgstr "Հուշում"
 
 #. js-lingui-id: l/UFPv
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Properties"
 msgstr "Հատկանիշներ"
 
@@ -24688,7 +24946,6 @@ msgid "Question skipped"
 msgstr "Հարցը բաց է թողնվել"
 
 #. js-lingui-id: enzGAL
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Questions"
 msgstr "Հարցեր"
@@ -24743,7 +25000,7 @@ msgid "Quote"
 msgstr "Մեջբերում"
 
 #. js-lingui-id: 4JbV5W
-#: src/modules/ai/utils/tool-display/buildGenericToolStatusMessage.ts
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Ran {label}"
 msgstr "Աշխատեցրեց {label}"
 
@@ -25064,6 +25321,7 @@ msgstr "Առաջարկվում է"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Վերականգնել կապը"
@@ -25238,10 +25496,22 @@ msgstr "Գրառման տեքստ"
 msgid "Record Type"
 msgstr "Գրառման տեսակ"
 
-#. js-lingui-id: VQ4KjL
+#. js-lingui-id: Sn+a2t
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
-msgid "Record-level filter"
-msgstr "Գրառման մակարդակի զտիչ"
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "Record-level permission"
+msgstr "Գրառման մակարդակի թույլտվություն"
+
+#. js-lingui-id: GFEOJU
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Record-level permissions"
+msgstr "Գրառման մակարդակի թույլտվություններ"
+
+#. js-lingui-id: RDaN0y
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Record-level permissions only add access, and this role already has full access to {objectLabelPlural}"
+msgstr "Գրառման մակարդակի թույլտվությունները միայն ավելացնում են հասանելիություն, և այս դերն արդեն լիարժեք հասանելիություն ունի {objectLabelPlural}-ին"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -25285,7 +25555,6 @@ msgstr "գրառումներ"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
-#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords.tsx
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
@@ -25439,9 +25708,15 @@ msgid "Reject"
 msgstr "Մերժել"
 
 #. js-lingui-id: ekCRTP
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected"
 msgstr "Մերժված"
+
+#. js-lingui-id: z87rMT
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Rejected by {teammateDeciderName}"
+msgstr "Մերժվել է {teammateDeciderName}-ի կողմից"
 
 #. js-lingui-id: bFZR4R
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -25694,6 +25969,11 @@ msgstr "Հեռացնել հղումը"
 msgid "Remove logo"
 msgstr "Հեռացնել լոգոտիպը"
 
+#. js-lingui-id: PVDbdV
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
+msgid "Remove Me value"
+msgstr "Հեռացնել «Ես» արժեքը"
+
 #. js-lingui-id: iW2ZAl
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionRow.tsx
 msgid "Remove media access for {origin}"
@@ -25811,6 +26091,11 @@ msgstr "Հեռացնել հաղորդագրությունների և օրացո�
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 msgid "Remove this provider and disconnect all its models"
 msgstr "Հեռացնել այս մատակարարին և անջատել դրա բոլոր մոդելները"
+
+#. js-lingui-id: ygfVA+
+#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+msgid "Remove this record-level permission from the role."
+msgstr "Հեռացնել գրառման մակարդակի այս թույլտվությունը դերից։"
 
 #. js-lingui-id: XrlYG5
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -25980,6 +26265,7 @@ msgid "requests"
 msgstr "հարցումներ"
 
 #. js-lingui-id: PWfg7v
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "Հարցումներ"
@@ -26083,11 +26369,6 @@ msgstr "Վերակայել Ada-ին"
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Reset to default"
 msgstr "Վերակայել լռելյայնին"
-
-#. js-lingui-id: 14xBUx
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-msgid "Reset to static value"
-msgstr "Վերակայել ստատիկ արժեքին"
 
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -26242,6 +26523,7 @@ msgstr "Պահպանման ժամկետ"
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
 #: src/modules/ai-chat/components/AiChatErrorMessage.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingAudioPlayer.tsx
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingVideoPlayer.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
@@ -26496,16 +26778,6 @@ msgstr "տողային մակարդակի թույլտվության արտահ�
 msgid "row level permission rule"
 msgstr "տողային մակարդակի թույլտվության կանոն"
 
-#. js-lingui-id: m9LWSX
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
-msgid "Row-level permission"
-msgstr "Տողի մակարդակի թույլտվություն"
-
-#. js-lingui-id: Wdh41P
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-msgid "Row-level permissions"
-msgstr "Տողի մակարդակի թույլտվություններ"
-
 #. js-lingui-id: xPaeO2
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 msgid "Row-level security"
@@ -26521,20 +26793,10 @@ msgstr "տողեր"
 msgid "Rows and columns"
 msgstr "Տողեր և սյունակներ"
 
-#. js-lingui-id: OIWtYf
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "rubber duck: on"
-msgstr "ռետինե բադիկ՝ միացված"
-
 #. js-lingui-id: 7jTlsu
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Ruby"
 msgstr "Ruby"
-
-#. js-lingui-id: oAN4H/
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
-msgid "Rule"
-msgstr "Կանոն"
 
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -26625,7 +26887,7 @@ msgid "Running"
 msgstr "Գործարկվում է"
 
 #. js-lingui-id: n6uObz
-#: src/modules/ai/utils/tool-display/buildGenericToolStatusMessage.ts
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Running {label}"
 msgstr "Աշխատեցնում է {label}"
 
@@ -26783,7 +27045,6 @@ msgstr "Պահպանել գործակալը"
 
 #. js-lingui-id: 8tM8+a
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
-#: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save as draft"
 msgstr "Պահպանել որպես սևագիր"
 
@@ -26833,6 +27094,11 @@ msgstr "Պահված աղյուսակներ, տախտակներ և օրացու�
 msgid "Saved to Workspace app"
 msgstr "Պահպանված է Workspace հավելվածում"
 
+#. js-lingui-id: 2np09Y
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Saved with the record, so automations, webhooks and other formulas read it at once"
+msgstr "Պահպանվում է գրառման հետ, ուստի ավտոմատացումները, վեբհուկները և այլ բանաձևերը միանգամից կարդում են այն"
+
 #. js-lingui-id: LRlHXj
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Saving assistant settings..."
@@ -26845,6 +27111,10 @@ msgstr "Ստեղծեք հավելվածի սկզբնական կառուցված�
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
+#: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
+#: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Scale"
 msgstr "Մասշտաբ"
 
@@ -27192,8 +27462,8 @@ msgstr "փնտրել դաշտի մետատվյալներում"
 #: src/modules/object-record/record-column-lookup/components/RecordTableLookupTargetFieldSelectMenu.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
+#: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
@@ -27347,6 +27617,16 @@ msgstr "Փնտրել..."
 msgid "Searched {objectLabel}"
 msgstr "Որոնվել է {objectLabel}"
 
+#. js-lingui-id: gtEeyq
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records"
+msgstr "Որոնված գրառումներ"
+
+#. js-lingui-id: 3IpZWa
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searched records for {query}"
+msgstr "Որոնված գրառումներ {query}-ի համար"
+
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Searched the help center"
@@ -27384,6 +27664,16 @@ msgstr "Որոնվում է {objectLabel}"
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Searching chats..."
 msgstr "Զրույցների որոնում..."
+
+#. js-lingui-id: WoncUH
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records"
+msgstr "Գրառումների որոնում"
+
+#. js-lingui-id: 9SyPya
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Searching records for {query}"
+msgstr "Գրառումների որոնում {query}-ի համար"
 
 #. js-lingui-id: xrtPMt
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -27831,6 +28121,11 @@ msgstr "Ընտրել բոլոր գրառումները"
 msgid "Select all rows"
 msgstr "Ընտրել բոլոր տողերը"
 
+#. js-lingui-id: a6+167
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+msgid "Select an event"
+msgstr "Ընտրեք իրադարձություն"
+
 #. js-lingui-id: hVPa4O
 #: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UnmatchColumn.tsx
@@ -28086,7 +28381,6 @@ msgstr "Ուղարկել արշավը"
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
-#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr "Ուղարկել էլ․ նամակ"
@@ -28444,6 +28738,7 @@ msgstr "Կարգավորվում է ձեր <0>տվյալների բազան</0>.
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -28455,6 +28750,7 @@ msgstr "Կարգավորվում է ձեր <0>տվյալների բազան</0>.
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/settings/search/hooks/useSettingsSearchCommandMenuEntries.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -28481,6 +28777,11 @@ msgstr "Կարգավորումներ, որոնք աշխատատարածքներ�
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Settings permission"
 msgstr "Կարգավորումների թույլտվություն"
+
+#. js-lingui-id: DmycZp
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Settings search"
+msgstr "Կարգավորումների որոնում"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx
@@ -28807,6 +29108,7 @@ msgstr "Ցուցադրվում է դաշտերի վերևում, օրինակ՝ 
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Side panel"
 msgstr "Կողային վահանակ"
 
@@ -28943,6 +29245,16 @@ msgstr "Վեցերորդ"
 msgid "Size"
 msgstr "Չափ"
 
+#. js-lingui-id: H5nubH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface"
+msgstr "Միջերեսի չափը"
+
+#. js-lingui-id: UHXOrH
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Size of the interface, or the workspace default"
+msgstr "Ինտերֆեյսի չափը կամ աշխատանքային տարածքի լռելյայն չափը"
+
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "sk-..."
@@ -29045,7 +29357,7 @@ msgid "Small section heading"
 msgstr "Փոքր բաժնի վերնագիր"
 
 #. js-lingui-id: OueVS2
-#: src/modules/settings/experience/components/UiScalePicker.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Smaller"
 msgstr "Ավելի փոքր"
 
@@ -29507,6 +29819,11 @@ msgstr "Սկսված"
 msgid "Started automatically"
 msgstr "Ավտոմատ կերպով մեկնարկվել է"
 
+#. js-lingui-id: HkgQrr
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started by the {eventName} app event"
+msgstr "Սկսվել է {eventName} հավելվածի իրադարձությամբ"
+
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started on schedule"
@@ -29708,12 +30025,6 @@ msgstr "Պահեստավորում"
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 msgid "Store the full URL or just the domain"
 msgstr "Պահպանել ամբողջական URL-ը կամ միայն տիրույթը"
-
-#. js-lingui-id: gyrwpD
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Store the value"
-msgstr "Պահպանել արժեքը"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -30326,6 +30637,7 @@ msgid "Tab {tabNumber}: {0}"
 msgstr "Ներդիր {tabNumber}՝ {0}"
 
 #. js-lingui-id: OqZEsq
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSidebarTab.tsx
 msgid "Tab actions"
 msgstr "Ներդիրի գործողություններ"
@@ -30469,7 +30781,6 @@ msgid "Terms / Privacy"
 msgstr "Պայմաններ / Գաղտնիություն"
 
 #. js-lingui-id: xowcRf
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Terms of Service"
 msgstr "Սպասարկման պայմաններ"
@@ -30678,7 +30989,7 @@ msgid "The conversation has been compacted"
 msgstr "Զրույցը սեղմվել է"
 
 #. js-lingui-id: Ah78wz
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "The currency of the computed amount: a code in quotes such as \"USD\", or the currency code of another field."
 msgstr "Հաշվարկված գումարի արժույթը՝ չակերտների մեջ կոդ, օրինակ՝ \"USD\", կամ մեկ այլ դաշտի արժույթի կոդը։"
 
@@ -31059,6 +31370,7 @@ msgstr "Այն աշխատանքային տարածքը, որը ստանձնել 
 #. js-lingui-id: FEr96N
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownThemesComponents.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Theme"
 msgstr "Թեմա"
 
@@ -31149,6 +31461,11 @@ msgstr "Այս հաշիվը միացված է, բայց մենք դեռ թույ
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Այս հաշիվը միացված է, բայց մենք դեռ թույլտվություն չունենք կազմելու էլ․ նամակների սևագրեր ձեր անունից։ Դուք կվերաողղորդվեք՝ այս հասանելիությունը հաստատելու համար։"
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Այս հաշիվն անջատված է։"
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -31243,6 +31560,11 @@ msgstr "Այս գործակալը սովորաբար գործարկվում է {
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts on “{label}” for {details}, with that record. Describe one to see how it handles it."
 msgstr "Այս գործակալը սովորաբար սկսվում է “{label}”-ում՝ {details}-ի համար, այդ գրառմամբ։ Նկարագրեք մեկը՝ տեսնելու, թե ինչպես է այն մշակում։"
+
+#. js-lingui-id: fDXcFD
+#: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
+msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
+msgstr "Այս գործակալը սովորաբար սկսվում է, երբ իր հավելվածը թողարկում է իրադարձություն՝ այդ իրադարձությամբ։ Նկարագրեք մեկը՝ տեսնելու, թե ինչպես է այն մշակում այն։"
 
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -31423,6 +31745,16 @@ msgstr "Այս հնարավորությունը Organization փաթեթի մաս
 #: src/modules/activities/files/components/DocumentViewer.tsx
 msgid "This file cannot be previewed because it is hosted locally."
 msgstr "Այս ֆայլը չի կարող նախադիտվել, քանի որ տեղակայված է տեղական հոսթում։"
+
+#. js-lingui-id: xrE91h
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file is too large ({fileSize})"
+msgstr "Այս ֆայլը չափազանց մեծ է ({fileSize})"
+
+#. js-lingui-id: ggrKqL
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file isn't a PNG, JPEG, GIF or WebP"
+msgstr "Այս ֆայլը PNG, JPEG, GIF կամ WebP չէ"
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -31707,6 +32039,16 @@ msgstr "Սա նաև կապաակտիվացնի {validationRuleNames} վավեր�
 msgid "This will also deactivate these validation rules: {validationRuleNames}."
 msgstr "Սա նաև կապաակտիվացնի հետևյալ վավերացման կանոնները՝ {validationRuleNames}։"
 
+#. js-lingui-id: C/OSlv
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
+msgstr "Սա նաև կթաքցնի {pageLayoutWidgetTitles} վիջեթը, քանի որ դրա տեսանելիության կանոնն օգտագործում է այս դաշտը։"
+
+#. js-lingui-id: dvosTU
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
+msgstr "Սա նաև կթաքցնի այս վիջեթները, քանի որ դրանց տեսանելիության կանոններն օգտագործում են այս դաշտը՝ {pageLayoutWidgetTitles}։"
+
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
@@ -31770,16 +32112,6 @@ msgstr "երեք"
 msgid "Three columns side by side"
 msgstr "Երեք սյունակ կողք կողքի"
 
-#. js-lingui-id: JayY0v
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
-msgid "through {ruleCount} rules"
-msgstr "{ruleCount} կանոնների միջոցով"
-
-#. js-lingui-id: AbJpHn
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
-msgid "through 1 rule"
-msgstr "1 կանոնի միջոցով"
-
 #. js-lingui-id: kkDQ8m
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Thursday"
@@ -31806,6 +32138,7 @@ msgstr "Ժամանակ"
 
 #. js-lingui-id: n9nSNJ
 #: src/modules/settings/experience/components/DateTimeSettingsTimeFormatSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Time format"
 msgstr "Ժամի ձևաչափ"
 
@@ -31815,6 +32148,7 @@ msgstr "Ժամի ձևաչափ"
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsTimeZoneSelect.tsx
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 msgid "Time zone"
 msgstr "Ժամային գոտի"
@@ -31992,6 +32326,7 @@ msgstr "Թոքենների օգտագործում"
 
 #. js-lingui-id: WOr+hW
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "tokens"
 msgstr "թոքեններ"
 
@@ -33357,15 +33692,15 @@ msgstr "Թարմացված (կոնկրետ դաշտերի համար)"
 msgid "Updated {objectLabel}"
 msgstr "Թարմացվել է {objectLabel}"
 
+#. js-lingui-id: RbjBfe
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Updated a moment after a change, also when a related record changes"
+msgstr "Թարմացվում է փոփոխությունից կարճ ժամանակ անց, նաև երբ փոխվում է կապված գրառումը"
+
 #. js-lingui-id: CqG02B
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
 msgid "Updated Fields"
 msgstr "Թարմացված դաշտեր"
-
-#. js-lingui-id: FTaApt
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Updated in the background; other formulas can read it"
-msgstr "Թարմացվում է հետին պլանում. այլ բանաձևերը կարող են այն կարդալ"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -33793,6 +34128,11 @@ msgstr "Օգտագործեք միայն տառեր, թվեր, ընդգծման �
 msgid "Use our API or add your first {objectLabel} manually"
 msgstr "Օգտագործեք մեր API-ը կամ ձեռքով ավելացրեք ձեր առաջին {objectLabel}-ը"
 
+#. js-lingui-id: r/pfSh
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
+msgstr "Օգտագործեք սլաքների ստեղները՝ այն եզրին ամրացնելու համար, կամ Home՝ այն վերև վերադարձնելու համար"
+
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
@@ -33840,6 +34180,11 @@ msgstr "Օգտագործել ձեր խոսափողը"
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
 msgstr "Օգտագործված"
+
+#. js-lingui-id: bWCdIw
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+msgid "Used across the interface for you"
+msgstr "Օգտագործվում է ամբողջ ինտերֆեյսում ձեզ համար"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
@@ -34545,6 +34890,11 @@ msgstr "Չկարողացանք միանալ փաթեթների ռեգիստրի�
 msgid "We couldn't check which validation rules use this field. This may also deactivate them."
 msgstr "Չհաջողվեց ստուգել, թե որ վավերացման կանոններն են օգտագործում այս դաշտը։ Սա կարող է նաև ապաակտիվացնել դրանք։"
 
+#. js-lingui-id: /CQ24S
+#: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
+msgid "We couldn't check which widgets use this field. This may also hide them."
+msgstr "Չհաջողվեց ստուգել, թե որ վիջեթներն են օգտագործում այս դաշտը։ Սա կարող է նաև թաքցնել դրանք։"
+
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
 #: src/modules/settings/billing/hooks/useSubmitSubscriptionPayment.ts
@@ -34593,10 +34943,10 @@ msgstr "Մենք համադրում ենք այս դաշտերով։ Եթե {0}-
 msgid "We sell subscriptions to design teams."
 msgstr "Մենք բաժանորդագրություններ ենք վաճառում դիզայնի թիմերին։"
 
-#. js-lingui-id: id6ein
+#. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
-msgid "We support your square PNGs, JPEGs and GIFs under 10MB"
-msgstr "Մենք աջակցում ենք քառակուսի PNG, JPEG և GIF ֆայլեր մինչև 10ՄԲ չափով"
+msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
+msgstr "Մենք աջակցում ենք մինչև {maxSizeInMb} ՄԲ չափով ձեր քառակուսի PNG, JPEG, GIF և WebP ֆայլերին"
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -34705,8 +35055,7 @@ msgstr "Webhook-ի ID-ն անհրաժեշտ է թարմացնելու համար
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
+#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 msgid "Webhooks"
 msgstr "Վեբհուքներ"
 
@@ -34797,10 +35146,10 @@ msgstr "Բարի գալուստ, {workspaceName}։"
 msgid "What {applicationName} adds to your workspace"
 msgstr "Ինչ է {applicationName}-ը ավելացնում ձեր աշխատանքային տարածքին"
 
-#. js-lingui-id: 256yw5
+#. js-lingui-id: N9rwbF
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
-msgid "What {roleLabel} can do on {objectLabelPlural} matching this rule."
-msgstr "Ինչ կարող է անել {roleLabel}-ը այս կանոնին համապատասխանող {objectLabelPlural}-ի հետ։"
+msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
+msgstr "Ինչ կարող է անել {roleLabel}-ը գրառման մակարդակի այս թույլտվությանը համապատասխանող {objectLabelPlural}-ի հետ։"
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -34966,11 +35315,11 @@ msgstr "Որտեղ է գտնվում սպասարկիչը"
 msgid "Whether this model supports chain-of-thought reasoning"
 msgstr "Արդյոք այս մոդելը աջակցում է մտածողության շղթայի վրա հիմնված դատողությանը"
 
-#. js-lingui-id: 5WnHkc
+#. js-lingui-id: ++N1P6
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Which {objectLabelPlural} this rule applies to. Me is the person viewing."
-msgstr "Որ {objectLabelPlural}-ի նկատմամբ է կիրառվում այս կանոնը։ Ես-ը դիտող անձն է։"
+msgid "Which {objectLabelPlural} this record-level permission applies to. Me is the person viewing."
+msgstr "Այն {objectLabelPlural}-ը, որոնց նկատմամբ կիրառվում է գրառման մակարդակի այս թույլտվությունը։ Ես-ը դիտող անձն է։"
 
 #. js-lingui-id: UbN9B0
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
@@ -35302,6 +35651,11 @@ msgstr "Workspace"
 msgid "Workspace access is also managed by an application."
 msgstr "Աշխատանքային տարածքի հասանելիությունը նաև կառավարվում է հավելվածի կողմից։"
 
+#. js-lingui-id: OUOMBl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Workspace appearance"
+msgstr "Աշխատանքային տարածքի տեսքը"
+
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Workspace Apps"
@@ -35326,6 +35680,7 @@ msgstr "Աշխատանքային տարածքի կրեդիտներ"
 
 #. js-lingui-id: xM1hP9
 #: src/modules/object-core/agents/components/CoreAgentModelCell.tsx
+#: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Workspace default"
 msgstr "Աշխատանքային տարածքի լռելյայն"
 
@@ -35371,6 +35726,11 @@ msgstr "Աշխատանքային տարածքի հրահանգներ"
 msgid "Workspace lists by upgrade status"
 msgstr "Աշխատանքային տարածքների ցանկեր ըստ թարմացման կարգավիճակի"
 
+#. js-lingui-id: Y0Fj4S
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Workspace logo"
+msgstr ""
+
 #. js-lingui-id: yz2+6L
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
 msgid "Workspace logo upload failed"
@@ -35400,6 +35760,11 @@ msgstr "Աշխատատարածքի անդամի ID"
 #: src/pages/settings/members/SettingsWorkspaceMembers.tsx
 msgid "Workspace members"
 msgstr "Աշխատանքային տարածքի անդամներ"
+
+#. js-lingui-id: CozWO1
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Workspace name"
+msgstr ""
 
 #. js-lingui-id: Smg70n
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx

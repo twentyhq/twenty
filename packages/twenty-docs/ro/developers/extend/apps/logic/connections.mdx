@@ -97,6 +97,7 @@ Puncte cheie:
 * `scope` stabilește cine se conectează: `'WORKSPACE'` (implicit) pentru conexiuni partajate cu întregul spațiu de lucru, `'USER'` pentru conexiunile pe care fiecare membru le realizează pentru sine. Consultă mai jos „Conexiuni de spațiu de lucru sau personale”.
 * `logo` este o cale către un activ inclus în pachet în folderul `public/` al aplicației dvs., servit prin activele publice ale aplicației. Este afișat pe rândul „Conectare cu”; când este omisă, rândul nu afișează nicio siglă.
 * `clientIdVariable` / `clientSecretVariable` sunt **nume**, nu valori — trebuie să se potrivească cheilor declarate în `defineApplication.serverVariables`. Valorile reale `client_id` și `client_secret` sunt introduse de administratorul serverului prin interfața de înregistrare a aplicației și nu sunt niciodată comise în repo-ul tău.
+* Secretul clientului este utilizat de Twenty numai pentru a schimba și reîmprospăta tokenuri: nu este transmis niciodată funcțiilor logice, iar `process.env[clientSecretVariable]` este nedefinit acolo. ID-ul clientului este încă disponibil.
 * Folosește `serverVariables` (nu `applicationVariables`) — acreditările OAuth sunt la nivel de server și există o singură aplicație OAuth pentru fiecare server Twenty.
 * Până când ambele `serverVariables` sunt completate, fila de Vizualizare generală a aplicației afișează un indiciu de tipul "necesită server admin" și butonul "Adaugă conexiune" este dezactivat.
 * `type` este `'oauth'` (cu un bloc `oauth`), `'oauth-discovery'` (cu un bloc `oauthDiscovery`, vedeți mai jos), `'custom'` (cu un bloc `custom`, vedeți "Fluxuri de conexiune personalizate") sau `'api-key'` (fără bloc, vedeți "Conexiuni cu cheie API"). Discriminatorul este compatibil cu versiunile viitoare: tipurile viitoare vor adăuga noi blocuri de subconfigurare alături de acestea.
@@ -301,8 +302,11 @@ type IdentifyAccountPayload = {
   connectionProviderId: string;
   connectionProviderName: string; // e.g. 'slack'
   accessToken: string;
+  idToken?: string; // OpenID Connect providers only
 };
 ```
+
+`idToken` este `id_token` brut al unui furnizor OpenID Connect, pentru furnizorii care identifică contul în revendicările lor, în loc să o facă printr-un endpoint "who am I". Twenty îl primește direct de la endpoint-ul de token al furnizorului prin TLS, cazul în care OpenID Connect permite unui client să se bazeze pe conexiune în locul semnăturii, astfel că Twenty nu verifică semnătura și nu trimite niciun `nonce`. Decodifică-l și verifică `iss` și `aud` înainte de a avea încredere într-o revendicare. Este inclus în Twenty 2.67.0: dacă funcția ta îl citește, declară `"engines": { "twenty": ">=2.67.0" }` în `package.json` al aplicației.
 
 **Rezultat.** Returnați id-ul contului și, opțional, un handle de afișat:
 

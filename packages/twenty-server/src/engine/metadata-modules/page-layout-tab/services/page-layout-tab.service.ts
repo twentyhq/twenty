@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { FlatPageLayoutTabMaps } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab-maps.type';
 import { fromCreatePageLayoutTabInputToFlatPageLayoutTabToCreate } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/from-create-page-layout-tab-input-to-flat-page-layout-tab-to-create.util';
@@ -78,20 +78,10 @@ export class PageLayoutTabService {
     const { flatPageLayoutTabMaps, flatPageLayoutWidgetMaps } =
       await this.getPageLayoutTabFlatEntityMaps(workspaceId);
 
-    const flatTab = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: id,
-      flatEntityMaps: flatPageLayoutTabMaps,
+    const flatTab = findFlatPageLayoutTabByIdOrThrow({
+      id,
+      flatPageLayoutTabMaps,
     });
-
-    if (!isDefined(flatTab) || isDefined(flatTab.deletedAt)) {
-      throw new PageLayoutTabException(
-        generatePageLayoutTabExceptionMessage(
-          PageLayoutTabExceptionMessageKey.PAGE_LAYOUT_TAB_NOT_FOUND,
-          id,
-        ),
-        PageLayoutTabExceptionCode.PAGE_LAYOUT_TAB_NOT_FOUND,
-      );
-    }
 
     return fromFlatPageLayoutTabWithWidgetsToPageLayoutTabDto(
       reconstructFlatPageLayoutTabWithWidgets({

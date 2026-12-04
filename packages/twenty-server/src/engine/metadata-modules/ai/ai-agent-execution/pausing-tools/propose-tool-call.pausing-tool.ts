@@ -2,18 +2,17 @@ import { isNonEmptyString } from '@sniptt/guards';
 import isEqual from 'lodash.isequal';
 import {
   buildFallbackProposedToolCall,
-  PROPOSED_TOOL_CALL_TEMPLATES,
   isFrontComponentProposedToolCall,
+  proposedToolCallSchema,
   type ProposeToolCallToolInput,
   type ProposeToolCallToolResult,
   type ProposedToolCall,
   type ToolCallApprovalResponse,
 } from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
-import { type RecordReference } from 'src/engine/core-modules/tool/types/record-reference.type';
 import { definePausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/define-pausing-tool.util';
 import { readRecordFieldValues } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-record-field-values.util';
 
@@ -49,18 +48,6 @@ export const buildProposeToolCallPendingOutput = (
   success: true,
   message: 'Tool call proposed to the user; awaiting their decision.',
   result: { status: 'pending', proposal },
-});
-
-const proposedToolCallSchema: z.ZodType<ProposedToolCall> = z.object({
-  toolName: z.string(),
-  toolLabel: z.string(),
-  summary: z.string(),
-  arguments: z.record(z.string(), z.unknown()),
-  template: z.enum(PROPOSED_TOOL_CALL_TEMPLATES),
-  alternativeToolNames: z.array(z.string()).optional(),
-  objectNameSingular: z.string().optional(),
-  recordId: z.string().optional(),
-  currentValues: z.record(z.string(), z.unknown()).optional(),
 });
 
 // the person may run the proposed tool or one of the alternatives it offers, and an update
@@ -141,7 +128,7 @@ const buildApprovedArguments = (
 
   const toolArguments = editedArguments ?? proposal.arguments;
 
-  if (isDefined(proposal.recordId)) {
+  if ('recordId' in proposal) {
     return { ...toolArguments, id: proposal.recordId };
   }
 
@@ -220,12 +207,10 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       success,
       message,
       result,
-      recordReferences,
     }: {
       success: boolean;
       message: string;
       result: Omit<ProposeToolCallToolResult, 'feedback'>;
-      recordReferences?: RecordReference[];
     }) => ({
       toolResult: {
         success,
@@ -236,7 +221,6 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
           ...result,
           ...(hasFeedback ? { feedback } : {}),
         } satisfies ProposeToolCallToolResult,
-        ...(isNonEmptyArray(recordReferences) ? { recordReferences } : {}),
       },
       answerText,
     });
@@ -281,14 +265,14 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
 
     // the call was claimed as running before this, so it must end with an outcome rather than a throw
     try {
-      const { currentValues, objectNameSingular, recordId } = approvedProposal;
-
       if (
-        isDefined(currentValues) &&
-        isDefined(objectNameSingular) &&
-        isDefined(recordId) &&
-        Object.keys(currentValues).length > 0
+        'currentValues' in approvedProposal &&
+        isDefined(approvedProposal.currentValues) &&
+        Object.keys(approvedProposal.currentValues).length > 0
       ) {
+        const { currentValues, objectNameSingular, recordId } =
+          approvedProposal;
+
         const latestRecord = await readRecordFieldValues({
           executeTool: context.executeTool,
           objectNameSingular,
@@ -338,7 +322,6 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
                 proposal: approvedProposal,
                 output: toolOutput.result,
               },
-              recordReferences: toolOutput.recordReferences,
             }
           : {
               success: false,
@@ -397,4 +380,39 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       proposal: readProposal(input, pendingToolOutput).proposal,
     } satisfies ProposeToolCallToolResult,
   }),
+  queue: {
+    toQueuedCompletion: ({ output, input, pendingToolOutput }) => {
+      const { proposal, isReadable } = readProposal(input, pendingToolOutput);
+
+      if (output.decision !== 'approve' || !isReadable) {
+        return undefined;
+      }
+
+      return {
+        toolResult: {
+          success: true,
+          message:
+            'The user approved the call. It runs once every call of this step is answered.',
+          result: {
+            status: 'queued',
+            proposal,
+          } satisfies ProposeToolCallToolResult,
+        },
+        answerText: buildApprovalAnswerText(
+          proposal,
+          output.toolName ?? proposal.toolName,
+          output.feedback?.trim(),
+        ),
+      };
+    },
+    toCancelledQueuedToolResult: ({ input, queuedToolOutput }) => ({
+      success: true,
+      message:
+        'The user approved this call, but it was cancelled before it ran, so it was not run. Do not run it unless the user asks for it again.',
+      result: {
+        status: 'skipped',
+        proposal: readProposal(input, queuedToolOutput).proposal,
+      } satisfies ProposeToolCallToolResult,
+    }),
+  },
 });

@@ -60,9 +60,7 @@ const StyledRowContainer = styled.div<{ $isDropTarget: boolean }>`
   align-content: flex-start;
   align-items: center;
   background-color: ${({ $isDropTarget }) =>
-    $isDropTarget
-      ? themeCssVariables.background.transparent.blue
-      : 'transparent'};
+    $isDropTarget ? themeCssVariables.accent.transparent : 'transparent'};
   border-radius: ${themeCssVariables.border.radius.sm};
   box-sizing: border-box;
   cursor: text;
@@ -72,7 +70,7 @@ const StyledRowContainer = styled.div<{ $isDropTarget: boolean }>`
   max-height: 96px;
   min-height: 24px;
   outline: ${({ $isDropTarget }) =>
-    $isDropTarget ? `1px solid ${themeCssVariables.color.blue}` : 'none'};
+    $isDropTarget ? `1px solid ${themeCssVariables.accent.accent9}` : 'none'};
   outline-offset: -1px;
   overflow-y: auto;
   padding: ${themeCssVariables.spacing[1]} 0;

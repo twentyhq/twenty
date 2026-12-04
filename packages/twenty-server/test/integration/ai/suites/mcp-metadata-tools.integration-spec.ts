@@ -580,13 +580,19 @@ describe('MCP metadata tools (integration)', () => {
       expect(
         await runMetadataTool({
           toolName: 'validate_formula_expression',
-          toolArguments: { objectName: 'company', type: 'NUMBER', expression },
+          toolArguments: {
+            objectName: 'company',
+            type: 'NUMBER',
+            expression,
+            evaluation,
+          },
         }),
       ).toEqual({ evaluation });
     },
   );
 
   it.each([
+    'count(people)',
     'arrayLength(people)',
     "dateDiff(max(opportunities.closeDate), now, 'DAY')",
     'unknownField * 2',

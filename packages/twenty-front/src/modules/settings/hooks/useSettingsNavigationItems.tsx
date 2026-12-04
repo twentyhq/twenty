@@ -4,8 +4,14 @@ import { useAuth } from '@/auth/hooks/useAuth';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { billingState } from '@/client-config/states/billingState';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
+import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/SettingsDataModelPage';
+import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
+import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { supportChatState } from '@/client-config/states/supportChatState';
+import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
 import { type NavigationDrawerItemModifier } from '@/ui/navigation/navigation-drawer/types/NavigationDrawerItemModifier';
 import { type NavigationDrawerItemIndentationLevel } from '@/ui/navigation/navigation-drawer/types/NavigationDrawerItemIndentationLevel';
@@ -14,17 +20,12 @@ import { isNonEmptyString } from '@sniptt/guards';
 import {
   IconAppWindow,
   IconApps,
-  IconCode,
-  IconColorSwatch,
   type IconComponent,
-  IconCreditCard,
   IconDoorEnter,
   IconHelpCircle,
-  IconHierarchy,
   IconMessage,
   IconMessageCircle,
   IconServer,
-  IconSettings2,
   IconSparkles,
   IconUserCircle,
   IconUsers,
@@ -78,9 +79,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           Icon: IconUserCircle,
         },
         {
-          label: t`Experience`,
-          path: SettingsPath.Experience,
-          Icon: IconColorSwatch,
+          label: t(SETTINGS_EXPERIENCE_PAGE.label),
+          path: SETTINGS_EXPERIENCE_PAGE.path,
+          Icon: SETTINGS_EXPERIENCE_PAGE.Icon,
         },
         {
           label: t`Apps preferences`,
@@ -94,15 +95,15 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
       label: t`Workspace`,
       items: [
         {
-          label: t`General`,
-          path: SettingsPath.General,
-          Icon: IconSettings2,
+          label: t(SETTINGS_GENERAL_PAGE.label),
+          path: SETTINGS_GENERAL_PAGE.path,
+          Icon: SETTINGS_GENERAL_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
         },
         {
-          label: t`Data model`,
-          path: SettingsPath.Objects,
-          Icon: IconHierarchy,
+          label: t(SETTINGS_DATA_MODEL_PAGE.label),
+          path: SETTINGS_DATA_MODEL_PAGE.path,
+          Icon: SETTINGS_DATA_MODEL_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.DATA_MODEL],
         },
         {
@@ -112,22 +113,22 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !permissionFlagMap[PermissionFlagType.LAYOUTS],
         },
         {
-          label: t`Members`,
-          path: SettingsPath.WorkspaceMembersPage,
-          Icon: IconUsers,
+          label: t(SETTINGS_MEMBERS_PAGE.label),
+          path: SETTINGS_MEMBERS_PAGE.path,
+          Icon: SETTINGS_MEMBERS_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE_MEMBERS],
         },
         {
-          label: t`Billing`,
-          path: SettingsPath.Billing,
-          Icon: IconCreditCard,
+          label: t(SETTINGS_BILLING_PAGE.label),
+          path: SETTINGS_BILLING_PAGE.path,
+          Icon: SETTINGS_BILLING_PAGE.Icon,
           isHidden:
             !isBillingEnabled || !permissionFlagMap[PermissionFlagType.BILLING],
         },
         {
-          label: t`Developers`,
-          path: SettingsPath.Developers,
-          Icon: IconCode,
+          label: t(SETTINGS_DEVELOPERS_PAGE.label),
+          path: SETTINGS_DEVELOPERS_PAGE.path,
+          Icon: SETTINGS_DEVELOPERS_PAGE.Icon,
           isHidden:
             !permissionFlagMap[PermissionFlagType.API_KEYS_AND_WEBHOOKS],
         },

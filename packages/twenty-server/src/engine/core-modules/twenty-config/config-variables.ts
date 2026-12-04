@@ -7,6 +7,7 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  Min,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -45,12 +46,9 @@ import {
   LoggerDriverType,
   type TwentyLogLevel,
 } from 'src/engine/core-modules/logger/interfaces';
-import { type MeterDriver } from 'src/engine/core-modules/metrics/types/meter-driver.type';
+import { MeterDriver } from 'src/engine/core-modules/metrics/types/meter-driver.type';
 import { MeterTemporality } from 'src/engine/core-modules/metrics/types/meter-temporality.type';
-import { CastToLogLevelArray } from 'src/engine/core-modules/twenty-config/decorators/cast-to-log-level-array.decorator';
-import { CastToMeterDriverArray } from 'src/engine/core-modules/twenty-config/decorators/cast-to-meter-driver.decorator';
 import { CastToPositiveNumber } from 'src/engine/core-modules/twenty-config/decorators/cast-to-positive-number.decorator';
-import { CastToTypeORMLogLevelArray } from 'src/engine/core-modules/twenty-config/decorators/cast-to-typeorm-log-level-array.decorator';
 import { CastToUpperSnakeCase } from 'src/engine/core-modules/twenty-config/decorators/cast-to-upper-snake-case.decorator';
 import { ConfigVariablesMetadata } from 'src/engine/core-modules/twenty-config/decorators/config-variables-metadata.decorator';
 import { IsAWSRegion } from 'src/engine/core-modules/twenty-config/decorators/is-aws-region.decorator';
@@ -814,6 +812,30 @@ export class ConfigVariables {
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'Maximum number of child processes the local driver runs at once in each server or worker process. Further executions wait for a free slot',
+    type: ConfigVariableType.NUMBER,
+    isEnvOnly: true,
+  })
+  @CastToPositiveNumber()
+  @IsInt()
+  @Min(1)
+  LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS = 5;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'Heap limit in MB of each logic function child process run by the local driver',
+    type: ConfigVariableType.NUMBER,
+    isEnvOnly: true,
+  })
+  @CastToPositiveNumber()
+  @IsInt()
+  @Min(1)
+  LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB = 512;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
     description: 'Region for AWS Lambda functions',
     type: ConfigVariableType.STRING,
   })
@@ -1027,7 +1049,6 @@ export class ConfigVariables {
     type: ConfigVariableType.ARRAY,
     options: ['query', 'schema', 'error', 'warn', 'info', 'log', 'migration'],
   })
-  @CastToTypeORMLogLevelArray()
   @IsOptional()
   TYPEORM_LOGGING: LoggerOptions = ['error'];
 
@@ -1353,7 +1374,6 @@ export class ConfigVariables {
     options: ['log', 'error', 'warn', 'debug', 'verbose', 'performance'],
     isEnvOnly: true,
   })
-  @CastToLogLevelArray()
   @IsOptional()
   LOG_LEVELS: TwentyLogLevel[] = ['log', 'error', 'warn', 'performance'];
 
@@ -1361,10 +1381,9 @@ export class ConfigVariables {
     group: ConfigVariablesGroup.LOGGING,
     description: 'Driver used for collect metrics (OpenTelemetry or Console)',
     type: ConfigVariableType.ARRAY,
-    options: ['OpenTelemetry', 'Console'],
+    options: Object.values(MeterDriver),
     isEnvOnly: true,
   })
-  @CastToMeterDriverArray()
   @IsOptional()
   METER_DRIVER: MeterDriver[] = [];
 

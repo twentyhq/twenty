@@ -18,6 +18,8 @@ const DEFAULT_SEEDED_FEATURE_FLAGS: Partial<Record<FeatureFlagKey, boolean>> = {
   [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]: true,
   [FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED]: true,
   [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: true,
+  [FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED]: true,
+  [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: true,
 };
 
 type SeedFeatureFlagsArgs = {

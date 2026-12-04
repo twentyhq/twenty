@@ -5,7 +5,7 @@ import { type PendingWakeUpCondition } from 'twenty-shared/pending-wake-up';
 import { isDefined } from 'twenty-shared/utils';
 import { IsNull, Not, Raw } from 'typeorm';
 
-import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
+import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type QueueJobScope } from 'src/engine/core-modules/message-queue/drivers/interfaces/job-options.interface';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -213,6 +213,30 @@ export class AgentRunSuspensionService {
       outcome,
       summary: summary ?? null,
     });
+  }
+
+  // a record of the run, not its outcome, so a failure to show it must not fail the run
+  async showSuspension({
+    workspaceId,
+    caller,
+    threadId,
+    summary,
+  }: {
+    workspaceId: string;
+    caller: AgentRunCaller;
+    threadId: string;
+    summary: AgentRunSummary;
+  }): Promise<void> {
+    try {
+      await this.callerHandlerRegistry
+        .getHandlerOrThrow(caller.type)
+        .onSuspended?.({ workspaceId, caller, threadId, summary });
+    } catch (error) {
+      this.logger.error(
+        `Failed to show the caller of thread ${threadId} where its run waits`,
+        error instanceof Error ? error.stack : error,
+      );
+    }
   }
 
   // a workflow step is marked pending only after its executor returns, so an outcome that comes sooner is delivered later

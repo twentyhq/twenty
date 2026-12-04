@@ -13,6 +13,10 @@ import assert from 'assert';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import {
+  type WorkspaceAccentColor,
+  type WorkspaceUiScale,
+} from 'twenty-shared/workspace';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -59,6 +63,7 @@ import { getAuthBypassProvidersByWorkspace } from 'src/engine/core-modules/works
 import { getAuthProvidersByWorkspace } from 'src/engine/core-modules/workspace/utils/get-auth-providers-by-workspace.util';
 import { workspaceGraphqlApiExceptionHandler } from 'src/engine/core-modules/workspace/utils/workspace-graphql-api-exception-handler.util';
 import { resolveIsInternalImportEnabled } from 'src/engine/core-modules/workspace/utils/resolve-is-internal-import-enabled.util';
+import { resolveWorkspaceAppearance } from 'src/engine/core-modules/workspace/utils/resolve-workspace-appearance.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
   WorkspaceException,
@@ -202,6 +207,9 @@ export class WorkspaceResolver {
           ...(isString(data.displayName)
             ? { displayName: data.displayName.trim() }
             : {}),
+          ...(isString(data.customDomain)
+            ? { customDomain: data.customDomain.trim().toLowerCase() }
+            : {}),
           id: workspace.id,
         },
         userWorkspaceId,
@@ -311,6 +319,42 @@ export class WorkspaceResolver {
     @Parent() workspace: WorkspaceEntity,
   ): Promise<AiDataPolicyDTO | null> {
     return this.workspaceAiDataPolicyService.findStoredAiDataPolicy(workspace);
+  }
+
+  @ResolveField(() => String)
+  @UseGuards(NoPermissionGuard)
+  async accentColor(
+    @Parent() workspace: WorkspaceEntity,
+  ): Promise<WorkspaceAccentColor> {
+    const { accentColor } = await this.getWorkspaceAppearance(workspace);
+
+    return accentColor;
+  }
+
+  @ResolveField(() => String)
+  @UseGuards(NoPermissionGuard)
+  async uiScale(
+    @Parent() workspace: WorkspaceEntity,
+  ): Promise<WorkspaceUiScale> {
+    const { uiScale } = await this.getWorkspaceAppearance(workspace);
+
+    return uiScale;
+  }
+
+  private async getWorkspaceAppearance(
+    workspace: Pick<WorkspaceEntity, 'id'> &
+      Partial<Pick<WorkspaceEntity, 'accentColor' | 'uiScale'>>,
+  ) {
+    const isWorkspaceAppearanceEnabled =
+      await this.featureFlagService.isFeatureEnabled(
+        FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
+        workspace.id,
+      );
+
+    return resolveWorkspaceAppearance({
+      workspace,
+      isWorkspaceAppearanceEnabled,
+    });
   }
 
   @Mutation(() => WorkspaceEntity)
@@ -609,10 +653,15 @@ export class WorkspaceResolver {
         });
       }
 
+      const { accentColor, uiScale } =
+        await this.getWorkspaceAppearance(workspace);
+
       return {
         id: workspace.id,
         logo: workspaceLogoWithToken,
         displayName: workspace.displayName,
+        accentColor,
+        uiScale,
         workspaceUrls: this.workspaceDomainsService.getWorkspaceUrls(workspace),
         authProviders: getAuthProvidersByWorkspace({
           workspace,

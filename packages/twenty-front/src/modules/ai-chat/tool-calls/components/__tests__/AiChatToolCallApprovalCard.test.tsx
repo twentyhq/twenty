@@ -13,6 +13,7 @@ import { type ReactNode } from 'react';
 import {
   PUBLISH_FRONT_COMPONENT_TOOL_NAME,
   type ProposedToolCall,
+  type ToolCallApprovalResponse,
 } from 'twenty-shared/ai';
 
 import { AiChatToolCallApprovalCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard';
@@ -71,22 +72,25 @@ jest.mock('@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName', () => ({
   useFrontComponentIdByToolName: () => mockFrontComponentIdByToolName(),
 }));
 
-type ToolFrontComponentStubProps = {
+type FrontComponentRendererStubProps = {
   toolCall: { input?: Record<string, unknown> };
-  onToolCallArgumentsChange: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer: (response: ToolCallApprovalResponse) => void;
 };
 
-jest.mock('@/ai-chat/tool-calls/components/AiChatToolFrontComponent', () => ({
-  AiChatToolFrontComponent: ({
+jest.mock('@/front-components/components/LazyFrontComponentRenderer', () => ({
+  LazyFrontComponentRenderer: ({
     toolCall,
-    onToolCallArgumentsChange,
-  }: ToolFrontComponentStubProps) => (
+    onToolCallApprovalAnswer,
+  }: FrontComponentRendererStubProps) => (
     <button
       onClick={() =>
-        onToolCallArgumentsChange({ ...toolCall.input, decision: 'DECLINE' })
+        onToolCallApprovalAnswer({
+          decision: 'approve',
+          arguments: { ...toolCall.input, decision: 'DECLINE' },
+        })
       }
     >
-      Decline instead
+      Decline booking
     </button>
   ),
 }));
@@ -136,7 +140,7 @@ describe('AiChatToolCallApprovalCard', () => {
     mockFrontComponentIdByToolName.mockReset().mockReturnValue(new Map());
   });
 
-  it("shows the tool's front component instead of the raw arguments and approves what it sets", async () => {
+  it('lets the front component draw the whole card and approve with its own arguments', async () => {
     const user = userEvent.setup();
     answerAiChatToolCall.mockReturnValue(new Promise(() => {}));
     mockFrontComponentIdByToolName.mockReturnValue(
@@ -156,9 +160,11 @@ describe('AiChatToolCallApprovalCard', () => {
     expect(
       screen.queryByRole('textbox', { name: 'Arguments' }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Approve' }),
+    ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Decline instead' }));
-    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    await user.click(screen.getByRole('button', { name: 'Decline booking' }));
 
     expect(answerAiChatToolCall).toHaveBeenCalledTimes(1);
     expect(answerAiChatToolCall).toHaveBeenCalledWith(
@@ -433,7 +439,7 @@ describe('AiChatToolCallApprovalCard', () => {
     },
   );
 
-  it('blocks approval and explains an unavailable feature', () => {
+  it('shows a server-authorized preview despite a stale disabled client flag', () => {
     mockIsFeatureEnabled.mockReturnValue(false);
     renderCard({
       proposal: {
@@ -443,12 +449,12 @@ describe('AiChatToolCallApprovalCard', () => {
       },
     });
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Could not load preview.',
-    );
-    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Preview of current' }),
+    ).toBeInTheDocument();
   });
 
   it('does not refresh front components after approving another tool', async () => {

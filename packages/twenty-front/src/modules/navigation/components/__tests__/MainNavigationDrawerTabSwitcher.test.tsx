@@ -3,6 +3,7 @@ import { createStore, Provider as JotaiProvider } from 'jotai';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { act, render, screen } from '@testing-library/react';
+import { type ReactNode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { IconComment, IconHome, IconSettings } from 'twenty-ui/icon';
 
@@ -41,6 +42,21 @@ jest.mock(
   '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController',
   () => ({
     useNavigationMenuItemEditController: () => ({ createItem: jest.fn() }),
+  }),
+);
+
+jest.mock('@/navigation/components/MainNavigationDrawerSortableTab', () => ({
+  MainNavigationDrawerSortableTab: ({ children }: { children: ReactNode }) =>
+    children,
+}));
+
+jest.mock('@/navigation/components/MainNavigationDrawerTabReorder', () => ({
+  MainNavigationDrawerTabReorder: () => null,
+}));
+jest.mock(
+  '@/navigation/animation/components/MainNavigationDrawerTabReflowEffect',
+  () => ({
+    MainNavigationDrawerTabReflowEffect: () => null,
   }),
 );
 
@@ -223,9 +239,15 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     );
   });
 
+  it('hides Settings while editing the layout', () => {
+    renderTabSwitcher({ isLayoutCustomizationModeEnabled: true });
+
+    expect(
+      screen.queryByRole('button', { name: 'Settings' }),
+    ).not.toBeInTheDocument();
+  });
+
   it.each([
-    [true, 'Settings', NAVIGATION_DRAWER_TABS.SETTINGS],
-    [false, 'Settings', NAVIGATION_DRAWER_TABS.SETTINGS],
     [true, 'AI', NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY],
     [false, 'AI', NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY],
   ] as const)(
@@ -407,7 +429,7 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     expect(screen.queryByText('Delete tab')).not.toBeInTheDocument();
   });
 
-  it('opens the customize menu when the active sidebar tab is clicked again', async () => {
+  it('opens the Customize tab menu when the active sidebar tab is clicked again', async () => {
     jest
       .mocked(useWorkspaceNavigationMenuContainers)
       .mockReturnValue([salesTab]);
@@ -417,10 +439,29 @@ describe('MainNavigationDrawerTabSwitcher', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Sales' }));
 
-    await userEvent.click(await screen.findByText('Customize sidebar'));
+    await userEvent.click(await screen.findByText('Customize tab'));
 
     expect(mockEnterLayoutCustomizationMode).toHaveBeenCalledTimes(1);
     expect(mockSwitchToNavigationMenuTab).not.toHaveBeenCalled();
+  });
+
+  it('opens the tab menu of the open tab once layout editing starts', async () => {
+    jest
+      .mocked(useWorkspaceNavigationMenuContainers)
+      .mockReturnValue([salesTab]);
+    jest.mocked(useActiveNavigationMenuTab).mockReturnValue(salesTab);
+
+    const { store } = renderTabSwitcher();
+
+    mockEnterLayoutCustomizationMode.mockImplementationOnce(() => {
+      store.set(isLayoutCustomizationModeEnabledState.atom, true);
+      return true;
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sales' }));
+    await userEvent.click(await screen.findByText('Customize tab'));
+
+    expect(await screen.findByText('Delete tab')).toBeInTheDocument();
   });
 
   it('toggles the tab menu from the active sidebar tab button itself', async () => {
@@ -455,7 +496,7 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sales' }));
 
     expect(mockSwitchToNavigationMenuTab).toHaveBeenCalledWith('sales-tab-id');
-    expect(screen.queryByText('Customize sidebar')).not.toBeInTheDocument();
+    expect(screen.queryByText('Customize tab')).not.toBeInTheDocument();
   });
 
   it('selects the active sidebar tab when its menu opens in edit mode', async () => {

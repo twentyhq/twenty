@@ -1,0 +1,2 @@
+export const ADD_COMMAND_MENU_ITEM_AVAILABILITY_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME =
+  '2.67.0_AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand_1796128625635';
