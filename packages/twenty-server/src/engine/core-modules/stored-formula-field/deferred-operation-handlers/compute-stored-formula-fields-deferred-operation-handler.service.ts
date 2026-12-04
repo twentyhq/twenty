@@ -32,6 +32,16 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>
   >): Promise<DeferredWorkspaceOperationOutcome> {
+    const hasEveryFormulaField =
+      await this.storedFormulaFieldComputationService.hasEveryFormulaField({
+        workspaceId,
+        formulaFieldMetadataIds,
+      });
+
+    if (!hasEveryFormulaField) {
+      return 'payloadEntityNotFound';
+    }
+
     // A live run already holding ids may have loaded the previous expression of the formula
     await this.storedFormulaFieldDirtyRecordService.markProcessingRecordsDirty({
       workspaceId,

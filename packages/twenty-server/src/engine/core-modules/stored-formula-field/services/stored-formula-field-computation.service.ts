@@ -60,6 +60,27 @@ export class StoredFormulaFieldComputationService {
     }, buildSystemAuthContext(workspaceId));
   }
 
+  async hasEveryFormulaField({
+    workspaceId,
+    formulaFieldMetadataIds,
+  }: {
+    workspaceId: string;
+    formulaFieldMetadataIds: string[];
+  }): Promise<boolean> {
+    return this.workspaceOrmManager.executeInWorkspaceContext(
+      () =>
+        formulaFieldMetadataIds.every((formulaFieldMetadataId) =>
+          isDefined(
+            findFlatEntityByIdInFlatEntityMaps({
+              flatEntityId: formulaFieldMetadataId,
+              flatEntityMaps: getWorkspaceContext().flatFieldMetadataMaps,
+            }),
+          ),
+        ),
+      buildSystemAuthContext(workspaceId),
+    );
+  }
+
   // Returns the id to resume after, or null once every record of the object is computed
   async recomputeStoredFormulaFieldsOfNextRecords({
     workspaceId,
