@@ -102,19 +102,22 @@ export const CampaignDetailsFields = ({
         account.messageChannels.some(
           (channel) => channel.type === MessageChannelType.EMAIL,
         ) &&
-        !sharedInboxHandles.includes(account.handle),
+        !sharedInboxHandles.some(
+          (handle) => handle.toLowerCase() === account.handle.toLowerCase(),
+        ),
     )
     .map((account) => account.handle);
 
+  // Campaign addresses are stored lowercased, so options must match that.
   const ownSenderOptions: SelectOption<string>[] = [
     ...sharedInboxHandles.map((handle) => ({
       label: handle,
-      value: handle,
+      value: handle.toLowerCase(),
       contextualText: t`Shared inbox`,
     })),
     ...personalInboxHandles.map((handle) => ({
       label: handle,
-      value: handle,
+      value: handle.toLowerCase(),
       contextualText: t`Personal inbox`,
       description: t`Sends from your own inbox to up to ${CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT} recipients a day, ${CAMPAIGN_MAILBOX_SENDS_PER_MINUTE} a minute at most. Bounces are not tracked.`,
     })),

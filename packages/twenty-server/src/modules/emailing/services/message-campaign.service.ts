@@ -16,7 +16,7 @@ import {
   isNonEmptyArray,
 } from 'twenty-shared/utils';
 import { CAMPAIGN_MAILBOX_PROVIDERS } from 'twenty-shared/constants';
-import { In, IsNull, Repository } from 'typeorm';
+import { In, IsNull, Raw, Repository } from 'typeorm';
 import { z } from 'zod';
 
 import { CAMPAIGN_SEND_RETRY_BACKOFF } from 'src/engine/core-modules/emailing-domain/constants/campaign-send-retry-backoff.constant';
@@ -662,13 +662,20 @@ export class MessageCampaignService {
     workspaceId: string;
     fromAddress: string;
   }): Promise<MessageChannelEntity[]> {
+    // Campaign addresses are stored lowercased; handles keep the case they
+    // were connected with.
+    const handleMatchingFromAddress = Raw(
+      (alias) => `LOWER(${alias}) = :fromAddress`,
+      { fromAddress: fromAddress.toLowerCase() },
+    );
+
     const [mailboxChannels, hasEmailGroupChannel] = await Promise.all([
       this.messageChannelRepository.find({
         where: {
           workspaceId,
           type: MessageChannelType.EMAIL,
           connectedAccount: {
-            handle: fromAddress,
+            handle: handleMatchingFromAddress,
             provider: In(CAMPAIGN_MAILBOX_PROVIDERS),
             scope: 'USER',
             archivedAt: IsNull(),
@@ -680,7 +687,7 @@ export class MessageCampaignService {
         where: {
           workspaceId,
           type: MessageChannelType.EMAIL_GROUP,
-          connectedAccount: { handle: fromAddress },
+          connectedAccount: { handle: handleMatchingFromAddress },
         },
       }),
     ]);
