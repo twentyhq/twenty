@@ -15,10 +15,10 @@ type CommandMenuItemRuleProperties = Pick<
   | 'updatedAt'
 >;
 
-const RULE_PROPERTY_BY_EXPRESSION_PROPERTY = {
-  conditionalAvailabilityExpression: 'conditionalAvailability',
-  conditionalPinnedExpression: 'conditionalPinned',
-} as const;
+const EXPRESSION_AND_RULE_PROPERTIES = [
+  ['conditionalAvailabilityExpression', 'conditionalAvailability'],
+  ['conditionalPinnedExpression', 'conditionalPinned'],
+] as const;
 
 export const computeCommandMenuItemWithCopiedConditionalRules = <
   TCommandMenuItem extends CommandMenuItemRuleProperties,
@@ -40,12 +40,7 @@ export const computeCommandMenuItemWithCopiedConditionalRules = <
   > = {};
   const unreadableRuleMessages: string[] = [];
 
-  for (const [expressionProperty, ruleProperty] of Object.entries(
-    RULE_PROPERTY_BY_EXPRESSION_PROPERTY,
-  ) as [
-    keyof typeof RULE_PROPERTY_BY_EXPRESSION_PROPERTY,
-    'conditionalAvailability' | 'conditionalPinned',
-  ][]) {
+  for (const [expressionProperty, ruleProperty] of EXPRESSION_AND_RULE_PROPERTIES) {
     if (isDefined(flatCommandMenuItem[ruleProperty])) {
       continue;
     }

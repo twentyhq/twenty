@@ -1,10 +1,10 @@
 import { msg } from '@lingui/core/macro';
 import { getSystemNavigationCommandMenuItemUniversalIdentifier } from 'twenty-shared/application';
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { getMetadataLabelPlaceholder } from 'twenty-shared/i18n';
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { fromCommandMenuItemExpressionsToConditionalRulesOrThrow } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules-or-throw.util';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { i18nLabel } from 'src/engine/workspace-manager/twenty-standard-application/utils/i18n-label.util';
 import { type UniversalFlatCommandMenuItem } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-command-menu-item.type';
@@ -28,6 +28,15 @@ export const buildNavigationConditionalAvailabilityExpression = ({
   universalIdentifier: string;
   nameSingular: string;
 }): string => `targetObjectReadPermissions.${nameSingular}`;
+
+export const buildNavigationConditionalAvailability = ({
+  nameSingular,
+}: {
+  nameSingular: string;
+}): ConditionalEvaluationNode => ({
+  type: 'VARIABLE',
+  path: `targetObjectReadPermissions.${nameSingular}`,
+});
 
 export const buildObjectNavigationUniversalFlatCommandMenuItem = ({
   objectMetadata,
@@ -70,10 +79,10 @@ export const buildObjectNavigationUniversalFlatCommandMenuItem = ({
     availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
     conditionalAvailabilityExpression,
     conditionalPinnedExpression: null,
-    ...fromCommandMenuItemExpressionsToConditionalRulesOrThrow({
-      conditionalAvailabilityExpression,
-      conditionalPinnedExpression: null,
+    conditionalAvailability: buildNavigationConditionalAvailability({
+      nameSingular: objectMetadata.nameSingular,
     }),
+    conditionalPinned: null,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.NAVIGATION,
     payload: null,

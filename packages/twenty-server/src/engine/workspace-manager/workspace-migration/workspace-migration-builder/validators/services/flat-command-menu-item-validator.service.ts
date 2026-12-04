@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { validateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import {
+  type ConditionalEvaluationNode,
+  validateConditionalEvaluationNode,
+} from 'twenty-shared/conditional-evaluation';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isCommandMenuCoreObjectName, isDefined } from 'twenty-shared/utils';
@@ -241,7 +244,7 @@ export class FlatCommandMenuItemValidatorService {
     rules,
     validationResult,
   }: {
-    rules: unknown[];
+    rules: (ConditionalEvaluationNode | null | undefined)[];
     validationResult: FailedFlatEntityValidation<
       'commandMenuItem',
       'create' | 'update'

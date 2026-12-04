@@ -3,6 +3,7 @@ import {
   parseConditionalEvaluationExpression,
 } from 'twenty-shared/conditional-evaluation';
 import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
@@ -51,7 +52,7 @@ const parseOrThrow = (expression: string): ConditionalEvaluationNode => {
     metadataName: 'commandMenuItem',
   });
 
-  if (!parseResult.isValid || parseResult.node === null) {
+  if (!parseResult.isValid || !isDefined(parseResult.node)) {
     throw new Error(`Cannot parse ${expression}`);
   }
 
