@@ -60,6 +60,7 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { assertAppEventIsDeclaredOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/assert-app-event-is-declared-or-throw.util';
 import { buildDatabaseEventTriggerManifestLookup } from 'src/engine/core-modules/application/application-manifest/utils/build-database-event-trigger-manifest-lookup.util';
 import { resolveAgentTriggerManifestsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-agent-trigger-manifests-or-throw.util';
+import { resolveManifestConditionalAvailabilityOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-manifest-conditional-availability-or-throw.util';
 import { resolveDatabaseEventTriggerManifestSettingsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-database-event-trigger-manifest-settings-or-throw.util';
 import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
@@ -778,9 +779,10 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           pageLayoutTabManifest,
           pageLayoutUniversalIdentifier: pageLayoutManifest.universalIdentifier,
           pageLayoutType: pageLayoutManifest.type,
-          applicationUniversalIdentifier,
+          ownerFlatApplication,
           now,
           allUniversalFlatEntityMaps,
+          existingAllFlatEntityMaps,
         });
       }
     }
@@ -803,9 +805,10 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         pageLayoutUniversalIdentifier:
           pageLayoutTabManifest.pageLayoutUniversalIdentifier,
         pageLayoutType: referencedPageLayoutManifest?.type,
-        applicationUniversalIdentifier,
+        ownerFlatApplication,
         now,
         allUniversalFlatEntityMaps,
+        existingAllFlatEntityMaps,
       });
     }
 
@@ -818,10 +821,30 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         );
       }
 
+      const flatPageLayoutTab =
+        allUniversalFlatEntityMaps.flatPageLayoutTabMaps.byUniversalIdentifier[
+          pageLayoutWidgetManifest.pageLayoutTabUniversalIdentifier
+        ] ??
+        existingAllFlatEntityMaps.flatPageLayoutTabMaps.byUniversalIdentifier[
+          pageLayoutWidgetManifest.pageLayoutTabUniversalIdentifier
+        ];
+
       addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
         universalFlatEntity:
           fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
-            pageLayoutWidgetManifest,
+            pageLayoutWidgetManifest: {
+              ...pageLayoutWidgetManifest,
+              conditionalAvailability:
+                resolveManifestConditionalAvailabilityOrThrow({
+                  manifest: pageLayoutWidgetManifest,
+                  metadataName: 'pageLayoutWidget',
+                  pageLayoutUniversalIdentifier:
+                    flatPageLayoutTab?.pageLayoutUniversalIdentifier,
+                  ownerFlatApplication,
+                  manifestFlatEntityMaps: allUniversalFlatEntityMaps,
+                  existingFlatEntityMaps: existingAllFlatEntityMaps,
+                }),
+            },
             pageLayoutTabUniversalIdentifier:
               pageLayoutWidgetManifest.pageLayoutTabUniversalIdentifier,
             applicationUniversalIdentifier,
@@ -984,16 +1007,18 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     pageLayoutTabManifest,
     pageLayoutUniversalIdentifier,
     pageLayoutType,
-    applicationUniversalIdentifier,
+    ownerFlatApplication,
     now,
     allUniversalFlatEntityMaps,
+    existingAllFlatEntityMaps,
   }: {
     pageLayoutTabManifest: PageLayoutTabManifest;
     pageLayoutUniversalIdentifier: string;
     pageLayoutType: PageLayoutManifest['type'] | undefined;
-    applicationUniversalIdentifier: string;
+    ownerFlatApplication: FlatApplication;
     now: string;
     allUniversalFlatEntityMaps: AllFlatEntityMaps;
+    existingAllFlatEntityMaps: AllFlatEntityMaps;
   }): void {
     const result = normalizePageLayoutTabManifest({
       pageLayoutTabManifest,
@@ -1008,13 +1033,28 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     }
 
     const { pageLayoutTab } = result;
+    const conditionalAvailabilityContext = {
+      pageLayoutUniversalIdentifier,
+      ownerFlatApplication,
+      manifestFlatEntityMaps: allUniversalFlatEntityMaps,
+      existingFlatEntityMaps: existingAllFlatEntityMaps,
+    };
 
     addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
       universalFlatEntity:
         fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
-          pageLayoutTabManifest: pageLayoutTab,
+          pageLayoutTabManifest: {
+            ...pageLayoutTab,
+            conditionalAvailability:
+              resolveManifestConditionalAvailabilityOrThrow({
+                manifest: pageLayoutTab,
+                metadataName: 'pageLayoutTab',
+                ...conditionalAvailabilityContext,
+              }),
+          },
           pageLayoutUniversalIdentifier,
-          applicationUniversalIdentifier,
+          applicationUniversalIdentifier:
+            ownerFlatApplication.universalIdentifier,
           now,
         }),
       universalFlatEntityMapsToMutate:
@@ -1025,9 +1065,18 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
       addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
         universalFlatEntity:
           fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
-            pageLayoutWidgetManifest,
+            pageLayoutWidgetManifest: {
+              ...pageLayoutWidgetManifest,
+              conditionalAvailability:
+                resolveManifestConditionalAvailabilityOrThrow({
+                  manifest: pageLayoutWidgetManifest,
+                  metadataName: 'pageLayoutWidget',
+                  ...conditionalAvailabilityContext,
+                }),
+            },
             pageLayoutTabUniversalIdentifier: pageLayoutTab.universalIdentifier,
-            applicationUniversalIdentifier,
+            applicationUniversalIdentifier:
+              ownerFlatApplication.universalIdentifier,
             now,
           }),
         universalFlatEntityMapsToMutate:

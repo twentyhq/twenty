@@ -74,24 +74,7 @@ export default definePageLayout({
 Set `conditionalAvailability` on a tab or widget to show it when a rule matches. The same property works in standalone definitions and in the `tabs` and `widgets` arrays. This example adds a **Proposal** tab with a reminder that appears only while the opportunity is in the Proposal stage.
 
 ```ts src/page-layout-tabs/proposal.page-layout-tab.ts
-import {
-  type ConditionalEvaluationNode,
-  definePageLayoutTab,
-  STANDARD_OBJECT,
-  STANDARD_PAGE_LAYOUT,
-} from 'twenty-sdk/define';
-
-const proposalStage: ConditionalEvaluationNode = {
-  type: 'COMPARISON',
-  operator: 'EQUAL',
-  left: {
-    type: 'FIELD',
-    record: 'currentRecord',
-    fieldUniversalIdentifier:
-      STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
-  },
-  right: { type: 'LITERAL', value: 'PROPOSAL' },
-};
+import { definePageLayoutTab, STANDARD_PAGE_LAYOUT } from 'twenty-sdk/define';
 
 export default definePageLayoutTab({
   universalIdentifier: '14c75240-f0f1-4804-8e10-e4eb94ca718e',
@@ -100,7 +83,7 @@ export default definePageLayoutTab({
   title: 'Proposal',
   position: 100,
   layoutMode: 'VERTICAL_LIST',
-  conditionalAvailability: proposalStage,
+  conditionalAvailability: 'currentRecord.stage == "PROPOSAL"',
   widgets: [
     {
       universalIdentifier: '6ed38651-556d-457b-b8bb-4122eab6b546',
@@ -115,7 +98,11 @@ export default definePageLayoutTab({
 });
 ```
 
-`FIELD` nodes use the field's universal identifier, so the rule survives a field rename. When your app adds or changes a rule, sync checks its field references against the workspace, including fields the app creates in the same sync.
+Read a field of the record with `currentRecord.<field name>`, or go through a to-one relation with `currentRecord.company.name`. Sync looks up each field in the workspace, including fields the app creates in the same sync, and fails if one is unknown.
+
+The rule is saved with the field's universal identifier. If a workspace renames a field your app doesn't own, the saved rule keeps working and syncing your unchanged rule leaves it as is. Use the new name when you change the rule.
+
+You can also write the rule as a `ConditionalEvaluationNode` tree, whose `FIELD` nodes hold the universal identifier directly. `twenty app pull` writes rules as trees.
 
 Tab visibility requires the workspace feature flag `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. If a widget declares both `conditionalAvailability` and legacy JSON Logic in `conditionalDisplay`, it uses the native rule with the flag enabled and the legacy rule with it disabled. When the native rule matches the one derived from `conditionalDisplay`, `twenty app pull` writes only `conditionalDisplay`. Editing that rule and applying the app regenerates the native rule.
 

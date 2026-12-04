@@ -2,6 +2,9 @@ import { buildBaseManifest } from 'test/integration/metadata/suites/application/
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
+import { deleteOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/delete-one-field-metadata.util';
+import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
 import { findPageLayoutTabs } from 'test/integration/metadata/suites/page-layout-tab/utils/find-page-layout-tabs.util';
 import { findPageLayoutWidgets } from 'test/integration/metadata/suites/page-layout-widget/utils/find-page-layout-widgets.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -210,6 +213,110 @@ describe('Manifest update - page layout tabs (standalone)', () => {
       title: 'Renamed Insights',
       position: 1500,
       conditionalAvailability: null,
+    });
+  }, 60000);
+
+  it('should read a field created in the same sync from a rule written as text', async () => {
+    const showInsightsField: FieldManifest = {
+      universalIdentifier: uuidv4(),
+      objectUniversalIdentifier: STANDARD_OBJECTS.person.universalIdentifier,
+      type: FieldMetadataType.BOOLEAN,
+      name: 'showInsights',
+      label: 'Show insights',
+      defaultValue: false,
+    };
+
+    await syncApplication({
+      manifest: buildManifest({
+        fields: [showInsightsField],
+        pageLayoutTabs: [
+          {
+            universalIdentifier: TEST_TAB_ID,
+            pageLayoutUniversalIdentifier:
+              STANDARD_PERSON_PAGE_LAYOUT_UNIVERSAL_ID,
+            title: 'Insights',
+            position: 1000,
+            layoutMode: PageLayoutTabLayoutMode.CANVAS,
+            conditionalAvailability: 'currentRecord.showInsights',
+          },
+        ],
+      }),
+      expectToFail: false,
+    });
+
+    const [tab] = await findStandardPersonPageLayoutTabs();
+
+    expect(tab.conditionalAvailability).toEqual({
+      type: 'FIELD',
+      record: 'currentRecord',
+      fieldUniversalIdentifier: showInsightsField.universalIdentifier,
+    });
+  }, 60000);
+
+  it('should keep a rule written as text when the workspace renamed its field', async () => {
+    const [{ id: personObjectMetadataId }] =
+      await globalThis.testDataSource.query(
+        `SELECT "objectMetadataId" AS id FROM core."pageLayout" WHERE id = $1`,
+        [standardPersonPageLayoutId],
+      );
+    const {
+      data: { createOneField: field },
+    } = await createOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        name: 'insightsStage',
+        label: 'Insights stage',
+        type: FieldMetadataType.TEXT,
+        objectMetadataId: personObjectMetadataId,
+        isLabelSyncedWithName: false,
+      },
+      gqlFields: 'id universalIdentifier',
+    });
+    const manifest = buildManifest({
+      pageLayoutTabs: [
+        {
+          universalIdentifier: TEST_TAB_ID,
+          pageLayoutUniversalIdentifier:
+            STANDARD_PERSON_PAGE_LAYOUT_UNIVERSAL_ID,
+          title: 'Insights',
+          position: 1000,
+          layoutMode: PageLayoutTabLayoutMode.CANVAS,
+          conditionalAvailability: 'currentRecord.insightsStage == "READY"',
+        },
+      ],
+    });
+
+    await syncApplication({ manifest, expectToFail: false });
+    await updateOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        idToUpdate: field.id,
+        updatePayload: { name: 'insightsPhase' },
+      },
+    });
+
+    const syncAfterRename = await syncApplication({
+      manifest,
+      expectToFail: false,
+    });
+    const [tab] = await findStandardPersonPageLayoutTabs();
+
+    await syncApplication({
+      manifest: buildManifest({ pageLayoutTabs: [] }),
+      expectToFail: false,
+    });
+    await updateOneFieldMetadata({
+      expectToFail: false,
+      input: { idToUpdate: field.id, updatePayload: { isActive: false } },
+    });
+    await deleteOneFieldMetadata({
+      expectToFail: false,
+      input: { idToDelete: field.id },
+    });
+
+    expect(syncAfterRename.data.syncApplication.actions).toEqual([]);
+    expect(tab.conditionalAvailability).toMatchObject({
+      left: { fieldUniversalIdentifier: field.universalIdentifier },
     });
   }, 60000);
 

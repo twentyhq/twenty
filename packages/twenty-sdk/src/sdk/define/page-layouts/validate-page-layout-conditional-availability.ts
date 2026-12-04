@@ -1,3 +1,4 @@
+import { isString } from '@sniptt/guards';
 import {
   type ConditionalEvaluationMetadataName,
   type ConditionalEvaluationNode,
@@ -11,8 +12,13 @@ export const validatePageLayoutConditionalAvailability = ({
 }: {
   metadataName: ConditionalEvaluationMetadataName;
   title: string;
-  conditionalAvailability?: ConditionalEvaluationNode;
+  conditionalAvailability?: ConditionalEvaluationNode | string;
 }): string[] => {
+  // Field names are only known to the workspace, so the sync checks the text
+  if (isString(conditionalAvailability)) {
+    return [];
+  }
+
   const result = validateConditionalEvaluationNode({
     metadataName,
     node: conditionalAvailability,

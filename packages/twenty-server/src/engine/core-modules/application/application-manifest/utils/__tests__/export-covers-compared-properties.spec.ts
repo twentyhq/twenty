@@ -211,7 +211,7 @@ const PAGE_LAYOUT_UID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const PAGE_LAYOUT_TAB_UID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 const PAGE_LAYOUT_WIDGET_UID = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 
-const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
+const PAGE_LAYOUT_WIDGET_MANIFEST = {
   universalIdentifier: PAGE_LAYOUT_WIDGET_UID,
   title: 'Fields',
   type: WidgetType.FIELDS,
@@ -224,9 +224,9 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
     viewUniversalIdentifier: VIEW_UID,
     newFieldDefaultVisibility: true,
   },
-};
+} satisfies NormalizedPageLayoutWidgetManifest;
 
-const PAGE_LAYOUT_TAB_MANIFEST: NormalizedPageLayoutTabManifest = {
+const PAGE_LAYOUT_TAB_MANIFEST = {
   universalIdentifier: PAGE_LAYOUT_TAB_UID,
   title: 'Overview',
   conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
@@ -234,7 +234,7 @@ const PAGE_LAYOUT_TAB_MANIFEST: NormalizedPageLayoutTabManifest = {
   icon: 'IconHome',
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
   widgets: [PAGE_LAYOUT_WIDGET_MANIFEST],
-};
+} satisfies NormalizedPageLayoutTabManifest;
 
 const PAGE_LAYOUT_MANIFEST: PageLayoutManifest = {
   universalIdentifier: PAGE_LAYOUT_UID,
