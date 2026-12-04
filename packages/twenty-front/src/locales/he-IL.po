@@ -1805,7 +1805,7 @@ msgstr "24 שעות"
 #. js-lingui-id: Y+pzUq
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 msgid "2FA"
-msgstr ""
+msgstr "אימות דו-שלבי (2FA)"
 
 #. js-lingui-id: hziCGA
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
@@ -6539,7 +6539,7 @@ msgstr "שנה את המקום שבו ספקי AI מעבדים בקשות ואת
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
-msgstr ""
+msgstr "שינויי גרסה"
 
 #. js-lingui-id: a5zD9f
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -9893,7 +9893,7 @@ msgstr "כהה"
 #. js-lingui-id: yB1YpA
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Dark mode"
-msgstr ""
+msgstr "מצב כהה"
 
 #. js-lingui-id: 7p5kLi
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -11165,7 +11165,7 @@ msgstr "נותקו {successfulCount} מתוך {totalCount} חיבורים. לא 
 #. js-lingui-id: OdPOhy
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Discord"
-msgstr ""
+msgstr "Discord"
 
 #. js-lingui-id: H6Ma8Z
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
@@ -17131,7 +17131,7 @@ msgstr "גודל הממשק עבור חברים שלא בחרו גודל משל�
 #. js-lingui-id: a75gi0
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Internal emails"
-msgstr ""
+msgstr "הודעות דוא\"ל פנימיות"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -17396,7 +17396,7 @@ msgstr "סכום החשבונית עשוי להשתנות אם תוסיף חבר
 #. js-lingui-id: F7nA5/
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 msgid "Invoices"
-msgstr ""
+msgstr "חשבוניות"
 
 #. js-lingui-id: CUvG5b
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -17797,7 +17797,7 @@ msgstr "קוריאנית"
 #. js-lingui-id: zrpwCd
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Lab"
-msgstr ""
+msgstr "מעבדה"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
@@ -23218,7 +23218,7 @@ msgstr "בטל הסכמה למעקב"
 #. js-lingui-id: IBUMsZ
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Opt-out"
-msgstr ""
+msgstr "ביטול הצטרפות"
 
 #. js-lingui-id: IclqIc
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribersList.tsx
@@ -23905,7 +23905,7 @@ msgstr "בעיה בתשלום"
 #. js-lingui-id: ENEPLY
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 msgid "Payment method"
-msgstr ""
+msgstr "אמצעי תשלום"
 
 #. js-lingui-id: twOnMk
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
@@ -28870,7 +28870,7 @@ msgstr "דוא\"ל משותף"
 #. js-lingui-id: YpRmvo
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Shared inbox"
-msgstr ""
+msgstr "תיבת דואר נכנס משותפת"
 
 #. js-lingui-id: iZYfeB
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -32878,7 +32878,7 @@ msgstr "Twenty עובדת טוב יותר עם הצוות שלך"
 #. js-lingui-id: 0F2sI+
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Twitter"
-msgstr ""
+msgstr "טוויטר"
 
 #. js-lingui-id: YIjS4q
 #: src/modules/ai/hooks/useAgentModelCapabilities.ts
@@ -35738,7 +35738,7 @@ msgstr "רשימות מרחבי עבודה לפי סטטוס השדרוג"
 #. js-lingui-id: Y0Fj4S
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Workspace logo"
-msgstr ""
+msgstr "לוגו של סביבת העבודה"
 
 #. js-lingui-id: yz2+6L
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -35773,7 +35773,7 @@ msgstr "חברי סביבת עבודה"
 #. js-lingui-id: CozWO1
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Workspace name"
-msgstr ""
+msgstr "שם סביבת העבודה"
 
 #. js-lingui-id: Smg70n
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
