@@ -9,6 +9,7 @@ import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNew
 import { getExpandedAiChatReturnLocation } from '@/ai-chat/utils/getExpandedAiChatReturnLocation';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
+import { useGetIsAiChatNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useGetIsAiChatNavigationMenuTab';
 import { navigationMenuTabIdToOpenFirstItemState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToOpenFirstItemState';
 import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNavigationDrawerTab';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
@@ -62,6 +63,10 @@ export const useSwitchNavigationDrawerTab = () => {
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
+  const isAiChatInboxEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+  );
+  const isAiChatNavigationMenuTab = useGetIsAiChatNavigationMenuTab();
 
   const { defaultHomePagePath } = useDefaultHomePagePath();
   const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel({
@@ -121,6 +126,11 @@ export const useSwitchNavigationDrawerTab = () => {
       isCustomizableSidebarEnabled &&
       !store.get(isLayoutCustomizationModeEnabledState.atom) &&
       tabId !== previousTabId;
+    const shouldOpenAiChatPage =
+      shouldOpenTabPage &&
+      !isAiChatInboxEnabled &&
+      isDefined(tabId) &&
+      isAiChatNavigationMenuTab(tabId);
 
     setCurrentNavigationMenuTabId(tabId);
     store.set(navigationMenuTabIdToOpenFirstItemState.atom, null);
@@ -131,11 +141,17 @@ export const useSwitchNavigationDrawerTab = () => {
         return;
       }
 
-      store.set(navigationMenuTabIdToOpenFirstItemState.atom, tabId);
+      if (!shouldOpenAiChatPage) {
+        store.set(navigationMenuTabIdToOpenFirstItemState.atom, tabId);
+      }
     }
 
     if (activeNavigationDrawerTab !== NAVIGATION_DRAWER_TABS.NAVIGATION_MENU) {
       switchToNavigationMenu();
+    }
+
+    if (shouldOpenAiChatPage) {
+      switchToNewAiChat();
     }
   };
 
