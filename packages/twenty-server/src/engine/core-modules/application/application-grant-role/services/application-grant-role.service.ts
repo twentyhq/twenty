@@ -168,9 +168,6 @@ export class ApplicationGrantRoleService {
     applicationId: string;
     applicationVersion: string;
   }): Promise<void> {
-    // This process may still serve an upgrade's previous version for some cached keys and the new one for others
-    await this.workspaceCacheService.markWorkspaceLocalCacheStale(workspaceId);
-
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
     if (!isDefined(grantRole?.requestedFlatRole)) {
@@ -182,7 +179,14 @@ export class ApplicationGrantRoleService {
 
     const { flatApplication, requestedFlatRole, grantFlatRole } = grantRole;
 
-    if (flatApplication.version !== applicationVersion) {
+    // Read from the database: the cache can lag behind an upgrade that finished in another process
+    const { version: installedVersion } =
+      await this.applicationService.findOneApplicationOrThrow({
+        id: applicationId,
+        workspaceId,
+      });
+
+    if (installedVersion !== applicationVersion) {
       throw new ApplicationException(
         `Application ${applicationId} is no longer at version ${applicationVersion}`,
         ApplicationExceptionCode.INVALID_INPUT,
