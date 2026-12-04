@@ -9232,7 +9232,7 @@ export default {
                 }
             ],
             "resetNavigationMenuHomeToDefault": [
-                416
+                417
             ],
             "resetPageLayoutTabToDefault": [
                 447,
