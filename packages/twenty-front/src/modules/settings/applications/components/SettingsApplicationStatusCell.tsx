@@ -1,4 +1,5 @@
 import { SettingsConnectedAccountSyncStatus } from '@/settings/app-preferences/components/SettingsConnectedAccountSyncStatus';
+import { SettingsApplicationOperationInProgressStatus } from '@/settings/applications/components/SettingsApplicationOperationInProgressStatus';
 import { SettingsSyncFailedStatus } from '@/settings/applications/components/SettingsSyncFailedStatus';
 import { type SettingsApplicationStatus } from '@/settings/applications/types/SettingsApplicationStatus';
 import { getHighestPrioritySettingsApplicationStatus } from '@/settings/applications/utils/getHighestPrioritySettingsApplicationStatus';
@@ -16,6 +17,13 @@ export const SettingsApplicationStatusCell = ({
   const status = getHighestPrioritySettingsApplicationStatus(statuses);
 
   switch (status?.type) {
+    case 'operationInProgress':
+      return (
+        <SettingsApplicationOperationInProgressStatus
+          operation={status.operation}
+          progress={status.progress}
+        />
+      );
     case 'accountSyncIssue':
       return <SettingsConnectedAccountSyncStatus account={status.account} />;
     case 'reconnectNeeded':

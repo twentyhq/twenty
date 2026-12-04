@@ -3,6 +3,7 @@ import { type BuiltInAccountApp } from '@/settings/app-preferences/types/BuiltIn
 import { SettingsApplicationTableHeaderRow } from '@/settings/applications/components/SettingsApplicationTableHeaderRow';
 import { SettingsApplicationsTableApplicationRow } from '@/settings/applications/components/SettingsApplicationsTableApplicationRow';
 import { type SettingsApplicationsTableApplication } from '@/settings/applications/types/SettingsApplicationsTableApplication';
+import { type SettingsApplicationsTableRowItem } from '@/settings/applications/types/SettingsApplicationsTableRowItem';
 import { type SettingsApplicationsTableLinkTarget } from '@/settings/applications/types/SettingsApplicationsTableLinkTarget';
 import { type SettingsApplicationTableRowMiddleColumn } from '@/settings/applications/types/SettingsApplicationTableRowMiddleColumn';
 import { type SettingsMemberApplicationStatus } from '@/settings/applications/types/SettingsMemberApplicationStatus';
@@ -36,6 +37,7 @@ type SettingsApplicationsTableProps = {
   title: string;
   description: string;
   applications: SettingsApplicationsTableApplication[];
+  pendingInstallRowItems?: SettingsApplicationsTableRowItem[];
   builtInAccountApps: BuiltInAccountApp[];
   middleColumn: SettingsApplicationTableRowMiddleColumn;
   isLoading?: boolean;
@@ -62,6 +64,7 @@ export const SettingsApplicationsTable = ({
   title,
   description,
   applications,
+  pendingInstallRowItems = [],
   builtInAccountApps,
   linkTarget,
   middleColumn,
@@ -76,11 +79,14 @@ export const SettingsApplicationsTable = ({
 
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
-  const rowItems = getSettingsApplicationsTableRowItems({
-    applications,
-    builtInAccountApps,
-    currentWorkspace,
-  });
+  const rowItems = [
+    ...getSettingsApplicationsTableRowItems({
+      applications,
+      builtInAccountApps,
+      currentWorkspace,
+    }),
+    ...pendingInstallRowItems,
+  ];
 
   const filteredRowItems = filterBySearchQuery({
     items: rowItems,
@@ -117,10 +123,13 @@ export const SettingsApplicationsTable = ({
                 <SettingsApplicationsTableApplicationRow
                   key={rowItem.id}
                   application={rowItem}
-                  link={getSettingsApplicationLink({
-                    linkTarget,
-                    applicationId: rowItem.id,
-                  })}
+                  link={
+                    rowItem.link ??
+                    getSettingsApplicationLink({
+                      linkTarget,
+                      applicationId: rowItem.id,
+                    })
+                  }
                   middleColumn={middleColumn}
                   statuses={statusesById?.[rowItem.id]}
                   isLoadingStatuses={isLoadingStatuses}

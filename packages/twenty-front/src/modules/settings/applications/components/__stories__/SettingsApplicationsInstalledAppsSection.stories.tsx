@@ -7,8 +7,10 @@ import { isGoogleMessagingEnabledState } from '@/client-config/states/isGoogleMe
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
+  ApplicationLifecycleOperation,
   ApplicationRegistrationSourceType,
   ApplicationVariableScope,
+  JobState,
 } from '~/generated-metadata/graphql';
 import { SettingsApplicationsInstalledAppsSection } from '@/settings/applications/components/SettingsApplicationsInstalledAppsSection';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
@@ -123,6 +125,68 @@ const APPLICATIONS_FOR_STATUS = [
   },
 ];
 
+const buildLifecycleJob = ({
+  universalIdentifier,
+  operation,
+  progress,
+}: {
+  universalIdentifier: string;
+  operation: ApplicationLifecycleOperation;
+  progress: number | null;
+}) => ({
+  __typename: 'ApplicationLifecycleJob',
+  universalIdentifier,
+  operation,
+  jobStatus: {
+    __typename: 'JobStatus',
+    jobId: `${operation.toLowerCase()}-application.workspace-id.${universalIdentifier}-0b1c2d3e-4f50-4617-8293-a4b5c6d7e8f9`,
+    state: JobState.ACTIVE,
+    progress,
+  },
+});
+
+const SLACK_MARKETPLACE_APP = {
+  __typename: 'MarketplaceApp',
+  id: 'slack-universal-identifier',
+  name: 'Slack',
+  description: 'Your CRM, in the conversation.',
+  author: 'Twenty',
+  category: 'Communication',
+  logoUrl: null,
+  connectUrl: null,
+  sourcePackage: null,
+  isListed: true,
+  hasMcpServers: false,
+};
+
+const mockLifecycleJobs = () => {
+  getWorker().use(
+    graphql.query('FindApplicationLifecycleJobs', () =>
+      HttpResponse.json({
+        data: {
+          findApplicationLifecycleJobs: [
+            buildLifecycleJob({
+              universalIdentifier: ACME_APPLICATION.universalIdentifier,
+              operation: ApplicationLifecycleOperation.UPGRADE,
+              progress: 42,
+            }),
+            buildLifecycleJob({
+              universalIdentifier: SLACK_MARKETPLACE_APP.id,
+              operation: ApplicationLifecycleOperation.INSTALL,
+              progress: null,
+            }),
+          ],
+        },
+      }),
+    ),
+    graphql.query('FindManyMarketplaceApps', () =>
+      HttpResponse.json({
+        data: { findManyMarketplaceApps: [SLACK_MARKETPLACE_APP] },
+      }),
+    ),
+  );
+};
+
 const STATUS_LOAD_ERROR_MESSAGE =
   'App configuration could not be loaded. Check your connection and try again.';
 
@@ -187,6 +251,9 @@ const meta: Meta<typeof SettingsApplicationsInstalledAppsSection> = {
           HttpResponse.json({
             data: { findManyApplications: APPLICATIONS_FOR_STATUS },
           }),
+        ),
+        graphql.query('FindApplicationLifecycleJobs', () =>
+          HttpResponse.json({ data: { findApplicationLifecycleJobs: [] } }),
         ),
       ],
     },
@@ -257,5 +324,33 @@ export const KeepsUpdateAndShowsErrorWhenConfigurationFailsToLoad: Story = {
     expect(
       canvas.queryByText(STATUS_LOAD_ERROR_MESSAGE),
     ).not.toBeInTheDocument();
+  },
+};
+
+export const ShowsOperationInProgressOverOtherStatuses: Story = {
+  beforeEach: () => {
+    seedInstalledTabStory();
+    mockLifecycleJobs();
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const acmeRow = await canvas.findByRole('link', { name: /Acme Sync/ });
+
+    expect(await within(acmeRow).findByText(/Upgrading/)).toHaveTextContent(
+      'Upgrading (42%)',
+    );
+    expect(acmeRow).not.toHaveTextContent('Update');
+    expect(within(acmeRow).getByText('NPM')).not.toBeVisible();
+
+    const slackRow = await canvas.findByRole('link', { name: /Slack/ });
+
+    expect(within(slackRow).getByText('Installing')).toBeVisible();
+    expect(slackRow).toHaveAttribute(
+      'href',
+      expect.stringContaining(
+        '/applications/available/slack-universal-identifier',
+      ),
+    );
   },
 };

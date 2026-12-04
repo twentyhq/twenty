@@ -2,5 +2,5 @@ import { type SettingsApplicationStatus } from '@/settings/applications/types/Se
 
 export type SettingsWorkspaceApplicationStatus = Extract<
   SettingsApplicationStatus,
-  { type: 'missingConfiguration' | 'updateAvailable' }
+  { type: 'missingConfiguration' | 'updateAvailable' | 'operationInProgress' }
 >;

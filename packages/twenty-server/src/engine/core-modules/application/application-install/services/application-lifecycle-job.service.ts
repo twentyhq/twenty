@@ -1,12 +1,18 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+
+import {
+  APPLICATION_LIFECYCLE_OPERATION_TO_ENUM,
+  type ApplicationLifecycleJobDTO,
+} from 'src/engine/core-modules/application/application-install/dtos/application-lifecycle-job.dto';
 
 import {
   type ApplicationLifecycleOperation,
   buildApplicationLifecycleJobId,
 } from 'src/engine/core-modules/application/application-install/utils/build-application-lifecycle-job-id.util';
+import { parseApplicationLifecycleJobId } from 'src/engine/core-modules/application/application-install/utils/parse-application-lifecycle-job-id.util';
 import {
   TriggerInstallApplicationJob,
   type TriggerInstallApplicationJobData,
@@ -172,6 +178,45 @@ export class ApplicationLifecycleJobService {
     target: LifecycleJobStatusTarget,
   ): Promise<JobStatusDTO | null> {
     return this.findLifecycleJobStatus({ operation: 'upgrade', ...target });
+  }
+
+  async findApplicationLifecycleJobs(
+    workspaceId: string,
+  ): Promise<ApplicationLifecycleJobDTO[]> {
+    const inFlightLifecycleJobs = (await this.findInFlightJobIds()).flatMap(
+      (jobId) => {
+        const lifecycleJob = parseApplicationLifecycleJobId({
+          jobId,
+          workspaceId,
+        });
+
+        return isDefined(lifecycleJob) ? [{ jobId, ...lifecycleJob }] : [];
+      },
+    );
+
+    if (!isNonEmptyArray(inFlightLifecycleJobs)) {
+      return [];
+    }
+
+    const jobsById = await this.workspaceQueueService.getJobs(
+      inFlightLifecycleJobs.map(({ jobId }) => jobId),
+    );
+
+    return inFlightLifecycleJobs.flatMap(
+      ({ jobId, operation, universalIdentifier }) => {
+        const job = jobsById[jobId];
+
+        return isDefined(job)
+          ? [
+              {
+                universalIdentifier,
+                operation: APPLICATION_LIFECYCLE_OPERATION_TO_ENUM[operation],
+                jobStatus: buildJobStatus({ jobId, job }),
+              },
+            ]
+          : [];
+      },
+    );
   }
 
   private triggerLifecycleJob<TData extends MessageQueueJobData>({
