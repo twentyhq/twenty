@@ -14,11 +14,12 @@ import { isWorkspaceLocationAvailableOnSurface } from '@/app/routing/utils/isWor
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
+import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { ContextStoreViewType } from '@/context-store/types/ContextStoreViewType';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
-import { mainPanePageIdSelector } from '@/pane-page/states/selectors/mainPanePageIdSelector';
 import { useActiveRecordBoardCard } from '@/object-record/record-board/hooks/useActiveRecordBoardCard';
 import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/useFocusedRecordBoardCard';
 import { useResetFocusStackToRecordIndex } from '@/object-record/record-index/hooks/useResetFocusStackToRecordIndex';
@@ -32,6 +33,7 @@ import { PageFocusId } from '@/types/PageFocusId';
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { useStore } from 'jotai';
@@ -48,12 +50,16 @@ export const PageChangeEffect = () => {
   const store = useStore();
   const navigate = useNavigate();
 
-  const mainPanePageId = useAtomStateValue(mainPanePageIdSelector);
+  const mainContextStoreEntryId =
+    useAtomFamilyStateValue(
+      contextStoreEntryIdByInstanceIdFamilyState,
+      MAIN_CONTEXT_STORE_INSTANCE_ID,
+    ) ?? MAIN_CONTEXT_STORE_INSTANCE_ID;
 
   const [previousLocation, setPreviousLocation] = useState('');
   // TODO(bosiraphael): run the leave cleanup of each pane's page once split view is mounted
-  const [previousMainPanePageId, setPreviousMainPanePageId] =
-    useState(mainPanePageId);
+  const [previousMainContextStoreEntryId, setPreviousMainContextStoreEntryId] =
+    useState(mainContextStoreEntryId);
 
   const location = useLocation();
   const workspaceRouteObjects = useWorkspaceRouteObjects();
@@ -81,12 +87,12 @@ export const PageChangeEffect = () => {
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
-    previousMainPanePageId,
+    previousMainContextStoreEntryId,
   );
 
   const contextStoreCurrentViewType = useAtomComponentStateValue(
     contextStoreCurrentViewTypeComponentState,
-    previousMainPanePageId,
+    previousMainContextStoreEntryId,
   );
 
   const recordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
@@ -163,7 +169,7 @@ export const PageChangeEffect = () => {
       }
 
       setPreviousLocation(location.pathname);
-      setPreviousMainPanePageId(mainPanePageId);
+      setPreviousMainContextStoreEntryId(mainContextStoreEntryId);
       executeTasksOnAnyLocationChange();
       store.set(isLogConsoleFullScreenState.atom, false);
 
@@ -177,7 +183,7 @@ export const PageChangeEffect = () => {
   }, [
     location,
     previousLocation,
-    mainPanePageId,
+    mainContextStoreEntryId,
     executeTasksOnAnyLocationChange,
     store,
     hasRoutedSidePanelTarget,
