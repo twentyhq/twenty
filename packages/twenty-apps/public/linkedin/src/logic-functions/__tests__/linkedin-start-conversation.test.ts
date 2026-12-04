@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   sendUnipileChatMessage: vi.fn(),
   startUnipileChat: vi.fn(),
   selectLinkedinChat: vi.fn(),
+  getLinkedinSettings: vi.fn(),
+  restartLinkedinHistoryImport: vi.fn(),
   assertLinkedinChatCanBeSelectedOrThrow: vi.fn(),
 }));
 
@@ -28,6 +30,17 @@ vi.mock(
 vi.mock('src/logic-functions/utils/find-person-linkedin-url.util', () => ({
   findPersonLinkedinUrl: mocks.findPersonLinkedinUrl,
 }));
+
+vi.mock('src/logic-functions/utils/get-linkedin-settings.util', () => ({
+  getLinkedinSettings: mocks.getLinkedinSettings,
+}));
+
+vi.mock(
+  'src/logic-functions/utils/restart-linkedin-history-import.util',
+  () => ({
+    restartLinkedinHistoryImport: mocks.restartLinkedinHistoryImport,
+  }),
+);
 
 vi.mock('src/logic-functions/utils/select-linkedin-chat.util', () => ({
   selectLinkedinChat: mocks.selectLinkedinChat,
@@ -90,6 +103,7 @@ describe('linkedinStartConversationHandler', () => {
       chatId: 'chat-1',
       messageId: 'message-1',
     });
+    mocks.selectLinkedinChat.mockResolvedValue(true);
   });
 
   it('starts a chat with the LinkedIn profile of the person and selects it', async () => {
@@ -165,6 +179,47 @@ describe('linkedinStartConversationHandler', () => {
       attachments: [],
     });
     expect(mocks.startUnipileChat).not.toHaveBeenCalled();
+  });
+
+  it('imports the history of an existing chat it adds to the selection', async () => {
+    const settings = { importPolicy: 'SELECTED', selectedChats: [] };
+
+    mocks.findUnipileUserChatId.mockResolvedValue('chat-0');
+    mocks.sendUnipileChatMessage.mockResolvedValue('message-0');
+    mocks.getLinkedinSettings.mockResolvedValue(settings);
+
+    await linkedinStartConversationHandler(PAYLOAD);
+
+    expect(mocks.restartLinkedinHistoryImport).toHaveBeenCalledExactlyOnceWith({
+      connectedAccountId: 'connected-account-id',
+      settings,
+      delayMs: 15000,
+    });
+  });
+
+  it('leaves the history import alone for a new or already selected chat', async () => {
+    await linkedinStartConversationHandler(PAYLOAD);
+
+    mocks.findUnipileUserChatId.mockResolvedValue('chat-0');
+    mocks.sendUnipileChatMessage.mockResolvedValue('message-0');
+    mocks.selectLinkedinChat.mockResolvedValue(false);
+
+    await linkedinStartConversationHandler(PAYLOAD);
+
+    expect(mocks.restartLinkedinHistoryImport).not.toHaveBeenCalled();
+  });
+
+  it('does not fail the sent message when the history import cannot restart', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    mocks.findUnipileUserChatId.mockResolvedValue('chat-0');
+    mocks.sendUnipileChatMessage.mockResolvedValue('message-0');
+    mocks.restartLinkedinHistoryImport.mockRejectedValue(
+      new Error('kv unavailable'),
+    );
+
+    await expect(
+      linkedinStartConversationHandler(PAYLOAD),
+    ).resolves.toMatchObject({ externalId: 'message-0' });
   });
 
   it('sends nothing when the chat could not be selected for import', async () => {
