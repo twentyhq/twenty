@@ -7,7 +7,8 @@ const mocks = vi.hoisted(() => ({
   findUnipileUserChatId: vi.fn(),
   sendUnipileChatMessage: vi.fn(),
   startUnipileChat: vi.fn(),
-  markWhatsappChatStartedInTwenty: vi.fn(),
+  selectWhatsappChat: vi.fn(),
+  assertWhatsappChatCanBeSelected: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -18,10 +19,14 @@ vi.mock('src/logic-functions/utils/find-person-whatsapp-phone.util', () => ({
   findPersonWhatsappPhone: mocks.findPersonWhatsappPhone,
 }));
 
+vi.mock('src/logic-functions/utils/select-whatsapp-chat.util', () => ({
+  selectWhatsappChat: mocks.selectWhatsappChat,
+}));
+
 vi.mock(
-  'src/logic-functions/utils/mark-whatsapp-chat-started-in-twenty.util',
+  'src/logic-functions/utils/assert-whatsapp-chat-can-be-selected.util',
   () => ({
-    markWhatsappChatStartedInTwenty: mocks.markWhatsappChatStartedInTwenty,
+    assertWhatsappChatCanBeSelected: mocks.assertWhatsappChatCanBeSelected,
   }),
 );
 
@@ -65,7 +70,7 @@ describe('whatsappStartConversationHandler', () => {
     });
   });
 
-  it('starts a chat with the phone number of the person and marks it', async () => {
+  it('starts a chat with the phone number of the person and selects it', async () => {
     await expect(whatsappStartConversationHandler(PAYLOAD)).resolves.toEqual({
       externalId: 'message-1',
       threadExternalId: 'chat-1',
@@ -82,10 +87,14 @@ describe('whatsappStartConversationHandler', () => {
     });
     expect(mocks.sendUnipileChatMessage).not.toHaveBeenCalled();
     expect(
-      mocks.markWhatsappChatStartedInTwenty,
+      mocks.assertWhatsappChatCanBeSelected,
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connected-account-id',
-      chatId: 'chat-1',
+      existingChatId: null,
+    });
+    expect(mocks.selectWhatsappChat).toHaveBeenCalledExactlyOnceWith({
+      connectedAccountId: 'connected-account-id',
+      chat: { id: 'chat-1', name: 'Grace Hopper' },
     });
   });
 
@@ -121,6 +130,18 @@ describe('whatsappStartConversationHandler', () => {
       attachments: [],
     });
     expect(mocks.startUnipileChat).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing when the chat could not be selected for import', async () => {
+    mocks.assertWhatsappChatCanBeSelected.mockRejectedValue(
+      new Error('WhatsApp only imports your 200 selected conversations'),
+    );
+
+    await expect(whatsappStartConversationHandler(PAYLOAD)).rejects.toThrow(
+      'WhatsApp only imports your 200 selected conversations',
+    );
+    expect(mocks.startUnipileChat).not.toHaveBeenCalled();
+    expect(mocks.sendUnipileChatMessage).not.toHaveBeenCalled();
   });
 
   it('refuses a person without an international phone number', async () => {

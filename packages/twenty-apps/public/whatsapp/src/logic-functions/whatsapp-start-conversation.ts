@@ -8,12 +8,13 @@ import {
 
 import { WHATSAPP_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/whatsapp-send-message-timeout-seconds.constant';
 import { WHATSAPP_START_CONVERSATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { assertWhatsappChatCanBeSelected } from 'src/logic-functions/utils/assert-whatsapp-chat-can-be-selected.util';
 import { findPersonWhatsappPhone } from 'src/logic-functions/utils/find-person-whatsapp-phone.util';
 import {
   getWhatsappPhoneHandleFromNumber,
   toWhatsappPhoneJid,
 } from 'src/logic-functions/utils/get-whatsapp-phone-handle.util';
-import { markWhatsappChatStartedInTwenty } from 'src/logic-functions/utils/mark-whatsapp-chat-started-in-twenty.util';
+import { selectWhatsappChat } from 'src/logic-functions/utils/select-whatsapp-chat.util';
 import { findUnipileUserChatId } from 'src/unipile/utils/find-unipile-user-chat-id.util';
 import { sendUnipileChatMessage } from 'src/unipile/utils/send-unipile-chat-message.util';
 import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
@@ -31,18 +32,15 @@ const findRecipientPhoneHandle = async ({
 
 const sendFirstWhatsappMessage = async ({
   unipileAccountId,
+  existingChatId,
   userId,
   text,
 }: {
   unipileAccountId: string;
+  existingChatId: string | null;
   userId: string;
   text: string;
 }): Promise<{ chatId: string; messageId: string }> => {
-  const existingChatId = await findUnipileUserChatId({
-    accountId: unipileAccountId,
-    userId,
-  });
-
   // Unipile only starts chats that do not exist yet
   if (!isNonEmptyString(existingChatId)) {
     return startUnipileChat({ accountId: unipileAccountId, userId, text });
@@ -88,13 +86,27 @@ export const whatsappStartConversationHandler = async ({
     );
   }
 
+  const userId = toWhatsappPhoneJid(phoneHandle);
+
+  const existingChatId = await findUnipileUserChatId({
+    accountId: unipileAccountId,
+    userId,
+  });
+
+  // Checked before sending: a chat that cannot be selected would drop its replies
+  await assertWhatsappChatCanBeSelected({ connectedAccountId, existingChatId });
+
   const { chatId, messageId } = await sendFirstWhatsappMessage({
     unipileAccountId,
-    userId: toWhatsappPhoneJid(phoneHandle),
+    existingChatId,
+    userId,
     text,
   });
 
-  await markWhatsappChatStartedInTwenty({ connectedAccountId, chatId });
+  await selectWhatsappChat({
+    connectedAccountId,
+    chat: { id: chatId, name: recipient.displayName ?? phoneHandle },
+  });
 
   return {
     externalId: messageId,
