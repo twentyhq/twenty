@@ -43,7 +43,7 @@ export const aggregateNonRelationFieldsIntoObjectActions = ({
       matchingObjectAction.universalFlatFieldMetadatas.push(flatFieldMetadata);
 
       const fieldId =
-        createFieldAction.flatEntityIdByUniversalIdentifier?.[
+        createFieldAction.createdEntityIdByUniversalIdentifier?.[
           flatFieldMetadata.universalIdentifier
         ];
 

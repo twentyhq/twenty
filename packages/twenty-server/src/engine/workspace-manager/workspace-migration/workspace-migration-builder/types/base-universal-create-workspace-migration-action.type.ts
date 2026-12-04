@@ -13,5 +13,5 @@ export type BaseUniversalCreateWorkspaceMigrationAction<
   >[];
   type: typeof WORKSPACE_MIGRATION_ACTION_TYPE.create;
   metadataName: T;
-  flatEntityIdByUniversalIdentifier?: Record<string, string>;
+  createdEntityIdByUniversalIdentifier?: Record<string, string>;
 };

@@ -47,7 +47,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatFieldMetadata],
-            flatEntityIdByUniversalIdentifier: {
+            createdEntityIdByUniversalIdentifier: {
               [flatFieldMetadata.universalIdentifier]: 'generated-field-id',
             },
           } satisfies UniversalCreateFieldAction,
@@ -116,7 +116,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatRelationFieldMetadata],
-            flatEntityIdByUniversalIdentifier: {
+            createdEntityIdByUniversalIdentifier: {
               [flatRelationFieldMetadata.universalIdentifier]:
                 'generated-relation-field-id',
             },
@@ -167,7 +167,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatFieldMetadata],
-            flatEntityIdByUniversalIdentifier: {
+            createdEntityIdByUniversalIdentifier: {
               [flatFieldMetadata.universalIdentifier]: 'generated-field-id',
             },
           } satisfies UniversalCreateFieldAction,
@@ -239,7 +239,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatTextFieldMetadata],
-            flatEntityIdByUniversalIdentifier: {
+            createdEntityIdByUniversalIdentifier: {
               [flatTextFieldMetadata.universalIdentifier]: 'text-field-id',
             },
           } satisfies UniversalCreateFieldAction,
@@ -247,7 +247,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatRelationFieldMetadata],
-            flatEntityIdByUniversalIdentifier: {
+            createdEntityIdByUniversalIdentifier: {
               [flatRelationFieldMetadata.universalIdentifier]:
                 'relation-field-id',
             },

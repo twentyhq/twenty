@@ -53,7 +53,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     const { action, allFlatEntityMaps } = context;
     const {
       fieldIdByUniversalIdentifier,
-      flatEntityIdByUniversalIdentifier,
+      createdEntityIdByUniversalIdentifier,
       flatEntities: [universalFlatObjectMetadata],
     } = action;
 
@@ -80,7 +80,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
         allFlatEntityMaps,
         context,
         generatedId:
-          flatEntityIdByUniversalIdentifier?.[
+          createdEntityIdByUniversalIdentifier?.[
             universalFlatObjectMetadata.universalIdentifier
           ] ?? v4(),
         universalFlatObjectMetadata,

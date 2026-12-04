@@ -51,7 +51,7 @@ export class CreatePageLayoutTabActionHandlerService extends WorkspaceMigrationR
           pageLayoutId,
           applicationId: flatApplication.id,
           id:
-            action.flatEntityIdByUniversalIdentifier?.[
+            action.createdEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           workspaceId,

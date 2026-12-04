@@ -13,7 +13,7 @@ export const fromWorkspaceMigrationActionsToSingleEntityActions = (
 
     const {
       flatEntities,
-      flatEntityIdByUniversalIdentifier,
+      createdEntityIdByUniversalIdentifier,
       ...actionWithoutFlatEntities
     } = action;
     const [flatEntity, relatedUniversalFlatFieldMetadata] = flatEntities;
@@ -21,11 +21,13 @@ export const fromWorkspaceMigrationActionsToSingleEntityActions = (
     return {
       ...actionWithoutFlatEntities,
       flatEntity,
-      id: flatEntityIdByUniversalIdentifier?.[flatEntity.universalIdentifier],
+      id: createdEntityIdByUniversalIdentifier?.[
+        flatEntity.universalIdentifier
+      ],
       ...(isDefined(relatedUniversalFlatFieldMetadata) && {
         relatedUniversalFlatFieldMetadata,
         relatedFieldId:
-          flatEntityIdByUniversalIdentifier?.[
+          createdEntityIdByUniversalIdentifier?.[
             relatedUniversalFlatFieldMetadata.universalIdentifier
           ],
       }),

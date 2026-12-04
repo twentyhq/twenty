@@ -70,7 +70,7 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       ) {
         allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
           universalIdentifier,
-          action.flatEntityIdByUniversalIdentifier?.[universalIdentifier] ??
+          action.createdEntityIdByUniversalIdentifier?.[universalIdentifier] ??
             v4(),
         );
       }

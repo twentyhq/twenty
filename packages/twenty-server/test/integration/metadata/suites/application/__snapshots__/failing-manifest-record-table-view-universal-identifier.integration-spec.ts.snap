@@ -35,7 +35,7 @@ exports[`Failing manifest sync - RECORD_TABLE widget with unknown view universal
           "updatedAt": Any<String>,
         },
       ],
-      "flatEntityIdByUniversalIdentifier": Any<Object>,
+      "createdEntityIdByUniversalIdentifier": Any<Object>,
       "metadataName": "pageLayoutWidget",
       "type": "create",
     },

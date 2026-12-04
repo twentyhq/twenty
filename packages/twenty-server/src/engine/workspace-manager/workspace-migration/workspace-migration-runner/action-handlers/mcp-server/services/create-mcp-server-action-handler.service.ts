@@ -51,7 +51,7 @@ export class CreateMcpServerActionHandlerService extends WorkspaceMigrationRunne
           connectionProviderId,
           applicationId: flatApplication.id,
           id:
-            action.flatEntityIdByUniversalIdentifier?.[
+            action.createdEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           workspaceId,

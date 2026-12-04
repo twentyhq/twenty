@@ -84,10 +84,14 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
 
     expect(
       preallocatedIdByUniversalIdentifierByMetadataName.pageLayout?.layout,
-    ).toBe(enrichedPageLayoutAction.flatEntityIdByUniversalIdentifier?.layout);
+    ).toBe(
+      enrichedPageLayoutAction.createdEntityIdByUniversalIdentifier?.layout,
+    );
     expect(
       preallocatedIdByUniversalIdentifierByMetadataName.pageLayoutTab?.tab,
-    ).toBe(enrichedPageLayoutTabAction.flatEntityIdByUniversalIdentifier?.tab);
+    ).toBe(
+      enrichedPageLayoutTabAction.createdEntityIdByUniversalIdentifier?.tab,
+    );
   });
 
   it('should let a pageLayout create resolve its default tab to the id of a tab created in the same migration', () => {
@@ -132,7 +136,7 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
       });
 
     expect(defaultTabToFocusOnMobileAndSidePanelId).toBe(
-      enrichedPageLayoutTabAction.flatEntityIdByUniversalIdentifier?.tab,
+      enrichedPageLayoutTabAction.createdEntityIdByUniversalIdentifier?.tab,
     );
   });
 });

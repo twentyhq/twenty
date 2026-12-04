@@ -72,7 +72,7 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
           objectMetadataId,
           overrides,
           id:
-            action.flatEntityIdByUniversalIdentifier?.[
+            action.createdEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           applicationId: flatApplication.id,
