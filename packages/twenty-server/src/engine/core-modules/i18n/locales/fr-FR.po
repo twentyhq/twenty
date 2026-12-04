@@ -55,25 +55,25 @@ msgstr "\"{payloadKey}\" n'est pas un champ valide pour un membre de l'espace de
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr "{0} n'appartient pas à l'objet vers lequel pointe {1}."
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr "{0} n'appartient pas à l'objet de ce widget."
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr "{0} doit être un champ de relation un-à-plusieurs ou plusieurs-à-un."
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} doit être un champ de relation un-à-plusieurs."
 
@@ -465,7 +465,7 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr "Un élément de navigation ne peut pas contenir à la fois un chemin et un objet cible de navigation"
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr "Un widget de relation imbriquée doit utiliser la mise en page en tableau."
 
@@ -14956,7 +14956,7 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr "Le champ \"{field}\" ne peut pas être mis à jour. Veuillez contacter votre administrateur de l'espace de travail."
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr "Le champ configuré pour ce widget est introuvable."
 
@@ -15134,7 +15134,7 @@ msgid "The members who wrote in the thread"
 msgstr "Les membres qui ont écrit dans le fil de discussion"
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr "Le champ de relation imbriquée configuré pour ce widget est introuvable."
 
@@ -15862,6 +15862,11 @@ msgstr "Cette conversation est trop longue pour le modèle. Commencez un nouveau
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
 msgstr "Cette conversation attend une demande antérieure. Envoyez votre message une fois qu'elle aura reçu une réponse ou sera terminée."
+
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
+msgstr ""
 
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts

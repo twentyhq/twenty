@@ -55,25 +55,25 @@ msgstr "\\\"{payloadKey}\\\" không phải là một trường hợp lệ của 
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr "{0} không thuộc về đối tượng mà {1} trỏ đến."
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr "{0} không thuộc về đối tượng của tiện ích này."
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr "{0} phải là một trường quan hệ một-nhiều hoặc nhiều-một."
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} phải là một trường quan hệ một-nhiều."
 
@@ -465,7 +465,7 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr "Một mục menu điều hướng không thể đồng thời có cả đường dẫn và đối tượng đích điều hướng"
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr "Một tiện ích quan hệ lồng nhau phải sử dụng bố cục bảng."
 
@@ -14956,7 +14956,7 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr "Trường \"{field}\" không thể được cập nhật. Vui lòng liên hệ quản trị viên không gian làm việc của bạn."
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr "Không thể tìm thấy trường được cấu hình cho tiện ích này."
 
@@ -15134,7 +15134,7 @@ msgid "The members who wrote in the thread"
 msgstr "Các thành viên đã viết trong chuỗi hội thoại"
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr "Không thể tìm thấy trường quan hệ lồng nhau được cấu hình cho tiện ích này."
 
@@ -15862,6 +15862,11 @@ msgstr "Cuộc hội thoại này quá dài đối với mô hình. Hãy bắt �
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
 msgstr "Cuộc trò chuyện này đang chờ một yêu cầu trước đó. Hãy gửi tin nhắn sau khi yêu cầu đó được trả lời hoặc hoàn tất."
+
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
+msgstr ""
 
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
