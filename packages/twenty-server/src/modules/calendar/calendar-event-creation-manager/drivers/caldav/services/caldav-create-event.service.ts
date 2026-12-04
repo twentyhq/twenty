@@ -7,7 +7,7 @@ import { v4 as uuid } from 'uuid';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { CalDavInvitationService } from 'src/modules/calendar/calendar-event-creation-manager/drivers/caldav/services/caldav-invitation.service';
-import { isWritableCalDavCalendar } from 'src/modules/calendar/calendar-event-creation-manager/drivers/utils/is-writable-caldav-calendar.util';
+import { pickCalDavEventCreationCalendar } from 'src/modules/calendar/calendar-event-creation-manager/drivers/utils/pick-caldav-event-creation-calendar.util';
 import { toICalTimeZone } from 'src/modules/calendar/calendar-event-creation-manager/drivers/utils/to-ical-time-zone.util';
 import {
   CalendarEventCreationException,
@@ -45,9 +45,9 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         connectedAccount.id,
       );
 
-      const [targetCalendar] = (
-        await this.calDavFetchEventsService.listEventCalendars(client)
-      ).filter(isWritableCalDavCalendar);
+      const targetCalendar = pickCalDavEventCreationCalendar(
+        await this.calDavFetchEventsService.listEventCalendars(client),
+      );
 
       if (!targetCalendar) {
         throw new CalendarEventCreationException(
