@@ -68,7 +68,6 @@ export class RecordPositionService {
     const recordsThatNeedFirstPosition: Partial<ObjectRecord>[] = [];
     const recordsThatNeedLastPosition: Partial<ObjectRecord>[] = [];
     const recordsWithExistingNumberPosition: Partial<ObjectRecord>[] = [];
-    const recordsThatShouldNotBeUpdated: Partial<ObjectRecord>[] = [];
 
     const positionFieldId = objectMetadata.fieldIdByName['position'];
 
@@ -88,8 +87,6 @@ export class RecordPositionService {
         shouldBackfillPositionIfUndefined
       ) {
         recordsThatNeedFirstPosition.push(partialRecordInput);
-      } else {
-        recordsThatShouldNotBeUpdated.push(partialRecordInput);
       }
     }
 
@@ -145,12 +142,7 @@ export class RecordPositionService {
       }
     }
 
-    return [
-      ...recordsThatNeedFirstPosition,
-      ...recordsThatNeedLastPosition,
-      ...recordsWithExistingNumberPosition,
-      ...recordsThatShouldNotBeUpdated,
-    ];
+    return partialRecordInputs;
   }
 
   async findByPosition(
