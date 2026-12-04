@@ -59,10 +59,13 @@ export const aggregateRelationFieldPairs = ({
     aggregatedCreateFieldActions.push({
       type: 'create',
       metadataName: 'fieldMetadata',
-      flatEntities: action.flatEntities,
+      flatEntities: [...action.flatEntities, ...targetAction.flatEntities],
       id: action.id,
-      relatedUniversalFlatFieldMetadata: targetAction.flatEntities[0],
-      relatedFieldId: targetAction.id,
+      ...(isDefined(targetAction.id) && {
+        fieldIdByUniversalIdentifier: {
+          [targetUniversalIdentifier]: targetAction.id,
+        },
+      }),
     });
   }
 

@@ -35,14 +35,16 @@ const buildCreateFieldAction = ({
           }
         : null,
     }),
+    ...(isDefined(relatedFieldUniversalIdentifier)
+      ? [
+          getFlatFieldMetadataMock({
+            universalIdentifier: relatedFieldUniversalIdentifier,
+            objectMetadataId: 'object-metadata-id',
+            type: FieldMetadataType.RELATION,
+          }),
+        ]
+      : []),
   ],
-  relatedUniversalFlatFieldMetadata: isDefined(relatedFieldUniversalIdentifier)
-    ? getFlatFieldMetadataMock({
-        universalIdentifier: relatedFieldUniversalIdentifier,
-        objectMetadataId: 'object-metadata-id',
-        type: FieldMetadataType.RELATION,
-      })
-    : undefined,
 });
 
 const buildCreatePageLayoutTabAction = ({
@@ -99,8 +101,12 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
     expect(enrichedAction.id).toEqual(expect.any(String));
-    expect(enrichedAction.relatedFieldId).toEqual(expect.any(String));
-    expect(enrichedAction.id).not.toBe(enrichedAction.relatedFieldId);
+    expect(enrichedAction.fieldIdByUniversalIdentifier?.target).toEqual(
+      expect.any(String),
+    );
+    expect(enrichedAction.id).not.toBe(
+      enrichedAction.fieldIdByUniversalIdentifier?.target,
+    );
   });
 
   it('should resolve a junction target field id to the same id the target action is created with', () => {
@@ -128,7 +134,7 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     );
   });
 
-  it('should set relatedFieldId to the id already minted for the target by an earlier action', () => {
+  it('should give a related field the id already minted for it by an earlier action', () => {
     const targetAction = buildCreateFieldAction({
       fieldUniversalIdentifier: 'target',
     });
@@ -148,7 +154,9 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedTargetAction, enrichedJunctionAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedJunctionAction.relatedFieldId).toBe(enrichedTargetAction.id);
+    expect(enrichedJunctionAction.fieldIdByUniversalIdentifier?.target).toBe(
+      enrichedTargetAction.id,
+    );
   });
 
   it('should use the provided external id over a generated one', () => {

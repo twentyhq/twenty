@@ -44,6 +44,8 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   'create',
   'fieldMetadata',
 ) {
+  protected override readonly maxEntityCountPerCreateAction = 2;
+
   constructor(
     private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,
   ) {
@@ -54,12 +56,14 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     context: WorkspaceMigrationActionRunnerArgs<UniversalCreateFieldAction>,
   ): Promise<FlatCreateFieldAction> {
     const { action, allFlatEntityMaps } = context;
-    const [universalFlatEntity] = action.flatEntities;
 
     const allFieldIdToBeCreatedInActionByUniversalIdentifierMap = new Map<
       string,
       string
     >(Object.entries(action.fieldIdByUniversalIdentifier ?? {}));
+
+    const [universalFlatEntity, ...relatedUniversalFlatEntities] =
+      action.flatEntities;
 
     if (
       !allFieldIdToBeCreatedInActionByUniversalIdentifierMap.has(
@@ -72,39 +76,30 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       );
     }
 
-    if (
-      isDefined(action.relatedUniversalFlatFieldMetadata) &&
-      !allFieldIdToBeCreatedInActionByUniversalIdentifierMap.has(
-        action.relatedUniversalFlatFieldMetadata.universalIdentifier,
-      )
-    ) {
-      allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
-        action.relatedUniversalFlatFieldMetadata.universalIdentifier,
-        action.relatedFieldId ?? v4(),
-      );
+    for (const { universalIdentifier } of relatedUniversalFlatEntities) {
+      if (
+        !allFieldIdToBeCreatedInActionByUniversalIdentifierMap.has(
+          universalIdentifier,
+        )
+      ) {
+        allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
+          universalIdentifier,
+          v4(),
+        );
+      }
     }
 
-    const universalFlatFieldMetadatas = isDefined(
-      action.relatedUniversalFlatFieldMetadata,
-    )
-      ? [universalFlatEntity, action.relatedUniversalFlatFieldMetadata]
-      : [universalFlatEntity];
-
-    const [flatFieldMetadata, relatedFlatFieldMetadata] =
-      universalFlatFieldMetadatas.map((universalFlatFieldMetadata) =>
+    return {
+      type: action.type,
+      metadataName: action.metadataName,
+      flatEntities: action.flatEntities.map((universalFlatFieldMetadata) =>
         fromUniversalFlatFieldMetadataToFlatFieldMetadata({
           universalFlatFieldMetadata,
           allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
           allFlatEntityMaps,
           context,
         }),
-      );
-
-    return {
-      type: action.type,
-      metadataName: action.metadataName,
-      flatEntities: [flatFieldMetadata],
-      relatedFlatFieldMetadata,
+      ),
     };
   }
 
@@ -112,14 +107,10 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldAction>,
   ): Promise<void> {
     const { queryRunner, flatAction } = context;
-    const {
-      flatEntities: [flatEntity],
-      relatedFlatFieldMetadata,
-    } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity, relatedFlatFieldMetadata].filter(isDefined),
+      flatEntities: flatAction.flatEntities,
     });
   }
 
@@ -137,20 +128,13 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       getSearchFieldMetadatasByTsVectorFieldId,
       workspaceId,
     } = context;
-    const {
-      flatEntities: [flatEntity],
-      relatedFlatFieldMetadata,
-    } = flatAction;
 
     const deferredForeignKeyValidation =
       getDeferredForeignKeyValidation(context);
 
     const fieldsByObjectMetadataId = new Map<string, FlatFieldMetadata[]>();
 
-    for (const flatFieldMetadata of [
-      flatEntity,
-      relatedFlatFieldMetadata,
-    ].filter(isDefined)) {
+    for (const flatFieldMetadata of flatAction.flatEntities) {
       const existingFields = fieldsByObjectMetadataId.get(
         flatFieldMetadata.objectMetadataId,
       );

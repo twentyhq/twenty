@@ -7,7 +7,7 @@ import { aggregateRelationFieldPairs } from 'src/engine/workspace-manager/worksp
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 
 describe('aggregateRelationFieldPairs', () => {
-  it('should bundle relation field pairs into single action with relatedFieldId', () => {
+  it('should bundle relation field pairs into a single action holding both fields', () => {
     const attachmentObjectId = 'attachment-object';
     const taskObjectId = 'task-object';
     const targetTaskFieldId = 'target-task-field';
@@ -64,12 +64,14 @@ describe('aggregateRelationFieldPairs', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntities: [{ universalIdentifier: targetTaskFieldId }],
+        flatEntities: [
+          { universalIdentifier: targetTaskFieldId },
+          { universalIdentifier: attachmentsFieldId },
+        ],
         id: 'target-task-generated-id',
-        relatedUniversalFlatFieldMetadata: {
-          universalIdentifier: attachmentsFieldId,
+        fieldIdByUniversalIdentifier: {
+          [attachmentsFieldId]: 'attachments-generated-id',
         },
-        relatedFieldId: 'attachments-generated-id',
       },
     ]);
   });
@@ -112,9 +114,8 @@ describe('aggregateRelationFieldPairs', () => {
       },
     ]);
     expect(
-      result.fieldMetadata.create[0].relatedUniversalFlatFieldMetadata,
+      result.fieldMetadata.create[0].fieldIdByUniversalIdentifier,
     ).toBeUndefined();
-    expect(result.fieldMetadata.create[0].relatedFieldId).toBeUndefined();
   });
 
   it('should handle relation field with target not being created (existing field)', () => {
@@ -159,9 +160,8 @@ describe('aggregateRelationFieldPairs', () => {
       },
     ]);
     expect(
-      result.fieldMetadata.create[0].relatedUniversalFlatFieldMetadata,
+      result.fieldMetadata.create[0].fieldIdByUniversalIdentifier,
     ).toBeUndefined();
-    expect(result.fieldMetadata.create[0].relatedFieldId).toBeUndefined();
   });
 
   it('should handle multiple independent relation pairs', () => {
@@ -250,20 +250,20 @@ describe('aggregateRelationFieldPairs', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntities: [{ universalIdentifier: pair1FieldA }],
+        flatEntities: [
+          { universalIdentifier: pair1FieldA },
+          { universalIdentifier: pair1FieldB },
+        ],
         id: 'id-1a',
-        relatedUniversalFlatFieldMetadata: {
-          universalIdentifier: pair1FieldB,
-        },
-        relatedFieldId: 'id-1b',
+        fieldIdByUniversalIdentifier: { [pair1FieldB]: 'id-1b' },
       },
       {
-        flatEntities: [{ universalIdentifier: pair2FieldA }],
+        flatEntities: [
+          { universalIdentifier: pair2FieldA },
+          { universalIdentifier: pair2FieldB },
+        ],
         id: 'id-2a',
-        relatedUniversalFlatFieldMetadata: {
-          universalIdentifier: pair2FieldB,
-        },
-        relatedFieldId: 'id-2b',
+        fieldIdByUniversalIdentifier: { [pair2FieldB]: 'id-2b' },
       },
     ]);
   });
