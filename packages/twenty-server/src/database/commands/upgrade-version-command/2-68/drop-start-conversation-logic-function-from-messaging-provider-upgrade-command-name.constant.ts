@@ -1,2 +1,0 @@
-export const DROP_START_CONVERSATION_LOGIC_FUNCTION_FROM_MESSAGING_PROVIDER_UPGRADE_COMMAND_NAME =
-  '2.68.0_DropStartConversationLogicFunctionFromMessagingProviderFastInstanceCommand_1796398528970';
