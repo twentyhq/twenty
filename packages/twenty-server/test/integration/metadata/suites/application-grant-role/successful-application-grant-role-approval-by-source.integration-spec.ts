@@ -20,6 +20,7 @@ import { setupApplicationForSync } from 'test/integration/metadata/suites/applic
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { updateAdminApplicationRegistration } from 'test/integration/metadata/suites/application/utils/update-admin-application-registration.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
+import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-application-grant-approval-enabled.util';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
@@ -56,6 +57,14 @@ const expectGrantToMatchRequest = async (applicationId: string) => {
 };
 
 describe('Application grant approval by source', () => {
+  beforeAll(async () => {
+    await setApplicationGrantApprovalEnabled(true);
+  });
+
+  afterAll(async () => {
+    await setApplicationGrantApprovalEnabled(false);
+  });
+
   beforeAll(() => {
     jest.useRealTimers();
   });

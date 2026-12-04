@@ -10,6 +10,7 @@ import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delet
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
+import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-application-grant-approval-enabled.util';
 import {
   PermissionFlagType,
   SystemPermissionFlag,
@@ -143,6 +144,14 @@ const normalizeApplicationId = (message: string) =>
   );
 
 describe('Approving application pending permissions should fail', () => {
+  beforeAll(async () => {
+    await setApplicationGrantApprovalEnabled(true);
+  });
+
+  afterAll(async () => {
+    await setApplicationGrantApprovalEnabled(false);
+  });
+
   let setup: TestSetup;
   let memberRoleId: string;
 

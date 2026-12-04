@@ -16,6 +16,7 @@ import { installGrantApprovalApplicationVersion } from 'test/integration/metadat
 import { buildDefaultObjectManifest } from 'test/integration/metadata/suites/application/utils/build-default-object-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
+import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-application-grant-approval-enabled.util';
 import { type ObjectRecordsPermissionsManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -43,6 +44,14 @@ const requestReading = (
 ): GrantApprovalRoleRequest => ({ recordsPermissions: { objects }, ...rest });
 
 describe('Application grant approval scenarios', () => {
+  beforeAll(async () => {
+    await setApplicationGrantApprovalEnabled(true);
+  });
+
+  afterAll(async () => {
+    await setApplicationGrantApprovalEnabled(false);
+  });
+
   const applicationUniversalIdentifiers: string[] = [];
 
   const createApplication = () => {

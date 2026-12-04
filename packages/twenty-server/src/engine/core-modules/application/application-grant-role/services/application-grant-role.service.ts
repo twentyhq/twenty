@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
@@ -101,11 +102,7 @@ export class ApplicationGrantRoleService {
     // Only an install approves the request: an upgrade without a grant compares it with nothing
     const isApprovalRequired =
       !isFirstInstall &&
-      isApplicationGrantRoleApprovalRequired({
-        flatApplication,
-        workspaceCustomApplicationUniversalIdentifier:
-          workspaceCustomFlatApplication.universalIdentifier,
-      });
+      (await this.isApprovalRequired({ workspaceId, grantRole }));
 
     const { requestedPermissionsWithoutPending } =
       computeApplicationGrantRolePermissions({
@@ -166,7 +163,10 @@ export class ApplicationGrantRoleService {
       permissionsComparison,
     );
 
-    if (!this.isApprovalPending(grantRole) || !isDefined(pendingPermissions)) {
+    if (
+      !(await this.isApprovalPending({ workspaceId, grantRole })) ||
+      !isDefined(pendingPermissions)
+    ) {
       throw new ApplicationException(
         `Application ${applicationId} has no pending permissions to approve`,
         ApplicationExceptionCode.INVALID_INPUT,
@@ -195,7 +195,7 @@ export class ApplicationGrantRoleService {
 
     if (
       !isDefined(grantRole?.requestedFlatRole) ||
-      !this.isApprovalPending(grantRole)
+      !(await this.isApprovalPending({ workspaceId, grantRole }))
     ) {
       return null;
     }
@@ -236,19 +236,40 @@ export class ApplicationGrantRoleService {
     });
   }
 
-  // Pending permissions are only computed against an existing grant of a marketplace application
-  private isApprovalPending({
-    flatApplication,
-    workspaceCustomFlatApplication,
-    grantFlatRole,
-  }: ApplicationGrantRole): boolean {
+  private async isApprovalRequired({
+    workspaceId,
+    grantRole: { flatApplication, workspaceCustomFlatApplication },
+  }: {
+    workspaceId: string;
+    grantRole: ApplicationGrantRole;
+  }): Promise<boolean> {
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
+
     return (
-      isDefined(grantFlatRole) &&
+      (featureFlagsMap[FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED] ??
+        false) &&
       isApplicationGrantRoleApprovalRequired({
         flatApplication,
         workspaceCustomApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
       })
+    );
+  }
+
+  // Pending permissions are only computed against an existing grant
+  private async isApprovalPending({
+    workspaceId,
+    grantRole,
+  }: {
+    workspaceId: string;
+    grantRole: ApplicationGrantRole;
+  }): Promise<boolean> {
+    return (
+      isDefined(grantRole.grantFlatRole) &&
+      (await this.isApprovalRequired({ workspaceId, grantRole }))
     );
   }
 
