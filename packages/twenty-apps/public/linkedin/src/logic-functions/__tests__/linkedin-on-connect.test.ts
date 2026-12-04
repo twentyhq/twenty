@@ -58,7 +58,7 @@ describe('linkedinOnConnectHandler', () => {
     );
   });
 
-  it('creates a private channel on the member profile that replies go through, claims the account and imports its most recent conversations', async () => {
+  it('creates a private channel on the member profile that replies go through, claims the account and imports nothing until conversations are selected', async () => {
     await expect(linkedinOnConnectHandler(PAYLOAD)).resolves.toEqual({
       messageChannelId: 'channel-id',
     });
@@ -79,6 +79,18 @@ describe('linkedinOnConnectHandler', () => {
       undefined,
       { scope: 'SERVER' },
     );
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
+  it('imports the most recent conversations of a connection on All chats', async () => {
+    mocks.kvGet.mockImplementation(async (key: string) =>
+      key === 'linkedin-settings:connected-account-id'
+        ? { importPolicy: 'ALL' }
+        : null,
+    );
+
+    await linkedinOnConnectHandler(PAYLOAD);
+
     expect(mocks.kvSet).toHaveBeenCalledWith(
       'linkedin-history-import:connected-account-id',
       expect.objectContaining({
@@ -91,6 +103,11 @@ describe('linkedinOnConnectHandler', () => {
   });
 
   it('reuses the channel of a reconnected account and imports its conversations again', async () => {
+    mocks.kvGet.mockImplementation(async (key: string) =>
+      key === 'linkedin-settings:connected-account-id'
+        ? { importPolicy: 'ALL' }
+        : null,
+    );
     mocks.listMessageChannels.mockResolvedValue([
       {
         id: 'existing-channel-id',
