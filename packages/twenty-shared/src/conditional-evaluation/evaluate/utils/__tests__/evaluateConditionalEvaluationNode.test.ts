@@ -60,6 +60,7 @@ const parseWidgetRuleOrThrow = (expression: string) => {
   const result = parseConditionalEvaluationExpression({
     expression,
     metadataName: 'pageLayoutWidget',
+    fields: [],
   });
 
   if (!result.isValid) {

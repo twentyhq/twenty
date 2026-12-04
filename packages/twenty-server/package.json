@@ -108,6 +108,7 @@
     "email-reply-parser": "^2.3.5",
     "entities": "^4.5.0",
     "esbuild": "^0.28.1",
+    "expr-eval-fork": "3.0.3",
     "express": "5.3.0",
     "express-session": "^1.18.2",
     "file-type": "^21.3.2",

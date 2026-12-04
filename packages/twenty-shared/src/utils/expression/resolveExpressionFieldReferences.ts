@@ -66,19 +66,62 @@ const toFieldNode = ({
     : undefined;
 };
 
-// A path naming no field is kept as written, so the expression still reports it as unknown
+const toRecordVariableFieldNode = ({
+  path,
+  fields,
+  recordVariableNames,
+}: {
+  path: string;
+  fields: ExpressionFieldDescriptor[];
+  recordVariableNames: readonly string[];
+}): ExpressionFieldNode | undefined => {
+  const [recordVariableName, ...fieldSegments] = path.split('.');
+
+  if (
+    !isDefined(recordVariableName) ||
+    !recordVariableNames.includes(recordVariableName) ||
+    fieldSegments.length === 0
+  ) {
+    return undefined;
+  }
+
+  const fieldNode = toFieldNode({ path: fieldSegments.join('.'), fields });
+
+  return isDefined(fieldNode)
+    ? { ...fieldNode, record: recordVariableName }
+    : undefined;
+};
+
+// A path naming no field is kept as written, so the expression still reports it as unknown.
+// With recordVariableNames, fields are only read through those variables (currentRecord.stage), never by bare name.
 export const resolveExpressionFieldReferences = ({
   node,
   fields,
+  recordVariableNames,
 }: {
   node: ExpressionNode;
   fields: ExpressionFieldDescriptor[];
+  recordVariableNames?: readonly string[];
 }): ExpressionNode => {
   const resolve = (childNode: ExpressionNode) =>
-    resolveExpressionFieldReferences({ node: childNode, fields });
+    resolveExpressionFieldReferences({
+      node: childNode,
+      fields,
+      recordVariableNames,
+    });
 
   switch (node.type) {
     case 'VARIABLE':
+      if (isDefined(recordVariableNames)) {
+        return (
+          toRecordVariableFieldNode({
+            path: node.path,
+            fields,
+            recordVariableNames,
+          }) ?? node
+        );
+      }
+
       return node.path === EXPRESSION_NOW_VARIABLE_NAME
         ? node
         : (toFieldNode({ path: node.path, fields }) ?? node);

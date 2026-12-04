@@ -3,6 +3,8 @@ import { type ExpressionComparisonOperator } from '@/expression/types/Expression
 
 export type ConditionalEvaluationConfiguration = {
   variables: Record<string, true>;
+  // Variables holding a record, whose fields text names as currentRecord.stage
+  recordVariables: readonly string[];
   functions: Partial<typeof CONDITIONAL_EVALUATION_FUNCTIONS>;
   comparisonOperators: readonly ExpressionComparisonOperator[];
 };
