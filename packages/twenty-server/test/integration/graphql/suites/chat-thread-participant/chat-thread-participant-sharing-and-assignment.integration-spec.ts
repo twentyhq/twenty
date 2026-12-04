@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
 import { RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -543,6 +544,23 @@ describe('Chat thread participant sharing, subscription and assignment through t
           },
         },
       },
+    });
+  });
+
+  it('keeps the assignment when the unsubscribe is refused', async () => {
+    const threadId = await createTestThread();
+
+    const response = await runInboxAction('UNSUBSCRIBE', [
+      threadId,
+      randomUUID(),
+    ]);
+
+    expect(response.body.errors).toBeDefined();
+    expect(await readAssigneeId(threadId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    );
+    expect(await findMyParticipant(threadId)).toMatchObject({
+      isSubscribed: true,
     });
   });
 

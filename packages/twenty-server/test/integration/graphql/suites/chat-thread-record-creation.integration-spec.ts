@@ -208,7 +208,7 @@ describe('Record API chat creation initializes personal inbox state', () => {
     });
   });
 
-  it('assigns a chat a run opens or continues to the member it runs for', async () => {
+  it('leaves a chat a run opens or continues for a member unassigned, as they do not follow it', async () => {
     const openedThreadId = context.registerThread();
     const unownedThreadId = await insertUnownedThread();
 
@@ -222,27 +222,9 @@ describe('Record API chat creation initializes personal inbox state', () => {
 
       expect(await context.readThread(threadId)).toMatchObject({
         workspaceMemberId: context.workspaceMemberId,
-        assigneeId: context.workspaceMemberId,
+        assigneeId: null,
       });
     }
-  });
-
-  it('keeps the assignee of an unowned chat a run claims', async () => {
-    const threadId = await insertUnownedThread(
-      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-    );
-
-    await context.threadService.claimThreadForRun({
-      workspaceId: context.workspaceId,
-      workspaceMemberId: context.workspaceMemberId,
-      threadId,
-      title: 'Run',
-    });
-
-    expect(await context.readThread(threadId)).toMatchObject({
-      workspaceMemberId: context.workspaceMemberId,
-      assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-    });
   });
 
   it('initializes the same creator inbox state through createChatThread', async () => {
