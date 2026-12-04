@@ -118,6 +118,8 @@ export { defineUninstallLogicFunction } from '@/sdk/define/logic-functions/defin
 export type {
   InstallHandler,
   InstallPayload,
+  PostInstallHandler,
+  PostInstallPayload,
 } from '@/sdk/define/logic-functions/install-payload-type';
 export type {
   PostApprovalHandler,

@@ -59,11 +59,11 @@ export class ApplicationGrantRoleService {
     applicationId: string;
     isFirstInstall: boolean;
     isRequestedRoleDeclaredWithLegacyProperties: boolean;
-  }): Promise<void> {
+  }): Promise<{ hasPendingPermissions: boolean }> {
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
     if (!isDefined(grantRole)) {
-      return;
+      return { hasPendingPermissions: false };
     }
 
     const {
@@ -86,7 +86,7 @@ export class ApplicationGrantRoleService {
         });
       }
 
-      return;
+      return { hasPendingPermissions: false };
     }
 
     const permissionsComparison = await this.findGrantRolePermissionsComparison(
@@ -111,7 +111,7 @@ export class ApplicationGrantRoleService {
       !isFirstInstall &&
       (await this.isApprovalRequired({ workspaceId, grantRole }));
 
-    const { requestedPermissionsWithoutPending } =
+    const { pendingPermissions, requestedPermissionsWithoutPending } =
       computeApplicationGrantRolePermissions({
         ...permissionsComparison,
         requestedPermissions,
@@ -125,6 +125,11 @@ export class ApplicationGrantRoleService {
         ? requestedPermissionsWithoutPending
         : requestedPermissions,
     });
+
+    return {
+      hasPendingPermissions:
+        isApprovalRequired && isDefined(pendingPermissions),
+    };
   }
 
   async approvePendingPermissions({
