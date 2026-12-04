@@ -28,6 +28,8 @@ export class CreateAgentActionHandlerService extends WorkspaceMigrationRunnerAct
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateAgentAction>): Promise<FlatCreateAgentAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'agent',
@@ -35,14 +37,19 @@ export class CreateAgentActionHandlerService extends WorkspaceMigrationRunnerAct
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        navigationMenuItemIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+          navigationMenuItemIds: [],
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -50,11 +57,11 @@ export class CreateAgentActionHandlerService extends WorkspaceMigrationRunnerAct
     context: WorkspaceMigrationActionRunnerContext<FlatCreateAgentAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

@@ -26,10 +26,12 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateFieldMetadataOptionAction>): Promise<FlatCreateFieldMetadataOptionAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { fieldMetadataId } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -39,14 +41,19 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        fieldMetadataId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          fieldMetadataId,
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -54,11 +61,11 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldMetadataOptionAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

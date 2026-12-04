@@ -17,7 +17,6 @@ describe('isRecordTableWidgetViewType', () => {
     ViewType.KANBAN,
     ViewType.LIST,
     ViewType.CALENDAR,
-    ViewType.INBOX,
   ])('should reject %s for an embedded record table view', (viewType) => {
     expect(isRecordTableWidgetViewType(viewType)).toBe(false);
   });

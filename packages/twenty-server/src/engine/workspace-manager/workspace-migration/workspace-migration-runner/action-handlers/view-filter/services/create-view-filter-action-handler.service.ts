@@ -26,6 +26,8 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewFilterAction>): Promise<FlatCreateViewFilterAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const {
       fieldMetadataId,
       viewId,
@@ -34,7 +36,7 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
     } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -44,17 +46,22 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        fieldMetadataId,
-        viewId,
-        viewFilterGroupId,
-        relationTargetFieldMetadataId,
-        id: action.id ?? v4(),
-        applicationId: flatApplication.id,
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          fieldMetadataId,
+          viewId,
+          viewFilterGroupId,
+          relationTargetFieldMetadataId,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          applicationId: flatApplication.id,
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -62,11 +69,11 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
     context: WorkspaceMigrationActionRunnerContext<FlatCreateViewFilterAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

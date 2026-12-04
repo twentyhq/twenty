@@ -76,6 +76,7 @@ export {
   IconArrowBarToDown,
   IconArrowBarToDownDashed,
   IconArrowDown,
+  IconArrowForwardUp,
   IconArrowLeft,
   IconArrowMerge,
   IconArrowRight,

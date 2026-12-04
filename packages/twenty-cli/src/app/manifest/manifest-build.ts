@@ -46,6 +46,7 @@ import {
   type EventManifest,
   type FieldManifest,
   type FrontComponentManifest,
+  type InboxChannelManifest,
   type IndexManifest,
   type ValidationRuleManifest,
   type LogicFunctionManifest,
@@ -125,6 +126,7 @@ export const buildManifest = async (
   const messagingProviders: MessagingProviderManifest[] = [];
   const mcpServers: McpServerManifest[] = [];
   const relatedRecordPaths: RelatedRecordPathManifest[] = [];
+  const inboxChannels: InboxChannelManifest[] = [];
   const events: EventManifest[] = [];
   const logicFunctions: LogicFunctionManifest[] = [];
   const frontComponents: FrontComponentManifest[] = [];
@@ -162,6 +164,7 @@ export const buildManifest = async (
   const messagingProvidersFilePaths: string[] = [];
   const mcpServersFilePaths: string[] = [];
   const relatedRecordPathsFilePaths: string[] = [];
+  const inboxChannelsFilePaths: string[] = [];
   const eventsFilePaths: string[] = [];
   const logicFunctionsFilePaths: string[] = [];
   const frontComponentsFilePaths: string[] = [];
@@ -344,6 +347,17 @@ export const buildManifest = async (
         errors.push(...extract.errors);
         warnings.push(...(extract.warnings ?? []));
         relatedRecordPathsFilePaths.push(relativePath);
+        break;
+      }
+      case 'inboxChannels': {
+        const extract = await extractManifestFromFile<InboxChannelManifest>({
+          appPath,
+          filePath,
+        });
+        inboxChannels.push(extract.config);
+        errors.push(...extract.errors);
+        warnings.push(...(extract.warnings ?? []));
+        inboxChannelsFilePaths.push(relativePath);
         break;
       }
       case 'events': {
@@ -819,6 +833,7 @@ export const buildManifest = async (
         settingsMenuItems: settingsMenuItems.sort(byId),
         validationRules: validationRules.sort(byId),
         relatedRecordPaths: relatedRecordPaths.sort(byId),
+        inboxChannels: inboxChannels.sort(byId),
       };
 
   const entityFilePaths: EntityFilePaths = {
@@ -836,6 +851,7 @@ export const buildManifest = async (
     messagingProviders: messagingProvidersFilePaths,
     mcpServers: mcpServersFilePaths,
     relatedRecordPaths: relatedRecordPathsFilePaths,
+    inboxChannels: inboxChannelsFilePaths,
     events: eventsFilePaths,
     logicFunctions: logicFunctionsFilePaths,
     frontComponents: frontComponentsFilePaths,

@@ -41,7 +41,7 @@ export const AiChatPendingAskGate = ({
     <StyledInputStack>
       {hasPendingToolCalls && (
         <StyledBlockingToolInset data-docked={isComposerShown || undefined}>
-          <AiChatPendingToolCallRequests pendingToolCalls={pendingToolCalls} />
+          <AiChatPendingToolCallRequests />
         </StyledBlockingToolInset>
       )}
       {isComposerShown && children}

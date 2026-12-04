@@ -46,6 +46,7 @@ import { buildAgentRunFailedOutcome } from 'src/engine/metadata-modules/ai/ai-ag
 import { buildAgentRunSummary } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-summary.util';
 import { sumAgentRunSummaries } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/sum-agent-run-summaries.util';
 import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
+import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
 import {
   type AgentTurnStreamResult,
   AgentTurnStreamService,
@@ -84,6 +85,7 @@ export class AgentRunnerService {
     private readonly messageQueueService: MessageQueueService,
     private readonly agentRunPersonaService: AgentRunPersonaService,
     private readonly turnRecorderService: AgentTurnRecorderService,
+    private readonly threadRecordEventService: AgentChatThreadRecordEventService,
   ) {}
 
   async start(input: RunAgentJobData): Promise<void> {
@@ -427,6 +429,19 @@ export class AgentRunnerService {
         isBackgroundRun: true,
       }),
     );
+
+    const threadBefore = finish?.threadBefore;
+
+    if (finish?.isAwaitingAnswer === true && isDefined(threadBefore)) {
+      await this.tryRecording(
+        `emit the update of thread ${threadBefore.id}`,
+        () =>
+          this.threadRecordEventService.emitThreadUpdated({
+            workspaceId,
+            threadBefore,
+          }),
+      );
+    }
 
     const summary =
       continuationCompletion?.summary ??

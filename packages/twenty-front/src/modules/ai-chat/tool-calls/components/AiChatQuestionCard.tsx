@@ -15,6 +15,7 @@ import { AiChatQuestionOtherOption } from '@/ai-chat/tool-calls/components/AiCha
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
+import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 
 const StyledQuestionText = styled.div`
   line-height: ${themeCssVariables.spacing[6]};
@@ -117,6 +118,10 @@ export const AiChatQuestionCard = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (isKeyboardEventComposing(event.nativeEvent)) {
+      return;
+    }
+
     if (event.key === 'Enter' && !event.shiftKey && !isTouchDevice) {
       event.preventDefault();
       void handleSend();

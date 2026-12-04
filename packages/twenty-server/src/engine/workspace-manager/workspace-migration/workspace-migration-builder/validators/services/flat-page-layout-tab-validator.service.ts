@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
@@ -13,6 +13,7 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { validatePageLayoutConditionalAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util';
+import { validateUpdatedPageLayoutConditionalAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-updated-page-layout-conditional-availability.util';
 
 const PAGE_LAYOUT_TAB_EXCEPTION_CODE = {
   PAGE_LAYOUT_TAB_NOT_FOUND: 'PAGE_LAYOUT_TAB_NOT_FOUND',
@@ -22,7 +23,7 @@ const PAGE_LAYOUT_TAB_EXCEPTION_CODE = {
 export class FlatPageLayoutTabValidatorService {
   public validateFlatPageLayoutTabCreation({
     flatEntityToValidate: flatPageLayoutTab,
-    optimisticFlatEntityMapsAndRelatedFlatEntityMaps: { flatPageLayoutMaps },
+    optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.pageLayoutTab
   >): FailedFlatEntityValidation<'pageLayoutTab', 'create'> {
@@ -37,7 +38,8 @@ export class FlatPageLayoutTabValidatorService {
 
     const referencedPageLayout = findFlatEntityByUniversalIdentifier({
       universalIdentifier: flatPageLayoutTab.pageLayoutUniversalIdentifier,
-      flatEntityMaps: flatPageLayoutMaps,
+      flatEntityMaps:
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutMaps,
     });
 
     if (!isDefined(referencedPageLayout)) {
@@ -53,6 +55,9 @@ export class FlatPageLayoutTabValidatorService {
         conditionalAvailability:
           this.getEffectiveTab(flatPageLayoutTab).conditionalAvailability,
         metadataName: 'pageLayoutTab',
+        pageLayoutUniversalIdentifier:
+          flatPageLayoutTab.pageLayoutUniversalIdentifier,
+        flatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
       }),
     );
 
@@ -97,15 +102,14 @@ export class FlatPageLayoutTabValidatorService {
   public validateFlatPageLayoutTabUpdate({
     universalIdentifier,
     flatEntityUpdate,
-    optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
-      flatPageLayoutTabMaps: optimisticFlatPageLayoutTabMaps,
-    },
+    optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.pageLayoutTab
   >): FailedFlatEntityValidation<'pageLayoutTab', 'update'> {
     const fromFlatPageLayoutTab = findFlatEntityByUniversalIdentifier({
       universalIdentifier,
-      flatEntityMaps: optimisticFlatPageLayoutTabMaps,
+      flatEntityMaps:
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutTabMaps,
     });
 
     const validationResult = getEmptyFlatEntityValidationError({
@@ -132,19 +136,23 @@ export class FlatPageLayoutTabValidatorService {
       ...flatEntityUpdate,
     });
 
-    if (
-      !fastDeepEqual(
-        previousEffectiveTab.conditionalAvailability,
-        effectiveTab.conditionalAvailability,
-      )
-    ) {
-      validationResult.errors.push(
-        ...validatePageLayoutConditionalAvailability({
+    validationResult.errors.push(
+      ...validateUpdatedPageLayoutConditionalAvailability({
+        metadataName: 'pageLayoutTab',
+        declared: {
+          conditionalAvailability: flatEntityUpdate.conditionalAvailability,
+          pageLayoutUniversalIdentifier:
+            effectiveTab.pageLayoutUniversalIdentifier,
+        },
+        effective: {
           conditionalAvailability: effectiveTab.conditionalAvailability,
-          metadataName: 'pageLayoutTab',
-        }),
-      );
-    }
+          pageLayoutUniversalIdentifier:
+            effectiveTab.pageLayoutUniversalIdentifier,
+        },
+        previousEffectiveRule: previousEffectiveTab.conditionalAvailability,
+        flatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+      }),
+    );
 
     return validationResult;
   }

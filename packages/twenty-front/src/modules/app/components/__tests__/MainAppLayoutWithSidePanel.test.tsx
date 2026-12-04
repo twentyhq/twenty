@@ -14,11 +14,11 @@ import { MainAppLayoutWithSidePanel } from '@/app/components/MainAppLayoutWithSi
 const mockProviderStats = { current: 0, max: 0 };
 const mockSeenParams: Record<string, string | undefined>[] = [];
 
-jest.mock('@/context-store/components/RouteContextStoreProvider', () => {
+jest.mock('@/context-store/components/RouteContextStoreEffects', () => {
   const { useParams } = jest.requireActual('react-router-dom');
 
   return {
-    RouteContextStoreProvider: () => {
+    RouteContextStoreEffects: () => {
       mockSeenParams.push(useParams());
 
       useEffect(() => {
@@ -88,7 +88,7 @@ const MainSurfaceRoutes = () =>
   ]);
 
 describe('MainAppLayoutWithSidePanel', () => {
-  it('hosts one route context store provider that reads the matched leaf params', async () => {
+  it('hosts one set of route context store effects that reads the matched leaf params', async () => {
     render(
       <MemoryRouter initialEntries={['/objects/companies']}>
         <NavigateProbeEffect />

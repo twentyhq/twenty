@@ -44,7 +44,7 @@ const getActionUniversalIdentifierOrThrow = (
   action: AllUniversalWorkspaceMigrationAction,
 ): string => {
   if (action.type === 'create') {
-    const universalIdentifier = action.flatEntity?.universalIdentifier;
+    const universalIdentifier = action.flatEntities[0]?.universalIdentifier;
 
     if (!universalIdentifier) {
       throw new WorkspaceMigrationRunnerException({

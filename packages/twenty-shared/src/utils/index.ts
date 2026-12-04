@@ -65,6 +65,8 @@ export {
   formatRecordExportRow,
 } from './csv/formatRecordExportRow';
 export { formatValueForCSV } from './csv/formatValueForCSV';
+export type { RecordExportFieldMetadata } from './csv/getRecordExportFieldSelections';
+export { getRecordExportFieldSelections } from './csv/getRecordExportFieldSelections';
 export { sanitizeValueForCSVExport } from './csv/sanitizeValueForCSVExport';
 export { convertCurrencyAmountToCurrencyMicros } from './currency/convertCurrencyAmountToCurrencyMicros';
 export { convertCurrencyMicrosToCurrencyAmount } from './currency/convertCurrencyMicrosToCurrencyAmount';

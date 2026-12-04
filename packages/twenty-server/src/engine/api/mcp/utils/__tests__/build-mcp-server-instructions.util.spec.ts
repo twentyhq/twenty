@@ -61,6 +61,23 @@ describe('buildMcpServerInstructions', () => {
     }
   });
 
+  it('should name list tools by their plural names', () => {
+    const instructions = buildMcpServerInstructions({
+      objectNames: 'companies',
+      actionToolNames: [],
+      isDirectMode: false,
+    });
+
+    for (const toolName of [
+      'list_webhooks',
+      'list_navigation_menu_items',
+      'list_inbox_channels',
+    ]) {
+      expect(instructions).toContain(toolName);
+    }
+    expect(instructions).not.toContain('list/');
+  });
+
   it('should route an unverified tool name to learn_tools, not to the catalog', () => {
     const instructions = buildMcpServerInstructions({
       objectNames: 'companies',

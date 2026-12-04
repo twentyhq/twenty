@@ -1,7 +1,6 @@
 import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-command/components/HeadlessEngineCommandWrapperEffect';
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
-import { useNavigateToAdjacentRecord } from '@/object-record/record-show/hooks/useNavigateToAdjacentRecord';
-import { useAdjacentRecordId } from '@/object-record/record-show/hooks/useAdjacentRecordId';
+import { useRecordShowPagePagination } from '@/object-record/record-show/hooks/useRecordShowPagePagination';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
@@ -19,20 +18,13 @@ export const NavigateToNextRecordSingleRecordCommand = () => {
     );
   }
 
-  const { adjacentRecordId, isLoading } = useAdjacentRecordId({
-    objectNameSingular: objectMetadataItem.nameSingular,
-    objectRecordId: recordId,
-    direction: 'next',
-  });
-  const navigateToAdjacentRecord = useNavigateToAdjacentRecord({
-    objectNameSingular: objectMetadataItem.nameSingular,
-    objectRecordId: recordId,
-  });
+  const { navigateToNextRecord, isLoadingPagination } =
+    useRecordShowPagePagination(objectMetadataItem.nameSingular, recordId);
 
   return (
     <HeadlessEngineCommandWrapperEffect
-      execute={() => navigateToAdjacentRecord(adjacentRecordId)}
-      ready={!isLoading}
+      execute={navigateToNextRecord}
+      ready={!isLoadingPagination}
     />
   );
 };

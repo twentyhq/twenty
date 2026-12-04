@@ -35,6 +35,7 @@ export const DEFINE_ENTITY_KEYS = {
   defineSettingsMenuItem: 'settingsMenuItems',
   defineValidationRule: 'validationRules',
   defineRelatedRecordPath: 'relatedRecordPaths',
+  defineInboxChannel: 'inboxChannels',
 } as const;
 
 export type TargetFunction = keyof typeof DEFINE_ENTITY_KEYS;

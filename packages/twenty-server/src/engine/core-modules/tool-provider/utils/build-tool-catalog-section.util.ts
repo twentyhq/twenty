@@ -25,6 +25,8 @@ const getCategoryLabel = (category: ToolCategory): string => {
       return 'Logic Functions (custom tools)';
     case ToolCategory.NAVIGATION_MENU_ITEM:
       return 'Navigation Menu Item Tools (sidebar entries, folders, and user favorites)';
+    case ToolCategory.INBOX_CHANNEL:
+      return 'Inbox Channel Tools (channels of the AI chat inbox and the roles they are open to)';
     case ToolCategory.WEBHOOK:
       return 'Webhook Tools (outgoing webhooks)';
     case ToolCategory.ROLE:

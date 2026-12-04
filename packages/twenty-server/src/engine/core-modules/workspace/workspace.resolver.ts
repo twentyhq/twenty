@@ -207,6 +207,9 @@ export class WorkspaceResolver {
           ...(isString(data.displayName)
             ? { displayName: data.displayName.trim() }
             : {}),
+          ...(isString(data.customDomain)
+            ? { customDomain: data.customDomain.trim().toLowerCase() }
+            : {}),
           id: workspace.id,
         },
         userWorkspaceId,

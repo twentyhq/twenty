@@ -1,6 +1,6 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { SettingsAppPreferencesConnectionRowDropdownMenu } from '@/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu';
-import { SettingsApplicationConnectionName } from '@/settings/applications/components/SettingsApplicationConnectionName';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SettingsApplicationConnectionStatus } from '@/settings/applications/components/SettingsApplicationConnectionStatus';
 import { SettingsApplicationConnectionTableRows } from '@/settings/applications/components/SettingsApplicationConnectionTableRows';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
@@ -60,7 +60,7 @@ export const SettingsAppPreferencesConnectionsTable = ({
               textOverflow="ellipsis"
               whiteSpace="nowrap"
             >
-              <SettingsApplicationConnectionName connection={connection} />
+              <SettingsConnectedAccountName connectedAccount={connection} />
             </TableCell>
             <TableCell whiteSpace="nowrap">
               <SettingsApplicationConnectionStatus connection={connection} />

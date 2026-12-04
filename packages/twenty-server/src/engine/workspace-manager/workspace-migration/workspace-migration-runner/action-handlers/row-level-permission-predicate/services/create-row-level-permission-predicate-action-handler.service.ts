@@ -28,6 +28,8 @@ export class CreateRowLevelPermissionPredicateActionHandlerService extends Works
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRowLevelPermissionPredicateAction>): Promise<FlatCreateRowLevelPermissionPredicateAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const {
       roleId,
       fieldMetadataId,
@@ -41,7 +43,7 @@ export class CreateRowLevelPermissionPredicateActionHandlerService extends Works
     } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -51,22 +53,27 @@ export class CreateRowLevelPermissionPredicateActionHandlerService extends Works
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        roleId,
-        fieldMetadataId,
-        relationFieldMetadataId,
-        workspaceMemberFieldMetadataId,
-        workspaceMemberRelationFieldMetadataId,
-        workspaceMemberRelationFilterFieldMetadataId,
-        objectMetadataId,
-        rowLevelPermissionPredicateGroupId,
-        rowLevelPermissionRuleId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          roleId,
+          fieldMetadataId,
+          relationFieldMetadataId,
+          workspaceMemberFieldMetadataId,
+          workspaceMemberRelationFieldMetadataId,
+          workspaceMemberRelationFilterFieldMetadataId,
+          objectMetadataId,
+          rowLevelPermissionPredicateGroupId,
+          rowLevelPermissionRuleId,
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -74,11 +81,11 @@ export class CreateRowLevelPermissionPredicateActionHandlerService extends Works
     context: WorkspaceMigrationActionRunnerContext<FlatCreateRowLevelPermissionPredicateAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

@@ -1,16 +1,18 @@
 import { currentUserState } from '@/auth/states/currentUserState';
 import { billingState } from '@/client-config/states/billingState';
+import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAdminPage';
 import { SETTINGS_ADMIN_TABS } from '@/settings/admin-panel/constants/SettingsAdminTabs';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   IconApps,
   IconHeart,
   IconKey,
-  IconSettings2,
   IconSparkles,
   IconVariable,
 } from 'twenty-ui/icon';
 import { useLingui } from '@lingui/react/macro';
+
+const GENERAL_TAB = SETTINGS_ADMIN_PAGE.tabs[SETTINGS_ADMIN_TABS.GENERAL];
 
 export const useSettingsAdminTabs = () => {
   const { t } = useLingui();
@@ -24,8 +26,8 @@ export const useSettingsAdminTabs = () => {
   return [
     {
       id: SETTINGS_ADMIN_TABS.GENERAL,
-      title: t`General`,
-      Icon: IconSettings2,
+      title: t(GENERAL_TAB.label),
+      Icon: GENERAL_TAB.Icon,
       disabled: !canAccessFullAdminPanel && !canImpersonate,
     },
     {

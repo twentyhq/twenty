@@ -27,10 +27,12 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewFieldGroupAction>): Promise<FlatCreateViewFieldGroupAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { viewId } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -40,15 +42,20 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        viewId,
-        id: action.id ?? v4(),
-        applicationId: flatApplication.id,
-        workspaceId,
-        viewFieldIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          viewId,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          applicationId: flatApplication.id,
+          workspaceId,
+          viewFieldIds: [],
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -56,7 +63,7 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
     context: WorkspaceMigrationActionRunnerContext<FlatCreateViewFieldGroupAction>,
   ): Promise<void> {
     const { flatAction, queryRunner, workspaceId } = context;
-    const { flatEntity } = flatAction;
+    const [flatEntity] = flatAction.flatEntities;
 
     const repository =
       queryRunner.manager.getRepository<ViewFieldGroupEntity>(

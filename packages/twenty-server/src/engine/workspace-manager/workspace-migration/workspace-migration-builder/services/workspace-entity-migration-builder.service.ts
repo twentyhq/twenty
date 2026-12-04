@@ -301,11 +301,13 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         typeof this.metadataName
       > = {
         ...validationResult.action,
-        flatEntity: deleteUniversalFlatEntityForeignKeyAggregators({
-          metadataName: this.metadataName,
-          universalFlatEntity: validationResult.action
-            .flatEntity as MetadataFlatEntity<T>,
-        }),
+        flatEntities: validationResult.action.flatEntities.map(
+          (universalFlatEntity) =>
+            deleteUniversalFlatEntityForeignKeyAggregators({
+              metadataName: this.metadataName,
+              universalFlatEntity: universalFlatEntity as MetadataFlatEntity<T>,
+            }),
+        ),
       };
 
       actionsResult.create.push(formattedNewCreateAction);

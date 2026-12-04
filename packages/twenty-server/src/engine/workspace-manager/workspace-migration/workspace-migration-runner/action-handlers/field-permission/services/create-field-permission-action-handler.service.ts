@@ -24,6 +24,8 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateFieldPermissionAction>): Promise<FlatCreateFieldPermissionAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const {
       roleId,
       objectMetadataId,
@@ -34,23 +36,28 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
     } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        roleId,
-        objectMetadataId,
-        fieldMetadataId,
-        rowLevelPermissionPredicateGroupId,
-        rowLevelPermissionRuleId,
-        sourceFieldMetadataId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          roleId,
+          objectMetadataId,
+          fieldMetadataId,
+          rowLevelPermissionPredicateGroupId,
+          rowLevelPermissionRuleId,
+          sourceFieldMetadataId,
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+        },
+      ],
     };
   }
 
@@ -58,11 +65,11 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldPermissionAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

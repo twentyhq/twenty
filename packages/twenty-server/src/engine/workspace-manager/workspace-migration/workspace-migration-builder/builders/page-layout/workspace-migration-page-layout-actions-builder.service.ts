@@ -46,7 +46,7 @@ export class WorkspaceMigrationPageLayoutActionsBuilderService extends Workspace
       action: {
         type: 'create',
         metadataName: 'pageLayout',
-        flatEntity: flatPageLayoutToValidate,
+        flatEntities: [flatPageLayoutToValidate],
       },
     };
   }

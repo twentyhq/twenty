@@ -14306,6 +14306,13 @@
         "description": "Shape of the numeric overflow indicator."
       },
       {
+        "name": "overflowSize",
+        "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Avatar size the numeric overflow indicator matches. Without it, the indicator hugs its count."
+      },
+      {
         "name": "overlap",
         "type": "\"left\" | \"right\"",
         "required": false,

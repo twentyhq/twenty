@@ -8,7 +8,7 @@ msgstr ""
 "Language: de\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-18 16:12\n"
+"PO-Revision-Date: 2026-12-03 14:17\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -4576,12 +4576,12 @@ msgstr "Google-Calendar-Integration"
 #. js-lingui-id: ufa9Gq
 #: src/app/[locale]/(site)/privacy-policy/google-user-data/page.tsx
 msgid "Google User Data"
-msgstr ""
+msgstr "Google-Nutzerdaten"
 
 #. js-lingui-id: Sd4rz/
 #: src/platform/routing/static-website-routes.ts
 msgid "Google User Data | Twenty"
-msgstr ""
+msgstr "Google-Nutzerdaten | Twenty"
 
 #. js-lingui-id: lW8GOS
 #: src/platform/releases/ReleaseNotes.tsx
@@ -4867,7 +4867,7 @@ msgstr ""
 #. js-lingui-id: OvyVf2
 #: src/platform/routing/static-website-routes.ts
 msgid "How Twenty accesses, uses, shares, stores, and deletes the Google user data of Gmail, Google Calendar, and Google Meet, under Google's Limited Use requirements."
-msgstr ""
+msgstr "Wie Twenty gemäß den Anforderungen von Google zur eingeschränkten Nutzung auf die Google-Nutzerdaten von Gmail, Google Kalender und Google Meet zugreift, sie verwendet, weitergibt, speichert und löscht."
 
 #. js-lingui-id: Z3Cabh
 #: src/platform/routing/static-website-routes.ts

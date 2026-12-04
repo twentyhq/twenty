@@ -7,6 +7,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
+import { type DeferredWorkspaceOperationOutcome } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-outcome.type';
 import { type DeferredWorkspaceOperationExecutionArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-execution-args.type';
 import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 import { getWorkspaceSchemaContextForMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-workspace-schema-context-for-migration.util';
@@ -28,14 +29,14 @@ export class BuildRecordPermissionIndexesDeferredOperationHandlerService impleme
     queryRunner,
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'build_recordPermissionIndexes'>
-  >): Promise<void> {
+  >): Promise<DeferredWorkspaceOperationOutcome> {
     const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
       flatEntityMaps: flatObjectMetadataMaps,
       flatEntityId: objectMetadataId,
     });
 
     if (!isDefined(flatObjectMetadata)) {
-      return;
+      return 'payloadEntityNotFound';
     }
 
     const { schemaName, tableName } = getWorkspaceSchemaContextForMigration({
@@ -63,5 +64,7 @@ export class BuildRecordPermissionIndexesDeferredOperationHandlerService impleme
         concurrently: true,
       });
     }
+
+    return 'completed';
   }
 }

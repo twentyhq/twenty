@@ -1,3 +1,5 @@
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
@@ -158,6 +160,7 @@ export const useFrontComponentExecutionContext = ({
   const navigateApp = useNavigateApp();
   const location = useLocation();
   const store = useStore();
+  const contextStoreInstanceId = useContextStoreInstanceId();
   const { requestApplicationAccessTokenRefresh } =
     useFrontComponentApplicationTokenPair();
   const { openConfirmationModal } = useCommandMenuConfirmationModal();
@@ -199,11 +202,38 @@ export const useFrontComponentExecutionContext = ({
     queryParams,
     options,
   ) => {
+    const parentView = store.get(
+      contextStoreRecordShowParentViewComponentState.atomFamily({
+        instanceId: contextStoreInstanceId,
+      }),
+    );
+
+    const destinationObjectNameSingular =
+      isDefined(params) && 'objectNameSingular' in params
+        ? params.objectNameSingular
+        : undefined;
+
+    const isDestinationInParentView =
+      to === AppPath.RecordShowPage &&
+      isDefined(parentView) &&
+      parentView.parentViewObjectNameSingular === destinationObjectNameSingular;
+
     navigateApp(
       to as AppPath,
       params as Parameters<typeof navigateApp>[1],
       queryParams,
-      options,
+      isDestinationInParentView
+        ? {
+            ...options,
+            onDestinationPageInitialization: (destinationPageId) =>
+              store.set(
+                contextStoreRecordShowParentViewComponentState.atomFamily({
+                  instanceId: destinationPageId,
+                }),
+                parentView,
+              ),
+          }
+        : options,
     );
   };
 

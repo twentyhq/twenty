@@ -20,6 +20,8 @@ import { ArchiveInboxThreadInputDTO } from 'src/engine/metadata-modules/ai/ai-ch
 import { SendInboxMessageResultDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message-result.dto';
 import { SendInboxMessageInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message.input';
 import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
+import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
+import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
 import { AgentInboxAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-access.service';
 import { AgentInboxProposalService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-proposal.service';
@@ -49,6 +51,8 @@ export class AgentInboxResolver {
     private readonly agentInboxProposalService: AgentInboxProposalService,
     private readonly inboxAccessService: AgentInboxAccessService,
     private readonly triageService: AgentChatThreadTriageService,
+    private readonly channelAccessService: AgentChatChannelAccessService,
+    private readonly threadService: AgentChatThreadService,
   ) {}
 
   @Mutation(() => SendInboxMessageResultDTO)
@@ -57,10 +61,29 @@ export class AgentInboxResolver {
     @AuthWorkspace() workspace: FlatWorkspace,
     @AuthApplication() application: FlatApplication,
   ): Promise<SendInboxMessageResultDTO> {
+    const authContext = getAgentInboxCallerAuthContextOrThrow();
+    // Checked before anything is written, so a channel the application cannot reach fails the send
+    const channel = isDefined(input.inboxChannelUniversalIdentifier)
+      ? await this.channelAccessService.findCallerChannelByUniversalIdentifierOrThrow(
+          {
+            authContext,
+            universalIdentifier: input.inboxChannelUniversalIdentifier,
+          },
+        )
+      : undefined;
+
     return this.agentInboxService.sendMessage({
       workspaceId: workspace.id,
       sender: { type: 'application', application },
       input,
+      fileThreadInChannel: isDefined(channel)
+        ? (threadId) =>
+            this.threadService.moveToChannel({
+              threadId,
+              channelId: channel.id,
+              authContext,
+            })
+        : undefined,
       resolveProposal: (proposeToolCallInput) =>
         this.agentInboxProposalService.resolveApplicationProposal({
           workspaceId: workspace.id,

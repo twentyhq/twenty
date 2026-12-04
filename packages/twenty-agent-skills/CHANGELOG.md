@@ -10,6 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app`: documented `defineInboxChannel` and `inboxChannelUniversalIdentifier` on `sendInboxMessage`, for posting an app's conversations to a channel it ships instead of naming members.
 - `develop-app`: noted that secret variable values and token-shaped strings are redacted from logic function logs and errors.
 - `develop-app`: noted that an OAuth provider's client secret no longer reaches logic functions.
 - `develop-app`: documented `allowedOutboundHosts` for restricting where logic functions connect.

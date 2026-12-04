@@ -49,6 +49,7 @@ type EmailThreadComposerProps = {
   draftPrefill?: EmailDraftPrefill | null;
   draftKey?: string;
   appReplyTarget?: AppReplyTarget | null;
+  forwardCommandMenuItem?: WidgetCommandMenuItem | null;
 };
 
 export const EmailThreadComposer = ({
@@ -62,6 +63,7 @@ export const EmailThreadComposer = ({
   draftPrefill,
   draftKey,
   appReplyTarget,
+  forwardCommandMenuItem,
 }: EmailThreadComposerProps) => {
   const { t } = useLingui();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
@@ -118,6 +120,9 @@ export const EmailThreadComposer = ({
   const widgetCommandMenuItems = useMemo((): WidgetCommandMenuItem[] => {
     if (!isComposerOpen) {
       const canReplyAll = isDefined(replyContext.replyAll);
+      const forwardCommandMenuItems = isDefined(forwardCommandMenuItem)
+        ? [forwardCommandMenuItem]
+        : [];
 
       const replyCommandMenuItem: WidgetCommandMenuItem = {
         id: 'reply',
@@ -129,10 +134,11 @@ export const EmailThreadComposer = ({
       };
 
       if (!canReplyAll) {
-        return [replyCommandMenuItem];
+        return [...forwardCommandMenuItems, replyCommandMenuItem];
       }
 
       return [
+        ...forwardCommandMenuItems,
         replyCommandMenuItem,
         {
           id: 'reply-all',
@@ -187,6 +193,7 @@ export const EmailThreadComposer = ({
   }, [
     isComposerOpen,
     isInSidePanel,
+    forwardCommandMenuItem,
     replyContext.replyAll,
     handleSend,
     canSendReply,

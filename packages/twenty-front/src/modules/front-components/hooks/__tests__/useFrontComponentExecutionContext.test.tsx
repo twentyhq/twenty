@@ -5,8 +5,11 @@ import { getDefaultStore } from 'jotai';
 import { type AppLocale } from 'twenty-shared/translations';
 import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useFrontComponentExecutionContext } from '@/front-components/hooks/useFrontComponentExecutionContext';
+import { type useNavigateApp } from '~/hooks/useNavigateApp';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -32,7 +35,15 @@ jest.mock('@/object-metadata/utils/getFieldMetadataItemById', () => ({
   }),
 }));
 
-const mockNavigateApp = jest.fn();
+const CURRENT_PAGE_INSTANCE_ID = 'current-page-instance-id';
+const DESTINATION_PAGE_ID = 'destination-page-id';
+
+const mockNavigateApp = jest.fn<
+  void,
+  Parameters<ReturnType<typeof useNavigateApp>>
+>((_to, _params, _queryParams, options) =>
+  options?.onDestinationPageInitialization?.(DESTINATION_PAGE_ID),
+);
 const mockRequestApplicationAccessTokenRefresh = jest.fn();
 const mockOpenConfirmationModal = jest.fn();
 const mockNavigateSidePanel = jest.fn();
@@ -229,7 +240,13 @@ const renderUseFrontComponentExecutionContext = (
       }),
     {
       initialProps: params,
-      wrapper: ({ children }) => I18nProvider({ i18n, children }),
+      wrapper: ({ children }) => (
+        <ContextStoreComponentInstanceContext.Provider
+          value={{ instanceId: CURRENT_PAGE_INSTANCE_ID }}
+        >
+          <I18nProvider i18n={i18n}>{children}</I18nProvider>
+        </ContextStoreComponentInstanceContext.Provider>
+      ),
     },
   );
 
@@ -508,6 +525,53 @@ describe('useFrontComponentExecutionContext', () => {
         { replace: true },
       );
     });
+
+    it.each([
+      { destinationObjectNameSingular: 'company', isParentViewCarried: true },
+      { destinationObjectNameSingular: 'person', isParentViewCarried: false },
+    ])(
+      'should carry the parent view to a $destinationObjectNameSingular record: $isParentViewCarried',
+      async ({ destinationObjectNameSingular, isParentViewCarried }) => {
+        const store = getDefaultStore();
+        const parentView = {
+          parentViewComponentId: 'parent-view-component-id',
+          parentViewObjectNameSingular: 'company',
+          parentViewFilterGroups: [],
+          parentViewFilters: [],
+          parentViewSorts: [],
+        };
+        const destinationParentViewState =
+          contextStoreRecordShowParentViewComponentState.atomFamily({
+            instanceId: DESTINATION_PAGE_ID,
+          });
+
+        store.set(destinationParentViewState, undefined);
+        store.set(
+          contextStoreRecordShowParentViewComponentState.atomFamily({
+            instanceId: CURRENT_PAGE_INSTANCE_ID,
+          }),
+          parentView,
+        );
+
+        const { result } = renderUseFrontComponentExecutionContext({
+          frontComponentId: FRONT_COMPONENT_ID,
+        });
+
+        await act(async () => {
+          await result.current.frontComponentHostCommunicationApi.navigate(
+            AppPath.RecordShowPage,
+            {
+              objectNameSingular: destinationObjectNameSingular,
+              objectRecordId: 'record-2',
+            },
+          );
+        });
+
+        expect(store.get(destinationParentViewState)).toEqual(
+          isParentViewCarried ? parentView : undefined,
+        );
+      },
+    );
   });
 
   describe('openSidePanelPage', () => {

@@ -2,18 +2,15 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
-import {
-  IconLock,
-  IconSparkle2,
-  IconUserPlus,
-  IconUsers,
-} from 'twenty-ui/icon';
+import { IconLock, IconSparkle2 } from 'twenty-ui/icon';
 
 import { SettingsDiscoveryHeroCard } from '@/settings/components/SettingsDiscoveryHeroCard';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
+import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
+import { SETTINGS_MEMBERS_TABS } from '@/settings/members/constants/SettingsMembersTabs';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import coverDark from '~/pages/settings/members/assets/cover-dark.png';
@@ -22,37 +19,52 @@ import { SettingsWorkspaceMembersInviteTab } from '~/pages/settings/members/tabs
 import { SettingsWorkspaceMembersRolesTab } from '~/pages/settings/members/tabs/SettingsWorkspaceMembersRolesTab';
 import { SettingsWorkspaceMembersTeamTab } from '~/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab';
 
-const MEMBERS_TAB_LIST_ID = 'members-tab-list';
-
-const MEMBERS_TAB_TEAM_ID = 'team';
-const MEMBERS_TAB_INVITE_ID = 'invite';
-const MEMBERS_TAB_ROLES_ID = 'roles';
-
 const SETTINGS_MEMBERS_HERO_INSTANCE_ID_PREFIX = 'settings-members-hero';
+
+const TEAM_TAB =
+  SETTINGS_MEMBERS_PAGE.tabs[SETTINGS_MEMBERS_TABS.TABS_IDS.TEAM];
+const INVITE_TAB =
+  SETTINGS_MEMBERS_PAGE.tabs[SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE];
 
 export const SettingsWorkspaceMembers = () => {
   const { t } = useLingui();
 
+  const pageLabel = t(SETTINGS_MEMBERS_PAGE.label);
+
   const hasRolesPermission = useHasPermissionFlag(PermissionFlagType.ROLES);
 
   const tabs = [
-    { id: MEMBERS_TAB_TEAM_ID, title: t`Team`, Icon: IconUsers },
-    { id: MEMBERS_TAB_INVITE_ID, title: t`Invite`, Icon: IconUserPlus },
+    {
+      id: SETTINGS_MEMBERS_TABS.TABS_IDS.TEAM,
+      title: t(TEAM_TAB.label),
+      Icon: TEAM_TAB.Icon,
+    },
+    {
+      id: SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE,
+      title: t(INVITE_TAB.label),
+      Icon: INVITE_TAB.Icon,
+    },
     ...(hasRolesPermission
-      ? [{ id: MEMBERS_TAB_ROLES_ID, title: t`Roles`, Icon: IconLock }]
+      ? [
+          {
+            id: SETTINGS_MEMBERS_TABS.TABS_IDS.ROLES,
+            title: t`Roles`,
+            Icon: IconLock,
+          },
+        ]
       : []),
   ];
 
   const activeTabId = useSettingsActiveTabId(
-    MEMBERS_TAB_LIST_ID,
+    SETTINGS_MEMBERS_TABS.COMPONENT_INSTANCE_ID,
     tabs.map((tab) => tab.id),
   );
 
   const renderActiveTabContent = () => {
     switch (activeTabId) {
-      case MEMBERS_TAB_INVITE_ID:
+      case SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE:
         return <SettingsWorkspaceMembersInviteTab />;
-      case MEMBERS_TAB_ROLES_ID:
+      case SETTINGS_MEMBERS_TABS.TABS_IDS.ROLES:
         return hasRolesPermission ? (
           <SettingsWorkspaceMembersRolesTab />
         ) : (
@@ -65,12 +77,12 @@ export const SettingsWorkspaceMembers = () => {
 
   return (
     <SettingsPageLayout
-      title={t`Members`}
+      title={pageLabel}
       secondaryBar={
         <SettingsTabBar
           aria-label={t`Workspace members`}
           tabs={tabs}
-          componentInstanceId={MEMBERS_TAB_LIST_ID}
+          componentInstanceId={SETTINGS_MEMBERS_TABS.COMPONENT_INSTANCE_ID}
         />
       }
       links={[
@@ -78,7 +90,7 @@ export const SettingsWorkspaceMembers = () => {
           children: <Trans>Workspace</Trans>,
           href: getSettingsPath(SettingsPath.General),
         },
-        { children: <Trans>Members</Trans> },
+        { children: pageLabel },
       ]}
     >
       <SettingsPageContainer>

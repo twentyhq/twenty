@@ -1,3 +1,4 @@
+import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
@@ -38,7 +39,7 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
           threadId,
         }).filter((message) => !isSilentAiChatMessage(message));
 
-        const firstUnreadMessageIndex = messages.findIndex((message) => {
+        const isNewMessage = (message: ExtendedUIMessage) => {
           const createdAt = message.metadata?.createdAt;
 
           if (
@@ -65,10 +66,12 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
             !isDefined(lastReadAtMs) ||
             new Date(createdAt).getTime() > lastReadAtMs
           );
-        });
+        };
 
-        return firstUnreadMessageIndex > 0
-          ? messages[firstUnreadMessageIndex].id
-          : null;
+        const newMessageIndex = isDefined(lastReadAtMs)
+          ? messages.findIndex(isNewMessage)
+          : messages.findLastIndex(isNewMessage);
+
+        return newMessageIndex > 0 ? messages[newMessageIndex].id : null;
       },
   });

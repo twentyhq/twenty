@@ -69,6 +69,30 @@ const errorCodes = (result: { errors: { code: string }[] }) =>
   result.errors.map(({ code }) => code);
 
 describe('FlatPageLayoutTabValidatorService', () => {
+  it('validates both a changed rule and the workspace override that hides it', () => {
+    const result = validateWorkspaceUpdate({
+      conditionalAvailability: {
+        type: 'FIELD',
+        record: 'currentRecord',
+        fieldUniversalIdentifier: 'missing-owner-field',
+      },
+      overrides: {
+        [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
+          conditionalAvailability: {
+            type: 'FIELD',
+            record: 'currentRecord',
+            fieldUniversalIdentifier: 'missing-override-field',
+          },
+        },
+      },
+    });
+
+    expect(result.errors.map(({ value }) => value)).toEqual([
+      'missing-owner-field',
+      'missing-override-field',
+    ]);
+  });
+
   it('accepts a workspace override with a valid visibility rule on a standard tab', () => {
     const result = validateWorkspaceUpdate({
       overrides: {

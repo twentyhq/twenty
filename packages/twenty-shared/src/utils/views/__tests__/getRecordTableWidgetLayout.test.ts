@@ -18,7 +18,7 @@ describe('getRecordTableWidgetLayout', () => {
     expect(getRecordTableWidgetLayout(viewType)).toBe(expected);
   });
 
-  it.each([ViewType.FIELDS_WIDGET, ViewType.INBOX, undefined, null])(
+  it.each([ViewType.FIELDS_WIDGET, undefined, null])(
     'should fall back to the table layout for %s',
     (viewType) => {
       expect(getRecordTableWidgetLayout(viewType)).toBe(ViewType.TABLE);
