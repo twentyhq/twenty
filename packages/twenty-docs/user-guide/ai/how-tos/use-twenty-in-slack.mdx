@@ -9,6 +9,10 @@ With the Slack app, you can mention `@Twenty` in a channel or send it a direct m
 
 Everything on this page is set up **in Twenty**, under **Settings → Apps → Slack**. There is nothing to configure inside Slack itself.
 
+<Note>
+Using Twenty in Slack's side panel next to your conversations requires a paid Slack plan. On free Slack plans, mention `@Twenty` in a channel or send it a direct message instead.
+</Note>
+
 ## Connect Slack to your workspace
 
 1. In Twenty, go to **Settings → Apps**, open **Slack** in the **Marketplace** tab and click **Install**.
@@ -21,7 +25,7 @@ On a self-hosted instance, a server admin creates the Slack app and sets its cre
 
 ### Automatically, by email
 
-A Slack account is linked automatically when its email is the same as the email of a member of your Twenty workspace. This happens when Slack is connected, and again the first time someone messages the bot, so most people never have to do anything.
+A Slack account is linked automatically when its email is the same as the email of a member of your Twenty workspace. This is checked when Slack is connected and again every time someone messages the bot, so most people never have to do anything, including members invited to Twenty later.
 
 The automatic match only applies to full members of the Slack workspace that installed the app, with a confirmed email. It does not apply to:
 
@@ -34,7 +38,7 @@ The automatic match only applies to full members of the Slack workspace that ins
 For everyone else, a member with the **Roles** permission links the account by hand:
 
 1. In Twenty, go to **Settings → Apps**, open **Slack** from the **Installed** tab, then open its **Settings** tab.
-2. Under **Unlinked Slack users**, pick a workspace member on the row of the Slack user. To link everyone whose email matches in one go, click **Auto-link by email**.
+2. Under **Unlinked Slack users**, pick a workspace member on the row of the Slack user and click **Link**. To link everyone whose email matches in one go, click **Auto-link by email**.
 3. If the person is not in the list, click **Link someone not listed above**. Guests and Slack Connect users can be linked by their Slack ID from there.
 
 What happens next depends on the link:
@@ -47,7 +51,7 @@ The **Slack user links** section of the same tab lists every link with its statu
 
 ## Fix the "not linked" message
 
-When the bot replies that it can only help Slack accounts linked to a member of the workspace, it could not match the Slack account to a Twenty workspace member. Linking is done in Twenty, not in Slack: the Slack app has no settings screen for it.
+When the bot replies that it can only help Slack accounts linked to a workspace member, it could not match the Slack account to a member of your Twenty workspace.
 
 Check these in order:
 
@@ -62,12 +66,12 @@ Then send your message to the bot again.
 
 | Action                                                       | Who                                                                             |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Open **Settings → Apps** and the Slack app's tabs            | Members whose role has the **Workspace Apps** permission                        |
+| Install Slack, open **Settings → Apps** and the app's tabs   | Members whose role has the **Workspace Apps** permission                        |
 | Link, unlink, auto-link by email, resend an approval request | Members whose role has the **Roles** permission                                 |
 | Approve or decline a manual link                             | The Slack user being linked, from the bot's direct message                      |
 | Ask the bot questions                                        | Anyone with a linked Slack account, with the permissions of their Twenty member |
 
-A member without the **Roles** permission can review the existing links but can't change them. People can't link their own Slack account.
+A member without the **Roles** permission can review the existing links but can't change them, including their own. Linking can't be done from Slack.
 
 Roles and their permissions are managed in **Settings → Members → Roles**. See [Permissions](/user-guide/permissions-access/capabilities/permissions).
 
