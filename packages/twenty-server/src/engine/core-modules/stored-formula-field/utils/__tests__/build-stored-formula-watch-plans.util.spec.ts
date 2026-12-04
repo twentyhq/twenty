@@ -17,7 +17,12 @@ describe('buildStoredFormulaWatchPlans', () => {
           {
             objectMetadataId: 'supplier-object',
             joinColumnName: 'supplierId',
-            watchedFieldNames: new Set(['supplierId', 'price', 'quantity']),
+            watchedFieldNames: new Set([
+              'supplierId',
+              'createdAt',
+              'price',
+              'quantity',
+            ]),
           },
         ],
       },

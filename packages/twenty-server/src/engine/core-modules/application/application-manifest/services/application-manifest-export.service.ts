@@ -21,6 +21,7 @@ import { reconstructDataModelManifest } from 'src/engine/core-modules/applicatio
 import { getResolvableReferenceUniversalIdentifiers } from 'src/engine/core-modules/application/application-manifest/utils/get-resolvable-reference-universal-identifiers.util';
 import { reconstructNavigationMenuItemsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-navigation-menu-items-manifest.util';
 import { reconstructPageLayoutsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-page-layouts-manifest.util';
+import { reconstructInboxChannelsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-inbox-channels-manifest.util';
 import { reconstructRolesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-roles-manifest.util';
 import { reconstructRelatedRecordPathsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-related-record-paths-manifest.util';
 import { reconstructSkillsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-skills-manifest.util';
@@ -287,6 +288,15 @@ export class ApplicationManifestExportService {
       });
     const { relatedRecordPaths, coverage: relatedRecordPathsCoverage } =
       reconstructRelatedRecordPathsManifest({ applicationAllFlatEntityMaps });
+    const { inboxChannels, coverage: inboxChannelsCoverage } =
+      reconstructInboxChannelsManifest({
+        applicationAllFlatEntityMaps,
+        resolvableRoleUniversalIdentifiers:
+          getResolvableReferenceUniversalIdentifiers({
+            coverage: rolesCoverage,
+            metadataName: 'role',
+          }),
+      });
     const translations = isDefined(flatApplication.applicationRegistrationId)
       ? await this.applicationTranslationCacheService.getCatalogsByLocale(
           flatApplication.applicationRegistrationId,
@@ -336,6 +346,7 @@ export class ApplicationManifestExportService {
       timelineActivityTypes: [],
       settingsMenuItems: [],
       relatedRecordPaths,
+      inboxChannels,
       workflows,
       validationRules,
       ...(isDefined(translations) ? { translations } : {}),
@@ -368,6 +379,7 @@ export class ApplicationManifestExportService {
             ...skillsCoverage,
             ...validationRulesCoverage,
             ...relatedRecordPathsCoverage,
+            ...inboxChannelsCoverage,
           ],
         }),
         ...publicAssetCoverage,

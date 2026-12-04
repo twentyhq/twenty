@@ -303,7 +303,7 @@ msgstr "Et felt med dette navn findes allerede."
 #. js-lingui-id: wsGP6b
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
-msgstr ""
+msgstr "En filterbinding kan ikke flyttes til et andet filter eller widget"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -3308,33 +3308,33 @@ msgstr "Chats knyttet til muligheden"
 #. js-lingui-id: DV0ojP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a chart or record table."
-msgstr ""
+msgstr "Vælg et diagram eller en posttabel."
 
 #. js-lingui-id: NvuLLS
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a date or date-time field."
-msgstr ""
+msgstr "Vælg et dato- eller datotidsfelt."
 
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
-msgstr ""
+msgstr "Vælg en gyldig del af feltet."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active field from the widget's object."
-msgstr ""
+msgstr "Vælg et aktivt felt fra widgettens objekt."
 
 #. js-lingui-id: it28xQ
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active field on the related record."
-msgstr ""
+msgstr "Vælg et aktivt felt på den relaterede post."
 
 #. js-lingui-id: pBTyRI
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active filter on this layout."
-msgstr ""
+msgstr "Vælg et aktivt filter på dette layout."
 
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
@@ -3345,7 +3345,7 @@ msgstr "Vælg en aktiv fane og en widgetposition, der passer til dens layouttils
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active widget on this layout."
-msgstr ""
+msgstr "Vælg en aktiv widget på dette layout."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -6441,7 +6441,7 @@ msgstr "Files-feltet understøttes ikke for unikke felter"
 #. js-lingui-id: dI5BVJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "Filter binding not found"
-msgstr ""
+msgstr "Filterbinding blev ikke fundet"
 
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11264,6 +11264,12 @@ msgstr "Overordnet menupunkt i navigationsmenuen ikke fundet"
 msgid "Parent row level permission predicate group not found"
 msgstr "Overordnet gruppe af tilladelsesprædikater på rækkeniveau ikke fundet"
 
+#. js-lingui-id: kaTZeE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "Parent view filter group must belong to the same view"
+msgstr "Overordnet filtergruppe for visning skal tilhøre den samme visning"
+
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -14649,6 +14655,11 @@ msgstr "App-manifestet angiver et ugyldigt krav til serverversionen."
 msgid "The app source channel does not match the expected type."
 msgstr "Applikationens kildekanal matcher ikke den forventede type."
 
+#. js-lingui-id: oEUbkC
+#: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
+msgid "The app that owns this filter binding must change its field."
+msgstr ""
+
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The application key-value entry could not be saved. Please try again."
@@ -15754,6 +15765,11 @@ msgstr "Denne ændring ville ødelægge arbejdsgangen og blev ikke gemt"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
 msgid "This channel access no longer exists."
 msgstr "Denne kanaladgang findes ikke længere."
+
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Denne kanal følger med en app. Fjern den fra appen, eller afinstaller appen, for at slette den."
 
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -17782,6 +17798,18 @@ msgstr "Visningsfelt eksisterer allerede."
 msgid "View field group already exists"
 msgstr "Visningsfeltgruppe eksisterer allerede"
 
+#. js-lingui-id: fim/Dg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+msgid "View field group cannot move to another view while it has view fields on its current view"
+msgstr "Visningsfeltgruppe kan ikke flyttes til en anden visning, mens den har visningsfelter i sin nuværende visning"
+
+#. js-lingui-id: Ar2PA/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+msgid "View field group must belong to the same view"
+msgstr "Visningsfeltgruppe skal tilhøre den samme visning"
+
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -17884,11 +17912,25 @@ msgstr "Visningsfiltergruppe eksisterer allerede"
 msgid "View filter group cannot be its own parent"
 msgstr "Vis filtergruppe kan ikke være sin egen overordnede"
 
+#. js-lingui-id: 2p4If6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
+msgstr "Visningsfiltergruppe kan ikke flyttes til en anden visning, mens den har filtre eller underordnede grupper i sin nuværende visning"
+
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "Hierarkiet for vis filtergrupper overskrider den maksimale dybde på {VIEW_FILTER_GROUP_MAX_DEPTH}"
+
+#. js-lingui-id: LDRmbx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter group must belong to the same view"
+msgstr "Visningsfiltergruppe skal tilhøre den samme visning"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -18104,6 +18146,26 @@ msgstr "ViewId er påkrævet for at oprette en sortering af visning."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "Synlighedsbegrænsning kan ikke læses"
+
+#. js-lingui-id: E4dLi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
+msgstr "Feltet med synlighedsbegrænsning \"{fieldUniversalIdentifier}\" kan ikke nås via relationen \"{relationFieldUniversalIdentifier}\""
+
+#. js-lingui-id: Ds+/mk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
+msgstr "Feltet med synlighedsbegrænsning \"{rootFieldUniversalIdentifier}\" blev ikke fundet på sideopsætningens objekt"
+
+#. js-lingui-id: N4v+bf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the page layout's object"
+msgstr "Feltet med synlighedsbegrænsning blev ikke fundet på sideopsætningens objekt"
+
+#. js-lingui-id: v7PC6m
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the related object"
+msgstr "Feltet for synlighedsbegrænsning blev ikke fundet på det relaterede objekt"
 
 #. js-lingui-id: N6vpsk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts

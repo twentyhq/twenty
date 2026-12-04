@@ -1,6 +1,6 @@
 ---
 title: Mesaje
-description: Postează mesaje din aplicația ta în căsuța poștală a membrilor, de la o funcție logică sau o componentă frontală.
+description: Publică mesaje din aplicația ta în inboxul membrilor sau într-un canal pe care îl oferă, dintr-o funcție logică sau dintr-o componentă front-end.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
@@ -39,7 +39,7 @@ const { threadId } = await sendInboxMessage({
 
 Puncte principale:
 
-* `workspaceMemberIds` enumeră membrii care primesc conversaţia, cel puţin unul. Primul membru al unei noi conversaţii îl deţine, iar ceilalţi îl urmăresc ca participanţi. Un trimis ulterior sub aceeaşi cheie pe care se adaugă noii membri; membrii pe care îi părăseşte conversaţia.
+* `workspaceMemberIds` enumeră membrii care primesc conversația, cel puțin unul, cu excepția cazului în care [publici într-un canal](#posting-to-a-channel). Primul membru al unei noi conversaţii îl deţine, iar ceilalţi îl urmăresc ca participanţi. Un trimis ulterior sub aceeaşi cheie pe care se adaugă noii membri; membrii pe care îi părăseşte conversaţia.
 * `threadKey` alege conversaţia pentru această aplicaţie, împărtăşită de fiecare membru către care este trimisă. O nouă cheie începe o conversație intitulată \`title"; o cheie pe care ai folosit-o înainte de a adăuga mesajul la acea conversație.
 * `idempotencyKey` identifică mesajul din conversaţie. Trimițând din nou cu aceleași chei nu scrie nimic nou, așa că reîncearcă și rulările simultane nu dublează niciodată un mesaj.
 * `text` este markdown, și poate avea [menționări și referințe înregistrare](#mentions-and-record-references). Un membru menționat este notificat, chiar și atunci când nu se află în `workspaceMemberIds`.
@@ -105,6 +105,51 @@ Un mesaj este întotdeauna scris de aplicația ta, indiferent de ce a declanșat
 Persoana din spatele apelului are nevoie și de permisiunea `AI`, ca orice destinatar.
 
 Pentru a posta de pe o componentă din faţă, importă acelaşi ajutor din `twenty-sdk/front-component`. [Postarea în căsuța poștală](/ro/developers/extend/apps/layout/front-components#posting-to-the-inbox) arată cum să deschidă conversația după aceea.
+
+## Publicarea într-un canal
+
+Declară un canal cu `defineInboxChannel()` pentru a oferi conversațiilor aplicației tale un loc comun, cum ar fi o coadă de triaj, în loc să numești membrii unul câte unul.
+
+```ts src/inbox-channels/factory.inbox-channel.ts
+import { defineInboxChannel } from 'twenty-sdk/define';
+
+import { FACTORY_ROLE_UNIVERSAL_IDENTIFIER } from 'src/roles/factory.role';
+
+export const FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER =
+  'b6c1d1a4-3c1e-4c55-9a38-6f2b2f5d7e10';
+
+export default defineInboxChannel({
+  universalIdentifier: FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER,
+  name: 'Factory',
+  icon: 'IconBuildingFactory2',
+  roleUniversalIdentifiers: [FACTORY_ROLE_UNIVERSAL_IDENTIFIER],
+});
+```
+
+* `roleUniversalIdentifiers` deschide canalul pentru rolurile oferite de aplicația ta. Numește rolul implicit al aplicației tale pentru a permite aplicației tale să publice în acesta. Spațiile de lucru îl deschid propriilor roluri din Setări.
+* Spațiile de lucru pot redenumi, recolora și reordona canalul: sincronizările ulterioare păstrează modificările lor. Nu îl pot șterge, deoarece aparține aplicației tale.
+* Eliminarea canalului din aplicația ta sau dezinstalarea aplicației îl șterge. Conversațiile sale sunt mutate în General.
+
+Apoi trimite cu `inboxChannelUniversalIdentifier`:
+
+```ts src/logic-functions/notify-review.ts
+import { sendInboxMessage } from 'twenty-sdk/logic-function';
+
+import { FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER } from 'src/inbox-channels/factory.inbox-channel';
+
+await sendInboxMessage({
+  inboxChannelUniversalIdentifier: FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER,
+  threadKey: `pull-request-${pullRequest.number}`,
+  idempotencyKey: `pull-request-${pullRequest.number}-ready`,
+  title: pullRequest.title,
+  text: 'Ready for review.',
+});
+```
+
+* O conversație nouă este plasată în canal, la fel ca una anterioară cu aceeași cheie, care nu se află în niciun canal și nu are proprietar. O conversație pe care un membru a mutat-o deja rămâne unde este.
+* `workspaceMemberIds` devine opțional. Specifică și membrii pentru a aduce conversația și în căsuța lor de primire.
+* O conversație începută fără niciun membru nu are proprietar. Trimiterile ulterioare nu pot adăuga membri la aceasta (eșuează cu `THREAD_NOT_FOUND`), iar mențiunile sale nu notifică pe nimeni, așa că specifică membrii la prima trimitere dacă trebuie să afle despre aceasta.
+* Apelantul are nevoie de acces la canal, prin unul dintre rolurile sale sau printr-un rol care poate accesa fiecare canal; în caz contrar, apelul eșuează cu `CHAT_CHANNEL_NOT_FOUND` și nu scrie nimic.
 
 ## Mențiuni și referințe ale înregistrărilor
 

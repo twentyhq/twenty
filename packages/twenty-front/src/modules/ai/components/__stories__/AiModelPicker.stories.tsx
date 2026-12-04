@@ -113,7 +113,7 @@ export const MissingPinnedModel: Story = {
       name: 'story/retired (unavailable)',
     });
 
-    await expect(unavailableModel).toBeDisabled();
+    await expect(unavailableModel).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(unavailableModel);
     await expect(args.onModelIdChange).not.toHaveBeenCalled();
 

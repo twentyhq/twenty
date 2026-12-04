@@ -246,8 +246,8 @@ msgstr "Jelszó frissítve"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Ha a következő {remainingDays} {dayOrDays} alatt újraaktiválod, pontosan onnan folytathatod, ahol abbahagytad, minden rekorddal, nézettel és beállítással a helyükön."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Aktiváld újra a következő {remainingDays, plural, one {# napon} other {# napon}} belül, és pontosan ott folytathatod, ahol abbahagytad, minden rekorddal, nézettel és beállítással a helyükön."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

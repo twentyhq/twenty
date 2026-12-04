@@ -3,7 +3,6 @@ import { useLingui } from '@lingui/react/macro';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { useIsCurrentAiChatThreadReadOnly } from '@/ai-chat/threads/hooks/useIsCurrentAiChatThreadReadOnly';
-import { useAiChatSentMessageHandOff } from '@/ai-chat/messages/hooks/useAiChatSentMessageHandOff';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 
@@ -101,26 +100,18 @@ const StyledMessageRow = styled(StyledChatMessageRow)<{
 `;
 
 type AiChatUserMessageTextProps = {
-  messageId: string;
   children: ReactNode;
   isOtherMember: boolean;
   meta?: ReactNode;
 };
 
 const AiChatUserMessageText = ({
-  messageId,
   children,
   isOtherMember,
   meta,
 }: AiChatUserMessageTextProps) => {
-  const sentMessageHandOffRef = useAiChatSentMessageHandOff(messageId);
-
   return (
-    <StyledChatMessageBubble
-      isUser
-      isOtherMember={isOtherMember}
-      ref={sentMessageHandOffRef}
-    >
+    <StyledChatMessageBubble isUser isOtherMember={isOtherMember}>
       <ChatMessageBubbleContent meta={meta} isSpacerReservedByContent>
         <AiChatUserMessageCollapsibleContent>
           {children}
@@ -367,7 +358,6 @@ export const AiChatMessage = ({
           )}
           {!isToolsOnlyTurn && isUser && (
             <AiChatUserMessageText
-              messageId={messageId}
               isOtherMember={isOtherMemberMessage}
               meta={bubbleTime}
             >

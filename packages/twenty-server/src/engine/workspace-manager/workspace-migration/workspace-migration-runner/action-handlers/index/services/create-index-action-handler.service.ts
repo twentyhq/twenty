@@ -35,10 +35,14 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     context: WorkspaceMigrationActionRunnerArgs<UniversalCreateIndexAction>,
   ): Promise<FlatCreateIndexAction> {
     const { action, allFlatEntityMaps, workspaceId, flatApplication } = context;
+    const [universalFlatIndexMetadata] = action.flatEntities;
 
     const flatEntity = fromUniversalFlatIndexToFlatIndex({
-      universalFlatIndexMetadata: action.flatEntity,
-      indexMetadataId: action.id ?? v4(),
+      universalFlatIndexMetadata,
+      indexMetadataId:
+        action.createdEntityIdByUniversalIdentifier?.[
+          universalFlatIndexMetadata.universalIdentifier
+        ] ?? v4(),
       allFlatEntityMaps,
       workspaceId,
       applicationId: flatApplication.id,
@@ -47,7 +51,7 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     return {
       type: action.type,
       metadataName: action.metadataName,
-      flatEntity,
+      flatEntities: [flatEntity],
     };
   }
 
@@ -55,7 +59,7 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     context: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity: flatIndexMetadata } = flatAction;
+    const [flatIndexMetadata] = flatAction.flatEntities;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
@@ -76,7 +80,9 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
   ): Promise<void> {
     const {
       allFlatEntityMaps: { flatObjectMetadataMaps, flatFieldMetadataMaps },
-      flatAction: { flatEntity: flatIndexMetadata },
+      flatAction: {
+        flatEntities: [flatIndexMetadata],
+      },
       queryRunner,
       workspaceId,
     } = context;
@@ -109,14 +115,16 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
 
     return {
       name: 'build_index' as const,
-      payload: { indexMetadataId: context.flatAction.flatEntity.id },
+      payload: { indexMetadataId: context.flatAction.flatEntities[0].id },
     };
   }
 
   private shouldDeferIndexCreation({
     shouldDeferActions,
     allFlatEntityMaps: { flatFieldMetadataMaps },
-    flatAction: { flatEntity: flatIndexMetadata },
+    flatAction: {
+      flatEntities: [flatIndexMetadata],
+    },
   }: WorkspaceMigrationActionRunnerContext<FlatCreateIndexAction>): boolean {
     if (!shouldDeferActions) {
       return false;

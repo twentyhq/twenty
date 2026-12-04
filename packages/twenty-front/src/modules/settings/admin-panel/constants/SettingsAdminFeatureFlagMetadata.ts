@@ -68,7 +68,7 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   },
   [FeatureFlagKey.IS_FORMULA_FIELD_ENABLED]: {
     label: msg`Formula fields`,
-    description: msg`Let text, number, boolean and date fields compute their value from an expression over the record and its related records.`,
+    description: msg`Let fields compute their value from an expression over the record and its related records.`,
   },
   [FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED]: {
     label: msg`Lookup columns`,
@@ -89,5 +89,9 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   [FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED]: {
     label: msg`Workspace appearance`,
     description: msg`Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes.`,
+  },
+  [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: {
+    label: msg`Settings search`,
+    description: msg`Find settings pages, tabs and sections from the command menu once you start typing.`,
   },
 };
