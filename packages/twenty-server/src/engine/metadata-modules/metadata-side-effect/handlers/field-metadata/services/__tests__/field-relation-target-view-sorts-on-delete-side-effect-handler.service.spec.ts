@@ -63,6 +63,8 @@ const buildSideEffects = ({
           isSystemBuild: false,
           applicationUniversalIdentifier: 'application',
         },
+        workspaceCustomApplicationUniversalIdentifier:
+          'workspace-custom-application',
       },
     },
   );

@@ -23,17 +23,19 @@ const buildCreateFieldAction = ({
 }): UniversalCreateFieldAction => ({
   type: 'create',
   metadataName: 'fieldMetadata',
-  flatEntity: getFlatFieldMetadataMock({
-    universalIdentifier: fieldUniversalIdentifier,
-    objectMetadataId: 'object-metadata-id',
-    type: FieldMetadataType.RELATION,
-    universalSettings: isDefined(junctionTargetFieldUniversalIdentifier)
-      ? {
-          relationType: RelationType.ONE_TO_MANY,
-          junctionTargetFieldUniversalIdentifier,
-        }
-      : null,
-  }),
+  flatEntities: [
+    getFlatFieldMetadataMock({
+      universalIdentifier: fieldUniversalIdentifier,
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.RELATION,
+      universalSettings: isDefined(junctionTargetFieldUniversalIdentifier)
+        ? {
+            relationType: RelationType.ONE_TO_MANY,
+            junctionTargetFieldUniversalIdentifier,
+          }
+        : null,
+    }),
+  ],
   relatedUniversalFlatFieldMetadata: isDefined(relatedFieldUniversalIdentifier)
     ? getFlatFieldMetadataMock({
         universalIdentifier: relatedFieldUniversalIdentifier,
@@ -52,10 +54,12 @@ const buildCreatePageLayoutTabAction = ({
 }): UniversalCreatePageLayoutTabAction => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
-  flatEntity: buildUniversalFlatPageLayoutTab({
-    universalIdentifier: tabUniversalIdentifier,
-    pageLayoutUniversalIdentifier,
-  }),
+  flatEntities: [
+    buildUniversalFlatPageLayoutTab({
+      universalIdentifier: tabUniversalIdentifier,
+      pageLayoutUniversalIdentifier,
+    }),
+  ],
 });
 
 const buildWorkspaceMigration = (

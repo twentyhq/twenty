@@ -24,21 +24,25 @@ export class CreateRolePermissionFlagActionHandlerService extends WorkspaceMigra
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRolePermissionFlagAction>): Promise<FlatCreateRolePermissionFlagAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const relationIds = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        ...relationIds,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          ...relationIds,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+        },
+      ],
     };
   }
 
@@ -46,11 +50,11 @@ export class CreateRolePermissionFlagActionHandlerService extends WorkspaceMigra
     context: WorkspaceMigrationActionRunnerContext<FlatCreateRolePermissionFlagAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

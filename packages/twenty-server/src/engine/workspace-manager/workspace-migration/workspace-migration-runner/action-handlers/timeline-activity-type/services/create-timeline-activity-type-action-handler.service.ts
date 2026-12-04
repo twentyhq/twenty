@@ -28,6 +28,8 @@ export class CreateTimelineActivityTypeActionHandlerService extends WorkspaceMig
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateTimelineActivityTypeAction>): Promise<FlatCreateTimelineActivityTypeAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'timelineActivityType',
@@ -35,13 +37,15 @@ export class CreateTimelineActivityTypeActionHandlerService extends WorkspaceMig
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -52,7 +56,7 @@ export class CreateTimelineActivityTypeActionHandlerService extends WorkspaceMig
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatAction.flatEntity],
+      flatEntities: flatAction.flatEntities,
     });
   }
 

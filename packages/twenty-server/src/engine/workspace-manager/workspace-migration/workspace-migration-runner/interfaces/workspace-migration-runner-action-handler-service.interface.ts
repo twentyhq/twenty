@@ -235,6 +235,15 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     context: WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
   ): Promise<TFlatAction> {
     try {
+      if (
+        context.action.type === 'create' &&
+        context.action.flatEntities.length !== 1
+      ) {
+        throw new Error(
+          `Create action for '${context.action.metadataName}' must hold exactly one entity`,
+        );
+      }
+
       const sanitizedUniversalAction = this.sanitizeUniversalAction(
         context.action,
       );

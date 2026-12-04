@@ -1,4 +1,5 @@
 import { SettingsAdminTabContent } from '@/settings/admin-panel/components/SettingsAdminTabContent';
+import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAdminPage';
 import { SETTINGS_ADMIN_TABS_ID } from '@/settings/admin-panel/constants/SettingsAdminTabsId';
 import { useSettingsAdminTabs } from '@/settings/admin-panel/hooks/useSettingsAdminTabs';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -12,6 +13,7 @@ import { getSettingsPath } from 'twenty-shared/utils';
 
 export const SettingsAdmin = () => {
   const { t } = useLingui();
+  const pageLabel = t(SETTINGS_ADMIN_PAGE.label);
   const tabs = useSettingsAdminTabs();
   const location = useLocation();
   const activeTabId = useSettingsActiveTabId(
@@ -25,7 +27,7 @@ export const SettingsAdmin = () => {
 
   return (
     <SettingsPageLayout
-      title={t`Admin Panel`}
+      title={pageLabel}
       secondaryBar={
         <SettingsTabBar
           aria-label={t`Administration`}
@@ -38,7 +40,7 @@ export const SettingsAdmin = () => {
           children: t`Other`,
           href: getSettingsPath(SettingsPath.AdminPanel),
         },
-        { children: t`Admin Panel` },
+        { children: pageLabel },
       ]}
     >
       <SettingsPageContainer>

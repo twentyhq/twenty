@@ -28,11 +28,13 @@ export class CreateRowLevelPermissionRuleActionHandlerService extends WorkspaceM
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRowLevelPermissionRuleAction>): Promise<FlatCreateRowLevelPermissionRuleAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { objectMetadataId, roleId } =
       resolveUniversalRelationIdentifiersToIds({
         flatEntityMaps: allFlatEntityMaps,
         metadataName: action.metadataName,
-        universalForeignKeyValues: action.flatEntity,
+        universalForeignKeyValues: universalFlatEntity,
       });
 
     const emptyUniversalForeignKeyAggregators =
@@ -42,15 +44,17 @@ export class CreateRowLevelPermissionRuleActionHandlerService extends WorkspaceM
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        objectMetadataId,
-        roleId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          objectMetadataId,
+          roleId,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -58,11 +62,11 @@ export class CreateRowLevelPermissionRuleActionHandlerService extends WorkspaceM
     context: WorkspaceMigrationActionRunnerContext<FlatCreateRowLevelPermissionRuleAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

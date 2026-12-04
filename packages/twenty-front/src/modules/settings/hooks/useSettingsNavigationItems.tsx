@@ -1,4 +1,4 @@
-import { SettingsPath } from 'twenty-shared/types';
+import { type SettingsPath } from 'twenty-shared/types';
 
 import { useAuth } from '@/auth/hooks/useAuth';
 import { currentUserState } from '@/auth/states/currentUserState';
@@ -9,9 +9,16 @@ import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/Settin
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { supportChatState } from '@/client-config/states/supportChatState';
+import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAdminPage';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
+import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
+import { SETTINGS_COMMUNITY_PAGE } from '@/settings/community/constants/SettingsCommunityPage';
+import { SETTINGS_LAYOUT_PAGE } from '@/settings/layout/constants/SettingsLayoutPage';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
+import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
+import { SETTINGS_COMMUNICATION_PAGE } from '@/settings/workspace/constants/SettingsCommunicationPage';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
 import { type NavigationDrawerItemModifier } from '@/ui/navigation/navigation-drawer/types/NavigationDrawerItemModifier';
@@ -19,16 +26,10 @@ import { type NavigationDrawerItemIndentationLevel } from '@/ui/navigation/navig
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
-  IconAppWindow,
-  IconApps,
   type IconComponent,
   IconDoorEnter,
   IconHelpCircle,
   IconMessage,
-  IconMessageCircle,
-  IconServer,
-  IconUserCircle,
-  IconUsers,
 } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { openUrlInNewTab } from '~/utils/openUrlInNewTab';
@@ -74,9 +75,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
       label: t`User`,
       items: [
         {
-          label: t`Profile`,
-          path: SettingsPath.ProfilePage,
-          Icon: IconUserCircle,
+          label: t(SETTINGS_PROFILE_PAGE.label),
+          path: SETTINGS_PROFILE_PAGE.path,
+          Icon: SETTINGS_PROFILE_PAGE.Icon,
         },
         {
           label: t(SETTINGS_EXPERIENCE_PAGE.label),
@@ -84,9 +85,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           Icon: SETTINGS_EXPERIENCE_PAGE.Icon,
         },
         {
-          label: t`Apps preferences`,
-          path: SettingsPath.AppPreferences,
-          Icon: IconApps,
+          label: t(SETTINGS_APP_PREFERENCES_PAGE.label),
+          path: SETTINGS_APP_PREFERENCES_PAGE.path,
+          Icon: SETTINGS_APP_PREFERENCES_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.CONNECTED_ACCOUNTS],
         },
       ],
@@ -107,9 +108,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !permissionFlagMap[PermissionFlagType.DATA_MODEL],
         },
         {
-          label: t`Layout`,
-          path: SettingsPath.Layout,
-          Icon: IconAppWindow,
+          label: t(SETTINGS_LAYOUT_PAGE.label),
+          path: SETTINGS_LAYOUT_PAGE.path,
+          Icon: SETTINGS_LAYOUT_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.LAYOUTS],
         },
         {
@@ -140,9 +141,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
         //   isHidden: !permissionFlagMap[PermissionFlagType.API_KEYS_AND_WEBHOOKS],
         // },
         {
-          label: t`Apps`,
-          path: SettingsPath.Applications,
-          Icon: IconApps,
+          label: t(SETTINGS_APPLICATIONS_PAGE.label),
+          path: SETTINGS_APPLICATIONS_PAGE.path,
+          Icon: SETTINGS_APPLICATIONS_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.APPLICATIONS],
         },
         {
@@ -152,9 +153,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !permissionFlagMap[PermissionFlagType.AI_SETTINGS],
         },
         {
-          label: t`Communication`,
-          path: SettingsPath.WorkspaceCommunications,
-          Icon: IconMessageCircle,
+          label: t(SETTINGS_COMMUNICATION_PAGE.label),
+          path: SETTINGS_COMMUNICATION_PAGE.path,
+          Icon: SETTINGS_COMMUNICATION_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
         },
       ],
@@ -163,15 +164,15 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
       label: t`Other`,
       items: [
         {
-          label: t`Admin Panel`,
-          path: SettingsPath.AdminPanel,
-          Icon: IconServer,
+          label: t(SETTINGS_ADMIN_PAGE.label),
+          path: SETTINGS_ADMIN_PAGE.path,
+          Icon: SETTINGS_ADMIN_PAGE.Icon,
           isHidden: !isAdminEnabled,
         },
         {
-          label: t`Community`,
-          path: SettingsPath.Community,
-          Icon: IconUsers,
+          label: t(SETTINGS_COMMUNITY_PAGE.label),
+          path: SETTINGS_COMMUNITY_PAGE.path,
+          Icon: SETTINGS_COMMUNITY_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
         },
         {

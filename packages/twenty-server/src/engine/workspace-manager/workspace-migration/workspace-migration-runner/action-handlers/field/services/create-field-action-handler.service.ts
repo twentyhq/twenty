@@ -54,6 +54,7 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     context: WorkspaceMigrationActionRunnerArgs<UniversalCreateFieldAction>,
   ): Promise<FlatCreateFieldAction> {
     const { action, allFlatEntityMaps } = context;
+    const [universalFlatEntity] = action.flatEntities;
 
     const allFieldIdToBeCreatedInActionByUniversalIdentifierMap = new Map<
       string,
@@ -62,11 +63,11 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
 
     if (
       !allFieldIdToBeCreatedInActionByUniversalIdentifierMap.has(
-        action.flatEntity.universalIdentifier,
+        universalFlatEntity.universalIdentifier,
       )
     ) {
       allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
-        action.flatEntity.universalIdentifier,
+        universalFlatEntity.universalIdentifier,
         action.id ?? v4(),
       );
     }
@@ -86,8 +87,8 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     const universalFlatFieldMetadatas = isDefined(
       action.relatedUniversalFlatFieldMetadata,
     )
-      ? [action.flatEntity, action.relatedUniversalFlatFieldMetadata]
-      : [action.flatEntity];
+      ? [universalFlatEntity, action.relatedUniversalFlatFieldMetadata]
+      : [universalFlatEntity];
 
     const [flatFieldMetadata, relatedFlatFieldMetadata] =
       universalFlatFieldMetadatas.map((universalFlatFieldMetadata) =>
@@ -102,7 +103,7 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     return {
       type: action.type,
       metadataName: action.metadataName,
-      flatEntity: flatFieldMetadata,
+      flatEntities: [flatFieldMetadata],
       relatedFlatFieldMetadata,
     };
   }
@@ -111,7 +112,10 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldAction>,
   ): Promise<void> {
     const { queryRunner, flatAction } = context;
-    const { flatEntity, relatedFlatFieldMetadata } = flatAction;
+    const {
+      flatEntities: [flatEntity],
+      relatedFlatFieldMetadata,
+    } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
@@ -133,7 +137,10 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       getSearchFieldMetadatasByTsVectorFieldId,
       workspaceId,
     } = context;
-    const { flatEntity, relatedFlatFieldMetadata } = flatAction;
+    const {
+      flatEntities: [flatEntity],
+      relatedFlatFieldMetadata,
+    } = flatAction;
 
     const deferredForeignKeyValidation =
       getDeferredForeignKeyValidation(context);
@@ -212,7 +219,7 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     return (
       getDeferredForeignKeyValidation(context) ??
       getDeferredStoredFormulaFieldsComputation({
-        flatFieldMetadata: context.flatAction.flatEntity,
+        flatFieldMetadata: context.flatAction.flatEntities[0],
       })
     );
   }
