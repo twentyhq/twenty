@@ -1,3 +1,4 @@
+import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
@@ -8,14 +9,20 @@ import { useRecordIndexContextOrThrow } from '@/object-record/record-index/conte
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
+import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
+import { isDefined, isWidgetViewType } from 'twenty-shared/utils';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useOpenRecordFromIndexView = () => {
-  const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
+  const { recordIndexId, objectNameSingular, objectMetadataItem } =
+    useRecordIndexContextOrThrow();
+  const currentViewIdState = useAtomComponentStateCallbackState(
+    contextStoreCurrentViewIdComponentState,
+  );
 
   const navigate = useNavigateApp();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
@@ -50,7 +57,23 @@ export const useOpenRecordFromIndexView = () => {
 
       const parentViewFilterGroups = store.get(currentRecordFilterGroups);
 
+      const currentViewId = store.get(currentViewIdState);
+      const currentView = isDefined(currentViewId)
+        ? store.get(
+            viewFromViewIdFamilySelector.selectorFamily({
+              viewId: currentViewId,
+            }),
+          )
+        : undefined;
+      const isCurrentViewAnIndexViewOfObject =
+        isDefined(currentView) &&
+        currentView.objectMetadataId === objectMetadataItem.id &&
+        !isWidgetViewType(currentView.type);
+
       const parentView = {
+        parentViewId: isCurrentViewAnIndexViewOfObject
+          ? currentView.id
+          : undefined,
         parentViewComponentId: recordIndexId,
         parentViewObjectNameSingular: objectNameSingular,
         parentViewFilterGroups,
@@ -104,6 +127,8 @@ export const useOpenRecordFromIndexView = () => {
       );
     },
     [
+      currentViewIdState,
+      objectMetadataItem.id,
       currentRecordFilters,
       currentRecordSorts,
       currentRecordFilterGroups,
