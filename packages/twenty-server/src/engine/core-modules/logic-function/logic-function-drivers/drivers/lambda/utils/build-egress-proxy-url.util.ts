@@ -17,7 +17,7 @@ export const buildEgressProxyUrl = async ({
   tokenPrivateKey: CryptoKey;
   workspaceId: string;
   logicFunctionId: string;
-  allowedOutboundHosts: string[] | null;
+  allowedOutboundHosts: string[];
   timeoutMs: number;
 }): Promise<string> => {
   const url = new URL(egressProxyUrl);
