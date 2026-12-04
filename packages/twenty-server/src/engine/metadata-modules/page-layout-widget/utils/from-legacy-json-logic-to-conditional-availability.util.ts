@@ -15,7 +15,12 @@ type JsonLogicLiteral = string | number | boolean;
 
 const FIRST_SELECTED_RECORD_VARIABLE_PREFIX = 'selectedRecords.0.';
 
-const FEATURE_FLAG_VARIABLE_PREFIX = 'featureFlags.';
+const BOOLEAN_MAP_VARIABLE_PREFIXES = [
+  'featureFlags.',
+  'permissionFlags.',
+  'targetObjectReadPermissions.',
+  'targetObjectWritePermissions.',
+];
 
 const isJsonLogicLiteral = (value: unknown): value is JsonLogicLiteral =>
   isString(value) || isNumber(value) || isBoolean(value);
@@ -39,12 +44,14 @@ const getFirstSelectedRecordPropertyPath = (
     : undefined;
 };
 
-const getFeatureFlagVariablePath = (operand: unknown): string | undefined => {
+const getBooleanMapVariablePath = (operand: unknown): string | undefined => {
   const variablePath = getVariablePath(operand);
 
   return isDefined(variablePath) &&
-    variablePath.startsWith(FEATURE_FLAG_VARIABLE_PREFIX) &&
-    variablePath.length > FEATURE_FLAG_VARIABLE_PREFIX.length
+    BOOLEAN_MAP_VARIABLE_PREFIXES.some(
+      (prefix) =>
+        variablePath.startsWith(prefix) && variablePath.length > prefix.length,
+    )
     ? variablePath
     : undefined;
 };
@@ -83,7 +90,7 @@ const toOperandNode = (
   const variablePath =
     getVariablePath(operand) === 'device'
       ? 'device'
-      : getFeatureFlagVariablePath(operand);
+      : getBooleanMapVariablePath(operand);
 
   return isDefined(variablePath)
     ? { type: 'VARIABLE', path: variablePath }
@@ -200,7 +207,7 @@ const toVariableTruthinessNode = (
     return toSelectedRecordsCall({ functionName: 'every', propertyPath });
   }
 
-  return isDefined(getFeatureFlagVariablePath(operand))
+  return isDefined(getBooleanMapVariablePath(operand))
     ? toEqualityNode({
         isStrict: true,
         firstOperand: operand,

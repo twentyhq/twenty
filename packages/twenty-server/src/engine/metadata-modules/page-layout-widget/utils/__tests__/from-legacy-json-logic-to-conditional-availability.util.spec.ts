@@ -73,6 +73,23 @@ describe('fromLegacyJsonLogicToConditionalAvailability', () => {
       expected: 'featureFlags.IS_EXAMPLE_ENABLED == true',
     },
     {
+      title: 'a permission flag',
+      jsonLogic: { '===': [{ var: 'permissionFlags.WORKSPACE' }, true] },
+      expected: 'permissionFlags.WORKSPACE == true',
+    },
+    {
+      title: 'an object write permission',
+      jsonLogic: {
+        '===': [{ var: 'targetObjectWritePermissions.company' }, true],
+      },
+      expected: 'targetObjectWritePermissions.company == true',
+    },
+    {
+      title: 'an object read permission read as a truth value',
+      jsonLogic: { '!!': { var: 'targetObjectReadPermissions.company' } },
+      expected: 'targetObjectReadPermissions.company == true',
+    },
+    {
       title: 'two values of the same type',
       jsonLogic: { '==': [1, 0] },
       expected: '1 == 0',

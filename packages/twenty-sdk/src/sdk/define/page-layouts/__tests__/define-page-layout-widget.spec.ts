@@ -70,6 +70,25 @@ describe('definePageLayoutWidget', () => {
     ]);
   });
 
+  it('rejects an unknown variable read by the default of another variable', () => {
+    const result = definePageLayoutWidget({
+      ...WIDGET_CONFIG,
+      conditionalDisplay: {
+        var: [
+          'currentRecord.isEnabled',
+          {
+            '===': [{ var: 'objectPermissions.canUpdateObjectRecords' }, true],
+          },
+        ],
+      },
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toEqual([
+      'pageLayoutWidget "Docs" has a conditionalDisplay reading unknown variable "objectPermissions"',
+    ]);
+  });
+
   it('rejects invalid header command menu item references like the other page layout definers', () => {
     const result = definePageLayoutWidget({
       ...WIDGET_CONFIG,

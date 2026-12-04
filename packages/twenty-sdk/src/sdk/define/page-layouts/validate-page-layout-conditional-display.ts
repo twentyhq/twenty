@@ -31,8 +31,12 @@ const collectVariableRootNames = (logic: unknown): string[] => {
   return Object.entries(logic).flatMap(([operation, operand]) => {
     if (operation === 'var') {
       const rootName = getVariableRootName(operand);
+      const defaultValue = isArray(operand) ? operand.slice(1) : [];
 
-      return isDefined(rootName) ? [rootName] : [];
+      return [
+        ...(isDefined(rootName) ? [rootName] : []),
+        ...collectVariableRootNames(defaultValue),
+      ];
     }
 
     if (ITEM_SCOPED_OPERATIONS.has(operation) && isArray(operand)) {
