@@ -99,7 +99,7 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       authorizedConnectionIds: getStepConnectionInputIds({
         logicFunctionId: logicFunction.id,
         inputSchema: logicFunction.workflowActionTriggerSettings.inputSchema,
-        savedInput: step.settings.input,
+        savedSettings: step.settings,
       }),
     });
 

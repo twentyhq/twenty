@@ -1,29 +1,37 @@
 import { isString } from '@sniptt/guards';
 import { getConnectionInputProperties } from 'twenty-shared/logic-function';
-import { isValidUuid } from 'twenty-shared/utils';
 import { type InputSchema } from 'twenty-shared/workflow';
 
-import { type WorkflowLogicFunctionActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/types/workflow-logic-function-action-input.type';
+import { type WorkflowLogicFunctionActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/types/workflow-logic-function-action-settings.type';
 
-// Read from the saved step, not the resolved input: saving checked these ids against their editor,
-// and only for the function the step names literally
+// Only ids the save approved, and only for the function the step names literally
 export const getStepConnectionInputIds = ({
   logicFunctionId,
   inputSchema,
-  savedInput,
+  savedSettings,
 }: {
   logicFunctionId: string;
   inputSchema: InputSchema | undefined;
-  savedInput: WorkflowLogicFunctionActionInput;
-}): string[] =>
-  savedInput.logicFunctionId !== logicFunctionId
-    ? []
-    : getConnectionInputProperties({
-        inputSchema,
-        input: savedInput.logicFunctionInput,
-      })
-        .map(({ value }) => value)
-        .filter(
-          (connectionId): connectionId is string =>
-            isString(connectionId) && isValidUuid(connectionId),
-        );
+  savedSettings: Pick<
+    WorkflowLogicFunctionActionSettings,
+    'input' | 'approvedConnectionIds'
+  >;
+}): string[] => {
+  if (savedSettings.input.logicFunctionId !== logicFunctionId) {
+    return [];
+  }
+
+  const approvedConnectionIds = new Set(
+    savedSettings.approvedConnectionIds ?? [],
+  );
+
+  return getConnectionInputProperties({
+    inputSchema,
+    input: savedSettings.input.logicFunctionInput,
+  })
+    .map(({ value }) => value)
+    .filter(
+      (connectionId): connectionId is string =>
+        isString(connectionId) && approvedConnectionIds.has(connectionId),
+    );
+};

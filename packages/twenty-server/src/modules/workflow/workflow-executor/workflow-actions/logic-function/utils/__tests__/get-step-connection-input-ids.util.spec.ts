@@ -17,32 +17,58 @@ const INPUT_SCHEMA = [
   },
 ];
 
+const OTHER_CONNECTION_ID = '20202020-0000-4000-8000-000000000002';
+
 describe('getStepConnectionInputIds', () => {
-  it('returns the connection ids saved in connection inputs, nested ones included', () => {
+  it('returns the approved ids held by connection inputs, nested ones included', () => {
     expect(
       getStepConnectionInputIds({
         logicFunctionId: LOGIC_FUNCTION_ID,
         inputSchema: INPUT_SCHEMA,
-        savedInput: {
-          logicFunctionId: LOGIC_FUNCTION_ID,
-          logicFunctionInput: {
-            sender: CONNECTION_ID,
-            message: CONNECTION_ID,
-            options: { backup: CONNECTION_ID },
+        savedSettings: {
+          input: {
+            logicFunctionId: LOGIC_FUNCTION_ID,
+            logicFunctionInput: {
+              sender: CONNECTION_ID,
+              message: CONNECTION_ID,
+              options: { backup: CONNECTION_ID },
+            },
           },
+          approvedConnectionIds: [CONNECTION_ID],
         },
       }),
     ).toEqual([CONNECTION_ID, CONNECTION_ID]);
   });
 
-  it('ignores values that are not connection ids', () => {
+  it('leaves out ids the save never approved', () => {
     expect(
       getStepConnectionInputIds({
         logicFunctionId: LOGIC_FUNCTION_ID,
         inputSchema: INPUT_SCHEMA,
-        savedInput: {
-          logicFunctionId: LOGIC_FUNCTION_ID,
-          logicFunctionInput: { sender: '{{trigger.id}}', options: {} },
+        savedSettings: {
+          input: {
+            logicFunctionId: LOGIC_FUNCTION_ID,
+            logicFunctionInput: {
+              sender: OTHER_CONNECTION_ID,
+              options: { backup: CONNECTION_ID },
+            },
+          },
+          approvedConnectionIds: [CONNECTION_ID],
+        },
+      }),
+    ).toEqual([CONNECTION_ID]);
+  });
+
+  it('grants nothing to a step saved without approved ids', () => {
+    expect(
+      getStepConnectionInputIds({
+        logicFunctionId: LOGIC_FUNCTION_ID,
+        inputSchema: INPUT_SCHEMA,
+        savedSettings: {
+          input: {
+            logicFunctionId: LOGIC_FUNCTION_ID,
+            logicFunctionInput: { sender: CONNECTION_ID },
+          },
         },
       }),
     ).toEqual([]);
@@ -53,9 +79,12 @@ describe('getStepConnectionInputIds', () => {
       getStepConnectionInputIds({
         logicFunctionId: LOGIC_FUNCTION_ID,
         inputSchema: INPUT_SCHEMA,
-        savedInput: {
-          logicFunctionId: '{{trigger.logicFunctionId}}',
-          logicFunctionInput: { sender: CONNECTION_ID },
+        savedSettings: {
+          input: {
+            logicFunctionId: '{{trigger.logicFunctionId}}',
+            logicFunctionInput: { sender: CONNECTION_ID },
+          },
+          approvedConnectionIds: [CONNECTION_ID],
         },
       }),
     ).toEqual([]);

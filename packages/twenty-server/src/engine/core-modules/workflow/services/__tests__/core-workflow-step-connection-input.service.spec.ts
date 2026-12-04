@@ -1,9 +1,15 @@
 import { ConnectedAccountProvider } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { CoreWorkflowStepConnectionInputService } from 'src/engine/core-modules/workflow/services/core-workflow-step-connection-input.service';
+import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { WorkflowVersionStepException } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import { isWorkflowLogicFunctionAction } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/guards/is-workflow-logic-function-action.guard';
+import {
+  type WorkflowAction,
+  type WorkflowLogicFunctionAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const WORKSPACE_ID = 'workspace-id';
 const APPLICATION_ID = 'application-id';
@@ -45,33 +51,43 @@ jest.mock(
   }),
 );
 
-const buildStep = (
-  sender: unknown,
+const buildStep = ({
+  sender,
   logicFunctionId = LOGIC_FUNCTION_ID,
-): WorkflowAction =>
-  ({
-    id: 'step-id',
-    name: 'Send',
-    type: WorkflowActionType.LOGIC_FUNCTION,
-    valid: true,
-    settings: {
-      outputSchema: {},
-      errorHandlingOptions: {
-        continueOnFailure: { value: false },
-        retryOnFailure: { value: 0 },
-      },
-      input: {
-        logicFunctionId,
-        logicFunctionInput: { options: { sender } },
-      },
+  approvedConnectionIds,
+}: {
+  sender: string;
+  logicFunctionId?: string;
+  approvedConnectionIds?: string[];
+}): WorkflowLogicFunctionAction => ({
+  id: 'step-id',
+  name: 'Send',
+  type: WorkflowActionType.LOGIC_FUNCTION,
+  valid: true,
+  settings: {
+    outputSchema: {},
+    errorHandlingOptions: {
+      continueOnFailure: { value: false },
+      retryOnFailure: { value: 0 },
     },
-  }) as WorkflowAction;
+    input: {
+      logicFunctionId,
+      logicFunctionInput: { options: { sender } },
+    },
+    approvedConnectionIds,
+  },
+});
+
+type ConnectedAccountFixture = Pick<
+  ConnectedAccountEntity,
+  'id' | 'scope' | 'userWorkspaceId' | 'connectionProviderId'
+>;
 
 const buildService = ({
   connectedAccount,
   connectionProviderName = 'linkedin',
 }: {
-  connectedAccount: Record<string, unknown> | null;
+  connectedAccount: ConnectedAccountFixture | null;
   connectionProviderName?: string;
 }) => {
   const connectedAccountRepository = {
@@ -97,27 +113,35 @@ const buildService = ({
   return { service, connectedAccountRepository };
 };
 
-const USER_ACCOUNT = {
+const USER_ACCOUNT: ConnectedAccountFixture = {
   id: CONNECTION_ID,
   scope: 'USER',
   userWorkspaceId: REQUESTER_ID,
   connectionProviderId: 'provider-id',
 };
 
+const getApprovedConnectionIds = (steps: WorkflowAction[] | null) => {
+  const step = steps?.[0];
+
+  return isDefined(step) && isWorkflowLogicFunctionAction(step)
+    ? step.settings.approvedConnectionIds
+    : undefined;
+};
+
 describe('CoreWorkflowStepConnectionInputService', () => {
-  it('accepts the requester own connection', async () => {
+  it('approves the requester own connection', async () => {
     const { service, connectedAccountRepository } = buildService({
       connectedAccount: USER_ACCOUNT,
     });
 
-    await expect(
-      service.assertNewConnectionInputsAreUsableOrThrow({
-        workspaceId: WORKSPACE_ID,
-        previousSteps: [buildStep('')],
-        steps: [buildStep(CONNECTION_ID)],
-        requesterUserWorkspaceId: REQUESTER_ID,
-      }),
-    ).resolves.toBeUndefined();
+    const steps = await service.approveConnectionInputsOrThrow({
+      workspaceId: WORKSPACE_ID,
+      previousSteps: [buildStep({ sender: '' })],
+      steps: [buildStep({ sender: CONNECTION_ID })],
+      requesterUserWorkspaceId: REQUESTER_ID,
+    });
+
+    expect(getApprovedConnectionIds(steps)).toEqual([CONNECTION_ID]);
     expect(connectedAccountRepository.findOne).toHaveBeenCalledTimes(1);
     expect(connectedAccountRepository.findOne).toHaveBeenCalledWith({
       where: {
@@ -129,23 +153,19 @@ describe('CoreWorkflowStepConnectionInputService', () => {
     });
   });
 
-  it('accepts a connection shared with the workspace', async () => {
+  it('approves a connection shared with the workspace', async () => {
     const { service } = buildService({
-      connectedAccount: {
-        ...USER_ACCOUNT,
-        scope: 'WORKSPACE',
-        userWorkspaceId: null,
-      },
+      connectedAccount: { ...USER_ACCOUNT, scope: 'WORKSPACE' },
     });
 
-    await expect(
-      service.assertNewConnectionInputsAreUsableOrThrow({
-        workspaceId: WORKSPACE_ID,
-        previousSteps: null,
-        steps: [buildStep(CONNECTION_ID)],
-        requesterUserWorkspaceId: null,
-      }),
-    ).resolves.toBeUndefined();
+    const steps = await service.approveConnectionInputsOrThrow({
+      workspaceId: WORKSPACE_ID,
+      previousSteps: null,
+      steps: [buildStep({ sender: CONNECTION_ID })],
+      requesterUserWorkspaceId: null,
+    });
+
+    expect(getApprovedConnectionIds(steps)).toEqual([CONNECTION_ID]);
   });
 
   it("rejects another member's personal connection", async () => {
@@ -154,10 +174,10 @@ describe('CoreWorkflowStepConnectionInputService', () => {
     });
 
     await expect(
-      service.assertNewConnectionInputsAreUsableOrThrow({
+      service.approveConnectionInputsOrThrow({
         workspaceId: WORKSPACE_ID,
         previousSteps: null,
-        steps: [buildStep(CONNECTION_ID)],
+        steps: [buildStep({ sender: CONNECTION_ID })],
         requesterUserWorkspaceId: REQUESTER_ID,
       }),
     ).rejects.toBeInstanceOf(WorkflowVersionStepException);
@@ -174,10 +194,10 @@ describe('CoreWorkflowStepConnectionInputService', () => {
 
     for (const service of [unknownAccountService, otherProviderService]) {
       await expect(
-        service.assertNewConnectionInputsAreUsableOrThrow({
+        service.approveConnectionInputsOrThrow({
           workspaceId: WORKSPACE_ID,
           previousSteps: null,
-          steps: [buildStep(CONNECTION_ID)],
+          steps: [buildStep({ sender: CONNECTION_ID })],
           requesterUserWorkspaceId: REQUESTER_ID,
         }),
       ).rejects.toBeInstanceOf(WorkflowVersionStepException);
@@ -188,29 +208,69 @@ describe('CoreWorkflowStepConnectionInputService', () => {
     const { service } = buildService({ connectedAccount: USER_ACCOUNT });
 
     await expect(
-      service.assertNewConnectionInputsAreUsableOrThrow({
+      service.approveConnectionInputsOrThrow({
         workspaceId: WORKSPACE_ID,
         previousSteps: null,
-        steps: [buildStep('{{trigger.connectionId}}')],
+        steps: [buildStep({ sender: '{{trigger.connectionId}}' })],
         requesterUserWorkspaceId: REQUESTER_ID,
       }),
     ).rejects.toBeInstanceOf(WorkflowVersionStepException);
   });
 
-  it('skips a connection the step already held', async () => {
+  it('keeps a connection the step already had approved without checking it again', async () => {
     const { service, connectedAccountRepository } = buildService({
       connectedAccount: null,
     });
 
+    const steps = await service.approveConnectionInputsOrThrow({
+      workspaceId: WORKSPACE_ID,
+      previousSteps: [
+        buildStep({
+          sender: CONNECTION_ID,
+          approvedConnectionIds: [CONNECTION_ID],
+        }),
+      ],
+      steps: [buildStep({ sender: CONNECTION_ID })],
+      requesterUserWorkspaceId: REQUESTER_ID,
+    });
+
+    expect(getApprovedConnectionIds(steps)).toEqual([CONNECTION_ID]);
+    expect(connectedAccountRepository.findOne).not.toHaveBeenCalled();
+  });
+
+  it('checks an unchanged value that was never approved', async () => {
+    const { service } = buildService({
+      connectedAccount: { ...USER_ACCOUNT, userWorkspaceId: 'someone-else' },
+    });
+
     await expect(
-      service.assertNewConnectionInputsAreUsableOrThrow({
+      service.approveConnectionInputsOrThrow({
         workspaceId: WORKSPACE_ID,
-        previousSteps: [buildStep(CONNECTION_ID)],
-        steps: [buildStep(CONNECTION_ID)],
+        previousSteps: [buildStep({ sender: CONNECTION_ID })],
+        steps: [buildStep({ sender: CONNECTION_ID })],
         requesterUserWorkspaceId: REQUESTER_ID,
       }),
-    ).resolves.toBeUndefined();
-    expect(connectedAccountRepository.findOne).not.toHaveBeenCalled();
+    ).rejects.toBeInstanceOf(WorkflowVersionStepException);
+  });
+
+  it('ignores approved ids sent by the caller', async () => {
+    const { service } = buildService({
+      connectedAccount: { ...USER_ACCOUNT, userWorkspaceId: 'someone-else' },
+    });
+
+    await expect(
+      service.approveConnectionInputsOrThrow({
+        workspaceId: WORKSPACE_ID,
+        previousSteps: null,
+        steps: [
+          buildStep({
+            sender: CONNECTION_ID,
+            approvedConnectionIds: [CONNECTION_ID],
+          }),
+        ],
+        requesterUserWorkspaceId: REQUESTER_ID,
+      }),
+    ).rejects.toBeInstanceOf(WorkflowVersionStepException);
   });
 
   it('rejects a new function id that is a variable', async () => {
@@ -219,10 +279,15 @@ describe('CoreWorkflowStepConnectionInputService', () => {
     });
 
     await expect(
-      service.assertNewConnectionInputsAreUsableOrThrow({
+      service.approveConnectionInputsOrThrow({
         workspaceId: WORKSPACE_ID,
-        previousSteps: [buildStep('')],
-        steps: [buildStep(CONNECTION_ID, '{{trigger.logicFunctionId}}')],
+        previousSteps: [buildStep({ sender: '' })],
+        steps: [
+          buildStep({
+            sender: CONNECTION_ID,
+            logicFunctionId: '{{trigger.logicFunctionId}}',
+          }),
+        ],
         requesterUserWorkspaceId: REQUESTER_ID,
       }),
     ).rejects.toBeInstanceOf(WorkflowVersionStepException);
