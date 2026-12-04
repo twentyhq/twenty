@@ -1,9 +1,8 @@
 import { type EachTestingContext } from 'twenty-shared/testing';
 
 import { EMPTY_GRANT_ROLE_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/empty-grant-role-permissions.constant';
-import { type ApplicationGrantRoleObjectPermissionColumnComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-object-permission-column-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
-import { compareApplicationGrantRoleObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission-column.util';
+import { compareApplicationGrantRoleObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission.util';
 
 const COMPANY = 'company-universal-identifier';
 
@@ -34,7 +33,7 @@ type CompareTestContext = {
   requested: ReadPermissions;
   grant: ReadPermissions;
   isOwnObject?: boolean;
-  expected: ApplicationGrantRoleObjectPermissionColumnComparison;
+  expected: { isPending: boolean; valueWithoutPending: boolean | null };
 };
 
 const testCases: EachTestingContext<CompareTestContext>[] = [
@@ -173,37 +172,98 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
   },
 ];
 
-describe('compareApplicationGrantRoleObjectPermissionColumn', () => {
+const roleWithRead = (canReadAllObjectRecords: boolean) => ({
+  ...EMPTY_GRANT_ROLE_PERMISSIONS.role,
+  canReadAllObjectRecords,
+});
+
+describe('compareApplicationGrantRoleObjectPermission', () => {
   it.each(testCases)(
-    '$title',
+    'compares the read column: $title',
     ({ context: { requested, grant, isOwnObject = false, expected } }) => {
-      const requestedPermissions = buildPermissions(requested);
-      const grantPermissions = buildPermissions(grant);
       const isRoleColumnPending =
         requested.canReadAllObjectRecords && !grant.canReadAllObjectRecords;
 
-      expect(
-        compareApplicationGrantRoleObjectPermissionColumn({
+      const { pendingObjectPermission, objectPermissionWithoutPending } =
+        compareApplicationGrantRoleObjectPermission({
           comparison: {
-            requestedPermissions,
-            grantPermissions,
+            requestedPermissions: buildPermissions(requested),
+            grantPermissions: buildPermissions(grant),
             ownObjectUniversalIdentifiers: new Set(
               isOwnObject ? [COMPANY] : [],
             ),
           },
-          pendingRole: {
-            ...EMPTY_GRANT_ROLE_PERMISSIONS.role,
-            canReadAllObjectRecords: isRoleColumnPending,
-          },
-          roleWithoutPending: {
-            ...EMPTY_GRANT_ROLE_PERMISSIONS.role,
-            canReadAllObjectRecords:
-              requested.canReadAllObjectRecords && !isRoleColumnPending,
-          },
+          pendingRole: roleWithRead(isRoleColumnPending),
+          roleWithoutPending: roleWithRead(
+            requested.canReadAllObjectRecords && !isRoleColumnPending,
+          ),
           objectUniversalIdentifier: COMPANY,
-          objectPermissionColumn: 'canReadObjectRecords',
-        }),
-      ).toEqual(expected);
+        });
+
+      expect({
+        isPending: pendingObjectPermission.canReadObjectRecords,
+        valueWithoutPending:
+          objectPermissionWithoutPending.canReadObjectRecords,
+      }).toEqual(expected);
     },
   );
+
+  it('compares each column of an object on its own', () => {
+    const companyPermission = (
+      values: Pick<
+        GrantRolePermissions['objectPermissions'][number],
+        | 'canReadObjectRecords'
+        | 'canUpdateObjectRecords'
+        | 'canDestroyObjectRecords'
+      >,
+    ): GrantRolePermissions => ({
+      ...EMPTY_GRANT_ROLE_PERMISSIONS,
+      objectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canCreateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          ...values,
+        },
+      ],
+    });
+
+    expect(
+      compareApplicationGrantRoleObjectPermission({
+        comparison: {
+          requestedPermissions: companyPermission({
+            canReadObjectRecords: true,
+            canUpdateObjectRecords: true,
+            canDestroyObjectRecords: false,
+          }),
+          grantPermissions: companyPermission({
+            canReadObjectRecords: true,
+            canUpdateObjectRecords: false,
+            canDestroyObjectRecords: true,
+          }),
+          ownObjectUniversalIdentifiers: new Set(),
+        },
+        pendingRole: EMPTY_GRANT_ROLE_PERMISSIONS.role,
+        roleWithoutPending: EMPTY_GRANT_ROLE_PERMISSIONS.role,
+        objectUniversalIdentifier: COMPANY,
+      }),
+    ).toEqual({
+      pendingObjectPermission: {
+        objectMetadataUniversalIdentifier: COMPANY,
+        canReadObjectRecords: false,
+        canCreateObjectRecords: false,
+        canUpdateObjectRecords: true,
+        canSoftDeleteObjectRecords: false,
+        canDestroyObjectRecords: false,
+      },
+      objectPermissionWithoutPending: {
+        objectMetadataUniversalIdentifier: COMPANY,
+        canReadObjectRecords: true,
+        canCreateObjectRecords: null,
+        canUpdateObjectRecords: null,
+        canSoftDeleteObjectRecords: null,
+        canDestroyObjectRecords: false,
+      },
+    });
+  });
 });
