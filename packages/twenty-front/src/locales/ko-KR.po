@@ -18350,6 +18350,11 @@ msgstr "뷰어가 변경할 수 있는 필터를 대시보드에 추가할 수 �
 msgid "Let each member decide for themselves"
 msgstr "각 구성원이 스스로 결정하도록 허용합니다"
 
+#. js-lingui-id: 4xSVLl
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let fields compute their value from an expression over the record and its related records."
+msgstr "필드가 레코드 및 관련 레코드에 대한 표현식으로 값을 계산하도록 합니다."
+
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -18364,11 +18369,6 @@ msgstr "구성원이 자신의 계정을 연결하도록 허용"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let people restrict and share individual records."
 msgstr "사용자가 개별 레코드를 제한하고 공유할 수 있도록 합니다."
-
-#. js-lingui-id: oKfDGp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let text, number, boolean and date fields compute their value from an expression over the record and its related records."
-msgstr "텍스트, 숫자, 부울 및 날짜 필드가 레코드와 관련 레코드에 대한 표현식으로 값을 계산하도록 합니다."
 
 #. js-lingui-id: HRo4g8
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx

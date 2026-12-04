@@ -15761,6 +15761,11 @@ msgstr "Ова промена би оштетила ток рада, па ниј
 msgid "This channel access no longer exists."
 msgstr "Овај приступ каналу више не постоји."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Овај канал долази уз апликацију. Уклоните га из апликације или деинсталирајте апликацију да бисте га избрисали."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."

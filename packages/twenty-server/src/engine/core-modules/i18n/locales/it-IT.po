@@ -15761,6 +15761,11 @@ msgstr "Questa modifica danneggerebbe il flusso di lavoro, pertanto non è stata
 msgid "This channel access no longer exists."
 msgstr "Questo accesso al canale non esiste più."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Questo canale è associato a un'app. Rimuovilo dall'app oppure disinstalla l'app per eliminarlo."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."

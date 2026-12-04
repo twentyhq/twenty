@@ -15761,6 +15761,11 @@ msgstr "Ez a módosítás megsértené a munkafolyamatot, ezért nem lett elment
 msgid "This channel access no longer exists."
 msgstr "Ez a csatornahozzáférés már nem létezik."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Ez a csatorna egy alkalmazáshoz tartozik. A törléséhez távolítsa el az alkalmazásból, vagy távolítsa el az alkalmazást."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."

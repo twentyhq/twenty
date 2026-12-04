@@ -17,7 +17,7 @@ A Twenty app depends on two SDK packages:
 | `twenty-sdk`        | Define app entities and access front component runtime APIs | Entity definitions (`twenty-sdk/define`), front component hooks and host APIs (`twenty-sdk/front-component`) |
 | `twenty-client-sdk` | Access workspace data from front components                 | Core object queries (`twenty-client-sdk/core`), metadata queries (`twenty-client-sdk/metadata`)              |
 
-`twenty-sdk/define` provides the registration functions: `defineApplication`, `defineObject`, `defineField`, `defineValidationRule`, `defineView`, `definePageLayout`, `defineFrontComponent`, `defineSettingsMenuItem`, `defineNavigationMenuItem`, `defineLogicFunction`, `defineRole`, and others. Every app entity is declared through one of these functions.
+`twenty-sdk/define` provides the registration functions: `defineApplication`, `defineObject`, `defineField`, `defineValidationRule`, `defineView`, `definePageLayout`, `defineFrontComponent`, `defineSettingsMenuItem`, `defineNavigationMenuItem`, `defineInboxChannel`, `defineLogicFunction`, `defineRole`, and others. Every app entity is declared through one of these functions.
 
 `twenty-sdk/front-component` provides runtime APIs available inside front components: `navigate`, `enqueueSnackbar`, `openSidePanelPage`, `useSelectedRecordIds`, `getApplicationVariable`, and others.
 
@@ -100,6 +100,7 @@ my-app/
     settings-menu-items/                      # defineSettingsMenuItem
     page-layouts/                       # definePageLayout
     navigation-menu-items/              # defineNavigationMenuItem
+    inbox-channels/                     # defineInboxChannel
     logic-functions/                    # defineLogicFunction
   public/                               # Static assets (logos, screenshots, images)
   .github/workflows/                    # CI/CD automation (optional)

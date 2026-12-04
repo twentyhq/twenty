@@ -166,6 +166,9 @@ export type { EventManifest } from 'twenty-shared/application';
 
 export { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/define-navigation-menu-item';
 
+export { defineInboxChannel } from '@/sdk/define/inbox-channels/define-inbox-channel';
+export type { InboxChannelManifest } from 'twenty-shared/application';
+
 export { defineObject } from '@/sdk/define/objects/define-object';
 export {
   STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS as STANDARD_OBJECT,

@@ -15761,6 +15761,11 @@ msgstr "此更改会损坏工作流，因此未保存"
 msgid "This channel access no longer exists."
 msgstr "此渠道访问权限已不存在。"
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "此频道随应用一同提供。请从应用中将其移除，或卸载该应用以将其删除。"
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."

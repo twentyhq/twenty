@@ -15761,6 +15761,11 @@ msgstr "Cette modification corromprait le workflow, il n'a pas été enregistré
 msgid "This channel access no longer exists."
 msgstr "Cet accès au canal n’existe plus."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Ce canal est associé à une application. Supprimez-le de l'application ou désinstallez l'application pour le supprimer."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."

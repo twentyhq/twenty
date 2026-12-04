@@ -15761,6 +15761,11 @@ msgstr "Bu o‘zgarish ish jarayonini buzadi, shu sababli u saqlanmadi"
 msgid "This channel access no longer exists."
 msgstr "Bu kanalga kirish huquqi endi mavjud emas."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Bu kanal ilova bilan birga keladi. Uni o‘chirish uchun ilovadan olib tashlang yoki ilovani o‘chirib tashlang."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."
