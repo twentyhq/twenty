@@ -14,7 +14,7 @@ import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/fl
 import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-universal-flat-entity-by-universal-identifiers-maps-or-throw.util';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
-import { type UniversalFlatAgentChatChannelRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-agent-chat-channel-role.type';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 
@@ -41,6 +41,8 @@ type BuildApplicationGrantRoleFromToFlatEntityMapsArgs = {
     | undefined;
   workspaceCustomApplicationUniversalIdentifier: string;
   flatEntityMaps: ApplicationGrantRoleFlatEntityMaps;
+  // Optional for the 2.57 backfill command, which ran before app channels existed
+  flatAgentChatChannelRoleMaps?: AllFlatEntityMaps['flatAgentChatChannelRoleMaps'];
   grantPermissions: GrantRolePermissions;
   now: string;
 };
@@ -295,12 +297,29 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
   };
 };
 
+const findAgentChatChannelRoleUniversalFlatEntityMaps = ({
+  flatRole,
+  flatAgentChatChannelRoleMaps,
+}: {
+  flatRole:
+    | Pick<FlatRole, 'agentChatChannelRoleUniversalIdentifiers'>
+    | undefined;
+  flatAgentChatChannelRoleMaps: AllFlatEntityMaps['flatAgentChatChannelRoleMaps'];
+}) =>
+  isDefined(flatRole)
+    ? getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+        universalFlatEntityMaps: flatAgentChatChannelRoleMaps,
+        universalIdentifiers: flatRole.agentChatChannelRoleUniversalIdentifiers,
+      })
+    : toUniversalFlatEntityMaps([]);
+
 const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
   targetFlatApplication,
   requestedFlatRole,
   existingGrantRole,
   workspaceCustomApplicationUniversalIdentifier,
   flatEntityMaps,
+  flatAgentChatChannelRoleMaps,
   grantPermissions,
   now,
 }: BuildApplicationGrantRoleFromToFlatEntityMapsArgs): ApplicationGrantRoleUniversalFlatEntityMaps &
@@ -393,6 +412,28 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
       owner,
       toCopyUniversalIdentifier,
     }),
+    // Channel links only reach the application's own channels, which follow the request without approval
+    ...(isDefined(flatAgentChatChannelRoleMaps)
+      ? {
+          flatAgentChatChannelRoleMaps: toUniversalFlatEntityMaps(
+            Object.values(
+              findAgentChatChannelRoleUniversalFlatEntityMaps({
+                flatRole: requestedFlatRole,
+                flatAgentChatChannelRoleMaps,
+              }).byUniversalIdentifier,
+            )
+              .filter(isDefined)
+              .map((flatAgentChatChannelRole) => ({
+                ...owner,
+                universalIdentifier: toCopyUniversalIdentifier(
+                  flatAgentChatChannelRole.universalIdentifier,
+                ),
+                channelUniversalIdentifier:
+                  flatAgentChatChannelRole.channelUniversalIdentifier,
+              })),
+          ),
+        }
+      : {}),
   };
 };
 

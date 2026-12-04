@@ -364,6 +364,8 @@ export class ApplicationGrantRoleService {
               workspaceCustomApplicationUniversalIdentifier:
                 workspaceCustomFlatApplication.universalIdentifier,
               flatEntityMaps: dependencyFlatEntityMaps,
+              flatAgentChatChannelRoleMaps:
+                dependencyFlatEntityMaps.flatAgentChatChannelRoleMaps,
               grantPermissions,
               now: new Date().toISOString(),
             }),
