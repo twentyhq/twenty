@@ -1,5 +1,6 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { assertUnreachable, CustomError } from 'twenty-shared/utils';
 
 import { type FlatEntityMapsExceptionContext } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
@@ -50,7 +51,7 @@ const getActionIdentifierClauseOrThrow = (
   const [universalIdentifier, ...otherUniversalIdentifiers] =
     action.flatEntities.map((flatEntity) => flatEntity.universalIdentifier);
 
-  if (!universalIdentifier) {
+  if (!isNonEmptyString(universalIdentifier)) {
     throw new WorkspaceMigrationRunnerException({
       message: `Missing universalIdentifier on create action for '${action.metadataName}'`,
       code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,

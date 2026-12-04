@@ -23,9 +23,6 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
   'create',
   'viewField',
 ) {
-  protected override readonly maxEntityCountPerCreateAction =
-    Number.POSITIVE_INFINITY;
-
   constructor() {
     super();
   }

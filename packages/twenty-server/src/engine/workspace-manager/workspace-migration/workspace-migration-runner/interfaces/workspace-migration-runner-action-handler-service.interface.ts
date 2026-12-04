@@ -9,6 +9,7 @@ import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
 import { WORKSPACE_MIGRATION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/workspace-migration-duration-ms-bucket-boundaries.constant';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
+import { METADATA_NAMES_WITH_AGGREGATED_CREATE_ACTIONS } from 'src/engine/workspace-manager/workspace-migration/constant/metadata-names-with-aggregated-create-actions.constant';
 import { CREATE_ACTION_INSERT_CHUNK_SIZE } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/create-action-insert-chunk-size.constant';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -78,7 +79,13 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   public actionType: TActionType;
   public metadataName: TMetadataName;
 
-  protected readonly maxEntityCountPerCreateAction: number = 1;
+  protected get maxEntityCountPerCreateAction(): number {
+    return METADATA_NAMES_WITH_AGGREGATED_CREATE_ACTIONS.some(
+      (metadataName) => metadataName === this.metadataName,
+    )
+      ? Number.POSITIVE_INFINITY
+      : 1;
+  }
 
   @Inject(LoggerService)
   protected readonly logger: LoggerService;

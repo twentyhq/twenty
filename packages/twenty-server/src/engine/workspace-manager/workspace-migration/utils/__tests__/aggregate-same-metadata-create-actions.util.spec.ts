@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { createEmptyOrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-actions-report.constant';
 import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { aggregateSameMetadataCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-same-metadata-create-actions.util';
+import { buildUniversalFlatViewField } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-view-field.test-util';
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
 import { type UniversalCreateViewFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field/types/workspace-migration-view-field-action.type';
 
@@ -15,11 +16,7 @@ const buildCreateViewFieldAction = ({
 }): UniversalCreateViewFieldAction => ({
   type: 'create',
   metadataName: 'viewField',
-  flatEntities: [
-    {
-      universalIdentifier,
-    } as UniversalCreateViewFieldAction['flatEntities'][number],
-  ],
+  flatEntities: [buildUniversalFlatViewField({ universalIdentifier })],
   ...(isDefined(id) && {
     createdEntityIdByUniversalIdentifier: { [universalIdentifier]: id },
   }),
@@ -48,11 +45,9 @@ describe('aggregateSameMetadataCreateActions', () => {
       {
         type: 'create',
         metadataName: 'viewField',
-        flatEntities: [
-          { universalIdentifier: 'a' },
-          { universalIdentifier: 'b' },
-          { universalIdentifier: 'c' },
-        ],
+        flatEntities: ['a', 'b', 'c'].map((universalIdentifier) =>
+          buildUniversalFlatViewField({ universalIdentifier }),
+        ),
         createdEntityIdByUniversalIdentifier: { a: 'id-a', c: 'id-c' },
       },
     ]);
