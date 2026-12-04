@@ -133,6 +133,71 @@ describe('teamsPostMessageHandler', () => {
     });
   });
 
+  it('should attach one imBack suggested action per non-empty reply line', async () => {
+    await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'New deal: Acme',
+        suggestedReplies:
+          '  Summarize Acme  \r\n\nWho is the main contact at Acme?\n',
+      },
+      CONTEXT,
+    );
+
+    expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
+      serviceUrl: REFERENCE.serviceUrl,
+      conversationId: REFERENCE.conversationId,
+      text: 'New deal: Acme',
+      textFormat: 'extendedmarkdown',
+      suggestedActions: {
+        actions: [
+          {
+            type: 'imBack',
+            title: 'Summarize Acme',
+            value: 'Summarize Acme',
+          },
+          {
+            type: 'imBack',
+            title: 'Who is the main contact at Acme?',
+            value: 'Who is the main contact at Acme?',
+          },
+        ],
+      },
+    });
+  });
+
+  it('should keep only the first three suggested replies', async () => {
+    await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+        suggestedReplies: 'one\ntwo\nthree\nfour',
+      },
+      CONTEXT,
+    );
+
+    expect(
+      sendTeamsMessageMock.mock.calls[0][0].suggestedActions.actions.map(
+        (action: { value: string }) => action.value,
+      ),
+    ).toEqual(['one', 'two', 'three']);
+  });
+
+  it('should send no suggested actions when the replies are blank', async () => {
+    await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+        suggestedReplies: ' \n \n',
+      },
+      CONTEXT,
+    );
+
+    expect(
+      sendTeamsMessageMock.mock.calls[0][0].suggestedActions,
+    ).toBeUndefined();
+  });
+
   it('should return a failure result when sending to Teams throws', async () => {
     sendTeamsMessageMock.mockRejectedValue(new Error('conversation not found'));
 

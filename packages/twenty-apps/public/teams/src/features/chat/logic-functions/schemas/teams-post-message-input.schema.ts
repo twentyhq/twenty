@@ -23,6 +23,13 @@ export const teamsPostMessageInputSchema: InputJsonSchema = {
       description:
         'Optional. `markdown` (default): render `messageText` as Markdown. `plain`: send the text as-is with no Markdown formatting.',
     },
+    suggestedReplies: {
+      type: 'string',
+      label: 'Suggested replies',
+      multiline: true,
+      description:
+        'Optional. Up to 3 replies shown as buttons under the message, one per line; extra lines are ignored. Tapping one sends its text to the Twenty bot as if the member typed it, and the bot answers it like any other question. The bot does not see this message when it answers, so make each reply self-contained, for example "Summarize recent activity on Acme" rather than "Summarize this". Teams removes the buttons once another message arrives in the chat.',
+    },
   },
   required: ['workspaceMemberId', 'messageText'],
   additionalProperties: false,
