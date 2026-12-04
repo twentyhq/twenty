@@ -1096,7 +1096,6 @@ export interface BillingSession {
 }
 
 export interface BillingSubscription {
-    applicationConnectedAccountOwners?: BillingApplicationConnectedAccountOwner[]
     billingSubscriptionItems?: BillingSubscriptionItem[]
     cancelAt?: Scalars['DateTime']
     collectionMethod?: BillingSubscriptionCollectionMethod
@@ -3355,6 +3354,7 @@ export interface Query {
     applicationRegistrationTarballUrl?: Scalars['String']
     applicationSdkClientChecksums?: SdkClientChecksums
     barChartData: BarChartData
+    billingApplicationConnectedAccountOwners: BillingApplicationConnectedAccountOwner[]
     billingPartnerCode: BillingPartnerCode
     billingPlans: BillingPlan[]
     billingPortalSession: BillingSession
@@ -5889,7 +5889,6 @@ export interface BillingSessionGenqlSelection{
 }
 
 export interface BillingSubscriptionGenqlSelection{
-    applicationConnectedAccountOwners?: BillingApplicationConnectedAccountOwnerGenqlSelection
     billingSubscriptionItems?: BillingSubscriptionItemGenqlSelection
     cancelAt?: boolean | number
     collectionMethod?: boolean | number
@@ -8458,6 +8457,7 @@ export interface QueryGenqlSelection{
     applicationRegistrationTarballUrl?: { __args: {id: Scalars['String']} }
     applicationSdkClientChecksums?: (SdkClientChecksumsGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     barChartData?: (BarChartDataGenqlSelection & { __args: {input: BarChartDataInput} })
+    billingApplicationConnectedAccountOwners?: BillingApplicationConnectedAccountOwnerGenqlSelection
     billingPartnerCode?: BillingPartnerCodeGenqlSelection
     billingPlans?: BillingPlanGenqlSelection
     billingPortalSession?: (BillingSessionGenqlSelection & { __args?: {forPaymentMethodUpdate?: (Scalars['Boolean'] | null), returnUrlPath?: (Scalars['String'] | null)} })

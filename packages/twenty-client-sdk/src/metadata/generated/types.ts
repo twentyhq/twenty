@@ -2679,9 +2679,6 @@ export default {
             ]
         },
         "BillingSubscription": {
-            "applicationConnectedAccountOwners": [
-                122
-            ],
             "billingSubscriptionItems": [
                 140
             ],
@@ -11966,6 +11963,9 @@ export default {
                         "BarChartDataInput!"
                     ]
                 }
+            ],
+            "billingApplicationConnectedAccountOwners": [
+                122
             ],
             "billingPartnerCode": [
                 128

@@ -12,6 +12,7 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { BillingApplicationConnectedAccountOwnerDTO } from 'src/engine/core-modules/billing/dtos/billing-application-connected-account-owner.dto';
 import { BillingEndTrialPeriodDTO } from 'src/engine/core-modules/billing/dtos/billing-end-trial-period.dto';
 import { BillingResourceCreditUsageDTO } from 'src/engine/core-modules/billing/dtos/billing-resource-credit-usage.dto';
 import { BillingPlanDTO } from 'src/engine/core-modules/billing/dtos/billing-plan.dto';
@@ -30,6 +31,7 @@ import { BillingPartnerCodeService } from 'src/engine/core-modules/billing/servi
 import { BillingPlanService } from 'src/engine/core-modules/billing/services/billing-plan.service';
 import { BillingPortalWorkspaceService } from 'src/engine/core-modules/billing/services/billing-portal.workspace-service';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
+import { BillingApplicationProductService } from 'src/engine/core-modules/billing/services/billing-application-product.service';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { BillingUsageService } from 'src/engine/core-modules/billing/services/billing-usage.service';
 import { BillingService } from 'src/engine/core-modules/billing/services/billing.service';
@@ -50,8 +52,22 @@ import {
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
-import { BILLING_ACCESS_POLICY } from 'src/engine/core-modules/billing/constants/billing-access-policy.constant';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
+
+const BILLING_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
+    },
+    apiKey: true,
+    oauthClient: true,
+    application: false,
+  },
+  requiredPermissionFlags: [PermissionFlagType.BILLING],
+};
 
 const BILLING_CHECKOUT_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -115,6 +131,7 @@ export class BillingResolver {
     private readonly billingPartnerCodeService: BillingPartnerCodeService,
     private readonly billingUsageService: BillingUsageService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly billingApplicationProductService: BillingApplicationProductService,
   ) {}
 
   @Query(() => BillingSessionDTO)
@@ -441,6 +458,42 @@ export class BillingResolver {
           workspace.id,
         ),
     };
+  }
+
+  // Reveals who connected private accounts, so it needs member access on top of billing
+  @Query(() => [BillingApplicationConnectedAccountOwnerDTO])
+  @UseGuards(
+    AccessPolicyGuard({
+      authPrincipals: {
+        userSession: {
+          standard: true,
+          impersonated: true,
+          playground: true,
+          workspaceAgnostic: false,
+        },
+        apiKey: true,
+        oauthClient: true,
+        application: false,
+      },
+      requiredPermissionFlags: [
+        PermissionFlagType.BILLING,
+        PermissionFlagType.WORKSPACE_MEMBERS,
+      ],
+    }),
+  )
+  async billingApplicationConnectedAccountOwners(
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<BillingApplicationConnectedAccountOwnerDTO[]> {
+    const billingSubscription =
+      await this.billingSubscriptionService.getCurrentBillingSubscription({
+        workspaceId: workspace.id,
+      });
+
+    return this.billingApplicationProductService.findConnectedAccountOwners({
+      workspaceId: workspace.id,
+      billingSubscriptionItems:
+        billingSubscription?.billingSubscriptionItems ?? [],
+    });
   }
 
   @Query(() => [BillingResourceCreditUsageDTO])

@@ -94,8 +94,9 @@ export const ConnectedAccountOwnersTooltip: Story = {
     expect(longOwnerName.scrollWidth).toBeGreaterThan(
       longOwnerName.clientWidth,
     );
+    expect(tooltipPopup).not.toBeNull();
     expect(longOwnerName.getBoundingClientRect().right).toBeLessThanOrEqual(
-      tooltipPopup?.getBoundingClientRect().right ?? Infinity,
+      tooltipPopup?.getBoundingClientRect().right ?? 0,
     );
   },
 };

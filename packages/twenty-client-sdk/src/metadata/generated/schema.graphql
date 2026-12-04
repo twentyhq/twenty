@@ -1246,7 +1246,6 @@ type BillingSession {
 }
 
 type BillingSubscription {
-  applicationConnectedAccountOwners: [BillingApplicationConnectedAccountOwner!]
   billingSubscriptionItems: [BillingSubscriptionItem!]
   cancelAt: DateTime
   collectionMethod: BillingSubscriptionCollectionMethod
@@ -4579,6 +4578,7 @@ type Query {
   applicationRegistrationTarballUrl(id: String!): String
   applicationSdkClientChecksums(applicationId: UUID!): SdkClientChecksums
   barChartData(input: BarChartDataInput!): BarChartData!
+  billingApplicationConnectedAccountOwners: [BillingApplicationConnectedAccountOwner!]!
   billingPartnerCode: BillingPartnerCode!
   billingPlans: [BillingPlan!]!
   billingPortalSession(forPaymentMethodUpdate: Boolean, returnUrlPath: String): BillingSession!

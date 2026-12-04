@@ -1338,7 +1338,6 @@ export type BillingSession = {
 
 export type BillingSubscription = {
   __typename?: 'BillingSubscription';
-  applicationConnectedAccountOwners?: Maybe<Array<BillingApplicationConnectedAccountOwner>>;
   billingSubscriptionItems?: Maybe<Array<BillingSubscriptionItem>>;
   cancelAt?: Maybe<Scalars['DateTime']['output']>;
   collectionMethod?: Maybe<BillingSubscriptionCollectionMethod>;
@@ -6409,6 +6408,7 @@ export type Query = {
   applicationRegistrationTarballUrl?: Maybe<Scalars['String']['output']>;
   applicationSdkClientChecksums?: Maybe<SdkClientChecksums>;
   barChartData: BarChartData;
+  billingApplicationConnectedAccountOwners: Array<BillingApplicationConnectedAccountOwner>;
   billingPartnerCode: BillingPartnerCode;
   billingPlans: Array<BillingPlan>;
   billingPortalSession: BillingSession;

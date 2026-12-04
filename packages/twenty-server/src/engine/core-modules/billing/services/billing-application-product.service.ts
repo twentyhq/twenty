@@ -226,7 +226,6 @@ export class BillingApplicationProductService {
     return collectDeclaredApplicationPrices({ applications });
   }
 
-  // Billed quantity and its per-owner breakdown must count the same accounts
   private buildBilledConnectedAccountWhere({
     workspaceId,
     applicationIds,

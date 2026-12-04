@@ -6,7 +6,7 @@ import {
   StyledSettingsBillingCardTitle,
   StyledSettingsBillingCardTitleLabel,
 } from '@/settings/billing/components/internal/SettingsBillingCard';
-import { type BillingApplicationConnectedAccountOwner } from '@/settings/billing/types/BillingApplicationConnectedAccountOwner';
+import { type BillingApplicationConnectedAccountOwnerWithName } from '@/settings/billing/types/BillingApplicationConnectedAccountOwnerWithName';
 import { getMonthlyAmountFromBillingPeriodCents } from '@/settings/billing/utils/getMonthlyAmountFromBillingPeriodCents';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { styled } from '@linaria/react';
@@ -75,7 +75,7 @@ type SettingsBillingApplicationsSectionProps = {
     applicationPricePer?: ApplicationBillingPriceUnit | null;
     applicationName?: string | null;
     applicationLogoUrl?: string | null;
-    connectedAccountOwners?: BillingApplicationConnectedAccountOwner[];
+    connectedAccountOwners?: BillingApplicationConnectedAccountOwnerWithName[];
   }[];
   applicationsCount: number;
   isYearlyPlan: boolean;

@@ -14,6 +14,10 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
+import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
+import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
+import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
+import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
@@ -22,6 +26,7 @@ import {
 } from 'test/integration/utils/query-messaging.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
@@ -41,6 +46,7 @@ import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-q
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 type StripeItem = { id: string; price: { id: string }; quantity: number };
 
@@ -58,6 +64,12 @@ const BASE_MONTH_PRICE_ID = 'price_base_connected_account_price_test';
 const BASE_SUBSCRIPTION_ITEM_ID = 'si_base_connected_account_price_test';
 const CREDIT_SUBSCRIPTION_ITEM_ID = 'si_resource_credit_test';
 const CREDIT_PRICE_ID = 'price_resource_credit_test';
+
+const assignRoleToJony = async (roleId: string) =>
+  updateWorkspaceMemberRole({
+    expectToFail: false,
+    input: { workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY, roleId },
+  });
 
 const query = async <TRow>(
   sql: string,
@@ -591,7 +603,7 @@ describe('Application price per connected account (integration)', () => {
     );
   }, 120000);
 
-  it('lists connected account owners to billing members only', async () => {
+  it('lists connected account owners only to members with billing and members permissions', async () => {
     const [application] = await query<{ id: string }>(
       `SELECT id FROM core."application" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
       [applicationUniversalIdentifier, workspaceId],
@@ -645,43 +657,79 @@ describe('Application price per connected account (integration)', () => {
       archivedAt: new Date(),
     });
 
-    const response = await makeMetadataApiRequest(
+    const expectedOwners = [
+      {
+        billingSubscriptionItemId: applicationSubscriptionItem.id,
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
+        connectedAccountCount: 2,
+      },
+      {
+        billingSubscriptionItemId: applicationSubscriptionItem.id,
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+        connectedAccountCount: 1,
+      },
+    ];
+
+    const adminResponse = await makeMetadataApiRequest(
       connectedAccountOwnersOperationFactory(),
     );
 
-    expect(response.body.errors).toBeUndefined();
+    expect(adminResponse.body.errors).toBeUndefined();
     expect(
-      response.body.data.currentWorkspace.currentBillingSubscription
-        .applicationConnectedAccountOwners,
-    ).toEqual(
-      expect.arrayContaining([
-        {
-          billingSubscriptionItemId: applicationSubscriptionItem.id,
-          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
-          connectedAccountCount: 2,
-        },
-        {
-          billingSubscriptionItemId: applicationSubscriptionItem.id,
-          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-          connectedAccountCount: 1,
-        },
-      ]),
-    );
+      adminResponse.body.data.billingApplicationConnectedAccountOwners,
+    ).toHaveLength(expectedOwners.length);
     expect(
-      response.body.data.currentWorkspace.currentBillingSubscription
-        .applicationConnectedAccountOwners,
-    ).toHaveLength(2);
+      adminResponse.body.data.billingApplicationConnectedAccountOwners,
+    ).toEqual(expect.arrayContaining(expectedOwners));
 
-    const memberResponse = await makeMetadataApiRequest(
-      connectedAccountOwnersOperationFactory(),
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
+    const memberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
+    const billingOnlyRoleId = await createRoleWithPermissionFlags({
+      permissionFlagKeys: [PermissionFlagType.BILLING],
+    });
+    const billingAndMembersRoleId = await createRoleWithPermissionFlags({
+      permissionFlagKeys: [
+        PermissionFlagType.BILLING,
+        PermissionFlagType.WORKSPACE_MEMBERS,
+      ],
+    });
 
-    expect(memberResponse.body.errors[0].message).toBe(
-      PermissionsExceptionMessage.PERMISSION_DENIED,
-    );
-    expect(memberResponse.body.errors[0].extensions.code).toBe(
-      ErrorCode.FORBIDDEN,
-    );
+    try {
+      await assignRoleToJony(billingOnlyRoleId);
+
+      const billingOnlyResponse = await makeMetadataApiRequest(
+        connectedAccountOwnersOperationFactory(),
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
+
+      expect(billingOnlyResponse.body.data).toBeNull();
+      expect(billingOnlyResponse.body.errors[0].message).toBe(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+      );
+      expect(billingOnlyResponse.body.errors[0].extensions.code).toBe(
+        ErrorCode.FORBIDDEN,
+      );
+
+      await assignRoleToJony(billingAndMembersRoleId);
+
+      const billingAndMembersResponse = await makeMetadataApiRequest(
+        connectedAccountOwnersOperationFactory(),
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
+
+      expect(billingAndMembersResponse.body.errors).toBeUndefined();
+      expect(
+        billingAndMembersResponse.body.data
+          .billingApplicationConnectedAccountOwners,
+      ).toEqual(expect.arrayContaining(expectedOwners));
+    } finally {
+      await assignRoleToJony(memberRoleId);
+
+      for (const roleId of [billingOnlyRoleId, billingAndMembersRoleId]) {
+        await deleteOneRole({
+          expectToFail: false,
+          input: { idToDelete: roleId },
+        });
+      }
+    }
   }, 120000);
 });
