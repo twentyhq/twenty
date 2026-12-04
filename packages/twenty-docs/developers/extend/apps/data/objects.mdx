@@ -199,7 +199,7 @@ Changes to `isNullable` are applied on every sync, including syncs that update a
 
 A `formula` makes a field computed: its value comes from an expression over other fields, and records cannot write it. It is a property of the field, next to `universalSettings`, not inside it, and it applies to `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `RATING` and `CURRENCY` fields.
 
-- `formula.expression` reads fields of the record by name (`price * quantity`), composite parts with a dot (`amount.amountMicros`), fields of a many-to-one related record (`company.name`), and aggregates over a one-to-many relation (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
+- `formula.expression` reads fields of the record by name (`price * quantity`), composite parts with a dot (`amount.amountMicros`), fields of a many-to-one related record (`company.name`), and aggregates over a one-to-many relation (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`, `join(people.emails.primaryEmail)`).
 - A `CURRENCY` formula computes the amount in micros, and also needs `formula.currencyCodeExpression`, such as `"USD"` or `amount.currencyCode`.
 - `formula.evaluation` says when the value is computed:
   - `QUERY_TIME`: on every read. It is never written, so events, webhooks and workflow triggers do not carry it, and other formulas cannot read it.

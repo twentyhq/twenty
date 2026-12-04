@@ -141,7 +141,7 @@ export const findExpressionAggregationError = ({
     }
 
     return {
-      errorMessage: `"${toManyRelationName}" has many records: read it inside count(), sum(), avg(), min() or max()`,
+      errorMessage: `"${toManyRelationName}" has many records: read it inside an aggregate, such as count() or sum()`,
       errorCode: 'TO_MANY_RELATION_OUTSIDE_AGGREGATE',
       errorParams: { fieldName: toManyRelationName },
     };
