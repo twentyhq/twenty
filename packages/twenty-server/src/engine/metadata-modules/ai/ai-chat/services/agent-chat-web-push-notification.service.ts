@@ -314,7 +314,7 @@ export class AgentChatWebPushNotificationService {
         () =>
           this.workspaceOrmManager
             .getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
-              'agentChatThreadParticipant',
+              'inboxThreadParticipant',
             )
             .find({
               select: [

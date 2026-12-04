@@ -11,11 +11,10 @@ import { createOneRole } from 'test/integration/metadata/suites/role/utils/creat
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
+import { restoreWorkspaceAccessGroups } from 'test/integration/permissions/utils/restore-workspace-access-groups.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
-  FeatureFlagKey,
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
@@ -280,15 +279,6 @@ describe('RLS rules through a relation (integration)', () => {
       }),
     );
 
-  const setFeatureFlags = async (value: boolean) => {
-    for (const featureFlag of [
-      FeatureFlagKey.IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED,
-      FeatureFlagKey.IS_ACCESS_GROUPS_ENABLED,
-    ]) {
-      await updateFeatureFlag({ featureFlag, value, expectToFail: false });
-    }
-  };
-
   beforeAll(async () => {
     personObjectMetadataId = await findObjectMetadataId('person');
     companyObjectMetadataId = await findObjectMetadataId('company');
@@ -307,8 +297,6 @@ describe('RLS rules through a relation (integration)', () => {
     );
 
     originalMemberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
-
-    await setFeatureFlags(true);
   });
 
   afterEach(async () => {
@@ -344,7 +332,6 @@ describe('RLS rules through a relation (integration)', () => {
   });
 
   afterAll(async () => {
-    await setFeatureFlags(false);
     await global.testDataSource.query(
       `DELETE FROM ${PERSON_TABLE} WHERE "id" = $1`,
       [person.id],
@@ -353,13 +340,10 @@ describe('RLS rules through a relation (integration)', () => {
       `DELETE FROM ${COMPANY_TABLE} WHERE "id" = ANY($1)`,
       [[company.id, otherCompany.id]],
     );
-    await global.testDataSource.query(
-      `UPDATE ${PERSON_TABLE} SET "_accessGroupIds" = NULL`,
-    );
-    await global.testDataSource.query(
-      `UPDATE ${COMPANY_TABLE} SET "_accessGroupIds" = NULL`,
-    );
-    await global.testDataSource.query(`DELETE FROM ${SCHEMA}."accessGroup"`);
+    await restoreWorkspaceAccessGroups({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      recomputedObjectNamesSingular: ['person', 'company'],
+    });
   });
 
   it('should follow a many to one relation and its related record changes', async () => {
@@ -555,30 +539,5 @@ describe('RLS rules through a relation (integration)', () => {
     );
 
     expect(Number(count)).toBe(personIds.length);
-  });
-
-  it('should stop and resume access when the relation flag is toggled', async () => {
-    const setRelationFlag = async (value: boolean) => {
-      await updateFeatureFlag({
-        featureFlag:
-          FeatureFlagKey.IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED,
-        value,
-        expectToFail: false,
-      });
-    };
-
-    await assignPersonRuleThroughCompanyName();
-
-    expect(await findPeopleAsMember([person.id])).toEqual([person.id]);
-
-    await setRelationFlag(false);
-
-    expect(await findPeopleAsMember([person.id])).toEqual([]);
-
-    await waitForAllJobsToFinish();
-    await setRelationFlag(true);
-    await waitForAllJobsToFinish();
-
-    expect(await findPeopleAsMember([person.id])).toEqual([person.id]);
   });
 });

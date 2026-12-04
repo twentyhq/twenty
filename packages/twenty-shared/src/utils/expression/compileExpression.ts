@@ -1,24 +1,24 @@
-import { type Expression } from 'expr-eval-fork';
-
-import { VALIDATION_RULE_EXPRESSION_MAX_LENGTH } from '@/constants/ValidationRuleExpressionMaxLength';
-import { type ValidationRuleBindings } from '@/types/ValidationRuleBindings';
-import { type ValidationRuleCompilationResult } from '@/types/ValidationRuleCompilationResult';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { EXPRESSION_MAX_LENGTH } from '@/constants/ExpressionMaxLength';
+import { type ExpressionBindings } from '@/types/ExpressionBindings';
+import { type ExpressionCompilationResult } from '@/types/ExpressionCompilationResult';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
+import { findExpressionAggregationError } from '@/utils/expression/findExpressionAggregationError';
 import { getExpressionArgumentCountError } from '@/utils/expression/getExpressionArgumentCountError';
-import { getExpressionSyntaxError } from '@/utils/expression/getExpressionSyntaxError';
+import { parseExpressionNode } from '@/utils/expression/parseExpressionNode';
 import { isDefined } from '@/utils/validation/isDefined';
-import { hasValidationRuleBracketAccess } from '@/utils/validation-rule/hasValidationRuleBracketAccess';
-import { parseValidationRuleExpression } from '@/utils/validation-rule/parseValidationRuleExpression';
-import { resolveValidationRuleIdentifierPath } from '@/utils/validation-rule/resolveValidationRuleIdentifierPath';
-import { tokenizeValidationRuleExpression } from '@/utils/validation-rule/tokenizeValidationRuleExpression';
+import { parseExpression } from '@/utils/expression/parseExpression';
+import { resolveExpressionIdentifierPath } from '@/utils/expression/resolveExpressionIdentifierPath';
+import { tokenizeExpression } from '@/utils/expression/tokenizeExpression';
 
 export const compileExpression = ({
   expression,
   fields,
+  shouldAllowAggregates = false,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
-}): ValidationRuleCompilationResult => {
+  fields: ExpressionFieldDescriptor[];
+  shouldAllowAggregates?: boolean;
+}): ExpressionCompilationResult => {
   if (expression.trim().length === 0) {
     return {
       isValid: false,
@@ -27,35 +27,24 @@ export const compileExpression = ({
     };
   }
 
-  if (expression.length > VALIDATION_RULE_EXPRESSION_MAX_LENGTH) {
+  if (expression.length > EXPRESSION_MAX_LENGTH) {
     return {
       isValid: false,
-      errorMessage: `Expression is longer than ${VALIDATION_RULE_EXPRESSION_MAX_LENGTH} characters`,
+      errorMessage: `Expression is longer than ${EXPRESSION_MAX_LENGTH} characters`,
       errorCode: 'EXPRESSION_TOO_LONG',
-      errorParams: { maxLength: VALIDATION_RULE_EXPRESSION_MAX_LENGTH },
+      errorParams: { maxLength: EXPRESSION_MAX_LENGTH },
     };
   }
 
-  let parsedExpression: Expression;
+  const parseResult = parseExpressionNode(expression);
 
-  try {
-    parsedExpression = parseValidationRuleExpression(expression);
-  } catch (error) {
-    return {
-      isValid: false,
-      ...getExpressionSyntaxError({ expression, error }),
-    };
+  if (!parseResult.isValid) {
+    return parseResult;
   }
 
-  if (hasValidationRuleBracketAccess(parsedExpression.tokens)) {
-    return {
-      isValid: false,
-      errorMessage: 'Bracket access is not supported, use dot access instead',
-      errorCode: 'BRACKET_ACCESS',
-    };
-  }
+  const { node } = parseResult;
 
-  const meaningfulTokens = tokenizeValidationRuleExpression(expression).filter(
+  const meaningfulTokens = tokenizeExpression(expression).filter(
     (token) => token.type !== 'whitespace',
   );
   const spacedMemberDotIndex = meaningfulTokens.findIndex(
@@ -77,9 +66,7 @@ export const compileExpression = ({
     };
   }
 
-  const argumentCountError = getExpressionArgumentCountError(
-    parsedExpression.tokens,
-  );
+  const argumentCountError = getExpressionArgumentCountError(node);
 
   if (isDefined(argumentCountError)) {
     return {
@@ -89,12 +76,18 @@ export const compileExpression = ({
     };
   }
 
-  const identifierPaths = parsedExpression.variables({ withMembers: true });
+  const identifierPaths = parseExpression(expression).variables({
+    withMembers: true,
+  });
 
-  let bindings: ValidationRuleBindings = {};
+  let bindings: ExpressionBindings = {};
+  const toManyRelationNameByPath = new Map<string, string>();
 
   for (const path of identifierPaths) {
-    const resolution = resolveValidationRuleIdentifierPath({ path, fields });
+    const resolution = resolveExpressionIdentifierPath({
+      path,
+      fields,
+    });
 
     if (!resolution.isResolved) {
       return {
@@ -106,6 +99,20 @@ export const compileExpression = ({
     }
 
     bindings = { ...bindings, ...resolution.bindings };
+
+    if (isDefined(resolution.toManyRelationName)) {
+      toManyRelationNameByPath.set(path, resolution.toManyRelationName);
+    }
+  }
+
+  const aggregationError = findExpressionAggregationError({
+    node,
+    toManyRelationNameByPath,
+    shouldAllowAggregates,
+  });
+
+  if (isDefined(aggregationError)) {
+    return { isValid: false, ...aggregationError };
   }
 
   return { isValid: true, bindings };

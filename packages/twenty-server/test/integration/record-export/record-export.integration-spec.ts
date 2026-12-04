@@ -43,6 +43,7 @@ import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/
 import { updateOneRole } from 'test/integration/metadata/suites/role/utils/update-one-role.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { FileFolder, OrderByDirection } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
@@ -52,6 +53,9 @@ import { type MessageQueueService } from 'src/engine/core-modules/message-queue/
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { type CreateRecordExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-export.input';
+import { type ExportQueryResultsInput } from 'src/engine/core-modules/record-export/dtos/export-query-results.input';
+import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
+import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type RecordExportDTO } from 'src/engine/core-modules/record-export/dtos/record-export.dto';
 import { type RecordExportQueryService } from 'src/engine/core-modules/record-export/services/record-export-query.service';
 import { type RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
@@ -132,7 +136,7 @@ describe('record export lifecycle (integration)', () => {
       : { Authorization: `Bearer ${token}` };
 
   const subscribe = (
-    parameters = input,
+    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const connection = createClient({
@@ -141,9 +145,13 @@ describe('record export lifecycle (integration)', () => {
       retryAttempts: 0,
     });
     connections.push(connection);
+    const [inputType, subscriptionName] =
+      'query' in parameters
+        ? ['ExportQueryResultsInput', 'exportQueryResults']
+        : ['CreateRecordExportInput', 'exportRecords'];
     const events = connection.iterate<{ exportRecords: RecordExportDTO }>({
-      query: `subscription ExportRecords($input: CreateRecordExportInput!) {
-        exportRecords(input: $input) {
+      query: `subscription ExportRecords($input: ${inputType}!) {
+        exportRecords: ${subscriptionName}(input: $input) {
           id filename progress downloadPath errorMessage
         }
       }`,
@@ -162,8 +170,15 @@ describe('record export lifecycle (integration)', () => {
     return recordExport;
   };
 
+  const subscribeError = async (
+    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
+  ) => {
+    const event = await subscribe(parameters).events.next();
+    return event.value?.errors?.[0];
+  };
+
   const exportToCompletion = async (
-    parameters = input,
+    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const { connection, events } = subscribe(parameters, token);
@@ -438,6 +453,7 @@ describe('record export lifecycle (integration)', () => {
       value: companies[0].name,
       ruleGrants: { canReadRecords: true },
     });
+    await waitForAllJobsToFinish();
     const ready = await exportToCompletion(input, requester.token);
     expect(await authorization(ready)).toMatchObject({
       apiKeyId: requester.id,
@@ -496,7 +512,7 @@ describe('record export lifecycle (integration)', () => {
       ruleGrants: { canReadRecords: true },
     });
     await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
-      'The export failed. Please try again or export fewer records.',
+      'does not have permission',
     );
   });
 
@@ -507,7 +523,7 @@ describe('record export lifecycle (integration)', () => {
       objectMetadataId: input.objectMetadataId,
     });
     await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
-      'The export failed. Please try again or export fewer records.',
+      'does not have permission',
     );
   });
 
@@ -692,6 +708,271 @@ describe('record export lifecycle (integration)', () => {
     expect(response.text.replace(/^\uFEFF/, '')).toBe('Id,Name\n');
   });
 
+  it('writes a single page without queueing a job or holding the workspace slot', async () => {
+    const queue = global.app.get<MessageQueueService>(
+      getQueueToken(MessageQueue.recordExportQueue),
+    );
+    const add = jest.spyOn(queue, 'add');
+    const { connection, events } = subscribe({
+      ...input,
+      filter: { id: { in: companies.slice(0, 2).map(({ id }) => id) } },
+    });
+    try {
+      const recordExport = await nextExport(events);
+      downloadTokens.set(recordExport.id, APPLE_JANE_ADMIN_ACCESS_TOKEN);
+      expect(recordExport).toMatchObject({ progress: 100, errorMessage: null });
+      expect(add).not.toHaveBeenCalled();
+      expect(
+        await cache.get<string>(`{${SEED_APPLE_WORKSPACE_ID}}:active`),
+      ).toBeFalsy();
+      const response = await download(recordExport).expect(200);
+      expect(response.text.replace(/^\uFEFF/, '').split('\n')).toHaveLength(4);
+    } finally {
+      connection.dispose();
+    }
+  });
+
+  describe('from a findMany query', () => {
+    const token = v4();
+    const people = [
+      {
+        id: v4(),
+        jobTitle: `${token} Buyer`,
+        companyId: companies[0].id,
+        linkedinLink: {
+          primaryLinkUrl: 'https://linkedin.com/in/buyer',
+          secondaryLinks: [{ url: 'https://buyer.dev', label: 'Blog' }],
+        },
+      },
+      { id: v4(), jobTitle: `${token} CEO`, companyId: companies[1].id },
+      { id: v4(), jobTitle: `${token} Advisor`, companyId: null },
+      { id: v4(), jobTitle: `Elsewhere ${v4()}`, companyId: companies[2].id },
+    ];
+    const peopleQuery = `query ExportPeople($filter: PersonFilterInput) {
+      people(filter: $filter, orderBy: [{ jobTitle: DescNullsLast }], first: 1) {
+        edges { node { __typename jobTitle company { name } name { lastName } } }
+        totalCount
+      }
+    }`;
+
+    beforeAll(async () => {
+      const result = await createManyOperation({
+        objectMetadataSingularName: 'person',
+        objectMetadataPluralName: 'people',
+        data: people,
+      });
+      expect(result.errors).toBeUndefined();
+    });
+
+    afterAll(async () => {
+      await makeGraphqlApiRequest(
+        destroyManyOperationFactory({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          gqlFields: 'id',
+          filter: { id: { in: people.map(({ id }) => id) } },
+        }),
+      );
+    });
+
+    it('exports the fields it selects, through its filter and order, ignoring its page size', async () => {
+      const recordExport = await exportToCompletion({
+        query: peopleQuery,
+        variables: {
+          filter: {
+            id: { in: people.map(({ id }) => id) },
+            jobTitle: { like: `${token}%` },
+          },
+        },
+      });
+      const response = await download(recordExport).expect(200);
+
+      expect(response.text.replace(/^\uFEFF/, '')).toBe(
+        'Id,Job Title,Company › Name,Name / Last Name\n' +
+          `${people[1].id},${people[1].jobTitle},${companies[1].name},\n` +
+          `${people[0].id},${people[0].jobTitle},${companies[0].name},\n` +
+          `${people[2].id},${people[2].jobTitle},,\n`,
+      );
+    });
+
+    const buildContext = async ({
+      query,
+      variables,
+    }: {
+      query: string;
+      variables?: Record<string, unknown>;
+    }) => {
+      const workspace = await getAppProviderByClassName<CoreEntityCacheService>(
+        'CoreEntityCacheService',
+      ).get('workspaceEntity', SEED_APPLE_WORKSPACE_ID);
+
+      return reader.buildContext({
+        parameters: { query, variables },
+        authContext: buildSystemAuthContext({ workspace: workspace! }),
+      });
+    };
+
+    it('exports what findMany returns for a nested selection', async () => {
+      const recordExport = await exportToCompletion({
+        query:
+          'query ($filter: PersonFilterInput) { people(filter: $filter) { edges { node { linkedinLink { secondaryLinks { label } } } } } }',
+        variables: { filter: { id: { eq: people[0].id } } },
+      });
+      const response = await download(recordExport).expect(200);
+
+      expect(response.text.replace(/^\uFEFF/, '')).toBe(
+        `Id,Linkedin / Secondary Links\n${people[0].id},"[{""label"":""Blog""}]"\n`,
+      );
+    });
+
+    it.each([
+      ['not GraphQL', 'people {', 'must be a single findMany query'],
+      [
+        'a mutation',
+        'mutation { createPerson(data: {}) { id } }',
+        'must be a single findMany query',
+      ],
+      [
+        'two queries at once',
+        'query { people { edges { node { id } } } companies { edges { node { id } } } }',
+        'must be a single findMany query',
+      ],
+      [
+        'a single record query',
+        'query { person(filter: {}) { id } }',
+        'must be a single findMany query',
+      ],
+      [
+        'a relation of related records',
+        'query { companies { edges { node { people { edges { node { company { name } } } } } } } }',
+        'not their relations',
+      ],
+      [
+        'an aggregate related records do not have',
+        'query { companies { edges { node { people { sumJobTitle } } } } }',
+        'is not an aggregate of',
+      ],
+      [
+        'a skipped query',
+        'query { people @skip(if: true) { edges { node { id } } } }',
+        'cannot use fragments or directives',
+      ],
+      [
+        'a query excluded through its root fragment',
+        'query { ...Root @include(if: false) } fragment Root on Query { people { edges { node { id } } } }',
+        'cannot use fragments or directives',
+      ],
+      [
+        'a nested fragment',
+        'query { people { edges { node { ...Person } } } } fragment Person on Person { id }',
+        'cannot use fragments or directives',
+      ],
+      [
+        'an argument findMany does not take',
+        'query { people(where: {}) { edges { node { id } } } }',
+        'Argument not allowed: where',
+      ],
+      [
+        'a query using a variable it does not declare',
+        'query ($filter: PersonFilterInput) { people(filter: $fliter) { edges { node { id } } } }',
+        'uses fliter without declaring it',
+      ],
+      [
+        'a query without a required variable',
+        'query ($filter: PersonFilterInput!) { people(filter: $filter) { edges { node { id } } } }',
+        'needs a value for filter',
+      ],
+    ])('rejects %s', async (_case, query, message) => {
+      expect(await subscribeError({ query })).toMatchObject({
+        message: expect.stringContaining(message),
+        extensions: { code: 'BAD_USER_INPUT', subCode: 'INVALID_QUERY' },
+      });
+    });
+
+    it('rejects a filter the query runner refuses', async () => {
+      expect(
+        await subscribeError({
+          query:
+            'query ($filter: PersonFilterInput) { people(filter: $filter) { edges { node { id } } } }',
+          variables: { filter: { id: { eq: 'not-a-uuid' } } },
+        }),
+      ).toMatchObject({
+        message: 'Invalid UUID value \'not-a-uuid\' for field "id"',
+        extensions: { code: 'BAD_USER_INPUT', subCode: 'INVALID_ARGS_FILTER' },
+      });
+    });
+
+    describe('with related records', () => {
+      const relatedToken = v4();
+      const [companyWithPeople, companyWithoutPeople] = companies.slice(3, 5);
+      const relatedPeople = ['Lead A', 'Analyst', 'Lead B'].map((jobTitle) => ({
+        id: v4(),
+        jobTitle: `${relatedToken} ${jobTitle}`,
+        companyId: companyWithPeople.id,
+      }));
+
+      beforeAll(async () => {
+        const result = await createManyOperation({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          data: relatedPeople,
+        });
+        expect(result.errors).toBeUndefined();
+      });
+
+      afterAll(async () => {
+        await makeGraphqlApiRequest(
+          destroyManyOperationFactory({
+            objectMetadataSingularName: 'person',
+            objectMetadataPluralName: 'people',
+            gqlFields: 'id',
+            filter: { id: { in: relatedPeople.map(({ id }) => id) } },
+          }),
+        );
+      });
+
+      it('exports a filtered count as a summary column and capped related records as a list column', async () => {
+        const recordExport = await exportToCompletion({
+          query: `query ExportCompanies($filter: CompanyFilterInput, $leads: PersonFilterInput) {
+            companies(filter: $filter, orderBy: [{ name: AscNullsFirst }]) {
+              edges { node {
+                name
+                leads: people(filter: $leads) { totalCount }
+                people(orderBy: [{ jobTitle: AscNullsFirst }], first: 2) { edges { node { jobTitle } } }
+              } }
+            }
+          }`,
+          variables: {
+            filter: {
+              id: { in: [companyWithPeople.id, companyWithoutPeople.id] },
+            },
+            leads: { jobTitle: { like: '%Lead%' } },
+          },
+        });
+        const response = await download(recordExport).expect(200);
+
+        expect(response.text.replace(/^\uFEFF/, '')).toBe(
+          'Id,Name,People › Count all,People › Job Title\n' +
+            `${companyWithPeople.id},${companyWithPeople.name},2,${relatedToken} Analyst; ${relatedToken} Lead A; +1\n` +
+            `${companyWithoutPeople.id},${companyWithoutPeople.name},0,\n`,
+        );
+      });
+    });
+
+    it('exports the fields of every aliased node selection', async () => {
+      const { columns } = await buildContext({
+        query:
+          'query { people { edges { first: node { jobTitle } second: node { name { lastName } } } } }',
+      });
+
+      expect(columns.map(({ label }) => label)).toEqual([
+        'Id',
+        'Job Title',
+        'Name / Last Name',
+      ]);
+    });
+  });
+
   it('cancels on a lost SSE connection and allows the next export', async () => {
     const { connection, events } = subscribe();
     const recordExport = await nextExport(events);
@@ -728,8 +1009,10 @@ describe('record export lifecycle (integration)', () => {
       }
       expect(progress.progress).toBe(99);
       expect(progress.downloadPath).toBeNull();
-      const second = subscribe();
-      await expect(nextExport(second.events)).rejects.toThrow();
+      expect(await subscribeError()).toMatchObject({
+        message: expect.stringContaining('already running'),
+        extensions: { code: 'CONFLICT', subCode: 'EXPORT_ALREADY_RUNNING' },
+      });
     } finally {
       first.connection.dispose();
       releasePage();
@@ -747,10 +1030,10 @@ describe('record export lifecycle (integration)', () => {
     const create = exports.create.bind(exports);
     let failed: RecordExport | undefined;
     jest.spyOn(exports, 'create').mockImplementation(async (parameters) => {
-      const recordExport = await create(parameters);
-      exportIds.add(recordExport.id);
-      failed = recordExport;
-      return recordExport;
+      const result = await create(parameters);
+      exportIds.add(result.recordExport.id);
+      failed = result.recordExport;
+      return result;
     });
     jest
       .spyOn(queue, 'add')
@@ -796,10 +1079,14 @@ describe('record export lifecycle (integration)', () => {
     const pageGate = new Promise<void>((resolve) => {
       releasePage = resolve;
     });
-    jest.spyOn(reader, 'readPage').mockImplementation(async (args) => {
-      await pageGate;
-      return readPage(args);
-    });
+    // The first read decides the export is too large to write inline, the worker's reads wait
+    jest
+      .spyOn(reader, 'readPage')
+      .mockImplementationOnce(readPage)
+      .mockImplementation(async (args) => {
+        await pageGate;
+        return readPage(args);
+      });
     const subscription = exports.stream({
       parameters: input,
       authContext: requester,
@@ -908,6 +1195,7 @@ describe('record export lifecycle (integration)', () => {
           state: 'failed',
           attemptsMade: 1,
           timestamp: Date.now(),
+          scheduledAt: Date.now(),
           progress,
         },
       });
@@ -931,11 +1219,12 @@ describe('record export lifecycle (integration)', () => {
   it('does not let cancellation of an older export release a newer connection', async () => {
     const ready = await exportToCompletion();
     const requester = await query.resolveRequester(await authorization(ready));
-    const current = await exports.create({
+    const { recordExport: current } = await exports.create({
       parameters: input,
       authContext: requester,
       requestTokenHash: hashUserSessionToken(APPLE_JANE_ADMIN_ACCESS_TOKEN),
     });
+    await exports.acquireSlot(current);
     exportIds.add(current.id);
     await exports.cancel({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -952,9 +1241,10 @@ describe('record export lifecycle (integration)', () => {
     const create = exports.create.bind(exports);
     let created: RecordExport;
     jest.spyOn(exports, 'create').mockImplementation(async (args) => {
-      created = await create(args);
+      const result = await create(args);
+      created = result.recordExport;
       exportIds.add(created.id);
-      return created;
+      return result;
     });
     jest.spyOn(exports, 'enqueue').mockResolvedValue('not-started');
     const events = await exports.stream({
@@ -1149,6 +1439,7 @@ describe('record export lifecycle (integration)', () => {
       value: companies[0].name,
       ruleGrants: { canReadRecords: true },
     });
+    await waitForAllJobsToFinish();
     const recordExport = await exportToCompletion(
       input,
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -1262,7 +1553,6 @@ describe('record export lifecycle (integration)', () => {
           workspaceId: requester.workspace.id,
           userWorkspaceId: requester.userWorkspaceId,
           authProvider: AuthProviderEnum.Password,
-          origin: 'renewal_bridge',
         });
         sessionTokens.add(sessionToken);
         return sessionToken;

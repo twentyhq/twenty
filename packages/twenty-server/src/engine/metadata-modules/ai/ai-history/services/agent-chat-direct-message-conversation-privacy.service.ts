@@ -138,7 +138,7 @@ export class AgentChatDirectMessageConversationPrivacyService {
 
     const thread = await transactionScope
       .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-        'agentChatThread',
+        'inboxThread',
       )
       .findOne({
         where: { id: threadId },

@@ -94,6 +94,7 @@
                 "user-guide/data-migration/how-tos/update-existing-records-via-import",
                 "user-guide/data-migration/how-tos/fix-import-errors",
                 "user-guide/data-migration/how-tos/export-your-data",
+                "user-guide/data-migration/how-tos/export-faq",
                 "user-guide/data-migration/how-tos/import-data-via-api",
                 "user-guide/data-migration/how-tos/migrating-from-other-crms",
                 "user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -230,6 +231,7 @@
               "pages": [
                 "user-guide/ai/capabilities/ai-chatbot",
                 "user-guide/ai/capabilities/ai-agents",
+                "user-guide/ai/capabilities/mcp",
                 "user-guide/ai/capabilities/permissions-access-control"
               ]
             },
@@ -257,6 +259,7 @@
                   "key": "layoutViews",
                   "label": "Views",
                   "pages": [
+                    "user-guide/views-pipelines/overview",
                     "user-guide/views-pipelines/capabilities/table-views",
                     "user-guide/views-pipelines/capabilities/kanban-views",
                     "user-guide/views-pipelines/capabilities/calendar-view",
@@ -462,6 +465,7 @@
                 "developers/extend/apps/logic/connections",
                 "developers/extend/apps/logic/messaging-channels",
                 "developers/extend/apps/logic/inbox",
+                "developers/extend/apps/logic/events",
                 "developers/extend/apps/logic/credits"
               ]
             },
@@ -509,6 +513,7 @@
             "developers/self-host/capabilities/docker-compose",
             "developers/self-host/capabilities/setup",
             "developers/self-host/capabilities/security",
+            "developers/self-host/capabilities/key-rotation",
             "developers/self-host/capabilities/upgrade-guide",
             "developers/self-host/capabilities/troubleshooting"
           ]
@@ -658,6 +663,7 @@
                   "key": "uiComponentsFeedback",
                   "label": "Feedback",
                   "pages": [
+                    "ui/components/feedback/approval-card",
                     "ui/components/feedback/callout",
                     "ui/components/feedback/inline-banner",
                     "ui/components/feedback/toast"

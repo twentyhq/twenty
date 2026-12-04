@@ -760,33 +760,6 @@ describe('manifestValidate', () => {
       expect(result.errors).toHaveLength(0);
     });
 
-    it('should fail when a MANY_TO_ONE field is missing joinColumnName', () => {
-      const manyToOneWithoutJoinColumn: FieldManifest = {
-        objectUniversalIdentifier: '20202020-b374-4779-a561-80086cb2e17f',
-        universalIdentifier: '550e8400-e29b-41d4-a716-446655440018',
-        type: FieldMetadataType.RELATION,
-        name: 'company',
-        label: 'Company',
-        relationTargetFieldMetadataUniversalIdentifier:
-          '550e8400-e29b-41d4-a716-446655440019',
-        relationTargetObjectMetadataUniversalIdentifier:
-          '20202020-b374-4779-a561-80086cb2e17f',
-        universalSettings: {
-          relationType: RelationType.MANY_TO_ONE,
-        },
-      };
-
-      const result = manifestValidate({
-        ...validManifest,
-        fields: [manyToOneWithoutJoinColumn],
-      });
-
-      expect(result.isValid).toBe(false);
-      expect(result.isValid).toBe(false);
-      expect(result.errors[0]).toContain('company');
-      expect(result.errors[0]).toContain('missing joinColumnName');
-    });
-
     it('should pass when a ONE_TO_MANY field has no joinColumnName', () => {
       const oneToManyField: FieldManifest = {
         objectUniversalIdentifier: '20202020-b374-4779-a561-80086cb2e17f',

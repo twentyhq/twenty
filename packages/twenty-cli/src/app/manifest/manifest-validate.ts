@@ -4,6 +4,8 @@ import { validate as uuidValidate, version as uuidVersion } from 'uuid';
 import {
   MINIMUM_UNIVERSAL_IDENTIFIER_UUID_VERSION,
   type Manifest,
+  formatApplicationManifestRoleViolation,
+  getApplicationManifestRoleViolations,
   type PageLayoutManifest,
   type PageLayoutTabManifest,
   type PageLayoutWidgetManifest,
@@ -115,17 +117,6 @@ const validateRelationFields = (fields: ManifestField[]): string[] => {
       errors.push(
         `Relation field "${field.name}" has invalid relationType "${settings.relationType}". ` +
           `Expected ${VALID_RELATION_TYPES.join(' or ')}.`,
-      );
-      continue;
-    }
-
-    if (
-      settings.relationType === RelationType.MANY_TO_ONE &&
-      !settings.joinColumnName
-    ) {
-      errors.push(
-        `MANY_TO_ONE relation field "${field.name}" is missing joinColumnName. ` +
-          `MANY_TO_ONE relations must declare a joinColumnName in universalSettings.`,
       );
     }
   }
@@ -272,6 +263,10 @@ export const manifestValidate = (manifest: Manifest) => {
       manifest,
       pageLayoutWidgets,
     }),
+    ...getApplicationManifestRoleViolations({ manifest }).map(
+      (violation) =>
+        `${formatApplicationManifestRoleViolation(violation)} Publishing and syncing to a workspace fail unless this is the workspace custom app.`,
+    ),
   ];
 
   const universalIdentifiers = findUniversalIdentifiers(manifest);

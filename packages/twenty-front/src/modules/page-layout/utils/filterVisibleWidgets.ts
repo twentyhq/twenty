@@ -1,17 +1,20 @@
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type WidgetVisibilityContext } from '@/page-layout/types/WidgetVisibilityContext';
 import { evaluateWidgetVisibility } from '@/page-layout/utils/evaluateWidgetVisibility';
-import { evaluateConditionalAvailabilityNode } from 'twenty-shared/conditional-availability';
+import { evaluateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type FilterVisibleWidgetsParams = {
   widgets: PageLayoutTab['widgets'];
   context: WidgetVisibilityContext;
+  fields?: ExpressionFieldDescriptor[];
 };
 
 export const filterVisibleWidgets = ({
   widgets,
   context,
+  fields,
 }: FilterVisibleWidgetsParams): PageLayoutTab['widgets'] => {
   const isWidgetConditionalAvailabilityEnabled =
     context.featureFlags[
@@ -27,14 +30,16 @@ export const filterVisibleWidgets = ({
         conditionalDisplay: widget.conditionalDisplay,
         conditionalAvailability: widget.conditionalAvailability,
         context,
+        fields,
       }),
     );
   }
 
   return widgets.filter((widget) =>
-    evaluateConditionalAvailabilityNode({
+    evaluateConditionalEvaluationNode({
       node: widget.conditionalAvailability,
       context,
+      fields,
     }),
   );
 };

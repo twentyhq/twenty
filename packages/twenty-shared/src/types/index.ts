@@ -93,13 +93,19 @@ export type {
 export type { EnumFieldMetadataType } from './EnumFieldMetadataType';
 export { EventLogTable } from './EventLogTable';
 export type { ExcludeFunctions } from './ExcludeFunctions';
+export type { ExpressionBindings } from './ExpressionBindings';
+export type { ExpressionCompilationResult } from './ExpressionCompilationResult';
 export type { ExpressionDate } from './ExpressionDate';
 export type { ExpressionDatePart } from './ExpressionDatePart';
 export type { ExpressionDateUnit } from './ExpressionDateUnit';
+export type { ExpressionErrorCode } from './ExpressionErrorCode';
+export type { ExpressionErrorParams } from './ExpressionErrorParams';
 export type { ExpressionEvaluationResult } from './ExpressionEvaluationResult';
-export type { ExpressionInstruction } from './ExpressionInstruction';
+export type { ExpressionFieldDescriptor } from './ExpressionFieldDescriptor';
+export type { ExpressionFunctionName } from './ExpressionFunctionName';
 export type { ExpressionSyntaxError } from './ExpressionSyntaxError';
 export type { ExpressionSyntaxErrorCode } from './ExpressionSyntaxErrorCode';
+export type { ExpressionToken } from './ExpressionToken';
 export type { ExtractPropertiesThatEndsWithId } from './ExtractPropertiesThatEndsWithId';
 export type { ExtractPropertiesThatEndsWithIds } from './ExtractPropertiesThatEndsWithIds';
 export type { ExtractSerializedRelationProperties } from './ExtractSerializedRelationProperties';
@@ -127,6 +133,7 @@ export {
   isFieldMetadataTypeWithDefaultValue,
 } from './FieldMetadataDefaultValue';
 export type { FieldMetadataFormula } from './FieldMetadataFormula';
+export type { FieldMetadataFormulaEvaluation } from './FieldMetadataFormulaEvaluation';
 export type { FieldMetadataMultiItemSettings } from './FieldMetadataMultiItemSettings';
 export { FieldMetadataSettingsOnClickAction } from './FieldMetadataMultiItemSettings';
 export type {
@@ -163,6 +170,8 @@ export type {
 export { FILTERABLE_FIELD_TYPES } from './FilterableFieldType';
 export { FirstDayOfTheWeek } from './FirstDayOfTheWeek';
 export type { FormatRecordSerializedRelationProperties } from './FormatRecordSerializedRelationProperties';
+export type { FormulaAggregateCall } from './FormulaAggregateCall';
+export type { FormulaAggregateFunctionName } from './FormulaAggregateFunctionName';
 export type { FormulaFieldMetadataType } from './FormulaFieldMetadataType';
 export type { FromTo } from './FromToType';
 export { HTTPMethod } from './HttpMethod';
@@ -357,19 +366,15 @@ export type {
   StepFilterWithPotentiallyDeprecatedOperand,
 } from './StepFilters';
 export { StepLogicalOperator } from './StepFilters';
+export type { StoredExpressionTree } from './StoredExpressionTree';
 export type { SupportedViewGroupLoadLimit } from './SupportedViewGroupLoadLimit';
 export type { TagColor } from './TagColor';
 export { TwoFactorAuthenticationStrategy } from './TwoFactorAuthenticationStrategy';
 export { UpgradeHealthEnum } from './UpgradeHealthEnum';
 export type { ValidationRuleBindings } from './ValidationRuleBindings';
-export type { ValidationRuleCompilationResult } from './ValidationRuleCompilationResult';
 export type { ValidationRuleDatabaseEventAction } from './ValidationRuleDatabaseEventAction';
-export type { ValidationRuleErrorCode } from './ValidationRuleErrorCode';
-export type { ValidationRuleErrorParams } from './ValidationRuleErrorParams';
 export type { ValidationRuleEvaluationResult } from './ValidationRuleEvaluationResult';
-export type { ValidationRuleExpressionToken } from './ValidationRuleExpressionToken';
 export type { ValidationRuleFieldDescriptor } from './ValidationRuleFieldDescriptor';
-export type { ValidationRuleFunctionName } from './ValidationRuleFunctionName';
 export { IsValidGraphQLEnumName } from './validators/is-valid-graphql-enum-name.validator';
 export { ViewCalendarLayout } from './ViewCalendarLayout';
 export type {

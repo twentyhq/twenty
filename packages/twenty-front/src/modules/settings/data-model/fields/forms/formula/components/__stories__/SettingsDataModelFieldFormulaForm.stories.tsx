@@ -8,7 +8,9 @@ import { expect, within } from 'storybook/test';
 import { isDefined } from 'twenty-shared/utils';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsDataModelFieldFormulaForm } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
+import { useFormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
@@ -23,10 +25,30 @@ if (!isDefined(mockedOpportunityObjectMetadataItem)) {
   throw new Error('Opportunity object metadata item not found');
 }
 
-const meta: Meta<typeof SettingsDataModelFieldFormulaForm> = {
+const SettingsDataModelFieldFormulaFormWithAnalysis = ({
+  objectMetadataItem,
+}: {
+  objectMetadataItem: EnrichedObjectMetadataItem;
+}) => {
+  const { fields, editorFields, compileExpression, isAggregatingExpression } =
+    useFormulaExpressionAnalysis({ objectMetadataItem });
+
+  return (
+    <SettingsDataModelFieldFormulaForm
+      fields={fields}
+      editorFields={editorFields}
+      compileExpression={compileExpression}
+      isAggregatingExpression={isAggregatingExpression}
+      name="formula"
+      ariaLabel="Formula"
+    />
+  );
+};
+
+const meta: Meta<typeof SettingsDataModelFieldFormulaFormWithAnalysis> = {
   title:
     'Modules/Settings/DataModel/Fields/Forms/SettingsDataModelFieldFormulaForm',
-  component: SettingsDataModelFieldFormulaForm,
+  component: SettingsDataModelFieldFormulaFormWithAnalysis,
   decorators: [
     MemoryRouterDecorator,
     ComponentDecorator,
@@ -34,8 +56,6 @@ const meta: Meta<typeof SettingsDataModelFieldFormulaForm> = {
   ],
   args: {
     objectMetadataItem: mockedOpportunityObjectMetadataItem,
-    name: 'formula',
-    ariaLabel: 'Formula',
   },
   parameters: {
     container: { width: 512 },
@@ -44,7 +64,7 @@ const meta: Meta<typeof SettingsDataModelFieldFormulaForm> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof SettingsDataModelFieldFormulaForm>;
+type Story = StoryObj<typeof SettingsDataModelFieldFormulaFormWithAnalysis>;
 
 const buildFormDecorator =
   (formula: string): Decorator =>
@@ -79,13 +99,25 @@ export const WithLookup: Story = {
   },
 };
 
-export const RejectsRollup: Story = {
+export const RejectsRelatedRecordsOutsideAnAggregate: Story = {
   decorators: [buildFormDecorator('arrayLength(noteTargets)')],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByRole('alert')).toHaveTextContent(
-      '"noteTargets" is not a to-one relation',
+      '"noteTargets" has many records: read it inside count(), sum(), avg(), min() or max()',
     );
+  },
+};
+
+export const AcceptsAnAggregateOfRelatedRecords: Story = {
+  decorators: [buildFormDecorator('count(noteTargets)')],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByRole('textbox', { name: 'Formula' }),
+    ).toBeVisible();
+    expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
   },
 };

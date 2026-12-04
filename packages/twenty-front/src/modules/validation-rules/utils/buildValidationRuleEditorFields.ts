@@ -5,7 +5,7 @@ import {
   compositeTypeDefinitions,
   FieldMetadataType,
 } from 'twenty-shared/types';
-import { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -96,9 +96,11 @@ const buildScalarEditorFields = ({
 const buildCurrentValueEditorFields = ({
   objectMetadataItem,
   objectMetadataItems,
+  readableRelationTypes,
 }: {
   objectMetadataItem: ValidationRuleEditorObject;
   objectMetadataItems: ValidationRuleEditorObject[];
+  readableRelationTypes: RelationType[];
 }): ValidationRuleEditorField[] =>
   objectMetadataItem.fields
     .filter((fieldMetadataItem) => fieldMetadataItem.isActive)
@@ -117,7 +119,8 @@ const buildCurrentValueEditorFields = ({
 
       if (
         fieldMetadataItem.type !== FieldMetadataType.RELATION ||
-        relation?.type !== RelationType.MANY_TO_ONE
+        !isDefined(relation) ||
+        !readableRelationTypes.includes(relation.type)
       ) {
         return [];
       }
@@ -174,7 +177,7 @@ const buildPreviousValueEditorField = (
 
   return {
     ...field,
-    path: `${VALIDATION_RULE_PREVIOUS_VARIABLE_NAME}.${field.path}`,
+    path: `${EXPRESSION_PREVIOUS_VARIABLE_NAME}.${field.path}`,
     parentLabel: isDefined(field.parentLabel)
       ? `${previousLabel} › ${field.parentLabel}`
       : previousLabel,
@@ -184,13 +187,16 @@ const buildPreviousValueEditorField = (
 export const buildValidationRuleEditorFields = ({
   objectMetadataItem,
   objectMetadataItems,
+  readableRelationTypes = [RelationType.MANY_TO_ONE],
 }: {
   objectMetadataItem: ValidationRuleEditorObject;
   objectMetadataItems: ValidationRuleEditorObject[];
+  readableRelationTypes?: RelationType[];
 }): ValidationRuleEditorField[] => {
   const currentValueFields = buildCurrentValueEditorFields({
     objectMetadataItem,
     objectMetadataItems,
+    readableRelationTypes,
   });
 
   const previousValueFields = currentValueFields

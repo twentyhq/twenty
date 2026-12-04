@@ -4,18 +4,19 @@ import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/w
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
 import { RecomputeRecordAccessGroupIdsCommand } from 'src/engine/permissions/internal/access-group/commands/recompute-record-access-group-ids.command';
-import { RecomputeRecordAccessGroupIdsOfRecordsJob } from 'src/engine/permissions/internal/access-group/jobs/recompute-record-access-group-ids-of-records.job';
 import { ComputeRecordAccessGroupIdsDeferredOperationHandlerService } from 'src/engine/permissions/internal/access-group/deferred-operation-handlers/compute-record-access-group-ids-deferred-operation-handler.service';
 import { SyncAccessGroupsJob } from 'src/engine/permissions/internal/access-group/jobs/sync-access-groups.job';
 import { AccessGroupSyncListener } from 'src/engine/permissions/internal/access-group/listeners/access-group-sync.listener';
-import { AccessGroupPropagationPlanService } from 'src/engine/permissions/internal/access-group/services/access-group-propagation-plan.service';
+import { RecordAccessGroupDeferredPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-deferred-plan-executor.service';
+import { RecordAccessGroupInMemoryPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-in-memory-plan-executor.service';
+import { RecordAccessGroupPlanBuilderService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan-builder.service';
+import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { AccessGroupSyncSchedulerService } from 'src/engine/permissions/internal/access-group/services/access-group-sync-scheduler.service';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
 import { RlsWorkspaceMemberRelationValueMapsCacheService } from 'src/engine/permissions/internal/rls/services/rls-workspace-member-relation-value-maps-cache.service';
-import { RelatedRecordPathReadModule } from 'src/engine/permissions/internal/related-record-path/related-record-path-read.module';
 import { RecordPermissionRepositoryModule } from 'src/engine/permissions/internal/record-permission-repository/record-permission-repository.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/workspace-migration-runner.module';
@@ -25,13 +26,15 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
     CacheLockModule,
     MetricsModule,
     RecordPermissionRepositoryModule,
-    RelatedRecordPathReadModule,
     WorkspaceCacheModule,
     WorkspaceIteratorModule,
     WorkspaceMigrationRunnerModule,
   ],
   providers: [
-    AccessGroupPropagationPlanService,
+    RecordAccessGroupPlanBuilderService,
+    RecordAccessGroupPlanService,
+    RecordAccessGroupDeferredPlanExecutorService,
+    RecordAccessGroupInMemoryPlanExecutorService,
     RecordAccessGroupComputationService,
     RecordAccessGroupMetadataMapsService,
     RecordAccessGroupPropagationService,
@@ -39,13 +42,14 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
     AccessGroupSyncListener,
     AccessGroupSyncSchedulerService,
     ComputeRecordAccessGroupIdsDeferredOperationHandlerService,
-    RecomputeRecordAccessGroupIdsOfRecordsJob,
     RecomputeRecordAccessGroupIdsCommand,
     SyncAccessGroupsJob,
     RlsWorkspaceMemberRelationValueMapsCacheService,
   ],
   exports: [
-    AccessGroupPropagationPlanService,
+    RecordAccessGroupPlanBuilderService,
+    RecordAccessGroupPlanService,
+    RecordAccessGroupInMemoryPlanExecutorService,
     AccessGroupSyncSchedulerService,
     AccessGroupSyncService,
     RecordAccessGroupComputationService,

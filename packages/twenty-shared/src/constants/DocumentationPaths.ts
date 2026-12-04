@@ -68,6 +68,7 @@ export const DOCUMENTATION_PATHS = {
   DEVELOPERS_EXTEND_APPS_LOGIC_CONNECTIONS:
     '/developers/extend/apps/logic/connections',
   DEVELOPERS_EXTEND_APPS_LOGIC_CREDITS: '/developers/extend/apps/logic/credits',
+  DEVELOPERS_EXTEND_APPS_LOGIC_EVENTS: '/developers/extend/apps/logic/events',
   DEVELOPERS_EXTEND_APPS_LOGIC_INBOX: '/developers/extend/apps/logic/inbox',
   DEVELOPERS_EXTEND_APPS_LOGIC_KEY_VALUE_STORE:
     '/developers/extend/apps/logic/key-value-store',
@@ -116,6 +117,8 @@ export const DOCUMENTATION_PATHS = {
   DEVELOPERS_INTRODUCTION: '/developers/introduction',
   DEVELOPERS_SELF_HOST_CAPABILITIES_DOCKER_COMPOSE:
     '/developers/self-host/capabilities/docker-compose',
+  DEVELOPERS_SELF_HOST_CAPABILITIES_KEY_ROTATION:
+    '/developers/self-host/capabilities/key-rotation',
   DEVELOPERS_SELF_HOST_CAPABILITIES_SECURITY:
     '/developers/self-host/capabilities/security',
   DEVELOPERS_SELF_HOST_CAPABILITIES_SETUP:
@@ -158,6 +161,7 @@ export const DOCUMENTATION_PATHS = {
     '/ui/components/data-display/stack-icon',
   UI_COMPONENTS_DATA_DISPLAY_TINTED_ICON_TILE:
     '/ui/components/data-display/tinted-icon-tile',
+  UI_COMPONENTS_FEEDBACK_APPROVAL_CARD: '/ui/components/feedback/approval-card',
   UI_COMPONENTS_FEEDBACK_CALLOUT: '/ui/components/feedback/callout',
   UI_COMPONENTS_FEEDBACK_INLINE_BANNER: '/ui/components/feedback/inline-banner',
   UI_COMPONENTS_FEEDBACK_TOAST: '/ui/components/feedback/toast',
@@ -245,6 +249,7 @@ export const DOCUMENTATION_PATHS = {
   USER_GUIDE_AI_CAPABILITIES_AI_AGENTS: '/user-guide/ai/capabilities/ai-agents',
   USER_GUIDE_AI_CAPABILITIES_AI_CHATBOT:
     '/user-guide/ai/capabilities/ai-chatbot',
+  USER_GUIDE_AI_CAPABILITIES_MCP: '/user-guide/ai/capabilities/mcp',
   USER_GUIDE_AI_CAPABILITIES_PERMISSIONS_ACCESS_CONTROL:
     '/user-guide/ai/capabilities/permissions-access-control',
   USER_GUIDE_AI_HOW_TOS_AI_FAQ: '/user-guide/ai/how-tos/ai-faq',
@@ -306,6 +311,8 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/data-migration/capabilities/import-relations',
   USER_GUIDE_DATA_MIGRATION_CAPABILITIES_UNIQUENESS_CONSTRAINTS:
     '/user-guide/data-migration/capabilities/uniqueness-constraints',
+  USER_GUIDE_DATA_MIGRATION_HOW_TOS_EXPORT_FAQ:
+    '/user-guide/data-migration/how-tos/export-faq',
   USER_GUIDE_DATA_MIGRATION_HOW_TOS_EXPORT_YOUR_DATA:
     '/user-guide/data-migration/how-tos/export-your-data',
   USER_GUIDE_DATA_MIGRATION_HOW_TOS_FIX_IMPORT_ERRORS:
@@ -416,6 +423,7 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline',
   USER_GUIDE_VIEWS_PIPELINES_HOW_TOS_TRACK_TIME_IN_STAGE:
     '/user-guide/views-pipelines/how-tos/track-time-in-stage',
+  USER_GUIDE_VIEWS_PIPELINES_OVERVIEW: '/user-guide/views-pipelines/overview',
   USER_GUIDE_WORKFLOWS_CAPABILITIES_SEND_EMAILS_FROM_WORKFLOWS:
     '/user-guide/workflows/capabilities/send-emails-from-workflows',
   USER_GUIDE_WORKFLOWS_CAPABILITIES_USE_BRANCHES_IN_WORKFLOWS:

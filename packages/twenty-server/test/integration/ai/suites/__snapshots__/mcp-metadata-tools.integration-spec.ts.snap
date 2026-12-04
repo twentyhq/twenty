@@ -385,6 +385,43 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "description": "Description",
           "type": "string",
         },
+        "formula": {
+          "anyOf": [
+            {
+              "properties": {
+                "currencyCodeExpression": {
+                  "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+                  "type": "string",
+                },
+                "evaluation": {
+                  "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+                  "enum": [
+                    "QUERY_TIME",
+                    "WRITE_TIME",
+                    "STORED",
+                  ],
+                  "type": "string",
+                },
+                "expression": {
+                  "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), sum(relation.field, condition?), avg, min and max, e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "expression",
+              ],
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
+          "type": [
+            "object",
+            "null",
+          ],
+        },
         "icon": {
           "description": "Tabler icon name, PascalCase with "Icon" prefix (e.g. IconCurrencyDollar, IconCalendarTime, IconPaw). Set one matching the field meaning; falls back to a type-based default.",
           "type": "string",
@@ -515,7 +552,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "type": "null",
             },
           ],
-          "description": "Field settings",
+          "description": "How the field displays its values, by field type. NUMBER: { decimals, type: 'number' | 'percentage' | 'shortNumber' }; 'percentage' shows the value times 100 with %, 'shortNumber' shows compact values (1.2k) and ignores decimals. CURRENCY: { format: 'short' | 'full', decimals }; 'short', the default, shows compact amounts (12.34 as 12.3, 1234 as 1.2k) and ignores decimals, so exact amounts need format 'full' with decimals (2 for cents). DATE and DATE_TIME: { displayFormat: 'RELATIVE' | 'USER_SETTINGS' | 'CUSTOM', customUnicodeDateFormat }, the format (e.g. 'yyyy-MM-dd') only with CUSTOM. TEXT: { displayedMaxRows }. LINKS, EMAILS, PHONES, ARRAY and FILES: { maxNumberOfValues }. On update, settings replace the current ones as a whole: read them with get_field_metadata and send them back with your change.",
           "type": [
             "object",
             "null",
@@ -606,6 +643,43 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
         "description": {
           "description": "Description",
           "type": "string",
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "properties": {
+                "currencyCodeExpression": {
+                  "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+                  "type": "string",
+                },
+                "evaluation": {
+                  "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+                  "enum": [
+                    "QUERY_TIME",
+                    "WRITE_TIME",
+                    "STORED",
+                  ],
+                  "type": "string",
+                },
+                "expression": {
+                  "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), sum(relation.field, condition?), avg, min and max, e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "expression",
+              ],
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
+          "type": [
+            "object",
+            "null",
+          ],
         },
         "icon": {
           "description": "Tabler icon name (e.g. IconCurrencyDollar)",
@@ -705,7 +779,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "type": "null",
             },
           ],
-          "description": "Field settings",
+          "description": "How the field displays its values, by field type. NUMBER: { decimals, type: 'number' | 'percentage' | 'shortNumber' }; 'percentage' shows the value times 100 with %, 'shortNumber' shows compact values (1.2k) and ignores decimals. CURRENCY: { format: 'short' | 'full', decimals }; 'short', the default, shows compact amounts (12.34 as 12.3, 1234 as 1.2k) and ignores decimals, so exact amounts need format 'full' with decimals (2 for cents). DATE and DATE_TIME: { displayFormat: 'RELATIVE' | 'USER_SETTINGS' | 'CUSTOM', customUnicodeDateFormat }, the format (e.g. 'yyyy-MM-dd') only with CUSTOM. TEXT: { displayedMaxRows }. LINKS, EMAILS, PHONES, ARRAY and FILES: { maxNumberOfValues }. On update, settings replace the current ones as a whole: read them with get_field_metadata and send them back with your change.",
           "type": [
             "object",
             "null",
@@ -783,6 +857,43 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "description": {
                 "description": "Description",
                 "type": "string",
+              },
+              "formula": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "currencyCodeExpression": {
+                        "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+                        "type": "string",
+                      },
+                      "evaluation": {
+                        "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+                        "enum": [
+                          "QUERY_TIME",
+                          "WRITE_TIME",
+                          "STORED",
+                        ],
+                        "type": "string",
+                      },
+                      "expression": {
+                        "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), sum(relation.field, condition?), avg, min and max, e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "expression",
+                    ],
+                    "type": "object",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+                "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
+                "type": [
+                  "object",
+                  "null",
+                ],
               },
               "icon": {
                 "description": "Tabler icon name, PascalCase with "Icon" prefix (e.g. IconCurrencyDollar, IconCalendarTime, IconPaw). Set one matching the field meaning; falls back to a type-based default.",
@@ -914,7 +1025,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                     "type": "null",
                   },
                 ],
-                "description": "Field settings",
+                "description": "How the field displays its values, by field type. NUMBER: { decimals, type: 'number' | 'percentage' | 'shortNumber' }; 'percentage' shows the value times 100 with %, 'shortNumber' shows compact values (1.2k) and ignores decimals. CURRENCY: { format: 'short' | 'full', decimals }; 'short', the default, shows compact amounts (12.34 as 12.3, 1234 as 1.2k) and ignores decimals, so exact amounts need format 'full' with decimals (2 for cents). DATE and DATE_TIME: { displayFormat: 'RELATIVE' | 'USER_SETTINGS' | 'CUSTOM', customUnicodeDateFormat }, the format (e.g. 'yyyy-MM-dd') only with CUSTOM. TEXT: { displayedMaxRows }. LINKS, EMAILS, PHONES, ARRAY and FILES: { maxNumberOfValues }. On update, settings replace the current ones as a whole: read them with get_field_metadata and send them back with your change.",
                 "type": [
                   "object",
                   "null",
@@ -1020,6 +1131,43 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "description": "Description",
                 "type": "string",
               },
+              "formula": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "currencyCodeExpression": {
+                        "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+                        "type": "string",
+                      },
+                      "evaluation": {
+                        "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+                        "enum": [
+                          "QUERY_TIME",
+                          "WRITE_TIME",
+                          "STORED",
+                        ],
+                        "type": "string",
+                      },
+                      "expression": {
+                        "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), sum(relation.field, condition?), avg, min and max, e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "expression",
+                    ],
+                    "type": "object",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+                "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
+                "type": [
+                  "object",
+                  "null",
+                ],
+              },
               "icon": {
                 "description": "Tabler icon name (e.g. IconCurrencyDollar)",
                 "type": "string",
@@ -1118,7 +1266,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                     "type": "null",
                   },
                 ],
-                "description": "Field settings",
+                "description": "How the field displays its values, by field type. NUMBER: { decimals, type: 'number' | 'percentage' | 'shortNumber' }; 'percentage' shows the value times 100 with %, 'shortNumber' shows compact values (1.2k) and ignores decimals. CURRENCY: { format: 'short' | 'full', decimals }; 'short', the default, shows compact amounts (12.34 as 12.3, 1234 as 1.2k) and ignores decimals, so exact amounts need format 'full' with decimals (2 for cents). DATE and DATE_TIME: { displayFormat: 'RELATIVE' | 'USER_SETTINGS' | 'CUSTOM', customUnicodeDateFormat }, the format (e.g. 'yyyy-MM-dd') only with CUSTOM. TEXT: { displayedMaxRows }. LINKS, EMAILS, PHONES, ARRAY and FILES: { maxNumberOfValues }. On update, settings replace the current ones as a whole: read them with get_field_metadata and send them back with your change.",
                 "type": [
                   "object",
                   "null",
@@ -1217,6 +1365,59 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "create_many_relation_fields",
   },
   {
+    "description": "Check a formula field expression against an object without saving anything, with the same checks as create_field_metadata. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, WRITE_TIME by the write of its record, STORED (any formula that aggregates related records) in the background; the last two read null until their backfill reaches each record.",
+    "inputSchema": {
+      "properties": {
+        "currencyCodeExpression": {
+          "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+          "type": "string",
+        },
+        "evaluation": {
+          "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+          "enum": [
+            "QUERY_TIME",
+            "WRITE_TIME",
+            "STORED",
+          ],
+          "type": "string",
+        },
+        "expression": {
+          "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), sum(relation.field, condition?), avg, min and max, e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'). Same operators and functions as validation rules.",
+          "type": "string",
+        },
+        "fieldName": {
+          "description": "Name of the field when it already exists and its formula is being changed. Leave out for a new field.",
+          "type": "string",
+        },
+        "objectName": {
+          "description": "Object the formula field belongs to, singular or plural (e.g. "company").",
+          "type": "string",
+        },
+        "type": {
+          "description": "Type of the formula field, which its value must match.",
+          "enum": [
+            "TEXT",
+            "NUMBER",
+            "BOOLEAN",
+            "DATE",
+            "DATE_TIME",
+            "SELECT",
+            "RATING",
+            "CURRENCY",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "objectName",
+        "type",
+        "expression",
+      ],
+      "type": "object",
+    },
+    "name": "validate_formula_expression",
+  },
+  {
     "description": "List the validation rules of an object: conditions a record must meet to be saved.",
     "inputSchema": {
       "properties": {
@@ -1290,7 +1491,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "create_validation_rule",
   },
   {
-    "description": "Update a validation rule. Only the provided properties change. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), requests about a rule are about that one. An active rule rejects an invalid expression with the reason; an inactive rule only checks it when activated, so check it first with validate_validation_rule_expression. Keep the rule inactive unless the user asks to activate it.",
+    "description": "Update a validation rule. Only the provided properties change. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), requests about a rule are about that one. An active rule rejects an invalid expression with the reason; an inactive rule only checks its syntax until activated, so check it first with validate_validation_rule_expression. Keep the rule inactive unless the user asks to activate it.",
     "inputSchema": {
       "properties": {
         "errorFieldMetadataId": {

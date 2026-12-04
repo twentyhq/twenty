@@ -23,7 +23,7 @@ export const waitForDeferredWorkspaceOperationsOrThrow =
           `SELECT id, name, status, attempts, "lastError"
            FROM core."deferredWorkspaceOperation"
            WHERE status IN ('PENDING', 'IN_PROGRESS')
-           AND name IN ('build_index', 'validate_foreignKey')`,
+           AND name IN ('build_index', 'build_recordPermissionIndexes', 'validate_foreignKey')`,
         );
 
       if (inFlightOperations.length === 0) {

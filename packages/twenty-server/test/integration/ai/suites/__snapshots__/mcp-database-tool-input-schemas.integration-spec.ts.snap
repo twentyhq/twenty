@@ -202,6 +202,15 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "bodyV2": {
             "additionalProperties": false,
             "properties": {
+              "files": {
+                "enum": [
+                  "AscNullsFirst",
+                  "AscNullsLast",
+                  "DescNullsFirst",
+                  "DescNullsLast",
+                ],
+                "type": "string",
+              },
               "markdown": {
                 "enum": [
                   "AscNullsFirst",
@@ -1951,6 +1960,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "caretakers": {
+      "$ref": "petCareAgreement_RecordFilter",
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
+    },
     "comments": {
       "properties": {
         "endsWith": {
@@ -2758,6 +2771,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "$ref": "rocket_RecordFilter",
+      "description": "Filter by fields of the related rocket",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
@@ -2788,6 +2805,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
       },
       "type": "object",
+    },
+    "polymorphicOwnerSurveyResult": {
+      "$ref": "surveyResult_RecordFilter",
+      "description": "Filter by fields of the related surveyResult",
     },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
@@ -3303,6 +3324,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
       },
       "type": "object",
+    },
+    "caretakers": {
+      "$ref": "petCareAgreement_RecordFilter",
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
     },
     "comments": {
       "properties": {
@@ -4534,6 +4559,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "$ref": "rocket_RecordFilter",
+      "description": "Filter by fields of the related rocket",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
@@ -4564,6 +4593,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
       },
       "type": "object",
+    },
+    "polymorphicOwnerSurveyResult": {
+      "$ref": "surveyResult_RecordFilter",
+      "description": "Filter by fields of the related surveyResult",
     },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
@@ -5023,6 +5056,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "caretakers": {
+      "$ref": "petCareAgreement_RecordFilter",
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
+    },
     "comments": {
       "properties": {
         "endsWith": {
@@ -5388,6 +5425,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "$ref": "rocket_RecordFilter",
+      "description": "Filter by fields of the related rocket",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
@@ -5418,6 +5459,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
       },
       "type": "object",
+    },
+    "polymorphicOwnerSurveyResult": {
+      "$ref": "surveyResult_RecordFilter",
+      "description": "Filter by fields of the related surveyResult",
     },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
@@ -7536,6 +7581,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "object",
     },
+    "helpedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of the related pet",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
@@ -7802,6 +7851,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
         "type": "object",
       },
       "type": "array",
+    },
+    "ownedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
       "properties": {
@@ -8499,6 +8552,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "minItems": 1,
       "type": "array",
     },
+    "helpedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of the related pet",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
@@ -8599,6 +8656,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
         "DESC",
       ],
       "type": "string",
+    },
+    "ownedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
       "properties": {
@@ -8903,6 +8964,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "object",
     },
+    "helpedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of the related pet",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
@@ -8988,6 +9053,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
         "$ref": "RecordFilter",
       },
       "type": "array",
+    },
+    "ownedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
       "properties": {

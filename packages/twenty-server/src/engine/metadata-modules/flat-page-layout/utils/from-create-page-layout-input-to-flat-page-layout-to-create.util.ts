@@ -55,8 +55,10 @@ export const fromCreatePageLayoutInputToFlatPageLayoutToCreate = ({
     applicationUniversalIdentifier: flatApplication.universalIdentifier,
     navigationMenuItemIds: [],
     tabIds: [],
+    filterIds: [],
     navigationMenuItemUniversalIdentifiers: [],
     tabUniversalIdentifiers: [],
+    filterUniversalIdentifiers: [],
     defaultTabToFocusOnMobileAndSidePanelId: null,
     defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: null,
   };

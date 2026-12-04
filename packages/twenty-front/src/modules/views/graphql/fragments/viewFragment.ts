@@ -31,8 +31,10 @@ export const VIEW_FRAGMENT = gql`
     kanbanColumnWidth
     groupLoadLimit
     anyFieldFilterValue
+    presetFilter
     calendarFieldMetadataId
     calendarEndFieldMetadataId
+    listPinnedFieldMetadataId
     calendarLayout
     isPrivate
     createdByUserWorkspaceId

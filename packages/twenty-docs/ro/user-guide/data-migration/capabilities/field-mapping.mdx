@@ -25,13 +25,13 @@ Twenty încearcă să potrivească coloanele pe baza:
 Pentru fiecare coloană, puteți:
 
 * **Mapați la un câmp**: Selectați câmpul Twenty corespunzător dintr-un meniu derulant
-* **Nu mapați**: Omiteți complet coloana (datele nu vor fi importate)
+* **Nu importați**: Omiteți complet coloana (datele nu vor fi importate)
 
 <Note>**Câmpurile trebuie să existe înainte de import.** Importul creează înregistrări, nu câmpuri. Creați câmpuri personalizate în **Setări → Model de date** înainte de import.</Note>
 
 ## Compatibilitatea tipurilor de câmp
 
-Toate tipurile de câmp disponibile în Modelul de date sunt acceptate pentru import.
+Majoritatea tipurilor de câmp disponibile în Modelul de date sunt acceptate pentru import. Câmpurile Fișiere, câmpurile Actor (cum ar fi **Creat de**), relațiile care indică spre mai multe tipuri de obiecte și câmpurile de colecție unu-la-mai-mulți (cum ar fi **Persoane** într-o Companie) nu pot fi importate. Câmpurile de la mai mulți-la-unu (cum ar fi **Companie** pentru o Persoană) pot fi importate. Pentru câmpurile Text îmbogățit, este importată doar valoarea Markdown.
 
 Puteți importa și valori `id` pentru a atribui un ID specific înregistrărilor noi sau pentru a le actualiza pe cele existente.
 
@@ -62,7 +62,7 @@ Folosiți următorul format:
 
 ### Câmpuri booleene
 
-Folosiți `TRUE` sau `FALSE` (cu majuscule) - nu `true` sau `false`
+Folosiți `true` sau `false` (funcționează și `yes` și `no`). Majusculele și minusculele nu contează. Orice altă valoare este importată ca `false`.
 
 ### Câmpuri de monedă
 
@@ -77,13 +77,14 @@ Formate acceptate:
 
 * `YYYY-MM-DD` (recomandat)
 * `MM/DD/YYYY`
-* `DD/MM/YYYY`
 * Format ISO 8601
+
+Datele scrise cu bare oblice sunt citite începând cu luna, astfel că `DD/MM/YYYY` nu este acceptat.
 
 ### Câmpuri de domeniu
 
-* Este recomandat să folosiți formatul `https://domain.com` pentru a evita crearea de duplicate, deoarece acesta este formatul folosit pentru Companiile create de sincronizările cu căsuța poștală și calendarul
-* Se pot completa un `Domain Label` și un `Domain URL`: cea mai bună practică este să completați `domain.com` în etichetă și `https://domain.com` în URL
+* Câmpul **Nume domeniu** al Companiilor stochează numai domeniul: `https://www.domain.com/about` este importat ca `domain.com`
+* Mapați coloana domeniului la **Nume domeniu / Adresă URL link**. **Nume domeniu / Etichetă link** este opțional
 * Domeniile trebuie să fie unice în obiectul Companii
 * **Domeniile trebuie să fie unice în fișierul de importat**
 
@@ -131,13 +132,14 @@ Similar cu câmpurile de domeniu:
 
 ### Câmpuri cu selecție multiplă
 
-Folosiți **numele API** (nu etichetele de afișare) în următorul format:
+Folosiți opțiunea **numele API** sau etichetele de afișare, în oricare dintre aceste formate:
 
 ```
 ["VALUE1","VALUE2"]
 ```
 
-Consultați [aici](#finding-api-names-for-select-fields) unde puteți găsi numele API.
+sau `VALUE1,VALUE2`. Valorile care nu corespund niciunei opțiuni pot fi asociate manual unei opțiuni în pasul de mapare a coloanelor.
+Consultați [aici](#finding-api-names) unde puteți găsi numele API.
 
 <Note>Opțiunile noi de selectare nu vor fi create automat de import. Acestea trebuie adăugate în **Setări → Model de date** înainte de import.</Note>
 
@@ -155,7 +157,7 @@ Dacă o înregistrare are deja selectate `VALUE2` și `VALUE3`, iar importați `
 
 ### Câmpuri de telefon
 
-Telefonul este un câmp îmbricat cu mai multe coloane care **trebuie completate**
+Telefonul este un câmp imbricat cu mai multe coloane. Dacă prefixul de apelare este gol, Twenty îl deduce din număr (și din codul de țară, dacă este furnizat)
 
 * **Telefoane / Număr de telefon principal**: Numărul de telefon (de ex., `4159095555`)
 * **Telefoane / Codul de țară al telefonului principal**: Codul de țară (de ex., `US`)
@@ -171,13 +173,14 @@ Consultați articolul nostru dedicat: [Importul relațiilor dintre obiecte](/ro/
 
 ### Câmpuri de selectare
 
-Folosiți **numele API** al opțiunii (nu eticheta de afișare):
+Folosiți **numele API** sau eticheta de afișare a opțiunii:
 
 ```
 VALUE1
 ```
 
-Consultați [aici](#finding-api-names-for-select-fields) unde puteți găsi numele API.
+Valorile care nu corespund niciunei opțiuni pot fi asociate manual unei opțiuni în pasul de mapare a coloanelor.
+Consultați [aici](#finding-api-names) unde puteți găsi numele API.
 <Note>Opțiunile noi de selectare nu vor fi create automat în urma importului. Acestea trebuie adăugate în **Setări → Model de date** înainte de import.</Note>
 
 ### Câmpuri text
@@ -187,7 +190,7 @@ Consultați [aici](#finding-api-names-for-select-fields) unde puteți găsi nume
 
 ## Găsirea numelor API
 
-Pentru câmpurile Select, Multi-Select și Array cu opțiuni predefinite, trebuie să utilizați **numele API**, nu etichetele de afișare.
+Pentru câmpurile Selectare și Selecție multiplă, **numele API** corespund întotdeauna, chiar și atunci când etichetele de afișare se modifică sau sunt traduse.
 
 ### Cum găsiți numele API
 

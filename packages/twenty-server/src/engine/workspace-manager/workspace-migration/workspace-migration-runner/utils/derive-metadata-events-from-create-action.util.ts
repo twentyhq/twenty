@@ -90,6 +90,8 @@ const deriveAllMetadataEventsFromCreateAction = (
     case 'pageLayout':
     case 'pageLayoutWidget':
     case 'pageLayoutTab':
+    case 'pageLayoutFilter':
+    case 'pageLayoutFilterBinding':
     case 'commandMenuItem':
     case 'frontComponent':
     case 'navigationMenuItem':
@@ -104,6 +106,7 @@ const deriveAllMetadataEventsFromCreateAction = (
     case 'workflowVersion':
     case 'connectionProvider':
     case 'messagingProvider':
+    case 'eventMetadata':
     case 'timelineActivityType':
     case 'agentChatChannel':
     case 'agentChatChannelRole':

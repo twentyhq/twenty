@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 1. **Trigger**: Record is Updated (Opportunity)
 2. **Filter**: Stage = Closed Won
-3. **Search Record**: Get Company details
+3. **Search Records**: Get Company details
 4. **Code** (optional): Format payload
 5. **HTTP Request**: Send to invoicing system
 
@@ -35,12 +35,12 @@ The trigger fires on any Opportunity update. The Filter ensures the workflow onl
 
 ## Step 3: Get Company Details
 
-The Opportunity record may not include all Company fields you need for the invoice. Add a **Search Record** action:
+The Opportunity record may not include all Company fields you need for the invoice. Add a **Search Records** action:
 
 | Setting | Value |
 |---------|-------|
 | **Object** | Company |
-| **Match by** | ID equals `{{trigger.properties.after.companyId}}` |
+| **Filter** | ID equals `{{trigger.properties.after.companyId}}` |
 
 This retrieves the full Company record with billing address, tax ID, etc.
 
@@ -126,7 +126,7 @@ Body: {{code.invoice}}
 |------|--------|---------|
 | 1 | Trigger: Record Updated | Fires when any Opportunity changes |
 | 2 | Filter | Only proceed if Stage = Closed Won |
-| 3 | Search Record | Get full Company details for billing |
+| 3 | Search Records | Get full Company details for billing |
 | 4 | Code | Format data for invoicing API |
 | 5 | HTTP Request | Create invoice in external system |
 

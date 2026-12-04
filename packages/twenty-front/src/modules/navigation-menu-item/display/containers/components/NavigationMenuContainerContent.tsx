@@ -63,7 +63,7 @@ export const NavigationMenuContainerContent = ({
   if (isLayoutCustomizationModeEnabled) {
     return (
       <>
-        <NavigationDrawerSection>
+        <NavigationDrawerSection shouldNestedSectionsFillWidth>
           <NavigationMenuContainerEditableItems
             containerId={containerId}
             topLevelItems={sortedChildren}
@@ -71,6 +71,7 @@ export const NavigationMenuContainerContent = ({
             renderSection={(section) => (
               <NavigationMenuSectionRenderer section={section} />
             )}
+            hasAddItemRow={false}
           />
         </NavigationDrawerSection>
         <NavigationMenuAddSectionButton containerId={containerId} />

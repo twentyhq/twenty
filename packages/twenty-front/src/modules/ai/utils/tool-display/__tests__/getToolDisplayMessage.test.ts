@@ -1,5 +1,5 @@
 import { i18n } from '@lingui/core';
-import { ToolCategory } from 'twenty-shared/ai';
+import { type DatabaseCrudOperation, ToolCategory } from 'twenty-shared/ai';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getToolDisplayMessage } from '@/ai/utils/tool-display/getToolDisplayMessage';
@@ -19,7 +19,14 @@ const makeDisplayContext = ({
 }: {
   labels?: Array<[string, string]>;
   indexEntries?: Array<
-    [string, { category: ToolCategory; objectName?: string | null }]
+    [
+      string,
+      {
+        category: ToolCategory;
+        objectName?: string | null;
+        operation?: DatabaseCrudOperation;
+      },
+    ]
   >;
   objectMetadataItems?: Array<
     Pick<
@@ -69,6 +76,15 @@ describe('unwrapToolInput', () => {
     });
   });
 
+  it('should keep the real name of a generic record tool', () => {
+    const input = { objectName: 'people', select: ['id'] };
+
+    expect(unwrapToolInput({ input, toolName: 'find_records' })).toEqual({
+      toolInput: input,
+      toolName: 'find_records',
+    });
+  });
+
   it('should return original input for non-execute_tool even with toolName field', () => {
     const input = { toolName: 'inner', arguments: {} };
     const result = unwrapToolInput({ input, toolName: 'web_search' });
@@ -81,6 +97,67 @@ describe('unwrapToolInput', () => {
 });
 
 describe('getToolDisplayMessage', () => {
+  describe('generic record tools', () => {
+    const displayContext = makeDisplayContext({
+      objectMetadataItems: [personMetadata],
+    });
+
+    it('should name the object of the call', () => {
+      expect(
+        getToolDisplayMessage({
+          input: { objectName: 'person', select: ['id'] },
+          toolName: 'find_records',
+          isFinished: true,
+          displayContext,
+        }),
+      ).toBe('Searched people');
+    });
+
+    it('should accept the plural object name', () => {
+      expect(
+        getToolDisplayMessage({
+          input: { objectName: 'people', id: '1', name: {} },
+          toolName: 'update_record',
+          isFinished: false,
+          displayContext,
+        }),
+      ).toBe('Updating person');
+    });
+
+    it('should label upserts by their operation', () => {
+      expect(
+        getToolDisplayMessage({
+          input: { objectName: 'person', records: [] },
+          toolName: 'upsert_records',
+          isFinished: true,
+          displayContext,
+        }),
+      ).toBe('Upserted people');
+    });
+
+    it('should fall back to the tool name until the object is known', () => {
+      expect(
+        getToolDisplayMessage({
+          input: {},
+          toolName: 'find_records',
+          isFinished: false,
+          displayContext,
+        }),
+      ).toBe('Running find_records');
+    });
+
+    it('should only read a per-object record tool from the tool index', () => {
+      expect(
+        getToolDisplayMessage({
+          input: {},
+          toolName: 'find_many_people',
+          isFinished: true,
+          displayContext,
+        }),
+      ).toBe('Ran find_many_people');
+    });
+  });
+
   describe('web_search', () => {
     it('should show finished message with query', () => {
       const message = getToolDisplayMessage({
@@ -151,6 +228,39 @@ describe('getToolDisplayMessage', () => {
       });
 
       expect(message).toContain('Searched the web');
+    });
+  });
+
+  describe('search_records', () => {
+    it('should name the searched text', () => {
+      expect(
+        getToolDisplayMessage({
+          input: { query: 'Acme' },
+          toolName: 'search_records',
+          isFinished: false,
+          displayContext: emptyDisplayContext,
+        }),
+      ).toBe('Searching records for Acme');
+
+      expect(
+        getToolDisplayMessage({
+          input: { query: 'Acme' },
+          toolName: 'search_records',
+          isFinished: true,
+          displayContext: emptyDisplayContext,
+        }),
+      ).toBe('Searched records for Acme');
+    });
+
+    it('should handle missing query', () => {
+      expect(
+        getToolDisplayMessage({
+          input: {},
+          toolName: 'search_records',
+          isFinished: true,
+          displayContext: emptyDisplayContext,
+        }),
+      ).toBe('Searched records');
     });
   });
 
@@ -472,70 +582,6 @@ describe('getToolDisplayMessage', () => {
     });
   });
 
-  describe('attach_conversation_to_record (single-record calls made before the list)', () => {
-    it('should name the object the conversation is attached to', () => {
-      const displayContext = makeDisplayContext({
-        objectMetadataItems: [personMetadata],
-      });
-      const input = {
-        objectNameSingular: 'person',
-        recordId: '20202020-0000-4000-8000-000000000001',
-      };
-
-      expect(
-        getToolDisplayMessage({
-          input,
-          toolName: 'attach_conversation_to_record',
-          isFinished: false,
-          displayContext,
-        }),
-      ).toBe('Attaching this conversation to the person');
-      expect(
-        getToolDisplayMessage({
-          input,
-          toolName: 'attach_conversation_to_record',
-          isFinished: true,
-          displayContext,
-        }),
-      ).toBe('Attached this conversation to the person');
-    });
-
-    it('should fall back to a record when the object is unknown', () => {
-      const message = getToolDisplayMessage({
-        input: {
-          objectNameSingular: 'unknownObject',
-          recordId: '20202020-0000-4000-8000-000000000001',
-        },
-        toolName: 'attach_conversation_to_record',
-        isFinished: false,
-        displayContext: emptyDisplayContext,
-      });
-
-      expect(message).toBe('Attaching this conversation to a record');
-    });
-
-    it('should say the attachment failed when the tool reports a failure', () => {
-      const message = getToolDisplayMessage({
-        input: {
-          objectNameSingular: 'person',
-          recordId: '20202020-0000-4000-8000-000000000001',
-        },
-        toolName: 'attach_conversation_to_record',
-        isFinished: true,
-        displayContext: makeDisplayContext({
-          objectMetadataItems: [personMetadata],
-        }),
-        output: {
-          success: false,
-          message: 'Failed to attach this conversation to the person record',
-          error: 'Record not found',
-        },
-      });
-
-      expect(message).toBe('Could not attach this conversation to the person');
-    });
-  });
-
   describe('default tool labels', () => {
     it('should use default Ran/Running for non-CRUD tools', () => {
       const displayContext = makeDisplayContext({
@@ -598,7 +644,11 @@ describe('getToolDisplayMessage', () => {
         indexEntries: [
           [
             'create_one_person',
-            { category: ToolCategory.DATABASE_CRUD, objectName: 'person' },
+            {
+              category: ToolCategory.DATABASE_CRUD,
+              objectName: 'person',
+              operation: 'create_one',
+            },
           ],
         ],
         objectMetadataItems: [personMetadata],
@@ -620,7 +670,11 @@ describe('getToolDisplayMessage', () => {
         indexEntries: [
           [
             'create_one_person',
-            { category: ToolCategory.DATABASE_CRUD, objectName: 'person' },
+            {
+              category: ToolCategory.DATABASE_CRUD,
+              objectName: 'person',
+              operation: 'create_one',
+            },
           ],
         ],
         objectMetadataItems: [personMetadata],

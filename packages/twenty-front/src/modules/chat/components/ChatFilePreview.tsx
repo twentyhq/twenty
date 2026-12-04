@@ -18,6 +18,8 @@ import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
+const FILE_PREVIEW_MAX_WIDTH = 240;
+
 const StyledPreviewButton = styled.button`
   align-items: center;
   background: transparent;
@@ -34,7 +36,7 @@ const StyledPreviewButton = styled.button`
   vertical-align: middle;
 
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: -1px;
   }
 
@@ -105,6 +107,7 @@ export const ChatFilePreview = ({
   return (
     <Chip
       variant="soft"
+      maxWidth={FILE_PREVIEW_MAX_WIDTH}
       startElement={
         <StyledPreviewButton
           type="button"

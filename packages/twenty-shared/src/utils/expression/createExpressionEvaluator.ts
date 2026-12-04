@@ -1,11 +1,11 @@
 import { type Expression } from 'expr-eval-fork';
 
 import { type ExpressionEvaluationResult } from '@/types/ExpressionEvaluationResult';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { CustomError } from '@/utils/errors/CustomError';
-import { buildValidationRuleEvaluationContext } from '@/utils/validation-rule/buildValidationRuleEvaluationContext';
-import { runWithValidationRuleNow } from '@/utils/validation-rule/internal/runWithValidationRuleNow';
-import { parseValidationRuleExpression } from '@/utils/validation-rule/parseValidationRuleExpression';
+import { buildExpressionEvaluationContext } from '@/utils/expression/buildExpressionEvaluationContext';
+import { runWithExpressionNow } from '@/utils/expression/internal/runWithExpressionNow';
+import { parseExpression } from '@/utils/expression/parseExpression';
 
 type ExpressionEvaluator = (params: {
   record: Record<string, unknown>;
@@ -16,7 +16,7 @@ type ExpressionEvaluator = (params: {
 const toErrorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-const parseExpression = (
+const tryParseExpression = (
   expression: string,
 ):
   | { isValid: true; parsedExpression: Expression }
@@ -24,21 +24,22 @@ const parseExpression = (
   try {
     return {
       isValid: true,
-      parsedExpression: parseValidationRuleExpression(expression),
+      parsedExpression: parseExpression(expression),
     };
   } catch (error) {
     return { isValid: false, errorMessage: toErrorMessage(error) };
   }
 };
 
+// TODO(@FelixMalfait): evaluate the tree, and drop this text evaluation, once validation rules and trigger conditions are stored as trees
 export const createExpressionEvaluator = ({
   expression,
   fields,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): ExpressionEvaluator => {
-  const parsing = parseExpression(expression);
+  const parsing = tryParseExpression(expression);
 
   if (!parsing.isValid) {
     const { errorMessage } = parsing;
@@ -53,11 +54,11 @@ export const createExpressionEvaluator = ({
 
   return ({ record, previousRecord, now }) => {
     try {
-      const value: unknown = runWithValidationRuleNow({
+      const value: unknown = runWithExpressionNow({
         now,
         run: () =>
           parsedExpression.evaluate(
-            buildValidationRuleEvaluationContext({
+            buildExpressionEvaluationContext({
               record,
               previousRecord,
               fieldByName,

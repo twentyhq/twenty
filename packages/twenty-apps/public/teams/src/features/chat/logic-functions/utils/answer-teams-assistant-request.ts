@@ -32,6 +32,7 @@ export const answerTeamsAssistantRequest = async ({
     teamsConversationId,
     teamsConversationType,
     teamsUserId,
+    teamsUserAadObjectId,
     teamsTenantId,
     requestText,
   } = request;
@@ -64,7 +65,9 @@ export const answerTeamsAssistantRequest = async ({
       client,
       serviceUrl: teamsServiceUrl,
       conversationId: teamsConversationId,
+      conversationType: teamsConversationType,
       teamsUserId,
+      teamsUserAadObjectId,
       teamsTenantId,
       accessToken: await getTeamsConnectorAccessTokenOrThrow(),
     });

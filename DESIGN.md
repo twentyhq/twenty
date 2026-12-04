@@ -243,7 +243,7 @@ The side panel is where secondary work happens: record previews, AI chat outside
 ### Forms and editing
 
 - Every input has its own label, even in a repeated list (Option 1, Option 2). Optional fields show inline instead of behind an Add button.
-- Row actions reserve their space: an input keeps its width whether its trash shows or not.
+- Inputs fill the content column. Row actions such as trash get a column only once a row can use them, and then every row reserves it so the inputs stay aligned.
 - Clicking into an edit-in-place input selects its text, and typing never moves focus.
 - A click that selects text or starts a drag never opens a panel. After an action, the user stays on the item they acted on.
 
@@ -262,6 +262,7 @@ The side panel is where secondary work happens: record previews, AI chat outside
 - An affordance appears only with its action: a chevron only on items that open or navigate, a hover state only on what is clickable or editable, select styling only where a dropdown opens.
 - In pickers and option lists, an unavailable option stays visible but disabled, after the available ones, with a short reason in its description or tooltip. A control that a mode blocks is disabled, with a tooltip that says why.
 - New illustrations match the existing set. Reuse one before drawing one.
+- In the app, halftone appears only inside illustrations, like the marketplace illustrations and settings covers. Never on icons, tiles, avatars, backgrounds, empty states or controls.
 - Centered empty placeholders are for lists outside tables; tables show their single tertiary row.
 
 ## Copy

@@ -4,8 +4,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
-import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
-import { isAccessGroupsEnabled } from 'src/engine/permissions/internal/access-group/utils/is-access-groups-enabled.util';
+import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { PrivateRecordRepository } from 'src/engine/permissions/internal/private-record/repositories/private-record.repository';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import {
@@ -21,7 +20,7 @@ export class PrivateRecordSystemWriteService {
   constructor(
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordAccessGroupPropagationService: RecordAccessGroupPropagationService,
+    private readonly recordAccessGroupWriteService: RecordAccessGroupWriteService,
   ) {}
 
   async setRecordsPrivacy({
@@ -37,10 +36,9 @@ export class PrivateRecordSystemWriteService {
     isPrivate: boolean;
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<void> {
-    const { flatObjectMetadataMaps, featureFlagsMap } =
+    const { flatObjectMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',
-        'featureFlagsMap',
       ]);
     const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: objectMetadataId,
@@ -62,10 +60,11 @@ export class PrivateRecordSystemWriteService {
       transactionScope,
     });
 
-    if (isAccessGroupsEnabled({ featureFlagsMap })) {
-      await this.recordAccessGroupPropagationService.recomputeRecordsFollowingRelatedRecordPathsInWrite(
-        { workspaceId, objectMetadataId, recordIds, transactionScope },
-      );
-    }
+    await this.recordAccessGroupWriteService.recomputeAfterAccessGroupChanged({
+      workspaceId,
+      objectMetadataId,
+      recordIds,
+      transactionScope,
+    });
   }
 }

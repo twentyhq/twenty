@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { isToolUIPart } from 'ai';
+import { getToolName, isToolUIPart } from 'ai';
 import {
   type ExtendedUIMessagePart,
   isNoReplyToolPart,
@@ -14,9 +14,9 @@ import { groupContiguousThinkingStepParts } from '@/ai-chat/messages/utils/group
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
 import { isHiddenReasoningPart } from '@/ai-chat/thinking-steps/utils/isHiddenReasoningPart';
 import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName';
-import { getEffectiveToolName } from '@/ai-chat/tool-calls/utils/getEffectiveToolName';
 import { shouldToolPartRenderStandalone } from '@/ai-chat/tool-calls/utils/shouldToolPartRenderStandalone';
 import { isHiddenCompleteWorkspaceSetupToolPart } from '@/ai-chat/workspace-setup/utils/isHiddenCompleteWorkspaceSetupToolPart';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
@@ -26,7 +26,11 @@ const StyledMessagePartsContainer = styled.div`
   gap: ${themeCssVariables.spacing[2]};
 `;
 
+const getDisplayedToolName = (part: Parameters<typeof getToolName>[0]) =>
+  unwrapToolInput({ input: part.input, toolName: getToolName(part) }).toolName;
+
 export const AiChatMessagePartsRenderer = ({
+  messageId,
   messageParts,
   isLastMessageStreaming,
   isUserMessage,
@@ -34,6 +38,7 @@ export const AiChatMessagePartsRenderer = ({
   shouldHideThinkingSteps = false,
   workDurationMs,
 }: {
+  messageId: string;
   messageParts: ExtendedUIMessagePart[];
   isLastMessageStreaming: boolean;
   isUserMessage?: boolean;
@@ -61,7 +66,7 @@ export const AiChatMessagePartsRenderer = ({
       !(
         hasCodeExecutionData &&
         isToolUIPart(part) &&
-        getEffectiveToolName(part) === 'code_interpreter'
+        getDisplayedToolName(part) === 'code_interpreter'
       ),
   );
   const groupedRenderItems = groupContiguousThinkingStepParts(
@@ -71,7 +76,7 @@ export const AiChatMessagePartsRenderer = ({
       shouldToolPartRenderStandalone({
         toolPart: part,
         frontComponentId: frontComponentIdByToolName.get(
-          getEffectiveToolName(part),
+          getDisplayedToolName(part),
         ),
         isFrontComponentPreviewEnabled,
       }),
@@ -116,6 +121,8 @@ export const AiChatMessagePartsRenderer = ({
           renderItem.type === 'thinking-steps' ? (
             <ThinkingStepsDisplay
               key={index}
+              messageId={messageId}
+              renderItemIndex={index}
               parts={renderItem.parts}
               isLastMessageStreaming={isLastMessageStreaming}
               isTrailingWhileStreaming={

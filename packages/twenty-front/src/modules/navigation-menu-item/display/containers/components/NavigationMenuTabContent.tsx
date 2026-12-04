@@ -1,12 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
-import { NavigationMenuItemType } from 'twenty-shared/types';
 import { IconPaint } from 'twenty-ui/icon';
 
+import { NavigationMenuTabIdContext } from '@/navigation-menu-item/common/contexts/NavigationMenuTabIdContext';
+import { NavigationMenuTabFirstItemRequestResetEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemRequestResetEffect';
 import { useEnterLayoutCustomizationMode } from '@/layout-customization/hooks/useEnterLayoutCustomizationMode';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { NavigationMenuContainerContent } from '@/navigation-menu-item/display/containers/components/NavigationMenuContainerContent';
-import { useNavigationMenuContainerItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuContainerItems';
-import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
+import { useIsNavigationMenuContainerEmpty } from '@/navigation-menu-item/display/hooks/useIsNavigationMenuContainerEmpty';
 import { useCanCustomizeSidebar } from '@/navigation/hooks/useCanCustomizeSidebar';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { NavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSection';
@@ -25,16 +25,10 @@ export const NavigationMenuTabContent = ({
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
-  const { topLevelItems } = useNavigationMenuContainerItems(containerId);
-  const sections = useWorkspaceNavigationMenuContainers({
-    type: NavigationMenuItemType.SECTION,
-    containerId,
-  });
-
-  const isEmptyTab = topLevelItems.length === 0 && sections.length === 0;
+  const isEmptyTab = useIsNavigationMenuContainerEmpty(containerId);
 
   return (
-    <>
+    <NavigationMenuTabIdContext.Provider value={containerId}>
       <NavigationMenuContainerContent containerId={containerId} />
       {!isLayoutCustomizationModeEnabled &&
         isEmptyTab &&
@@ -49,6 +43,9 @@ export const NavigationMenuTabContent = ({
             />
           </NavigationDrawerSection>
         )}
-    </>
+      <NavigationMenuTabFirstItemRequestResetEffect
+        navigationMenuTabId={containerId}
+      />
+    </NavigationMenuTabIdContext.Provider>
   );
 };

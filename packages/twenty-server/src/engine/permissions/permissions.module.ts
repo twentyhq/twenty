@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
@@ -11,6 +12,7 @@ import { RecordEventPermissionsReadService } from 'src/engine/permissions/record
 import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordReadCustomPermissionsService } from 'src/engine/permissions/record-read-custom-permissions/record-read-custom-permissions.service';
 import { RecordSharingReadService } from 'src/engine/permissions/record-share/services/record-sharing-read.service';
 import { RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
@@ -18,7 +20,6 @@ import { SettingPermissionsService } from 'src/engine/permissions/setting-permis
 import { UserWorkspacePermissionsReadService } from 'src/engine/permissions/user-workspace-permissions-read.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
-import { RelatedRecordPathReadModule } from 'src/engine/permissions/internal/related-record-path/related-record-path-read.module';
 import { RecordPermissionRepositoryModule } from 'src/engine/permissions/internal/record-permission-repository/record-permission-repository.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -27,6 +28,7 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
 
 @Module({
   imports: [
+    DiscoveryModule,
     AccessGroupComputationModule,
     AccessGroupReadModule,
     ApplicationGrantRoleLookupModule,
@@ -36,7 +38,6 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     TypeOrmModule.forFeature([RoleTargetEntity]),
     WorkspaceCacheModule,
     RecordPermissionRepositoryModule,
-    RelatedRecordPathReadModule,
   ],
   providers: [
     AccessGroupPropagationProgressReadService,
@@ -47,6 +48,7 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     RecordEventPermissionsReadService,
     RecordFieldPermissionsReadService,
     RecordPermissionsReadService,
+    RecordReadCustomPermissionsService,
     RecordSharingPermissionsService,
     RecordSharingReadService,
     RolePermissionsService,
@@ -60,6 +62,7 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     RecordEventPermissionsReadService,
     RecordFieldPermissionsReadService,
     RecordPermissionsReadService,
+    RecordReadCustomPermissionsService,
     RecordSharingPermissionsService,
     RecordSharingReadService,
     RolePermissionsService,

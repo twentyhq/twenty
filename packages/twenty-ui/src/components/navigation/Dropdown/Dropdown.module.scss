@@ -77,7 +77,7 @@
   }
 }
 
-.section[data-scrollable] > .section {
+.section > .section {
   padding: 0;
 }
 
@@ -134,9 +134,17 @@
   flex: none;
   font-size: var(--t-font-size-md);
   font-weight: var(--t-font-weight-medium);
-  gap: var(--t-spacing-1);
+  gap: var(--t-spacing-2);
   min-block-size: 33px;
   padding-inline: var(--t-spacing-2);
+
+  &:has(> button:first-child) {
+    padding-inline-start: var(--t-spacing-1);
+  }
+
+  &:has(> button:last-child) {
+    padding-inline-end: var(--t-spacing-1);
+  }
 }
 
 .title {
@@ -156,7 +164,7 @@
   }
 
   &:has(> .itemWithActionsPrimary:focus-visible) {
-    outline: 2px solid var(--t-color-blue);
+    outline: 2px solid var(--t-accent-accent9);
     outline-offset: 1px;
   }
 }

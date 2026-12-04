@@ -1,7 +1,30 @@
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 
+type RecordAccessGroupPlanObjectStep = {
+  type: 'object';
+  objectMetadataId: string;
+  accessGroupIdChanges?: {
+    addedGroupHashes: string[];
+    removedCompactIds: number[];
+  };
+  plannedRecordCount: number;
+  computedRecordCount: number;
+  afterRecordId?: string;
+  isComputed: boolean;
+};
+
+type RecordAccessGroupPlanRecordStep = {
+  type: 'record';
+  objectMetadataId: string;
+  recordIds: string[];
+  fromRelatedObjectMetadataIds: string[];
+  lockedRetry?: { attemptCount: number; retryAt: number; isExhausted: boolean };
+  isComputed: boolean;
+};
+
 type DeferredWorkspaceOperationPayloadByName = {
   build_index: { indexMetadataId: string };
+  build_recordPermissionIndexes: { objectMetadataId: string };
   validate_foreignKey: { fieldMetadataId: string };
   rebuild_object: { objectMetadataId: string };
   delete_logicFunctionResources: { flatLogicFunction: FlatLogicFunction };
@@ -10,17 +33,15 @@ type DeferredWorkspaceOperationPayloadByName = {
     coreWorkflowVersionId?: string;
   };
   compute_recordAccessGroupIds: {
-    objectComputes: {
-      objectMetadataId: string;
-      accessGroupIdChanges?: {
-        addedGroupHashes: string[];
-        removedCompactIds: number[];
-      };
-      plannedRecordCount: number;
-      computedRecordCount: number;
-      afterRecordId?: string;
-      isComputed: boolean;
-    }[];
+    steps: (
+      | RecordAccessGroupPlanObjectStep
+      | RecordAccessGroupPlanRecordStep
+    )[];
+  };
+  compute_storedFormulaFields: {
+    objectMetadataId: string;
+    formulaFieldMetadataIds: string[];
+    afterRecordId?: string | null;
   };
 };
 

@@ -229,7 +229,6 @@ export class UserResolver {
     const userVarAllowList: string[] = [
       OnboardingStepKeys.ONBOARDING_CONNECT_ACCOUNT_PENDING,
       OnboardingStepKeys.ONBOARDING_INVITE_TEAM_PENDING,
-      OnboardingStepKeys.ONBOARDING_BOOK_CALL_PENDING,
       AccountsToReconnectKeys.ACCOUNTS_TO_RECONNECT_INSUFFICIENT_PERMISSIONS,
       AccountsToReconnectKeys.ACCOUNTS_TO_RECONNECT_EMAIL_ALIASES,
     ];
@@ -783,7 +782,7 @@ export class UserResolver {
       authPrincipals: {
         userSession: {
           standard: true,
-          impersonated: { server: true, workspace: false },
+          impersonated: false,
           playground: false,
           workspaceAgnostic: false,
         },

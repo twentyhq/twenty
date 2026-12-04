@@ -6,7 +6,10 @@ import { type ViewFilterGroup } from '@/views/types/ViewFilterGroup';
 import { type ViewGroup } from '@/views/types/ViewGroup';
 import { type ViewKey } from '@/views/types/ViewKey';
 import { type ViewType } from '@/views/types/ViewType';
-import { type ViewCalendarLayout } from '~/generated-metadata/graphql';
+import {
+  type ViewCalendarLayout,
+  type ViewPresetFilter,
+} from '~/generated-metadata/graphql';
 import { type ViewSort } from '@/views/types/ViewSort';
 
 export type View = {
@@ -31,10 +34,12 @@ export type View = {
   groupLoadLimit?: number | null;
   calendarFieldMetadataId?: string | null;
   calendarEndFieldMetadataId?: string | null;
+  listPinnedFieldMetadataId?: string | null;
   calendarLayout?: ViewCalendarLayout | null;
   position: number;
   icon: string;
   anyFieldFilterValue?: string | null;
+  presetFilter?: ViewPresetFilter | null;
   isPrivate: boolean;
   createdByUserWorkspaceId?: string | null;
   applicationId?: string;

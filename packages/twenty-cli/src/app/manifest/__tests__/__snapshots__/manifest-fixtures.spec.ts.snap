@@ -9,8 +9,10 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "commandMenuItems": [],
     "connectionProviders": [],
+    "events": [],
     "fields": [],
     "frontComponents": [],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [
       "src/logic-functions/add-numbers.function.ts",
@@ -62,8 +64,10 @@ The scripts invoke that local build directly, so the SDK binary cannot shadow it
     },
     "commandMenuItems": [],
     "connectionProviders": [],
+    "events": [],
     "fields": [],
     "frontComponents": [],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [
       {
@@ -144,10 +148,12 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "commandMenuItems": [],
     "connectionProviders": [],
+    "events": [],
     "fields": [],
     "frontComponents": [
       "my.front-component.tsx",
     ],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [
       "my.function.ts",
@@ -189,6 +195,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     },
     "commandMenuItems": [],
     "connectionProviders": [],
+    "events": [],
     "fields": [],
     "frontComponents": [
       {
@@ -202,6 +209,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "universalIdentifier": "e1e2e3e4-e5e6-4000-8000-000000000020",
       },
     ],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [
       {
@@ -303,6 +311,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "commandMenuItems": [],
     "connectionProviders": [],
+    "events": [],
     "fields": [
       "src/fields/company-can-receive-postcards.field.ts",
       "src/fields/post-card-category.field.ts",
@@ -318,6 +327,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
       "src/components/test.front-component.tsx",
       "src/root.front-component.tsx",
     ],
+    "inboxChannels": [],
     "indexes": [
       "src/indexes/post-card-status.index.ts",
     ],
@@ -602,6 +612,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     },
     "commandMenuItems": [],
     "connectionProviders": [],
+    "events": [],
     "fields": [
       {
         "description": "Priority level for the post card (1-10)",
@@ -755,6 +766,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "universalIdentifier": "f1234567-abcd-4000-8000-000000000001",
       },
     ],
+    "inboxChannels": [],
     "indexes": [
       {
         "fields": [
@@ -1197,13 +1209,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
               "canSoftDeleteAllRecords": false,
               "canUpdateAllRecords": true,
               "objectUniversalIdentifier": "54b589ca-eeed-4950-a176-358418b85c05",
-              "uneditableFields": [
-                "58a0a314-d7ea-4865-9850-7fb84e72f30b",
-              ],
               "universalIdentifier": "fab82874-880a-556f-93d9-626610bb0770",
-              "unreadableFields": [
-                "58a0a314-d7ea-4865-9850-7fb84e72f30b",
-              ],
             },
             {
               "canDestroyAllRecords": false,
@@ -1220,7 +1226,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
       {
         "canBeAssignedToAgents": false,
         "canBeAssignedToApiKeys": false,
-        "canBeAssignedToUsers": true,
+        "canBeAssignedToUsers": false,
         "canUpdateAllSettings": false,
         "description": "A simple root-level role",
         "label": "Root role",
@@ -1427,10 +1433,12 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "commandMenuItems": [],
     "connectionProviders": [],
+    "events": [],
     "fields": [],
     "frontComponents": [
       "src/counter.front-component.tsx",
     ],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [],
     "mcpServers": [],
@@ -1465,6 +1473,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "builtPath": "front-component-shared-dependencies.mjs",
         "dependencies": [
           "react",
+          "react-dom",
           "react-dom/client",
           "react/jsx-runtime",
         ],
@@ -1477,6 +1486,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     },
     "commandMenuItems": [],
     "connectionProviders": [],
+    "events": [],
     "fields": [],
     "frontComponents": [
       {
@@ -1490,6 +1500,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "universalIdentifier": "e1e2e3e4-e5e6-4000-8000-000000000103",
       },
     ],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [],
     "mcpServers": [],

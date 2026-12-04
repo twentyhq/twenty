@@ -1,21 +1,13 @@
-import {
-  ConflictException,
-  Inject,
-  NotFoundException,
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  Logger,
-} from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { t } from '@lingui/core/macro';
+import { msg, t } from '@lingui/core/macro';
 import { type Request } from 'express';
 import { setTimeout } from 'node:timers/promises';
-import { type Readable } from 'stream';
+import { Readable } from 'stream';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FileFolder } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { formatRecordExportHeader, isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 import { z } from 'zod';
 
@@ -41,7 +33,9 @@ import { buildApplicationQueueJobScope } from 'src/engine/core-modules/applicati
 import {
   RECORD_EXPORT_CONNECTION_TTL_MS,
   RECORD_EXPORT_DOWNLOAD_TOKEN_TTL_SECONDS,
+  RECORD_EXPORT_INLINE_MAX_RECORD_COUNT,
   RECORD_EXPORT_MAX_DURATION_MS,
+  RECORD_EXPORT_MAX_FILE_BYTES,
   RECORD_EXPORT_PROGRESS_INTERVAL_MS,
 } from 'src/engine/core-modules/record-export/constants/record-export.constants';
 import { UPDATE_OWNED_KEY_LEASE_SCRIPT } from 'src/engine/core-modules/cache-storage/constants/update-owned-key-lease-script.constant';
@@ -52,7 +46,11 @@ import { type RecordExportAuthContext } from 'src/engine/core-modules/record-exp
 import { type RecordExportDownloadRequest } from 'src/engine/core-modules/record-export/types/record-export-download-request.type';
 import { type RecordExportSession } from 'src/engine/core-modules/record-export/types/record-export-session.type';
 import { type RecordExportDownloadTokenJwtPayload } from 'src/engine/core-modules/record-export/types/record-export-download-token-jwt-payload.type';
-import { type RecordExportParameters } from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
+import {
+  type RecordExportParameters,
+  type RecordExportQueryParameters,
+} from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
+import { type RecordExportQueryContext } from 'src/engine/core-modules/record-export/types/record-export-query-context.type';
 import { type RecordExport } from 'src/engine/core-modules/record-export/types/record-export.type';
 import { RecordExportQueryService } from 'src/engine/core-modules/record-export/services/record-export-query.service';
 import { computeRecordExportPermissionsHash } from 'src/engine/core-modules/record-export/utils/compute-record-export-permissions-hash.util';
@@ -111,12 +109,38 @@ export class RecordExportWorkspaceService {
   ) {}
 
   async stream(input: {
-    parameters: RecordExportParameters;
+    parameters: RecordExportParameters | RecordExportQueryParameters;
     authContext: WorkspaceAuthContext;
     requestTokenHash: string;
   }): Promise<AsyncIterableIterator<RecordExportDTO>> {
     const service = this;
-    const recordExport = await this.create(input);
+    const { recordExport, context } = await this.create(input);
+    const firstPage = await this.recordExportQueryService.readPage({
+      context,
+      first: RECORD_EXPORT_INLINE_MAX_RECORD_COUNT,
+    });
+
+    if (!firstPage.results.pageInfo.hasNextPage) {
+      const downloadPath = await this.writeInline({
+        recordExport,
+        csv: [
+          formatRecordExportHeader(context.columns),
+          ...context.formatPage(firstPage),
+        ],
+      });
+
+      return (async function* () {
+        yield {
+          id: recordExport.id,
+          filename: recordExport.filename,
+          progress: 100,
+          errorMessage: null,
+          downloadPath,
+        };
+      })();
+    }
+
+    await this.acquireSlot(recordExport);
     let downloadReady = false;
     let jobId: string;
 
@@ -154,8 +178,12 @@ export class RecordExportWorkspaceService {
             RECORD_EXPORT_CONNECTION_TTL_MS,
           ))
         ) {
-          throw new BadRequestException(
-            t`The export was interrupted. Please try again.`,
+          throw new RecordExportException(
+            'The export was interrupted. Please try again.',
+            'CONNECTION_CLOSED',
+            {
+              userFriendlyMessage: msg`The export was interrupted. Please try again.`,
+            },
           );
         }
         return true;
@@ -182,10 +210,13 @@ export class RecordExportWorkspaceService {
     authContext,
     requestTokenHash,
   }: {
-    parameters: RecordExportParameters;
+    parameters: RecordExportParameters | RecordExportQueryParameters;
     authContext: WorkspaceAuthContext;
     requestTokenHash: string;
-  }): Promise<RecordExport> {
+  }): Promise<{
+    recordExport: RecordExport;
+    context: RecordExportQueryContext;
+  }> {
     const requester = await this.assertCanExport(authContext);
     const permissionsHash = await this.capturePermissionsHash({
       workspaceId: requester.workspace.id,
@@ -213,17 +244,108 @@ export class RecordExportWorkspaceService {
       parameters,
       filename: `${context.queryRunnerContext.flatObjectMetadata.nameSingular}.csv`,
     };
+
+    return { recordExport, context };
+  }
+
+  async acquireSlot(recordExport: RecordExport): Promise<void> {
     const acquired = await this.cacheStorageService.setIfAbsent(
       `{${recordExport.workspaceId}}:active`,
       recordExport.id,
       RECORD_EXPORT_CONNECTION_TTL_MS,
     );
     if (!acquired) {
-      throw new ConflictException(
-        t`An export is already running in this workspace. Please wait for it to finish.`,
+      throw new RecordExportException(
+        'An export is already running in this workspace. Please wait for it to finish.',
+        'EXPORT_ALREADY_RUNNING',
+        {
+          userFriendlyMessage: msg`An export is already running in this workspace. Please wait for it to finish.`,
+        },
       );
     }
-    return recordExport;
+  }
+
+  private async writeInline({
+    recordExport,
+    csv,
+  }: {
+    recordExport: RecordExport;
+    csv: string[];
+  }): Promise<string> {
+    try {
+      await this.writeFile({
+        recordExport,
+        csv,
+        signal: AbortSignal.timeout(RECORD_EXPORT_MAX_DURATION_MS),
+      });
+
+      return await this.getDownloadPath(recordExport);
+    } catch (error) {
+      await this.removeFile(recordExport);
+      throw error;
+    }
+  }
+
+  async writeFile({
+    recordExport,
+    csv,
+    signal,
+  }: {
+    recordExport: Pick<RecordExport, 'workspaceId' | 'id'>;
+    csv: Iterable<string> | AsyncIterable<string>;
+    signal: AbortSignal;
+  }): Promise<void> {
+    const resource = this.getFileResource(recordExport);
+    const file = await this.fileStorageService.createPendingFile({
+      ...resource,
+      fileId: recordExport.id,
+      size: 0,
+      mimeType: 'application/octet-stream',
+      settings: { isTemporaryFile: true, toDelete: false },
+    });
+    let size = 0;
+    const stream = Readable.from(
+      (async function* () {
+        for await (const chunk of csv) {
+          size += Buffer.byteLength(chunk);
+          if (size > RECORD_EXPORT_MAX_FILE_BYTES) {
+            throw new RecordExportException(
+              'Export file size limit exceeded',
+              'FILE_SIZE_LIMIT_EXCEEDED',
+              {
+                userFriendlyMessage: msg`The export file is too large. Please export fewer records.`,
+              },
+            );
+          }
+          yield chunk;
+        }
+      })(),
+      { signal },
+    );
+    try {
+      await this.fileStorageService.writeFileStream({
+        ...resource,
+        stream,
+        mimeType: 'text/csv',
+      });
+      await this.fileRepository.update(
+        recordExport.workspaceId,
+        { id: file.id },
+        { status: FILE_STATUS.UPLOADED, size, mimeType: 'text/csv' },
+      );
+    } finally {
+      stream.destroy();
+    }
+  }
+
+  async removeFile(
+    recordExport: Pick<RecordExport, 'workspaceId' | 'id'>,
+  ): Promise<void> {
+    await this.fileStorageService
+      .deleteFile(this.getFileResource(recordExport))
+      .catch(() =>
+        this.logger.warn(`Failed to remove partial export ${recordExport.id}`),
+      );
   }
 
   async enqueue(recordExport: RecordExport): Promise<string> {
@@ -328,7 +450,9 @@ export class RecordExportWorkspaceService {
       },
     });
     if (!isDefined(file)) {
-      throw new NotFoundException(t`Export not found.`);
+      throw new RecordExportException('Export not found.', 'EXPORT_NOT_FOUND', {
+        userFriendlyMessage: msg`Export not found.`,
+      });
     }
     return file;
   }
@@ -408,8 +532,12 @@ export class RecordExportWorkspaceService {
       RECORD_EXPORT_DOWNLOAD_TOKEN_TTL_SECONDS * 1000,
     );
     if (!claimed) {
-      throw new ConflictException(
-        t`This export download has already started or expired.`,
+      throw new RecordExportException(
+        'This export download has already started or expired.',
+        'DOWNLOAD_ALREADY_STARTED',
+        {
+          userFriendlyMessage: msg`This export download has already started or expired.`,
+        },
       );
     }
     let stream: Readable | undefined;
@@ -439,13 +567,21 @@ export class RecordExportWorkspaceService {
         payload.fileId !== id ||
         !isDefined(payload.workspaceId)
       ) {
-        throw new ForbiddenException(
-          t`Invalid or expired export download link.`,
+        throw new RecordExportException(
+          'Invalid or expired export download link.',
+          'FORBIDDEN',
+          {
+            userFriendlyMessage: msg`Invalid or expired export download link.`,
+          },
         );
       }
       return payload;
     } catch {
-      throw new ForbiddenException(t`Invalid or expired export download link.`);
+      throw new RecordExportException(
+        'Invalid or expired export download link.',
+        'FORBIDDEN',
+        { userFriendlyMessage: msg`Invalid or expired export download link.` },
+      );
     }
   }
 
@@ -498,15 +634,23 @@ export class RecordExportWorkspaceService {
       !isApiKeyAuthContext(authContext) &&
       (!isUserAuthContext(authContext) || isDefined(authContext.agentId))
     ) {
-      throw new ForbiddenException(t`Sign in to export records.`);
+      throw new RecordExportException(
+        'Sign in to export records.',
+        'FORBIDDEN',
+        { userFriendlyMessage: msg`Sign in to export records.` },
+      );
     }
 
     if (
       isApiKeyAuthContext(authContext) &&
       !isApiKeyActive(authContext.apiKey)
     ) {
-      throw new ForbiddenException(
-        t`You do not have permission to export records.`,
+      throw new RecordExportException(
+        'You do not have permission to export records.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`You do not have permission to export records.`,
+        },
       );
     }
 
@@ -516,8 +660,12 @@ export class RecordExportWorkspaceService {
         permissionFlag: PermissionFlagType.EXPORT_CSV,
       }))
     ) {
-      throw new ForbiddenException(
-        t`You do not have permission to export records.`,
+      throw new RecordExportException(
+        'You do not have permission to export records.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`You do not have permission to export records.`,
+        },
       );
     }
 
@@ -539,8 +687,12 @@ export class RecordExportWorkspaceService {
       const apiKey = apiKeyMap[recordExport.apiKeyId];
 
       if (!isDefined(workspace) || !isDefined(apiKey)) {
-        throw new ForbiddenException(
-          t`You do not have permission to export records.`,
+        throw new RecordExportException(
+          'You do not have permission to export records.',
+          'FORBIDDEN',
+          {
+            userFriendlyMessage: msg`You do not have permission to export records.`,
+          },
         );
       }
 
@@ -555,8 +707,12 @@ export class RecordExportWorkspaceService {
     });
 
     if (!isDefined(workspaceMember)) {
-      throw new ForbiddenException(
-        t`The export requester is no longer a workspace member.`,
+      throw new RecordExportException(
+        'The export requester is no longer a workspace member.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`The export requester is no longer a workspace member.`,
+        },
       );
     }
 
@@ -571,8 +727,12 @@ export class RecordExportWorkspaceService {
       !isDefined(userWorkspace) ||
       userWorkspace.id !== recordExport.userWorkspaceId
     ) {
-      throw new ForbiddenException(
-        t`The export requester is no longer a workspace member.`,
+      throw new RecordExportException(
+        'The export requester is no longer a workspace member.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`The export requester is no longer a workspace member.`,
+        },
       );
     }
 
@@ -589,8 +749,12 @@ export class RecordExportWorkspaceService {
       isDefined(recordExport.applicationId) &&
       (!isDefined(application) || isDefined(application.deletedAt))
     ) {
-      throw new ForbiddenException(
-        t`You do not have permission to export records.`,
+      throw new RecordExportException(
+        'You do not have permission to export records.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`You do not have permission to export records.`,
+        },
       );
     }
 
@@ -613,7 +777,11 @@ export class RecordExportWorkspaceService {
       this.userSessionCookieService.extractSessionTokenFromRequest(request);
 
     if (!isDefined(token)) {
-      throw new ForbiddenException(t`Sign in to export records.`);
+      throw new RecordExportException(
+        'Sign in to export records.',
+        'FORBIDDEN',
+        { userFriendlyMessage: msg`Sign in to export records.` },
+      );
     }
 
     return hashUserSessionToken(token);
@@ -636,8 +804,12 @@ export class RecordExportWorkspaceService {
           request.applicationId !== recordExport.applicationId) ||
       request.requestTokenHash !== recordExport.requestTokenHash
     ) {
-      throw new ForbiddenException(
-        t`This export belongs to another session. Please create a new export.`,
+      throw new RecordExportException(
+        'This export belongs to another session. Please create a new export.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`This export belongs to another session. Please create a new export.`,
+        },
       );
     }
   }
@@ -677,8 +849,12 @@ export class RecordExportWorkspaceService {
       recordExport.permissionsHash !==
       (await this.capturePermissionsHash(recordExport))
     ) {
-      throw new ForbiddenException(
-        t`Access permissions have changed. Please create a new export.`,
+      throw new RecordExportException(
+        'Access permissions have changed. Please create a new export.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`Access permissions have changed. Please create a new export.`,
+        },
       );
     }
   }

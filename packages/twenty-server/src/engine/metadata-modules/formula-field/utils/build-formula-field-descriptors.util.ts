@@ -1,14 +1,22 @@
 import {
+  type FieldMetadataFormula,
   type FieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
-import { isDefined, isFormulaFieldMetadata } from 'twenty-shared/utils';
+import {
+  getFieldMetadataFormulaEvaluation,
+  isDefined,
+  isQueryTimeFormulaFieldMetadata,
+} from 'twenty-shared/utils';
 
 type FormulaFieldDescriptorSource = {
   name: string;
   type: FieldMetadataType;
   universalIdentifier: string;
+  formula: Partial<
+    Pick<FieldMetadataFormula, 'expression' | 'evaluation'>
+  > | null;
 };
 
 type FormulaFieldDescriptorSourceReader<
@@ -24,13 +32,19 @@ const toScalarFieldDescriptor = ({
   name,
   type,
   universalIdentifier,
-}: FormulaFieldDescriptorSource): ValidationRuleFieldDescriptor => ({
-  name,
-  type,
-  universalIdentifier,
-});
+  formula,
+}: FormulaFieldDescriptorSource): ExpressionFieldDescriptor => {
+  const formulaEvaluation = getFieldMetadataFormulaEvaluation({ formula });
 
-// A formula reads stored values only, so formula fields are left out on both sides of a lookup
+  return {
+    name,
+    type,
+    universalIdentifier,
+    ...(isDefined(formulaEvaluation) ? { formulaEvaluation } : {}),
+  };
+};
+
+// A formula reads stored values only, so query-time formulas are left out on both sides of a relation
 export const buildFormulaFieldDescriptors = <
   TFlatFieldMetadata extends FormulaFieldDescriptorSource,
 >({
@@ -39,9 +53,9 @@ export const buildFormulaFieldDescriptors = <
   findRelationTargetFlatFieldMetadatas,
 }: {
   flatFieldMetadatas: TFlatFieldMetadata[];
-} & FormulaFieldDescriptorSourceReader<TFlatFieldMetadata>): ValidationRuleFieldDescriptor[] => {
+} & FormulaFieldDescriptorSourceReader<TFlatFieldMetadata>): ExpressionFieldDescriptor[] => {
   const isStored = (flatFieldMetadata: TFlatFieldMetadata) =>
-    !isFormulaFieldMetadata({ settings: getSettings(flatFieldMetadata) });
+    !isQueryTimeFormulaFieldMetadata(flatFieldMetadata);
 
   return flatFieldMetadatas.filter(isStored).map((flatFieldMetadata) => {
     const settings = getSettings(flatFieldMetadata);
@@ -50,11 +64,10 @@ export const buildFormulaFieldDescriptors = <
         ? settings.relationType
         : undefined;
 
-    if (relationType === RelationType.ONE_TO_MANY) {
-      return { ...toScalarFieldDescriptor(flatFieldMetadata), relationType };
-    }
-
-    if (relationType !== RelationType.MANY_TO_ONE) {
+    if (
+      relationType !== RelationType.MANY_TO_ONE &&
+      relationType !== RelationType.ONE_TO_MANY
+    ) {
       return toScalarFieldDescriptor(flatFieldMetadata);
     }
 

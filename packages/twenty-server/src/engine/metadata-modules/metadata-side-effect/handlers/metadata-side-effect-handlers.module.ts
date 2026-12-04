@@ -4,12 +4,13 @@ import { WorkflowVersionOnDeleteSideEffectHandlerService } from 'src/engine/meta
 import { WorkflowVersionDependenciesOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow-version/services/workflow-version-dependencies-on-delete-side-effect-handler.service';
 import { Module } from '@nestjs/common';
 
+import { AgentChatChannelDependentsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/agent-chat-channel/services/agent-chat-channel-dependents-on-delete-side-effect-handler.service';
+
 import { FieldRelatedRecordPathsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-related-record-paths-on-delete-side-effect-handler.service';
 import { FieldRelationScopeViewFieldsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-relation-scope-view-fields-on-delete-side-effect-handler.service';
 import { FieldRelationTargetViewSortsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-relation-target-view-sorts-on-delete-side-effect-handler.service';
 import { FieldSearchFieldMetadataOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-search-field-metadata-on-create-side-effect-handler.service';
 import { FieldSearchFieldMetadataOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-search-field-metadata-on-delete-side-effect-handler.service';
-import { FieldFormulasOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-formulas-on-update-side-effect-handler.service';
 import { FieldIndexViewFieldOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-index-view-field-on-create-side-effect-handler.service';
 import { FieldRecordFormWidgetOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-record-form-widget-on-create-side-effect-handler.service';
 import { FieldRecordFormWidgetOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-record-form-widget-on-delete-side-effect-handler.service';
@@ -42,6 +43,7 @@ import { ObjectValidationRulesOnDeleteSideEffectHandlerService } from 'src/engin
 
 @Module({
   providers: [
+    AgentChatChannelDependentsOnDeleteSideEffectHandlerService,
     WorkflowVersionOnUpdateSideEffectHandlerService,
     WorkflowVersionOnCreateSideEffectHandlerService,
     WorkflowVersionOnDeleteSideEffectHandlerService,
@@ -60,7 +62,6 @@ import { ObjectValidationRulesOnDeleteSideEffectHandlerService } from 'src/engin
     FieldRecordFormWidgetOnDeleteSideEffectHandlerService,
     FieldRecordFormWidgetOnUpdateSideEffectHandlerService,
     FieldSystemViewFieldsOnDeleteSideEffectHandlerService,
-    FieldFormulasOnUpdateSideEffectHandlerService,
     FieldValidationRulesOnUpdateSideEffectHandlerService,
     FieldValidationRulesOnDeleteSideEffectHandlerService,
     FieldRelatedRecordPathsOnDeleteSideEffectHandlerService,

@@ -1,4 +1,5 @@
 import { In, type ObjectLiteral } from 'typeorm';
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
@@ -22,7 +23,7 @@ export const deleteAgentHistoryRecordsWithShares = async ({
   }) => Promise<void>;
 }): Promise<number> => {
   const repository = transactionScope.getRepositoryWithoutPermissionChecks(
-    name,
+    INBOX_OBJECT_NAMES_BY_LEGACY_NAME[name],
     { shouldSkipEventEmission: true },
   );
 
@@ -41,7 +42,7 @@ export const deleteAgentHistoryRecordsWithShares = async ({
   const table = getWorkspaceAgentHistoryTable(workspaceId);
 
   await transactionScope.executeRawQuery(
-    `SELECT id FROM ${table(name)} WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
+    `SELECT id FROM ${table(INBOX_OBJECT_NAMES_BY_LEGACY_NAME[name])} WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
     [candidateIds],
   );
 
@@ -82,9 +83,12 @@ export const deleteAgentHistoryRecordsWithShares = async ({
 
   if (name === 'agentMessage') {
     const { raw: deletedParts } = await transactionScope
-      .getRepositoryWithoutPermissionChecks('agentMessagePart', {
-        shouldSkipEventEmission: true,
-      })
+      .getRepositoryWithoutPermissionChecks(
+        INBOX_OBJECT_NAMES_BY_LEGACY_NAME.agentMessagePart,
+        {
+          shouldSkipEventEmission: true,
+        },
+      )
       .delete({ messageId: In(recordIds) });
 
     await deleteShares({

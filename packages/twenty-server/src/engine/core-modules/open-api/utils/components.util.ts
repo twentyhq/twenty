@@ -648,7 +648,11 @@ export const computeMetadataSchemaComponents = (
               key: { type: 'string', default: 'INDEX' },
               icon: { type: 'string' },
               position: { type: 'number', default: 0 },
-              isCompact: { type: 'boolean', default: false },
+              isCompact: {
+                type: 'boolean',
+                description:
+                  'Defaults to true for LIST and LIST_WIDGET views, false otherwise',
+              },
               openRecordIn: {
                 type: 'string',
                 enum: ['SIDE_PANEL', 'RECORD_PAGE'],
@@ -829,6 +833,7 @@ export const computeMetadataSchemaComponents = (
                   'GREATER_THAN_OR_EQUAL',
                   'IS_BEFORE',
                   'IS_AFTER',
+                  'IS_BETWEEN',
                   'CONTAINS',
                   'DOES_NOT_CONTAIN',
                   'IS_EMPTY',
@@ -872,6 +877,7 @@ export const computeMetadataSchemaComponents = (
                   'GREATER_THAN_OR_EQUAL',
                   'IS_BEFORE',
                   'IS_AFTER',
+                  'IS_BETWEEN',
                   'CONTAINS',
                   'DOES_NOT_CONTAIN',
                   'IS_EMPTY',
@@ -909,6 +915,7 @@ export const computeMetadataSchemaComponents = (
                   'GREATER_THAN_OR_EQUAL',
                   'IS_BEFORE',
                   'IS_AFTER',
+                  'IS_BETWEEN',
                   'CONTAINS',
                   'DOES_NOT_CONTAIN',
                   'IS_EMPTY',

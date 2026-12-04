@@ -15,10 +15,10 @@ import {
 } from 'src/engine/permissions/internal/access-group/constants/access-group-sync-lock.constant';
 import { ACCESS_GROUP_TYPES } from 'src/engine/permissions/internal/access-group/constants/access-group-types.constant';
 import { type AccessGroupWithoutCompactId } from 'src/engine/permissions/internal/access-group/types/access-group-without-compact-id.type';
-import { AccessGroupPropagationPlanService } from 'src/engine/permissions/internal/access-group/services/access-group-propagation-plan.service';
+import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
 import { type SyncAccessGroupsJobData } from 'src/engine/permissions/internal/access-group/types/sync-access-groups-job-data.type';
-import { buildAccessGroupComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-access-group-compute-plan-steps.util';
+import { buildRuleChangePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-rule-change-plan-steps.util';
 import { buildWorkspaceAccessGroups } from 'src/engine/permissions/internal/access-group/utils/build-workspace-access-groups.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -31,7 +31,7 @@ export class AccessGroupSyncService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly accessGroupRepository: AccessGroupRepository,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
-    private readonly accessGroupPropagationPlanService: AccessGroupPropagationPlanService,
+    private readonly recordAccessGroupPlanService: RecordAccessGroupPlanService,
     private readonly metricsService: MetricsService,
   ) {}
 
@@ -56,12 +56,11 @@ export class AccessGroupSyncService {
   }: Required<SyncAccessGroupsJobData>): Promise<void> {
     const syncStart = performance.now();
 
-    await this.workspaceCacheService.evictWorkspaceFromLocalCache(workspaceId);
+    await this.workspaceCacheService.markWorkspaceLocalCacheStale(workspaceId);
 
     const workspaceCache = await this.workspaceCacheService.getOrRecompute(
       workspaceId,
       [
-        'featureFlagsMap',
         'rolesPermissions',
         'flatObjectMetadataMaps',
         'flatFieldMetadataMaps',
@@ -94,9 +93,9 @@ export class AccessGroupSyncService {
     const metadataMaps =
       await this.recordAccessGroupMetadataMapsService.find(workspaceId);
 
-    await this.accessGroupPropagationPlanService.persistPlanSteps({
+    await this.recordAccessGroupPlanService.persistRuleChangePlan({
       workspaceId,
-      steps: buildAccessGroupComputePlanSteps({
+      steps: buildRuleChangePlanSteps({
         accessGroupsToInsert,
         staleAccessGroups,
         relatedRecordPathTargetObjectMetadataIds: isRelatedRecordPathChanged

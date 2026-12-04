@@ -1,48 +1,51 @@
-import { useMemo } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { compileFormulaExpression } from 'twenty-shared/utils';
+import {
+  FIELD_METADATA_FORMULA_EVALUATIONS,
+  EXPRESSION_PREVIOUS_VARIABLE_NAME,
+} from 'twenty-shared/constants';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { z } from 'zod';
 
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { buildFormulaFieldEditorInputs } from '@/settings/data-model/fields/forms/formula/utils/buildFormulaFieldEditorInputs';
+import { type FormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
+import { getFormulaFunctionDefinitions } from '@/settings/data-model/fields/forms/formula/utils/getFormulaFunctionDefinitions';
 import { ValidationRuleExpressionEditor } from '@/validation-rules/components/ValidationRuleExpressionEditor';
+import { VALIDATION_RULE_KEYWORDS } from '@/validation-rules/constants/ValidationRuleKeywords';
 
 export const settingsDataModelFieldFormulaFormSchema = z.object({
   formula: z.string().optional(),
   formulaCurrencyCode: z.string().optional(),
+  formulaEvaluation: z.enum(FIELD_METADATA_FORMULA_EVALUATIONS).optional(),
 });
 
-type SettingsDataModelFieldFormulaFormValues = z.infer<
+const FORMULA_FUNCTION_DEFINITIONS = getFormulaFunctionDefinitions();
+
+const FORMULA_KEYWORD_DEFINITIONS = VALIDATION_RULE_KEYWORDS.filter(
+  ({ name }) => name !== EXPRESSION_PREVIOUS_VARIABLE_NAME,
+);
+
+export type SettingsDataModelFieldFormulaFormValues = z.infer<
   typeof settingsDataModelFieldFormulaFormSchema
 >;
 
 type SettingsDataModelFieldFormulaFormProps = {
-  objectMetadataItem: EnrichedObjectMetadataItem;
-  existingFieldMetadataId?: string;
-  name: keyof SettingsDataModelFieldFormulaFormValues;
+  fields: FormulaExpressionAnalysis['fields'];
+  editorFields: FormulaExpressionAnalysis['editorFields'];
+  compileExpression: FormulaExpressionAnalysis['compileExpression'];
+  isAggregatingExpression: FormulaExpressionAnalysis['isAggregatingExpression'];
+  name: 'formula' | 'formulaCurrencyCode';
   ariaLabel: string;
 };
 
 export const SettingsDataModelFieldFormulaForm = ({
-  objectMetadataItem,
-  existingFieldMetadataId,
+  fields,
+  editorFields,
+  compileExpression,
+  isAggregatingExpression,
   name,
   ariaLabel,
 }: SettingsDataModelFieldFormulaFormProps) => {
-  const { control } = useFormContext<SettingsDataModelFieldFormulaFormValues>();
-  const { objectMetadataItems } = useObjectMetadataItems();
-
-  const { fields, editorFields } = useMemo(
-    () =>
-      buildFormulaFieldEditorInputs({
-        objectMetadataItem,
-        objectMetadataItems,
-        fieldMetadataId: existingFieldMetadataId,
-      }),
-    [objectMetadataItem, objectMetadataItems, existingFieldMetadataId],
-  );
+  const { control, setValue } =
+    useFormContext<SettingsDataModelFieldFormulaFormValues>();
 
   return (
     <Controller
@@ -54,8 +57,20 @@ export const SettingsDataModelFieldFormulaForm = ({
             value={value ?? ''}
             fields={fields}
             editorFields={editorFields}
-            onChange={onChange}
-            compileExpression={compileFormulaExpression}
+            onChange={(expression) => {
+              onChange(expression);
+
+              // An aggregate is always computed in the background, so the form never sends it otherwise
+              if (isAggregatingExpression(expression)) {
+                setValue('formulaEvaluation', 'STORED', { shouldDirty: true });
+              }
+            }}
+            compileExpression={({ expression }) =>
+              compileExpression(expression)
+            }
+            functionDefinitions={FORMULA_FUNCTION_DEFINITIONS}
+            keywordDefinitions={FORMULA_KEYWORD_DEFINITIONS}
+            shouldShowValidationRuleGuidance={false}
             ariaLabel={ariaLabel}
           />
         </Card.Root>

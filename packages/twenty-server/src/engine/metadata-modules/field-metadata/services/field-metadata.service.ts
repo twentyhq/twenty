@@ -23,7 +23,8 @@ import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/fla
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { fromCreateFieldInputToFlatFieldMetadatasToCreate } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-create-field-input-to-flat-field-metadatas-to-create.util';
 import { fromDeleteFieldInputToFlatFieldMetadatasToDelete } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-delete-field-input-to-flat-field-metadatas-to-delete.util';
-import { setFormulaFieldBindings } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-bindings.util';
+import { setFormulaFieldTreesOfBatch } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees-of-batch.util';
+import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 import { fromUpdateFieldInputToFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-update-field-input-to-flat-field-metadata.util';
 import { throwOnFieldInputTranspilationsError } from 'src/engine/metadata-modules/flat-field-metadata/utils/throw-on-field-input-transpilations-error.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -365,17 +366,26 @@ export class FieldMetadataService {
       flatViewsToUpdate,
       flatViewsToDelete,
     } = inputTranspilationResult.result;
-    const flatFieldMetadatasToUpdate = transpiledFlatFieldMetadatasToUpdate.map(
-      (universalFlatFieldMetadata) =>
-        setFormulaFieldBindings({
+    const formulaTranspilationResults =
+      transpiledFlatFieldMetadatasToUpdate.map((universalFlatFieldMetadata) =>
+        setFormulaFieldTrees({
           universalFlatFieldMetadata,
-          existingUniversalSettings:
-            existingFlatFieldMetadataMaps.byUniversalIdentifier[
-              universalFlatFieldMetadata.universalIdentifier
-            ]?.universalSettings,
           universalFlatObjectMetadataMaps: existingFlatObjectMetadataMaps,
           universalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+          existingFormula:
+            existingFlatFieldMetadataMaps.byUniversalIdentifier[
+              universalFlatFieldMetadata.universalIdentifier
+            ]?.formula,
         }),
+      );
+
+    throwOnFieldInputTranspilationsError(formulaTranspilationResults, {
+      errorLabel: 'Validation errors occurred while updating field',
+      type: 'update',
+    });
+
+    const flatFieldMetadatasToUpdate = formulaTranspilationResults.map(
+      ({ result }) => result,
     );
 
     const validateAndBuildResult =
@@ -519,10 +529,9 @@ export class FieldMetadataService {
       );
     }
 
-    throwOnFieldInputTranspilationsError(
-      allTranspiledTranspilationInputs,
-      'Multiple validation errors occurred while creating field',
-    );
+    throwOnFieldInputTranspilationsError(allTranspiledTranspilationInputs, {
+      errorLabel: 'Multiple validation errors occurred while creating field',
+    });
 
     const {
       flatFieldMetadatas: transpiledFlatFieldMetadatasToCreate,
@@ -537,15 +546,17 @@ export class FieldMetadataService {
       }),
       { flatFieldMetadatas: [], indexMetadatas: [] },
     );
-    const flatFieldMetadatasToCreate = transpiledFlatFieldMetadatasToCreate.map(
-      (universalFlatFieldMetadata) =>
-        setFormulaFieldBindings({
-          universalFlatFieldMetadata,
-          universalFlatObjectMetadataMaps: existingFlatObjectMetadataMaps,
-          universalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
-          pendingUniversalFlatFieldMetadatas:
-            transpiledFlatFieldMetadatasToCreate,
-        }),
+    const formulaTranspilationResults = setFormulaFieldTreesOfBatch({
+      existingUniversalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+      universalFlatFieldMetadatas: transpiledFlatFieldMetadatasToCreate,
+    });
+
+    throwOnFieldInputTranspilationsError(formulaTranspilationResults, {
+      errorLabel: 'Multiple validation errors occurred while creating field',
+    });
+
+    const flatFieldMetadatasToCreate = formulaTranspilationResults.map(
+      ({ result }) => result,
     );
 
     const validateAndBuildResult =

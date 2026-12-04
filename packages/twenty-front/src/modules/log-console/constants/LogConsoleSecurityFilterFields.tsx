@@ -1,6 +1,8 @@
 import { msg, t } from '@lingui/core/macro';
 import {
+  IconKey,
   IconLogin2,
+  IconMail,
   IconServer,
   IconSpy,
   IconTimelineEvent,
@@ -35,6 +37,11 @@ export const LOG_CONSOLE_SECURITY_FILTER_FIELDS: LogConsoleFilterField[] = [
         startIcon: <IconUserPlus />,
       },
       {
+        label: t`Email changed`,
+        values: ['UserEmailChanged'],
+        startIcon: <IconMail />,
+      },
+      {
         label: t`Custom domain`,
         values: doNotTranslate([
           'Custom Domain Activated',
@@ -46,6 +53,11 @@ export const LOG_CONSOLE_SECURITY_FILTER_FIELDS: LogConsoleFilterField[] = [
         label: t`Server administrator access updated`,
         values: ['ServerAdminAccessChanged'],
         startIcon: <IconServer />,
+      },
+      {
+        label: t`App server variable updated`,
+        values: [doNotTranslate('ApplicationRegistrationVariableUpdated')],
+        startIcon: <IconKey />,
       },
     ],
   },

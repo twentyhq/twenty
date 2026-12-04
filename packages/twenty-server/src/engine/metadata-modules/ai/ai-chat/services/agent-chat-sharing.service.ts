@@ -5,7 +5,6 @@ import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { randomUUID } from 'node:crypto';
 import { buildAgentChatThreadParticipantOwnerShareInsert } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-owner-share-insert.util';
 import { hasAgentChatThreadChannelField } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-agent-chat-thread-channel-field.util';
-import { getAgentChatThreadParticipantTable } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-chat-thread-participant-table.util';
 import { backfillWorkspaceChatThreadOwnerGrants } from 'src/engine/metadata-modules/ai/ai-chat/utils/backfill-workspace-chat-thread-owner-grants.util';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -466,7 +465,7 @@ export class AgentChatSharingService {
         });
         const threadRepository =
           transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-            'agentChatThread',
+            'inboxThread',
             { shouldSkipEventEmission: true },
           );
         const threadId = args.id ?? randomUUID();
@@ -549,7 +548,7 @@ export class AgentChatSharingService {
     return this.workspaceOrmManager.executeInWorkspaceContext(
       () =>
         this.workspaceOrmManager
-          .getRepository('agentChatThread')
+          .getRepository('inboxThread')
           .validateWriteIsPermitted({
             operationType: 'create',
             columnsToReturn: ['id'],
@@ -613,7 +612,7 @@ export class AgentChatSharingService {
         }
         await manager.query(
           `WITH participant AS (
-             INSERT INTO ${getAgentChatThreadParticipantTable(args.workspaceId)} ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "lastReadAt", "isSubscribed")
+             INSERT INTO ${table('agentChatThreadParticipant')} ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "lastReadAt", "isSubscribed")
              VALUES ($1, $2, true, clock_timestamp(), false)
              ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING
              RETURNING id, "workspaceMemberId"
@@ -659,12 +658,12 @@ export class AgentChatSharingService {
   }): Promise<string[]> {
     const threadRepository =
       transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-        'agentChatThread',
+        'inboxThread',
         { shouldSkipEventEmission: true },
       );
     const participantRepository =
       transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
-        'agentChatThreadParticipant',
+        'inboxThreadParticipant',
         { shouldSkipEventEmission: true },
       );
     const setUpAt = new Date().toISOString();
@@ -824,7 +823,7 @@ export class AgentChatSharingService {
 
     return this.recordPermissionsReadService.filterGrantedRecordIds({
       principals: permissionsPrincipals,
-      objectMetadataId: objectIdByNameSingular.agentChatThread,
+      objectMetadataId: objectIdByNameSingular.inboxThread,
       recordIds: threadIds,
       operationType,
     });

@@ -427,7 +427,7 @@ export class AgentChatThreadService {
     threadId: string;
     workspaceMemberId: string;
     workspaceId: string;
-    text: string;
+    text: string | null;
   }): Promise<void> {
     const thread = await this.getWritableThread({
       threadId,
@@ -509,7 +509,10 @@ export class AgentChatThreadService {
     const writeAssignment = async ({
       manager,
       table,
-    }: AgentHistoryStorageContext): Promise<void> => {
+    }: Pick<
+      AgentHistoryStorageContext,
+      'manager' | 'table'
+    >): Promise<void> => {
       const assignedThreadIds = await manager.query<{ id: string }[]>(
         `WITH assigned_thread AS (
            UPDATE ${table('agentChatThread')}
@@ -601,7 +604,7 @@ export class AgentChatThreadService {
 
           const threadRepository =
             transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-              'agentChatThread',
+              'inboxThread',
               { shouldSkipEventEmission: true },
             );
           const currentThread = await threadRepository.findOne({

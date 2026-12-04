@@ -1,6 +1,7 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { act, render, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { type ReactNode } from 'react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { SidePanelPages } from 'twenty-shared/types';
@@ -8,6 +9,14 @@ import { IconSettings } from 'twenty-ui/icon';
 
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
+import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
+import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
+import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import {
   type SidePanelNavigationStackItem,
@@ -18,7 +27,9 @@ import { currentGlobalHotkeysConfigSelector } from '@/ui/utilities/focus/states/
 import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 jest.mock('@/app/hooks/usePageChangeEffectNavigateLocation', () => ({
   usePageChangeEffectNavigateLocation: () => undefined,
@@ -62,6 +73,12 @@ const MainPageNavigatorEffect = () => {
   return null;
 };
 
+const CommandMenuHotKeysEffect = () => {
+  useCommandMenuHotKeys();
+
+  return null;
+};
+
 const renderPageChangeEffect = () => {
   const BaseWrapper = getJestMetadataAndApolloMocksWrapper({
     apolloMocks: [],
@@ -80,7 +97,40 @@ const renderPageChangeEffect = () => {
     </BaseWrapper>
   );
 
-  render(<PageChangeEffect />, { wrapper });
+  render(
+    <>
+      <PageChangeEffect />
+      <CommandMenuHotKeysEffect />
+    </>,
+    { wrapper },
+  );
+};
+
+const renderSettingsPage = async ({
+  isCustomizableSidebarEnabled,
+}: {
+  isCustomizableSidebarEnabled: boolean;
+}) => {
+  renderPageChangeEffect();
+
+  act(() => {
+    jotaiStore.set(currentWorkspaceState.atom, {
+      ...mockCurrentWorkspace,
+      featureFlags: [
+        ...mockCurrentWorkspace.featureFlags,
+        {
+          key: FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
+          value: isCustomizableSidebarEnabled,
+        },
+      ],
+    });
+  });
+  act(() => navigateMainPage?.('/settings/profile'));
+  await waitFor(() => {
+    expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+      PageFocusId.Settings,
+    );
+  });
 };
 
 const openSidePanelWith = (
@@ -259,5 +309,115 @@ describe('PageChangeEffect', () => {
       jotaiStore.get(currentGlobalHotkeysConfigSelector.atom)
         .enableGlobalHotkeysConflictingWithKeyboard,
     ).toBe(true);
+  });
+
+  it('should keep the record selection when opening the command menu with Cmd+K', async () => {
+    const viewId = 'people-view-id';
+    const recordId = 'person-record-id';
+    const recordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
+      'people',
+      viewId,
+    );
+    const isRecordSelectedAtom =
+      isRecordSelectedComponentFamilyState.atomFamily({
+        instanceId: recordIndexId,
+        familyKey: recordId,
+      });
+
+    renderPageChangeEffect();
+
+    act(() => navigateMainPage?.(`/objects/people?viewId=${viewId}`));
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        PageFocusId.RecordIndex,
+      );
+    });
+
+    act(() => {
+      jotaiStore.set(
+        contextStoreCurrentViewIdComponentState.atomFamily({
+          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        }),
+        viewId,
+      );
+      jotaiStore.set(
+        recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
+          instanceId: recordIndexId,
+          familyKey: NO_RECORD_GROUP_FAMILY_KEY,
+        }),
+        [recordId],
+      );
+    });
+
+    act(() => {
+      jotaiStore.set(isRecordSelectedAtom, true);
+    });
+
+    await userEvent.keyboard('{Meta>}k{/Meta}');
+
+    await waitFor(() => {
+      expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(true);
+    });
+    expect(jotaiStore.get(isRecordSelectedAtom)).toBe(true);
+  });
+
+  it.each([
+    { isCustomizableSidebarEnabled: true, isSidePanelOpened: true },
+    { isCustomizableSidebarEnabled: false, isSidePanelOpened: false },
+  ])(
+    'should open the command menu with Cmd+K on settings only with the customizable sidebar (enabled: $isCustomizableSidebarEnabled)',
+    async ({ isCustomizableSidebarEnabled, isSidePanelOpened }) => {
+      await renderSettingsPage({ isCustomizableSidebarEnabled });
+
+      await userEvent.keyboard('{Meta>}k{/Meta}');
+
+      await waitFor(() => {
+        expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(
+          isSidePanelOpened,
+        );
+      });
+    },
+  );
+
+  it.each([
+    { key: '/', page: SidePanelPages.SearchRecords },
+    { key: '@', page: SidePanelPages.AskAI },
+  ])(
+    'should open $page with $key on settings with the customizable sidebar',
+    async ({ key, page }) => {
+      await renderSettingsPage({ isCustomizableSidebarEnabled: true });
+
+      await userEvent.keyboard(key);
+
+      await waitFor(() => {
+        expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(true);
+      });
+      expect(
+        jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)?.page,
+      ).toBe(page);
+    },
+  );
+
+  it('should not open the side panel with / or @ on settings without the customizable sidebar', async () => {
+    await renderSettingsPage({ isCustomizableSidebarEnabled: false });
+
+    await userEvent.keyboard('/@');
+
+    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
+  });
+
+  it('should type / and @ into a settings field instead of opening the side panel', async () => {
+    await renderSettingsPage({ isCustomizableSidebarEnabled: true });
+
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+
+    await userEvent.click(input);
+    await userEvent.keyboard('jane@acme.com/path');
+
+    expect(input).toHaveValue('jane@acme.com/path');
+    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
+
+    input.remove();
   });
 });

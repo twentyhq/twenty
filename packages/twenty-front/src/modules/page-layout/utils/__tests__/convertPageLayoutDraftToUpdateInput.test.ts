@@ -1,4 +1,4 @@
-import { type ConditionalAvailabilityNode } from 'twenty-shared/conditional-availability';
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { DEFAULT_WIDGET_SIZE } from 'twenty-shared/constants';
 
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
@@ -75,7 +75,7 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
 
   it('should send the visibility rules the draft holds', () => {
     const conditionalDisplay = { '===': [{ var: 'device' }, 'MOBILE'] };
-    const conditionalAvailability: ConditionalAvailabilityNode = {
+    const conditionalAvailability: ConditionalEvaluationNode = {
       type: 'VARIABLE',
       path: 'featureFlags.A',
     };
@@ -97,6 +97,25 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       conditionalDisplay: null,
       conditionalAvailability,
     });
+  });
+
+  it('should send the tab visibility rule, and null for a tab without one', () => {
+    const conditionalAvailability: ConditionalEvaluationNode = {
+      type: 'VARIABLE',
+      path: 'featureFlags.A',
+    };
+    const draft = makeDraft([
+      makeTab('tab-1', [], PageLayoutTabLayoutMode.GRID, {
+        conditionalAvailability,
+      }),
+      makeTab('tab-2', []),
+    ]);
+
+    const [firstTab, secondTab] =
+      convertPageLayoutDraftToUpdateInput(draft).tabs;
+
+    expect(firstTab.conditionalAvailability).toEqual(conditionalAvailability);
+    expect(secondTab.conditionalAvailability).toBeNull();
   });
 
   it('should handle multiple widget types', () => {

@@ -36,7 +36,7 @@ The examples below use `twenty`. Replace `twenty` with `npx twenty@latest` if yo
 | `local`    | Start, inspect, stop, upgrade and reset a local development environment |
 | `doctor`   | Diagnose the CLI, app SDK and workspace connection                      |
 
-Every command that talks to a workspace accepts `--remote <name>` to target a saved connection other than the default one, and `--json` for structured output.
+Every command that talks to a workspace accepts `--remote <name>` to target a saved connection other than the default one, and `--json` for structured output (streaming commands such as `app dev` and `app logs` use `--format ndjson` instead).
 
 ## Connecting to a workspace
 
@@ -122,7 +122,7 @@ npx twenty@latest app dev
 ```
 
 - `app init` writes a new project from the template. It does not install dependencies or contact a workspace.
-- `app apply --create` builds the app, registers it in the workspace, installs it and syncs its metadata.
+- `app apply --create` builds the app, registers it in the workspace, installs it, syncs its metadata, then waits up to two minutes for the background operations that sync started (indexes, foreign keys, computed values) to finish.
 - `app dev` watches your source and syncs every successful build.
 
 Existing external local files use native filesystem events. Missing or deleted paths use recovery checks once per second until native watching can resume. Home and temporary directory roots and their ancestors are excluded from automatic external directory observation. If `WATCH_SCOPE_LIMITED` appears for a missing import, fix the import, then edit an app file or restart `app dev`.
@@ -146,6 +146,8 @@ Other app commands:
 
 Definitions missing from your source are deleted from the workspace by default. Pass `--no-prune` to keep them. The workspace Custom application keeps them unless you pass `--prune`. Deleting objects or fields also deletes their data, so it requires confirmation. See [Syncing & recovery](/developers/extend/apps/operations/sync-and-recovery) for details.
 
+Outside the workspace Custom application, `plan`, `apply`, `dev` and `publish` refuse roles that workspace members or API keys can hold, and field or row-level permissions. See [Roles outside the workspace Custom application](/developers/extend/apps/config/roles#roles-outside-the-workspace-custom-application).
+
 ## Executing functions
 
 Run a deployed logic function without triggering it through a route, a cron or a database event. Sync your local changes with `app apply` or `app dev` first.
@@ -160,7 +162,7 @@ twenty app exec --pre-install
 twenty app exec --uninstall-hook
 ```
 
-Executing functions requires a browser sign-in. API keys cannot execute them.
+Executing functions requires a browser sign-in and the **Workspace Apps** and **Workflows** permissions. API keys cannot execute them.
 
 ## Watching function logs
 
@@ -181,6 +183,8 @@ twenty app uninstall --yes
 ```
 
 This runs the app's uninstall hook and deletes everything it owns, including its objects, fields and their data. The app stays registered, so `twenty app apply` can install it again.
+
+While a background data model operation is still running in the workspace, the uninstall is refused before anything runs or is deleted (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`). Run it again once the operation finishes.
 
 ## Diagnosing problems
 

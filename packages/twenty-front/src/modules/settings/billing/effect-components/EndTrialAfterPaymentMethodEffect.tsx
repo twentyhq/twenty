@@ -44,7 +44,7 @@ export const EndTrialAfterPaymentMethodEffect = () => {
       return;
     }
 
-    if (jotaiStore.get(isEndingSubscriptionTrialPeriodState.atom) === true) {
+    if (jotaiStore.get(isEndingSubscriptionTrialPeriodState.atom)) {
       return;
     }
     jotaiStore.set(isEndingSubscriptionTrialPeriodState.atom, true);
@@ -58,7 +58,7 @@ export const EndTrialAfterPaymentMethodEffect = () => {
         if (isNonEmptyString(askAiThreadId)) {
           openAskAiThread(askAiThreadId);
         }
-      } else if (hasPaymentMethod === false) {
+      } else if (isDefined(hasPaymentMethod) && !hasPaymentMethod) {
         enqueueToast({
           status: 'error',
           children: t`No payment method found. Please update your billing details.`,

@@ -1,7 +1,12 @@
+import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
+import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
+import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { RecordList } from '@/object-record/record-list/components/RecordList';
+import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
 import { FileUploadDecorator } from '~/testing/decorators/FileUploadDecorator';
@@ -11,8 +16,45 @@ import { RecordTableDecorator } from '~/testing/decorators/RecordTableDecorator'
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
+import { mockedViews } from '~/testing/mock-data/generated/metadata/views/mock-views-data';
+import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
 const RecordListRowStory = () => <RecordList />;
+
+const companyObjectMetadataItem = getTestEnrichedObjectMetadataItemsMock().find(
+  (objectMetadataItem) => objectMetadataItem.nameSingular === 'company',
+)!;
+
+const companyRecordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
+  companyObjectMetadataItem.namePlural,
+  mockedViews.find((view) => view.name === 'All Companies')!.id,
+);
+
+const TWO_LINE_ROW_HEIGHT = 65;
+
+const measureFirstRow = (canvasElement: HTMLElement) => {
+  const [firstRow] = within(canvasElement).getAllByRole('button', {
+    name: 'Open record',
+  });
+
+  return {
+    height: firstRow.getBoundingClientRect().height,
+    titleBottom: within(firstRow)
+      .getByText(mockedCompanyRecords[0].name)
+      .getBoundingClientRect().bottom,
+    firstFieldTop: within(firstRow)
+      .getByText(mockedCompanyRecords[0].domainName.primaryLinkUrl)
+      .getBoundingClientRect().top,
+  };
+};
+
+const setRecordListIsCompact = (isCompact: boolean) =>
+  jotaiStore.set(
+    recordIndexIsCompactComponentState.atomFamily({
+      instanceId: companyRecordIndexId,
+    }),
+    isCompact,
+  );
 
 const meta: Meta<typeof RecordListRowStory> = {
   title: 'Modules/ObjectRecord/RecordList/RecordListRow',
@@ -47,6 +89,14 @@ export const ResponsiveFields: Story = {
       { timeout: 3000 },
     );
     await expect(getComputedStyle(recordIdentifier).fontWeight).toBe('500');
+
+    setRecordListIsCompact(true);
+
+    await waitFor(() =>
+      expect(measureFirstRow(canvasElement).height).toBeLessThan(
+        TWO_LINE_ROW_HEIGHT,
+      ),
+    );
 
     const overflowChips = await canvas.findAllByRole('link', {
       name: /^\+\d+$/,
@@ -85,5 +135,96 @@ export const SelectsRecordsWithModifierClicks: Story = {
     await expect(rows[0]).toHaveAttribute('data-selected', 'true');
     await expect(rows[1]).toHaveAttribute('data-selected', 'true');
     await expect(rows[3]).toHaveAttribute('data-selected', 'false');
+  },
+};
+
+const RELATIVE_DATE_TEXT = /^in | ago$/;
+const ROW_ENDING_WITH_OVERFLOW_CHIP = /\+\d+$/;
+const ROW_ENDING_WITH_RELATIVE_DATE_AFTER_OVERFLOW_CHIP =
+  /\+\d+(in .+|.+ ago)$/;
+
+const StyledWideListContainer = styled.div`
+  width: 720px;
+`;
+
+export const PinnedField: Story = {
+  decorators: [
+    (Story) => (
+      <StyledWideListContainer>
+        <Story />
+      </StyledWideListContainer>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    setRecordListIsCompact(true);
+
+    const rows = canvas.getAllByRole('button', { name: 'Open record' });
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveTextContent(ROW_ENDING_WITH_OVERFLOW_CHIP),
+    );
+
+    jotaiStore.set(
+      recordIndexListPinnedFieldMetadataIdComponentState.atomFamily({
+        instanceId: companyRecordIndexId,
+      }),
+      companyObjectMetadataItem.fields.find(
+        (fieldMetadataItem) => fieldMetadataItem.name === 'createdAt',
+      )!.id,
+    );
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveTextContent(
+        ROW_ENDING_WITH_RELATIVE_DATE_AFTER_OVERFLOW_CHIP,
+      ),
+    );
+
+    for (const row of rows) {
+      await expect(within(row).getAllByText(RELATIVE_DATE_TEXT)).toHaveLength(
+        1,
+      );
+    }
+  },
+};
+
+export const CompactView: Story = {
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    setRecordListIsCompact(false);
+
+    await waitFor(() =>
+      expect(measureFirstRow(canvasElement).height).toBe(TWO_LINE_ROW_HEIGHT),
+    );
+
+    const twoLineRow = measureFirstRow(canvasElement);
+
+    await expect(twoLineRow.firstFieldTop).toBeGreaterThanOrEqual(
+      twoLineRow.titleBottom,
+    );
+
+    setRecordListIsCompact(true);
+
+    await waitFor(() =>
+      expect(measureFirstRow(canvasElement).height).toBeLessThan(
+        TWO_LINE_ROW_HEIGHT,
+      ),
+    );
+
+    const compactRow = measureFirstRow(canvasElement);
+
+    await expect(compactRow.firstFieldTop).toBeLessThan(compactRow.titleBottom);
   },
 };
