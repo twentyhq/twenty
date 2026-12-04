@@ -8,7 +8,7 @@ import {
 } from 'twenty-shared/types';
 import { IconDotsVertical } from 'twenty-ui/icon';
 
-import { INITIAL_PANE_PAGE_INSTANCE_ID } from '@/pane-page/constants/InitialPanePageInstanceId';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
@@ -78,6 +78,7 @@ const renderNavigateToRecordPage = ({
       }
 
       if (parentView !== undefined) {
+        // The peek read it from the panel page; expanding is what moves it to the main one
         initializedStore.set(
           contextStoreRecordShowParentViewComponentState.atomFamily({
             instanceId: PAGE_INSTANCE_ID,
@@ -91,7 +92,7 @@ const renderNavigateToRecordPage = ({
   const wrapper = ({ children }: { children: ReactNode }) => (
     <BaseWrapper>
       <ContextStoreComponentInstanceContext.Provider
-        value={{ instanceId: INITIAL_PANE_PAGE_INSTANCE_ID }}
+        value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
       >
         <SidePanelPageComponentInstanceContext.Provider
           value={{ instanceId: PAGE_INSTANCE_ID }}

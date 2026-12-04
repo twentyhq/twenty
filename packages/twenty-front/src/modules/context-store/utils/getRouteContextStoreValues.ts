@@ -14,12 +14,7 @@ import { ViewType } from '~/generated-metadata/graphql';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
 import { isSettingsPath } from '~/utils/isSettingsPath';
 
-export const getRouteContextStoreValues = <
-  TObjectMetadataItem extends Pick<
-    EnrichedObjectMetadataItem,
-    'id' | 'namePlural' | 'nameSingular' | 'isActive' | 'isSystem'
-  >,
->({
+export const getRouteContextStoreValues = ({
   pathname,
   routeParams,
   viewIdFromQueryParams,
@@ -31,7 +26,7 @@ export const getRouteContextStoreValues = <
   pathname: string;
   routeParams: Params | undefined;
   viewIdFromQueryParams: string | null;
-  objectMetadataItems: TObjectMetadataItem[];
+  objectMetadataItems: EnrichedObjectMetadataItem[];
   views: Pick<View, 'id' | 'objectMetadataId' | 'key' | 'type' | 'position'>[];
   lastVisitedViewPerObjectMetadataItem: Record<string, string> | null;
   isViewsMetadataUpToDate: boolean;
