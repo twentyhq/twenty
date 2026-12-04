@@ -8,6 +8,7 @@ import { LAMBDA_EXECUTOR_VERSION } from 'src/engine/core-modules/logic-function/
 // Add an entry for each new version, never edit an existing one.
 const EXECUTOR_CHECKSUM_BY_VERSION: Record<number, string> = {
   1: '154eb4250b6e15e5f443e8a29c0a8bfae06699805eae8e79ea0e74b59b251d5b',
+  2: '542c4a7a761a24e442e9adf71956f7f4c842d245d5303f081eebd154642423d6',
 };
 
 const computeExecutorChecksum = async (): Promise<string> => {

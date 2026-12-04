@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import { OUTBOUND_HOST_MATCH_CASES } from 'twenty-shared/testing';
+
 import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 
 // This spec lives outside executor/ because that folder is copied whole into the Lambda zip.
@@ -175,6 +177,39 @@ console.log(
 );
 `;
 
+const MATCH_CASES_SCENARIO = `
+import dns from 'node:dns';
+
+import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
+
+// Captured by the guard on claim, so allowed lookups never hit real DNS.
+dns.lookup = (_hostname, _options, callback) => callback(null, '192.0.2.1', 4);
+
+const outboundHostGuard = claimOutboundHostGuardOrThrow();
+
+const isAllowed = (host) =>
+  new Promise((resolve, reject) =>
+    dns.lookup(host, {}, (error) => {
+      if (!error) {
+        resolve(true);
+      } else if (error.code === 'ERR_OUTBOUND_HOST_NOT_ALLOWED') {
+        resolve(false);
+      } else {
+        reject(error);
+      }
+    }),
+  );
+
+const results = [];
+
+for (const { host, allowedOutboundHosts } of JSON.parse(process.argv[2])) {
+  outboundHostGuard.restrict(allowedOutboundHosts);
+  results.push({ host, allowedOutboundHosts, isAllowed: await isAllowed(host) });
+}
+
+console.log(JSON.stringify(results));
+`;
+
 describe('outbound host guard', () => {
   let executorDirectory: string;
 
@@ -226,5 +261,20 @@ describe('outbound host guard', () => {
       nextRestrictedInvocation: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
       afterUnrestrictedInvocation: 'ok',
     });
+  });
+
+  it('allows the same hosts as the shared isOutboundHostAllowed', async () => {
+    await fs.writeFile(
+      join(executorDirectory, 'match-cases.mjs'),
+      MATCH_CASES_SCENARIO,
+    );
+
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ['match-cases.mjs', JSON.stringify(OUTBOUND_HOST_MATCH_CASES)],
+      { cwd: executorDirectory },
+    );
+
+    expect(JSON.parse(stdout)).toEqual(OUTBOUND_HOST_MATCH_CASES);
   });
 });
