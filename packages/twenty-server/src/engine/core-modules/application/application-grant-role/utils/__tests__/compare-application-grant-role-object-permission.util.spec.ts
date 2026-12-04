@@ -14,15 +14,21 @@ type ObjectPermissionValues = Omit<
   'objectMetadataUniversalIdentifier'
 >;
 
+type PartialObjectPermission = Pick<
+  ObjectPermission,
+  'objectMetadataUniversalIdentifier'
+> &
+  Partial<ObjectPermissionValues>;
+
 type CompareTestContext = {
   requestedRole?: Partial<Role>;
-  // Undefined means the role has no row for the company
-  requestedCompanyPermission?: Partial<ObjectPermissionValues>;
+  requestedObjectPermissions?: PartialObjectPermission[];
   grantRole?: Partial<Role>;
-  grantCompanyPermission?: Partial<ObjectPermissionValues>;
-  isOwnObject?: boolean;
+  grantObjectPermissions?: PartialObjectPermission[];
+  ownObjectUniversalIdentifiers?: string[];
   pendingRole?: Partial<Role>;
   roleWithoutPending?: Partial<Role>;
+  objectUniversalIdentifier: string;
   expected: ApplicationGrantRoleObjectPermissionComparison;
 };
 
@@ -33,32 +39,37 @@ const buildRole = (role: Partial<Role> = {}): Role => ({
 
 const buildPermissions = (
   role: Partial<Role> | undefined,
-  companyPermission: Partial<ObjectPermissionValues> | undefined,
+  objectPermissions: PartialObjectPermission[] = [],
 ): GrantRolePermissions => ({
   ...EMPTY_GRANT_ROLE_PERMISSIONS,
   role: buildRole(role),
-  objectPermissions:
-    companyPermission === undefined
-      ? []
-      : [
-          {
-            objectMetadataUniversalIdentifier: COMPANY,
-            canReadObjectRecords: null,
-            canCreateObjectRecords: null,
-            canUpdateObjectRecords: null,
-            canSoftDeleteObjectRecords: null,
-            canDestroyObjectRecords: null,
-            ...companyPermission,
-          },
-        ],
+  objectPermissions: objectPermissions.map((objectPermission) => ({
+    canReadObjectRecords: null,
+    canCreateObjectRecords: null,
+    canUpdateObjectRecords: null,
+    canSoftDeleteObjectRecords: null,
+    canDestroyObjectRecords: null,
+    ...objectPermission,
+  })),
 });
 
 const testCases: EachTestingContext<CompareTestContext>[] = [
   {
     title: 'the same value on both sides is kept and not pending',
     context: {
-      requestedCompanyPermission: { canReadObjectRecords: true },
-      grantCompanyPermission: { canReadObjectRecords: true },
+      objectUniversalIdentifier: COMPANY,
+      requestedObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+        },
+      ],
+      grantObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+        },
+      ],
       expected: {
         pendingObjectPermission: {
           objectMetadataUniversalIdentifier: COMPANY,
@@ -83,8 +94,14 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
     title:
       'an explicit widening is pending and inherits the off role column meanwhile',
     context: {
-      requestedCompanyPermission: { canReadObjectRecords: true },
-      grantCompanyPermission: {},
+      objectUniversalIdentifier: COMPANY,
+      requestedObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+        },
+      ],
+      grantObjectPermissions: [{ objectMetadataUniversalIdentifier: COMPANY }],
       expected: {
         pendingObjectPermission: {
           objectMetadataUniversalIdentifier: COMPANY,
@@ -109,9 +126,15 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
     title:
       'a refusal removed under a granted role column is pending and kept explicitly',
     context: {
+      objectUniversalIdentifier: COMPANY,
       requestedRole: { canReadAllObjectRecords: true },
       grantRole: { canReadAllObjectRecords: true },
-      grantCompanyPermission: { canReadObjectRecords: false },
+      grantObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+        },
+      ],
       roleWithoutPending: { canReadAllObjectRecords: true },
       expected: {
         pendingObjectPermission: {
@@ -137,8 +160,11 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
     title:
       'an unset value under a pending role column is shown through the role column',
     context: {
+      objectUniversalIdentifier: COMPANY,
       requestedRole: { canReadAllObjectRecords: true },
-      requestedCompanyPermission: {},
+      requestedObjectPermissions: [
+        { objectMetadataUniversalIdentifier: COMPANY },
+      ],
       pendingRole: { canReadAllObjectRecords: true },
       expected: {
         pendingObjectPermission: {
@@ -164,9 +190,17 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
     title:
       'an unset value under a pending role column keeps what the grant already gives',
     context: {
+      objectUniversalIdentifier: COMPANY,
       requestedRole: { canReadAllObjectRecords: true },
-      requestedCompanyPermission: {},
-      grantCompanyPermission: { canReadObjectRecords: true },
+      requestedObjectPermissions: [
+        { objectMetadataUniversalIdentifier: COMPANY },
+      ],
+      grantObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+        },
+      ],
       pendingRole: { canReadAllObjectRecords: true },
       expected: {
         pendingObjectPermission: {
@@ -191,8 +225,19 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
   {
     title: 'a narrowing applies right away',
     context: {
-      requestedCompanyPermission: { canReadObjectRecords: false },
-      grantCompanyPermission: { canReadObjectRecords: true },
+      objectUniversalIdentifier: COMPANY,
+      requestedObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+        },
+      ],
+      grantObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+        },
+      ],
       expected: {
         pendingObjectPermission: {
           objectMetadataUniversalIdentifier: COMPANY,
@@ -216,9 +261,15 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
   {
     title: 'an own object widening applies right away',
     context: {
-      requestedCompanyPermission: { canReadObjectRecords: true },
-      grantCompanyPermission: {},
-      isOwnObject: true,
+      objectUniversalIdentifier: COMPANY,
+      requestedObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+        },
+      ],
+      grantObjectPermissions: [{ objectMetadataUniversalIdentifier: COMPANY }],
+      ownObjectUniversalIdentifiers: [COMPANY],
       expected: {
         pendingObjectPermission: {
           objectMetadataUniversalIdentifier: COMPANY,
@@ -243,9 +294,12 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
     title:
       'an own object keeps what a pending role column gives it, explicitly',
     context: {
+      objectUniversalIdentifier: COMPANY,
       requestedRole: { canReadAllObjectRecords: true },
-      requestedCompanyPermission: {},
-      isOwnObject: true,
+      requestedObjectPermissions: [
+        { objectMetadataUniversalIdentifier: COMPANY },
+      ],
+      ownObjectUniversalIdentifiers: [COMPANY],
       pendingRole: { canReadAllObjectRecords: true },
       expected: {
         pendingObjectPermission: {
@@ -270,16 +324,23 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
   {
     title: 'each column of an object is compared on its own',
     context: {
-      requestedCompanyPermission: {
-        canReadObjectRecords: true,
-        canUpdateObjectRecords: true,
-        canDestroyObjectRecords: false,
-      },
-      grantCompanyPermission: {
-        canReadObjectRecords: true,
-        canUpdateObjectRecords: false,
-        canDestroyObjectRecords: true,
-      },
+      objectUniversalIdentifier: COMPANY,
+      requestedObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+          canUpdateObjectRecords: true,
+          canDestroyObjectRecords: false,
+        },
+      ],
+      grantObjectPermissions: [
+        {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+          canUpdateObjectRecords: false,
+          canDestroyObjectRecords: true,
+        },
+      ],
       expected: {
         pendingObjectPermission: {
           objectMetadataUniversalIdentifier: COMPANY,
@@ -308,12 +369,13 @@ describe('compareApplicationGrantRoleObjectPermission', () => {
     ({
       context: {
         requestedRole,
-        requestedCompanyPermission,
+        requestedObjectPermissions,
         grantRole,
-        grantCompanyPermission,
-        isOwnObject = false,
+        grantObjectPermissions,
+        ownObjectUniversalIdentifiers = [],
         pendingRole,
         roleWithoutPending,
+        objectUniversalIdentifier,
         expected,
       },
     }) => {
@@ -322,19 +384,19 @@ describe('compareApplicationGrantRoleObjectPermission', () => {
           comparison: {
             requestedPermissions: buildPermissions(
               requestedRole,
-              requestedCompanyPermission,
+              requestedObjectPermissions,
             ),
             grantPermissions: buildPermissions(
               grantRole,
-              grantCompanyPermission,
+              grantObjectPermissions,
             ),
             ownObjectUniversalIdentifiers: new Set(
-              isOwnObject ? [COMPANY] : [],
+              ownObjectUniversalIdentifiers,
             ),
           },
           pendingRole: buildRole(pendingRole),
           roleWithoutPending: buildRole(roleWithoutPending),
-          objectUniversalIdentifier: COMPANY,
+          objectUniversalIdentifier,
         }),
       ).toEqual(expected);
     },
