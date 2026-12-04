@@ -2,7 +2,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { RelationType } from '~/generated-metadata/graphql';
 
-export type MorphRelationTarget = {
+type MorphRelationTarget = {
   fieldMetadataId: string;
   label: string;
   icon?: string | null;

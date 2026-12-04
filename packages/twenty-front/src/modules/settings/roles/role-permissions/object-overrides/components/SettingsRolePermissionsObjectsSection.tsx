@@ -1,14 +1,12 @@
 import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
-import { SettingsSearchFilterTrigger } from '@/settings/components/SettingsSearchFilterTrigger';
 import { useAdvancedObjectDefaultPermissions } from '@/settings/roles/role-permissions/object-overrides/hooks/useAdvancedObjectDefaultPermissions';
 import { SettingsRolePermissionsAddObjectDropdown } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown';
+import { SettingsRolePermissionsObjectsFilterDropdown } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsFilterDropdown';
 import { SettingsRolePermissionsAllObjectsCard } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAllObjectsCard';
 import { SettingsRolePermissionsObjectOverrideRow } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/object-overrides/utils/hasObjectPermissionOverride';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
-import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
-import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { Table } from '@/ui/layout/table/components/Table';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
@@ -23,9 +21,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
 import { Section } from 'twenty-ui/components/layout';
 import { SearchInput } from 'twenty-ui/components/input';
-import { Dropdown } from 'twenty-ui/components/navigation';
-import { SettingsRow } from 'twenty-ui/components/settings';
-import { IconSettings } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { normalizeSearchText } from 'twenty-ui/utilities';
 
@@ -67,7 +62,9 @@ export const SettingsRolePermissionsObjectsSection = ({
 
   const normalizedSearchTerm = normalizeSearchText(searchTerm);
 
-  const matchesSearch = (objectMetadataItem: EnrichedObjectMetadataItem) =>
+  const isObjectMatchingSearchTerm = (
+    objectMetadataItem: EnrichedObjectMetadataItem,
+  ) =>
     normalizeSearchText(objectMetadataItem.labelPlural).includes(
       normalizedSearchTerm,
     );
@@ -81,10 +78,10 @@ export const SettingsRolePermissionsObjectsSection = ({
   );
 
   const visibleOverriddenObjectMetadataItems =
-    overriddenObjectMetadataItems.filter(matchesSearch);
+    overriddenObjectMetadataItems.filter(isObjectMatchingSearchTerm);
 
   const visibleAdvancedObjectMetadataItems = isAdvancedVisible
-    ? advancedObjectMetadataItems.filter(matchesSearch)
+    ? advancedObjectMetadataItems.filter(isObjectMatchingSearchTerm)
     : [];
 
   const hasNoVisibleObjects =
@@ -113,28 +110,10 @@ export const SettingsRolePermissionsObjectsSection = ({
             value={searchTerm}
             onValueChange={setSearchTerm}
             actions={
-              <DropdownRoot
-                dropdownId="settings-role-objects-filter-dropdown"
-                type="panel"
-              >
-                <SettingsSearchFilterTrigger />
-                <DropdownContent
-                  side="bottom"
-                  align="end"
-                  sideOffset={8}
-                  alignOffset={0}
-                >
-                  <Dropdown.Section>
-                    <SettingsRow
-                      startElement={<IconSettings />}
-                      onCheckedChange={() =>
-                        setIsAdvancedVisible(!isAdvancedVisible)
-                      }
-                      checked={isAdvancedVisible}
-                    >{t`Advanced objects`}</SettingsRow>
-                  </Dropdown.Section>
-                </DropdownContent>
-              </DropdownRoot>
+              <SettingsRolePermissionsObjectsFilterDropdown
+                isAdvancedVisible={isAdvancedVisible}
+                onAdvancedVisibleChange={setIsAdvancedVisible}
+              />
             }
           />
         </StyledSearchContainer>

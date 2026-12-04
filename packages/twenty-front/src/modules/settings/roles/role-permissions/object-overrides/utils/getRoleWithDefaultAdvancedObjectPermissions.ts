@@ -1,6 +1,6 @@
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { ADVANCED_OBJECT_DEFAULT_PERMISSIONS } from '@/settings/roles/role-permissions/object-overrides/constants/AdvancedObjectDefaultPermissions';
-import { getRoleWithUpsertedObjectPermission } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithUpsertedObjectPermission';
+import { type AdvancedObjectMetadataItem } from '@/settings/roles/role-permissions/object-overrides/types/AdvancedObjectMetadataItem';
+import { getRoleWithObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithObjectOperations';
 import { getRoleWithoutObjectOverride } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithoutObjectOverride';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { isDefined } from 'twenty-shared/utils';
@@ -10,92 +10,44 @@ import {
   RowLevelPermissionPredicateOperand,
 } from '~/generated-metadata/graphql';
 
-export type AdvancedObjectMetadataItem = Pick<
-  EnrichedObjectMetadataItem,
-  'id' | 'universalIdentifier' | 'fields'
->;
+type ObjectFollowingAChannelRecord =
+  (typeof ADVANCED_OBJECT_DEFAULT_PERMISSIONS.objectsFollowingAChannelRecord)[number];
 
-const getRoleWithDefaultObjectPermissions = ({
-  role,
+const getChannelRecordFieldMetadataId = ({
   objectMetadataItem,
-  canUseRowLevelPermissions,
+  objectFollowingAChannelRecord,
+}: {
+  objectMetadataItem: AdvancedObjectMetadataItem;
+  objectFollowingAChannelRecord: ObjectFollowingAChannelRecord;
+}): string | undefined =>
+  objectMetadataItem.fields.flatMap((field) =>
+    field.name === objectFollowingAChannelRecord.channelRecordFieldName
+      ? [field.id]
+      : (field.morphRelations ?? [])
+          .filter(
+            ({ targetObjectMetadata }) =>
+              targetObjectMetadata.nameSingular ===
+              objectFollowingAChannelRecord.channelObjectNameSingular,
+          )
+          .map(({ sourceFieldMetadata }) => sourceFieldMetadata.id),
+  )[0];
+
+const getRoleWithChannelRecordRule = ({
+  role,
+  objectMetadataId,
+  channelRecordFieldMetadataId,
 }: {
   role: RoleWithPartialMembers;
-  objectMetadataItem: AdvancedObjectMetadataItem;
-  canUseRowLevelPermissions: boolean;
+  objectMetadataId: string;
+  channelRecordFieldMetadataId: string;
 }): RoleWithPartialMembers => {
-  const objectMetadataId = objectMetadataItem.id;
-  const roleWithoutOverride = getRoleWithoutObjectOverride({
-    role,
-    objectMetadataId,
-  });
-
-  const noAccessObjectPermission = {
-    ...roleWithoutOverride.objectPermissions?.find(
-      (objectPermission) =>
-        objectPermission.objectMetadataId === objectMetadataId,
-    ),
-    objectMetadataId,
-    canReadObjectRecords: false,
-    canUpdateObjectRecords: false,
-    canSoftDeleteObjectRecords: false,
-    canDestroyObjectRecords: false,
-  };
-
-  const isNoAccessObject = (
-    ADVANCED_OBJECT_DEFAULT_PERMISSIONS.noAccessObjectUniversalIdentifiers as readonly string[]
-  ).includes(objectMetadataItem.universalIdentifier);
-
-  if (isNoAccessObject) {
-    return getRoleWithUpsertedObjectPermission(
-      roleWithoutOverride,
-      noAccessObjectPermission,
-    );
-  }
-
-  const objectFollowingAChannelRecord =
-    ADVANCED_OBJECT_DEFAULT_PERMISSIONS.objectsFollowingAChannelRecord.find(
-      ({ objectUniversalIdentifier }) =>
-        objectUniversalIdentifier === objectMetadataItem.universalIdentifier,
-    );
-
-  const [channelRecordFieldMetadataId] = objectMetadataItem.fields.flatMap(
-    (field) =>
-      field.name === objectFollowingAChannelRecord?.channelRecordFieldName
-        ? [field.id]
-        : (field.morphRelations ?? [])
-            .filter(
-              ({ targetObjectMetadata }) =>
-                targetObjectMetadata.nameSingular ===
-                objectFollowingAChannelRecord?.channelObjectNameSingular,
-            )
-            .map(({ sourceFieldMetadata }) => sourceFieldMetadata.id),
-  );
-
-  if (
-    !isDefined(objectFollowingAChannelRecord) ||
-    !isDefined(channelRecordFieldMetadataId) ||
-    !role.canReadAllObjectRecords
-  ) {
-    return roleWithoutOverride;
-  }
-
   const rowLevelPermissionRuleId = v4();
   const rowLevelPermissionPredicateGroupId = v4();
 
-  const roleWithNoAccessObjectPermission = getRoleWithUpsertedObjectPermission(
-    roleWithoutOverride,
-    noAccessObjectPermission,
-  );
-
-  if (!canUseRowLevelPermissions) {
-    return roleWithNoAccessObjectPermission;
-  }
-
   return {
-    ...roleWithNoAccessObjectPermission,
+    ...role,
     rowLevelPermissionRules: [
-      ...(roleWithNoAccessObjectPermission.rowLevelPermissionRules ?? []),
+      ...(role.rowLevelPermissionRules ?? []),
       {
         id: rowLevelPermissionRuleId,
         objectMetadataId,
@@ -107,8 +59,7 @@ const getRoleWithDefaultObjectPermissions = ({
       },
     ],
     rowLevelPermissionPredicateGroups: [
-      ...(roleWithNoAccessObjectPermission.rowLevelPermissionPredicateGroups ??
-        []),
+      ...(role.rowLevelPermissionPredicateGroups ?? []),
       {
         id: rowLevelPermissionPredicateGroupId,
         roleId: role.id,
@@ -124,7 +75,7 @@ const getRoleWithDefaultObjectPermissions = ({
       },
     ],
     rowLevelPermissionPredicates: [
-      ...(roleWithNoAccessObjectPermission.rowLevelPermissionPredicates ?? []),
+      ...(role.rowLevelPermissionPredicates ?? []),
       {
         id: v4(),
         roleId: role.id,
@@ -142,6 +93,70 @@ const getRoleWithDefaultObjectPermissions = ({
       },
     ],
   };
+};
+
+const getRoleWithDefaultObjectPermissions = ({
+  role,
+  objectMetadataItem,
+  canUseRowLevelPermissions,
+}: {
+  role: RoleWithPartialMembers;
+  objectMetadataItem: AdvancedObjectMetadataItem;
+  canUseRowLevelPermissions: boolean;
+}): RoleWithPartialMembers => {
+  const objectMetadataId = objectMetadataItem.id;
+  const roleWithoutOverride = getRoleWithoutObjectOverride({
+    role,
+    objectMetadataId,
+  });
+
+  const roleWithNoAccessObjectPermission = getRoleWithObjectOperations({
+    role: roleWithoutOverride,
+    objectMetadataId,
+    operations: [],
+  });
+
+  const isNoAccessObject =
+    ADVANCED_OBJECT_DEFAULT_PERMISSIONS.noAccessObjectUniversalIdentifiers.some(
+      (universalIdentifier) =>
+        universalIdentifier === objectMetadataItem.universalIdentifier,
+    );
+
+  if (isNoAccessObject) {
+    return roleWithNoAccessObjectPermission;
+  }
+
+  const objectFollowingAChannelRecord =
+    ADVANCED_OBJECT_DEFAULT_PERMISSIONS.objectsFollowingAChannelRecord.find(
+      ({ objectUniversalIdentifier }) =>
+        objectUniversalIdentifier === objectMetadataItem.universalIdentifier,
+    );
+
+  if (!isDefined(objectFollowingAChannelRecord)) {
+    return roleWithoutOverride;
+  }
+
+  const channelRecordFieldMetadataId = getChannelRecordFieldMetadataId({
+    objectMetadataItem,
+    objectFollowingAChannelRecord,
+  });
+
+  if (
+    !isDefined(channelRecordFieldMetadataId) ||
+    !role.canReadAllObjectRecords
+  ) {
+    return roleWithoutOverride;
+  }
+
+  if (!canUseRowLevelPermissions) {
+    return roleWithNoAccessObjectPermission;
+  }
+
+  return getRoleWithChannelRecordRule({
+    role: roleWithNoAccessObjectPermission,
+    objectMetadataId,
+    channelRecordFieldMetadataId,
+  });
 };
 
 export const getRoleWithDefaultAdvancedObjectPermissions = ({
