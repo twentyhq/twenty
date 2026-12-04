@@ -3,8 +3,10 @@ import { msg } from '@lingui/core/macro';
 import {
   IconBook,
   IconBriefcase,
+  IconLink,
   IconMessage,
   IconPercentage,
+  IconSend,
   IconUserCircle,
 } from '@tabler/icons-react';
 
@@ -52,6 +54,11 @@ export const PARTNER_LEVELS: readonly PartnerLevel[] = [
         title: msg`Partner training`,
         description: msg`Coming soon`,
       },
+      {
+        icon: IconLink,
+        title: msg`Partner link`,
+        description: msg`Clients who sign up through it are credited to you`,
+      },
     ],
   },
   {
@@ -60,21 +67,28 @@ export const PARTNER_LEVELS: readonly PartnerLevel[] = [
     tagline: msg`An integrator we trust with our own leads.`,
     headline: msg`+ Client briefs`,
     perksIntro: msg`Everything in Integrator, plus`,
+    // The commission leads both cards, in the same words, so the two read
+    // side by side.
     perks: [
       {
+        icon: IconPercentage,
+        title: msg`20% on every client you bring`,
+        description: msg`Clients from briefs do not earn a commission`,
+      },
+      {
         icon: IconBriefcase,
-        title: msg`Client briefs`,
-        description: msg`From companies looking for a Twenty partner`,
+        title: msg`Clients from Twenty`,
+        description: msg`Their brief, company and contact, in your workspace`,
+      },
+      {
+        icon: IconSend,
+        title: msg`Intros by Twenty`,
+        description: msg`We introduce you to the client`,
       },
       {
         icon: IconUserCircle,
         title: msg`A directory profile`,
         description: msg`Listed in the Twenty partner directory`,
-      },
-      {
-        icon: IconPercentage,
-        title: msg`20% on the clients you bring yourself`,
-        description: msg`Clients from briefs do not earn a commission`,
       },
     ],
     requirement: msg`For partners with extensive experience implementing Twenty`,

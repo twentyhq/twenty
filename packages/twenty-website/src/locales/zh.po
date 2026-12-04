@@ -73,6 +73,11 @@ msgstr "{labelText} 筛选器"
 msgid "{labelText} filter, {0} selected"
 msgstr "{labelText} 筛选器，已选择 {0} 个"
 
+#. js-lingui-id: /+py6Q
+#: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
+msgid "{seats} seats"
+msgstr ""
+
 #. js-lingui-id: WWLSqV
 #: src/partners-marketplace/FilterBar.tsx
 msgid "{totalCount, plural, one {# certified partner ready to take on your project} other {# certified partners ready to take on your project}}"
@@ -195,6 +200,16 @@ msgstr ""
 msgid "+30% of spend"
 msgstr "+30% 的支出"
 
+#. js-lingui-id: NESAHE
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "<0>{seats, plural, one {# seat} other {# seats}}</0> on the workspaces you set up"
+msgstr ""
+
+#. js-lingui-id: 2XiwM3
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "<0>${seatPricePerMonth} a seat a month</0> on the Organization plan, billed yearly"
+msgstr ""
+
 #. js-lingui-id: BmAWVq
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "<0>App Health Check</0>: Added a health check feature to the admin panel. Now shows real-time status and key metrics. <1>Environment Variables</1>: Admin panel now has read-only access to environment variables. Better transparency, easier config management."
@@ -277,7 +292,6 @@ msgstr "≈ 少 7 倍"
 
 #. js-lingui-id: be30i9
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
 #: src/sections/compare/compare-data.ts
 #: src/sections/compare/compare-data.ts
 msgid "$0"
@@ -556,8 +570,12 @@ msgstr ""
 "11 个权限\n"
 "组"
 
+#. js-lingui-id: yqAxCC
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "12"
+msgstr ""
+
 #. js-lingui-id: J00CPN
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
 #: src/sections/partner-hero/creator-hero-stats.data.ts
 msgid "12 months"
 msgstr "12 个月"
@@ -628,10 +646,19 @@ msgstr "20 × Sales Hub Enterprise（$150）"
 
 #. js-lingui-id: ewzpPG
 #: src/sections/partner-programs/partner-levels.data.ts
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
 #: src/sections/partner-hero/creator-hero-stats.data.ts
 msgid "20%"
 msgstr "20%"
+
+#. js-lingui-id: iP2P2/
+#: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
+msgid "20% of seat revenue"
+msgstr ""
+
+#. js-lingui-id: jPm8IC
+#: src/sections/partner-programs/IntegratorEarnings.tsx
+msgid "20% of seat revenue on every client you bring, every month for a year."
+msgstr ""
 
 #. js-lingui-id: vbPxj+
 #: src/sections/faq/become-partner-faq.data.ts
@@ -640,13 +667,9 @@ msgstr "您引荐的每位客户在 12 个月内产生的席位收入的 20%，�
 
 #. js-lingui-id: NmKuTq
 #: src/sections/partner-programs/partner-levels.data.ts
+#: src/sections/partner-programs/partner-levels.data.ts
 msgid "20% on every client you bring"
 msgstr "您引荐的每位客户可获得 20%"
-
-#. js-lingui-id: g1xpgV
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "20% on the clients you bring yourself"
-msgstr "您自行引荐的客户可获得 20%"
 
 #. js-lingui-id: FKcV/y
 #: src/case-studies/case-study-catalog.ts
@@ -674,11 +697,6 @@ msgstr ""
 #: src/case-studies/case-study-catalog.ts
 msgid "3 product lines"
 msgstr "3 条产品线"
-
-#. js-lingui-id: M5Eoob
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-msgid "3 steps"
-msgstr "3 个步骤"
 
 #. js-lingui-id: P9cEa2
 #: src/sections/partner-hero/creator-hero-stats.data.ts
@@ -971,6 +989,11 @@ msgstr "访问我们的实施合作伙伴网络"
 #: src/sections/product-stepper/LayoutVisual/data/layout-data.ts
 msgid "Account Owner"
 msgstr "账户负责人"
+
+#. js-lingui-id: 1THOVu
+#: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
+msgid "Acme Corp"
+msgstr ""
 
 #. js-lingui-id: bwRvnp
 #: src/sections/product-stepper/WorkflowVisual/data/workflow-data.ts
@@ -1478,13 +1501,17 @@ msgstr "应用日志"
 msgid "App not found — Twenty"
 msgstr "未找到应用 — Twenty"
 
+#. js-lingui-id: ayK6FE
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
+msgid "Application approved"
+msgstr ""
+
 #. js-lingui-id: xHy9tF
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "Application received"
 msgstr "已收到申请"
 
 #. js-lingui-id: DB8zMK
-#: src/sections/partner-programs/integrator-steps.data.ts
 #: src/sections/partner-programs/creator-steps.data.ts
 msgid "Apply"
 msgstr "申请"
@@ -1505,11 +1532,15 @@ msgid "Apply as a creator"
 msgstr "申请成为创作者"
 
 #. js-lingui-id: wc3bHr
+#: src/sections/partner-programs/IntegratorApplyButton.tsx
 #: src/sections/partner-lead/PartnerBecomeStrip.tsx
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
 msgid "Apply as an integrator"
 msgstr "申请成为集成商"
+
+#. js-lingui-id: bPQcMB
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "Apply to *the program*"
+msgstr ""
 
 #. js-lingui-id: k8I7/G
 #: src/partner-application/partner-application-copy.ts
@@ -1571,11 +1602,6 @@ msgstr "让 AI 将您在聊天中上传的文件直接附加到记录。"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Ask AI to build or reconfigure dashboards and views from your workspace data."
 msgstr "让 AI 根据你的工作区数据构建或重新配置仪表板和视图。"
-
-#. js-lingui-id: gXJd56
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Ask our team and partners on the partner Discord."
-msgstr "在合作伙伴 Discord 上向我们的团队和合作伙伴提问。"
 
 #. js-lingui-id: S+Q+1d
 #: src/sections/product-hero/ProductHero.tsx
@@ -1823,7 +1849,6 @@ msgid "Best proof first: a live Twenty instance URL, a public repo, or a YouTube
 msgstr "请优先提供最有力的证明：可访问的 Twenty 实例 URL、公开代码仓库或 YouTube 链接。也接受 Loom、Drive 和文件链接，但审核速度会更慢。"
 
 #. js-lingui-id: YBt9YP
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
 #: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "Beta"
 msgstr "测试版"
@@ -1913,10 +1938,15 @@ msgstr "博茨瓦纳 🇧🇼"
 msgid "Brazil 🇧🇷"
 msgstr "巴西 🇧🇷"
 
-#. js-lingui-id: e+xWFk
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "Bring your clients"
-msgstr "带来您的客户"
+#. js-lingui-id: nY33B+
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "Brightline Studio"
+msgstr ""
+
+#. js-lingui-id: 5Bq7Fz
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "Bring *your clients*"
+msgstr ""
 
 #. js-lingui-id: ISQOxf
 #: src/sections/pricing-plans/plans-data.ts
@@ -2102,7 +2132,6 @@ msgstr "按套餐等级设置上限"
 
 #. js-lingui-id: qLBo3s
 #: src/sections/testimonials/TestimonialsCarousel.tsx
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
 msgid "carousel"
 msgstr "轮播"
 
@@ -2253,15 +2282,25 @@ msgstr "点击“申请成为集成商”并完成简短申请：您是谁、您
 msgid "Clicking a call in the Call recordings widget now opens its calendar event, with the summary, transcript and participants in one place."
 msgstr "现在，点击“通话录音”小组件中的通话会打开其日历事件，并在同一位置显示摘要、转录文本和参与者。"
 
-#. js-lingui-id: yuosVb
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "Client briefs"
-msgstr "客户需求简报"
-
 #. js-lingui-id: oA4gy0
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Clients from briefs do not earn a commission"
 msgstr "来自需求简报的客户不产生佣金"
+
+#. js-lingui-id: 3qH/En
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Clients from Twenty"
+msgstr ""
+
+#. js-lingui-id: 90h8Nt
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "Clients on Twenty"
+msgstr ""
+
+#. js-lingui-id: z2F6Jy
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Clients who sign up through it are credited to you"
+msgstr ""
 
 #. js-lingui-id: yz7wBu
 #: src/partners-marketplace/CaseStudyModal.tsx
@@ -2366,15 +2405,16 @@ msgstr "商业许可（无 AGPL 义务）"
 msgid "Commercials"
 msgstr "商务条款"
 
+#. js-lingui-id: +qgAQ8
+#: src/sections/partner-programs/IntegratorEarnings.tsx
+#: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
+msgid "Commission"
+msgstr ""
+
 #. js-lingui-id: uM200J
 #: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "Commission on Cloud Organization and Enterprise plans"
 msgstr "Cloud Organization 和 Enterprise 计划的佣金"
-
-#. js-lingui-id: XeFlm0
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Commission on Organization and Enterprise plans"
-msgstr "Organization 和 Enterprise 计划的佣金"
 
 #. js-lingui-id: /XN91V
 #: src/sections/affiliate-program/affiliate-audiences.data.ts
@@ -2416,6 +2456,7 @@ msgstr "公司会提交包含范围、时间表和预算的项目简介。我们
 #: src/sections/product-stepper/DataModelVisual/data/data-model-data.ts
 #: src/sections/product-stepper/DataModelVisual/data/data-model-data.ts
 #: src/sections/product-feature/ImportVisual/data/import-mappings.ts
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 msgid "Company"
 msgstr "公司"
 
@@ -2600,6 +2641,7 @@ msgid "Copied!"
 msgstr "已复制！"
 
 #. js-lingui-id: he3ygx
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
 #: src/sections/enterprise-activate/EnterpriseActivateClient.tsx
 msgid "Copy"
 msgstr "复制"
@@ -2946,6 +2988,11 @@ msgstr "自定义对象"
 #: src/sections/partner-lead/partner-services.data.ts
 msgid "Custom objects, workflows and apps built on the platform."
 msgstr "基于该平台构建的自定义对象、工作流和应用。"
+
+#. js-lingui-id: NIn1Wb
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "Custom objects, workflows, an app"
+msgstr ""
 
 #. js-lingui-id: jspdE3
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3494,10 +3541,10 @@ msgstr "现在，每个工作区都会获得一个专用子域名，以提供更
 msgid "Earn 20% for 12 months"
 msgstr "12 个月内获得 20%"
 
-#. js-lingui-id: LZphlk
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "Earn 20% of seat revenue for 12 months on every client on Organization or Enterprise."
-msgstr "对于 Organization 或 Enterprise 方案中的每位客户，您可在 12 个月内获得 20% 的席位收入。"
+#. js-lingui-id: u3TpPI
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "Earn 20% of seat revenue for 12 months on every Organization or Enterprise client."
+msgstr ""
 
 #. js-lingui-id: BEQmN/
 #: src/platform/routing/static-website-routes.ts
@@ -3506,6 +3553,7 @@ msgstr "您带到 Twenty Cloud 的每个团队，均可为您带来 12 个月 20
 
 #. js-lingui-id: LGRdoM
 #: src/sections/menu/data/menu.ts
+#: src/app/[locale]/(site)/partners/integrators/page.tsx
 msgid "Earn 20% on every client you bring, every month for a year."
 msgstr "您带来的每位客户，均可为您带来每月 20% 的收益，为期一年。"
 
@@ -3518,6 +3566,11 @@ msgstr "您带来的每个团队，均可为您带来每月 20% 的收益，为�
 #: src/sections/menu/data/menu.ts
 msgid "Earn by sharing Twenty"
 msgstr "分享 Twenty 赚取收益"
+
+#. js-lingui-id: 7AGg5F
+#: src/sections/partner-programs/IntegratorEarnings.tsx
+msgid "Earn from *day one*"
+msgstr ""
 
 #. js-lingui-id: eBNtzO
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3856,6 +3909,11 @@ msgstr "Twenty 每一个新版本——排名第一的开源 CRM——都附带�
 #: src/sections/faq/partner-faq.data.ts
 msgid "Every partner is certified by Twenty and reviewed on delivered projects, technical depth, and customer feedback before joining the directory."
 msgstr "每位合作伙伴在加入目录前，均须经过 Twenty 认证，并根据已交付项目、技术深度和客户反馈进行审核。"
+
+#. js-lingui-id: SMDMbE
+#: src/sections/partner-programs/IntegratorLevelCards.tsx
+msgid "Every partner starts as an integrator. We invite the most experienced to become leads."
+msgstr ""
 
 #. js-lingui-id: rkZTD7
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -4334,16 +4392,6 @@ msgstr "起价"
 msgid "From $50, after a 30-day hold."
 msgstr "30 天审核期后，50 美元起付。"
 
-#. js-lingui-id: ZmSqhT
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "From application *to clients*"
-msgstr "从申请 *到客户*"
-
-#. js-lingui-id: J8YeMT
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "From companies looking for a Twenty partner"
-msgstr "来自正在寻找 Twenty 合作伙伴的公司"
-
 #. js-lingui-id: Iuxc00
 #: src/sections/product-feature/data/feature-tiles.ts
 msgid "From CSV to CRM in minutes."
@@ -4477,11 +4525,6 @@ msgstr "德语"
 msgid "Germany 🇩🇪"
 msgstr "德国 🇩🇪"
 
-#. js-lingui-id: KoRwQ3
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Get help anytime"
-msgstr "随时获得帮助"
-
 #. js-lingui-id: zn+MlF
 #: src/platform/routing/static-website-routes.ts
 msgid "Get help with Twenty, whether you run it on our cloud or host it yourself, including the Twenty app for Slack."
@@ -4519,10 +4562,10 @@ msgstr "分享 Twenty 获得报酬"
 msgid "Get started"
 msgstr "开始使用"
 
-#. js-lingui-id: 4GorJz
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "Get your partner code"
-msgstr "获取您的合作伙伴代码"
+#. js-lingui-id: X52hXW
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "Get your *partner code*"
+msgstr ""
 
 #. js-lingui-id: 7hktsm
 #: src/sections/compare/compare-data.ts
@@ -4547,6 +4590,11 @@ msgstr "加纳 🇬🇭"
 #: src/sections/case-study-detail/CaseStudyArticleNav.tsx
 msgid "GitHub (opens in new tab)"
 msgstr "GitHub（在新标签页中打开）"
+
+#. js-lingui-id: JsUKLQ
+#: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
+msgid "Globex"
+msgstr ""
 
 #. js-lingui-id: wuH0g5
 #: src/platform/releases/ReleaseNotes.tsx
@@ -4814,7 +4862,6 @@ msgstr "Elevate Consulting 如何摆脱文档与表格，将 Twenty 作为 API �
 
 #. js-lingui-id: 8AULTO
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
 #: src/app/[locale]/(site)/partners/creators/page.tsx
 #: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "How it works"
@@ -4961,10 +5008,10 @@ msgstr "模拟用户"
 msgid "Implement Twenty for clients"
 msgstr "为客户实施 Twenty"
 
-#. js-lingui-id: NUAkZc
+#. js-lingui-id: hKbY5G
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Implement Twenty for your clients. Earn 20% on every client you bring, every month for a year."
-msgstr "为您的客户实施 Twenty。您带来的每位客户，均可为您带来每 月 20% 的收益，持续 一 年。"
+msgid "Implement Twenty for your clients. Earn 20% on every client you bring, every month for a year."
+msgstr ""
 
 #. js-lingui-id: N4OVNn
 #: src/sections/compare/compare-data.ts
@@ -5242,6 +5289,11 @@ msgstr "引入了新的链接字段类型，可在任意对象上添加和管理
 msgid "Introducing workflows, a powerful way to let you automate actions with form triggers, conditions, HTTP requests, webhooks, and serverless functions!"
 msgstr "隆重推出工作流：这是一种强大的方式，让你可以通过表单触发器、条件、HTTP 请求、webhook 和无服务器函数来自动化操作！"
 
+#. js-lingui-id: 559yXO
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Intros by Twenty"
+msgstr ""
+
 #. js-lingui-id: KBwqIW
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Invite roles"
@@ -5346,7 +5398,7 @@ msgid "Join our ecosystem and help businesses take control of their customer dat
 msgstr "加入我们的生态系统，通过开源基础组件帮助企业掌控其客户数据。"
 
 #. js-lingui-id: 1qiriB
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
+#: src/sections/testimonials/PartnerTestimonials.tsx
 msgid "Join our growing partner ecosystem"
 msgstr "加入我们不断壮大的合作伙伴生态"
 
@@ -5559,6 +5611,11 @@ msgstr "级别 01"
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Level 02"
 msgstr "级别 02"
+
+#. js-lingui-id: JAeCrU
+#: src/sections/partner-programs/IntegratorLevelCards.tsx
+msgid "Levels"
+msgstr ""
 
 #. js-lingui-id: rJargy
 #: src/partner-application/data/partner-country-options.ts
@@ -6256,7 +6313,6 @@ msgstr "下一步"
 
 #. js-lingui-id: awYrJD
 #: src/sections/testimonials/TestimonialsCarousel.tsx
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
 msgid "Next testimonial"
 msgstr "下一条推荐语"
 
@@ -6376,6 +6432,11 @@ msgstr "朝鲜 🇰🇵"
 msgid "North Macedonia 🇲🇰"
 msgstr "北马其顿 🇲🇰"
 
+#. js-lingui-id: RRm+vx
+#: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
+msgid "Northwind Studio"
+msgstr ""
+
 #. js-lingui-id: sZwk4U
 #: src/partner-application/data/partner-country-options.ts
 msgid "Norway 🇳🇴"
@@ -6442,7 +6503,6 @@ msgid "of seat revenue"
 msgstr "席位收入的"
 
 #. js-lingui-id: snThJv
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
 #: src/sections/partner-hero/creator-hero-stats.data.ts
 msgid "Of seat revenue"
 msgstr "席位收入的"
@@ -6712,6 +6772,11 @@ msgstr "套装式 CRM 让每家公司看起来都一样。Twenty 是开源 CRM�
 msgid "Pagination builds character."
 msgstr "分页能磨炼性格。"
 
+#. js-lingui-id: 8E8Xoy
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "Paid every month for <0>{months} months</0>"
+msgstr ""
+
 #. js-lingui-id: sW3DaS
 #: src/partner-application/data/partner-country-options.ts
 msgid "Pakistan 🇵🇰"
@@ -6742,7 +6807,13 @@ msgstr "巴布亚新几内亚 🇵🇬"
 msgid "Paraguay 🇵🇾"
 msgstr "巴拉圭 🇵🇾"
 
+#. js-lingui-id: 71zZ31
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
+msgid "Partner"
+msgstr ""
+
 #. js-lingui-id: cLitIC
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 #: src/partner-application/PartnerApplicationModal.tsx
 msgid "Partner application"
 msgstr "合作伙伴申请"
@@ -6756,6 +6827,11 @@ msgstr "合作伙伴 Discord"
 #: src/partners-marketplace/PartnerProfile.tsx
 msgid "Partner facts and contact"
 msgstr "合作伙伴信息与联系方式"
+
+#. js-lingui-id: 7BE2rp
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Partner link"
+msgstr ""
 
 #. js-lingui-id: UbWqbA
 #: src/partners-marketplace/MarketplaceMatchCard.tsx
@@ -6776,11 +6852,6 @@ msgstr "合作伙伴计划条款"
 #: src/platform/routing/static-website-routes.ts
 msgid "Partner Program Terms | Twenty"
 msgstr "合作伙伴计划条款 | Twenty"
-
-#. js-lingui-id: dRIK0d
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
-msgid "Partner testimonials"
-msgstr "合作伙伴推荐语"
 
 #. js-lingui-id: c8VLsy
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -6824,11 +6895,6 @@ msgstr "人员"
 #: src/sections/affiliate-program/AffiliateAudiences.tsx
 msgid "People that teams trust *to pick their tools*"
 msgstr "团队信赖其*选择工具*的人士"
-
-#. js-lingui-id: 4GZOjx
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-msgid "Per client you bring"
-msgstr "您引荐的每位客户"
 
 #. js-lingui-id: 58ybKx
 #: src/sections/partner-hero/creator-hero-stats.data.ts
@@ -7006,10 +7072,11 @@ msgstr "波兰 🇵🇱"
 msgid "Polish"
 msgstr "波兰语"
 
-#. js-lingui-id: /LAeug
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
-msgid "Portrait of {authorName}"
-msgstr "{authorName} 的肖像"
+#. js-lingui-id: wfnGgs
+#. placeholder {0}: i18n._(current.author.name)
+#: src/sections/testimonials/TestimonialsCarousel.tsx
+msgid "Portrait of {0}"
+msgstr ""
 
 #. js-lingui-id: 8BrmUs
 #: src/partner-application/data/partner-country-options.ts
@@ -7054,7 +7121,6 @@ msgstr "上一个"
 
 #. js-lingui-id: LZoO8F
 #: src/sections/testimonials/TestimonialsCarousel.tsx
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
 msgid "Previous testimonial"
 msgstr "上一条推荐语"
 
@@ -7281,6 +7347,11 @@ msgstr "已准备好接受您的安全审查"
 #: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "Ready to *apply?*"
 msgstr "准备好*申请了吗？*"
+
+#. js-lingui-id: +3Q2b4
+#: src/app/[locale]/(site)/partners/integrators/page.tsx
+msgid "Ready to become *a Twenty integrator?*"
+msgstr ""
 
 #. js-lingui-id: LNWY6D
 #: src/sections/customers-catalog-signoff/CustomersCatalogSignoff.tsx
@@ -7877,6 +7948,11 @@ msgstr "Organization 或 Enterprise 的席位收入，期限为 12 个月"
 msgid "Seats limit"
 msgstr "席位上限"
 
+#. js-lingui-id: DSmQU+
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "Seats you bring"
+msgstr ""
+
 #. js-lingui-id: a3LDKx
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Security"
@@ -8432,7 +8508,7 @@ msgid "SSO & security rules: move to Ultimate"
 msgstr "SSO 与安全规则：需升级到 Ultimate"
 
 #. js-lingui-id: bHl+Jk
-#: src/sections/partner-programs/PartnerLevels.tsx
+#: src/sections/partner-programs/IntegratorLevelCards.tsx
 msgid "Start as an integrator, *grow into a lead*"
 msgstr "从集成商开始，*成长为首席集成商*"
 
@@ -8549,6 +8625,7 @@ msgid "Submit a project brief and get matched with a certified Twenty partner fo
 msgstr "提交项目概要，并为迁移、自定义和 CRM 实施匹配经过认证的 Twenty 合作伙伴。"
 
 #. js-lingui-id: H5/rZQ
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 #: src/partner-application/partner-application-copy.ts
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "Submit application"
@@ -8680,6 +8757,7 @@ msgstr "联系销售团队"
 #: src/sections/customers-catalog-signoff/CustomersCatalogSignoff.tsx
 #: src/sections/case-study-detail/CustomersCaseStudySignoff.tsx
 #: src/contact-cal/ContactCalModal.tsx
+#: src/app/[locale]/(site)/partners/integrators/page.tsx
 msgid "Talk to us"
 msgstr "联系我们"
 
@@ -8744,10 +8822,10 @@ msgstr "技术技能"
 msgid "Tell us about the implementation *"
 msgstr "请向我们介绍该实现 *"
 
-#. js-lingui-id: 5aDkVu
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "Tell us about your company, the clients you work with and what you have built with Twenty. It takes a few minutes."
-msgstr "请告诉我们有关贵公司、您合作的客户以及您使用 Twenty 构建的内容。这只需几分钟。"
+#. js-lingui-id: WMi4Yc
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "Tell us about your company, your clients and what you've built with Twenty."
+msgstr ""
 
 #. js-lingui-id: 5N30dV
 #: src/client-brief/client-brief-copy.ts
@@ -9125,8 +9203,13 @@ msgstr "每个记录页面上的时间线都得到了显著改进。它现在可
 msgid "The Update Record step can now fill custom fields on emails and calendar events, such as a category picked by a Classify step."
 msgstr "“更新记录”步骤现在可以填充电子邮件和日历事件的自定义字段，例如由“分类”步骤选择的类别。"
 
+#. js-lingui-id: ttBM7V
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Their brief, company and contact, in your workspace"
+msgstr ""
+
 #. js-lingui-id: u0uFxg
-#: src/sections/testimonials/TestimonialsCarousel.tsx
+#: src/sections/testimonials/Testimonials.tsx
 msgid "They are the real sales"
 msgstr "他们才是真正的销售力量"
 
@@ -9160,10 +9243,10 @@ msgstr "思考中"
 msgid "This feature gives you the ability to merge two records into one. This combines their information and keeps linked data, helping you remove duplicates and keep records accurate."
 msgstr "该功能让你可以将两条记录合并为一条。这会合并它们的信息并保留关联数据，帮助你消除重复并保持记录准确。"
 
-#. js-lingui-id: 8Zj6he
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Three steps, and no fee to join. You set your own rates and keep what you bill."
-msgstr "只需三个步骤，且无需支付加入费用。您可自行设定费率，并保留您收取的全部费用。"
+#. js-lingui-id: oW3yYY
+#: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
+msgid "This month"
+msgstr ""
 
 #. js-lingui-id: cklVjM
 #: src/client-brief/client-brief-copy.ts
@@ -9179,16 +9262,6 @@ msgstr "东帝汶 🇹🇱"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "To enhance privacy, you can now add specific email addresses to a blocklist within the \"Accounts\" settings. This feature prevents sensitive content from being synced to the CRM when corresponding with certain individuals. This can be particularly useful when managing sensitive deals."
 msgstr "为提升隐私性，你现在可以在“账户”设置中，将特定电子邮件地址添加到阻止列表。与这些特定人员往来时，此功能会阻止敏感内容同步到 CRM 中。这在处理敏感交易时尤为有用。"
-
-#. js-lingui-id: nbbO2k
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-msgid "To get started"
-msgstr "开始使用"
-
-#. js-lingui-id: N4bU08
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-msgid "To join"
-msgstr "加入"
 
 #. js-lingui-id: ijf9QM
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9874,10 +9947,15 @@ msgstr "我们提升了应用性能，使每个页面的加载时间缩短了超
 msgid "We have significantly enhanced our search performance, making it feel instantaneous when searching for records such as people, companies, or tasks."
 msgstr "我们大幅提升了搜索性能，在搜索人员、公司或任务等记录时，现在几乎是瞬时完成。"
 
-#. js-lingui-id: VAOWAS
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "We review every application by hand, then send you your partner code."
-msgstr "我们会人工审核每份申请，然后向您发送合作伙伴代码。"
+#. js-lingui-id: E1Lj/n
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "We introduce you to the client"
+msgstr ""
+
+#. js-lingui-id: 0p08ek
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "We review every application by hand, then send you your code."
+msgstr ""
 
 #. js-lingui-id: 7YB68b
 #: src/sections/partner-programs/creator-steps.data.ts
@@ -10063,6 +10141,11 @@ msgstr "他们的服务范围"
 #: src/sections/why-twenty-editorial/editorials.data.ts
 msgid "What this means"
 msgstr "这意味着什么"
+
+#. js-lingui-id: zS4M16
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "What you built"
+msgstr ""
 
 #. js-lingui-id: QCHIzm
 #: src/partner-application/partner-application-copy.ts
@@ -10556,6 +10639,11 @@ msgstr "你的概要"
 msgid "Your checkout is complete. Follow the steps below to copy your license key into your Twenty instance."
 msgstr "你的结账已完成。按照下方步骤，将你的许可证密钥复制到你的 Twenty 实例中。"
 
+#. js-lingui-id: d/bkba
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "Your commission"
+msgstr ""
+
 #. js-lingui-id: rcT2v7
 #: src/sections/pricing-plans/plans-data.ts
 msgid "Your data, fully isolated"
@@ -10580,6 +10668,11 @@ msgstr "你的组织密钥"
 #: src/sections/enterprise-activate/EnterpriseActivateClient.tsx
 msgid "Your Organization license has been activated successfully."
 msgstr "你的组织许可证已成功激活。"
+
+#. js-lingui-id: 87xzCj
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
+msgid "Your partner code"
+msgstr ""
 
 #. js-lingui-id: sgod9b
 #: src/platform/releases/ReleaseNotes.tsx

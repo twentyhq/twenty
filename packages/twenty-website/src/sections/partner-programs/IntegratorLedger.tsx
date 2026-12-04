@@ -109,14 +109,16 @@ const PILE_PLACEMENTS = PILE_STACKS.flatMap((stack, stackIndex) =>
   .toSorted((a, b) => a.share - b.share)
   .map(({ x, y, z }) => ({ x, y, z }));
 
-// How much of the pile shows: eased, and never under a quarter, so a small
-// book still shows a mound and the pile visibly rises with the seats.
-const pileFill = (seats: number): number => {
-  const { minSeats, maxSeats } = INTEGRATOR_LEDGER;
-  const seatProgress = (seats - minSeats) / (maxSeats - minSeats);
+const LAST_STOP_INDEX = INTEGRATOR_LEDGER.seatStops.length - 1;
+const DEFAULT_STOP_INDEX = INTEGRATOR_LEDGER.seatStops.indexOf(
+  INTEGRATOR_LEDGER.defaultSeats,
+);
 
-  return 0.25 + 0.75 * seatProgress ** 0.6;
-};
+// How much of the pile shows: eased, and never under a quarter, so a small
+// book still shows a mound. It follows the thumb, not the seats, which
+// grow faster than the track toward its end.
+const pileFill = (sliderProgress: number): number =>
+  0.25 + 0.75 * sliderProgress ** 0.6;
 
 // The gap between the section's two rows (spacing steps).
 const LEDGER_ROW_GAP = 8;
@@ -351,7 +353,7 @@ type IntegratorLedgerProps = {
 // Seats in, twelve months of commission out.
 export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
   const { i18n } = useLingui();
-  const [seats, setSeats] = useState(INTEGRATOR_LEDGER.defaultSeats);
+  const [stopIndex, setStopIndex] = useState(DEFAULT_STOP_INDEX);
   const [hasEntered, setHasEntered] = useState(false);
   // The readout counts up once, after the panel has landed.
   useEffect(() => {
@@ -363,18 +365,20 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
     return () => window.clearTimeout(timeoutId);
   }, []);
 
-  const { commissionRate, months, seatPricePerMonth, minSeats, maxSeats } =
+  const { commissionRate, months, seatPricePerMonth, seatStops } =
     INTEGRATOR_LEDGER;
+  const seats = seatStops[stopIndex];
   const commission = Math.round(
     seats * seatPricePerMonth * commissionRate * months,
   );
   const shownCommission = useAnimatedNumber(hasEntered ? commission : 0);
-  const seatProgress = (seats - minSeats) / (maxSeats - minSeats);
+  const sliderProgress = stopIndex / LAST_STOP_INDEX;
   const currency = new Intl.NumberFormat(i18n.locale, {
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: 0,
   });
+  const shownSeats = new Intl.NumberFormat(i18n.locale).format(seats);
 
   // What the price rests on: each line leads with the figure it puts into
   // the commission, in ink, and follows the slider.
@@ -413,7 +417,7 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
   ];
 
   const handleSeatsChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setSeats(Number(event.target.value));
+    setStopIndex(Number(event.target.value));
   };
 
   return (
@@ -437,17 +441,20 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
               );
             })}
           </FootnoteLines>
+          {/* The input runs over the stops, so the screen reader is told
+              the seats, not the stop's index. */}
           <Slider
+            aria-valuetext={shownSeats}
             id="integrator-ledger-seats"
-            max={maxSeats}
-            min={minSeats}
+            max={LAST_STOP_INDEX}
+            min={0}
             onChange={handleSeatsChange}
-            step={INTEGRATOR_LEDGER.seatStep}
+            step={1}
             style={cssVariableStyle({
-              '--progress': `${seatProgress * 100}%`,
+              '--progress': `${sliderProgress * 100}%`,
             })}
             type="range"
-            value={seats}
+            value={stopIndex}
           />
           <div>
             <FigureLabel htmlFor="integrator-ledger-seats">
@@ -455,7 +462,9 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
                 {i18n._(msg`Seats you bring`)}
               </Body>
             </FigureLabel>
-            <FigureValue htmlFor="integrator-ledger-seats">{seats}</FigureValue>
+            <FigureValue htmlFor="integrator-ledger-seats">
+              {shownSeats}
+            </FigureValue>
           </div>
         </NoteArea>
         <PileArea style={cssVariableStyle({ '--row': 2 })}>
@@ -467,7 +476,9 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
               stack={{
                 placements: PILE_PLACEMENTS,
                 tilt: 0.3,
-                visible: Math.round(pileFill(seats) * PILE_PLACEMENTS.length),
+                visible: Math.round(
+                  pileFill(sliderProgress) * PILE_PLACEMENTS.length,
+                ),
               }}
             />
           </ModelFrame>
