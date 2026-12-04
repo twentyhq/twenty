@@ -150,7 +150,6 @@ const buildRoleUniversalIdentifiers = (): RoleUniversalIdentifiers => ({
   predicate: uuidv4(),
 });
 
-// Only the workspace custom application may declare row-level permissions
 const buildManifest = ({
   workspace,
   universalIdentifiers,
