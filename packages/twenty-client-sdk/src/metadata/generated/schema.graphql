@@ -1127,6 +1127,12 @@ type Billing {
   trialPeriods: [BillingTrialPeriod!]!
 }
 
+type BillingApplicationConnectedAccountOwner {
+  billingSubscriptionItemId: UUID!
+  connectedAccountCount: Int!
+  userWorkspaceId: UUID!
+}
+
 type BillingCustomer {
   hasPaymentMethod: Boolean
   id: UUID!
@@ -2641,7 +2647,6 @@ enum FeatureFlagKey {
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_SETTINGS_SEARCH_ENABLED
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
-  IS_WORKSPACE_APPEARANCE_ENABLED
 }
 
 type Field {
@@ -3646,10 +3651,16 @@ type MinimalObjectMetadata {
 }
 
 type MinimalView {
+  icon: String!
   id: UUID!
+  isActive: Boolean!
+  isPrivate: Boolean!
   key: ViewKey
+  name: String!
   objectMetadataId: UUID!
+  position: Float!
   type: ViewType!
+  universalIdentifier: UUID!
 }
 
 enum ModelFamily {
@@ -3842,6 +3853,7 @@ type Mutation {
   resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
   resetAiChatAssistantProfile: AiChatAssistantProfile!
   resetCommandMenuItem(id: UUID!): CommandMenuItem!
+  resetNavigationMenuHomeToDefault: [NavigationMenuItem!]!
   resetPageLayoutTabToDefault(id: String!): PageLayoutTab!
   resetPageLayoutToDefault(id: String!): PageLayout!
   resetPageLayoutWidgetToDefault(id: String!): PageLayoutWidget!
@@ -4270,12 +4282,19 @@ type PageLayout {
 }
 
 type PageLayoutFilter {
+  bindings: [PageLayoutFilterBinding!]!
   defaultValue: PageLayoutFilterDefaultValue
   icon: String
   id: UUID!
   label: String!
   position: Float!
   type: PageLayoutFilterType!
+}
+
+type PageLayoutFilterBinding {
+  fieldMetadataId: UUID!
+  id: UUID!
+  pageLayoutWidgetId: UUID!
 }
 
 type PageLayoutFilterDefaultValue {
@@ -4584,6 +4603,7 @@ type Query {
   applicationRegistrationTarballUrl(id: String!): String
   applicationSdkClientChecksums(applicationId: UUID!): SdkClientChecksums
   barChartData(input: BarChartDataInput!): BarChartData!
+  billingApplicationConnectedAccountOwners: [BillingApplicationConnectedAccountOwner!]!
   billingPartnerCode: BillingPartnerCode!
   billingPlans: [BillingPlan!]!
   billingPortalSession(forPaymentMethodUpdate: Boolean, returnUrlPath: String): BillingSession!
@@ -5851,7 +5871,13 @@ input UpdateOneObjectInput {
   update: UpdateObjectPayload!
 }
 
+input UpdatePageLayoutFilterBindingInput {
+  fieldMetadataId: UUID!
+  pageLayoutWidgetId: UUID!
+}
+
 input UpdatePageLayoutFilterInput {
+  bindings: [UpdatePageLayoutFilterBindingInput!]
   defaultValue: PageLayoutFilterDefaultValueInput
   icon: String
   id: UUID!

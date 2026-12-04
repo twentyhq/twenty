@@ -24,37 +24,41 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateFieldPermissionAction>): Promise<FlatCreateFieldPermissionAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const {
-      roleId,
-      objectMetadataId,
-      fieldMetadataId,
-      rowLevelPermissionPredicateGroupId,
-      rowLevelPermissionRuleId,
-      sourceFieldMetadataId,
-    } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: universalFlatEntity,
-    });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          roleId,
-          objectMetadataId,
-          fieldMetadataId,
-          rowLevelPermissionPredicateGroupId,
-          rowLevelPermissionRuleId,
-          sourceFieldMetadataId,
-          applicationId: flatApplication.id,
-          id: action.id ?? v4(),
-          workspaceId,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const {
+            roleId,
+            objectMetadataId,
+            fieldMetadataId,
+            rowLevelPermissionPredicateGroupId,
+            rowLevelPermissionRuleId,
+            sourceFieldMetadataId,
+          } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          return {
+            ...universalFlatEntity,
+            roleId,
+            objectMetadataId,
+            fieldMetadataId,
+            rowLevelPermissionPredicateGroupId,
+            rowLevelPermissionRuleId,
+            sourceFieldMetadataId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+          };
         },
-      ],
+      }),
     };
   }
 

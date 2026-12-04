@@ -7,7 +7,7 @@ import { aggregateRelationFieldPairs } from 'src/engine/workspace-manager/worksp
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 
 describe('aggregateRelationFieldPairs', () => {
-  it('should bundle relation field pairs into single action with relatedFieldId', () => {
+  it('should bundle relation field pairs into a single action holding both fields', () => {
     const attachmentObjectId = 'attachment-object';
     const taskObjectId = 'task-object';
     const targetTaskFieldId = 'target-task-field';
@@ -32,7 +32,9 @@ describe('aggregateRelationFieldPairs', () => {
                 relationTargetObjectMetadataUniversalIdentifier: taskObjectId,
               }),
             ],
-            id: 'target-task-generated-id',
+            createdEntityIdByUniversalIdentifier: {
+              [targetTaskFieldId]: 'target-task-generated-id',
+            },
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
@@ -50,7 +52,9 @@ describe('aggregateRelationFieldPairs', () => {
                   attachmentObjectId,
               }),
             ],
-            id: 'attachments-generated-id',
+            createdEntityIdByUniversalIdentifier: {
+              [attachmentsFieldId]: 'attachments-generated-id',
+            },
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -64,12 +68,14 @@ describe('aggregateRelationFieldPairs', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntities: [{ universalIdentifier: targetTaskFieldId }],
-        id: 'target-task-generated-id',
-        relatedUniversalFlatFieldMetadata: {
-          universalIdentifier: attachmentsFieldId,
+        flatEntities: [
+          { universalIdentifier: targetTaskFieldId },
+          { universalIdentifier: attachmentsFieldId },
+        ],
+        createdEntityIdByUniversalIdentifier: {
+          [targetTaskFieldId]: 'target-task-generated-id',
+          [attachmentsFieldId]: 'attachments-generated-id',
         },
-        relatedFieldId: 'attachments-generated-id',
       },
     ]);
   });
@@ -94,7 +100,9 @@ describe('aggregateRelationFieldPairs', () => {
                 name: 'standaloneField',
               }),
             ],
-            id: 'standalone-field-id',
+            createdEntityIdByUniversalIdentifier: {
+              [fieldUniversalId]: 'standalone-field-id',
+            },
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -111,10 +119,6 @@ describe('aggregateRelationFieldPairs', () => {
         flatEntities: [{ universalIdentifier: fieldUniversalId }],
       },
     ]);
-    expect(
-      result.fieldMetadata.create[0].relatedUniversalFlatFieldMetadata,
-    ).toBeUndefined();
-    expect(result.fieldMetadata.create[0].relatedFieldId).toBeUndefined();
   });
 
   it('should handle relation field with target not being created (existing field)', () => {
@@ -141,7 +145,9 @@ describe('aggregateRelationFieldPairs', () => {
                 relationTargetObjectMetadataUniversalIdentifier: 'other-object',
               }),
             ],
-            id: 'new-relation-field-id',
+            createdEntityIdByUniversalIdentifier: {
+              [relationFieldId]: 'new-relation-field-id',
+            },
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -158,10 +164,6 @@ describe('aggregateRelationFieldPairs', () => {
         flatEntities: [{ universalIdentifier: relationFieldId }],
       },
     ]);
-    expect(
-      result.fieldMetadata.create[0].relatedUniversalFlatFieldMetadata,
-    ).toBeUndefined();
-    expect(result.fieldMetadata.create[0].relatedFieldId).toBeUndefined();
   });
 
   it('should handle multiple independent relation pairs', () => {
@@ -188,7 +190,7 @@ describe('aggregateRelationFieldPairs', () => {
                 relationTargetObjectMetadataUniversalIdentifier: 'object-2',
               }),
             ],
-            id: 'id-1a',
+            createdEntityIdByUniversalIdentifier: { [pair1FieldA]: 'id-1a' },
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
@@ -204,7 +206,7 @@ describe('aggregateRelationFieldPairs', () => {
                 relationTargetObjectMetadataUniversalIdentifier: 'object-1',
               }),
             ],
-            id: 'id-1b',
+            createdEntityIdByUniversalIdentifier: { [pair1FieldB]: 'id-1b' },
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
@@ -220,7 +222,7 @@ describe('aggregateRelationFieldPairs', () => {
                 relationTargetObjectMetadataUniversalIdentifier: 'object-4',
               }),
             ],
-            id: 'id-2a',
+            createdEntityIdByUniversalIdentifier: { [pair2FieldA]: 'id-2a' },
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
@@ -236,7 +238,7 @@ describe('aggregateRelationFieldPairs', () => {
                 relationTargetObjectMetadataUniversalIdentifier: 'object-3',
               }),
             ],
-            id: 'id-2b',
+            createdEntityIdByUniversalIdentifier: { [pair2FieldB]: 'id-2b' },
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -250,20 +252,24 @@ describe('aggregateRelationFieldPairs', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntities: [{ universalIdentifier: pair1FieldA }],
-        id: 'id-1a',
-        relatedUniversalFlatFieldMetadata: {
-          universalIdentifier: pair1FieldB,
+        flatEntities: [
+          { universalIdentifier: pair1FieldA },
+          { universalIdentifier: pair1FieldB },
+        ],
+        createdEntityIdByUniversalIdentifier: {
+          [pair1FieldA]: 'id-1a',
+          [pair1FieldB]: 'id-1b',
         },
-        relatedFieldId: 'id-1b',
       },
       {
-        flatEntities: [{ universalIdentifier: pair2FieldA }],
-        id: 'id-2a',
-        relatedUniversalFlatFieldMetadata: {
-          universalIdentifier: pair2FieldB,
+        flatEntities: [
+          { universalIdentifier: pair2FieldA },
+          { universalIdentifier: pair2FieldB },
+        ],
+        createdEntityIdByUniversalIdentifier: {
+          [pair2FieldA]: 'id-2a',
+          [pair2FieldB]: 'id-2b',
         },
-        relatedFieldId: 'id-2b',
       },
     ]);
   });

@@ -22,6 +22,7 @@ import { fromPageLayoutWidgetConfigurationToUniversalConfiguration } from 'src/e
 import { fromPageLayoutWidgetOverridesToUniversalOverrides } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/from-page-layout-widget-overrides-to-universal-overrides.util';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 import { reconstructFlatPageLayoutWithTabsAndWidgets } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
+import { PageLayoutFilterBindingService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service';
 import { PageLayoutFilterService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter.service';
 import { UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/update-page-layout-tab-with-widgets.input';
 import { UpdatePageLayoutWidgetWithIdInput } from 'src/engine/metadata-modules/page-layout-widget/dtos/inputs/update-page-layout-widget-with-id.input';
@@ -64,6 +65,7 @@ export class PageLayoutUpdateService {
     private readonly dashboardSyncService: DashboardSyncService,
     private readonly viewService: ViewService,
     private readonly pageLayoutFilterService: PageLayoutFilterService,
+    private readonly pageLayoutFilterBindingService: PageLayoutFilterBindingService,
   ) {}
 
   async updatePageLayoutWithTabs({
@@ -198,6 +200,21 @@ export class PageLayoutUpdateService {
       tabsToDelete,
       flatPageLayoutWidgetMaps,
     });
+    const pageLayoutFilterBindingOperations = isDefined(filters)
+      ? await this.pageLayoutFilterBindingService.computeOperationsOrThrow({
+          workspaceId,
+          workspaceCustomApplication: workspaceCustomFlatApplication,
+          pageLayoutId: id,
+          filters,
+          createdFilters: pageLayoutFilterOperations?.flatEntityToCreate ?? [],
+          tabs,
+          changedTabs: [...tabsToCreate, ...tabsToUpdate],
+          changedWidgets: [...widgetsToCreate, ...widgetsToUpdate],
+          flatPageLayoutTabMaps,
+          flatPageLayoutWidgetMaps,
+          flatFieldMetadataMaps,
+        })
+      : undefined;
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -205,6 +222,9 @@ export class PageLayoutUpdateService {
           allFlatEntityOperationByMetadataName: {
             ...(isDefined(pageLayoutFilterOperations) && {
               pageLayoutFilter: pageLayoutFilterOperations,
+            }),
+            ...(isDefined(pageLayoutFilterBindingOperations) && {
+              pageLayoutFilterBinding: pageLayoutFilterBindingOperations,
             }),
             pageLayout: {
               flatEntityToCreate: [],

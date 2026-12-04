@@ -28,24 +28,28 @@ export class CreateWebhookActionHandlerService extends WorkspaceMigrationRunnerA
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateWebhookAction>): Promise<FlatCreateWebhookAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'webhook',
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          applicationId: flatApplication.id,
-          id: action.id ?? v4(),
-          workspaceId,
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'webhook',
+            });
+
+          return {
+            ...universalFlatEntity,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 

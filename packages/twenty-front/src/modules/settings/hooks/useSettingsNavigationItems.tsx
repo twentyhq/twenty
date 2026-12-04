@@ -1,4 +1,4 @@
-import { SettingsPath } from 'twenty-shared/types';
+import { type SettingsPath } from 'twenty-shared/types';
 
 import { useAuth } from '@/auth/hooks/useAuth';
 import { currentUserState } from '@/auth/states/currentUserState';
@@ -9,13 +9,16 @@ import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/Settin
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { supportChatState } from '@/client-config/states/supportChatState';
+import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAdminPage';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
+import { SETTINGS_COMMUNITY_PAGE } from '@/settings/community/constants/SettingsCommunityPage';
 import { SETTINGS_LAYOUT_PAGE } from '@/settings/layout/constants/SettingsLayoutPage';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
+import { SETTINGS_COMMUNICATION_PAGE } from '@/settings/workspace/constants/SettingsCommunicationPage';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
 import { type NavigationDrawerItemModifier } from '@/ui/navigation/navigation-drawer/types/NavigationDrawerItemModifier';
@@ -27,9 +30,6 @@ import {
   IconDoorEnter,
   IconHelpCircle,
   IconMessage,
-  IconMessageCircle,
-  IconServer,
-  IconUsers,
 } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { openUrlInNewTab } from '~/utils/openUrlInNewTab';
@@ -153,9 +153,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !permissionFlagMap[PermissionFlagType.AI_SETTINGS],
         },
         {
-          label: t`Communication`,
-          path: SettingsPath.WorkspaceCommunications,
-          Icon: IconMessageCircle,
+          label: t(SETTINGS_COMMUNICATION_PAGE.label),
+          path: SETTINGS_COMMUNICATION_PAGE.path,
+          Icon: SETTINGS_COMMUNICATION_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
         },
       ],
@@ -164,15 +164,15 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
       label: t`Other`,
       items: [
         {
-          label: t`Admin Panel`,
-          path: SettingsPath.AdminPanel,
-          Icon: IconServer,
+          label: t(SETTINGS_ADMIN_PAGE.label),
+          path: SETTINGS_ADMIN_PAGE.path,
+          Icon: SETTINGS_ADMIN_PAGE.Icon,
           isHidden: !isAdminEnabled,
         },
         {
-          label: t`Community`,
-          path: SettingsPath.Community,
-          Icon: IconUsers,
+          label: t(SETTINGS_COMMUNITY_PAGE.label),
+          path: SETTINGS_COMMUNITY_PAGE.path,
+          Icon: SETTINGS_COMMUNITY_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
         },
         {

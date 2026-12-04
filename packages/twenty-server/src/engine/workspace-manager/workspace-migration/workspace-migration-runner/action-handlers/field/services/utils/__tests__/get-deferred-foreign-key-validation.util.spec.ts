@@ -18,13 +18,11 @@ const buildField = (
   });
 
 const buildAction = (
-  flatEntity: FlatFieldMetadata,
-  relatedFlatFieldMetadata?: FlatFieldMetadata,
+  flatEntities: FlatFieldMetadata[],
 ): FlatCreateFieldAction => ({
   type: 'create',
   metadataName: 'fieldMetadata',
-  flatEntities: [flatEntity],
-  relatedFlatFieldMetadata,
+  flatEntities,
 });
 
 describe('getDeferredForeignKeyValidation', () => {
@@ -33,7 +31,7 @@ describe('getDeferredForeignKeyValidation', () => {
 
     expect(
       getDeferredForeignKeyValidation({
-        flatAction: buildAction(flatEntity),
+        flatAction: buildAction([flatEntity]),
         shouldDeferActions: true,
       }),
     ).toEqual({
@@ -52,7 +50,7 @@ describe('getDeferredForeignKeyValidation', () => {
 
     expect(
       getDeferredForeignKeyValidation({
-        flatAction: buildAction(oneToManySide, manyToOneSide),
+        flatAction: buildAction([oneToManySide, manyToOneSide]),
         shouldDeferActions: true,
       })?.payload.fieldMetadataId,
     ).toBe(manyToOneSide.id);
@@ -61,7 +59,7 @@ describe('getDeferredForeignKeyValidation', () => {
   it('should defer nothing when actions run in process', () => {
     expect(
       getDeferredForeignKeyValidation({
-        flatAction: buildAction(buildField()),
+        flatAction: buildAction([buildField()]),
         shouldDeferActions: false,
       }),
     ).toBeUndefined();
@@ -70,14 +68,14 @@ describe('getDeferredForeignKeyValidation', () => {
   it('should defer nothing for a field without a join column', () => {
     expect(
       getDeferredForeignKeyValidation({
-        flatAction: buildAction(
+        flatAction: buildAction([
           buildField({
             universalIdentifier: 'name-field',
             name: 'name',
             type: FieldMetadataType.TEXT,
             settings: null,
           }),
-        ),
+        ]),
         shouldDeferActions: true,
       }),
     ).toBeUndefined();
