@@ -1,5 +1,8 @@
 import { SettingsAccountGroupTableRow } from '@/settings/app-preferences/components/SettingsAccountGroupTableRow';
 import { SettingsAccountGroupsEmptyState } from '@/settings/app-preferences/components/SettingsAccountGroupsEmptyState';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
+import { SETTINGS_APP_PREFERENCES_SECTION_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesSectionIds';
+import { SETTINGS_APP_PREFERENCES_TAB_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabIds';
 import { useAddBuiltInAccount } from '@/settings/app-preferences/hooks/useAddBuiltInAccount';
 import { useApplicationsWithPreferences } from '@/settings/app-preferences/hooks/useApplicationsWithPreferences';
 import { useMyAccountGroups } from '@/settings/app-preferences/hooks/useMyAccountGroups';
@@ -33,6 +36,10 @@ type SettingsAccountGroupsSectionProps = {
   builtInAccountApp?: BuiltInAccountApp;
 };
 
+const ACCOUNTS_SECTION =
+  SETTINGS_APP_PREFERENCES_PAGE.tabs[SETTINGS_APP_PREFERENCES_TAB_IDS.ACCOUNTS]
+    .sections[SETTINGS_APP_PREFERENCES_SECTION_IDS.ACCOUNTS];
+
 export const SettingsAccountGroupsSection = ({
   builtInAccountApp,
 }: SettingsAccountGroupsSectionProps) => {
@@ -52,7 +59,7 @@ export const SettingsAccountGroupsSection = ({
   return (
     <Section.Root>
       <Section.Header
-        title={t`Accounts`}
+        title={t(ACCOUNTS_SECTION.label)}
         description={t`Shared accounts between apps`}
       />
       {loading ? (

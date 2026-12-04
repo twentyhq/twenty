@@ -10,6 +10,7 @@ import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/Settin
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { supportChatState } from '@/client-config/states/supportChatState';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
@@ -84,9 +85,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           Icon: SETTINGS_EXPERIENCE_PAGE.Icon,
         },
         {
-          label: t`Apps preferences`,
-          path: SettingsPath.AppPreferences,
-          Icon: IconApps,
+          label: t(SETTINGS_APP_PREFERENCES_PAGE.label),
+          path: SETTINGS_APP_PREFERENCES_PAGE.path,
+          Icon: SETTINGS_APP_PREFERENCES_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.CONNECTED_ACCOUNTS],
         },
       ],
