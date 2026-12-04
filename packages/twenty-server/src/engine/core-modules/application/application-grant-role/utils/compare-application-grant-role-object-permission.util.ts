@@ -47,11 +47,9 @@ const compareObjectPermissionColumn = ({
     requestedEffectiveValue &&
     !getEffectiveObjectPermission({ ...lookup, permissions: grantPermissions });
 
-  // An unset value under a pending role column is already shown through that role column
   const isCoveredByPendingRoleColumn =
     requestedValue === null && pendingRole[roleColumn];
 
-  // Keep the request's own value when nothing is held back, so nothing pending means an exact copy
   const canKeepRequestedValue =
     !exceedsGrant && (requestedValue !== null || !pendingRole[roleColumn]);
 
@@ -67,7 +65,6 @@ const compareObjectPermissionColumn = ({
   };
 };
 
-// What one object's records permissions wait for an approval, and what the grant holds for the object meanwhile
 export const compareApplicationGrantRoleObjectPermission = ({
   comparison,
   pendingRole,

@@ -10,7 +10,6 @@ export const buildGrantApprovalManifest = ({
 }: {
   applicationUniversalIdentifier: string;
   requestedRoleUniversalIdentifier: string;
-  // null declares no role, so the application has no requested role
   request: GrantApprovalRoleRequest | null;
   objects?: Manifest['objects'];
 }): Manifest =>

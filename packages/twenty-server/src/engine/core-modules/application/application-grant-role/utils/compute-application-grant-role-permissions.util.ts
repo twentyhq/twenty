@@ -30,8 +30,6 @@ const hasPendingPermissions = ({
   isNonEmptyArray(settings) ||
   isNonEmptyArray(permissionFlagUniversalIdentifiers);
 
-// One comparison of the request with the grant gives both what waits for an approval and what a sync
-// writes meanwhile, so what is held back is always what is shown as pending
 export const computeApplicationGrantRolePermissions = (
   comparison: ApplicationGrantRolePermissionsComparison,
 ): {
@@ -63,7 +61,6 @@ export const computeApplicationGrantRolePermissions = (
     toObjectUniversalIdentifiers(requestedPermissions),
   );
 
-  // The grant's and own objects too: a held back role column can leave them needing an explicit value
   const objectUniversalIdentifiers = new Set([
     ...requestedObjectUniversalIdentifiers,
     ...toObjectUniversalIdentifiers(grantPermissions),

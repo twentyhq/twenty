@@ -2,7 +2,6 @@ import { isMarketplaceApplication } from 'src/engine/core-modules/application/ap
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 
-// LOCAL apps are under development in this workspace, so their grant keeps copying the request
 export const isApplicationGrantRoleApprovalRequired = ({
   flatApplication,
   workspaceCustomApplicationUniversalIdentifier,

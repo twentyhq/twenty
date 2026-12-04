@@ -4,7 +4,6 @@ import { type ObjectPermissionColumn } from 'src/engine/core-modules/application
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 
-// A role's permission columns with its object permission rows and flags
 export type GrantRolePermissions = {
   role: Pick<
     FlatRole,

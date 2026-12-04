@@ -96,7 +96,6 @@ export class ApplicationGrantRoleResolver {
   async approveApplicationPendingPermissions(
     @Args('applicationId', { type: () => UUIDScalarType })
     applicationId: string,
-    // The version whose pending permissions were reviewed, so a later upgrade is never approved unseen
     @Args('applicationVersion') applicationVersion: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<ApplicationEntity> {

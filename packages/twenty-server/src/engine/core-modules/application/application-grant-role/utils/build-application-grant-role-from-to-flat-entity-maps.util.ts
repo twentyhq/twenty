@@ -173,7 +173,6 @@ const findRolePermissionFlagUniversalIdentifierByPermissionFlagUniversalIdentifi
         ]),
     );
 
-// Reuses the identifier of the row it replaces, so a sync updates permissions in place
 const buildGrantRolePermissionUniversalFlatEntityMaps = ({
   grantPermissions,
   requestedFlatRole,
@@ -212,7 +211,6 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
         objectUniversalIdentifier,
       );
 
-    // The grant holds one row per object: updating it in place avoids a delete and create on the same object
     if (isDefined(grantRoleObjectPermissionUniversalIdentifier)) {
       return grantRoleObjectPermissionUniversalIdentifier;
     }
@@ -290,7 +288,6 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
         }),
       ),
     ),
-    // A grant carries no field permissions or RLS: see twentyhq/core-team-issues#3139, rule 8
     flatFieldPermissionMaps: toUniversalFlatEntityMaps([]),
     flatRowLevelPermissionPredicateGroupMaps: toUniversalFlatEntityMaps([]),
     flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps([]),
@@ -412,7 +409,6 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
       owner,
       toCopyUniversalIdentifier,
     }),
-    // Channel links only reach the application's own channels, which follow the request without approval
     ...(isDefined(flatAgentChatChannelRoleMaps)
       ? {
           flatAgentChatChannelRoleMaps: toUniversalFlatEntityMaps(

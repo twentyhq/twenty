@@ -34,8 +34,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-// A grant role copies an application's requested role, except what a marketplace upgrade
-// widens beyond the grant, which waits for an approval. See twentyhq/core-team-issues#3146
+// A grant role copies an application's requested role, see twentyhq/core-team-issues#3139
 @Injectable()
 export class ApplicationGrantRoleService {
   private readonly logger = new Logger(ApplicationGrantRoleService.name);
@@ -104,7 +103,6 @@ export class ApplicationGrantRoleService {
         })
       : permissionsComparison.requestedPermissions;
 
-    // Only an install approves the request: an upgrade without a grant compares it with nothing
     const isApprovalRequired =
       !isFirstInstall &&
       (await this.isApprovalRequired({ workspaceId, grantRole }));
@@ -143,7 +141,6 @@ export class ApplicationGrantRoleService {
       );
     }
 
-    // An upgrade rewrites the requested role before it records its version, so wait for it to finish
     await this.cacheLockService.withLock(
       () =>
         this.approvePendingPermissionsInner({
@@ -179,7 +176,6 @@ export class ApplicationGrantRoleService {
 
     const { flatApplication, requestedFlatRole, grantFlatRole } = grantRole;
 
-    // Read from the database: the cache can lag behind an upgrade that finished in another process
     const { version: installedVersion } =
       await this.applicationService.findOneApplicationOrThrow({
         id: applicationId,
@@ -305,7 +301,6 @@ export class ApplicationGrantRoleService {
     );
   }
 
-  // Pending permissions are only computed against an existing grant
   private async isApprovalPending({
     workspaceId,
     grantRole,
