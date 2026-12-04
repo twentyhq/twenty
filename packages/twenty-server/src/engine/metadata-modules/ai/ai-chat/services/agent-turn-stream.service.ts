@@ -602,20 +602,16 @@ export class AgentTurnStreamService {
     const isAwaitingAnswer =
       awaitingParts.length > 0 &&
       awaitingParts.every(({ isAnswerable }) => isAnswerable);
+    const hasEndedByChoice =
+      canEndWithoutText && result.finishReason === 'stop';
     const outcome = classifyAgentChatTurnOutcome({
       hasText,
       isAborted: result.isAborted,
       isAwaitingUserAnswer: awaitingParts.length > 0 || isWaiting,
       // a member can tell the assistant not to answer, and an empty reply obeys them
-      isSilent:
-        canEndWithoutText &&
-        result.finishReason === 'stop' &&
-        !isDefined(stopReason) &&
-        isSilentAgentChatMessageParts(replyParts),
+      isSilent: hasEndedByChoice && isSilentAgentChatMessageParts(replyParts),
       isToolsOnly:
-        canEndWithoutText &&
-        result.finishReason === 'stop' &&
-        isToolsOnlyAgentChatMessageParts(replyParts),
+        hasEndedByChoice && isToolsOnlyAgentChatMessageParts(replyParts),
       stopReason,
       isTextReplyRequired: !isBackgroundRun,
     });

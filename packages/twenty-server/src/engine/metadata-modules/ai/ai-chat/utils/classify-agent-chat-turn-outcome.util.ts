@@ -47,10 +47,6 @@ export const classifyAgentChatTurnOutcome = ({
     return { kind: 'completed', outcome: 'answered' };
   }
 
-  if (isSilent) {
-    return { kind: 'completed', outcome: 'silent' };
-  }
-
   // a background run's outcome is its result, so it may end on tool calls without a written reply
   if (!isTextReplyRequired) {
     return { kind: 'completed', outcome: 'answered' };
@@ -58,6 +54,10 @@ export const classifyAgentChatTurnOutcome = ({
 
   if (isDefined(stopReason)) {
     return { kind: 'failed', failurePhase: CREDITS_FAILURE_PHASE[stopReason] };
+  }
+
+  if (isSilent) {
+    return { kind: 'completed', outcome: 'silent' };
   }
 
   if (isToolsOnly) {

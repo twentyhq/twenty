@@ -63,6 +63,17 @@ describe('classifyAgentChatTurnOutcome', () => {
     ).toEqual({ kind: 'completed', outcome: 'silent' });
   });
 
+  it('keeps the credits failure of a turn that wrote nothing', () => {
+    expect(
+      classifyAgentChatTurnOutcome({
+        ...baseTurn,
+        hasText: false,
+        isSilent: true,
+        stopReason: 'workspaceAllowance',
+      }),
+    ).toEqual({ kind: 'failed', failurePhase: 'credits_exhausted' });
+  });
+
   it('counts a reply as answered even when it also chose silence', () => {
     expect(
       classifyAgentChatTurnOutcome({ ...baseTurn, isSilent: true }),
