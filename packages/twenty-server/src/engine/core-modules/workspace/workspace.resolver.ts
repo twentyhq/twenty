@@ -22,6 +22,7 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
+import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { fromFlatApplicationToApplicationDto } from 'src/engine/core-modules/application/utils/from-flat-application-to-application-dto.util';
 import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
@@ -441,13 +442,24 @@ export class WorkspaceResolver {
   @UseGuards(NoPermissionGuard)
   async installedApplications(
     @Parent() workspace: WorkspaceEntity,
+    @AuthApplication({ allowUndefined: true })
+    callingApplication: FlatApplication | undefined,
   ): Promise<ApplicationDTO[]> {
     const flatApplications =
       await this.applicationService.findManyInstalledFlatApplications(
         workspace.id,
       );
 
-    return flatApplications.map(fromFlatApplicationToApplicationDto);
+    return flatApplications
+      .filter((flatApplication) =>
+        canCallerReachApplication({
+          applicationId: flatApplication.id,
+          callingApplication,
+          operation: 'read',
+          workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+        }),
+      )
+      .map(fromFlatApplicationToApplicationDto);
   }
 
   @ResolveField(() => BillingSubscriptionEntity, { nullable: true })
