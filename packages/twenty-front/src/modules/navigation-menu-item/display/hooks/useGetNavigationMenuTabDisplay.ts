@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 import { getNavigationMenuTabDisplayKeys } from '@/navigation-menu-item/common/utils/getNavigationMenuTabDisplayKeys';
-import { useIsAiChatNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useIsAiChatNavigationMenuTab';
+import { useGetIsAiChatNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useGetIsAiChatNavigationMenuTab';
 import { getNavigationMenuTabLabel } from '@/navigation-menu-item/common/utils/getNavigationMenuTabLabel';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
@@ -18,7 +18,7 @@ export const useGetNavigationMenuTabDisplay = () => {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const isAiChatNavigationMenuTab = useIsAiChatNavigationMenuTab();
+  const isAiChatNavigationMenuTab = useGetIsAiChatNavigationMenuTab();
 
   return (
     tab: Pick<NavigationMenuItem, 'name' | 'icon'> &

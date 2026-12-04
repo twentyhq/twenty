@@ -5,7 +5,7 @@ import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-i
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
-export const useIsAiChatNavigationMenuTab = () => {
+export const useGetIsAiChatNavigationMenuTab = () => {
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const navigationMenuItemsWithHidden = useAtomStateValue(
     navigationMenuItemsWithHiddenSelector,
