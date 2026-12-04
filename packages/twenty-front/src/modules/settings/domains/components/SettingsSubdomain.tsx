@@ -10,6 +10,7 @@ import { TextInput } from '@/ui/input/components/TextInput';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { SettingsPath } from 'twenty-shared/types';
@@ -48,7 +49,7 @@ export const SettingsSubdomain = () => {
             href: getSettingsPath(SettingsPath.General),
           },
           {
-            children: <Trans>General</Trans>,
+            children: t(SETTINGS_GENERAL_PAGE.label),
             href: getSettingsPath(SettingsPath.General),
           },
           { children: <Trans>Subdomain</Trans> },

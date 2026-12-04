@@ -1,8 +1,18 @@
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
 import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/SettingsDataModelPage';
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
+import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
+import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 
 export const SETTINGS_SEARCH_PAGE_DEFINITIONS: SettingsPageDefinition[] = [
   SETTINGS_DATA_MODEL_PAGE,
   SETTINGS_DEVELOPERS_PAGE,
+  SETTINGS_EXPERIENCE_PAGE,
+  SETTINGS_GENERAL_PAGE,
+  SETTINGS_BILLING_PAGE,
+  SETTINGS_MEMBERS_PAGE,
+  SETTINGS_AI_PAGE,
 ];
