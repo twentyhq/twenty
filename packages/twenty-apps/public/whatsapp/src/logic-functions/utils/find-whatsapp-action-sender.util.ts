@@ -24,6 +24,24 @@ const isAllowedSenderConnection = ({
   (isDefined(userWorkspaceId) &&
     connection.userWorkspaceId === userWorkspaceId);
 
+const isSenderConnection = ({
+  connection,
+  senderName,
+}: {
+  connection: Pick<AppConnection, 'id' | 'name' | 'handle'>;
+  senderName: string;
+}): boolean => {
+  const senderPhoneHandle = getWhatsappPhoneHandleFromNumber(senderName);
+
+  return [connection.id, connection.name, connection.handle].some((value) => {
+    if (value?.trim().toLowerCase() === senderName.toLowerCase()) {
+      return true;
+    }
+
+    return isNonEmptyString(senderPhoneHandle) && value === senderPhoneHandle;
+  });
+};
+
 export const findWhatsappActionSender = async ({
   sender,
   context,
@@ -49,15 +67,9 @@ export const findWhatsappActionSender = async ({
   }
 
   const senderName = isString(sender) ? sender.trim() : '';
-  const senderPhoneHandle = getWhatsappPhoneHandleFromNumber(senderName);
   const senderConnections = isNonEmptyString(senderName)
     ? connections.filter((connection) =>
-        [connection.id, connection.name, connection.handle].some(
-          (value) =>
-            value?.trim().toLowerCase() === senderName.toLowerCase() ||
-            (isNonEmptyString(senderPhoneHandle) &&
-              value === senderPhoneHandle),
-        ),
+        isSenderConnection({ connection, senderName }),
       )
     : connections;
 
