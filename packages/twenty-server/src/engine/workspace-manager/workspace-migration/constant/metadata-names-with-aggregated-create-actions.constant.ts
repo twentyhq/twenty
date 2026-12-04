@@ -8,6 +8,7 @@ export const METADATA_NAMES_WITH_AGGREGATED_CREATE_ACTIONS = [
   'connectionProvider',
   'eventMetadata',
   'fieldPermission',
+  'index',
   'mcpServer',
   'messagingProvider',
   'objectPermission',
