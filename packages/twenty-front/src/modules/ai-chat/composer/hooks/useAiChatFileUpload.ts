@@ -76,9 +76,20 @@ export const useAiChatFileUpload = () => {
       };
 
       updateLocalFile({ file, threadId, update: { fileId: uploadedFile.id } });
+      const localFiles = store.get(
+        aiChatComposerLocalFilesFamilyState.atomFamily({ threadId }),
+      );
+      const getSelectionIndex = ({ fileId }: AiChatFileUIPart) =>
+        localFiles.findIndex((localFile) => localFile.fileId === fileId);
+
       store.set(
         aiChatComposerAttachmentsFamilyState.atomFamily({ threadId }),
-        (previousUploadedFiles) => [...previousUploadedFiles, attachment],
+        (previousUploadedFiles) =>
+          [...previousUploadedFiles, attachment].sort(
+            (firstAttachment, secondAttachment) =>
+              getSelectionIndex(firstAttachment) -
+              getSelectionIndex(secondAttachment),
+          ),
       );
 
       return attachment;
