@@ -6,6 +6,22 @@ export const FIND_ONE_PAGE_LAYOUT = gql`
   query FindOnePageLayout($id: String!) {
     getPageLayout(id: $id) {
       ...PageLayoutFragment
+      filters {
+        id
+        type
+        label
+        icon
+        position
+        defaultValue {
+          operand
+          value
+        }
+        bindings {
+          id
+          pageLayoutWidgetId
+          fieldMetadataId
+        }
+      }
     }
   }
 `;

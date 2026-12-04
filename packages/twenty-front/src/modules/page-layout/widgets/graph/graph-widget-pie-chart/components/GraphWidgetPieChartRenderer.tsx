@@ -45,6 +45,7 @@ export const GraphWidgetPieChartRenderer = () => {
     formattedToRawLookup,
     colorMode,
   } = useGraphPieChartWidgetData({
+    widgetId: widget.id,
     objectMetadataItemId: widget.objectMetadataId,
     configuration: widget.configuration,
   });
