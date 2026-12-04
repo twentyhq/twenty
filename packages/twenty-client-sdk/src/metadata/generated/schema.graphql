@@ -800,6 +800,18 @@ enum ApplicationHealthStatus {
   WARNING
 }
 
+type ApplicationLifecycleJob {
+  jobStatus: JobStatus!
+  operation: ApplicationLifecycleOperation!
+  universalIdentifier: String!
+}
+
+enum ApplicationLifecycleOperation {
+  INSTALL
+  UNINSTALL
+  UPGRADE
+}
+
 type ApplicationMonitoring {
   activity: [ApplicationMonitoringActivityBucket!]!
   bucketSizeInSeconds: Int!
@@ -4606,6 +4618,7 @@ type Query {
     """Limit or page results."""
     paging: CursorPaging! = {first: 10}
   ): FieldConnection!
+  findApplicationLifecycleJobs: [ApplicationLifecycleJob!]!
   findApplicationPendingDeferredOperationCount(universalIdentifier: String!): Int!
   findApplicationRegistrationByClientId(clientId: String!): PublicApplicationRegistration
   findApplicationRegistrationByUniversalIdentifier(universalIdentifier: String!): ApplicationRegistration

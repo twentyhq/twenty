@@ -660,6 +660,15 @@ export interface ApplicationHealthCheckResult {
 
 export type ApplicationHealthStatus = 'ERROR' | 'INFO' | 'NEUTRAL' | 'OK' | 'SUCCESS' | 'UNKNOWN' | 'WARNING'
 
+export interface ApplicationLifecycleJob {
+    jobStatus: JobStatus
+    operation: ApplicationLifecycleOperation
+    universalIdentifier: Scalars['String']
+    __typename: 'ApplicationLifecycleJob'
+}
+
+export type ApplicationLifecycleOperation = 'INSTALL' | 'UNINSTALL' | 'UPGRADE'
+
 export interface ApplicationMonitoring {
     activity: ApplicationMonitoringActivityBucket[]
     bucketSizeInSeconds: Scalars['Int']
@@ -3372,6 +3381,7 @@ export interface Query {
     exportApplication: ApplicationExport
     field: Field
     fields: FieldConnection
+    findApplicationLifecycleJobs: ApplicationLifecycleJob[]
     findApplicationPendingDeferredOperationCount: Scalars['Int']
     findApplicationRegistrationByClientId?: PublicApplicationRegistration
     findApplicationRegistrationByUniversalIdentifier?: ApplicationRegistration
@@ -5421,6 +5431,14 @@ export interface ApplicationHealthCheckResultGenqlSelection{
     description?: boolean | number
     status?: boolean | number
     title?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationLifecycleJobGenqlSelection{
+    jobStatus?: JobStatusGenqlSelection
+    operation?: boolean | number
+    universalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8472,6 +8490,7 @@ export interface QueryGenqlSelection{
     filter: FieldFilter, 
     /** Limit or page results. */
     paging: CursorPaging} })
+    findApplicationLifecycleJobs?: ApplicationLifecycleJobGenqlSelection
     findApplicationPendingDeferredOperationCount?: { __args: {universalIdentifier: Scalars['String']} }
     findApplicationRegistrationByClientId?: (PublicApplicationRegistrationGenqlSelection & { __args: {clientId: Scalars['String']} })
     findApplicationRegistrationByUniversalIdentifier?: (ApplicationRegistrationGenqlSelection & { __args: {universalIdentifier: Scalars['String']} })
@@ -10643,6 +10662,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationHealthCheckResult = (obj?: { __typename?: any } | null): obj is ApplicationHealthCheckResult => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationHealthCheckResult"')
       return ApplicationHealthCheckResult_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationLifecycleJob_possibleTypes: string[] = ['ApplicationLifecycleJob']
+    export const isApplicationLifecycleJob = (obj?: { __typename?: any } | null): obj is ApplicationLifecycleJob => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationLifecycleJob"')
+      return ApplicationLifecycleJob_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -13484,6 +13511,12 @@ export const enumApplicationHealthStatus = {
    SUCCESS: 'SUCCESS' as const,
    UNKNOWN: 'UNKNOWN' as const,
    WARNING: 'WARNING' as const
+}
+
+export const enumApplicationLifecycleOperation = {
+   INSTALL: 'INSTALL' as const,
+   UNINSTALL: 'UNINSTALL' as const,
+   UPGRADE: 'UPGRADE' as const
 }
 
 export const enumApplicationRegistrationSourceType = {
