@@ -20,7 +20,15 @@ export const readAgentChatAssistantReplyContext = (
       continue;
     }
 
-    const { isAssistantMentioned, isDirectAssistantChat } = context;
+    const {
+      isAssistantMentioned,
+      isDirectAssistantChat,
+      isStructuredRequestContinuation,
+    } = context;
+
+    if (isStructuredRequestContinuation === true) {
+      return undefined;
+    }
 
     if (!isBoolean(isAssistantMentioned) || !isBoolean(isDirectAssistantChat)) {
       continue;

@@ -48,6 +48,25 @@ describe('readAgentChatAssistantReplyContext', () => {
     ).toEqual({ isAssistantMentioned: false, isDirectAssistantChat: true });
   });
 
+  it('reads an answer message saved with the retired continuation flag like a turn without a message', () => {
+    expect(
+      readAgentChatAssistantReplyContext([
+        {
+          type: 'text',
+          providerMetadata: {
+            twenty: {
+              assistantReplyContext: {
+                isAssistantMentioned: false,
+                isDirectAssistantChat: false,
+                isStructuredRequestContinuation: true,
+              },
+            },
+          },
+        },
+      ]),
+    ).toBeUndefined();
+  });
+
   it('leaves legacy text without policy provenance unclassified', () => {
     expect(
       readAgentChatAssistantReplyContext([

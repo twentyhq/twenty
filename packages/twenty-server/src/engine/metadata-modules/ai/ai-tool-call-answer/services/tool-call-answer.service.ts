@@ -337,9 +337,6 @@ export class ToolCallAnswerService {
     try {
       await this.publishToolCallResolved({ threadId, toolCallId, workspaceId });
 
-      // An answer is activity from the member, so the chat moves up and
-      // comes back to their inbox. The answer is already recorded and cannot
-      // be given again, so a failure here must not fail the turn
       try {
         await this.threadService.notifyThreadActivityUpdated({
           threadId,
