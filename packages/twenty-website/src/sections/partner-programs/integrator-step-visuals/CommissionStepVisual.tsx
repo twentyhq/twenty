@@ -157,9 +157,11 @@ export function CommissionStepVisual({
     : progress === undefined
       ? swipeTime
       : clampProgress(progress / SCROLL_COMPLETE_AT) * TIMELINE_MS;
-  const clients = CLIENTS.map((client, index) => ({
-    ...client,
-    commission: commissionFor(client.seats),
+  const clients = CLIENTS.map(({ name, logo, seats }, index) => ({
+    name,
+    logo,
+    seats,
+    commission: commissionFor(seats),
     reveal: clampProgress((elapsed - index * ROW_INTERVAL_MS) / ROW_REVEAL_MS),
   }));
   const total = clients.reduce(

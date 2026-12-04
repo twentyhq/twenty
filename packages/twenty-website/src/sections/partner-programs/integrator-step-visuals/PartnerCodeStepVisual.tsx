@@ -86,15 +86,10 @@ const MessageDetails = styled.dl`
   gap: ${spacing(1.5)} ${spacing(3)};
   grid-template-columns: max-content minmax(0, 1fr);
   line-height: 1.3;
-  margin: 0;
   padding: ${spacing(2.5)} var(--panel-inset);
 
   dt {
     color: ${color('white-70')};
-  }
-
-  dd {
-    margin: 0;
   }
 `;
 
@@ -106,8 +101,8 @@ const SharingInstruction = styled.p`
 
 const CodeField = styled.div`
   align-items: center;
-  background: rgb(0 0 0 / 16%);
-  border: 1px solid rgb(255 255 255 / 25%);
+  background: ${color('black-20')};
+  border: 1px solid ${color('white-20')};
   border-radius: ${radius(2)};
   display: grid;
   gap: var(--panel-column-gap);
