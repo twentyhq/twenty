@@ -24,6 +24,7 @@ import {
   PageLayoutFilterException,
   PageLayoutFilterExceptionCode,
 } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
+import { PageLayoutFilterBindingReadService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding-read.service';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
 
 @Injectable()
@@ -31,6 +32,7 @@ export class PageLayoutFilterService {
   constructor(
     private readonly featureFlagService: FeatureFlagService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly pageLayoutFilterBindingReadService: PageLayoutFilterBindingReadService,
   ) {}
 
   async findByPageLayout({
@@ -67,7 +69,7 @@ export class PageLayoutFilterService {
       return [];
     }
 
-    return reconstructFlatPageLayoutFilters({
+    const filters = reconstructFlatPageLayoutFilters({
       pageLayoutId: pageLayout.id,
       filterIds: flatPageLayout.filterIds,
       flatPageLayoutFilterMaps,
@@ -78,15 +80,28 @@ export class PageLayoutFilterService {
           flatEntity,
         }),
       )
-      .filter((filter) => filter.isActive)
-      .map(({ id, type, label, position, icon, defaultValue }) => ({
-        id,
-        type,
-        label,
-        position,
-        icon,
-        defaultValue,
-      }));
+      .filter((filter) => filter.isActive);
+    const bindingsByFilterId =
+      await this.pageLayoutFilterBindingReadService.findByFilters({
+        workspaceId,
+        filters,
+      });
+
+    return filters.map(({ id, type, label, position, icon, defaultValue }) => ({
+      id,
+      type,
+      label,
+      position,
+      icon,
+      defaultValue,
+      bindings: (bindingsByFilterId[id] ?? []).map(
+        ({ id, pageLayoutWidgetId, fieldMetadataId }) => ({
+          id,
+          pageLayoutWidgetId,
+          fieldMetadataId,
+        }),
+      ),
+    }));
   }
 
   async computeOperations({

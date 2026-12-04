@@ -13,6 +13,7 @@ import { type PermissionsRowAccessRequest } from 'src/engine/permissions/interna
 import { resolveRowAccessOutcome } from 'src/engine/permissions/internal/combine/utils/resolve-row-access-outcome.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
+import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
 
 const APPLICATION_ID = 'application-id';
 const APPLICATION_ROLE_ID = 'application-role';
@@ -67,33 +68,35 @@ const resolveOutcome = ({
   disabledObjectPermissionActions?: typeof flatObjectMetadata.disabledObjectPermissionActions;
   hypotheticalRecordShareAccessLevel?: PermissionsRowAccessRequest['hypotheticalRecordShareAccessLevel'];
 }) =>
-  resolveRowAccessOutcome({
-    principals,
-    metadataMaps: {
-      flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
-      flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
-      flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-      rolesPermissions: {
-        [READ_ONLY_ROLE_ID]: {
-          ...NO_ROLE_RECORDS_PERMISSIONS,
-          objects: { [flatObjectMetadata.id]: readOnlyPermissions },
+  resolveRowAccessOutcome(
+    withComputedRecordPermissions({
+      principals,
+      metadataMaps: {
+        flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
+        flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
+        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+        rolesPermissions: {
+          [READ_ONLY_ROLE_ID]: {
+            ...NO_ROLE_RECORDS_PERMISSIONS,
+            objects: { [flatObjectMetadata.id]: readOnlyPermissions },
+          },
+          [APPLICATION_ROLE_ID]: {
+            ...NO_ROLE_RECORDS_PERMISSIONS,
+            objects: { [flatObjectMetadata.id]: readOnlyPermissions },
+          },
         },
-        [APPLICATION_ROLE_ID]: {
-          ...NO_ROLE_RECORDS_PERMISSIONS,
-          objects: { [flatObjectMetadata.id]: readOnlyPermissions },
-        },
+        featureFlagsMap: Object.fromEntries(
+          featureFlagKeys.map((featureFlagKey) => [featureFlagKey, true]),
+        ),
       },
-      featureFlagsMap: Object.fromEntries(
-        featureFlagKeys.map((featureFlagKey) => [featureFlagKey, true]),
-      ),
-    },
-    flatObjectMetadata: {
-      ...flatObjectMetadata,
-      disabledObjectPermissionActions,
-    },
-    operationType,
-    hypotheticalRecordShareAccessLevel,
-  });
+      flatObjectMetadata: {
+        ...flatObjectMetadata,
+        disabledObjectPermissionActions,
+      },
+      operationType,
+      hypotheticalRecordShareAccessLevel,
+    }),
+  );
 
 describe('resolveRowAccessOutcome', () => {
   it('leaves a permitted operation to the grant paths', () => {

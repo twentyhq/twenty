@@ -1,7 +1,7 @@
 import { type FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type OrderByLeaf } from 'src/engine/api/utils/resolve-order-by-leaves.utils';
+import { type OrderByLeaf } from 'src/engine/api/utils/resolve-order-by-leaves.util';
 import { computeCompositeColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-column-name.util';
 
 export type OrderByLeafColumn = {

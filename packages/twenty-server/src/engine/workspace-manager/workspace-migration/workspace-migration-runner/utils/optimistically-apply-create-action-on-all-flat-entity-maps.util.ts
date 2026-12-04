@@ -16,7 +16,7 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
   switch (flatAction.metadataName) {
     case 'fieldMetadata': {
       const flatFieldMetadatas = [
-        flatAction.flatEntity,
+        flatAction.flatEntities[0],
         flatAction.relatedFlatFieldMetadata,
       ].filter(isDefined);
 
@@ -32,7 +32,7 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
     }
     case 'objectMetadata': {
       addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
-        flatEntity: flatAction.flatEntity,
+        flatEntity: flatAction.flatEntities[0],
         flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
         metadataName: flatAction.metadataName,
       });
@@ -49,7 +49,7 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
     }
     case 'searchFieldMetadata': {
       addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
-        flatEntity: flatAction.flatEntity,
+        flatEntity: flatAction.flatEntities[0],
         flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
         metadataName: flatAction.metadataName,
         // searchFieldMetadata is created before its parent object and fields
@@ -102,7 +102,7 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
     case 'relatedRecordPath':
     case 'validationRule': {
       addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
-        flatEntity: flatAction.flatEntity,
+        flatEntity: flatAction.flatEntities[0],
         flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
         metadataName: flatAction.metadataName,
       });

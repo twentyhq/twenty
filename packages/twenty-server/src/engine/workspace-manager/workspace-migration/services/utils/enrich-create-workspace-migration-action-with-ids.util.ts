@@ -71,7 +71,7 @@ const buildFieldIdByUniversalIdentifierForFieldActions = ({
     }
 
     setFieldIdIfMissing({
-      universalIdentifier: action.flatEntity.universalIdentifier,
+      universalIdentifier: action.flatEntities[0].universalIdentifier,
       fallbackId: action.id,
     });
 
@@ -92,7 +92,7 @@ const buildFieldIdByUniversalIdentifierForFieldActions = ({
 };
 
 const getJunctionTargetFieldUniversalIdentifier = (
-  universalSettings: UniversalCreateFieldAction['flatEntity']['universalSettings'],
+  universalSettings: UniversalCreateFieldAction['flatEntities'][number]['universalSettings'],
 ): string | null | undefined => {
   if (
     !isDefined(universalSettings) ||
@@ -130,7 +130,7 @@ const buildReferencedFieldIdByUniversalIdentifierForFieldAction = ({
   };
 
   for (const universalFlatFieldMetadata of [
-    action.flatEntity,
+    action.flatEntities[0],
     action.relatedUniversalFlatFieldMetadata,
   ].filter(isDefined)) {
     addReference(
@@ -174,7 +174,7 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
 
     const providedId =
       idByUniversalIdentifierByMetadataName[action.metadataName]?.[
-        action.flatEntity.universalIdentifier
+        action.flatEntities[0].universalIdentifier
       ];
 
     switch (action.metadataName) {
@@ -196,7 +196,7 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
         const typedAction = action as UniversalCreateFieldAction;
         const id =
           fieldIdByUniversalIdentifier?.[
-            typedAction.flatEntity.universalIdentifier
+            typedAction.flatEntities[0].universalIdentifier
           ];
 
         const relatedFieldId =

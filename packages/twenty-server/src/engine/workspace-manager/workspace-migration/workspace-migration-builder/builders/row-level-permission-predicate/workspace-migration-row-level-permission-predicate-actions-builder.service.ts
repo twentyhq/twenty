@@ -48,7 +48,7 @@ export class WorkspaceMigrationRowLevelPermissionPredicateActionsBuilderService 
       action: {
         type: 'create',
         metadataName: 'rowLevelPermissionPredicate',
-        flatEntity: flatEntityToValidate,
+        flatEntities: [flatEntityToValidate],
       },
     };
   }
