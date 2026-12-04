@@ -1,6 +1,8 @@
 import { type FormulaAggregateFunctionName } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { FORMULA_JOIN_MAXIMUM_VALUE_COUNT } from 'src/engine/metadata-modules/formula-field/constants/formula-join-maximum-value-count.constant';
+import { FORMULA_JOIN_SEPARATOR } from 'src/engine/metadata-modules/formula-field/constants/formula-join-separator.constant';
 import { FormulaSqlCompilationException } from 'src/engine/metadata-modules/formula-field/exceptions/formula-sql-compilation.exception';
 import { type FormulaSqlAggregationSource } from 'src/engine/metadata-modules/formula-field/types/formula-sql-aggregation-source.type';
 import { type FormulaSqlValue } from 'src/engine/metadata-modules/formula-field/types/formula-sql-value.type';
@@ -8,6 +10,7 @@ import { getFormulaSqlAggregateAlias } from 'src/engine/metadata-modules/formula
 import {
   assertFormulaSqlTypeOrThrow,
   describeFormulaSqlType,
+  toTextSqlOrThrow,
 } from 'src/engine/metadata-modules/formula-field/utils/formula-sql-values.util';
 import { quoteColumn } from 'src/engine/twenty-orm/sql/utils/build-select-statement.util';
 import { COMPUTED_COLUMN_RECORD_ALIAS } from 'src/engine/twenty-orm/table-shape/constants/computed-column-record-alias.constant';
@@ -17,7 +20,7 @@ const assertAggregatedValueOrThrow = ({
   functionName,
   aggregatedValue,
 }: {
-  functionName: Exclude<FormulaAggregateFunctionName, 'count'>;
+  functionName: Exclude<FormulaAggregateFunctionName, 'count' | 'join'>;
   aggregatedValue: FormulaSqlValue;
 }): FormulaSqlValue => {
   const usage = `${functionName}()`;
@@ -50,6 +53,27 @@ export type FormulaSqlAggregate =
       aggregatedValue: FormulaSqlValue;
     };
 
+// Oldest related record first, empty values skipped, and the values past the cap counted as "+N"
+const compileJoinSql = ({
+  aggregatedValue,
+  alias,
+  fromSql,
+}: {
+  aggregatedValue: FormulaSqlValue;
+  alias: string;
+  fromSql: string;
+}): string => {
+  const valueSql = toTextSqlOrThrow({
+    value: aggregatedValue,
+    usage: 'join()',
+  });
+  const valuesSql = `${escapeIdentifier(`${alias}_values`)}."values"`;
+  const separatorSql = `'${FORMULA_JOIN_SEPARATOR}'`;
+  const maximumValueCount = FORMULA_JOIN_MAXIMUM_VALUE_COUNT;
+
+  return `(SELECT NULLIF(CONCAT_WS(${separatorSql}, array_to_string(${valuesSql}[1:${maximumValueCount}], ${separatorSql}), CASE WHEN cardinality(${valuesSql}) > ${maximumValueCount} THEN '+' || (cardinality(${valuesSql}) - ${maximumValueCount})::text END), '') FROM (SELECT array_remove(array_remove(ARRAY_AGG(${valueSql} ORDER BY ${quoteColumn(alias, 'createdAt')}, ${quoteColumn(alias, 'id')}), NULL), '') AS "values" ${fromSql}) AS ${escapeIdentifier(`${alias}_values`)})`;
+};
+
 export const compileFormulaSqlAggregateOrThrow = ({
   aggregate,
   relationFieldName,
@@ -79,6 +103,17 @@ export const compileFormulaSqlAggregateOrThrow = ({
       sql: `(SELECT COUNT(*)::numeric ${fromSql})`,
       type: 'number',
       isNeverNull: true,
+    };
+  }
+
+  if (aggregate.functionName === 'join') {
+    return {
+      sql: compileJoinSql({
+        aggregatedValue: aggregate.aggregatedValue,
+        alias,
+        fromSql,
+      }),
+      type: 'text',
     };
   }
 

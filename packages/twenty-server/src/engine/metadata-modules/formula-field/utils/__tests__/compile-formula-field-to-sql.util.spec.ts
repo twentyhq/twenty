@@ -41,6 +41,7 @@ const FIELDS: ExpressionFieldDescriptor[] = [
     ...toDescriptor({ name: 'lines', type: FieldMetadataType.RELATION }),
     relationType: RelationType.ONE_TO_MANY,
     relationTargetFields: [
+      toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
       toDescriptor({ name: 'price', type: FieldMetadataType.NUMBER }),
       toDescriptor({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),
       toDescriptor({ name: 'dueDate', type: FieldMetadataType.DATE }),
@@ -151,6 +152,22 @@ describe('compileFormulaFieldToSql', () => {
     },
   );
 
+  it('should join the related values oldest first, skipping empty ones and counting those past the cap', () => {
+    expect(
+      compile({
+        type: FieldMetadataType.TEXT,
+        expression: 'join(lines.name, lines.isActive)',
+      }),
+    ).toEqual({
+      isValid: true,
+      expressions: [
+        {
+          expression: `(SELECT NULLIF(CONCAT_WS(', ', array_to_string("aggregate_lines_values"."values"[1:50], ', '), CASE WHEN cardinality("aggregate_lines_values"."values") > 50 THEN '+' || (cardinality("aggregate_lines_values"."values") - 50)::text END), '') FROM (SELECT array_remove(array_remove(ARRAY_AGG("aggregate_lines"."name" ORDER BY "aggregate_lines"."createdAt", "aggregate_lines"."id"), NULL), '') AS "values" ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE))) AS "aggregate_lines_values")`,
+        },
+      ],
+    });
+  });
+
   it('should keep max of plain values a scalar function', () => {
     const compilation = compile({
       type: FieldMetadataType.NUMBER,
@@ -177,6 +194,17 @@ describe('compileFormulaFieldToSql', () => {
       expression: 'count(supplier)',
       errorMessage:
         'count() needs a relation, for example count(tasks) or sum(deals.amount)',
+    },
+    {
+      type: FieldMetadataType.TEXT,
+      expression: 'join(lines)',
+      errorMessage:
+        'join() needs a relation, for example count(tasks) or sum(deals.amount)',
+    },
+    {
+      type: FieldMetadataType.NUMBER,
+      expression: 'join(lines.price)',
+      errorMessage: 'This field needs a number, but got text',
     },
     {
       type: FieldMetadataType.NUMBER,
