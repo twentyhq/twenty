@@ -1,13 +1,23 @@
 type SlotPriority = 'priority' | 'normal';
 
+// A held slot the budget may take back while a request waits: how far its
+// visual is from the screen (0 on screen, never taken), and how to tell it
+// the slot is gone.
+type SlotReclaim = {
+  distanceFromViewport: () => number;
+  onReclaimed: () => void;
+};
+
 type SlotRequest = {
   priority?: SlotPriority;
   onGranted: () => void;
+  reclaim?: SlotReclaim;
 };
 
 type SlotRecord = {
   priority: SlotPriority;
   onGranted: () => void;
+  reclaim?: SlotReclaim;
   state: 'pending' | 'held' | 'settled';
 };
 
@@ -116,9 +126,33 @@ export function createWebGlContextBudget({
     scheduleDrain();
   };
 
+  // Full while a request waits: the held slot furthest off screen goes
+  // back now, instead of holding on through its owner's grace timer while
+  // the visual on screen stays blank. A slot on screen is never taken.
+  const reclaimFurthest = (): boolean => {
+    let furthest: SlotRecord | undefined;
+    let furthestDistance = 0;
+    for (const record of held) {
+      const distance = record.reclaim?.distanceFromViewport() ?? 0;
+      if (distance > furthestDistance) {
+        furthest = record;
+        furthestDistance = distance;
+      }
+    }
+    if (furthest === undefined) {
+      return false;
+    }
+    held.delete(furthest);
+    furthest.state = 'settled';
+    furthest.reclaim?.onReclaimed();
+    return true;
+  };
+
   const scheduleDrain = () => {
     if (held.size >= maxActive) {
-      return;
+      if (pending.length === 0 || !reclaimFurthest()) {
+        return;
+      }
     }
     const record = nextPending();
     if (record === undefined) {
@@ -157,8 +191,13 @@ export function createWebGlContextBudget({
   };
 
   return {
-    request({ priority = 'normal', onGranted }) {
-      const record: SlotRecord = { priority, onGranted, state: 'pending' };
+    request({ priority = 'normal', onGranted, reclaim }) {
+      const record: SlotRecord = {
+        priority,
+        onGranted,
+        reclaim,
+        state: 'pending',
+      };
       pending.push(record);
       scheduleDrain();
 
