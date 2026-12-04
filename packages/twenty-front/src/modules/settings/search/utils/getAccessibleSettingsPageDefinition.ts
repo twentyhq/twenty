@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 import { type SettingsTabDefinition } from '@/settings/types/SettingsTabDefinition';
 
-export const getSettingsPageDefinitionWithAccessibleTabs = ({
+export const getAccessibleSettingsPageDefinition = ({
   pageDefinition,
   hasRequiredAccess,
 }: {

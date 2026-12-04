@@ -11,7 +11,7 @@ import { SETTINGS_SEARCH_PAGE_DEFINITIONS } from '@/settings/search/constants/Se
 import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearchEntry';
 import { buildSettingsObjectSearchEntries } from '@/settings/search/utils/buildSettingsObjectSearchEntries';
 import { buildSettingsSearchEntries } from '@/settings/search/utils/buildSettingsSearchEntries';
-import { getSettingsPageDefinitionWithAccessibleTabs } from '@/settings/search/utils/getSettingsPageDefinitionWithAccessibleTabs';
+import { getAccessibleSettingsPageDefinition } from '@/settings/search/utils/getAccessibleSettingsPageDefinition';
 import { getSettingsPageDefinitionsShownInSidebar } from '@/settings/search/utils/getSettingsPageDefinitionsShownInSidebar';
 import { searchSettingsEntries } from '@/settings/search/utils/searchSettingsEntries';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -51,7 +51,7 @@ export const useSettingsSearchCommandMenuEntries = ({
   const entries = [
     ...buildSettingsSearchEntries({
       pageDefinitions: pageDefinitionsShownInSidebar.map((pageDefinition) =>
-        getSettingsPageDefinitionWithAccessibleTabs({
+        getAccessibleSettingsPageDefinition({
           pageDefinition,
           hasRequiredAccess,
         }),

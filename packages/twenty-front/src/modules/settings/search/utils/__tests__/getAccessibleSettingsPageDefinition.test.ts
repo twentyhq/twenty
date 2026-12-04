@@ -2,7 +2,7 @@ import { type MessageDescriptor } from '@lingui/core';
 import { SettingsPath } from 'twenty-shared/types';
 import { IconKey, IconSettings2 } from 'twenty-ui/icon';
 
-import { getSettingsPageDefinitionWithAccessibleTabs } from '@/settings/search/utils/getSettingsPageDefinitionWithAccessibleTabs';
+import { getAccessibleSettingsPageDefinition } from '@/settings/search/utils/getAccessibleSettingsPageDefinition';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
@@ -25,9 +25,9 @@ const GENERAL_PAGE: SettingsPageDefinition = {
   },
 };
 
-describe('getSettingsPageDefinitionWithAccessibleTabs', () => {
+describe('getAccessibleSettingsPageDefinition', () => {
   it('should keep a tab whose required access the user has', () => {
-    const pageDefinition = getSettingsPageDefinitionWithAccessibleTabs({
+    const pageDefinition = getAccessibleSettingsPageDefinition({
       pageDefinition: GENERAL_PAGE,
       hasRequiredAccess: () => true,
     });
@@ -39,7 +39,7 @@ describe('getSettingsPageDefinitionWithAccessibleTabs', () => {
   });
 
   it('should drop a tab whose required access the user lacks', () => {
-    const pageDefinition = getSettingsPageDefinitionWithAccessibleTabs({
+    const pageDefinition = getAccessibleSettingsPageDefinition({
       pageDefinition: GENERAL_PAGE,
       hasRequiredAccess: ({ requiredAccess }) =>
         requiredAccess?.permissionFlag !== PermissionFlagType.SECURITY,
@@ -56,7 +56,7 @@ describe('getSettingsPageDefinitionWithAccessibleTabs', () => {
     };
 
     expect(
-      getSettingsPageDefinitionWithAccessibleTabs({
+      getAccessibleSettingsPageDefinition({
         pageDefinition: pageWithoutTabs,
         hasRequiredAccess: () => false,
       }),
