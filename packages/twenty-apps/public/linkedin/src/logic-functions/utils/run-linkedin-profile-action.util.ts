@@ -6,7 +6,7 @@ import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/c
 import { findLinkedinActionSender } from 'src/logic-functions/utils/find-linkedin-action-sender.util';
 import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier.util';
 import { type UnipileLinkedinProfile } from 'src/unipile/types/unipile-linkedin-profile.type';
-import { getUnipileLinkedinProfile } from 'src/unipile/utils/get-unipile-linkedin-profile.util';
+import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
 export type LinkedinActionFailure = { success: false; error: string };
 
@@ -51,9 +51,10 @@ export const runLinkedinProfileAction = async <TResult extends object>({
       dailyLimit: LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT,
     });
 
-    const profile = await getUnipileLinkedinProfile({
+    const profile = await getUnipileUser({
       accountId: unipileAccountId,
       userId: recipientProfileIdentifier,
+      deadlineAtMs: Date.now(),
     });
 
     return { success: true, ...(await action({ unipileAccountId, profile })) };

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   consumeLinkedinProfileLookupOrThrow: vi.fn(),
-  getUnipileLinkedinProfile: vi.fn(),
+  getUnipileUser: vi.fn(),
   visitUnipileUserProfile: vi.fn(),
 }));
 
@@ -24,8 +24,8 @@ vi.mock(
   }),
 );
 
-vi.mock('src/unipile/utils/get-unipile-linkedin-profile.util', () => ({
-  getUnipileLinkedinProfile: mocks.getUnipileLinkedinProfile,
+vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
+  getUnipileUser: mocks.getUnipileUser,
 }));
 
 vi.mock('src/unipile/utils/visit-unipile-user-profile.util', () => ({
@@ -60,11 +60,11 @@ describe('linkedinVisitProfileActionHandler', () => {
         userWorkspaceId: 'ada-user-workspace-id',
       },
     ]);
-    mocks.getUnipileLinkedinProfile.mockResolvedValue(GRACE_PROFILE);
+    mocks.getUnipileUser.mockResolvedValue(GRACE_PROFILE);
   });
 
   it('visits the profile with its visit token', async () => {
-    mocks.getUnipileLinkedinProfile.mockResolvedValue({
+    mocks.getUnipileUser.mockResolvedValue({
       ...GRACE_PROFILE,
       specifics: { notify_visit_token: 'visit-token' },
     });

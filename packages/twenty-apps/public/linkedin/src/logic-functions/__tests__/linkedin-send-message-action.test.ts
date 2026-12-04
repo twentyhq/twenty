@@ -239,7 +239,7 @@ describe('linkedinSendMessageActionHandler', () => {
       ADA_CONTEXT,
     );
 
-    expect(mocks.sendLinkedinMessageToProfile).toHaveBeenCalledWith(
+    expect(mocks.sendLinkedinMessageToProfile).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ isInmail: true }),
     );
   });

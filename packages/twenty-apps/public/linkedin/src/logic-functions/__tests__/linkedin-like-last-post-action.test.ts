@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   consumeLinkedinProfileLookupOrThrow: vi.fn(),
-  getUnipileLinkedinProfile: vi.fn(),
+  getUnipileUser: vi.fn(),
   listUnipileUserPosts: vi.fn(),
   addUnipilePostReaction: vi.fn(),
 }));
@@ -25,8 +25,8 @@ vi.mock(
   }),
 );
 
-vi.mock('src/unipile/utils/get-unipile-linkedin-profile.util', () => ({
-  getUnipileLinkedinProfile: mocks.getUnipileLinkedinProfile,
+vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
+  getUnipileUser: mocks.getUnipileUser,
 }));
 
 vi.mock('src/unipile/utils/list-unipile-user-posts.util', () => ({
@@ -65,10 +65,16 @@ describe('linkedinLikeLastPostActionHandler', () => {
         userWorkspaceId: 'ada-user-workspace-id',
       },
     ]);
-    mocks.getUnipileLinkedinProfile.mockResolvedValue(GRACE_PROFILE);
+    mocks.getUnipileUser.mockResolvedValue(GRACE_PROFILE);
   });
 
-  const buildPost = (id: string, overrides: Record<string, unknown> = {}) => ({
+  const buildPost = ({
+    id,
+    overrides = {},
+  }: {
+    id: string;
+    overrides?: Record<string, unknown>;
+  }) => ({
     id,
     share_url: `https://www.linkedin.com/posts/${id}`,
     created_at: '2026-12-01T10:00:00.000Z',
@@ -79,8 +85,11 @@ describe('linkedinLikeLastPostActionHandler', () => {
 
   it('likes the latest post the sender can react to', async () => {
     mocks.listUnipileUserPosts.mockResolvedValue([
-      buildPost('post-1', { permissions: { can_react: false } }),
-      buildPost('post-2'),
+      buildPost({
+        id: 'post-1',
+        overrides: { permissions: { can_react: false } },
+      }),
+      buildPost({ id: 'post-2' }),
     ]);
 
     const result = await linkedinLikeLastPostActionHandler(
@@ -104,7 +113,7 @@ describe('linkedinLikeLastPostActionHandler', () => {
   });
 
   it('falls back to a like for an unknown reaction', async () => {
-    mocks.listUnipileUserPosts.mockResolvedValue([buildPost('post-1')]);
+    mocks.listUnipileUserPosts.mockResolvedValue([buildPost({ id: 'post-1' })]);
 
     await linkedinLikeLastPostActionHandler(
       { ...INPUT, reaction: 'thumbs_down' },
@@ -118,7 +127,7 @@ describe('linkedinLikeLastPostActionHandler', () => {
 
   it('does not react twice to the same post', async () => {
     mocks.listUnipileUserPosts.mockResolvedValue([
-      buildPost('post-1', { user_reacted: 'linkedin_like' }),
+      buildPost({ id: 'post-1', overrides: { user_reacted: 'linkedin_like' } }),
     ]);
 
     const result = await linkedinLikeLastPostActionHandler(INPUT, CONTEXT);

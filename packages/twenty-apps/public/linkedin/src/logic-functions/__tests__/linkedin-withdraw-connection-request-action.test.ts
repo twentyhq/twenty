@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   consumeLinkedinProfileLookupOrThrow: vi.fn(),
-  getUnipileLinkedinProfile: vi.fn(),
+  getUnipileUser: vi.fn(),
   cancelUnipileRelationRequest: vi.fn(),
 }));
 
@@ -24,8 +24,8 @@ vi.mock(
   }),
 );
 
-vi.mock('src/unipile/utils/get-unipile-linkedin-profile.util', () => ({
-  getUnipileLinkedinProfile: mocks.getUnipileLinkedinProfile,
+vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
+  getUnipileUser: mocks.getUnipileUser,
 }));
 
 vi.mock('src/unipile/utils/cancel-unipile-relation-request.util', () => ({
@@ -60,11 +60,11 @@ describe('linkedinWithdrawConnectionRequestActionHandler', () => {
         userWorkspaceId: 'ada-user-workspace-id',
       },
     ]);
-    mocks.getUnipileLinkedinProfile.mockResolvedValue(GRACE_PROFILE);
+    mocks.getUnipileUser.mockResolvedValue(GRACE_PROFILE);
   });
 
   it('withdraws the pending request sent to the profile', async () => {
-    mocks.getUnipileLinkedinProfile.mockResolvedValue({
+    mocks.getUnipileUser.mockResolvedValue({
       ...GRACE_PROFILE,
       specifics: { relation_request: { type: 'sent', id: 'invitation-1' } },
     });
@@ -82,7 +82,7 @@ describe('linkedinWithdrawConnectionRequestActionHandler', () => {
   });
 
   it('leaves a request received from the person untouched', async () => {
-    mocks.getUnipileLinkedinProfile.mockResolvedValue({
+    mocks.getUnipileUser.mockResolvedValue({
       ...GRACE_PROFILE,
       specifics: { relation_request: { type: 'received', id: 'invitation-2' } },
     });

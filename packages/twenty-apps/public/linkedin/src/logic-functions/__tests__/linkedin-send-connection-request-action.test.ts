@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   consumeLinkedinProfileLookupOrThrow: vi.fn(),
-  getUnipileLinkedinProfile: vi.fn(),
+  getUnipileUser: vi.fn(),
   createUnipileRelationRequest: vi.fn(),
 }));
 
@@ -24,8 +24,8 @@ vi.mock(
   }),
 );
 
-vi.mock('src/unipile/utils/get-unipile-linkedin-profile.util', () => ({
-  getUnipileLinkedinProfile: mocks.getUnipileLinkedinProfile,
+vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
+  getUnipileUser: mocks.getUnipileUser,
 }));
 
 vi.mock('src/unipile/utils/create-unipile-relation-request.util', () => ({
@@ -70,7 +70,7 @@ describe('linkedinSendConnectionRequestActionHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.listConnections.mockResolvedValue([ADA_CONNECTION]);
-    mocks.getUnipileLinkedinProfile.mockResolvedValue({
+    mocks.getUnipileUser.mockResolvedValue({
       id: 'ACoGRACE',
       display_name: 'Grace Hopper',
     });
@@ -92,9 +92,10 @@ describe('linkedinSendConnectionRequestActionHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ unipileAccountId: 'acc_ada' }),
     );
-    expect(mocks.getUnipileLinkedinProfile).toHaveBeenCalledExactlyOnceWith({
+    expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'grace-hopper',
+      deadlineAtMs: expect.any(Number),
     });
     expect(mocks.createUnipileRelationRequest).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',

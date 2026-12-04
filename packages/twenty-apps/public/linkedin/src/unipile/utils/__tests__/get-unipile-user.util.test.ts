@@ -17,12 +17,12 @@ vi.mock('src/unipile/utils/get-unipile-request-options.util', () => ({
 
 vi.mock('src/utils/wait.util', () => ({ wait: mocks.wait }));
 
-const { getUnipileLinkedinProfile } =
-  await import('src/unipile/utils/get-unipile-linkedin-profile.util');
+const { getUnipileUser } =
+  await import('src/unipile/utils/get-unipile-user.util');
 const { UnipileRateLimitError } =
   await import('src/unipile/utils/request-unipile.util');
 
-describe('getUnipileLinkedinProfile', () => {
+describe('getUnipileUser', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -34,7 +34,11 @@ describe('getUnipileLinkedinProfile', () => {
     });
 
     await expect(
-      getUnipileLinkedinProfile({ accountId: 'acc_ada', userId: 'grace' }),
+      getUnipileUser({
+        accountId: 'acc_ada',
+        userId: 'grace',
+        deadlineAtMs: Date.now(),
+      }),
     ).rejects.toBeInstanceOf(UnipileRateLimitError);
     expect(mocks.getUserProfile).toHaveBeenCalledOnce();
     expect(mocks.wait).not.toHaveBeenCalled();
@@ -60,7 +64,11 @@ describe('getUnipileLinkedinProfile', () => {
     });
 
     await expect(
-      getUnipileLinkedinProfile({ accountId: 'acc_ada', userId: 'grace' }),
+      getUnipileUser({
+        accountId: 'acc_ada',
+        userId: 'grace',
+        deadlineAtMs: Date.now(),
+      }),
     ).resolves.toEqual({
       id: 'ACoGRACE',
       display_name: 'Grace Hopper',

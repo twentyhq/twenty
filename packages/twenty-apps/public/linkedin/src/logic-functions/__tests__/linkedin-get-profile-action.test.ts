@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   consumeLinkedinProfileLookupOrThrow: vi.fn(),
-  getUnipileLinkedinProfile: vi.fn(),
+  getUnipileUser: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -23,8 +23,8 @@ vi.mock(
   }),
 );
 
-vi.mock('src/unipile/utils/get-unipile-linkedin-profile.util', () => ({
-  getUnipileLinkedinProfile: mocks.getUnipileLinkedinProfile,
+vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
+  getUnipileUser: mocks.getUnipileUser,
 }));
 
 const { linkedinGetProfileActionHandler } =
@@ -55,11 +55,11 @@ describe('linkedinGetProfileActionHandler', () => {
         userWorkspaceId: 'ada-user-workspace-id',
       },
     ]);
-    mocks.getUnipileLinkedinProfile.mockResolvedValue(GRACE_PROFILE);
+    mocks.getUnipileUser.mockResolvedValue(GRACE_PROFILE);
   });
 
   it('reads the profile and tells whether the person is a connection', async () => {
-    mocks.getUnipileLinkedinProfile.mockResolvedValue({
+    mocks.getUnipileUser.mockResolvedValue({
       ...GRACE_PROFILE,
       public_identifier: 'grace-hopper',
       first_name: 'Grace',
@@ -82,14 +82,15 @@ describe('linkedinGetProfileActionHandler', () => {
         isPremium: true,
       }),
     );
-    expect(mocks.getUnipileLinkedinProfile).toHaveBeenCalledExactlyOnceWith({
+    expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'grace-hopper',
+      deadlineAtMs: expect.any(Number),
     });
   });
 
   it('flags a connection request still pending', async () => {
-    mocks.getUnipileLinkedinProfile.mockResolvedValue({
+    mocks.getUnipileUser.mockResolvedValue({
       ...GRACE_PROFILE,
       specifics: {
         network_distance: 'SECOND_DEGREE',
@@ -120,6 +121,6 @@ describe('linkedinGetProfileActionHandler', () => {
       success: false,
       error: 'LinkedIn account acc_ada used its 90 profile lookups of the day',
     });
-    expect(mocks.getUnipileLinkedinProfile).not.toHaveBeenCalled();
+    expect(mocks.getUnipileUser).not.toHaveBeenCalled();
   });
 });
