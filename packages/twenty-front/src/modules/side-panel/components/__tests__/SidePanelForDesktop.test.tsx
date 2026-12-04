@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, createEvent, fireEvent, render } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 
@@ -8,6 +8,7 @@ import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { isSidePanelShrinkingFromFullWidthState } from '@/side-panel/states/isSidePanelShrinkingFromFullWidthState';
+import { isResizablePanelWidthChangingState } from '@/ui/layout/resizable-panel/states/isResizablePanelWidthChangingState';
 import {
   jotaiStore,
   resetJotaiStore,
@@ -51,6 +52,17 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
     <JotaiProvider store={jotaiStore}>{children}</JotaiProvider>
   </I18nProvider>
 );
+
+// jsdom has no TransitionEvent, so propertyName must be set by hand
+const fireWidthTransitionEvent = (
+  element: Element,
+  eventName: 'transitionRun' | 'transitionEnd',
+) => {
+  const event = createEvent[eventName](element);
+
+  Object.defineProperty(event, 'propertyName', { value: 'width' });
+  fireEvent(element, event);
+};
 
 const startHandoffShrink = () => {
   act(() => {
@@ -194,5 +206,59 @@ describe('SidePanelForDesktop', () => {
       'data-shrink-from-full-width',
       'false',
     );
+  });
+
+  it('should flag the panel width as changing while its width transition runs', () => {
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+    const { container } = render(<SidePanelForDesktop />, { wrapper: Wrapper });
+
+    const wrapperElement = container.querySelector('[data-side-panel]');
+
+    if (wrapperElement === null) {
+      throw new Error('side panel wrapper not found');
+    }
+
+    fireWidthTransitionEvent(wrapperElement, 'transitionRun');
+
+    expect(jotaiStore.get(isResizablePanelWidthChangingState.atom)).toBe(true);
+
+    fireWidthTransitionEvent(wrapperElement, 'transitionEnd');
+
+    expect(jotaiStore.get(isResizablePanelWidthChangingState.atom)).toBe(false);
+  });
+
+  it('should ignore width transitions of nested elements', () => {
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+    const { getByTestId } = render(<SidePanelForDesktop />, {
+      wrapper: Wrapper,
+    });
+
+    fireWidthTransitionEvent(
+      getByTestId('side-panel-content'),
+      'transitionRun',
+    );
+
+    expect(jotaiStore.get(isResizablePanelWidthChangingState.atom)).toBe(false);
+  });
+
+  it('should clear the width changing flag when unmounted mid-transition', () => {
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+    const { container, unmount } = render(<SidePanelForDesktop />, {
+      wrapper: Wrapper,
+    });
+
+    const wrapperElement = container.querySelector('[data-side-panel]');
+
+    if (wrapperElement === null) {
+      throw new Error('side panel wrapper not found');
+    }
+
+    fireWidthTransitionEvent(wrapperElement, 'transitionRun');
+    unmount();
+
+    expect(jotaiStore.get(isResizablePanelWidthChangingState.atom)).toBe(false);
   });
 });

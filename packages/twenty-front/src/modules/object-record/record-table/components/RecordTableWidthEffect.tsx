@@ -1,5 +1,5 @@
 import { recordTableWidthComponentState } from '@/object-record/record-table/states/recordTableWidthComponentState';
-import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
+import { isResizablePanelWidthChangingState } from '@/ui/layout/resizable-panel/states/isResizablePanelWidthChangingState';
 import { useScrollWrapperHTMLElement } from '@/ui/utilities/scroll/hooks/useScrollWrapperHTMLElement';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -12,8 +12,8 @@ export const RecordTableWidthEffect = () => {
     recordTableWidthComponentState,
   );
 
-  const isResizablePanelDragging = useAtomStateValue(
-    isResizablePanelDraggingState,
+  const isResizablePanelWidthChanging = useAtomStateValue(
+    isResizablePanelWidthChangingState,
   );
 
   const { scrollWrapperHTMLElement } = useScrollWrapperHTMLElement();
@@ -21,7 +21,7 @@ export const RecordTableWidthEffect = () => {
   useEffect(() => {
     const tableWidth = scrollWrapperHTMLElement?.clientWidth ?? 0;
 
-    if (!isResizablePanelDragging) {
+    if (!isResizablePanelWidthChanging) {
       if (tableWidth > 0) {
         setRecordTableWidth(tableWidth);
       }
@@ -43,7 +43,11 @@ export const RecordTableWidthEffect = () => {
         tableResizeObserver.disconnect();
       };
     }
-  }, [setRecordTableWidth, scrollWrapperHTMLElement, isResizablePanelDragging]);
+  }, [
+    setRecordTableWidth,
+    scrollWrapperHTMLElement,
+    isResizablePanelWidthChanging,
+  ]);
 
   return null;
 };

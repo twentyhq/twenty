@@ -1,4 +1,5 @@
-import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
+import { useResizablePanelWidthTransition } from '@/ui/layout/resizable-panel/hooks/useResizablePanelWidthTransition';
+import { isResizablePanelWidthChangingState } from '@/ui/layout/resizable-panel/states/isResizablePanelWidthChangingState';
 import { SidePanelRouter } from '@/side-panel/components/SidePanelRouter';
 import { SidePanelWidthEffect } from '@/side-panel/components/SidePanelWidthEffect';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
@@ -22,7 +23,12 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { styled } from '@linaria/react';
 import { useReducedMotion } from 'framer-motion';
 import { useStore } from 'jotai';
-import { type AnimationEvent, useCallback, useState } from 'react';
+import {
+  type AnimationEvent,
+  type TransitionEvent,
+  useCallback,
+  useState,
+} from 'react';
 import { isSidePanelShrinkingFromFullWidthState } from '@/side-panel/states/isSidePanelShrinkingFromFullWidthState';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -98,9 +104,11 @@ export const SidePanelForDesktop = () => {
   const isShrinkingFromFullWidth =
     isSidePanelShrinkingFromFullWidth && shouldReduceMotion !== true;
 
-  const setIsResizablePanelDragging = useSetAtomState(
-    isResizablePanelDraggingState,
+  const setIsResizablePanelWidthChanging = useSetAtomState(
+    isResizablePanelWidthChangingState,
   );
+
+  const widthTransitionHandlers = useResizablePanelWidthTransition();
 
   const shouldShowContent = isSidePanelOpened || shouldRenderContent;
 
@@ -108,7 +116,7 @@ export const SidePanelForDesktop = () => {
     setShouldRenderContent(true);
   }
 
-  const handleTransitionEnd = () => {
+  const closeSidePanelContentIfClosed = () => {
     if (isSidePanelOpened) {
       return;
     }
@@ -120,13 +128,19 @@ export const SidePanelForDesktop = () => {
     }
   };
 
+  const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
+    widthTransitionHandlers.onTransitionEnd(event);
+    closeSidePanelContentIfClosed();
+  };
+
   const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) {
       return;
     }
 
+    widthTransitionHandlers.onAnimationEnd(event);
     setIsSidePanelShrinkingFromFullWidth(false);
-    handleTransitionEnd();
+    closeSidePanelContentIfClosed();
   };
 
   const handleModalContainerRef = useCallback(
@@ -141,9 +155,9 @@ export const SidePanelForDesktop = () => {
       setSidePanelWidth(width);
       setLiveWidth(null);
       setIsResizing(false);
-      setIsResizablePanelDragging(false);
+      setIsResizablePanelWidthChanging(false);
     },
-    [setSidePanelWidth, setIsResizablePanelDragging],
+    [setSidePanelWidth, setIsResizablePanelWidthChanging],
   );
 
   const handleWidthPreview = (width: number) => {
@@ -157,20 +171,20 @@ export const SidePanelForDesktop = () => {
   const handleResizeEnd = () => {
     setLiveWidth(null);
     setIsResizing(false);
-    setIsResizablePanelDragging(false);
+    setIsResizablePanelWidthChanging(false);
   };
 
   const handleResizeStart = useCallback(() => {
     setIsResizing(true);
-    setIsResizablePanelDragging(true);
-  }, [setIsResizablePanelDragging]);
+    setIsResizablePanelWidthChanging(true);
+  }, [setIsResizablePanelWidthChanging]);
 
   const handleCollapse = useCallback(() => {
     closeSidePanelMenu();
     setLiveWidth(null);
     setIsResizing(false);
-    setIsResizablePanelDragging(false);
-  }, [closeSidePanelMenu, setIsResizablePanelDragging]);
+    setIsResizablePanelWidthChanging(false);
+  }, [closeSidePanelMenu, setIsResizablePanelWidthChanging]);
 
   return (
     <>
@@ -195,7 +209,10 @@ export const SidePanelForDesktop = () => {
       <StyledSidePanelWrapper
         isOpen={isSidePanelOpened}
         isResizing={isResizing}
+        onTransitionRun={widthTransitionHandlers.onTransitionRun}
         onTransitionEnd={handleTransitionEnd}
+        onTransitionCancel={widthTransitionHandlers.onTransitionCancel}
+        onAnimationStart={widthTransitionHandlers.onAnimationStart}
         onAnimationEnd={handleAnimationEnd}
         data-shrink-from-full-width={isShrinkingFromFullWidth}
         data-side-panel=""
