@@ -1,10 +1,9 @@
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
-import { useApplicationsWithPreferences } from '@/settings/app-preferences/hooks/useApplicationsWithPreferences';
 import { useMyConnectedAccounts } from '@/settings/accounts/hooks/useMyConnectedAccounts';
 import { getWorkflowCodeFieldsConnectionSelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsConnectionSelectOptions';
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
+import { useFindApplicationConnectionProviders } from '~/pages/settings/applications/hooks/useFindApplicationConnectionProviders';
 
 const APP_PROVIDERS: ReadonlySet<ConnectedAccountProvider> = new Set([
   ConnectedAccountProvider.APP,
@@ -29,21 +28,8 @@ export const WorkflowEditActionConnectionFieldInput = ({
 }: WorkflowEditActionConnectionFieldInputProps) => {
   const { t } = useLingui();
   const { accounts } = useMyConnectedAccounts({ providers: APP_PROVIDERS });
-  const { applicationsWithPreferences } = useApplicationsWithPreferences({
-    shouldSkip: !isNonEmptyString(connectionProviderName),
-  });
-
-  const connectionProviderId = isNonEmptyString(connectionProviderName)
-    ? applicationsWithPreferences
-        .find(
-          (applicationWithPreferences) =>
-            applicationWithPreferences.application.id === applicationId,
-        )
-        ?.connectionProviders.find(
-          (connectionProvider) =>
-            connectionProvider.name === connectionProviderName,
-        )?.id
-    : undefined;
+  const { connectionProviders } =
+    useFindApplicationConnectionProviders(applicationId);
 
   return (
     <FormSelectFieldInput
@@ -54,7 +40,8 @@ export const WorkflowEditActionConnectionFieldInput = ({
       options={getWorkflowCodeFieldsConnectionSelectOptions({
         accounts,
         applicationId,
-        connectionProviderId,
+        connectionProviderName,
+        connectionProviders,
         selectedConnectionId: connectionId,
         otherMemberConnectionLabel: t`Another member's account`,
       })}

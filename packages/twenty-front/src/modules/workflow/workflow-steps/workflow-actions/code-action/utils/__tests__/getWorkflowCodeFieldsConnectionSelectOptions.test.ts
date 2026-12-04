@@ -26,13 +26,19 @@ const ACCOUNTS = [
   },
 ];
 
+const PROVIDERS = [
+  { id: 'linkedin-provider', name: 'linkedin' },
+  { id: 'other-provider', name: 'other' },
+];
+
 describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
   it('lists the accounts of the application, named or by handle', () => {
     expect(
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
         applicationId: APPLICATION_ID,
-        connectionProviderId: undefined,
+        connectionProviderName: undefined,
+        connectionProviders: PROVIDERS,
         selectedConnectionId: undefined,
         otherMemberConnectionLabel: 'Another member',
       }),
@@ -47,7 +53,8 @@ describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
         applicationId: APPLICATION_ID,
-        connectionProviderId: 'linkedin-provider',
+        connectionProviderName: 'linkedin',
+        connectionProviders: PROVIDERS,
         selectedConnectionId: 'linkedin-account',
         otherMemberConnectionLabel: 'Another member',
       }),
@@ -59,7 +66,8 @@ describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
         applicationId: APPLICATION_ID,
-        connectionProviderId: 'linkedin-provider',
+        connectionProviderName: 'linkedin',
+        connectionProviders: PROVIDERS,
         selectedConnectionId: 'someone-else-account',
         otherMemberConnectionLabel: 'Another member',
       }),
@@ -67,5 +75,18 @@ describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
       { value: 'someone-else-account', label: 'Another member' },
       { value: 'linkedin-account', label: 'My LinkedIn' },
     ]);
+  });
+
+  it('lists nothing while a named provider is unknown', () => {
+    expect(
+      getWorkflowCodeFieldsConnectionSelectOptions({
+        accounts: ACCOUNTS,
+        applicationId: APPLICATION_ID,
+        connectionProviderName: 'linkedin',
+        connectionProviders: [],
+        selectedConnectionId: undefined,
+        otherMemberConnectionLabel: 'Another member',
+      }),
+    ).toEqual([]);
   });
 });

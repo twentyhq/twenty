@@ -57,7 +57,7 @@ const buildConnectionProvider = ({
   type: 'custom',
   name,
   displayName: name,
-  scope: 'USER',
+  scope: 'WORKSPACE',
   logoUrl: null,
   hasConnectionCheck: false,
   oauth: null,
@@ -109,26 +109,18 @@ const meta: Meta<typeof WorkflowEditActionConnectionFieldInput> = {
         graphql.query('MyCalendarChannels', () =>
           HttpResponse.json({ data: { myCalendarChannels: [] } }),
         ),
-        graphql.query('MyApplicationPreferences', () =>
+        graphql.query('ApplicationConnectionProviders', () =>
           HttpResponse.json({
             data: {
-              myApplicationPreferences: [
-                {
-                  __typename: 'ApplicationPreferences',
-                  applicationId: APPLICATION_ID,
-                  settingsMenuItems: [],
-                  variables: [],
-                  connectionProviders: [
-                    buildConnectionProvider({
-                      id: LINKEDIN_PROVIDER_ID,
-                      name: 'linkedin',
-                    }),
-                    buildConnectionProvider({
-                      id: WHATSAPP_PROVIDER_ID,
-                      name: 'whatsapp',
-                    }),
-                  ],
-                },
+              applicationConnectionProviders: [
+                buildConnectionProvider({
+                  id: LINKEDIN_PROVIDER_ID,
+                  name: 'linkedin',
+                }),
+                buildConnectionProvider({
+                  id: WHATSAPP_PROVIDER_ID,
+                  name: 'whatsapp',
+                }),
               ],
             },
           }),

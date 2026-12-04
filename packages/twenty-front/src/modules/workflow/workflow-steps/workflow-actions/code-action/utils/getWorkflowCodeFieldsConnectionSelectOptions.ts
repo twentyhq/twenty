@@ -6,7 +6,8 @@ import { type SelectOption } from 'twenty-ui/primitives/input';
 export const getWorkflowCodeFieldsConnectionSelectOptions = ({
   accounts,
   applicationId,
-  connectionProviderId,
+  connectionProviderName,
+  connectionProviders,
   selectedConnectionId,
   otherMemberConnectionLabel,
 }: {
@@ -15,16 +16,24 @@ export const getWorkflowCodeFieldsConnectionSelectOptions = ({
     'id' | 'applicationId' | 'connectionProviderId' | 'name' | 'handle'
   >[];
   applicationId: string;
-  connectionProviderId: string | undefined;
+  connectionProviderName: string | undefined;
+  connectionProviders: { id: string; name: string }[];
   selectedConnectionId: string | undefined;
   otherMemberConnectionLabel: string;
 }): SelectOption[] => {
+  const isRestrictedToProvider = isNonEmptyString(connectionProviderName);
+  // A named provider that can't be resolved must match no account, not every one
+  const connectionProviderId = connectionProviders.find(
+    (connectionProvider) => connectionProvider.name === connectionProviderName,
+  )?.id;
+
   const options = accounts
     .filter(
       (account) =>
         account.applicationId === applicationId &&
-        (!isDefined(connectionProviderId) ||
-          account.connectionProviderId === connectionProviderId),
+        (!isRestrictedToProvider ||
+          (isDefined(connectionProviderId) &&
+            account.connectionProviderId === connectionProviderId)),
     )
     .map((account) => ({
       value: account.id,
