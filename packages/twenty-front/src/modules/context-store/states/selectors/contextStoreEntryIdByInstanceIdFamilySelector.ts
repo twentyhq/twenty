@@ -1,7 +1,5 @@
-import { isDefined } from 'twenty-shared/utils';
-
-import { PANE_PAGE_POINTER_NAME_BY_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/PanePagePointerNameByContextStoreInstanceId';
-import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
 
 export const contextStoreEntryIdByInstanceIdFamilySelector =
@@ -9,19 +7,8 @@ export const contextStoreEntryIdByInstanceIdFamilySelector =
     key: 'contextStoreEntryIdByInstanceIdFamilySelector',
     get:
       (contextStoreInstanceId) =>
-      ({ get }) => {
-        const panePagePointerName =
-          PANE_PAGE_POINTER_NAME_BY_CONTEXT_STORE_INSTANCE_ID.get(
-            contextStoreInstanceId,
-          );
-
-        if (!isDefined(panePagePointerName)) {
-          return contextStoreInstanceId;
-        }
-
-        return (
-          get(panePagePointersSelector)[panePagePointerName] ??
-          contextStoreInstanceId
-        );
-      },
+      ({ get }) =>
+        contextStoreInstanceId === MAIN_CONTEXT_STORE_INSTANCE_ID
+          ? get(mainPanePageInstanceIdSelector)
+          : contextStoreInstanceId,
   });
