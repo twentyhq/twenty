@@ -1,10 +1,11 @@
 import { msg } from '@lingui/core/macro';
 import { SettingsPath } from 'twenty-shared/types';
-import { IconSettings2 } from 'twenty-ui/icon';
+import { IconKey, IconSettings2 } from 'twenty-ui/icon';
 
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
 import { SETTINGS_GENERAL_TABS } from '@/settings/workspace/constants/SettingsGeneralTabs';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const SETTINGS_GENERAL_PAGE = {
   path: SettingsPath.General,
@@ -26,6 +27,36 @@ export const SETTINGS_GENERAL_PAGE = {
         [SETTINGS_GENERAL_SECTION_IDS.DANGER_ZONE]: {
           label: msg`Danger zone`,
           keywords: [msg`Delete workspace`],
+        },
+      },
+    },
+    [SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY]: {
+      label: msg`Security`,
+      Icon: IconKey,
+      requiredAccess: { permissionFlag: PermissionFlagType.SECURITY },
+      sections: {
+        [SETTINGS_GENERAL_SECTION_IDS.SSO]: {
+          label: msg`SSO`,
+          keywords: [msg`Single sign-on`],
+        },
+        [SETTINGS_GENERAL_SECTION_IDS.AUTHENTICATION]: {
+          label: msg`Authentication`,
+          keywords: [msg`Login`, msg`Password`],
+        },
+        [SETTINGS_GENERAL_SECTION_IDS.AUDIT_LOGS]: {
+          label: msg`Audit Logs`,
+          keywords: [msg`Log retention`],
+        },
+        [SETTINGS_GENERAL_SECTION_IDS.EMBEDDING]: {
+          label: msg`Embedding this workspace`,
+          keywords: [msg`Iframe`],
+        },
+        [SETTINGS_GENERAL_SECTION_IDS.IFRAME_MEDIA_PERMISSIONS]: {
+          label: msg`Microphone and camera in iframes`,
+        },
+        [SETTINGS_GENERAL_SECTION_IDS.OTHER]: {
+          label: msg`Other`,
+          keywords: [msg`Default Role`, msg`Editable Profile Fields`],
         },
       },
     },

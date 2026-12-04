@@ -4,12 +4,14 @@ import { useIcons } from 'twenty-ui/icon/provider';
 
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/SettingsDataModelPage';
+import { useHasSettingsRequiredAccess } from '@/settings/hooks/useHasSettingsRequiredAccess';
 import { useSettingsNavigationItems } from '@/settings/hooks/useSettingsNavigationItems';
 import { SETTINGS_SEARCH_MAX_COMMAND_MENU_RESULTS } from '@/settings/search/constants/SettingsSearchMaxCommandMenuResults';
 import { SETTINGS_SEARCH_PAGE_DEFINITIONS } from '@/settings/search/constants/SettingsSearchPageDefinitions';
 import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearchEntry';
 import { buildSettingsObjectSearchEntries } from '@/settings/search/utils/buildSettingsObjectSearchEntries';
 import { buildSettingsSearchEntries } from '@/settings/search/utils/buildSettingsSearchEntries';
+import { getSettingsPageDefinitionWithAccessibleTabs } from '@/settings/search/utils/getSettingsPageDefinitionWithAccessibleTabs';
 import { getSettingsPageDefinitionsShownInSidebar } from '@/settings/search/utils/getSettingsPageDefinitionsShownInSidebar';
 import { searchSettingsEntries } from '@/settings/search/utils/searchSettingsEntries';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -27,6 +29,7 @@ export const useSettingsSearchCommandMenuEntries = ({
     FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED,
   );
   const navigationSections = useSettingsNavigationItems();
+  const hasRequiredAccess = useHasSettingsRequiredAccess();
   const { activeNonSystemObjectMetadataItems } =
     useFilteredObjectMetadataItems();
   const { getIcon } = useIcons();
@@ -47,7 +50,12 @@ export const useSettingsSearchCommandMenuEntries = ({
 
   const entries = [
     ...buildSettingsSearchEntries({
-      pageDefinitions: pageDefinitionsShownInSidebar,
+      pageDefinitions: pageDefinitionsShownInSidebar.map((pageDefinition) =>
+        getSettingsPageDefinitionWithAccessibleTabs({
+          pageDefinition,
+          hasRequiredAccess,
+        }),
+      ),
       translate: (message) => t(message),
     }),
     ...(isDataModelShownInSidebar

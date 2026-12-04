@@ -10,6 +10,7 @@ import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
 import { SettingsWorkspaceDomainCard } from '@/settings/domains/components/SettingsWorkspaceDomainCard';
 import { SettingsLogs } from '@/settings/event-logs/components/SettingsLogs';
+import { useHasSettingsRequiredAccess } from '@/settings/hooks/useHasSettingsRequiredAccess';
 import { DeleteWorkspace } from '@/settings/profile/components/DeleteWorkspace';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { SettingsPrivacy } from '@/settings/privacy/components/SettingsPrivacy';
@@ -25,7 +26,7 @@ import { WorkspaceLogoUploader } from '@/settings/workspace/components/Workspace
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Section } from 'twenty-ui/components/layout';
-import { IconHistory, IconKey, IconShield } from 'twenty-ui/icon';
+import { IconHistory, IconShield } from 'twenty-ui/icon';
 import {
   FeatureFlagKey,
   PermissionFlagType,
@@ -47,6 +48,7 @@ export const SettingsGeneral = () => {
     PermissionFlagType.SECURITY,
   );
 
+  const hasRequiredAccess = useHasSettingsRequiredAccess();
   const isLogConsoleAllowed = useIsLogConsoleAllowed();
   const hasPrivacySettings = useHasPrivacySettings();
   const isWorkspaceAppearanceEnabled = useIsFeatureEnabled(
@@ -64,18 +66,11 @@ export const SettingsGeneral = () => {
     : [];
 
   const tabs = [
-    {
-      id: SETTINGS_GENERAL_TABS.TABS_IDS.GENERAL,
-      title: t(GENERAL_TAB.label),
-      Icon: GENERAL_TAB.Icon,
-    },
+    ...Object.entries(SETTINGS_GENERAL_PAGE.tabs)
+      .filter(([, tab]) => hasRequiredAccess(tab))
+      .map(([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon })),
     ...(hasSecurityPermission
       ? [
-          {
-            id: SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY,
-            title: t`Security`,
-            Icon: IconKey,
-          },
           ...privacyTabs,
           ...(isLogConsoleAllowed
             ? []
