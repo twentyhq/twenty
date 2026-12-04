@@ -51,10 +51,7 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
           rowLevelPermissionRuleId,
           sourceFieldMetadataId,
           applicationId: flatApplication.id,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           workspaceId,
         },
       ],

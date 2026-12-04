@@ -50,10 +50,7 @@ export class CreateWorkflowVersionActionHandlerService extends WorkspaceMigratio
           ...universalFlatEntity,
           applicationId: flatApplication.id,
           coreWorkflowId,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

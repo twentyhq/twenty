@@ -41,10 +41,7 @@ export class CreateWorkflowActionHandlerService extends WorkspaceMigrationRunner
         {
           ...universalFlatEntity,
           applicationId: flatApplication.id,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           workspaceId,
           navigationMenuItemIds: [],
           ...emptyUniversalForeignKeyAggregators,

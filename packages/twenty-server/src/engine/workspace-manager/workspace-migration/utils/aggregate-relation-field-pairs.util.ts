@@ -60,10 +60,12 @@ export const aggregateRelationFieldPairs = ({
       type: 'create',
       metadataName: 'fieldMetadata',
       flatEntities: [...action.flatEntities, ...targetAction.flatEntities],
-      idByUniversalIdentifier: {
-        ...action.idByUniversalIdentifier,
-        ...targetAction.idByUniversalIdentifier,
-      },
+      id: action.id,
+      ...(isDefined(targetAction.id) && {
+        fieldIdByUniversalIdentifier: {
+          [targetUniversalIdentifier]: targetAction.id,
+        },
+      }),
     });
   }
 

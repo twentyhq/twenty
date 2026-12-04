@@ -47,10 +47,7 @@ export class CreateViewFilterGroupActionHandlerService extends WorkspaceMigratio
           ...universalFlatEntity,
           parentViewFilterGroupId,
           viewId,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           applicationId: flatApplication.id,
           workspaceId,
           childViewFilterGroupIds: [],

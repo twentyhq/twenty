@@ -47,9 +47,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatFieldMetadata],
-            idByUniversalIdentifier: {
-              [flatFieldMetadata.universalIdentifier]: 'generated-field-id',
-            },
+            id: 'generated-field-id',
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -116,10 +114,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatRelationFieldMetadata],
-            idByUniversalIdentifier: {
-              [flatRelationFieldMetadata.universalIdentifier]:
-                'generated-relation-field-id',
-            },
+            id: 'generated-relation-field-id',
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -167,9 +162,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatFieldMetadata],
-            idByUniversalIdentifier: {
-              [flatFieldMetadata.universalIdentifier]: 'generated-field-id',
-            },
+            id: 'generated-field-id',
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -239,18 +232,13 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatTextFieldMetadata],
-            idByUniversalIdentifier: {
-              [flatTextFieldMetadata.universalIdentifier]: 'text-field-id',
-            },
+            id: 'text-field-id',
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatRelationFieldMetadata],
-            idByUniversalIdentifier: {
-              [flatRelationFieldMetadata.universalIdentifier]:
-                'relation-field-id',
-            },
+            id: 'relation-field-id',
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],

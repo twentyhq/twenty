@@ -40,10 +40,7 @@ export class CreatePageLayoutFilterBindingActionHandlerService extends Workspace
           ...universalFlatEntity,
           ...foreignKeyIds,
           applicationId: flatApplication.id,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           workspaceId,
         },
       ],

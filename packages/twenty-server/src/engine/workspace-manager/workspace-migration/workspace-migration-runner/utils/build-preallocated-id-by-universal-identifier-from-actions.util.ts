@@ -36,13 +36,11 @@ export const buildPreallocatedIdByUniversalIdentifierFromActions = (
       continue;
     }
 
-    for (const { universalIdentifier } of action.flatEntities) {
-      registerId({
-        metadataName: action.metadataName,
-        universalIdentifier,
-        id: action.idByUniversalIdentifier?.[universalIdentifier],
-      });
-    }
+    registerId({
+      metadataName: action.metadataName,
+      universalIdentifier: action.flatEntities[0].universalIdentifier,
+      id: action.id,
+    });
 
     if (action.metadataName === 'objectMetadata') {
       const fieldIdByUniversalIdentifier =
@@ -55,6 +53,16 @@ export const buildPreallocatedIdByUniversalIdentifierFromActions = (
           id: fieldIdByUniversalIdentifier[
             universalFlatFieldMetadata.universalIdentifier
           ],
+        });
+      }
+    }
+
+    if (action.metadataName === 'fieldMetadata') {
+      for (const { universalIdentifier } of action.flatEntities.slice(1)) {
+        registerId({
+          metadataName: 'fieldMetadata',
+          universalIdentifier,
+          id: action.fieldIdByUniversalIdentifier?.[universalIdentifier],
         });
       }
     }

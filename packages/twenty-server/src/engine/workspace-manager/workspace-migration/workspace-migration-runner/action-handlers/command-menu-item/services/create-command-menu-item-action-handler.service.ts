@@ -69,10 +69,7 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
           navigationTargetObjectMetadataId,
           overrides,
           applicationId: flatApplication.id,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

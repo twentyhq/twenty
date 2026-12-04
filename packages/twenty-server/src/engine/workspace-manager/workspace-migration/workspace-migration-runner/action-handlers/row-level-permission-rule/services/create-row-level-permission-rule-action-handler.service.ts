@@ -50,10 +50,7 @@ export class CreateRowLevelPermissionRuleActionHandlerService extends WorkspaceM
           objectMetadataId,
           roleId,
           applicationId: flatApplication.id,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

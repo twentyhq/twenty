@@ -64,10 +64,7 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
           workflowId,
           agentId,
           applicationId: flatApplication.id,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

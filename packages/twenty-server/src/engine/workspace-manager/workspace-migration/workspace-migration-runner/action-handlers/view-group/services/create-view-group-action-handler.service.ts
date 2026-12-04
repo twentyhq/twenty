@@ -45,10 +45,7 @@ export class CreateViewGroupActionHandlerService extends WorkspaceMigrationRunne
         {
           ...universalFlatEntity,
           viewId,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           applicationId: flatApplication.id,
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,

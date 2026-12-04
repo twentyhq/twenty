@@ -40,10 +40,7 @@ export class CreatePermissionFlagActionHandlerService extends WorkspaceMigration
         {
           ...universalFlatEntity,
           applicationId: flatApplication.id,
-          id:
-            action.idByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
+          id: action.id ?? v4(),
           workspaceId,
           rolePermissionFlagIds: [],
           ...emptyUniversalForeignKeyAggregators,
