@@ -207,20 +207,13 @@ describe('createEgressProxyServer', () => {
     expect(statusCode).toBe(200);
   });
 
-  it('allows any host when the token lists none', async () => {
-    const { statusCode, socket } = await sendConnect({
-      host: 'other.example.test',
-      token: await signToken({ allowedOutboundHosts: null }),
-    });
-
-    socket.destroy();
-
-    expect(statusCode).toBe(200);
-  });
-
   it('asks for credentials when the token is missing, expired or forged', async () => {
     const forgedToken = await signEgressProxyToken({
-      claims: { ...RUN_IDENTITY, allowedOutboundHosts: null, exp: 2 ** 31 },
+      claims: {
+        ...RUN_IDENTITY,
+        allowedOutboundHosts: [ALLOWED_HOST],
+        exp: 2 ** 31,
+      },
       privateKey: (
         await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify'])
       ).privateKey,

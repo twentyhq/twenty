@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { EGRESS_PROXY_TOKEN_HEADER } from '@/logic-function/constants/EgressProxyTokenHeader';
 import { type EgressProxyTokenClaims } from '@/logic-function/egress-proxy-token-claims.type';
 import { importEgressProxyTokenKey } from '@/logic-function/import-egress-proxy-token-key';
 import { signEgressProxyToken } from '@/logic-function/sign-egress-proxy-token';
@@ -35,18 +36,24 @@ describe('verifyEgressProxyToken', () => {
     ).toEqual(CLAIMS);
   });
 
-  it('keeps a null host list, which allows any public host', async () => {
+  it('refuses a validly signed token without a host list', async () => {
     const { privateKey, publicKey } = await generateKeys();
-    const claims = { ...CLAIMS, allowedOutboundHosts: null };
-    const token = await signEgressProxyToken({ claims, privateKey });
+    const signingInput = `${EGRESS_PROXY_TOKEN_HEADER}.${Buffer.from(
+      JSON.stringify({ ...CLAIMS, allowedOutboundHosts: null }),
+    ).toString('base64url')}`;
+    const signature = await crypto.subtle.sign(
+      'Ed25519',
+      privateKey,
+      Buffer.from(signingInput),
+    );
 
     expect(
       await verifyEgressProxyToken({
-        token,
+        token: `${signingInput}.${Buffer.from(signature).toString('base64url')}`,
         publicKeys: [publicKey],
         nowInSeconds: NOW_IN_SECONDS,
       }),
-    ).toEqual(claims);
+    ).toBeNull();
   });
 
   it('accepts keys given as PEM or as their base64 body', async () => {

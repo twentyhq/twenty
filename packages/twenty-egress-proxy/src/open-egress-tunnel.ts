@@ -104,7 +104,6 @@ export const openEgressTunnel = async ({
   }
 
   if (
-    isDefined(claims.allowedOutboundHosts) &&
     !isOutboundHostAllowed({
       host: connectTarget.host,
       allowedOutboundHosts: claims.allowedOutboundHosts,
