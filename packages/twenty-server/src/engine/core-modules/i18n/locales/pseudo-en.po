@@ -50,25 +50,25 @@ msgstr ""
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr ""
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr ""
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr ""
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr ""
 
@@ -460,7 +460,7 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr ""
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr ""
 
@@ -14951,7 +14951,7 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr ""
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr ""
 
@@ -15129,7 +15129,7 @@ msgid "The members who wrote in the thread"
 msgstr ""
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr ""
 
@@ -15856,6 +15856,11 @@ msgstr ""
 #. js-lingui-id: 7Wki2n
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
+msgstr ""
+
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
 msgstr ""
 
 #. js-lingui-id: z7bcpf

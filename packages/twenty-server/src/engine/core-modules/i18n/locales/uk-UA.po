@@ -55,25 +55,25 @@ msgstr "\"{payloadKey}\" не є дійсним полем учасника ро
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr "{0} не належить до об'єкта, на який посилається {1}."
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr "{0} не належить до об'єкта цього віджета."
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr "{0} має бути полем зв'язку «один-до-багатьох» або «багато-до-одного»."
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} має бути полем зв'язку «один-до-багатьох»."
 
@@ -465,7 +465,7 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr "Елемент навігації не може одночасно містити шлях і об’єкт цілі навігації"
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr "Віджет вкладеного зв’язку має використовувати табличний макет."
 
@@ -14956,7 +14956,7 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr "Поле \"{field}\" не можна оновити. Зверніться до адміністратора робочого простору."
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr "Поле, налаштоване для цього віджета, не вдалося знайти."
 
@@ -15134,7 +15134,7 @@ msgid "The members who wrote in the thread"
 msgstr "Учасники, які писали в гілці"
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr "Поле вкладеного зв’язку, налаштоване для цього віджета, не вдалося знайти."
 
@@ -15862,6 +15862,11 @@ msgstr "Ця розмова занадто довга для моделі. Що�
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
 msgstr "Ця розмова очікує на попередній запит. Надішліть повідомлення, щойно на нього буде надано відповідь або його буде завершено."
+
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
+msgstr ""
 
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
