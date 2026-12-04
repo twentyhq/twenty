@@ -208,34 +208,32 @@ export const useFrontComponentExecutionContext = ({
       }),
     );
 
-    const { destinationPageId } = navigateApp(
-      to as AppPath,
-      params as Parameters<typeof navigateApp>[1],
-      queryParams,
-      options,
-    );
-
-    if (to !== AppPath.RecordShowPage || !isDefined(destinationPageId)) {
-      return;
-    }
-
     const destinationObjectNameSingular =
       isDefined(params) && 'objectNameSingular' in params
         ? params.objectNameSingular
         : undefined;
 
-    if (
-      !isDefined(parentView) ||
-      parentView.parentViewObjectNameSingular !== destinationObjectNameSingular
-    ) {
-      return;
-    }
+    const isDestinationInParentView =
+      to === AppPath.RecordShowPage &&
+      isDefined(parentView) &&
+      parentView.parentViewObjectNameSingular === destinationObjectNameSingular;
 
-    store.set(
-      contextStoreRecordShowParentViewComponentState.atomFamily({
-        instanceId: destinationPageId,
-      }),
-      parentView,
+    navigateApp(
+      to as AppPath,
+      params as Parameters<typeof navigateApp>[1],
+      queryParams,
+      isDestinationInParentView
+        ? {
+            ...options,
+            initializeDestinationPage: (destinationPageId) =>
+              store.set(
+                contextStoreRecordShowParentViewComponentState.atomFamily({
+                  instanceId: destinationPageId,
+                }),
+                parentView,
+              ),
+          }
+        : options,
     );
   };
 

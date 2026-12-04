@@ -48,7 +48,7 @@ jest.mock(
   }),
 );
 
-const mockNavigateApp = jest.fn(() => ({ destinationPageId: null }));
+const mockNavigateApp = jest.fn();
 jest.mock('~/hooks/useNavigateApp', () => ({
   useNavigateApp: () => mockNavigateApp,
 }));
@@ -262,17 +262,18 @@ describe('useOpenRecordInSidePanel', () => {
       },
     ]);
 
-    let openedPageId: string | null = null;
+    const initializeDestinationPage = jest.fn();
 
     act(() => {
-      openedPageId = result.current.openRecordInSidePanel({
+      result.current.openRecordInSidePanel({
         recordId,
         objectNameSingular,
         tab: 'tab-emails',
+        initializeDestinationPage,
       });
     });
 
-    expect(openedPageId).toBe(existingPageId);
+    expect(initializeDestinationPage).toHaveBeenCalledWith(existingPageId);
     expect(mockNavigateSidePanel).not.toHaveBeenCalled();
     expect(jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)).toEqual(
       expect.objectContaining({

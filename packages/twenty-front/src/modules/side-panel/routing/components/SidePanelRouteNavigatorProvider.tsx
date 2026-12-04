@@ -2,6 +2,7 @@ import {
   type AppNavigator,
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
+import { type AppNavigatorOptions } from '@/app/types/AppNavigatorOptions';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
@@ -13,12 +14,11 @@ import { useStore } from 'jotai';
 import { type ReactNode, useContext, useMemo } from 'react';
 import {
   createPath,
-  type NavigateOptions,
   type Navigator,
   type To,
   UNSAFE_NavigationContext,
 } from 'react-router-dom';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 const getPathFromTo = (to: To) =>
   typeof to === 'string' ? to : createPath(to);
@@ -44,7 +44,7 @@ export const SidePanelRouteNavigatorProvider = ({
       method: 'push' | 'replace',
       to: To,
       state?: unknown,
-      options?: NavigateOptions,
+      options?: AppNavigatorOptions,
     ) => {
       const shouldNavigateMain = options?.surface === 'main';
       const path = getPathFromTo(to);
@@ -57,16 +57,20 @@ export const SidePanelRouteNavigatorProvider = ({
           .get(sidePanelNavigationStackState.atom)
           .at(-1);
 
-        return {
-          destinationPageId: openRoutedPageInSidePanel({
-            path,
-            state,
-            replaceCurrent: method === 'replace',
-            routedFlowStateScopeId:
-              currentNavigationItem?.routedFlowStateScopeId ??
-              currentNavigationItem?.pageId,
-          }),
-        };
+        const destinationPageId = openRoutedPageInSidePanel({
+          path,
+          state,
+          replaceCurrent: method === 'replace',
+          routedFlowStateScopeId:
+            currentNavigationItem?.routedFlowStateScopeId ??
+            currentNavigationItem?.pageId,
+        });
+
+        if (isDefined(destinationPageId)) {
+          options?.initializeDestinationPage?.(destinationPageId);
+        }
+
+        return;
       }
 
       assertIsDefinedOrThrow(parentAppNavigator);
@@ -76,7 +80,7 @@ export const SidePanelRouteNavigatorProvider = ({
         openSettingsMenu();
       }
 
-      return parentAppNavigator[method](to, state, options);
+      parentAppNavigator[method](to, state, options);
     };
 
     return {

@@ -1,3 +1,4 @@
+import { type InitializeDestinationPage } from '@/app/types/InitializeDestinationPage';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -36,12 +37,14 @@ export const useOpenRecordInSidePanel = () => {
       tab,
       isNewRecord = false,
       resetNavigationStack = false,
+      initializeDestinationPage,
     }: {
       recordId: string;
       objectNameSingular: string;
       tab?: string;
       isNewRecord?: boolean;
       resetNavigationStack?: boolean;
+      initializeDestinationPage?: InitializeDestinationPage;
     }) => {
       if (isMobile) {
         // Mobile escapes the panel router and cannot hand its hash to the main navigator, so seed the main tab
@@ -75,15 +78,17 @@ export const useOpenRecordInSidePanel = () => {
         closeSidePanelMenu();
 
         // Main outlet on purpose: on mobile the panel is the viewport being escaped
-        return navigate(
+        navigate(
           AppPath.RecordShowPage,
           {
             objectNameSingular,
             objectRecordId: recordId,
           },
           undefined,
-          { surface: 'main' },
-        ).destinationPageId;
+          { surface: 'main', initializeDestinationPage },
+        );
+
+        return;
       }
 
       const navigationStack = store.get(sidePanelNavigationStackState.atom);
@@ -111,7 +116,9 @@ export const useOpenRecordInSidePanel = () => {
           });
         }
 
-        return currentNavigationStackItem.pageId;
+        initializeDestinationPage?.(currentNavigationStackItem.pageId);
+
+        return;
       }
 
       const objectMetadataItem = store.get(
@@ -138,7 +145,7 @@ export const useOpenRecordInSidePanel = () => {
       });
 
       if (!isDefined(pageComponentInstanceId)) {
-        return null;
+        return;
       }
 
       if (objectNameSingular === StandardObjectNameSingular.WorkflowRun) {
@@ -160,8 +167,7 @@ export const useOpenRecordInSidePanel = () => {
         }
       }
 
-      // Callers seeding state for the record need the destination page's own context store instance
-      return pageComponentInstanceId;
+      initializeDestinationPage?.(pageComponentInstanceId);
     },
     [
       closeSidePanelMenu,

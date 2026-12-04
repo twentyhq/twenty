@@ -6,6 +6,7 @@ import {
   type AppNavigator,
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
+import { type InitializeDestinationPage } from '@/app/types/InitializeDestinationPage';
 import { setPendingPanePageNavigation } from '@/pane-page/utils/setPendingPanePageNavigation';
 
 type AppNavigatorProviderProps = {
@@ -25,24 +26,26 @@ export const AppNavigatorProvider = ({
       state,
       shouldReplace,
       preventScrollReset,
+      initializeDestinationPage,
     }: {
       to: To;
       state: unknown;
       shouldReplace: boolean;
       preventScrollReset: boolean | undefined;
+      initializeDestinationPage: InitializeDestinationPage | undefined;
     }) => {
-      const destinationPageId = setPendingPanePageNavigation({
-        store,
-        to,
-      });
+      initializeDestinationPage?.(
+        setPendingPanePageNavigation({
+          store,
+          to,
+        }),
+      );
 
       void router.navigate(to, {
         replace: shouldReplace,
         state,
         preventScrollReset,
       });
-
-      return { destinationPageId };
     };
 
     return {
@@ -52,6 +55,7 @@ export const AppNavigatorProvider = ({
           state,
           shouldReplace: false,
           preventScrollReset: options?.preventScrollReset,
+          initializeDestinationPage: options?.initializeDestinationPage,
         }),
       replace: (to, state, options) =>
         navigate({
@@ -59,6 +63,7 @@ export const AppNavigatorProvider = ({
           state,
           shouldReplace: true,
           preventScrollReset: options?.preventScrollReset,
+          initializeDestinationPage: options?.initializeDestinationPage,
         }),
     };
   }, [router, store]);

@@ -50,7 +50,15 @@ export const useNavigateToRecordPageFromSidePanel = () => {
           ? 'richText'
           : 'timeline';
 
-      const { destinationPageId } = navigateApp(
+      const sidePanelParentView = isDefined(sidePanelPageInstanceId)
+        ? store.get(
+            contextStoreRecordShowParentViewComponentState.atomFamily({
+              instanceId: sidePanelPageInstanceId,
+            }),
+          )
+        : undefined;
+
+      navigateApp(
         AppPath.RecordShowPage,
         { objectNameSingular, objectRecordId: recordId },
         isDefined(expandedRoutedLocation)
@@ -63,28 +71,18 @@ export const useNavigateToRecordPageFromSidePanel = () => {
           hash:
             expandedRoutedLocation?.hash ??
             `#${encodeURIComponent(fallbackTabId)}`,
+          initializeDestinationPage: (destinationPageId) =>
+            store.set(
+              contextStoreRecordShowParentViewComponentState.atomFamily({
+                instanceId: destinationPageId,
+              }),
+              sidePanelParentView?.parentViewObjectNameSingular ===
+                objectNameSingular
+                ? sidePanelParentView
+                : undefined,
+            ),
         },
       );
-
-      const sidePanelParentView = isDefined(sidePanelPageInstanceId)
-        ? store.get(
-            contextStoreRecordShowParentViewComponentState.atomFamily({
-              instanceId: sidePanelPageInstanceId,
-            }),
-          )
-        : undefined;
-
-      if (isDefined(destinationPageId)) {
-        store.set(
-          contextStoreRecordShowParentViewComponentState.atomFamily({
-            instanceId: destinationPageId,
-          }),
-          sidePanelParentView?.parentViewObjectNameSingular ===
-            objectNameSingular
-            ? sidePanelParentView
-            : undefined,
-        );
-      }
 
       if (isDefined(sidePanelPageInstanceId)) {
         const baseCommandMenuInstanceId =

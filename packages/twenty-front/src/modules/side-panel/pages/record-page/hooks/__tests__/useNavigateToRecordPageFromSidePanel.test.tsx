@@ -8,6 +8,7 @@ import {
 } from 'twenty-shared/types';
 import { IconDotsVertical } from 'twenty-ui/icon';
 
+import { type InitializeDestinationPage } from '@/app/types/InitializeDestinationPage';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
@@ -21,9 +22,14 @@ import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMeta
 
 const MAIN_PANE_PAGE_ID = 'main-pane-page-id';
 
-const navigateAppMock = jest.fn(() => ({
-  destinationPageId: MAIN_PANE_PAGE_ID,
-}));
+const navigateAppMock = jest.fn(
+  (
+    _to: string,
+    _params?: unknown,
+    _queryParams?: unknown,
+    options?: { initializeDestinationPage?: InitializeDestinationPage },
+  ) => options?.initializeDestinationPage?.(MAIN_PANE_PAGE_ID),
+);
 const closeSidePanelMenuMock = jest.fn();
 const closeDropdownMock = jest.fn();
 
@@ -142,7 +148,11 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
         objectRecordId: RECORD_ID,
       },
       { viewId: 'company-view' },
-      { surface: 'main', hash: '#files' },
+      {
+        surface: 'main',
+        hash: '#files',
+        initializeDestinationPage: expect.any(Function),
+      },
     );
     expect(closeSidePanelMenuMock).toHaveBeenCalled();
     expect(closeDropdownMock).toHaveBeenCalledWith(
@@ -169,7 +179,11 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
         objectRecordId: RECORD_ID,
       },
       undefined,
-      { surface: 'main', hash: '#timeline' },
+      {
+        surface: 'main',
+        hash: '#timeline',
+        initializeDestinationPage: expect.any(Function),
+      },
     );
   });
 
@@ -189,7 +203,11 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
         AppPath.RecordShowPage,
         { objectNameSingular, objectRecordId: RECORD_ID },
         undefined,
-        { surface: 'main', hash: '#richText' },
+        {
+          surface: 'main',
+          hash: '#richText',
+          initializeDestinationPage: expect.any(Function),
+        },
       );
     },
   );

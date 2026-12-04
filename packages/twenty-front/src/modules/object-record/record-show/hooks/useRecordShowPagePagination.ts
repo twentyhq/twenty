@@ -197,22 +197,21 @@ export const useRecordShowPagePagination = (
       }),
     );
 
-    const { destinationPageId } = navigateApp(
+    navigateApp(
       AppPath.RecordShowPage,
       { objectNameSingular, objectRecordId: targetRecordId },
       { viewId: viewIdQueryParam },
-      { replace: ownsSidePanelRoute, hash: location.hash },
-    );
-
-    if (!isDefined(destinationPageId)) {
-      return;
-    }
-
-    store.set(
-      contextStoreRecordShowParentViewComponentState.atomFamily({
-        instanceId: destinationPageId,
-      }),
-      parentView,
+      {
+        replace: ownsSidePanelRoute,
+        hash: location.hash,
+        initializeDestinationPage: (destinationPageId) =>
+          store.set(
+            contextStoreRecordShowParentViewComponentState.atomFamily({
+              instanceId: destinationPageId,
+            }),
+            parentView,
+          ),
+      },
     );
   };
 

@@ -6,6 +6,7 @@ import {
   type AppNavigator,
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
+import { type InitializeDestinationPage } from '@/app/types/InitializeDestinationPage';
 import { setPendingPanePageNavigation } from '@/pane-page/utils/setPendingPanePageNavigation';
 
 export const MemoryRouterAppNavigatorProvider = ({
@@ -21,26 +22,38 @@ export const MemoryRouterAppNavigatorProvider = ({
       to,
       state,
       shouldReplace,
+      initializeDestinationPage,
     }: {
       to: To;
       state: unknown;
       shouldReplace: boolean;
+      initializeDestinationPage: InitializeDestinationPage | undefined;
     }) => {
-      const destinationPageId = setPendingPanePageNavigation({
-        store,
-        to,
-      });
+      initializeDestinationPage?.(
+        setPendingPanePageNavigation({
+          store,
+          to,
+        }),
+      );
 
       void navigate(to, { replace: shouldReplace, state });
-
-      return { destinationPageId };
     };
 
     return {
-      push: (to, state) =>
-        navigateInMemoryRouter({ to, state, shouldReplace: false }),
-      replace: (to, state) =>
-        navigateInMemoryRouter({ to, state, shouldReplace: true }),
+      push: (to, state, options) =>
+        navigateInMemoryRouter({
+          to,
+          state,
+          shouldReplace: false,
+          initializeDestinationPage: options?.initializeDestinationPage,
+        }),
+      replace: (to, state, options) =>
+        navigateInMemoryRouter({
+          to,
+          state,
+          shouldReplace: true,
+          initializeDestinationPage: options?.initializeDestinationPage,
+        }),
     };
   }, [navigate, store]);
 

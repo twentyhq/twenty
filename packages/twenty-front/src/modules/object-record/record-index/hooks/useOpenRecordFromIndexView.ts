@@ -12,7 +12,6 @@ import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useOpenRecordFromIndexView = () => {
@@ -60,39 +59,32 @@ export const useOpenRecordFromIndexView = () => {
       };
 
       // Related lists read this from their own page's store, so set it on the destination.
-      const setParentViewOn = (instanceId: string | null) => {
-        if (!isDefined(instanceId)) {
-          return;
-        }
-
+      const setParentViewOn = (instanceId: string) =>
         store.set(
           contextStoreRecordShowParentViewComponentState.atomFamily({
             instanceId,
           }),
           parentView,
         );
-      };
 
       if (workspaceSurface.type === 'side-panel') {
-        setParentViewOn(
-          openRecordInSidePanel({
-            recordId,
-            objectNameSingular,
-            resetNavigationStack: false,
-          }),
-        );
+        openRecordInSidePanel({
+          recordId,
+          objectNameSingular,
+          resetNavigationStack: false,
+          initializeDestinationPage: setParentViewOn,
+        });
 
         return;
       }
 
       if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        setParentViewOn(
-          openRecordInSidePanel({
-            recordId,
-            objectNameSingular,
-            resetNavigationStack: true,
-          }),
-        );
+        openRecordInSidePanel({
+          recordId,
+          objectNameSingular,
+          resetNavigationStack: true,
+          initializeDestinationPage: setParentViewOn,
+        });
 
         return;
       }
@@ -104,11 +96,11 @@ export const useOpenRecordFromIndexView = () => {
         closeSidePanelMenu();
       }
 
-      setParentViewOn(
-        navigate(AppPath.RecordShowPage, {
-          objectNameSingular,
-          objectRecordId: recordId,
-        }).destinationPageId,
+      navigate(
+        AppPath.RecordShowPage,
+        { objectNameSingular, objectRecordId: recordId },
+        undefined,
+        { initializeDestinationPage: setParentViewOn },
       );
     },
     [
