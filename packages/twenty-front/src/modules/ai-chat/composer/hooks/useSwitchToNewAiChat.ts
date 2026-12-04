@@ -1,11 +1,13 @@
 import { useStore } from 'jotai';
 
 import { useOpenAiChatThread } from '@/ai-chat/hooks/useOpenAiChatThread';
+import { AI_CHAT_FOCUS_NEW_THREAD_RECIPIENT_FIELD_EVENT_NAME } from '@/ai-chat/composer/constants/AiChatFocusNewThreadRecipientFieldEventName';
 import { getSwitchedAiChatNewThreadRecipients } from '@/ai-chat/composer/utils/getSwitchedAiChatNewThreadRecipients';
+import { hasAiChatNewThreadRecipients } from '@/ai-chat/composer/utils/hasAiChatNewThreadRecipients';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
-import { aiChatNewThreadRecipientFieldShouldFocusFamilyState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { aiChatComposerShouldFocusFamilyState } from '@/ai-chat/states/composer/aiChatComposerShouldFocusFamilyState';
+import { dispatchBrowserEvent } from '@/browser-event/utils/dispatchBrowserEvent';
 import { isAiModePath } from '~/utils/isAiModePath';
 
 type UseSwitchToNewAiChatParams = {
@@ -28,36 +30,39 @@ export const useSwitchToNewAiChat = ({
     const newAiChatThreadId = store.get(newAiChatThreadIdState.atom);
     const isShownInPage =
       shouldOpenInFullPage || isAiModePath(window.location.pathname);
+    const newThreadRecipients = getSwitchedAiChatNewThreadRecipients({
+      recipients: store.get(
+        aiChatComposerNewThreadRecipientsFamilyState.atomFamily(
+          newAiChatThreadId,
+        ),
+      ),
+      channelId: isShownInPage ? inboxChannelId : null,
+      directMessageWorkspaceMemberIds,
+    });
 
     store.set(
       aiChatComposerNewThreadRecipientsFamilyState.atomFamily(
         newAiChatThreadId,
       ),
-      (recipients) =>
-        getSwitchedAiChatNewThreadRecipients({
-          recipients,
-          channelId: isShownInPage ? inboxChannelId : null,
-          directMessageWorkspaceMemberIds,
-        }),
+      newThreadRecipients,
     );
 
     openAiChatThread({ threadId: newAiChatThreadId, shouldOpenInFullPage });
 
-    if (directMessageWorkspaceMemberIds?.length === 0) {
-      store.set(
-        aiChatNewThreadRecipientFieldShouldFocusFamilyState.atomFamily({
-          threadId: newAiChatThreadId,
-        }),
-        true,
-      );
-    } else {
-      store.set(
-        aiChatComposerShouldFocusFamilyState.atomFamily({
-          threadId: newAiChatThreadId,
-        }),
-        true,
-      );
+    if (!hasAiChatNewThreadRecipients(newThreadRecipients)) {
+      // Reaches a recipient field that is already mounted; one that mounts
+      // later focuses itself because it has no recipient.
+      dispatchBrowserEvent(AI_CHAT_FOCUS_NEW_THREAD_RECIPIENT_FIELD_EVENT_NAME);
+
+      return newAiChatThreadId;
     }
+
+    store.set(
+      aiChatComposerShouldFocusFamilyState.atomFamily({
+        threadId: newAiChatThreadId,
+      }),
+      true,
+    );
 
     return newAiChatThreadId;
   };
