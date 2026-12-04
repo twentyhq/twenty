@@ -1,13 +1,17 @@
 import { ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
-import { type ApplicationGrantRoleObjectPermissionColumnComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-object-permission-column-comparison.type';
+import { type ApplicationGrantRoleObjectPermissionComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-object-permission-comparison.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
 import { getDeclaredObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-permission.util';
 import { getEffectiveObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-effective-object-permission.util';
 
-// Whether one column of one object waits for an approval, and what the grant holds for it meanwhile
-export const compareApplicationGrantRoleObjectPermissionColumn = ({
+type ObjectPermissionColumnComparison = {
+  isPending: boolean;
+  valueWithoutPending: boolean | null;
+};
+
+const compareObjectPermissionColumn = ({
   comparison: {
     requestedPermissions,
     grantPermissions,
@@ -23,7 +27,7 @@ export const compareApplicationGrantRoleObjectPermissionColumn = ({
   roleWithoutPending: GrantRolePermissions['role'];
   objectUniversalIdentifier: string;
   objectPermissionColumn: ObjectPermissionColumn;
-}): ApplicationGrantRoleObjectPermissionColumnComparison => {
+}): ObjectPermissionColumnComparison => {
   const lookup = { objectUniversalIdentifier, objectPermissionColumn };
   const roleColumn =
     ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn];
@@ -59,5 +63,65 @@ export const compareApplicationGrantRoleObjectPermissionColumn = ({
       : effectiveValueWithoutPending === roleWithoutPending[roleColumn]
         ? null
         : effectiveValueWithoutPending,
+  };
+};
+
+// Which columns of one object wait for an approval, and what the grant holds for the object meanwhile
+export const compareApplicationGrantRoleObjectPermission = ({
+  comparison,
+  pendingRole,
+  roleWithoutPending,
+  objectUniversalIdentifier,
+}: {
+  comparison: ApplicationGrantRolePermissionsComparison;
+  pendingRole: GrantRolePermissions['role'];
+  roleWithoutPending: GrantRolePermissions['role'];
+  objectUniversalIdentifier: string;
+}): ApplicationGrantRoleObjectPermissionComparison => {
+  const objectLookup = {
+    comparison,
+    pendingRole,
+    roleWithoutPending,
+    objectUniversalIdentifier,
+  };
+
+  const readComparison = compareObjectPermissionColumn({
+    ...objectLookup,
+    objectPermissionColumn: 'canReadObjectRecords',
+  });
+  const createComparison = compareObjectPermissionColumn({
+    ...objectLookup,
+    objectPermissionColumn: 'canCreateObjectRecords',
+  });
+  const updateComparison = compareObjectPermissionColumn({
+    ...objectLookup,
+    objectPermissionColumn: 'canUpdateObjectRecords',
+  });
+  const softDeleteComparison = compareObjectPermissionColumn({
+    ...objectLookup,
+    objectPermissionColumn: 'canSoftDeleteObjectRecords',
+  });
+  const destroyComparison = compareObjectPermissionColumn({
+    ...objectLookup,
+    objectPermissionColumn: 'canDestroyObjectRecords',
+  });
+
+  return {
+    pendingObjectPermission: {
+      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
+      canReadObjectRecords: readComparison.isPending,
+      canCreateObjectRecords: createComparison.isPending,
+      canUpdateObjectRecords: updateComparison.isPending,
+      canSoftDeleteObjectRecords: softDeleteComparison.isPending,
+      canDestroyObjectRecords: destroyComparison.isPending,
+    },
+    objectPermissionWithoutPending: {
+      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
+      canReadObjectRecords: readComparison.valueWithoutPending,
+      canCreateObjectRecords: createComparison.valueWithoutPending,
+      canUpdateObjectRecords: updateComparison.valueWithoutPending,
+      canSoftDeleteObjectRecords: softDeleteComparison.valueWithoutPending,
+      canDestroyObjectRecords: destroyComparison.valueWithoutPending,
+    },
   };
 };

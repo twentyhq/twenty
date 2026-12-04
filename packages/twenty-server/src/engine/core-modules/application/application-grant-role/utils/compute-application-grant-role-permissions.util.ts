@@ -2,11 +2,9 @@ import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ROLE_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/role-permission-columns.constant';
 import { OBJECT_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/object-permission-columns.constant';
-import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
-import { type ApplicationGrantRoleObjectPermissionColumnComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-object-permission-column-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
-import { compareApplicationGrantRoleObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission-column.util';
+import { compareApplicationGrantRoleObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission.util';
 
 type GrantRoleObjectPermission =
   GrantRolePermissions['objectPermissions'][number];
@@ -66,48 +64,13 @@ export const computeApplicationGrantRolePermissions = (
   const objectPermissionsWithoutPending: GrantRoleObjectPermission[] = [];
 
   for (const objectUniversalIdentifier of objectUniversalIdentifiers) {
-    const columnComparisons = Object.fromEntries(
-      OBJECT_PERMISSION_COLUMNS.map((objectPermissionColumn) => [
-        objectPermissionColumn,
-        compareApplicationGrantRoleObjectPermissionColumn({
-          comparison,
-          pendingRole,
-          roleWithoutPending,
-          objectUniversalIdentifier,
-          objectPermissionColumn,
-        }),
-      ]),
-    ) as Record<
-      ObjectPermissionColumn,
-      ApplicationGrantRoleObjectPermissionColumnComparison
-    >;
-
-    const pendingObjectPermission: GrantRoleObjectPermission = {
-      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
-      canReadObjectRecords: columnComparisons.canReadObjectRecords.isPending,
-      canCreateObjectRecords:
-        columnComparisons.canCreateObjectRecords.isPending,
-      canUpdateObjectRecords:
-        columnComparisons.canUpdateObjectRecords.isPending,
-      canSoftDeleteObjectRecords:
-        columnComparisons.canSoftDeleteObjectRecords.isPending,
-      canDestroyObjectRecords:
-        columnComparisons.canDestroyObjectRecords.isPending,
-    };
-
-    const objectPermissionWithoutPending: GrantRoleObjectPermission = {
-      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
-      canReadObjectRecords:
-        columnComparisons.canReadObjectRecords.valueWithoutPending,
-      canCreateObjectRecords:
-        columnComparisons.canCreateObjectRecords.valueWithoutPending,
-      canUpdateObjectRecords:
-        columnComparisons.canUpdateObjectRecords.valueWithoutPending,
-      canSoftDeleteObjectRecords:
-        columnComparisons.canSoftDeleteObjectRecords.valueWithoutPending,
-      canDestroyObjectRecords:
-        columnComparisons.canDestroyObjectRecords.valueWithoutPending,
-    };
+    const { pendingObjectPermission, objectPermissionWithoutPending } =
+      compareApplicationGrantRoleObjectPermission({
+        comparison,
+        pendingRole,
+        roleWithoutPending,
+        objectUniversalIdentifier,
+      });
 
     if (
       OBJECT_PERMISSION_COLUMNS.some(
