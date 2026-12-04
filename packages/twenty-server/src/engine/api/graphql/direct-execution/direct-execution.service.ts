@@ -23,6 +23,7 @@ import { computeGraphQLDirectExecutionQueryCost } from 'src/engine/api/graphql/d
 import { extractArgumentsFromAst } from 'src/engine/api/graphql/direct-execution/utils/extract-arguments-from-ast.util';
 import { applyGraphqlVariableDefaults } from 'src/engine/api/graphql/direct-execution/utils/apply-graphql-variable-defaults.util';
 import { findOperationDefinition } from 'src/engine/api/graphql/direct-execution/utils/find-operation-definition.util';
+import { isIntrospectionTopLevelField } from 'src/engine/api/graphql/direct-execution/utils/classify-top-level-fields.util';
 import { graphQLBuildFragmentMap } from 'src/engine/api/graphql/direct-execution/utils/graphql-build-fragment-map.util';
 import { graphQLBuildPartialResolveInfo } from 'src/engine/api/graphql/direct-execution/utils/graphql-build-partial-resolve-info.util';
 import { graphQLExtractTopLevelFields } from 'src/engine/api/graphql/direct-execution/utils/graphql-extract-top-level-fields.util';
@@ -178,8 +179,12 @@ export class DirectExecutionService {
 
       const errors: GraphQLFormattedError[] = [];
 
+      const workspaceFields = topLevelFields.filter(
+        (field) => !isIntrospectionTopLevelField(field),
+      );
+
       await Promise.all(
-        topLevelFields.map(async (field) => {
+        workspaceFields.map(async (field) => {
           const entry = graphQLResolverNameMap[field.name.value];
           const responseKey = field.alias?.value ?? field.name.value;
 
