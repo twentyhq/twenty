@@ -1,4 +1,3 @@
-import { type AdvancedTextEditorPlaceholder } from '@/advanced-text-editor/types/AdvancedTextEditorPlaceholder';
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
 import { type UploadErrorHandler } from '@/advanced-text-editor/types/UploadErrorHandler';
 import { type UploadedFile } from '@/advanced-text-editor/types/UploadedFile';
@@ -6,13 +5,14 @@ import { type UploadedImage } from '@/advanced-text-editor/types/UploadedImage';
 import { buildAdvancedTextEditorExtensions } from '@/advanced-text-editor/utils/buildAdvancedTextEditorExtensions';
 import { deserializeAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/deserializeAdvancedTextEditorDocument';
 import { type Content } from '@tiptap/core';
+import { type PlaceholderOptions } from '@tiptap/extensions/placeholder';
 import { type Editor, type EditorOptions, useEditor } from '@tiptap/react';
 import { type DependencyList, useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 type UseAdvancedTextEditorProps = {
   profile: AdvancedTextEditorProfile;
-  placeholder: AdvancedTextEditorPlaceholder | undefined;
+  placeholder: PlaceholderOptions['placeholder'] | undefined;
   readonly: boolean | undefined;
   defaultValue: string | undefined | null;
   onUpdate: (editor: Editor) => void;
