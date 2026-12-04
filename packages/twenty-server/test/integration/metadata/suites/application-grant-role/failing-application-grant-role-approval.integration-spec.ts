@@ -125,6 +125,24 @@ const testCases: EachTestingContext<TestContext>[] = [
     },
   },
   {
+    title: 'an approval while the approval feature flag is off',
+    context: {
+      attempt: async ({ pendingApplicationId }) => {
+        await setApplicationGrantApprovalEnabled(false);
+
+        try {
+          return await approveApplicationPendingPermissions({
+            applicationId: pendingApplicationId,
+            applicationVersion: INSTALLED_VERSION,
+            expectToFail: true,
+          });
+        } finally {
+          await setApplicationGrantApprovalEnabled(true);
+        }
+      },
+    },
+  },
+  {
     title: 'an unknown application',
     context: {
       attempt: () =>

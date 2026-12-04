@@ -1,7 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
-import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
 import {
   findApplicationDefaultRoleId,
   findApplicationGrantRole,
@@ -92,19 +90,5 @@ describe('Application grant approval with the feature flag off', () => {
     expect(await findApplicationPendingPermissions({ applicationId })).toBe(
       null,
     );
-  });
-
-  it('refuses an approval', async () => {
-    const { errors } = await approveApplicationPendingPermissions({
-      applicationId,
-      applicationVersion: '2.0.0',
-      expectToFail: true,
-    });
-
-    expectOneNotInternalServerErrorSnapshot({
-      errors,
-      normalizeMessage: (message) =>
-        message.replace(applicationId, '<applicationId>'),
-    });
   });
 });
