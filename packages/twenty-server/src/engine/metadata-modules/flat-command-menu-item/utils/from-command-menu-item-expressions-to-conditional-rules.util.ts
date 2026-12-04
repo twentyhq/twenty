@@ -3,12 +3,8 @@ import {
   parseConditionalEvaluationExpression,
 } from 'twenty-shared/conditional-evaluation';
 
-import {
-  CommandMenuItemException,
-  CommandMenuItemExceptionCode,
-} from 'src/engine/metadata-modules/command-menu-item/command-menu-item.exception';
-
-const parseCommandMenuItemExpressionOrThrow = (
+// Like widgets, an unreadable legacy expression keeps its text and gets no tree
+const parseCommandMenuItemExpression = (
   expression: string | null | undefined,
 ): ConditionalEvaluationNode | null => {
   const parseResult = parseConditionalEvaluationExpression({
@@ -16,18 +12,11 @@ const parseCommandMenuItemExpressionOrThrow = (
     metadataName: 'commandMenuItem',
   });
 
-  if (!parseResult.isValid) {
-    throw new CommandMenuItemException(
-      `Invalid command menu item rule "${expression}": ${parseResult.errorMessage}`,
-      CommandMenuItemExceptionCode.INVALID_COMMAND_MENU_ITEM_INPUT,
-    );
-  }
-
-  return parseResult.node;
+  return parseResult.isValid ? parseResult.node : null;
 };
 
 // TODO: remove with the two legacy expression columns, once every edge sends trees
-export const fromCommandMenuItemExpressionsToConditionalRulesOrThrow = ({
+export const fromCommandMenuItemExpressionsToConditionalRules = ({
   conditionalAvailabilityExpression,
   conditionalPinnedExpression,
 }: {
@@ -37,10 +26,10 @@ export const fromCommandMenuItemExpressionsToConditionalRulesOrThrow = ({
   conditionalAvailability: ConditionalEvaluationNode | null;
   conditionalPinned: ConditionalEvaluationNode | null;
 } => ({
-  conditionalAvailability: parseCommandMenuItemExpressionOrThrow(
+  conditionalAvailability: parseCommandMenuItemExpression(
     conditionalAvailabilityExpression,
   ),
-  conditionalPinned: parseCommandMenuItemExpressionOrThrow(
+  conditionalPinned: parseCommandMenuItemExpression(
     conditionalPinnedExpression,
   ),
 });

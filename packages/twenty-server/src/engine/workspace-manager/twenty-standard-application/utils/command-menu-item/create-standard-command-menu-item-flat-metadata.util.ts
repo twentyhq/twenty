@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { fromCommandMenuItemExpressionsToConditionalRulesOrThrow } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules-or-throw.util';
+import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
@@ -70,7 +70,7 @@ export const createStandardCommandMenuItemFlatMetadata = ({
     availabilityType: definition.availabilityType,
     conditionalAvailabilityExpression,
     conditionalPinnedExpression,
-    ...fromCommandMenuItemExpressionsToConditionalRulesOrThrow({
+    ...fromCommandMenuItemExpressionsToConditionalRules({
       conditionalAvailabilityExpression,
       conditionalPinnedExpression,
     }),
