@@ -3,7 +3,7 @@ import {
   parseConditionalEvaluationExpression,
 } from 'twenty-shared/conditional-evaluation';
 
-// Like widgets, an unreadable legacy expression keeps its text and gets no tree
+// Not rejected, as for widgets: re-syncing an app must not fail on a rule written for an older parser
 const parseCommandMenuItemExpression = (
   expression: string | null | undefined,
 ): ConditionalEvaluationNode | null => {
