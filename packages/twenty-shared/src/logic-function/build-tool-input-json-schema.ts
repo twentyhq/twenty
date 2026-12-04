@@ -33,6 +33,10 @@ export const buildToolInputJsonSchema = (
     };
   }
 
+  if (jsonSchema.type === 'connection') {
+    return { type: 'string', description: 'Id of a connected account' };
+  }
+
   if (jsonSchema.type === 'records') {
     return {
       type: 'array',
@@ -48,6 +52,7 @@ export const buildToolInputJsonSchema = (
 
   const {
     objectUniversalIdentifier: _objectUniversalIdentifier,
+    connectionProviderName: _connectionProviderName,
     multiline: _multiline,
     label: _label,
     items,

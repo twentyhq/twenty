@@ -42,6 +42,9 @@ const convertProperty = (jsonSchema: InputJsonSchema): InputSchemaProperty => {
     case 'records':
       property.type = 'records';
       break;
+    case 'connection':
+      property.type = 'connection';
+      break;
     case 'null':
     default:
       property.type = 'unknown';
@@ -63,6 +66,10 @@ const convertProperty = (jsonSchema: InputJsonSchema): InputSchemaProperty => {
 
   if (isNonEmptyString(jsonSchema.objectUniversalIdentifier)) {
     property.objectUniversalIdentifier = jsonSchema.objectUniversalIdentifier;
+  }
+
+  if (isNonEmptyString(jsonSchema.connectionProviderName)) {
+    property.connectionProviderName = jsonSchema.connectionProviderName;
   }
 
   return property;

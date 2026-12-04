@@ -8,7 +8,8 @@ export type InputJsonSchema = {
     | 'integer'
     | 'null'
     | 'record'
-    | 'records';
+    | 'records'
+    | 'connection';
   description?: string;
   format?: string;
   enum?: unknown[];
@@ -21,4 +22,5 @@ export type InputJsonSchema = {
   multiline?: boolean;
   label?: string;
   objectUniversalIdentifier?: string;
+  connectionProviderName?: string;
 };

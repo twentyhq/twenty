@@ -227,6 +227,7 @@ export const WorkflowEditActionLogicFunction = ({
             inputSchema={
               logicFunction?.workflowActionTriggerSettings?.inputSchema
             }
+            applicationId={logicFunction?.applicationId ?? undefined}
             onInputChange={handleTestInputChange}
             readonly={actionOptions.readonly}
           />
@@ -254,6 +255,7 @@ export const WorkflowEditActionLogicFunction = ({
               inputSchema={
                 logicFunction?.workflowActionTriggerSettings?.inputSchema
               }
+              applicationId={logicFunction?.applicationId ?? undefined}
               readonly={actionOptions.readonly}
               onInputChange={handleInputChange}
               VariablePicker={WorkflowVariablePicker}

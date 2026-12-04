@@ -11,6 +11,7 @@ import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerCom
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
 import { getWorkflowCodeFieldsEnumSelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumSelectOptions';
+import { WorkflowEditActionConnectionFieldInput } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionConnectionFieldInput';
 import { getWorkflowCodeFieldsLeafKind } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsLeafKind';
 import {
   isBoolean,
@@ -34,6 +35,7 @@ type WorkflowEditActionCodeFieldLeafProps = {
   readonly?: boolean;
   onChange: (value: unknown) => void;
   VariablePicker?: VariablePickerComponent;
+  applicationId?: string;
 };
 
 export const WorkflowEditActionCodeFieldLeaf = ({
@@ -43,11 +45,25 @@ export const WorkflowEditActionCodeFieldLeaf = ({
   readonly,
   onChange,
   VariablePicker,
+  applicationId,
 }: WorkflowEditActionCodeFieldLeafProps) => {
   const { t } = useLingui();
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const leafKind = getWorkflowCodeFieldsLeafKind(schemaProperty);
+
+  if (leafKind === 'connection' && isNonEmptyString(applicationId)) {
+    return (
+      <WorkflowEditActionConnectionFieldInput
+        label={label}
+        connectionId={isNonEmptyString(inputValue) ? inputValue : undefined}
+        applicationId={applicationId}
+        connectionProviderName={schemaProperty?.connectionProviderName}
+        readonly={readonly}
+        onChange={onChange}
+      />
+    );
+  }
 
   if (leafKind === 'record' || leafKind === 'record-array') {
     const objectUniversalIdentifier =

@@ -13,6 +13,8 @@ export { CRON_TRIGGER_MIN_SPREAD_MS } from './constants/CronTriggerMinSpreadMs';
 export { DEFAULT_TOOL_INPUT_SCHEMA } from './constants/DefaultToolInputSchema';
 export { LOGIC_FUNCTION_MAX_RETRY_LIMIT } from './constants/LogicFunctionMaxRetryLimit';
 export { SEED_WORKFLOW_ACTION_TRIGGER_SETTINGS } from './constants/SeedWorkflowActionTriggerSettings';
+export type { ConnectionInputProperty } from './get-connection-input-properties';
+export { getConnectionInputProperties } from './get-connection-input-properties';
 export { getInputSchemaFromSourceCode } from './get-input-schema-from-source-code';
 export { getOutputSchemaFromValue } from './get-output-schema-from-value';
 export { getOutputSchemaMismatchIssues } from './get-output-schema-mismatch-issues';

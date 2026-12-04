@@ -143,6 +143,7 @@ export const createCreateWorkflowVersionStepTool = (
               ...parameters,
               parentStepId: effectiveParentStepId,
             },
+            requesterUserWorkspaceId: context.userWorkspaceId ?? null,
           },
         );
 

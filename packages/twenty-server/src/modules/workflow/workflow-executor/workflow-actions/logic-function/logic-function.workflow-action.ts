@@ -6,6 +6,7 @@ import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/inte
 
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
+import { getStepConnectionInputIds } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/utils/get-step-connection-input-ids.util';
 import { getUserFromAuthContext } from 'src/modules/workflow/workflow-executor/utils/get-user-from-auth-context.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -95,6 +96,10 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       workspaceId,
       payload: workflowActionInput.logicFunctionInput,
       ...getUserFromAuthContext(authContext),
+      authorizedConnectionIds: getStepConnectionInputIds({
+        inputSchema: logicFunction.workflowActionTriggerSettings.inputSchema,
+        logicFunctionInput: step.settings.input.logicFunctionInput,
+      }),
     });
 
     if (result.error) {

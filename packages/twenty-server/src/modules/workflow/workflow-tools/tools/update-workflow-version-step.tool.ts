@@ -37,6 +37,7 @@ export const createUpdateWorkflowVersionStepTool = (
           workspaceId: context.workspaceId,
           coreWorkflowVersionId: parameters.coreWorkflowVersionId,
           step: parameters.step,
+          requesterUserWorkspaceId: context.userWorkspaceId ?? null,
         });
       } catch (error) {
         return {
