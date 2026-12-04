@@ -1,269 +1,342 @@
 import { type EachTestingContext } from 'twenty-shared/testing';
 
 import { EMPTY_GRANT_ROLE_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/empty-grant-role-permissions.constant';
+import { type ApplicationGrantRoleObjectPermissionComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-object-permission-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { compareApplicationGrantRoleObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission.util';
 
 const COMPANY = 'company-universal-identifier';
 
-type ReadPermissions = {
-  canReadAllObjectRecords: boolean;
-  companyCanReadObjectRecords: boolean | null;
-};
-
-const buildPermissions = ({
-  canReadAllObjectRecords,
-  companyCanReadObjectRecords,
-}: ReadPermissions): GrantRolePermissions => ({
-  ...EMPTY_GRANT_ROLE_PERMISSIONS,
-  role: { ...EMPTY_GRANT_ROLE_PERMISSIONS.role, canReadAllObjectRecords },
-  objectPermissions: [
-    {
-      objectMetadataUniversalIdentifier: COMPANY,
-      canReadObjectRecords: companyCanReadObjectRecords,
-      canCreateObjectRecords: null,
-      canUpdateObjectRecords: null,
-      canSoftDeleteObjectRecords: null,
-      canDestroyObjectRecords: null,
-    },
-  ],
-});
+type Role = GrantRolePermissions['role'];
+type ObjectPermission = GrantRolePermissions['objectPermissions'][number];
+type ObjectPermissionValues = Omit<
+  ObjectPermission,
+  'objectMetadataUniversalIdentifier'
+>;
 
 type CompareTestContext = {
-  requested: ReadPermissions;
-  grant: ReadPermissions;
+  requestedRole?: Partial<Role>;
+  // Undefined means the role has no row for the company
+  requestedCompanyPermission?: Partial<ObjectPermissionValues>;
+  grantRole?: Partial<Role>;
+  grantCompanyPermission?: Partial<ObjectPermissionValues>;
   isOwnObject?: boolean;
-  expected: { isPending: boolean; valueWithoutPending: boolean | null };
+  pendingRole?: Partial<Role>;
+  roleWithoutPending?: Partial<Role>;
+  expected: ApplicationGrantRoleObjectPermissionComparison;
 };
+
+const buildRole = (role: Partial<Role> = {}): Role => ({
+  ...EMPTY_GRANT_ROLE_PERMISSIONS.role,
+  ...role,
+});
+
+const buildPermissions = (
+  role: Partial<Role> | undefined,
+  companyPermission: Partial<ObjectPermissionValues> | undefined,
+): GrantRolePermissions => ({
+  ...EMPTY_GRANT_ROLE_PERMISSIONS,
+  role: buildRole(role),
+  objectPermissions:
+    companyPermission === undefined
+      ? []
+      : [
+          {
+            objectMetadataUniversalIdentifier: COMPANY,
+            canReadObjectRecords: null,
+            canCreateObjectRecords: null,
+            canUpdateObjectRecords: null,
+            canSoftDeleteObjectRecords: null,
+            canDestroyObjectRecords: null,
+            ...companyPermission,
+          },
+        ],
+});
 
 const testCases: EachTestingContext<CompareTestContext>[] = [
   {
     title: 'the same value on both sides is kept and not pending',
     context: {
-      requested: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: true,
+      requestedCompanyPermission: { canReadObjectRecords: true },
+      grantCompanyPermission: { canReadObjectRecords: true },
+      expected: {
+        pendingObjectPermission: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+          canCreateObjectRecords: false,
+          canUpdateObjectRecords: false,
+          canSoftDeleteObjectRecords: false,
+          canDestroyObjectRecords: false,
+        },
+        objectPermissionWithoutPending: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+          canCreateObjectRecords: null,
+          canUpdateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          canDestroyObjectRecords: null,
+        },
       },
-      grant: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: true,
-      },
-      expected: { isPending: false, valueWithoutPending: true },
-    },
-  },
-  {
-    title: 'unset on both sides under an off role column stays unset',
-    context: {
-      requested: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: null,
-      },
-      grant: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: null,
-      },
-      expected: { isPending: false, valueWithoutPending: null },
     },
   },
   {
     title:
       'an explicit widening is pending and inherits the off role column meanwhile',
     context: {
-      requested: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: true,
+      requestedCompanyPermission: { canReadObjectRecords: true },
+      grantCompanyPermission: {},
+      expected: {
+        pendingObjectPermission: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+          canCreateObjectRecords: false,
+          canUpdateObjectRecords: false,
+          canSoftDeleteObjectRecords: false,
+          canDestroyObjectRecords: false,
+        },
+        objectPermissionWithoutPending: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: null,
+          canCreateObjectRecords: null,
+          canUpdateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          canDestroyObjectRecords: null,
+        },
       },
-      grant: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: null,
-      },
-      expected: { isPending: true, valueWithoutPending: null },
     },
   },
   {
     title:
-      'a refusal dropped under a granted role column is pending and kept explicitly',
+      'a refusal removed under a granted role column is pending and kept explicitly',
     context: {
-      requested: {
-        canReadAllObjectRecords: true,
-        companyCanReadObjectRecords: null,
+      requestedRole: { canReadAllObjectRecords: true },
+      grantRole: { canReadAllObjectRecords: true },
+      grantCompanyPermission: { canReadObjectRecords: false },
+      roleWithoutPending: { canReadAllObjectRecords: true },
+      expected: {
+        pendingObjectPermission: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+          canCreateObjectRecords: false,
+          canUpdateObjectRecords: false,
+          canSoftDeleteObjectRecords: false,
+          canDestroyObjectRecords: false,
+        },
+        objectPermissionWithoutPending: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+          canCreateObjectRecords: null,
+          canUpdateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          canDestroyObjectRecords: null,
+        },
       },
-      grant: {
-        canReadAllObjectRecords: true,
-        companyCanReadObjectRecords: false,
-      },
-      expected: { isPending: true, valueWithoutPending: false },
     },
   },
   {
     title:
       'an unset value under a pending role column is shown through the role column',
     context: {
-      requested: {
-        canReadAllObjectRecords: true,
-        companyCanReadObjectRecords: null,
+      requestedRole: { canReadAllObjectRecords: true },
+      requestedCompanyPermission: {},
+      pendingRole: { canReadAllObjectRecords: true },
+      expected: {
+        pendingObjectPermission: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+          canCreateObjectRecords: false,
+          canUpdateObjectRecords: false,
+          canSoftDeleteObjectRecords: false,
+          canDestroyObjectRecords: false,
+        },
+        objectPermissionWithoutPending: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: null,
+          canCreateObjectRecords: null,
+          canUpdateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          canDestroyObjectRecords: null,
+        },
       },
-      grant: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: null,
-      },
-      expected: { isPending: false, valueWithoutPending: null },
     },
   },
   {
     title:
       'an unset value under a pending role column keeps what the grant already gives',
     context: {
-      requested: {
-        canReadAllObjectRecords: true,
-        companyCanReadObjectRecords: null,
+      requestedRole: { canReadAllObjectRecords: true },
+      requestedCompanyPermission: {},
+      grantCompanyPermission: { canReadObjectRecords: true },
+      pendingRole: { canReadAllObjectRecords: true },
+      expected: {
+        pendingObjectPermission: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+          canCreateObjectRecords: false,
+          canUpdateObjectRecords: false,
+          canSoftDeleteObjectRecords: false,
+          canDestroyObjectRecords: false,
+        },
+        objectPermissionWithoutPending: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+          canCreateObjectRecords: null,
+          canUpdateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          canDestroyObjectRecords: null,
+        },
       },
-      grant: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: true,
-      },
-      expected: { isPending: false, valueWithoutPending: true },
     },
   },
   {
     title: 'a narrowing applies right away',
     context: {
-      requested: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: false,
+      requestedCompanyPermission: { canReadObjectRecords: false },
+      grantCompanyPermission: { canReadObjectRecords: true },
+      expected: {
+        pendingObjectPermission: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+          canCreateObjectRecords: false,
+          canUpdateObjectRecords: false,
+          canSoftDeleteObjectRecords: false,
+          canDestroyObjectRecords: false,
+        },
+        objectPermissionWithoutPending: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+          canCreateObjectRecords: null,
+          canUpdateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          canDestroyObjectRecords: null,
+        },
       },
-      grant: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: true,
-      },
-      expected: { isPending: false, valueWithoutPending: false },
     },
   },
   {
     title: 'an own object widening applies right away',
     context: {
-      requested: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: true,
-      },
-      grant: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: null,
-      },
+      requestedCompanyPermission: { canReadObjectRecords: true },
+      grantCompanyPermission: {},
       isOwnObject: true,
-      expected: { isPending: false, valueWithoutPending: true },
+      expected: {
+        pendingObjectPermission: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+          canCreateObjectRecords: false,
+          canUpdateObjectRecords: false,
+          canSoftDeleteObjectRecords: false,
+          canDestroyObjectRecords: false,
+        },
+        objectPermissionWithoutPending: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+          canCreateObjectRecords: null,
+          canUpdateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          canDestroyObjectRecords: null,
+        },
+      },
     },
   },
   {
     title:
       'an own object keeps what a pending role column gives it, explicitly',
     context: {
-      requested: {
-        canReadAllObjectRecords: true,
-        companyCanReadObjectRecords: null,
-      },
-      grant: {
-        canReadAllObjectRecords: false,
-        companyCanReadObjectRecords: null,
-      },
+      requestedRole: { canReadAllObjectRecords: true },
+      requestedCompanyPermission: {},
       isOwnObject: true,
-      expected: { isPending: false, valueWithoutPending: true },
+      pendingRole: { canReadAllObjectRecords: true },
+      expected: {
+        pendingObjectPermission: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+          canCreateObjectRecords: false,
+          canUpdateObjectRecords: false,
+          canSoftDeleteObjectRecords: false,
+          canDestroyObjectRecords: false,
+        },
+        objectPermissionWithoutPending: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+          canCreateObjectRecords: null,
+          canUpdateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          canDestroyObjectRecords: null,
+        },
+      },
+    },
+  },
+  {
+    title: 'each column of an object is compared on its own',
+    context: {
+      requestedCompanyPermission: {
+        canReadObjectRecords: true,
+        canUpdateObjectRecords: true,
+        canDestroyObjectRecords: false,
+      },
+      grantCompanyPermission: {
+        canReadObjectRecords: true,
+        canUpdateObjectRecords: false,
+        canDestroyObjectRecords: true,
+      },
+      expected: {
+        pendingObjectPermission: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: false,
+          canCreateObjectRecords: false,
+          canUpdateObjectRecords: true,
+          canSoftDeleteObjectRecords: false,
+          canDestroyObjectRecords: false,
+        },
+        objectPermissionWithoutPending: {
+          objectMetadataUniversalIdentifier: COMPANY,
+          canReadObjectRecords: true,
+          canCreateObjectRecords: null,
+          canUpdateObjectRecords: null,
+          canSoftDeleteObjectRecords: null,
+          canDestroyObjectRecords: false,
+        },
+      },
     },
   },
 ];
 
-const roleWithRead = (canReadAllObjectRecords: boolean) => ({
-  ...EMPTY_GRANT_ROLE_PERMISSIONS.role,
-  canReadAllObjectRecords,
-});
-
 describe('compareApplicationGrantRoleObjectPermission', () => {
   it.each(testCases)(
-    'compares the read column: $title',
-    ({ context: { requested, grant, isOwnObject = false, expected } }) => {
-      const isRoleColumnPending =
-        requested.canReadAllObjectRecords && !grant.canReadAllObjectRecords;
-
-      const { pendingObjectPermission, objectPermissionWithoutPending } =
+    '$title',
+    ({
+      context: {
+        requestedRole,
+        requestedCompanyPermission,
+        grantRole,
+        grantCompanyPermission,
+        isOwnObject = false,
+        pendingRole,
+        roleWithoutPending,
+        expected,
+      },
+    }) => {
+      expect(
         compareApplicationGrantRoleObjectPermission({
           comparison: {
-            requestedPermissions: buildPermissions(requested),
-            grantPermissions: buildPermissions(grant),
+            requestedPermissions: buildPermissions(
+              requestedRole,
+              requestedCompanyPermission,
+            ),
+            grantPermissions: buildPermissions(
+              grantRole,
+              grantCompanyPermission,
+            ),
             ownObjectUniversalIdentifiers: new Set(
               isOwnObject ? [COMPANY] : [],
             ),
           },
-          pendingRole: roleWithRead(isRoleColumnPending),
-          roleWithoutPending: roleWithRead(
-            requested.canReadAllObjectRecords && !isRoleColumnPending,
-          ),
+          pendingRole: buildRole(pendingRole),
+          roleWithoutPending: buildRole(roleWithoutPending),
           objectUniversalIdentifier: COMPANY,
-        });
-
-      expect({
-        isPending: pendingObjectPermission.canReadObjectRecords,
-        valueWithoutPending:
-          objectPermissionWithoutPending.canReadObjectRecords,
-      }).toEqual(expected);
+        }),
+      ).toEqual(expected);
     },
   );
-
-  it('compares each column of an object on its own', () => {
-    const companyPermission = (
-      values: Pick<
-        GrantRolePermissions['objectPermissions'][number],
-        | 'canReadObjectRecords'
-        | 'canUpdateObjectRecords'
-        | 'canDestroyObjectRecords'
-      >,
-    ): GrantRolePermissions => ({
-      ...EMPTY_GRANT_ROLE_PERMISSIONS,
-      objectPermissions: [
-        {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canCreateObjectRecords: null,
-          canSoftDeleteObjectRecords: null,
-          ...values,
-        },
-      ],
-    });
-
-    expect(
-      compareApplicationGrantRoleObjectPermission({
-        comparison: {
-          requestedPermissions: companyPermission({
-            canReadObjectRecords: true,
-            canUpdateObjectRecords: true,
-            canDestroyObjectRecords: false,
-          }),
-          grantPermissions: companyPermission({
-            canReadObjectRecords: true,
-            canUpdateObjectRecords: false,
-            canDestroyObjectRecords: true,
-          }),
-          ownObjectUniversalIdentifiers: new Set(),
-        },
-        pendingRole: EMPTY_GRANT_ROLE_PERMISSIONS.role,
-        roleWithoutPending: EMPTY_GRANT_ROLE_PERMISSIONS.role,
-        objectUniversalIdentifier: COMPANY,
-      }),
-    ).toEqual({
-      pendingObjectPermission: {
-        objectMetadataUniversalIdentifier: COMPANY,
-        canReadObjectRecords: false,
-        canCreateObjectRecords: false,
-        canUpdateObjectRecords: true,
-        canSoftDeleteObjectRecords: false,
-        canDestroyObjectRecords: false,
-      },
-      objectPermissionWithoutPending: {
-        objectMetadataUniversalIdentifier: COMPANY,
-        canReadObjectRecords: true,
-        canCreateObjectRecords: null,
-        canUpdateObjectRecords: null,
-        canSoftDeleteObjectRecords: null,
-        canDestroyObjectRecords: false,
-      },
-    });
-  });
 });
