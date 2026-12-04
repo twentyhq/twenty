@@ -168,6 +168,9 @@ export class ApplicationGrantRoleService {
     applicationId: string;
     applicationVersion: string;
   }): Promise<void> {
+    // This process may still serve an upgrade's previous version for some cached keys and the new one for others
+    await this.workspaceCacheService.markWorkspaceLocalCacheStale(workspaceId);
+
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
     if (!isDefined(grantRole?.requestedFlatRole)) {
