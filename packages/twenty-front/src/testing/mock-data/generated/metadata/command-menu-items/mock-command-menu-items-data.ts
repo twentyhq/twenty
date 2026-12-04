@@ -1236,7 +1236,7 @@ export const mockedCommandMenuItems: CommandMenuItemFieldsFragment[] =
     "isPinned": false,
     "payload": {
       "__typename": "PathCommandMenuItemPayload",
-      "path": "/settings/security"
+      "path": "/settings/general#security"
     },
     "hotKeys": null,
     "conditionalAvailabilityExpression": "permissionFlags.SECURITY",
