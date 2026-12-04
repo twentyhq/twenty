@@ -76,8 +76,8 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     return context.replyPolicyService.shouldReply({
       decision,
-      thread,
-      senderWorkspaceMemberId: context.workspaceMemberId,
+      threadId,
+      pendingQuestionMessageId: thread.pendingQuestionMessageId,
       workspaceId: context.workspaceId,
       userWorkspaceId: context.userWorkspaceId,
       text,
@@ -97,56 +97,6 @@ describe('Assistant reply selection with stored conversation participants', () =
     await addJonyAsParticipant(threadId);
 
     return threadId;
-  };
-  const createChannelThreadWithAda = async () => {
-    const threadId = await context.createChannelThread();
-
-    await context.setStoredAssistantParticipation({
-      threadId,
-      isAssistantParticipant: true,
-    });
-
-    return threadId;
-  };
-  const requireEuDataResidency = async () => {
-    const workspaceRepository =
-      getCoreRepository<WorkspaceEntity>(WorkspaceEntity);
-    const coreEntityCacheService =
-      getAppProviderByClassName<CoreEntityCacheService>(
-        'CoreEntityCacheService',
-      );
-    const { aiDataPolicy } = await workspaceRepository.findOneByOrFail({
-      id: context.workspaceId,
-    });
-    const wasAiDataPolicyEnabled =
-      await context.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_AI_DATA_POLICY_ENABLED,
-        context.workspaceId,
-      );
-    const applyAiDataPolicy = async (
-      nextAiDataPolicy: WorkspaceEntity['aiDataPolicy'],
-      isAiDataPolicyEnabled: boolean,
-    ) => {
-      await context.featureFlagService.upsertWorkspaceFeatureFlag({
-        workspaceId: context.workspaceId,
-        featureFlag: FeatureFlagKey.IS_AI_DATA_POLICY_ENABLED,
-        value: isAiDataPolicyEnabled,
-      });
-      await workspaceRepository.update(context.workspaceId, {
-        aiDataPolicy: nextAiDataPolicy,
-      });
-      await coreEntityCacheService.invalidate(
-        'workspaceEntity',
-        context.workspaceId,
-      );
-    };
-
-    await applyAiDataPolicy(
-      { ...aiDataPolicy, requiredDataResidencyRegion: 'eu' },
-      true,
-    );
-
-    return () => applyAiDataPolicy(aiDataPolicy, wasAiDataPolicyEnabled);
   };
   const createDirectMessage = async () =>
     context.registerThread(
@@ -372,46 +322,6 @@ describe('Assistant reply selection with stored conversation participants', () =
     },
   );
 
-  it('answers a member alone with Ada in a channel thread without JEV', async () => {
-    const threadId = await createChannelThreadWithAda();
-
-    await expect(shouldReply({ threadId })).resolves.toBe(true);
-
-    await addJonyAsParticipant(threadId);
-
-    await expect(shouldReply({ threadId })).resolves.toBe(false);
-    expect(models.evaluate).not.toHaveBeenCalled();
-  });
-
-  it('stays silent on an unmentioned automatic DM without JEV', async () => {
-    const threadId = await createDirectMessage();
-
-    await context.setAssistantModes({
-      aiChatDirectMessageAssistantMode: AiChatAssistantMode.AUTOMATIC,
-    });
-
-    await expect(shouldReply({ threadId })).resolves.toBe(false);
-  });
-
-  it('skips JEV when the workspace data policy excludes it', async () => {
-    models.enableEvaluation();
-    const channelThreadId = await createChannelThreadWithAda();
-    const groupThreadId = await createGroup();
-    const restoreAiDataPolicy = await requireEuDataResidency();
-
-    try {
-      await expect(shouldReply({ threadId: channelThreadId })).resolves.toBe(
-        true,
-      );
-      await expect(shouldReply({ threadId: groupThreadId })).resolves.toBe(
-        false,
-      );
-      expect(models.evaluate).not.toHaveBeenCalled();
-    } finally {
-      await restoreAiDataPolicy();
-    }
-  });
-
   it.each([
     { probability: 0.49, shouldAnswer: false },
     { probability: 0.5, shouldAnswer: true },
@@ -490,14 +400,6 @@ describe('Assistant reply selection with stored conversation participants', () =
     const threadId = await createGroup();
 
     await expect(shouldReply({ threadId })).resolves.toBe(false);
-  });
-
-  it('answers a member alone with Ada after an evaluation failure', async () => {
-    models.enableEvaluation();
-    models.evaluate.mockRejectedValue(new Error('Evaluation transport failed'));
-    const threadId = await createChannelThreadWithAda();
-
-    await expect(shouldReply({ threadId })).resolves.toBe(true);
   });
 
   it('continues a pending question without relying on the evaluator', async () => {

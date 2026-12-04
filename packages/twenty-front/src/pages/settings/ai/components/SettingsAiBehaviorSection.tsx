@@ -1,4 +1,3 @@
-import { type JevAvailability } from '@/ai/types/JevAvailability';
 import { AGENT_CHAT_ASSISTANT_NAME } from '@/ai-chat/constants/AiChatAssistantName';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions/StyledSettingsSelectGroup';
@@ -32,7 +31,7 @@ type SettingsAiBehaviorSectionProps = {
   disabled?: boolean;
   errorMessage?: string;
   assistantName?: string;
-  jevAvailability?: JevAvailability;
+  isJevAvailable?: boolean;
 };
 
 const StyledBehaviorMessages = styled.div`
@@ -51,7 +50,7 @@ export const SettingsAiBehaviorSection = ({
   disabled = false,
   errorMessage,
   assistantName = AGENT_CHAT_ASSISTANT_NAME,
-  jevAvailability = 'available',
+  isJevAvailable = true,
 }: SettingsAiBehaviorSectionProps) => {
   const { t } = useLingui();
   const sectionId = useId();
@@ -63,13 +62,10 @@ export const SettingsAiBehaviorSection = ({
   const isDisabled = disabled || isLoading;
   const describedBy = hasError ? `${helperId} ${errorId}` : helperId;
   const loadingMessage = isLoading ? t`Loading behavior settings...` : '';
-  const isAutomaticModeSelected =
-    directMessageMode === AiChatAssistantMode.AUTOMATIC ||
-    inboxMode === AiChatAssistantMode.AUTOMATIC;
-  const automaticModeLimitMessage =
-    jevAvailability === 'excludedByDataPolicy'
-      ? t`Jev can't run with this workspace's privacy settings, so Auto works like Only when mentioned, except in chats with only one person.`
-      : t`Jev isn't set up on this instance, so Auto works like Only when mentioned, except in chats with only one person.`;
+  const isAutomaticModeLimitedToMentions =
+    !isJevAvailable &&
+    (directMessageMode === AiChatAssistantMode.AUTOMATIC ||
+      inboxMode === AiChatAssistantMode.AUTOMATIC);
 
   return (
     <Section.Root>
@@ -123,13 +119,13 @@ export const SettingsAiBehaviorSection = ({
           </Text>
         )}
         <VisuallyHidden role="status">{loadingMessage}</VisuallyHidden>
-        {isAutomaticModeSelected && jevAvailability !== 'available' && (
+        {isAutomaticModeLimitedToMentions && (
           <InlineBanner
             status="info"
             icon={<IconInfoCircle aria-hidden="true" />}
             embedded
           >
-            <>{automaticModeLimitMessage}</>
+            <>{t`Auto relies on the Jev model, which this workspace can't use. ${assistantName} only replies when mentioned.`}</>
           </InlineBanner>
         )}
         {hasError && (

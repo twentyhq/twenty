@@ -1,4 +1,4 @@
-import { workspaceJevAvailabilitySelector } from '@/ai/states/selectors/workspaceJevAvailabilitySelector';
+import { isJevAvailableInWorkspaceSelector } from '@/ai/states/selectors/isJevAvailableInWorkspaceSelector';
 import { useSettingsAiAssistantProfile } from '@/settings/ai/hooks/useSettingsAiAssistantProfile';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSettingsAiBehavior } from '@/settings/ai/hooks/useSettingsAiBehavior';
@@ -16,8 +16,8 @@ export const SettingsAiWorkspaceBehaviorSection = () => {
     saveInboxMode,
   } = useSettingsAiBehavior();
   const { profile } = useSettingsAiAssistantProfile();
-  const workspaceJevAvailability = useAtomStateValue(
-    workspaceJevAvailabilitySelector,
+  const isJevAvailableInWorkspace = useAtomStateValue(
+    isJevAvailableInWorkspaceSelector,
   );
 
   if (!isBehaviorVisible) {
@@ -34,7 +34,7 @@ export const SettingsAiWorkspaceBehaviorSection = () => {
       disabled={isSaving}
       errorMessage={errorMessage}
       assistantName={profile?.displayName}
-      jevAvailability={workspaceJevAvailability}
+      isJevAvailable={isJevAvailableInWorkspace}
     />
   );
 };

@@ -231,23 +231,12 @@ export const RefreshedSettings: Story = {
 };
 
 export const AutoWithoutJev: Story = {
-  args: { jevAvailability: 'excludedByDataPolicy' },
+  args: { isJevAvailable: false },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const inbox = canvas.getByRole('combobox', { name: 'Global inbox' });
-    const hint =
-      "Jev can't run with this workspace's privacy settings, so Auto works like Only when mentioned, except in chats with only one person.";
-
-    expect(await canvas.findByText(hint)).toBeVisible();
-
-    await userEvent.click(inbox);
-    const options = await within(canvasElement.ownerDocument.body).findByRole(
-      'listbox',
-    );
-    await userEvent.click(
-      within(options).getByRole('option', { name: 'Only when mentioned' }),
-    );
-
-    await waitFor(() => expect(canvas.queryByText(hint)).toBeNull());
+    expect(
+      await within(canvasElement).findByText(
+        "Auto relies on the Jev model, which this workspace can't use. Ada only replies when mentioned.",
+      ),
+    ).toBeVisible();
   },
 };

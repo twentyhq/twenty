@@ -16,7 +16,7 @@ export const SettingsAiBehaviorExample = ({
   isLoading,
   disabled,
   errorMessage,
-  jevAvailability,
+  isJevAvailable,
   shouldRejectChanges = false,
 }: SettingsAiBehaviorExampleProps) => {
   const [currentDirectMessageMode, setDirectMessageMode] =
@@ -51,7 +51,7 @@ export const SettingsAiBehaviorExample = ({
         isLoading={isLoading}
         disabled={disabled}
         errorMessage={errorMessage}
-        jevAvailability={jevAvailability}
+        isJevAvailable={isJevAvailable}
       />
     </>
   );

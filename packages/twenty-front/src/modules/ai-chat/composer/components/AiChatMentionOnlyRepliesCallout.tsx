@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { Callout } from 'twenty-ui/components/feedback';
-import { IconSettings } from 'twenty-ui/icon';
 
-import { workspaceJevAvailabilitySelector } from '@/ai/states/selectors/workspaceJevAvailabilitySelector';
+import { isJevAvailableInWorkspaceSelector } from '@/ai/states/selectors/isJevAvailableInWorkspaceSelector';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { isAiChatMentionOnlyRepliesCalloutDismissedState } from '@/ai-chat/states/isAiChatMentionOnlyRepliesCalloutDismissedState';
@@ -31,8 +31,8 @@ export const AiChatMentionOnlyRepliesCallout = () => {
   );
   const threadMembers = useAiChatThreadMembers(thread);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const workspaceJevAvailability = useAtomStateValue(
-    workspaceJevAvailabilitySelector,
+  const isJevAvailableInWorkspace = useAtomStateValue(
+    isJevAvailableInWorkspaceSelector,
   );
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -47,16 +47,15 @@ export const AiChatMentionOnlyRepliesCallout = () => {
   const navigateSettings = useNavigateSettings();
   const { displayName: assistantName } = useAiChatAssistantProfile();
 
-  const isAutomaticModeLimitedToMentions =
-    isAiChatInboxEnabled &&
-    currentWorkspace?.aiChatInboxAssistantMode ===
-      AiChatAssistantMode.AUTOMATIC &&
-    workspaceJevAvailability !== 'available';
+  // a chat with one person and no channel always gets a reply, whatever the mode
+  const isSharedChat = isDefined(thread?.channelId) || threadMembers.length > 1;
 
   if (
     isAiChatMentionOnlyRepliesCalloutDismissed ||
-    !isAutomaticModeLimitedToMentions ||
-    threadMembers.length < 2
+    isJevAvailableInWorkspace ||
+    !isAiChatInboxEnabled ||
+    !isSharedChat ||
+    currentWorkspace?.aiChatInboxAssistantMode !== AiChatAssistantMode.AUTOMATIC
   ) {
     return null;
   }
@@ -66,15 +65,13 @@ export const AiChatMentionOnlyRepliesCallout = () => {
       fullWidth
       status="info"
       title={t`Mention @${assistantName} to get a reply`}
-      description={t`In chats with other people, ${assistantName} only replies when mentioned.`}
       action={
-        canEditAiSettings ? (
+        canEditAiSettings && (
           <Callout.Action
             type="button"
-            startIcon={<IconSettings />}
             onClick={() => navigateSettings(SettingsPath.AI)}
           >{t`AI settings`}</Callout.Action>
-        ) : undefined
+        )
       }
       closeLabel={t`Close`}
       onDismiss={() => setIsAiChatMentionOnlyRepliesCalloutDismissed(true)}
