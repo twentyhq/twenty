@@ -19,7 +19,6 @@ export type PartnerLevelPerk = {
 };
 
 export type PartnerLevel = {
-  label: MessageDescriptor;
   title: MessageDescriptor;
   tagline: MessageDescriptor;
   headline: MessageDescriptor;
@@ -32,7 +31,6 @@ export type PartnerLevel = {
 
 export const PARTNER_LEVELS: readonly PartnerLevel[] = [
   {
-    label: msg`Level 01`,
     title: msg`Integrator`,
     tagline: msg`You implement Twenty for clients you bring yourself.`,
     headline: msg`20%`,
@@ -42,7 +40,7 @@ export const PARTNER_LEVELS: readonly PartnerLevel[] = [
       {
         icon: IconPercentage,
         title: msg`20% on every client you bring`,
-        description: msg`Seat revenue on Organization or Enterprise, for 12 months`,
+        description: msg`Organization or Enterprise · 1 year`,
       },
       {
         icon: IconMessage,
@@ -62,7 +60,6 @@ export const PARTNER_LEVELS: readonly PartnerLevel[] = [
     ],
   },
   {
-    label: msg`Level 02`,
     title: msg`Lead Integrator`,
     tagline: msg`An integrator we trust with our own leads.`,
     headline: msg`+ Client briefs`,
@@ -91,6 +88,6 @@ export const PARTNER_LEVELS: readonly PartnerLevel[] = [
         description: msg`Listed in the Twenty partner directory`,
       },
     ],
-    requirement: msg`For partners with extensive experience implementing Twenty`,
+    requirement: msg`For experienced Twenty integrators`,
   },
 ];

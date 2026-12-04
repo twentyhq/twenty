@@ -1,8 +1,6 @@
 import { msg } from '@lingui/core/macro';
 
 import { ApplyStepVisual } from './integrator-step-visuals/ApplyStepVisual';
-import { CommissionStepVisual } from './integrator-step-visuals/CommissionStepVisual';
-import { PartnerCodeStepVisual } from './integrator-step-visuals/PartnerCodeStepVisual';
 
 import { type ProgramStepperStep } from './program-stepper-step';
 
@@ -16,11 +14,11 @@ export const INTEGRATOR_STEPPER_STEPS: readonly ProgramStepperStep[] = [
   {
     heading: msg`Get your *partner code*`,
     body: msg`We review every application by hand, then send you your code.`,
-    Visual: PartnerCodeStepVisual,
+    Visual: ApplyStepVisual,
   },
   {
     heading: msg`Bring *your clients*`,
     body: msg`Earn 20% of seat revenue for 12 months on every Organization or Enterprise client.`,
-    Visual: CommissionStepVisual,
+    Visual: ApplyStepVisual,
   },
 ];

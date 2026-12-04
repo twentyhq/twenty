@@ -3,7 +3,6 @@ import { type MessageDescriptor } from '@lingui/core';
 import { type IconComponent } from '@/icons';
 
 export type IntegratorLevel = {
-  label: MessageDescriptor;
   title: MessageDescriptor;
   tagline: MessageDescriptor;
   headline: MessageDescriptor;

@@ -9,6 +9,7 @@ import { HalftoneModel } from '@/platform/visuals/rigs/HalftoneModel';
 import {
   buildSchemeDeclarations,
   color,
+  fontFamily,
   fontSize,
   mediaUp,
   radius,
@@ -17,6 +18,7 @@ import {
 } from '@/tokens';
 import {
   Body,
+  Button,
   Eyebrow,
   Heading,
   SectionIntro,
@@ -34,19 +36,16 @@ const List = styled.ul`
   grid-template-columns: minmax(0, 1fr);
   list-style: none;
   padding: 0;
+  scroll-margin-top: ${spacing(20)};
 
   ${mediaUp('md')} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 
-// The /pricing plan cards (PlanCard): white on the grey section, each level
-// marked by its own object in the header's top-right corner. The top level is
-// a dark scheme island (HelpedCard's pattern): text, divider and muted ink
-// resolve from the scheme, not from per-element overrides.
 const Item = styled.li`
   background-color: ${color('white')};
-  border: 1px solid transparent;
+  border: 1px solid ${color('blue')};
   border-radius: ${radius(2)};
   color: ${semanticColor.ink};
   display: flex;
@@ -60,12 +59,12 @@ const Item = styled.li`
   &[data-scheme='dark'] {
     ${buildSchemeDeclarations('dark')}
     background-color: ${color('black')};
+    border-color: ${color('black')};
   }
 `;
 
 const ICON_SIZE_PX = 80;
 
-// As tall as the object, so the rule below always clears it.
 const Header = styled.div`
   min-height: ${ICON_SIZE_PX}px;
   padding-right: calc(${ICON_SIZE_PX}px + ${spacing(3)});
@@ -88,7 +87,17 @@ const Icon = styled.div`
   width: ${ICON_SIZE_PX}px;
 `;
 
-// PlanCard's CardRule.
+const Headline = styled.div`
+  align-items: baseline;
+  column-gap: ${spacing(1)};
+  display: flex;
+  flex-wrap: wrap;
+
+  && {
+    margin-top: ${spacing(6)};
+  }
+`;
+
 const Rule = styled.div`
   border-top: 1px dotted ${semanticColor.divider};
   height: 0;
@@ -137,9 +146,18 @@ const PerkIconFrame = styled.span`
   justify-content: center;
 `;
 
-// PlanCard's CtaRow: full-width action, pushed to the card's foot so both
-// cards end on the same line. As tall as the button (40px), content centred,
-// so the top level's note sits on the button's axis in the card beside it.
+const PerkText = styled.div`
+  display: grid;
+  gap: ${spacing(0.5)};
+`;
+
+const Description = styled.p`
+  color: ${semanticColor.inkMuted};
+  font-family: ${fontFamily('sans')};
+  font-size: ${fontSize(3.5)};
+  line-height: 1.3;
+`;
+
 const Action = styled.div`
   && {
     margin-top: auto;
@@ -177,7 +195,7 @@ export function IntegratorLevelCards({ levels }: IntegratorLevelCardsProps) {
             )}
           </Body>
         </SectionIntro>
-        <List>
+        <List id="integrator-levels">
           {levels.map((level, index) => {
             const levelModel = INTEGRATOR_LEVEL_MODELS[index];
             const isTopLevel = index === levels.length - 1;
@@ -210,6 +228,16 @@ export function IntegratorLevelCards({ levels }: IntegratorLevelCardsProps) {
                     </Icon>
                   )}
                 </Header>
+                <Headline>
+                  <Heading as="h4" family="sans" size="sm" weight="medium">
+                    {i18n._(level.headline)}
+                  </Heading>
+                  {isDefined(level.headlineSuffix) && (
+                    <Body as="span" muted size="sm">
+                      {i18n._(level.headlineSuffix)}
+                    </Body>
+                  )}
+                </Headline>
                 <Rule />
                 <div>
                   <Body as="p" className={perksIntroClassName} size="sm">
@@ -224,9 +252,12 @@ export function IntegratorLevelCards({ levels }: IntegratorLevelCardsProps) {
                           <PerkIconFrame>
                             <PerkIcon aria-hidden size={FEATURE_ICON_SIZE_PX} />
                           </PerkIconFrame>
-                          <Body as="span" size="sm">
-                            {i18n._(perk.title)}
-                          </Body>
+                          <PerkText>
+                            <Body size="sm">{i18n._(perk.title)}</Body>
+                            <Description>
+                              {i18n._(perk.description)}
+                            </Description>
+                          </PerkText>
                         </PerkRow>
                       );
                     })}
@@ -234,9 +265,7 @@ export function IntegratorLevelCards({ levels }: IntegratorLevelCardsProps) {
                 </div>
                 <Action>
                   {isDefined(level.requirement) ? (
-                    <Body muted size="sm">
-                      {i18n._(level.requirement)}
-                    </Body>
+                    <Button disabled label={i18n._(level.requirement)} />
                   ) : (
                     <IntegratorApplyButton />
                   )}
