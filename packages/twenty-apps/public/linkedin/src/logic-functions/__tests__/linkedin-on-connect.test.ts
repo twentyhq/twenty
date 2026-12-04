@@ -37,6 +37,13 @@ const PAYLOAD = {
   connectedAccountId: 'connected-account-id',
 };
 
+const setAllChatsSettings = () =>
+  mocks.kvGet.mockImplementation(async (key: string) =>
+    key === 'linkedin-settings:connected-account-id'
+      ? { importPolicy: 'ALL' }
+      : null,
+  );
+
 describe('linkedinOnConnectHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -83,11 +90,7 @@ describe('linkedinOnConnectHandler', () => {
   });
 
   it('imports the most recent conversations of a connection on All chats', async () => {
-    mocks.kvGet.mockImplementation(async (key: string) =>
-      key === 'linkedin-settings:connected-account-id'
-        ? { importPolicy: 'ALL' }
-        : null,
-    );
+    setAllChatsSettings();
 
     await linkedinOnConnectHandler(PAYLOAD);
 
@@ -103,11 +106,7 @@ describe('linkedinOnConnectHandler', () => {
   });
 
   it('reuses the channel of a reconnected account and imports its conversations again', async () => {
-    mocks.kvGet.mockImplementation(async (key: string) =>
-      key === 'linkedin-settings:connected-account-id'
-        ? { importPolicy: 'ALL' }
-        : null,
-    );
+    setAllChatsSettings();
     mocks.listMessageChannels.mockResolvedValue([
       {
         id: 'existing-channel-id',
