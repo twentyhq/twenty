@@ -31,3 +31,7 @@ export {
   RETRYABLE_LOGIC_FUNCTION_ERROR_NAME,
   RetryableLogicFunctionError,
 } from './retryable-logic-function.error';
+export {
+  USER_FACING_LOGIC_FUNCTION_ERROR_NAME,
+  UserFacingLogicFunctionError,
+} from './user-facing-logic-function.error';

@@ -1,3 +1,4 @@
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -152,6 +153,35 @@ describe('SidePanelStartAppConversationPage', () => {
     const [firstCall, secondCall] = startAppChannelConversation.mock.calls;
 
     expect(secondCall[0].idempotencyKey).toBe(firstCall[0].idempotencyKey);
+  });
+
+  it('tells why the conversation could not start when the server says so', async () => {
+    const user = userEvent.setup();
+
+    startAppChannelConversation.mockRejectedValueOnce(
+      new CombinedGraphQLErrors({
+        errors: [
+          {
+            message: 'startConversation logic function failed',
+            extensions: {
+              userFriendlyMessage:
+                'Grace Hopper has no international phone number to start a WhatsApp conversation with',
+            },
+          },
+        ],
+      }),
+    );
+
+    render(<SidePanelStartAppConversationPage />, { wrapper: Wrapper });
+
+    await user.type(screen.getByRole('textbox', { name: 'Message' }), 'Hi');
+    await user.click(screen.getByRole('button', { name: /Send/ }));
+
+    expect(enqueueToast).toHaveBeenCalledWith({
+      status: 'error',
+      children:
+        'Grace Hopper has no international phone number to start a WhatsApp conversation with',
+    });
   });
 
   it('sends with Enter and keeps Shift+Enter for a new line', async () => {

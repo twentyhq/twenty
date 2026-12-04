@@ -1,4 +1,6 @@
 import { Test } from '@nestjs/testing';
+
+import { i18n } from '@lingui/core';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
@@ -17,7 +19,12 @@ import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-func
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import {
+  MessagingProviderException,
+  MessagingProviderExceptionCode,
+} from 'src/engine/metadata-modules/messaging-provider/messaging-provider.exception';
 import { LogicFunctionExceptionCode } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
+import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const FLAT_APPLICATION = {
@@ -129,6 +136,66 @@ describe('LogicFunctionExecutorService.executeBuiltCode', () => {
       expect(getBuiltHandlerPath).not.toHaveBeenCalled();
     },
   );
+});
+
+describe('LogicFunctionExecutorService.executeOrThrow', () => {
+  const executeOrThrowWithError = async (error: {
+    errorType: string;
+    errorMessage: string;
+  }) => {
+    const { logicFunctionExecutorService } = await createExecutorService();
+
+    jest.spyOn(logicFunctionExecutorService, 'execute').mockResolvedValue({
+      data: null,
+      duration: 0,
+      billedDurationMs: 0,
+      logs: '',
+      status: LogicFunctionExecutionStatus.ERROR,
+      error: { ...error, stackTrace: [] },
+    });
+
+    const execution = logicFunctionExecutorService.executeOrThrow({
+      logicFunctionId: 'logic-function-id',
+      workspaceId: 'workspace-id',
+      payload: {},
+      toException: (reason) =>
+        new MessagingProviderException(
+          `logic function ${reason}`,
+          MessagingProviderExceptionCode.SEND_MESSAGE_FAILED,
+        ),
+    });
+
+    await expect(execution).rejects.toBeInstanceOf(MessagingProviderException);
+
+    return execution.catch(
+      (exception: MessagingProviderException) => exception,
+    ) as Promise<MessagingProviderException>;
+  };
+
+  it("shows the application's message to the user when it throws a user-facing error", async () => {
+    const exception = await executeOrThrowWithError({
+      errorType: 'UserFacingLogicFunctionError',
+      errorMessage: 'Grace Hopper has no phone number',
+    });
+
+    expect(exception.message).toBe(
+      'logic function failed: Grace Hopper has no phone number',
+    );
+    expect(i18n._(exception.userFriendlyMessage)).toBe(
+      'Grace Hopper has no phone number',
+    );
+  });
+
+  it('keeps the generic message for any other error', async () => {
+    const exception = await executeOrThrowWithError({
+      errorType: 'Error',
+      errorMessage: 'Unipile request failed (500)',
+    });
+
+    expect(i18n._(exception.userFriendlyMessage)).toBe(
+      'We could not send your message. Please try again.',
+    );
+  });
 });
 
 describe('LogicFunctionExecutorService.warmUp', () => {

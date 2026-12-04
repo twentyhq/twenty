@@ -16,6 +16,7 @@ import {
 import {
   type LogicFunctionExecutionContext,
   type LogicFunctionRetryContext,
+  USER_FACING_LOGIC_FUNCTION_ERROR_NAME,
 } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
@@ -174,7 +175,14 @@ export class LogicFunctionExecutorService {
     );
 
     if (isDefined(executionResult.error)) {
-      throw toException(`failed: ${executionResult.error.errorMessage}`);
+      const { errorType, errorMessage } = executionResult.error;
+      const exception = toException(`failed: ${errorMessage}`);
+
+      if (errorType === USER_FACING_LOGIC_FUNCTION_ERROR_NAME) {
+        exception.userFriendlyMessage = msg`${errorMessage}`;
+      }
+
+      throw exception;
     }
 
     return executionResult.data;

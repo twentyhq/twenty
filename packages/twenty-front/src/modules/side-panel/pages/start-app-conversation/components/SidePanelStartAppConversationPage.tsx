@@ -1,3 +1,4 @@
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -133,10 +134,16 @@ export const SidePanelStartAppConversationPage = () => {
         objectNameSingular: StandardObjectNameSingular.MessageThread,
         resetNavigationStack: true,
       });
-    } catch {
+    } catch (error) {
+      const userFriendlyMessage = CombinedGraphQLErrors.is(error)
+        ? error.errors[0]?.extensions?.userFriendlyMessage
+        : undefined;
+
       enqueueToast({
         status: 'error',
-        children: t`Could not start the conversation`,
+        children: isNonEmptyString(userFriendlyMessage)
+          ? userFriendlyMessage
+          : t`Could not start the conversation`,
       });
     }
   }, [
