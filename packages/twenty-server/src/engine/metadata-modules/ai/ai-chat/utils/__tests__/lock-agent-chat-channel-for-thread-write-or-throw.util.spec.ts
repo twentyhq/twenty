@@ -29,6 +29,7 @@ describe('lockAgentChatChannelForThreadWriteOrThrow', () => {
         [`agent-chat-channel-deletion:${WORKSPACE_ID}:${CHANNEL_ID}`],
       ],
     ]);
+    expect(existsBy.mock.calls).toEqual([[WORKSPACE_ID, { id: CHANNEL_ID }]]);
   });
 
   it('refuses a channel that is gone while its cleanup holds the lock', async () => {
@@ -45,6 +46,14 @@ describe('lockAgentChatChannelForThreadWriteOrThrow', () => {
     ).rejects.toEqual(
       expect.objectContaining({ code: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND }),
     );
+
+    expect(query.mock.calls).toEqual([
+      [
+        TRY_SHARED_LOCK_QUERY,
+        [`agent-chat-channel-deletion:${WORKSPACE_ID}:${CHANNEL_ID}`],
+      ],
+    ]);
+    expect(existsBy.mock.calls).toEqual([[WORKSPACE_ID, { id: CHANNEL_ID }]]);
   });
 
   it('refuses once the channel row is gone', async () => {
