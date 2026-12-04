@@ -131,7 +131,7 @@ export class CommandMenuItemEntity
   @Column({ type: 'text', array: true, nullable: true })
   hotKeys: string[] | null;
 
-  // TODO: conditionalAvailabilityExpression and conditionalPinnedExpression are replaced by conditionalAvailability and conditionalPinned; unused one release after stored rules are converted to trees, dropped the release after
+  // TODO(@FelixMalfait): conditionalAvailabilityExpression and conditionalPinnedExpression are replaced by conditionalAvailability and conditionalPinned; unused one release after stored rules are converted to trees, dropped the release after
   @Column({ nullable: true, type: 'varchar' })
   conditionalAvailabilityExpression: string | null;
 

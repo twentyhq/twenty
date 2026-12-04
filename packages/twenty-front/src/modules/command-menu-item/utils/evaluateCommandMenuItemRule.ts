@@ -21,7 +21,7 @@ export const evaluateCommandMenuItemRule = ({
       FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
     ] ?? false;
 
-  // TODO: drop this branch with the two legacy expression columns
+  // TODO(@FelixMalfait): drop this branch with the two legacy expression columns
   if (!isCommandMenuItemConditionalAvailabilityEnabled) {
     return evaluateConditionalEvaluationExpression(
       conditionalExpression,

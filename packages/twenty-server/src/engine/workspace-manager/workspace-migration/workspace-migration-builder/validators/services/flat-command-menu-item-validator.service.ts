@@ -245,9 +245,9 @@ export class FlatCommandMenuItemValidatorService {
     validationResult,
   }: {
     rules: (ConditionalEvaluationNode | null | undefined)[];
-    validationResult: FailedFlatEntityValidation<
-      'commandMenuItem',
-      'create' | 'update'
+    validationResult: Pick<
+      FailedFlatEntityValidation<'commandMenuItem', 'create' | 'update'>,
+      'errors'
     >;
   }) {
     for (const rule of rules) {

@@ -138,19 +138,30 @@ export class CopyCommandMenuItemRulesToTreesCommand extends ProvisionedWorkspace
         },
       };
 
-      const result =
-        applicationUniversalIdentifier ===
-        TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
-          ? await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
-              migrationArgs,
-            )
-          : await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-              migrationArgs,
-            );
+      const result = await this.validateBuildAndRunMigration(migrationArgs);
 
       if (result.status === 'fail') {
         throw new WorkspaceMigrationBuilderException(result);
       }
     }
+  }
+
+  private validateBuildAndRunMigration(
+    migrationArgs: Parameters<
+      WorkspaceMigrationValidateBuildAndRunService['validateBuildAndRunWorkspaceMigration']
+    >[0],
+  ) {
+    if (
+      migrationArgs.applicationUniversalIdentifier ===
+      TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
+    ) {
+      return this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
+        migrationArgs,
+      );
+    }
+
+    return this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+      migrationArgs,
+    );
   }
 }

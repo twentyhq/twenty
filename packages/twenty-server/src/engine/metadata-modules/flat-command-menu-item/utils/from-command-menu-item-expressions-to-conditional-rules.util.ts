@@ -15,7 +15,7 @@ const parseCommandMenuItemExpression = (
   return parseResult.isValid ? parseResult.node : null;
 };
 
-// TODO: remove with the two legacy expression columns, once every edge sends trees
+// TODO(@FelixMalfait): remove with the two legacy expression columns, once every edge sends trees
 export const fromCommandMenuItemExpressionsToConditionalRules = ({
   conditionalAvailabilityExpression,
   conditionalPinnedExpression,
