@@ -11,15 +11,15 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import {
   buildHomeNavigationMenuTabToCreate,
   HOME_NAVIGATION_MENU_TAB_UNIVERSAL_IDENTIFIER,
-} from 'src/database/commands/upgrade-version-command/2-67/utils/build-home-navigation-menu-tab-to-create.util';
+} from 'src/database/commands/upgrade-version-command/2-68/utils/build-home-navigation-menu-tab-to-create.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.67.0', 1796322160442)
+@RegisteredWorkspaceCommand('2.68.0', 1796387573412)
 @Command({
-  name: 'upgrade:2-67:add-home-navigation-menu-tab',
+  name: 'upgrade:2-68:add-home-navigation-menu-tab',
   description:
     'Add the Home tab to the navigation menu so its name and icon can be customized',
 })

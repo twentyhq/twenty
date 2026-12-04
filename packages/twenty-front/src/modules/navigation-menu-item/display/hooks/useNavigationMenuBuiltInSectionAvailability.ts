@@ -44,7 +44,7 @@ export const useNavigationMenuBuiltInSectionAvailability = () => {
     const { requiredPermissionFlag } = builtInSection;
     const hasRequiredPermission =
       !isDefined(requiredPermissionFlag) ||
-      Boolean(permissionFlagMap[requiredPermissionFlag]);
+      permissionFlagMap[requiredPermissionFlag];
 
     return hasRequiredPermission && hasRequiredFeatureFlags(builtInSection);
   };
