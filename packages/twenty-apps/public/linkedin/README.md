@@ -6,6 +6,7 @@
 
 - **LinkedIn conversations in your CRM**: reply, or start a new conversation from a person, without leaving Twenty
 - **Contacts can be created automatically**
+- **LinkedIn in your workflows**: send messages and connection requests
 - **Personal chats stay personal**: imported conversations are private by default
 
 ## Billing

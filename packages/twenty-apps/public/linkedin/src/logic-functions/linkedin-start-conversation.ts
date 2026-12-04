@@ -6,19 +6,12 @@ import {
   type StartAppConversationResult,
 } from 'twenty-sdk/logic-function';
 
-import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_START_CONVERSATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { assertLinkedinChatCanBeSelectedOrThrow } from 'src/logic-functions/utils/assert-linkedin-chat-can-be-selected-or-throw.util';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
-import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
 import { findPersonLinkedinUrl } from 'src/logic-functions/utils/find-person-linkedin-url.util';
 import { getLinkedinProfileIdentifier } from 'src/logic-functions/utils/get-linkedin-profile-identifier.util';
-import { selectLinkedinChat } from 'src/logic-functions/utils/select-linkedin-chat.util';
-import { findUnipileUserChatId } from 'src/unipile/utils/find-unipile-user-chat-id.util';
-import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
-import { sendUnipileChatMessage } from 'src/unipile/utils/send-unipile-chat-message.util';
-import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
+import { sendLinkedinMessageToProfile } from 'src/logic-functions/utils/send-linkedin-message-to-profile.util';
 
 const findRecipientProfileIdentifier = async ({
   personId,
@@ -26,32 +19,6 @@ const findRecipientProfileIdentifier = async ({
 }: StartAppConversationPayload['recipients'][number]): Promise<string | null> =>
   getLinkedinProfileIdentifier(handle ?? '') ??
   getLinkedinProfileIdentifier((await findPersonLinkedinUrl(personId)) ?? '');
-
-const sendFirstLinkedinMessage = async ({
-  unipileAccountId,
-  existingChatId,
-  userId,
-  text,
-}: {
-  unipileAccountId: string;
-  existingChatId: string | null;
-  userId: string;
-  text: string;
-}): Promise<{ chatId: string; messageId: string }> => {
-  // Unipile only starts chats that do not exist yet
-  if (!isNonEmptyString(existingChatId)) {
-    return startUnipileChat({ accountId: unipileAccountId, userId, text });
-  }
-
-  const messageId = await sendUnipileChatMessage({
-    accountId: unipileAccountId,
-    chatId: existingChatId,
-    text,
-    attachments: [],
-  });
-
-  return { chatId: existingChatId, messageId };
-};
 
 export const linkedinStartConversationHandler = async ({
   connectedAccountId,
@@ -83,37 +50,12 @@ export const linkedinStartConversationHandler = async ({
     );
   }
 
-  await consumeLinkedinProfileLookupOrThrow({
-    unipileAccountId,
-    dailyLimit: LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT,
-  });
-
-  const user = await getUnipileUser({
-    accountId: unipileAccountId,
-    userId: profileIdentifier,
-  });
-
-  const existingChatId = await findUnipileUserChatId({
-    accountId: unipileAccountId,
-    userId: user.id,
-  });
-
-  // Checked before sending: a chat that cannot be selected would drop its replies
-  await assertLinkedinChatCanBeSelectedOrThrow({
+  const { chatId, messageId, user } = await sendLinkedinMessageToProfile({
     connectedAccountId,
-    existingChatId,
-  });
-
-  const { chatId, messageId } = await sendFirstLinkedinMessage({
     unipileAccountId,
-    existingChatId,
-    userId: user.id,
+    profileIdentifier,
+    chatName: recipient.displayName,
     text,
-  });
-
-  await selectLinkedinChat({
-    connectedAccountId,
-    chat: { id: chatId, name: recipient.displayName ?? user.display_name },
   });
 
   return {
