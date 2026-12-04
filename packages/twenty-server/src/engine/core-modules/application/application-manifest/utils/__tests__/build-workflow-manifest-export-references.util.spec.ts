@@ -49,6 +49,7 @@ describe('buildWorkflowManifestExportReferences', () => {
       exportedAgentUniversalIdentifiers: new Set([
         EXPORTED_AGENT_UNIVERSAL_IDENTIFIER,
       ]),
+      exportedEventUniversalIdentifiers: new Set(),
       canReferenceOtherApplicationsWorkflowActions: false,
     });
 

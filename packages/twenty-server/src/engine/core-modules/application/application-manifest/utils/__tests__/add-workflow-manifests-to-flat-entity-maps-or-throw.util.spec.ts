@@ -1,4 +1,5 @@
 import { type UniversalFlatWorkflow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-workflow.type';
+import { type FlatEventMetadata } from 'src/engine/metadata-modules/flat-event-metadata/types/flat-event-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { addWorkflowManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/add-workflow-manifests-to-flat-entity-maps-or-throw.util';
@@ -121,6 +122,41 @@ describe('application workflow manifest updates', () => {
     const after = compute({ workflows: [], fromAllFlatEntityMaps: before });
 
     expect(after.flatWorkflowMaps.byUniversalIdentifier).toEqual({});
+  });
+
+  it("refuses an app event trigger on another application's event", () => {
+    const eventUniversalIdentifier = '77777777-7777-4777-8777-777777777777';
+    const existing = createEmptyAllFlatEntityMaps();
+    existing.flatEventMetadataMaps.byUniversalIdentifier[
+      eventUniversalIdentifier
+    ] = {
+      universalIdentifier: eventUniversalIdentifier,
+      applicationId: '99999999-9999-4999-8999-999999999999',
+      name: 'messageReceived',
+      label: 'Message received',
+    } as FlatEventMetadata;
+    const [workflow] = MANIFEST.workflows ?? [];
+
+    expect(() =>
+      compute({
+        fromAllFlatEntityMaps: existing,
+        workflows: [
+          {
+            ...workflow,
+            version: {
+              ...workflow.version,
+              trigger: {
+                ...workflow.version.trigger,
+                type: 'APP_EVENT',
+                settings: { eventUniversalIdentifier },
+              },
+            },
+          },
+        ],
+      }),
+    ).toThrow(
+      `Workflow trigger is triggered by event "${eventUniversalIdentifier}", which this application does not declare`,
+    );
   });
 
   it('rejects unknown record fields and update selections in one error', () => {

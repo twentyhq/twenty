@@ -3,9 +3,11 @@ import { type WorkflowTriggerManifest } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
+  type WorkflowManifestEventReference,
   type WorkflowManifestFieldReference,
   type WorkflowManifestReferences,
 } from 'src/engine/core-modules/application/application-manifest/types/workflow-manifest-references.type';
+import { assertAppEventIsDeclaredOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/assert-app-event-is-declared-or-throw.util';
 import { computeWorkflowTriggerManifestDefaults } from 'src/engine/core-modules/application/application-manifest/utils/compute-workflow-trigger-manifest-defaults.util';
 import { computeWorkflowWatchedFieldName } from 'src/engine/core-modules/application/application-manifest/utils/compute-workflow-watched-field-name.util';
 import { buildWorkflowManifestReferenceResolvers } from 'src/engine/core-modules/application/application-manifest/utils/build-workflow-manifest-reference-resolvers.util';
@@ -16,6 +18,7 @@ import {
 import { type OutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
 import { type UpdateEventTriggerSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 import {
+  type WorkflowAppEventTrigger,
   type WorkflowCronTrigger,
   type WorkflowDatabaseEventTrigger,
   type WorkflowManualTrigger,
@@ -48,15 +51,27 @@ type WebhookTriggerManifest = Extract<
   { type: 'WEBHOOK' }
 >;
 
+type AppEventTriggerManifest = Extract<
+  WorkflowTriggerManifest,
+  { type: 'APP_EVENT' }
+>;
+
 type TriggerBase = Pick<
   WorkflowTrigger,
   'name' | 'nextStepIds' | 'position'
 > & { universalIdentifier?: string };
 
-const fromTriggerManifestBase = (
-  trigger: WorkflowTriggerManifest,
-): { base: TriggerBase; outputSchema: OutputSchema } => {
-  const defaults = computeWorkflowTriggerManifestDefaults(trigger);
+const fromTriggerManifestBase = ({
+  trigger,
+  appEvent,
+}: {
+  trigger: WorkflowTriggerManifest;
+  appEvent?: WorkflowManifestEventReference;
+}): { base: TriggerBase; outputSchema: OutputSchema } => {
+  const defaults = computeWorkflowTriggerManifestDefaults({
+    trigger,
+    appEvent,
+  });
   const { universalIdentifier, name, nextStepIds, position } = trigger;
 
   return {
@@ -79,7 +94,7 @@ const fromManualTriggerManifestOrThrow = ({
   resolvers: WorkflowManifestReferenceResolvers;
 }): WorkflowManualTrigger => {
   const { settings } = trigger;
-  const { base, outputSchema } = fromTriggerManifestBase(trigger);
+  const { base, outputSchema } = fromTriggerManifestBase({ trigger });
   const availability = settings?.availability;
   const icon = settings?.icon;
   const isPinned = settings?.isPinned;
@@ -111,7 +126,7 @@ const fromManualTriggerManifestOrThrow = ({
 const fromCronTriggerManifestOrThrow = (
   trigger: CronTriggerManifest,
 ): WorkflowCronTrigger => {
-  const { base, outputSchema } = fromTriggerManifestBase(trigger);
+  const { base, outputSchema } = fromTriggerManifestBase({ trigger });
   const cronTrigger = {
     ...base,
     type: WorkflowTriggerType.CRON,
@@ -159,7 +174,7 @@ const fromDatabaseEventTriggerManifestOrThrow = ({
   resolvers: WorkflowManifestReferenceResolvers;
 }): WorkflowDatabaseEventTrigger => {
   const { settings } = trigger;
-  const { base, outputSchema } = fromTriggerManifestBase(trigger);
+  const { base, outputSchema } = fromTriggerManifestBase({ trigger });
 
   const databaseEventSettings: WorkflowDatabaseEventTrigger['settings'] &
     Partial<UpdateEventTriggerSettings> = {
@@ -227,13 +242,44 @@ const fromWebhookTriggerManifest = (
   trigger: WebhookTriggerManifest,
 ): WorkflowWebhookTrigger => {
   const { settings } = trigger;
-  const { base, outputSchema } = fromTriggerManifestBase(trigger);
+  const { base, outputSchema } = fromTriggerManifestBase({ trigger });
 
   return {
     ...base,
     type: WorkflowTriggerType.WEBHOOK,
     settings: fromWebhookTriggerManifestSettings({ settings, outputSchema }),
   } satisfies WorkflowWebhookTrigger;
+};
+
+const fromAppEventTriggerManifestOrThrow = ({
+  trigger,
+  references,
+}: {
+  trigger: AppEventTriggerManifest;
+  references: WorkflowManifestReferences;
+}): WorkflowAppEventTrigger => {
+  const { eventUniversalIdentifier } = trigger.settings;
+  const eventByUniversalIdentifier =
+    references.eventByUniversalIdentifier ?? new Map();
+
+  assertAppEventIsDeclaredOrThrow({
+    settings: trigger.settings,
+    declaredEventUniversalIdentifiers: new Set(
+      eventByUniversalIdentifier.keys(),
+    ),
+    subject: 'Workflow trigger',
+  });
+
+  const { base, outputSchema } = fromTriggerManifestBase({
+    trigger,
+    appEvent: eventByUniversalIdentifier.get(eventUniversalIdentifier),
+  });
+
+  return {
+    ...base,
+    type: WorkflowTriggerType.APP_EVENT,
+    settings: { eventUniversalIdentifier, outputSchema },
+  } satisfies WorkflowAppEventTrigger;
 };
 
 export const fromWorkflowTriggerManifestToTriggerOrThrow = ({
@@ -257,6 +303,8 @@ export const fromWorkflowTriggerManifestToTriggerOrThrow = ({
       return fromDatabaseEventTriggerManifestOrThrow({ trigger, resolvers });
     case 'WEBHOOK':
       return fromWebhookTriggerManifest(trigger);
+    case 'APP_EVENT':
+      return fromAppEventTriggerManifestOrThrow({ trigger, references });
     default:
       return assertNever(trigger);
   }
