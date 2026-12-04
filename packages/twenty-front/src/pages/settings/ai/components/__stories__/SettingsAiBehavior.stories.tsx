@@ -229,3 +229,25 @@ export const RefreshedSettings: Story = {
     expect(args.onInboxModeChange).not.toHaveBeenCalled();
   },
 };
+
+export const AutoWithoutJev: Story = {
+  args: { jevAvailability: 'excludedByDataPolicy' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const inbox = canvas.getByRole('combobox', { name: 'Global inbox' });
+    const hint =
+      "Jev can't run with this workspace's privacy settings, so Auto works like Only when mentioned, except in chats with only one person.";
+
+    expect(await canvas.findByText(hint)).toBeVisible();
+
+    await userEvent.click(inbox);
+    const options = await within(canvasElement.ownerDocument.body).findByRole(
+      'listbox',
+    );
+    await userEvent.click(
+      within(options).getByRole('option', { name: 'Only when mentioned' }),
+    );
+
+    await waitFor(() => expect(canvas.queryByText(hint)).toBeNull());
+  },
+};

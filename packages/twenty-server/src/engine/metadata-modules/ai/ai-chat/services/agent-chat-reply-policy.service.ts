@@ -7,7 +7,10 @@ import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/co
 import { WorkspaceNotFoundDefaultError } from 'src/engine/core-modules/workspace/workspace.exception';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { AgentChatReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-reply-decision.enum';
+import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
 import { type AgentChatAssistantReplyPolicyArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-reply-policy-args.type';
+import { type AgentChatReplyPolicyThread } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-reply-policy-thread.type';
+import { collectAgentChatThreadMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-agent-chat-thread-member-ids.util';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { AiEvaluationService } from 'src/engine/metadata-modules/ai/ai-evaluation/services/ai-evaluation.service';
 import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-reader.service';
@@ -24,6 +27,7 @@ export class AgentChatReplyPolicyService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly aiEvaluationService: AiEvaluationService,
     private readonly conversationReaderService: AgentConversationReaderService,
+    private readonly participantService: AgentChatThreadParticipantService,
   ) {}
 
   async shouldGenerateAssistantReply({
@@ -40,8 +44,8 @@ export class AgentChatReplyPolicyService {
 
     return this.shouldReply({
       decision: participation.replyDecision,
-      threadId: thread.id,
-      pendingQuestionMessageId: thread.pendingQuestionMessageId,
+      thread,
+      senderWorkspaceMemberId: actor.workspaceMemberId,
       workspaceId: actor.workspaceId,
       userWorkspaceId: actor.userWorkspaceId,
       text,
@@ -50,15 +54,15 @@ export class AgentChatReplyPolicyService {
 
   async shouldReply({
     decision,
-    threadId,
-    pendingQuestionMessageId,
+    thread,
+    senderWorkspaceMemberId,
     workspaceId,
     userWorkspaceId,
     text,
   }: {
     decision: AgentChatReplyDecision;
-    threadId: string;
-    pendingQuestionMessageId?: string | null;
+    thread: AgentChatReplyPolicyThread;
+    senderWorkspaceMemberId: string | null;
     workspaceId: string;
     userWorkspaceId: string;
     text: string;
@@ -74,12 +78,18 @@ export class AgentChatReplyPolicyService {
       return false;
     }
 
-    if (isDefined(pendingQuestionMessageId)) {
+    if (isDefined(thread.pendingQuestionMessageId)) {
       return true;
     }
 
-    if (!this.aiEvaluationService.isAvailable()) {
-      return false;
+    if (
+      !(await this.aiEvaluationService.isAvailableForWorkspace(workspaceId))
+    ) {
+      return this.isSenderAloneWithAssistant({
+        workspaceId,
+        thread,
+        senderWorkspaceMemberId,
+      });
     }
 
     try {
@@ -87,7 +97,7 @@ export class AgentChatReplyPolicyService {
         this.coreEntityCacheService.get('workspaceEntity', workspaceId),
         this.conversationReaderService.loadRecentMessageTexts({
           workspaceId,
-          threadId,
+          threadId: thread.id,
           limit: ASSISTANT_REPLY_HISTORY_MESSAGE_LIMIT,
         }),
       ]);
@@ -125,11 +135,37 @@ export class AgentChatReplyPolicyService {
     } catch (error) {
       this.logger.warn(
         doNotTranslate(
-          `Could not evaluate assistant reply for thread ${threadId} of workspace ${workspaceId}: ${formatErrorWithCause(error)}`,
+          `Could not evaluate assistant reply for thread ${thread.id} of workspace ${workspaceId}: ${formatErrorWithCause(error)}`,
         ),
       );
 
-      return false;
+      return this.isSenderAloneWithAssistant({
+        workspaceId,
+        thread,
+        senderWorkspaceMemberId,
+      });
     }
+  }
+
+  // without the evaluator, only a thread where nobody else can be addressed is safe to answer unprompted
+  private async isSenderAloneWithAssistant({
+    workspaceId,
+    thread,
+    senderWorkspaceMemberId,
+  }: {
+    workspaceId: string;
+    thread: AgentChatReplyPolicyThread;
+    senderWorkspaceMemberId: string | null;
+  }): Promise<boolean> {
+    const memberCount = await this.participantService.countMembers({
+      workspaceId,
+      threadId: thread.id,
+      additionalWorkspaceMemberIds: collectAgentChatThreadMemberIds({
+        thread,
+        senderWorkspaceMemberId,
+      }),
+    });
+
+    return memberCount <= 1;
   }
 }

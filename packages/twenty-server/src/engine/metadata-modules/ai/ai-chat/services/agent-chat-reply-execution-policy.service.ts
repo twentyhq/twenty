@@ -85,8 +85,8 @@ export class AgentChatReplyExecutionPolicyService {
 
     return this.replyPolicyService.shouldReply({
       decision: AgentChatReplyDecision.EVALUATE,
-      threadId,
-      pendingQuestionMessageId: thread.pendingQuestionMessageId,
+      thread,
+      senderWorkspaceMemberId: message?.senderWorkspaceMemberId ?? null,
       workspaceId,
       userWorkspaceId,
       text,

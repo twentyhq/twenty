@@ -1,3 +1,4 @@
+import { type JevAvailability } from '@/ai/types/JevAvailability';
 import { AGENT_CHAT_ASSISTANT_NAME } from '@/ai-chat/constants/AiChatAssistantName';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions/StyledSettingsSelectGroup';
@@ -6,13 +7,18 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
-import { IconAlertTriangle, IconInbox, IconMessage } from 'twenty-ui/icon';
+import {
+  IconAlertTriangle,
+  IconInbox,
+  IconInfoCircle,
+  IconMessage,
+} from 'twenty-ui/icon';
 import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { SettingsAiBehaviorModeSelect } from '~/pages/settings/ai/components/SettingsAiBehaviorModeSelect';
-import { type AiChatAssistantMode } from '~/generated-metadata/graphql';
+import { AiChatAssistantMode } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
 const BEHAVIOR_SELECT_CONTROL_WIDTH = 180;
@@ -26,6 +32,7 @@ type SettingsAiBehaviorSectionProps = {
   disabled?: boolean;
   errorMessage?: string;
   assistantName?: string;
+  jevAvailability?: JevAvailability;
 };
 
 const StyledBehaviorMessages = styled.div`
@@ -44,6 +51,7 @@ export const SettingsAiBehaviorSection = ({
   disabled = false,
   errorMessage,
   assistantName = AGENT_CHAT_ASSISTANT_NAME,
+  jevAvailability = 'available',
 }: SettingsAiBehaviorSectionProps) => {
   const { t } = useLingui();
   const sectionId = useId();
@@ -55,6 +63,13 @@ export const SettingsAiBehaviorSection = ({
   const isDisabled = disabled || isLoading;
   const describedBy = hasError ? `${helperId} ${errorId}` : helperId;
   const loadingMessage = isLoading ? t`Loading behavior settings...` : '';
+  const isAutomaticModeSelected =
+    directMessageMode === AiChatAssistantMode.AUTOMATIC ||
+    inboxMode === AiChatAssistantMode.AUTOMATIC;
+  const automaticModeLimitMessage =
+    jevAvailability === 'excludedByDataPolicy'
+      ? t`Jev can't run with this workspace's privacy settings, so Auto works like Only when mentioned, except in chats with only one person.`
+      : t`Jev isn't set up on this instance, so Auto works like Only when mentioned, except in chats with only one person.`;
 
   return (
     <Section.Root>
@@ -108,6 +123,15 @@ export const SettingsAiBehaviorSection = ({
           </Text>
         )}
         <VisuallyHidden role="status">{loadingMessage}</VisuallyHidden>
+        {isAutomaticModeSelected && jevAvailability !== 'available' && (
+          <InlineBanner
+            status="info"
+            icon={<IconInfoCircle aria-hidden="true" />}
+            embedded
+          >
+            <>{automaticModeLimitMessage}</>
+          </InlineBanner>
+        )}
         {hasError && (
           <InlineBanner
             id={errorId}
