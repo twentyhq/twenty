@@ -6,9 +6,23 @@ import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
 
 import { FieldInputContainer } from '@/ui/field/input/components/FieldInputContainer';
+import { FIELD_INPUT_ANCHOR_WIDTH_CSS_VARIABLE } from '@/ui/field/input/constants/FieldInputAnchorWidthCssVariable';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
-import { useContext } from 'react';
+import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
+import { useContext, useState } from 'react';
 import { turnIntoUndefinedIfWhitespacesOnly } from '~/utils/string/turnIntoUndefinedIfWhitespacesOnly';
+
+const LONG_TEXT_MIN_LENGTH = 60;
+
+const StyledLongTextFieldInputContainer = styled(FieldInputContainer)`
+  max-width: calc(100vw - 32px);
+  min-width: max(420px, var(${FIELD_INPUT_ANCHOR_WIDTH_CSS_VARIABLE}, 0px));
+`;
+
+const isLongText = (text: string | null | undefined) =>
+  isNonEmptyString(text) &&
+  (text.length > LONG_TEXT_MIN_LENGTH || text.includes('\n'));
 
 export const TextFieldInput = () => {
   const { fieldDefinition, draftValue, setDraftValue } = useTextField();
@@ -16,6 +30,9 @@ export const TextFieldInput = () => {
   const { onEnter, onEscape, onClickOutside, onTab, onShiftTab } = useContext(
     FieldInputEventContext,
   );
+
+  // Decided once on open so the editor does not resize while typing
+  const [isOpenedWithLongText] = useState(() => isLongText(draftValue));
 
   const instanceId = useAvailableComponentInstanceIdOrThrow(
     RecordFieldComponentInstanceContext,
@@ -51,8 +68,12 @@ export const TextFieldInput = () => {
     setDraftValue(turnIntoUndefinedIfWhitespacesOnly(newText));
   };
 
+  const Container = isOpenedWithLongText
+    ? StyledLongTextFieldInputContainer
+    : FieldInputContainer;
+
   return (
-    <FieldInputContainer>
+    <Container>
       <TextAreaInput
         instanceId={instanceId}
         placeholder={fieldDefinition.metadata.placeHolder}
@@ -65,6 +86,6 @@ export const TextFieldInput = () => {
         onTab={handleTab}
         onChange={handleChange}
       />
-    </FieldInputContainer>
+    </Container>
   );
 };

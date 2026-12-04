@@ -49,7 +49,7 @@ const StyledTextAreaContainer = styled.div`
     line-height: 18px;
     max-height: 400px;
     outline: none;
-    padding: ${themeCssVariables.spacing[0]} ${themeCssVariables.spacing[2]};
+    padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
     resize: none;
 
     width: calc(100% - ${themeCssVariables.spacing[7]});
