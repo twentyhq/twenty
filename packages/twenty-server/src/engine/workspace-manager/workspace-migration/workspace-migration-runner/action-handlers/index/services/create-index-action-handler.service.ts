@@ -40,7 +40,7 @@ export class CreateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
     const flatEntity = fromUniversalFlatIndexToFlatIndex({
       universalFlatIndexMetadata,
       indexMetadataId:
-        action.idByUniversalIdentifier?.[
+        action.flatEntityIdByUniversalIdentifier?.[
           universalFlatIndexMetadata.universalIdentifier
         ] ?? v4(),
       allFlatEntityMaps,

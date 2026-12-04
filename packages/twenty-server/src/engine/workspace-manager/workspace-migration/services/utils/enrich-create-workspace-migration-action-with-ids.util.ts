@@ -73,7 +73,8 @@ const buildFieldIdByUniversalIdentifierForFieldActions = ({
     for (const { universalIdentifier } of action.flatEntities) {
       setFieldIdIfMissing({
         universalIdentifier,
-        fallbackId: action.idByUniversalIdentifier?.[universalIdentifier],
+        fallbackId:
+          action.flatEntityIdByUniversalIdentifier?.[universalIdentifier],
       });
     }
   }
@@ -166,11 +167,11 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
     const providedIdByUniversalIdentifier =
       idByUniversalIdentifierByMetadataName[action.metadataName];
 
-    const idByUniversalIdentifier = Object.fromEntries(
+    const flatEntityIdByUniversalIdentifier = Object.fromEntries(
       action.flatEntities.map(({ universalIdentifier }) => [
         universalIdentifier,
         providedIdByUniversalIdentifier?.[universalIdentifier] ??
-          action.idByUniversalIdentifier?.[universalIdentifier] ??
+          action.flatEntityIdByUniversalIdentifier?.[universalIdentifier] ??
           v4(),
       ]),
     );
@@ -186,7 +187,7 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
 
         return {
           ...action,
-          idByUniversalIdentifier,
+          flatEntityIdByUniversalIdentifier,
           fieldIdByUniversalIdentifier: objectFieldIdByUniversalIdentifier,
         };
       }
@@ -200,11 +201,11 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
 
         return {
           ...typedAction,
-          idByUniversalIdentifier: Object.fromEntries(
+          flatEntityIdByUniversalIdentifier: Object.fromEntries(
             typedAction.flatEntities.map(({ universalIdentifier }) => [
               universalIdentifier,
               fieldIdByUniversalIdentifier?.[universalIdentifier] ??
-                idByUniversalIdentifier[universalIdentifier],
+                flatEntityIdByUniversalIdentifier[universalIdentifier],
             ]),
           ),
           ...(isDefined(referencedFieldIdByUniversalIdentifier) && {
@@ -216,7 +217,7 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
       default: {
         return {
           ...action,
-          idByUniversalIdentifier,
+          flatEntityIdByUniversalIdentifier,
         };
       }
     }

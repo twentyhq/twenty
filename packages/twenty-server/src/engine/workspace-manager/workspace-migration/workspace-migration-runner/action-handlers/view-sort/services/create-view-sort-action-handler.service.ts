@@ -43,7 +43,7 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
           viewId,
           relationTargetFieldMetadataId,
           id:
-            action.idByUniversalIdentifier?.[
+            action.flatEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           applicationId: flatApplication.id,

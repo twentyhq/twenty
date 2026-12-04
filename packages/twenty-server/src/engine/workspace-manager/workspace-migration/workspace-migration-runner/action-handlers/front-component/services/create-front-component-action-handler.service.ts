@@ -57,7 +57,7 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
             }),
           applicationId: flatApplication.id,
           id:
-            action.idByUniversalIdentifier?.[
+            action.flatEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           workspaceId,

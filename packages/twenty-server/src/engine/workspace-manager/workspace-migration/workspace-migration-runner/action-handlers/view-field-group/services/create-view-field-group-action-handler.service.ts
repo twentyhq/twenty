@@ -47,7 +47,7 @@ export class CreateViewFieldGroupActionHandlerService extends WorkspaceMigration
           ...universalFlatEntity,
           viewId,
           id:
-            action.idByUniversalIdentifier?.[
+            action.flatEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           applicationId: flatApplication.id,

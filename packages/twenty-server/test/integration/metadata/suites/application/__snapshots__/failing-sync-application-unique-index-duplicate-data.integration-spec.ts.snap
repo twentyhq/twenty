@@ -29,7 +29,7 @@ exports[`Sync application should surface the root cause when a unique index cann
           "updatedAt": Any<String>,
         },
       ],
-      "idByUniversalIdentifier": Any<Object>,
+      "flatEntityIdByUniversalIdentifier": Any<Object>,
       "metadataName": "index",
       "type": "create",
     },

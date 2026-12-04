@@ -42,7 +42,7 @@ export class CreateAgentChatChannelActionHandlerService extends WorkspaceMigrati
           ...universalFlatEntity,
           applicationId: flatApplication.id,
           id:
-            action.idByUniversalIdentifier?.[
+            action.flatEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           workspaceId,

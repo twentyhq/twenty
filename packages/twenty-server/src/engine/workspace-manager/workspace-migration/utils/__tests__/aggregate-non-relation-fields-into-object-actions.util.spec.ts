@@ -47,7 +47,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatFieldMetadata],
-            idByUniversalIdentifier: {
+            flatEntityIdByUniversalIdentifier: {
               [flatFieldMetadata.universalIdentifier]: 'generated-field-id',
             },
           } satisfies UniversalCreateFieldAction,
@@ -116,7 +116,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatRelationFieldMetadata],
-            idByUniversalIdentifier: {
+            flatEntityIdByUniversalIdentifier: {
               [flatRelationFieldMetadata.universalIdentifier]:
                 'generated-relation-field-id',
             },
@@ -167,7 +167,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatFieldMetadata],
-            idByUniversalIdentifier: {
+            flatEntityIdByUniversalIdentifier: {
               [flatFieldMetadata.universalIdentifier]: 'generated-field-id',
             },
           } satisfies UniversalCreateFieldAction,
@@ -239,7 +239,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatTextFieldMetadata],
-            idByUniversalIdentifier: {
+            flatEntityIdByUniversalIdentifier: {
               [flatTextFieldMetadata.universalIdentifier]: 'text-field-id',
             },
           } satisfies UniversalCreateFieldAction,
@@ -247,7 +247,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
             type: 'create',
             metadataName: 'fieldMetadata',
             flatEntities: [flatRelationFieldMetadata],
-            idByUniversalIdentifier: {
+            flatEntityIdByUniversalIdentifier: {
               [flatRelationFieldMetadata.universalIdentifier]:
                 'relation-field-id',
             },

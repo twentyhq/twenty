@@ -68,7 +68,7 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
           }),
           applicationId: flatApplication.id,
           id:
-            action.idByUniversalIdentifier?.[
+            action.flatEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           workspaceId,

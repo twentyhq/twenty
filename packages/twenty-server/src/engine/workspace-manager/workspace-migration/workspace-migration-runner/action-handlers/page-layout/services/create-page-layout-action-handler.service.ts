@@ -64,7 +64,7 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
           defaultTabToFocusOnMobileAndSidePanelId,
           applicationId: flatApplication.id,
           id:
-            action.idByUniversalIdentifier?.[
+            action.flatEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           workspaceId,

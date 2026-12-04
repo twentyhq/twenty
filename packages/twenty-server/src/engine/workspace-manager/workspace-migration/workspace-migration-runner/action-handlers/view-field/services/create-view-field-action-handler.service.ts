@@ -77,7 +77,7 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
           overrides,
           relationScope,
           id:
-            action.idByUniversalIdentifier?.[
+            action.flatEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           applicationId: flatApplication.id,

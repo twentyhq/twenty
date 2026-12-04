@@ -45,7 +45,7 @@ export class CreateSearchFieldMetadataActionHandlerService extends WorkspaceMigr
           fieldMetadataId,
           tsVectorFieldMetadataId,
           id:
-            action.idByUniversalIdentifier?.[
+            action.flatEntityIdByUniversalIdentifier?.[
               universalFlatEntity.universalIdentifier
             ] ?? v4(),
           applicationId: flatApplication.id,
