@@ -4,16 +4,16 @@ import { useIcons } from 'twenty-ui/icon/provider';
 
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/SettingsDataModelPage';
-import { useHasSettingsRequiredAccess } from '@/settings/hooks/useHasSettingsRequiredAccess';
 import { useSettingsNavigationItems } from '@/settings/hooks/useSettingsNavigationItems';
+import { useSettingsRequiredAccess } from '@/settings/hooks/useSettingsRequiredAccess';
 import { SETTINGS_SEARCH_MAX_COMMAND_MENU_RESULTS } from '@/settings/search/constants/SettingsSearchMaxCommandMenuResults';
 import { SETTINGS_SEARCH_PAGE_DEFINITIONS } from '@/settings/search/constants/SettingsSearchPageDefinitions';
 import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearchEntry';
 import { buildSettingsObjectSearchEntries } from '@/settings/search/utils/buildSettingsObjectSearchEntries';
 import { buildSettingsSearchEntries } from '@/settings/search/utils/buildSettingsSearchEntries';
-import { getAccessibleSettingsPageDefinition } from '@/settings/search/utils/getAccessibleSettingsPageDefinition';
 import { getSettingsPageDefinitionsShownInSidebar } from '@/settings/search/utils/getSettingsPageDefinitionsShownInSidebar';
 import { searchSettingsEntries } from '@/settings/search/utils/searchSettingsEntries';
+import { getAccessibleSettingsPageDefinition } from '@/settings/utils/getAccessibleSettingsPageDefinition';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
@@ -29,7 +29,7 @@ export const useSettingsSearchCommandMenuEntries = ({
     FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED,
   );
   const navigationSections = useSettingsNavigationItems();
-  const hasRequiredAccess = useHasSettingsRequiredAccess();
+  const { hasRequiredAccess } = useSettingsRequiredAccess();
   const { activeNonSystemObjectMetadataItems } =
     useFilteredObjectMetadataItems();
   const { getIcon } = useIcons();

@@ -10,12 +10,12 @@ import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
 import { SettingsWorkspaceDomainCard } from '@/settings/domains/components/SettingsWorkspaceDomainCard';
 import { SettingsLogs } from '@/settings/event-logs/components/SettingsLogs';
-import { useHasSettingsRequiredAccess } from '@/settings/hooks/useHasSettingsRequiredAccess';
+import { useSettingsRequiredAccess } from '@/settings/hooks/useSettingsRequiredAccess';
 import { DeleteWorkspace } from '@/settings/profile/components/DeleteWorkspace';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { SettingsPrivacy } from '@/settings/privacy/components/SettingsPrivacy';
 import { useHasPrivacySettings } from '@/settings/privacy/hooks/useHasPrivacySettings';
 import { SettingsSecuritySettings } from '@/settings/security/components/SettingsSecuritySettings';
+import { getAccessibleSettingsPageDefinition } from '@/settings/utils/getAccessibleSettingsPageDefinition';
 import { NameField } from '@/settings/workspace/components/NameField';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
@@ -27,10 +27,8 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Section } from 'twenty-ui/components/layout';
 import { IconHistory, IconShield } from 'twenty-ui/icon';
-import {
-  FeatureFlagKey,
-  PermissionFlagType,
-} from '~/generated-metadata/graphql';
+import { isDefined } from 'twenty-shared/utils';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const GENERAL_TAB =
   SETTINGS_GENERAL_PAGE.tabs[SETTINGS_GENERAL_TABS.TABS_IDS.GENERAL];
@@ -44,11 +42,7 @@ export const SettingsGeneral = () => {
     isMultiWorkspaceEnabledState,
   );
 
-  const hasSecurityPermission = useHasPermissionFlag(
-    PermissionFlagType.SECURITY,
-  );
-
-  const hasRequiredAccess = useHasSettingsRequiredAccess();
+  const { hasRequiredAccess } = useSettingsRequiredAccess();
   const isLogConsoleAllowed = useIsLogConsoleAllowed();
   const hasPrivacySettings = useHasPrivacySettings();
   const isWorkspaceAppearanceEnabled = useIsFeatureEnabled(
@@ -65,11 +59,23 @@ export const SettingsGeneral = () => {
       ]
     : [];
 
+  const accessibleTabs =
+    getAccessibleSettingsPageDefinition({
+      pageDefinition: SETTINGS_GENERAL_PAGE,
+      hasRequiredAccess,
+    }).tabs ?? {};
+
+  const isSecurityTabAccessible = isDefined(
+    accessibleTabs[SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY],
+  );
+
   const tabs = [
-    ...Object.entries(SETTINGS_GENERAL_PAGE.tabs)
-      .filter(([, tab]) => hasRequiredAccess(tab))
-      .map(([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon })),
-    ...(hasSecurityPermission
+    ...Object.entries(accessibleTabs).map(([id, tab]) => ({
+      id,
+      title: t(tab.label),
+      Icon: tab.Icon,
+    })),
+    ...(isSecurityTabAccessible
       ? [
           ...privacyTabs,
           ...(isLogConsoleAllowed
@@ -164,7 +170,7 @@ export const SettingsGeneral = () => {
     <SettingsPageLayout
       title={pageLabel}
       secondaryBar={
-        hasSecurityPermission ? (
+        tabs.length > 1 ? (
           <SettingsTabBar
             aria-label={t`General settings`}
             tabs={tabs}

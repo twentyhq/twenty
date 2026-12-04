@@ -290,11 +290,14 @@ export const SettingsSecuritySettings = () => {
             </Card.Root>
           </Section.Root>
         )}
-        <SettingsSectionAnchor sectionId={SETTINGS_GENERAL_SECTION_IDS.OTHER}>
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_GENERAL_SECTION_IDS.SECURITY_OTHER}
+        >
           <Section.Root>
             <Section.Header
               title={t(
-                SECURITY_SECTIONS[SETTINGS_GENERAL_SECTION_IDS.OTHER].label,
+                SECURITY_SECTIONS[SETTINGS_GENERAL_SECTION_IDS.SECURITY_OTHER]
+                  .label,
               )}
               description={t`Other security settings`}
             />

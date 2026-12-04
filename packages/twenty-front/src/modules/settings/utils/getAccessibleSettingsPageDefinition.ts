@@ -8,9 +8,7 @@ export const getAccessibleSettingsPageDefinition = ({
   hasRequiredAccess,
 }: {
   pageDefinition: SettingsPageDefinition;
-  hasRequiredAccess: (
-    tab: Pick<SettingsTabDefinition, 'requiredAccess'>,
-  ) => boolean;
+  hasRequiredAccess: (tab: SettingsTabDefinition) => boolean;
 }): SettingsPageDefinition =>
   isDefined(pageDefinition.tabs)
     ? {

@@ -7,5 +7,5 @@ export const SETTINGS_GENERAL_SECTION_IDS = {
   AUDIT_LOGS: 'audit-logs',
   EMBEDDING: 'embedding',
   IFRAME_MEDIA_PERMISSIONS: 'iframe-media-permissions',
-  OTHER: 'other',
+  SECURITY_OTHER: 'other',
 } as const;

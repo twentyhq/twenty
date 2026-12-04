@@ -54,9 +54,13 @@ export const SETTINGS_GENERAL_PAGE = {
         [SETTINGS_GENERAL_SECTION_IDS.IFRAME_MEDIA_PERMISSIONS]: {
           label: msg`Microphone and camera in iframes`,
         },
-        [SETTINGS_GENERAL_SECTION_IDS.OTHER]: {
+        [SETTINGS_GENERAL_SECTION_IDS.SECURITY_OTHER]: {
           label: msg`Other`,
-          keywords: [msg`Default Role`, msg`Editable Profile Fields`],
+          keywords: [
+            msg`Default Role`,
+            msg`Editable Profile Fields`,
+            msg`Trash`,
+          ],
         },
       },
     },
