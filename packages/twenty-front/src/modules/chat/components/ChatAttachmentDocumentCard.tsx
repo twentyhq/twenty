@@ -1,10 +1,17 @@
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { getFileType } from '@/activities/files/utils/getFileType';
 import { FileIcon } from '@/file/components/FileIcon';
 import { getFileNameAndExtension } from '~/utils/file/getFileNameAndExtension';
+
+const StyledFileType = styled.span``;
+
+const StyledOpenLabel = styled.span`
+  display: none;
+`;
 
 const StyledCard = styled.button`
   align-items: center;
@@ -17,13 +24,22 @@ const StyledCard = styled.button`
   font: inherit;
   gap: ${themeCssVariables.spacing[2]};
   max-width: 100%;
-  overflow: hidden;
-  padding: 0 ${themeCssVariables.spacing[3]} 0 0;
+  padding: ${themeCssVariables.spacing[1]};
+  padding-right: ${themeCssVariables.spacing[3]};
   text-align: left;
   width: calc(${themeCssVariables.spacing[30]} * 2);
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     background: ${themeCssVariables.background.secondary};
+
+    ${StyledFileType} {
+      display: none;
+    }
+
+    ${StyledOpenLabel} {
+      display: inline;
+    }
   }
 
   &:focus-visible {
@@ -35,6 +51,9 @@ const StyledCard = styled.button`
 const StyledIconBox = styled.span`
   align-items: center;
   background: ${themeCssVariables.background.tertiary};
+  border-radius: calc(
+    ${themeCssVariables.border.radius.md} - ${themeCssVariables.spacing[1]}
+  );
   display: flex;
   flex-shrink: 0;
   height: ${themeCssVariables.spacing[10]};
@@ -56,7 +75,7 @@ const StyledName = styled.span`
   min-width: 0;
 `;
 
-const StyledType = styled.span`
+const StyledSecondaryLine = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
   font-size: ${themeCssVariables.font.size.sm};
 `;
@@ -70,6 +89,7 @@ export const ChatAttachmentDocumentCard = ({
   fileName,
   onClick,
 }: ChatAttachmentDocumentCardProps) => {
+  const { t } = useLingui();
   const fileType = getFileNameAndExtension(fileName)
     .extension.replace('.', '')
     .toUpperCase();
@@ -83,7 +103,10 @@ export const ChatAttachmentDocumentCard = ({
         <StyledName>
           <OverflowingTextWithTooltip text={fileName} />
         </StyledName>
-        <StyledType>{fileType}</StyledType>
+        <StyledSecondaryLine>
+          <StyledFileType>{fileType}</StyledFileType>
+          <StyledOpenLabel>{t`Open`}</StyledOpenLabel>
+        </StyledSecondaryLine>
       </StyledText>
     </StyledCard>
   );
