@@ -18,6 +18,8 @@ import { CaptchaProvider } from '@/captcha/components/CaptchaProvider';
 import { RequestFreshCaptchaTokenEffect } from '@/captcha/components/RequestFreshCaptchaTokenEffect';
 import { CommandMenuConfirmationModalManager } from '@/command-menu-item/confirmation-modal/components/CommandMenuConfirmationModalManager';
 import { CommandRunner } from '@/command-menu-item/engine-command/components/CommandRunner';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { ErrorMessageEffect } from '@/error-handler/components/ErrorMessageEffect';
 import { PromiseRejectionEffect } from '@/error-handler/components/PromiseRejectionEffect';
 import { FrontComponentRendererPreloadEffect } from '@/front-components/components/FrontComponentRendererPreloadEffect';
@@ -61,36 +63,40 @@ export const WorkspaceAppProviders = () => {
                   <MyConnectedAccountsLoadEffect />
                   <UserThemeProviderEffect />
                   <UserUiScaleProviderEffect />
-                  <AppToaster />
-                  <ErrorMessageEffect />
-                  <AiChatProvider>
-                    <InboxEffects />
-                    <DialogComponentInstanceContext.Provider
-                      value={{ instanceId: 'dialog-manager' }}
-                    >
-                      <DialogManager>
-                        <StrictMode>
-                          <PromiseRejectionEffect />
-                          <EndTrialAfterPaymentMethodGater />
-                          <GotoHotkeysEffectsProvider />
-                          <WorkspaceAppPageTitle />
-                          <WorkspaceAppPageFavicon />
-                          <CoreRecordReferenceFieldsContext.Provider
-                            value={CORE_RECORD_REFERENCE_FIELDS}
-                          >
-                            <RecordCreationFormProvider>
-                              <RecordUpdateFormProvider>
-                                <Outlet />
-                                <GlobalFilePreviewModal />
-                                <CommandMenuConfirmationModalManager />
-                                <CommandRunner />
-                              </RecordUpdateFormProvider>
-                            </RecordCreationFormProvider>
-                          </CoreRecordReferenceFieldsContext.Provider>
-                        </StrictMode>
-                      </DialogManager>
-                    </DialogComponentInstanceContext.Provider>
-                  </AiChatProvider>
+                  <ContextStoreComponentInstanceContext.Provider
+                    value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+                  >
+                    <AppToaster />
+                    <ErrorMessageEffect />
+                    <AiChatProvider>
+                      <InboxEffects />
+                      <DialogComponentInstanceContext.Provider
+                        value={{ instanceId: 'dialog-manager' }}
+                      >
+                        <DialogManager>
+                          <StrictMode>
+                            <PromiseRejectionEffect />
+                            <EndTrialAfterPaymentMethodGater />
+                            <GotoHotkeysEffectsProvider />
+                            <WorkspaceAppPageTitle />
+                            <WorkspaceAppPageFavicon />
+                            <CoreRecordReferenceFieldsContext.Provider
+                              value={CORE_RECORD_REFERENCE_FIELDS}
+                            >
+                              <RecordCreationFormProvider>
+                                <RecordUpdateFormProvider>
+                                  <Outlet />
+                                  <GlobalFilePreviewModal />
+                                  <CommandMenuConfirmationModalManager />
+                                  <CommandRunner />
+                                </RecordUpdateFormProvider>
+                              </RecordCreationFormProvider>
+                            </CoreRecordReferenceFieldsContext.Provider>
+                          </StrictMode>
+                        </DialogManager>
+                      </DialogComponentInstanceContext.Provider>
+                    </AiChatProvider>
+                  </ContextStoreComponentInstanceContext.Provider>
                   <SupportChatEffect />
                   <InitializeQueryParamStateEffect />
                   <TrackPageViewEffect />
