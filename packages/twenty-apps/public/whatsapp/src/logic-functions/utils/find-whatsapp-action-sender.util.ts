@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isString } from '@sniptt/guards';
 import {
   type AppConnection,
   listConnections,
@@ -13,22 +13,31 @@ type WhatsappActionSender =
   { connectedAccountId: string; unipileAccountId: string } | { error: string };
 
 // listConnections runs as the application and also returns other members' personal accounts
-const isAllowedSenderConnection = (
-  connection: AppConnection,
-  userWorkspaceId: string | null,
-): boolean =>
+const isAllowedSenderConnection = ({
+  connection,
+  userWorkspaceId,
+}: {
+  connection: AppConnection;
+  userWorkspaceId: string | null;
+}): boolean =>
   connection.scope === 'WORKSPACE' ||
   (isDefined(userWorkspaceId) &&
     connection.userWorkspaceId === userWorkspaceId);
 
-export const findWhatsappActionSender = async (
-  sender: string | undefined,
-  context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
-): Promise<WhatsappActionSender> => {
+export const findWhatsappActionSender = async ({
+  sender,
+  context,
+}: {
+  sender: unknown;
+  context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>;
+}): Promise<WhatsappActionSender> => {
   const connections = (
     await listConnections({ providerName: WHATSAPP_PROVIDER_NAME })
   ).filter((connection) =>
-    isAllowedSenderConnection(connection, context.userWorkspaceId),
+    isAllowedSenderConnection({
+      connection,
+      userWorkspaceId: context.userWorkspaceId,
+    }),
   );
 
   if (connections.length === 0) {
@@ -39,13 +48,13 @@ export const findWhatsappActionSender = async (
     };
   }
 
-  const senderName = sender?.trim().toLowerCase();
+  const senderName = isString(sender) ? sender.trim() : '';
   const senderPhoneHandle = getWhatsappPhoneHandleFromNumber(senderName);
   const senderConnections = isNonEmptyString(senderName)
     ? connections.filter((connection) =>
         [connection.id, connection.name, connection.handle].some(
           (value) =>
-            value?.trim().toLowerCase() === senderName ||
+            value?.trim().toLowerCase() === senderName.toLowerCase() ||
             (isNonEmptyString(senderPhoneHandle) &&
               value === senderPhoneHandle),
         ),
@@ -58,7 +67,7 @@ export const findWhatsappActionSender = async (
     return {
       error:
         senderConnections.length === 0
-          ? `No WhatsApp account you can send from matches "${sender ?? ''}". Available accounts: ${connectionNames}.`
+          ? `No WhatsApp account you can send from matches "${senderName}". Available accounts: ${connectionNames}.`
           : `Several WhatsApp accounts are available, set the sender to one of: ${connectionNames}.`,
     };
   }

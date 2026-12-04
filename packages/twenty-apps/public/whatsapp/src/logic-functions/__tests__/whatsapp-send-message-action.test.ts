@@ -88,7 +88,7 @@ describe('whatsappSendMessageActionHandler', () => {
       chatId: 'chat-1',
       messageId: 'message-1',
     });
-    expect(mocks.sendWhatsappMessageToPhone).toHaveBeenCalledWith({
+    expect(mocks.sendWhatsappMessageToPhone).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-ada',
       unipileAccountId: 'acc_ada',
       phoneHandle: '+33612345678',
@@ -108,7 +108,7 @@ describe('whatsappSendMessageActionHandler', () => {
       ADA_CONTEXT,
     );
 
-    expect(mocks.sendWhatsappMessageToPhone).toHaveBeenCalledWith(
+    expect(mocks.sendWhatsappMessageToPhone).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ unipileAccountId: 'acc_alan' }),
     );
   });
@@ -128,6 +128,23 @@ describe('whatsappSendMessageActionHandler', () => {
       success: false,
       error:
         'Several WhatsApp accounts are available, set the sender to one of: Ada Lovelace, Alan Turing.',
+    });
+    expect(mocks.sendWhatsappMessageToPhone).not.toHaveBeenCalled();
+  });
+
+  it('rejects inputs that are not text instead of throwing', async () => {
+    const result = await whatsappSendMessageActionHandler(
+      {
+        recipientPhoneNumber: 33612345678,
+        messageText: { text: 'Hello' },
+        sender: ['+33600000000'],
+      } as unknown as typeof INPUT,
+      ADA_CONTEXT,
+    );
+
+    expect(result).toEqual({
+      success: false,
+      error: 'messageText is required.',
     });
     expect(mocks.sendWhatsappMessageToPhone).not.toHaveBeenCalled();
   });
@@ -194,7 +211,7 @@ describe('whatsappSendMessageActionHandler', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(mocks.sendWhatsappMessageToPhone).toHaveBeenCalledWith(
+    expect(mocks.sendWhatsappMessageToPhone).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ unipileAccountId: 'acc_sales' }),
     );
   });

@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   type InputJsonSchema,
@@ -58,7 +58,7 @@ export const whatsappSendMessageActionHandler = async (
   { sender, recipientPhoneNumber, messageText }: WhatsappSendMessageActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<WhatsappSendMessageActionResult> => {
-  if (!isNonEmptyString(messageText?.trim())) {
+  if (!isString(messageText) || !isNonEmptyString(messageText.trim())) {
     return { success: false, error: 'messageText is required.' };
   }
 
@@ -68,12 +68,12 @@ export const whatsappSendMessageActionHandler = async (
   if (!isNonEmptyString(recipientPhoneHandle)) {
     return {
       success: false,
-      error: `"${recipientPhoneNumber ?? ''}" is not a phone number.`,
+      error: `"${String(recipientPhoneNumber ?? '')}" is not a phone number.`,
     };
   }
 
   try {
-    const actionSender = await findWhatsappActionSender(sender, context);
+    const actionSender = await findWhatsappActionSender({ sender, context });
 
     if ('error' in actionSender) {
       return { success: false, error: actionSender.error };

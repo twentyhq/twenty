@@ -10,7 +10,7 @@ const PHONE_NUMBER_MIN_DIGITS = 7;
 
 const PHONE_NUMBER_MAX_DIGITS = 15;
 
-const getPhoneDigits = (value: string | undefined): string | undefined => {
+const getPhoneDigits = (value: unknown): string | undefined => {
   if (!isNonEmptyString(value)) {
     return undefined;
   }
@@ -29,7 +29,7 @@ const getPhoneDigits = (value: string | undefined): string | undefined => {
 };
 
 export const getWhatsappPhoneHandleFromNumber = (
-  phone: string | undefined,
+  phone: unknown,
 ): string | undefined => {
   const digits = getPhoneDigits(phone);
 
