@@ -16,7 +16,7 @@ import { AssistantTab } from './assistant/AssistantTab';
 import { ContactTab } from './contact/ContactTab';
 import { InboxTab } from './inbox/InboxTab';
 import { SearchTab } from './search/SearchTab';
-import { TaskPaneHeader } from './TaskPaneHeader';
+import { TaskPaneMenu } from './TaskPaneMenu';
 
 type TaskPaneProps = {
   workspace: CurrentWorkspace;
@@ -74,42 +74,49 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
 
   return (
     <div className="task-pane">
-      <TaskPaneHeader workspace={workspace} onSignOut={onSignOut} />
       <Tabs.Root
         value={tab}
         onValueChange={changeTab}
         className="task-pane-tabs"
       >
-        <Tabs.List aria-label={i18n._('Twenty views')}>
-          <Tabs.Tab value="assistant" startIcon={<IconSparkles />}>
-            {i18n._('Assistant')}
-          </Tabs.Tab>
-          <Tabs.Tab value="contact" startIcon={<IconUser />}>
-            {i18n._('Contact')}
-          </Tabs.Tab>
-          <Tabs.Tab
-            value="inbox"
-            startIcon={<IconInbox />}
-            aria-label={
-              isInboxUnread
-                ? i18n._('Inbox, {count} unread', { count: unreadCount })
-                : undefined
-            }
-            badge={
-              isInboxUnread && (
-                <Badge size="xs" color="red" aria-hidden="true">
-                  {unreadCount}
-                </Badge>
-              )
-            }
-          >
-            {i18n._('Inbox')}
-          </Tabs.Tab>
-          <Tabs.Tab value="search" startIcon={<IconSearch />}>
-            {i18n._('Search')}
-          </Tabs.Tab>
-          <Tabs.Indicator />
-        </Tabs.List>
+        <div className="task-pane-tab-row">
+          <Tabs.List aria-label={i18n._('Twenty views')}>
+            <Tabs.Tab
+              value="assistant"
+              size="compact"
+              startIcon={<IconSparkles />}
+            >
+              {i18n._('Assistant')}
+            </Tabs.Tab>
+            <Tabs.Tab value="contact" size="compact" startIcon={<IconUser />}>
+              {i18n._('Contact')}
+            </Tabs.Tab>
+            <Tabs.Tab
+              value="inbox"
+              size="compact"
+              startIcon={<IconInbox />}
+              aria-label={
+                isInboxUnread
+                  ? i18n._('Inbox, {count} unread', { count: unreadCount })
+                  : undefined
+              }
+              badge={
+                isInboxUnread && (
+                  <Badge size="xs" color="red" aria-hidden="true">
+                    {unreadCount}
+                  </Badge>
+                )
+              }
+            >
+              {i18n._('Inbox')}
+            </Tabs.Tab>
+            <Tabs.Tab value="search" size="compact" startIcon={<IconSearch />}>
+              {i18n._('Search')}
+            </Tabs.Tab>
+            <Tabs.Indicator />
+          </Tabs.List>
+          <TaskPaneMenu workspace={workspace} onSignOut={onSignOut} />
+        </div>
         <Tabs.Panel value="assistant" className="task-pane-panel" keepMounted>
           <AssistantTab
             chat={chat}

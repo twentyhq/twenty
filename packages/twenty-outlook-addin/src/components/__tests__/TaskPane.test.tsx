@@ -22,7 +22,7 @@ vi.mock('../../hooks/useAgentChat', () => ({
 vi.mock('../../utils/inbox/updateInboxThreadState', () => ({
   updateInboxThreadState: inbox.updateInboxThreadState,
 }));
-vi.mock('../TaskPaneHeader', () => ({ TaskPaneHeader: () => null }));
+vi.mock('../TaskPaneMenu', () => ({ TaskPaneMenu: () => null }));
 vi.mock('../assistant/AssistantTab', () => ({ AssistantTab: () => null }));
 vi.mock('../contact/ContactTab', () => ({ ContactTab: () => null }));
 vi.mock('../inbox/InboxTab', () => ({
