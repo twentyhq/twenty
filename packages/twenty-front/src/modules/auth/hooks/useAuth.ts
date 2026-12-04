@@ -42,6 +42,7 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 
 import { isAppEffectRedirectEnabledState } from '@/auth/states/isAppEffectRedirectEnabledState';
 import { loginTokenState } from '@/auth/states/loginTokenState';
+import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -76,6 +77,7 @@ export const useAuth = () => {
   const store = useStore();
   const markSessionActive = useMarkSessionActive();
   const setLoginToken = useSetAtomState(loginTokenState);
+  const setQrCode = useSetAtomState(qrCodeState);
   const setIsAppEffectRedirectEnabled = useSetAtomState(
     isAppEffectRedirectEnabledState,
   );
@@ -293,8 +295,10 @@ export const useAuth = () => {
   const handleSetLoginToken = useCallback(
     (token: AuthToken['token']) => {
       setLoginToken(token);
+      // A provisioning secret belongs to the login that requested it.
+      setQrCode(null);
     },
-    [setLoginToken],
+    [setLoginToken, setQrCode],
   );
 
   const handleLoadWorkspaceAfterAuthentication = useCallback(async () => {
