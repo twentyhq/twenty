@@ -32,9 +32,7 @@ export const WithoutWorkspacePermission: Story = {
     const canvas = within(canvasElement);
 
     expect(
-      await canvas.findByText(
-        'Ask a workspace admin to add a sending address.',
-      ),
+      await canvas.findByText('Ask a workspace admin to add a sender.'),
     ).toBeVisible();
     expect(canvas.queryByRole('button')).toBeNull();
   },

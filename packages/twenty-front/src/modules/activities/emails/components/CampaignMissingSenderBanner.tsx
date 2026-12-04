@@ -24,8 +24,8 @@ export const CampaignMissingSenderBanner = () => {
       }
     >
       {canAddEmailChannel
-        ? t`No sending address.`
-        : t`Ask a workspace admin to add a sending address.`}
+        ? t`Add an email address to send this campaign from.`
+        : t`Ask a workspace admin to add a sender.`}
     </InlineBanner>
   );
 };
