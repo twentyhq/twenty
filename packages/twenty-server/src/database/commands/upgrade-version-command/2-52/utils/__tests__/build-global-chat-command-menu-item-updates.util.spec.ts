@@ -49,6 +49,8 @@ const NEW_CHAT: FlatCommandMenuItem = {
   availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
   conditionalAvailabilityExpression: 'permissionFlags.AI',
   conditionalPinnedExpression: NEW_CHAT_PINNED_EXPRESSION,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   availabilityCoreObjectName: null,
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,
@@ -75,6 +77,8 @@ const OPEN_CHAT: FlatCommandMenuItem = {
   position: 44,
   isPinned: false,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   engineComponentKey: EngineComponentKey.VIEW_PREVIOUS_AI_CHATS,
 };
 const CHAT_OBJECT_METADATA: FlatObjectMetadata = {
@@ -152,6 +156,8 @@ describe('buildGlobalChatCommandMenuItemUpdates', () => {
       conditionalAvailabilityExpression:
         PREVIOUS_NEW_CHAT_AVAILABILITY_EXPRESSION,
       conditionalPinnedExpression: null,
+      conditionalAvailability: null,
+      conditionalPinned: null,
       isPinned: false,
       overrides: {
         [CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: { label: 'My new chat' },
@@ -191,6 +197,8 @@ describe('buildGlobalChatCommandMenuItemUpdates', () => {
         availabilityObjectMetadataUniversalIdentifier: null,
         conditionalAvailabilityExpression: 'permissionFlags.AI',
         conditionalPinnedExpression: NEW_CHAT_PINNED_EXPRESSION,
+        conditionalAvailability: null,
+        conditionalPinned: null,
         updatedAt: NOW,
       },
     ]);
@@ -231,6 +239,8 @@ describe('buildGlobalChatCommandMenuItemUpdates', () => {
         conditionalAvailabilityExpression:
           PREVIOUS_NEW_CHAT_AVAILABILITY_EXPRESSION,
         conditionalPinnedExpression: null,
+        conditionalAvailability: null,
+        conditionalPinned: null,
         isPinned: true,
       }),
     ]);

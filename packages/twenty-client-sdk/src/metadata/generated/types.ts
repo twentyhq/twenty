@@ -3346,8 +3346,14 @@ export default {
             "availabilityType": [
                 177
             ],
+            "conditionalAvailability": [
+                356
+            ],
             "conditionalAvailabilityExpression": [
                 4
+            ],
+            "conditionalPinned": [
+                356
             ],
             "conditionalPinnedExpression": [
                 4

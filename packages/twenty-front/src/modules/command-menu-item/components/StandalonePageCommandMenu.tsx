@@ -10,6 +10,7 @@ import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/
 import { doesCommandMenuItemMatchCoreObjectName } from '@/command-menu-item/utils/doesCommandMenuItemMatchCoreObjectName';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
+import { evaluateCommandMenuItemRule } from '@/command-menu-item/utils/evaluateCommandMenuItemRule';
 import { resolveCommandMenuItemPinning } from '@/command-menu-item/utils/resolveCommandMenuItemPinning';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
@@ -18,7 +19,6 @@ import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFla
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getWorkspaceFeatureFlagsMap } from '@/workspace/utils/getWorkspaceFeatureFlagsMap';
 import { useMemo } from 'react';
-import { evaluateConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 import {
   ContextStorePageType,
   type CommandMenuContextApi,
@@ -98,10 +98,11 @@ export const StandalonePageCommandMenu = () => {
       )
       .filter(doesCommandMenuItemMatchPageLayoutId(currentPageLayoutId))
       .filter((item) =>
-        evaluateConditionalEvaluationExpression(
-          item.conditionalAvailabilityExpression,
-          commandMenuContextApi,
-        ),
+        evaluateCommandMenuItemRule({
+          conditionalRule: item.conditionalAvailability,
+          conditionalExpression: item.conditionalAvailabilityExpression,
+          commandMenuContextApi: commandMenuContextApi,
+        }),
       )
       .map((item) => resolveCommandMenuItemPinning(item, commandMenuContextApi))
       .sort(

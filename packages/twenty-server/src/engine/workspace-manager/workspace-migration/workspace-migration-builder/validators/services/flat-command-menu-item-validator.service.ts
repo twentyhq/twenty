@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { validateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isCommandMenuCoreObjectName, isDefined } from 'twenty-shared/utils';
 
@@ -90,6 +92,14 @@ export class FlatCommandMenuItemValidatorService {
         flatCommandMenuItem.availabilityObjectMetadataUniversalIdentifier,
       availabilityCoreObjectName:
         flatCommandMenuItem.availabilityCoreObjectName,
+      validationResult,
+    });
+
+    this.validateConditionalRules({
+      rules: [
+        flatCommandMenuItem.conditionalAvailability,
+        flatCommandMenuItem.conditionalPinned,
+      ],
       validationResult,
     });
 
@@ -216,7 +226,46 @@ export class FlatCommandMenuItemValidatorService {
       validationResult,
     });
 
+    this.validateConditionalRules({
+      rules: [
+        flatEntityUpdate.conditionalAvailability,
+        flatEntityUpdate.conditionalPinned,
+      ],
+      validationResult,
+    });
+
     return validationResult;
+  }
+
+  private validateConditionalRules({
+    rules,
+    validationResult,
+  }: {
+    rules: unknown[];
+    validationResult: FailedFlatEntityValidation<
+      'commandMenuItem',
+      'create' | 'update'
+    >;
+  }) {
+    for (const rule of rules) {
+      const ruleValidationResult = validateConditionalEvaluationNode({
+        node: rule,
+        metadataName: 'commandMenuItem',
+      });
+
+      if (!ruleValidationResult.isValid) {
+        const untranslatedErrorMessage = doNotTranslate(
+          ruleValidationResult.errorMessage,
+        );
+
+        validationResult.errors.push({
+          code: CommandMenuItemExceptionCode.INVALID_COMMAND_MENU_ITEM_INPUT,
+          message: t`Invalid command menu item rule: ${untranslatedErrorMessage}`,
+          userFriendlyMessage: msg`Command menu item rule cannot be read`,
+          value: ruleValidationResult,
+        });
+      }
+    }
   }
 
   private validateAvailabilityTarget({

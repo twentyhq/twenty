@@ -61,6 +61,8 @@ const buildDiscardDraftWorkflowCommandMenuItem = ({
   availabilityType: DISCARD_DRAFT_WORKFLOW_DEFINITION.availabilityType,
   conditionalAvailabilityExpression,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   frontComponentId: null,
   frontComponentUniversalIdentifier: null,
   engineComponentKey: DISCARD_DRAFT_WORKFLOW_DEFINITION.engineComponentKey,

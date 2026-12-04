@@ -39,6 +39,8 @@ const buildPinnedCommandMenuItem = ({
   shortLabel: null,
   conditionalAvailabilityExpression: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   availabilityObjectMetadataId: null,
   availabilityCoreObjectName: null,
   navigationTargetObjectMetadataId: null,

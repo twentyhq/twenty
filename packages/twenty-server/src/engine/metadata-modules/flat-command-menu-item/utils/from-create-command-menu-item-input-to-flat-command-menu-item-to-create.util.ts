@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
+import { fromCommandMenuItemExpressionsToConditionalRulesOrThrow } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules-or-throw.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
@@ -94,6 +95,12 @@ export const fromCreateCommandMenuItemInputToFlatCommandMenuItemToCreate = ({
       createCommandMenuItemInput.conditionalAvailabilityExpression ?? null,
     conditionalPinnedExpression:
       createCommandMenuItemInput.conditionalPinnedExpression ?? null,
+    ...fromCommandMenuItemExpressionsToConditionalRulesOrThrow({
+      conditionalAvailabilityExpression:
+        createCommandMenuItemInput.conditionalAvailabilityExpression,
+      conditionalPinnedExpression:
+        createCommandMenuItemInput.conditionalPinnedExpression,
+    }),
     availabilityObjectMetadataUniversalIdentifier,
     navigationTargetObjectMetadataId,
     navigationTargetObjectMetadataUniversalIdentifier,

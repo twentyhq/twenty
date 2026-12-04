@@ -1,11 +1,11 @@
-import { evaluateConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 import { type CommandMenuContextApi } from 'twenty-shared/types';
 
+import { evaluateCommandMenuItemRule } from '@/command-menu-item/utils/evaluateCommandMenuItemRule';
 import { type CommandMenuItemFieldsFragment } from '~/generated-metadata/graphql';
 
 type PinnableCommandMenuItem = Pick<
   CommandMenuItemFieldsFragment,
-  'isPinned' | 'conditionalPinnedExpression'
+  'isPinned' | 'conditionalPinned' | 'conditionalPinnedExpression'
 >;
 
 // Resolved once where availability is evaluated, so every consumer keeps
@@ -19,8 +19,9 @@ export const resolveCommandMenuItemPinning = <
   ...commandMenuItem,
   isPinned:
     commandMenuItem.isPinned &&
-    evaluateConditionalEvaluationExpression(
-      commandMenuItem.conditionalPinnedExpression,
+    evaluateCommandMenuItemRule({
+      conditionalRule: commandMenuItem.conditionalPinned,
+      conditionalExpression: commandMenuItem.conditionalPinnedExpression,
       commandMenuContextApi,
-    ),
+    }),
 });

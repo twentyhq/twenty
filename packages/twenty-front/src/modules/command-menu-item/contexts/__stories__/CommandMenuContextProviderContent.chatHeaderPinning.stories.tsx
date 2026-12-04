@@ -65,6 +65,8 @@ const meta: Meta<typeof CommandMenuContextProviderContent> = {
           isPinned: false,
           conditionalAvailabilityExpression: null,
           conditionalPinnedExpression: null,
+          conditionalAvailability: null,
+          conditionalPinned: null,
           availabilityObjectMetadataId: null,
         },
         {
@@ -74,6 +76,8 @@ const meta: Meta<typeof CommandMenuContextProviderContent> = {
           isPinned: true,
           conditionalAvailabilityExpression: null,
           conditionalPinnedExpression: null,
+          conditionalAvailability: null,
+          conditionalPinned: null,
           availabilityObjectMetadataId: null,
         },
       ],

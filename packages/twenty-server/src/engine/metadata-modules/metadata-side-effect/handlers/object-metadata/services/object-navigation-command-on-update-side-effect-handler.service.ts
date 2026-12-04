@@ -5,6 +5,7 @@ import { getSystemNavigationCommandMenuItemUniversalIdentifier } from 'twenty-sh
 import { isDefined } from 'twenty-shared/utils';
 
 import { buildNavigationConditionalAvailabilityExpression } from 'src/engine/metadata-modules/flat-command-menu-item/utils/build-object-navigation-universal-flat-command-menu-item.util';
+import { fromCommandMenuItemExpressionsToConditionalRulesOrThrow } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules-or-throw.util';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { MetadataSideEffectExceptionCode } from 'src/engine/metadata-modules/metadata-side-effect/exceptions/metadata-side-effect-exception-code';
@@ -92,17 +93,24 @@ export class ObjectNavigationCommandOnUpdateSideEffectHandlerService extends Met
       return { status: 'noop' };
     }
 
+    const navigationConditionalAvailabilityExpression =
+      buildNavigationConditionalAvailabilityExpression({
+        universalIdentifier: updatedFlatObjectMetadata.universalIdentifier,
+        nameSingular: updatedFlatObjectMetadata.nameSingular,
+      });
+
     const navigationFlatCommandMenuItemToUpdate = {
       ...existingNavigationFlatCommandMenuItem,
       ...(isActiveChanged ? { isActive: updatedIsActive } : {}),
       ...(nameSingularChanged
         ? {
             conditionalAvailabilityExpression:
-              buildNavigationConditionalAvailabilityExpression({
-                universalIdentifier:
-                  updatedFlatObjectMetadata.universalIdentifier,
-                nameSingular: updatedFlatObjectMetadata.nameSingular,
-              }),
+              navigationConditionalAvailabilityExpression,
+            ...fromCommandMenuItemExpressionsToConditionalRulesOrThrow({
+              conditionalAvailabilityExpression:
+                navigationConditionalAvailabilityExpression,
+              conditionalPinnedExpression: null,
+            }),
           }
         : {}),
       ...(shortcutChanged

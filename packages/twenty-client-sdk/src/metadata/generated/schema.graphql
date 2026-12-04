@@ -1571,8 +1571,10 @@ type CommandMenuItem {
   availabilityCoreObjectName: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType!
-  conditionalAvailabilityExpression: String
-  conditionalPinnedExpression: String
+  conditionalAvailability: JSON
+  conditionalAvailabilityExpression: String @deprecated(reason: "Use conditionalAvailability instead")
+  conditionalPinned: JSON
+  conditionalPinnedExpression: String @deprecated(reason: "Use conditionalPinned instead")
   coreWorkflowVersionId: UUID
   createdAt: DateTime!
   engineComponentKey: EngineComponentKey!
@@ -2615,6 +2617,7 @@ enum FeatureFlagKey {
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
+  IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_CUSTOMIZABLE_SIDEBAR_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED

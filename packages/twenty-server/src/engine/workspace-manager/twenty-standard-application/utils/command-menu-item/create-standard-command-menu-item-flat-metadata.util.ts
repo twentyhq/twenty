@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { fromCommandMenuItemExpressionsToConditionalRulesOrThrow } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules-or-throw.util';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
@@ -47,6 +48,13 @@ export const createStandardCommandMenuItemFlatMetadata = ({
       flatObjectMetadata.universalIdentifier;
   }
 
+  const conditionalAvailabilityExpression =
+    definition.conditionalAvailabilityExpression ?? null;
+  const conditionalPinnedExpression =
+    'conditionalPinnedExpression' in definition
+      ? definition.conditionalPinnedExpression
+      : null;
+
   return {
     id: commandMenuItemId,
     universalIdentifier: definition.universalIdentifier,
@@ -60,12 +68,12 @@ export const createStandardCommandMenuItemFlatMetadata = ({
     position: definition.position,
     isPinned: definition.isPinned,
     availabilityType: definition.availabilityType,
-    conditionalAvailabilityExpression:
-      definition.conditionalAvailabilityExpression ?? null,
-    conditionalPinnedExpression:
-      'conditionalPinnedExpression' in definition
-        ? definition.conditionalPinnedExpression
-        : null,
+    conditionalAvailabilityExpression,
+    conditionalPinnedExpression,
+    ...fromCommandMenuItemExpressionsToConditionalRulesOrThrow({
+      conditionalAvailabilityExpression,
+      conditionalPinnedExpression,
+    }),
     frontComponentId: null,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: definition.engineComponentKey,

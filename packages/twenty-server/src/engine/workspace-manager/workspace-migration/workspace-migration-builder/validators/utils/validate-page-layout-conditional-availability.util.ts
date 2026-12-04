@@ -19,8 +19,13 @@ import { PageLayoutWidgetExceptionCode } from 'src/engine/metadata-modules/page-
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 
+type PageLayoutConditionalEvaluationMetadataName = Extract<
+  ConditionalEvaluationMetadataName,
+  'pageLayoutWidget' | 'pageLayoutTab'
+>;
+
 const getInvalidDataExceptionCode = (
-  metadataName: ConditionalEvaluationMetadataName,
+  metadataName: PageLayoutConditionalEvaluationMetadataName,
 ): PageLayoutWidgetExceptionCode | PageLayoutTabExceptionCode => {
   switch (metadataName) {
     case 'pageLayoutWidget':
@@ -60,7 +65,7 @@ export const validatePageLayoutConditionalAvailability = ({
   flatEntityMaps: { flatFieldMetadataMaps, flatPageLayoutMaps },
 }: {
   conditionalAvailability: unknown;
-  metadataName: ConditionalEvaluationMetadataName;
+  metadataName: PageLayoutConditionalEvaluationMetadataName;
   pageLayoutUniversalIdentifier: string | undefined;
   flatEntityMaps: Pick<
     AllUniversalFlatEntityMaps,

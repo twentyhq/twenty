@@ -37,6 +37,9 @@ export const fromFlatCommandMenuItemToCommandMenuItemDto = (
       undefined,
     conditionalPinnedExpression:
       effectiveFlatCommandMenuItem.conditionalPinnedExpression ?? undefined,
+    conditionalAvailability:
+      effectiveFlatCommandMenuItem.conditionalAvailability,
+    conditionalPinned: effectiveFlatCommandMenuItem.conditionalPinned,
     availabilityObjectMetadataId:
       effectiveFlatCommandMenuItem.availabilityObjectMetadataId ?? undefined,
     availabilityCoreObjectName:
