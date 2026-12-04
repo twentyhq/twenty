@@ -9,7 +9,8 @@ import { AI_CHAT_RESTORE_EDITOR_CONTENT_EVENT_NAME } from '@/ai-chat/composer/co
 import { useOpenNewAiChatAsDirectMessage } from '@/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage';
 import { useSendAiChatMessageToThread } from '@/ai-chat/composer/hooks/useSendAiChatMessageToThread';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
-import { releaseAiChatComposerSentLocalFiles } from '@/ai-chat/composer/utils/releaseAiChatComposerSentLocalFiles';
+import { hasAiChatComposerFailedUploads } from '@/ai-chat/composer/utils/hasAiChatComposerFailedUploads';
+import { removeAiChatComposerSentLocalFiles } from '@/ai-chat/composer/utils/removeAiChatComposerSentLocalFiles';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
 import { type AiChatRestoreEditorContentEventDetail } from '@/ai-chat/composer/types/AiChatRestoreEditorContentEventDetail';
@@ -179,6 +180,15 @@ export const useSendAiChatMessage = () => {
         return;
       }
 
+      if (hasAiChatComposerFailedUploads({ store, threadId })) {
+        enqueueToast({
+          status: 'error',
+          children: t`Retry or remove the attachments that failed to upload.`,
+        });
+
+        return;
+      }
+
       if (isNewChat) {
         onThreadChange(threadId);
       }
@@ -198,7 +208,7 @@ export const useSendAiChatMessage = () => {
       const attachments = store.get(attachmentsAtom);
 
       store.set(attachmentsAtom, []);
-      releaseAiChatComposerSentLocalFiles({ store, threadId, attachments });
+      removeAiChatComposerSentLocalFiles({ store, threadId, attachments });
 
       dispatchBrowserEvent<AiChatRestoreEditorContentEventDetail>(
         AI_CHAT_RESTORE_EDITOR_CONTENT_EVENT_NAME,

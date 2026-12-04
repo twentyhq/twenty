@@ -79,7 +79,9 @@ export const useAiChatFileUpload = () => {
       const localFiles = store.get(
         aiChatComposerLocalFilesFamilyState.atomFamily({ threadId }),
       );
-      const getSelectionIndex = ({ fileId }: AiChatFileUIPart) =>
+      const getSelectionIndex = ({
+        fileId,
+      }: Pick<AiChatFileUIPart, 'fileId'>) =>
         localFiles.findIndex((localFile) => localFile.fileId === fileId);
 
       store.set(

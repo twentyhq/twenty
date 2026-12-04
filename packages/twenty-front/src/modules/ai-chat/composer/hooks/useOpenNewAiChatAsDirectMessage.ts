@@ -11,6 +11,8 @@ import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatCompo
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
+import { hasAiChatComposerFailedUploads } from '@/ai-chat/composer/utils/hasAiChatComposerFailedUploads';
+import { removeAiChatComposerSentLocalFiles } from '@/ai-chat/composer/utils/removeAiChatComposerSentLocalFiles';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { OpenDirectMessageDocument } from '~/generated-metadata/graphql';
@@ -48,6 +50,17 @@ export const useOpenNewAiChatAsDirectMessage = () => {
         return;
       }
 
+      if (
+        hasAiChatComposerFailedUploads({ store, threadId: newChatThreadId })
+      ) {
+        enqueueToast({
+          status: 'error',
+          children: t`Retry or remove the attachments that failed to upload.`,
+        });
+
+        return;
+      }
+
       const newChatAttachmentsAtom =
         aiChatComposerAttachmentsFamilyState.atomFamily({
           threadId: newChatThreadId,
@@ -78,6 +91,11 @@ export const useOpenNewAiChatAsDirectMessage = () => {
             (attachment) => !newChatAttachments.includes(attachment),
           ),
         );
+        removeAiChatComposerSentLocalFiles({
+          store,
+          threadId: newChatThreadId,
+          attachments: newChatAttachments,
+        });
 
         if (
           store.get(aiChatComposerDraftsState.atom)[newChatThreadId] ===

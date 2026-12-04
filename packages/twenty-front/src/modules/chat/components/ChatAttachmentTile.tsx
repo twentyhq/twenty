@@ -11,7 +11,7 @@ import { getFileType } from '@/activities/files/utils/getFileType';
 import { ChatAttachmentTileDocument } from '@/chat/components/ChatAttachmentTileDocument';
 import { ChatAttachmentTileMediaUploadIndicator } from '@/chat/components/ChatAttachmentTileMediaUploadIndicator';
 import { ChatAttachmentTileUploadFailed } from '@/chat/components/ChatAttachmentTileUploadFailed';
-import { getFileObjectUrl } from '@/chat/utils/getFileObjectUrl';
+import { useFileObjectUrl } from '@/chat/hooks/useFileObjectUrl';
 
 const StyledRemoveButton = styled.div`
   opacity: 0;
@@ -95,6 +95,7 @@ type ChatAttachmentTileProps = {
   fileName: string;
   file?: File;
   url?: string;
+  previewCacheKey?: string;
   isUploading?: boolean;
   hasUploadFailed?: boolean;
   onRetry?: () => void;
@@ -106,6 +107,7 @@ export const ChatAttachmentTile = ({
   fileName,
   file,
   url,
+  previewCacheKey,
   isUploading = false,
   hasUploadFailed = false,
   onRetry,
@@ -117,8 +119,9 @@ export const ChatAttachmentTile = ({
   const fileCategory = getFileType(fileName);
   const isVideo = fileCategory === FILE_CATEGORIES.VIDEO;
   const isMedia = fileCategory === FILE_CATEGORIES.IMAGE || isVideo;
-  const mediaUrl = isMedia && isDefined(file) ? getFileObjectUrl(file) : url;
-  const shouldShowMedia = isMedia && isDefined(mediaUrl);
+  const fileObjectUrl = useFileObjectUrl(isMedia ? file : undefined);
+  const mediaUrl = isDefined(file) ? fileObjectUrl : url;
+  const shouldShowMedia = isMedia && (isDefined(file) || isDefined(url));
 
   return (
     <StyledTile data-upload-failed={hasUploadFailed || undefined}>
@@ -129,10 +132,10 @@ export const ChatAttachmentTile = ({
         onClick={onClick}
         data-dimmed={hasUploadFailed || undefined}
       >
-        {shouldShowMedia && isVideo && (
+        {shouldShowMedia && isDefined(mediaUrl) && isVideo && (
           <StyledVideo src={mediaUrl} muted preload="metadata" />
         )}
-        {shouldShowMedia && !isVideo && (
+        {shouldShowMedia && isDefined(mediaUrl) && !isVideo && (
           <StyledImage src={mediaUrl} alt="" draggable={false} />
         )}
         {!shouldShowMedia && (
@@ -141,6 +144,7 @@ export const ChatAttachmentTile = ({
             fileCategory={fileCategory}
             file={file}
             url={url}
+            previewCacheKey={previewCacheKey}
             isUploading={isUploading}
           />
         )}

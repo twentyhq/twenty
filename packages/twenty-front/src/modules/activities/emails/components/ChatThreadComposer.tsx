@@ -26,7 +26,6 @@ import { type PendingChatMessage } from '@/activities/emails/types/PendingChatMe
 import { ChatComposerAttachments } from '@/chat/components/ChatComposerAttachments';
 import { ChatAttachmentTile } from '@/chat/components/ChatAttachmentTile';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
-import { revokeFileObjectUrl } from '@/chat/utils/revokeFileObjectUrl';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
 import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
 import { useRemoveFocusItemFromFocusStackOnUnmount } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackOnUnmount';
@@ -143,14 +142,10 @@ export const ChatThreadComposer = ({
       ),
     );
 
-  const discardPendingMessage = (id: string) => {
-    pendingMessages
-      .find((message) => message.id === id)
-      ?.files.forEach(revokeFileObjectUrl);
+  const discardPendingMessage = (id: string) =>
     setPendingMessages((currentPendingMessages) =>
       currentPendingMessages.filter((message) => message.id !== id),
     );
-  };
 
   const send = async (pendingMessage: PendingChatMessage) => {
     updatePendingMessage(pendingMessage.id, {
@@ -178,7 +173,6 @@ export const ChatThreadComposer = ({
     );
 
     if (isRefetched) {
-      pendingMessage.files.forEach(revokeFileObjectUrl);
       setPendingMessages((currentPendingMessages) =>
         currentPendingMessages.filter(
           (message) =>
@@ -314,14 +308,13 @@ export const ChatThreadComposer = ({
               key={id}
               fileName={file.name}
               file={file}
-              onRemove={() => {
+              onRemove={() =>
                 setComposerFiles((currentComposerFiles) =>
                   currentComposerFiles.filter(
                     (composerFile) => composerFile.id !== id,
                   ),
-                );
-                revokeFileObjectUrl(file);
-              }}
+                )
+              }
             />
           ))}
         </ChatComposerAttachments>

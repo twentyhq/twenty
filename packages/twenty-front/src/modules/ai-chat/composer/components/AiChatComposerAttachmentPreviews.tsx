@@ -8,7 +8,6 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { ChatAttachmentTile } from '@/chat/components/ChatAttachmentTile';
 import { ChatComposerAttachments } from '@/chat/components/ChatComposerAttachments';
 import { getFieldFilesValueFromFilePart } from '@/chat/utils/getFieldFilesValueFromFilePart';
-import { revokeFileObjectUrl } from '@/chat/utils/revokeFileObjectUrl';
 import { filePreviewState } from '@/ui/field/display/states/filePreviewState';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -34,7 +33,7 @@ export const AiChatComposerAttachmentPreviews = () => {
   const handleRemove = ({
     localFile,
     attachment,
-  }: AiChatComposerAttachmentItem) => {
+  }: Pick<AiChatComposerAttachmentItem, 'localFile' | 'attachment'>) => {
     if (isDefined(attachment)) {
       setAiChatComposerAttachments(
         aiChatComposerAttachments.filter(
@@ -55,7 +54,6 @@ export const AiChatComposerAttachmentPreviews = () => {
         (currentLocalFile) => currentLocalFile !== localFile,
       ),
     );
-    revokeFileObjectUrl(localFile.file);
   };
 
   return (

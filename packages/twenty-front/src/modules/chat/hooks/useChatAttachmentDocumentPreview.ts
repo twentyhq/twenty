@@ -1,8 +1,12 @@
+import { isNonEmptyString } from '@sniptt/guards';
+import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
+import { CHAT_ATTACHMENT_PDF_PREVIEW_MAX_SIZE_IN_BYTES } from '@/chat/constants/ChatAttachmentPdfPreviewMaxSizeInBytes';
 import { CHAT_ATTACHMENT_TEXT_PREVIEW_EXTENSIONS } from '@/chat/constants/ChatAttachmentTextPreviewExtensions';
 import { CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH } from '@/chat/constants/ChatAttachmentTextPreviewMaxLength';
+import { chatAttachmentDocumentPreviewFamilyState } from '@/chat/states/chatAttachmentDocumentPreviewFamilyState';
 import { type ChatAttachmentDocumentPreview } from '@/chat/types/ChatAttachmentDocumentPreview';
 import { renderPdfFirstPageToDataUrl } from '@/chat/utils/renderPdfFirstPageToDataUrl';
 import { getFileNameAndExtension } from '~/utils/file/getFileNameAndExtension';
@@ -10,26 +14,25 @@ import { getFileNameAndExtension } from '~/utils/file/getFileNameAndExtension';
 const PDF_PREVIEW_WIDTH_IN_PIXELS = 192;
 
 const fetchAttachmentPreviewBlob = async ({
-  source,
+  url,
   extension,
+  signal,
 }: {
-  source: File | string;
+  url: string;
   extension: string;
+  signal: AbortSignal;
 }): Promise<Blob> => {
-  if (source instanceof File) {
-    return source;
-  }
+  const response = await fetch(url, {
+    signal,
+    headers:
+      extension === '.pdf'
+        ? undefined
+        : { Range: `bytes=0-${CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH - 1}` },
+  });
 
-  const response = await fetch(
-    source,
-    extension === '.pdf'
-      ? undefined
-      : {
-          headers: {
-            Range: `bytes=0-${CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH - 1}`,
-          },
-        },
-  );
+  if (!response.ok) {
+    throw new Error(`Attachment preview request failed: ${response.status}`);
+  }
 
   return response.blob();
 };
@@ -42,6 +45,10 @@ const loadDocumentPreview = async ({
   blob: Blob;
 }): Promise<ChatAttachmentDocumentPreview | undefined> => {
   if (extension === '.pdf') {
+    if (blob.size > CHAT_ATTACHMENT_PDF_PREVIEW_MAX_SIZE_IN_BYTES) {
+      return undefined;
+    }
+
     const imageUrl = await renderPdfFirstPageToDataUrl({
       data: await blob.arrayBuffer(),
       widthInPixels: PDF_PREVIEW_WIDTH_IN_PIXELS,
@@ -61,44 +68,78 @@ export const useChatAttachmentDocumentPreview = ({
   fileName,
   file,
   url,
+  cacheKey,
+  shouldLoad,
 }: {
   fileName: string;
   file?: File;
   url?: string;
+  cacheKey?: string;
+  shouldLoad: boolean;
 }) => {
-  const [preview, setPreview] = useState<ChatAttachmentDocumentPreview>();
+  const store = useStore();
+  const [preview, setPreview] = useState<
+    ChatAttachmentDocumentPreview | undefined
+  >(() =>
+    isDefined(cacheKey)
+      ? store.get(
+          chatAttachmentDocumentPreviewFamilyState.atomFamily({ cacheKey }),
+        )
+      : undefined,
+  );
 
   const extension = getFileNameAndExtension(fileName).extension.toLowerCase();
   const isPreviewable =
     extension === '.pdf' ||
     CHAT_ATTACHMENT_TEXT_PREVIEW_EXTENSIONS.includes(extension);
+  const hasSource = isDefined(file) || isNonEmptyString(url);
 
   useEffect(() => {
-    const source = file ?? url;
-
-    if (!isPreviewable || !isDefined(source) || source === '') {
+    if (!shouldLoad || !isPreviewable || !hasSource || isDefined(preview)) {
       return;
     }
 
-    let isCancelled = false;
+    const abortController = new AbortController();
 
-    fetchAttachmentPreviewBlob({ source, extension })
+    const loadBlob = async () =>
+      isDefined(file)
+        ? file
+        : fetchAttachmentPreviewBlob({
+            url: url ?? '',
+            extension,
+            signal: abortController.signal,
+          });
+
+    loadBlob()
       .then((blob) => loadDocumentPreview({ extension, blob }))
       .then((loadedPreview) => {
-        if (!isCancelled) {
-          setPreview(loadedPreview);
+        if (abortController.signal.aborted || !isDefined(loadedPreview)) {
+          return;
         }
-      })
-      .catch(() => {
-        if (!isCancelled) {
-          setPreview(undefined);
-        }
-      });
 
-    return () => {
-      isCancelled = true;
-    };
-  }, [extension, isPreviewable, file, url]);
+        if (isDefined(cacheKey)) {
+          store.set(
+            chatAttachmentDocumentPreviewFamilyState.atomFamily({ cacheKey }),
+            loadedPreview,
+          );
+        }
+
+        setPreview(loadedPreview);
+      })
+      .catch(() => undefined);
+
+    return () => abortController.abort();
+  }, [
+    cacheKey,
+    extension,
+    file,
+    hasSource,
+    isPreviewable,
+    preview,
+    shouldLoad,
+    store,
+    url,
+  ]);
 
   return preview;
 };

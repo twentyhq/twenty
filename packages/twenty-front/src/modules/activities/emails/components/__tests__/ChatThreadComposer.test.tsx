@@ -209,6 +209,7 @@ describe('ChatThreadComposer', () => {
 
   it('attaches files pasted into the message box', async () => {
     global.URL.createObjectURL = jest.fn(() => 'blob:screenshot-preview');
+    global.URL.revokeObjectURL = jest.fn();
 
     render(
       <I18nProvider i18n={i18n}>

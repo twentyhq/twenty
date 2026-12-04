@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { useInView } from 'react-intersection-observer';
 import { useLingui } from '@lingui/react/macro';
 import { type AttachmentFileCategory } from '@/activities/files/types/AttachmentFileCategory';
 import { Loader } from 'twenty-ui/primitives/feedback';
@@ -26,7 +27,7 @@ const StyledPdfPreview = styled.img`
 const StyledTextPreview = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
   font-size: ${themeCssVariables.font.size.xs};
-  line-height: 1.4;
+  line-height: ${themeCssVariables.text.lineHeight.lg};
   overflow-wrap: anywhere;
   padding: ${themeCssVariables.spacing[2]};
   white-space: pre-wrap;
@@ -62,6 +63,7 @@ type ChatAttachmentTileDocumentProps = {
   fileCategory: AttachmentFileCategory;
   file?: File;
   url?: string;
+  previewCacheKey?: string;
   isUploading: boolean;
 };
 
@@ -70,13 +72,21 @@ export const ChatAttachmentTileDocument = ({
   fileCategory,
   file,
   url,
+  previewCacheKey,
   isUploading,
 }: ChatAttachmentTileDocumentProps) => {
   const { t } = useLingui();
+  const { ref, inView } = useInView({
+    triggerOnce: true,
+    rootMargin: '200px',
+    fallbackInView: true,
+  });
   const documentPreview = useChatAttachmentDocumentPreview({
     fileName,
     file,
     url,
+    cacheKey: previewCacheKey,
+    shouldLoad: inView,
   });
 
   const renderPreview = () => {
@@ -103,7 +113,7 @@ export const ChatAttachmentTileDocument = ({
 
   return (
     <>
-      <StyledPreview>{renderPreview()}</StyledPreview>
+      <StyledPreview ref={ref}>{renderPreview()}</StyledPreview>
       <StyledFooter>
         <StyledFooterSlot>
           <FileIcon fileCategory={fileCategory} size="small" />

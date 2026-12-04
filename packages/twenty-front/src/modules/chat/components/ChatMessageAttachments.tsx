@@ -45,7 +45,7 @@ const isDocumentTile = (attachment: FieldFilesValue) => {
 
   return (
     isNonEmptyString(attachment.url) &&
-    attachment.isDeleted !== true &&
+    !attachment.isDeleted &&
     fileCategory !== FILE_CATEGORIES.IMAGE &&
     fileCategory !== FILE_CATEGORIES.VIDEO &&
     fileCategory !== FILE_CATEGORIES.AUDIO
@@ -78,6 +78,7 @@ export const ChatMessageAttachments = ({
                 key={attachment.fileId}
                 fileName={getAttachmentFileName(attachment)}
                 url={attachment.url}
+                previewCacheKey={attachment.fileId}
                 onClick={() => openFilePreview(attachment)}
               />
             ) : (
