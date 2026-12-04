@@ -99,7 +99,7 @@ msgstr "· ΔΩΡΕΑΝ"
 #. js-lingui-id: 4aQ2HL
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "\"{fieldName}\" has many records: read it inside an aggregate, such as count() or sum()"
-msgstr ""
+msgstr "\"{fieldName}\" έχει πολλές εγγραφές: διαβάστε το μέσα σε μια συγκεντρωτική συνάρτηση, όπως count() ή sum()"
 
 #. js-lingui-id: Y/jWkl
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -314,7 +314,7 @@ msgstr "{0, plural, one {# Αντικείμενο} other {# Αντικείμεν
 #. placeholder {0}: names.length - AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS
 #: src/modules/ai-chat/composer/utils/formatAiChatParticipantNames.ts
 msgid "{0, plural, one {# other} other {# others}}"
-msgstr ""
+msgstr "{0, plural, one {# άλλος} other {# άλλοι}}"
 
 #. js-lingui-id: 9coNnw
 #. placeholder {0}: rules.length
@@ -717,7 +717,7 @@ msgstr "Το {appName} θα ήθελε να:"
 #. js-lingui-id: VnHEQQ
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{assistantDisplayName} can join in"
-msgstr ""
+msgstr "Ο/Η {assistantDisplayName} μπορεί να συμμετάσχει"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -1175,7 +1175,7 @@ msgstr "{objectLabelSingular} πριν από την ενημέρωση"
 #. js-lingui-id: dAcTal
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{onlineCount, plural, one {# online} other {# online}}"
-msgstr ""
+msgstr "{onlineCount, plural, one {# συνδεδεμένος} other {# συνδεδεμένοι}}"
 
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
@@ -1220,7 +1220,7 @@ msgstr "{peopleCount, plural, one {{formattedPeopleCount} άτομο} other {{fo
 #. js-lingui-id: LnOThU
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{peopleCount, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{peopleCount, plural, one {# άτομο} other {# άτομα}}"
 
 #. js-lingui-id: fbTMCq
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
@@ -1453,12 +1453,12 @@ msgstr "Η υπηρεσία {serviceLabel} είναι απρόσιτη"
 #. js-lingui-id: ZlqcbR
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{shortName} is offline"
-msgstr ""
+msgstr "Το {shortName} είναι εκτός σύνδεσης"
 
 #. js-lingui-id: rahlEU
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{shortName} is online"
-msgstr ""
+msgstr "Το {shortName} είναι συνδεδεμένο"
 
 #. js-lingui-id: uBc1fu
 #: src/modules/file/utils/formatFileSize.ts
@@ -2472,7 +2472,7 @@ msgstr "Προσθέστε ένα κλειδί API για να ενεργοπο�
 #. js-lingui-id: bBELCi
 #: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 msgid "Add an email address to send this campaign from."
-msgstr ""
+msgstr "Προσθέστε μια διεύθυνση email από την οποία θα αποστέλλεται αυτή η καμπάνια."
 
 #. js-lingui-id: W5wF8J
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
@@ -4420,7 +4420,7 @@ msgstr "Χώρος εργασίας κατόχου εφαρμογής"
 #. js-lingui-id: 8sHJNv
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "App permission approval"
-msgstr ""
+msgstr "Έγκριση δικαιωμάτων εφαρμογής"
 
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4865,7 +4865,7 @@ msgstr "Ζητήστε από έναν διαχειριστή χώρου εργ�
 #. js-lingui-id: ETUao+
 #: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 msgid "Ask a workspace admin to add a sender."
-msgstr ""
+msgstr "Ζητήστε από έναν διαχειριστή χώρου εργασίας να προσθέσει έναν αποστολέα."
 
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
@@ -6719,7 +6719,7 @@ msgstr "Συνομιλίες"
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 msgctxt "navigationMenuItem.name"
 msgid "Chats"
-msgstr ""
+msgstr "Συνομιλίες"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -9801,7 +9801,7 @@ msgstr "Προσαρμόσιμη πλευρική γραμμή"
 #. js-lingui-id: rdArre
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
 msgid "Customizable, but can't be deleted or reordered"
-msgstr ""
+msgstr "Προσαρμόσιμο, αλλά δεν μπορεί να διαγραφεί ή να αναδιαταχθεί"
 
 #. js-lingui-id: qqLY+j
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -16232,7 +16232,7 @@ msgstr "Προσλάβετε έναν συνεργάτη για να σας βο
 #. js-lingui-id: tzpoU2
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it."
-msgstr ""
+msgstr "Αναστείλετε την ευρύτερη πρόσβαση που ζητείται από αναβάθμιση εφαρμογής marketplace, μέχρι να την εγκρίνει ένα μέλος που μπορεί να διαχειρίζεται εφαρμογές και ρόλους."
 
 #. js-lingui-id: i0qMbr
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageActions.tsx
@@ -16243,7 +16243,7 @@ msgstr "Αρχική"
 #. js-lingui-id: Q26/wo
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 msgid "Home gets its default name, icon, sections and items back. What you added to Home is deleted, along with unsaved sidebar changes. This action cannot be undone."
-msgstr ""
+msgstr "Η Αρχική επανακτά το προεπιλεγμένο όνομα, εικονίδιο, ενότητες και στοιχεία της. Ό,τι προσθέσατε στην Αρχική διαγράφεται, μαζί με τις μη αποθηκευμένες αλλαγές στην πλευρική γραμμή. Η ενέργεια αυτή δεν μπορεί να αναιρεθεί."
 
 #. js-lingui-id: Xkd22/
 #: src/modules/page-layout/utils/getWidgetTitle.ts
@@ -19098,7 +19098,7 @@ msgstr "Δικαιώματα λογικής"
 #. js-lingui-id: z0t9bb
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Login"
-msgstr ""
+msgstr "Σύνδεση"
 
 #. js-lingui-id: VLuNNu
 #: src/modules/auth/components/TwoFactorAuthenticationProvisionEffect.tsx
@@ -26407,12 +26407,12 @@ msgstr "Επαναφέρετε όλες τις προσαρμογές αυτής
 #. js-lingui-id: /IksN6
 #: src/modules/navigation/components/MainNavigationDrawerHomeTabEditMenuContent.tsx
 msgid "Reset Home"
-msgstr ""
+msgstr "Επαναφορά Αρχικής"
 
 #. js-lingui-id: UDYDfH
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 msgid "Reset Home to default"
-msgstr ""
+msgstr "Επαναφορά της Αρχικής στην προεπιλογή"
 
 #. js-lingui-id: n8HLXo
 #: src/modules/ai-chat/usage/utils/getAiChatUsageLabel.ts
@@ -29295,7 +29295,7 @@ msgstr "Ένα πεδίο με έξυπνη μορφοποίηση"
 #. js-lingui-id: xsXCll
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Single sign-on"
-msgstr ""
+msgstr "Ενιαία σύνδεση"
 
 #. js-lingui-id: 5v3IHX
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithSso.tsx
@@ -29850,7 +29850,7 @@ msgstr "Τυπικό"
 #. js-lingui-id: ysNw/g
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
 msgid "Standard tab"
-msgstr ""
+msgstr "Τυπική καρτέλα"
 
 #. js-lingui-id: TqGZ8Y
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -31001,7 +31001,7 @@ msgstr "Η συμφωνία {pendingEndTypeLabel} παύει να ισχύει �
 #. js-lingui-id: yWLbEI
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 msgid "The address your workspace will send and receive email from. After saving, you get the DNS records that verify its domain."
-msgstr ""
+msgstr "Η διεύθυνση από την οποία ο χώρος εργασίας σας θα στέλνει και θα λαμβάνει email. Μετά την αποθήκευση, θα λάβετε τις εγγραφές DNS που επαληθεύουν τον τομέα της."
 
 #. js-lingui-id: PKwDg+
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31263,7 +31263,7 @@ msgstr "Το όνομα που βλέπουν οι παραλήπτες δίπλ
 #. js-lingui-id: FCZlsq
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The number of different values of a field across the related records, or across those matching the condition. Empty values are not counted. For example countUnique(people.jobTitle)."
-msgstr ""
+msgstr "Ο αριθμός των διαφορετικών τιμών ενός πεδίου στις σχετικές εγγραφές ή σε εκείνες που αντιστοιχούν στη συνθήκη. Οι κενές τιμές δεν υπολογίζονται. Για παράδειγμα, countUnique(people.jobTitle)."
 
 #. js-lingui-id: ohrl9q
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -31435,12 +31435,12 @@ msgstr "Η τιμή που είχε ένα πεδίο πριν από την ε�
 #. js-lingui-id: Uq0vtS
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The value of a field on the newest related record that has one, or on the newest of those matching the condition. For example last(people.jobTitle)."
-msgstr ""
+msgstr "Η τιμή ενός πεδίου στην πιο πρόσφατη σχετική εγγραφή που διαθέτει τέτοιο πεδίο ή στην πιο πρόσφατη από εκείνες που αντιστοιχούν στη συνθήκη. Για παράδειγμα, last(people.jobTitle)."
 
 #. js-lingui-id: 89jXdc
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The value of a field on the oldest related record that has one, or on the oldest of those matching the condition. For example first(people.emails.primaryEmail)."
-msgstr ""
+msgstr "Η τιμή ενός πεδίου στην παλαιότερη σχετική εγγραφή που διαθέτει τέτοιο πεδίο ή στην παλαιότερη από εκείνες που αντιστοιχούν στη συνθήκη. Για παράδειγμα, first(people.emails.primaryEmail)."
 
 #. js-lingui-id: cXlUXr
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -31450,7 +31450,7 @@ msgstr "Οι τιμές συνενώνονται ως ένα κείμενο. Ο�
 #. js-lingui-id: na4X8K
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} values the rest are counted, as in \"+12\". For example join(people.emails.primaryEmail)."
-msgstr ""
+msgstr "Οι τιμές ενός πεδίου στις σχετικές εγγραφές, με πρώτη την παλαιότερη εγγραφή, χωρισμένες με κόμματα. Οι κενές τιμές παραλείπονται και μετά από {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} τιμές, οι υπόλοιπες καταμετρώνται, όπως στο \"+12\". Για παράδειγμα, join(people.emails.primaryEmail)."
 
 #. js-lingui-id: uWikAA
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -32684,7 +32684,7 @@ msgstr "Μεταφράσεις"
 #. js-lingui-id: GQ3O42
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Trash"
-msgstr ""
+msgstr "Κάδος απορριμμάτων"
 
 #. js-lingui-id: R3UKip
 #: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
@@ -36262,7 +36262,7 @@ msgstr "Έχετε φτάσει το όριο χρήσης AI."
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "Your AI assistant"
-msgstr ""
+msgstr "Ο βοηθός ΤΝ σας"
 
 #. js-lingui-id: tOPGvO
 #: src/modules/apollo/services/ApolloFactory.ts
