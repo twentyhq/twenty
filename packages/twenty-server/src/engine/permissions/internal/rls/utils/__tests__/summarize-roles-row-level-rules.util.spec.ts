@@ -3,6 +3,7 @@ import {
   type RowLevelPermissionPredicate,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { summarizeRolesRowLevelRules } from 'src/engine/permissions/internal/rls/utils/summarize-roles-row-level-rules.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -33,20 +34,22 @@ const buildObjectPermissions = (
   canDestroyAllRecords: false,
   unreadableFields: [],
   uneditableFields: [],
-  rowLevelRecordsPermissions: predicates && [
-    {
-      ruleId: 'rule',
-      canCreateRecords: false,
-      canReadRecords: true,
-      canUpdateRecords: false,
-      canSoftDeleteRecords: false,
-      canDestroyRecords: false,
-      predicates,
-      predicateGroups: [],
-      unreadableFields: [],
-      uneditableFields: [],
-    },
-  ],
+  rowLevelRecordsPermissions: isDefined(predicates)
+    ? [
+        {
+          ruleId: 'rule',
+          canCreateRecords: false,
+          canReadRecords: true,
+          canUpdateRecords: false,
+          canSoftDeleteRecords: false,
+          canDestroyRecords: false,
+          predicates,
+          predicateGroups: [],
+          unreadableFields: [],
+          uneditableFields: [],
+        },
+      ]
+    : undefined,
 });
 
 const buildRole = (
