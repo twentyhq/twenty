@@ -1,5 +1,4 @@
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { mainPanePageInstanceIdSelector } from '@/pane-page/states/selectors/mainPanePageInstanceIdSelector';
+import { panePagePointersSelector } from '@/pane-page/states/selectors/panePagePointersSelector';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
 
 export const contextStoreEntryIdByInstanceIdFamilySelector =
@@ -7,8 +6,13 @@ export const contextStoreEntryIdByInstanceIdFamilySelector =
     key: 'contextStoreEntryIdByInstanceIdFamilySelector',
     get:
       (contextStoreInstanceId) =>
-      ({ get }) =>
-        contextStoreInstanceId === MAIN_CONTEXT_STORE_INSTANCE_ID
-          ? get(mainPanePageInstanceIdSelector)
-          : contextStoreInstanceId,
+      ({ get }) => {
+        const panePagePointers: Record<string, string | null | undefined> = get(
+          panePagePointersSelector,
+        );
+
+        return (
+          panePagePointers[contextStoreInstanceId] ?? contextStoreInstanceId
+        );
+      },
   });
