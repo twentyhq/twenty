@@ -7,13 +7,17 @@ import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interf
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
-export const HASH_KEYED_WORKSPACE_CACHE_KEYS = {
-  GraphQLTypeDefs: 'graphql:type-defs',
-} as const;
+type CachedGraphQLTypeDefs = {
+  metadataCacheHash: string;
+  typeDefs: string;
+};
+
 export const WORKSPACE_CACHE_KEYS = {
   MetadataVersion: 'metadata:workspace-metadata-version',
   GraphQLOperations: 'graphql:operations',
+  GraphQLTypeDefs: 'graphql:type-defs',
   GraphQLFeatureFlag: 'graphql:feature-flag',
   FeatureFlagMap: 'feature-flag:feature-flag-map',
   FeatureFlagMapVersion: 'feature-flag:feature-flag-map-version',
@@ -36,6 +40,7 @@ export class WorkspaceCacheStorageService {
   constructor(
     @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
     private readonly cacheStorageService: CacheStorageService,
+    private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
   setMetadataVersion(
@@ -61,25 +66,35 @@ export class WorkspaceCacheStorageService {
     typeDefs: string,
     applicationId?: string,
   ): Promise<void> {
-    const applicationSuffix = applicationId ? `:${applicationId}` : '';
-
-    return this.cacheStorageService.set<string>(
-      `${HASH_KEYED_WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}:${metadataCacheHash}${applicationSuffix}`,
-      typeDefs,
-      TTL_ONE_WEEK,
+    return this.cacheStorageService.set<CachedGraphQLTypeDefs>(
+      this.getGraphQLTypeDefsKey(workspaceId, applicationId),
+      { metadataCacheHash, typeDefs },
+      this.twentyConfigService.get('CACHE_STORAGE_TTL') * 1000,
     );
   }
 
-  getGraphQLTypeDefs(
+  async getGraphQLTypeDefs(
     workspaceId: string,
     metadataCacheHash: string,
     applicationId?: string,
   ): Promise<string | undefined> {
+    const cachedTypeDefs =
+      await this.cacheStorageService.get<CachedGraphQLTypeDefs>(
+        this.getGraphQLTypeDefsKey(workspaceId, applicationId),
+      );
+
+    return cachedTypeDefs?.metadataCacheHash === metadataCacheHash
+      ? cachedTypeDefs.typeDefs
+      : undefined;
+  }
+
+  private getGraphQLTypeDefsKey(
+    workspaceId: string,
+    applicationId?: string,
+  ): string {
     const applicationSuffix = applicationId ? `:${applicationId}` : '';
 
-    return this.cacheStorageService.get<string>(
-      `${HASH_KEYED_WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}:${metadataCacheHash}${applicationSuffix}`,
-    );
+    return `${WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}${applicationSuffix}`;
   }
 
   getFeatureFlagsMapVersionFromCache(
@@ -126,16 +141,10 @@ export class WorkspaceCacheStorageService {
     );
   }
 
-  async flushHashKeyedWorkspaceCache(workspaceId: string): Promise<void> {
-    await Promise.all(
-      Object.values(HASH_KEYED_WORKSPACE_CACHE_KEYS).map((key) =>
-        this.cacheStorageService.flushByPattern(`${key}:${workspaceId}:*`),
-      ),
-    );
-  }
-
   async flush(workspaceId: string): Promise<void> {
-    await this.flushHashKeyedWorkspaceCache(workspaceId);
+    await this.cacheStorageService.flushByPattern(
+      `${WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}:*`,
+    );
 
     await Promise.all(
       Object.values(WORKSPACE_CACHE_KEYS).map(
