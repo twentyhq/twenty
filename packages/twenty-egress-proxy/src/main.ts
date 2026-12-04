@@ -1,11 +1,10 @@
-import { lookup } from 'node:dns/promises';
-
 import { importEgressProxyTokenKey } from 'twenty-shared/logic-function';
 import { isNonEmptyString } from 'twenty-shared/utils';
 
 import { createEgressProxyServer } from './create-egress-proxy-server';
 import { drainEgressProxyServer } from './utils/drain-egress-proxy-server';
 import { isPublicAddress } from './utils/is-public-address';
+import { resolveHostAddresses } from './utils/resolve-host-addresses';
 import { writeLogEvent } from './utils/write-log-event';
 
 const DEFAULT_PORT = 3128;
@@ -30,8 +29,7 @@ const server = createEgressProxyServer({
   ),
   allowedPort: TLS_PORT,
   idleTimeoutMs: TUNNEL_IDLE_TIMEOUT_MS,
-  lookupAddresses: async (hostname) =>
-    (await lookup(hostname, { all: true })).map(({ address }) => address),
+  lookupAddresses: resolveHostAddresses,
   isAllowedAddress: isPublicAddress,
   log: writeLogEvent,
 }).listen(Number(process.env.EGRESS_PROXY_PORT ?? DEFAULT_PORT));

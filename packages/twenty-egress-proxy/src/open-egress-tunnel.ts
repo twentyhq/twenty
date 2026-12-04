@@ -125,15 +125,16 @@ export const openEgressTunnel = async ({
     return refuse({ reason: 'address-not-allowed', statusCode: 403 });
   }
 
-  const [address] = addresses;
-  const upstreamSocket = await connectUpstream({
-    address,
+  const upstream = await connectUpstream({
+    addresses,
     port: connectTarget.port,
   });
 
-  if (!isDefined(upstreamSocket)) {
+  if (!isDefined(upstream)) {
     return refuse({ reason: 'upstream-unreachable', statusCode: 502 });
   }
+
+  const { socket: upstreamSocket, address } = upstream;
 
   clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
 

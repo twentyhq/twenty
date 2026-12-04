@@ -1,8 +1,11 @@
 import { connect, type Socket } from 'node:net';
 
-const UPSTREAM_CONNECT_TIMEOUT_MS = 10_000;
+import { isDefined } from 'twenty-shared/utils';
 
-export const connectUpstream = ({
+const UPSTREAM_CONNECT_TIMEOUT_MS = 10_000;
+const MAX_UPSTREAM_ADDRESS_ATTEMPTS = 3;
+
+const connectToAddress = ({
   address,
   port,
 }: {
@@ -24,3 +27,21 @@ export const connectUpstream = ({
       resolve(upstreamSocket);
     });
   });
+
+export const connectUpstream = async ({
+  addresses,
+  port,
+}: {
+  addresses: string[];
+  port: number;
+}): Promise<{ socket: Socket; address: string } | null> => {
+  for (const address of addresses.slice(0, MAX_UPSTREAM_ADDRESS_ATTEMPTS)) {
+    const socket = await connectToAddress({ address, port });
+
+    if (isDefined(socket)) {
+      return { socket, address };
+    }
+  }
+
+  return null;
+};
