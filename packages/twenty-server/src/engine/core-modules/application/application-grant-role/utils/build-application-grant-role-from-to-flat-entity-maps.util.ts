@@ -10,8 +10,6 @@ import { type ApplicationGrantRoleMetadataName } from 'src/engine/core-modules/a
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { computeApplicationGrantRoleLabel } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-label.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
-import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
 import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-universal-flat-entity-by-universal-identifiers-maps-or-throw.util';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
@@ -60,81 +58,42 @@ const toUniversalFlatEntityMaps = <
   ),
 });
 
-type RolePermissionMetadataName = Exclude<
-  ApplicationGrantRoleMetadataName,
-  'role' | 'roleTarget'
->;
-
-type RolePermissionMappers = {
-  [P in RolePermissionMetadataName]: (
-    source: MetadataFlatEntity<P>,
-  ) => MetadataUniversalFlatEntity<P> | undefined;
-};
-
-const mapUniversalFlatEntityMaps = <
-  TSource,
-  TTarget extends { universalIdentifier: string },
->(
-  universalFlatEntityMaps: {
-    byUniversalIdentifier: Partial<Record<string, TSource>>;
-  },
-  mapper: (source: TSource) => TTarget | undefined,
-) =>
-  toUniversalFlatEntityMaps(
-    Object.values(universalFlatEntityMaps.byUniversalIdentifier)
-      .filter(isDefined)
-      .map(mapper)
-      .filter(isDefined),
-  );
-
 const findRolePermissionUniversalFlatEntityMaps = ({
   flatRole,
   flatEntityMaps,
-  mappers,
 }: {
   flatRole: FlatRole;
   flatEntityMaps: ApplicationGrantRoleFlatEntityMaps;
-  mappers?: RolePermissionMappers;
 }): RolePermissionUniversalFlatEntityMaps => ({
-  flatObjectPermissionMaps: mapUniversalFlatEntityMaps(
+  flatObjectPermissionMaps:
     getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
       universalFlatEntityMaps: flatEntityMaps.flatObjectPermissionMaps,
       universalIdentifiers: flatRole.objectPermissionUniversalIdentifiers,
     }),
-    mappers?.objectPermission ?? ((source) => source),
-  ),
-  flatFieldPermissionMaps: mapUniversalFlatEntityMaps(
+  flatFieldPermissionMaps:
     getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
       universalFlatEntityMaps: flatEntityMaps.flatFieldPermissionMaps,
       universalIdentifiers: flatRole.fieldPermissionUniversalIdentifiers,
     }),
-    mappers?.fieldPermission ?? ((source) => source),
-  ),
-  flatRolePermissionFlagMaps: mapUniversalFlatEntityMaps(
+  flatRolePermissionFlagMaps:
     getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
       universalFlatEntityMaps: flatEntityMaps.flatRolePermissionFlagMaps,
       universalIdentifiers: flatRole.rolePermissionFlagUniversalIdentifiers,
     }),
-    mappers?.rolePermissionFlag ?? ((source) => source),
-  ),
-  flatRowLevelPermissionPredicateGroupMaps: mapUniversalFlatEntityMaps(
+  flatRowLevelPermissionPredicateGroupMaps:
     getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
       universalFlatEntityMaps:
         flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
       universalIdentifiers:
         flatRole.rowLevelPermissionPredicateGroupUniversalIdentifiers,
     }),
-    mappers?.rowLevelPermissionPredicateGroup ?? ((source) => source),
-  ),
-  flatRowLevelPermissionPredicateMaps: mapUniversalFlatEntityMaps(
+  flatRowLevelPermissionPredicateMaps:
     getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
       universalFlatEntityMaps:
         flatEntityMaps.flatRowLevelPermissionPredicateMaps,
       universalIdentifiers:
         flatRole.rowLevelPermissionPredicateUniversalIdentifiers,
     }),
-    mappers?.rowLevelPermissionPredicate ?? ((source) => source),
-  ),
 });
 
 const findExistingGrantRoleUniversalFlatEntityMaps = ({
@@ -189,13 +148,35 @@ const findObjectPermissionUniversalIdentifierByObjectUniversalIdentifier = ({
       ]),
   );
 
+const findRolePermissionFlagUniversalIdentifierByPermissionFlagUniversalIdentifier =
+  ({
+    flatRole,
+    flatRolePermissionFlagMaps,
+  }: {
+    flatRole: FlatRole;
+    flatRolePermissionFlagMaps: ApplicationGrantRoleFlatEntityMaps['flatRolePermissionFlagMaps'];
+  }): Map<string, string> =>
+    new Map(
+      flatRole.rolePermissionFlagUniversalIdentifiers
+        .map(
+          (universalIdentifier) =>
+            flatRolePermissionFlagMaps.byUniversalIdentifier[
+              universalIdentifier
+            ],
+        )
+        .filter(isDefined)
+        .map((flatRolePermissionFlag) => [
+          flatRolePermissionFlag.permissionFlagUniversalIdentifier,
+          flatRolePermissionFlag.universalIdentifier,
+        ]),
+    );
+
 // Reuses the identifier of the row it replaces, so a sync updates permissions in place
 const buildGrantRolePermissionUniversalFlatEntityMaps = ({
   grantPermissions,
   requestedFlatRole,
   existingGrantRole,
   flatEntityMaps,
-  requestedRoleFlatRolePermissionFlagMaps,
   owner,
   toCopyUniversalIdentifier,
 }: {
@@ -203,13 +184,9 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
   requestedFlatRole: FlatRole;
   existingGrantRole: BuildApplicationGrantRoleFromToFlatEntityMapsArgs['existingGrantRole'];
   flatEntityMaps: ApplicationGrantRoleFlatEntityMaps;
-  requestedRoleFlatRolePermissionFlagMaps: RolePermissionUniversalFlatEntityMaps['flatRolePermissionFlagMaps'];
   owner: GrantRoleOwner;
   toCopyUniversalIdentifier: (sourceUniversalIdentifier: string) => string;
-}): Pick<
-  RolePermissionUniversalFlatEntityMaps,
-  'flatObjectPermissionMaps' | 'flatRolePermissionFlagMaps'
-> => {
+}): RolePermissionUniversalFlatEntityMaps => {
   const requestedRoleObjectPermissionUniversalIdentifiers =
     findObjectPermissionUniversalIdentifierByObjectUniversalIdentifier({
       flatRole: requestedFlatRole,
@@ -251,6 +228,37 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
     );
   };
 
+  const requestedRolePermissionFlagUniversalIdentifiers =
+    findRolePermissionFlagUniversalIdentifierByPermissionFlagUniversalIdentifier(
+      {
+        flatRole: requestedFlatRole,
+        flatRolePermissionFlagMaps: flatEntityMaps.flatRolePermissionFlagMaps,
+      },
+    );
+
+  const grantRolePermissionFlagUniversalIdentifiers = isDefined(
+    existingGrantRole,
+  )
+    ? findRolePermissionFlagUniversalIdentifierByPermissionFlagUniversalIdentifier(
+        {
+          flatRole: existingGrantRole.flatRole,
+          flatRolePermissionFlagMaps: flatEntityMaps.flatRolePermissionFlagMaps,
+        },
+      )
+    : new Map<string, string>();
+
+  const toRolePermissionFlagUniversalIdentifier = (
+    permissionFlagUniversalIdentifier: string,
+  ) =>
+    grantRolePermissionFlagUniversalIdentifiers.get(
+      permissionFlagUniversalIdentifier,
+    ) ??
+    toCopyUniversalIdentifier(
+      requestedRolePermissionFlagUniversalIdentifiers.get(
+        permissionFlagUniversalIdentifier,
+      ) ?? permissionFlagUniversalIdentifier,
+    );
+
   return {
     flatObjectPermissionMaps: toUniversalFlatEntityMaps(
       grantPermissions.objectPermissions.map((objectPermission) => ({
@@ -270,16 +278,20 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
       })),
     ),
     flatRolePermissionFlagMaps: toUniversalFlatEntityMaps(
-      Object.values(
-        requestedRoleFlatRolePermissionFlagMaps.byUniversalIdentifier,
-      )
-        .filter(isDefined)
-        .filter((flatRolePermissionFlag) =>
-          grantPermissions.permissionFlagUniversalIdentifiers.includes(
-            flatRolePermissionFlag.permissionFlagUniversalIdentifier,
+      grantPermissions.permissionFlagUniversalIdentifiers.map(
+        (permissionFlagUniversalIdentifier) => ({
+          ...owner,
+          universalIdentifier: toRolePermissionFlagUniversalIdentifier(
+            permissionFlagUniversalIdentifier,
           ),
-        ),
+          permissionFlagUniversalIdentifier,
+        }),
+      ),
     ),
+    // A grant carries no field permissions or RLS: see twentyhq/core-team-issues#3139, rule 8
+    flatFieldPermissionMaps: toUniversalFlatEntityMaps([]),
+    flatRowLevelPermissionPredicateGroupMaps: toUniversalFlatEntityMaps([]),
+    flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps([]),
   };
 };
 
@@ -334,28 +346,6 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
     updatedAt: now,
   };
 
-  const rolePermissionUniversalFlatEntityMaps =
-    findRolePermissionUniversalFlatEntityMaps({
-      flatRole: requestedFlatRole,
-      flatEntityMaps,
-      mappers: {
-        // Written from the grant permissions below
-        objectPermission: () => undefined,
-        rolePermissionFlag: (source) => ({
-          ...owner,
-          universalIdentifier: toCopyUniversalIdentifier(
-            source.universalIdentifier,
-          ),
-          permissionFlagUniversalIdentifier:
-            source.permissionFlagUniversalIdentifier,
-        }),
-        // A grant carries no field permissions or RLS: see twentyhq/core-team-issues#3139, rule 8
-        fieldPermission: () => undefined,
-        rowLevelPermissionPredicateGroup: () => undefined,
-        rowLevelPermissionPredicate: () => undefined,
-      },
-    });
-
   return {
     flatRoleMaps: toUniversalFlatEntityMaps([
       {
@@ -395,14 +385,11 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
           targetFlatApplication.universalIdentifier,
       },
     ]),
-    ...rolePermissionUniversalFlatEntityMaps,
     ...buildGrantRolePermissionUniversalFlatEntityMaps({
       grantPermissions,
       requestedFlatRole,
       existingGrantRole,
       flatEntityMaps,
-      requestedRoleFlatRolePermissionFlagMaps:
-        rolePermissionUniversalFlatEntityMaps.flatRolePermissionFlagMaps,
       owner,
       toCopyUniversalIdentifier,
     }),
