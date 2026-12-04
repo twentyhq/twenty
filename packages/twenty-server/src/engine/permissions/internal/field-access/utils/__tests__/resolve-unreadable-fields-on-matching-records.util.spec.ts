@@ -11,6 +11,7 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { resolveUnreadableFieldsOnMatchingRecords } from 'src/engine/permissions/internal/field-access/utils/resolve-unreadable-fields-on-matching-records.util';
+import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
 
 const OBJECT_METADATA_ID = 'invoice-object-id';
 const MEMBER_ROLE_ID = 'member-role-id';
@@ -98,51 +99,53 @@ const resolve = ({
   memberRules: RowLevelRecordsPermissions[];
   agentRules?: RowLevelRecordsPermissions[];
 }) =>
-  resolveUnreadableFieldsOnMatchingRecords({
-    principals: {
-      workspaceId: 'workspace-id',
-      mainPrincipal: {
-        type: 'workspaceMember',
-        roleIds: [MEMBER_ROLE_ID],
-        workspaceMemberId: 'member-id',
-      },
-      limitingPrincipal: {
-        type: 'agent',
-        agentId: 'agent-id',
-        roleId: AGENT_ROLE_ID,
-      },
-      applicationPrincipal: { type: 'customApplication' },
-    },
-    metadataMaps: {
-      flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
-        flatEntity: invoice,
-        flatEntityMaps: createEmptyFlatEntityMaps(),
-      }),
-      flatFieldMetadataMaps,
-      flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
-      featureFlagsMap: {},
-      rolesPermissions: {
-        [MEMBER_ROLE_ID]: {
-          ...NO_ROLE_RECORDS_PERMISSIONS,
-          objects: {
-            [OBJECT_METADATA_ID]: buildObjectRecordsPermissions(memberRules),
-          },
+  resolveUnreadableFieldsOnMatchingRecords(
+    withComputedRecordPermissions({
+      principals: {
+        workspaceId: 'workspace-id',
+        mainPrincipal: {
+          type: 'workspaceMember',
+          roleIds: [MEMBER_ROLE_ID],
+          workspaceMemberId: 'member-id',
         },
-        [AGENT_ROLE_ID]: {
-          ...NO_ROLE_RECORDS_PERMISSIONS,
-          objects: {
-            [OBJECT_METADATA_ID]: {
-              ...buildObjectRecordsPermissions(agentRules),
-              canReadAllRecords: true,
+        limitingPrincipal: {
+          type: 'agent',
+          agentId: 'agent-id',
+          roleId: AGENT_ROLE_ID,
+        },
+        applicationPrincipal: { type: 'customApplication' },
+      },
+      metadataMaps: {
+        flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
+          flatEntity: invoice,
+          flatEntityMaps: createEmptyFlatEntityMaps(),
+        }),
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
+        featureFlagsMap: {},
+        rolesPermissions: {
+          [MEMBER_ROLE_ID]: {
+            ...NO_ROLE_RECORDS_PERMISSIONS,
+            objects: {
+              [OBJECT_METADATA_ID]: buildObjectRecordsPermissions(memberRules),
+            },
+          },
+          [AGENT_ROLE_ID]: {
+            ...NO_ROLE_RECORDS_PERMISSIONS,
+            objects: {
+              [OBJECT_METADATA_ID]: {
+                ...buildObjectRecordsPermissions(agentRules),
+                canReadAllRecords: true,
+              },
             },
           },
         },
       },
-    },
-    flatObjectMetadata: invoice,
-    records: [],
-    findRelationJoinValues: jest.fn(),
-  });
+      flatObjectMetadata: invoice,
+      records: [],
+      findRelationJoinValues: jest.fn(),
+    }),
+  );
 
 describe('resolveUnreadableFieldsOnMatchingRecords', () => {
   it('should take the hidden fields and filter of the main role only', async () => {
