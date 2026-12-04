@@ -10,17 +10,20 @@ import { writeLogEvent } from './utils/write-log-event';
 const DEFAULT_PORT = 3128;
 const TLS_PORT = 443;
 
-const tokenPublicKey = process.env.EGRESS_PROXY_TOKEN_PUBLIC_KEY;
+const tokenPublicKeys = (process.env.EGRESS_PROXY_TOKEN_PUBLIC_KEYS ?? '')
+  .split(',')
+  .filter(isNonEmptyString);
 
-if (!isNonEmptyString(tokenPublicKey)) {
-  throw new Error('EGRESS_PROXY_TOKEN_PUBLIC_KEY is required');
+if (tokenPublicKeys.length === 0) {
+  throw new Error('EGRESS_PROXY_TOKEN_PUBLIC_KEYS is required');
 }
 
 createEgressProxyServer({
-  tokenPublicKey: await importEgressProxyTokenKey({
-    key: tokenPublicKey,
-    usage: 'verify',
-  }),
+  tokenPublicKeys: await Promise.all(
+    tokenPublicKeys.map((key) =>
+      importEgressProxyTokenKey({ key, usage: 'verify' }),
+    ),
+  ),
   allowedPort: TLS_PORT,
   lookupAddresses: async (hostname) =>
     (await lookup(hostname, { all: true })).map(({ address }) => address),

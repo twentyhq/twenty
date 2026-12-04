@@ -33,7 +33,7 @@ describe('buildEgressProxyUrl', () => {
     const verify = (nowInSeconds: number) =>
       verifyEgressProxyToken({
         token: egressProxyUrl.password,
-        publicKey,
+        publicKeys: [publicKey],
         nowInSeconds,
       });
 

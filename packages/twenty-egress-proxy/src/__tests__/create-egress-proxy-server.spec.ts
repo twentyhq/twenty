@@ -105,7 +105,7 @@ describe('createEgressProxyServer', () => {
 
     privateKey = keyPair.privateKey;
     proxyServer = createEgressProxyServer({
-      tokenPublicKey: keyPair.publicKey,
+      tokenPublicKeys: [keyPair.publicKey],
       allowedPort: upstreamPort,
       lookupAddresses: async (hostname) =>
         hostname.endsWith('.test') ? ['127.0.0.1'] : [],

@@ -88,7 +88,7 @@ describe('logic function bootstrap through the egress proxy', () => {
     const logEvents: EgressProxyLogEvent[] = [];
 
     proxyServer = createEgressProxyServer({
-      tokenPublicKey: publicKey,
+      tokenPublicKeys: [publicKey],
       allowedPort: upstreamPort,
       lookupAddresses: async () => ['127.0.0.1'],
       isAllowedAddress: () => true,

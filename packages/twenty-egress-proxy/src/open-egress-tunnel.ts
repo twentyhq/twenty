@@ -20,7 +20,7 @@ import { parseConnectTarget } from './utils/parse-connect-target';
 import { readClientHello } from './utils/read-client-hello';
 
 export type EgressProxyOptions = {
-  tokenPublicKey: CryptoKey;
+  tokenPublicKeys: CryptoKey[];
   allowedPort: number;
   lookupAddresses: (hostname: string) => Promise<string[]>;
   isAllowedAddress: (address: string) => boolean;
@@ -60,7 +60,7 @@ export const openEgressTunnel = async ({
   const claims = isDefined(token)
     ? await verifyEgressProxyToken({
         token,
-        publicKey: options.tokenPublicKey,
+        publicKeys: options.tokenPublicKeys,
         nowInSeconds: Math.floor(Date.now() / 1_000),
       })
     : null;

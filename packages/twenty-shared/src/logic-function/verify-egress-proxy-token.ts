@@ -15,13 +15,14 @@ const parseClaims = (encodedPayload: string): EgressProxyTokenClaims | null => {
   }
 };
 
+// Several keys let the signing key rotate without refusing tokens signed with the previous one.
 export const verifyEgressProxyToken = async ({
   token,
-  publicKey,
+  publicKeys,
   nowInSeconds,
 }: {
   token: string;
-  publicKey: CryptoKey;
+  publicKeys: CryptoKey[];
   nowInSeconds: number;
 }): Promise<EgressProxyTokenClaims | null> => {
   const [header, encodedPayload, encodedSignature, ...extraSegments] =
@@ -36,14 +37,15 @@ export const verifyEgressProxyToken = async ({
     return null;
   }
 
-  const isSignatureValid = await crypto.subtle.verify(
-    'Ed25519',
-    publicKey,
-    Buffer.from(encodedSignature, 'base64url'),
-    Buffer.from(`${header}.${encodedPayload}`),
+  const signature = Buffer.from(encodedSignature, 'base64url');
+  const signedData = Buffer.from(`${header}.${encodedPayload}`);
+  const signatureChecks = await Promise.all(
+    publicKeys.map((publicKey) =>
+      crypto.subtle.verify('Ed25519', publicKey, signature, signedData),
+    ),
   );
 
-  if (!isSignatureValid) {
+  if (!signatureChecks.includes(true)) {
     return null;
   }
 

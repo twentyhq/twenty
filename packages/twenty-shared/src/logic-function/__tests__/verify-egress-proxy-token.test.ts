@@ -29,7 +29,7 @@ describe('verifyEgressProxyToken', () => {
     expect(
       await verifyEgressProxyToken({
         token,
-        publicKey,
+        publicKeys: [publicKey],
         nowInSeconds: NOW_IN_SECONDS,
       }),
     ).toEqual(CLAIMS);
@@ -43,7 +43,7 @@ describe('verifyEgressProxyToken', () => {
     expect(
       await verifyEgressProxyToken({
         token,
-        publicKey,
+        publicKeys: [publicKey],
         nowInSeconds: NOW_IN_SECONDS,
       }),
     ).toEqual(claims);
@@ -72,10 +72,29 @@ describe('verifyEgressProxyToken', () => {
     expect(
       await verifyEgressProxyToken({
         token,
-        publicKey: await importEgressProxyTokenKey({
-          key: toPem({ label: 'PUBLIC KEY', key: exportedPublicKey }),
-          usage: 'verify',
-        }),
+        publicKeys: [
+          await importEgressProxyTokenKey({
+            key: toPem({ label: 'PUBLIC KEY', key: exportedPublicKey }),
+            usage: 'verify',
+          }),
+        ],
+        nowInSeconds: NOW_IN_SECONDS,
+      }),
+    ).toEqual(CLAIMS);
+  });
+
+  it('accepts a token signed with any of the keys', async () => {
+    const previousKeys = await generateKeys();
+    const nextKeys = await generateKeys();
+    const token = await signEgressProxyToken({
+      claims: CLAIMS,
+      privateKey: nextKeys.privateKey,
+    });
+
+    expect(
+      await verifyEgressProxyToken({
+        token,
+        publicKeys: [previousKeys.publicKey, nextKeys.publicKey],
         nowInSeconds: NOW_IN_SECONDS,
       }),
     ).toEqual(CLAIMS);
@@ -88,7 +107,7 @@ describe('verifyEgressProxyToken', () => {
     expect(
       await verifyEgressProxyToken({
         token,
-        publicKey,
+        publicKeys: [publicKey],
         nowInSeconds: CLAIMS.exp,
       }),
     ).toBeNull();
@@ -102,7 +121,7 @@ describe('verifyEgressProxyToken', () => {
     expect(
       await verifyEgressProxyToken({
         token,
-        publicKey,
+        publicKeys: [publicKey],
         nowInSeconds: NOW_IN_SECONDS,
       }),
     ).toBeNull();
@@ -120,7 +139,7 @@ describe('verifyEgressProxyToken', () => {
     expect(
       await verifyEgressProxyToken({
         token: `${header}.${editedPayload}.${signature}`,
-        publicKey,
+        publicKeys: [publicKey],
         nowInSeconds: NOW_IN_SECONDS,
       }),
     ).toBeNull();
@@ -134,7 +153,7 @@ describe('verifyEgressProxyToken', () => {
       expect(
         await verifyEgressProxyToken({
           token,
-          publicKey,
+          publicKeys: [publicKey],
           nowInSeconds: NOW_IN_SECONDS,
         }),
       ).toBeNull();
