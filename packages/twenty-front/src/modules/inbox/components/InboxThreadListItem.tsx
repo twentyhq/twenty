@@ -8,12 +8,12 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
-import { AiChatThreadActivityTime } from '@/ai-chat/threads/components/AiChatThreadActivityTime';
-import { AiChatThreadAvatar } from '@/ai-chat/threads/components/AiChatThreadAvatar';
+import { ChatThreadActivityTime } from '@/ai-chat/threads/components/ChatThreadActivityTime';
+import { ChatThreadAvatar } from '@/ai-chat/threads/components/ChatThreadAvatar';
 import { InboxThreadChannelIcon } from '@/inbox/components/InboxThreadChannelIcon';
-import { AiChatThreadRow } from '@/ai-chat/threads/components/AiChatThreadRow';
-import { AiChatThreadSubtitle } from '@/ai-chat/threads/components/AiChatThreadSubtitle';
-import { AiChatThreadTitle } from '@/ai-chat/threads/components/AiChatThreadTitle';
+import { ChatThreadRow } from '@/ai-chat/threads/components/ChatThreadRow';
+import { ChatThreadSubtitle } from '@/ai-chat/threads/components/ChatThreadSubtitle';
+import { ChatThreadTitle } from '@/ai-chat/threads/components/ChatThreadTitle';
 import { useAiChatThreadSubtitleContent } from '@/ai-chat/threads/hooks/useAiChatThreadSubtitleContent';
 import { useAiChatThreadDisplayLabel } from '@/ai-chat/threads/hooks/useAiChatThreadDisplayLabel';
 import { useAiChatThreadRename } from '@/ai-chat/threads/hooks/useAiChatThreadRename';
@@ -103,7 +103,7 @@ export const InboxThreadListItem = ({
     triageStatus === 'open';
 
   return (
-    <AiChatThreadRow
+    <ChatThreadRow
       variant={variant}
       id={thread.id}
       label={displayLabel}
@@ -124,7 +124,7 @@ export const InboxThreadListItem = ({
           : undefined
       }
       avatar={
-        <AiChatThreadAvatar thread={thread} size={isCompact ? 'md' : 'lg'} />
+        <ChatThreadAvatar thread={thread} size={isCompact ? 'md' : 'lg'} />
       }
       title={
         isRenaming ? (
@@ -154,23 +154,20 @@ export const InboxThreadListItem = ({
             aria-label={t`Rename chat`}
           />
         ) : (
-          <AiChatThreadTitle thread={thread} />
+          <ChatThreadTitle thread={thread} />
         )
       }
       activityTime={
         !isRenaming && (
           <StyledActivityTime>
             <InboxThreadChannelIcon thread={thread} />
-            <AiChatThreadActivityTime thread={thread} variant={variant} />
+            <ChatThreadActivityTime thread={thread} variant={variant} />
           </StyledActivityTime>
         )
       }
       subtitle={
         !isCompact || hasSubtitleContent ? (
-          <AiChatThreadSubtitle
-            thread={thread}
-            size={isCompact ? 'md' : 'sm'}
-          />
+          <ChatThreadSubtitle thread={thread} size={isCompact ? 'md' : 'sm'} />
         ) : undefined
       }
       actions={

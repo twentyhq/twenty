@@ -8,7 +8,7 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconDotsVertical, IconPencil, IconUnlink } from 'twenty-ui/icon';
 
 import { InboxThreadRowTriage } from '@/inbox/components/InboxThreadRowTriage';
-import { AiChatThreadCommandMenuItems } from '@/ai-chat/threads/components/AiChatThreadCommandMenuItems';
+import { ChatThreadCommandMenuItems } from '@/ai-chat/threads/components/ChatThreadCommandMenuItems';
 import { useRefreshAiChatThreadPermissions } from '@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions';
 import { useTargetAiChatThreadsInContextStore } from '@/ai-chat/threads/hooks/useTargetAiChatThreadsInContextStore';
 import { aiChatThreadPermissionsFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadPermissionsFamilySelector';
@@ -151,7 +151,7 @@ export const InboxThreadActionsDropdown = ({
                   displayType="dropdownItem"
                   containerType={CommandMenuItemContainerType.IndexPageDropdown}
                 >
-                  <AiChatThreadCommandMenuItems />
+                  <ChatThreadCommandMenuItems />
                 </CommandMenuContextProvider>
               </Dropdown.Section>
             </DropdownContent>

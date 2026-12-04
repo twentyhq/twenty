@@ -1,5 +1,5 @@
 import { serializePlainTextAsAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializePlainTextAsAdvancedTextEditorDocument';
-import { AiChatComposerActionsRow } from '@/ai-chat/components/AiChatComposerActionsRow';
+import { ChatComposerActionsRow } from '@/ai-chat/components/ChatComposerActionsRow';
 import { useCanSendAiChatMessage } from '@/ai-chat/composer/hooks/useCanSendAiChatMessage';
 import { useOpenAskAiPageWithPreprompt } from '@/ai-chat/composer/hooks/useOpenAskAiPageWithPreprompt';
 import { GETTING_STARTED_STEP_PREVIEWS } from '@/getting-started/constants/GettingStartedStepPreviews';
@@ -78,7 +78,7 @@ export const GettingStartedPromptAction = ({
           value={prompt}
           onChange={setPrompt}
         />
-        <AiChatComposerActionsRow
+        <ChatComposerActionsRow
           modelTierDropdownId={`getting-started-${actionKey}-model`}
           sendButton={
             <IconButton

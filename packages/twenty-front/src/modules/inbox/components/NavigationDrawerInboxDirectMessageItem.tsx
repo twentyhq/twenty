@@ -1,4 +1,4 @@
-import { AiChatMemberPresence } from '@/ai-chat/threads/components/AiChatMemberPresence';
+import { ChatMemberPresence } from '@/ai-chat/threads/components/ChatMemberPresence';
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
@@ -39,7 +39,7 @@ export const NavigationDrawerInboxDirectMessageItem = ({
     <NavigationDrawerItem
       label={peerName}
       Icon={
-        <AiChatMemberPresence
+        <ChatMemberPresence
           workspaceMemberId={directMessage.peer?.workspaceMemberId}
         >
           <Avatar
@@ -51,7 +51,7 @@ export const NavigationDrawerInboxDirectMessageItem = ({
             shape="circle"
             size="md"
           />
-        </AiChatMemberPresence>
+        </ChatMemberPresence>
       }
       active={isActive}
       isUnread={directMessage.isUnread}

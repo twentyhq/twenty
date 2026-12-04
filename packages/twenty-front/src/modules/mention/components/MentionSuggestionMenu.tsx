@@ -10,7 +10,7 @@ import { isTeammateMentionSearchResult } from '@/mention/utils/isTeammateMention
 import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon';
 import { SuggestionMenu } from '@/ui/suggestion/components/SuggestionMenu';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
-import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
+import { ChatAssistantAvatar } from '@/ai-chat/components/ChatAssistantAvatar';
 
 const getItemKey = (item: MentionSearchResult) =>
   `${item.objectNameSingular}-${item.recordId}`;
@@ -43,7 +43,7 @@ const renderItem = ({
       id={id}
       startIcon={
         isAssistantReference ? (
-          <AiChatAssistantAvatar size={14} />
+          <ChatAssistantAvatar size={14} />
         ) : (
           <AvatarOrIcon
             name={item.label}

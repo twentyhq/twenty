@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { AiChatThreadPageContent } from '@/ai-chat/instance/components/AiChatThreadPageContent';
+import { ChatThreadPageContent } from '@/ai-chat/instance/components/ChatThreadPageContent';
 import { aiChatThreadIsDirectMessageFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadIsDirectMessageFamilySelector';
 import { InboxDirectMessageTitle } from '@/inbox/components/InboxDirectMessageTitle';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -22,7 +22,7 @@ export const InboxThreadPageContent = ({
   );
 
   return (
-    <AiChatThreadPageContent
+    <ChatThreadPageContent
       threadId={threadId}
       headerActions={headerActions}
       headerTitle={

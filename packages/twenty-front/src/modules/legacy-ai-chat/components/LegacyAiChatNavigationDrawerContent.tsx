@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
+import { ChatSkeletonLoader } from '@/ai-chat/components/ChatSkeletonLoader';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { InboxThreadListFetchMoreTrigger } from '@/inbox/components/InboxThreadListFetchMoreTrigger';
@@ -51,9 +51,7 @@ export const LegacyAiChatNavigationDrawerContent = () => {
 
   if (isLoading && threads.length === 0) {
     return (
-      <StyledContainer>
-        {isExpanded && <AiChatSkeletonLoader />}
-      </StyledContainer>
+      <StyledContainer>{isExpanded && <ChatSkeletonLoader />}</StyledContainer>
     );
   }
 

@@ -3,7 +3,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
+import { ChatSkeletonLoader } from '@/ai-chat/components/ChatSkeletonLoader';
 import { NavigationDrawerInboxChannelsSection } from '@/inbox/components/NavigationDrawerInboxChannelsSection';
 import { NavigationDrawerInboxFavoritesSection } from '@/inbox/components/NavigationDrawerInboxFavoritesSection';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
@@ -66,9 +66,7 @@ export const NavigationDrawerInboxContent = () => {
 
   if (isLoading && threads.length === 0) {
     return (
-      <StyledContainer>
-        {isExpanded && <AiChatSkeletonLoader />}
-      </StyledContainer>
+      <StyledContainer>{isExpanded && <ChatSkeletonLoader />}</StyledContainer>
     );
   }
 

@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 
-import { AiChatSurfaceView } from '@/ai-chat/instance/components/AiChatSurfaceView';
+import { ChatSurfaceView } from '@/ai-chat/instance/components/ChatSurfaceView';
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
 import { useAskAiSidePanelThreadId } from '@/side-panel/hooks/useAskAiSidePanelThreadId';
 import { askAiSidePanelThreadIdComponentState } from '@/side-panel/states/askAiSidePanelThreadIdComponentState';
@@ -24,7 +24,7 @@ export const SidePanelAskAiPage = () => {
 
   return (
     <StyledContainer>
-      <AiChatSurfaceView
+      <ChatSurfaceView
         surface={AI_CHAT_SURFACE.SIDE_PANEL}
         instanceId={sidePanelPageInstanceId}
         threadId={askAiSidePanelThreadId}

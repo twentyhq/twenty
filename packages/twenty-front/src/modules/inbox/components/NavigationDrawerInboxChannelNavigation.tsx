@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 
 import { NavigationDrawerInboxCountBadge } from '@/inbox/components/NavigationDrawerInboxCountBadge';
-import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
+import { ChatChannelIcon } from '@/ai-chat/threads/components/ChatChannelIcon';
 import { INBOX_CHANNEL_NAVIGATION_ITEMS } from '@/inbox/constants/InboxChannelNavigationItems';
 import { useOpenInboxChannel } from '@/inbox/hooks/useOpenInboxChannel';
 import { type InboxChannelSummary } from '@/inbox/types/InboxChannelSummary';
@@ -95,7 +95,7 @@ export const NavigationDrawerInboxChannelNavigation = ({
       <NavigationDrawerItem
         label={channel.name}
         secondaryLabel={isChannelAccessible ? undefined : t`Not open to you`}
-        Icon={icon ?? <AiChatChannelIcon channel={channel} />}
+        Icon={icon ?? <ChatChannelIcon channel={channel} />}
         variant={isChannelAccessible ? 'default' : 'tertiary'}
         isUnread={summary?.hasUnreadOpen}
         active={isActive && !areChildrenVisible}

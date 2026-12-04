@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useId } from 'react';
 
-import { AiChatSurfaceView } from '@/ai-chat/instance/components/AiChatSurfaceView';
+import { ChatSurfaceView } from '@/ai-chat/instance/components/ChatSurfaceView';
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { useTargetRecord } from '@/ui/layout/contexts/useTargetRecord';
@@ -28,7 +28,7 @@ export const ChatWidget = () => {
 
   return (
     <StyledChatContainer>
-      <AiChatSurfaceView
+      <ChatSurfaceView
         surface={
           isInSidePanel ? AI_CHAT_SURFACE.SIDE_PANEL : AI_CHAT_SURFACE.PAGE
         }

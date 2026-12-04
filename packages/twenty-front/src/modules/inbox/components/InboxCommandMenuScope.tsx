@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 
 import { InboxSelectionToContextStoreEffect } from '@/inbox/components/InboxSelectionToContextStoreEffect';
-import { AiChatThreadCommandMenuItems } from '@/ai-chat/threads/components/AiChatThreadCommandMenuItems';
+import { ChatThreadCommandMenuItems } from '@/ai-chat/threads/components/ChatThreadCommandMenuItems';
 import { INBOX_INSTANCE_ID } from '@/inbox/constants/InboxInstanceId';
 import { CommandMenuDropdownAtCursor } from '@/command-menu-item/components/CommandMenuDropdownAtCursor';
 import { CommandMenuContextProvider } from '@/command-menu-item/contexts/CommandMenuContextProvider';
@@ -30,7 +30,7 @@ export const InboxCommandMenuScope = ({
         containerType={CommandMenuItemContainerType.IndexPageDropdown}
       >
         <CommandMenuDropdownAtCursor>
-          <AiChatThreadCommandMenuItems />
+          <ChatThreadCommandMenuItems />
         </CommandMenuDropdownAtCursor>
       </CommandMenuContextProvider>
       {children}

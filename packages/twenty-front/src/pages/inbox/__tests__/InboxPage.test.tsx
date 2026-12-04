@@ -161,20 +161,16 @@ jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat', () => ({
   useSwitchToNewAiChat: () => ({ switchToNewAiChat: jest.fn() }),
 }));
 
-jest.mock('@/ai-chat/instance/components/AiChatInstanceEffect', () => ({
-  AiChatInstanceEffect: () => null,
+jest.mock('@/ai-chat/instance/components/ChatInstanceEffect', () => ({
+  ChatInstanceEffect: () => null,
 }));
 
-jest.mock('@/ai-chat/instance/components/AiChatTab', () => ({
-  AiChatTab: () => <div>New conversation composer</div>,
+jest.mock('@/ai-chat/instance/components/ChatTab', () => ({
+  ChatTab: () => <div>New conversation composer</div>,
 }));
 
-jest.mock('@/ai-chat/instance/components/AiChatNewThreadPageHeader', () => ({
-  AiChatNewThreadPageHeader: ({
-    actionButton,
-  }: {
-    actionButton?: ReactNode;
-  }) => (
+jest.mock('@/ai-chat/instance/components/ChatNewThreadPageHeader', () => ({
+  ChatNewThreadPageHeader: ({ actionButton }: { actionButton?: ReactNode }) => (
     <div>
       New chat header
       {actionButton}

@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { Outlet } from 'react-router-dom';
 
-import { AiChatProvider } from '@/ai-chat/instance/components/AiChatProvider';
+import { ChatProvider } from '@/ai-chat/instance/components/ChatProvider';
 import { TrackPageViewEffect } from '@/analytics/components/TrackPageViewEffect';
 import { SharedAppProviders } from '@/app/components/SharedAppProviders';
 import { InboxEffects } from '@/inbox/components/InboxEffects';
@@ -68,7 +68,7 @@ export const WorkspaceAppProviders = () => {
                   >
                     <AppToaster />
                     <ErrorMessageEffect />
-                    <AiChatProvider>
+                    <ChatProvider>
                       <InboxEffects />
                       <DialogComponentInstanceContext.Provider
                         value={{ instanceId: 'dialog-manager' }}
@@ -95,7 +95,7 @@ export const WorkspaceAppProviders = () => {
                           </StrictMode>
                         </DialogManager>
                       </DialogComponentInstanceContext.Provider>
-                    </AiChatProvider>
+                    </ChatProvider>
                   </ContextStoreComponentInstanceContext.Provider>
                   <SupportChatEffect />
                   <InitializeQueryParamStateEffect />
