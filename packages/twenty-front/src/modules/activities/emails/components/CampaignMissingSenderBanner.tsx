@@ -1,7 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { InlineBanner } from 'twenty-ui/components/feedback';
-import { IconAlertTriangle } from 'twenty-ui/icon';
 
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
@@ -15,8 +14,7 @@ export const CampaignMissingSenderBanner = () => {
   return (
     <InlineBanner
       embedded
-      status="error"
-      icon={<IconAlertTriangle aria-hidden="true" />}
+      status="info"
       action={
         canAddEmailChannel && (
           <InlineBanner.Action
