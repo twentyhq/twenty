@@ -4,7 +4,7 @@
 
 ## What you get
 
-- **LinkedIn conversations in your CRM**: reply, or start a new conversation from a person, without leaving Twenty
+- **LinkedIn conversations in your CRM**: reply without leaving Twenty
 - **Contacts can be created automatically**
 - **Personal chats stay personal**: imported conversations are private by default
 
