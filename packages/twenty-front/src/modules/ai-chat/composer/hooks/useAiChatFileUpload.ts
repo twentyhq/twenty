@@ -10,6 +10,7 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { v4 } from 'uuid';
 
 import { type AiChatComposerLocalFile } from '@/ai-chat/composer/types/AiChatComposerLocalFile';
+import { sortAiChatComposerAttachmentsBySelection } from '@/ai-chat/composer/utils/sortAiChatComposerAttachmentsBySelection';
 import { type AiChatFileUIPart } from '@/ai-chat/types/AiChatFileUIPart';
 import { FileFolder } from '~/generated-metadata/graphql';
 
@@ -78,20 +79,13 @@ export const useAiChatFileUpload = () => {
         threadId,
         update: { fileId: uploadedFile.id, status: 'uploaded' },
       });
-      const localFiles = store.get(localFilesAtom);
-      const getSelectionIndex = ({
-        fileId,
-      }: Pick<AiChatFileUIPart, 'fileId'>) =>
-        localFiles.findIndex((localFile) => localFile.fileId === fileId);
-
       store.set(
         aiChatComposerAttachmentsFamilyState.atomFamily({ threadId }),
         (previousUploadedFiles) =>
-          [...previousUploadedFiles, attachment].sort(
-            (firstAttachment, secondAttachment) =>
-              getSelectionIndex(firstAttachment) -
-              getSelectionIndex(secondAttachment),
-          ),
+          sortAiChatComposerAttachmentsBySelection({
+            attachments: [...previousUploadedFiles, attachment],
+            localFiles: store.get(localFilesAtom),
+          }),
       );
 
       return attachment;
