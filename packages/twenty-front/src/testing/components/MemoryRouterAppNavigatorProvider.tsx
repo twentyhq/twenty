@@ -6,7 +6,7 @@ import {
   type AppNavigator,
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
-import { type InitializeDestinationPage } from '@/app/types/InitializeDestinationPage';
+import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
 import { setPendingPanePageNavigation } from '@/pane-page/utils/setPendingPanePageNavigation';
 
 export const MemoryRouterAppNavigatorProvider = ({
@@ -22,19 +22,21 @@ export const MemoryRouterAppNavigatorProvider = ({
       to,
       state,
       shouldReplace,
-      initializeDestinationPage,
+      onDestinationPageInitialization,
     }: {
       to: To;
       state: unknown;
       shouldReplace: boolean;
-      initializeDestinationPage: InitializeDestinationPage | undefined;
+      onDestinationPageInitialization:
+        | OnDestinationPageInitialization
+        | undefined;
     }) => {
-      initializeDestinationPage?.(
-        setPendingPanePageNavigation({
-          store,
-          to,
-        }),
-      );
+      const destinationPageId = setPendingPanePageNavigation({
+        store,
+        to,
+      });
+
+      onDestinationPageInitialization?.(destinationPageId);
 
       void navigate(to, { replace: shouldReplace, state });
     };
@@ -45,14 +47,16 @@ export const MemoryRouterAppNavigatorProvider = ({
           to,
           state,
           shouldReplace: false,
-          initializeDestinationPage: options?.initializeDestinationPage,
+          onDestinationPageInitialization:
+            options?.onDestinationPageInitialization,
         }),
       replace: (to, state, options) =>
         navigateInMemoryRouter({
           to,
           state,
           shouldReplace: true,
-          initializeDestinationPage: options?.initializeDestinationPage,
+          onDestinationPageInitialization:
+            options?.onDestinationPageInitialization,
         }),
     };
   }, [navigate, store]);

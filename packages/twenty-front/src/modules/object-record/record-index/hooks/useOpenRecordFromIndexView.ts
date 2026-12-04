@@ -72,7 +72,7 @@ export const useOpenRecordFromIndexView = () => {
           recordId,
           objectNameSingular,
           resetNavigationStack: false,
-          initializeDestinationPage: setParentViewOn,
+          onDestinationPageInitialization: setParentViewOn,
         });
 
         return;
@@ -83,7 +83,7 @@ export const useOpenRecordFromIndexView = () => {
           recordId,
           objectNameSingular,
           resetNavigationStack: true,
-          initializeDestinationPage: setParentViewOn,
+          onDestinationPageInitialization: setParentViewOn,
         });
 
         return;
@@ -100,7 +100,7 @@ export const useOpenRecordFromIndexView = () => {
         AppPath.RecordShowPage,
         { objectNameSingular, objectRecordId: recordId },
         undefined,
-        { initializeDestinationPage: setParentViewOn },
+        { onDestinationPageInitialization: setParentViewOn },
       );
     },
     [

@@ -71,7 +71,7 @@ export const useNavigateToRecordPageFromSidePanel = () => {
           hash:
             expandedRoutedLocation?.hash ??
             `#${encodeURIComponent(fallbackTabId)}`,
-          initializeDestinationPage: (destinationPageId) =>
+          onDestinationPageInitialization: (destinationPageId) =>
             store.set(
               contextStoreRecordShowParentViewComponentState.atomFamily({
                 instanceId: destinationPageId,

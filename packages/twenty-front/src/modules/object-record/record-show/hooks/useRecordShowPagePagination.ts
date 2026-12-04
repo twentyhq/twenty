@@ -204,7 +204,7 @@ export const useRecordShowPagePagination = (
       {
         replace: ownsSidePanelRoute,
         hash: location.hash,
-        initializeDestinationPage: (destinationPageId) =>
+        onDestinationPageInitialization: (destinationPageId) =>
           store.set(
             contextStoreRecordShowParentViewComponentState.atomFamily({
               instanceId: destinationPageId,

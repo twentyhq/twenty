@@ -1,1 +1,3 @@
-export type InitializeDestinationPage = (destinationPageId: string) => void;
+export type OnDestinationPageInitialization = (
+  destinationPageId: string,
+) => void;

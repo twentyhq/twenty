@@ -1,7 +1,7 @@
 import { type NavigateOptions } from 'react-router-dom';
 
-import { type InitializeDestinationPage } from '@/app/types/InitializeDestinationPage';
+import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
 
 export type AppNavigatorOptions = NavigateOptions & {
-  initializeDestinationPage?: InitializeDestinationPage;
+  onDestinationPageInitialization?: OnDestinationPageInitialization;
 };

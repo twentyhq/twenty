@@ -5,11 +5,11 @@ import { getDefaultStore } from 'jotai';
 import { type AppLocale } from 'twenty-shared/translations';
 import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 
-import { type InitializeDestinationPage } from '@/app/types/InitializeDestinationPage';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useFrontComponentExecutionContext } from '@/front-components/hooks/useFrontComponentExecutionContext';
+import { type useNavigateApp } from '~/hooks/useNavigateApp';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -38,13 +38,11 @@ jest.mock('@/object-metadata/utils/getFieldMetadataItemById', () => ({
 const CURRENT_PAGE_INSTANCE_ID = 'current-page-instance-id';
 const DESTINATION_PAGE_ID = 'destination-page-id';
 
-const mockNavigateApp = jest.fn(
-  (
-    _to: string,
-    _params?: unknown,
-    _queryParams?: unknown,
-    options?: { initializeDestinationPage?: InitializeDestinationPage },
-  ) => options?.initializeDestinationPage?.(DESTINATION_PAGE_ID),
+const mockNavigateApp = jest.fn<
+  void,
+  Parameters<ReturnType<typeof useNavigateApp>>
+>((_to, _params, _queryParams, options) =>
+  options?.onDestinationPageInitialization?.(DESTINATION_PAGE_ID),
 );
 const mockRequestApplicationAccessTokenRefresh = jest.fn();
 const mockOpenConfirmationModal = jest.fn();

@@ -8,7 +8,6 @@ import {
 } from 'twenty-shared/types';
 import { IconDotsVertical } from 'twenty-ui/icon';
 
-import { type InitializeDestinationPage } from '@/app/types/InitializeDestinationPage';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
@@ -18,17 +17,16 @@ import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/conte
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
+import { type useNavigateApp } from '~/hooks/useNavigateApp';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
 const MAIN_PANE_PAGE_ID = 'main-pane-page-id';
 
-const navigateAppMock = jest.fn(
-  (
-    _to: string,
-    _params?: unknown,
-    _queryParams?: unknown,
-    options?: { initializeDestinationPage?: InitializeDestinationPage },
-  ) => options?.initializeDestinationPage?.(MAIN_PANE_PAGE_ID),
+const navigateAppMock = jest.fn<
+  void,
+  Parameters<ReturnType<typeof useNavigateApp>>
+>((_to, _params, _queryParams, options) =>
+  options?.onDestinationPageInitialization?.(MAIN_PANE_PAGE_ID),
 );
 const closeSidePanelMenuMock = jest.fn();
 const closeDropdownMock = jest.fn();
@@ -151,7 +149,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
       {
         surface: 'main',
         hash: '#files',
-        initializeDestinationPage: expect.any(Function),
+        onDestinationPageInitialization: expect.any(Function),
       },
     );
     expect(closeSidePanelMenuMock).toHaveBeenCalled();
@@ -182,7 +180,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
       {
         surface: 'main',
         hash: '#timeline',
-        initializeDestinationPage: expect.any(Function),
+        onDestinationPageInitialization: expect.any(Function),
       },
     );
   });
@@ -206,7 +204,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
         {
           surface: 'main',
           hash: '#richText',
-          initializeDestinationPage: expect.any(Function),
+          onDestinationPageInitialization: expect.any(Function),
         },
       );
     },

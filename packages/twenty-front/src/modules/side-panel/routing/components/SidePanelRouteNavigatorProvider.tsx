@@ -67,7 +67,7 @@ export const SidePanelRouteNavigatorProvider = ({
         });
 
         if (isDefined(destinationPageId)) {
-          options?.initializeDestinationPage?.(destinationPageId);
+          options?.onDestinationPageInitialization?.(destinationPageId);
         }
 
         return;

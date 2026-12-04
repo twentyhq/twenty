@@ -6,7 +6,7 @@ import {
   type AppNavigator,
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
-import { type InitializeDestinationPage } from '@/app/types/InitializeDestinationPage';
+import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
 import { setPendingPanePageNavigation } from '@/pane-page/utils/setPendingPanePageNavigation';
 
 type AppNavigatorProviderProps = {
@@ -26,20 +26,22 @@ export const AppNavigatorProvider = ({
       state,
       shouldReplace,
       preventScrollReset,
-      initializeDestinationPage,
+      onDestinationPageInitialization,
     }: {
       to: To;
       state: unknown;
       shouldReplace: boolean;
       preventScrollReset: boolean | undefined;
-      initializeDestinationPage: InitializeDestinationPage | undefined;
+      onDestinationPageInitialization:
+        | OnDestinationPageInitialization
+        | undefined;
     }) => {
-      initializeDestinationPage?.(
-        setPendingPanePageNavigation({
-          store,
-          to,
-        }),
-      );
+      const destinationPageId = setPendingPanePageNavigation({
+        store,
+        to,
+      });
+
+      onDestinationPageInitialization?.(destinationPageId);
 
       void router.navigate(to, {
         replace: shouldReplace,
@@ -55,7 +57,8 @@ export const AppNavigatorProvider = ({
           state,
           shouldReplace: false,
           preventScrollReset: options?.preventScrollReset,
-          initializeDestinationPage: options?.initializeDestinationPage,
+          onDestinationPageInitialization:
+            options?.onDestinationPageInitialization,
         }),
       replace: (to, state, options) =>
         navigate({
@@ -63,7 +66,8 @@ export const AppNavigatorProvider = ({
           state,
           shouldReplace: true,
           preventScrollReset: options?.preventScrollReset,
-          initializeDestinationPage: options?.initializeDestinationPage,
+          onDestinationPageInitialization:
+            options?.onDestinationPageInitialization,
         }),
     };
   }, [router, store]);
