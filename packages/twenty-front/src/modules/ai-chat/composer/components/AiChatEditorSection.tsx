@@ -34,7 +34,7 @@ import { useAiChatEditor } from '@/ai-chat/composer/hooks/useAiChatEditor';
 import { useInsertDictatedText } from '@/ai-chat/dictation/hooks/useInsertDictatedText';
 import { AI_CHAT_PAGE_CONTENT_INLINE_PADDING } from '@/ai-chat/constants/AiChatPageContentInlinePadding';
 import { useHasAiChatPageContentInset } from '@/ai-chat/hooks/useHasAiChatPageContentInset';
-import { useAiChatDraftParticipants } from '@/ai-chat/composer/hooks/useAiChatDraftParticipants';
+import { useIsAiChatAssistantParticipant } from '@/ai-chat/composer/hooks/useIsAiChatAssistantParticipant';
 import { useHasReachedAiChatCreditsCap } from '@/ai-chat/usage/hooks/useHasReachedAiChatCreditsCap';
 import { useHasReachedAiChatUsageLimit } from '@/ai-chat/usage/hooks/useHasReachedAiChatUsageLimit';
 import { aiChatHasMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatHasMessageFamilySelector';
@@ -142,7 +142,7 @@ const EditableAiChatEditorSection = () => {
     aiChatThreadIsDirectMessageFamilySelector,
     threadId,
   );
-  const { isAssistantParticipant } = useAiChatDraftParticipants();
+  const isAssistantParticipant = useIsAiChatAssistantParticipant();
   const isAssistantInConversation = !isDirectMessage && isAssistantParticipant;
 
   const { sendAiChatComposerMessage } = useSendAiChatComposerMessage();

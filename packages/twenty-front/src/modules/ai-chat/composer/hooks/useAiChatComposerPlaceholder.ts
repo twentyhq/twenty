@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { useAiChatDraftParticipants } from '@/ai-chat/composer/hooks/useAiChatDraftParticipants';
+import { useIsAiChatAssistantParticipant } from '@/ai-chat/composer/hooks/useIsAiChatAssistantParticipant';
 import { getAiChatComposerPlaceholder } from '@/ai-chat/composer/utils/getAiChatComposerPlaceholder';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
@@ -15,8 +16,8 @@ export const useAiChatComposerPlaceholder = () => {
     threadId,
   );
   const { displayName: assistantDisplayName } = useAiChatAssistantProfile();
-  const { isAssistantParticipant, workspaceMembers } =
-    useAiChatDraftParticipants();
+  const isAssistantParticipant = useIsAiChatAssistantParticipant();
+  const { workspaceMembers } = useAiChatDraftParticipants();
 
   return i18n._(
     getAiChatComposerPlaceholder({
