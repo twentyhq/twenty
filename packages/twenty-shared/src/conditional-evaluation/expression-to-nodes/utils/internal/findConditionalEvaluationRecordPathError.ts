@@ -56,14 +56,16 @@ const findRecordPathError = ({
     };
   }
 
-  return isDefined(resolution.toManyRelationName)
-    ? {
-        isValid: false,
-        errorMessage: `"${resolution.toManyRelationName}" is not a to-one relation`,
-        errorCode: 'NOT_A_TO_ONE_RELATION',
-        errorParams: { fieldName: resolution.toManyRelationName },
-      }
-    : undefined;
+  if (!isDefined(resolution.toManyRelationName)) {
+    return undefined;
+  }
+
+  return {
+    isValid: false,
+    errorMessage: `"${resolution.toManyRelationName}" is not a to-one relation`,
+    errorCode: 'NOT_A_TO_ONE_RELATION',
+    errorParams: { fieldName: resolution.toManyRelationName },
+  };
 };
 
 export const findConditionalEvaluationRecordPathError = ({
