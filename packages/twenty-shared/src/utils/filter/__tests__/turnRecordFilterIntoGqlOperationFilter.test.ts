@@ -1229,6 +1229,24 @@ describe('turnRecordFilterIntoRecordGqlOperationFilter', () => {
 
       expect(result).toBeDefined();
     });
+
+    it('should match additionalEmails case insensitively on CONTAINS', () => {
+      const result = turnRecordFilterIntoRecordGqlOperationFilter({
+        filterValueDependencies,
+        recordFilter: makeFilter(
+          'f-emails',
+          RecordFilterOperand.CONTAINS,
+          'Jane.Doe@Example.com',
+          'EMAILS',
+          'additionalEmails',
+        ),
+        fieldMetadataItemById,
+      });
+
+      expect(result).toEqual({
+        email: { additionalEmails: { ilike: '%Jane.Doe@Example.com%' } },
+      });
+    });
   });
 
   describe('LINKS filter', () => {
