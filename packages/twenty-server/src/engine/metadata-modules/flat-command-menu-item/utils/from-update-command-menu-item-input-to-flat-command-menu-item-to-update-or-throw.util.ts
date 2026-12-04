@@ -56,11 +56,11 @@ export const fromUpdateCommandMenuItemInputToFlatCommandMenuItemToUpdateOrThrow 
     const updates = {
       ...inputUpdates,
       ...(isDefined(inputUpdates.availabilityObjectMetadataId) &&
-      inputUpdates.availabilityNativePageKey === undefined
+      !isDefined(inputUpdates.availabilityNativePageKey)
         ? { availabilityNativePageKey: null }
         : {}),
       ...(isDefined(inputUpdates.availabilityNativePageKey) &&
-      inputUpdates.availabilityObjectMetadataId === undefined
+      !isDefined(inputUpdates.availabilityObjectMetadataId)
         ? { availabilityObjectMetadataId: null }
         : {}),
     };
