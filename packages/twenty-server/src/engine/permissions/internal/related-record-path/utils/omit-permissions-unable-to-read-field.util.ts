@@ -66,6 +66,31 @@ const omitObjectRecordsIfFieldUnreadable = ({
   };
 };
 
+const narrowedRolesPermissionsBySnapshot = new WeakMap<
+  Record<string, RoleRecordsPermissions>,
+  Map<string, Record<string, RoleRecordsPermissions>>
+>();
+
+const narrowRolesPermissions = ({
+  rolesPermissions,
+  objectMetadataId,
+  fieldMetadataId,
+}: {
+  rolesPermissions: Record<string, RoleRecordsPermissions>;
+  objectMetadataId: string;
+  fieldMetadataId: string;
+}): Record<string, RoleRecordsPermissions> =>
+  Object.fromEntries(
+    Object.entries(rolesPermissions).map(([roleId, roleRecordsPermissions]) => [
+      roleId,
+      omitObjectRecordsIfFieldUnreadable({
+        roleRecordsPermissions,
+        objectMetadataId,
+        fieldMetadataId,
+      }),
+    ]),
+  );
+
 export const omitPermissionsUnableToReadField = <
   TMetadataMaps extends Pick<PermissionsMetadataMaps, 'rolesPermissions'>,
 >({
@@ -76,18 +101,31 @@ export const omitPermissionsUnableToReadField = <
   metadataMaps: TMetadataMaps;
   objectMetadataId: string;
   fieldMetadataId: string;
-}): TMetadataMaps => ({
-  ...metadataMaps,
-  rolesPermissions: Object.fromEntries(
-    Object.entries(metadataMaps.rolesPermissions).map(
-      ([roleId, roleRecordsPermissions]) => [
-        roleId,
-        omitObjectRecordsIfFieldUnreadable({
-          roleRecordsPermissions,
-          objectMetadataId,
-          fieldMetadataId,
-        }),
-      ],
-    ),
-  ),
-});
+}): TMetadataMaps => {
+  const { rolesPermissions } = metadataMaps;
+  const fieldKey = `${objectMetadataId}:${fieldMetadataId}`;
+  const cachedNarrowedByField =
+    narrowedRolesPermissionsBySnapshot.get(rolesPermissions);
+  const cachedNarrowedRolesPermissions = cachedNarrowedByField?.get(fieldKey);
+
+  if (isDefined(cachedNarrowedRolesPermissions)) {
+    return {
+      ...metadataMaps,
+      rolesPermissions: cachedNarrowedRolesPermissions,
+    };
+  }
+
+  const narrowedRolesPermissions = narrowRolesPermissions({
+    rolesPermissions,
+    objectMetadataId,
+    fieldMetadataId,
+  });
+  const narrowedByField =
+    cachedNarrowedByField ??
+    new Map<string, Record<string, RoleRecordsPermissions>>();
+
+  narrowedByField.set(fieldKey, narrowedRolesPermissions);
+  narrowedRolesPermissionsBySnapshot.set(rolesPermissions, narrowedByField);
+
+  return { ...metadataMaps, rolesPermissions: narrowedRolesPermissions };
+};

@@ -118,4 +118,23 @@ describe('omitPermissionsUnableToReadField', () => {
       rowLevelRecordsPermissions: [],
     });
   });
+
+  it('should narrow a roles permissions snapshot once per field', () => {
+    const metadataMaps = buildCompanyPermissions({
+      unreadableFields: ['companyOpportunities'],
+    });
+    const narrowForField = (fieldMetadataId: string) =>
+      omitPermissionsUnableToReadField({
+        metadataMaps,
+        objectMetadataId: 'company',
+        fieldMetadataId,
+      }).rolesPermissions;
+
+    expect(narrowForField('companyOpportunities')).toBe(
+      narrowForField('companyOpportunities'),
+    );
+    expect(narrowForField('companyOpportunities')).not.toBe(
+      narrowForField('companyName'),
+    );
+  });
 });

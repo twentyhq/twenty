@@ -1,7 +1,6 @@
 /* @license Enterprise */
 
-import { isDefined } from 'twenty-shared/utils';
-
+import { summarizeRolesRowLevelRules } from 'src/engine/permissions/internal/rls/utils/summarize-roles-row-level-rules.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 export const isObjectRestrictedByRlsRule = ({
@@ -11,6 +10,6 @@ export const isObjectRestrictedByRlsRule = ({
   rolesPermissions: Record<string, RoleRecordsPermissions>;
   objectMetadataId: string;
 }): boolean =>
-  Object.values(rolesPermissions).some(({ objects }) =>
-    isDefined(objects[objectMetadataId]?.rowLevelRecordsPermissions),
-  );
+  summarizeRolesRowLevelRules(
+    rolesPermissions,
+  ).objectMetadataIdsRestrictedByRlsRule.has(objectMetadataId);
