@@ -3,7 +3,7 @@ import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAt
 import { type ChatAttachmentDocumentPreview } from '@/chat/types/ChatAttachmentDocumentPreview';
 
 export const chatAttachmentDocumentPreviewFamilyState = createAtomFamilyState<
-  ChatAttachmentDocumentPreview | undefined,
+  ChatAttachmentDocumentPreview | null | undefined,
   { cacheKey: string }
 >({
   key: 'chatAttachmentDocumentPreviewFamilyState',

@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isNull, isUndefined } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -21,7 +21,7 @@ const fetchAttachmentPreviewBlob = async ({
   url: string;
   extension: string;
   signal: AbortSignal;
-}): Promise<Blob> => {
+}): Promise<Blob | null> => {
   const response = await fetch(url, {
     signal,
     headers:
@@ -30,8 +30,15 @@ const fetchAttachmentPreviewBlob = async ({
         : { Range: `bytes=0-${CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH - 1}` },
   });
 
-  if (!response.ok) {
-    throw new Error(`Attachment preview request failed: ${response.status}`);
+  const contentLength = Number(response.headers.get('content-length'));
+  const isTooLargeToPreview =
+    extension === '.pdf' &&
+    contentLength > CHAT_ATTACHMENT_PDF_PREVIEW_MAX_SIZE_IN_BYTES;
+
+  if (!response.ok || isTooLargeToPreview) {
+    await response.body?.cancel();
+
+    return null;
   }
 
   return response.blob();
@@ -43,10 +50,10 @@ const loadDocumentPreview = async ({
 }: {
   extension: string;
   blob: Blob;
-}): Promise<ChatAttachmentDocumentPreview | undefined> => {
+}): Promise<ChatAttachmentDocumentPreview | null> => {
   if (extension === '.pdf') {
     if (blob.size > CHAT_ATTACHMENT_PDF_PREVIEW_MAX_SIZE_IN_BYTES) {
-      return undefined;
+      return null;
     }
 
     const imageUrl = await renderPdfFirstPageToDataUrl({
@@ -54,7 +61,7 @@ const loadDocumentPreview = async ({
       widthInPixels: PDF_PREVIEW_WIDTH_IN_PIXELS,
     });
 
-    return isDefined(imageUrl) ? { type: 'pdf', imageUrl } : undefined;
+    return isDefined(imageUrl) ? { type: 'pdf', imageUrl } : null;
   }
 
   const text = await blob
@@ -79,7 +86,7 @@ export const useChatAttachmentDocumentPreview = ({
 }) => {
   const store = useStore();
   const [preview, setPreview] = useState<
-    ChatAttachmentDocumentPreview | undefined
+    ChatAttachmentDocumentPreview | null | undefined
   >(() =>
     isDefined(cacheKey)
       ? store.get(
@@ -95,7 +102,7 @@ export const useChatAttachmentDocumentPreview = ({
   const hasSource = isDefined(file) || isNonEmptyString(url);
 
   useEffect(() => {
-    if (!shouldLoad || !isPreviewable || !hasSource || isDefined(preview)) {
+    if (!shouldLoad || !isPreviewable || !hasSource || !isUndefined(preview)) {
       return;
     }
 
@@ -111,9 +118,11 @@ export const useChatAttachmentDocumentPreview = ({
           });
 
     loadBlob()
-      .then((blob) => loadDocumentPreview({ extension, blob }))
+      .then((blob) =>
+        isNull(blob) ? null : loadDocumentPreview({ extension, blob }),
+      )
       .then((loadedPreview) => {
-        if (abortController.signal.aborted || !isDefined(loadedPreview)) {
+        if (abortController.signal.aborted) {
           return;
         }
 
@@ -141,5 +150,5 @@ export const useChatAttachmentDocumentPreview = ({
     url,
   ]);
 
-  return preview;
+  return preview ?? undefined;
 };
