@@ -4,5 +4,7 @@ export const ASSISTANT_AVATAR_FACES = [
   'wink',
   'surprised',
   'sleepy',
+  'curious',
+  'playful',
   'love',
 ] as const;

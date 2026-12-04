@@ -87,7 +87,11 @@
       "ignoreDependencies": ["eslint", "eslint-plugin-lingui", "oxlint"]
     },
     "packages/twenty-ui": {
-      "entry": ["scripts/**/*.ts", "docs/**/*.ts"],
+      "entry": [
+        "scripts/**/*.ts",
+        "docs/**/*.ts",
+        "src/components/data-display/AssistantAvatar/internal/loadStandaloneAssistantAvatarPoseUrl.ts"
+      ],
       "ignore": ["src/styles/abstracts/**"],
       "ignoreDependencies": ["@storybook/addon-coverage", "@swc/core"]
     },

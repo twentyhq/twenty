@@ -6,8 +6,11 @@ export const ASSISTANT_AVATAR_PROP_DESCRIPTIONS = {
     'Theme palette used for the body and face. Follows the surrounding light or dark theme.',
   face: 'Expression displayed over the body.',
   size: 'Width and height in pixels: 14, 16, 20, 24, or 40.',
+  activity:
+    'Visual state of the avatar. Idle adds occasional gestures. Busy pulses the eyes and turns the head.',
+  followsPointer: 'Lets the eyes lead as the head follows the mouse.',
   isAnimated:
-    "Plays the selected expression's idle loop. Displays the static expression when the browser prefers reduced motion.",
+    'Compatibility alias. True selects idle and false selects static when activity is omitted.',
   'aria-label':
     'Accessible name for a standalone character. Adds the image role; omit it beside a visible name.',
   'aria-labelledby':

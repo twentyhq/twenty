@@ -997,6 +997,8 @@ export const DOCUMENTED_COMPONENTS = [
       color: 'blue',
       face: 'default',
       size: '24',
+      activity: 'static',
+      followsPointer: 'false',
       isAnimated: 'false',
     },
   },

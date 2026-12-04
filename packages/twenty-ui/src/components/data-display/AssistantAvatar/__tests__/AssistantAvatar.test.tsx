@@ -15,7 +15,6 @@ describe('AssistantAvatar', () => {
     expect(ref.current).toHaveAttribute('aria-hidden', 'true');
     expect(ref.current).not.toHaveAttribute('role');
     expect(ref.current).not.toHaveAttribute('tabindex');
-    expect(ref.current).toHaveAttribute('data-animated', 'false');
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
@@ -105,7 +104,7 @@ describe('AssistantAvatar', () => {
         face="love"
         color="pink"
         size={40}
-        isAnimated
+        activity="idle"
       />,
     );
 
@@ -122,18 +121,23 @@ describe('AssistantAvatar', () => {
     }
   });
 
-  it('keeps animation controlled without forwarding it as a native attribute', () => {
+  it('uses the legacy animation flag only when no activity is supplied', () => {
     const { rerender } = render(
       <AssistantAvatar isAnimated aria-label="Assistant" />,
     );
     const avatar = screen.getByRole('img', { name: 'Assistant' });
 
-    expect(avatar).toHaveAttribute('data-animated', 'true');
+    expect(avatar).toHaveAttribute('data-activity', 'idle');
     expect(avatar).not.toHaveAttribute('isanimated');
+
+    rerender(
+      <AssistantAvatar isAnimated activity="static" aria-label="Assistant" />,
+    );
+    expect(avatar).toHaveAttribute('data-activity', 'static');
 
     rerender(<AssistantAvatar isAnimated={false} aria-label="Assistant" />);
 
-    expect(avatar).toHaveAttribute('data-animated', 'false');
+    expect(avatar).toHaveAttribute('data-activity', 'static');
     expect(screen.getAllByRole('img')).toHaveLength(1);
   });
 });
