@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { NavigationMenuCustomizeSidebarMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent';
-import { NavigationMenuResetHomeConfirmationDialog } from '@/navigation-menu-item/edit/components/NavigationMenuResetHomeConfirmationDialog';
+import { NavigationMenuResetHomeConfirmationDialog } from '@/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog';
 import { MainNavigationDrawerHomeTabEditMenuContent } from '@/navigation/components/MainNavigationDrawerHomeTabEditMenuContent';
 import { MainNavigationDrawerTabMenu } from '@/navigation/components/MainNavigationDrawerTabMenu';
 import { NAVIGATION_DRAWER_HOME_TAB_MENU_DROPDOWN_ID } from '@/navigation/constants/NavigationDrawerHomeTabMenuDropdownId';

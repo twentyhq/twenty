@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { NAVIGATION_MENU_RESET_HOME_DIALOG_ID } from '@/navigation-menu-item/common/constants/NavigationMenuResetHomeDialogId';
-import { useResetNavigationMenuHomeToDefault } from '@/navigation-menu-item/common/hooks/useResetNavigationMenuHomeToDefault';
+import { NAVIGATION_MENU_RESET_HOME_DIALOG_ID } from '@/navigation-menu-item/edit/reset-home/constants/NavigationMenuResetHomeDialogId';
+import { useResetNavigationMenuHomeToDefault } from '@/navigation-menu-item/edit/reset-home/hooks/useResetNavigationMenuHomeToDefault';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 
 export const NavigationMenuResetHomeConfirmationDialog = () => {

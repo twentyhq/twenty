@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconReload } from 'twenty-ui/icon';
 
-import { NAVIGATION_MENU_RESET_HOME_DIALOG_ID } from '@/navigation-menu-item/common/constants/NavigationMenuResetHomeDialogId';
+import { NAVIGATION_MENU_RESET_HOME_DIALOG_ID } from '@/navigation-menu-item/edit/reset-home/constants/NavigationMenuResetHomeDialogId';
 import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
