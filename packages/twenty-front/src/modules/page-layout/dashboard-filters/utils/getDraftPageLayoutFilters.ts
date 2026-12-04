@@ -3,6 +3,7 @@ import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { isDefined } from 'twenty-shared/utils';
 import {
   PageLayoutFilterType,
+  type PageLayoutFilterDefaultValue,
   type UpdatePageLayoutFilterBindingInput,
   type UpdatePageLayoutFilterInput,
 } from '~/generated-metadata/graphql';
@@ -24,6 +25,9 @@ export const getDraftPageLayoutFilters = (draft: DraftPageLayout) => {
   const filters: {
     input: UpdatePageLayoutFilterInput;
     bindings: UpdatePageLayoutFilterBindingInput[];
+    defaultValue: PageLayoutFilterDefaultValue | null;
+    icon: string | null;
+    hasChanges: boolean;
   }[] = [];
   let position = Math.max(
     -1,
@@ -69,35 +73,42 @@ export const getDraftPageLayoutFilters = (draft: DraftPageLayout) => {
       bindingsChanged = true;
     }
 
-    if (!isDefined(savedFilter) && (!isDefined(edit) || !bindingsChanged)) {
+    const label = edit?.label ?? savedFilter?.label;
+    if (!isDefined(label) || (!isDefined(savedFilter) && !bindingsChanged)) {
       continue;
     }
 
     const bindings = [...bindingsByWidgetId.values()];
-    const input: UpdatePageLayoutFilterInput = isDefined(savedFilter)
-      ? {
-          id,
-          label: savedFilter.label,
-          type: savedFilter.type,
-          position: savedFilter.position,
-        }
-      : {
-          id,
-          label: edit.label,
-          type: PageLayoutFilterType.DATE,
-          position: ++position,
-        };
-
-    filters.push({
-      input: bindingsChanged
+    const defaultValue =
+      edit?.defaultValue === undefined
+        ? (savedFilter?.defaultValue ?? null)
+        : edit.defaultValue;
+    const input: UpdatePageLayoutFilterInput = {
+      id,
+      label,
+      type: savedFilter?.type ?? PageLayoutFilterType.DATE,
+      position: savedFilter?.position ?? ++position,
+      ...(edit?.defaultValue === undefined
+        ? {}
+        : { defaultValue: edit.defaultValue }),
+      ...(bindingsChanged
         ? {
-            ...input,
             bindings: bindings.filter(({ pageLayoutWidgetId }) =>
               widgetsById.has(pageLayoutWidgetId),
             ),
           }
-        : input,
+        : {}),
+    };
+
+    filters.push({
+      input,
       bindings,
+      defaultValue,
+      icon: savedFilter?.icon ?? null,
+      hasChanges:
+        bindingsChanged ||
+        label !== savedFilter?.label ||
+        edit?.defaultValue !== undefined,
     });
   }
 

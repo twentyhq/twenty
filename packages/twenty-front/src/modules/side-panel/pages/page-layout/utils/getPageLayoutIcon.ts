@@ -4,6 +4,7 @@ import { assertUnreachable } from 'twenty-shared/utils';
 import {
   IconAppWindow,
   IconChartPie,
+  IconCalendarEvent,
   IconFrame,
   IconLayoutDashboard,
   IconListDetails,
@@ -17,6 +18,8 @@ export const getPageLayoutIcon = (page: PageLayoutSidePanelPage) => {
   switch (page) {
     case SidePanelPages.PageLayoutDashboardWidgetTypeSelect:
       return IconAppWindow;
+    case SidePanelPages.DashboardDateFilterSettings:
+      return IconCalendarEvent;
     case SidePanelPages.DashboardChartSettings:
       return IconChartPie;
     case SidePanelPages.DashboardIframeSettings:

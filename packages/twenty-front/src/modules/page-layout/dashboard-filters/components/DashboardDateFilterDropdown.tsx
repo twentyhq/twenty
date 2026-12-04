@@ -3,6 +3,7 @@ import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/obje
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { getRecordFilterOperands } from '@/object-record/record-filter/utils/getRecordFilterOperands';
 import { DatePicker } from '@/ui/input/components/internal/date/components/DatePicker';
+import { DateTimePicker } from '@/ui/input/components/internal/date/components/DateTimePicker';
 import { DateRangePicker } from '@/ui/input/components/internal/date/components/DateRangePicker';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { DropdownMenuHeader } from '@/ui/layout/dropdown/components/DropdownMenuHeader/DropdownMenuHeader';
@@ -14,6 +15,7 @@ import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import {
+  instantFilterValueSchema,
   isDefined,
   isRecordFilterOperandExpectingValue,
   plainDateFilterValueSchema,
@@ -35,6 +37,7 @@ const DATE_OPERANDS: ViewFilterOperand[] = getRecordFilterOperands({
 type DashboardDateFilterDropdownProps = {
   dropdownId: string;
   label: string;
+  supportsDateTime: boolean;
   value: PageLayoutFilterDefaultValue | null;
   onChange: (value: PageLayoutFilterDefaultValue | null) => void;
 };
@@ -42,6 +45,7 @@ type DashboardDateFilterDropdownProps = {
 export const DashboardDateFilterDropdown = ({
   dropdownId,
   label,
+  supportsDateTime,
   value,
   onChange,
 }: DashboardDateFilterDropdownProps) => {
@@ -59,7 +63,15 @@ export const DashboardDateFilterDropdown = ({
     value: operand,
   }));
   const expectsValue = isRecordFilterOperandExpectingValue(selectedOperand);
-  const selectedDate = plainDateFilterValueSchema.safeParse(value?.value).data;
+  const selectedInstant = instantFilterValueSchema.safeParse(value?.value).data;
+  const selectedDateTime = selectedInstant?.toZonedDateTimeISO(userTimezone);
+  const selectedDate =
+    selectedDateTime?.toPlainDate() ??
+    plainDateFilterValueSchema.safeParse(value?.value).data;
+  const usesTime =
+    (supportsDateTime || isDefined(selectedInstant)) &&
+    (selectedOperand === ViewFilterOperand.IS_AFTER ||
+      selectedOperand === ViewFilterOperand.IS_BEFORE);
 
   const handleOperandChange = (operand: ViewFilterOperand) => {
     setSelectedOperand(operand);
@@ -70,7 +82,16 @@ export const DashboardDateFilterDropdown = ({
       operand !== ViewFilterOperand.IS_BETWEEN &&
       isDefined(selectedDate)
     ) {
-      onChange({ operand, value: selectedDate.toString() });
+      const keepsTime =
+        operand === ViewFilterOperand.IS_AFTER ||
+        operand === ViewFilterOperand.IS_BEFORE;
+      onChange({
+        operand,
+        value:
+          keepsTime && isDefined(selectedInstant)
+            ? selectedInstant.toString()
+            : selectedDate.toString(),
+      });
     }
   };
 
@@ -125,6 +146,19 @@ export const DashboardDateFilterDropdown = ({
                   value: stringifyDateRangeFilterValue(dateRange),
                 });
               }}
+            />
+          ) : usesTime ? (
+            <DateTimePicker
+              instanceId={dropdownId}
+              date={
+                selectedDateTime ??
+                selectedDate?.toZonedDateTime(userTimezone) ??
+                null
+              }
+              onChange={(date) =>
+                handleDateChange(date?.toInstant().toString() ?? null)
+              }
+              clearable={false}
             />
           ) : (
             <DatePicker
