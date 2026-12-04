@@ -610,6 +610,7 @@ export type Application = {
   objects: Array<Object>;
   packageJsonChecksum?: Maybe<Scalars['String']['output']>;
   packageJsonFileId?: Maybe<Scalars['UUID']['output']>;
+  pendingPermissions?: Maybe<ApplicationPendingPermissions>;
   primaryPublicDomainId?: Maybe<Scalars['UUID']['output']>;
   requestedIframeMediaPermissions: Array<IframeMediaPermission>;
   requestedRoleId?: Maybe<Scalars['UUID']['output']>;
@@ -930,6 +931,26 @@ export type ApplicationMonitoringVersion = {
   version: Scalars['String']['output'];
 };
 
+export type ApplicationPendingObjectRecordsPermissions = {
+  __typename?: 'ApplicationPendingObjectRecordsPermissions';
+  objectMetadataId: Scalars['UUID']['output'];
+  objectUniversalIdentifier: Scalars['String']['output'];
+  recordsPermissions: Array<ApplicationRecordsPermission>;
+};
+
+export type ApplicationPendingPermissions = {
+  __typename?: 'ApplicationPendingPermissions';
+  permissionFlagUniversalIdentifiers: Array<Scalars['String']['output']>;
+  recordsPermissions: ApplicationPendingRecordsPermissions;
+  settings: Array<ApplicationSettingsPermission>;
+};
+
+export type ApplicationPendingRecordsPermissions = {
+  __typename?: 'ApplicationPendingRecordsPermissions';
+  allRecords: Array<ApplicationRecordsPermission>;
+  objects: Array<ApplicationPendingObjectRecordsPermissions>;
+};
+
 export type ApplicationPreferences = {
   __typename?: 'ApplicationPreferences';
   applicationId: Scalars['UUID']['output'];
@@ -937,6 +958,14 @@ export type ApplicationPreferences = {
   settingsMenuItems: Array<SettingsMenuItem>;
   variables: Array<UserApplicationVariableValue>;
 };
+
+export enum ApplicationRecordsPermission {
+  CAN_CREATE_ALL_RECORDS = 'CAN_CREATE_ALL_RECORDS',
+  CAN_DESTROY_ALL_RECORDS = 'CAN_DESTROY_ALL_RECORDS',
+  CAN_READ_ALL_RECORDS = 'CAN_READ_ALL_RECORDS',
+  CAN_SOFT_DELETE_ALL_RECORDS = 'CAN_SOFT_DELETE_ALL_RECORDS',
+  CAN_UPDATE_ALL_RECORDS = 'CAN_UPDATE_ALL_RECORDS'
+}
 
 export type ApplicationRegistration = {
   __typename?: 'ApplicationRegistration';
@@ -1001,6 +1030,12 @@ export type ApplicationRegistrationVariable = {
   updatedAt: Scalars['DateTime']['output'];
   value?: Maybe<Scalars['String']['output']>;
 };
+
+export enum ApplicationSettingsPermission {
+  CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS = 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS',
+  CAN_ACCESS_ALL_TOOLS = 'CAN_ACCESS_ALL_TOOLS',
+  CAN_UPDATE_ALL_SETTINGS = 'CAN_UPDATE_ALL_SETTINGS'
+}
 
 export type ApplicationTokenPair = {
   __typename?: 'ApplicationTokenPair';
@@ -2758,6 +2793,7 @@ export enum FeatureFlagKey {
   IS_AI_CHAT_COMPONENT_BUILDER_ENABLED = 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
+  IS_APPLICATION_GRANT_APPROVAL_ENABLED = 'IS_APPLICATION_GRANT_APPROVAL_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_CUSTOMIZABLE_SIDEBAR_ENABLED = 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED',
@@ -2772,8 +2808,7 @@ export enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
   IS_SETTINGS_SEARCH_ENABLED = 'IS_SETTINGS_SEARCH_ENABLED',
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED',
-  IS_WORKSPACE_APPEARANCE_ENABLED = 'IS_WORKSPACE_APPEARANCE_ENABLED'
+  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 }
 
 export type Field = {
@@ -3860,6 +3895,7 @@ export type Mutation = {
   addAgentChatThreadParticipants: Array<Scalars['UUID']['output']>;
   addQueryToEventStream: Scalars['Boolean']['output'];
   approveApplicationIframeMediaPermissions: Application;
+  approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
@@ -4211,6 +4247,12 @@ export type MutationAddQueryToEventStreamArgs = {
 export type MutationApproveApplicationIframeMediaPermissionsArgs = {
   applicationId: Scalars['UUID']['input'];
   approvedIframeMediaPermissions: Array<IframeMediaPermissionInput>;
+};
+
+
+export type MutationApproveApplicationPendingPermissionsArgs = {
+  applicationId: Scalars['UUID']['input'];
+  applicationVersion: Scalars['String']['input'];
 };
 
 
