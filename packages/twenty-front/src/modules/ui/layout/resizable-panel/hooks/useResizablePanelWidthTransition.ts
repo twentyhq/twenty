@@ -1,6 +1,6 @@
 import { isResizablePanelWidthChangingState } from '@/ui/layout/resizable-panel/states/isResizablePanelWidthChangingState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-import { type AnimationEvent, type TransitionEvent, useEffect } from 'react';
+import { type AnimationEvent, type TransitionEvent } from 'react';
 
 // React only copies propertyName onto the synthetic event for transitionend
 const isOwnWidthTransition = (event: TransitionEvent<HTMLElement>) =>
@@ -10,12 +10,6 @@ const isOwnWidthTransition = (event: TransitionEvent<HTMLElement>) =>
 export const useResizablePanelWidthTransition = () => {
   const setIsResizablePanelWidthChanging = useSetAtomState(
     isResizablePanelWidthChangingState,
-  );
-
-  // Unmounting mid-transition never fires transitionend
-  useEffect(
-    () => () => setIsResizablePanelWidthChanging(false),
-    [setIsResizablePanelWidthChanging],
   );
 
   const handleWidthTransitionRun = (event: TransitionEvent<HTMLElement>) => {

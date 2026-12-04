@@ -2,6 +2,7 @@ import { styled } from '@linaria/react';
 import { type ReactNode, useRef, useState } from 'react';
 
 import { useNavigationDrawerExpanded } from '@/ui/navigation/navigation-drawer/hooks/useNavigationDrawerExpanded';
+import { ResizablePanelWidthChangingCleanupEffect } from '@/ui/layout/resizable-panel/components/ResizablePanelWidthChangingCleanupEffect';
 import { useResizablePanelWidthTransition } from '@/ui/layout/resizable-panel/hooks/useResizablePanelWidthTransition';
 import { isResizablePanelWidthChangingState } from '@/ui/layout/resizable-panel/states/isResizablePanelWidthChangingState';
 import { ResizeHandle } from 'twenty-ui/primitives/layout';
@@ -154,6 +155,7 @@ export const NavigationDrawer = ({
   return (
     <>
       <NavigationDrawerWidthEffect />
+      <ResizablePanelWidthChangingCleanupEffect />
       <StyledAnimatedContainer
         className={className}
         data-click-outside-id={NAVIGATION_DRAWER_CLICK_OUTSIDE_ID}

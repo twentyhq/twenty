@@ -1,3 +1,4 @@
+import { ResizablePanelWidthChangingCleanupEffect } from '@/ui/layout/resizable-panel/components/ResizablePanelWidthChangingCleanupEffect';
 import { useResizablePanelWidthTransition } from '@/ui/layout/resizable-panel/hooks/useResizablePanelWidthTransition';
 import { isResizablePanelWidthChangingState } from '@/ui/layout/resizable-panel/states/isResizablePanelWidthChangingState';
 import { SidePanelRouter } from '@/side-panel/components/SidePanelRouter';
@@ -189,6 +190,7 @@ export const SidePanelForDesktop = () => {
   return (
     <>
       <SidePanelWidthEffect />
+      <ResizablePanelWidthChangingCleanupEffect />
       {isSidePanelOpened && (
         <ResizeHandle
           edge="left"
