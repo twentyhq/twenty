@@ -13,6 +13,7 @@ import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { EMPTY_GRANT_ROLE_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/empty-grant-role-permissions.constant';
 import { addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-legacy-row-level-permission-rule-grants-to-grant-role-object-permissions.util';
+import { ApplicationPostApprovalHookService } from 'src/engine/core-modules/application/application-grant-role/services/application-post-approval-hook.service';
 import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
 import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
 import { fromFlatRoleToGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-grant-role-permissions.util';
@@ -40,6 +41,7 @@ export class ApplicationGrantRoleService {
   private readonly logger = new Logger(ApplicationGrantRoleService.name);
 
   constructor(
+    private readonly applicationPostApprovalHookService: ApplicationPostApprovalHookService,
     private readonly applicationService: ApplicationService,
     private readonly cacheLockService: CacheLockService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -223,6 +225,12 @@ export class ApplicationGrantRoleService {
       grantRole,
       requestedFlatRole,
       grantPermissions: permissionsComparison.requestedPermissions,
+    });
+
+    await this.applicationPostApprovalHookService.enqueuePostApprovalHook({
+      workspaceId,
+      flatApplication,
+      approvedVersion: applicationVersion,
     });
   }
 
