@@ -1802,6 +1802,11 @@ msgstr "200 OK - {duration} مللي ثانية"
 msgid "24h"
 msgstr "24 ساعة"
 
+#. js-lingui-id: Y+pzUq
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
+msgid "2FA"
+msgstr ""
+
 #. js-lingui-id: hziCGA
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "2FA Method has been deleted successfully."
@@ -5326,6 +5331,7 @@ msgstr "الأوقات المتاحة"
 
 #. js-lingui-id: kfcRb0
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon.tsx
 #: src/modules/ui/field/display/utils/getAvatarButtonRender.tsx
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -9873,7 +9879,7 @@ msgstr "يوميًا، يُحتفظ به لمدة 30 يومًا"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
-#: src/modules/settings/profile/components/DeleteAccount.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
@@ -10455,6 +10461,7 @@ msgstr "حذف {target}"
 #: src/modules/settings/members/components/MemberInfosTab.tsx
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 #: src/modules/settings/profile/components/DeleteAccount.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 msgid "Delete account"
 msgstr "حذف الحساب"
 
@@ -12028,6 +12035,7 @@ msgstr "وإلا إذا"
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/members/components/MemberInfosTab.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
@@ -12037,7 +12045,6 @@ msgstr "وإلا إذا"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
 msgid "Email"
 msgstr "البريد الإلكتروني"
 
@@ -20397,6 +20404,7 @@ msgstr "غير متاح"
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/members/components/MemberInfosTab.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -20426,7 +20434,6 @@ msgstr "غير متاح"
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
 #: src/testing/mock-data/tableData.ts
 msgid "Name"
 msgstr "الاسم"
@@ -24197,8 +24204,8 @@ msgstr "اختر نوع الفهرس. يغطي BTREE معظم الاستعلام
 
 #. js-lingui-id: N0+GsR
 #: src/modules/settings/members/components/MemberInfosTab.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
-#: src/pages/settings/profile/SettingsProfile.tsx
 msgid "Picture"
 msgstr "صورة"
 
@@ -24749,10 +24756,8 @@ msgid "profession"
 msgstr "profession"
 
 #. js-lingui-id: vERlcd
-#: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
-#: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 msgid "Profile"
 msgstr "الملف الشخصي"
 
@@ -32874,8 +32879,8 @@ msgid "Two columns side by side"
 msgstr "عمودان جنبًا إلى جنب"
 
 #. js-lingui-id: tuvLv1
+#: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/security/components/TwoFactorAuthenticationSwitch.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
 msgid "Two Factor Authentication"
 msgstr "المصادقة الثنائية"
