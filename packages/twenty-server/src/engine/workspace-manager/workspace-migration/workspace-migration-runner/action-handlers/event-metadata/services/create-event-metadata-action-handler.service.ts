@@ -41,7 +41,10 @@ export class CreateEventMetadataActionHandlerService extends WorkspaceMigrationR
         {
           ...universalFlatEntity,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

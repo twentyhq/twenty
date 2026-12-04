@@ -11,22 +11,23 @@ export const fromWorkspaceMigrationActionsToSingleEntityActions = (
       return action;
     }
 
-    if (action.metadataName !== 'fieldMetadata') {
-      const { flatEntities, ...actionWithoutFlatEntities } = action;
-
-      return { ...actionWithoutFlatEntities, flatEntity: flatEntities[0] };
-    }
-
-    const { flatEntities, ...actionWithoutFlatEntities } = action;
+    const {
+      flatEntities,
+      createdEntityIdByUniversalIdentifier,
+      ...actionWithoutFlatEntities
+    } = action;
     const [flatEntity, relatedUniversalFlatFieldMetadata] = flatEntities;
 
     return {
       ...actionWithoutFlatEntities,
       flatEntity,
+      id: createdEntityIdByUniversalIdentifier?.[
+        flatEntity.universalIdentifier
+      ],
       ...(isDefined(relatedUniversalFlatFieldMetadata) && {
         relatedUniversalFlatFieldMetadata,
         relatedFieldId:
-          action.fieldIdByUniversalIdentifier?.[
+          createdEntityIdByUniversalIdentifier?.[
             relatedUniversalFlatFieldMetadata.universalIdentifier
           ],
       }),

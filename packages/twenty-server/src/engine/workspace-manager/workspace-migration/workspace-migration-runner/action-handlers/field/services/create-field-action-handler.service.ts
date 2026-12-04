@@ -62,21 +62,7 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       string
     >(Object.entries(action.fieldIdByUniversalIdentifier ?? {}));
 
-    const [universalFlatEntity, ...relatedUniversalFlatEntities] =
-      action.flatEntities;
-
-    if (
-      !allFieldIdToBeCreatedInActionByUniversalIdentifierMap.has(
-        universalFlatEntity.universalIdentifier,
-      )
-    ) {
-      allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
-        universalFlatEntity.universalIdentifier,
-        action.id ?? v4(),
-      );
-    }
-
-    for (const { universalIdentifier } of relatedUniversalFlatEntities) {
+    for (const { universalIdentifier } of action.flatEntities) {
       if (
         !allFieldIdToBeCreatedInActionByUniversalIdentifierMap.has(
           universalIdentifier,
@@ -84,7 +70,8 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       ) {
         allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
           universalIdentifier,
-          v4(),
+          action.createdEntityIdByUniversalIdentifier?.[universalIdentifier] ??
+            v4(),
         );
       }
     }
