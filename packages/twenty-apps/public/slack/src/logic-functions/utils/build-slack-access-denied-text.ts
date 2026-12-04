@@ -12,7 +12,7 @@ const buildSlackAccountNotLinkedText = (
     ? `[${SLACK_APP_SETTINGS_PATH_LABEL}](${slackAppSettingsUrl})`
     : SLACK_APP_SETTINGS_PATH_LABEL;
 
-  return `I can only help Slack accounts linked to a member of this Twenty workspace, and yours isn't linked yet. Linking happens in Twenty, not in Slack. If your Slack email matches your Twenty email, you are linked automatically. Otherwise, ask a Twenty admin to open ${slackAppSettingsReference} in Twenty and link you from the Settings tab. No Twenty account yet? Ask an admin to invite you with your Slack email. Then ask me again.`;
+  return `I can only help Slack accounts linked to a member of this Twenty workspace, and yours isn't linked yet. Linking happens in Twenty, not in Slack. Full Slack members are linked automatically when their Slack email matches their Twenty email. Guests, Slack Connect users and anyone whose emails differ need a Twenty admin to open ${slackAppSettingsReference} in Twenty and link them from the Settings tab. No Twenty account yet? Ask an admin to invite you with your Slack email. Then ask me again.`;
 };
 
 export const buildSlackAccessDeniedText = ({
