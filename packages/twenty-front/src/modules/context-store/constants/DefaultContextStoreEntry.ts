@@ -1,6 +1,6 @@
-import { type ContextStore } from '@/context-store/types/ContextStore';
+import { type ContextStoreEntry } from '@/context-store/types/ContextStoreEntry';
 
-export const DEFAULT_CONTEXT_STORE: ContextStore = {
+export const DEFAULT_CONTEXT_STORE_ENTRY: ContextStoreEntry = {
   anyFieldFilterValue: '',
   currentCoreObjectName: null,
   currentObjectMetadataItemId: undefined,

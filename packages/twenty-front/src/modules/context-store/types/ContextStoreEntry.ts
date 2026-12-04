@@ -8,7 +8,7 @@ import {
   type ContextStorePageType,
 } from 'twenty-shared/types';
 
-export type ContextStore = {
+export type ContextStoreEntry = {
   anyFieldFilterValue: string;
   currentCoreObjectName: CommandMenuCoreObjectName | null;
   currentObjectMetadataItemId: string | undefined;

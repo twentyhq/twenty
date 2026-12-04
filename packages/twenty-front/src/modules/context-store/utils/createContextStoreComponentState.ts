@@ -1,27 +1,27 @@
-import { contextStoreFamilyState } from '@/context-store/states/contextStoreFamilyState';
+import { contextStoreEntriesFamilyState } from '@/context-store/states/contextStoreEntriesFamilyState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
-import { contextStorePageInstanceIdFamilySelector } from '@/context-store/states/selectors/contextStorePageInstanceIdFamilySelector';
-import { type ContextStore } from '@/context-store/types/ContextStore';
+import { contextStoreEntryIdByInstanceIdFamilySelector } from '@/context-store/states/selectors/contextStoreEntryIdByInstanceIdFamilySelector';
+import { type ContextStoreEntry } from '@/context-store/types/ContextStoreEntry';
 import { globalComponentInstanceContextMap } from '@/ui/utilities/state/component-state/utils/globalComponentInstanceContextMap';
 import { type ComponentState } from '@/ui/utilities/state/jotai/types/ComponentState';
 import { createAtomWritableFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomWritableFamilySelector';
 
 export const createContextStoreComponentState = <
-  ContextStoreFieldName extends keyof ContextStore,
+  ContextStoreEntryFieldName extends keyof ContextStoreEntry,
 >({
   key,
   fieldName,
 }: {
   key: string;
-  fieldName: ContextStoreFieldName;
-}): ComponentState<ContextStore[ContextStoreFieldName]> => {
+  fieldName: ContextStoreEntryFieldName;
+}): ComponentState<ContextStoreEntry[ContextStoreEntryFieldName]> => {
   globalComponentInstanceContextMap.set(
     key,
     ContextStoreComponentInstanceContext,
   );
 
-  const contextStoreFieldFamilySelector = createAtomWritableFamilySelector<
-    ContextStore[ContextStoreFieldName],
+  const contextStoreEntryFieldFamilySelector = createAtomWritableFamilySelector<
+    ContextStoreEntry[ContextStoreEntryFieldName],
     string
   >({
     key,
@@ -29,16 +29,25 @@ export const createContextStoreComponentState = <
       (contextStoreInstanceId) =>
       ({ get }) =>
         get(
-          contextStoreFamilyState,
-          get(contextStorePageInstanceIdFamilySelector, contextStoreInstanceId),
+          contextStoreEntriesFamilyState,
+          get(
+            contextStoreEntryIdByInstanceIdFamilySelector,
+            contextStoreInstanceId,
+          ),
         )[fieldName],
     set:
       (contextStoreInstanceId) =>
       ({ get, set }, newValue) =>
         set(
-          contextStoreFamilyState,
-          get(contextStorePageInstanceIdFamilySelector, contextStoreInstanceId),
-          (contextStore) => ({ ...contextStore, [fieldName]: newValue }),
+          contextStoreEntriesFamilyState,
+          get(
+            contextStoreEntryIdByInstanceIdFamilySelector,
+            contextStoreInstanceId,
+          ),
+          (contextStoreEntry) => ({
+            ...contextStoreEntry,
+            [fieldName]: newValue,
+          }),
         ),
   });
 
@@ -46,6 +55,6 @@ export const createContextStoreComponentState = <
     type: 'ComponentState',
     key,
     atomFamily: ({ instanceId }) =>
-      contextStoreFieldFamilySelector.selectorFamily(instanceId),
+      contextStoreEntryFieldFamilySelector.selectorFamily(instanceId),
   };
 };
