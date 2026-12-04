@@ -91,9 +91,9 @@ msgstr ""
 msgid "· FREE"
 msgstr ""
 
-#. js-lingui-id: eNVoMO
+#. js-lingui-id: 4aQ2HL
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
-msgid "\"{fieldName}\" has many records: read it inside count(), sum(), avg(), min() or max()"
+msgid "\"{fieldName}\" has many records: read it inside an aggregate, such as count() or sum()"
 msgstr ""
 
 #. js-lingui-id: Y/jWkl
@@ -31333,6 +31333,11 @@ msgstr ""
 #. js-lingui-id: cXlUXr
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The values joined as one text. Values that are not set are skipped."
+msgstr ""
+
+#. js-lingui-id: na4X8K
+#: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
+msgid "The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} values the rest are counted, as in \"+12\". For example join(people.emails.primaryEmail)."
 msgstr ""
 
 #. js-lingui-id: uWikAA
