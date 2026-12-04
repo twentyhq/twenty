@@ -16,7 +16,10 @@ import { isDefined } from 'twenty-shared/utils';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { AgentFileLoaderService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-loader.service';
 import { AgentFileRejectionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-rejection.service';
-import { type AgentFileDeliveryState } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-file-delivery-state.type';
+import {
+  type AgentFileDeliveryState,
+  type FileBudget,
+} from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-file-delivery-state.type';
 import { buildFilePlaceholder } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-file-placeholder.util';
 import { getFilePartHttpUrl } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/get-file-part-http-url.util';
 import { getModelFileLimits } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/get-model-file-limits.util';
@@ -31,11 +34,6 @@ type AgentFileDelivery = {
 };
 
 type UserContentPart = Exclude<UserContent, string>[number];
-
-type FileBudget = {
-  remainingSizeBytes: number;
-  remainingFileCount: number;
-};
 
 @Injectable()
 export class AgentFilePartService {
@@ -79,6 +77,11 @@ export class AgentFilePartService {
       areFilesRejected: false,
       deliveredFileIds: new Set(),
       rejectedFileIds: new Set(),
+      currentTurnFileParts: [],
+      currentTurnFileBudget: {
+        remainingSizeBytes: limits.maxTotalSizeBytes,
+        remainingFileCount: limits.maxFileCount,
+      },
     };
 
     return {
@@ -135,10 +138,6 @@ export class AgentFilePartService {
           ? message.content.filter((part) => part.type === 'file')
           : [],
       );
-    const budget: FileBudget = {
-      remainingSizeBytes: deliveryState.limits.maxTotalSizeBytes,
-      remainingFileCount: deliveryState.limits.maxFileCount,
-    };
     const preparedParts = new Map<UserContentPart, FilePart | TextPart>();
 
     for (const part of getFileParts(
@@ -150,14 +149,19 @@ export class AgentFilePartService {
       );
     }
 
-    for (const part of getFileParts(
+    const currentTurnFileParts = getFileParts(
       messagesWithInputFiles.slice(currentTurnStartIndex),
-    ).reverse()) {
-      preparedParts.set(
-        part,
-        await this.prepareFilePart({ part, deliveryState, budget }),
-      );
-    }
+    );
+    const preparedCurrentTurnFileParts = await this.prepareCurrentTurnFileParts(
+      {
+        fileParts: currentTurnFileParts,
+        deliveryState,
+      },
+    );
+
+    currentTurnFileParts.forEach((part, index) =>
+      preparedParts.set(part, preparedCurrentTurnFileParts[index]),
+    );
 
     return messagesWithInputFiles.map((message) => {
       if (message.role !== 'user' || !isArray(message.content)) {
@@ -169,6 +173,92 @@ export class AgentFilePartService {
         content: message.content.map((part) => preparedParts.get(part) ?? part),
       };
     });
+  }
+
+  private async prepareCurrentTurnFileParts({
+    fileParts,
+    deliveryState,
+  }: {
+    fileParts: FilePart[];
+    deliveryState: AgentFileDeliveryState;
+  }): Promise<(FilePart | TextPart)[]> {
+    const urls = fileParts.map((part) => getFilePartHttpUrl(part));
+    const isPrefixKept = deliveryState.currentTurnFileParts.every(
+      ({ url }, index) => index < urls.length && url === urls[index],
+    );
+
+    if (!isPrefixKept) {
+      deliveryState.currentTurnFileParts = [];
+      deliveryState.currentTurnFileBudget = {
+        remainingSizeBytes: deliveryState.limits.maxTotalSizeBytes,
+        remainingFileCount: deliveryState.limits.maxFileCount,
+      };
+    }
+
+    const preparedCount = deliveryState.currentTurnFileParts.length;
+    const newPreparedParts: (FilePart | TextPart)[] = [];
+
+    // newest reads get the remaining budget first
+    for (const part of fileParts.slice(preparedCount).reverse()) {
+      newPreparedParts.unshift(
+        await this.prepareFilePart({
+          part,
+          deliveryState,
+          budget: deliveryState.currentTurnFileBudget,
+        }),
+      );
+    }
+
+    deliveryState.currentTurnFileParts.push(
+      ...newPreparedParts.map((preparedPart, index) => ({
+        url: urls[preparedCount + index],
+        preparedPart,
+      })),
+    );
+
+    return Promise.all(
+      deliveryState.currentTurnFileParts.map(({ url, preparedPart }, index) =>
+        index < preparedCount
+          ? this.withdrawIfRejected({ url, preparedPart, deliveryState })
+          : preparedPart,
+      ),
+    );
+  }
+
+  private async withdrawIfRejected({
+    url,
+    preparedPart,
+    deliveryState: { areFilesRejected, rejectedFileIds, fileLoader },
+  }: {
+    url: string | null;
+    preparedPart: FilePart | TextPart;
+    deliveryState: Pick<
+      AgentFileDeliveryState,
+      'areFilesRejected' | 'rejectedFileIds' | 'fileLoader'
+    >;
+  }): Promise<FilePart | TextPart> {
+    if (preparedPart.type !== 'file' || !isDefined(url)) {
+      return preparedPart;
+    }
+
+    const rejectedPlaceholder = buildFilePlaceholder({
+      part: preparedPart,
+      reason: 'rejected',
+    });
+
+    if (areFilesRejected) {
+      return rejectedPlaceholder;
+    }
+
+    if (rejectedFileIds.size === 0) {
+      return preparedPart;
+    }
+
+    const file = await fileLoader.loadFile(url);
+
+    return isDefined(file) && rejectedFileIds.has(file.id)
+      ? rejectedPlaceholder
+      : preparedPart;
   }
 
   private async prepareFilePart({

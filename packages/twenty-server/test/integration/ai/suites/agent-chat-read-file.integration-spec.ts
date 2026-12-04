@@ -11,15 +11,14 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { createScriptedLanguageModel } from 'test/utils/create-scripted-language-model.util';
 import { type ScriptedModelResponse } from 'test/utils/scripted-model-response.type';
 import { FileFolder } from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
+import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { type FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
-import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
+import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import {
   type AiModelRegistryService,
   type RegisteredAiModel,
@@ -28,12 +27,19 @@ import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/ge
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const schema = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
-const FILENAME = 'receipt.bin';
+const FILENAME = 'receipt.png';
+const ONE_PIXEL_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
 
-const callReadFile = (
-  url: string,
-  callIndex: number,
-): ScriptedModelResponse => ({
+const callReadFile = ({
+  url,
+  callIndex,
+}: {
+  url: string;
+  callIndex: number;
+}): ScriptedModelResponse => ({
   content: [
     {
       type: 'tool-call',
@@ -46,34 +52,56 @@ const callReadFile = (
   usage: SCRIPTED_MODEL_USAGE,
 });
 
-const countFileMessages = (prompt: LanguageModelV4Prompt) =>
-  prompt.filter(
-    (message) =>
-      message.role === 'user' &&
-      message.content.some(
-        (part) =>
-          part.type === 'text' && part.text === `Content of ${FILENAME}:`,
-      ),
+const countFileParts = (prompt: LanguageModelV4Prompt) =>
+  prompt.flatMap((message) =>
+    message.role === 'user'
+      ? message.content.filter((part) => part.type === 'file')
+      : [],
   ).length;
 
 describe('read_file across the steps of a chat turn (integration)', () => {
   const fileId = randomUUID();
   const threadId = randomUUID();
 
+  let fileStorageService: FileStorageService;
+  let applicationUniversalIdentifier: string;
+
   beforeAll(async () => {
-    await getCoreRepository<FileEntity>(FileEntity).insert({
-      id: fileId,
+    fileStorageService =
+      getAppProviderByClassName<FileStorageService>('FileStorageService');
+
+    const [workspaceCustomApplication]: { universalIdentifier: string }[] =
+      await global.testDataSource.query(
+        `SELECT application."universalIdentifier"
+         FROM core."workspace" workspace
+         JOIN core."application" application
+           ON application.id = workspace."workspaceCustomApplicationId"
+         WHERE workspace.id = $1`,
+        [SEED_APPLE_WORKSPACE_ID],
+      );
+
+    applicationUniversalIdentifier =
+      workspaceCustomApplication.universalIdentifier;
+
+    await fileStorageService.writeFile({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      path: `${FileFolder.FilesField}/${fileId}/${FILENAME}`,
-      size: 1,
-      mimeType: 'application/octet-stream',
-      status: FILE_STATUS.UPLOADED,
+      applicationUniversalIdentifier,
+      fileFolder: FileFolder.FilesField,
+      resourcePath: `${fileId}/${FILENAME}`,
+      fileId,
+      sourceFile: ONE_PIXEL_PNG,
+      settings: { isTemporaryFile: false, toDelete: false },
     });
   });
 
   afterAll(async () => {
     await destroyAgentChatThread({ threadId });
-    await getCoreRepository<FileEntity>(FileEntity).delete({ id: fileId });
+    await fileStorageService.deleteFile({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationUniversalIdentifier,
+      fileFolder: FileFolder.FilesField,
+      resourcePath: `${fileId}/${FILENAME}`,
+    });
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -100,7 +128,7 @@ describe('read_file across the steps of a chat turn (integration)', () => {
         prompts.push(options.prompt);
 
         return prompts.length < 3
-          ? callReadFile(url, prompts.length)
+          ? callReadFile({ url, callIndex: prompts.length })
           : answerWith('Done');
       }),
     };
@@ -141,16 +169,16 @@ describe('read_file across the steps of a chat turn (integration)', () => {
     expect(response.body.errors).toBeUndefined();
 
     await expectEventually(async () => {
-      const [assistantMessage] = await global.testDataSource.query(
-        `SELECT id FROM "${schema}"."agentMessage" WHERE "threadId" = $1 AND role = 'assistant'`,
+      const [turn] = await global.testDataSource.query(
+        `SELECT status FROM "${schema}"."agentTurn" WHERE "threadId" = $1`,
         [threadId],
       );
 
-      expect(assistantMessage).toBeDefined();
+      expect(turn).toEqual({ status: AgentTurnStatus.COMPLETED });
     });
 
     expect(prompts).toHaveLength(3);
-    expect(prompts.map(countFileMessages)).toEqual([0, 1, 2]);
+    expect(prompts.map(countFileParts)).toEqual([0, 1, 2]);
     expect(prompts[2].slice(0, prompts[1].length)).toEqual(prompts[1]);
   });
 });

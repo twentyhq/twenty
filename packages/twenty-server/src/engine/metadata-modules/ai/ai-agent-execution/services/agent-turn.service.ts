@@ -446,8 +446,7 @@ export class AgentTurnService {
       ...buildAiTelemetry(telemetry),
       providerOptions,
       experimental_download: downloadFiles,
-      // keys are sorted and the last message carries the cache point, so the prompt prefix stays cacheable;
-      // built from the raw history because the SDK feeds the returned messages into the next step
+      // built from raw history (the SDK reuses returned messages); sorted keys keep the prefix cacheable
       prepareStep: async ({ initialMessages, responseMessages }) => {
         await beforeStep?.();
         stepStartedAt = performance.now();
