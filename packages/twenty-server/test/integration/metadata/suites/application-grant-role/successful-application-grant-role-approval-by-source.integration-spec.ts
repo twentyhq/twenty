@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
-import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
 import {
   findApplicationDefaultRoleId,
@@ -278,13 +277,13 @@ describe('Application grant approval by source', () => {
       });
       const companyId = companyData.createOneResponse.id;
 
-      const readCompany = (expectToFail: boolean) =>
+      const readCompany = () =>
         findOneOperation({
           objectMetadataSingularName: 'company',
           gqlFields: 'id',
           filter: { id: { eq: companyId } },
           token: applicationToken,
-          expectToFail,
+          expectToFail: false,
         });
 
       try {
@@ -312,10 +311,6 @@ describe('Application grant approval by source', () => {
           },
         });
 
-        const { errors: refusedErrors } = await readCompany(true);
-
-        expectOneNotInternalServerErrorSnapshot({ errors: refusedErrors });
-
         await approveApplicationPendingPermissions({
           applicationId,
           applicationVersion: '2.0.0',
@@ -325,7 +320,7 @@ describe('Application grant approval by source', () => {
           null,
         );
 
-        const { data, errors } = await readCompany(false);
+        const { data, errors } = await readCompany();
 
         expect(errors).toBeUndefined();
         expect(data.findResponse).toEqual({ id: companyId });

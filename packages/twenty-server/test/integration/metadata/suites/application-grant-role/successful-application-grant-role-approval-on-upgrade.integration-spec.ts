@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
-import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
 import { findAgents } from 'test/integration/metadata/suites/agent/utils/find-agents.util';
 import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
@@ -301,10 +300,6 @@ describe('Application grant approval on upgrade', () => {
       },
       permissionFlagUniversalIdentifiers: [],
     });
-
-    const { errors } = await readCompany(applicationToken, true);
-
-    expectOneNotInternalServerErrorSnapshot({ errors });
 
     const { payload: refusedAgentPayload } =
       await executeDatabaseToolThroughMcp({

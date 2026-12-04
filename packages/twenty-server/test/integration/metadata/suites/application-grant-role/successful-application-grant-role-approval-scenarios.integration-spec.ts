@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
-import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
 import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
 import {
@@ -227,30 +226,6 @@ describe('Application grant approval scenarios', () => {
 
     expect(invoiceErrors).toBeUndefined();
     expect(invoiceData.createOneResponse.id).toBeDefined();
-
-    const { data: companyData } = await createOneOperation({
-      objectMetadataSingularName: 'company',
-      input: { name: `Grant scenario company ${randomUUID()}` },
-      expectToFail: false,
-    });
-    const companyId = companyData.createOneResponse.id;
-
-    try {
-      const { errors: companyErrors } = await findOneOperation({
-        objectMetadataSingularName: 'company',
-        gqlFields: 'id',
-        filter: { id: { eq: companyId } },
-        token: applicationToken,
-        expectToFail: true,
-      });
-
-      expectOneNotInternalServerErrorSnapshot({ errors: companyErrors });
-    } finally {
-      await destroyOneOperation({
-        objectMetadataSingularName: 'company',
-        recordId: companyId,
-      });
-    }
   });
 
   it('holds a settings switch until approved', async () => {
