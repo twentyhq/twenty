@@ -479,6 +479,28 @@ export const WithVideo: Story = {
   },
 };
 
+export const WithVideoInWideWidget: Story = {
+  args: {
+    callRecording: recordedCallRecording,
+    loading: false,
+    error: undefined,
+    restriction: undefined,
+  },
+  parameters: {
+    callRecordingWidgetWidth: 1200,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const transcriptRegion = await canvas.findByRole('region', {
+      name: 'Transcript',
+    });
+
+    expect(transcriptRegion.getBoundingClientRect().height).toBeGreaterThan(
+      0,
+    );
+  },
+};
+
 export const WithVideoPendingTranscript: Story = {
   args: {
     callRecording: recordedPendingTranscriptCallRecording,

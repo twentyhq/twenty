@@ -24,7 +24,7 @@ const StyledRecordingLayout = styled.div<{ hasTranscriptEntries: boolean }>`
     hasTranscriptEntries ? 'grid' : 'flex'};
   flex: ${({ hasTranscriptEntries }) => (hasTranscriptEntries ? '1' : 'none')};
   flex-direction: column;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: fit-content(50%) minmax(0, 1fr);
   min-height: ${({ hasTranscriptEntries }) =>
     hasTranscriptEntries ? '0' : '100%'};
 `;
