@@ -23,6 +23,14 @@
   }
 }
 
+@each $shape in arch, burst, circle, cloud, clover, cookie, flower, gem,
+  hexagon, pill
+{
+  .root[data-shape='#{$shape}'] {
+    --assistant-avatar-body-image: url('./internal/assets/body-#{$shape}.webp?no-inline');
+  }
+}
+
 .face {
   background-color: var(--assistant-avatar-face-color);
 }
@@ -87,6 +95,9 @@
   @supports (mask-position: calc(round(nearest, 1deg / 9deg, 1) * 10%) center) {
     .turns {
       container-type: size;
+      --pose-rows: 30;
+      --assistant-avatar-left-row: 30;
+      --assistant-avatar-right-row: 35;
       animation:
         headTurn 6.4s cubic-bezier(0.35, 0, 0.2, 1) infinite,
         verticalGlance 10.7s ease-in-out infinite;
@@ -172,9 +183,9 @@
           ) *
           var(--assistant-avatar-eye-depth) * 1cqh
       );
-      --pose-body-y: calc(var(--pose-row) * 100% / 35.25);
+      --pose-body-y: calc(var(--pose-row) * 100% / (var(--pose-rows) - 1));
       --pose-eye-inset: 18.75%;
-      --pose-eye-size: 1100% 5800%;
+      --pose-eye-size: 1100% calc(var(--pose-rows) * 160%);
       --pose-eye-clip: none;
       --pose-midline: calc(50% + sin(calc(var(--turn) * 6deg)) * 36%);
       --pose-blink-origin: calc(50% - sin(var(--pitch)) * 32%);
@@ -186,23 +197,32 @@
         --assistant-avatar-love-row: 35;
       }
 
+      &[data-size='14'],
+      &[data-size='16'],
+      &[data-size='20'],
+      &[data-size='24'] {
+        --pose-rows: 36.25;
+        --assistant-avatar-left-row: 40;
+        --assistant-avatar-right-row: 45;
+      }
+
       &[data-tracks-pointer] {
-        mask: var(--pose-image) var(--pose-x) var(--pose-body-y) / 1100% 3625%
-          no-repeat;
+        mask: var(--pose-image) var(--pose-x) var(--pose-body-y) / 1100%
+          calc(var(--pose-rows) * 100%) no-repeat;
       }
 
       .body {
         mask-image: var(--pose-image);
         mask-position: var(--pose-x) var(--pose-body-y);
-        mask-size: 1100% 3625%;
+        mask-size: 1100% calc(var(--pose-rows) * 100%);
       }
 
       &[data-tracks-pointer] .body {
         mask: none;
 
         &::after {
-          mask: var(--pose-image) var(--pose-x) var(--pose-body-y) / 1100% 3625%
-            no-repeat luminance;
+          mask: var(--pose-image) var(--pose-x) var(--pose-body-y) / 1100%
+            calc(var(--pose-rows) * 100%) no-repeat luminance;
         }
       }
 

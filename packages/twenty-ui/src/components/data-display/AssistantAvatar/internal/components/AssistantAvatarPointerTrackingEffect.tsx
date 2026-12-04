@@ -1,21 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
-import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
+type AssistantAvatarPointerTrackingEffectProps = {
+  avatar: HTMLSpanElement;
+};
 
-export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
-  const avatarRef = useRef<HTMLSpanElement>(null);
-
+export const AssistantAvatarPointerTrackingEffect = ({
+  avatar,
+}: AssistantAvatarPointerTrackingEffectProps) => {
   useEffect(() => {
-    const avatar = avatarRef.current;
-    const view = avatar?.ownerDocument.defaultView;
-
-    if (!enabled || !avatar || !view) {
+    const view = avatar.ownerDocument.defaultView;
+    if (!view) {
       return;
     }
 
-    const motion = view.matchMedia(
-      doNotTranslate('(prefers-reduced-motion: no-preference)'),
-    );
     let pointer: { x: number; y: number } | undefined;
     let frame: number | undefined;
     let previousTime: number | undefined;
@@ -99,7 +96,7 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || !motion.matches) {
+      if (event.pointerType !== 'mouse') {
         resetPose();
         return;
       }
@@ -118,21 +115,19 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
     view.addEventListener('blur', resetPose);
     view.addEventListener('resize', schedulePose);
     view.addEventListener('scroll', schedulePose, true);
-    motion.addEventListener('change', resetPose);
     return () => {
       view.removeEventListener('pointermove', onPointerMove);
       view.removeEventListener('pointerout', onPointerOut);
       view.removeEventListener('blur', resetPose);
       view.removeEventListener('resize', schedulePose);
       view.removeEventListener('scroll', schedulePose, true);
-      motion.removeEventListener('change', resetPose);
       resetPose();
       avatar.style.removeProperty('--assistant-avatar-pointer-turn');
       avatar.style.removeProperty('--assistant-avatar-pointer-pitch');
       avatar.style.removeProperty('--assistant-avatar-gaze-turn');
       avatar.style.removeProperty('--assistant-avatar-gaze-pitch');
     };
-  }, [enabled]);
+  }, [avatar]);
 
-  return avatarRef;
+  return null;
 };

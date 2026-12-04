@@ -1,25 +1,25 @@
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import { isNonEmptyString } from '@sniptt/guards';
 import { clsx } from 'clsx';
-import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useReducer, useState } from 'react';
 
 import { themeCssVariables } from '@ui/theme/themeCssVariables';
 import { useThemeColorScheme } from '@ui/theme/useThemeColorScheme';
 import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
-
 import { useMediaQuery } from '@ui/utilities/responsive/hooks/useMediaQuery';
+import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './AssistantAvatar.module.scss';
 import { AssistantAvatarActivityFace } from './internal/components/AssistantAvatarActivityFace';
+import { AssistantAvatarHeadDelayEffect } from './internal/components/AssistantAvatarHeadDelayEffect';
+import { AssistantAvatarIdleGestureEffect } from './internal/components/AssistantAvatarIdleGestureEffect';
 import { AssistantAvatarLayer } from './internal/components/AssistantAvatarLayer';
-import { ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE } from './internal/constants/assistantAvatarBodyAssetByShape.constant';
-import {
-  ASSISTANT_AVATAR_FACE_ASSET_BY_FACE,
-  SMALL_ASSISTANT_AVATAR_FACE_ASSET_BY_FACE,
-} from './internal/constants/assistantAvatarFaceAssetByFace.constant';
-import { useAssistantAvatarIdleGesture } from './internal/useAssistantAvatarIdleGesture';
-import { useAssistantAvatarPoseImage } from './internal/useAssistantAvatarPoseImage';
-import { useAssistantAvatarPointerTracking } from './internal/useAssistantAvatarPointerTracking';
+import { AssistantAvatarPointerTrackingEffect } from './internal/components/AssistantAvatarPointerTrackingEffect';
+import { AssistantAvatarPoseSheetEffect } from './internal/components/AssistantAvatarPoseSheetEffect';
+import { ASSISTANT_AVATAR_EYE_DEPTH_BY_SHAPE } from './internal/constants/assistantAvatarEyeDepthByShape.constant';
+import { ASSISTANT_AVATAR_IDLE_REST_POSE } from './internal/constants/assistantAvatarIdleRestPose.constant';
+import { getLoadedAssistantAvatarPoseSheetUrl } from './internal/loadAssistantAvatarPoseSheet';
+import { type AssistantAvatarIdlePose } from './internal/types/AssistantAvatarIdlePose';
 import { type AssistantAvatarProps } from './types/AssistantAvatarProps';
 
 export const AssistantAvatar = ({
@@ -38,59 +38,51 @@ export const AssistantAvatar = ({
   'aria-hidden': ariaHidden,
   ...props
 }: AssistantAvatarProps) => {
-  const avatarRef = useAssistantAvatarPointerTracking(followsPointer);
-  const mergedRef = useMergedRefs(avatarRef, ref);
-  const isPulsing = activity === 'busy';
-  const wasPulsingOnMount = useRef(isPulsing);
-  useLayoutEffect(() => {
-    const avatar = avatarRef.current;
-    if (!avatar || !wasPulsingOnMount.current) {
-      return;
-    }
-    const time = avatar.ownerDocument.timeline?.currentTime;
-    if (typeof time === 'number') {
-      avatar.style.setProperty('--assistant-avatar-head-delay', `${-time}ms`);
-    }
-  }, [avatarRef]);
-  const isActive = activity !== 'static';
+  const isActive = activity !== 'static' || followsPointer;
   const [hasBeenActive, setHasBeenActive] = useState(isActive);
   if (isActive && !hasBeenActive) {
     setHasBeenActive(true);
   }
+  const isPulsing = activity === 'busy';
+  const [isPulsingOnMount] = useState(isPulsing);
+  const [avatar, setAvatar] = useState<HTMLSpanElement | null>(null);
+  const mergedRef = useMergedRefs(hasBeenActive ? setAvatar : null, ref);
+  const [idlePose, setIdlePose] = useState<AssistantAvatarIdlePose>(
+    ASSISTANT_AVATAR_IDLE_REST_POSE,
+  );
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
   const allowsMotion = useMediaQuery(
     doNotTranslate('(prefers-reduced-motion: no-preference)'),
   );
+  const isDark = useThemeColorScheme() === 'dark';
+
+  const isMotionEnabled = allowsMotion && hasBeenActive;
+  const isIdling = isMotionEnabled && activity === 'idle';
+  const isTrackingPointer = isMotionEnabled && followsPointer;
   const isSmall = size <= 16;
   const usesSmallPose = size <= 24;
-  const poseImage = useAssistantAvatarPoseImage(
-    shape,
-    usesSmallPose,
-    allowsMotion && (hasBeenActive || followsPointer),
-  );
-  const idlePose = useAssistantAvatarIdleGesture(
-    face,
-    activity === 'idle' && allowsMotion,
-  );
-  const isDark = useThemeColorScheme() === 'dark';
+  const poseSheetPath = `./assets/pose-${shape}${usesSmallPose ? '-small' : ''}.webp`;
+  const poseImage = isMotionEnabled
+    ? getLoadedAssistantAvatarPoseSheetUrl(poseSheetPath)
+    : undefined;
+  const activeIdlePose = isIdling ? idlePose : ASSISTANT_AVATAR_IDLE_REST_POSE;
+
   const hasAccessibleName =
     isNonEmptyString(ariaLabel) || isNonEmptyString(ariaLabelledBy);
   const isBrightPalette = color === 'sky' || color === 'yellow';
   const faceShade = isBrightPalette ? 11 : 10;
-  const faceAssets = isSmall
-    ? SMALL_ASSISTANT_AVATAR_FACE_ASSET_BY_FACE
-    : ASSISTANT_AVATAR_FACE_ASSET_BY_FACE;
-  const body = ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE[shape];
   const avatarStyle: CSSProperties &
     Record<`--assistant-avatar-${string}`, string> = {
-    '--assistant-avatar-idle-turn': String(idlePose.turn ?? 0),
-    '--assistant-avatar-idle-pitch': `${idlePose.pitch ?? 0}deg`,
+    '--assistant-avatar-idle-turn': String(activeIdlePose.turn ?? 0),
+    '--assistant-avatar-idle-pitch': `${activeIdlePose.pitch ?? 0}deg`,
     '--assistant-avatar-body-color':
       themeCssVariables.color[`${color}${isDark ? 5 : 4}`],
     '--assistant-avatar-shade-color':
       themeCssVariables.color[`${color}${isDark ? 3 : 8}`],
-    '--assistant-avatar-body-image': `url("${body.image}")`,
     ...(poseImage && {
-      '--assistant-avatar-eye-depth': String(body.eyeDepth),
+      '--assistant-avatar-eye-depth': String(
+        ASSISTANT_AVATAR_EYE_DEPTH_BY_SHAPE[shape],
+      ),
       '--assistant-avatar-turn-image': `url("${poseImage}")`,
     }),
     '--assistant-avatar-face-color':
@@ -113,7 +105,7 @@ export const AssistantAvatar = ({
       data-size={size}
       data-tracks-pointer={followsPointer || undefined}
       data-activity={activity}
-      data-idle-expression={idlePose.expression}
+      data-idle-expression={activeIdlePose.expression}
       role={hasAccessibleName ? 'img' : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
@@ -121,18 +113,35 @@ export const AssistantAvatar = ({
     >
       <span aria-hidden="true" className={styles.body} />
       <AssistantAvatarLayer
-        faceAssets={faceAssets}
-        pose={face}
+        face={face}
+        isSmall={isSmall}
         className={styles.face}
       />
       {hasBeenActive && (
         <AssistantAvatarActivityFace
-          faceAssets={faceAssets}
           isSmall={isSmall}
-          idleFace={idlePose.expression ?? face}
-          eyesClosed={idlePose.eyesClosed}
+          idleFace={activeIdlePose.expression ?? face}
+          eyesClosed={activeIdlePose.eyesClosed}
           isPulsing={allowsMotion && isPulsing}
         />
+      )}
+      {isMotionEnabled && !isDefined(poseImage) && (
+        <AssistantAvatarPoseSheetEffect
+          path={poseSheetPath}
+          onLoad={rerender}
+        />
+      )}
+      {isIdling && (
+        <AssistantAvatarIdleGestureEffect
+          face={face}
+          onPoseChange={setIdlePose}
+        />
+      )}
+      {isTrackingPointer && isDefined(avatar) && (
+        <AssistantAvatarPointerTrackingEffect avatar={avatar} />
+      )}
+      {isPulsingOnMount && isDefined(avatar) && (
+        <AssistantAvatarHeadDelayEffect avatar={avatar} />
       )}
     </span>
   );

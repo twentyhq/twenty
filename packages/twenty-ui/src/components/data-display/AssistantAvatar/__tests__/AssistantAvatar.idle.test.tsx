@@ -24,6 +24,7 @@ const getAvatar = () => screen.getByRole('img', { name: 'Assistant' });
 beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   restoreMediaQueryMatches = overrideMediaQueryMatches({
     '(prefers-reduced-motion: no-preference)': true,
   });
