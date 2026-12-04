@@ -5,7 +5,6 @@ import { type ComponentState } from '@/ui/utilities/state/jotai/types/ComponentS
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
 import { createAtomWritableFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomWritableFamilySelector';
 
-// Values live per page; a pane id reads the page that pane shows, so a page change only notifies readers whose value differs
 export const createContextStoreComponentState = <ValueType>({
   key,
   defaultValue,
