@@ -72,6 +72,8 @@ type ExecuteGroupByQueryParams = Pick<
   primaryAxisOrderBy?: GraphOrderBy;
   secondaryAxisOrderBy?: GraphOrderBy;
   splitMultiValueFields?: boolean;
+  includeUngroupedAggregate?: boolean;
+  hideEmptyCategory?: boolean;
 };
 
 @Injectable()
@@ -105,7 +107,12 @@ export class ChartDataQueryService {
     secondaryDateGranularity,
     secondaryAxisOrderBy,
     splitMultiValueFields,
-  }: ExecuteGroupByQueryParams): Promise<GroupByRawResult[]> {
+    includeUngroupedAggregate = false,
+    hideEmptyCategory = false,
+  }: ExecuteGroupByQueryParams): Promise<{
+    rawResults: GroupByRawResult[];
+    ungroupedAggregate?: string;
+  }> {
     const currentWorkspaceMemberId = isUserAuthContext(authContext)
       ? authContext.workspaceMemberId
       : undefined;
@@ -297,30 +304,57 @@ export class ChartDataQueryService {
       relations: {},
     };
 
-    const { results } = await this.commonGroupByQueryRunnerService.execute(
-      {
-        filter: gqlOperationFilter,
-        orderBy: orderBy.length > 0 ? orderBy : undefined,
-        groupBy: groupBy as ObjectRecordGroupBy,
-        selectedFields,
-        limit,
-      },
-      {
-        authContext,
-        flatObjectMetadata,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-        objectIdByNameSingular,
-      },
-    );
+    const queryContext = {
+      authContext,
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      objectIdByNameSingular,
+    };
 
-    return results.map((result) => ({
-      groupByDimensionValues: result.groupByDimensionValues ?? [],
-      aggregateValue: transformAggregateValue({
-        rawValue: result[aggregateFieldKey],
-        aggregateFieldType: aggregateField.type,
-        aggregateOperation,
-      }),
-    }));
+    const [grouped, ungrouped] = await Promise.all([
+      this.commonGroupByQueryRunnerService.execute(
+        {
+          filter: gqlOperationFilter,
+          orderBy: orderBy.length > 0 ? orderBy : undefined,
+          groupBy: groupBy as ObjectRecordGroupBy,
+          selectedFields,
+          limit,
+        },
+        queryContext,
+      ),
+      includeUngroupedAggregate && isDefined(pageFilters)
+        ? this.commonGroupByQueryRunnerService.execute(
+            {
+              filter: hideEmptyCategory
+                ? combineFilters([
+                    gqlOperationFilter,
+                    { [primaryGroupByField.name]: { is: 'NOT_NULL' } },
+                  ])
+                : gqlOperationFilter,
+              groupBy: [],
+              selectedFields,
+              limit: 1,
+            },
+            queryContext,
+          )
+        : undefined,
+    ]);
+
+    const ungroupedValue = ungrouped?.results[0]?.[aggregateFieldKey];
+
+    return {
+      rawResults: grouped.results.map((result) => ({
+        groupByDimensionValues: result.groupByDimensionValues ?? [],
+        aggregateValue: transformAggregateValue({
+          rawValue: result[aggregateFieldKey],
+          aggregateFieldType: aggregateField.type,
+          aggregateOperation,
+        }),
+      })),
+      ungroupedAggregate: isDefined(ungroupedValue)
+        ? String(ungroupedValue)
+        : undefined,
+    };
   }
 }

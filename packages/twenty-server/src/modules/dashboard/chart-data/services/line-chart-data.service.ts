@@ -149,7 +149,7 @@ export class LineChartDataService {
       const { idByNameSingular: objectIdByNameSingular } =
         buildObjectIdByNameMaps(flatObjectMetadataMaps);
 
-      const rawResults = await this.chartDataQueryService.executeGroupByQuery({
+      const chartData = await this.chartDataQueryService.executeGroupByQuery({
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
@@ -177,6 +177,7 @@ export class LineChartDataService {
         secondaryAxisOrderBy: configuration.secondaryAxisOrderBy,
         splitMultiValueFields: configuration.splitMultiValueFields,
       });
+      const { rawResults } = chartData;
 
       const seriesIdPrefix = buildLineChartSeriesIdPrefix(
         objectMetadataId,
