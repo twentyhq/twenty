@@ -80,7 +80,7 @@ export const SettingsApplications = () => {
       title={pageLabel}
       secondaryBar={
         <SettingsTabBar
-          aria-label={t`Applications`}
+          aria-label={pageLabel}
           tabs={tabs}
           componentInstanceId={SETTINGS_APPLICATIONS_TABS.COMPONENT_INSTANCE_ID}
         />
