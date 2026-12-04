@@ -29,7 +29,7 @@ const buildMessage = (
 ): ExtendedUIMessage => ({
   id,
   role,
-  parts: [],
+  parts: [{ type: 'text', text: id }],
   metadata: { createdAt, senderWorkspaceMemberId },
 });
 

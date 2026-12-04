@@ -109,6 +109,13 @@ const SILENT_MESSAGE: ExtendedUIMessage = {
   metadata: { createdAt: '2026-10-15T08:00:10.000Z' },
 };
 
+const EMPTY_REPLY_MESSAGE: ExtendedUIMessage = {
+  id: 'empty-reply-message',
+  role: 'assistant',
+  parts: [{ type: 'step-start' }, { type: 'text', text: '' }],
+  metadata: { createdAt: '2026-10-15T08:00:20.000Z' },
+};
+
 const MESSAGE_WITHOUT_SENDER: ExtendedUIMessage = {
   id: 'message-without-sender',
   role: 'user',
@@ -183,12 +190,14 @@ const renderMessage = ({
   currentWorkspaceMemberId,
   error,
   hasComposerQuote = false,
+  isLastMessageStreaming = false,
 }: {
   messageId: string;
   isAiChatInboxEnabled: boolean;
   currentWorkspaceMemberId?: string;
   error?: Error;
   hasComposerQuote?: boolean;
+  isLastMessageStreaming?: boolean;
 }) => {
   jotaiStore.set(
     currentWorkspaceMemberState.atom,
@@ -227,6 +236,7 @@ const renderMessage = ({
       ASSISTANT_MESSAGE,
       NAMED_ASSISTANT_MESSAGE,
       SILENT_MESSAGE,
+      EMPTY_REPLY_MESSAGE,
       MESSAGE_WITHOUT_SENDER,
       REPLY_MESSAGE,
       REPLY_TO_MISSING_MESSAGE,
@@ -240,7 +250,11 @@ const renderMessage = ({
     <JotaiProvider store={jotaiStore}>
       <I18nProvider i18n={i18n}>
         <AiChatTestInstance>
-          <AiChatMessage messageId={messageId} error={error} />
+          <AiChatMessage
+            messageId={messageId}
+            error={error}
+            isLastMessageStreaming={isLastMessageStreaming}
+          />
           {hasComposerQuote && <AiChatComposerQuote />}
         </AiChatTestInstance>
       </I18nProvider>
@@ -377,6 +391,25 @@ describe('AiChatMessage', () => {
     expect(
       screen.getByText('The connection to the assistant was lost'),
     ).toBeInTheDocument();
+  });
+
+  it('hides a reply that ended without writing anything', () => {
+    const { container } = renderMessage({
+      messageId: EMPTY_REPLY_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+    });
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('keeps a reply that has not written anything yet while it streams', () => {
+    const { container } = renderMessage({
+      messageId: EMPTY_REPLY_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+      isLastMessageStreaming: true,
+    });
+
+    expect(container).not.toBeEmptyDOMElement();
   });
 
   it('opens the original message from the quote a reply starts with', async () => {

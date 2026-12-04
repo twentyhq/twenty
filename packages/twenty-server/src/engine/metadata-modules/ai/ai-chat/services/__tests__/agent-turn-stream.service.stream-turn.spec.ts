@@ -83,12 +83,14 @@ const streamPartsWithoutClaim = ({
   streamChannelId,
   isBackgroundRun = true,
   canEndWithToolsOnly = false,
+  canEndSilently = false,
 }: {
   service: AgentTurnStreamService;
   parts?: Record<string, unknown>[];
   streamChannelId?: string;
   isBackgroundRun?: boolean;
   canEndWithToolsOnly?: boolean;
+  canEndSilently?: boolean;
 }) =>
   service.streamTurn({
     workspaceId: 'workspace-id',
@@ -114,6 +116,7 @@ const streamPartsWithoutClaim = ({
     completeTurn: async () => ({ modelId: 'model-id', stopReason: null }),
     isBackgroundRun,
     canEndWithToolsOnly,
+    canEndSilently,
   });
 
 const expectFailureRecordedOnce = (finish: jest.Mock) => {
@@ -342,6 +345,73 @@ describe('AgentTurnStreamService streamTurn of a chat turn that only ran tools',
       isBackgroundRun: false,
       canEndWithToolsOnly: true,
       parts: buildToolsOnlyParts('tool-calls'),
+    });
+
+    expect(finish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: AgentTurnStatus.FAILED,
+        error: expect.objectContaining({ code: 'NO_TEXT' }),
+      }),
+    );
+  });
+});
+
+describe('AgentTurnStreamService streamTurn of a chat turn that wrote nothing', () => {
+  const buildEmptyReplyParts = (finishReason: string) => [
+    { type: 'start' },
+    { type: 'start-step', request: {}, warnings: [] },
+    { type: 'text-start', id: 'text-1' },
+    { type: 'text-end', id: 'text-1' },
+    { type: 'finish', finishReason, totalUsage: {} },
+  ];
+
+  it('completes the turn when a shared chat lets the assistant stay silent', async () => {
+    const finish = jest.fn().mockResolvedValue(true);
+    const service = await buildService({ finish });
+
+    await streamPartsWithoutClaim({
+      service,
+      isBackgroundRun: false,
+      canEndSilently: true,
+      parts: buildEmptyReplyParts('stop'),
+    });
+
+    expect(finish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: AgentTurnStatus.COMPLETED,
+        error: null,
+      }),
+    );
+  });
+
+  it('fails the turn in a chat with only the assistant', async () => {
+    const finish = jest.fn().mockResolvedValue(true);
+    const service = await buildService({ finish });
+
+    await streamPartsWithoutClaim({
+      service,
+      isBackgroundRun: false,
+      canEndWithToolsOnly: true,
+      parts: buildEmptyReplyParts('stop'),
+    });
+
+    expect(finish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: AgentTurnStatus.FAILED,
+        error: expect.objectContaining({ code: 'NO_TEXT' }),
+      }),
+    );
+  });
+
+  it('fails the turn when the model was cut off', async () => {
+    const finish = jest.fn().mockResolvedValue(true);
+    const service = await buildService({ finish });
+
+    await streamPartsWithoutClaim({
+      service,
+      isBackgroundRun: false,
+      canEndSilently: true,
+      parts: buildEmptyReplyParts('length'),
     });
 
     expect(finish).toHaveBeenCalledWith(

@@ -179,7 +179,9 @@ export const AiChatMessage = ({
 
   if (
     !isDefined(aiChatMessage) ||
-    (isSilentAiChatMessage(aiChatMessage) && !isDefined(error))
+    (isSilentAiChatMessage(aiChatMessage) &&
+      !isDefined(error) &&
+      !isLastMessageStreaming)
   ) {
     return null;
   }
