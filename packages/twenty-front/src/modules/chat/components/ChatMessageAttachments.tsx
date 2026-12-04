@@ -35,7 +35,10 @@ const StyledStandaloneAttachments = styled.div<{ isRightAligned: boolean }>`
   width: 100%;
 `;
 
-const getAttachmentFileName = ({ label, extension }: FieldFilesValue) =>
+const getAttachmentFileName = ({
+  label,
+  extension,
+}: Pick<FieldFilesValue, 'label' | 'extension'>) =>
   isNonEmptyString(extension) && !label.toLowerCase().endsWith(extension)
     ? `${label}${extension}`
     : label;
