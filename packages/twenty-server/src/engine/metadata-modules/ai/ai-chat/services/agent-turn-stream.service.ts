@@ -12,7 +12,6 @@ import {
 import {
   type ExtendedUIMessage,
   type ExtendedUIMessagePart,
-  isEmptyAgentChatMessageParts,
   isSilentAgentChatMessageParts,
   isToolsOnlyAgentChatMessageParts,
 } from 'twenty-shared/ai';
@@ -116,8 +115,7 @@ export type AgentTurnStreamInput<
     streamed: AgentTurnStreamResult & { started: TStarted },
   ) => Promise<TCompletion>;
   isBackgroundRun?: boolean;
-  canEndWithToolsOnly?: boolean;
-  canEndSilently?: boolean;
+  canEndWithoutText?: boolean;
 };
 
 export type AgentTurnStreamOutput<
@@ -306,8 +304,7 @@ export class AgentTurnStreamService {
     startTurn,
     completeTurn,
     isBackgroundRun = false,
-    canEndWithToolsOnly = false,
-    canEndSilently = false,
+    canEndWithoutText = false,
   }: AgentTurnStreamInput<TStarted, TCompletion>): Promise<
     AgentTurnStreamOutput<TStarted, TCompletion>
   > {
@@ -349,8 +346,7 @@ export class AgentTurnStreamService {
       stopReason: completion.stopReason,
       isWaiting: completion.isWaiting,
       isBackgroundRun,
-      canEndWithToolsOnly,
-      canEndSilently,
+      canEndWithoutText,
     });
 
     // a worker shutting down interrupted the turn, which fails rather than ends as stopped
@@ -582,19 +578,13 @@ export class AgentTurnStreamService {
     stopReason,
     isWaiting = false,
     isBackgroundRun = false,
-    canEndWithToolsOnly = false,
-    canEndSilently = false,
+    canEndWithoutText = false,
   }: Pick<
     AgentTurnStreamInput<
       { source: AgentTurnStreamSource },
       AgentTurnCompletion
     >,
-    | 'workspaceId'
-    | 'claim'
-    | 'turnId'
-    | 'agentId'
-    | 'canEndWithToolsOnly'
-    | 'canEndSilently'
+    'workspaceId' | 'claim' | 'turnId' | 'agentId' | 'canEndWithoutText'
   > & {
     result: AgentTurnStreamResult;
     modelId: string;
@@ -612,19 +602,18 @@ export class AgentTurnStreamService {
     const isAwaitingAnswer =
       awaitingParts.length > 0 &&
       awaitingParts.every(({ isAnswerable }) => isAnswerable);
-    const isEmptyReplyAccepted =
-      canEndSilently &&
-      result.finishReason === 'stop' &&
-      !isDefined(stopReason) &&
-      isEmptyAgentChatMessageParts(replyParts);
     const outcome = classifyAgentChatTurnOutcome({
       hasText,
       isAborted: result.isAborted,
       isAwaitingUserAnswer: awaitingParts.length > 0 || isWaiting,
+      // a member can tell the assistant not to answer, and an empty reply obeys them
       isSilent:
-        isSilentAgentChatMessageParts(replyParts) || isEmptyReplyAccepted,
+        canEndWithoutText &&
+        result.finishReason === 'stop' &&
+        !isDefined(stopReason) &&
+        isSilentAgentChatMessageParts(replyParts),
       isToolsOnly:
-        canEndWithToolsOnly &&
+        canEndWithoutText &&
         result.finishReason === 'stop' &&
         isToolsOnlyAgentChatMessageParts(replyParts),
       stopReason,
@@ -641,8 +630,7 @@ export class AgentTurnStreamService {
         modelId,
         stopReason,
         hasText,
-        // an empty reply can also be a provider glitch, so it stays visible in the logs
-        isQuiet: isQuiet && !isEmptyReplyAccepted,
+        isQuiet,
         hasAwaitingCall: awaitingParts.length > 0,
       });
     }

@@ -92,18 +92,4 @@ export class AgentChatReplyExecutionPolicyService {
       text,
     });
   }
-
-  async isSharedChat({
-    threadId,
-    workspaceId,
-  }: {
-    threadId: string;
-    workspaceId: string;
-  }): Promise<boolean> {
-    const thread = await this.threadRepository.findOneOrFail(workspaceId, {
-      where: { id: threadId },
-    });
-
-    return this.assistantPolicyService.isSharedChat({ workspaceId, thread });
-  }
 }

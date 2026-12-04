@@ -82,15 +82,13 @@ const streamPartsWithoutClaim = ({
   parts = REPLY_PARTS,
   streamChannelId,
   isBackgroundRun = true,
-  canEndWithToolsOnly = false,
-  canEndSilently = false,
+  canEndWithoutText = false,
 }: {
   service: AgentTurnStreamService;
   parts?: Record<string, unknown>[];
   streamChannelId?: string;
   isBackgroundRun?: boolean;
-  canEndWithToolsOnly?: boolean;
-  canEndSilently?: boolean;
+  canEndWithoutText?: boolean;
 }) =>
   service.streamTurn({
     workspaceId: 'workspace-id',
@@ -115,8 +113,7 @@ const streamPartsWithoutClaim = ({
     }),
     completeTurn: async () => ({ modelId: 'model-id', stopReason: null }),
     isBackgroundRun,
-    canEndWithToolsOnly,
-    canEndSilently,
+    canEndWithoutText,
   });
 
 const expectFailureRecordedOnce = (finish: jest.Mock) => {
@@ -324,7 +321,7 @@ describe('AgentTurnStreamService streamTurn of a chat turn that only ran tools',
     await streamPartsWithoutClaim({
       service,
       isBackgroundRun: false,
-      canEndWithToolsOnly: true,
+      canEndWithoutText: true,
       parts: buildToolsOnlyParts('stop'),
     });
 
@@ -343,7 +340,7 @@ describe('AgentTurnStreamService streamTurn of a chat turn that only ran tools',
     await streamPartsWithoutClaim({
       service,
       isBackgroundRun: false,
-      canEndWithToolsOnly: true,
+      canEndWithoutText: true,
       parts: buildToolsOnlyParts('tool-calls'),
     });
 
@@ -365,14 +362,14 @@ describe('AgentTurnStreamService streamTurn of a chat turn that wrote nothing', 
     { type: 'finish', finishReason, totalUsage: {} },
   ];
 
-  it('completes the turn when a shared chat lets the assistant stay silent', async () => {
+  it('completes the turn when the model chose to end it', async () => {
     const finish = jest.fn().mockResolvedValue(true);
     const service = await buildService({ finish });
 
     await streamPartsWithoutClaim({
       service,
       isBackgroundRun: false,
-      canEndSilently: true,
+      canEndWithoutText: true,
       parts: buildEmptyReplyParts('stop'),
     });
 
@@ -384,14 +381,13 @@ describe('AgentTurnStreamService streamTurn of a chat turn that wrote nothing', 
     );
   });
 
-  it('fails the turn in a chat with only the assistant', async () => {
+  it('fails the turn when the chat requires a written reply', async () => {
     const finish = jest.fn().mockResolvedValue(true);
     const service = await buildService({ finish });
 
     await streamPartsWithoutClaim({
       service,
       isBackgroundRun: false,
-      canEndWithToolsOnly: true,
       parts: buildEmptyReplyParts('stop'),
     });
 
@@ -410,7 +406,7 @@ describe('AgentTurnStreamService streamTurn of a chat turn that wrote nothing', 
     await streamPartsWithoutClaim({
       service,
       isBackgroundRun: false,
-      canEndSilently: true,
+      canEndWithoutText: true,
       parts: buildEmptyReplyParts('length'),
     });
 

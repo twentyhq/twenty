@@ -226,14 +226,6 @@ export class StreamAgentChatJob {
       data.workspaceId,
     );
 
-    // in a shared chat a member can tell the assistant to stay out, and an empty reply obeys them
-    const canEndSilently =
-      isAiChatInboxEnabled &&
-      (await this.replyExecutionPolicyService.isSharedChat({
-        threadId: data.threadId,
-        workspaceId: data.workspaceId,
-      }));
-
     const { finish } = await this.turnStreamService.streamTurn({
       workspaceId: data.workspaceId,
       claim,
@@ -241,8 +233,7 @@ export class StreamAgentChatJob {
       agentId: null,
       isBuiltInAssistant: true,
       abortSignal,
-      canEndWithToolsOnly: isAiChatInboxEnabled,
-      canEndSilently,
+      canEndWithoutText: isAiChatInboxEnabled,
       startTurn: async (writer) => {
         const turn = await this.chatExecutionService.streamChat({
           workspace,

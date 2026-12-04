@@ -185,7 +185,6 @@ export { isDataResidency } from './utils/is-data-residency.util';
 export { isDatabaseCrudOperation } from './utils/is-database-crud-operation.util';
 export type { McpServerToolAnnotationsHints } from './utils/is-destructive-mcp-server-tool.util';
 export { isDestructiveMcpServerTool } from './utils/is-destructive-mcp-server-tool.util';
-export { isEmptyAgentChatMessageParts } from './utils/is-empty-agent-chat-message-parts.util';
 export { isFrontComponentProposedToolCall } from './utils/is-front-component-proposed-tool-call.util';
 export { isNoReplyToolPart } from './utils/is-no-reply-tool-part.util';
 export { isPausingToolPart } from './utils/is-pausing-tool-part.util';

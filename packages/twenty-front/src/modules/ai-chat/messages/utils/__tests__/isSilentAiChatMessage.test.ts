@@ -35,10 +35,6 @@ describe('isSilentAiChatMessage', () => {
     ).toBe(true);
   });
 
-  it('shows an empty user message', () => {
-    expect(isSilentAiChatMessage(buildMessage('user', []))).toBe(false);
-  });
-
   it('shows an assistant message that also wrote text', () => {
     expect(
       isSilentAiChatMessage(

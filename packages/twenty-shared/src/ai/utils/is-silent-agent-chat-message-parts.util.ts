@@ -11,12 +11,12 @@ const isSucceededNoReplyToolPart = (part: ExtendedUIMessagePart): boolean =>
   part.output.success === true;
 
 const isHiddenInSilentTurn = (part: ExtendedUIMessagePart): boolean =>
-  isNoReplyToolPart(part) ||
+  isSucceededNoReplyToolPart(part) ||
   part.type === 'step-start' ||
   part.type === 'reasoning' ||
+  part.type === 'data-thread-title' ||
   (part.type === 'text' && !isNonEmptyString(part.text));
 
 export const isSilentAgentChatMessageParts = (
   parts: ExtendedUIMessagePart[],
-): boolean =>
-  parts.some(isSucceededNoReplyToolPart) && parts.every(isHiddenInSilentTurn);
+): boolean => parts.every(isHiddenInSilentTurn);

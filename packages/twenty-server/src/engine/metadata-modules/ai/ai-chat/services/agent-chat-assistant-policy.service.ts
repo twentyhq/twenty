@@ -134,22 +134,6 @@ export class AgentChatAssistantPolicyService {
     });
   }
 
-  async isSharedChat({
-    workspaceId,
-    thread,
-  }: {
-    workspaceId: string;
-    thread: AssistantPolicyThread;
-  }): Promise<boolean> {
-    const chatAudience = await this.resolveChatAudience({
-      workspaceId,
-      thread,
-      candidateWorkspaceMemberIds: [],
-    });
-
-    return chatAudience !== AgentChatAudience.ASSISTANT_CHAT;
-  }
-
   private async resolveWorkspaceAssistantMode({
     workspaceId,
     thread,

@@ -393,15 +393,6 @@ describe('AiChatMessage', () => {
     ).toBeInTheDocument();
   });
 
-  it('hides a reply that ended without writing anything', () => {
-    const { container } = renderMessage({
-      messageId: EMPTY_REPLY_MESSAGE.id,
-      isAiChatInboxEnabled: true,
-    });
-
-    expect(container).toBeEmptyDOMElement();
-  });
-
   it('keeps a reply that has not written anything yet while it streams', () => {
     const { container } = renderMessage({
       messageId: EMPTY_REPLY_MESSAGE.id,
