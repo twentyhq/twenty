@@ -8,7 +8,7 @@ import {
   IconUser,
 } from 'twenty-ui/icon';
 
-import { type AiChatApprovalReviewFixture } from '@/ai-chat/tool-calls/components/__stories__/AiChatApprovalReviewFixture';
+import { type ChatApprovalReviewFixture } from '@/ai-chat/tool-calls/components/__stories__/ChatApprovalReviewFixture';
 
 const APPROVAL_REVIEW_FIELD_ICON_SIZE = 12;
 
@@ -45,7 +45,7 @@ const PEOPLE_COLUMNS = [
   },
 ];
 
-export const AI_CHAT_APPROVAL_REVIEW_FIXTURES: readonly AiChatApprovalReviewFixture[] =
+export const AI_CHAT_APPROVAL_REVIEW_FIXTURES: readonly ChatApprovalReviewFixture[] =
   [
     {
       id: 'create-people',

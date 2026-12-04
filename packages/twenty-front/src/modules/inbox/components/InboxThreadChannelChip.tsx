@@ -2,7 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Chip } from 'twenty-ui/primitives/data-display';
 import { useTheme } from 'twenty-ui/theme';
 
-import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
+import { ChatChannelIcon } from '@/ai-chat/threads/components/ChatChannelIcon';
 import { aiChatChannelFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatChannelFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 
@@ -27,7 +27,7 @@ export const InboxThreadChannelChip = ({
     <Chip
       variant="plain"
       startElement={
-        <AiChatChannelIcon channel={aiChatChannel} size={theme.icon.size.sm} />
+        <ChatChannelIcon channel={aiChatChannel} size={theme.icon.size.sm} />
       }
     >
       {aiChatChannel.name}

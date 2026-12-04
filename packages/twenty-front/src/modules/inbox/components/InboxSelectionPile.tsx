@@ -1,10 +1,10 @@
 import { styled } from '@linaria/react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatThreadActivityTime } from '@/ai-chat/threads/components/AiChatThreadActivityTime';
-import { AiChatThreadAvatar } from '@/ai-chat/threads/components/AiChatThreadAvatar';
-import { AiChatThreadSubtitle } from '@/ai-chat/threads/components/AiChatThreadSubtitle';
-import { AiChatThreadTitle } from '@/ai-chat/threads/components/AiChatThreadTitle';
+import { ChatThreadActivityTime } from '@/ai-chat/threads/components/ChatThreadActivityTime';
+import { ChatThreadAvatar } from '@/ai-chat/threads/components/ChatThreadAvatar';
+import { ChatThreadSubtitle } from '@/ai-chat/threads/components/ChatThreadSubtitle';
+import { ChatThreadTitle } from '@/ai-chat/threads/components/ChatThreadTitle';
 import { INBOX_SELECTION_PILE_MAX_CARDS } from '@/inbox/constants/InboxSelectionPileMaxCards';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 
@@ -67,14 +67,14 @@ export const InboxSelectionPile = ({ threads }: InboxSelectionPileProps) => {
       {pileThreads.map((thread, index) => (
         <StyledCard key={thread.id} $depth={pileThreads.length - 1 - index}>
           <StyledLeading>
-            <AiChatThreadAvatar thread={thread} />
+            <ChatThreadAvatar thread={thread} />
           </StyledLeading>
           <StyledContent>
             <StyledHeading>
-              <AiChatThreadTitle thread={thread} />
-              <AiChatThreadActivityTime thread={thread} />
+              <ChatThreadTitle thread={thread} />
+              <ChatThreadActivityTime thread={thread} />
             </StyledHeading>
-            <AiChatThreadSubtitle thread={thread} />
+            <ChatThreadSubtitle thread={thread} />
           </StyledContent>
         </StyledCard>
       ))}

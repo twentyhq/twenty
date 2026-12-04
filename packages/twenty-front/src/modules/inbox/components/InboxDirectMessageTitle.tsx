@@ -7,7 +7,7 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatMemberPresence } from '@/ai-chat/threads/components/AiChatMemberPresence';
+import { ChatMemberPresence } from '@/ai-chat/threads/components/ChatMemberPresence';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -54,7 +54,7 @@ export const InboxDirectMessageTitle = ({
 
   return (
     <StyledTitle>
-      <AiChatMemberPresence workspaceMemberId={peerWorkspaceMemberId}>
+      <ChatMemberPresence workspaceMemberId={peerWorkspaceMemberId}>
         <Avatar
           name={peerName}
           src={peerWorkspaceMember?.avatarUrl}
@@ -62,7 +62,7 @@ export const InboxDirectMessageTitle = ({
           shape="circle"
           size="md"
         />
-      </AiChatMemberPresence>
+      </ChatMemberPresence>
       <OverflowingTextWithTooltip text={peerName} />
     </StyledTitle>
   );
