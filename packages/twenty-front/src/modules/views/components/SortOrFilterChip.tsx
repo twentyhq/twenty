@@ -4,7 +4,7 @@ import { type IconComponent, IconX } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { isDefined } from 'twenty-shared/utils';
 
-const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
+const StyledChip = styled.span<{ variant: SortOrFilterChipVariant }>`
   align-items: center;
   background-color: ${({ variant }) => {
     switch (variant) {
@@ -51,7 +51,7 @@ const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
   white-space: nowrap;
 `;
 
-const StyledIcon = styled.div`
+const StyledIcon = styled.span`
   align-items: center;
   display: flex;
 `;
@@ -74,7 +74,7 @@ const StyledDelete = styled.button`
   width: 20px;
 `;
 
-const StyledLabelKey = styled.div`
+const StyledLabelKey = styled.span`
   font-weight: ${themeCssVariables.font.weight.medium};
 `;
 
@@ -96,7 +96,7 @@ const StyledSubFieldValue = styled.span`
   font-weight: ${themeCssVariables.font.weight.regular};
 `;
 
-const StyledKeyLabelContainer = styled.div`
+const StyledKeyLabelContainer = styled.span`
   display: flex;
 `;
 
@@ -110,7 +110,7 @@ type SortOrFilterChipProps = {
   labelSubField?: ReactNode;
   variant?: SortOrFilterChipVariant;
   Icon?: IconComponent;
-  onRemove: () => void;
+  onRemove?: () => void;
   onClick?: () => void;
   testId?: string;
   type: SortOrFilterChipType;
@@ -131,7 +131,7 @@ export const SortOrFilterChip = ({
 
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onRemove();
+    onRemove?.();
   };
 
   return (
@@ -155,12 +155,14 @@ export const SortOrFilterChip = ({
           </>
         )}
       </StyledKeyLabelContainer>
-      <StyledDelete
-        onClick={handleDeleteClick}
-        data-testid={'remove-icon-' + testId}
-      >
-        <IconX size={theme.icon.size.sm} stroke={theme.icon.stroke.sm} />
-      </StyledDelete>
+      {isDefined(onRemove) && (
+        <StyledDelete
+          onClick={handleDeleteClick}
+          data-testid={'remove-icon-' + testId}
+        >
+          <IconX size={theme.icon.size.sm} stroke={theme.icon.stroke.sm} />
+        </StyledDelete>
+      )}
     </StyledChip>
   );
 };

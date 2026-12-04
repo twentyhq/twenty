@@ -1,3 +1,4 @@
+import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type LineChartSeriesWithColor } from '@/page-layout/widgets/graph/graph-widget-line-chart/types/LineChartSeriesWithColor';
@@ -19,6 +20,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 type UseGraphLineChartWidgetDataProps = {
+  widgetId?: string;
   objectMetadataItemId: string;
   configuration: LineChartConfiguration;
 };
@@ -38,12 +40,15 @@ type UseGraphLineChartWidgetDataResult = {
 };
 
 export const useGraphLineChartWidgetData = ({
+  widgetId,
   objectMetadataItemId,
   configuration,
 }: UseGraphLineChartWidgetDataProps): UseGraphLineChartWidgetDataResult => {
   const { objectMetadataItem } = useObjectMetadataItemById({
     objectId: objectMetadataItemId,
   });
+
+  const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
 
   const dataConfiguration = extractLineChartDataConfiguration(configuration);
 
@@ -55,7 +60,11 @@ export const useGraphLineChartWidgetData = ({
     variables: {
       input: {
         objectMetadataId: objectMetadataItemId,
-        configuration: dataConfiguration,
+        ...dashboardFilterInput?.input,
+        configuration: {
+          ...dataConfiguration,
+          ...dashboardFilterInput?.configuration,
+        },
       },
     },
   });

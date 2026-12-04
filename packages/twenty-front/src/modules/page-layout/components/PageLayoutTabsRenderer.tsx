@@ -1,6 +1,7 @@
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
 import { Tabs } from 'twenty-ui/primitives/navigation';
 import { PageLayoutWidgetDndProvider } from '@/page-layout/components/dnd/PageLayoutWidgetDndProvider';
+import { DashboardFiltersProvider } from '@/page-layout/dashboard-filters/components/DashboardFiltersProvider';
 import { PageLayoutLeftPanel } from '@/page-layout/components/PageLayoutLeftPanel';
 import { PageLayoutPrerenderedTabIdsResetEffect } from '@/page-layout/components/PageLayoutPrerenderedTabIdsResetEffect';
 import { PageLayoutRecordIdentifierBar } from '@/page-layout/components/PageLayoutRecordIdentifierBar';
@@ -26,10 +27,11 @@ import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTab
 import { useIsMobile } from 'twenty-ui/utilities';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { styled } from '@linaria/react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { FeatureFlagKey, PageLayoutType } from '~/generated-metadata/graphql';
 
 const StyledRoot = styled.div`
   display: flex;
@@ -141,6 +143,9 @@ export const PageLayoutTabsRenderer = () => {
     useLayoutRenderingContext();
 
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
+  const isDashboardFiltersEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
+  );
 
   const isMobile = useIsMobile();
 
@@ -225,6 +230,38 @@ export const PageLayoutTabsRenderer = () => {
     />
   );
 
+  const tabContent = (
+    <StyledScrollWrapperContainer>
+      <ScrollWrapper
+        className="page-layout-scroll-wrapper"
+        componentInstanceId={scrollWrapperInstanceId}
+        defaultEnableXScroll={false}
+      >
+        {isDefined(activeTabId) &&
+          activeTabExistsInRenderableTabs &&
+          tabsToMount.map((tab) =>
+            hasTabPanels ? (
+              <Tabs.Panel
+                key={tab.id}
+                value={tab.id}
+                keepMounted
+                render={<StyledTabPanel />}
+              >
+                <PageLayoutMainContent tabId={tab.id} />
+              </Tabs.Panel>
+            ) : (
+              <StyledTabContentDisplay
+                key={tab.id}
+                isActiveTab={tab.id === activeTabId}
+              >
+                <PageLayoutMainContent tabId={tab.id} />
+              </StyledTabContentDisplay>
+            ),
+          )}
+      </ScrollWrapper>
+    </StyledScrollWrapperContainer>
+  );
+
   return (
     <PageLayoutWidgetDndProvider>
       <PageLayoutScrollResetEffect
@@ -267,35 +304,23 @@ export const PageLayoutTabsRenderer = () => {
               />
               {!shouldRenderRecordIdentifierBar && tabList}
 
-              <StyledScrollWrapperContainer>
-                <ScrollWrapper
-                  className="page-layout-scroll-wrapper"
-                  componentInstanceId={scrollWrapperInstanceId}
-                  defaultEnableXScroll={false}
+              {isDashboardFiltersEnabled &&
+              (currentPageLayout.type === PageLayoutType.DASHBOARD ||
+                currentPageLayout.type === PageLayoutType.STANDALONE_PAGE) &&
+              !isPageLayoutInEditMode &&
+              isDefined(activeTabId) &&
+              activeTabExistsInRenderableTabs &&
+              isNonEmptyArray(currentPageLayout.filters) ? (
+                <DashboardFiltersProvider
+                  pageLayoutId={currentPageLayout.id}
+                  activeTabId={activeTabId}
+                  filters={currentPageLayout.filters}
                 >
-                  {isDefined(activeTabId) &&
-                    activeTabExistsInRenderableTabs &&
-                    tabsToMount.map((tab) =>
-                      hasTabPanels ? (
-                        <Tabs.Panel
-                          key={tab.id}
-                          value={tab.id}
-                          keepMounted
-                          render={<StyledTabPanel />}
-                        >
-                          <PageLayoutMainContent tabId={tab.id} />
-                        </Tabs.Panel>
-                      ) : (
-                        <StyledTabContentDisplay
-                          key={tab.id}
-                          isActiveTab={tab.id === activeTabId}
-                        >
-                          <PageLayoutMainContent tabId={tab.id} />
-                        </StyledTabContentDisplay>
-                      ),
-                    )}
-                </ScrollWrapper>
-              </StyledScrollWrapperContainer>
+                  {tabContent}
+                </DashboardFiltersProvider>
+              ) : (
+                tabContent
+              )}
             </StyledTabsAndDashboardContainer>
           </StyledContainer>
         </StyledRoot>
