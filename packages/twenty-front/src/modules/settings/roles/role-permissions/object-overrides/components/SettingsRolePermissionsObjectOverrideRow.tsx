@@ -29,16 +29,29 @@ const StyledObjectName = styled.div`
   flex-shrink: 0;
 `;
 
+const StyledChangedFromDefaultDot = styled.span`
+  background: ${themeCssVariables.color.blue};
+  border-radius: 50%;
+  corner-shape: round;
+  flex-shrink: 0;
+  height: 6px;
+  width: 6px;
+`;
+
 type SettingsRolePermissionsObjectOverrideRowProps = {
   roleId: string;
   objectMetadataItem: EnrichedObjectMetadataItem;
   isEditable: boolean;
+  isChangedFromDefault?: boolean;
+  onResetToDefault?: () => void;
 };
 
 export const SettingsRolePermissionsObjectOverrideRow = ({
   roleId,
   objectMetadataItem,
   isEditable,
+  isChangedFromDefault = false,
+  onResetToDefault,
 }: SettingsRolePermissionsObjectOverrideRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -145,6 +158,13 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
             stroke={theme.icon.stroke.sm}
           />
           <StyledObjectName>{objectMetadataItem.labelPlural}</StyledObjectName>
+          {isChangedFromDefault && (
+            <StyledChangedFromDefaultDot
+              role="img"
+              title={t`Changed from default`}
+              aria-label={t`Changed from default`}
+            />
+          )}
           {isDefined(rulesHint) && (
             <OverflowingTextWithTooltip
               color="tertiary"
@@ -165,6 +185,7 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
           roleId={roleId}
           objectMetadataItem={objectMetadataItem}
           isEditable={isEditable}
+          onResetToDefault={isChangedFromDefault ? onResetToDefault : undefined}
         />
       </Collapsible.Panel>
     </Collapsible.Root>

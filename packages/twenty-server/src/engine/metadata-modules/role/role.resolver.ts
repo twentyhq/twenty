@@ -49,6 +49,7 @@ import {
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
+import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { ROLE_ASSIGNMENT_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-assignment-access-policy.constant';
 import { ROLE_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-read-access-policy.constant';
@@ -97,6 +98,7 @@ export class RoleResolver {
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly accessGroupPropagationProgressReadService: AccessGroupPropagationProgressReadService,
+    private readonly channelVisibilityRoleWideAccessRevokeService: ChannelVisibilityRoleWideAccessRevokeService,
   ) {}
 
   @Query(() => [RoleDTO])
@@ -184,11 +186,17 @@ export class RoleResolver {
         },
       );
 
-    return await this.roleService.createRole({
+    const role = await this.roleService.createRole({
       workspaceId,
       input: createRoleInput,
       ownerFlatApplication: workspaceCustomFlatApplication,
     });
+
+    await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
+      { workspaceId, roleIds: [role.id] },
+    );
+
+    return role;
   }
 
   @Mutation(() => RoleDTO)
