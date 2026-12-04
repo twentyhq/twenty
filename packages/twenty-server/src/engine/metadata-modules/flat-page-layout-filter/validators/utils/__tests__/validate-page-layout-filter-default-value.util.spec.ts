@@ -20,6 +20,21 @@ describe('validatePageLayoutFilterDefaultValue', () => {
     ).toEqual([]);
   });
 
+  it.each([ViewFilterOperand.IS_BEFORE, ViewFilterOperand.IS_AFTER])(
+    'accepts date-only and timestamp boundaries for %s',
+    (operand) => {
+      expect(
+        validatePageLayoutFilterDefaultValue({ operand, value: '2026-12-04' }),
+      ).toEqual([]);
+      expect(
+        validatePageLayoutFilterDefaultValue({
+          operand,
+          value: '2026-12-04T09:00:00Z',
+        }),
+      ).toEqual([]);
+    },
+  );
+
   it('rejects an operand incompatible with dates', () => {
     expect(
       validatePageLayoutFilterDefaultValue({

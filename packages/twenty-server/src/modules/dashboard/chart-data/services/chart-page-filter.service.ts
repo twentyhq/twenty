@@ -9,6 +9,7 @@ import {
 import {
   isDefined,
   isNonEmptyArray,
+  instantFilterValueSchema,
   plainDateFilterValueSchema,
   type RecordFilter,
 } from 'twenty-shared/utils';
@@ -191,20 +192,39 @@ export class ChartPageFilterService {
         flatEntityId: binding.fieldMetadataId,
         flatEntityMaps: flatFieldMetadataMaps,
       });
-      const plainDate =
-        field?.type === FieldMetadataType.DATE_TIME &&
-        (operand === ViewFilterOperand.IS_AFTER ||
-          operand === ViewFilterOperand.IS_BEFORE)
-          ? plainDateFilterValueSchema.safeParse(value).data
-          : undefined;
+      const isBoundaryOperand =
+        operand === ViewFilterOperand.IS_AFTER ||
+        operand === ViewFilterOperand.IS_BEFORE;
+      let bindingValue = value;
 
-      // Dashboard dates use calendar days, while timestamp comparisons use instants.
+      if (isBoundaryOperand) {
+        const instant = instantFilterValueSchema.safeParse(value).data;
+
+        if (
+          field?.type === FieldMetadataType.DATE_TIME &&
+          !isDefined(instant)
+        ) {
+          const date = plainDateFilterValueSchema.parse(value);
+
+          bindingValue = date
+            .toZonedDateTime(userTimezone)
+            .toInstant()
+            .toString();
+        } else if (
+          field?.type === FieldMetadataType.DATE &&
+          isDefined(instant)
+        ) {
+          bindingValue = instant
+            .toZonedDateTimeISO(userTimezone)
+            .toPlainDate()
+            .toString();
+        }
+      }
+
       recordFilters.push({
         fieldMetadataId: binding.fieldMetadataId,
         operand,
-        value:
-          plainDate?.toZonedDateTime(userTimezone).toInstant().toString() ??
-          value,
+        value: bindingValue,
       });
     }
 
