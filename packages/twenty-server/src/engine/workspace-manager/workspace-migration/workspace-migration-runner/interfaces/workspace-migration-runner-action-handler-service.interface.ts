@@ -10,6 +10,7 @@ import { WORKSPACE_MIGRATION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/co
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { METADATA_NAMES_WITH_AGGREGATED_CREATE_ACTIONS } from 'src/engine/workspace-manager/workspace-migration/constant/metadata-names-with-aggregated-create-actions.constant';
+import { WorkspaceMigrationRunnerEntityTranspilationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner-entity-transpilation.error';
 import { CREATE_ACTION_INSERT_CHUNK_SIZE } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/create-action-insert-chunk-size.constant';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -120,6 +121,30 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     )) {
       await repository.insert(scalarFlatEntitiesChunk);
     }
+  }
+
+  protected transpileUniversalFlatEntitiesOrThrow<
+    TUniversalFlatEntity extends { universalIdentifier: string },
+    TFlatEntity,
+  >({
+    universalFlatEntities,
+    transpileUniversalFlatEntity,
+  }: {
+    universalFlatEntities: TUniversalFlatEntity[];
+    transpileUniversalFlatEntity: (
+      universalFlatEntity: TUniversalFlatEntity,
+    ) => TFlatEntity;
+  }): TFlatEntity[] {
+    return universalFlatEntities.map((universalFlatEntity) => {
+      try {
+        return transpileUniversalFlatEntity(universalFlatEntity);
+      } catch (error) {
+        throw new WorkspaceMigrationRunnerEntityTranspilationError({
+          universalIdentifier: universalFlatEntity.universalIdentifier,
+          transpilationError: error,
+        });
+      }
+    });
   }
 
   protected transpileUniversalDeleteActionToFlatDeleteAction(
@@ -271,11 +296,19 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
         action: sanitizedUniversalAction,
       });
     } catch (error) {
+      const isEntityTranspilationError =
+        error instanceof WorkspaceMigrationRunnerEntityTranspilationError;
+
       throw new WorkspaceMigrationRunnerException({
         action: context.action,
         errors: {
-          actionTranspilation: error,
+          actionTranspilation: isEntityTranspilationError
+            ? error.transpilationError
+            : error,
         },
+        failedEntityUniversalIdentifier: isEntityTranspilationError
+          ? error.universalIdentifier
+          : undefined,
         code: WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED,
       });
     }

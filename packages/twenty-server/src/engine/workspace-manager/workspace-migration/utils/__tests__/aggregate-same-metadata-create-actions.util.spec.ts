@@ -1,5 +1,3 @@
-import { isDefined } from 'twenty-shared/utils';
-
 import { createEmptyOrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-actions-report.constant';
 import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { aggregateSameMetadataCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-same-metadata-create-actions.util';
@@ -9,17 +7,12 @@ import { type UniversalCreateViewFieldAction } from 'src/engine/workspace-manage
 
 const buildCreateViewFieldAction = ({
   universalIdentifier,
-  id,
 }: {
   universalIdentifier: string;
-  id?: string;
 }): UniversalCreateViewFieldAction => ({
   type: 'create',
   metadataName: 'viewField',
   flatEntities: [buildUniversalFlatViewField({ universalIdentifier })],
-  ...(isDefined(id) && {
-    createdEntityIdByUniversalIdentifier: { [universalIdentifier]: id },
-  }),
 });
 
 describe('aggregateSameMetadataCreateActions', () => {
@@ -28,9 +21,9 @@ describe('aggregateSameMetadataCreateActions', () => {
       ...createEmptyOrchestratorActionsReport(),
       viewField: {
         create: [
-          buildCreateViewFieldAction({ universalIdentifier: 'a', id: 'id-a' }),
+          buildCreateViewFieldAction({ universalIdentifier: 'a' }),
           buildCreateViewFieldAction({ universalIdentifier: 'b' }),
-          buildCreateViewFieldAction({ universalIdentifier: 'c', id: 'id-c' }),
+          buildCreateViewFieldAction({ universalIdentifier: 'c' }),
         ],
         update: [],
         delete: [],
@@ -48,7 +41,6 @@ describe('aggregateSameMetadataCreateActions', () => {
         flatEntities: ['a', 'b', 'c'].map((universalIdentifier) =>
           buildUniversalFlatViewField({ universalIdentifier }),
         ),
-        createdEntityIdByUniversalIdentifier: { a: 'id-a', c: 'id-c' },
       },
     ]);
   });

@@ -25,15 +25,6 @@ export const aggregateSameMetadataCreateActions = ({
               flatEntities: createActions.flatMap(
                 ({ flatEntities }) => flatEntities,
               ),
-              createdEntityIdByUniversalIdentifier: createActions.reduce<
-                Record<string, string>
-              >(
-                (createdEntityIdByUniversalIdentifier, createAction) => ({
-                  ...createdEntityIdByUniversalIdentifier,
-                  ...createAction.createdEntityIdByUniversalIdentifier,
-                }),
-                {},
-              ),
             },
           ],
         },
