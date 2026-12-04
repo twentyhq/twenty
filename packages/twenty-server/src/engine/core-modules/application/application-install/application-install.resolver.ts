@@ -62,6 +62,15 @@ const APPLICATION_INSTALL_READ_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
 };
 
+// No application principal: the list spans every app, unlike the per-app job status queries
+const APPLICATION_LIFECYCLE_JOBS_READ_ACCESS_POLICY: AccessPolicy = {
+  ...APPLICATION_INSTALL_READ_ACCESS_POLICY,
+  authPrincipals: {
+    ...APPLICATION_INSTALL_READ_ACCESS_POLICY.authPrincipals,
+    application: false,
+  },
+};
+
 const APPLICATION_INSTALL_WRITE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
@@ -269,7 +278,7 @@ export class ApplicationInstallResolver {
   }
 
   @Query(() => [ApplicationLifecycleJobDTO])
-  @UseGuards(AccessPolicyGuard(APPLICATION_INSTALL_READ_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(APPLICATION_LIFECYCLE_JOBS_READ_ACCESS_POLICY))
   async findApplicationLifecycleJobs(
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<ApplicationLifecycleJobDTO[]> {
