@@ -77,7 +77,7 @@ export class AgentChatActorService {
         AiExceptionCode.MESSAGE_NOT_FOUND,
       );
     }
-    const sentBy =
+    const turnStarter =
       message ??
       (isDefined(turnId)
         ? await this.findTurnStarter({ workspaceId, threadId, turnId })
@@ -85,10 +85,10 @@ export class AgentChatActorService {
     const ownerWorkspaceMemberId = await this.loadThreadOwnerWorkspaceMemberId({
       workspaceId,
       threadId,
-      message: sentBy,
+      message: turnStarter,
     });
     const workspaceMemberId = resolveAgentChatMessageWorkspaceMemberIdOrThrow({
-      message: sentBy,
+      message: turnStarter,
       ownerWorkspaceMemberId,
     });
     const { userWorkspaceId } =
@@ -98,7 +98,7 @@ export class AgentChatActorService {
       });
     const sender: AgentChatSender = {
       userWorkspaceId,
-      applicationId: sentBy?.senderApplicationId ?? null,
+      applicationId: turnStarter?.senderApplicationId ?? null,
     };
     return { message, sender };
   }
@@ -235,7 +235,7 @@ export class AgentChatActorService {
       select: ['senderApplicationId'],
       order: { createdAt: 'ASC', id: 'ASC' },
     });
-    const turnSentBy =
+    const turnStarter =
       turnPromptMessage ??
       (await this.findTurnStarter({
         workspaceId,
@@ -253,7 +253,7 @@ export class AgentChatActorService {
         AiExceptionCode.TOOL_CALL_RESOLUTION_FORBIDDEN,
       );
     }
-    const turnApplicationId = turnSentBy?.senderApplicationId ?? null;
+    const turnApplicationId = turnStarter?.senderApplicationId ?? null;
     const principal = classifyWorkspaceAuthContext(request);
     // an OAuth-only client keeps the person's reach, so it may answer what the person can in Twenty
     const isSignedInPersonAnsweringTwentyTurn =

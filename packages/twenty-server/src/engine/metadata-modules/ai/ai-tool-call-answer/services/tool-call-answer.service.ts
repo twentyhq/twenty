@@ -380,7 +380,7 @@ export class ToolCallAnswerService {
         return { streamId: null, turnId: null };
       }
 
-      const turnId = await this.agentChatService.insertAnswerTurn({
+      const turnId = await this.agentChatService.addAnswerTurn({
         threadId,
         workspaceId,
         workspaceMemberId: args.workspaceMemberId,

@@ -141,7 +141,7 @@ export class AgentChatService {
     };
   }
 
-  async insertAnswerTurn({
+  async addAnswerTurn({
     threadId,
     workspaceId,
     workspaceMemberId,
