@@ -15645,6 +15645,11 @@ msgstr "Այս API Key-ի վավերականության ժամկետը սպառ
 msgid "This API key has no role assigned."
 msgstr "Այս API բանալուն դեր չի վերագրված։"
 
+#. js-lingui-id: 6ap+Sw
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app has no pending permissions to approve."
+msgstr ""
+
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -15655,6 +15660,11 @@ msgstr "Այս հավելվածը պահանջում է Twenty սերվերի ա
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This app requires a newer version than this workspace has finished upgrading to. Please try again once the workspace upgrade completes."
 msgstr "Այս հավելվածը պահանջում է ավելի նոր տարբերակ, քան այն, ինչին ձեր աշխատատարածքը թարմացվել է։ Խնդրում ենք կրկին փորձել, երբ աշխատատարածքի թարմացումը ավարտվի։"
+
+#. js-lingui-id: 4GLXWa
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
+msgstr ""
 
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts
