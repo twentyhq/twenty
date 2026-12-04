@@ -218,22 +218,31 @@ export const useFrontComponentExecutionContext = ({
       isDefined(parentView) &&
       parentView.parentViewObjectNameSingular === destinationObjectNameSingular;
 
+    if (!isDestinationInParentView) {
+      navigateApp(
+        to as AppPath,
+        params as Parameters<typeof navigateApp>[1],
+        queryParams,
+        options,
+      );
+
+      return;
+    }
+
     navigateApp(
       to as AppPath,
       params as Parameters<typeof navigateApp>[1],
       queryParams,
-      isDestinationInParentView
-        ? {
-            ...options,
-            onDestinationPageInitialization: (destinationPageId) =>
-              store.set(
-                contextStoreRecordShowParentViewComponentState.atomFamily({
-                  instanceId: destinationPageId,
-                }),
-                parentView,
-              ),
-          }
-        : options,
+      {
+        ...options,
+        onDestinationPageInitialization: (destinationPageId) =>
+          store.set(
+            contextStoreRecordShowParentViewComponentState.atomFamily({
+              instanceId: destinationPageId,
+            }),
+            parentView,
+          ),
+      },
     );
   };
 
