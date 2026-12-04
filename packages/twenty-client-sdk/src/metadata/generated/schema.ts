@@ -974,6 +974,13 @@ export interface Billing {
     __typename: 'Billing'
 }
 
+export interface BillingApplicationConnectedAccountOwner {
+    billingSubscriptionItemId: Scalars['UUID']
+    connectedAccountCount: Scalars['Int']
+    userWorkspaceId: Scalars['UUID']
+    __typename: 'BillingApplicationConnectedAccountOwner'
+}
+
 export interface BillingCustomer {
     hasPaymentMethod?: Scalars['Boolean']
     id: Scalars['UUID']
@@ -1089,6 +1096,7 @@ export interface BillingSession {
 }
 
 export interface BillingSubscription {
+    applicationConnectedAccountOwners?: BillingApplicationConnectedAccountOwner[]
     billingSubscriptionItems?: BillingSubscriptionItem[]
     cancelAt?: Scalars['DateTime']
     collectionMethod?: BillingSubscriptionCollectionMethod
@@ -5756,6 +5764,14 @@ export interface BillingGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface BillingApplicationConnectedAccountOwnerGenqlSelection{
+    billingSubscriptionItemId?: boolean | number
+    connectedAccountCount?: boolean | number
+    userWorkspaceId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface BillingCustomerGenqlSelection{
     hasPaymentMethod?: boolean | number
     id?: boolean | number
@@ -5873,6 +5889,7 @@ export interface BillingSessionGenqlSelection{
 }
 
 export interface BillingSubscriptionGenqlSelection{
+    applicationConnectedAccountOwners?: BillingApplicationConnectedAccountOwnerGenqlSelection
     billingSubscriptionItems?: BillingSubscriptionItemGenqlSelection
     cancelAt?: boolean | number
     collectionMethod?: boolean | number
@@ -10875,6 +10892,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isBilling = (obj?: { __typename?: any } | null): obj is Billing => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isBilling"')
       return Billing_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const BillingApplicationConnectedAccountOwner_possibleTypes: string[] = ['BillingApplicationConnectedAccountOwner']
+    export const isBillingApplicationConnectedAccountOwner = (obj?: { __typename?: any } | null): obj is BillingApplicationConnectedAccountOwner => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isBillingApplicationConnectedAccountOwner"')
+      return BillingApplicationConnectedAccountOwner_possibleTypes.includes(obj.__typename)
     }
     
 

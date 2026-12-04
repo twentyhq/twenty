@@ -4,7 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { In, IsNull, Not, Repository } from 'typeorm';
+import { type FindOptionsWhere, In, IsNull, Not, Repository } from 'typeorm';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { APPLICATION_PRICE_INTERVALS } from 'src/engine/core-modules/billing/constants/application-price-intervals.constant';
@@ -167,19 +167,19 @@ export class BillingApplicationProductService {
       return [];
     }
 
-    // Same filter as the billed quantity in countConnectedAccountsByApplicationId
     const rows = await this.connectedAccountRepository
       .createQueryBuilder('connectedAccount')
       .select('connectedAccount.applicationId', 'applicationId')
       .addSelect('connectedAccount.userWorkspaceId', 'userWorkspaceId')
       .addSelect('COUNT(*)', 'count')
-      .where({
-        workspaceId,
-        applicationId: In([
-          ...new Set(applicationIdByBillingSubscriptionItemId.values()),
-        ]),
-        archivedAt: IsNull(),
-      })
+      .where(
+        this.buildBilledConnectedAccountWhere({
+          workspaceId,
+          applicationIds: [
+            ...new Set(applicationIdByBillingSubscriptionItemId.values()),
+          ],
+        }),
+      )
       .groupBy('connectedAccount.applicationId')
       .addGroupBy('connectedAccount.userWorkspaceId')
       .getRawMany<{
@@ -226,6 +226,21 @@ export class BillingApplicationProductService {
     return collectDeclaredApplicationPrices({ applications });
   }
 
+  // Billed quantity and its per-owner breakdown must count the same accounts
+  private buildBilledConnectedAccountWhere({
+    workspaceId,
+    applicationIds,
+  }: {
+    workspaceId: string;
+    applicationIds: string[];
+  }): FindOptionsWhere<ConnectedAccountEntity> {
+    return {
+      workspaceId,
+      applicationId: In(applicationIds),
+      archivedAt: IsNull(),
+    };
+  }
+
   private async countConnectedAccountsByApplicationId({
     workspaceId,
     applicationIds,
@@ -241,11 +256,9 @@ export class BillingApplicationProductService {
       .createQueryBuilder('connectedAccount')
       .select('connectedAccount.applicationId', 'applicationId')
       .addSelect('COUNT(*)', 'count')
-      .where({
-        workspaceId,
-        applicationId: In(applicationIds),
-        archivedAt: IsNull(),
-      })
+      .where(
+        this.buildBilledConnectedAccountWhere({ workspaceId, applicationIds }),
+      )
       .groupBy('connectedAccount.applicationId')
       .getRawMany<{ applicationId: string; count: string }>();
 

@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import gql from 'graphql-tag';
 import Stripe from 'stripe';
 import { type ObjectLiteral, Repository } from 'typeorm';
 
+import { connectedAccountOwnersOperationFactory } from 'test/integration/billing/utils/connected-account-owners-operation-factory.util';
 import {
   getSeededBillingWorkspaceId,
   setupResourceCreditSubscription,
@@ -58,22 +58,6 @@ const BASE_MONTH_PRICE_ID = 'price_base_connected_account_price_test';
 const BASE_SUBSCRIPTION_ITEM_ID = 'si_base_connected_account_price_test';
 const CREDIT_SUBSCRIPTION_ITEM_ID = 'si_resource_credit_test';
 const CREDIT_PRICE_ID = 'price_resource_credit_test';
-
-const CONNECTED_ACCOUNT_OWNERS_OPERATION = {
-  query: gql`
-    query {
-      currentWorkspace {
-        currentBillingSubscription {
-          applicationConnectedAccountOwners {
-            billingSubscriptionItemId
-            userWorkspaceId
-            connectedAccountCount
-          }
-        }
-      }
-    }
-  `,
-};
 
 const query = async <TRow>(
   sql: string,
@@ -662,7 +646,7 @@ describe('Application price per connected account (integration)', () => {
     });
 
     const response = await makeMetadataApiRequest(
-      CONNECTED_ACCOUNT_OWNERS_OPERATION,
+      connectedAccountOwnersOperationFactory(),
     );
 
     expect(response.body.errors).toBeUndefined();
@@ -689,7 +673,7 @@ describe('Application price per connected account (integration)', () => {
     ).toHaveLength(2);
 
     const memberResponse = await makeMetadataApiRequest(
-      CONNECTED_ACCOUNT_OWNERS_OPERATION,
+      connectedAccountOwnersOperationFactory(),
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
     );
 
