@@ -1,3 +1,4 @@
+import { SidePanelDashboardDateFilterSettings } from '@/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings';
 import { SidePanelCommandMenuItemDisplayPage } from '@/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage';
 import { SidePanelCommandMenuItemEditPage } from '@/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage';
 import { SidePanelCoreAgentDataAccessPage } from '@/object-core/agents/components/SidePanelCoreAgentDataAccessPage';
@@ -93,6 +94,10 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
     <SidePanelDashboardIframeSettings />,
   ],
   [SidePanelPages.PageLayoutTabSettings, <SidePanelPageLayoutTabSettings />],
+  [
+    SidePanelPages.DashboardDateFilterSettings,
+    <SidePanelDashboardDateFilterSettings />,
+  ],
   [
     SidePanelPages.PageLayoutWidgetSettings,
     <SidePanelPageLayoutWidgetSettings />,

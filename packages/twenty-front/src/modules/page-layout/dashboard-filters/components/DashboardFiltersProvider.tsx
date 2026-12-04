@@ -1,3 +1,5 @@
+import { DashboardFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardFiltersBar';
+import { isDashboardDateFilterChart } from '@/page-layout/dashboard-filters/utils/isDashboardDateFilterChart';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { DashboardDateFilter } from '@/page-layout/dashboard-filters/components/DashboardDateFilter';
 import { DashboardFilterValuesContext } from '@/page-layout/dashboard-filters/contexts/DashboardFilterValuesContext';
@@ -5,36 +7,14 @@ import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-fil
 import { usePageLayoutTabWithVisibleWidgetsOrThrow } from '@/page-layout/hooks/usePageLayoutTabWithVisibleWidgetsOrThrow';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { styled } from '@linaria/react';
-import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useMemo } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { LightButton } from 'twenty-ui/components/input';
-import { themeCssVariables } from 'twenty-ui/theme';
 import {
   type PageFilterValueInput,
   type PageLayoutFilter,
   type PageLayoutFilterDefaultValue,
   PageLayoutFilterType,
-  WidgetConfigurationType,
 } from '~/generated-metadata/graphql';
-
-const StyledBar = styled.div`
-  align-items: center;
-  border-bottom: 1px solid ${themeCssVariables.border.color.light};
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  justify-content: space-between;
-  padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[3]};
-`;
-
-const StyledChips = styled.div`
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${themeCssVariables.spacing[2]};
-  min-width: 0;
-`;
 
 type DashboardFiltersProviderProps = {
   children: ReactNode;
@@ -49,7 +29,6 @@ export const DashboardFiltersProvider = ({
   activeTabId,
   filters,
 }: DashboardFiltersProviderProps) => {
-  const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const activeTab = usePageLayoutTabWithVisibleWidgetsOrThrow(activeTabId);
   const [overrides, setOverrides] = useAtomFamilyState(
@@ -97,13 +76,8 @@ export const DashboardFiltersProvider = ({
 
   const supportedWidgetIds = new Set(
     activeTab.widgets
-      .filter(
-        ({ configuration }) =>
-          configuration.configurationType ===
-            WidgetConfigurationType.BAR_CHART ||
-          configuration.configurationType ===
-            WidgetConfigurationType.LINE_CHART ||
-          configuration.configurationType === WidgetConfigurationType.PIE_CHART,
+      .filter(({ configuration }) =>
+        isDashboardDateFilterChart(configuration.configurationType),
       )
       .map(({ id }) => id),
   );
@@ -144,23 +118,18 @@ export const DashboardFiltersProvider = ({
   return (
     <DashboardFilterValuesContext.Provider value={filterValuesByWidgetId}>
       {isNonEmptyArray(visibleFilters) && (
-        <StyledBar aria-label={t`Dashboard filters`} role="group">
-          <StyledChips>
-            {visibleFilters.map(({ filter, value }) => (
-              <DashboardDateFilter
-                key={filter.id}
-                filter={filter}
-                value={value}
-                onChange={(value) => updateFilter(filter, value)}
-              />
-            ))}
-          </StyledChips>
-          {hasOverrides && (
-            <LightButton emphasis="subtle" onClick={() => setOverrides({})}>
-              {t`Reset`}
-            </LightButton>
-          )}
-        </StyledBar>
+        <DashboardFiltersBar
+          onReset={hasOverrides ? () => setOverrides({}) : undefined}
+        >
+          {visibleFilters.map(({ filter, value }) => (
+            <DashboardDateFilter
+              key={filter.id}
+              filter={filter}
+              value={value}
+              onChange={(value) => updateFilter(filter, value)}
+            />
+          ))}
+        </DashboardFiltersBar>
       )}
       {children}
     </DashboardFilterValuesContext.Provider>

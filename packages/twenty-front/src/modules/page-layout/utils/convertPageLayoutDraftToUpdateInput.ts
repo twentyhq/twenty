@@ -58,7 +58,7 @@ export const convertPageLayoutDraftToUpdateInput = (
     : [];
 
   return {
-    ...(editedFilters.some(({ input }) => isDefined(input.bindings))
+    ...(editedFilters.some(({ hasChanges }) => hasChanges)
       ? { filters: editedFilters.map(({ input }) => input) }
       : {}),
     name: pageLayoutDraft.name,

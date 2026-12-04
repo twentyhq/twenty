@@ -28,6 +28,8 @@ const StyledValueInput = styled.div`
   align-items: start;
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
+  padding-right: ${themeCssVariables.spacing[8]};
+  position: relative;
 
   > :first-child {
     flex: 1;

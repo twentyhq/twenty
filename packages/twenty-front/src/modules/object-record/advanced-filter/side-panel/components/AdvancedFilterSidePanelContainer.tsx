@@ -35,6 +35,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
   renderRootFilterValueAction?: (recordFilter: RecordFilter) => ReactNode;
+  renderAdditionalRootFilters?: (hasRecordFilters: boolean) => ReactNode;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
 };
@@ -45,6 +46,7 @@ export const AdvancedFilterSidePanelContainer = ({
   objectMetadataItem,
   VariablePicker,
   renderRootFilterValueAction,
+  renderAdditionalRootFilters,
   isWorkflowFindRecords,
   shouldHideRelationFields,
 }: AdvancedFilterSidePanelContainerProps) => {
@@ -94,6 +96,9 @@ export const AdvancedFilterSidePanelContainer = ({
                   />
                 ),
             )}
+            {renderAdditionalRootFilters?.(
+              childRecordFiltersAndRecordFilterGroups.length > 0,
+            )}
           </StyledChildContainer>
           {!readonly && (
             <AdvancedFilterAddFilterRuleSelect
@@ -102,9 +107,12 @@ export const AdvancedFilterSidePanelContainer = ({
           )}
         </StyledContainer>
       ) : (
-        <AdvancedFilterSidePanelCreateRootFilterButton
-          objectMetadataItem={objectMetadataItem}
-        />
+        <StyledContainer>
+          {renderAdditionalRootFilters?.(false)}
+          <AdvancedFilterSidePanelCreateRootFilterButton
+            objectMetadataItem={objectMetadataItem}
+          />
+        </StyledContainer>
       )}
     </AdvancedFilterContext.Provider>
   );

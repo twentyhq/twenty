@@ -1,3 +1,5 @@
+import { ChartDashboardDateFilterRule } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule';
+import { useUpdateDraftDashboardDateFilter } from '@/page-layout/dashboard-filters/hooks/useUpdateDraftDashboardDateFilter';
 import { ChartDashboardDateFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker';
 import { SidePanelRecordFiltersDeletedFieldsWarning } from '@/side-panel/components/SidePanelRecordFiltersDeletedFieldsWarning';
 import { ChartFiltersSettingsInitializeStateEffect } from '@/side-panel/pages/page-layout/components/ChartFiltersSettingsInitializeStateEffect';
@@ -19,12 +21,10 @@ import { getDraftPageLayoutFilters } from '@/page-layout/dashboard-filters/utils
 import { isDashboardDateFilterChart } from '@/page-layout/dashboard-filters/utils/isDashboardDateFilterChart';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { IconUnlink } from 'twenty-ui/icon';
-import { Button } from 'twenty-ui/primitives/input';
 import {
   FeatureFlagKey,
   PageLayoutFilterType,
@@ -44,13 +44,6 @@ const StyledChartFiltersPageContainer = styled.div`
   gap: ${themeCssVariables.spacing[2]};
 
   padding: ${themeCssVariables.spacing[3]};
-`;
-
-const StyledDashboardFilterBinding = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  justify-content: space-between;
 `;
 
 export type ChartFiltersSettingsProps = {
@@ -73,11 +66,13 @@ export const ChartFiltersSettings = ({
   const isDashboardFiltersEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
-  const [pageLayoutDraft, setPageLayoutDraft] = useAtomComponentState(
+  const pageLayoutDraft = useAtomComponentStateValue(
     pageLayoutDraftComponentState,
     pageLayoutId,
   );
 
+  const { updateDraftDashboardDateFilter } =
+    useUpdateDraftDashboardDateFilter(pageLayoutId);
   const { updateCurrentWidgetConfig } =
     useUpdateCurrentWidgetConfig(pageLayoutId);
 
@@ -117,21 +112,14 @@ export const ChartFiltersSettings = ({
     filter: { id: string; label: string },
     fieldMetadataId: string | null,
   ) => {
-    setPageLayoutDraft((draft) => ({
-      ...draft,
-      dateFilterEdits: {
-        ...draft.dateFilterEdits,
-        [filter.id]: {
-          label: filter.label,
-          widgetBindings: {
-            ...draft.dateFilterEdits?.[filter.id]?.widgetBindings,
-            [widget.id]: isDefined(fieldMetadataId)
-              ? { fieldMetadataId, objectMetadataId: objectMetadataItem.id }
-              : null,
-          },
-        },
+    updateDraftDashboardDateFilter(filter.id, {
+      label: filter.label,
+      widgetBindings: {
+        [widget.id]: isDefined(fieldMetadataId)
+          ? { fieldMetadataId, objectMetadataId: objectMetadataItem.id }
+          : null,
       },
-    }));
+    });
   };
 
   const renderDashboardDateFilterPicker = (recordFilter: RecordFilter) => {
@@ -151,6 +139,7 @@ export const ChartFiltersSettings = ({
 
     return (
       <ChartDashboardDateFilterPicker
+        dropdownId={`chart-dashboard-date-filter-${recordFilter.id}`}
         recordFilterId={recordFilter.id}
         fieldLabel={field.label}
         filters={dashboardDateFilters.map(({ input }) => input)}
@@ -158,6 +147,40 @@ export const ChartFiltersSettings = ({
       />
     );
   };
+
+  const renderBoundDateFilters = (hasRecordFilters: boolean) =>
+    dashboardDateFilters
+      .flatMap(({ input, bindings }) => {
+        const binding = bindings.find(
+          ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widget.id,
+        );
+        const field = objectMetadataItem.fields.find(
+          ({ id }) => id === binding?.fieldMetadataId,
+        );
+
+        return field?.isActive ? [{ input, field }] : [];
+      })
+      .map(({ input, field }, index) => (
+        <ChartDashboardDateFilterRule
+          key={input.id}
+          widgetId={widget.id}
+          objectMetadataId={objectMetadataItem.id}
+          field={field}
+          filter={input}
+          filters={dashboardDateFilters.map(({ input }) => input)}
+          isFirstCondition={!hasRecordFilters && index === 0}
+          onChangeField={(fieldId) =>
+            editDashboardFilterBinding(input, fieldId)
+          }
+          onConnect={(filter) => {
+            if (filter.id !== input.id) {
+              editDashboardFilterBinding(input, null);
+              editDashboardFilterBinding(filter, field.id);
+            }
+          }}
+          onDisconnect={() => editDashboardFilterBinding(input, null)}
+        />
+      ));
 
   const handleFiltersUpdate = () => {
     const existingRecordFilters = store.get(currentRecordFilters);
@@ -204,6 +227,9 @@ export const ChartFiltersSettings = ({
               onUpdate={handleFiltersUpdate}
               objectMetadataItem={objectMetadataItem}
               isWorkflowFindRecords={false}
+              renderAdditionalRootFilters={
+                canConnectDashboardFilter ? renderBoundDateFilters : undefined
+              }
               renderRootFilterValueAction={
                 canConnectDashboardFilter
                   ? renderDashboardDateFilterPicker
@@ -216,30 +242,6 @@ export const ChartFiltersSettings = ({
           </RecordFiltersComponentInstanceContext.Provider>
         </RecordFilterGroupsComponentInstanceContext.Provider>
       </div>
-      {dashboardDateFilters.flatMap(({ input, bindings }) => {
-        const binding = bindings.find(
-          ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widget.id,
-        );
-        const field = objectMetadataItem.fields.find(
-          ({ id }) => id === binding?.fieldMetadataId,
-        );
-
-        return field?.isActive ? (
-          <StyledDashboardFilterBinding key={input.id}>
-            <span>{t`${field.label} uses ${input.label}`}</span>
-            <Button
-              aria-label={t`Disconnect ${input.label}`}
-              variant="ghost"
-              size="sm"
-              onClick={() => editDashboardFilterBinding(input, null)}
-            >
-              <IconUnlink />
-            </Button>
-          </StyledDashboardFilterBinding>
-        ) : (
-          []
-        );
-      })}
     </StyledChartFiltersPageContainer>
   );
 };

@@ -152,6 +152,42 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     ]);
   });
 
+  it('should rename a filter and save a default without rewriting its saved connections', () => {
+    const defaultValue = {
+      operand: ViewFilterOperand.IS_AFTER,
+      value: '2026-12-04T09:00:00Z',
+    };
+    const draft = {
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [savedDateFilter],
+      dateFilterEdits: {
+        'saved-filter': { label: 'Closing window', defaultValue },
+      },
+    };
+
+    expect(convertPageLayoutDraftToUpdateInput(draft).filters).toEqual([
+      {
+        id: 'saved-filter',
+        type: PageLayoutFilterType.DATE,
+        label: 'Closing window',
+        position: 4,
+        defaultValue,
+      },
+    ]);
+  });
+
+  it('should send null when clearing a saved default', () => {
+    const draft = {
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [savedDateFilter],
+      dateFilterEdits: { 'saved-filter': { defaultValue: null } },
+    };
+
+    expect(
+      convertPageLayoutDraftToUpdateInput(draft).filters?.[0],
+    ).toHaveProperty('defaultValue', null);
+  });
+
   it('should keep a saved connection when connecting another chart to the same filter', () => {
     const draft = {
       ...makeDraft([

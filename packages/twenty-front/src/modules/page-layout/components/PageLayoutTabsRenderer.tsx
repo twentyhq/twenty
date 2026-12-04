@@ -1,3 +1,4 @@
+import { DashboardDateFiltersEditor } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersEditor';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
 import { Tabs } from 'twenty-ui/primitives/navigation';
 import { PageLayoutWidgetDndProvider } from '@/page-layout/components/dnd/PageLayoutWidgetDndProvider';
@@ -303,6 +304,18 @@ export const PageLayoutTabsRenderer = () => {
                 }
               />
               {!shouldRenderRecordIdentifierBar && tabList}
+
+              {isDashboardFiltersEnabled &&
+                isPageLayoutInEditMode &&
+                (currentPageLayout.type === PageLayoutType.DASHBOARD ||
+                  currentPageLayout.type === PageLayoutType.STANDALONE_PAGE) &&
+                isDefined(activeTabId) &&
+                activeTabExistsInRenderableTabs && (
+                  <DashboardDateFiltersEditor
+                    pageLayoutId={currentPageLayout.id}
+                    activeTabId={activeTabId}
+                  />
+                )}
 
               {isDashboardFiltersEnabled &&
               (currentPageLayout.type === PageLayoutType.DASHBOARD ||

@@ -1,3 +1,9 @@
+import { getDraftPageLayoutFilters } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilters';
+import { isDashboardDateFilterChart } from '@/page-layout/dashboard-filters/utils/isDashboardDateFilterChart';
+import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useUpdateSidePanelPageInfo } from '@/side-panel/hooks/useUpdateSidePanelPageInfo';
@@ -43,6 +49,22 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
   assertChartWidgetOrThrow(widget);
 
   const configuration = widget.configuration;
+  const isDashboardFiltersEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
+  );
+  const pageLayoutDraft = useAtomComponentStateValue(
+    pageLayoutDraftComponentState,
+    pageLayoutId,
+  );
+  const connectedDateFilterCount =
+    isDashboardFiltersEnabled &&
+    isDashboardDateFilterChart(configuration.configurationType)
+      ? getDraftPageLayoutFilters(pageLayoutDraft).filter(({ bindings }) =>
+          bindings.some(
+            ({ pageLayoutWidgetId }) => widget.id === pageLayoutWidgetId,
+          ),
+        ).length
+      : 0;
 
   const { getChartSettingsValues } = useChartSettingsValues({
     objectMetadataId: widget.objectMetadataId,
@@ -174,6 +196,7 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
                   item={item}
                   objectMetadataId={widget.objectMetadataId}
                   configuration={configuration}
+                  connectedDateFilterCount={connectedDateFilterCount}
                 />
               ))}
             </SidePanelGroup>
