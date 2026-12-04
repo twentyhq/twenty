@@ -3,13 +3,12 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { CONDITIONAL_EVALUATION_CONFIGURATION_BY_METADATA_NAME } from '@/conditional-evaluation/common/constants/ConditionalEvaluationConfigurationByMetadataName';
 import { type ConditionalEvaluationMetadataName } from '@/conditional-evaluation/common/types/ConditionalEvaluationMetadataName';
 import { type ConditionalEvaluationParseResult } from '@/conditional-evaluation/expression-to-nodes/types/ConditionalEvaluationParseResult';
-import { findConditionalEvaluationRecordPathError } from '@/conditional-evaluation/expression-to-nodes/utils/internal/findConditionalEvaluationRecordPathError';
 import { findConditionalEvaluationUnsupportedToken } from '@/conditional-evaluation/expression-to-nodes/utils/internal/findConditionalEvaluationUnsupportedToken';
+import { resolveConditionalEvaluationRecordFields } from '@/conditional-evaluation/expression-to-nodes/utils/internal/resolveConditionalEvaluationRecordFields';
 import { validateConditionalEvaluationNode } from '@/conditional-evaluation/validate/utils/validateConditionalEvaluationNode';
 import { EXPRESSION_MAX_LENGTH } from '@/constants/ExpressionMaxLength';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { parseExpressionNode } from '@/utils/expression/parseExpressionNode';
-import { resolveExpressionFieldReferences } from '@/utils/expression/resolveExpressionFieldReferences';
 import { isDefined } from '@/utils/validation/isDefined';
 
 export const parseConditionalEvaluationExpression = ({
@@ -53,24 +52,21 @@ export const parseConditionalEvaluationExpression = ({
     };
   }
 
+  const validation = validateConditionalEvaluationNode({
+    node: parsing.node,
+    metadataName,
+  });
+
+  if (!validation.isValid || !isDefined(validation.node)) {
+    return validation;
+  }
+
   const { recordVariables } =
     CONDITIONAL_EVALUATION_CONFIGURATION_BY_METADATA_NAME[metadataName];
 
-  const recordPathError = findConditionalEvaluationRecordPathError({
-    node: parsing.node,
+  return resolveConditionalEvaluationRecordFields({
+    node: validation.node,
     fields,
     recordVariables,
   });
-
-  if (isDefined(recordPathError)) {
-    return recordPathError;
-  }
-
-  const node = resolveExpressionFieldReferences({
-    node: parsing.node,
-    fields,
-    recordVariableNames: recordVariables,
-  });
-
-  return validateConditionalEvaluationNode({ node, metadataName });
 };
