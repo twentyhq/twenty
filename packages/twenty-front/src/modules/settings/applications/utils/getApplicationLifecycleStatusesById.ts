@@ -2,7 +2,6 @@ import { type SettingsApplicationLifecycleJob } from '@/settings/applications/ty
 import { type SettingsWorkspaceApplicationStatus } from '@/settings/applications/types/SettingsWorkspaceApplicationStatus';
 import { type ApplicationWithoutRelation } from '@/applications/types/ApplicationWithoutRelation';
 
-// Apps not installed yet are keyed by universal identifier, like their pending rows
 export const getApplicationLifecycleStatusesById = ({
   applications,
   lifecycleJobs,

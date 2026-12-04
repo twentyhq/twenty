@@ -23,7 +23,7 @@ export const getPendingInstallRowItems = ({
   const installedUniversalIdentifiers = new Set(
     applications.map(({ universalIdentifier }) => universalIdentifier),
   );
-  const marketplaceAppsByUniversalIdentifier = new Map(
+  const marketplaceAppsById = new Map(
     marketplaceApps.map((marketplaceApp) => [
       marketplaceApp.id,
       marketplaceApp,
@@ -31,8 +31,7 @@ export const getPendingInstallRowItems = ({
   );
 
   return lifecycleJobs.flatMap(({ universalIdentifier, operation }) => {
-    const marketplaceApp =
-      marketplaceAppsByUniversalIdentifier.get(universalIdentifier);
+    const marketplaceApp = marketplaceAppsById.get(universalIdentifier);
 
     if (
       operation !== ApplicationLifecycleOperation.INSTALL ||
