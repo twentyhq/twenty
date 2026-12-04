@@ -10,6 +10,7 @@ import { BillingArrangementModule } from 'src/engine/core-modules/billing/billin
 import { BillingGaugeService } from 'src/engine/core-modules/billing/billing-gauge.service';
 import { BillingCustomerResolver } from 'src/engine/core-modules/billing/billing-customer.resolver';
 import { DomainServerConfigModule } from 'src/engine/core-modules/domain/domain-server-config/domain-server-config.module';
+import { BillingSubscriptionConnectedAccountOwnersResolver } from 'src/engine/core-modules/billing/billing-subscription-connected-account-owners.resolver';
 import { BillingSubscriptionItemResolver } from 'src/engine/core-modules/billing/billing-subscription-item.resolver';
 import { BillingResolver } from 'src/engine/core-modules/billing/billing.resolver';
 import { BillingSyncCustomerDataCommand } from 'src/engine/core-modules/billing/commands/billing-sync-customer-data.command';
@@ -99,6 +100,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     BillingResolver,
     BillingCustomerResolver,
     BillingSubscriptionItemResolver,
+    BillingSubscriptionConnectedAccountOwnersResolver,
     BillingPlanService,
     BillingWorkspaceMemberListener,
     BillingService,

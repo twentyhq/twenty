@@ -19,7 +19,10 @@ import {
 import { Section } from 'twenty-ui/components/layout';
 import { IconApps } from 'twenty-ui/icon';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
-import { Text } from 'twenty-ui/primitives/typography';
+import {
+  OverflowingTextWithTooltip,
+  Text,
+} from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
 
@@ -52,6 +55,15 @@ const StyledTooltipRow = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[4]};
   justify-content: space-between;
+  min-width: 0;
+`;
+
+const StyledTooltipOwnerName = styled.div`
+  min-width: 0;
+`;
+
+const StyledTooltipOwnerCount = styled.span`
+  flex-shrink: 0;
   white-space: nowrap;
 `;
 
@@ -165,15 +177,19 @@ export const SettingsBillingApplicationsSection = ({
                             <StyledTooltipRow
                               key={connectedAccountOwner.userWorkspaceId}
                             >
-                              <span>{connectedAccountOwner.name}</span>
-                              <span>
+                              <StyledTooltipOwnerName>
+                                <OverflowingTextWithTooltip
+                                  text={connectedAccountOwner.name}
+                                />
+                              </StyledTooltipOwnerName>
+                              <StyledTooltipOwnerCount>
                                 {formatQuantity({
                                   quantity:
                                     connectedAccountOwner.connectedAccountCount,
                                   applicationPricePer:
                                     ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
                                 })}
-                              </span>
+                              </StyledTooltipOwnerCount>
                             </StyledTooltipRow>
                           ),
                         )}

@@ -7,6 +7,9 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 @ObjectType('BillingApplicationConnectedAccountOwner')
 export class BillingApplicationConnectedAccountOwnerDTO {
   @Field(() => UUIDScalarType)
+  billingSubscriptionItemId: string;
+
+  @Field(() => UUIDScalarType)
   userWorkspaceId: string;
 
   @Field(() => Int)

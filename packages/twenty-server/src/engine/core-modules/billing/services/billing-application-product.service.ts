@@ -11,6 +11,8 @@ import { APPLICATION_PRICE_INTERVALS } from 'src/engine/core-modules/billing/con
 import { BILLING_SUBSCRIPTION_STATE_LOCK_OPTIONS } from 'src/engine/core-modules/billing/constants/billing-subscription-state-lock-options.constant';
 import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
 import { BillingProductEntity } from 'src/engine/core-modules/billing/entities/billing-product.entity';
+import { type BillingApplicationConnectedAccountOwnerDTO } from 'src/engine/core-modules/billing/dtos/billing-application-connected-account-owner.dto';
+import { type BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { BillingUsageType } from 'src/engine/core-modules/billing/enums/billing-usage-type.enum';
 import { BillingSeatService } from 'src/engine/core-modules/billing/services/billing-seat.service';
@@ -128,6 +130,73 @@ export class BillingApplicationProductService {
 
         return quantity > 0 ? [{ billingProduct, quantity }] : [];
       },
+    );
+  }
+
+  async findConnectedAccountOwners({
+    workspaceId,
+    billingSubscriptionItems,
+  }: {
+    workspaceId: string;
+    billingSubscriptionItems: Pick<
+      BillingSubscriptionItemEntity,
+      'id' | 'billingProduct'
+    >[];
+  }): Promise<BillingApplicationConnectedAccountOwnerDTO[]> {
+    const connectedAccountPrices = (
+      await this.findDeclaredPrices(workspaceId)
+    ).filter(({ price }) => price.per === 'CONNECTED_ACCOUNT');
+
+    const applicationIdByBillingSubscriptionItemId = new Map(
+      billingSubscriptionItems.flatMap(({ id, billingProduct }) => {
+        const declaredPrice = connectedAccountPrices.find(
+          ({ applicationUniversalIdentifier, price }) =>
+            applicationUniversalIdentifier ===
+              billingProduct?.metadata.applicationUniversalIdentifier &&
+            price.universalIdentifier ===
+              billingProduct?.metadata.applicationPriceUniversalIdentifier,
+        );
+
+        return isDefined(declaredPrice)
+          ? [[id, declaredPrice.applicationId] as const]
+          : [];
+      }),
+    );
+
+    if (applicationIdByBillingSubscriptionItemId.size === 0) {
+      return [];
+    }
+
+    // Same filter as the billed quantity in countConnectedAccountsByApplicationId
+    const rows = await this.connectedAccountRepository
+      .createQueryBuilder('connectedAccount')
+      .select('connectedAccount.applicationId', 'applicationId')
+      .addSelect('connectedAccount.userWorkspaceId', 'userWorkspaceId')
+      .addSelect('COUNT(*)', 'count')
+      .where({
+        workspaceId,
+        applicationId: In([
+          ...new Set(applicationIdByBillingSubscriptionItemId.values()),
+        ]),
+        archivedAt: IsNull(),
+      })
+      .groupBy('connectedAccount.applicationId')
+      .addGroupBy('connectedAccount.userWorkspaceId')
+      .getRawMany<{
+        applicationId: string;
+        userWorkspaceId: string;
+        count: string;
+      }>();
+
+    return [...applicationIdByBillingSubscriptionItemId].flatMap(
+      ([billingSubscriptionItemId, applicationId]) =>
+        rows
+          .filter((row) => row.applicationId === applicationId)
+          .map(({ userWorkspaceId, count }) => ({
+            billingSubscriptionItemId,
+            userWorkspaceId,
+            connectedAccountCount: Number(count),
+          })),
     );
   }
 

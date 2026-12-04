@@ -6,12 +6,10 @@ export const GET_BILLING_APPLICATION_CONNECTED_ACCOUNT_OWNERS = gql`
       id
       currentBillingSubscription {
         id
-        billingSubscriptionItems {
-          id
-          applicationConnectedAccountOwners {
-            userWorkspaceId
-            connectedAccountCount
-          }
+        applicationConnectedAccountOwners {
+          billingSubscriptionItemId
+          userWorkspaceId
+          connectedAccountCount
         }
       }
     }

@@ -1201,6 +1201,7 @@ export type Billing = {
 
 export type BillingApplicationConnectedAccountOwner = {
   __typename?: 'BillingApplicationConnectedAccountOwner';
+  billingSubscriptionItemId: Scalars['UUID']['output'];
   connectedAccountCount: Scalars['Int']['output'];
   userWorkspaceId: Scalars['UUID']['output'];
 };
@@ -1337,6 +1338,7 @@ export type BillingSession = {
 
 export type BillingSubscription = {
   __typename?: 'BillingSubscription';
+  applicationConnectedAccountOwners?: Maybe<Array<BillingApplicationConnectedAccountOwner>>;
   billingSubscriptionItems?: Maybe<Array<BillingSubscriptionItem>>;
   cancelAt?: Maybe<Scalars['DateTime']['output']>;
   collectionMethod?: Maybe<BillingSubscriptionCollectionMethod>;
@@ -1356,7 +1358,6 @@ export enum BillingSubscriptionCollectionMethod {
 
 export type BillingSubscriptionItem = {
   __typename?: 'BillingSubscriptionItem';
-  applicationConnectedAccountOwners?: Maybe<Array<BillingApplicationConnectedAccountOwner>>;
   applicationLogoUrl?: Maybe<Scalars['String']['output']>;
   applicationName?: Maybe<Scalars['String']['output']>;
   applicationPricePer?: Maybe<ApplicationBillingPriceUnit>;

@@ -5,8 +5,12 @@ import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { type BillingApplicationConnectedAccountOwner } from '@/settings/billing/types/BillingApplicationConnectedAccountOwner';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { GetBillingApplicationConnectedAccountOwnersDocument } from '~/generated-metadata/graphql';
+import {
+  GetBillingApplicationConnectedAccountOwnersDocument,
+  PermissionFlagType,
+} from '~/generated-metadata/graphql';
 
 export const useBillingApplicationConnectedAccountOwners = ({
   skip,
@@ -17,42 +21,42 @@ export const useBillingApplicationConnectedAccountOwners = ({
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,
   );
+  const hasBillingPermission = useHasPermissionFlag(PermissionFlagType.BILLING);
 
-  // no-cache: this partial selection must not overwrite the subscription items cached by the boot query
+  // no-cache: this partial selection must not overwrite the subscription cached by the boot query
   const { data } = useQuery(
     GetBillingApplicationConnectedAccountOwnersDocument,
-    { skip, fetchPolicy: 'no-cache' },
+    { skip: skip || !hasBillingPermission, fetchPolicy: 'no-cache' },
   );
 
-  const billingSubscriptionItems =
-    data?.currentWorkspace.currentBillingSubscription
-      ?.billingSubscriptionItems ?? [];
+  const connectedAccountOwnersBySubscriptionItemId = new Map<
+    string,
+    BillingApplicationConnectedAccountOwner[]
+  >();
 
-  return new Map(
-    billingSubscriptionItems.flatMap(
-      ({ id, applicationConnectedAccountOwners }) =>
-        isDefined(applicationConnectedAccountOwners)
-          ? [
-              [
-                id,
-                applicationConnectedAccountOwners.map(
-                  ({ userWorkspaceId, connectedAccountCount }) => {
-                    const workspaceMember = currentWorkspaceMembers.find(
-                      (member) => member.userWorkspaceId === userWorkspaceId,
-                    );
+  for (const {
+    billingSubscriptionItemId,
+    userWorkspaceId,
+    connectedAccountCount,
+  } of data?.currentWorkspace.currentBillingSubscription
+    ?.applicationConnectedAccountOwners ?? []) {
+    const workspaceMember = currentWorkspaceMembers.find(
+      (member) => member.userWorkspaceId === userWorkspaceId,
+    );
 
-                    return {
-                      userWorkspaceId,
-                      connectedAccountCount,
-                      name: isDefined(workspaceMember)
-                        ? getWorkspaceMemberNameOrEmail(workspaceMember)
-                        : t`Unknown user`,
-                    };
-                  },
-                ),
-              ],
-            ]
-          : [],
-    ),
-  );
+    connectedAccountOwnersBySubscriptionItemId.set(billingSubscriptionItemId, [
+      ...(connectedAccountOwnersBySubscriptionItemId.get(
+        billingSubscriptionItemId,
+      ) ?? []),
+      {
+        userWorkspaceId,
+        connectedAccountCount,
+        name: isDefined(workspaceMember)
+          ? getWorkspaceMemberNameOrEmail(workspaceMember)
+          : t`Unknown user`,
+      },
+    ]);
+  }
+
+  return connectedAccountOwnersBySubscriptionItemId;
 };

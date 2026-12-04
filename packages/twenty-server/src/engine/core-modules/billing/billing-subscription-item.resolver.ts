@@ -5,13 +5,12 @@ import { Parent, ResolveField } from '@nestjs/graphql';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
-import { IsNull, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { ApplicationBillingPriceUnitEnum } from 'src/engine/core-modules/application/dtos/application-billing-price-unit.enum';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { buildApplicationLogoUrl } from 'src/engine/core-modules/application/utils/build-application-logo-url.util';
-import { BillingApplicationConnectedAccountOwnerDTO } from 'src/engine/core-modules/billing/dtos/billing-application-connected-account-owner.dto';
 import { BillingSubscriptionItemDTO } from 'src/engine/core-modules/billing/dtos/billing-subscription-item.dto';
 import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
 import { BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
@@ -23,7 +22,6 @@ import { toDisplayCredits } from 'src/engine/core-modules/usage/utils/to-display
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @MetadataResolver(() => BillingSubscriptionItemDTO)
@@ -33,8 +31,6 @@ export class BillingSubscriptionItemResolver {
   constructor(
     @InjectRepository(BillingPriceEntity)
     private readonly billingPriceRepository: Repository<BillingPriceEntity>,
-    @InjectRepository(ConnectedAccountEntity)
-    private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly domainServerConfigService: DomainServerConfigService,
@@ -123,62 +119,6 @@ export class BillingSubscriptionItemResolver {
       workspaceId: workspace.id,
     });
 
-    return this.findApplicationPricePer({
-      application,
-      billingSubscriptionItem,
-    });
-  }
-
-  // Same filter as the billed quantity in BillingApplicationProductService
-  @ResolveField(() => [BillingApplicationConnectedAccountOwnerDTO], {
-    nullable: true,
-  })
-  @UseGuards(NoPermissionGuard)
-  async applicationConnectedAccountOwners(
-    @Parent() billingSubscriptionItem: BillingSubscriptionItemEntity,
-    @AuthWorkspace() workspace: WorkspaceEntity,
-  ): Promise<BillingApplicationConnectedAccountOwnerDTO[] | null> {
-    const application = await this.findInstalledApplication({
-      billingSubscriptionItem,
-      workspaceId: workspace.id,
-    });
-
-    if (
-      !isDefined(application) ||
-      this.findApplicationPricePer({ application, billingSubscriptionItem }) !==
-        'CONNECTED_ACCOUNT'
-    ) {
-      return null;
-    }
-
-    const rows = await this.connectedAccountRepository
-      .createQueryBuilder('connectedAccount')
-      .select('connectedAccount.userWorkspaceId', 'userWorkspaceId')
-      .addSelect('COUNT(*)', 'count')
-      .where({
-        workspaceId: workspace.id,
-        applicationId: application.id,
-        archivedAt: IsNull(),
-      })
-      .groupBy('connectedAccount.userWorkspaceId')
-      .getRawMany<{ userWorkspaceId: string; count: string }>();
-
-    return rows.map(({ userWorkspaceId, count }) => ({
-      userWorkspaceId,
-      connectedAccountCount: Number(count),
-    }));
-  }
-
-  private findApplicationPricePer({
-    application,
-    billingSubscriptionItem,
-  }: {
-    application: FlatApplication | null;
-    billingSubscriptionItem: Pick<
-      BillingSubscriptionItemEntity,
-      'billingProduct'
-    >;
-  }): string | null {
     return (
       application?.acceptedBillingPrices?.find(
         (price) =>

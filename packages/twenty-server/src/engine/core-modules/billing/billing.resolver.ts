@@ -50,22 +50,8 @@ import {
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { BILLING_ACCESS_POLICY } from 'src/engine/core-modules/billing/constants/billing-access-policy.constant';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
-
-const BILLING_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: true,
-    oauthClient: true,
-    application: false,
-  },
-  requiredPermissionFlags: [PermissionFlagType.BILLING],
-};
 
 const BILLING_CHECKOUT_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {

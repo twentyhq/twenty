@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import gql from 'graphql-tag';
 import Stripe from 'stripe';
 import { type ObjectLiteral, Repository } from 'typeorm';
 
@@ -13,6 +14,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
   deleteConnectedAccount,
@@ -36,6 +38,9 @@ import { buildApplicationStripeProductId } from 'src/engine/core-modules/billing
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
+import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
 type StripeItem = { id: string; price: { id: string }; quantity: number };
 
@@ -53,6 +58,22 @@ const BASE_MONTH_PRICE_ID = 'price_base_connected_account_price_test';
 const BASE_SUBSCRIPTION_ITEM_ID = 'si_base_connected_account_price_test';
 const CREDIT_SUBSCRIPTION_ITEM_ID = 'si_resource_credit_test';
 const CREDIT_PRICE_ID = 'price_resource_credit_test';
+
+const CONNECTED_ACCOUNT_OWNERS_OPERATION = {
+  query: gql`
+    query {
+      currentWorkspace {
+        currentBillingSubscription {
+          applicationConnectedAccountOwners {
+            billingSubscriptionItemId
+            userWorkspaceId
+            connectedAccountCount
+          }
+        }
+      }
+    }
+  `,
+};
 
 const query = async <TRow>(
   sql: string,
@@ -154,26 +175,30 @@ describe('Application price per connected account (integration)', () => {
     applicationId,
     archivedAt = null,
     provider = ConnectedAccountProvider.APP,
+    userWorkspaceId,
+    scope = 'WORKSPACE',
   }: {
     applicationId: string | null;
     archivedAt?: Date | null;
     provider?: ConnectedAccountProvider;
+    userWorkspaceId?: string;
+    scope?: 'USER' | 'WORKSPACE';
   }): Promise<string> => {
-    const userWorkspace = await findUserWorkspace();
     const id = randomUUID();
 
     await query(
       `INSERT INTO core."connectedAccount"
          (id, handle, provider, scope, "workspaceId", "userWorkspaceId", "applicationId", "archivedAt")
-       VALUES ($1, $2, $3, 'WORKSPACE', $4, $5, $6, $7)`,
+       VALUES ($1, $2, $3, $8, $4, $5, $6, $7)`,
       [
         id,
         `not-billed-${randomUUID()}@apple.dev`,
         provider,
         workspaceId,
-        userWorkspace.id,
+        userWorkspaceId ?? (await findUserWorkspace()).id,
         applicationId,
         archivedAt,
+        scope,
       ],
     );
 
@@ -393,8 +418,8 @@ describe('Application price per connected account (integration)', () => {
       [workspaceId, ConnectedAccountProvider.APP],
     );
     await query(
-      `DELETE FROM core."billingSubscriptionItem" WHERE "stripeSubscriptionItemId" = $1`,
-      [BASE_SUBSCRIPTION_ITEM_ID],
+      `DELETE FROM core."billingSubscriptionItem" WHERE "stripeSubscriptionItemId" = $1 OR "stripeProductId" = $2`,
+      [BASE_SUBSCRIPTION_ITEM_ID, applicationStripeProductId],
     );
     await query(
       `DELETE FROM core."billingPrice" WHERE "stripeProductId" = ANY($1)`,
@@ -579,6 +604,100 @@ describe('Application price per connected account (integration)', () => {
           expect.objectContaining({ deleted: true }),
         ]),
       }),
+    );
+  }, 120000);
+
+  it('lists connected account owners to billing members only', async () => {
+    const [application] = await query<{ id: string }>(
+      `SELECT id FROM core."application" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
+      [applicationUniversalIdentifier, workspaceId],
+    );
+    const [billingSubscription] = await query<{ id: string }>(
+      `SELECT "billingSubscriptionId" AS id FROM core."billingSubscriptionItem" WHERE "stripeSubscriptionItemId" = $1`,
+      [BASE_SUBSCRIPTION_ITEM_ID],
+    );
+
+    await query(
+      `UPDATE core."billingProduct" SET metadata = metadata || $2::jsonb WHERE "stripeProductId" = $1`,
+      [
+        applicationStripeProductId,
+        JSON.stringify({
+          applicationUniversalIdentifier,
+          applicationPriceUniversalIdentifier: PRICE.universalIdentifier,
+        }),
+      ],
+    );
+    const [applicationSubscriptionItem] = await query<{ id: string }>(
+      `INSERT INTO core."billingSubscriptionItem"
+         ("billingSubscriptionId", "stripeSubscriptionId", "stripeProductId",
+          "stripePriceId", "stripeSubscriptionItemId", quantity, metadata)
+       VALUES ($1, $2, $3, $4, $5, 3, '{}')
+       RETURNING id`,
+      [
+        billingSubscription.id,
+        TEST_STRIPE_SUBSCRIPTION_ID,
+        applicationStripeProductId,
+        applicationMonthPriceId,
+        `si_${randomUUID()}`,
+      ],
+    );
+
+    await insertConnectedAccount({
+      applicationId: application.id,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
+    });
+    await insertConnectedAccount({
+      applicationId: application.id,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
+    });
+    await insertConnectedAccount({
+      applicationId: application.id,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      scope: 'USER',
+    });
+    await insertConnectedAccount({
+      applicationId: application.id,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      archivedAt: new Date(),
+    });
+
+    const response = await makeMetadataApiRequest(
+      CONNECTED_ACCOUNT_OWNERS_OPERATION,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    expect(
+      response.body.data.currentWorkspace.currentBillingSubscription
+        .applicationConnectedAccountOwners,
+    ).toEqual(
+      expect.arrayContaining([
+        {
+          billingSubscriptionItemId: applicationSubscriptionItem.id,
+          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
+          connectedAccountCount: 2,
+        },
+        {
+          billingSubscriptionItemId: applicationSubscriptionItem.id,
+          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+          connectedAccountCount: 1,
+        },
+      ]),
+    );
+    expect(
+      response.body.data.currentWorkspace.currentBillingSubscription
+        .applicationConnectedAccountOwners,
+    ).toHaveLength(2);
+
+    const memberResponse = await makeMetadataApiRequest(
+      CONNECTED_ACCOUNT_OWNERS_OPERATION,
+      APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    );
+
+    expect(memberResponse.body.errors[0].message).toBe(
+      PermissionsExceptionMessage.PERMISSION_DENIED,
+    );
+    expect(memberResponse.body.errors[0].extensions.code).toBe(
+      ErrorCode.FORBIDDEN,
     );
   }, 120000);
 });
