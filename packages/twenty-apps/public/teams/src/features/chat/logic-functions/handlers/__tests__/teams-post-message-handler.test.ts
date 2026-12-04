@@ -176,11 +176,19 @@ describe('teamsPostMessageHandler', () => {
       CONTEXT,
     );
 
-    expect(
-      sendTeamsMessageMock.mock.calls[0][0].suggestedActions.actions.map(
-        (action: { value: string }) => action.value,
-      ),
-    ).toEqual(['one', 'two', 'three']);
+    expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
+      serviceUrl: REFERENCE.serviceUrl,
+      conversationId: REFERENCE.conversationId,
+      text: 'hello',
+      textFormat: 'extendedmarkdown',
+      suggestedActions: {
+        actions: ['one', 'two', 'three'].map((reply) => ({
+          type: 'imBack',
+          title: reply,
+          value: reply,
+        })),
+      },
+    });
   });
 
   it('should send no suggested actions when the replies are blank', async () => {
@@ -193,9 +201,13 @@ describe('teamsPostMessageHandler', () => {
       CONTEXT,
     );
 
-    expect(
-      sendTeamsMessageMock.mock.calls[0][0].suggestedActions,
-    ).toBeUndefined();
+    expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
+      serviceUrl: REFERENCE.serviceUrl,
+      conversationId: REFERENCE.conversationId,
+      text: 'hello',
+      textFormat: 'extendedmarkdown',
+      suggestedActions: undefined,
+    });
   });
 
   it('should return a failure result when sending to Teams throws', async () => {
