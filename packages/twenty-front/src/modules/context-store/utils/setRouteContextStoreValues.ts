@@ -6,7 +6,7 @@ import { contextStoreCurrentViewTypeComponentState } from '@/context-store/state
 import { getPageType } from '@/context-store/utils/getPageType';
 import { getRouteContextStoreValues } from '@/context-store/utils/getRouteContextStoreValues';
 import { getViewType } from '@/context-store/utils/getViewType';
-import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
@@ -44,8 +44,9 @@ export const setRouteContextStoreValues = ({
     lastVisitedViewPerObjectMetadataItem: store.get(
       lastVisitedViewPerObjectMetadataItemState.atom,
     ),
-    isViewsMetadataUpToDate:
-      store.get(metadataStoreState.atomFamily('views')).status === 'up-to-date',
+    isViewsMetadataUpToDate: store.get(
+      isMetadataStoreEntityUpToDateFamilySelector.selectorFamily('views'),
+    ),
   });
 
   store.set(

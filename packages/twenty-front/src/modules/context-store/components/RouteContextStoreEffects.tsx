@@ -2,13 +2,15 @@ import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRout
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
 import { RouteContextStoreValuesEffect } from '@/context-store/components/RouteContextStoreValuesEffect';
 import { getRouteContextStoreValues } from '@/context-store/utils/getRouteContextStoreValues';
-import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { matchRoutes, useLocation, useSearchParams } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
 
 export const RouteContextStoreEffects = () => {
   const location = useLocation();
@@ -16,7 +18,10 @@ export const RouteContextStoreEffects = () => {
   const [searchParams] = useSearchParams();
 
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-  const metadataStore = useAtomFamilyStateValue(metadataStoreState, 'views');
+  const areViewsUpToDate = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
+    'views',
+  );
   const views = useAtomStateValue(viewsSelector);
   const lastVisitedViewPerObjectMetadataItem = useAtomStateValue(
     lastVisitedViewPerObjectMetadataItemState,
@@ -38,13 +43,16 @@ export const RouteContextStoreEffects = () => {
     objectMetadataItems,
     views,
     lastVisitedViewPerObjectMetadataItem,
-    isViewsMetadataUpToDate: metadataStore.status === 'up-to-date',
+    isViewsMetadataUpToDate: areViewsUpToDate,
   });
 
   // Set on every route: pages without a context store (e.g. /agents) must not keep a previous core object.
   return (
     <>
       <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
+      {isDefined(objectMetadataItem) && (
+        <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
+      )}
       {shouldComputeContextStore && (
         <RouteContextStoreValuesEffect
           viewId={viewId}
