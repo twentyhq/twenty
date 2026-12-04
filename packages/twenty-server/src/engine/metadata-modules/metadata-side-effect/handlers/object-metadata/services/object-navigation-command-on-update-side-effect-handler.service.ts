@@ -107,6 +107,8 @@ export class ObjectNavigationCommandOnUpdateSideEffectHandlerService extends Met
                 nameSingular: updatedFlatObjectMetadata.nameSingular,
               }),
             conditionalAvailability: buildNavigationConditionalAvailability({
+              universalIdentifier:
+                updatedFlatObjectMetadata.universalIdentifier,
               nameSingular: updatedFlatObjectMetadata.nameSingular,
             }),
           }

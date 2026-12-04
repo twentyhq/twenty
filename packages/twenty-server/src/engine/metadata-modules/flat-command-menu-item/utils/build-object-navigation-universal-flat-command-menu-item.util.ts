@@ -29,13 +29,13 @@ export const buildNavigationConditionalAvailabilityExpression = ({
   nameSingular: string;
 }): string => `targetObjectReadPermissions.${nameSingular}`;
 
-export const buildNavigationConditionalAvailability = ({
-  nameSingular,
-}: {
-  nameSingular: string;
-}): ConditionalEvaluationNode => ({
+export const buildNavigationConditionalAvailability = (
+  objectMetadata: Parameters<
+    typeof buildNavigationConditionalAvailabilityExpression
+  >[0],
+): ConditionalEvaluationNode => ({
   type: 'VARIABLE',
-  path: `targetObjectReadPermissions.${nameSingular}`,
+  path: buildNavigationConditionalAvailabilityExpression(objectMetadata),
 });
 
 export const buildObjectNavigationUniversalFlatCommandMenuItem = ({
@@ -80,6 +80,7 @@ export const buildObjectNavigationUniversalFlatCommandMenuItem = ({
     conditionalAvailabilityExpression,
     conditionalPinnedExpression: null,
     conditionalAvailability: buildNavigationConditionalAvailability({
+      universalIdentifier: objectMetadata.universalIdentifier,
       nameSingular: objectMetadata.nameSingular,
     }),
     conditionalPinned: null,
