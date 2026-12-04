@@ -80,12 +80,20 @@ export class LambdaDriver implements LogicFunctionDriver {
   private readonly layerManager: LambdaLayerManagerService;
   private readonly executorManager: LambdaExecutorManagerService;
   private readonly logicFunctionResourceService: LogicFunctionResourceService;
-  private readonly egressProxyOptions: LambdaDriverOptions['egressProxy'];
-  private egressProxyTokenPrivateKey: Promise<CryptoKey> | undefined;
+  private readonly egressProxy:
+    | { url: string; tokenPrivateKey: Promise<CryptoKey> }
+    | undefined;
 
   constructor(options: LambdaDriverOptions) {
     this.logicFunctionResourceService = options.logicFunctionResourceService;
-    this.egressProxyOptions = options.egressProxy;
+    this.egressProxy = isDefined(options.egressProxy)
+      ? {
+          url: options.egressProxy.url,
+          tokenPrivateKey: this.importEgressProxyTokenPrivateKey(
+            options.egressProxy.tokenPrivateKey,
+          ),
+        }
+      : undefined;
     this.awsClient = new LambdaAwsClientService(options);
     this.toolFunctions = new LambdaToolFunctionsService(
       options,
@@ -394,6 +402,20 @@ export class LambdaDriver implements LogicFunctionDriver {
     }
   }
 
+  // Imported when the driver starts so a bad key is reported once, while proxied runs keep failing closed.
+  private importEgressProxyTokenPrivateKey(key: string): Promise<CryptoKey> {
+    const privateKey = importEgressProxyTokenKey({ key, usage: 'sign' });
+
+    privateKey.catch((error: unknown) =>
+      this.logger.error(
+        'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY is not a valid Ed25519 private key',
+        error,
+      ),
+    );
+
+    return privateKey;
+  }
+
   private async buildEgressProxyEnv({
     flatLogicFunction,
     egressProxy,
@@ -402,19 +424,14 @@ export class LambdaDriver implements LogicFunctionDriver {
     flatLogicFunction: Pick<ExecutableFlatLogicFunction, 'id' | 'workspaceId'>;
     timeoutMs: number;
   }): Promise<Record<string, string>> {
-    if (!isDefined(egressProxy) || !isDefined(this.egressProxyOptions)) {
+    if (!isDefined(egressProxy) || !isDefined(this.egressProxy)) {
       return {};
     }
 
-    this.egressProxyTokenPrivateKey ??= importEgressProxyTokenKey({
-      key: this.egressProxyOptions.tokenPrivateKey,
-      usage: 'sign',
-    });
-
     return {
       [EGRESS_PROXY_URL_ENV_VARIABLE_NAME]: await buildEgressProxyUrl({
-        egressProxyUrl: this.egressProxyOptions.url,
-        tokenPrivateKey: await this.egressProxyTokenPrivateKey,
+        egressProxyUrl: this.egressProxy.url,
+        tokenPrivateKey: await this.egressProxy.tokenPrivateKey,
         workspaceId: flatLogicFunction.workspaceId,
         logicFunctionId: flatLogicFunction.id,
         allowedOutboundHosts: egressProxy.allowedOutboundHosts,
