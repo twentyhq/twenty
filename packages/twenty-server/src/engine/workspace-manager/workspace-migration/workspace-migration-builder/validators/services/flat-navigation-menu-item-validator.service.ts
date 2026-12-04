@@ -128,10 +128,12 @@ export class FlatNavigationMenuItemValidatorService {
     flatNavigationMenuItem,
     flatObjectMetadataMaps,
     flatViewMaps,
+    excludedViewReferenceUniversalIdentifiers,
   }: {
     flatNavigationMenuItem: MetadataUniversalFlatEntity<'navigationMenuItem'>;
     flatObjectMetadataMaps: MetadataUniversalFlatEntityMaps<'objectMetadata'>;
     flatViewMaps: MetadataUniversalFlatEntityMaps<'view'>;
+    excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] {
     const errors: FlatEntityValidationError<NavigationMenuItemExceptionCode>[] =
       [];
@@ -161,6 +163,8 @@ export class FlatNavigationMenuItemValidatorService {
         findFlatEntityByUniversalIdentifier({
           universalIdentifier: viewUniversalIdentifier,
           flatEntityMaps: flatViewMaps,
+          excludedUniversalIdentifiers:
+            excludedViewReferenceUniversalIdentifiers,
         }),
       )
     ) {
@@ -182,6 +186,7 @@ export class FlatNavigationMenuItemValidatorService {
       flatViewMaps,
     },
     remainingFlatEntityMapsToValidate,
+    buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.navigationMenuItem
   >): FailedFlatEntityValidation<'navigationMenuItem', 'create'> {
@@ -214,6 +219,8 @@ export class FlatNavigationMenuItemValidatorService {
         flatNavigationMenuItem,
         flatObjectMetadataMaps,
         flatViewMaps,
+        excludedViewReferenceUniversalIdentifiers:
+          buildOptions.excludedViewReferenceUniversalIdentifiers,
       }),
     );
 
