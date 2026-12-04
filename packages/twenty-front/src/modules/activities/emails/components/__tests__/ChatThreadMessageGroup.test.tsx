@@ -158,6 +158,39 @@ describe('ChatThreadMessageGroup', () => {
     expect(screen.getByText(/10:07/)).toBeInTheDocument();
   });
 
+  it('keeps the inline player for videos the preview cannot play', () => {
+    renderWithProviders(
+      <ChatThreadMessageGroup
+        group={{
+          id: 'group-id',
+          isOutgoing: false,
+          isFirstOfDay: false,
+          messages: [
+            buildMessage({
+              text: '',
+              attachments: asAttachments([
+                {
+                  fileId: 'video-file-id',
+                  label: 'clip.webm',
+                  extension: '.webm',
+                  url: 'https://files.test/clip.webm',
+                },
+              ]),
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByLabelText('clip.webm')).toHaveAttribute(
+      'src',
+      'https://files.test/clip.webm',
+    );
+    expect(
+      screen.queryByRole('button', { name: 'clip.webm' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('shows a single image at full size', () => {
     renderWithProviders(
       <ChatThreadMessageGroup

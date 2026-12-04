@@ -3,11 +3,13 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { FILE_CATEGORIES } from 'twenty-shared/types';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { PREVIEWABLE_EXTENSIONS } from '@/activities/files/constants/PreviewableExtensions';
 import { ChatAttachmentTile } from '@/chat/components/ChatAttachmentTile';
 import { ChatMessageAttachment } from '@/chat/components/ChatMessageAttachment';
 import { type FieldFilesValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { getFieldFilesValueCategory } from '@/object-record/record-field/ui/utils/getFieldFilesValueCategory';
 import { useOpenFilePreview } from '@/ui/field/display/hooks/useOpenFilePreview';
+import { getFileNameAndExtension } from '~/utils/file/getFileNameAndExtension';
 
 const StyledAttachments = styled.div<{ isRightAligned: boolean }>`
   display: flex;
@@ -46,6 +48,14 @@ const isTileAttachment = ({
 
   if (fileCategory === FILE_CATEGORIES.AUDIO) {
     return false;
+  }
+
+  if (fileCategory === FILE_CATEGORIES.VIDEO) {
+    return PREVIEWABLE_EXTENSIONS.includes(
+      getFileNameAndExtension(getAttachmentFileName(attachment))
+        .extension.replace('.', '')
+        .toLowerCase(),
+    );
   }
 
   return fileCategory !== FILE_CATEGORIES.IMAGE || !isLoneImage;

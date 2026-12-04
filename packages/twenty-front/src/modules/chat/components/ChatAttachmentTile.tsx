@@ -157,6 +157,7 @@ export const ChatAttachmentTile = ({
           <StyledImage
             src={mediaUrl}
             alt=""
+            loading="lazy"
             draggable={false}
             onError={handleMediaError}
           />
