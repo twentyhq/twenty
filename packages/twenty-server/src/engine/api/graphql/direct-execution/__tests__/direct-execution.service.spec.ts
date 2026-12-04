@@ -23,27 +23,30 @@ const EMPTY_FLAT_ENTITY_MAPS = {
 };
 
 describe('DirectExecutionService', () => {
-  const buildService = () =>
-    new DirectExecutionService(
-      {} as WorkspaceManyOrAllFlatEntityMapsCacheService,
-      {
-        getOrRecompute: jest.fn().mockResolvedValue({
-          graphQLResolverNameMap: {
-            companies: {
-              method: 'findMany',
-              objectMetadataUniversalIdentifier: 'missing-object',
-            },
+  const buildService = () => {
+    const workspaceCacheService = {
+      getOrRecompute: jest.fn().mockResolvedValue({
+        graphQLResolverNameMap: {
+          companies: {
+            method: 'findMany',
+            objectMetadataUniversalIdentifier: 'missing-object',
           },
-          flatObjectMetadataMaps: EMPTY_FLAT_ENTITY_MAPS,
-          flatFieldMetadataMapsOrm: EMPTY_FLAT_ENTITY_MAPS,
-          flatIndexMaps: EMPTY_FLAT_ENTITY_MAPS,
-        }),
-      } as unknown as WorkspaceCacheService,
-      {
-        getOrComputeSchemaSDL: jest.fn().mockResolvedValue({
-          sdl: 'type Query { companies: String }',
-        }),
-      } as unknown as WorkspaceGraphqlSchemaSDLService,
+        },
+        flatObjectMetadataMaps: EMPTY_FLAT_ENTITY_MAPS,
+        flatFieldMetadataMapsOrm: EMPTY_FLAT_ENTITY_MAPS,
+        flatIndexMaps: EMPTY_FLAT_ENTITY_MAPS,
+      }),
+    };
+    const workspaceGraphqlSchemaSDLService = {
+      getOrComputeSchemaSDL: jest.fn().mockResolvedValue({
+        sdl: 'type Query { companies: String }',
+      }),
+    };
+
+    const service = new DirectExecutionService(
+      {} as WorkspaceManyOrAllFlatEntityMapsCacheService,
+      workspaceCacheService as unknown as WorkspaceCacheService,
+      workspaceGraphqlSchemaSDLService as unknown as WorkspaceGraphqlSchemaSDLService,
       { get: jest.fn() } as unknown as TwentyConfigService,
       {} as I18nService,
       {
@@ -53,6 +56,9 @@ describe('DirectExecutionService', () => {
       { captureExceptions: jest.fn() } as unknown as ExceptionHandlerService,
     );
 
+    return { service, workspaceCacheService, workspaceGraphqlSchemaSDLService };
+  };
+
   it('keeps the introspection result when a query mixes __schema with workspace fields', async () => {
     const query = '{ __schema { queryType { name } } companies }';
     const request = {
@@ -60,15 +66,24 @@ describe('DirectExecutionService', () => {
       body: { query },
     } as unknown as Request;
 
-    const result = await buildService().execute(
-      request,
-      parse(query),
-      true,
-      true,
-    );
+    const { service, workspaceCacheService, workspaceGraphqlSchemaSDLService } =
+      buildService();
+
+    const result = await service.execute(request, parse(query), true, true);
 
     expect(result?.data?.__schema).toEqual({ queryType: { name: 'Query' } });
     expect(result?.errors).toHaveLength(1);
     expect(result?.errors?.[0].message).toContain('missing-object');
+    expect(
+      workspaceGraphqlSchemaSDLService.getOrComputeSchemaSDL,
+    ).toHaveBeenCalledTimes(1);
+    expect(
+      workspaceGraphqlSchemaSDLService.getOrComputeSchemaSDL,
+    ).toHaveBeenCalledWith(request.workspace, undefined);
+    expect(workspaceCacheService.getOrRecompute).toHaveBeenCalledTimes(1);
+    expect(workspaceCacheService.getOrRecompute).toHaveBeenCalledWith(
+      'workspace-id',
+      expect.arrayContaining(['graphQLResolverNameMap']),
+    );
   });
 });
