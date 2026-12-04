@@ -42,7 +42,7 @@ describe('hasSettingsRequiredAccess', () => {
   it('should grant access when the user has the required right', () => {
     expect(
       hasSettingsRequiredAccess({
-        requiredAccess: { userRight: 'canImpersonate' },
+        requiredAccess: { serverAdminPermission: 'canImpersonate' },
         permissionFlagMap,
         currentUser: impersonatingAdmin,
       }),
@@ -52,14 +52,14 @@ describe('hasSettingsRequiredAccess', () => {
   it('should deny access when the user lacks the required right or is not loaded', () => {
     expect(
       hasSettingsRequiredAccess({
-        requiredAccess: { userRight: 'canAccessFullAdminPanel' },
+        requiredAccess: { serverAdminPermission: 'canAccessFullAdminPanel' },
         permissionFlagMap,
         currentUser: impersonatingAdmin,
       }),
     ).toBe(false);
     expect(
       hasSettingsRequiredAccess({
-        requiredAccess: { userRight: 'canImpersonate' },
+        requiredAccess: { serverAdminPermission: 'canImpersonate' },
         permissionFlagMap,
         currentUser: null,
       }),

@@ -25,40 +25,42 @@ export const SETTINGS_ADMIN_PAGE = {
         [SETTINGS_ADMIN_SECTION_IDS.ABOUT]: {
           label: msg`About`,
           keywords: [msg`Version`],
-          requiredAccess: { userRight: 'canAccessFullAdminPanel' },
+          requiredAccess: { serverAdminPermission: 'canAccessFullAdminPanel' },
         },
         [SETTINGS_ADMIN_SECTION_IDS.ADMINISTRATORS]: {
           label: msg`Administrators`,
-          requiredAccess: { userRight: 'canAccessFullAdminPanel' },
+          requiredAccess: { serverAdminPermission: 'canAccessFullAdminPanel' },
         },
         [SETTINGS_ADMIN_SECTION_IDS.RECENT_USERS]: {
           label: msg`Recent Users`,
         },
         [SETTINGS_ADMIN_SECTION_IDS.TOP_WORKSPACES]: {
           label: msg`Top Workspaces`,
-          requiredAccess: { userRight: 'canImpersonate' },
+          requiredAccess: { serverAdminPermission: 'canImpersonate' },
         },
       },
     },
     [SETTINGS_ADMIN_TABS.APPS]: {
       label: msg`Apps`,
       Icon: IconApps,
-      requiredAccess: { userRight: 'canAccessFullAdminPanel' },
+      requiredAccess: { serverAdminPermission: 'canAccessFullAdminPanel' },
     },
     [SETTINGS_ADMIN_TABS.AI]: {
       label: msg`AI`,
       Icon: IconSparkles,
-      requiredAccess: { userRight: 'canAccessFullAdminPanel' },
+      requiredAccess: { serverAdminPermission: 'canAccessFullAdminPanel' },
     },
     [SETTINGS_ADMIN_TABS.CONFIG_VARIABLES]: {
       label: msg`Config`,
       Icon: IconVariable,
-      requiredAccess: { userRight: 'canAccessFullAdminPanel' },
+      keywords: [msg`Config Variables`],
+      requiredAccess: { serverAdminPermission: 'canAccessFullAdminPanel' },
     },
     [SETTINGS_ADMIN_TABS.HEALTH_STATUS]: {
       label: msg`Health`,
       Icon: IconHeart,
-      requiredAccess: { userRight: 'canAccessFullAdminPanel' },
+      keywords: [msg`Health Status`],
+      requiredAccess: { serverAdminPermission: 'canAccessFullAdminPanel' },
     },
   },
 } as const satisfies SettingsPageDefinition;

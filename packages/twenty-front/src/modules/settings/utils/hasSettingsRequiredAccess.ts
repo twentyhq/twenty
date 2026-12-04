@@ -24,5 +24,5 @@ export const hasSettingsRequiredAccess = ({
     return permissionFlagMap[requiredAccess.permissionFlag];
   }
 
-  return currentUser?.[requiredAccess.userRight] ?? false;
+  return currentUser?.[requiredAccess.serverAdminPermission] ?? false;
 };
