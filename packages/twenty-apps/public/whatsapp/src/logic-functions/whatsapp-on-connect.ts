@@ -6,6 +6,7 @@ import {
   kv,
   listMessageChannels,
 } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { WHATSAPP_CONNECT_HISTORY_IMPORT_DELAY_MILLISECONDS } from 'src/constants/whatsapp-connect-history-import-delay-milliseconds.constant';
 import { PERSON_PHONES_FIELD_UNIVERSAL_IDENTIFIER } from 'src/constants/person-phones-field-universal-identifier.constant';
@@ -17,6 +18,7 @@ import { type WhatsappConnectionHookPayload } from 'src/logic-functions/types/wh
 import { getWhatsappChannelIdentityOrThrow } from 'src/logic-functions/utils/get-whatsapp-channel-identity-or-throw.util';
 import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
 import { restartWhatsappHistoryImport } from 'src/logic-functions/utils/restart-whatsapp-history-import.util';
+import { storeWhatsappDefaultImportPolicy } from 'src/logic-functions/utils/store-whatsapp-default-import-policy.util';
 import { getUnipileAccountClaimKey } from 'src/unipile/utils/get-unipile-account-claim-key.util';
 
 export const whatsappOnConnectHandler = async ({
@@ -45,6 +47,10 @@ export const whatsappOnConnectHandler = async ({
         universalIdentifier: WHATSAPP_MESSAGING_PROVIDER_UNIVERSAL_IDENTIFIER,
       },
     }));
+
+  if (!isDefined(existingChannel)) {
+    await storeWhatsappDefaultImportPolicy(connectedAccountId);
+  }
 
   await kv.set(getUnipileAccountClaimKey(unipileAccountId), undefined, {
     scope: 'SERVER',
