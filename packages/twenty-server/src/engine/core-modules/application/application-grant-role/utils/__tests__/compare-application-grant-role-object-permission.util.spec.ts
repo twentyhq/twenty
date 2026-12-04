@@ -1,6 +1,7 @@
 import { type EachTestingContext } from 'twenty-shared/testing';
 
 import { EMPTY_GRANT_ROLE_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/empty-grant-role-permissions.constant';
+import { ApplicationRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/enums/application-records-permission.enum';
 import { type ApplicationGrantRoleObjectPermissionComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-object-permission-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { compareApplicationGrantRoleObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission.util';
@@ -71,14 +72,7 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
         },
       ],
       expected: {
-        pendingObjectPermission: {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canReadObjectRecords: false,
-          canCreateObjectRecords: false,
-          canUpdateObjectRecords: false,
-          canSoftDeleteObjectRecords: false,
-          canDestroyObjectRecords: false,
-        },
+        pendingRecordsPermissions: [],
         objectPermissionWithoutPending: {
           objectMetadataUniversalIdentifier: COMPANY,
           canReadObjectRecords: true,
@@ -103,14 +97,9 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
       ],
       grantObjectPermissions: [{ objectMetadataUniversalIdentifier: COMPANY }],
       expected: {
-        pendingObjectPermission: {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canReadObjectRecords: true,
-          canCreateObjectRecords: false,
-          canUpdateObjectRecords: false,
-          canSoftDeleteObjectRecords: false,
-          canDestroyObjectRecords: false,
-        },
+        pendingRecordsPermissions: [
+          ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
+        ],
         objectPermissionWithoutPending: {
           objectMetadataUniversalIdentifier: COMPANY,
           canReadObjectRecords: null,
@@ -137,14 +126,9 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
       ],
       roleWithoutPending: { canReadAllObjectRecords: true },
       expected: {
-        pendingObjectPermission: {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canReadObjectRecords: true,
-          canCreateObjectRecords: false,
-          canUpdateObjectRecords: false,
-          canSoftDeleteObjectRecords: false,
-          canDestroyObjectRecords: false,
-        },
+        pendingRecordsPermissions: [
+          ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
+        ],
         objectPermissionWithoutPending: {
           objectMetadataUniversalIdentifier: COMPANY,
           canReadObjectRecords: false,
@@ -167,14 +151,7 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
       ],
       pendingRole: { canReadAllObjectRecords: true },
       expected: {
-        pendingObjectPermission: {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canReadObjectRecords: false,
-          canCreateObjectRecords: false,
-          canUpdateObjectRecords: false,
-          canSoftDeleteObjectRecords: false,
-          canDestroyObjectRecords: false,
-        },
+        pendingRecordsPermissions: [],
         objectPermissionWithoutPending: {
           objectMetadataUniversalIdentifier: COMPANY,
           canReadObjectRecords: null,
@@ -203,14 +180,7 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
       ],
       pendingRole: { canReadAllObjectRecords: true },
       expected: {
-        pendingObjectPermission: {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canReadObjectRecords: false,
-          canCreateObjectRecords: false,
-          canUpdateObjectRecords: false,
-          canSoftDeleteObjectRecords: false,
-          canDestroyObjectRecords: false,
-        },
+        pendingRecordsPermissions: [],
         objectPermissionWithoutPending: {
           objectMetadataUniversalIdentifier: COMPANY,
           canReadObjectRecords: true,
@@ -239,14 +209,7 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
         },
       ],
       expected: {
-        pendingObjectPermission: {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canReadObjectRecords: false,
-          canCreateObjectRecords: false,
-          canUpdateObjectRecords: false,
-          canSoftDeleteObjectRecords: false,
-          canDestroyObjectRecords: false,
-        },
+        pendingRecordsPermissions: [],
         objectPermissionWithoutPending: {
           objectMetadataUniversalIdentifier: COMPANY,
           canReadObjectRecords: false,
@@ -271,14 +234,7 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
       grantObjectPermissions: [{ objectMetadataUniversalIdentifier: COMPANY }],
       ownObjectUniversalIdentifiers: [COMPANY],
       expected: {
-        pendingObjectPermission: {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canReadObjectRecords: false,
-          canCreateObjectRecords: false,
-          canUpdateObjectRecords: false,
-          canSoftDeleteObjectRecords: false,
-          canDestroyObjectRecords: false,
-        },
+        pendingRecordsPermissions: [],
         objectPermissionWithoutPending: {
           objectMetadataUniversalIdentifier: COMPANY,
           canReadObjectRecords: true,
@@ -302,14 +258,7 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
       ownObjectUniversalIdentifiers: [COMPANY],
       pendingRole: { canReadAllObjectRecords: true },
       expected: {
-        pendingObjectPermission: {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canReadObjectRecords: false,
-          canCreateObjectRecords: false,
-          canUpdateObjectRecords: false,
-          canSoftDeleteObjectRecords: false,
-          canDestroyObjectRecords: false,
-        },
+        pendingRecordsPermissions: [],
         objectPermissionWithoutPending: {
           objectMetadataUniversalIdentifier: COMPANY,
           canReadObjectRecords: true,
@@ -342,14 +291,9 @@ const testCases: EachTestingContext<CompareTestContext>[] = [
         },
       ],
       expected: {
-        pendingObjectPermission: {
-          objectMetadataUniversalIdentifier: COMPANY,
-          canReadObjectRecords: false,
-          canCreateObjectRecords: false,
-          canUpdateObjectRecords: true,
-          canSoftDeleteObjectRecords: false,
-          canDestroyObjectRecords: false,
-        },
+        pendingRecordsPermissions: [
+          ApplicationRecordsPermission.CAN_UPDATE_ALL_RECORDS,
+        ],
         objectPermissionWithoutPending: {
           objectMetadataUniversalIdentifier: COMPANY,
           canReadObjectRecords: true,
