@@ -44,8 +44,7 @@ const writeSelectedChatUntilKept = async ({
   }
 };
 
-// No atomic KV update, so re-read after each write; never throws as the message is sent.
-// Resolves to whether the chat was added to the selection.
+// No atomic KV update, so re-read after each write; never throws as the message is sent
 export const selectLinkedinChat = async (args: {
   connectedAccountId: string;
   chat: LinkedinSelectedChat;
