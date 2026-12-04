@@ -5166,7 +5166,7 @@ msgstr "Nhật ký kiểm toán"
 
 #. js-lingui-id: EPEFrH
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Audit Logs"
 msgstr "Nhật ký kiểm toán"
 
@@ -5201,7 +5201,7 @@ msgid "authentication"
 msgstr "xác thực"
 
 #. js-lingui-id: P8fBlG
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Authentication"
 msgstr "Xác thực"
 
@@ -10298,6 +10298,7 @@ msgstr "Vai trò Mặc định"
 
 #. js-lingui-id: CGhRMh
 #: src/modules/settings/roles/components/SettingsRolesDefaultRole.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Default Role"
 msgstr "Vai trò Mặc định"
 
@@ -12029,6 +12030,7 @@ msgstr "Chỉnh sửa tên miền phụ của bạn hoặc thiết lập một t
 #. js-lingui-id: xMkLkW
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Editable Profile Fields"
 msgstr ""
 
@@ -12321,7 +12323,7 @@ msgid "Embedded website media access"
 msgstr "Quyền truy cập phương tiện của trang web được nhúng"
 
 #. js-lingui-id: OgVoD0
-#: src/modules/settings/security/components/SettingsSecurityIframeOrigins.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Embedding this workspace"
 msgstr "Nhúng không gian làm việc này"
 
@@ -16504,6 +16506,7 @@ msgstr "iFrame"
 
 #. js-lingui-id: 28sfnx
 #: src/modules/page-layout/utils/getWidgetTitle.ts
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Iframe"
 msgstr "Iframe"
 
@@ -19007,6 +19010,7 @@ msgstr "Đăng xuất tất cả các thiết bị khác"
 #. js-lingui-id: qakNlV
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Log retention"
 msgstr "Thời gian lưu giữ nhật ký"
 
@@ -19069,6 +19073,11 @@ msgstr "Các hàm logic"
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
 msgid "Logic permissions"
 msgstr "Quyền logic"
+
+#. js-lingui-id: z0t9bb
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Login"
+msgstr ""
 
 #. js-lingui-id: VLuNNu
 #: src/modules/auth/components/TwoFactorAuthenticationProvisionEffect.tsx
@@ -19865,7 +19874,7 @@ msgid "Microphone and camera access enabled"
 msgstr "Đã bật quyền truy cập micrô và camera"
 
 #. js-lingui-id: MwKzii
-#: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissions.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Microphone and camera in iframes"
 msgstr "Micro và camera trong iframe"
 
@@ -23463,7 +23472,7 @@ msgstr "Tin nhắn gốc không khả dụng"
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 #: src/modules/settings/admin-panel/constants/BillingArrangementReasonLabels.ts
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/pages/settings/admin-panel/SettingsAdmin.tsx
@@ -23841,6 +23850,7 @@ msgstr "Đối tác"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Password"
 msgstr "Mật khẩu"
 
@@ -27836,7 +27846,7 @@ msgstr "Phần"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/pages/settings/general/SettingsGeneral.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/security/SettingsSecuritySsoIdentifyProvider.tsx
 msgid "Security"
 msgstr "Bảo mật"
@@ -29248,6 +29258,11 @@ msgstr "Chỉnh sửa đơn lẻ"
 msgid "Single field with smart formats"
 msgstr "Trường đơn với định dạng thông minh"
 
+#. js-lingui-id: xsXCll
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Single sign-on"
+msgstr ""
+
 #. js-lingui-id: 5v3IHX
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithSso.tsx
 msgid "Single sign-on (SSO)"
@@ -29751,7 +29766,7 @@ msgstr "Chế độ xem chia đôi"
 
 #. js-lingui-id: vnS6Rf
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "SSO"
 msgstr "Đăng nhập một lần"
 
@@ -32613,6 +32628,11 @@ msgstr "Dịch hay đổi tên?"
 #: src/pages/settings/data-model/SettingsObjectTranslations.tsx
 msgid "Translations"
 msgstr "Dịch thuật"
+
+#. js-lingui-id: GQ3O42
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Trash"
+msgstr ""
 
 #. js-lingui-id: R3UKip
 #: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
