@@ -17,7 +17,7 @@ import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfo
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
-import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
+import { contextStoreEntryIdByInstanceIdFamilySelector } from '@/context-store/states/selectors/contextStoreEntryIdByInstanceIdFamilySelector';
 import { ContextStoreViewType } from '@/context-store/types/ContextStoreViewType';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
 import { useActiveRecordBoardCard } from '@/object-record/record-board/hooks/useActiveRecordBoardCard';
@@ -33,7 +33,7 @@ import { PageFocusId } from '@/types/PageFocusId';
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { useStore } from 'jotai';
@@ -50,11 +50,10 @@ export const PageChangeEffect = () => {
   const store = useStore();
   const navigate = useNavigate();
 
-  const mainContextStoreEntryId =
-    useAtomFamilyStateValue(
-      contextStoreEntryIdByInstanceIdFamilyState,
-      MAIN_CONTEXT_STORE_INSTANCE_ID,
-    ) ?? MAIN_CONTEXT_STORE_INSTANCE_ID;
+  const mainContextStoreEntryId = useAtomFamilySelectorValue(
+    contextStoreEntryIdByInstanceIdFamilySelector,
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  );
 
   const [previousLocation, setPreviousLocation] = useState('');
   // TODO(bosiraphael): run the leave cleanup of each pane's page once split view is mounted

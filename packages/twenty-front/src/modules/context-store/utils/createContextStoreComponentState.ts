@@ -1,6 +1,6 @@
 import { contextStoreEntriesFamilyState } from '@/context-store/states/contextStoreEntriesFamilyState';
-import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
+import { contextStoreEntryIdByInstanceIdFamilySelector } from '@/context-store/states/selectors/contextStoreEntryIdByInstanceIdFamilySelector';
 import { type ContextStoreEntry } from '@/context-store/types/ContextStoreEntry';
 import { globalComponentInstanceContextMap } from '@/ui/utilities/state/component-state/utils/globalComponentInstanceContextMap';
 import { type ComponentState } from '@/ui/utilities/state/jotai/types/ComponentState';
@@ -31,9 +31,9 @@ export const createContextStoreComponentState = <
         get(
           contextStoreEntriesFamilyState,
           get(
-            contextStoreEntryIdByInstanceIdFamilyState,
+            contextStoreEntryIdByInstanceIdFamilySelector,
             contextStoreInstanceId,
-          ) ?? contextStoreInstanceId,
+          ),
         )[fieldName],
     set:
       (contextStoreInstanceId) =>
@@ -41,9 +41,9 @@ export const createContextStoreComponentState = <
         set(
           contextStoreEntriesFamilyState,
           get(
-            contextStoreEntryIdByInstanceIdFamilyState,
+            contextStoreEntryIdByInstanceIdFamilySelector,
             contextStoreInstanceId,
-          ) ?? contextStoreInstanceId,
+          ),
           (contextStoreEntry) => ({
             ...contextStoreEntry,
             [fieldName]: newValue,
