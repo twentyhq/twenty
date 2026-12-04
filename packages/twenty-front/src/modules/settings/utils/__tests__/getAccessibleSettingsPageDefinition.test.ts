@@ -5,14 +5,20 @@ import { getAccessibleSettingsPageDefinition } from '@/settings/utils/getAccessi
 import { hasSettingsRequiredAccess } from '@/settings/utils/hasSettingsRequiredAccess';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { buildRecordFromKeysWithSameValue } from '~/utils/array/buildRecordFromKeysWithSameValue';
 
-const buildPermissionFlagMap = (grantedFlags: PermissionFlagType[]) =>
-  Object.fromEntries(
-    Object.values(PermissionFlagType).map((permissionFlag) => [
-      permissionFlag,
-      grantedFlags.includes(permissionFlag),
-    ]),
-  ) as Record<PermissionFlagType, boolean>;
+const buildPermissionFlagMap = (grantedFlags: PermissionFlagType[]) => {
+  const permissionFlagMap = buildRecordFromKeysWithSameValue(
+    Object.values(PermissionFlagType),
+    false,
+  );
+
+  for (const grantedFlag of grantedFlags) {
+    permissionFlagMap[grantedFlag] = true;
+  }
+
+  return permissionFlagMap;
+};
 
 const getAccessibleGeneralTabIds = (grantedFlags: PermissionFlagType[]) =>
   Object.keys(

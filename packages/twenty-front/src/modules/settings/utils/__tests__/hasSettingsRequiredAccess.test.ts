@@ -1,12 +1,11 @@
 import { hasSettingsRequiredAccess } from '@/settings/utils/hasSettingsRequiredAccess';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { buildRecordFromKeysWithSameValue } from '~/utils/array/buildRecordFromKeysWithSameValue';
 
-const permissionFlagMap = Object.fromEntries(
-  Object.values(PermissionFlagType).map((permissionFlag) => [
-    permissionFlag,
-    permissionFlag === PermissionFlagType.SECURITY,
-  ]),
-) as Record<PermissionFlagType, boolean>;
+const permissionFlagMap = {
+  ...buildRecordFromKeysWithSameValue(Object.values(PermissionFlagType), false),
+  [PermissionFlagType.SECURITY]: true,
+};
 
 describe('hasSettingsRequiredAccess', () => {
   it('should grant access when nothing is required', () => {
