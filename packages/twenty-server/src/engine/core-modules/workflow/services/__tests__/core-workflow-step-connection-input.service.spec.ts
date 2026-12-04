@@ -7,7 +7,7 @@ import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/work
 
 const WORKSPACE_ID = 'workspace-id';
 const APPLICATION_ID = 'application-id';
-const LOGIC_FUNCTION_ID = 'logic-function-id';
+const LOGIC_FUNCTION_ID = '20202020-0000-4000-8000-0000000000f1';
 const REQUESTER_ID = 'requester-user-workspace-id';
 const CONNECTION_ID = '20202020-0000-4000-8000-000000000001';
 
@@ -19,7 +19,15 @@ const LOGIC_FUNCTION = {
       {
         type: 'object',
         properties: {
-          sender: { type: 'connection', connectionProviderName: 'linkedin' },
+          options: {
+            type: 'object',
+            properties: {
+              sender: {
+                type: 'connection',
+                connectionProviderName: 'linkedin',
+              },
+            },
+          },
         },
       },
     ],
@@ -37,9 +45,12 @@ jest.mock(
   }),
 );
 
-const buildStep = (sender: unknown, id = 'step-id'): WorkflowAction =>
+const buildStep = (
+  sender: unknown,
+  logicFunctionId = LOGIC_FUNCTION_ID,
+): WorkflowAction =>
   ({
-    id,
+    id: 'step-id',
     name: 'Send',
     type: WorkflowActionType.LOGIC_FUNCTION,
     valid: true,
@@ -50,8 +61,8 @@ const buildStep = (sender: unknown, id = 'step-id'): WorkflowAction =>
         retryOnFailure: { value: 0 },
       },
       input: {
-        logicFunctionId: LOGIC_FUNCTION_ID,
-        logicFunctionInput: { sender },
+        logicFunctionId,
+        logicFunctionInput: { options: { sender } },
       },
     },
   }) as WorkflowAction;
@@ -199,6 +210,22 @@ describe('CoreWorkflowStepConnectionInputService', () => {
         requesterUserWorkspaceId: REQUESTER_ID,
       }),
     ).resolves.toBeUndefined();
+    expect(connectedAccountRepository.findOne).not.toHaveBeenCalled();
+  });
+
+  it('rejects a new function id that is a variable', async () => {
+    const { service, connectedAccountRepository } = buildService({
+      connectedAccount: USER_ACCOUNT,
+    });
+
+    await expect(
+      service.assertNewConnectionInputsAreUsableOrThrow({
+        workspaceId: WORKSPACE_ID,
+        previousSteps: [buildStep('')],
+        steps: [buildStep(CONNECTION_ID, '{{trigger.logicFunctionId}}')],
+        requesterUserWorkspaceId: REQUESTER_ID,
+      }),
+    ).rejects.toBeInstanceOf(WorkflowVersionStepException);
     expect(connectedAccountRepository.findOne).not.toHaveBeenCalled();
   });
 });

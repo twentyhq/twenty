@@ -97,8 +97,9 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       payload: workflowActionInput.logicFunctionInput,
       ...getUserFromAuthContext(authContext),
       authorizedConnectionIds: getStepConnectionInputIds({
+        logicFunctionId: logicFunction.id,
         inputSchema: logicFunction.workflowActionTriggerSettings.inputSchema,
-        logicFunctionInput: step.settings.input.logicFunctionInput,
+        savedInput: step.settings.input,
       }),
     });
 

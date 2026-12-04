@@ -70,6 +70,27 @@ export class CoreWorkflowStepConnectionInputService {
     for (const step of logicFunctionSteps) {
       const { logicFunctionId, logicFunctionInput } = step.settings.input;
 
+      const previousStep = previousSteps?.find(
+        (candidateStep) => candidateStep.id === step.id,
+      );
+      const previousInput =
+        isDefined(previousStep) && isWorkflowLogicFunctionAction(previousStep)
+          ? previousStep.settings.input
+          : undefined;
+      const isSameLogicFunction =
+        previousInput?.logicFunctionId === logicFunctionId;
+
+      // Runs only grant connections for a literal function id, so a new one must be a real id
+      if (!isSameLogicFunction && !isValidUuid(logicFunctionId)) {
+        throw new WorkflowVersionStepException(
+          'A logic function step must name its function by id',
+          WorkflowVersionStepExceptionCode.INVALID_REQUEST,
+          {
+            userFriendlyMessage: msg`Pick the function this step runs from the list.`,
+          },
+        );
+      }
+
       const logicFunction = findFlatEntityByIdInFlatEntityMaps({
         flatEntityId: logicFunctionId,
         flatEntityMaps: flatLogicFunctionMaps,
@@ -79,28 +100,30 @@ export class CoreWorkflowStepConnectionInputService {
         continue;
       }
 
-      const previousStep = previousSteps?.find(
-        (candidateStep) => candidateStep.id === step.id,
+      const inputSchema =
+        logicFunction.workflowActionTriggerSettings?.inputSchema;
+      const previousConnectionIdByPath = new Map(
+        isSameLogicFunction
+          ? getConnectionInputProperties({
+              inputSchema,
+              input: previousInput?.logicFunctionInput,
+            }).map(({ propertyPath, value }) => [propertyPath.join('.'), value])
+          : [],
       );
-      const previousLogicFunctionInput =
-        isDefined(previousStep) &&
-        isWorkflowLogicFunctionAction(previousStep) &&
-        previousStep.settings.input.logicFunctionId === logicFunctionId
-          ? previousStep.settings.input.logicFunctionInput
-          : undefined;
 
       for (const {
-        propertyName,
+        propertyPath,
         connectionProviderName,
-      } of getConnectionInputProperties(
-        logicFunction.workflowActionTriggerSettings?.inputSchema,
-      )) {
-        const connectionId: unknown = logicFunctionInput?.[propertyName];
-
+        value: connectionId,
+      } of getConnectionInputProperties({
+        inputSchema,
+        input: logicFunctionInput,
+      })) {
         if (
           !isDefined(connectionId) ||
           connectionId === '' ||
-          connectionId === previousLogicFunctionInput?.[propertyName]
+          connectionId ===
+            previousConnectionIdByPath.get(propertyPath.join('.'))
         ) {
           continue;
         }

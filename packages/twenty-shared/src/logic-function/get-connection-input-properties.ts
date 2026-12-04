@@ -1,25 +1,66 @@
 import { isObject } from '@sniptt/guards';
 
-import { type InputSchema } from '@/workflow/types/InputSchema';
+import { isPlainObject } from '@/utils/typeguard/isPlainObject';
+import {
+  type InputSchema,
+  type InputSchemaProperty,
+} from '@/workflow/types/InputSchema';
 
 export type ConnectionInputProperty = {
-  propertyName: string;
+  propertyPath: string[];
   connectionProviderName: string | undefined;
+  value: unknown;
 };
 
-export const getConnectionInputProperties = (
-  inputSchema: InputSchema | undefined,
-): ConnectionInputProperty[] => {
+const collectConnectionInputProperties = ({
+  properties,
+  input,
+  parentPath,
+}: {
+  properties: NonNullable<InputSchemaProperty['properties']>;
+  input: unknown;
+  parentPath: string[];
+}): ConnectionInputProperty[] =>
+  Object.entries(properties).flatMap(([propertyName, property]) => {
+    const propertyPath = [...parentPath, propertyName];
+    const value = isPlainObject(input) ? input[propertyName] : undefined;
+
+    if (property.type === 'connection') {
+      return [
+        {
+          propertyPath,
+          connectionProviderName: property.connectionProviderName,
+          value,
+        },
+      ];
+    }
+
+    return isObject(property.properties)
+      ? collectConnectionInputProperties({
+          properties: property.properties,
+          input: value,
+          parentPath: propertyPath,
+        })
+      : [];
+  });
+
+// Walks nested objects the way the step form renders them
+export const getConnectionInputProperties = ({
+  inputSchema,
+  input,
+}: {
+  inputSchema: InputSchema | undefined;
+  input: unknown;
+}): ConnectionInputProperty[] => {
   const root = inputSchema?.[0];
 
   if (root?.type !== 'object' || !isObject(root.properties)) {
     return [];
   }
 
-  return Object.entries(root.properties)
-    .filter(([, property]) => property.type === 'connection')
-    .map(([propertyName, property]) => ({
-      propertyName,
-      connectionProviderName: property.connectionProviderName,
-    }));
+  return collectConnectionInputProperties({
+    properties: root.properties,
+    input,
+    parentPath: [],
+  });
 };

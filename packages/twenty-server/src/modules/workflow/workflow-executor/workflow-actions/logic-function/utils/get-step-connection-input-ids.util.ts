@@ -3,17 +3,27 @@ import { getConnectionInputProperties } from 'twenty-shared/logic-function';
 import { isValidUuid } from 'twenty-shared/utils';
 import { type InputSchema } from 'twenty-shared/workflow';
 
-// Read from the saved step, not the resolved input: saving checked these ids against their editor
+import { type WorkflowLogicFunctionActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/types/workflow-logic-function-action-input.type';
+
+// Read from the saved step, not the resolved input: saving checked these ids against their editor,
+// and only for the function the step names literally
 export const getStepConnectionInputIds = ({
+  logicFunctionId,
   inputSchema,
-  logicFunctionInput,
+  savedInput,
 }: {
+  logicFunctionId: string;
   inputSchema: InputSchema | undefined;
-  logicFunctionInput: Record<string, unknown> | undefined;
+  savedInput: WorkflowLogicFunctionActionInput;
 }): string[] =>
-  getConnectionInputProperties(inputSchema)
-    .map(({ propertyName }) => logicFunctionInput?.[propertyName])
-    .filter(
-      (connectionId): connectionId is string =>
-        isString(connectionId) && isValidUuid(connectionId),
-    );
+  savedInput.logicFunctionId !== logicFunctionId
+    ? []
+    : getConnectionInputProperties({
+        inputSchema,
+        input: savedInput.logicFunctionInput,
+      })
+        .map(({ value }) => value)
+        .filter(
+          (connectionId): connectionId is string =>
+            isString(connectionId) && isValidUuid(connectionId),
+        );
