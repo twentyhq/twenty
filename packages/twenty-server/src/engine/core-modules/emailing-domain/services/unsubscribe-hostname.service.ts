@@ -91,17 +91,15 @@ export class UnsubscribeHostnameService {
     );
   }
 
-  async deprovision(emailingDomain: EmailingDomainEntity): Promise<void> {
+  async deprovision(unsubscribeHostname: string | null): Promise<void> {
     if (
       !this.dnsManagerService.isConfigured() ||
-      !isNonEmptyString(emailingDomain.unsubscribeHostname)
+      !isNonEmptyString(unsubscribeHostname)
     ) {
       return;
     }
 
-    await this.dnsManagerService.deleteHostnameSilently(
-      emailingDomain.unsubscribeHostname,
-    );
+    await this.dnsManagerService.deleteHostnameSilently(unsubscribeHostname);
   }
 
   async sync(

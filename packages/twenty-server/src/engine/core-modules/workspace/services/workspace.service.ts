@@ -1043,6 +1043,9 @@ export class WorkspaceService {
       {
         workspaceId: workspace.id,
         domains: emailingDomains.map((emailingDomain) => emailingDomain.domain),
+        unsubscribeHostnames: emailingDomains
+          .map((emailingDomain) => emailingDomain.unsubscribeHostname)
+          .filter(isNonEmptyString),
       },
       {
         workspaceId: workspace.id,

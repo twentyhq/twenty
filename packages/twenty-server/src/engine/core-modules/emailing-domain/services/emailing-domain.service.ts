@@ -146,7 +146,9 @@ export class EmailingDomainService {
       return;
     }
 
-    await this.unsubscribeHostnameService.deprovision(emailingDomain);
+    await this.unsubscribeHostnameService.deprovision(
+      emailingDomain.unsubscribeHostname,
+    );
     await this.deleteRemoteEmailingDomain(emailingDomain);
     await this.emailingDomainRepository.delete(workspaceId, {
       id: emailingDomain.id,
@@ -164,7 +166,9 @@ export class EmailingDomainService {
 
     await this.validateNoCampaignSendingOrThrow(workspace.id);
 
-    await this.unsubscribeHostnameService.deprovision(emailingDomain);
+    await this.unsubscribeHostnameService.deprovision(
+      emailingDomain.unsubscribeHostname,
+    );
     await this.deleteRemoteEmailingDomain(emailingDomain);
     await this.emailingDomainRepository.delete(workspace.id, {
       id: emailingDomain.id,
@@ -202,10 +206,15 @@ export class EmailingDomainService {
     }
   }
 
-  async cleanupEmailingDomainsForWorkspace(
-    workspaceId: string,
-    domains: string[],
-  ): Promise<void> {
+  async cleanupEmailingDomainsForWorkspace({
+    workspaceId,
+    domains,
+    unsubscribeHostnames,
+  }: {
+    workspaceId: string;
+    domains: string[];
+    unsubscribeHostnames: string[];
+  }): Promise<void> {
     const emailingDomainDriver =
       this.emailingDomainDriverFactory.getCurrentDriver();
 
@@ -213,11 +222,14 @@ export class EmailingDomainService {
       return;
     }
 
-    const results = await Promise.allSettled(
-      domains.map((domain) =>
+    const results = await Promise.allSettled([
+      ...domains.map((domain) =>
         emailingDomainDriver.cleanupDomain({ domain, workspaceId }),
       ),
-    );
+      ...unsubscribeHostnames.map((unsubscribeHostname) =>
+        this.unsubscribeHostnameService.deprovision(unsubscribeHostname),
+      ),
+    ]);
 
     await emailingDomainDriver.deprovisionWorkspace(workspaceId);
 
