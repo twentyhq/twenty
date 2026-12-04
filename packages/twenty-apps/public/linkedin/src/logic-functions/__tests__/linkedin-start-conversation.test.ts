@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   findUnipileUserChatId: vi.fn(),
   sendUnipileChatMessage: vi.fn(),
   startUnipileChat: vi.fn(),
-  selectLinkedinChat: vi.fn(),
+  markLinkedinChatStartedInTwenty: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -28,9 +28,12 @@ vi.mock('src/logic-functions/utils/find-person-linkedin-url.util', () => ({
   findPersonLinkedinUrl: mocks.findPersonLinkedinUrl,
 }));
 
-vi.mock('src/logic-functions/utils/select-linkedin-chat.util', () => ({
-  selectLinkedinChat: mocks.selectLinkedinChat,
-}));
+vi.mock(
+  'src/logic-functions/utils/mark-linkedin-chat-started-in-twenty.util',
+  () => ({
+    markLinkedinChatStartedInTwenty: mocks.markLinkedinChatStartedInTwenty,
+  }),
+);
 
 vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
   getUnipileUser: mocks.getUnipileUser,
@@ -83,7 +86,7 @@ describe('linkedinStartConversationHandler', () => {
     });
   });
 
-  it('starts a chat with the LinkedIn profile of the person and selects it', async () => {
+  it('starts a chat with the LinkedIn profile of the person and marks it', async () => {
     await expect(linkedinStartConversationHandler(PAYLOAD)).resolves.toEqual({
       externalId: 'message-1',
       threadExternalId: 'chat-1',
@@ -108,9 +111,11 @@ describe('linkedinStartConversationHandler', () => {
       text: 'Hello Grace',
     });
     expect(mocks.sendUnipileChatMessage).not.toHaveBeenCalled();
-    expect(mocks.selectLinkedinChat).toHaveBeenCalledExactlyOnceWith({
+    expect(
+      mocks.markLinkedinChatStartedInTwenty,
+    ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connected-account-id',
-      chat: { id: 'chat-1', name: 'Grace Hopper' },
+      chatId: 'chat-1',
     });
   });
 
