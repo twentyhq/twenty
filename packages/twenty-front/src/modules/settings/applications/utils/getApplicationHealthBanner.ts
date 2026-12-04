@@ -28,11 +28,11 @@ type ApplicationHealthBanner = {
 export const getApplicationHealthBanner = ({
   healthCheckResult,
   fallbackLocation,
-  canAccessAppPreferences = true,
+  canAccessAppPreferences,
 }: {
   healthCheckResult?: ApplicationHealthCheckResultFieldsFragment | null;
   fallbackLocation?: string;
-  canAccessAppPreferences?: boolean;
+  canAccessAppPreferences: boolean;
 }): ApplicationHealthBanner | undefined => {
   if (!isDefined(healthCheckResult)) {
     return undefined;
@@ -65,7 +65,11 @@ export const getApplicationHealthBanner = ({
   }
 
   // The route guard would bounce the member to their profile.
-  if (!canAccessAppPreferences && isAppPreferencesPath(to)) {
+  if (
+    !canAccessAppPreferences &&
+    isNonEmptyString(action.location) &&
+    isAppPreferencesPath(action.location)
+  ) {
     return banner;
   }
 
