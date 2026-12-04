@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
+import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
 import {
   findApplicationDefaultRoleId,
@@ -304,7 +305,7 @@ describe('Application grant approval by source', () => {
 
         const { errors: refusedErrors } = await readCompany(true);
 
-        expect(refusedErrors).toBeDefined();
+        expectOneNotInternalServerErrorSnapshot({ errors: refusedErrors });
 
         await approveApplicationPendingPermissions({
           applicationId,
