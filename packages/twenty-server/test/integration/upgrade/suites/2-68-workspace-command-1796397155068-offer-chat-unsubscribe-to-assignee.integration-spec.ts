@@ -3,7 +3,7 @@ import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 
-import { type OfferChatUnsubscribeToAssigneeCommand } from 'src/database/commands/upgrade-version-command/2-68/2-68-workspace-command-1796379791278-offer-chat-unsubscribe-to-assignee.command';
+import { type OfferChatUnsubscribeToAssigneeCommand } from 'src/database/commands/upgrade-version-command/2-68/2-68-workspace-command-1796397155068-offer-chat-unsubscribe-to-assignee.command';
 import { CommandMenuItemEntity } from 'src/engine/metadata-modules/command-menu-item/entities/command-menu-item.entity';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';

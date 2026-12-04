@@ -19,7 +19,7 @@ const FORMER_UNSUBSCRIBE_EXPRESSION =
 const UNSUBSCRIBE_EXPRESSION =
   'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", true) and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
-@RegisteredWorkspaceCommand('2.68.0', 1796379791278)
+@RegisteredWorkspaceCommand('2.68.0', 1796397155068)
 @Command({
   name: 'upgrade:2-68:offer-chat-unsubscribe-to-assignee',
   description:
