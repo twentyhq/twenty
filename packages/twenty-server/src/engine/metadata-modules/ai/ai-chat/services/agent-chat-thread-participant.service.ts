@@ -56,9 +56,6 @@ const NEXT_PARTICIPANT_UPDATED_AT = `GREATEST(clock_timestamp(), participant."up
 
 const ALL_MENTIONS_RESOLVED_AT = `GREATEST(participant."mentionsResolvedAt", participant."lastMentionedAt")`;
 
-const buildUnreadLastReadAt = (threadTable: string) =>
-  `CASE WHEN participant."lastReadAt" IS NOT NULL THEN LEAST(participant."lastReadAt", (SELECT "lastActivityAt" FROM ${threadTable} WHERE id = $1) - interval '1 millisecond') END`;
-
 const IS_IN_INBOX = `(participant."isSubscribed" AND (participant."archivedAt" IS NULL OR thread."lastActivityAt" > participant."archivedAt"))`;
 
 const PARTICIPANT_LOCK_QUERY =
@@ -114,11 +111,11 @@ const INBOX_ACTION_QUERIES: Record<
        "mentionsResolvedAt" = ${ALL_MENTIONS_RESOLVED_AT},
        "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
      RETURNING *`,
-  [AgentChatInboxAction.UNREAD]: ({ participantTable, threadTable }) =>
+  [AgentChatInboxAction.UNREAD]: ({ participantTable }) =>
     `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "lastReadAt", "isSubscribed")
      VALUES ($1, $2, true, NULL, false)
      ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-       "lastReadAt" = ${buildUnreadLastReadAt(threadTable)},
+       "lastReadAt" = NULL,
        "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
      RETURNING *`,
   [AgentChatInboxAction.ARCHIVE]: ({ participantTable }) =>
@@ -330,7 +327,7 @@ export class AgentChatThreadParticipantService {
          SELECT thread.id, $2, true, CASE WHEN $3::boolean THEN thread."lastActivityAt" END
          FROM ${threadTable} thread WHERE thread.id = $1
          ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-           "lastReadAt" = CASE WHEN $3::boolean THEN participant."lastReadAt" ELSE ${buildUnreadLastReadAt(threadTable)} END,
+           "lastReadAt" = CASE WHEN $3::boolean THEN participant."lastReadAt" END,
            "archivedAt" = NULL,
            "snoozedUntil" = NULL,
            "isSubscribed" = true,

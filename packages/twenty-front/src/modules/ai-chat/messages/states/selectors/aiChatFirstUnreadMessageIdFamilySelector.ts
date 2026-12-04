@@ -39,10 +39,12 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
           threadId,
         }).filter((message) => !isSilentAiChatMessage(message));
 
-        const isFromSomeoneElse = (message: ExtendedUIMessage) => {
+        const isNewMessage = (message: ExtendedUIMessage) => {
+          const createdAt = message.metadata?.createdAt;
+
           if (
             message.role === AGENT_MESSAGE_ROLE.SYSTEM ||
-            !isDefined(message.metadata?.createdAt) ||
+            !isDefined(createdAt) ||
             isToolsOnlyAiChatMessage(message)
           ) {
             return false;
@@ -56,23 +58,19 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
               isSenderlessUserMessageOwn: isSenderlessMessageOwn,
             });
 
-          return !isOwnUserMessage;
-        };
-
-        const firstUnreadMessageIndex = messages.findIndex((message) => {
-          const createdAt = message.metadata?.createdAt;
+          if (isOwnUserMessage) {
+            return false;
+          }
 
           return (
-            isFromSomeoneElse(message) &&
-            (!isDefined(lastReadAtMs) ||
-              (isDefined(createdAt) &&
-                new Date(createdAt).getTime() > lastReadAtMs))
+            !isDefined(lastReadAtMs) ||
+            new Date(createdAt).getTime() > lastReadAtMs
           );
-        });
-        const newMessageIndex =
-          firstUnreadMessageIndex === -1
-            ? messages.findLastIndex(isFromSomeoneElse)
-            : firstUnreadMessageIndex;
+        };
+
+        const newMessageIndex = isDefined(lastReadAtMs)
+          ? messages.findIndex(isNewMessage)
+          : messages.findLastIndex(isNewMessage);
 
         return newMessageIndex > 0 ? messages[newMessageIndex].id : null;
       },

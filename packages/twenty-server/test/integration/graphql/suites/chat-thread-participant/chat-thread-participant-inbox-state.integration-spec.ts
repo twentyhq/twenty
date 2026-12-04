@@ -107,10 +107,8 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     const unread = await runInboxAction('UNREAD', threadId);
 
     expect(
-      new Date(
-        unread.body.data.updateAgentChatThreadInboxState[0].lastReadAt,
-      ).getTime(),
-    ).toBe(lastActivityAt.getTime() - 1);
+      unread.body.data.updateAgentChatThreadInboxState[0].lastReadAt,
+    ).toBeNull();
 
     const read = await runInboxAction('READ', threadId);
 

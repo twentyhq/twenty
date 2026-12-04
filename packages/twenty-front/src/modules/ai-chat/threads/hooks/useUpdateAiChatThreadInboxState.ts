@@ -2,10 +2,7 @@ import { useApolloClient } from '@apollo/client/react';
 import { updateLoadedAiChatThreadParticipantRows } from '@/ai-chat/threads/utils/updateLoadedAiChatThreadParticipantRows';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import {
-  applyAgentChatInboxAction,
-  getAgentChatUnreadLastReadAt,
-} from 'twenty-shared/ai';
+import { applyAgentChatInboxAction } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
@@ -31,6 +28,7 @@ const OPTIMISTIC_VISIT_BY_ACTION: Partial<
   [AgentChatInboxAction.UNREAD]: {
     isKeptUnread: true,
     isUnread: true,
+    lastReadAt: null,
   },
 };
 
@@ -55,10 +53,6 @@ export const useUpdateAiChatThreadInboxState = () => {
         aiChatThreadParticipantsState.atom,
       ).rowsByThreadId;
 
-      const getThreadLastActivityAt = (threadId: string) =>
-        store.get(aiChatThreadRecordFamilySelector.selectorFamily(threadId))
-          ?.lastActivityAt ?? null;
-
       const visitUpdates = threadIds.map((threadId) => {
         const visitAtom = aiChatThreadViewVisitFamilyState.atomFamily({
           threadId,
@@ -66,16 +60,7 @@ export const useUpdateAiChatThreadInboxState = () => {
         const previousVisit = store.get(visitAtom);
 
         if (isDefined(optimisticVisit) && isDefined(previousVisit)) {
-          store.set(visitAtom, {
-            ...previousVisit,
-            ...optimisticVisit,
-            ...(action === AgentChatInboxAction.UNREAD && {
-              lastReadAt: getAgentChatUnreadLastReadAt({
-                lastReadAt: previousParticipants[threadId]?.lastReadAt,
-                threadLastActivityAt: getThreadLastActivityAt(threadId),
-              }),
-            }),
-          });
+          store.set(visitAtom, { ...previousVisit, ...optimisticVisit });
         }
 
         return {
@@ -84,6 +69,9 @@ export const useUpdateAiChatThreadInboxState = () => {
           optimisticVisitState: store.get(visitAtom),
         };
       });
+      const getThreadLastActivityAt = (threadId: string) =>
+        store.get(aiChatThreadRecordFamilySelector.selectorFamily(threadId))
+          ?.lastActivityAt ?? null;
 
       if (
         action === AgentChatInboxAction.READ ||

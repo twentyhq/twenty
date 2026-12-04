@@ -160,7 +160,6 @@ export { getAgentChatMentionsResolvedAt } from './utils/get-agent-chat-mentions-
 export { getAgentChatPreviewPlainText } from './utils/get-agent-chat-preview-plain-text.util';
 export { getAgentChatThreadDisplayLabel } from './utils/get-agent-chat-thread-display-label.util';
 export { getAgentChatThreadInboxStatus } from './utils/get-agent-chat-thread-inbox-status.util';
-export { getAgentChatUnreadLastReadAt } from './utils/get-agent-chat-unread-last-read-at.util';
 export { getAgentChatWebPushNotificationTag } from './utils/get-agent-chat-web-push-notification-tag.util';
 export { getAiModelTierFromModelId } from './utils/get-ai-model-tier-from-model-id.util';
 export { getChatReferenceSegments } from './utils/get-chat-reference-segments.util';

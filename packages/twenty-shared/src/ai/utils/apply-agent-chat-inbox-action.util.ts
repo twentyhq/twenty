@@ -1,7 +1,6 @@
 import { type AgentChatInboxAction } from '@/ai/types/AgentChatInboxAction';
 import { type AgentChatInboxState } from '@/ai/types/AgentChatInboxState';
 import { getAgentChatMentionsResolvedAt } from '@/ai/utils/get-agent-chat-mentions-resolved-at.util';
-import { getAgentChatUnreadLastReadAt } from '@/ai/utils/get-agent-chat-unread-last-read-at.util';
 import { isDefined } from '@/utils/validation/isDefined';
 
 // What a chat without the member's row reads as: one they can open but do
@@ -45,13 +44,7 @@ export const applyAgentChatInboxAction = ({
         mentionsResolvedAt: getAgentChatMentionsResolvedAt(state),
       };
     case 'UNREAD':
-      return {
-        ...state,
-        lastReadAt: getAgentChatUnreadLastReadAt({
-          lastReadAt: state.lastReadAt,
-          threadLastActivityAt,
-        }),
-      };
+      return { ...state, lastReadAt: null };
     // Filing a chat follows it, so new activity brings it back
     case 'ARCHIVE':
       return {

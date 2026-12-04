@@ -53,20 +53,7 @@ describe('applyAgentChatInboxAction', () => {
       { threadLastActivityAt: EARLIER },
       { ...READ, lastReadAt: LATER },
     ],
-    [
-      'marks unread by moving the read cursor just before the last activity',
-      READ,
-      'UNREAD',
-      { threadLastActivityAt: EARLIER },
-      { ...READ, lastReadAt: '2026-10-01T08:59:59.999Z' },
-    ],
-    [
-      'never moves the read cursor forward when marking unread',
-      READ,
-      'UNREAD',
-      { threadLastActivityAt: LATER },
-      READ,
-    ],
+    ['marks unread', READ, 'UNREAD', {}, { ...READ, lastReadAt: null }],
     [
       'archives and follows the chat again',
       SNOOZED_UNSUBSCRIBED,

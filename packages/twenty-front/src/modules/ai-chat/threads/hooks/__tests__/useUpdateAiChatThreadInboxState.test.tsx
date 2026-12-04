@@ -209,14 +209,10 @@ describe('useUpdateAiChatThreadInboxState', () => {
     ).toEqual({});
   });
 
-  it('keeps the thread on screen unread from just before its last activity when the member marks it unread', async () => {
+  it('keeps the thread on screen unread when the member marks it unread', async () => {
     mutate.mockReturnValue(new Promise(() => undefined));
     const { result, store } = renderUpdateInboxState();
 
-    store.set(aiChatThreadParticipantsState.atom, {
-      isLoaded: true,
-      rowsByThreadId: { [THREAD_ID]: READ_PARTICIPANT },
-    });
     store.set(
       aiChatThreadViewVisitFamilyState.atomFamily({ threadId: THREAD_ID }),
       {
@@ -241,7 +237,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     ).toEqual({
       threadId: THREAD_ID,
       isUnread: true,
-      lastReadAt: '2026-10-01T09:59:59.999Z',
+      lastReadAt: null,
       isKeptUnread: true,
     });
   });

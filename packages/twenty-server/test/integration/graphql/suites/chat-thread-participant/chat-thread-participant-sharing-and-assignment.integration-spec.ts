@@ -176,8 +176,6 @@ describe('Chat thread participant sharing, subscription and assignment through t
       (await readThreadActivity(threadId)).writerWorkspaceMemberIds,
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
 
-    const ownerBefore = await findMyParticipant(threadId);
-
     // Editors can mention others too; the owner keeps following as owner
     expect(
       await addParticipants({
@@ -186,17 +184,9 @@ describe('Chat thread participant sharing, subscription and assignment through t
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       }),
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JANE]);
-
-    const owner = await findMyParticipant(threadId);
-
-    expect(ownerBefore!.lastReadAt).not.toBeNull();
-    expect(owner!.lastReadAt).not.toBeNull();
-    expect(new Date(owner!.lastReadAt!).getTime()).toBeLessThanOrEqual(
-      new Date(ownerBefore!.lastReadAt!).getTime(),
-    );
-    expect(new Date(owner!.lastReadAt!).getTime()).toBeLessThan(
-      (await readThreadActivity(threadId)).lastActivityAt.getTime(),
-    );
+    expect(await findMyParticipant(threadId)).toMatchObject({
+      lastReadAt: null,
+    });
     expect(
       (await readThreadActivity(threadId)).writerWorkspaceMemberIds,
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
@@ -284,36 +274,17 @@ describe('Chat thread participant sharing, subscription and assignment through t
     await runInboxAction('ARCHIVE', threadId, {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
-
-    const participantBefore = await findMyParticipant(
-      threadId,
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
-
     await addParticipants({
       threadId,
       workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
     });
 
-    const participant = await findMyParticipant(
-      threadId,
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
-    const { lastActivityAt, writerWorkspaceMemberIds } =
-      await readThreadActivity(threadId);
-
-    expect(participant).toMatchObject({ archivedAt: null, snoozedUntil: null });
-    expect(participantBefore!.lastReadAt).not.toBeNull();
-    expect(participant!.lastReadAt).not.toBeNull();
-    expect(new Date(participant!.lastReadAt!).getTime()).toBeLessThanOrEqual(
-      new Date(participantBefore!.lastReadAt!).getTime(),
-    );
-    expect(new Date(participant!.lastReadAt!).getTime()).toBeLessThan(
-      lastActivityAt.getTime(),
-    );
-    expect(writerWorkspaceMemberIds).toEqual([
-      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-    ]);
+    expect(
+      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    ).toMatchObject({ lastReadAt: null, archivedAt: null, snoozedUntil: null });
+    expect(
+      (await readThreadActivity(threadId)).writerWorkspaceMemberIds,
+    ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
   });
 
   it('refuses a member who can only read the thread', async () => {
