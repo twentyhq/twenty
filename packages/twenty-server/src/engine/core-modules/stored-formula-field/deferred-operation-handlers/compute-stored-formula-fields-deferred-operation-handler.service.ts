@@ -35,6 +35,7 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
     const hasEveryFormulaField =
       await this.storedFormulaFieldComputationService.hasEveryFormulaField({
         workspaceId,
+        objectMetadataId,
         formulaFieldMetadataIds,
       });
 
