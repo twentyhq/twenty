@@ -16,7 +16,7 @@ import { type LinkedinWebhookEventJobPayload } from 'src/logic-functions/types/l
 import { createLinkedinCounterpartResolver } from 'src/logic-functions/utils/create-linkedin-counterpart-resolver.util';
 import { findLinkedinConnectionByUnipileAccountId } from 'src/logic-functions/utils/find-linkedin-connection-by-unipile-account-id.util';
 import { getLinkedinChatCounterparts } from 'src/logic-functions/utils/get-linkedin-chat-counterparts.util';
-import { getLinkedinChatImportSettings } from 'src/logic-functions/utils/get-linkedin-chat-import-settings.util';
+import { getLinkedinSettings } from 'src/logic-functions/utils/get-linkedin-settings.util';
 import { ingestLinkedinMessages } from 'src/logic-functions/utils/ingest-linkedin-messages.util';
 import { isLinkedinChatSelected } from 'src/logic-functions/utils/is-linkedin-chat-selected.util';
 import { isTransientLinkedinError } from 'src/logic-functions/utils/is-transient-linkedin-error.util';
@@ -44,10 +44,7 @@ const ingestUnipileMessage = async ({
     return { handled: false, reason: 'Connection has no message channel' };
   }
 
-  const settings = await getLinkedinChatImportSettings({
-    connectedAccountId,
-    chatId: message.chat_id,
-  });
+  const settings = await getLinkedinSettings(connectedAccountId);
 
   if (!isLinkedinChatSelected({ settings, chatId: message.chat_id })) {
     return { handled: false, reason: 'Conversation is not selected' };

@@ -9,7 +9,8 @@ const mocks = vi.hoisted(() => ({
   findUnipileUserChatId: vi.fn(),
   sendUnipileChatMessage: vi.fn(),
   startUnipileChat: vi.fn(),
-  markLinkedinChatStartedInTwenty: vi.fn(),
+  selectLinkedinChat: vi.fn(),
+  assertLinkedinChatCanBeSelected: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -28,10 +29,14 @@ vi.mock('src/logic-functions/utils/find-person-linkedin-url.util', () => ({
   findPersonLinkedinUrl: mocks.findPersonLinkedinUrl,
 }));
 
+vi.mock('src/logic-functions/utils/select-linkedin-chat.util', () => ({
+  selectLinkedinChat: mocks.selectLinkedinChat,
+}));
+
 vi.mock(
-  'src/logic-functions/utils/mark-linkedin-chat-started-in-twenty.util',
+  'src/logic-functions/utils/assert-linkedin-chat-can-be-selected.util',
   () => ({
-    markLinkedinChatStartedInTwenty: mocks.markLinkedinChatStartedInTwenty,
+    assertLinkedinChatCanBeSelected: mocks.assertLinkedinChatCanBeSelected,
   }),
 );
 
@@ -86,7 +91,7 @@ describe('linkedinStartConversationHandler', () => {
     });
   });
 
-  it('starts a chat with the LinkedIn profile of the person and marks it', async () => {
+  it('starts a chat with the LinkedIn profile of the person and selects it', async () => {
     await expect(linkedinStartConversationHandler(PAYLOAD)).resolves.toEqual({
       externalId: 'message-1',
       threadExternalId: 'chat-1',
@@ -112,10 +117,14 @@ describe('linkedinStartConversationHandler', () => {
     });
     expect(mocks.sendUnipileChatMessage).not.toHaveBeenCalled();
     expect(
-      mocks.markLinkedinChatStartedInTwenty,
+      mocks.assertLinkedinChatCanBeSelected,
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connected-account-id',
-      chatId: 'chat-1',
+      existingChatId: null,
+    });
+    expect(mocks.selectLinkedinChat).toHaveBeenCalledExactlyOnceWith({
+      connectedAccountId: 'connected-account-id',
+      chat: { id: 'chat-1', name: 'Grace Hopper' },
     });
   });
 
@@ -155,6 +164,18 @@ describe('linkedinStartConversationHandler', () => {
       attachments: [],
     });
     expect(mocks.startUnipileChat).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing when the chat could not be selected for import', async () => {
+    mocks.assertLinkedinChatCanBeSelected.mockRejectedValue(
+      new Error('LinkedIn only imports your 200 selected conversations'),
+    );
+
+    await expect(linkedinStartConversationHandler(PAYLOAD)).rejects.toThrow(
+      'LinkedIn only imports your 200 selected conversations',
+    );
+    expect(mocks.startUnipileChat).not.toHaveBeenCalled();
+    expect(mocks.sendUnipileChatMessage).not.toHaveBeenCalled();
   });
 
   it('refuses a person without a LinkedIn profile URL', async () => {
