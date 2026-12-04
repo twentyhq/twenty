@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { isDefined } from '@ui/utilities/utils/isDefined';
+
 type AssistantAvatarPointerTrackingEffectProps = {
   avatar: HTMLSpanElement;
 };
@@ -9,7 +11,7 @@ export const AssistantAvatarPointerTrackingEffect = ({
 }: AssistantAvatarPointerTrackingEffectProps) => {
   useEffect(() => {
     const view = avatar.ownerDocument.defaultView;
-    if (!view) {
+    if (!isDefined(view)) {
       return;
     }
 
@@ -26,7 +28,7 @@ export const AssistantAvatarPointerTrackingEffect = ({
 
     const updatePose = (time: number) => {
       frame = undefined;
-      if (!pointer) {
+      if (!isDefined(pointer)) {
         return;
       }
       if (measureTarget) {
