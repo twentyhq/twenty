@@ -85,6 +85,6 @@ export default definePostInstallLogicFunction({
     'Keeps connections made before a default import policy change on the policy they had.',
   timeoutSeconds: 60,
   shouldRunOnVersionUpgrade: true,
-  shouldRunSynchronously: false,
+  shouldRunSynchronously: true,
   handler: whatsappPostInstallHandler,
 });
