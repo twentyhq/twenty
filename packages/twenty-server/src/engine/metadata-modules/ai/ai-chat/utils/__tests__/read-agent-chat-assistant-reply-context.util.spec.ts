@@ -8,22 +8,14 @@ describe('readAgentChatAssistantReplyContext', () => {
     {
       isAssistantMentioned: false,
       isDirectAssistantChat: false,
-      isStructuredRequestContinuation: false,
     },
     {
       isAssistantMentioned: true,
       isDirectAssistantChat: false,
-      isStructuredRequestContinuation: false,
     },
     {
       isAssistantMentioned: false,
       isDirectAssistantChat: true,
-      isStructuredRequestContinuation: false,
-    },
-    {
-      isAssistantMentioned: false,
-      isDirectAssistantChat: false,
-      isStructuredRequestContinuation: true,
     },
   ])('reads persisted policy context %j', (context) => {
     expect(
@@ -37,6 +29,34 @@ describe('readAgentChatAssistantReplyContext', () => {
     ).toEqual(context);
   });
 
+  it.each([
+    {
+      isStructuredRequestContinuation: false,
+      expected: { isAssistantMentioned: false, isDirectAssistantChat: false },
+    },
+    { isStructuredRequestContinuation: true, expected: undefined },
+  ])(
+    'reads a context saved with the retired continuation flag $isStructuredRequestContinuation',
+    ({ isStructuredRequestContinuation, expected }) => {
+      expect(
+        readAgentChatAssistantReplyContext([
+          {
+            type: 'text',
+            providerMetadata: {
+              twenty: {
+                assistantReplyContext: {
+                  isAssistantMentioned: false,
+                  isDirectAssistantChat: false,
+                  isStructuredRequestContinuation,
+                },
+              },
+            },
+          },
+        ]),
+      ).toEqual(expected);
+    },
+  );
+
   it('leaves legacy text without policy provenance unclassified', () => {
     expect(
       readAgentChatAssistantReplyContext([
@@ -49,14 +69,12 @@ describe('readAgentChatAssistantReplyContext', () => {
     {
       isAssistantMentioned: 'true',
       isDirectAssistantChat: false,
-      isStructuredRequestContinuation: false,
     },
-    { isAssistantMentioned: true, isStructuredRequestContinuation: false },
-    { isAssistantMentioned: true, isDirectAssistantChat: false },
+    { isAssistantMentioned: true },
+    { isDirectAssistantChat: false },
     {
       isAssistantMentioned: true,
-      isDirectAssistantChat: false,
-      isStructuredRequestContinuation: 'true',
+      isDirectAssistantChat: 'false',
     },
   ];
 
@@ -83,7 +101,6 @@ describe('readAgentChatAssistantReplyContext', () => {
             buildAgentChatAssistantReplyProviderMetadata({
               isAssistantMentioned: true,
               isDirectAssistantChat: false,
-              isStructuredRequestContinuation: false,
             }) ?? null,
         },
       ]),

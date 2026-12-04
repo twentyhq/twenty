@@ -1,10 +1,12 @@
 import { SettingsApplicationHealthBanner } from '@/settings/applications/components/SettingsApplicationHealthBanner';
 import { type ApplicationHealthCheckState } from '@/settings/applications/types/ApplicationHealthCheckState';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { getApplicationHealthBanner } from '@/settings/applications/utils/getApplicationHealthBanner';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { type FamilyState } from '@/ui/utilities/state/jotai/types/FamilyState';
 import { useNavigate } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 type SettingsApplicationHealthCheckBannerProps = {
   applicationId: string;
@@ -19,6 +21,10 @@ export const SettingsApplicationHealthCheckBanner = ({
 }: SettingsApplicationHealthCheckBannerProps) => {
   const navigate = useNavigate();
 
+  const canAccessAppPreferences = useHasPermissionFlag(
+    PermissionFlagType.CONNECTED_ACCOUNTS,
+  );
+
   const { result } = useAtomFamilyStateValue(
     healthCheckFamilyState,
     applicationId,
@@ -27,6 +33,7 @@ export const SettingsApplicationHealthCheckBanner = ({
   const healthBanner = getApplicationHealthBanner({
     healthCheckResult: result,
     fallbackLocation,
+    canAccessAppPreferences,
   });
 
   if (!isDefined(healthBanner)) {

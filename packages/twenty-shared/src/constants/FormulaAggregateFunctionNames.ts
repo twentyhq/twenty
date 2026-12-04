@@ -7,4 +7,6 @@ export const FORMULA_AGGREGATE_FUNCTION_NAMES = [
   'min',
   'max',
   'join',
+  'first',
+  'last',
 ] as const;
