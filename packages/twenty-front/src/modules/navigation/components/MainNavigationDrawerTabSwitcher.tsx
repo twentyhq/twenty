@@ -175,6 +175,7 @@ export const MainNavigationDrawerTabSwitcher = ({
             : null;
 
         const isHomeTabInEditMode =
+          isCustomizableSidebarEnabled &&
           drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
           isLayoutCustomizationModeEnabled;
         const getDrawerTabTooltip = () => {

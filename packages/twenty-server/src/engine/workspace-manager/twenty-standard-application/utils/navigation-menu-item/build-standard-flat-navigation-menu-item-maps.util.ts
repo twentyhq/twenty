@@ -11,7 +11,6 @@ import {
   STANDARD_NAVIGATION_MENU_ITEM_DEFAULT_COLORS,
   STANDARD_NAVIGATION_MENU_ITEMS,
 } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant';
-import { createStandardHomeTabFlatNavigationMenuItem } from 'src/engine/workspace-manager/twenty-standard-application/utils/navigation-menu-item/create-standard-home-tab-flat-navigation-menu-item.util';
 import { createStandardNavigationMenuItemFlatMetadata } from 'src/engine/workspace-manager/twenty-standard-application/utils/navigation-menu-item/create-standard-navigation-menu-item-flat-metadata.util';
 import {
   createStandardNavigationMenuItemFolderFlatMetadata,
@@ -109,13 +108,23 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
     addBuiltInSection({ sectionName });
   }
 
+  const homeTabDefinition = STANDARD_NAVIGATION_MENU_ITEMS.homeTab;
+
   addFlatNavigationMenuItemToMapsAndUpdateIndex({
-    flatNavigationMenuItem: createStandardHomeTabFlatNavigationMenuItem({
-      navigationMenuItemId: v4(),
-      workspaceId,
-      twentyStandardApplicationId,
-      now,
-    }),
+    flatNavigationMenuItem: {
+      ...createStandardNavigationMenuItemFolderFlatMetadata({
+        universalIdentifier: homeTabDefinition.universalIdentifier,
+        name: homeTabDefinition.name,
+        icon: homeTabDefinition.icon,
+        color: null,
+        position: homeTabDefinition.position,
+        navigationMenuItemId: v4(),
+        workspaceId,
+        twentyStandardApplicationId,
+        now,
+      }),
+      type: NavigationMenuItemType.TAB,
+    },
     flatNavigationMenuItemMaps,
   });
 
