@@ -7,6 +7,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { serializePlainTextAsAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializePlainTextAsAdvancedTextEditorDocument';
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
+import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { getAiChatSuggestedPrompts } from '@/ai-chat/suggested-prompts/utils/getAiChatSuggestedPrompts';
 import { useAiChatSuggestedPromptsContext } from '@/ai-chat/suggested-prompts/hooks/useAiChatSuggestedPromptsContext';
 import { useApplyAiChatPromptInChat } from '@/ai-chat/composer/hooks/useApplyAiChatPromptInChat';
@@ -67,6 +68,7 @@ export const AiChatSuggestedPrompts = ({
   const { t: resolveMessage } = useLingui();
   const aiChatSuggestedPromptsContext = useAiChatSuggestedPromptsContext();
   const { applyAiChatPromptInChat } = useApplyAiChatPromptInChat();
+  const { isAvatarAnimated } = useAiChatAssistantProfile();
 
   const suggestedPrompts = getAiChatSuggestedPrompts(
     aiChatSuggestedPromptsContext,
@@ -83,7 +85,13 @@ export const AiChatSuggestedPrompts = ({
 
   return (
     <StyledContainer isCentered={isCentered}>
-      {isCentered && <AiChatAssistantAvatar size={40} />}
+      {isCentered && (
+        <AiChatAssistantAvatar
+          size={40}
+          activity={isAvatarAnimated ? 'idle' : 'static'}
+          followsPointer={isAvatarAnimated}
+        />
+      )}
       <StyledTitle isCentered={isCentered}>
         {isCentered ? t`How can I help you?` : t`What can I help you with?`}
       </StyledTitle>

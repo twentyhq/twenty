@@ -325,7 +325,7 @@ export const AiChatMessage = ({
         status ??
         waitingStatus
       }
-      isAvatarAnimated={isWorking ? true : undefined}
+      avatarActivity={isWorking ? 'busy' : 'static'}
     />
   );
 
