@@ -1,6 +1,7 @@
 import { UseFilters, UseGuards } from '@nestjs/common';
 import { Context, Parent, Query, ResolveField } from '@nestjs/graphql';
 
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -60,6 +61,12 @@ const APPLICATION_READ_ACCESS_POLICY: AccessPolicy = {
     application: true,
   },
   requiredPermissionFlags: [],
+};
+
+const APPLICATION_VARIABLES_READ_ACCESS_POLICY: AccessPolicy = {
+  ...APPLICATION_READ_ACCESS_POLICY,
+  requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
+  isApplicationExemptFromPermissionFlags: true,
 };
 
 @MetadataResolver(() => ApplicationDTO)
@@ -451,7 +458,7 @@ export class ApplicationResolver {
   }
 
   @ResolveField(() => [ApplicationVariableEntityDTO])
-  @UseGuards(NoPermissionGuard)
+  @UseGuards(AccessPolicyGuard(APPLICATION_VARIABLES_READ_ACCESS_POLICY))
   applicationVariables(
     @Parent() application: Pick<ApplicationDTO, 'id'>,
     @AuthWorkspace() workspace: WorkspaceEntity,

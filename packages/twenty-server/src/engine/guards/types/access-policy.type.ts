@@ -7,4 +7,6 @@ export type AccessPolicy = {
   authPrincipals: AuthPrincipalGuardConfig;
   requiredPermissionFlags: PermissionFlagType[];
   requiredFeatureFlags?: FeatureFlagKey[];
+  // Only for endpoints that confine an application token to its own application
+  isApplicationExemptFromPermissionFlags?: true;
 };

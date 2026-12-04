@@ -61,6 +61,11 @@ const APPLICATION_INSTALL_READ_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
 };
 
+const APPLICATION_INSTALL_READ_ONE_ACCESS_POLICY: AccessPolicy = {
+  ...APPLICATION_INSTALL_READ_ACCESS_POLICY,
+  isApplicationExemptFromPermissionFlags: true,
+};
+
 const APPLICATION_INSTALL_WRITE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
@@ -104,7 +109,7 @@ export class ApplicationInstallResolver {
   }
 
   @Query(() => ApplicationDTO)
-  @UseGuards(AccessPolicyGuard(APPLICATION_INSTALL_READ_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(APPLICATION_INSTALL_READ_ONE_ACCESS_POLICY))
   async findOneApplication(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthApplication({ allowUndefined: true })
