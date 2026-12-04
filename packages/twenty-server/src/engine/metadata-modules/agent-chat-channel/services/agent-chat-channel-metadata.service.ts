@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { getApplicationGrantRoleUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined, removeUndefinedFields } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -15,6 +16,11 @@ import { validateAgentChatChannelNameOrThrow } from 'src/engine/metadata-modules
 import { type FlatAgentChatChannelWithRoleIds } from 'src/engine/metadata-modules/agent-chat-channel/types/flat-agent-chat-channel-with-role-ids.type';
 import { type FlatAgentChatChannelRole } from 'src/engine/metadata-modules/flat-agent-chat-channel-role/types/flat-agent-chat-channel-role.type';
 import { type FlatAgentChatChannel } from 'src/engine/metadata-modules/flat-agent-chat-channel/types/flat-agent-chat-channel.type';
+import {
+  AiException,
+  AiExceptionCode,
+} from 'src/engine/metadata-modules/ai/ai.exception';
+import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
@@ -190,6 +196,27 @@ export class AgentChatChannelMetadataService {
       flatEntityMaps: channelMaps.flatAgentChatChannelRoleMaps,
     });
 
+    // Grant roles are workspace-owned copies the application sync maintains
+    const grantRoleUniversalIdentifiers = new Set(
+      (
+        await this.applicationService.findManyInstalledFlatApplications(
+          workspaceId,
+        )
+      ).map((flatApplication) =>
+        getApplicationGrantRoleUniversalIdentifier({
+          grantedApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+        }),
+      ),
+    );
+    const workspaceChannelRoles = currentChannelRoles.filter(
+      ({ applicationId, roleUniversalIdentifier }) =>
+        applicationId === workspaceCustomFlatApplication.id &&
+        !grantRoleUniversalIdentifiers.has(roleUniversalIdentifier),
+    );
+
     const requestedRoleUniversalIdentifiers = isDefined(roleIds)
       ? findAgentChatChannelRoleUniversalIdentifiersOrThrow({
           flatRoleMaps: channelMaps.flatRoleMaps,
@@ -198,7 +225,7 @@ export class AgentChatChannelMetadataService {
       : undefined;
 
     const channelRolesToDelete = isDefined(requestedRoleUniversalIdentifiers)
-      ? currentChannelRoles.filter(
+      ? workspaceChannelRoles.filter(
           ({ roleUniversalIdentifier }) =>
             !requestedRoleUniversalIdentifiers.includes(
               roleUniversalIdentifier,
@@ -302,6 +329,34 @@ export class AgentChatChannelMetadataService {
       channel,
       flatAgentChatChannelRoleMaps,
     });
+  }
+
+  // Twenty or the application would bring the channel back on its next sync
+  async assertChannelCanBeDeletedOrThrow({
+    workspaceId,
+    channel,
+  }: {
+    workspaceId: string;
+    channel: FlatAgentChatChannel;
+  }): Promise<void> {
+    if (belongsToTwentyStandardApp(channel)) {
+      throw new AiException(
+        'A standard channel cannot be deleted',
+        AiExceptionCode.CHAT_CHANNEL_IS_STANDARD,
+      );
+    }
+
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
+    if (channel.applicationId !== workspaceCustomFlatApplication.id) {
+      throw new AiException(
+        'A channel an application ships cannot be deleted',
+        AiExceptionCode.CHAT_CHANNEL_IS_FROM_APPLICATION,
+      );
+    }
   }
 
   async ensureChannelViewsExist(workspaceId: string): Promise<void> {

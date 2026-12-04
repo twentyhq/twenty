@@ -11,9 +11,11 @@ import { useGetNavigationMenuTabAttentionLabel } from '@/navigation-menu-item/di
 import { useNavigationMenuChatAttention } from '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { MainNavigationDrawerAddTabButton } from '@/navigation/components/MainNavigationDrawerAddTabButton';
+import { MainNavigationDrawerHomeTabMenu } from '@/navigation/components/MainNavigationDrawerHomeTabMenu';
 import { MainNavigationDrawerMoreTabsButton } from '@/navigation/components/MainNavigationDrawerMoreTabsButton';
 import { MainNavigationDrawerSidebarTab } from '@/navigation/components/MainNavigationDrawerSidebarTab';
 import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
+import { MainNavigationDrawerTabReflowEffect } from '@/navigation/animation/components/MainNavigationDrawerTabReflowEffect';
 import { MainNavigationDrawerTabReorder } from '@/navigation/components/MainNavigationDrawerTabReorder';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
@@ -141,6 +143,9 @@ export const MainNavigationDrawerTabSwitcher = ({
       aria-label={t`Navigation modes`}
     >
       {isCustomizableSidebarEnabled && <MainNavigationDrawerTabReorder />}
+      {isCustomizableSidebarEnabled && (
+        <MainNavigationDrawerTabReflowEffect switcherRef={switcherRef} />
+      )}
       {isPinnedToBottom && (
         <NodeDimensionEffect
           elementRef={switcherRef}
@@ -169,16 +174,34 @@ export const MainNavigationDrawerTabSwitcher = ({
             ? getTabChatAttention(null)
             : null;
 
+        const isHomeTabInEditMode =
+          isCustomizableSidebarEnabled &&
+          drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
+          isLayoutCustomizationModeEnabled;
+        const getDrawerTabTooltip = () => {
+          if (isDisabled) {
+            return disabledAiTabTooltip;
+          }
+
+          return isHomeTabInEditMode ? t`Standard tab` : label;
+        };
+
         const drawerTabButton = (
           <MainNavigationDrawerTab
             key={drawerTab}
+            data-navigation-drawer-tab-key={drawerTab}
             Icon={Icon}
             label={label}
             isActive={isActive}
             isExpanded={isExpanded}
             isDisabled={isDisabled}
-            tooltip={isDisabled ? disabledAiTabTooltip : label}
-            shouldShowTooltip={shouldShowTooltips}
+            tooltip={getDrawerTabTooltip()}
+            tooltipDescription={
+              isHomeTabInEditMode
+                ? t`Customizable, but can't be deleted or reordered`
+                : undefined
+            }
+            shouldShowTooltip={shouldShowTooltips || isHomeTabInEditMode}
             isLabelHidden={isPinnedToBottom}
             ariaLabel={
               isUnread
@@ -221,7 +244,11 @@ export const MainNavigationDrawerTabSwitcher = ({
 
         return [
           <MainNavigationDrawerTabDropTarget key={drawerTab} tabId={null}>
-            {drawerTabButton}
+            <MainNavigationDrawerHomeTabMenu
+              tabButton={drawerTabButton}
+              isActive={isActive}
+              onSelect={() => switchNavigationDrawerTab(drawerTab)}
+            />
           </MainNavigationDrawerTabDropTarget>,
           ...visibleNavigationMenuTabs.map((tab, index) => {
             const isTabActive = activeNavigationMenuTab?.id === tab.id;

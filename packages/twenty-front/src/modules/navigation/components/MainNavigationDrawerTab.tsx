@@ -113,6 +113,7 @@ type MainNavigationDrawerTabProps = Omit<
   isExpanded: boolean;
   isDisabled: boolean;
   tooltip: string;
+  tooltipDescription?: string;
   shouldShowTooltip: boolean;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   ariaLabel?: string;
@@ -128,6 +129,7 @@ export const MainNavigationDrawerTab = ({
   isExpanded,
   isDisabled,
   tooltip,
+  tooltipDescription,
   shouldShowTooltip,
   onClick,
   ariaLabel,
@@ -139,6 +141,7 @@ export const MainNavigationDrawerTab = ({
   const theme = useTheme();
   const shouldReduceMotion = useReducedMotion();
   const isLabelShown = isExpanded && isActive && !isLabelHidden;
+  const isMenuOpen = String(buttonProps['aria-expanded']) === 'true';
 
   const getTooltipSide = () => {
     if (!isExpanded) {
@@ -151,7 +154,8 @@ export const MainNavigationDrawerTab = ({
   return (
     <Tooltip
       content={tooltip}
-      disabled={!shouldShowTooltip && !isDisabled}
+      description={tooltipDescription}
+      disabled={isMenuOpen || (!shouldShowTooltip && !isDisabled)}
       delay={TooltipDelay.noDelay}
       side={getTooltipSide()}
       positionMethod="fixed"

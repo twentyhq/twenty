@@ -32,7 +32,7 @@ export const WhatsappImportSection = ({
     <Section.Header
       title={t('Import')}
       description={t(
-        'Your most recent conversations are imported right away, new messages as they arrive.',
+        'Choose which conversations Twenty imports. New messages follow as they arrive.',
       )}
     />
     <StyledStack>

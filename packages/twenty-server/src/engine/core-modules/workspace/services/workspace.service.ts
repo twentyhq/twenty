@@ -524,6 +524,17 @@ export class WorkspaceService {
       }
     }
 
+    const isUpdatingAppearance =
+      isDefined(payload.accentColor) || isDefined(payload.uiScale);
+
+    if (isUpdatingAppearance) {
+      await this.assertFeatureIsEnabledOrThrow({
+        featureFlagKey: FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
+        workspaceId: workspace.id,
+        userFriendlyMessage: msg`Workspace appearance is not enabled for this workspace.`,
+      });
+    }
+
     if (
       isDefined(payload.subdomain) &&
       workspace.subdomain !== payload.subdomain
@@ -660,7 +671,7 @@ export class WorkspaceService {
             storedAiDataPolicy: workspace.aiDataPolicy,
           }),
         }),
-        ...(payload.customDomain === null
+        ...(payload.customDomain === null || customDomainRegistered
           ? { isCustomDomainEnabled: false }
           : {}),
         ...(payload.logo === null ? { logoFileId: null } : {}),

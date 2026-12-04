@@ -1,13 +1,13 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { type FindFlatEntityByIdInFlatEntityMapsOrThrowArgs } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 
 export type FindManyFlatEntityByIdInFlatEntityMapsArgs<
   T extends SyncableFlatEntity,
 > = {
-  flatEntityMaps: FlatEntityMaps<T>;
+  flatEntityMaps: FindFlatEntityByIdInFlatEntityMapsOrThrowArgs<T>['flatEntityMaps'];
   flatEntityIds: string[];
 };
 

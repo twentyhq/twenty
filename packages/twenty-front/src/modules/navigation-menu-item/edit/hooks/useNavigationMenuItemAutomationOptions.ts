@@ -45,12 +45,12 @@ export const useNavigationMenuItemAutomationOptions = ({
     hasAutomationAccess: hasWorkflowsPermission || hasAiPermission,
     automationItemGroups: [
       {
-        label: t`Workflows`,
-        items: workflowOptions.toSorted(compareAlreadyInSidebarLast),
-      },
-      {
         label: t`Agents`,
         items: agentOptions.toSorted(compareAlreadyInSidebarLast),
+      },
+      {
+        label: t`Workflows`,
+        items: workflowOptions.toSorted(compareAlreadyInSidebarLast),
       },
     ],
     automationLoading: workflowOptionsLoading || agentOptionsLoading,

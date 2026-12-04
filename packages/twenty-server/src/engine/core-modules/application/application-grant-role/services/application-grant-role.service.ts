@@ -77,6 +77,8 @@ export class ApplicationGrantRoleService {
       ...dependencyFlatEntityMaps
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       ...APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS,
+      'flatAgentChatChannelMaps',
+      'flatAgentChatChannelRoleMaps',
       'featureFlagsMap',
       'billingEntitlements',
     ]);
@@ -105,6 +107,8 @@ export class ApplicationGrantRoleService {
               workspaceCustomApplicationUniversalIdentifier:
                 workspaceCustomFlatApplication.universalIdentifier,
               flatEntityMaps,
+              flatAgentChatChannelRoleMaps:
+                dependencyFlatEntityMaps.flatAgentChatChannelRoleMaps,
               // TODO(@charlesBochet): remove with the legacy role properties
               flatRowLevelPermissionRuleMaps:
                 isRequestedRoleDeclaredWithLegacyProperties

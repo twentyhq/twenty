@@ -39,7 +39,7 @@ export const createMockCommandMenuItems =
       workflowVersionId: null,
       frontComponentId: null,
       frontComponent: null,
-      engineComponentKey: EngineComponentKey.EXPORT_FROM_RECORD_INDEX,
+      engineComponentKey: EngineComponentKey.EXPORT_RECORDS,
       label: 'Export',
       icon: 'IconFileExport',
       shortLabel: 'Export',

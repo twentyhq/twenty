@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
+import { type DeferredWorkspaceOperationOutcome } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-outcome.type';
 import { type DeferredWorkspaceOperationExecutionArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-execution-args.type';
 import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 import { WorkflowDeletionCleanupWorkspaceService } from 'src/modules/workflow/workflow-deletion/services/workflow-deletion-cleanup.workspace-service';
@@ -23,7 +24,7 @@ export class DeleteWorkflowRunsDeferredOperationHandlerWorkspaceService implemen
     queryRunner,
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'delete_workflowRuns'>
-  >): Promise<void> {
+  >): Promise<DeferredWorkspaceOperationOutcome> {
     if (isDefined(coreWorkflowVersionId)) {
       const [existingWorkflow] = await queryRunner.query(
         `SELECT id FROM core."workflow" WHERE id = $1 AND "workspaceId" = $2`,
@@ -31,7 +32,7 @@ export class DeleteWorkflowRunsDeferredOperationHandlerWorkspaceService implemen
       );
 
       if (!isDefined(existingWorkflow)) {
-        return;
+        return 'completed';
       }
     }
 
@@ -40,5 +41,7 @@ export class DeleteWorkflowRunsDeferredOperationHandlerWorkspaceService implemen
       coreWorkflowId,
       coreWorkflowVersionId,
     });
+
+    return 'completed';
   }
 }

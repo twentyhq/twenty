@@ -11,6 +11,7 @@ export { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from './constants/a
 export { AGENT_CHAT_ASSISTANT_NAME } from './constants/agent-chat-assistant-name.const';
 export type { AgentChatInboxNotificationLevel } from './constants/agent-chat-inbox-notification-level.const';
 export { AGENT_CHAT_INBOX_NOTIFICATION_LEVEL } from './constants/agent-chat-inbox-notification-level.const';
+export { AGENT_CHAT_PREVIEW_TEXT_MAX_LENGTH } from './constants/agent-chat-preview-text-max-length.const';
 export type { AgentChatThreadPresetFilter } from './constants/agent-chat-thread-preset-filter.const';
 export { AGENT_CHAT_THREAD_PRESET_FILTER } from './constants/agent-chat-thread-preset-filter.const';
 export { AGENT_MESSAGE_REACTION_EMOJI_MAX_LENGTH } from './constants/agent-message-reaction-emoji-max-length.const';
@@ -147,7 +148,6 @@ export type {
 } from './types/RequestFormToolResult';
 export type { ToolApproval } from './types/ToolApproval';
 export type { ToolCallApprovalResponse } from './types/ToolCallApprovalResponse';
-export type { ToolRecordReference } from './types/ToolRecordReference';
 export { applyAgentChatInboxAction } from './utils/apply-agent-chat-inbox-action.util';
 export { buildFallbackProposedToolCall } from './utils/build-fallback-proposed-tool-call.util';
 export { computeAgentChatThreadPresetFilterGqlFilter } from './utils/compute-agent-chat-thread-preset-filter-gql-filter.util';
@@ -159,10 +159,12 @@ export { formatSkillReference } from './utils/format-skill-reference.util';
 export { getAgentChatDirectMessagePeerWorkspaceMemberIds } from './utils/get-agent-chat-direct-message-peer-workspace-member-ids.util';
 export { getAgentChatMentionsResolvedAt } from './utils/get-agent-chat-mentions-resolved-at.util';
 export { getAgentChatPreviewPlainText } from './utils/get-agent-chat-preview-plain-text.util';
+export { getAgentChatReferencePreviewText } from './utils/get-agent-chat-reference-preview-text.util';
 export { getAgentChatThreadDisplayLabel } from './utils/get-agent-chat-thread-display-label.util';
 export { getAgentChatThreadInboxStatus } from './utils/get-agent-chat-thread-inbox-status.util';
 export { getAgentChatWebPushNotificationTag } from './utils/get-agent-chat-web-push-notification-tag.util';
 export { getAiModelTierFromModelId } from './utils/get-ai-model-tier-from-model-id.util';
+export { getChatReferencePlainText } from './utils/get-chat-reference-plain-text.util';
 export { getChatReferenceSegments } from './utils/get-chat-reference-segments.util';
 export { hasAiRunScopeRepeatedEntries } from './utils/has-ai-run-scope-repeated-entries.util';
 export { inferAiSdkPackage } from './utils/infer-ai-sdk-package.util';
@@ -200,6 +202,7 @@ export { parseAgentChatAssistantReferenceBody } from './utils/parse-agent-chat-a
 export { parseAiModelVariantId } from './utils/parse-ai-model-variant-id.util';
 export { parseChatReferenceBody } from './utils/parse-chat-reference-body.util';
 export { parseChatReferences } from './utils/parse-chat-references.util';
+export { removeTruncatedChatReference } from './utils/remove-truncated-chat-reference.util';
 export { replaceMalformedChatReferencesWithDisplayName } from './utils/replace-malformed-chat-references-with-display-name.util';
 export { turnAgentChatThreadPresetFilterIntoThreadFieldsRecordGqlOperationFilter } from './utils/turn-agent-chat-thread-preset-filter-into-thread-fields-record-gql-operation-filter.util';
 export { turnChannelInboxViewPresetFilterIntoRecordGqlOperationFilter } from './utils/turn-channel-inbox-view-preset-filter-into-record-gql-operation-filter.util';

@@ -69,6 +69,74 @@ export default definePageLayout({
 - `position` on tabs controls their order. Use higher values (e.g., 50) to place custom tabs after built-in ones.
 - `twenty app pull` writes page layouts back with their tabs and widgets inline. A widget the export cannot carry yet, such as one referencing a front component whose source cannot be pulled, or one of the deprecated `VIEW` type, is reported by pull instead of written; see [what pull does not write](/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
+### Tab and widget visibility
+
+Set `conditionalAvailability` on a tab or widget to show it when a rule matches. The same property works in standalone definitions and in the `tabs` and `widgets` arrays. This example adds a **Proposal** tab with a reminder that appears only while the opportunity is in the Proposal stage.
+
+```ts src/page-layout-tabs/proposal.page-layout-tab.ts
+import {
+  type ConditionalEvaluationNode,
+  definePageLayoutTab,
+  STANDARD_OBJECT,
+  STANDARD_PAGE_LAYOUT,
+} from 'twenty-sdk/define';
+
+const proposalStage: ConditionalEvaluationNode = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: {
+    type: 'FIELD',
+    record: 'currentRecord',
+    fieldUniversalIdentifier:
+      STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
+  },
+  right: { type: 'LITERAL', value: 'PROPOSAL' },
+};
+
+export default definePageLayoutTab({
+  universalIdentifier: '14c75240-f0f1-4804-8e10-e4eb94ca718e',
+  pageLayoutUniversalIdentifier:
+    STANDARD_PAGE_LAYOUT.opportunityRecordPage.universalIdentifier,
+  title: 'Proposal',
+  position: 100,
+  layoutMode: 'VERTICAL_LIST',
+  conditionalAvailability: proposalStage,
+  widgets: [
+    {
+      universalIdentifier: '6ed38651-556d-457b-b8bb-4122eab6b546',
+      title: 'Proposal follow-up',
+      type: 'STANDALONE_RICH_TEXT',
+      configuration: {
+        configurationType: 'STANDALONE_RICH_TEXT',
+        body: { markdown: 'Confirm who will review the proposal and when.' },
+      },
+    },
+  ],
+});
+```
+
+`FIELD` nodes use the field's universal identifier, so the rule survives a field rename. When your app adds or changes a rule, sync checks its field references against the workspace, including fields the app creates in the same sync.
+
+A rule can also depend on what the current member's role can do with an object. `currentRole.readableObjectUniversalIdentifiers` and `currentRole.updatableObjectUniversalIdentifiers` list the objects whose records the role can read and update. This rule matches members who can update companies:
+
+```ts
+const canUpdateCompanies: ConditionalEvaluationNode = {
+  type: 'FUNCTION_CALL',
+  functionName: 'includes',
+  arguments: [
+    {
+      type: 'VARIABLE',
+      path: 'currentRole.updatableObjectUniversalIdentifiers',
+    },
+    { type: 'LITERAL', value: STANDARD_OBJECT.company.universalIdentifier },
+  ],
+};
+```
+
+Visibility rules only hide tabs and widgets. Use [roles](/developers/extend/apps/config/roles) to control access to the records themselves.
+
+Tab visibility requires the workspace feature flag `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. If a widget declares both `conditionalAvailability` and legacy JSON Logic in `conditionalDisplay`, it uses the native rule with the flag enabled and the legacy rule with it disabled. When the native rule matches the one derived from `conditionalDisplay`, `twenty app pull` writes only `conditionalDisplay`. Editing that rule and applying the app regenerates the native rule.
+
 ### Field widgets
 
 A `FIELD` widget renders one field of the current record. For relation fields, it can also embed a view of records related to the current record.

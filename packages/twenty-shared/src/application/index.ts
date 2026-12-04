@@ -148,6 +148,7 @@ export { getConnectionProviderUniversalIdentifier } from './deterministic-identi
 export { getFieldPermissionUniversalIdentifier } from './deterministic-identifier/get-field-permission-universal-identifier.util';
 export { getFieldUniversalIdentifier } from './deterministic-identifier/get-field-universal-identifier.util';
 export { getFrontComponentUniversalIdentifier } from './deterministic-identifier/get-front-component-universal-identifier.util';
+export { getInboxChannelRoleUniversalIdentifier } from './deterministic-identifier/get-inbox-channel-role-universal-identifier.util';
 export { getIndexFieldUniversalIdentifier } from './deterministic-identifier/get-index-field-universal-identifier.util';
 export { getIndexUniversalIdentifier } from './deterministic-identifier/get-index-universal-identifier.util';
 export { getLegacySettingsMenuItemUniversalIdentifier } from './deterministic-identifier/get-legacy-settings-menu-item-universal-identifier.util';
@@ -232,6 +233,7 @@ export type {
   IdentifiedAccount,
   IdentifyAccountResult,
 } from './identifyAccountType';
+export type { InboxChannelManifest } from './inboxChannelManifestType';
 export type { InboxThreadRecordInput } from './inboxThreadRecordInputType';
 export type { IndexFieldManifest } from './indexFieldManifestType';
 export type { IndexManifest } from './indexManifestType';

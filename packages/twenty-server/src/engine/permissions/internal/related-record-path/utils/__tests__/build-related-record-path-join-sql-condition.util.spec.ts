@@ -4,6 +4,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatRelatedRecordPath } from 'src/engine/metadata-modules/flat-related-record-path/types/flat-related-record-path.type';
+import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import {
   type BuildEntrySQLCondition,
@@ -37,6 +38,7 @@ const buildObject = (nameSingular: string) =>
 
 const buildRelationField = ({
   id,
+  name = id,
   objectMetadataId,
   relationTargetObjectMetadataId,
   relationType,
@@ -44,6 +46,7 @@ const buildRelationField = ({
   relationTargetFieldMetadataId,
 }: {
   id: string;
+  name?: string;
   objectMetadataId: string;
   relationTargetObjectMetadataId: string;
   relationType: RelationType;
@@ -53,7 +56,7 @@ const buildRelationField = ({
   ({
     id,
     universalIdentifier: id,
-    name: id,
+    name,
     objectMetadataId,
     type: FieldMetadataType.RELATION,
     isActive: true,
@@ -97,10 +100,11 @@ const fields = [
   }),
   buildRelationField({
     id: 'attachmentTargetCompany',
+    name: 'targetCompany',
     objectMetadataId: 'attachment',
     relationTargetObjectMetadataId: 'company',
     relationType: RelationType.MANY_TO_ONE,
-    joinColumnName: 'targetCompanyId',
+    joinColumnName: 'staleTargetCompanyId',
   }),
   buildRelationField({
     id: 'companyOpportunities',
@@ -111,6 +115,7 @@ const fields = [
   }),
   buildRelationField({
     id: 'opportunityCompany',
+    name: 'company',
     objectMetadataId: 'opportunity',
     relationTargetObjectMetadataId: 'company',
     relationType: RelationType.MANY_TO_ONE,
@@ -183,6 +188,8 @@ const buildAttachmentCondition = ({
     flatObjectMetadata: attachment,
     tableAlias: 'attachment',
     metadataMaps: buildMetadataMaps(metadataMapsArgs),
+    computedRecordPermissions: NO_ROLE_RECORDS_PERMISSIONS,
+    computeRecordPermissions: () => NO_ROLE_RECORDS_PERMISSIONS,
     buildEntrySQLCondition: buildEntrySQLConditionFrom(entryByObject),
     canRelatedRecordPathExtendAccessToObject: (flatObjectMetadata) =>
       !disabledObjectNames.includes(flatObjectMetadata.nameSingular),
@@ -380,6 +387,8 @@ describe('buildRelatedRecordPathJoinSQLCondition', () => {
         flatObjectMetadata: attachment,
         tableAlias: 'attachment',
         metadataMaps,
+        computedRecordPermissions: NO_ROLE_RECORDS_PERMISSIONS,
+        computeRecordPermissions: () => NO_ROLE_RECORDS_PERMISSIONS,
         buildEntrySQLCondition: buildEntrySQLConditionFrom({
           company: true,
         }),
@@ -387,5 +396,41 @@ describe('buildRelatedRecordPathJoinSQLCondition', () => {
         arePrivateRecordsApplicable: () => false,
       }),
     ).toBe(false);
+  });
+
+  it('builds a path source entry from permissions computed on its narrowed metadata maps', () => {
+    const metadataMaps = buildMetadataMaps({ paths: [companyAttachmentsPath] });
+    const narrowedRecordPermissions = { ...NO_ROLE_RECORDS_PERMISSIONS };
+    const computeRecordPermissions = jest.fn(() => narrowedRecordPermissions);
+    const buildEntrySQLCondition = jest.fn<
+      ReturnType<BuildEntrySQLCondition>,
+      Parameters<BuildEntrySQLCondition>
+    >(
+      ({ flatObjectMetadata }) => flatObjectMetadata.nameSingular === 'company',
+    );
+
+    buildRelatedRecordPathJoinSQLCondition({
+      workspaceId: WORKSPACE_ID,
+      flatObjectMetadata: attachment,
+      tableAlias: 'attachment',
+      metadataMaps,
+      computedRecordPermissions: NO_ROLE_RECORDS_PERMISSIONS,
+      computeRecordPermissions,
+      buildEntrySQLCondition,
+      canRelatedRecordPathExtendAccessToObject: () => true,
+      arePrivateRecordsApplicable: () => false,
+    });
+
+    const companyEntry = buildEntrySQLCondition.mock.calls
+      .map(([entry]) => entry)
+      .find(({ flatObjectMetadata }) => flatObjectMetadata === company);
+
+    expect(companyEntry?.metadataMaps).not.toBe(metadataMaps);
+    expect(computeRecordPermissions).toHaveBeenCalledWith(
+      companyEntry?.metadataMaps,
+    );
+    expect(companyEntry?.computedRecordPermissions).toBe(
+      narrowedRecordPermissions,
+    );
   });
 });

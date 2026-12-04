@@ -4,7 +4,7 @@
 
 ## What you get
 
-- **WhatsApp conversations in your CRM**: reply without leaving Twenty
+- **WhatsApp conversations in your CRM**: reply, or start a new conversation from a person, without leaving Twenty
 - **Contacts can be created automatically**
 - **Personal chats stay personal**: imported conversations are private by default
 
@@ -17,7 +17,7 @@
 1. Install **WhatsApp** from **Settings → Apps**, then connect it in [Apps preferences](/settings/app-preferences).
 2. On your phone, open WhatsApp → **Settings → Linked devices → Link a device** and scan the QR code.
 
-By default, your 100 most recent conversations with people already in Twenty are imported right away, and new messages follow as they arrive.
+Nothing is imported until you pick conversations in **Import → Selected chats**, or switch to **All chats** or **Contacts only** to bring in your 100 most recent conversations. New messages follow as they arrive.
 
 ## Privacy
 

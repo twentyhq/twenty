@@ -223,7 +223,7 @@ export const SearchWithPinnedDisabledAndAction: Story = {
       'Option C',
     ]);
     const disabled = within(popup).getByRole('option', { name: 'Option B' });
-    expect(disabled).toBeDisabled();
+    expect(disabled).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(disabled);
     expect(args.onChange).not.toHaveBeenCalled();
     await userEvent.click(

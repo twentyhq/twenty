@@ -31,6 +31,8 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
     workspaceId,
     preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutAction>): Promise<FlatCreatePageLayoutAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { objectMetadataId, defaultTabToFocusOnMobileAndSidePanelId } =
       resolveUniversalRelationIdentifiersToIds<
         'pageLayout',
@@ -41,10 +43,9 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
         metadataName: 'pageLayout',
         universalForeignKeyValues: {
           objectMetadataUniversalIdentifier:
-            action.flatEntity.objectMetadataUniversalIdentifier,
+            universalFlatEntity.objectMetadataUniversalIdentifier,
           defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
-            action.flatEntity
-              .defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
+            universalFlatEntity.defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
         },
         preallocatedIdByUniversalIdentifierByMetadataName,
       });
@@ -56,17 +57,23 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        objectMetadataId,
-        defaultTabToFocusOnMobileAndSidePanelId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        navigationMenuItemIds: [],
-        tabIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          objectMetadataId,
+          defaultTabToFocusOnMobileAndSidePanelId,
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+          navigationMenuItemIds: [],
+          tabIds: [],
+          filterIds: [],
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -74,11 +81,11 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
     context: WorkspaceMigrationActionRunnerContext<FlatCreatePageLayoutAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

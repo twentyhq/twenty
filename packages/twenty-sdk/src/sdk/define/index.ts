@@ -167,6 +167,9 @@ export type { EventManifest } from 'twenty-shared/application';
 
 export { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/define-navigation-menu-item';
 
+export { defineInboxChannel } from '@/sdk/define/inbox-channels/define-inbox-channel';
+export type { InboxChannelManifest } from 'twenty-shared/application';
+
 export { defineObject } from '@/sdk/define/objects/define-object';
 export {
   STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS as STANDARD_OBJECT,
@@ -177,6 +180,7 @@ export type { TwentyRecord } from '@/sdk/define/objects/twenty-record.type';
 export { definePageLayout } from '@/sdk/define/page-layouts/define-page-layout';
 export { definePageLayoutTab } from '@/sdk/define/page-layouts/define-page-layout-tab';
 export { definePageLayoutWidget } from '@/sdk/define/page-layouts/define-page-layout-widget';
+export type { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 export type {
   PageLayoutConfig,
   PageLayoutTabConfig,

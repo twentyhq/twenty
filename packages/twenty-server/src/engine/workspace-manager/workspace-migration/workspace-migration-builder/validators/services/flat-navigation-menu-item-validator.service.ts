@@ -64,8 +64,10 @@ export class FlatNavigationMenuItemValidatorService {
 
     return validateNavigationMenuItemHierarchy({
       type: toFlatNavigationMenuItem.type,
+      universalIdentifier: toFlatNavigationMenuItem.universalIdentifier,
       builtInSectionKey: toFlatNavigationMenuItem.builtInSectionKey,
       parentType: parentNavigationMenuItem?.type,
+      parentUniversalIdentifier: parentNavigationMenuItem?.universalIdentifier,
       parentBuiltInSectionKey: parentNavigationMenuItem?.builtInSectionKey,
       childTypes,
     });
@@ -126,10 +128,12 @@ export class FlatNavigationMenuItemValidatorService {
     flatNavigationMenuItem,
     flatObjectMetadataMaps,
     flatViewMaps,
+    excludedViewReferenceUniversalIdentifiers,
   }: {
     flatNavigationMenuItem: MetadataUniversalFlatEntity<'navigationMenuItem'>;
     flatObjectMetadataMaps: MetadataUniversalFlatEntityMaps<'objectMetadata'>;
     flatViewMaps: MetadataUniversalFlatEntityMaps<'view'>;
+    excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] {
     const errors: FlatEntityValidationError<NavigationMenuItemExceptionCode>[] =
       [];
@@ -159,6 +163,8 @@ export class FlatNavigationMenuItemValidatorService {
         findFlatEntityByUniversalIdentifier({
           universalIdentifier: viewUniversalIdentifier,
           flatEntityMaps: flatViewMaps,
+          excludedUniversalIdentifiers:
+            excludedViewReferenceUniversalIdentifiers,
         }),
       )
     ) {
@@ -180,6 +186,7 @@ export class FlatNavigationMenuItemValidatorService {
       flatViewMaps,
     },
     remainingFlatEntityMapsToValidate,
+    buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.navigationMenuItem
   >): FailedFlatEntityValidation<'navigationMenuItem', 'create'> {
@@ -212,6 +219,8 @@ export class FlatNavigationMenuItemValidatorService {
         flatNavigationMenuItem,
         flatObjectMetadataMaps,
         flatViewMaps,
+        excludedViewReferenceUniversalIdentifiers:
+          buildOptions.excludedViewReferenceUniversalIdentifiers,
       }),
     );
 
@@ -257,6 +266,7 @@ export class FlatNavigationMenuItemValidatorService {
         ...validateNavigationMenuItemHierarchy({
           type: flatNavigationMenuItem.type,
           parentType: referencedParent?.type,
+          parentUniversalIdentifier: referencedParent?.universalIdentifier,
           parentBuiltInSectionKey: referencedParent?.builtInSectionKey,
         }),
       );
@@ -407,6 +417,8 @@ export class FlatNavigationMenuItemValidatorService {
       ...validateNavigationMenuItemHierarchy({
         type: toFlatNavigationMenuItem.type,
         parentType: referencedParentNavigationMenuItem?.type,
+        parentUniversalIdentifier:
+          referencedParentNavigationMenuItem?.universalIdentifier,
         parentBuiltInSectionKey:
           referencedParentNavigationMenuItem?.builtInSectionKey,
       }),

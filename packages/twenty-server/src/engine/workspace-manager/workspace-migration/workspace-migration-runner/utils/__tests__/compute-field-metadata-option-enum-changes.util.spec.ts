@@ -57,11 +57,13 @@ const optionActions = [
   {
     type: 'create',
     metadataName: 'fieldMetadataOption',
-    flatEntity: buildOptionRow({
-      universalIdentifier: PAUSED_OPTION_ID,
-      value: 'PAUSED',
-      position: 2,
-    }),
+    flatEntities: [
+      buildOptionRow({
+        universalIdentifier: PAUSED_OPTION_ID,
+        value: 'PAUSED',
+        position: 2,
+      }),
+    ],
   },
 ] as unknown as AllUniversalWorkspaceMigrationAction[];
 

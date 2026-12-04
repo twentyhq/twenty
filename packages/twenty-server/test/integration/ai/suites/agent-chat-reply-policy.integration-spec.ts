@@ -138,7 +138,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     messageId,
   }: {
     threadId: string;
-    messageId: string;
+    messageId?: string;
   }) =>
     context.replyExecutionPolicyService.shouldExecute({
       threadId,
@@ -163,7 +163,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -467,7 +466,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -493,7 +491,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: false,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -513,7 +510,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -525,23 +521,18 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('executes a persisted structured answer under mention-only mode', async () => {
+  it('executes a turn without a member message, such as an answer resuming the agent, unless the mode is Never', async () => {
     models.enableEvaluation();
     const threadId = await createGroup();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: false,
-        isDirectAssistantChat: false,
-        isStructuredRequestContinuation: true,
-      },
-    });
 
     await context.setAssistantModes({
       aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
     });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
+    await expect(shouldExecute({ threadId })).resolves.toBe(true);
+    await context.setAssistantModes({
+      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
+    });
+    await expect(shouldExecute({ threadId })).resolves.toBe(false);
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
@@ -566,7 +557,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: false,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -594,7 +584,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -615,27 +604,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: false,
         isDirectAssistantChat: true,
-        isStructuredRequestContinuation: false,
-      },
-    });
-
-    await context.setAssistantModes({
-      aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
-      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
-    });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
-    expect(models.evaluate).not.toHaveBeenCalled();
-  });
-
-  it('executes a structured answer in an Ada-only chat under both Never settings', async () => {
-    const threadId = await context.createThread();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: false,
-        isDirectAssistantChat: false,
-        isStructuredRequestContinuation: true,
       },
     });
 
@@ -655,7 +623,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 

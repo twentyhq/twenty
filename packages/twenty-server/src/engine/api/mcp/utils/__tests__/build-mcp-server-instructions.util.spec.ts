@@ -4,7 +4,7 @@ import { buildMcpServerInstructions } from 'src/engine/api/mcp/utils/build-mcp-s
 import { EXECUTE_TOOL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 import { LEARN_TOOLS_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
 import { LOAD_SKILL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
-import { GET_TOOL_CATALOG_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/get-tool-catalog.tool';
+import { GET_TOOL_CATALOG_TOOL_NAME } from 'src/engine/api/mcp/tools/get-tool-catalog.tool';
 
 const getActionLine = (instructions: string): string =>
   instructions.split('\n').find((line) => line.includes('ACTION:')) ?? '';
@@ -59,6 +59,23 @@ describe('buildMcpServerInstructions', () => {
     ]) {
       expect(instructions).toContain(toolName);
     }
+  });
+
+  it('should name list tools by their plural names', () => {
+    const instructions = buildMcpServerInstructions({
+      objectNames: 'companies',
+      actionToolNames: [],
+      isDirectMode: false,
+    });
+
+    for (const toolName of [
+      'list_webhooks',
+      'list_navigation_menu_items',
+      'list_inbox_channels',
+    ]) {
+      expect(instructions).toContain(toolName);
+    }
+    expect(instructions).not.toContain('list/');
   });
 
   it('should route an unverified tool name to learn_tools, not to the catalog', () => {

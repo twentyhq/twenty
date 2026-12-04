@@ -1,4 +1,5 @@
 import { Dropdown, useDropdownPage } from 'twenty-ui/components/navigation';
+import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { FOLDER_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/FolderIconDefault';
 import { DEFAULT_NAVIGATION_MENU_ITEM_COLOR_FOLDER } from '@/navigation-menu-item/common/constants/NavigationMenuItemDefaultColorFolder';
 import { useLingui } from '@lingui/react/macro';
@@ -53,6 +54,7 @@ export const NavigationMenuItemActions = ({
 }: NavigationMenuItemActionsProps) => {
   const { t } = useLingui();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
+  const { homeNavigationMenuTabLabel } = useHomeNavigationMenuTab();
   const { getIcon } = useIcons();
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
@@ -86,7 +88,9 @@ export const NavigationMenuItemActions = ({
   const getTabName = (tabId: string | null) => {
     const tab = tabs.find(({ id }) => id === tabId);
 
-    return isDefined(tab) ? getNavigationMenuTabLabel(tab) : t`Home`;
+    return isDefined(tab)
+      ? getNavigationMenuTabLabel(tab)
+      : homeNavigationMenuTabLabel;
   };
   const moveToLabel = isMovingAcrossTabs ? t`Move to` : t`Move to folder`;
   const index = siblings.findIndex((sibling) => sibling.id === item.id);

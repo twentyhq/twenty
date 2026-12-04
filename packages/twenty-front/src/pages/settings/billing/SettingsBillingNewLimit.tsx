@@ -18,6 +18,7 @@ import { buildUsageLimitFormValuesFromPreset } from '@/settings/billing/utils/bu
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 export const SettingsBillingNewLimit = () => {
@@ -77,7 +78,7 @@ export const SettingsBillingNewLimit = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: <Trans>Billing</Trans>,
+          children: t(SETTINGS_BILLING_PAGE.label),
           href: getSettingsPath(SettingsPath.Billing),
         },
         {

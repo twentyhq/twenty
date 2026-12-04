@@ -113,10 +113,10 @@ export class RecordFieldPermissionsReadService {
     tableAlias: string;
   }): Promise<UnreadableFieldsSQLCondition[]> {
     const rlsRuleInaccessibleFields = findRlsRuleInaccessibleFields({
-      principals,
-      metadataMaps: await this.permissionsMetadataMapsService.loadForPrincipals(
-        { principals },
-      ),
+      computedRecordPermissions:
+        await this.permissionsMetadataMapsService.loadRecordsPermissionsForPrincipals(
+          { principals },
+        ),
       objectMetadataId,
       inaccessibleFieldsKey: 'unreadableFields',
     });

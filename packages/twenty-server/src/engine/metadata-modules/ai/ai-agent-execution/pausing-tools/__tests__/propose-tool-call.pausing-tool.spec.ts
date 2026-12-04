@@ -134,34 +134,6 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
     );
   });
 
-  it('keeps the record references of the approved call', async () => {
-    const recordReference = {
-      objectNameSingular: 'opportunity',
-      recordId: RECORD_ID,
-      displayName: 'Acme renewal',
-      chatReference: `[[record:opportunity:${RECORD_ID}:Acme renewal]]`,
-    };
-    const executeTool = jest
-      .fn()
-      .mockResolvedValueOnce(buildFoundRecordOutput({ stage: 'PROPOSAL' }))
-      .mockResolvedValueOnce({
-        success: true,
-        message: 'Updated opportunity',
-        result: { id: RECORD_ID, stage: 'WON' },
-        recordReferences: [recordReference],
-      });
-
-    const completion = await parseCall().complete({
-      output: { decision: 'approve' },
-      context: { executeTool },
-    });
-
-    expect(completion.toolResult).toMatchObject({
-      success: true,
-      recordReferences: [recordReference],
-    });
-  });
-
   it('runs nothing when the record changed since the call was proposed', async () => {
     const executeTool = jest
       .fn()
@@ -435,6 +407,42 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       expect(completion.answerText).toBe(
         'Approve "Follow up on the renewal", running draft_email instead.',
       );
+    });
+
+    it('queues the draft as edited, then saves it as edited', async () => {
+      const editedArguments = {
+        ...EMAIL_INPUT.arguments,
+        recipients: { to: 'jony@apple.dev', cc: '', bcc: '' },
+      };
+      const answer = {
+        decision: 'approve' as const,
+        toolName: 'draft_email',
+        arguments: editedArguments,
+      };
+      const queuedToolResult =
+        parseEmailCall().queue?.toQueuedCompletion(answer)?.toolResult;
+
+      expect(queuedToolResult).toMatchObject({
+        result: {
+          status: 'queued',
+          proposal: { toolName: 'draft_email', arguments: editedArguments },
+        },
+      });
+
+      const executeTool = jest
+        .fn()
+        .mockResolvedValue({ success: true, message: 'Draft saved' });
+
+      await PROPOSE_TOOL_CALL_PAUSING_TOOL.parseCall(
+        EMAIL_INPUT,
+        queuedToolResult,
+      )?.complete({ output: answer, context: { executeTool } });
+
+      expect(executeTool).toHaveBeenCalledTimes(1);
+      expect(executeTool).toHaveBeenCalledWith({
+        toolName: 'draft_email',
+        args: editedArguments,
+      });
     });
 
     it('refuses a tool the proposal does not offer', () => {

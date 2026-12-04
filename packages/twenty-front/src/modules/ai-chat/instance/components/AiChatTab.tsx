@@ -12,6 +12,7 @@ import { AiChatTabMessageList } from '@/ai-chat/messages/components/AiChatTabMes
 
 const StyledContainer = styled.div<{ isDraggingFile: boolean }>`
   background: ${themeCssVariables.background.primary};
+  container-type: size;
   display: flex;
   flex-direction: column;
   height: ${({ isDraggingFile }) =>

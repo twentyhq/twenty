@@ -52,7 +52,7 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
 
   async execute({
     input: { campaignId, scheduledAt, expectedRecipientCount },
-    context: { workspaceId, userWorkspaceId },
+    context: { workspaceId, userWorkspaceId, application },
   }: ToolExecuteArgs<typeof sendCampaignInputSchema>): Promise<ToolOutput> {
     if (!isDefined(userWorkspaceId)) {
       return {
@@ -72,6 +72,7 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
       await this.messageCampaignScheduleService.sendNowOrScheduleOrThrow({
         workspaceId,
         userWorkspaceId,
+        applicationId: application?.id,
         campaignId,
         scheduledAt: scheduledAtDate,
         expectedRecipientCount,

@@ -28,15 +28,7 @@ import {
   EngineComponentKey,
 } from '~/generated-metadata/graphql';
 
-type StandalonePageCommandMenuProps = {
-  pageType?: ContextStorePageType;
-  isEditable?: boolean;
-};
-
-export const StandalonePageCommandMenu = ({
-  pageType = ContextStorePageType.Standalone,
-  isEditable = true,
-}: StandalonePageCommandMenuProps) => {
+export const StandalonePageCommandMenu = () => {
   const isLayoutCustomizationAllowedOnCurrentPage =
     useIsLayoutCustomizationAllowedOnCurrentPage();
   const commandMenuItems = useAtomStateValue(commandMenuItemsSelector);
@@ -56,7 +48,7 @@ export const StandalonePageCommandMenu = ({
     );
 
     return {
-      pageType,
+      pageType: ContextStorePageType.Standalone,
       isInSidePanel: false,
       isDashboardPageLayoutInEditMode: false,
       isLayoutCustomizationModeEnabled,
@@ -79,7 +71,6 @@ export const StandalonePageCommandMenu = ({
       currentView: null,
     };
   }, [
-    pageType,
     currentWorkspace?.featureFlags,
     permissionFlagMap,
     currentUser?.canImpersonate,
@@ -135,7 +126,7 @@ export const StandalonePageCommandMenu = ({
       }}
     >
       <PinnedCommandMenuItemButtons />
-      {isEditable && <CommandMenuItemEditButton />}
+      <CommandMenuItemEditButton />
     </CommandMenuContext.Provider>
   );
 };

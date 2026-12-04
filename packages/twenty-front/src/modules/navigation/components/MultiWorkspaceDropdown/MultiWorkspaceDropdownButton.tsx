@@ -47,7 +47,8 @@ export const MultiWorkspaceDropdownButton = ({
         content={t`Finish editing the layout to open this menu`}
         disabled={!isLayoutCustomizationModeEnabled}
         delay={TooltipDelay.noDelay}
-        side="right"
+        side="bottom"
+        disableHoverablePopup
       >
         <Dropdown.Trigger
           nativeButton={false}
