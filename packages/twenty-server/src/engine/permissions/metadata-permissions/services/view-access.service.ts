@@ -19,6 +19,7 @@ import {
   generateViewUserFriendlyExceptionMessage,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
+import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 
 @Injectable()
 export class ViewAccessService {
@@ -43,12 +44,15 @@ export class ViewAccessService {
       return true;
     }
 
-    const view = await this.viewService.findByIdIncludingDeleted(
+    const view = await this.viewService.findById(
       viewId,
       accessContext.workspaceId,
     );
 
-    if (!view) {
+    if (
+      !isDefined(view) ||
+      !isViewVisibleToCaller({ view, authContext: accessContext.authContext })
+    ) {
       return true;
     }
 
@@ -98,7 +102,10 @@ export class ViewAccessService {
       accessContext.workspaceId,
     );
 
-    if (!isDefined(view)) {
+    if (
+      !isDefined(view) ||
+      !isViewVisibleToCaller({ view, authContext: accessContext.authContext })
+    ) {
       throw new ViewException(
         `View with id ${viewId} not found`,
         ViewExceptionCode.VIEW_NOT_FOUND,

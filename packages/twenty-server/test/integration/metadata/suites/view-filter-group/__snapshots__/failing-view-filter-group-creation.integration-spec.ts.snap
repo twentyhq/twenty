@@ -28,10 +28,9 @@ exports[`View Filter Group creation should fail when viewId does not exist 1`] =
 {
   "extensions": {
     "code": "NOT_FOUND",
-    "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
     "userFriendlyMessage": "An error occurred.",
   },
-  "message": "Could not find view for given viewId",
+  "message": "View not found",
   "name": "NotFoundError",
 }
 `;

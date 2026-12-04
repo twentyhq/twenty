@@ -80,6 +80,18 @@ export class ViewFieldGroupService {
         },
       );
 
+    if (
+      createViewFieldGroupInputs.some(
+        ({ viewId }) =>
+          !isDefined(findFlatViewVisibleToCaller({ viewId, flatViewMaps })),
+      )
+    ) {
+      throw new ViewFieldGroupException(
+        'View not found',
+        ViewFieldGroupExceptionCode.VIEW_NOT_FOUND,
+      );
+    }
+
     const flatViewFieldGroupsToCreate = createViewFieldGroupInputs.map(
       (createViewFieldGroupInput) =>
         fromCreateViewFieldGroupInputToFlatViewFieldGroupToCreate({
@@ -141,17 +153,21 @@ export class ViewFieldGroupService {
         },
       );
 
-    const { flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps } =
+    const {
+      flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
+      flatViewMaps,
+    } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFieldGroupMaps'],
+          flatMapsKeys: ['flatViewFieldGroupMaps', 'flatViewMaps'],
         },
       );
 
     const optimisticallyUpdatedFlatViewFieldGroup =
       fromUpdateViewFieldGroupInputToFlatViewFieldGroupToUpdateOrThrow({
         flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
+        flatViewMaps,
         updateViewFieldGroupInput,
         callerApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
@@ -227,11 +243,14 @@ export class ViewFieldGroupService {
         },
       );
 
-    const { flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps } =
+    const {
+      flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
+      flatViewMaps,
+    } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFieldGroupMaps'],
+          flatMapsKeys: ['flatViewFieldGroupMaps', 'flatViewMaps'],
         },
       );
 
@@ -239,6 +258,7 @@ export class ViewFieldGroupService {
       fromDestroyViewFieldGroupInputToFlatViewFieldGroupOrThrow({
         destroyViewFieldGroupInput,
         flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
+        flatViewMaps,
       });
 
     const existingFlatViewFieldGroup =

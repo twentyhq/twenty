@@ -545,7 +545,7 @@ describe('MCP view tools (integration)', () => {
     },
   );
 
-  it('should only let the creator or a VIEWS holder change an unlisted view', async () => {
+  it('should only let the creator change an unlisted view', async () => {
     const unlistedView = await runViewTool<ViewSummary>({
       toolName: 'create_view',
       toolArguments: {
@@ -566,7 +566,7 @@ describe('MCP view tools (integration)', () => {
       ).map(({ id }) => id),
     ).not.toContain(unlistedView.id);
 
-    for (const { toolName, toolArguments } of [
+    const toolCalls = [
       {
         toolName: 'update_view',
         toolArguments: {
@@ -585,18 +585,21 @@ describe('MCP view tools (integration)', () => {
         toolName: 'delete_view',
         toolArguments: { id: unlistedView.id },
       },
+    ];
+
+    for (const token of [
+      APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      APPLE_PHIL_GUEST_ACCESS_TOKEN,
     ]) {
-      expect(
-        await runFailingViewTool({
-          toolName,
-          toolArguments,
-          token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
-        }),
-      ).toEqual({
-        success: false,
-        message: `Failed to execute ${toolName}`,
-        error: 'You do not have permission to modify this view',
-      });
+      for (const { toolName, toolArguments } of toolCalls) {
+        expect(
+          await runFailingViewTool({ toolName, toolArguments, token }),
+        ).toEqual({
+          success: false,
+          message: `Failed to execute ${toolName}`,
+          error: `View with id ${unlistedView.id} not found`,
+        });
+      }
     }
 
     expect(
@@ -606,7 +609,7 @@ describe('MCP view tools (integration)', () => {
           id: unlistedView.id,
           name: `${VIEW_NAME_PREFIX} renamed private companies`,
         },
-        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       }),
     ).toMatchObject({
       id: unlistedView.id,

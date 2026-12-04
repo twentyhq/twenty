@@ -87,6 +87,20 @@ export class ViewFieldService {
         },
       );
 
+    if (
+      createViewFieldInputs.some(
+        ({ viewId }) =>
+          !isDefined(findFlatViewVisibleToCaller({ viewId, flatViewMaps })),
+      )
+    ) {
+      throw new ViewFieldException(
+        generateViewFieldExceptionMessage(
+          ViewFieldExceptionMessageKey.VIEW_NOT_FOUND,
+        ),
+        ViewFieldExceptionCode.VIEW_NOT_FOUND,
+      );
+    }
+
     const flatViewFieldsToCreate = createViewFieldInputs.map(
       (createViewFieldInput) =>
         fromCreateViewFieldInputToFlatViewFieldToCreate({
@@ -154,6 +168,7 @@ export class ViewFieldService {
       flatViewFieldMaps: existingFlatViewFieldMaps,
       flatViewFieldGroupMaps,
       flatFieldMetadataMaps,
+      flatViewMaps,
     } = await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
       {
         workspaceId,
@@ -161,6 +176,7 @@ export class ViewFieldService {
           'flatViewFieldMaps',
           'flatViewFieldGroupMaps',
           'flatFieldMetadataMaps',
+          'flatViewMaps',
         ],
       },
     );
@@ -168,6 +184,7 @@ export class ViewFieldService {
     const optimisticallyUpdatedFlatView =
       fromUpdateViewFieldInputToFlatViewFieldToUpdateOrThrow({
         flatViewFieldMaps: existingFlatViewFieldMaps,
+        flatViewMaps,
         flatViewFieldGroupMaps,
         flatFieldMetadataMaps,
         updateViewFieldInput,
@@ -244,11 +261,11 @@ export class ViewFieldService {
         },
       );
 
-    const { flatViewFieldMaps: existingFlatViewFieldMaps } =
+    const { flatViewFieldMaps: existingFlatViewFieldMaps, flatViewMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFieldMaps'],
+          flatMapsKeys: ['flatViewFieldMaps', 'flatViewMaps'],
         },
       );
 
@@ -256,6 +273,7 @@ export class ViewFieldService {
       fromDestroyViewFieldInputToFlatViewFieldOrThrow({
         destroyViewFieldInput,
         flatViewFieldMaps: existingFlatViewFieldMaps,
+        flatViewMaps,
       });
 
     const existingFlatViewField = findFlatEntityByUniversalIdentifierOrThrow({
