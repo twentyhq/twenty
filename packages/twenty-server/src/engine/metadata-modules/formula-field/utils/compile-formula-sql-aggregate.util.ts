@@ -145,6 +145,20 @@ export const compileFormulaSqlAggregateOrThrow = ({
         ),
         type: 'text',
       };
+    case 'countUnique': {
+      const { valueTextSql, nonEmptyFromSql } = getFormulaSqlRelatedValues({
+        functionName,
+        aggregatedValue: aggregate.aggregatedValue,
+        alias,
+        fromSql,
+      });
+
+      return {
+        sql: `(SELECT COUNT(DISTINCT ${valueTextSql})::numeric ${nonEmptyFromSql})`,
+        type: 'number',
+        isNeverNull: true,
+      };
+    }
     default: {
       const { sql, type } = assertAggregatedValueOrThrow({
         functionName: aggregate.functionName,

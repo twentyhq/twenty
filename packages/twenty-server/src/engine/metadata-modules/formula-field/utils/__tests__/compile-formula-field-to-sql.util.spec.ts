@@ -168,6 +168,19 @@ describe('compileFormulaFieldToSql', () => {
     });
   });
 
+  it('should count the different related values, leaving out empty ones', () => {
+    const compilation = compile({
+      type: FieldMetadataType.NUMBER,
+      expression: 'countUnique(lines.name, lines.isActive)',
+    });
+
+    expect(
+      compilation.isValid && compilation.expressions[0].expression,
+    ).toContain(
+      `(SELECT COUNT(DISTINCT "aggregate_lines"."name")::numeric ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE)) AND NULLIF("aggregate_lines"."name", '') IS NOT NULL)`,
+    );
+  });
+
   it('should keep max of plain values a scalar function', () => {
     const compilation = compile({
       type: FieldMetadataType.NUMBER,
@@ -205,6 +218,17 @@ describe('compileFormulaFieldToSql', () => {
       type: FieldMetadataType.NUMBER,
       expression: 'join(lines.price)',
       errorMessage: 'This field needs a number, but got text',
+    },
+    {
+      type: FieldMetadataType.NUMBER,
+      expression: 'countUnique(lines)',
+      errorMessage:
+        'countUnique() needs a relation, for example count(tasks) or sum(deals.amount)',
+    },
+    {
+      type: FieldMetadataType.BOOLEAN,
+      expression: 'countUnique(lines.name)',
+      errorMessage: 'This field needs true or false, but got a number',
     },
     {
       type: FieldMetadataType.NUMBER,
