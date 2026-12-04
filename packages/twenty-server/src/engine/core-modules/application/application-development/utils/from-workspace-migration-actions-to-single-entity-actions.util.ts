@@ -6,30 +6,45 @@ import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-
 export const fromWorkspaceMigrationActionsToSingleEntityActions = (
   actions: AllUniversalWorkspaceMigrationAction[],
 ) =>
-  actions.map((action) => {
-    if (action.type !== 'create') {
-      return action;
-    }
+  actions
+    .map((action) => {
+      if (action.type !== 'create') {
+        return [action];
+      }
 
-    const {
-      flatEntities,
-      createdEntityIdByUniversalIdentifier,
-      ...actionWithoutFlatEntities
-    } = action;
-    const [flatEntity, relatedUniversalFlatFieldMetadata] = flatEntities;
+      const {
+        flatEntities,
+        createdEntityIdByUniversalIdentifier,
+        ...actionWithoutFlatEntities
+      } = action;
 
-    return {
-      ...actionWithoutFlatEntities,
-      flatEntity,
-      id: createdEntityIdByUniversalIdentifier?.[
-        flatEntity.universalIdentifier
-      ],
-      ...(isDefined(relatedUniversalFlatFieldMetadata) && {
-        relatedUniversalFlatFieldMetadata,
-        relatedFieldId:
-          createdEntityIdByUniversalIdentifier?.[
-            relatedUniversalFlatFieldMetadata.universalIdentifier
+      if (action.metadataName !== 'fieldMetadata') {
+        return flatEntities.map((flatEntity) => ({
+          ...actionWithoutFlatEntities,
+          flatEntity,
+          id: createdEntityIdByUniversalIdentifier?.[
+            flatEntity.universalIdentifier
           ],
-      }),
-    };
-  });
+        }));
+      }
+
+      const [flatEntity, relatedUniversalFlatFieldMetadata] = flatEntities;
+
+      return [
+        {
+          ...actionWithoutFlatEntities,
+          flatEntity,
+          id: createdEntityIdByUniversalIdentifier?.[
+            flatEntity.universalIdentifier
+          ],
+          ...(isDefined(relatedUniversalFlatFieldMetadata) && {
+            relatedUniversalFlatFieldMetadata,
+            relatedFieldId:
+              createdEntityIdByUniversalIdentifier?.[
+                relatedUniversalFlatFieldMetadata.universalIdentifier
+              ],
+          }),
+        },
+      ];
+    })
+    .flat();

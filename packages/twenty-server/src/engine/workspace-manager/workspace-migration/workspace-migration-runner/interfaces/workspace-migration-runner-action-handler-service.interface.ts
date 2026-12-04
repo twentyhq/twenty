@@ -1,5 +1,6 @@
 import { Inject, SetMetadata } from '@nestjs/common';
 
+import chunk from 'lodash.chunk';
 import { AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 import { QueryRunner } from 'typeorm';
@@ -8,6 +9,7 @@ import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
 import { WORKSPACE_MIGRATION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/workspace-migration-duration-ms-bucket-boundaries.constant';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
+import { CREATE_ACTION_INSERT_CHUNK_SIZE } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/create-action-insert-chunk-size.constant';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -105,7 +107,12 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
       }),
     );
 
-    await repository.insert(scalarFlatEntities);
+    for (const scalarFlatEntitiesChunk of chunk(
+      scalarFlatEntities,
+      CREATE_ACTION_INSERT_CHUNK_SIZE,
+    )) {
+      await repository.insert(scalarFlatEntitiesChunk);
+    }
   }
 
   protected transpileUniversalDeleteActionToFlatDeleteAction(

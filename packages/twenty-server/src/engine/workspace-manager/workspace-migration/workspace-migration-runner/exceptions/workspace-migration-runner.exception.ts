@@ -40,23 +40,28 @@ export type WorkspaceMigrationRunnerExecutionErrors = {
   actionTranspilation?: Error;
 };
 
-const getActionUniversalIdentifierOrThrow = (
+const getActionIdentifierClauseOrThrow = (
   action: AllUniversalWorkspaceMigrationAction,
 ): string => {
-  if (action.type === 'create') {
-    const universalIdentifier = action.flatEntities[0]?.universalIdentifier;
-
-    if (!universalIdentifier) {
-      throw new WorkspaceMigrationRunnerException({
-        message: `Missing universalIdentifier on create action for '${action.metadataName}'`,
-        code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
-      });
-    }
-
-    return universalIdentifier;
+  if (action.type !== 'create') {
+    return ` (universalIdentifier: ${action.universalIdentifier})`;
   }
 
-  return action.universalIdentifier;
+  const [universalIdentifier, ...otherUniversalIdentifiers] =
+    action.flatEntities.map((flatEntity) => flatEntity.universalIdentifier);
+
+  if (!universalIdentifier) {
+    throw new WorkspaceMigrationRunnerException({
+      message: `Missing universalIdentifier on create action for '${action.metadataName}'`,
+      code: WorkspaceMigrationRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+    });
+  }
+
+  if (otherUniversalIdentifiers.length === 0) {
+    return ` (universalIdentifier: ${universalIdentifier})`;
+  }
+
+  return ` (${action.flatEntities.length} entities, first universalIdentifier: ${universalIdentifier})`;
 };
 
 const {
@@ -89,10 +94,7 @@ export class WorkspaceMigrationRunnerException extends CustomError {
 
   constructor(args: WorkspaceMigrationRunnerExceptionConstructorArgs) {
     if (args.code === WorkspaceMigrationRunnerExceptionCode.EXECUTION_FAILED) {
-      const universalIdentifier = getActionUniversalIdentifierOrThrow(
-        args.action,
-      );
-      const identifierClause = ` (universalIdentifier: ${universalIdentifier})`;
+      const identifierClause = getActionIdentifierClauseOrThrow(args.action);
       const executionErrorsSummary =
         formatWorkspaceMigrationRunnerExecutionErrors(args.errors);
       const causeClause = executionErrorsSummary

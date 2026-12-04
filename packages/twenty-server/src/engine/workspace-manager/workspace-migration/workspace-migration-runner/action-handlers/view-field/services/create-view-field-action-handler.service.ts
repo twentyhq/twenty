@@ -23,6 +23,9 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
   'create',
   'viewField',
 ) {
+  protected override readonly maxEntityCountPerCreateAction =
+    Number.POSITIVE_INFINITY;
+
   constructor() {
     super();
   }
@@ -33,33 +36,6 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewFieldAction>): Promise<FlatCreateViewFieldAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const {
-      fieldMetadataId,
-      viewId,
-      viewFieldGroupId,
-      relationTargetFieldMetadataId,
-    } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: universalFlatEntity,
-    });
-
-    const overrides = isDefined(universalFlatEntity.universalOverrides)
-      ? fromUniversalOverridesToViewFieldOverrides({
-          universalOverrides: universalFlatEntity.universalOverrides,
-          flatViewFieldGroupMaps: allFlatEntityMaps.flatViewFieldGroupMaps,
-        })
-      : null;
-
-    const relationScope = isDefined(universalFlatEntity.universalRelationScope)
-      ? fromUniversalRelationScopeToViewFieldRelationScope({
-          universalRelationScope: universalFlatEntity.universalRelationScope,
-          flatFieldMetadataMaps: allFlatEntityMaps.flatFieldMetadataMaps,
-        })
-      : null;
-
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'viewField',
@@ -67,8 +43,36 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
 
     return {
       ...action,
-      flatEntities: [
-        {
+      flatEntities: action.flatEntities.map((universalFlatEntity) => {
+        const {
+          fieldMetadataId,
+          viewId,
+          viewFieldGroupId,
+          relationTargetFieldMetadataId,
+        } = resolveUniversalRelationIdentifiersToIds({
+          flatEntityMaps: allFlatEntityMaps,
+          metadataName: action.metadataName,
+          universalForeignKeyValues: universalFlatEntity,
+        });
+
+        const overrides = isDefined(universalFlatEntity.universalOverrides)
+          ? fromUniversalOverridesToViewFieldOverrides({
+              universalOverrides: universalFlatEntity.universalOverrides,
+              flatViewFieldGroupMaps: allFlatEntityMaps.flatViewFieldGroupMaps,
+            })
+          : null;
+
+        const relationScope = isDefined(
+          universalFlatEntity.universalRelationScope,
+        )
+          ? fromUniversalRelationScopeToViewFieldRelationScope({
+              universalRelationScope:
+                universalFlatEntity.universalRelationScope,
+              flatFieldMetadataMaps: allFlatEntityMaps.flatFieldMetadataMaps,
+            })
+          : null;
+
+        return {
           ...universalFlatEntity,
           fieldMetadataId,
           viewId,
@@ -83,8 +87,8 @@ export class CreateViewFieldActionHandlerService extends WorkspaceMigrationRunne
           applicationId: flatApplication.id,
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
-        },
-      ],
+        };
+      }),
     };
   }
 
