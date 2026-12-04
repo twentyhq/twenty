@@ -6,8 +6,6 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 export type EmailingDomainWorkspaceCleanupJobData = {
   workspaceId: string;
   domains: string[];
-  // Optional: jobs queued before this field existed carry no hostnames.
-  unsubscribeHostnames?: string[];
 };
 
 @Processor(MessageQueue.deleteCascadeQueue)
@@ -16,14 +14,13 @@ export class EmailingDomainWorkspaceCleanupJob {
 
   @Process(EmailingDomainWorkspaceCleanupJob.name)
   async handle(data: EmailingDomainWorkspaceCleanupJobData): Promise<void> {
-    const { workspaceId, domains, unsubscribeHostnames = [] } = data;
+    const { workspaceId, domains } = data;
 
     try {
-      await this.emailingDomainService.cleanupEmailingDomainsForWorkspace({
+      await this.emailingDomainService.cleanupEmailingDomainsForWorkspace(
         workspaceId,
         domains,
-        unsubscribeHostnames,
-      });
+      );
     } catch (error) {
       throw new Error(
         `[${EmailingDomainWorkspaceCleanupJob.name}] Cannot cleanup emailing domains - ${workspaceId} - ${error?.message || error}`,

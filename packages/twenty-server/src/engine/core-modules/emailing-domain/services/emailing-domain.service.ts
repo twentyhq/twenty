@@ -5,7 +5,7 @@ import { msg } from '@lingui/core/macro';
 import { MessageCampaignStatus } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { In, Not, Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { CAMPAIGN_DELIVERY_STATE } from 'src/engine/core-modules/emailing-domain/constants/campaign-delivery-state.constant';
 import {
@@ -146,9 +146,7 @@ export class EmailingDomainService {
       return;
     }
 
-    await this.unsubscribeHostnameService.deprovision(
-      emailingDomain.unsubscribeHostname,
-    );
+    await this.unsubscribeHostnameService.deprovision(emailingDomain);
     await this.deleteRemoteEmailingDomain(emailingDomain);
     await this.emailingDomainRepository.delete(workspaceId, {
       id: emailingDomain.id,
@@ -166,9 +164,7 @@ export class EmailingDomainService {
 
     await this.validateNoCampaignSendingOrThrow(workspace.id);
 
-    await this.unsubscribeHostnameService.deprovision(
-      emailingDomain.unsubscribeHostname,
-    );
+    await this.unsubscribeHostnameService.deprovision(emailingDomain);
     await this.deleteRemoteEmailingDomain(emailingDomain);
     await this.emailingDomainRepository.delete(workspace.id, {
       id: emailingDomain.id,
@@ -206,15 +202,10 @@ export class EmailingDomainService {
     }
   }
 
-  async cleanupEmailingDomainsForWorkspace({
-    workspaceId,
-    domains,
-    unsubscribeHostnames,
-  }: {
-    workspaceId: string;
-    domains: string[];
-    unsubscribeHostnames: string[];
-  }): Promise<void> {
+  async cleanupEmailingDomainsForWorkspace(
+    workspaceId: string,
+    domains: string[],
+  ): Promise<void> {
     const emailingDomainDriver =
       this.emailingDomainDriverFactory.getCurrentDriver();
 
@@ -222,17 +213,11 @@ export class EmailingDomainService {
       return;
     }
 
-    const results = await Promise.allSettled([
-      ...domains.map((domain) =>
+    const results = await Promise.allSettled(
+      domains.map((domain) =>
         emailingDomainDriver.cleanupDomain({ domain, workspaceId }),
       ),
-      ...unsubscribeHostnames.map((unsubscribeHostname) =>
-        this.deprovisionUnsubscribeHostnameOfDeletedWorkspace({
-          workspaceId,
-          unsubscribeHostname,
-        }),
-      ),
-    ]);
+    );
 
     await emailingDomainDriver.deprovisionWorkspace(workspaceId);
 
@@ -241,28 +226,6 @@ export class EmailingDomainService {
         `Failed to clean up one or more emailing domains for workspace ${workspaceId}`,
       );
     }
-  }
-
-  // The domain may have been registered again by another workspace, which adopts the same hostname.
-  private async deprovisionUnsubscribeHostnameOfDeletedWorkspace({
-    workspaceId,
-    unsubscribeHostname,
-  }: {
-    workspaceId: string;
-    unsubscribeHostname: string;
-  }): Promise<void> {
-    const isHostnameUsedByAnotherWorkspace =
-      await this.globalEmailingDomainRepository.exists({
-        where: { unsubscribeHostname, workspaceId: Not(workspaceId) },
-      });
-
-    if (isHostnameUsedByAnotherWorkspace) {
-      return;
-    }
-
-    await this.unsubscribeHostnameService.deprovisionOrThrow(
-      unsubscribeHostname,
-    );
   }
 
   async getEmailingDomains(

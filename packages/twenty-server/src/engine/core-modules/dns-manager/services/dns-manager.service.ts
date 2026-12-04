@@ -180,7 +180,7 @@ export class DnsManagerService {
   async deleteHostnameIfExists(hostname: string, options?: DnsManagerOptions) {
     const customHostnameId = await this.getHostnameId(hostname, options);
 
-    if (customHostnameId) {
+    if (isDefined(customHostnameId)) {
       await this.deleteHostname(customHostnameId, options);
     }
   }
