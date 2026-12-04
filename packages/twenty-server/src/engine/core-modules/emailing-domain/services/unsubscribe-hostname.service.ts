@@ -102,6 +102,14 @@ export class UnsubscribeHostnameService {
     await this.dnsManagerService.deleteHostnameSilently(unsubscribeHostname);
   }
 
+  async deprovisionOrThrow(unsubscribeHostname: string): Promise<void> {
+    if (!this.dnsManagerService.isConfigured()) {
+      return;
+    }
+
+    await this.dnsManagerService.deleteHostnameIfExists(unsubscribeHostname);
+  }
+
   async sync(
     workspaceId: string,
     emailingDomainId: string,

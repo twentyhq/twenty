@@ -5,7 +5,7 @@ import { msg } from '@lingui/core/macro';
 import { MessageCampaignStatus } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { In, Repository } from 'typeorm';
+import { In, Not, Repository } from 'typeorm';
 
 import { CAMPAIGN_DELIVERY_STATE } from 'src/engine/core-modules/emailing-domain/constants/campaign-delivery-state.constant';
 import {
@@ -227,7 +227,10 @@ export class EmailingDomainService {
         emailingDomainDriver.cleanupDomain({ domain, workspaceId }),
       ),
       ...unsubscribeHostnames.map((unsubscribeHostname) =>
-        this.unsubscribeHostnameService.deprovision(unsubscribeHostname),
+        this.deprovisionUnsubscribeHostnameOfDeletedWorkspace({
+          workspaceId,
+          unsubscribeHostname,
+        }),
       ),
     ]);
 
@@ -238,6 +241,28 @@ export class EmailingDomainService {
         `Failed to clean up one or more emailing domains for workspace ${workspaceId}`,
       );
     }
+  }
+
+  // The domain may have been registered again by another workspace, which adopts the same hostname.
+  private async deprovisionUnsubscribeHostnameOfDeletedWorkspace({
+    workspaceId,
+    unsubscribeHostname,
+  }: {
+    workspaceId: string;
+    unsubscribeHostname: string;
+  }): Promise<void> {
+    const isHostnameUsedByAnotherWorkspace =
+      await this.globalEmailingDomainRepository.exists({
+        where: { unsubscribeHostname, workspaceId: Not(workspaceId) },
+      });
+
+    if (isHostnameUsedByAnotherWorkspace) {
+      return;
+    }
+
+    await this.unsubscribeHostnameService.deprovisionOrThrow(
+      unsubscribeHostname,
+    );
   }
 
   async getEmailingDomains(
