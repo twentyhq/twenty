@@ -14,11 +14,16 @@ describe('RecordPositionService.overridePositionOnRecords', () => {
       getRepositoryWithoutPermissionChecks: () => repository,
     } as unknown as WorkspaceOrmManager;
 
-    return new RecordPositionService(workspaceOrmManager);
+    return {
+      service: new RecordPositionService(workspaceOrmManager),
+      repository,
+    };
   };
 
   it('returns records in input order with their positions resolved', async () => {
-    const records = await buildService().overridePositionOnRecords({
+    const { service, repository } = buildService();
+
+    const records = await service.overridePositionOnRecords({
       partialRecordInputs: [
         { id: 'numeric', position: 15 },
         { id: 'last', position: 'last' },
@@ -40,5 +45,9 @@ describe('RecordPositionService.overridePositionOnRecords', () => {
       { id: 'untouched', name: 'kept as is' },
       { id: 'first', position: 9 },
     ]);
+    expect(repository.minimum).toHaveBeenCalledTimes(1);
+    expect(repository.minimum).toHaveBeenCalledWith('position');
+    expect(repository.maximum).toHaveBeenCalledTimes(1);
+    expect(repository.maximum).toHaveBeenCalledWith('position');
   });
 });
