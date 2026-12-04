@@ -11,6 +11,7 @@ import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/Settin
 import { supportChatState } from '@/client-config/states/supportChatState';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
+import { SETTINGS_LAYOUT_PAGE } from '@/settings/layout/constants/SettingsLayoutPage';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
@@ -21,7 +22,6 @@ import { type NavigationDrawerItemIndentationLevel } from '@/ui/navigation/navig
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
-  IconAppWindow,
   IconApps,
   type IconComponent,
   IconDoorEnter,
@@ -108,9 +108,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           isHidden: !permissionFlagMap[PermissionFlagType.DATA_MODEL],
         },
         {
-          label: t`Layout`,
-          path: SettingsPath.Layout,
-          Icon: IconAppWindow,
+          label: t(SETTINGS_LAYOUT_PAGE.label),
+          path: SETTINGS_LAYOUT_PAGE.path,
+          Icon: SETTINGS_LAYOUT_PAGE.Icon,
           isHidden: !permissionFlagMap[PermissionFlagType.LAYOUTS],
         },
         {
