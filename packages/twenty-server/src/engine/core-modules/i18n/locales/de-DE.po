@@ -303,7 +303,7 @@ msgstr "Ein Feld mit diesem Namen existiert bereits."
 #. js-lingui-id: wsGP6b
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
-msgstr ""
+msgstr "Eine Filterbindung kann nicht in einen anderen Filter oder ein anderes Widget verschoben werden"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -3308,33 +3308,33 @@ msgstr "Mit der Opportunity verbundene Chats"
 #. js-lingui-id: DV0ojP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a chart or record table."
-msgstr ""
+msgstr "Wählen Sie ein Diagramm oder eine Datensatztabelle aus."
 
 #. js-lingui-id: NvuLLS
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a date or date-time field."
-msgstr ""
+msgstr "Wählen Sie ein Datums- oder Datums-/Uhrzeitfeld aus."
 
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
-msgstr ""
+msgstr "Wählen Sie einen gültigen Teil des Felds aus."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active field from the widget's object."
-msgstr ""
+msgstr "Wählen Sie ein aktives Feld aus dem Objekt des Widgets aus."
 
 #. js-lingui-id: it28xQ
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active field on the related record."
-msgstr ""
+msgstr "Wählen Sie ein aktives Feld im zugehörigen Datensatz aus."
 
 #. js-lingui-id: pBTyRI
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
 msgid "Choose an active filter on this layout."
-msgstr ""
+msgstr "Wählen Sie einen aktiven Filter in diesem Layout aus."
 
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
@@ -3345,7 +3345,7 @@ msgstr "Wähle einen aktiven Tab und eine Widget-Position, die seinem Layout-Mod
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose an active widget on this layout."
-msgstr ""
+msgstr "Wählen Sie ein aktives Widget in diesem Layout aus."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -6441,7 +6441,7 @@ msgstr "Das Dateien-Feld wird für eindeutige Felder nicht unterstützt."
 #. js-lingui-id: dI5BVJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
 msgid "Filter binding not found"
-msgstr ""
+msgstr "Filterbindung nicht gefunden"
 
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11268,7 +11268,7 @@ msgstr "Übergeordnete Gruppe von Berechtigungsprädikaten auf Zeilenebene nicht
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "Parent view filter group must belong to the same view"
-msgstr ""
+msgstr "Die übergeordnete Ansichtsfiltergruppe muss zur selben Ansicht gehören"
 
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -15761,6 +15761,11 @@ msgstr "Diese Änderung würde den Workflow beschädigen und wurde nicht gespeic
 msgid "This channel access no longer exists."
 msgstr "Dieser Kanalzugriff existiert nicht mehr."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Dieser Kanal wird mit einer App bereitgestellt. Entfernen Sie ihn aus der App oder deinstallieren Sie die App, um ihn zu löschen."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."
@@ -17792,13 +17797,13 @@ msgstr "Ansichtsfeldgruppe existiert bereits"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 msgid "View field group cannot move to another view while it has view fields on its current view"
-msgstr ""
+msgstr "Ansichtsfeldgruppe kann nicht in eine andere Ansicht verschoben werden, solange sie in ihrer aktuellen Ansicht Ansichtsfelder enthält"
 
 #. js-lingui-id: Ar2PA/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
 msgid "View field group must belong to the same view"
-msgstr ""
+msgstr "Ansichtsfeldgruppe muss zur selben Ansicht gehören"
 
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -17906,7 +17911,7 @@ msgstr "Eine Ansichtsfiltergruppe kann nicht die eigene übergeordnete Gruppe se
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
-msgstr ""
+msgstr "Ansichtsfiltergruppe kann nicht in eine andere Ansicht verschoben werden, solange sie in ihrer aktuellen Ansicht Filter oder untergeordnete Gruppen enthält"
 
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17920,7 +17925,7 @@ msgstr "Die Hierarchie der Ansichtsfiltergruppen überschreitet die maximale Tie
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 msgid "View filter group must belong to the same view"
-msgstr ""
+msgstr "Ansichtsfiltergruppe muss zur selben Ansicht gehören"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -18136,6 +18141,26 @@ msgstr "ViewId ist erforderlich, um eine Ansichtsordnung zu erstellen."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "Sichtbarkeitsbeschränkung kann nicht gelesen werden"
+
+#. js-lingui-id: E4dLi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
+msgstr "Sichtbarkeitsbeschränkungsfeld \"{fieldUniversalIdentifier}\" kann über die Relation \"{relationFieldUniversalIdentifier}\" nicht erreicht werden"
+
+#. js-lingui-id: Ds+/mk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
+msgstr "Sichtbarkeitsbeschränkungsfeld \"{rootFieldUniversalIdentifier}\" wurde im Objekt des Seitenlayouts nicht gefunden"
+
+#. js-lingui-id: N4v+bf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the page layout's object"
+msgstr "Sichtbarkeitsbeschränkungsfeld wurde im Objekt des Seitenlayouts nicht gefunden"
+
+#. js-lingui-id: v7PC6m
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the related object"
+msgstr "Das Feld für Sichtbarkeitsbeschränkung wurde im zugehörigen Objekt nicht gefunden"
 
 #. js-lingui-id: N6vpsk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts

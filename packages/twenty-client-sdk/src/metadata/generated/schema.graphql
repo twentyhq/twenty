@@ -5190,12 +5190,13 @@ type SendEmailViaDomainOutput {
 
 input SendInboxMessageInput {
   idempotencyKey: String!
+  inboxChannelUniversalIdentifier: UUID
   text: String!
   threadKey: String!
   title: String!
   toolCall: JSON @deprecated(reason: "Use toolCalls instead.")
   toolCalls: [JSON!]
-  workspaceMemberIds: [UUID!]!
+  workspaceMemberIds: [UUID!]
 }
 
 type SendInboxMessageResult {
