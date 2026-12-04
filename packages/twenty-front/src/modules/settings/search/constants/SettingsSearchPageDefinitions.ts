@@ -1,3 +1,4 @@
+import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAdminPage';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
@@ -27,4 +28,5 @@ export const SETTINGS_SEARCH_PAGE_DEFINITIONS: SettingsPageDefinition[] = [
   SETTINGS_APPLICATIONS_PAGE,
   SETTINGS_COMMUNICATION_PAGE,
   SETTINGS_COMMUNITY_PAGE,
+  SETTINGS_ADMIN_PAGE,
 ];
