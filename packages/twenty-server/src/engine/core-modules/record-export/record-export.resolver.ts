@@ -9,7 +9,6 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
-import { CreateRecordExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-export.input';
 import { ExportQueryResultsInput } from 'src/engine/core-modules/record-export/dtos/export-query-results.input';
 import { RecordExportDTO } from 'src/engine/core-modules/record-export/dtos/record-export.dto';
 import { RecordExportExceptionFilter } from 'src/engine/core-modules/record-export/record-export-exception-filter';
@@ -45,18 +44,6 @@ export class RecordExportResolver {
 
   @Subscription(() => RecordExportDTO, {
     resolve: (payload: RecordExportDTO) => payload,
-    deprecationReason:
-      'Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records.',
-  })
-  async exportRecords(
-    @Args('input') input: CreateRecordExportInput,
-    @Context() context: { req: Request },
-  ): Promise<AsyncIterableIterator<RecordExportDTO>> {
-    return this.stream({ parameters: input, request: context.req });
-  }
-
-  @Subscription(() => RecordExportDTO, {
-    resolve: (payload: RecordExportDTO) => payload,
   })
   async exportQueryResults(
     @Args('input') input: ExportQueryResultsInput,
@@ -70,7 +57,7 @@ export class RecordExportResolver {
     parameters,
     request,
   }: {
-    parameters: CreateRecordExportInput | ExportQueryResultsInput;
+    parameters: ExportQueryResultsInput;
     request: Request;
   }): Promise<AsyncIterableIterator<RecordExportDTO>> {
     try {

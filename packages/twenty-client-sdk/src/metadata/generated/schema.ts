@@ -3906,8 +3906,6 @@ export interface SubdomainAvailabilityDTO {
 export interface Subscription {
     eventLogsLive?: EventLogRecord[]
     exportQueryResults: RecordExport
-    /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
-    exportRecords: RecordExport
     logicFunctionLogs: LogicFunctionLogs
     onAgentChatEvent: AgentChatEvent
     onEventSubscription?: EventSubscription
@@ -6352,8 +6350,6 @@ export interface CreatePageLayoutInput {name: Scalars['String'],objectMetadataId
 export interface CreatePageLayoutTabInput {conditionalAvailability?: (Scalars['JSON'] | null),layoutMode?: (PageLayoutTabLayoutMode | null),pageLayoutId: Scalars['UUID'],position?: (Scalars['Float'] | null),title: Scalars['String']}
 
 export interface CreatePageLayoutWidgetInput {conditionalAvailability?: (Scalars['JSON'] | null),configuration: Scalars['JSON'],objectMetadataId?: (Scalars['UUID'] | null),pageLayoutTabId: Scalars['UUID'],position?: (Scalars['JSON'] | null),title: Scalars['String'],type: WidgetType}
-
-export interface CreateRecordExportInput {fieldMetadataIds: Scalars['UUID'][],filter?: (Scalars['JSON'] | null),objectMetadataId: Scalars['UUID'],orderBy?: (Scalars['JSON'] | null)}
 
 export interface CreateRelatedRecordPathInput {firstFieldMetadataId?: (Scalars['UUID'] | null),isInherent?: (Scalars['Boolean'] | null),objectMetadataId?: (Scalars['UUID'] | null),secondFieldMetadataId?: (Scalars['UUID'] | null),thirdFieldMetadataId?: (Scalars['UUID'] | null)}
 
@@ -9089,8 +9085,6 @@ export interface SubdomainAvailabilityDTOGenqlSelection{
 export interface SubscriptionGenqlSelection{
     eventLogsLive?: (EventLogRecordGenqlSelection & { __args: {fieldFilters?: (EventLogFieldFilterInput[] | null), table: EventLogTable} })
     exportQueryResults?: (RecordExportGenqlSelection & { __args: {input: ExportQueryResultsInput} })
-    /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
-    exportRecords?: (RecordExportGenqlSelection & { __args: {input: CreateRecordExportInput} })
     logicFunctionLogs?: (LogicFunctionLogsGenqlSelection & { __args: {input: LogicFunctionLogsInput} })
     onAgentChatEvent?: (AgentChatEventGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), runId?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     onEventSubscription?: (EventSubscriptionGenqlSelection & { __args: {eventStreamId: Scalars['String']} })
