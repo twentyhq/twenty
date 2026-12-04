@@ -66,7 +66,10 @@ export class CreateRowLevelPermissionPredicateActionHandlerService extends Works
           rowLevelPermissionPredicateGroupId,
           rowLevelPermissionRuleId,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

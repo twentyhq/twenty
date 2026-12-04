@@ -11,24 +11,18 @@ export const fromWorkspaceMigrationActionsToSingleEntityActions = (
       return action;
     }
 
-    if (action.metadataName !== 'fieldMetadata') {
-      const { flatEntities, ...actionWithoutFlatEntities } = action;
-
-      return { ...actionWithoutFlatEntities, flatEntity: flatEntities[0] };
-    }
-
-    const { flatEntities, ...actionWithoutFlatEntities } = action;
-    const [flatEntity, relatedUniversalFlatFieldMetadata] = flatEntities;
+    const { flatEntities, idByUniversalIdentifier, ...actionWithoutEntities } =
+      action;
+    const [flatEntity, relatedFlatEntity] = flatEntities;
 
     return {
-      ...actionWithoutFlatEntities,
+      ...actionWithoutEntities,
       flatEntity,
-      ...(isDefined(relatedUniversalFlatFieldMetadata) && {
-        relatedUniversalFlatFieldMetadata,
+      id: idByUniversalIdentifier?.[flatEntity.universalIdentifier],
+      ...(isDefined(relatedFlatEntity) && {
+        relatedUniversalFlatFieldMetadata: relatedFlatEntity,
         relatedFieldId:
-          action.fieldIdByUniversalIdentifier?.[
-            relatedUniversalFlatFieldMetadata.universalIdentifier
-          ],
+          idByUniversalIdentifier?.[relatedFlatEntity.universalIdentifier],
       }),
     };
   });

@@ -56,7 +56,10 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
           secondFieldMetadataId,
           thirdFieldMetadataId,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,
         },

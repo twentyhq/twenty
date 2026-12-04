@@ -53,7 +53,10 @@ export class CreateViewFilterActionHandlerService extends WorkspaceMigrationRunn
           viewId,
           viewFilterGroupId,
           relationTargetFieldMetadataId,
-          id: action.id ?? v4(),
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           applicationId: flatApplication.id,
           workspaceId,
           ...emptyUniversalForeignKeyAggregators,

@@ -46,7 +46,10 @@ export class CreatePageLayoutFilterActionHandlerService extends WorkspaceMigrati
           pageLayoutId,
           fieldMetadataId,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
         },
       ],

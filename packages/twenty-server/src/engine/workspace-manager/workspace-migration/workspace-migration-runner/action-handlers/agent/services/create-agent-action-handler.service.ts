@@ -41,7 +41,10 @@ export class CreateAgentActionHandlerService extends WorkspaceMigrationRunnerAct
         {
           ...universalFlatEntity,
           applicationId: flatApplication.id,
-          id: action.id ?? v4(),
+          id:
+            action.idByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
           workspaceId,
           navigationMenuItemIds: [],
           ...emptyUniversalForeignKeyAggregators,

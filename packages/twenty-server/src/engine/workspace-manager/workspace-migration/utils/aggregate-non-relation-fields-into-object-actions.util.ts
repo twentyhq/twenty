@@ -42,10 +42,15 @@ export const aggregateNonRelationFieldsIntoObjectActions = ({
     if (isDefined(matchingObjectAction)) {
       matchingObjectAction.universalFlatFieldMetadatas.push(flatFieldMetadata);
 
-      if (isDefined(createFieldAction.id)) {
+      const fieldId =
+        createFieldAction.idByUniversalIdentifier?.[
+          flatFieldMetadata.universalIdentifier
+        ];
+
+      if (isDefined(fieldId)) {
         matchingObjectAction.fieldIdByUniversalIdentifier = {
           ...matchingObjectAction.fieldIdByUniversalIdentifier,
-          [flatFieldMetadata.universalIdentifier]: createFieldAction.id,
+          [flatFieldMetadata.universalIdentifier]: fieldId,
         };
       }
     } else {
