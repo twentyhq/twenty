@@ -17,20 +17,6 @@ type ObjectPermissionColumnComparison = {
   valueWithoutPending: boolean | null;
 };
 
-const buildObjectPermission = (
-  objectUniversalIdentifier: string,
-  computeValue: (
-    objectPermissionColumn: ObjectPermissionColumn,
-  ) => boolean | null,
-): GrantRoleObjectPermission => ({
-  objectMetadataUniversalIdentifier: objectUniversalIdentifier,
-  canReadObjectRecords: computeValue('canReadObjectRecords'),
-  canCreateObjectRecords: computeValue('canCreateObjectRecords'),
-  canUpdateObjectRecords: computeValue('canUpdateObjectRecords'),
-  canSoftDeleteObjectRecords: computeValue('canSoftDeleteObjectRecords'),
-  canDestroyObjectRecords: computeValue('canDestroyObjectRecords'),
-});
-
 const toObjectUniversalIdentifiers = (permissions: GrantRolePermissions) =>
   permissions.objectPermissions.map(
     ({ objectMetadataUniversalIdentifier }) =>
@@ -154,16 +140,32 @@ export const computeApplicationGrantRolePermissions = (
       ]),
     ) as Record<ObjectPermissionColumn, ObjectPermissionColumnComparison>;
 
-    const pendingObjectPermission = buildObjectPermission(
-      objectUniversalIdentifier,
-      (objectPermissionColumn) =>
-        columnComparisons[objectPermissionColumn].isPending,
-    );
-    const objectPermissionWithoutPending = buildObjectPermission(
-      objectUniversalIdentifier,
-      (objectPermissionColumn) =>
-        columnComparisons[objectPermissionColumn].valueWithoutPending,
-    );
+    const pendingObjectPermission: GrantRoleObjectPermission = {
+      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
+      canReadObjectRecords: columnComparisons.canReadObjectRecords.isPending,
+      canCreateObjectRecords:
+        columnComparisons.canCreateObjectRecords.isPending,
+      canUpdateObjectRecords:
+        columnComparisons.canUpdateObjectRecords.isPending,
+      canSoftDeleteObjectRecords:
+        columnComparisons.canSoftDeleteObjectRecords.isPending,
+      canDestroyObjectRecords:
+        columnComparisons.canDestroyObjectRecords.isPending,
+    };
+
+    const objectPermissionWithoutPending: GrantRoleObjectPermission = {
+      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
+      canReadObjectRecords:
+        columnComparisons.canReadObjectRecords.valueWithoutPending,
+      canCreateObjectRecords:
+        columnComparisons.canCreateObjectRecords.valueWithoutPending,
+      canUpdateObjectRecords:
+        columnComparisons.canUpdateObjectRecords.valueWithoutPending,
+      canSoftDeleteObjectRecords:
+        columnComparisons.canSoftDeleteObjectRecords.valueWithoutPending,
+      canDestroyObjectRecords:
+        columnComparisons.canDestroyObjectRecords.valueWithoutPending,
+    };
 
     if (
       OBJECT_PERMISSION_COLUMNS.some(
