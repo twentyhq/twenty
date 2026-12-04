@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   sendUnipileChatMessage: vi.fn(),
   startUnipileChat: vi.fn(),
   selectWhatsappChat: vi.fn(),
+  getWhatsappSettings: vi.fn(),
+  restartWhatsappHistoryImport: vi.fn(),
   assertWhatsappChatCanBeSelectedOrThrow: vi.fn(),
 }));
 
@@ -18,6 +20,17 @@ vi.mock('twenty-sdk/logic-function', () => ({
 vi.mock('src/logic-functions/utils/find-person-whatsapp-phone.util', () => ({
   findPersonWhatsappPhone: mocks.findPersonWhatsappPhone,
 }));
+
+vi.mock('src/logic-functions/utils/get-whatsapp-settings.util', () => ({
+  getWhatsappSettings: mocks.getWhatsappSettings,
+}));
+
+vi.mock(
+  'src/logic-functions/utils/restart-whatsapp-history-import.util',
+  () => ({
+    restartWhatsappHistoryImport: mocks.restartWhatsappHistoryImport,
+  }),
+);
 
 vi.mock('src/logic-functions/utils/select-whatsapp-chat.util', () => ({
   selectWhatsappChat: mocks.selectWhatsappChat,
@@ -69,6 +82,7 @@ describe('whatsappStartConversationHandler', () => {
       chatId: 'chat-1',
       messageId: 'message-1',
     });
+    mocks.selectWhatsappChat.mockResolvedValue(true);
   });
 
   it('starts a chat with the phone number of the person and selects it', async () => {
@@ -131,6 +145,47 @@ describe('whatsappStartConversationHandler', () => {
       attachments: [],
     });
     expect(mocks.startUnipileChat).not.toHaveBeenCalled();
+  });
+
+  it('imports the history of an existing chat it adds to the selection', async () => {
+    const settings = { importPolicy: 'SELECTED', selectedChats: [] };
+
+    mocks.findUnipileUserChatId.mockResolvedValue('chat-0');
+    mocks.sendUnipileChatMessage.mockResolvedValue('message-0');
+    mocks.getWhatsappSettings.mockResolvedValue(settings);
+
+    await whatsappStartConversationHandler(PAYLOAD);
+
+    expect(mocks.restartWhatsappHistoryImport).toHaveBeenCalledExactlyOnceWith({
+      connectedAccountId: 'connected-account-id',
+      settings,
+      delayMs: 15000,
+    });
+  });
+
+  it('leaves the history import alone for a new or already selected chat', async () => {
+    await whatsappStartConversationHandler(PAYLOAD);
+
+    mocks.findUnipileUserChatId.mockResolvedValue('chat-0');
+    mocks.sendUnipileChatMessage.mockResolvedValue('message-0');
+    mocks.selectWhatsappChat.mockResolvedValue(false);
+
+    await whatsappStartConversationHandler(PAYLOAD);
+
+    expect(mocks.restartWhatsappHistoryImport).not.toHaveBeenCalled();
+  });
+
+  it('does not fail the sent message when the history import cannot restart', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    mocks.findUnipileUserChatId.mockResolvedValue('chat-0');
+    mocks.sendUnipileChatMessage.mockResolvedValue('message-0');
+    mocks.restartWhatsappHistoryImport.mockRejectedValue(
+      new Error('kv unavailable'),
+    );
+
+    await expect(
+      whatsappStartConversationHandler(PAYLOAD),
+    ).resolves.toMatchObject({ externalId: 'message-0' });
   });
 
   it('sends nothing when the chat could not be selected for import', async () => {

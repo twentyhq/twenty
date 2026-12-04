@@ -6,6 +6,7 @@ import {
   type StartAppConversationResult,
 } from 'twenty-sdk/logic-function';
 
+import { WHATSAPP_HISTORY_IMPORT_DEBOUNCE_MILLISECONDS } from 'src/constants/whatsapp-history-import-debounce-milliseconds.constant';
 import { WHATSAPP_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/whatsapp-send-message-timeout-seconds.constant';
 import { WHATSAPP_START_CONVERSATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { assertWhatsappChatCanBeSelectedOrThrow } from 'src/logic-functions/utils/assert-whatsapp-chat-can-be-selected-or-throw.util';
@@ -14,6 +15,8 @@ import {
   getWhatsappPhoneHandleFromNumber,
   toWhatsappPhoneJid,
 } from 'src/logic-functions/utils/get-whatsapp-phone-handle.util';
+import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
+import { restartWhatsappHistoryImport } from 'src/logic-functions/utils/restart-whatsapp-history-import.util';
 import { selectWhatsappChat } from 'src/logic-functions/utils/select-whatsapp-chat.util';
 import { findUnipileUserChatId } from 'src/unipile/utils/find-unipile-user-chat-id.util';
 import { sendUnipileChatMessage } from 'src/unipile/utils/send-unipile-chat-message.util';
@@ -54,6 +57,27 @@ const sendFirstWhatsappMessage = async ({
   });
 
   return { chatId: existingChatId, messageId };
+};
+
+// Never throws as the message is sent
+const importExistingWhatsappChatHistory = async ({
+  connectedAccountId,
+  chatId,
+}: {
+  connectedAccountId: string;
+  chatId: string;
+}): Promise<void> => {
+  try {
+    await restartWhatsappHistoryImport({
+      connectedAccountId,
+      settings: await getWhatsappSettings(connectedAccountId),
+      delayMs: WHATSAPP_HISTORY_IMPORT_DEBOUNCE_MILLISECONDS,
+    });
+  } catch (error) {
+    console.error(
+      `[whatsapp] history of chat ${chatId} not imported: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
 };
 
 export const whatsappStartConversationHandler = async ({
@@ -106,10 +130,15 @@ export const whatsappStartConversationHandler = async ({
     text,
   });
 
-  await selectWhatsappChat({
+  const isChatNewlySelected = await selectWhatsappChat({
     connectedAccountId,
     chat: { id: chatId, name: recipient.displayName ?? phoneHandle },
   });
+
+  // Like a chat picked in the settings, an existing chat brings its history along
+  if (isChatNewlySelected && isNonEmptyString(existingChatId)) {
+    await importExistingWhatsappChatHistory({ connectedAccountId, chatId });
+  }
 
   return {
     externalId: messageId,

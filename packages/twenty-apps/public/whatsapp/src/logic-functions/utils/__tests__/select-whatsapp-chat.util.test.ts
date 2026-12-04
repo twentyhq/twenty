@@ -44,10 +44,12 @@ describe('selectWhatsappChat', () => {
   });
 
   it('adds the chat to the selected chats of a SELECTED import policy', async () => {
-    await selectWhatsappChat({
-      connectedAccountId: 'connected-account-id',
-      chat: GRACE,
-    });
+    await expect(
+      selectWhatsappChat({
+        connectedAccountId: 'connected-account-id',
+        chat: GRACE,
+      }),
+    ).resolves.toBe(true);
 
     expect(getSelectedChats()).toEqual([ADA, GRACE]);
     expect(mocks.kvSet).toHaveBeenCalledTimes(1);
@@ -56,11 +58,23 @@ describe('selectWhatsappChat', () => {
   it('leaves the settings alone when the import policy is not SELECTED', async () => {
     mocks.store.set(SETTINGS_KEY, { importPolicy: 'ALL', selectedChats: [] });
 
-    await selectWhatsappChat({
-      connectedAccountId: 'connected-account-id',
-      chat: GRACE,
-    });
+    await expect(
+      selectWhatsappChat({
+        connectedAccountId: 'connected-account-id',
+        chat: GRACE,
+      }),
+    ).resolves.toBe(false);
 
+    expect(mocks.kvSet).not.toHaveBeenCalled();
+  });
+
+  it('reports a chat that was already selected as not added', async () => {
+    await expect(
+      selectWhatsappChat({
+        connectedAccountId: 'connected-account-id',
+        chat: ADA,
+      }),
+    ).resolves.toBe(false);
     expect(mocks.kvSet).not.toHaveBeenCalled();
   });
 
@@ -75,10 +89,12 @@ describe('selectWhatsappChat', () => {
       },
     );
 
-    await selectWhatsappChat({
-      connectedAccountId: 'connected-account-id',
-      chat: GRACE,
-    });
+    await expect(
+      selectWhatsappChat({
+        connectedAccountId: 'connected-account-id',
+        chat: GRACE,
+      }),
+    ).resolves.toBe(true);
 
     expect(getSelectedChats()).toEqual([ADA, LINUS, GRACE]);
     expect(mocks.kvSet).toHaveBeenCalledTimes(2);
@@ -92,6 +108,6 @@ describe('selectWhatsappChat', () => {
         connectedAccountId: 'connected-account-id',
         chat: GRACE,
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(false);
   });
 });

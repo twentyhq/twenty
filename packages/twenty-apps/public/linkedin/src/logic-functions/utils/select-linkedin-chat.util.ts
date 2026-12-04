@@ -8,22 +8,24 @@ import { type LinkedinSelectedChat } from 'src/types/linkedin-selected-chat.type
 
 const SELECT_LINKEDIN_CHAT_MAX_WRITES = 3;
 
+type SelectLinkedinChatOutcome = 'ADDED' | 'ALREADY_SELECTED' | 'OVERWRITTEN';
+
 const writeSelectedChatUntilKept = async ({
   connectedAccountId,
   chat,
 }: {
   connectedAccountId: string;
   chat: LinkedinSelectedChat;
-}): Promise<boolean> => {
+}): Promise<SelectLinkedinChatOutcome> => {
   for (let writeCount = 0; ; writeCount++) {
     const settings = await getLinkedinSettings(connectedAccountId);
 
     if (isLinkedinChatSelected({ settings, chatId: chat.id })) {
-      return true;
+      return writeCount === 0 ? 'ALREADY_SELECTED' : 'ADDED';
     }
 
     if (writeCount === SELECT_LINKEDIN_CHAT_MAX_WRITES) {
-      return false;
+      return 'OVERWRITTEN';
     }
 
     await kv.set(
@@ -42,20 +44,27 @@ const writeSelectedChatUntilKept = async ({
   }
 };
 
-// No atomic KV update, so re-read after each write; never throws as the message is sent
+// No atomic KV update, so re-read after each write; never throws as the message is sent.
+// Resolves to whether the chat was added to the selection.
 export const selectLinkedinChat = async (args: {
   connectedAccountId: string;
   chat: LinkedinSelectedChat;
-}): Promise<void> => {
+}): Promise<boolean> => {
   try {
-    if (!(await writeSelectedChatUntilKept(args))) {
+    const outcome = await writeSelectedChatUntilKept(args);
+
+    if (outcome === 'OVERWRITTEN') {
       console.error(
         `[linkedin] chat ${args.chat.id} kept being overwritten, its replies may be skipped`,
       );
     }
+
+    return outcome === 'ADDED';
   } catch (error) {
     console.error(
       `[linkedin] chat ${args.chat.id} not selected, its replies may be skipped: ${error instanceof Error ? error.message : String(error)}`,
     );
+
+    return false;
   }
 };
