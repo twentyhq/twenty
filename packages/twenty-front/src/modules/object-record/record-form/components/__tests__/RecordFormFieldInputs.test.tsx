@@ -140,7 +140,16 @@ describe('RecordFormFieldInputs', () => {
               objectMetadataItem: companyObjectMetadataItem,
               fieldName: 'address',
             }),
-            defaultValue: { addressCountry: "'Portugal'" },
+            defaultValue: {
+              addressStreet1: "''",
+              addressStreet2: null,
+              addressCity: null,
+              addressState: null,
+              addressPostcode: null,
+              addressCountry: "'Portugal'",
+              addressLat: null,
+              addressLng: null,
+            },
           },
         ]}
         draftRecord={{}}

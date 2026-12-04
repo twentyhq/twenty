@@ -1,5 +1,7 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type FieldAddressValue } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { addressFieldValueSchema } from '@/object-record/record-field/ui/validation-schemas/addressFieldValueSchema';
+import { EMPTY_ADDRESS } from '@/object-record/record-form/constants/EmptyAddress';
 import { isNonEmptyString } from '@sniptt/guards';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { stripSimpleQuotesFromString } from '~/utils/string/stripSimpleQuotesFromString';
@@ -11,26 +13,22 @@ export const getRecordFormAddressFieldDefaultValue = (
     return undefined;
   }
 
-  const addressCountry = fieldMetadataItem.defaultValue?.addressCountry;
+  const parsedDefaultValue = addressFieldValueSchema.safeParse(
+    fieldMetadataItem.defaultValue,
+  );
 
-  if (!isNonEmptyString(addressCountry)) {
+  if (
+    !parsedDefaultValue.success ||
+    !isNonEmptyString(parsedDefaultValue.data.addressCountry)
+  ) {
     return undefined;
   }
 
-  const strippedAddressCountry = stripSimpleQuotesFromString(addressCountry);
+  const addressCountry = stripSimpleQuotesFromString(
+    parsedDefaultValue.data.addressCountry,
+  );
 
-  if (!isNonEmptyString(strippedAddressCountry)) {
-    return undefined;
-  }
-
-  return {
-    addressStreet1: '',
-    addressStreet2: '',
-    addressCity: '',
-    addressState: '',
-    addressPostcode: '',
-    addressCountry: strippedAddressCountry,
-    addressLat: null,
-    addressLng: null,
-  };
+  return isNonEmptyString(addressCountry)
+    ? { ...EMPTY_ADDRESS, addressCountry }
+    : undefined;
 };

@@ -2,6 +2,7 @@ import { type FormFieldInputSubFieldPlaceholders } from '@/object-record/record-
 import { type FieldAddressValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { normalizeAddressFieldValueForPersist } from '@/object-record/record-field/ui/utils/normalizeAddressFieldValueForPersist';
 import { FieldInputDetailsToggleRow } from '@/ui/field/input/components/FieldInputDetailsToggleRow';
+import { EMPTY_ADDRESS } from '@/object-record/record-form/constants/EmptyAddress';
 import { StyledRecordFormFieldBox } from '@/object-record/record-form/components/StyledRecordFormFieldBox';
 import { StyledFieldInputDetails } from '@/ui/field/input/components/StyledFieldInputDetails';
 import { StyledTextInput } from '@/ui/field/input/components/TextInput';
@@ -27,17 +28,6 @@ type AddressTextSubField = Exclude<
 >;
 
 type AddressSuggestedSubField = 'addressStreet1' | 'addressCity';
-
-const EMPTY_ADDRESS: FieldAddressValue = {
-  addressStreet1: '',
-  addressStreet2: '',
-  addressCity: '',
-  addressState: '',
-  addressPostcode: '',
-  addressCountry: '',
-  addressLat: null,
-  addressLng: null,
-};
 
 type RecordFormAddressFieldInputProps = {
   label?: string;
