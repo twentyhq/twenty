@@ -18,33 +18,33 @@ export const fromWorkspaceMigrationActionsToSingleEntityActions = (
         ...actionWithoutFlatEntities
       } = action;
 
-      if (action.metadataName !== 'fieldMetadata') {
-        return flatEntities.map((flatEntity) => ({
-          ...actionWithoutFlatEntities,
-          flatEntity,
-          id: createdEntityIdByUniversalIdentifier?.[
-            flatEntity.universalIdentifier
-          ],
-        }));
+      if (action.metadataName === 'fieldMetadata') {
+        const [flatEntity, relatedUniversalFlatFieldMetadata] = flatEntities;
+
+        return [
+          {
+            ...actionWithoutFlatEntities,
+            flatEntity,
+            id: createdEntityIdByUniversalIdentifier?.[
+              flatEntity.universalIdentifier
+            ],
+            ...(isDefined(relatedUniversalFlatFieldMetadata) && {
+              relatedUniversalFlatFieldMetadata,
+              relatedFieldId:
+                createdEntityIdByUniversalIdentifier?.[
+                  relatedUniversalFlatFieldMetadata.universalIdentifier
+                ],
+            }),
+          },
+        ];
       }
 
-      const [flatEntity, relatedUniversalFlatFieldMetadata] = flatEntities;
-
-      return [
-        {
-          ...actionWithoutFlatEntities,
-          flatEntity,
-          id: createdEntityIdByUniversalIdentifier?.[
-            flatEntity.universalIdentifier
-          ],
-          ...(isDefined(relatedUniversalFlatFieldMetadata) && {
-            relatedUniversalFlatFieldMetadata,
-            relatedFieldId:
-              createdEntityIdByUniversalIdentifier?.[
-                relatedUniversalFlatFieldMetadata.universalIdentifier
-              ],
-          }),
-        },
-      ];
+      return flatEntities.map((flatEntity) => ({
+        ...actionWithoutFlatEntities,
+        flatEntity,
+        id: createdEntityIdByUniversalIdentifier?.[
+          flatEntity.universalIdentifier
+        ],
+      }));
     })
     .flat();
