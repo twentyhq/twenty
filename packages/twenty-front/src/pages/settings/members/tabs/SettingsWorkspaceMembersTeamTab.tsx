@@ -7,6 +7,10 @@ import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnch
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_MEMBERS_SECTION_IDS } from '@/settings/members/constants/SettingsMembersSectionIds';
 import { SETTINGS_MEMBERS_TABS } from '@/settings/members/constants/SettingsMembersTabs';
+import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRolesQueryEffect';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useSettingsAllRoles } from '@/settings/roles/hooks/useSettingsAllRoles';
+import { buildRoleMaps } from '@/settings/roles/role-assignment/utils/buildRoleMaps';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -41,6 +45,7 @@ import { useDebounce } from 'use-debounce';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { normalizeSearchText } from 'twenty-ui/utilities';
 
 const StyledTableContainer = styled.div<{ hasMoreRows?: boolean }>`
@@ -97,28 +102,56 @@ export const SettingsWorkspaceMembersTeamTab = () => {
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [searchFilter, setSearchFilter] = useState('');
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const canReadRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
+  const roles = useSettingsAllRoles();
+  const memberRoleMap = buildRoleMaps(roles).member;
 
   const [debouncedSearchFilter] = useDebounce(searchFilter, 300);
 
+  const normalizedDebouncedSearchFilter = normalizeSearchText(
+    debouncedSearchFilter ?? '',
+  ).trim();
+
+  // useSettingsAllRoles returns a new array on every render: key the server
+  // filter on the matching member ids so the query only changes with them.
+  const memberIdsWithMatchingRoleKey =
+    canReadRoles && normalizedDebouncedSearchFilter !== ''
+      ? roles
+          .filter((role) =>
+            normalizeSearchText(role.label).includes(
+              normalizedDebouncedSearchFilter,
+            ),
+          )
+          .flatMap((role) => role.workspaceMembers.map((member) => member.id))
+          .join(',')
+      : '';
+
   const searchServerFilter = useMemo(() => {
-    if (!debouncedSearchFilter?.trim()) {
+    if (normalizedDebouncedSearchFilter === '') {
       return undefined;
     }
 
-    const normalizedSearchTerm = normalizeSearchText(debouncedSearchFilter);
     const nameFilters = generateILikeFiltersForCompositeFields(
-      normalizedSearchTerm,
+      normalizedDebouncedSearchFilter,
       'name',
       ['firstName', 'lastName'],
     );
 
+    const memberIdsWithMatchingRole =
+      memberIdsWithMatchingRoleKey === ''
+        ? []
+        : memberIdsWithMatchingRoleKey.split(',');
+
     return {
       or: [
         ...nameFilters,
-        { userEmail: { ilike: `%${normalizedSearchTerm}%` } },
+        { userEmail: { ilike: `%${normalizedDebouncedSearchFilter}%` } },
+        ...(memberIdsWithMatchingRole.length > 0
+          ? [{ id: { in: memberIdsWithMatchingRole } }]
+          : []),
       ],
     };
-  }, [debouncedSearchFilter]);
+  }, [normalizedDebouncedSearchFilter, memberIdsWithMatchingRoleKey]);
 
   const {
     records: workspaceMembers,
@@ -160,21 +193,33 @@ export const SettingsWorkspaceMembersTeamTab = () => {
       const lastName = normalizeSearchText(member.name.lastName);
       const email = normalizeSearchText(member.userEmail);
       const fullName = `${firstName} ${lastName}`.trim();
+      const roleLabel = canReadRoles
+        ? normalizeSearchText(memberRoleMap.get(member.id)?.label ?? '')
+        : '';
 
       return searchTerms.every(
         (term) =>
           firstName.includes(term) ||
           lastName.includes(term) ||
           fullName.includes(term) ||
-          email.includes(term),
+          email.includes(term) ||
+          roleLabel.includes(term),
       );
     });
-  }, [workspaceMembers, searchFilter]);
+  }, [workspaceMembers, searchFilter, canReadRoles, memberRoleMap]);
+
+  const gridAutoColumns = canReadRoles
+    ? '150px 2fr 1fr 40px'
+    : '150px 1fr 40px';
+  const mobileGridAutoColumns = canReadRoles
+    ? '100px 1fr 1fr 32px'
+    : '100px 1fr 32px';
 
   return (
     <SettingsSectionAnchor
       sectionId={SETTINGS_MEMBERS_SECTION_IDS.MANAGE_MEMBERS}
     >
+      {canReadRoles && <SettingsRolesQueryEffect />}
       <Section.Root>
         <Section.Header
           title={t(MANAGE_MEMBERS_SECTION.label)}
@@ -184,7 +229,11 @@ export const SettingsWorkspaceMembersTeamTab = () => {
           <SearchInput
             value={searchFilter}
             onValueChange={handleSearchChange}
-            placeholder={t`Search a team member...`}
+            placeholder={
+              canReadRoles
+                ? t`Search by name, email or role...`
+                : t`Search a team member...`
+            }
           />
           <DropdownRoot
             type="menu"
@@ -224,8 +273,8 @@ export const SettingsWorkspaceMembersTeamTab = () => {
         <StyledTableContainer hasMoreRows={hasNextPage}>
           <Table>
             <TableRow
-              gridAutoColumns="150px 1fr 40px"
-              mobileGridAutoColumns="100px 1fr 32px"
+              gridAutoColumns={gridAutoColumns}
+              mobileGridAutoColumns={mobileGridAutoColumns}
             >
               <TableHeader>
                 <Trans>Name</Trans>
@@ -233,14 +282,19 @@ export const SettingsWorkspaceMembersTeamTab = () => {
               <TableHeader>
                 <Trans>Email</Trans>
               </TableHeader>
+              {canReadRoles && (
+                <TableHeader>
+                  <Trans>Role</Trans>
+                </TableHeader>
+              )}
               <TableHeader align="right"></TableHeader>
             </TableRow>
             <StyledTableRows>
               {optimizedWorkspaceMembers.length > 0 ? (
                 optimizedWorkspaceMembers.map((workspaceMember) => (
                   <TableRow
-                    gridAutoColumns="150px 1fr 40px"
-                    mobileGridAutoColumns="100px 1fr 32px"
+                    gridAutoColumns={gridAutoColumns}
+                    mobileGridAutoColumns={mobileGridAutoColumns}
                     key={workspaceMember.id}
                     cursor="pointer"
                     onClick={() => {
@@ -282,6 +336,13 @@ export const SettingsWorkspaceMembersTeamTab = () => {
                         {workspaceMember.userEmail}
                       </StyledTextContainerWithEllipsis>
                     </TableCell>
+                    {canReadRoles && (
+                      <TableCell minWidth="0" overflow="hidden">
+                        <StyledTextContainerWithEllipsis>
+                          {memberRoleMap.get(workspaceMember.id)?.label}
+                        </StyledTextContainerWithEllipsis>
+                      </TableCell>
+                    )}
                     <TableCell align="right">
                       <StyledChevronWrapper>
                         {currentWorkspaceMember?.id !== workspaceMember.id && (
