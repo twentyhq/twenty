@@ -5,4 +5,5 @@ export type SettingsApplicationsTableRowItem = ApplicationDisplayData & {
   id: string;
   description: string | null;
   sourceType?: ApplicationRegistrationSourceType;
+  link?: string;
 };

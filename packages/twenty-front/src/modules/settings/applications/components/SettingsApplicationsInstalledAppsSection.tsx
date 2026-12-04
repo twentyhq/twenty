@@ -2,7 +2,10 @@ import { useInstalledApplications } from '@/applications/hooks/useInstalledAppli
 import { SettingsApplicationLoadErrorBanner } from '@/settings/applications/components/SettingsApplicationLoadErrorBanner';
 import { SettingsApplicationsTable } from '@/settings/applications/components/SettingsApplicationsTable';
 import { useEnabledBuiltInAccountApps } from '@/settings/app-preferences/hooks/useEnabledBuiltInAccountApps';
+import { useApplicationLifecycleJobs } from '@/settings/applications/hooks/useApplicationLifecycleJobs';
 import { useWorkspaceApplicationStatusesById } from '@/settings/applications/hooks/useWorkspaceApplicationStatusesById';
+import { getApplicationLifecycleStatusesById } from '@/settings/applications/utils/getApplicationLifecycleStatusesById';
+import { getPendingInstallRowItems } from '@/settings/applications/utils/getPendingInstallRowItems';
 import { isOAuthOnlyApplication } from '@/settings/applications/utils/isOAuthOnlyApplication';
 import { getApplicationsWithConnectedMembersDescription } from '@/settings/applications/utils/getApplicationsWithConnectedMembersDescription';
 import { useQuery } from '@apollo/client/react';
@@ -10,7 +13,11 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { WorkspaceApplicationConnectedMemberCountsDocument } from '~/generated-metadata/graphql';
+import {
+  ApplicationLifecycleOperation,
+  FindManyMarketplaceAppsDocument,
+  WorkspaceApplicationConnectedMemberCountsDocument,
+} from '~/generated-metadata/graphql';
 
 const StyledToolbar = styled.div`
   padding-bottom: ${themeCssVariables.spacing[2]};
@@ -34,6 +41,20 @@ export const SettingsApplicationsInstalledAppsSection = () => {
     refetch: refetchStatuses,
   } = useWorkspaceApplicationStatusesById({
     applications: installedApplications,
+  });
+
+  const lifecycleJobs = useApplicationLifecycleJobs();
+  const { data: marketplaceAppsData } = useQuery(
+    FindManyMarketplaceAppsDocument,
+    {
+      skip: !lifecycleJobs.some(
+        ({ operation }) => operation === ApplicationLifecycleOperation.INSTALL,
+      ),
+    },
+  );
+  const lifecycleStatusesById = getApplicationLifecycleStatusesById({
+    applications: installedApplications,
+    lifecycleJobs,
   });
 
   if (installedApplications.length === 0) {
@@ -64,10 +85,15 @@ export const SettingsApplicationsInstalledAppsSection = () => {
             })
           : installedApplications
       }
+      pendingInstallRowItems={getPendingInstallRowItems({
+        applications: installedApplications,
+        lifecycleJobs,
+        marketplaceApps: marketplaceAppsData?.findManyMarketplaceApps ?? [],
+      })}
       builtInAccountApps={enabledBuiltInAccountApps}
       linkTarget="applicationDetail"
       middleColumn="typeOrStatus"
-      statusesById={statusesById}
+      statusesById={{ ...statusesById, ...lifecycleStatusesById }}
       isLoadingStatuses={isLoadingStatuses}
     />
   );

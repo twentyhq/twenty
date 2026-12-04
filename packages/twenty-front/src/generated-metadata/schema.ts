@@ -858,6 +858,19 @@ export enum ApplicationHealthStatus {
   WARNING = 'WARNING'
 }
 
+export type ApplicationLifecycleJob = {
+  __typename?: 'ApplicationLifecycleJob';
+  jobStatus: JobStatus;
+  operation: ApplicationLifecycleOperation;
+  universalIdentifier: Scalars['String']['output'];
+};
+
+export enum ApplicationLifecycleOperation {
+  INSTALL = 'INSTALL',
+  UNINSTALL = 'UNINSTALL',
+  UPGRADE = 'UPGRADE'
+}
+
 export type ApplicationMonitoring = {
   __typename?: 'ApplicationMonitoring';
   activity: Array<ApplicationMonitoringActivityBucket>;
@@ -6426,6 +6439,7 @@ export type Query = {
   exportApplication: ApplicationExport;
   field: Field;
   fields: FieldConnection;
+  findApplicationLifecycleJobs: Array<ApplicationLifecycleJob>;
   findApplicationPendingDeferredOperationCount: Scalars['Int']['output'];
   findApplicationRegistrationByClientId?: Maybe<PublicApplicationRegistration>;
   findApplicationRegistrationByUniversalIdentifier?: Maybe<ApplicationRegistration>;

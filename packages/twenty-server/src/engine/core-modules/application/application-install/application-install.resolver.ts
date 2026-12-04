@@ -12,6 +12,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
+import { ApplicationLifecycleJobDTO } from 'src/engine/core-modules/application/application-install/dtos/application-lifecycle-job.dto';
 import { ApplicationInstallService } from 'src/engine/core-modules/application/application-install/application-install.service';
 import { TriggerInstallApplicationJobResultDTO } from 'src/engine/core-modules/application/application-install/dtos/trigger-install-application-job-result.dto';
 import { TriggerInstallApplicationJobInput } from 'src/engine/core-modules/application/application-install/dtos/trigger-install-application-job.input';
@@ -265,6 +266,16 @@ export class ApplicationInstallResolver {
       universalIdentifier,
       workspaceId: workspace.id,
     });
+  }
+
+  @Query(() => [ApplicationLifecycleJobDTO])
+  @UseGuards(AccessPolicyGuard(APPLICATION_INSTALL_READ_ACCESS_POLICY))
+  async findApplicationLifecycleJobs(
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<ApplicationLifecycleJobDTO[]> {
+    return this.applicationLifecycleJobService.findApplicationLifecycleJobs(
+      workspace.id,
+    );
   }
 
   @Query(() => JobStatusDTO, { nullable: true })

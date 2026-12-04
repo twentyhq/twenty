@@ -41,6 +41,7 @@ describe('getHighestPrioritySettingsApplicationStatus', () => {
       { type: 'accountSyncIssue' },
       { type: 'missingConfiguration' },
       { type: 'reconnectNeeded' },
+      { type: 'operationInProgress' },
     ];
     const pickedStatusTypes: SettingsApplicationStatus['type'][] = [];
 
@@ -59,6 +60,7 @@ describe('getHighestPrioritySettingsApplicationStatus', () => {
     }
 
     expect(pickedStatusTypes).toEqual([
+      'operationInProgress',
       'reconnectNeeded',
       'accountSyncIssue',
       'missingConfiguration',
