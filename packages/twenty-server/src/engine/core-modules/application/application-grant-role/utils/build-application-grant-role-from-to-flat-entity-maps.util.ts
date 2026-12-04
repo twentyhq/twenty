@@ -341,25 +341,6 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
       mappers: {
         // Written from the grant permissions below
         objectPermission: () => undefined,
-        fieldPermission: (source) =>
-          isDefined(source.rowLevelPermissionPredicateGroupUniversalIdentifier)
-            ? undefined
-            : {
-                ...owner,
-                universalIdentifier: toCopyUniversalIdentifier(
-                  source.universalIdentifier,
-                ),
-                objectMetadataUniversalIdentifier:
-                  source.objectMetadataUniversalIdentifier,
-                fieldMetadataUniversalIdentifier:
-                  source.fieldMetadataUniversalIdentifier,
-                rowLevelPermissionPredicateGroupUniversalIdentifier: null,
-                rowLevelPermissionRuleUniversalIdentifier: null,
-                sourceFieldMetadataUniversalIdentifier:
-                  source.sourceFieldMetadataUniversalIdentifier,
-                canReadFieldValue: source.canReadFieldValue ?? null,
-                canUpdateFieldValue: source.canUpdateFieldValue ?? null,
-              },
         rolePermissionFlag: (source) => ({
           ...owner,
           universalIdentifier: toCopyUniversalIdentifier(
@@ -368,7 +349,8 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
           permissionFlagUniversalIdentifier:
             source.permissionFlagUniversalIdentifier,
         }),
-        // An application role is a limiting role, which carries no RLS
+        // A grant carries no field permissions or RLS: see twentyhq/core-team-issues#3139, rule 8
+        fieldPermission: () => undefined,
         rowLevelPermissionPredicateGroup: () => undefined,
         rowLevelPermissionPredicate: () => undefined,
       },
