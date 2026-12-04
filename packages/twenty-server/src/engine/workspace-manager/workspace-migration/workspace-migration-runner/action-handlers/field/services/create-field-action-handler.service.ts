@@ -44,7 +44,9 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   'create',
   'fieldMetadata',
 ) {
-  protected override readonly maxEntityCountPerCreateAction = 2;
+  protected override get maxEntityCountPerCreateAction(): number {
+    return 2;
+  }
 
   constructor(
     private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,

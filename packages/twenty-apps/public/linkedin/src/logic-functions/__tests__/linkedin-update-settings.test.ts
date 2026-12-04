@@ -53,6 +53,9 @@ describe('linkedinUpdateSettingsHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    mocks.kvStore.set('linkedin-settings:connection-id', {
+      importPolicy: 'ALL',
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'other-connection-id',
@@ -184,17 +187,17 @@ describe('linkedinUpdateSettingsHandler', () => {
     );
   });
 
-  it.each([
-    [{ importPolicy: 'ALL' }],
-    [{ visibility: 'SHARE_EVERYTHING' }],
-  ])('leaves the past conversations alone when saving %o', async (update) => {
-    await updateSettings(update);
+  it.each([[{ importPolicy: 'ALL' }], [{ visibility: 'SHARE_EVERYTHING' }]])(
+    'leaves the past conversations alone when saving %o',
+    async (update) => {
+      await updateSettings(update);
 
-    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
-    expect(mocks.kvStore.get(HISTORY_KEY)).toEqual(
-      expect.objectContaining({ runId: 'run-1', status: 'COMPLETED' }),
-    );
-  });
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+      expect(mocks.kvStore.get(HISTORY_KEY)).toEqual(
+        expect.objectContaining({ runId: 'run-1', status: 'COMPLETED' }),
+      );
+    },
+  );
 
   it('replaces a running import and drops what it had listed', async () => {
     setHistoryImport('IMPORTING');
