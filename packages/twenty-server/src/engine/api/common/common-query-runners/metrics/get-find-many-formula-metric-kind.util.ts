@@ -9,31 +9,34 @@ import { isOrderByDirection } from 'src/engine/api/common/common-query-parsers/c
 import {
   type RecordQueryFormulaKind,
   type RecordQueryFormulaMode,
-} from 'src/engine/api/common/common-query-runners/utils/create-record-query-timer.util';
-import { includeFieldInRecordQueryFormulaMode } from 'src/engine/api/common/common-query-runners/utils/include-field-in-record-query-formula-mode.util';
+} from 'src/engine/api/common/common-query-runners/metrics/create-record-query-timer.util';
+import { includeFieldInFormulaMetricMode } from 'src/engine/api/common/common-query-runners/metrics/include-field-in-formula-metric-mode.util';
 import { type CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
 import { type FindManyQueryArgs } from 'src/engine/api/common/types/common-query-args.type';
 import { type OrderByLeaf } from 'src/engine/api/utils/resolve-order-by-leaves.utils';
+import { getApiType } from 'src/engine/core-modules/usage/storage/api-request-context.storage';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatFieldMetadataByName } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-flat-field-metadata-by-name.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
-export const getFindManyFormulaKind = ({
+export const getFindManyFormulaMetricKind = ({
   args,
   orderByLeaves,
-  queryRunnerContext: {
-    flatObjectMetadata,
-    flatObjectMetadataMaps,
-    flatFieldMetadataMaps,
-  },
+  queryRunnerContext,
 }: {
   args: Pick<FindManyQueryArgs, 'filter' | 'orderBy'>;
   orderByLeaves: OrderByLeaf[];
-  queryRunnerContext: Pick<
-    CommonBaseQueryRunnerContext,
-    'flatObjectMetadata' | 'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
-  >;
-}): RecordQueryFormulaKind => {
+  queryRunnerContext: CommonBaseQueryRunnerContext;
+}): RecordQueryFormulaKind | undefined => {
+  if (
+    (queryRunnerContext.nestedOperationDepth ?? 0) !== 0 ||
+    !isDefined(getApiType())
+  ) {
+    return;
+  }
+
+  const { flatObjectMetadata, flatObjectMetadataMaps, flatFieldMetadataMaps } =
+    queryRunnerContext;
   let filterMode: RecordQueryFormulaMode = 'none';
   const visitFilter = ({
     filter,
@@ -44,11 +47,14 @@ export const getFindManyFormulaKind = ({
     objectMetadata: FlatObjectMetadata;
     parent?: FlatObjectMetadata;
   }): void => {
-    if (!isPlainObject(filter) || filterMode === 'mixed') {
+    if (!isPlainObject(filter)) {
       return;
     }
 
     for (const [fieldName, value] of Object.entries(filter)) {
+      if (filterMode === 'mixed') {
+        return;
+      }
       if (fieldName === 'and' || fieldName === 'or' || fieldName === 'not') {
         for (const nested of Array.isArray(value) ? value : [value]) {
           visitFilter({ filter: nested, objectMetadata, parent });
@@ -77,7 +83,7 @@ export const getFindManyFormulaKind = ({
         continue;
       }
 
-      filterMode = includeFieldInRecordQueryFormulaMode({
+      filterMode = includeFieldInFormulaMetricMode({
         mode: filterMode,
         formula: field?.formula,
       });
@@ -98,7 +104,7 @@ export const getFindManyFormulaKind = ({
             reference.relationFieldName && parent ? parent : objectMetadata,
           flatFieldMetadataMaps,
         });
-        filterMode = includeFieldInRecordQueryFormulaMode({
+        filterMode = includeFieldInFormulaMetricMode({
           mode: filterMode,
           formula: referencedField?.formula,
         });
@@ -119,7 +125,7 @@ export const getFindManyFormulaKind = ({
         leaf.kind === 'relation'
           ? leaf.targetFieldMetadata
           : leaf.fieldMetadata;
-      sortMode = includeFieldInRecordQueryFormulaMode({
+      sortMode = includeFieldInFormulaMetricMode({
         mode: sortMode,
         formula: field?.formula,
       });

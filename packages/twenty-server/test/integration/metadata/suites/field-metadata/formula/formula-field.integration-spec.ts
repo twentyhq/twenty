@@ -16,6 +16,7 @@ import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const SUPPLIER_NAME_SINGULAR = 'formulaSupplier';
@@ -532,6 +533,7 @@ describe('Formula fields', () => {
 
   it.each([
     {
+      label: 'the next page of a formula sort',
       selection: 'edges { node { id } }',
       args: 'orderBy: [{ total: AscNullsLast }]',
       afterFirstPage: true,
@@ -539,18 +541,21 @@ describe('Formula fields', () => {
       phases: ['page'],
     },
     {
+      label: 'a filter comparing a field to a formula',
       selection: 'edges { node { id } } totalCount',
       args: 'orderBy: [{ total: AscNullsLast }], filter: { price: { ltField: "total" } }',
       kind: 'sort_query_time_filter_query_time',
       phases: ['page', 'total_count'],
     },
     {
+      label: 'a count combined with a sum',
       selection: 'totalCount sumTotal',
       args: 'filter: { total: { gt: 0 } }',
       kind: 'sort_none_filter_query_time',
       phases: ['page', 'total_count_with_aggregates'],
     },
     {
+      label: 'a formula filter on a to-many relation',
       selection: 'totalCount',
       list: 'formulaSuppliers',
       args: 'filter: { or: [{ not: { gadgets: { total: { gt: 0 } } } }] }',
@@ -558,31 +563,35 @@ describe('Formula fields', () => {
       phases: ['page', 'total_count'],
     },
     {
+      label: 'a related field compared to a parent formula',
       selection: 'totalCount',
       args: 'filter: { supplier: { position: { ltField: "gadgets.total" } } }',
       kind: 'sort_none_filter_query_time',
       phases: ['page', 'total_count'],
     },
     {
+      label: 'a sum without a count',
       selection: 'sumTotal',
       args: 'orderBy: [{ price: AscNullsLast }]',
       kind: 'sort_ordinary_filter_none',
       phases: ['page', 'aggregates'],
     },
     {
+      label: 'an empty sort and filter',
       selection: 'totalCount',
       args: 'orderBy: [{}], filter: {}',
       kind: 'sort_none_filter_none',
       phases: ['page', 'total_count'],
     },
     {
+      label: 'an explicit id sort and ordinary filter',
       selection: 'edges { node { id } }',
       args: 'orderBy: [{ id: AscNullsLast }], filter: { price: { gt: 0 } }',
       kind: 'sort_ordinary_filter_ordinary',
       phases: ['page'],
     },
   ])(
-    'measures $phases for $kind',
+    'records list phases for $label',
     async ({
       selection,
       args,
@@ -679,59 +688,81 @@ describe('Formula fields', () => {
     }
   });
 
-  it('records a failed page without attributing time to its requested count', async () => {
-    const workspaceOrmManager = getAppProviderByClassName<WorkspaceOrmManager>(
-      'WorkspaceOrmManager',
-    );
-    const builderPrototype: WorkspaceSelectQueryBuilder =
-      await workspaceOrmManager.executeInWorkspaceContext(
-        () =>
-          Object.getPrototypeOf(
-            workspaceOrmManager
-              .getRepositoryWithoutPermissionChecks(GADGET_NAME_SINGULAR)
-              .createQueryBuilder(),
-          ),
-        buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
-      );
-    const histogram = jest.spyOn(
-      getAppProviderByClassName<MetricsService>('MetricsService'),
-      'recordHistogram',
-    );
-    const failedRead = jest
-      .spyOn(builderPrototype, 'getRawAndEntities')
-      .mockRejectedValueOnce(new Error('test page read failure'));
-
-    try {
-      const response = await makeGraphqlApiRequest({
-        query: gql`
-          query {
-            formulaGadgets(orderBy: [{ total: AscNullsLast }]) {
-              edges {
-                node {
-                  id
-                }
-              }
-              totalCount
-            }
-          }
-        `,
-      });
-
-      expect(response.body.errors).toHaveLength(1);
-      const listPhases = histogram.mock.calls
-        .map(([{ attributes }]) => attributes)
-        .filter(
-          (attributes) => attributes?.kind === 'sort_query_time_filter_none',
+  it.each([
+    { outcome: 'error', error: new Error('test page read failure') },
+    {
+      outcome: 'canceled',
+      error: Object.assign(
+        new Error('canceling statement due to user request'),
+        {
+          code: POSTGRESQL_ERROR_CODES.QUERY_CANCELED,
+        },
+      ),
+    },
+    {
+      outcome: 'timeout',
+      error: Object.assign(
+        new Error('canceling statement due to statement timeout'),
+        {
+          code: POSTGRESQL_ERROR_CODES.QUERY_CANCELED,
+        },
+      ),
+    },
+  ])(
+    'records a page $outcome without timing the skipped count',
+    async ({ outcome, error }) => {
+      const workspaceOrmManager =
+        getAppProviderByClassName<WorkspaceOrmManager>('WorkspaceOrmManager');
+      const builderPrototype: WorkspaceSelectQueryBuilder =
+        await workspaceOrmManager.executeInWorkspaceContext(
+          () =>
+            Object.getPrototypeOf(
+              workspaceOrmManager
+                .getRepositoryWithoutPermissionChecks(GADGET_NAME_SINGULAR)
+                .createQueryBuilder(),
+            ),
+          buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
         );
+      const histogram = jest.spyOn(
+        getAppProviderByClassName<MetricsService>('MetricsService'),
+        'recordHistogram',
+      );
+      const failedRead = jest
+        .spyOn(builderPrototype, 'getRawAndEntities')
+        .mockRejectedValueOnce(error);
 
-      expect(listPhases).toEqual([
-        expect.objectContaining({ phase: 'page', outcome: 'error' }),
-      ]);
-    } finally {
-      failedRead.mockRestore();
-      histogram.mockRestore();
-    }
-  });
+      try {
+        const response = await makeGraphqlApiRequest({
+          query: gql`
+            query {
+              formulaGadgets(orderBy: [{ total: AscNullsLast }]) {
+                edges {
+                  node {
+                    id
+                  }
+                }
+                totalCount
+              }
+            }
+          `,
+        });
+
+        expect(response.body.errors).toHaveLength(1);
+        const listPhases = histogram.mock.calls
+          .map(([{ attributes }]) => attributes)
+          .filter(
+            (attributes) => attributes?.kind === 'sort_query_time_filter_none',
+          );
+
+        expect(listPhases).toEqual([
+          expect.objectContaining({ phase: 'page', outcome }),
+        ]);
+      } finally {
+        failedRead.mockRestore();
+        histogram.mockRestore();
+      }
+    },
+  );
 
   it('should aggregate a formula field', async () => {
     const response = await makeGraphqlApiRequest({

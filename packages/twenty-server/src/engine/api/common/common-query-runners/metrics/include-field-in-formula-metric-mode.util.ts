@@ -3,14 +3,18 @@ import { type FieldMetadataFormula } from 'twenty-shared/types';
 import {
   getFieldMetadataFormulaEvaluation,
   isDefined,
-  isFormulaEvaluationWrittenToColumn,
 } from 'twenty-shared/utils';
 
-import { type RecordQueryFormulaMode } from 'src/engine/api/common/common-query-runners/utils/create-record-query-timer.util';
+import { type RecordQueryFormulaMode } from 'src/engine/api/common/common-query-runners/metrics/create-record-query-timer.util';
 
 type FieldMode = Exclude<RecordQueryFormulaMode, 'none' | 'mixed'>;
 
 const modeByFormula = new WeakMap<FieldMetadataFormula, FieldMode>();
+const MODE_BY_EVALUATION = {
+  QUERY_TIME: 'query_time',
+  STORED: 'stored',
+  WRITE_TIME: 'stored',
+} as const;
 
 const getFieldMode = (formula?: FieldMetadataFormula | null): FieldMode => {
   if (!isObject(formula)) {
@@ -24,20 +28,16 @@ const getFieldMode = (formula?: FieldMetadataFormula | null): FieldMode => {
   }
 
   const evaluation = getFieldMetadataFormulaEvaluation({ formula });
-  let mode: FieldMode = 'ordinary';
-
-  if (isDefined(evaluation)) {
-    mode = isFormulaEvaluationWrittenToColumn(evaluation)
-      ? 'stored'
-      : 'query_time';
-  }
+  const mode = isDefined(evaluation)
+    ? MODE_BY_EVALUATION[evaluation]
+    : 'ordinary';
 
   modeByFormula.set(formula, mode);
 
   return mode;
 };
 
-export const includeFieldInRecordQueryFormulaMode = ({
+export const includeFieldInFormulaMetricMode = ({
   mode,
   formula,
 }: {

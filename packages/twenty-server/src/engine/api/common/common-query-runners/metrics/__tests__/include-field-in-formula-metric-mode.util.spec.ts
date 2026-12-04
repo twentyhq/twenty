@@ -1,14 +1,13 @@
 import { type FieldMetadataFormula } from 'twenty-shared/types';
 
-import { type RecordQueryFormulaMode } from 'src/engine/api/common/common-query-runners/utils/create-record-query-timer.util';
-import { includeFieldInRecordQueryFormulaMode } from 'src/engine/api/common/common-query-runners/utils/include-field-in-record-query-formula-mode.util';
+import { type RecordQueryFormulaMode } from 'src/engine/api/common/common-query-runners/metrics/create-record-query-timer.util';
+import { includeFieldInFormulaMetricMode } from 'src/engine/api/common/common-query-runners/metrics/include-field-in-formula-metric-mode.util';
 
-describe('includeFieldInRecordQueryFormulaMode', () => {
+describe('includeFieldInFormulaMetricMode', () => {
   const tree = { type: 'LITERAL', value: 1 } as const;
   const combine = (...formulas: (FieldMetadataFormula | null)[]) =>
     formulas.reduce<RecordQueryFormulaMode>(
-      (mode, formula) =>
-        includeFieldInRecordQueryFormulaMode({ mode, formula }),
+      (mode, formula) => includeFieldInFormulaMetricMode({ mode, formula }),
       'none',
     );
 

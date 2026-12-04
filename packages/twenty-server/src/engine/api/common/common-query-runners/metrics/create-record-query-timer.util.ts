@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/node';
+import { isObject } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type CommonQueryNames } from 'src/engine/api/common/types/common-query-args.type';
@@ -45,8 +46,11 @@ export type RecordQueryTimer = <TResult>(options: {
 }) => Promise<TResult>;
 
 const getRecordQueryFailureOutcome = (error: unknown) => {
+  if (!isObject(error)) {
+    return 'error';
+  }
+
   if (
-    error instanceof Error &&
     'code' in error &&
     error.code === WorkspaceQueryExecutorExceptionCode.QUERY_READ_TIMEOUT
   ) {
@@ -58,11 +62,9 @@ const getRecordQueryFailureOutcome = (error: unknown) => {
   }
 
   const driverError =
-    error instanceof Error && 'cause' in error && error.cause instanceof Error
-      ? error.cause
-      : error;
+    'cause' in error && isObject(error.cause) ? error.cause : error;
 
-  return driverError instanceof Error &&
+  return 'message' in driverError &&
     driverError.message === 'canceling statement due to statement timeout'
     ? 'timeout'
     : 'canceled';

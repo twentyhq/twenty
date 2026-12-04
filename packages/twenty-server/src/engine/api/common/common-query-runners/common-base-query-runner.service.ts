@@ -28,7 +28,7 @@ import { computeMaxFieldCountPerRecord } from 'src/engine/api/common/common-quer
 import {
   createRecordQueryTimer,
   type RecordQueryTimer,
-} from 'src/engine/api/common/common-query-runners/utils/create-record-query-timer.util';
+} from 'src/engine/api/common/common-query-runners/metrics/create-record-query-timer.util';
 import { isRecordFilterEmpty } from 'src/engine/api/common/common-query-runners/utils/is-record-filter-empty.util';
 import { CommonResultGettersService } from 'src/engine/api/common/common-result-getters/common-result-getters.service';
 import { CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
