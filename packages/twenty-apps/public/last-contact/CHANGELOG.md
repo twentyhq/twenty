@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.1
+
+- Start the backfill from the settings tab through an app route. The "Trigger backfill" button called `enqueueJobs` straight from the browser, which Twenty now refuses from a front component. It posts to `/s/last-contact/backfill` instead, and a new `request-backfill` logic function queues the job under the same job id, so asking twice still runs it once.
+
 ## 1.14.0
 
 All installs of the app share one API rate limit, 500 calls per minute across every workspace. This version stops two bursts that could use it up.

@@ -1,6 +1,6 @@
 {
   "name": "@twentyhq/last-contact",
-  "version": "1.14.0",
+  "version": "1.14.1",
   "license": "MIT",
   "engines": {
     "node": "^26.5.1",

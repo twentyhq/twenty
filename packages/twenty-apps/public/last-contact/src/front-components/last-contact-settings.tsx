@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
   enqueueSnackbar,
@@ -13,10 +14,8 @@ import styled from '@emotion/styled';
 import 'twenty-ui/style.css';
 
 import { ALL_VIEW_FIELDS } from 'src/constants/all-view-fields';
-import {
-  BACKFILL_POST_INSTALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-  SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
-} from 'src/constants/universal-identifiers';
+import { REQUEST_BACKFILL_ROUTE_PATH } from 'src/constants/backfill';
+import { SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { VIEW_FIELDS_SUGGESTION_DISMISSED_KEY } from 'src/constants/view-fields-suggestion';
 import { findAllViewsMissingFields } from 'src/utils/find-all-views-missing-fields';
 
@@ -101,18 +100,7 @@ const LastContactSettings = () => {
     setIsStarting(true);
 
     try {
-      await new MetadataApiClient().mutation({
-        enqueueJobs: {
-          __args: {
-            input: {
-              logicFunctionUniversalIdentifier:
-                BACKFILL_POST_INSTALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-              jobs: [{ payload: {}, jobId: 'last-contact-backfill' }],
-            },
-          },
-          enqueued: true,
-        },
-      });
+      await new RestApiClient().post(`/s${REQUEST_BACKFILL_ROUTE_PATH}`);
       enqueueSnackbar({
         message: t(
           'Backfill requested. Records will update in the background.',

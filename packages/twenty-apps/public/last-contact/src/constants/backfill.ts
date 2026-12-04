@@ -19,3 +19,7 @@ export const BACKFILL_RUN_BUDGET_MS = 8 * 60 * 1000;
 export const BACKFILL_RATE_LIMITED_RESUME_DELAY_MS = 2 * 60 * 1000;
 
 export const BACKFILL_MAX_STALLED_RUNS = 5;
+
+export const REQUEST_BACKFILL_ROUTE_PATH = '/last-contact/backfill';
+
+export const REQUESTED_BACKFILL_JOB_ID = 'last-contact-backfill';
