@@ -61,7 +61,27 @@ const CASES: [string, object, AuthPrincipalVariant | undefined][] = [
   [
     'a member acting through an installed application as that application with a user',
     { type: 'user', ...memberFields, application: installedApplication },
-    { kind: 'application', variant: 'withUser', withAgent: false },
+    {
+      kind: 'application',
+      variant: 'withUser',
+      withAgent: false,
+      isClientHeld: false,
+    },
+  ],
+  [
+    'a member acting through a client-held token of an installed application as that application with a user, held by a client',
+    {
+      type: 'user',
+      ...memberFields,
+      application: installedApplication,
+      isApplicationTokenClientHeld: true,
+    },
+    {
+      kind: 'application',
+      variant: 'withUser',
+      withAgent: false,
+      isClientHeld: true,
+    },
   ],
   [
     'a member token bound to an agent of an installed application as that application with a user and an agent',
@@ -71,7 +91,12 @@ const CASES: [string, object, AuthPrincipalVariant | undefined][] = [
       application: installedApplication,
       agentId: 'agent-id',
     },
-    { kind: 'application', variant: 'withUser', withAgent: true },
+    {
+      kind: 'application',
+      variant: 'withUser',
+      withAgent: true,
+      isClientHeld: false,
+    },
   ],
   [
     'a member acting through an OAuth client as that client with a user',
@@ -91,7 +116,12 @@ const CASES: [string, object, AuthPrincipalVariant | undefined][] = [
   [
     'an installed application on its own as that application without a user',
     { type: 'application', workspace, application: installedApplication },
-    { kind: 'application', variant: 'withoutUser', withAgent: false },
+    {
+      kind: 'application',
+      variant: 'withoutUser',
+      withAgent: false,
+      isClientHeld: false,
+    },
   ],
   [
     'an application agent running on its own as that application with an agent',
@@ -101,7 +131,12 @@ const CASES: [string, object, AuthPrincipalVariant | undefined][] = [
       application: installedApplication,
       actingAgent: { id: 'agent-id', label: 'Agent' },
     },
-    { kind: 'application', variant: 'withoutUser', withAgent: true },
+    {
+      kind: 'application',
+      variant: 'withoutUser',
+      withAgent: true,
+      isClientHeld: false,
+    },
   ],
   [
     'an application token bound to an agent as that application with an agent',
@@ -111,7 +146,12 @@ const CASES: [string, object, AuthPrincipalVariant | undefined][] = [
       application: installedApplication,
       agentId: 'agent-id',
     },
-    { kind: 'application', variant: 'withoutUser', withAgent: true },
+    {
+      kind: 'application',
+      variant: 'withoutUser',
+      withAgent: true,
+      isClientHeld: false,
+    },
   ],
   [
     'an OAuth client without a user',

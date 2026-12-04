@@ -21,5 +21,8 @@ export type AuthPrincipalGuardConfig = {
         // Tokens bound to an agent (the code interpreter's) also need this,
         // which `application: true` leaves out so new endpoints stay closed
         withAgent?: true;
+        // Refuses the renewable tokens of a front component or a person's OAuth
+        // grant, where that person rather than the application writes the request
+        withClientHeldToken?: false;
       };
 };

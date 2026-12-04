@@ -9,13 +9,15 @@ const classifyApplicationPrincipal = ({
   application,
   variant,
   withAgent,
+  isClientHeld,
 }: {
   application: Pick<FlatApplication, 'sourceType'>;
   variant: 'withUser' | 'withoutUser';
   withAgent: boolean;
+  isClientHeld: boolean;
 }): AuthPrincipalVariant | undefined => {
   if (!isOAuthOnlyApplication(application)) {
-    return { kind: 'application', variant, withAgent };
+    return { kind: 'application', variant, withAgent, isClientHeld };
   }
 
   return withAgent ? undefined : { kind: 'oauthClient', variant };
@@ -33,6 +35,7 @@ export const classifyWorkspaceAuthContext = (
           application: authContext.application,
           variant: 'withUser',
           withAgent: isDefined(authContext.agentId),
+          isClientHeld: authContext.isApplicationTokenClientHeld === true,
         });
       }
 
@@ -50,6 +53,7 @@ export const classifyWorkspaceAuthContext = (
         variant: 'withoutUser',
         withAgent:
           isDefined(authContext.agentId) || isDefined(authContext.actingAgent),
+        isClientHeld: authContext.isApplicationTokenClientHeld === true,
       });
     case 'system':
       return undefined;

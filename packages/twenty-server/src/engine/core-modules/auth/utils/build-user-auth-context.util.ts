@@ -13,6 +13,7 @@ type UserAuthContextInput = {
   userSessionVariant: UserSessionVariant;
   application?: RawAuthContext['application'];
   agentId?: RawAuthContext['agentId'];
+  isApplicationTokenClientHeld?: RawAuthContext['isApplicationTokenClientHeld'];
 };
 
 export const buildUserAuthContext = (
@@ -28,5 +29,8 @@ export const buildUserAuthContext = (
     userSessionVariant: input.userSessionVariant,
     ...(isDefined(input.application) ? { application: input.application } : {}),
     ...(isDefined(input.agentId) ? { agentId: input.agentId } : {}),
+    ...(input.isApplicationTokenClientHeld === true
+      ? { isApplicationTokenClientHeld: true }
+      : {}),
   };
 };

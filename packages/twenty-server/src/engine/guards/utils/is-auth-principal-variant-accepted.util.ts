@@ -37,7 +37,10 @@ export const isAuthPrincipalVariantAccepted = ({
         isVariantAccepted(applicationConfig, authPrincipalVariant.variant) &&
         (!authPrincipalVariant.withAgent ||
           (!isBoolean(applicationConfig) &&
-            applicationConfig.withAgent === true))
+            applicationConfig.withAgent === true)) &&
+        (!authPrincipalVariant.isClientHeld ||
+          isBoolean(applicationConfig) ||
+          applicationConfig.withClientHeldToken !== false)
       );
     }
     default:

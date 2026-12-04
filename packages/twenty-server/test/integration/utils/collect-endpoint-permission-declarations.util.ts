@@ -38,7 +38,10 @@ type AcceptedAuthPrincipals = {
   userSession: Record<UserSessionVariant, boolean>;
   apiKey: boolean;
   oauthClient: Record<UserVariant, boolean>;
-  application: Record<UserVariant | 'withAgent', boolean>;
+  application: Record<
+    UserVariant | 'withAgent' | 'withClientHeldToken',
+    boolean
+  >;
 };
 
 type EndpointPermissionDeclarations = {
@@ -162,22 +165,39 @@ const toAcceptedAuthPrincipals = (
         kind: 'application',
         variant: 'withUser',
         withAgent: false,
+        isClientHeld: false,
       }),
       withoutUser: isAccepted({
         kind: 'application',
         variant: 'withoutUser',
         withAgent: false,
+        isClientHeld: false,
       }),
       withAgent:
         isAccepted({
           kind: 'application',
           variant: 'withUser',
           withAgent: true,
+          isClientHeld: false,
         }) ||
         isAccepted({
           kind: 'application',
           variant: 'withoutUser',
           withAgent: true,
+          isClientHeld: false,
+        }),
+      withClientHeldToken:
+        isAccepted({
+          kind: 'application',
+          variant: 'withUser',
+          withAgent: false,
+          isClientHeld: true,
+        }) ||
+        isAccepted({
+          kind: 'application',
+          variant: 'withoutUser',
+          withAgent: false,
+          isClientHeld: true,
         }),
     },
   };

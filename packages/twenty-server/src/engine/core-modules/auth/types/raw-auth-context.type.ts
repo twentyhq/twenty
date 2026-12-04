@@ -16,6 +16,7 @@ export type RawAuthContext = {
   workspace?: FlatWorkspace;
   application?: FlatApplication | null | undefined;
   agentId?: string;
+  isApplicationTokenClientHeld?: boolean;
   userWorkspaceId?: string;
   userWorkspace?: FlatUserWorkspace;
   authProvider?: AuthProviderEnum;

@@ -14,6 +14,7 @@ import {
 } from 'test/integration/metadata/suites/connection-provider/utils/setup-application-with-app-connection.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectOneNotInternalServerErrorHttpResponseSnapshot } from 'test/integration/utils/expect-one-not-internal-server-error-http-response-snapshot.util';
+import { generateAppleAdminApplicationRunToken } from 'test/integration/utils/generate-apple-admin-application-run-token.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
   type EachTestingContext,
@@ -81,7 +82,10 @@ const readKeyValuePairs: StateReader = ({ target }) =>
 const readJobs: StateReader = async ({ application, target }) => {
   const response = await makeMetadataApiRequest(
     APPLICATION_ONLY_GRAPHQL_OPERATION_FACTORIES.getJobs(target),
-    application.applicationToken,
+    // Job endpoints refuse the client-held token the probe application carries
+    await generateAppleAdminApplicationRunToken({
+      applicationId: application.applicationId,
+    }),
   );
 
   return response.body.data.getJobs;

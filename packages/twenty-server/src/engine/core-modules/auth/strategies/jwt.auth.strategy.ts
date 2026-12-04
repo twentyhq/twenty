@@ -374,6 +374,10 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       context.agentId = payload.agentId;
     }
 
+    if (payload.isClientHeld === true) {
+      context.isApplicationTokenClientHeld = true;
+    }
+
     if (payload.userId && payload.userWorkspaceId) {
       const userContext = await this.resolveUserContext({
         userId: payload.userId,

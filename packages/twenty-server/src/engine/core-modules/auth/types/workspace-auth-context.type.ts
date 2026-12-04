@@ -34,6 +34,8 @@ export interface UserWorkspaceAuthContext extends BaseWorkspaceAuthContext {
   userSessionVariant: UserSessionVariant;
   application?: NonNullable<RawAuthContext['application']>;
   agentId?: string;
+  // Taken from the request token; contexts rebuilt outside a request carry none
+  isApplicationTokenClientHeld?: boolean;
   // Set when an AI run narrows the caller to an inline scope
   runtimeLimitingRole?: RuntimeLimitingRole;
 }
@@ -45,6 +47,7 @@ export interface ApplicationWorkspaceAuthContext extends BaseWorkspaceAuthContex
   actingAgent?: ActingAgent;
   // The agent named in the token only narrows its roles; unlike actingAgent, writes are not attributed to it
   agentId?: string;
+  isApplicationTokenClientHeld?: boolean;
   runtimeLimitingRole?: RuntimeLimitingRole;
 }
 

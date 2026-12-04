@@ -33,6 +33,8 @@ await enqueueJobs({
 
 Each run receives its payload as the handler argument, exactly like any other trigger. The target must belong to the **same application** as the caller — enqueuing another app's function is rejected with `Logic function not found` and nothing is enqueued. A single call accepts up to `200` jobs.
 
+Enqueue from a logic function. The token a [front component](/developers/extend/apps/layout/front-components#calling-a-logic-function) holds, or one an OAuth client obtained on a person's behalf, is refused, so a person never chooses the payload of a function that trusts its caller. To start a job from a component, call an HTTP route of your app and enqueue from there.
+
 <Note>
 `enqueueJobs` returns as soon as the jobs are accepted, not when they have run. It does not return the targets' results — have each target write what it produces to the [key-value store](/developers/extend/apps/logic/key-value-store) or to a workspace record if you need to read it back. To find out whether a run finished, poll its [job status](#poll-jobs).
 </Note>

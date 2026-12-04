@@ -49,6 +49,7 @@ export const buildWorkspaceAuthContextFromRequest = (
       userSessionVariant: getUserSessionVariant(req),
       application: req.application,
       agentId: req.agentId,
+      isApplicationTokenClientHeld: req.isApplicationTokenClientHeld,
     });
   }
 
@@ -57,6 +58,7 @@ export const buildWorkspaceAuthContextFromRequest = (
       workspace: req.workspace!,
       application: req.application,
       agentId: req.agentId,
+      isApplicationTokenClientHeld: req.isApplicationTokenClientHeld,
     });
   }
 

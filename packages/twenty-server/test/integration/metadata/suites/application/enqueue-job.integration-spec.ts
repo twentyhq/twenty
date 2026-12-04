@@ -13,7 +13,8 @@ import { executeLogicFunction } from 'test/integration/metadata/suites/logic-fun
 import { updateLogicFunctionSource } from 'test/integration/metadata/suites/logic-function/utils/update-logic-function-source.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
-import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
+import { generateAppleAdminApplicationRunToken } from 'test/integration/utils/generate-apple-admin-application-run-token.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { type MarkerServer } from 'test/integration/types/marker-server.type';
 import { startMarkerServer } from 'test/integration/utils/start-marker-server.util';
@@ -114,6 +115,7 @@ const GET_JOBS = gql`
 describe('enqueueJob (e2e)', () => {
   let customApplicationToken: string;
   let standardApplicationToken: string;
+  let frontComponentApplicationToken: string;
   let logicFunctionId: string;
   let logicFunctionUniversalIdentifier: string;
   let retryableLogicFunctionId: string;
@@ -172,12 +174,10 @@ describe('enqueueJob (e2e)', () => {
 
     expect(otherWorkspaceApplication).toBeDefined();
 
-    const tokenPair = await generateApplicationTokenPair({
+    return generateApplicationAccessToken({
       workspaceId: newWorkspaceData.signUpInNewWorkspace.workspace.id,
       applicationId: otherWorkspaceApplication!.id,
     });
-
-    return tokenPair.applicationAccessToken.token;
   };
 
   beforeAll(async () => {
@@ -197,17 +197,23 @@ describe('enqueueJob (e2e)', () => {
     expect(customApplication).toBeDefined();
     expect(standardApplication).toBeDefined();
 
-    const [customTokenPair, standardTokenPair] = await Promise.all([
-      generateAppleAdminApplicationTokenPair({
-        applicationId: customApplication!.id,
-      }),
-      generateAppleAdminApplicationTokenPair({
-        applicationId: standardApplication!.id,
-      }),
-    ]);
+    const [customRunToken, standardRunToken, frontComponentTokenPair] =
+      await Promise.all([
+        generateAppleAdminApplicationRunToken({
+          applicationId: customApplication!.id,
+        }),
+        generateAppleAdminApplicationRunToken({
+          applicationId: standardApplication!.id,
+        }),
+        generateAppleAdminApplicationTokenPair({
+          applicationId: customApplication!.id,
+        }),
+      ]);
 
-    customApplicationToken = customTokenPair.applicationAccessToken.token;
-    standardApplicationToken = standardTokenPair.applicationAccessToken.token;
+    customApplicationToken = customRunToken;
+    standardApplicationToken = standardRunToken;
+    frontComponentApplicationToken =
+      frontComponentTokenPair.applicationAccessToken.token;
 
     const { data: createData } = await createOneLogicFunction({
       input: { name: `enqueue-job-target-${uuidv4()}` },
@@ -323,6 +329,40 @@ describe('enqueueJob (e2e)', () => {
       AUTH_PRINCIPAL_REFUSED_MESSAGE,
     );
   });
+
+  it.each([
+    {
+      operation: 'enqueueJob',
+      query: ENQUEUE_JOB,
+      buildVariables: () => ({ input: { logicFunctionUniversalIdentifier } }),
+    },
+    {
+      operation: 'enqueueJobs',
+      query: ENQUEUE_JOBS,
+      buildVariables: () => ({
+        input: { logicFunctionUniversalIdentifier, payloads: [{}] },
+      }),
+    },
+    {
+      operation: 'getJobs',
+      query: GET_JOBS,
+      buildVariables: () => ({ jobIds: [randomUUID()] }),
+    },
+  ])(
+    'rejects $operation from the token a front component holds',
+    async ({ query, buildVariables }) => {
+      const response = await makeMetadataApiRequest(
+        { query, variables: buildVariables() },
+        frontComponentApplicationToken,
+      );
+
+      expect(response.body.errors).toBeDefined();
+      expect(response.body.errors[0].extensions.code).toBe('FORBIDDEN');
+      expect(response.body.errors[0].message).toBe(
+        AUTH_PRINCIPAL_REFUSED_MESSAGE,
+      );
+    },
+  );
 
   it('enqueues a logic function owned by the calling application and the worker runs it', async () => {
     const markerUrl = markerServer.markerUrl('enqueued');

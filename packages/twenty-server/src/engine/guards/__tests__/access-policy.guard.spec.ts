@@ -496,6 +496,43 @@ describe('AccessPolicyGuard', () => {
       },
     );
 
+    it.each(['application.withUser', 'application.withoutUser'] as const)(
+      'should refuse an %s token a client holds only where the endpoint refuses client-held tokens',
+      async (principalVariantName) => {
+        const clientHeldTokenRequest = {
+          ...REQUEST_BY_PRINCIPAL_VARIANT[principalVariantName],
+          isApplicationTokenClientHeld: true,
+        };
+        const refuseClientHeldTokens: AuthPrincipalGuardConfig = {
+          ...ACCEPT_EVERY_PRINCIPAL,
+          application: {
+            withUser: true,
+            withoutUser: true,
+            withClientHeldToken: false,
+          },
+        };
+
+        expect(
+          await isAcceptedOverHttp(
+            ACCEPT_EVERY_PRINCIPAL,
+            clientHeldTokenRequest,
+          ),
+        ).toBe(true);
+        expect(
+          await isAcceptedOverHttp(
+            refuseClientHeldTokens,
+            clientHeldTokenRequest,
+          ),
+        ).toBe(false);
+        expect(
+          await isAcceptedOverHttp(
+            refuseClientHeldTokens,
+            REQUEST_BY_PRINCIPAL_VARIANT[principalVariantName],
+          ),
+        ).toBe(true);
+      },
+    );
+
     it('should refuse a token bound to an agent when its user variant is refused', async () => {
       expect(
         await isAcceptedOverHttp(

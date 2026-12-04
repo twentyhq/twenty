@@ -156,6 +156,8 @@ export class ApplicationTokenService {
           userWorkspaceId,
           userId,
           applicationAuthorizationId,
+          // A pair always leaves the server: only clients need to renew
+          isClientHeld: true,
           tokenType: JwtTokenTypeEnum.APPLICATION_ACCESS,
           expiresIn: accessTokenExpiresIn,
         }),
@@ -334,6 +336,7 @@ export class ApplicationTokenService {
     userId,
     agentId,
     applicationAuthorizationId,
+    isClientHeld,
     tokenType,
     expiresIn,
     workspaceDeletionRequestTimestamp,
@@ -344,6 +347,7 @@ export class ApplicationTokenService {
     userId?: string;
     agentId?: string;
     applicationAuthorizationId?: string;
+    isClientHeld?: true;
     tokenType:
       | JwtTokenTypeEnum.APPLICATION_ACCESS
       | JwtTokenTypeEnum.APPLICATION_REFRESH;
@@ -366,6 +370,7 @@ export class ApplicationTokenService {
       ...(userId ? { userId } : {}),
       ...(agentId ? { agentId } : {}),
       ...(applicationAuthorizationId ? { applicationAuthorizationId } : {}),
+      ...(isClientHeld ? { isClientHeld } : {}),
     };
 
     return {

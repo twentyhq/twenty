@@ -12,5 +12,8 @@ export type ApplicationAccessTokenJwtPayload = CommonPropertiesJwtPayload & {
   workspaceDeletionRequestTimestamp?: string;
   // Only on tokens from the OAuth user grants; front components and logic functions get tokens no authorization backs
   applicationAuthorizationId?: string;
+  // Set on every token issued as a renewable pair: a front component's, or an
+  // OAuth client's acting for a person. A run's own tokens never carry it
+  isClientHeld?: true;
   iat?: number;
 };

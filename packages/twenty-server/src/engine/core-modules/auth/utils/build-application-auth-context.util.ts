@@ -7,6 +7,7 @@ type ApplicationAuthContextInput = {
   workspace: NonNullable<RawAuthContext['workspace']>;
   application: NonNullable<RawAuthContext['application']>;
   agentId?: RawAuthContext['agentId'];
+  isApplicationTokenClientHeld?: RawAuthContext['isApplicationTokenClientHeld'];
 };
 
 export const buildApplicationAuthContext = (
@@ -17,5 +18,8 @@ export const buildApplicationAuthContext = (
     workspace: input.workspace,
     application: input.application,
     ...(isDefined(input.agentId) ? { agentId: input.agentId } : {}),
+    ...(input.isApplicationTokenClientHeld === true
+      ? { isApplicationTokenClientHeld: true }
+      : {}),
   };
 };

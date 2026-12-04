@@ -12,6 +12,7 @@ type AuthPrincipalRequest = {
   apiKey?: unknown;
   application?: Pick<FlatApplication, 'sourceType'> | null;
   agentId?: string;
+  isApplicationTokenClientHeld?: boolean;
   tokenType?: JwtTokenTypeEnum;
   impersonationContext?: RawAuthContext['impersonationContext'];
 };
@@ -52,6 +53,7 @@ export const classifyAuthPrincipal = (
           kind: 'application',
           variant,
           withAgent: isDefined(request.agentId),
+          isClientHeld: request.isApplicationTokenClientHeld === true,
         };
       }
 

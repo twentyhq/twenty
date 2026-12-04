@@ -11,4 +11,5 @@ export type AuthPrincipalVariant =
       kind: 'application';
       variant: 'withUser' | 'withoutUser';
       withAgent: boolean;
+      isClientHeld: boolean;
     };

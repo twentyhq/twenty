@@ -32,7 +32,12 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       userSession: false,
       apiKey: false,
       oauthClient: false,
-      application: true,
+      // Queued functions trust their payload, so only the application's own runs may write it
+      application: {
+        withUser: true,
+        withoutUser: true,
+        withClientHeldToken: false,
+      },
     },
     requiredPermissionFlags: [],
   }),
