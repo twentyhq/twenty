@@ -1,3 +1,4 @@
+import { ChartDashboardDateFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker';
 import { SidePanelRecordFiltersDeletedFieldsWarning } from '@/side-panel/components/SidePanelRecordFiltersDeletedFieldsWarning';
 import { ChartFiltersSettingsInitializeStateEffect } from '@/side-panel/pages/page-layout/components/ChartFiltersSettingsInitializeStateEffect';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
@@ -14,6 +15,20 @@ import { currentRecordFilterGroupsComponentState } from '@/object-record/record-
 import { RecordFiltersComponentInstanceContext } from '@/object-record/record-filter/states/context/RecordFiltersComponentInstanceContext';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { mapRecordFiltersToPersistedRecordFilters } from '@/object-record/record-filter/utils/mapRecordFiltersToPersistedRecordFilters';
+import { getDraftPageLayoutFilters } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilters';
+import { isDashboardDateFilterChart } from '@/page-layout/dashboard-filters/utils/isDashboardDateFilterChart';
+import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+import { IconUnlink } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+import {
+  FeatureFlagKey,
+  PageLayoutFilterType,
+} from '~/generated-metadata/graphql';
 import { InputLabel } from '@/ui/input/components/internal/InputLabel/InputLabel';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { styled } from '@linaria/react';
@@ -29,6 +44,13 @@ const StyledChartFiltersPageContainer = styled.div`
   gap: ${themeCssVariables.spacing[2]};
 
   padding: ${themeCssVariables.spacing[3]};
+`;
+
+const StyledDashboardFilterBinding = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[2]};
+  justify-content: space-between;
 `;
 
 export type ChartFiltersSettingsProps = {
@@ -47,6 +69,14 @@ export const ChartFiltersSettings = ({
   });
 
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
+
+  const isDashboardFiltersEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
+  );
+  const [pageLayoutDraft, setPageLayoutDraft] = useAtomComponentState(
+    pageLayoutDraftComponentState,
+    pageLayoutId,
+  );
 
   const { updateCurrentWidgetConfig } =
     useUpdateCurrentWidgetConfig(pageLayoutId);
@@ -73,6 +103,61 @@ export const ChartFiltersSettings = ({
       ),
     [objectMetadataItem.fields],
   );
+
+  const canConnectDashboardFilter =
+    isDashboardFiltersEnabled &&
+    isDashboardDateFilterChart(chartWidgetConfiguration.configurationType);
+  const dashboardDateFilters = canConnectDashboardFilter
+    ? getDraftPageLayoutFilters(pageLayoutDraft).filter(
+        ({ input }) => input.type === PageLayoutFilterType.DATE,
+      )
+    : [];
+
+  const editDashboardFilterBinding = (
+    filter: { id: string; label: string },
+    fieldMetadataId: string | null,
+  ) => {
+    setPageLayoutDraft((draft) => ({
+      ...draft,
+      dateFilterEdits: {
+        ...draft.dateFilterEdits,
+        [filter.id]: {
+          label: filter.label,
+          widgetBindings: {
+            ...draft.dateFilterEdits?.[filter.id]?.widgetBindings,
+            [widget.id]: isDefined(fieldMetadataId)
+              ? { fieldMetadataId, objectMetadataId: objectMetadataItem.id }
+              : null,
+          },
+        },
+      },
+    }));
+  };
+
+  const renderDashboardDateFilterPicker = (recordFilter: RecordFilter) => {
+    const field = objectMetadataItem.fields.find(
+      ({ id }) => id === recordFilter.fieldMetadataId,
+    );
+
+    if (
+      !field?.isActive ||
+      (field.type !== FieldMetadataType.DATE &&
+        field.type !== FieldMetadataType.DATE_TIME) ||
+      isDefined(recordFilter.relationTargetFieldMetadataId) ||
+      isDefined(recordFilter.subFieldName)
+    ) {
+      return null;
+    }
+
+    return (
+      <ChartDashboardDateFilterPicker
+        recordFilterId={recordFilter.id}
+        fieldLabel={field.label}
+        filters={dashboardDateFilters.map(({ input }) => input)}
+        onConnect={(filter) => editDashboardFilterBinding(filter, field.id)}
+      />
+    );
+  };
 
   const handleFiltersUpdate = () => {
     const existingRecordFilters = store.get(currentRecordFilters);
@@ -119,6 +204,11 @@ export const ChartFiltersSettings = ({
               onUpdate={handleFiltersUpdate}
               objectMetadataItem={objectMetadataItem}
               isWorkflowFindRecords={false}
+              renderRootFilterValueAction={
+                canConnectDashboardFilter
+                  ? renderDashboardDateFilterPicker
+                  : undefined
+              }
             />
             <ChartFiltersSettingsInitializeStateEffect
               initialChartFilters={chartWidgetConfiguration.filter}
@@ -126,6 +216,30 @@ export const ChartFiltersSettings = ({
           </RecordFiltersComponentInstanceContext.Provider>
         </RecordFilterGroupsComponentInstanceContext.Provider>
       </div>
+      {dashboardDateFilters.flatMap(({ input, bindings }) => {
+        const binding = bindings.find(
+          ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widget.id,
+        );
+        const field = objectMetadataItem.fields.find(
+          ({ id }) => id === binding?.fieldMetadataId,
+        );
+
+        return field?.isActive ? (
+          <StyledDashboardFilterBinding key={input.id}>
+            <span>{t`${field.label} uses ${input.label}`}</span>
+            <Button
+              aria-label={t`Disconnect ${input.label}`}
+              variant="ghost"
+              size="sm"
+              onClick={() => editDashboardFilterBinding(input, null)}
+            >
+              <IconUnlink />
+            </Button>
+          </StyledDashboardFilterBinding>
+        ) : (
+          []
+        );
+      })}
     </StyledChartFiltersPageContainer>
   );
 };
