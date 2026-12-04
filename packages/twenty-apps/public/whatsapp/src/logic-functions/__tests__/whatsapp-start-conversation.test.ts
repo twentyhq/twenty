@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   findUnipileUserChatId: vi.fn(),
   sendUnipileChatMessage: vi.fn(),
   startUnipileChat: vi.fn(),
-  selectWhatsappChat: vi.fn(),
+  markWhatsappChatStartedInTwenty: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -18,9 +18,12 @@ vi.mock('src/logic-functions/utils/find-person-whatsapp-phone.util', () => ({
   findPersonWhatsappPhone: mocks.findPersonWhatsappPhone,
 }));
 
-vi.mock('src/logic-functions/utils/select-whatsapp-chat.util', () => ({
-  selectWhatsappChat: mocks.selectWhatsappChat,
-}));
+vi.mock(
+  'src/logic-functions/utils/mark-whatsapp-chat-started-in-twenty.util',
+  () => ({
+    markWhatsappChatStartedInTwenty: mocks.markWhatsappChatStartedInTwenty,
+  }),
+);
 
 vi.mock('src/unipile/utils/find-unipile-user-chat-id.util', () => ({
   findUnipileUserChatId: mocks.findUnipileUserChatId,
@@ -62,7 +65,7 @@ describe('whatsappStartConversationHandler', () => {
     });
   });
 
-  it('starts a chat with the phone number of the person and selects it', async () => {
+  it('starts a chat with the phone number of the person and marks it', async () => {
     await expect(whatsappStartConversationHandler(PAYLOAD)).resolves.toEqual({
       externalId: 'message-1',
       threadExternalId: 'chat-1',
@@ -78,9 +81,11 @@ describe('whatsappStartConversationHandler', () => {
       text: 'Hello Grace',
     });
     expect(mocks.sendUnipileChatMessage).not.toHaveBeenCalled();
-    expect(mocks.selectWhatsappChat).toHaveBeenCalledExactlyOnceWith({
+    expect(
+      mocks.markWhatsappChatStartedInTwenty,
+    ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connected-account-id',
-      chat: { id: 'chat-1', name: 'Grace Hopper' },
+      chatId: 'chat-1',
     });
   });
 
@@ -91,9 +96,11 @@ describe('whatsappStartConversationHandler', () => {
     });
 
     expect(mocks.findPersonWhatsappPhone).not.toHaveBeenCalled();
-    expect(mocks.startUnipileChat).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: '14155550123@s.whatsapp.net' }),
-    );
+    expect(mocks.startUnipileChat).toHaveBeenCalledExactlyOnceWith({
+      accountId: 'acc_1',
+      userId: '14155550123@s.whatsapp.net',
+      text: 'Hello Grace',
+    });
   });
 
   it('sends the message in the existing chat with the person', async () => {

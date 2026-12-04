@@ -15,7 +15,7 @@ import { type WhatsappIngestResult } from 'src/logic-functions/types/whatsapp-in
 import { type WhatsappWebhookEventJobPayload } from 'src/logic-functions/types/whatsapp-webhook-event-job-payload.type';
 import { findWhatsappConnectionByUnipileAccountId } from 'src/logic-functions/utils/find-whatsapp-connection-by-unipile-account-id.util';
 import { getWhatsappChatCounterparts } from 'src/logic-functions/utils/get-whatsapp-chat-counterparts.util';
-import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
+import { getWhatsappChatImportSettings } from 'src/logic-functions/utils/get-whatsapp-chat-import-settings.util';
 import { ingestWhatsappMessages } from 'src/logic-functions/utils/ingest-whatsapp-messages.util';
 import { isTransientWhatsappError } from 'src/logic-functions/utils/is-transient-whatsapp-error.util';
 import { isWhatsappChatSelected } from 'src/logic-functions/utils/is-whatsapp-chat-selected.util';
@@ -54,7 +54,10 @@ const ingestUnipileMessage = async ({
     return { handled: false, reason: 'Connection has no message channel' };
   }
 
-  const settings = await getWhatsappSettings(connectedAccountId);
+  const settings = await getWhatsappChatImportSettings({
+    connectedAccountId,
+    chatId: message.chat_id,
+  });
 
   if (!isWhatsappChatSelected({ settings, chatId: message.chat_id })) {
     return { handled: false, reason: 'Conversation is not selected' };

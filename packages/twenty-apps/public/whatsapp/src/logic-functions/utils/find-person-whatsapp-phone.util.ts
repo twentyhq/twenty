@@ -1,6 +1,8 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
+import { getWhatsappPersonPhones } from 'src/logic-functions/utils/get-whatsapp-person-phones.util';
 import { type WhatsappPersonRecord } from 'src/types/whatsapp-person-record.type';
 
 // WhatsApp needs the international number, so a phone without its calling code is skipped
@@ -27,16 +29,14 @@ export const findPersonWhatsappPhone = async (
     (edge: { node: WhatsappPersonRecord }) => edge.node,
   );
 
-  const phone = [
-    {
-      callingCode: person?.phones?.primaryPhoneCallingCode,
-      number: person?.phones?.primaryPhoneNumber,
-    },
-    ...(person?.phones?.additionalPhones ?? []),
-  ].find(
+  if (!isDefined(person)) {
+    return null;
+  }
+
+  const phone = getWhatsappPersonPhones(person).find(
     ({ callingCode, number }) =>
       isNonEmptyString(callingCode) && isNonEmptyString(number),
   );
 
-  return phone ? `${phone.callingCode}${phone.number}` : null;
+  return isDefined(phone) ? `${phone.callingCode}${phone.number}` : null;
 };

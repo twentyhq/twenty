@@ -9,16 +9,14 @@ import {
 import { WHATSAPP_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/whatsapp-send-message-timeout-seconds.constant';
 import { WHATSAPP_START_CONVERSATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findPersonWhatsappPhone } from 'src/logic-functions/utils/find-person-whatsapp-phone.util';
-import { getWhatsappPhoneHandle } from 'src/logic-functions/utils/get-whatsapp-phone-handle.util';
-import { selectWhatsappChat } from 'src/logic-functions/utils/select-whatsapp-chat.util';
+import {
+  getWhatsappPhoneHandleFromNumber,
+  toWhatsappPhoneJid,
+} from 'src/logic-functions/utils/get-whatsapp-phone-handle.util';
+import { markWhatsappChatStartedInTwenty } from 'src/logic-functions/utils/mark-whatsapp-chat-started-in-twenty.util';
 import { findUnipileUserChatId } from 'src/unipile/utils/find-unipile-user-chat-id.util';
 import { sendUnipileChatMessage } from 'src/unipile/utils/send-unipile-chat-message.util';
 import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
-
-const toPhoneHandle = (phone: string | null): string | undefined =>
-  isNonEmptyString(phone)
-    ? getWhatsappPhoneHandle({ id: '', public_identifier: phone })
-    : undefined;
 
 const findRecipientPhoneHandle = async ({
   personId,
@@ -26,8 +24,39 @@ const findRecipientPhoneHandle = async ({
 }: StartAppConversationPayload['recipients'][number]): Promise<
   string | undefined
 > =>
-  toPhoneHandle(handle) ??
-  toPhoneHandle(await findPersonWhatsappPhone(personId));
+  getWhatsappPhoneHandleFromNumber(handle ?? undefined) ??
+  getWhatsappPhoneHandleFromNumber(
+    (await findPersonWhatsappPhone(personId)) ?? undefined,
+  );
+
+const sendFirstWhatsappMessage = async ({
+  unipileAccountId,
+  userId,
+  text,
+}: {
+  unipileAccountId: string;
+  userId: string;
+  text: string;
+}): Promise<{ chatId: string; messageId: string }> => {
+  const existingChatId = await findUnipileUserChatId({
+    accountId: unipileAccountId,
+    userId,
+  });
+
+  // Unipile only starts chats that do not exist yet
+  if (!isNonEmptyString(existingChatId)) {
+    return startUnipileChat({ accountId: unipileAccountId, userId, text });
+  }
+
+  const messageId = await sendUnipileChatMessage({
+    accountId: unipileAccountId,
+    chatId: existingChatId,
+    text,
+    attachments: [],
+  });
+
+  return { chatId: existingChatId, messageId };
+};
 
 export const whatsappStartConversationHandler = async ({
   connectedAccountId,
@@ -59,31 +88,13 @@ export const whatsappStartConversationHandler = async ({
     );
   }
 
-  const userId = `${phoneHandle.slice(1)}@s.whatsapp.net`;
-
-  const existingChatId = await findUnipileUserChatId({
-    accountId: unipileAccountId,
-    userId,
+  const { chatId, messageId } = await sendFirstWhatsappMessage({
+    unipileAccountId,
+    userId: toWhatsappPhoneJid(phoneHandle),
+    text,
   });
 
-  // Unipile only starts chats that do not exist yet
-  const { chatId, messageId } = isNonEmptyString(existingChatId)
-    ? {
-        chatId: existingChatId,
-        messageId: await sendUnipileChatMessage({
-          accountId: unipileAccountId,
-          chatId: existingChatId,
-          text,
-          attachments: [],
-        }),
-      }
-    : await startUnipileChat({ accountId: unipileAccountId, userId, text });
-
-  // Otherwise a SELECTED import policy would drop the replies
-  await selectWhatsappChat({
-    connectedAccountId,
-    chat: { id: chatId, name: recipient.displayName ?? phoneHandle },
-  });
+  await markWhatsappChatStartedInTwenty({ connectedAccountId, chatId });
 
   return {
     externalId: messageId,
