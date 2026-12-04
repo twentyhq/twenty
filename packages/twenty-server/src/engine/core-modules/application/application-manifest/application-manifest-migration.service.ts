@@ -525,6 +525,21 @@ export class ApplicationManifestMigrationService {
         })
       : null;
 
+    const postApprovalLogicFunctionUniversalIdentifier =
+      manifest.application.postApprovalLogicFunction?.universalIdentifier;
+
+    const postApprovalLogicFunctionId = isDefined(
+      postApprovalLogicFunctionUniversalIdentifier,
+    )
+      ? resolveApplicationReferenceIdOrThrow({
+          flatEntityMaps: refreshedFlatLogicFunctionMaps,
+          universalIdentifier: postApprovalLogicFunctionUniversalIdentifier,
+          referenceLabel: 'post approval logic function',
+          exceptionCode: ApplicationExceptionCode.LOGIC_FUNCTION_NOT_FOUND,
+          ownerApplicationId: ownerFlatApplication.id,
+        })
+      : null;
+
     await this.applicationService.update(ownerFlatApplication.id, {
       workspaceId,
       ...(isDefined(settingsCustomTabFrontComponentId) ||
@@ -534,6 +549,10 @@ export class ApplicationManifestMigrationService {
       ...(isDefined(uninstallLogicFunctionId) ||
       inferDeletionFromMissingEntities
         ? { uninstallLogicFunctionId }
+        : {}),
+      ...(isDefined(postApprovalLogicFunctionId) ||
+      inferDeletionFromMissingEntities
+        ? { postApprovalLogicFunctionId }
         : {}),
       ...(isDefined(healthCheckLogicFunctionId) ||
       inferDeletionFromMissingEntities
