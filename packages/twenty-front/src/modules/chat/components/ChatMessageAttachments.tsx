@@ -60,15 +60,12 @@ const isDocumentAttachment = (attachment: FieldFilesValue) => {
   );
 };
 
-const isImageOrVideoAttachment = (attachment: FieldFilesValue) => {
-  const fileCategory = getFieldFilesValueCategory(attachment);
-
-  return (
-    isAvailableAttachment(attachment) &&
-    (fileCategory === FILE_CATEGORIES.IMAGE ||
-      fileCategory === FILE_CATEGORIES.VIDEO)
-  );
-};
+const isAttachmentOfCategory = (
+  attachment: FieldFilesValue,
+  category: typeof FILE_CATEGORIES.IMAGE | typeof FILE_CATEGORIES.VIDEO,
+) =>
+  isAvailableAttachment(attachment) &&
+  getFieldFilesValueCategory(attachment) === category;
 
 type ChatMessageAttachmentsProps = {
   files: FieldFilesValue[];
@@ -94,7 +91,9 @@ export const ChatMessageAttachments = ({
         <StyledStandaloneAttachments isRightAligned={isRightAligned}>
           {standaloneAttachments.map((attachment) =>
             isDocumentAttachment(attachment) ||
-            (hasDocuments && isImageOrVideoAttachment(attachment)) ? (
+            isAttachmentOfCategory(attachment, FILE_CATEGORIES.VIDEO) ||
+            (hasDocuments &&
+              isAttachmentOfCategory(attachment, FILE_CATEGORIES.IMAGE)) ? (
               <ChatAttachmentTile
                 key={attachment.fileId}
                 fileName={getAttachmentFileName(attachment)}

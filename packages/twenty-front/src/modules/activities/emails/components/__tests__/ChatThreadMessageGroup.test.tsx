@@ -197,10 +197,9 @@ describe('ChatThreadMessageGroup', () => {
       'src',
       'https://files.test/photo.png',
     );
-    expect(screen.getByLabelText('clip.mp4')).toHaveAttribute(
-      'src',
-      'https://files.test/clip.mp4',
-    );
+    expect(
+      screen.getByRole('button', { name: 'clip.mp4' }).querySelector('video'),
+    ).toHaveAttribute('src', 'https://files.test/clip.mp4#t=0.1');
     expect(screen.getByLabelText('voice-note.m4a')).toHaveAttribute(
       'src',
       'https://files.test/voice-note.m4a',
@@ -348,12 +347,15 @@ describe('ChatThreadMessageGroup', () => {
       renderVideo('https://files.test/expired.mp4'),
     );
 
-    fireEvent.error(screen.getByLabelText('clip.mp4'));
+    const getVideo = () =>
+      screen.getByRole('button', { name: 'clip.mp4' }).querySelector('video');
+
+    fireEvent.error(getVideo() as HTMLVideoElement);
     rerender(renderVideo('https://files.test/refreshed.mp4'));
 
-    expect(screen.getByLabelText('clip.mp4')).toHaveAttribute(
+    expect(getVideo()).toHaveAttribute(
       'src',
-      'https://files.test/refreshed.mp4',
+      'https://files.test/refreshed.mp4#t=0.1',
     );
   });
 
