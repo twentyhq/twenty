@@ -57,7 +57,7 @@ export const SettingsObjectRelatedRecordPathsSection = ({
               RELATED_RECORD_PATH_TABLE_GRID_TEMPLATE_COLUMNS
             }
           >
-            <TableHeader>{t`Object`}</TableHeader>
+            <TableHeader>{t`Follows ${objectMetadataItem.labelPlural}`}</TableHeader>
             <TableHeader>{t`Relation`}</TableHeader>
             <TableHeader />
           </TableRow>
