@@ -18,27 +18,26 @@ const ALLOWED_PARENT_TYPES_BY_TYPE: Partial<
   ],
 };
 
-const isHomeTab = (universalIdentifier: string | null | undefined) =>
-  universalIdentifier ===
-  STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.homeTab
-    .universalIdentifier;
-
 const getParentTypeErrors = ({
   type,
   parentType,
-  isParentBuiltInSection,
-  isParentHomeTab,
+  parentUniversalIdentifier,
+  parentBuiltInSectionKey,
 }: {
   type: NavigationMenuItemType | undefined;
   parentType: NavigationMenuItemType | undefined;
-  isParentBuiltInSection: boolean;
-  isParentHomeTab: boolean;
+  parentUniversalIdentifier?: string | null;
+  parentBuiltInSectionKey?: string | null;
 }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] => {
   if (!isDefined(type) || !isDefined(parentType)) {
     return [];
   }
 
-  if (isParentHomeTab) {
+  if (
+    parentUniversalIdentifier ===
+    STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.homeTab
+      .universalIdentifier
+  ) {
     return [
       {
         code: NavigationMenuItemExceptionCode.INVALID_NAVIGATION_MENU_ITEM_INPUT,
@@ -48,7 +47,7 @@ const getParentTypeErrors = ({
     ];
   }
 
-  if (isParentBuiltInSection) {
+  if (isDefined(parentBuiltInSectionKey)) {
     return [
       {
         code: NavigationMenuItemExceptionCode.INVALID_NAVIGATION_MENU_ITEM_INPUT,
@@ -94,15 +93,15 @@ export const validateNavigationMenuItemHierarchy = ({
   ...getParentTypeErrors({
     type,
     parentType,
-    isParentBuiltInSection: isDefined(parentBuiltInSectionKey),
-    isParentHomeTab: isHomeTab(parentUniversalIdentifier),
+    parentUniversalIdentifier,
+    parentBuiltInSectionKey,
   }),
   ...childTypes.flatMap((childType) =>
     getParentTypeErrors({
       type: childType,
       parentType: type,
-      isParentBuiltInSection: isDefined(builtInSectionKey),
-      isParentHomeTab: isHomeTab(universalIdentifier),
+      parentUniversalIdentifier: universalIdentifier,
+      parentBuiltInSectionKey: builtInSectionKey,
     }),
   ),
 ];
