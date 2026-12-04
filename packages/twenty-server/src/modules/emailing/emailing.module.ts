@@ -51,6 +51,7 @@ import { MessageCampaignAudienceService } from 'src/modules/emailing/services/me
 import { MessageCampaignDeliveryFeedbackService } from 'src/modules/emailing/services/message-campaign-delivery-feedback.service';
 import { MessageCampaignBatchDeliveryService } from 'src/modules/emailing/services/message-campaign-batch-delivery.service';
 import { CampaignSendSlotService } from 'src/modules/emailing/services/campaign-send-slot.service';
+import { CampaignSenderService } from 'src/modules/emailing/services/campaign-sender.service';
 import { MessageCampaignDeliveryService } from 'src/modules/emailing/services/message-campaign-delivery.service';
 import { MessageCampaignLifecycleService } from 'src/modules/emailing/services/message-campaign-lifecycle.service';
 import { MessageCampaignMaterializationService } from 'src/modules/emailing/services/message-campaign-materialization.service';
@@ -98,6 +99,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     MessageCampaignScheduleService,
     MessageCampaignAudienceService,
     CampaignSendSlotService,
+    CampaignSenderService,
     MessageCampaignDeliveryService,
     MessageCampaignBatchDeliveryService,
     MessageCampaignDeliveryFeedbackService,

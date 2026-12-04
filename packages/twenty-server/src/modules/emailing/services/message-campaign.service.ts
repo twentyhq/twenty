@@ -36,6 +36,7 @@ import { RolePermissionsService } from 'src/engine/permissions/role-permissions.
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { CampaignSenderService } from 'src/modules/emailing/services/campaign-sender.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
 import { buildCampaignNotSendableExceptions } from 'src/modules/emailing/utils/build-campaign-not-sendable-exceptions.util';
@@ -52,7 +53,6 @@ import { renderCampaignEmail } from 'src/modules/emailing/utils/render-campaign-
 import { sendableCampaignSchema } from 'src/modules/emailing/zod-schemas/sendable-campaign.zod-schema';
 import { MessageDirection } from 'src/modules/messaging/common/enums/message-direction.enum';
 import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
-import { MessagingMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/services/messaging-message-outbound.service';
 
 type SendableCampaign = z.infer<typeof sendableCampaignSchema>;
 
@@ -72,7 +72,7 @@ export class MessageCampaignService {
     private readonly emailingDomainSenderService: EmailingDomainSenderService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly messageChannelMetadataService: MessageChannelMetadataService,
-    private readonly messagingMessageOutboundService: MessagingMessageOutboundService,
+    private readonly campaignSenderService: CampaignSenderService,
     private readonly messageSuppressionService: MessageSuppressionService,
     private readonly rolePermissionsService: RolePermissionsService,
     private readonly campaignVariableService: CampaignVariableService,
@@ -586,7 +586,7 @@ export class MessageCampaignService {
 
     const {
       entries: [{ messageId, headerMessageId, errorMessage }],
-    } = await this.messagingMessageOutboundService.sendCampaignBatch(
+    } = await this.campaignSenderService.sendBatch(
       {
         template,
         recipients: [{ email: toAddress, replacements: {} }],

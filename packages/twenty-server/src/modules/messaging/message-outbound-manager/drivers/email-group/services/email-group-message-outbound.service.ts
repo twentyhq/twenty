@@ -9,7 +9,6 @@ import { BillingService } from 'src/engine/core-modules/billing/services/billing
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
-import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-batch-result.type';
 import { EmailingDomainStatus } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-status.type';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import {
@@ -30,7 +29,6 @@ import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { EMAIL_GROUP_SEND_THROTTLE } from 'src/modules/messaging/message-outbound-manager/drivers/email-group/constants/email-group-send-throttle.constant';
 import { type MessageOutboundDriver } from 'src/modules/messaging/message-outbound-manager/interfaces/message-outbound-driver.interface';
-import { type CampaignBatch } from 'src/modules/messaging/message-outbound-manager/types/campaign-batch.type';
 import { type SendMessageInput } from 'src/modules/messaging/message-outbound-manager/types/send-message-input.type';
 import { type SendMessageResult } from 'src/modules/messaging/message-outbound-manager/types/send-message-result.type';
 import { buildOutboundThreadingHeaders } from 'src/modules/messaging/message-outbound-manager/utils/build-outbound-threading-headers.util';
@@ -134,21 +132,6 @@ export class EmailGroupMessageOutboundService implements MessageOutboundDriver {
     };
   }
 
-  async sendCampaignBatch(
-    campaignBatch: CampaignBatch,
-    connectedAccount: ConnectedAccountEntity,
-  ): Promise<EmailingDomainSendEmailBatchResult> {
-    const emailingDomain = await this.resolveEmailingDomain(connectedAccount);
-
-    return this.emailingDomainSenderService.sendEmailBatch({
-      ...campaignBatch,
-      workspaceId: connectedAccount.workspaceId,
-      emailingDomainId: emailingDomain.id,
-      sendKind: 'MARKETING',
-      from: connectedAccount.handle,
-    });
-  }
-
   async createDraft(): Promise<void> {
     throw new MessageChannelException(
       'Email handle channels do not support drafts.',
@@ -172,9 +155,7 @@ export class EmailGroupMessageOutboundService implements MessageOutboundDriver {
   private async resolveEmailingDomain(
     connectedAccount: ConnectedAccountEntity,
   ): Promise<EmailingDomainEntity> {
-    const handleDomain = getDomainFromEmail(
-      connectedAccount.handle,
-    )?.toLowerCase();
+    const handleDomain = getDomainFromEmail(connectedAccount.handle);
 
     if (!isNonEmptyString(handleDomain)) {
       throw new MessageChannelException(

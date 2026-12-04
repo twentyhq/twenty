@@ -24,6 +24,7 @@ import { MessageChannelMetadataService } from 'src/engine/metadata-modules/messa
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { CampaignSendSlotService } from 'src/modules/emailing/services/campaign-send-slot.service';
+import { CampaignSenderService } from 'src/modules/emailing/services/campaign-sender.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
 import { MessageCampaignLifecycleService } from 'src/modules/emailing/services/message-campaign-lifecycle.service';
@@ -36,6 +37,7 @@ import {
 } from 'src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception';
 import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-batch-result.type';
 import { type EmailingDomainEmailTemplate } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-email-template.type';
+import { type CampaignBatch } from 'src/modules/emailing/types/campaign-batch.type';
 import { type CampaignDeliverySettlement } from 'src/modules/emailing/types/campaign-delivery-settlement.type';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { CampaignTrackingContentService } from 'src/modules/emailing/services/campaign-tracking-content.service';
@@ -50,8 +52,6 @@ import { resolveCampaignBatchSettlements } from 'src/modules/emailing/utils/reso
 import { resolveCampaignSendFailure } from 'src/modules/emailing/utils/resolve-campaign-send-failure.util';
 import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
-import { MessagingMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/services/messaging-message-outbound.service';
-import { type CampaignBatch } from 'src/modules/messaging/message-outbound-manager/types/campaign-batch.type';
 import { buildOutboundThreadingHeaders } from 'src/modules/messaging/message-outbound-manager/utils/build-outbound-threading-headers.util';
 import { PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
 
@@ -69,7 +69,7 @@ export class MessageCampaignBatchDeliveryService {
     private readonly messageQueueService: MessageQueueService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly messageChannelMetadataService: MessageChannelMetadataService,
-    private readonly messagingMessageOutboundService: MessagingMessageOutboundService,
+    private readonly campaignSenderService: CampaignSenderService,
     private readonly messageSuppressionService: MessageSuppressionService,
     private readonly emailBillingService: EmailBillingService,
     private readonly campaignVariableService: CampaignVariableService,
@@ -515,7 +515,7 @@ export class MessageCampaignBatchDeliveryService {
       );
     }
 
-    return this.messagingMessageOutboundService.sendCampaignBatch(
+    return this.campaignSenderService.sendBatch(
       campaignBatch,
       messageChannel.connectedAccount,
     );

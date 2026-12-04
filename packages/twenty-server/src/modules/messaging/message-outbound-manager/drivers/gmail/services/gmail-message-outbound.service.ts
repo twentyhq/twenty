@@ -7,14 +7,9 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type MessageOutboundDriver } from 'src/modules/messaging/message-outbound-manager/interfaces/message-outbound-driver.interface';
 
-import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-batch-result.type';
-import { RecipientLinksService } from 'src/engine/core-modules/emailing-domain/services/recipient-links.service';
-import { UnsubscribeContentService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-content.service';
-import { applyReplacementTags } from 'src/engine/core-modules/emailing-domain/utils/apply-replacement-tags.util';
 import { GoogleOAuth2ClientProvider } from 'src/modules/connected-account/oauth2-client-manager/drivers/google/google-oauth2-client.provider';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { getPropertyFromHeaders } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/get-property-from-headers.util';
-import { type CampaignBatch } from 'src/modules/messaging/message-outbound-manager/types/campaign-batch.type';
 import { type SendMessageInput } from 'src/modules/messaging/message-outbound-manager/types/send-message-input.type';
 import { type SendMessageResult } from 'src/modules/messaging/message-outbound-manager/types/send-message-result.type';
 import { extractMessageIdFromBuffer } from 'src/modules/messaging/message-outbound-manager/utils/extract-message-id-from-buffer.util';
@@ -28,8 +23,6 @@ export class GmailMessageOutboundService implements MessageOutboundDriver {
 
   constructor(
     private readonly googleOAuth2ClientProvider: GoogleOAuth2ClientProvider,
-    private readonly recipientLinksService: RecipientLinksService,
-    private readonly unsubscribeContentService: UnsubscribeContentService,
   ) {}
 
   async sendMessage(
@@ -82,63 +75,6 @@ export class GmailMessageOutboundService implements MessageOutboundDriver {
           `Failed to read Gmail Message-ID for sent message ${messageExternalId}: ${error}`,
         ),
       );
-  }
-
-  async sendCampaignBatch(
-    campaignBatch: CampaignBatch,
-    connectedAccount: ConnectedAccountEntity,
-  ): Promise<EmailingDomainSendEmailBatchResult> {
-    const { workspaceId, handle } = connectedAccount;
-
-    const unsubscribeBaseUrl = await this.recipientLinksService.getBaseUrl({
-      workspaceId,
-      fromAddress: handle,
-    });
-
-    const { template, recipients } = this.unsubscribeContentService.addToBatch(
-      { ...campaignBatch, workspaceId, sendKind: 'MARKETING' },
-      unsubscribeBaseUrl,
-    );
-
-    const entries: EmailingDomainSendEmailBatchResult['entries'] = [];
-
-    for (const [recipientIndex, recipient] of recipients.entries()) {
-      const { email, replacements, headers } = recipient;
-
-      try {
-        const sendResult = await this.sendMessage(
-          {
-            to: email,
-            subject: applyReplacementTags(template.subject, replacements),
-            body: applyReplacementTags(template.text, replacements),
-            html: applyReplacementTags(template.html ?? '', replacements),
-            headers,
-          },
-          connectedAccount,
-        );
-
-        entries.push({
-          recipientIndex,
-          messageId: sendResult.messageExternalId ?? sendResult.headerMessageId,
-          headerMessageId: sendResult.headerMessageId,
-          threadExternalId: sendResult.threadExternalId,
-          errorMessage: null,
-        });
-      } catch (error) {
-        this.logger.warn(
-          `Failed to send campaign email from connected account ${connectedAccount.id}: ${error}`,
-        );
-
-        entries.push({
-          recipientIndex,
-          messageId: null,
-          headerMessageId: null,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-      }
-    }
-
-    return { entries };
   }
 
   async createDraft(

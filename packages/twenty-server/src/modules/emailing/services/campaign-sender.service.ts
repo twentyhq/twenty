@@ -1,0 +1,103 @@
+import { Injectable, Logger } from '@nestjs/common';
+
+import { ConnectedAccountProvider } from 'twenty-shared/types';
+
+import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-batch-result.type';
+import { RecipientLinksService } from 'src/engine/core-modules/emailing-domain/services/recipient-links.service';
+import { UnsubscribeContentService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-content.service';
+import { applyReplacementTags } from 'src/engine/core-modules/emailing-domain/utils/apply-replacement-tags.util';
+import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
+import { type CampaignBatch } from 'src/modules/emailing/types/campaign-batch.type';
+import { MessagingMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/services/messaging-message-outbound.service';
+
+@Injectable()
+export class CampaignSenderService {
+  private readonly logger = new Logger(CampaignSenderService.name);
+
+  constructor(
+    private readonly emailingDomainSenderService: EmailingDomainSenderService,
+    private readonly messagingMessageOutboundService: MessagingMessageOutboundService,
+    private readonly recipientLinksService: RecipientLinksService,
+    private readonly unsubscribeContentService: UnsubscribeContentService,
+  ) {}
+
+  async sendBatch(
+    campaignBatch: CampaignBatch,
+    connectedAccount: ConnectedAccountEntity,
+  ): Promise<EmailingDomainSendEmailBatchResult> {
+    switch (connectedAccount.provider) {
+      case ConnectedAccountProvider.EMAIL_GROUP:
+        return this.emailingDomainSenderService.sendEmailBatch({
+          ...campaignBatch,
+          workspaceId: connectedAccount.workspaceId,
+          sendKind: 'MARKETING',
+          from: connectedAccount.handle,
+        });
+      case ConnectedAccountProvider.GOOGLE:
+        return this.sendBatchFromMailbox(campaignBatch, connectedAccount);
+      default:
+        throw new Error(
+          `Provider ${connectedAccount.provider} does not support sending campaigns`,
+        );
+    }
+  }
+
+  private async sendBatchFromMailbox(
+    campaignBatch: CampaignBatch,
+    connectedAccount: ConnectedAccountEntity,
+  ): Promise<EmailingDomainSendEmailBatchResult> {
+    const { workspaceId, handle } = connectedAccount;
+
+    const unsubscribeBaseUrl = await this.recipientLinksService.getBaseUrl({
+      workspaceId,
+      fromAddress: handle,
+    });
+
+    const { template, recipients } = this.unsubscribeContentService.addToBatch(
+      { ...campaignBatch, workspaceId, sendKind: 'MARKETING' },
+      unsubscribeBaseUrl,
+    );
+
+    const entries: EmailingDomainSendEmailBatchResult['entries'] = [];
+
+    for (const [recipientIndex, recipient] of recipients.entries()) {
+      const { email, replacements, headers } = recipient;
+
+      try {
+        const sendResult =
+          await this.messagingMessageOutboundService.sendMessage(
+            {
+              to: email,
+              subject: applyReplacementTags(template.subject, replacements),
+              body: applyReplacementTags(template.text, replacements),
+              html: applyReplacementTags(template.html ?? '', replacements),
+              headers,
+            },
+            connectedAccount,
+          );
+
+        entries.push({
+          recipientIndex,
+          messageId: sendResult.messageExternalId ?? sendResult.headerMessageId,
+          headerMessageId: sendResult.headerMessageId,
+          threadExternalId: sendResult.threadExternalId,
+          errorMessage: null,
+        });
+      } catch (error) {
+        this.logger.warn(
+          `Failed to send campaign email from connected account ${connectedAccount.id}: ${error}`,
+        );
+
+        entries.push({
+          recipientIndex,
+          messageId: null,
+          headerMessageId: null,
+          errorMessage: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    return { entries };
+  }
+}
