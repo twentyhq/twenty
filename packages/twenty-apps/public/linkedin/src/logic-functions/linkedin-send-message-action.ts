@@ -33,7 +33,7 @@ const linkedinSendMessageActionInputSchema: InputJsonSchema = {
       type: 'string',
       label: 'Sender',
       description:
-        'The connected LinkedIn account to send from, by its name or handle. Optional when only one account is available. A workflow can send from a workspace-wide account, or from the personal account of the member who runs it manually.',
+        'The connected LinkedIn account to send from, by its name or handle. Optional when only one account is available. It sends from the personal account of the member who runs the workflow, so only manually run workflows can send.',
     },
     recipientProfileUrl: {
       type: 'string',
