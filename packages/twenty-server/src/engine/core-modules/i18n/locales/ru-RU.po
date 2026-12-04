@@ -18843,11 +18843,6 @@ msgstr "Рабочее пространство"
 msgid "Workspace {workspaceId} is not found."
 msgstr "Рабочее пространство {workspaceId} не найдено."
 
-#. js-lingui-id: bXO2zY
-#: src/engine/core-modules/workspace/services/workspace.service.ts
-msgid "Workspace appearance is not enabled for this workspace."
-msgstr "Внешний вид рабочего пространства не включен для этого рабочего пространства."
-
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Workspace cannot be deleted: subscription is not yet canceled."

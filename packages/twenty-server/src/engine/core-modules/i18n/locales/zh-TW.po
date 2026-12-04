@@ -18843,11 +18843,6 @@ msgstr "工作区"
 msgid "Workspace {workspaceId} is not found."
 msgstr "找不到工作區 {workspaceId}。"
 
-#. js-lingui-id: bXO2zY
-#: src/engine/core-modules/workspace/services/workspace.service.ts
-msgid "Workspace appearance is not enabled for this workspace."
-msgstr "此工作區未啟用工作區外觀。"
-
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Workspace cannot be deleted: subscription is not yet canceled."
