@@ -1084,6 +1084,8 @@ type BarChartData {
 input BarChartDataInput {
   configuration: JSON!
   objectMetadataId: UUID!
+  pageFilterValues: [PageFilterValueInput!]
+  widgetId: UUID
 }
 
 """Display mode for bar charts with secondary grouping"""
@@ -3202,6 +3204,8 @@ type LineChartData {
 input LineChartDataInput {
   configuration: JSON!
   objectMetadataId: UUID!
+  pageFilterValues: [PageFilterValueInput!]
+  widgetId: UUID
 }
 
 type LineChartDataPoint {
@@ -4226,6 +4230,12 @@ enum OpenRecordIn {
   SPLIT_VIEW
 }
 
+input PageFilterValueInput {
+  operand: ViewFilterOperand!
+  pageLayoutFilterId: UUID!
+  value: String
+}
+
 type PageInfo {
   """The cursor of the last returned record."""
   endCursor: ConnectionCursor
@@ -4450,6 +4460,8 @@ type PieChartData {
 input PieChartDataInput {
   configuration: JSON!
   objectMetadataId: UUID!
+  pageFilterValues: [PageFilterValueInput!]
+  widgetId: UUID
 }
 
 type PieChartDataItem {
