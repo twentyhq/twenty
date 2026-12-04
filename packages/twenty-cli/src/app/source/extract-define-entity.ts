@@ -11,6 +11,7 @@ export const DEFINE_ENTITY_KEYS = {
   definePostInstallLogicFunction: 'logicFunctions',
   definePreInstallLogicFunction: 'logicFunctions',
   defineUninstallLogicFunction: 'logicFunctions',
+  definePostApprovalLogicFunction: 'logicFunctions',
   defineHealthCheck: 'logicFunctions',
   defineObject: 'objects',
   definePermissionFlag: 'permissionFlags',

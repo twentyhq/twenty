@@ -15,6 +15,11 @@ export type {
 } from '@/sdk/define/logic-functions/install-payload-type';
 
 export type {
+  PostApprovalHandler,
+  PostApprovalPayload,
+} from '@/sdk/define/logic-functions/post-approval-payload-type';
+
+export type {
   UninstallHandler,
   UninstallPayload,
 } from '@/sdk/define/logic-functions/uninstall-payload-type';
