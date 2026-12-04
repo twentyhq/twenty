@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
+import { type AssistantAvatarProps } from 'twenty-ui/components/data-display';
 
 import { AiChatMessageAuthorAvatar } from '@/ai-chat/messages/components/AiChatMessageAuthorAvatar';
 import { AiChatMessageAuthorResolver } from '@/ai-chat/messages/components/AiChatMessageAuthorResolver';
@@ -15,6 +16,7 @@ type AiChatMessageAuthorHeaderProps = {
   metadata: ExtendedUIMessage['metadata'];
   createdAt?: Date | string;
   status?: ReactNode;
+  avatarActivity?: AssistantAvatarProps['activity'];
 };
 
 export const AiChatMessageAuthorHeader = ({
@@ -23,6 +25,7 @@ export const AiChatMessageAuthorHeader = ({
   metadata,
   createdAt,
   status,
+  avatarActivity,
 }: AiChatMessageAuthorHeaderProps) => {
   const aiChatMessageAuthorLookup = useAtomStateValue(
     aiChatMessageAuthorLookupSelector,
@@ -36,7 +39,12 @@ export const AiChatMessageAuthorHeader = ({
     <AiChatMessageAuthorResolver author={author}>
       {(resolvedAuthor) => (
         <ChatMessageHeader
-          avatar={<AiChatMessageAuthorAvatar author={resolvedAuthor} />}
+          avatar={
+            <AiChatMessageAuthorAvatar
+              author={resolvedAuthor}
+              activity={avatarActivity}
+            />
+          }
           name={resolvedAuthor.name}
           shouldIgnoreMessageHoverOnName={
             resolvedAuthor.type === 'builtInAssistant' ||

@@ -5,10 +5,15 @@ import {
 
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 
-type AiChatAssistantAvatarProps = Pick<AssistantAvatarProps, 'size'>;
+type AiChatAssistantAvatarProps = Pick<
+  AssistantAvatarProps,
+  'size' | 'activity' | 'followsPointer'
+>;
 
 export const AiChatAssistantAvatar = ({
   size = 16,
+  activity = 'static',
+  followsPointer = false,
 }: AiChatAssistantAvatarProps) => {
   const { avatarShape, avatarColor, avatarFace, isAvatarAnimated } =
     useAiChatAssistantProfile();
@@ -18,7 +23,8 @@ export const AiChatAssistantAvatar = ({
       shape={avatarShape}
       color={avatarColor}
       face={avatarFace}
-      isAnimated={isAvatarAnimated}
+      activity={isAvatarAnimated ? activity : 'static'}
+      followsPointer={isAvatarAnimated && followsPointer}
       size={size}
     />
   );
