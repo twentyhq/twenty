@@ -11,6 +11,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-application-grant-approval-enabled.util';
 import { type RoleManifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 as uuidv4 } from 'uuid';
@@ -95,6 +96,14 @@ const expectGrantRoleToMatchRequestedRole = async () => {
 };
 
 describe('Application grant on install and upgrade', () => {
+  beforeAll(async () => {
+    await setApplicationGrantApprovalEnabled(true);
+  });
+
+  afterAll(async () => {
+    await setApplicationGrantApprovalEnabled(false);
+  });
+
   beforeAll(() => {
     jest.useRealTimers();
   });
