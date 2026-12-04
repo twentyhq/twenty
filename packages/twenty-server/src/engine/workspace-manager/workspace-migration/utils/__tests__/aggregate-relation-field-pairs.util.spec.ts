@@ -20,31 +20,36 @@ describe('aggregateRelationFieldPairs', () => {
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: getFlatFieldMetadataMock({
-              universalIdentifier: targetTaskFieldId,
-              objectMetadataId: 'attachment-object-metadata-id',
-              objectMetadataUniversalIdentifier: attachmentObjectId,
-              type: FieldMetadataType.RELATION,
-              name: 'targetTask',
-              relationTargetFieldMetadataUniversalIdentifier:
-                attachmentsFieldId,
-              relationTargetObjectMetadataUniversalIdentifier: taskObjectId,
-            }),
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: targetTaskFieldId,
+                objectMetadataId: 'attachment-object-metadata-id',
+                objectMetadataUniversalIdentifier: attachmentObjectId,
+                type: FieldMetadataType.RELATION,
+                name: 'targetTask',
+                relationTargetFieldMetadataUniversalIdentifier:
+                  attachmentsFieldId,
+                relationTargetObjectMetadataUniversalIdentifier: taskObjectId,
+              }),
+            ],
             id: 'target-task-generated-id',
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: getFlatFieldMetadataMock({
-              universalIdentifier: attachmentsFieldId,
-              objectMetadataId: 'task-object-metadata-id',
-              objectMetadataUniversalIdentifier: taskObjectId,
-              type: FieldMetadataType.RELATION,
-              name: 'attachments',
-              relationTargetFieldMetadataUniversalIdentifier: targetTaskFieldId,
-              relationTargetObjectMetadataUniversalIdentifier:
-                attachmentObjectId,
-            }),
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: attachmentsFieldId,
+                objectMetadataId: 'task-object-metadata-id',
+                objectMetadataUniversalIdentifier: taskObjectId,
+                type: FieldMetadataType.RELATION,
+                name: 'attachments',
+                relationTargetFieldMetadataUniversalIdentifier:
+                  targetTaskFieldId,
+                relationTargetObjectMetadataUniversalIdentifier:
+                  attachmentObjectId,
+              }),
+            ],
             id: 'attachments-generated-id',
           } satisfies UniversalCreateFieldAction,
         ],
@@ -59,7 +64,7 @@ describe('aggregateRelationFieldPairs', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntity: { universalIdentifier: targetTaskFieldId },
+        flatEntities: [{ universalIdentifier: targetTaskFieldId }],
         id: 'target-task-generated-id',
         relatedUniversalFlatFieldMetadata: {
           universalIdentifier: attachmentsFieldId,
@@ -80,13 +85,15 @@ describe('aggregateRelationFieldPairs', () => {
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: getFlatFieldMetadataMock({
-              universalIdentifier: fieldUniversalId,
-              objectMetadataId: 'some-object-metadata-id',
-              objectMetadataUniversalIdentifier: objectUniversalId,
-              type: FieldMetadataType.TEXT,
-              name: 'standaloneField',
-            }),
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: fieldUniversalId,
+                objectMetadataId: 'some-object-metadata-id',
+                objectMetadataUniversalIdentifier: objectUniversalId,
+                type: FieldMetadataType.TEXT,
+                name: 'standaloneField',
+              }),
+            ],
             id: 'standalone-field-id',
           } satisfies UniversalCreateFieldAction,
         ],
@@ -101,7 +108,7 @@ describe('aggregateRelationFieldPairs', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntity: { universalIdentifier: fieldUniversalId },
+        flatEntities: [{ universalIdentifier: fieldUniversalId }],
       },
     ]);
     expect(
@@ -122,16 +129,18 @@ describe('aggregateRelationFieldPairs', () => {
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: getFlatFieldMetadataMock({
-              universalIdentifier: relationFieldId,
-              objectMetadataId: 'some-object-metadata-id',
-              objectMetadataUniversalIdentifier: objectUniversalId,
-              type: FieldMetadataType.RELATION,
-              name: 'relationToExisting',
-              relationTargetFieldMetadataUniversalIdentifier:
-                existingTargetFieldId,
-              relationTargetObjectMetadataUniversalIdentifier: 'other-object',
-            }),
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: relationFieldId,
+                objectMetadataId: 'some-object-metadata-id',
+                objectMetadataUniversalIdentifier: objectUniversalId,
+                type: FieldMetadataType.RELATION,
+                name: 'relationToExisting',
+                relationTargetFieldMetadataUniversalIdentifier:
+                  existingTargetFieldId,
+                relationTargetObjectMetadataUniversalIdentifier: 'other-object',
+              }),
+            ],
             id: 'new-relation-field-id',
           } satisfies UniversalCreateFieldAction,
         ],
@@ -146,7 +155,7 @@ describe('aggregateRelationFieldPairs', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntity: { universalIdentifier: relationFieldId },
+        flatEntities: [{ universalIdentifier: relationFieldId }],
       },
     ]);
     expect(
@@ -168,57 +177,65 @@ describe('aggregateRelationFieldPairs', () => {
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: getFlatFieldMetadataMock({
-              universalIdentifier: pair1FieldA,
-              objectMetadataId: 'object-1-metadata-id',
-              objectMetadataUniversalIdentifier: 'object-1',
-              type: FieldMetadataType.RELATION,
-              name: 'pair1FieldA',
-              relationTargetFieldMetadataUniversalIdentifier: pair1FieldB,
-              relationTargetObjectMetadataUniversalIdentifier: 'object-2',
-            }),
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: pair1FieldA,
+                objectMetadataId: 'object-1-metadata-id',
+                objectMetadataUniversalIdentifier: 'object-1',
+                type: FieldMetadataType.RELATION,
+                name: 'pair1FieldA',
+                relationTargetFieldMetadataUniversalIdentifier: pair1FieldB,
+                relationTargetObjectMetadataUniversalIdentifier: 'object-2',
+              }),
+            ],
             id: 'id-1a',
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: getFlatFieldMetadataMock({
-              universalIdentifier: pair1FieldB,
-              objectMetadataId: 'object-2-metadata-id',
-              objectMetadataUniversalIdentifier: 'object-2',
-              type: FieldMetadataType.RELATION,
-              name: 'pair1FieldB',
-              relationTargetFieldMetadataUniversalIdentifier: pair1FieldA,
-              relationTargetObjectMetadataUniversalIdentifier: 'object-1',
-            }),
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: pair1FieldB,
+                objectMetadataId: 'object-2-metadata-id',
+                objectMetadataUniversalIdentifier: 'object-2',
+                type: FieldMetadataType.RELATION,
+                name: 'pair1FieldB',
+                relationTargetFieldMetadataUniversalIdentifier: pair1FieldA,
+                relationTargetObjectMetadataUniversalIdentifier: 'object-1',
+              }),
+            ],
             id: 'id-1b',
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: getFlatFieldMetadataMock({
-              universalIdentifier: pair2FieldA,
-              objectMetadataId: 'object-3-metadata-id',
-              objectMetadataUniversalIdentifier: 'object-3',
-              type: FieldMetadataType.RELATION,
-              name: 'pair2FieldA',
-              relationTargetFieldMetadataUniversalIdentifier: pair2FieldB,
-              relationTargetObjectMetadataUniversalIdentifier: 'object-4',
-            }),
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: pair2FieldA,
+                objectMetadataId: 'object-3-metadata-id',
+                objectMetadataUniversalIdentifier: 'object-3',
+                type: FieldMetadataType.RELATION,
+                name: 'pair2FieldA',
+                relationTargetFieldMetadataUniversalIdentifier: pair2FieldB,
+                relationTargetObjectMetadataUniversalIdentifier: 'object-4',
+              }),
+            ],
             id: 'id-2a',
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: getFlatFieldMetadataMock({
-              universalIdentifier: pair2FieldB,
-              objectMetadataId: 'object-4-metadata-id',
-              objectMetadataUniversalIdentifier: 'object-4',
-              type: FieldMetadataType.RELATION,
-              name: 'pair2FieldB',
-              relationTargetFieldMetadataUniversalIdentifier: pair2FieldA,
-              relationTargetObjectMetadataUniversalIdentifier: 'object-3',
-            }),
+            flatEntities: [
+              getFlatFieldMetadataMock({
+                universalIdentifier: pair2FieldB,
+                objectMetadataId: 'object-4-metadata-id',
+                objectMetadataUniversalIdentifier: 'object-4',
+                type: FieldMetadataType.RELATION,
+                name: 'pair2FieldB',
+                relationTargetFieldMetadataUniversalIdentifier: pair2FieldA,
+                relationTargetObjectMetadataUniversalIdentifier: 'object-3',
+              }),
+            ],
             id: 'id-2b',
           } satisfies UniversalCreateFieldAction,
         ],
@@ -233,7 +250,7 @@ describe('aggregateRelationFieldPairs', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntity: { universalIdentifier: pair1FieldA },
+        flatEntities: [{ universalIdentifier: pair1FieldA }],
         id: 'id-1a',
         relatedUniversalFlatFieldMetadata: {
           universalIdentifier: pair1FieldB,
@@ -241,7 +258,7 @@ describe('aggregateRelationFieldPairs', () => {
         relatedFieldId: 'id-1b',
       },
       {
-        flatEntity: { universalIdentifier: pair2FieldA },
+        flatEntities: [{ universalIdentifier: pair2FieldA }],
         id: 'id-2a',
         relatedUniversalFlatFieldMetadata: {
           universalIdentifier: pair2FieldB,

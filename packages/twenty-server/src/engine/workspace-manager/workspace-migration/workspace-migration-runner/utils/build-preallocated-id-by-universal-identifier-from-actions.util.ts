@@ -38,7 +38,7 @@ export const buildPreallocatedIdByUniversalIdentifierFromActions = (
 
     registerId({
       metadataName: action.metadataName,
-      universalIdentifier: action.flatEntity.universalIdentifier,
+      universalIdentifier: action.flatEntities[0].universalIdentifier,
       id: action.id,
     });
 

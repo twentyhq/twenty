@@ -38,11 +38,13 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
     workspaceId,
     preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRoleTargetAction>): Promise<FlatCreateRoleTargetAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { roleId, agentId, webhookId } =
       resolveUniversalRelationIdentifiersToIds({
         flatEntityMaps: allFlatEntityMaps,
         metadataName: action.metadataName,
-        universalForeignKeyValues: action.flatEntity,
+        universalForeignKeyValues: universalFlatEntity,
         preallocatedIdByUniversalIdentifierByMetadataName,
       });
 
@@ -53,21 +55,23 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        roleId,
-        agentId,
-        webhookId,
-        targetApplicationId: await this.resolveTargetApplicationId({
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          roleId,
+          agentId,
+          webhookId,
+          targetApplicationId: await this.resolveTargetApplicationId({
+            workspaceId,
+            targetApplicationUniversalIdentifier:
+              universalFlatEntity.targetApplicationUniversalIdentifier,
+          }),
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
           workspaceId,
-          targetApplicationUniversalIdentifier:
-            action.flatEntity.targetApplicationUniversalIdentifier,
-        }),
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -107,11 +111,11 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
     context: WorkspaceMigrationActionRunnerContext<FlatCreateRoleTargetAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

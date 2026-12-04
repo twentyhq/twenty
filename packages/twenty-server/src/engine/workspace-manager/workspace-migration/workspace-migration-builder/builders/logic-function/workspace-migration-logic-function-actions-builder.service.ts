@@ -72,7 +72,7 @@ export class WorkspaceMigrationLogicFunctionActionsBuilderService extends Worksp
       action: {
         type: 'create',
         metadataName: 'logicFunction',
-        flatEntity: flatLogicFunctionToValidate,
+        flatEntities: [flatLogicFunctionToValidate],
       },
     };
   }

@@ -30,10 +30,12 @@ export class CreateMcpServerActionHandlerService extends WorkspaceMigrationRunne
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateMcpServerAction>): Promise<FlatCreateMcpServerAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { connectionProviderId } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -43,14 +45,16 @@ export class CreateMcpServerActionHandlerService extends WorkspaceMigrationRunne
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        connectionProviderId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          connectionProviderId,
+          applicationId: flatApplication.id,
+          id: action.id ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -61,7 +65,7 @@ export class CreateMcpServerActionHandlerService extends WorkspaceMigrationRunne
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatAction.flatEntity],
+      flatEntities: flatAction.flatEntities,
     });
   }
 

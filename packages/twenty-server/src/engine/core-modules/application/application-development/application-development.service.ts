@@ -12,6 +12,7 @@ import { type ApplicationInput } from 'src/engine/core-modules/application/appli
 import { type DevelopmentApplicationDTO } from 'src/engine/core-modules/application/application-development/dtos/development-application.dto';
 import { type WorkspaceMigrationDTO } from 'src/engine/core-modules/application/application-development/dtos/workspace-migration.dto';
 import { ApplicationManifestApplyService } from 'src/engine/core-modules/application/application-manifest/application-manifest-apply.service';
+import { fromWorkspaceMigrationActionsToSingleEntityActions } from 'src/engine/core-modules/application/application-development/utils/from-workspace-migration-actions-to-single-entity-actions.util';
 import { annotateCascadedDeletions } from 'src/engine/core-modules/application/application-manifest/utils/annotate-cascaded-deletions.util';
 import { ApplicationSyncService } from 'src/engine/core-modules/application/application-manifest/application-sync.service';
 import { ApplicationManifestExportService } from 'src/engine/core-modules/application/application-manifest/services/application-manifest-export.service';
@@ -193,7 +194,9 @@ export class ApplicationDevelopmentService {
         applicationUniversalIdentifier:
           workspaceMigration.applicationUniversalIdentifier,
         actions: annotateCascadedDeletions({
-          actions: workspaceMigration.actions,
+          actions: fromWorkspaceMigrationActionsToSingleEntityActions(
+            workspaceMigration.actions,
+          ),
           cascadeDeletionParentByUniversalIdentifier,
         }),
       };
@@ -317,7 +320,9 @@ export class ApplicationDevelopmentService {
       applicationUniversalIdentifier:
         workspaceMigration.applicationUniversalIdentifier,
       actions: annotateCascadedDeletions({
-        actions: workspaceMigration.actions,
+        actions: fromWorkspaceMigrationActionsToSingleEntityActions(
+          workspaceMigration.actions,
+        ),
         cascadeDeletionParentByUniversalIdentifier,
       }),
     };
