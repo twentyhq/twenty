@@ -30,10 +30,12 @@ export class CreatePageLayoutTabActionHandlerService extends WorkspaceMigrationR
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutTabAction>): Promise<FlatCreatePageLayoutTabAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const { pageLayoutId } = resolveUniversalRelationIdentifiersToIds({
       flatEntityMaps: allFlatEntityMaps,
       metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
+      universalForeignKeyValues: universalFlatEntity,
     });
 
     const emptyUniversalForeignKeyAggregators =
@@ -43,15 +45,20 @@ export class CreatePageLayoutTabActionHandlerService extends WorkspaceMigrationR
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        pageLayoutId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        widgetIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          pageLayoutId,
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+          widgetIds: [],
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -59,11 +66,11 @@ export class CreatePageLayoutTabActionHandlerService extends WorkspaceMigrationR
     context: WorkspaceMigrationActionRunnerContext<FlatCreatePageLayoutTabAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

@@ -1,17 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { NavigationMenuItemType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import {
-  IconChevronDown,
-  IconChevronUp,
-  IconNewSection,
-  IconPlus,
-} from 'twenty-ui/icon';
+import { IconChevronDown, IconChevronUp, IconPlus } from 'twenty-ui/icon';
 
 import { useEnterLayoutCustomizationMode } from '@/layout-customization/hooks/useEnterLayoutCustomizationMode';
-import { isNavigationMenuAddSectionRequestedState } from '@/navigation-menu-item/common/states/isNavigationMenuAddSectionRequestedState';
 import { navigationMenuSectionIdAddingItemState } from '@/navigation-menu-item/common/states/navigationMenuSectionIdAddingItemState';
 import { isNavigationMenuItemBuiltInSection } from '@/navigation-menu-item/common/utils/isNavigationMenuItemBuiltInSection';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
@@ -85,15 +79,6 @@ export const MainNavigationDrawerContextMenuContent = ({
           },
         ]
       : []),
-    {
-      id: 'add-section',
-      label: t`Add section`,
-      Icon: IconNewSection,
-      onClick: () =>
-        requestAfterEnteringCustomizationMode(() =>
-          store.set(isNavigationMenuAddSectionRequestedState.atom, true),
-        ),
-    },
   ];
 
   const sectionOptions: NavigationMenuItemOption[] = [
@@ -114,12 +99,16 @@ export const MainNavigationDrawerContextMenuContent = ({
   return (
     <>
       <NavigationMenuCustomizeSidebarMenuContent />
-      <Dropdown.Separator />
-      <Dropdown.Section>
-        {addOptions.map((option) => (
-          <NavigationMenuItemSelectableItem key={option.id} item={option} />
-        ))}
-      </Dropdown.Section>
+      {isNonEmptyArray(addOptions) && (
+        <>
+          <Dropdown.Separator />
+          <Dropdown.Section>
+            {addOptions.map((option) => (
+              <NavigationMenuItemSelectableItem key={option.id} item={option} />
+            ))}
+          </Dropdown.Section>
+        </>
+      )}
       {sections.length > 0 && (
         <>
           <Dropdown.Separator />

@@ -974,6 +974,13 @@ export interface Billing {
     __typename: 'Billing'
 }
 
+export interface BillingApplicationConnectedAccountOwner {
+    billingSubscriptionItemId: Scalars['UUID']
+    connectedAccountCount: Scalars['Int']
+    userWorkspaceId: Scalars['UUID']
+    __typename: 'BillingApplicationConnectedAccountOwner'
+}
+
 export interface BillingCustomer {
     hasPaymentMethod?: Scalars['Boolean']
     id: Scalars['UUID']
@@ -1714,7 +1721,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_WORKSPACE_APPEARANCE_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_WORKSPACE_APPEARANCE_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2499,10 +2506,16 @@ export interface MinimalObjectMetadata {
 }
 
 export interface MinimalView {
+    icon: Scalars['String']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
+    isPrivate: Scalars['Boolean']
     key?: ViewKey
+    name: Scalars['String']
     objectMetadataId: Scalars['UUID']
+    position: Scalars['Float']
     type: ViewType
+    universalIdentifier: Scalars['UUID']
     __typename: 'MinimalView'
 }
 
@@ -2693,6 +2706,7 @@ export interface Mutation {
     resendWorkspaceInvitation: SendInvitations
     resetAiChatAssistantProfile: AiChatAssistantProfile
     resetCommandMenuItem: CommandMenuItem
+    resetNavigationMenuHomeToDefault: NavigationMenuItem[]
     resetPageLayoutTabToDefault: PageLayoutTab
     resetPageLayoutToDefault: PageLayout
     resetPageLayoutWidgetToDefault: PageLayoutWidget
@@ -3073,6 +3087,7 @@ export interface PageLayout {
 }
 
 export interface PageLayoutFilter {
+    bindings: PageLayoutFilterBinding[]
     defaultValue?: PageLayoutFilterDefaultValue
     icon?: Scalars['String']
     id: Scalars['UUID']
@@ -3080,6 +3095,13 @@ export interface PageLayoutFilter {
     position: Scalars['Float']
     type: PageLayoutFilterType
     __typename: 'PageLayoutFilter'
+}
+
+export interface PageLayoutFilterBinding {
+    fieldMetadataId: Scalars['UUID']
+    id: Scalars['UUID']
+    pageLayoutWidgetId: Scalars['UUID']
+    __typename: 'PageLayoutFilterBinding'
 }
 
 export interface PageLayoutFilterDefaultValue {
@@ -3347,6 +3369,7 @@ export interface Query {
     applicationRegistrationTarballUrl?: Scalars['String']
     applicationSdkClientChecksums?: SdkClientChecksums
     barChartData: BarChartData
+    billingApplicationConnectedAccountOwners: BillingApplicationConnectedAccountOwner[]
     billingPartnerCode: BillingPartnerCode
     billingPlans: BillingPlan[]
     billingPortalSession: BillingSession
@@ -5756,6 +5779,14 @@ export interface BillingGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface BillingApplicationConnectedAccountOwnerGenqlSelection{
+    billingSubscriptionItemId?: boolean | number
+    connectedAccountCount?: boolean | number
+    userWorkspaceId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface BillingCustomerGenqlSelection{
     hasPaymentMethod?: boolean | number
     id?: boolean | number
@@ -7548,10 +7579,16 @@ export interface MinimalObjectMetadataGenqlSelection{
 }
 
 export interface MinimalViewGenqlSelection{
+    icon?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
+    isPrivate?: boolean | number
     key?: boolean | number
+    name?: boolean | number
     objectMetadataId?: boolean | number
+    position?: boolean | number
     type?: boolean | number
+    universalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -7741,6 +7778,7 @@ export interface MutationGenqlSelection{
     resendWorkspaceInvitation?: (SendInvitationsGenqlSelection & { __args: {appTokenId: Scalars['String']} })
     resetAiChatAssistantProfile?: AiChatAssistantProfileGenqlSelection
     resetCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
+    resetNavigationMenuHomeToDefault?: NavigationMenuItemGenqlSelection
     resetPageLayoutTabToDefault?: (PageLayoutTabGenqlSelection & { __args: {id: Scalars['String']} })
     resetPageLayoutToDefault?: (PageLayoutGenqlSelection & { __args: {id: Scalars['String']} })
     resetPageLayoutWidgetToDefault?: (PageLayoutWidgetGenqlSelection & { __args: {id: Scalars['String']} })
@@ -8139,12 +8177,21 @@ export interface PageLayoutGenqlSelection{
 }
 
 export interface PageLayoutFilterGenqlSelection{
+    bindings?: PageLayoutFilterBindingGenqlSelection
     defaultValue?: PageLayoutFilterDefaultValueGenqlSelection
     icon?: boolean | number
     id?: boolean | number
     label?: boolean | number
     position?: boolean | number
     type?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface PageLayoutFilterBindingGenqlSelection{
+    fieldMetadataId?: boolean | number
+    id?: boolean | number
+    pageLayoutWidgetId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8441,6 +8488,7 @@ export interface QueryGenqlSelection{
     applicationRegistrationTarballUrl?: { __args: {id: Scalars['String']} }
     applicationSdkClientChecksums?: (SdkClientChecksumsGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     barChartData?: (BarChartDataGenqlSelection & { __args: {input: BarChartDataInput} })
+    billingApplicationConnectedAccountOwners?: BillingApplicationConnectedAccountOwnerGenqlSelection
     billingPartnerCode?: BillingPartnerCodeGenqlSelection
     billingPlans?: BillingPlanGenqlSelection
     billingPortalSession?: (BillingSessionGenqlSelection & { __args?: {forPaymentMethodUpdate?: (Scalars['Boolean'] | null), returnUrlPath?: (Scalars['String'] | null)} })
@@ -8956,7 +9004,7 @@ export interface SendEmailViaDomainOutputGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface SendInboxMessageInput {idempotencyKey: Scalars['String'],text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds: Scalars['UUID'][]}
+export interface SendInboxMessageInput {idempotencyKey: Scalars['String'],inboxChannelUniversalIdentifier?: (Scalars['UUID'] | null),text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds?: (Scalars['UUID'][] | null)}
 
 export interface SendInboxMessageResultGenqlSelection{
     threadId?: boolean | number
@@ -9367,7 +9415,9 @@ export interface UpdateOneObjectInput {
 /** The id of the object to update */
 id: Scalars['UUID'],update: UpdateObjectPayload}
 
-export interface UpdatePageLayoutFilterInput {defaultValue?: (PageLayoutFilterDefaultValueInput | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
+export interface UpdatePageLayoutFilterBindingInput {fieldMetadataId: Scalars['UUID'],pageLayoutWidgetId: Scalars['UUID']}
+
+export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
 
 export interface UpdatePageLayoutInput {name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
@@ -10879,6 +10929,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const BillingApplicationConnectedAccountOwner_possibleTypes: string[] = ['BillingApplicationConnectedAccountOwner']
+    export const isBillingApplicationConnectedAccountOwner = (obj?: { __typename?: any } | null): obj is BillingApplicationConnectedAccountOwner => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isBillingApplicationConnectedAccountOwner"')
+      return BillingApplicationConnectedAccountOwner_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const BillingCustomer_possibleTypes: string[] = ['BillingCustomer']
     export const isBillingCustomer = (obj?: { __typename?: any } | null): obj is BillingCustomer => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isBillingCustomer"')
@@ -12203,6 +12261,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isPageLayoutFilter = (obj?: { __typename?: any } | null): obj is PageLayoutFilter => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilter"')
       return PageLayoutFilter_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const PageLayoutFilterBinding_possibleTypes: string[] = ['PageLayoutFilterBinding']
+    export const isPageLayoutFilterBinding = (obj?: { __typename?: any } | null): obj is PageLayoutFilterBinding => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilterBinding"')
+      return PageLayoutFilterBinding_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -13770,6 +13836,7 @@ export const enumFeatureFlagKey = {
    IS_RECORD_GROUP_TABS_ENABLED: 'IS_RECORD_GROUP_TABS_ENABLED' as const,
    IS_RECORD_LEVEL_SHARING_ENABLED: 'IS_RECORD_LEVEL_SHARING_ENABLED' as const,
    IS_REST_METADATA_API_NEW_FORMAT_DIRECT: 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' as const,
+   IS_SETTINGS_SEARCH_ENABLED: 'IS_SETTINGS_SEARCH_ENABLED' as const,
    IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' as const,
    IS_WORKSPACE_APPEARANCE_ENABLED: 'IS_WORKSPACE_APPEARANCE_ENABLED' as const
 }

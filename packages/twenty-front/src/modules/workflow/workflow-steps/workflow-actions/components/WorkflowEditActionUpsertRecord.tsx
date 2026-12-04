@@ -27,6 +27,7 @@ import { type SelectOption } from 'twenty-ui/primitives/input';
 import { type JsonValue } from 'type-fest';
 import { useDebouncedCallback } from 'use-debounce';
 import { useLingui } from '@lingui/react/macro';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 
 type UpsertRecordFormData = RecordActionFormData;
 
@@ -212,6 +213,9 @@ export const WorkflowEditActionUpsertRecord = ({
 
   return (
     <>
+      {isDefined(objectMetadataItem) && (
+        <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
+      )}
       <WorkflowStepBody>
         <Select
           dropdownId="workflow-upsert-record-object-name"

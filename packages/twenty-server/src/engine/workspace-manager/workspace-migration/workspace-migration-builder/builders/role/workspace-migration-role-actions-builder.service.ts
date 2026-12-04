@@ -42,7 +42,7 @@ export class WorkspaceMigrationRoleActionsBuilderService extends WorkspaceEntity
       action: {
         type: 'create',
         metadataName: 'role',
-        flatEntity: flatRoleToValidate,
+        flatEntities: [flatRoleToValidate],
       },
     };
   }

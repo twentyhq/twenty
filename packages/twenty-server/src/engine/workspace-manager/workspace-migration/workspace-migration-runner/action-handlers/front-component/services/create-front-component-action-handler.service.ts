@@ -37,6 +37,8 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateFrontComponentAction>): Promise<FlatCreateFrontComponentAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'frontComponent',
@@ -44,19 +46,24 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        widgetAvailability:
-          fromUniversalWidgetAvailabilityToFrontComponentWidgetAvailability({
-            universalWidgetAvailability:
-              action.flatEntity.universalWidgetAvailability,
-            flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
-          }),
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          widgetAvailability:
+            fromUniversalWidgetAvailabilityToFrontComponentWidgetAvailability({
+              universalWidgetAvailability:
+                universalFlatEntity.universalWidgetAvailability,
+              flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
+            }),
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -64,7 +71,7 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFrontComponentAction>,
   ): Promise<void> {
     const { flatAction, queryRunner, workspaceId, flatApplication } = context;
-    const { flatEntity: frontComponent } = flatAction;
+    const [frontComponent] = flatAction.flatEntities;
 
     const applicationUniversalIdentifier = flatApplication.universalIdentifier;
 

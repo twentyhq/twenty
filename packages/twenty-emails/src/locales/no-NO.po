@@ -246,8 +246,8 @@ msgstr "Passord oppdatert"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Aktiver det på nytt innen de neste {remainingDays} {dayOrDays}, så kan du fortsette nøyaktig der du slapp, med alle oppføringer, visninger og innstillinger akkurat der du forlot dem."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Aktiver det på nytt innen de neste {remainingDays, plural, one {# dagen} other {# dagene}}, så kan du fortsette nøyaktig der du slapp, med alle oppføringer, visninger og innstillinger akkurat der du forlot dem."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

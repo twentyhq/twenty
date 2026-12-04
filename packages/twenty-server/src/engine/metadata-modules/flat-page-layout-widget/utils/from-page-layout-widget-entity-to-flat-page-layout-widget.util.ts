@@ -45,7 +45,8 @@ export const fromPageLayoutWidgetEntityToFlatPageLayoutWidget = (
       fieldMetadataUniversalIdentifierById,
       frontComponentUniversalIdentifierById,
       viewFieldGroupUniversalIdentifierById,
-      viewUniversalIdentifierById,
+      resolveViewUniversalIdentifier: (viewId) =>
+        viewUniversalIdentifierById?.[viewId],
     });
 
   const universalOverrides = isDefined(pageLayoutWidgetEntity.overrides)

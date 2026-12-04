@@ -1,6 +1,6 @@
 ---
 title: Posta
-description: Pubblica messaggi dalla tua app nella casella di posta dei membri, da una funzione logica o da un componente anteriore.
+description: Pubblica messaggi dalla tua app nella posta in arrivo dei membri o in un canale fornito dalla tua app, da una funzione logica o da un componente front-end.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
@@ -39,7 +39,7 @@ const { threadId } = await sendInboxMessage({
 
 Punti chiave:
 
-* `workspaceMemberIds` elenca i membri che ricevono la conversazione, almeno uno. Il primo membro di una nuova conversazione la possiede, e gli altri lo seguono come partecipanti. Un invio successivo sotto la stessa chiave che elenca i nuovi membri li aggiunge; membri che lascia fuori mantenere la conversazione.
+* `workspaceMemberIds` elenca i membri che ricevono la conversazione, almeno uno, a meno che tu non [pubblichi in un canale](#posting-to-a-channel). Il primo membro di una nuova conversazione la possiede, e gli altri lo seguono come partecipanti. Un invio successivo sotto la stessa chiave che elenca i nuovi membri li aggiunge; membri che lascia fuori mantenere la conversazione.
 * `threadKey` sceglie la conversazione per questa app, condivisa da ogni membro a cui viene inviata. Una nuova chiave avvia una conversazione intitolata `titolo`; una chiave usata prima di aggiungere il messaggio a quella conversazione.
 * `idempotencyKey` identifica il messaggio all'interno della conversazione. Invio di nuovo con le stesse chiavi non scrive nulla di nuovo, quindi riprova e simultaneo non duplica mai un messaggio.
 * `text` è markdown, e può portare [menzioni e riferimenti di record](#mentions-and-record-references). Un membro menzionato riceve una notifica, anche quando non è presente in `workspaceMemberIds`.
@@ -105,6 +105,51 @@ Un messaggio è sempre scritto dalla tua app, qualunque cosa abbia innescato la 
 La persona dietro la chiamata ha bisogno del permesso `AI` pure, come ogni destinatario.
 
 Per inviare da un componente anteriore, importare gli stessi helper da `twenty-sdk/front-component`. [Pubblicazione nella posta in arrivo](/it/developers/extend/apps/layout/front-components#posting-to-the-inbox) mostra come aprire la conversazione in seguito.
+
+## Pubblicazione in un canale
+
+Dichiara un canale con `defineInboxChannel()` per offrire alle conversazioni della tua app uno spazio condiviso, ad esempio una coda di triage, invece di nominare i membri uno a uno.
+
+```ts src/inbox-channels/factory.inbox-channel.ts
+import { defineInboxChannel } from 'twenty-sdk/define';
+
+import { FACTORY_ROLE_UNIVERSAL_IDENTIFIER } from 'src/roles/factory.role';
+
+export const FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER =
+  'b6c1d1a4-3c1e-4c55-9a38-6f2b2f5d7e10';
+
+export default defineInboxChannel({
+  universalIdentifier: FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER,
+  name: 'Factory',
+  icon: 'IconBuildingFactory2',
+  roleUniversalIdentifiers: [FACTORY_ROLE_UNIVERSAL_IDENTIFIER],
+});
+```
+
+* `roleUniversalIdentifiers` apre il canale ai ruoli forniti dalla tua app. Assegna un nome al ruolo predefinito della tua app per consentire alla tua app di pubblicarvi. Gli spazi di lavoro lo aprono ai propri ruoli dalle Impostazioni.
+* Gli spazi di lavoro possono rinominare, riassegnare il colore e riordinare il canale: le sincronizzazioni successive mantengono le modifiche. Non possono eliminarlo, poiché appartiene alla tua app.
+* La rimozione del canale dalla tua app o la disinstallazione dell'app lo elimina. Le relative conversazioni vengono spostate in Generale.
+
+Quindi invia con `inboxChannelUniversalIdentifier`:
+
+```ts src/logic-functions/notify-review.ts
+import { sendInboxMessage } from 'twenty-sdk/logic-function';
+
+import { FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER } from 'src/inbox-channels/factory.inbox-channel';
+
+await sendInboxMessage({
+  inboxChannelUniversalIdentifier: FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER,
+  threadKey: `pull-request-${pullRequest.number}`,
+  idempotencyKey: `pull-request-${pullRequest.number}-ready`,
+  title: pullRequest.title,
+  text: 'Ready for review.',
+});
+```
+
+* Una nuova conversazione viene inserita nel canale, così come una precedente con la stessa chiave che non è in alcun canale e non ha proprietario. Una conversazione che un membro ha già spostato rimane dov'è.
+* `workspaceMemberIds` diventa facoltativo. Specifica anche i membri per portare la conversazione anche nella loro posta in arrivo.
+* Una conversazione avviata senza membri non ha proprietario. Gli invii successivi non possono aggiungervi membri (non riescono e restituiscono `THREAD_NOT_FOUND`) e le relative menzioni non avvisano nessuno, quindi specifica i membri nel primo invio se devono esserne informati.
+* Il chiamante deve avere accesso al canale, tramite uno dei suoi ruoli o un ruolo che può accedere a tutti i canali; altrimenti la chiamata non riesce e restituisce `CHAT_CHANNEL_NOT_FOUND`, senza scrivere nulla.
 
 ## Menzioni e riferimenti a record
 

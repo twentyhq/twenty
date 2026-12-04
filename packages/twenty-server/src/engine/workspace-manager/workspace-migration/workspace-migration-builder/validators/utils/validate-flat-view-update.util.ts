@@ -11,7 +11,6 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { validateFlatViewCalendarFields } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-calendar-fields.util';
 import { validateFlatViewListPinnedField } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-list-pinned-field.util';
-import { validateFlatViewStaysReferenceableByWidgets } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-stays-referenceable-by-widgets.util';
 import { validateFlatViewPresetFilter } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-preset-filter.util';
 import { isAllowedFlatViewKanbanMainGroupByField } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/is-allowed-flat-view-kanban-main-group-by-field.util';
 
@@ -21,7 +20,6 @@ export const validateFlatViewUpdate = ({
   optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
     flatViewMaps: optimisticFlatViewMaps,
     flatFieldMetadataMaps,
-    flatPageLayoutWidgetMaps,
   },
 }: FlatEntityUpdateValidationArgs<
   typeof ALL_METADATA_NAME.view
@@ -53,14 +51,6 @@ export const validateFlatViewUpdate = ({
     ...existingFlatView,
     ...flatEntityUpdate,
   };
-
-  validationResult.errors.push(
-    ...validateFlatViewStaysReferenceableByWidgets({
-      existingFlatView,
-      updatedFlatView,
-      flatPageLayoutWidgetMaps,
-    }),
-  );
 
   const kanbanAggregateOperationFieldMetadataUniversalIdentifierUpdate =
     flatEntityUpdate.kanbanAggregateOperationFieldMetadataUniversalIdentifier;

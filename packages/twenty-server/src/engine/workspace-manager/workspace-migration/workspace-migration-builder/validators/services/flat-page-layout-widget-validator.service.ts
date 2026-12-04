@@ -6,12 +6,10 @@ import {
   PageLayoutTabLayoutMode,
   PageLayoutWidgetPosition,
 } from 'twenty-shared/types';
-import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
-import { validatePageLayoutWidgetViewReference } from 'src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-page-layout-widget-view-reference.util';
 import { validateTabViewportConstraints } from 'src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-tab-viewport-constraints.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { getViewUniversalIdentifierFromWidgetUniversalConfiguration } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/get-view-universal-identifier-from-widget-universal-configuration.util';
 import { FlatPageLayoutWidgetTypeValidatorService } from 'src/engine/metadata-modules/flat-page-layout-widget/services/flat-page-layout-widget-type-validator.service';
 import { PageLayoutTabExceptionCode } from 'src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception';
 import { PageLayoutWidgetExceptionCode } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
@@ -29,6 +27,7 @@ import { type FlatEntityCreationValidationArgs } from 'src/engine/workspace-mana
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { validatePageLayoutConditionalAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util';
+import { validateUpdatedPageLayoutConditionalAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-updated-page-layout-conditional-availability.util';
 
 type EffectivePageLayoutWidget = Omit<
   UniversalFlatPageLayoutWidget,
@@ -153,37 +152,26 @@ export class FlatPageLayoutWidgetValidatorService {
       existingFlatPageLayoutWidget,
     );
 
-    if (
-      !fastDeepEqual(
-        previousEffectiveWidget.conditionalAvailability,
-        effectiveWidget.conditionalAvailability,
-      )
-    ) {
-      validationResult.errors.push(
-        ...validatePageLayoutConditionalAvailability({
+    validationResult.errors.push(
+      ...validateUpdatedPageLayoutConditionalAvailability({
+        metadataName: 'pageLayoutWidget',
+        declared: {
+          conditionalAvailability: flatEntityUpdate.conditionalAvailability,
+          pageLayoutUniversalIdentifier:
+            optimisticFlatEntityMapsAndRelatedFlatEntityMaps
+              .flatPageLayoutTabMaps.byUniversalIdentifier[
+              updatedFlatPageLayoutWidget.pageLayoutTabUniversalIdentifier
+            ]?.pageLayoutUniversalIdentifier,
+        },
+        effective: {
           conditionalAvailability: effectiveWidget.conditionalAvailability,
-          metadataName: 'pageLayoutWidget',
-        }),
-      );
-    }
-
-    if (
-      getViewUniversalIdentifierFromWidgetUniversalConfiguration(
-        previousEffectiveWidget.universalConfiguration,
-      ) !==
-      getViewUniversalIdentifierFromWidgetUniversalConfiguration(
-        effectiveWidget.universalConfiguration,
-      )
-    ) {
-      validationResult.errors.push(
-        ...validatePageLayoutWidgetViewReference({
-          universalConfiguration: effectiveWidget.universalConfiguration,
-          flatViewMaps:
-            optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatViewMaps,
-          authContext: buildOptions.authContext,
-        }),
-      );
-    }
+          pageLayoutUniversalIdentifier:
+            referencedPageLayoutTab?.pageLayoutUniversalIdentifier,
+        },
+        previousEffectiveRule: previousEffectiveWidget.conditionalAvailability,
+        flatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+      }),
+    );
 
     return validationResult;
   }
@@ -318,14 +306,9 @@ export class FlatPageLayoutWidgetValidatorService {
       ...validatePageLayoutConditionalAvailability({
         conditionalAvailability: effectiveWidget.conditionalAvailability,
         metadataName: 'pageLayoutWidget',
-      }),
-    );
-    validationResult.errors.push(
-      ...validatePageLayoutWidgetViewReference({
-        universalConfiguration: effectiveWidget.universalConfiguration,
-        flatViewMaps:
-          optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatViewMaps,
-        authContext: buildOptions.authContext,
+        pageLayoutUniversalIdentifier:
+          referencedPageLayoutTab?.pageLayoutUniversalIdentifier,
+        flatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
       }),
     );
 

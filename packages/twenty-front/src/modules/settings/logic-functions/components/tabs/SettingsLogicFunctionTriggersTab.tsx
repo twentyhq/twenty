@@ -52,6 +52,7 @@ export const SettingsLogicFunctionTriggersTab = ({
       <StyledCalloutWrapper>
         <Callout
           status="info"
+          fullWidth
           icon={
             <IconInfoCircle
               size={themeCssVariables.icon.size.md}

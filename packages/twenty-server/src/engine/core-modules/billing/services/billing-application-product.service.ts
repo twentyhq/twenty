@@ -4,13 +4,15 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { In, IsNull, Not, Repository } from 'typeorm';
+import { type FindOptionsWhere, In, IsNull, Not, Repository } from 'typeorm';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { APPLICATION_PRICE_INTERVALS } from 'src/engine/core-modules/billing/constants/application-price-intervals.constant';
 import { BILLING_SUBSCRIPTION_STATE_LOCK_OPTIONS } from 'src/engine/core-modules/billing/constants/billing-subscription-state-lock-options.constant';
 import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
 import { BillingProductEntity } from 'src/engine/core-modules/billing/entities/billing-product.entity';
+import { type BillingApplicationConnectedAccountOwnerDTO } from 'src/engine/core-modules/billing/dtos/billing-application-connected-account-owner.dto';
+import { type BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { BillingUsageType } from 'src/engine/core-modules/billing/enums/billing-usage-type.enum';
 import { BillingSeatService } from 'src/engine/core-modules/billing/services/billing-seat.service';
@@ -131,6 +133,73 @@ export class BillingApplicationProductService {
     );
   }
 
+  async findConnectedAccountOwners({
+    workspaceId,
+    billingSubscriptionItems,
+  }: {
+    workspaceId: string;
+    billingSubscriptionItems: Pick<
+      BillingSubscriptionItemEntity,
+      'id' | 'billingProduct'
+    >[];
+  }): Promise<BillingApplicationConnectedAccountOwnerDTO[]> {
+    const connectedAccountPrices = (
+      await this.findDeclaredPrices(workspaceId)
+    ).filter(({ price }) => price.per === 'CONNECTED_ACCOUNT');
+
+    const applicationIdByBillingSubscriptionItemId = new Map(
+      billingSubscriptionItems.flatMap(({ id, billingProduct }) => {
+        const declaredPrice = connectedAccountPrices.find(
+          ({ applicationUniversalIdentifier, price }) =>
+            applicationUniversalIdentifier ===
+              billingProduct?.metadata.applicationUniversalIdentifier &&
+            price.universalIdentifier ===
+              billingProduct?.metadata.applicationPriceUniversalIdentifier,
+        );
+
+        return isDefined(declaredPrice)
+          ? [[id, declaredPrice.applicationId] as const]
+          : [];
+      }),
+    );
+
+    if (applicationIdByBillingSubscriptionItemId.size === 0) {
+      return [];
+    }
+
+    const rows = await this.connectedAccountRepository
+      .createQueryBuilder('connectedAccount')
+      .select('connectedAccount.applicationId', 'applicationId')
+      .addSelect('connectedAccount.userWorkspaceId', 'userWorkspaceId')
+      .addSelect('COUNT(*)', 'count')
+      .where(
+        this.buildBilledConnectedAccountWhere({
+          workspaceId,
+          applicationIds: [
+            ...new Set(applicationIdByBillingSubscriptionItemId.values()),
+          ],
+        }),
+      )
+      .groupBy('connectedAccount.applicationId')
+      .addGroupBy('connectedAccount.userWorkspaceId')
+      .getRawMany<{
+        applicationId: string;
+        userWorkspaceId: string;
+        count: string;
+      }>();
+
+    return [...applicationIdByBillingSubscriptionItemId].flatMap(
+      ([billingSubscriptionItemId, applicationId]) =>
+        rows
+          .filter((row) => row.applicationId === applicationId)
+          .map(({ userWorkspaceId, count }) => ({
+            billingSubscriptionItemId,
+            userWorkspaceId,
+            connectedAccountCount: Number(count),
+          })),
+    );
+  }
+
   async createMissingProducts(workspaceId: string): Promise<void> {
     const declaredPrices = await this.findDeclaredPrices(workspaceId);
 
@@ -157,6 +226,20 @@ export class BillingApplicationProductService {
     return collectDeclaredApplicationPrices({ applications });
   }
 
+  private buildBilledConnectedAccountWhere({
+    workspaceId,
+    applicationIds,
+  }: {
+    workspaceId: string;
+    applicationIds: string[];
+  }): FindOptionsWhere<ConnectedAccountEntity> {
+    return {
+      workspaceId,
+      applicationId: In(applicationIds),
+      archivedAt: IsNull(),
+    };
+  }
+
   private async countConnectedAccountsByApplicationId({
     workspaceId,
     applicationIds,
@@ -172,11 +255,9 @@ export class BillingApplicationProductService {
       .createQueryBuilder('connectedAccount')
       .select('connectedAccount.applicationId', 'applicationId')
       .addSelect('COUNT(*)', 'count')
-      .where({
-        workspaceId,
-        applicationId: In(applicationIds),
-        archivedAt: IsNull(),
-      })
+      .where(
+        this.buildBilledConnectedAccountWhere({ workspaceId, applicationIds }),
+      )
       .groupBy('connectedAccount.applicationId')
       .getRawMany<{ applicationId: string; count: string }>();
 

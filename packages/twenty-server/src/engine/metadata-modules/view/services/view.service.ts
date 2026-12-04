@@ -1,3 +1,4 @@
+import { msg, t } from '@lingui/core/macro';
 import { Injectable } from '@nestjs/common';
 
 import { ViewType } from 'twenty-shared/types';
@@ -11,6 +12,7 @@ import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-m
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { getWidgetViewUniversalIdentifier } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/get-widget-view-universal-identifier.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { fromCreateViewInputToFlatViewToCreate } from 'src/engine/metadata-modules/flat-view/utils/from-create-view-input-to-flat-view-to-create.util';
 import { fromDestroyViewInputToFlatViewOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-destroy-view-input-to-flat-view-or-throw.util';
@@ -39,7 +41,9 @@ import {
   ViewExceptionMessageKey,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { fromFlatViewToViewDto } from 'src/engine/metadata-modules/view/utils/from-flat-view-to-view-dto.util';
+import { getEffectiveViewIsPrivate } from 'src/engine/metadata-modules/view/utils/get-effective-view-is-private.util';
 import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
+import { canCallerChangePrivatableEntityPrivacy } from 'src/engine/permissions/metadata-permissions/utils/can-caller-change-privatable-entity-privacy.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -191,6 +195,26 @@ export class ViewService {
           workspaceCustomFlatApplication.universalIdentifier,
       });
 
+    if (updateViewInput.isPrivate === true) {
+      const existingView = findFlatEntityByUniversalIdentifierOrThrow({
+        universalIdentifier: flatViewToUpdate.universalIdentifier,
+        flatEntityMaps: existingFlatViewMaps,
+      });
+
+      if (
+        !getEffectiveViewIsPrivate(existingView) &&
+        canCallerChangePrivatableEntityPrivacy({
+          privatableEntity: existingView,
+          authContext,
+        })
+      ) {
+        await this.assertViewIsNotUsedByWidget({
+          workspaceId,
+          viewUniversalIdentifier: existingView.universalIdentifier,
+        });
+      }
+    }
+
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
@@ -337,6 +361,39 @@ export class ViewService {
     }
 
     return fromFlatViewToViewDto(existingFlatView);
+  }
+
+  private async assertViewIsNotUsedByWidget({
+    workspaceId,
+    viewUniversalIdentifier,
+  }: {
+    workspaceId: string;
+    viewUniversalIdentifier: string;
+  }) {
+    const { flatPageLayoutWidgetMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatPageLayoutWidgetMaps'] },
+      );
+
+    const isUsedByWidget = Object.values(
+      flatPageLayoutWidgetMaps.byUniversalIdentifier,
+    ).some(
+      (widget) =>
+        isDefined(widget) &&
+        !isDefined(widget.deletedAt) &&
+        getWidgetViewUniversalIdentifier(widget.universalConfiguration) ===
+          viewUniversalIdentifier,
+    );
+
+    if (isUsedByWidget) {
+      throw new ViewException(
+        t`A view used by a widget cannot be made private`,
+        ViewExceptionCode.INVALID_VIEW_DATA,
+        {
+          userFriendlyMessage: msg`A view used by a widget cannot be made private`,
+        },
+      );
+    }
   }
 
   private async getFilteredFlatViews({

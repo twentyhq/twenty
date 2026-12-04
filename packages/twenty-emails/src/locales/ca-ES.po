@@ -246,8 +246,8 @@ msgstr "Contrasenya actualitzada"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Reactiveu-lo durant els propers {remainingDays} {dayOrDays} i podreu reprendre exactament on ho vau deixar, amb tots els registres, vistes i paràmetres al mateix lloc."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Reactiva'l durant els propers {remainingDays, plural, one {# dia} other {# dies}} i reprendràs exactament on ho vas deixar, amb tots els registres, vistes i paràmetres just on els vas deixar."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

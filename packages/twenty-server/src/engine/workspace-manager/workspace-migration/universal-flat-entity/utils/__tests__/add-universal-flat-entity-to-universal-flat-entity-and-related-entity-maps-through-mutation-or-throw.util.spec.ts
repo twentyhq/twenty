@@ -182,7 +182,6 @@ describe('addUniversalFlatEntityToUniversalFlatEntityAndRelatedEntityMapsThrough
 
     const universalFlatEntityAndRelatedMapsToMutate: MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'view'> =
       {
-        flatPageLayoutWidgetMaps: createEmptyUniversalFlatEntityMaps(),
         flatFieldMetadataMaps,
         flatObjectMetadataMaps,
         flatViewMaps:
@@ -280,7 +279,6 @@ describe('addUniversalFlatEntityToUniversalFlatEntityAndRelatedEntityMapsThrough
 
     const universalFlatEntityAndRelatedMapsToMutate: MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'view'> =
       {
-        flatPageLayoutWidgetMaps: createEmptyUniversalFlatEntityMaps(),
         flatFieldMetadataMaps: createEmptyUniversalFlatEntityMaps(),
         flatObjectMetadataMaps: createEmptyUniversalFlatEntityMaps(),
         flatViewMaps:

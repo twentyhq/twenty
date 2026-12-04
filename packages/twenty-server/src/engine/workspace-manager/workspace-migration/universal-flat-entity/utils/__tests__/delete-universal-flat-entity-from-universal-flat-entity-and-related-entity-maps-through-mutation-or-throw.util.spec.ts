@@ -186,7 +186,6 @@ describe('deleteUniversalFlatEntityFromUniversalFlatEntityAndRelatedEntityMapsTh
 
     const universalFlatEntityAndRelatedMapsToMutate: MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'view'> =
       {
-        flatPageLayoutWidgetMaps: createEmptyUniversalFlatEntityMaps(),
         flatFieldMetadataMaps,
         flatObjectMetadataMaps,
         flatViewMaps,

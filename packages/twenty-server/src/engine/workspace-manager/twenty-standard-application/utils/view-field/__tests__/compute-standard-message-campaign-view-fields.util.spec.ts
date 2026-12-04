@@ -26,7 +26,6 @@ const buildArgs = () => {
       dependencyFlatEntityMaps: {
         flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
         flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-        flatPageLayoutWidgetMaps: createEmptyFlatEntityMaps(),
       },
     }),
   ).reduce<FlatEntityMaps<FlatView>>(

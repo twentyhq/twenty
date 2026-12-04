@@ -12,6 +12,7 @@ import { isNavigationMenuTabDraggingState } from '@/navigation-menu-item/common/
 import { MainNavigationDrawerMoreTabsMenuItem } from '@/navigation/components/MainNavigationDrawerMoreTabsMenuItem';
 import { MainNavigationDrawerMoreTabsOpenEffect } from '@/navigation/components/MainNavigationDrawerMoreTabsOpenEffect';
 import { MainNavigationDrawerMoreTabsDropTarget } from '@/navigation/components/MainNavigationDrawerMoreTabsDropTarget';
+import { MainNavigationDrawerRestoreTabOptions } from '@/navigation/components/MainNavigationDrawerRestoreTabOptions';
 import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
 import { NAVIGATION_DRAWER_MORE_TABS_DROPDOWN_ID } from '@/navigation/constants/NavigationDrawerMoreTabsDropdownId';
@@ -156,6 +157,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
               >
                 {t`Add tab`}
               </Dropdown.OptionItem>
+              <MainNavigationDrawerRestoreTabOptions />
             </Dropdown.Section>
             {hasTabItems && <Dropdown.Separator />}
           </>
