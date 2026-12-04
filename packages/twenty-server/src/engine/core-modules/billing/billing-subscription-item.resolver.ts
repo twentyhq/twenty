@@ -123,7 +123,10 @@ export class BillingSubscriptionItemResolver {
       workspaceId: workspace.id,
     });
 
-    return this.findApplicationPricePer({ application, billingSubscriptionItem });
+    return this.findApplicationPricePer({
+      application,
+      billingSubscriptionItem,
+    });
   }
 
   // Same filter as the billed quantity in BillingApplicationProductService
