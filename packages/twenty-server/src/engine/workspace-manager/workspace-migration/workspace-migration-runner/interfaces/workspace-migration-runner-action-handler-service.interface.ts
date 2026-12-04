@@ -76,6 +76,8 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   public actionType: TActionType;
   public metadataName: TMetadataName;
 
+  protected readonly maxEntityCountPerCreateAction: number = 1;
+
   @Inject(LoggerService)
   protected readonly logger: LoggerService;
 
@@ -235,6 +237,17 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     context: WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
   ): Promise<TFlatAction> {
     try {
+      if (
+        context.action.type === 'create' &&
+        (context.action.flatEntities.length < 1 ||
+          context.action.flatEntities.length >
+            this.maxEntityCountPerCreateAction)
+      ) {
+        throw new Error(
+          `Create action for '${context.action.metadataName}' must hold between 1 and ${this.maxEntityCountPerCreateAction} entities`,
+        );
+      }
+
       const sanitizedUniversalAction = this.sanitizeUniversalAction(
         context.action,
       );

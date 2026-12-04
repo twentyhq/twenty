@@ -70,6 +70,8 @@ const deleteDraftVersion = (
         isSystemBuild: false,
         applicationUniversalIdentifier: 'application',
       },
+      workspaceCustomApplicationUniversalIdentifier:
+        'workspace-custom-application',
     },
   });
 

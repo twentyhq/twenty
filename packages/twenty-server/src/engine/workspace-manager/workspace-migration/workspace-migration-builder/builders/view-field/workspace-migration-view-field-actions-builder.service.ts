@@ -40,7 +40,7 @@ export class WorkspaceMigrationViewFieldActionsBuilderService extends WorkspaceE
       action: {
         type: 'create',
         metadataName: 'viewField',
-        flatEntity: args.flatEntityToValidate,
+        flatEntities: [args.flatEntityToValidate],
       },
     };
   }

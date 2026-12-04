@@ -14655,6 +14655,11 @@ msgstr "Le manifeste de l'application indique une exigence de version du serveur
 msgid "The app source channel does not match the expected type."
 msgstr "Le canal source de l'application ne correspond pas au type attendu."
 
+#. js-lingui-id: oEUbkC
+#: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
+msgid "The app that owns this filter binding must change its field."
+msgstr ""
+
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The application key-value entry could not be saved. Please try again."

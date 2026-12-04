@@ -46,7 +46,7 @@ export class WorkspaceMigrationMessagingProviderActionsBuilderService extends Wo
       action: {
         type: 'create',
         metadataName: 'messagingProvider',
-        flatEntity: flatMessagingProviderToValidate,
+        flatEntities: [flatMessagingProviderToValidate],
       },
     };
   }
