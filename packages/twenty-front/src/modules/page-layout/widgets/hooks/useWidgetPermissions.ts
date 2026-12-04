@@ -6,6 +6,7 @@ import { isWidgetViewAvailableComponentFamilySelector } from '@/page-layout/stat
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { extractFieldMetadataIdsFromWidget } from '@/page-layout/utils/extractFieldMetadataIdsFromWidget';
 import { getWidgetConfigurationViewId } from '@/page-layout/utils/getWidgetConfigurationViewId';
+import { widgetUsesRecordTableView } from '@/page-layout/utils/widgetUsesRecordTableView';
 import { type WidgetAccessDenialInfo } from '@/page-layout/widgets/types/WidgetAccessDenialInfo';
 import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import {
@@ -13,16 +14,20 @@ import {
   isDefined,
 } from 'twenty-shared/utils';
 import { useLingui } from '@lingui/react/macro';
+import { WidgetType } from '~/generated-metadata/graphql';
 
 export type UseWidgetPermissionsReturn = {
   hasAccess: boolean;
   restriction: WidgetAccessDenialInfo;
 };
 
-export const useWidgetPermissions = (
-  widget: PageLayoutWidget,
-  isInEditMode: boolean,
-): UseWidgetPermissionsReturn => {
+export const useWidgetPermissions = ({
+  widget,
+  isInEditMode,
+}: {
+  widget: PageLayoutWidget;
+  isInEditMode: boolean;
+}): UseWidgetPermissionsReturn => {
   const { t } = useLingui();
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -31,7 +36,10 @@ export const useWidgetPermissions = (
     {
       widgetId: widget.id,
       widgetType: widget.type,
-      viewId: getWidgetConfigurationViewId(widget.configuration),
+      viewId:
+        widget.type === WidgetType.FIELDS || widgetUsesRecordTableView(widget)
+          ? getWidgetConfigurationViewId(widget.configuration)
+          : null,
       isInEditMode,
     },
   );

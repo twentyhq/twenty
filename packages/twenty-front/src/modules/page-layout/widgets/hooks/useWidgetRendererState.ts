@@ -48,10 +48,10 @@ export const useWidgetRendererState = ({
   const isDragging = pageLayoutDraggingWidgetId === widget.id;
   const isResizing = pageLayoutResizingWidgetId === widget.id;
 
-  const { hasAccess, restriction } = useWidgetPermissions(
+  const { hasAccess, restriction } = useWidgetPermissions({
     widget,
-    isPageLayoutInEditMode,
-  );
+    isInEditMode: isPageLayoutInEditMode,
+  });
 
   const { isSideColumnContext } = useIsSideColumnContext();
 
