@@ -9,9 +9,10 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
-import { useHasSettingsRequiredAccess } from '@/settings/hooks/useHasSettingsRequiredAccess';
+import { useSettingsRequiredAccess } from '@/settings/hooks/useSettingsRequiredAccess';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_MEMBERS_TABS } from '@/settings/members/constants/SettingsMembersTabs';
+import { getAccessibleSettingsPageDefinition } from '@/settings/utils/getAccessibleSettingsPageDefinition';
 import coverDark from '~/pages/settings/members/assets/cover-dark.png';
 import coverLight from '~/pages/settings/members/assets/cover-light.png';
 import { SettingsWorkspaceMembersInviteTab } from '~/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab';
@@ -25,11 +26,14 @@ export const SettingsWorkspaceMembers = () => {
 
   const pageLabel = t(SETTINGS_MEMBERS_PAGE.label);
 
-  const hasRequiredAccess = useHasSettingsRequiredAccess();
+  const { hasRequiredAccess } = useSettingsRequiredAccess();
 
-  const tabs = Object.entries(SETTINGS_MEMBERS_PAGE.tabs)
-    .filter(([, tab]) => hasRequiredAccess(tab))
-    .map(([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon }));
+  const tabs = Object.entries(
+    getAccessibleSettingsPageDefinition({
+      pageDefinition: SETTINGS_MEMBERS_PAGE,
+      hasRequiredAccess,
+    }).tabs ?? {},
+  ).map(([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon }));
 
   const activeTabId = useSettingsActiveTabId(
     SETTINGS_MEMBERS_TABS.COMPONENT_INSTANCE_ID,
