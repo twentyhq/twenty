@@ -2,9 +2,12 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { getFieldPermissions } from '@/object-metadata/utils/getFieldPermissions';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
+import { isWidgetViewAvailableComponentFamilySelector } from '@/page-layout/states/selectors/isWidgetViewAvailableComponentFamilySelector';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { extractFieldMetadataIdsFromWidget } from '@/page-layout/utils/extractFieldMetadataIdsFromWidget';
+import { getWidgetConfigurationViewId } from '@/page-layout/utils/getWidgetConfigurationViewId';
 import { type WidgetAccessDenialInfo } from '@/page-layout/widgets/types/WidgetAccessDenialInfo';
+import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import {
   canAccessThroughAllRecordsOrRlsPermission,
   isDefined,
@@ -18,10 +21,24 @@ export type UseWidgetPermissionsReturn = {
 
 export const useWidgetPermissions = (
   widget: PageLayoutWidget,
+  isInEditMode: boolean,
 ): UseWidgetPermissionsReturn => {
   const { t } = useLingui();
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const { objectMetadataItems } = useObjectMetadataItems();
+  const isViewAvailable = useAtomComponentFamilySelectorValue(
+    isWidgetViewAvailableComponentFamilySelector,
+    {
+      widgetId: widget.id,
+      widgetType: widget.type,
+      viewId: getWidgetConfigurationViewId(widget.configuration),
+      isInEditMode,
+    },
+  );
+
+  if (!isViewAvailable) {
+    return { hasAccess: false, restriction: { type: 'view' } };
+  }
 
   if (!isDefined(widget.objectMetadataId)) {
     return {

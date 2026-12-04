@@ -8,7 +8,6 @@ import { createOneView } from 'test/integration/metadata/suites/view/utils/creat
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { updateOneView } from 'test/integration/metadata/suites/view/utils/update-one-view.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
-import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
   getSystemViewUniversalIdentifier,
   type Manifest,
@@ -22,9 +21,6 @@ import {
   WidgetType,
 } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
-
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const TEST_APP_ID = uuidv4();
 const TEST_ROLE_ID = uuidv4();
@@ -179,7 +175,7 @@ describe('Manifest sync - RECORD_TABLE widget view universal identifier', () => 
     expect(linkedView?.universalIdentifier).toBe(indexViewUniversalIdentifier);
   }, 60000);
 
-  it('protects a view used by another app and preserves an existing private reference across export and sync', async () => {
+  it('preserves a widget across export and sync when its target view becomes private', async () => {
     const {
       data: { createView: view },
     } = await createOneView({
@@ -201,23 +197,13 @@ describe('Manifest sync - RECORD_TABLE widget view universal identifier', () => 
       });
       expect(installed.errors).toBeUndefined();
 
-      const { errors } = await updateOneView({
+      const updated = await updateOneView({
         viewId: view.id,
         input: { id: view.id, isPrivate: true },
         gqlFields: 'id',
-        expectToFail: true,
+        expectToFail: false,
       });
-      expect(errors?.[0]?.extensions?.userFriendlyMessage).toBe(
-        'A view used by a widget cannot be made private',
-      );
-
-      await globalThis.testDataSource.query(
-        `UPDATE core."view" SET "isPrivate" = true WHERE id = $1`,
-        [view.id],
-      );
-      await getAppProviderByClassName<WorkspaceCacheService>(
-        'WorkspaceCacheService',
-      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatViewMaps']);
+      expect(updated.errors).toBeUndefined();
 
       const {
         data: { exportApplication: exported },

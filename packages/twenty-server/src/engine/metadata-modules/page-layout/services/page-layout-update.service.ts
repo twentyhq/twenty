@@ -18,7 +18,6 @@ import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-la
 import { FLAT_PAGE_LAYOUT_WIDGET_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-page-layout-widget/constants/flat-page-layout-widget-editable-properties.constant';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { buildFlatPageLayoutWidgetCommonProperties } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/build-flat-page-layout-widget-common-properties.util';
-import { buildWidgetViewLookupForWrite } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/build-widget-view-lookup-for-write.util';
 import { fromPageLayoutWidgetConfigurationToUniversalConfiguration } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/from-page-layout-widget-configuration-to-universal-configuration.util';
 import { fromPageLayoutWidgetOverridesToUniversalOverrides } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/from-page-layout-widget-overrides-to-universal-overrides.util';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
@@ -694,9 +693,7 @@ export class PageLayoutUpdateService {
                 flatFrontComponentMaps.universalIdentifierById,
               viewFieldGroupUniversalIdentifierById:
                 flatViewFieldGroupMaps.universalIdentifierById,
-              resolveViewUniversalIdentifier: buildWidgetViewLookupForWrite({
-                flatViewMaps,
-              }),
+              viewUniversalIdentifierById: flatViewMaps.universalIdentifierById,
             }),
         };
       },
@@ -906,10 +903,7 @@ export class PageLayoutUpdateService {
             flatFrontComponentMaps.universalIdentifierById,
           viewFieldGroupUniversalIdentifierById:
             flatViewFieldGroupMaps.universalIdentifierById,
-          resolveViewUniversalIdentifier: buildWidgetViewLookupForWrite({
-            flatViewMaps,
-            previousConfiguration: existingWidget.universalConfiguration,
-          }),
+          viewUniversalIdentifierById: flatViewMaps.universalIdentifierById,
         });
     }
 

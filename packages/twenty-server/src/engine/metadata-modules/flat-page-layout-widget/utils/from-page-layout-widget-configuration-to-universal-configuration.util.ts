@@ -86,33 +86,16 @@ export const fromPageLayoutWidgetConfigurationToUniversalConfiguration = ({
   frontComponentUniversalIdentifierById = {},
   viewFieldGroupUniversalIdentifierById:
     _viewFieldGroupUniversalIdentifierById = {},
-  resolveViewUniversalIdentifier,
+  viewUniversalIdentifierById = {},
   shouldThrowOnMissingIdentifier = false,
 }: {
   configuration: PageLayoutWidgetConfiguration;
   fieldMetadataUniversalIdentifierById: Partial<Record<string, string>>;
   frontComponentUniversalIdentifierById?: Partial<Record<string, string>>;
   viewFieldGroupUniversalIdentifierById?: Partial<Record<string, string>>;
-  resolveViewUniversalIdentifier?: (viewId: string) => string | undefined;
+  viewUniversalIdentifierById?: Partial<Record<string, string>>;
   shouldThrowOnMissingIdentifier?: boolean;
 }): UniversalPageLayoutWidgetConfiguration => {
-  const getViewUniversalIdentifier = (viewId: string | null | undefined) => {
-    if (!isDefined(viewId)) {
-      return undefined;
-    }
-
-    const universalIdentifier = resolveViewUniversalIdentifier?.(viewId);
-
-    if (!isDefined(universalIdentifier) && shouldThrowOnMissingIdentifier) {
-      throw new FlatEntityMapsException(
-        `View universal identifier not found for id: ${viewId}`,
-        FlatEntityMapsExceptionCode.RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND,
-      );
-    }
-
-    return universalIdentifier;
-  };
-
   switch (configuration.configurationType) {
     case WidgetConfigurationType.AGGREGATE_CHART: {
       const {
@@ -282,19 +265,51 @@ export const fromPageLayoutWidgetConfigurationToUniversalConfiguration = ({
     case WidgetConfigurationType.FIELDS: {
       const { viewId, newFieldDefaultVisibility, ...rest } = configuration;
 
+      let viewUniversalIdentifier: string | null = null;
+
+      if (isDefined(viewId)) {
+        viewUniversalIdentifier = viewUniversalIdentifierById[viewId] ?? null;
+
+        if (
+          !isDefined(viewUniversalIdentifier) &&
+          shouldThrowOnMissingIdentifier
+        ) {
+          throw new FlatEntityMapsException(
+            `View universal identifier not found for id: ${viewId}`,
+            FlatEntityMapsExceptionCode.RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND,
+          );
+        }
+      }
+
       return {
         ...rest,
         newFieldDefaultVisibility,
-        viewUniversalIdentifier: getViewUniversalIdentifier(viewId) ?? null,
+        viewUniversalIdentifier,
       };
     }
 
     case WidgetConfigurationType.RECORD_TABLE: {
       const { viewId, ...rest } = configuration;
 
+      let viewUniversalIdentifier: string | null = null;
+
+      if (isDefined(viewId)) {
+        viewUniversalIdentifier = viewUniversalIdentifierById[viewId] ?? null;
+
+        if (
+          !isDefined(viewUniversalIdentifier) &&
+          shouldThrowOnMissingIdentifier
+        ) {
+          throw new FlatEntityMapsException(
+            `View universal identifier not found for id: ${viewId}`,
+            FlatEntityMapsExceptionCode.RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND,
+          );
+        }
+      }
+
       return {
         ...rest,
-        viewUniversalIdentifier: getViewUniversalIdentifier(viewId) ?? null,
+        viewUniversalIdentifier,
       };
     }
 
@@ -368,11 +383,28 @@ export const fromPageLayoutWidgetConfigurationToUniversalConfiguration = ({
           }) ?? nestedRelationFieldMetadataId)
         : undefined;
 
+      let viewUniversalIdentifier: string | undefined = undefined;
+
+      if (isDefined(viewId)) {
+        viewUniversalIdentifier =
+          viewUniversalIdentifierById[viewId] ?? undefined;
+
+        if (
+          !isDefined(viewUniversalIdentifier) &&
+          shouldThrowOnMissingIdentifier
+        ) {
+          throw new FlatEntityMapsException(
+            `View universal identifier not found for id: ${viewId}`,
+            FlatEntityMapsExceptionCode.RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND,
+          );
+        }
+      }
+
       return {
         configurationType,
         fieldMetadataId: fieldMetadataUniversalIdentifier ?? fieldMetadataId,
         fieldDisplayMode,
-        viewId: getViewUniversalIdentifier(viewId),
+        viewId: viewUniversalIdentifier,
         ...(isDefined(nestedRelationFieldMetadataUniversalIdentifier)
           ? {
               nestedRelationFieldMetadataId:

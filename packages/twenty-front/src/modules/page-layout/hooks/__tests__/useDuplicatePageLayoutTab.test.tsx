@@ -2,8 +2,9 @@ import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useDuplicatePageLayoutTab } from '@/page-layout/hooks/useDuplicatePageLayoutTab';
 import { pageLayoutCurrentLayoutsComponentState } from '@/page-layout/states/pageLayoutCurrentLayoutsComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
-import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
+import { type PageLayout } from '@/page-layout/types/PageLayout';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { type RecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/types/RecordTableWidgetViewSnapshot';
@@ -93,8 +94,14 @@ const makeSourceTab = (widgets: PageLayoutWidget[]): PageLayoutTab =>
     isActive: true,
   }) as PageLayoutTab;
 
-const makeDraftPageLayout = (tabs: PageLayoutTab[]): DraftPageLayout => ({
+const makePageLayout = (tabs: PageLayoutTab[]): PageLayout => ({
   id: PAGE_LAYOUT_TEST_INSTANCE_ID,
+  applicationId: 'application-id',
+  universalIdentifier: PAGE_LAYOUT_TEST_INSTANCE_ID,
+  isSystemSideEffect: false,
+  createdAt: '2024-01-01T00:00:00.000Z',
+  updatedAt: '2024-01-01T00:00:00.000Z',
+  deletedAt: null,
   name: 'Test Layout',
   type: PageLayoutType.DASHBOARD,
   isFirstTabPinned: true,
@@ -159,35 +166,7 @@ describe('useDuplicatePageLayoutTab', () => {
       instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
     });
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it('should clone record-table widget views when duplicating a tab', () => {
-    const uuidModule = require('uuid');
-    uuidModule.v4
-      .mockReturnValueOnce('new-tab-id')
-      .mockReturnValueOnce('new-widget-id')
-      .mockReturnValueOnce('new-view-id')
-      .mockReturnValueOnce('new-view-field-id');
-
-    const store = createStore();
-    const recordTableWidget = makeRecordTableWidget();
-
-    store.set(
-      getPageLayoutDraftAtom(),
-      makeDraftPageLayout([makeSourceTab([recordTableWidget])]),
-    );
-    store.set(getPageLayoutCurrentLayoutsAtom(), {
-      [SOURCE_TAB_ID]: {
-        desktop: [{ i: SOURCE_WIDGET_ID, x: 0, y: 0, w: 4, h: 4 }],
-        mobile: [{ i: SOURCE_WIDGET_ID, x: 0, y: 0, w: 1, h: 4 }],
-      },
-    });
-    store.set(getRecordTableWidgetViewDraftAtom(), {
-      [SOURCE_WIDGET_ID]: sourceRecordTableViewSnapshot,
-    });
-
+  const duplicateTab = (store: ReturnType<typeof createStore>) => {
     const { result } = renderHook(
       () =>
         useDuplicatePageLayoutTab({
@@ -202,6 +181,44 @@ describe('useDuplicatePageLayoutTab', () => {
     act(() => {
       result.current.duplicateTab(SOURCE_TAB_ID);
     });
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should clone a new record-table widget view when duplicating a tab', () => {
+    const uuidModule = require('uuid');
+    uuidModule.v4
+      .mockReturnValueOnce('new-tab-id')
+      .mockReturnValueOnce('new-widget-id')
+      .mockReturnValueOnce('new-view-id')
+      .mockReturnValueOnce('new-view-field-id');
+
+    const store = createStore();
+    const recordTableWidget = makeRecordTableWidget();
+
+    store.set(
+      getPageLayoutDraftAtom(),
+      makePageLayout([makeSourceTab([recordTableWidget])]),
+    );
+    store.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+      }),
+      makePageLayout([]),
+    );
+    store.set(getPageLayoutCurrentLayoutsAtom(), {
+      [SOURCE_TAB_ID]: {
+        desktop: [{ i: SOURCE_WIDGET_ID, x: 0, y: 0, w: 4, h: 4 }],
+        mobile: [{ i: SOURCE_WIDGET_ID, x: 0, y: 0, w: 1, h: 4 }],
+      },
+    });
+    store.set(getRecordTableWidgetViewDraftAtom(), {
+      [SOURCE_WIDGET_ID]: sourceRecordTableViewSnapshot,
+    });
+
+    duplicateTab(store);
 
     const pageLayoutDraft = store.get(getPageLayoutDraftAtom());
     const duplicatedTab = pageLayoutDraft.tabs.find(
@@ -240,7 +257,7 @@ describe('useDuplicatePageLayoutTab', () => {
 
     store.set(
       getPageLayoutDraftAtom(),
-      makeDraftPageLayout([makeSourceTab([recordTableWidget])]),
+      makePageLayout([makeSourceTab([recordTableWidget])]),
     );
     store.set(getPageLayoutCurrentLayoutsAtom(), {
       [SOURCE_TAB_ID]: {
@@ -259,20 +276,7 @@ describe('useDuplicatePageLayoutTab', () => {
       status: 'up-to-date',
     });
 
-    const { result } = renderHook(
-      () =>
-        useDuplicatePageLayoutTab({
-          pageLayoutId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-          tabListInstanceId: getTabListInstanceIdFromPageLayoutId(
-            PAGE_LAYOUT_TEST_INSTANCE_ID,
-          ),
-        }),
-      { wrapper: getWrapper(store) },
-    );
-
-    act(() => {
-      result.current.duplicateTab(SOURCE_TAB_ID);
-    });
+    duplicateTab(store);
 
     const pageLayoutDraft = store.get(getPageLayoutDraftAtom());
     const duplicatedTab = pageLayoutDraft.tabs.find(
@@ -295,5 +299,35 @@ describe('useDuplicatePageLayoutTab', () => {
         viewId: 'new-view-id',
       }),
     );
+  });
+
+  it('preserves the unavailable view reference when the source has a stale draft', () => {
+    require('uuid')
+      .v4.mockImplementation(jest.requireActual('uuid').v4)
+      .mockReturnValueOnce('new-tab-id')
+      .mockReturnValueOnce('new-widget-id');
+
+    const store = createStore();
+    const layout = makePageLayout([makeSourceTab([makeRecordTableWidget()])]);
+    store.set(getPageLayoutDraftAtom(), layout);
+    store.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+      }),
+      layout,
+    );
+    store.set(getRecordTableWidgetViewDraftAtom(), {
+      [SOURCE_WIDGET_ID]: sourceRecordTableViewSnapshot,
+    });
+
+    duplicateTab(store);
+
+    const copiedTab = store.get(getPageLayoutDraftAtom()).tabs[1];
+    expect(copiedTab.widgets[0].configuration).toMatchObject({
+      viewId: SOURCE_VIEW_ID,
+    });
+    expect(
+      store.get(getRecordTableWidgetViewDraftAtom())['new-widget-id'],
+    ).toBeUndefined();
   });
 });
