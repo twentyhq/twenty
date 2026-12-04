@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { isDefined } from '@ui/utilities/utils/isDefined';
+
 import { type AssistantAvatarFace } from '../../types/AssistantAvatarFace';
 import { ASSISTANT_AVATAR_IDLE_REST_POSE } from '../constants/assistantAvatarIdleRestPose.constant';
 import { type AssistantAvatarIdlePose } from '../types/AssistantAvatarIdlePose';
@@ -22,7 +24,7 @@ export const AssistantAvatarIdleGestureEffect = ({
     const advance = () => {
       const step = steps.shift();
       onPoseChange(step?.pose ?? ASSISTANT_AVATAR_IDLE_REST_POSE);
-      if (step) {
+      if (isDefined(step)) {
         timer = window.setTimeout(advance, step.duration);
       } else {
         timer = window.setTimeout(

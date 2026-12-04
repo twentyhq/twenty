@@ -1,11 +1,12 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
 import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
+import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { loadAssistantAvatarPoseUrl } from './loadAssistantAvatarPoseUrl';
 
 const loadedUrlByPath = new Map<string, string>();
-const pendingByPath = new Map<string, Promise<boolean>>();
+const pendingByPath = new Map<string, Promise<string | undefined>>();
 const reportedPaths = new Set<string>();
 
 const decodePoseSheet = async (path: string) => {
@@ -18,6 +19,7 @@ const decodePoseSheet = async (path: string) => {
   image.src = url;
   await image.decode();
   loadedUrlByPath.set(path, url);
+  return url;
 };
 
 const reportFailureOnce = (path: string, error: unknown) => {
@@ -34,23 +36,22 @@ const reportFailureOnce = (path: string, error: unknown) => {
   );
 };
 
-export const getLoadedAssistantAvatarPoseSheetUrl = (path: string) =>
-  loadedUrlByPath.get(path);
-
-export const loadAssistantAvatarPoseSheet = (path: string) => {
-  if (loadedUrlByPath.has(path)) {
-    return Promise.resolve(true);
+export const loadAssistantAvatarPoseSheet = (
+  path: string,
+): Promise<string | undefined> => {
+  const loadedUrl = loadedUrlByPath.get(path);
+  if (isDefined(loadedUrl)) {
+    return Promise.resolve(loadedUrl);
   }
   const pending = pendingByPath.get(path);
-  if (pending) {
+  if (isDefined(pending)) {
     return pending;
   }
 
   const promise = decodePoseSheet(path)
-    .then(() => true)
     .catch((error) => {
       reportFailureOnce(path, error);
-      return false;
+      return undefined;
     })
     .finally(() => pendingByPath.delete(path));
   pendingByPath.set(path, promise);

@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
 
+import { isDefined } from '@ui/utilities/utils/isDefined';
+
 import { loadAssistantAvatarPoseSheet } from '../loadAssistantAvatarPoseSheet';
+import { type AssistantAvatarLoadedPoseSheet } from '../types/AssistantAvatarLoadedPoseSheet';
 
 type AssistantAvatarPoseSheetEffectProps = {
   path: string;
-  onLoad: () => void;
+  onLoad: (poseSheet: AssistantAvatarLoadedPoseSheet) => void;
 };
 
 export const AssistantAvatarPoseSheetEffect = ({
@@ -13,9 +16,9 @@ export const AssistantAvatarPoseSheetEffect = ({
 }: AssistantAvatarPoseSheetEffectProps) => {
   useEffect(() => {
     let isCurrent = true;
-    void loadAssistantAvatarPoseSheet(path).then((isLoaded) => {
-      if (isCurrent && isLoaded) {
-        onLoad();
+    void loadAssistantAvatarPoseSheet(path).then((url) => {
+      if (isCurrent && isDefined(url)) {
+        onLoad({ path, url });
       }
     });
     return () => {

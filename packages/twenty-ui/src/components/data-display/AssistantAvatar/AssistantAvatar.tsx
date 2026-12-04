@@ -1,7 +1,7 @@
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import { isNonEmptyString } from '@sniptt/guards';
 import { clsx } from 'clsx';
-import { type CSSProperties, useReducer, useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 
 import { themeCssVariables } from '@ui/theme/themeCssVariables';
 import { useThemeColorScheme } from '@ui/theme/useThemeColorScheme';
@@ -18,8 +18,8 @@ import { AssistantAvatarPointerTrackingEffect } from './internal/components/Assi
 import { AssistantAvatarPoseSheetEffect } from './internal/components/AssistantAvatarPoseSheetEffect';
 import { ASSISTANT_AVATAR_EYE_DEPTH_BY_SHAPE } from './internal/constants/assistantAvatarEyeDepthByShape.constant';
 import { ASSISTANT_AVATAR_IDLE_REST_POSE } from './internal/constants/assistantAvatarIdleRestPose.constant';
-import { getLoadedAssistantAvatarPoseSheetUrl } from './internal/loadAssistantAvatarPoseSheet';
 import { type AssistantAvatarIdlePose } from './internal/types/AssistantAvatarIdlePose';
+import { type AssistantAvatarLoadedPoseSheet } from './internal/types/AssistantAvatarLoadedPoseSheet';
 import { type AssistantAvatarProps } from './types/AssistantAvatarProps';
 
 export const AssistantAvatar = ({
@@ -50,7 +50,8 @@ export const AssistantAvatar = ({
   const [idlePose, setIdlePose] = useState<AssistantAvatarIdlePose>(
     ASSISTANT_AVATAR_IDLE_REST_POSE,
   );
-  const [, rerender] = useReducer((count: number) => count + 1, 0);
+  const [loadedPoseSheet, setLoadedPoseSheet] =
+    useState<AssistantAvatarLoadedPoseSheet>();
   const allowsMotion = useMediaQuery(
     doNotTranslate('(prefers-reduced-motion: no-preference)'),
   );
@@ -62,9 +63,10 @@ export const AssistantAvatar = ({
   const isSmall = size <= 16;
   const usesSmallPose = size <= 24;
   const poseSheetPath = `./assets/pose-${shape}${usesSmallPose ? '-small' : ''}.webp`;
-  const poseImage = isMotionEnabled
-    ? getLoadedAssistantAvatarPoseSheetUrl(poseSheetPath)
-    : undefined;
+  const poseImage =
+    isMotionEnabled && loadedPoseSheet?.path === poseSheetPath
+      ? loadedPoseSheet.url
+      : undefined;
   const activeIdlePose = isIdling ? idlePose : ASSISTANT_AVATAR_IDLE_REST_POSE;
 
   const hasAccessibleName =
@@ -128,7 +130,7 @@ export const AssistantAvatar = ({
       {isMotionEnabled && !isDefined(poseImage) && (
         <AssistantAvatarPoseSheetEffect
           path={poseSheetPath}
-          onLoad={rerender}
+          onLoad={setLoadedPoseSheet}
         />
       )}
       {isIdling && (

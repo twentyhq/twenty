@@ -1,6 +1,6 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@ui/primitives/input/Button/Button';
 import { Text } from '@ui/primitives/typography/Text/Text';
@@ -200,6 +200,37 @@ export const IdleFacesDark: typeof IdleFaces = {
 export const Busy: Story = {
   ...Display,
   args: { size: 40, activity: 'busy' },
+};
+
+export const FollowsPointer: Story = {
+  decorators: [ComponentDecorator],
+  args: { size: 40, activity: 'idle' },
+  render: ({ shape, face, color, size, activity }) => (
+    <AssistantAvatar
+      shape={shape}
+      face={face}
+      color={color}
+      size={size}
+      activity={activity}
+      followsPointer
+      aria-label="Workspace assistant"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const avatar = canvas.getByRole('img', { name: 'Workspace assistant' });
+    const isMotionEnabled = !window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    await expect(avatar).toHaveAttribute('data-tracks-pointer');
+    await userEvent.pointer({ target: avatar, coords: { x: 60, y: 10 } });
+    if (isMotionEnabled) {
+      await waitFor(() =>
+        expect(avatar).toHaveAttribute('data-following-pointer'),
+      );
+    }
+  },
 };
 
 export const StaticFaces: typeof IdleFaces = {

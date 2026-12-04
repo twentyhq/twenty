@@ -8,4 +8,4 @@ Columns are head turns, 11 per sheet from -5 to 5. Rows come in frame units: 5 b
 
 ## Source
 
-The Blender project `assistant-avatars.blend` is kept with the design files, outside this repository. Re-export each sheet with the layout above at 96 px frames, then for the large sheets drop the two small eye sets and scale to 80 px frames.
+The Blender project `assistant-avatars.blend` is kept with the design files, outside this repository. Re-export the small sheets at 48 px frames with the full layout above, and the large sheets at 96 px frames, then drop their two small eye sets and scale them to 80 px frames.
