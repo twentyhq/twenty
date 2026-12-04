@@ -56,14 +56,18 @@ describe('WorkspaceIteratorService', () => {
   });
 
   it('processes every selected workspace when no workspace ids are given', async () => {
-    const { service } = buildService();
+    const { service, workspaceRepository } = buildService();
     const callback = jest.fn();
 
     const report = await service.iterate({ callback });
 
+    expect(workspaceRepository.find).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledTimes(1);
     expect(callback).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: 'workspace-from-database' }),
     );
-    expect(report.success).toEqual([{ workspaceId: 'workspace-from-database' }]);
+    expect(report.success).toEqual([
+      { workspaceId: 'workspace-from-database' },
+    ]);
   });
 });
