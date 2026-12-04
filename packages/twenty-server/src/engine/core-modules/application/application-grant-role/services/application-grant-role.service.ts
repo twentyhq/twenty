@@ -22,6 +22,9 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { APPLICATION_LIFECYCLE_LOCK_OPTIONS } from 'src/engine/core-modules/application/application-install/constants/application-lifecycle-lock-options.constant';
+import { buildApplicationLifecycleLockKey } from 'src/engine/core-modules/application/application-install/utils/build-application-lifecycle-lock-key.util';
+import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
@@ -39,6 +42,7 @@ export class ApplicationGrantRoleService {
 
   constructor(
     private readonly applicationService: ApplicationService,
+    private readonly cacheLockService: CacheLockService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
@@ -122,6 +126,40 @@ export class ApplicationGrantRoleService {
   }
 
   async approvePendingPermissions({
+    workspaceId,
+    applicationId,
+    applicationVersion,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+    applicationVersion: string;
+  }): Promise<void> {
+    const grantRole = await this.findGrantRole({ workspaceId, applicationId });
+
+    if (!isDefined(grantRole)) {
+      throw new ApplicationException(
+        `Application ${applicationId} has no requested role to approve`,
+        ApplicationExceptionCode.APPLICATION_NOT_FOUND,
+      );
+    }
+
+    // An upgrade rewrites the requested role before it records its version, so wait for it to finish
+    await this.cacheLockService.withLock(
+      () =>
+        this.approvePendingPermissionsOutsideUpgrades({
+          workspaceId,
+          applicationId,
+          applicationVersion,
+        }),
+      buildApplicationLifecycleLockKey({
+        workspaceId,
+        universalIdentifier: grantRole.flatApplication.universalIdentifier,
+      }),
+      APPLICATION_LIFECYCLE_LOCK_OPTIONS,
+    );
+  }
+
+  private async approvePendingPermissionsOutsideUpgrades({
     workspaceId,
     applicationId,
     applicationVersion,
