@@ -11,8 +11,7 @@ type ContextStoreAtom<ValueType> = ReturnType<
   ComponentState<ValueType>['atomFamily']
 >;
 
-// A pane's instance id reads the page that pane shows, resolved in the store so that
-// a page change only notifies the readers whose value differs between the two pages
+// A pane id resolves to its page inside the store, so a page change only notifies readers whose value differs
 export const createContextStoreComponentState = <ValueType>({
   key,
   defaultValue,

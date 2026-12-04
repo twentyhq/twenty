@@ -1,14 +1,13 @@
 import { type useStore } from 'jotai';
 import { type RouterState } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
-import { getDestinationPanePageInstanceIds } from '@/pane-page/utils/getDestinationPanePageInstanceIds';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
+import { getPanePageInstanceIdsForLocation } from '@/pane-page/utils/getPanePageInstanceIdsForLocation';
 
 export const syncPanePageHistoryWithRouterState = ({
   store,
@@ -31,14 +30,11 @@ export const syncPanePageHistoryWithRouterState = ({
 
   store.set(pendingPanePageNavigationState.atom, null);
 
-  const panePageInstanceIds =
-    pendingPanePageNavigation?.destinationPathname === location.pathname
-      ? pendingPanePageNavigation.destinationPanePageInstanceIds
-      : getDestinationPanePageInstanceIds({
-          currentPanePageHistoryEntry,
-          destinationPathname: location.pathname,
-          newPanePageInstanceId: v4(),
-        });
+  const panePageInstanceIds = getPanePageInstanceIdsForLocation({
+    pendingPanePageNavigation,
+    currentPanePageHistoryEntry,
+    pathname: location.pathname,
+  });
 
   const nextPanePageHistory = getPanePageHistoryAfterLocationChange({
     panePageHistory,
