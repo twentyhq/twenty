@@ -127,6 +127,37 @@ describe('RecordFormFieldInputs', () => {
     expect(onFieldValueChange).not.toHaveBeenCalled();
   });
 
+  it('pre-fills the address field with its default country', () => {
+    const companyObjectMetadataItem =
+      getMockObjectMetadataItemOrThrow('company');
+
+    render(
+      <RecordFormFieldInputs
+        objectMetadataItem={companyObjectMetadataItem}
+        fieldMetadataItems={[
+          {
+            ...getMockFieldMetadataItemOrThrow({
+              objectMetadataItem: companyObjectMetadataItem,
+              fieldName: 'address',
+            }),
+            defaultValue: { addressCountry: "'Portugal'" },
+          },
+        ]}
+        draftRecord={{}}
+        onFieldValueChange={jest.fn()}
+        onFieldValueClear={jest.fn()}
+        formInstanceId="record-form"
+      />,
+    );
+
+    expect(getPassedDefaultValue()).toEqual(
+      expect.objectContaining({
+        addressStreet1: '',
+        addressCountry: 'Portugal',
+      }),
+    );
+  });
+
   it('does not seed the draft again after the field was cleared', () => {
     const onFieldValueChange = renderInputs({ amount: null });
 
