@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CHAT_ATTACHMENT_TEXT_PREVIEW_EXTENSIONS } from '@/chat/constants/ChatAttachmentTextPreviewExtensions';
+import { useStableMediaUrl } from '@/chat/hooks/useStableMediaUrl';
 import { chatAttachmentDocumentPreviewFamilyState } from '@/chat/states/chatAttachmentDocumentPreviewFamilyState';
 import { type ChatAttachmentDocumentPreview } from '@/chat/types/ChatAttachmentDocumentPreview';
 import { fetchChatAttachmentPreviewBlob } from '@/chat/utils/fetchChatAttachmentPreviewBlob';
@@ -38,9 +39,19 @@ export const useChatAttachmentDocumentPreview = ({
   const isPreviewable =
     extension === '.pdf' ||
     CHAT_ATTACHMENT_TEXT_PREVIEW_EXTENSIONS.includes(extension);
-  const hasSource = isDefined(file) || isNonEmptyString(url);
+  const { mediaUrl, handleMediaError } = useStableMediaUrl(url);
+  const hasSource = isDefined(file) || isNonEmptyString(mediaUrl);
 
   useEffect(() => {
+    if (isDefined(preview) && isDefined(cacheKey)) {
+      const cachedPreviewAtom =
+        chatAttachmentDocumentPreviewFamilyState.atomFamily({ cacheKey });
+
+      if (isUndefined(store.get(cachedPreviewAtom))) {
+        store.set(cachedPreviewAtom, preview);
+      }
+    }
+
     if (!shouldLoad || !isPreviewable || !hasSource || !isUndefined(preview)) {
       return;
     }
@@ -51,7 +62,7 @@ export const useChatAttachmentDocumentPreview = ({
       isDefined(file)
         ? file
         : fetchChatAttachmentPreviewBlob({
-            url: url ?? '',
+            url: mediaUrl ?? '',
             extension,
             signal: abortController.signal,
           });
@@ -65,7 +76,13 @@ export const useChatAttachmentDocumentPreview = ({
         return loadChatAttachmentDocumentPreview({ extension, blob });
       })
       .then((loadedPreview) => {
-        if (abortController.signal.aborted || isUndefined(loadedPreview)) {
+        if (abortController.signal.aborted) {
+          return;
+        }
+
+        if (isUndefined(loadedPreview)) {
+          handleMediaError();
+
           return;
         }
 
@@ -78,19 +95,24 @@ export const useChatAttachmentDocumentPreview = ({
 
         setPreview(loadedPreview);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!abortController.signal.aborted) {
+          handleMediaError();
+        }
+      });
 
     return () => abortController.abort();
   }, [
     cacheKey,
     extension,
     file,
+    handleMediaError,
     hasSource,
     isPreviewable,
+    mediaUrl,
     preview,
     shouldLoad,
     store,
-    url,
   ]);
 
   return preview ?? undefined;

@@ -38,14 +38,23 @@ export const ChatComposerAttachments = ({
 }: ChatComposerAttachmentsProps) => {
   const theme = useTheme();
   const shouldReduceMotion = useReducedMotion();
-  const [collapsingChildren, setCollapsingChildren] = useState<ReactNode>();
+  const [collapsingSnapshot, setCollapsingSnapshot] = useState<{
+    childKeys: string;
+    children: ReactNode;
+  }>();
+  const childKeys = Children.toArray(children)
+    .filter(isValidElement)
+    .map((child) => child.key)
+    .join();
 
-  if (hasAttachments && collapsingChildren !== children) {
-    setCollapsingChildren(children);
+  if (hasAttachments && collapsingSnapshot?.childKeys !== childKeys) {
+    setCollapsingSnapshot({ childKeys, children });
   }
 
   const duration = shouldReduceMotion ? 0 : theme.animation.duration.fast;
-  const displayedChildren = hasAttachments ? children : collapsingChildren;
+  const displayedChildren = hasAttachments
+    ? children
+    : collapsingSnapshot?.children;
 
   return (
     <AnimatedClip
@@ -56,7 +65,7 @@ export const ChatComposerAttachments = ({
       }}
       onAnimationComplete={() => {
         if (!hasAttachments) {
-          setCollapsingChildren(undefined);
+          setCollapsingSnapshot(undefined);
         }
       }}
     >

@@ -60,6 +60,7 @@ export const AiChatComposerAttachmentPreviews = () => {
             fileName={fileName}
             file={localFile?.file}
             url={attachment?.url}
+            previewCacheKey={attachment?.fileId}
             isUploading={isUploading}
             hasUploadFailed={localFile?.status === 'failed'}
             onRetry={

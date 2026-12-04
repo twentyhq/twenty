@@ -27,9 +27,10 @@ export const loadChatAttachmentDocumentPreview = async ({
     return isDefined(imageUrl) ? { type: 'pdf', imageUrl } : null;
   }
 
-  const text = await blob
-    .slice(0, CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH)
-    .text();
+  const text = new TextDecoder().decode(
+    await blob.slice(0, CHAT_ATTACHMENT_TEXT_PREVIEW_MAX_LENGTH).arrayBuffer(),
+    { stream: true },
+  );
 
   return { type: 'text', text };
 };

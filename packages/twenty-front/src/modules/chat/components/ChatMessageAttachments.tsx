@@ -29,9 +29,17 @@ const getAttachmentFileName = ({
   label,
   extension,
 }: Pick<FieldFilesValue, 'label' | 'extension'>) =>
-  isNonEmptyString(extension) && !label.toLowerCase().endsWith(extension)
+  isNonEmptyString(extension) &&
+  !label.toLowerCase().endsWith(extension.toLowerCase())
     ? `${label}${extension}`
     : label;
+
+const isPreviewableAttachment = (attachment: FieldFilesValue) =>
+  PREVIEWABLE_EXTENSIONS.includes(
+    getFileNameAndExtension(getAttachmentFileName(attachment))
+      .extension.replace('.', '')
+      .toLowerCase(),
+  );
 
 const isTileAttachment = ({
   attachment,
@@ -51,11 +59,7 @@ const isTileAttachment = ({
   }
 
   if (fileCategory === FILE_CATEGORIES.VIDEO) {
-    return PREVIEWABLE_EXTENSIONS.includes(
-      getFileNameAndExtension(getAttachmentFileName(attachment))
-        .extension.replace('.', '')
-        .toLowerCase(),
-    );
+    return isPreviewableAttachment(attachment);
   }
 
   return fileCategory !== FILE_CATEGORIES.IMAGE || !isLoneImage;
@@ -77,6 +81,7 @@ export const ChatMessageAttachments = ({
   const tileAttachments = files.filter((attachment) =>
     isTileAttachment({ attachment, isLoneImage }),
   );
+  const galleryAttachments = tileAttachments.filter(isPreviewableAttachment);
 
   const renderAttachment = (attachment: FieldFilesValue) => {
     if (!tileAttachments.includes(attachment)) {
@@ -94,7 +99,9 @@ export const ChatMessageAttachments = ({
         onClick={() =>
           openFilePreviewGallery({
             file: attachment,
-            galleryFiles: tileAttachments,
+            galleryFiles: galleryAttachments.includes(attachment)
+              ? galleryAttachments
+              : [],
           })
         }
       />
