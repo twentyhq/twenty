@@ -2,7 +2,10 @@ import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  getFieldWidgetDisplayModeConfig,
+  isDefined,
+} from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -16,7 +19,7 @@ import {
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
 
-const buildNestedRelationValidationException = ({
+const buildFieldConfigurationValidationException = ({
   message,
   userFriendlyMessage,
   widgetTitle,
@@ -49,13 +52,15 @@ const isPlainRelationFlatFieldMetadata = (field: FlatFieldMetadata): boolean =>
     field.settings.relationType === RelationType.MANY_TO_ONE) &&
   !isNonEmptyString(field.settings.junctionTargetFieldId);
 
-export const validateFieldConfigurationNestedRelationOrThrow = ({
+export const validateFieldConfigurationOrThrow = ({
   widgetConfiguration,
+  previousConfiguration,
   widgetObjectMetadataId,
   widgetTitle,
   flatFieldMetadataMaps,
 }: {
   widgetConfiguration?: AllPageLayoutWidgetConfiguration | null;
+  previousConfiguration?: AllPageLayoutWidgetConfiguration | null;
   widgetObjectMetadataId?: string | null;
   widgetTitle?: string | null;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
@@ -70,27 +75,27 @@ export const validateFieldConfigurationNestedRelationOrThrow = ({
   const { fieldMetadataId, nestedRelationFieldMetadataId, fieldDisplayMode } =
     widgetConfiguration;
 
-  if (!isDefined(nestedRelationFieldMetadataId)) {
+  const isNestedRelation = isDefined(nestedRelationFieldMetadataId);
+  if (
+    !isNestedRelation &&
+    previousConfiguration?.configurationType ===
+      WidgetConfigurationType.FIELD &&
+    previousConfiguration.fieldMetadataId === fieldMetadataId &&
+    previousConfiguration.fieldDisplayMode === fieldDisplayMode &&
+    !isDefined(previousConfiguration.nestedRelationFieldMetadataId)
+  ) {
     return;
   }
 
-  const invalidNestedRelation = (
+  const invalidConfiguration = (
     message: string,
     userFriendlyMessage: MessageDescriptor,
   ) =>
-    buildNestedRelationValidationException({
+    buildFieldConfigurationValidationException({
       message,
       userFriendlyMessage,
       widgetTitle,
     });
-
-  // Inline display modes would render the first hop's relation field instead of the nested view
-  if (fieldDisplayMode !== FieldDisplayMode.TABLE) {
-    throw invalidNestedRelation(
-      `nestedRelationFieldMetadataId requires fieldDisplayMode "${FieldDisplayMode.TABLE}", got "${fieldDisplayMode}".`,
-      msg`A nested relation widget must use the table layout.`,
-    );
-  }
 
   const sourceField = findActiveFlatFieldMetadataById(
     fieldMetadataId,
@@ -98,16 +103,9 @@ export const validateFieldConfigurationNestedRelationOrThrow = ({
   );
 
   if (!isDefined(sourceField)) {
-    throw invalidNestedRelation(
+    throw invalidConfiguration(
       `fieldMetadataId "${fieldMetadataId}" not found.`,
       msg`The field configured for this widget could not be found.`,
-    );
-  }
-
-  if (!isPlainRelationFlatFieldMetadata(sourceField)) {
-    throw invalidNestedRelation(
-      `nestedRelationFieldMetadataId requires "${sourceField.label}" to be a one-to-many or many-to-one relation field.`,
-      msg`${sourceField.label} must be a one-to-many or many-to-one relation field.`,
     );
   }
 
@@ -115,9 +113,43 @@ export const validateFieldConfigurationNestedRelationOrThrow = ({
     isDefined(widgetObjectMetadataId) &&
     sourceField.objectMetadataId !== widgetObjectMetadataId
   ) {
-    throw invalidNestedRelation(
+    throw invalidConfiguration(
       `fieldMetadataId "${fieldMetadataId}" does not belong to the widget object.`,
       msg`${sourceField.label} does not belong to this widget's object.`,
+    );
+  }
+
+  if (!isNestedRelation) {
+    const { availableDisplayModes } = getFieldWidgetDisplayModeConfig({
+      fieldType: sourceField.type,
+      relationType: isFlatFieldMetadataOfType(
+        sourceField,
+        FieldMetadataType.RELATION,
+      )
+        ? sourceField.settings.relationType
+        : undefined,
+    });
+    if (!availableDisplayModes.includes(fieldDisplayMode)) {
+      throw invalidConfiguration(
+        `Field "${sourceField.name}" supports these display modes: ${availableDisplayModes.join(', ')}.`,
+        msg`This display mode is unavailable for the selected field.`,
+      );
+    }
+    return;
+  }
+
+  // Inline display modes would render the first hop's relation field instead of the nested view
+  if (fieldDisplayMode !== FieldDisplayMode.TABLE) {
+    throw invalidConfiguration(
+      `nestedRelationFieldMetadataId requires fieldDisplayMode "${FieldDisplayMode.TABLE}", got "${fieldDisplayMode}".`,
+      msg`A nested relation widget must use the table layout.`,
+    );
+  }
+
+  if (!isPlainRelationFlatFieldMetadata(sourceField)) {
+    throw invalidConfiguration(
+      `nestedRelationFieldMetadataId requires "${sourceField.label}" to be a one-to-many or many-to-one relation field.`,
+      msg`${sourceField.label} must be a one-to-many or many-to-one relation field.`,
     );
   }
 
@@ -127,14 +159,14 @@ export const validateFieldConfigurationNestedRelationOrThrow = ({
   );
 
   if (!isDefined(nestedField)) {
-    throw invalidNestedRelation(
+    throw invalidConfiguration(
       `nestedRelationFieldMetadataId "${nestedRelationFieldMetadataId}" not found.`,
       msg`The nested relation field configured for this widget could not be found.`,
     );
   }
 
   if (!isPlainOneToManyRelationFlatFieldMetadata(nestedField)) {
-    throw invalidNestedRelation(
+    throw invalidConfiguration(
       `nestedRelationFieldMetadataId "${nestedField.label}" must be a one-to-many relation field.`,
       msg`${nestedField.label} must be a one-to-many relation field.`,
     );
@@ -143,7 +175,7 @@ export const validateFieldConfigurationNestedRelationOrThrow = ({
   if (
     nestedField.objectMetadataId !== sourceField.relationTargetObjectMetadataId
   ) {
-    throw invalidNestedRelation(
+    throw invalidConfiguration(
       `nestedRelationFieldMetadataId "${nestedField.label}" does not belong to the relation target of "${sourceField.label}".`,
       msg`${nestedField.label} does not belong to the object ${sourceField.label} points to.`,
     );
