@@ -10,11 +10,14 @@ export const visitUnipileUserProfile = async ({
   accountId: string;
   notifyVisitToken: string;
 }): Promise<void> => {
-  await requestUnipile('visit user profile', () =>
-    new UnipileUsers().visitUserProfile({
-      ...getUnipileRequestOptions(),
-      path: { account_id: accountId },
-      query: { token: notifyVisitToken },
-    }),
+  await requestUnipile(
+    'visit user profile',
+    () =>
+      new UnipileUsers().visitUserProfile({
+        ...getUnipileRequestOptions(),
+        path: { account_id: accountId },
+        query: { token: notifyVisitToken },
+      }),
+    { deadlineAtMs: Date.now() },
   );
 };

@@ -10,10 +10,13 @@ export const cancelUnipileRelationRequest = async ({
   accountId: string;
   requestId: string;
 }): Promise<void> => {
-  await requestUnipile('cancel relation request', () =>
-    new UnipileUsers().cancelRelationRequest({
-      ...getUnipileRequestOptions(),
-      path: { account_id: accountId, request_id: requestId },
-    }),
+  await requestUnipile(
+    'cancel relation request',
+    () =>
+      new UnipileUsers().cancelRelationRequest({
+        ...getUnipileRequestOptions(),
+        path: { account_id: accountId, request_id: requestId },
+      }),
+    { deadlineAtMs: Date.now() },
   );
 };

@@ -12,11 +12,14 @@ export const addUnipilePostReaction = async ({
   postId: string;
   reaction: string;
 }): Promise<void> => {
-  await requestUnipile('add post reaction', () =>
-    new UnipilePosts().addPostReaction({
-      ...getUnipileRequestOptions(),
-      path: { account_id: accountId, post_id: postId },
-      body: { reaction },
-    }),
+  await requestUnipile(
+    'add post reaction',
+    () =>
+      new UnipilePosts().addPostReaction({
+        ...getUnipileRequestOptions(),
+        path: { account_id: accountId, post_id: postId },
+        body: { reaction },
+      }),
+    { deadlineAtMs: Date.now() },
   );
 };

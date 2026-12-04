@@ -13,12 +13,15 @@ export const listUnipileUserPosts = async ({
   userId: string;
   limit: number;
 }): Promise<UnipilePost[]> => {
-  const { data } = await requestUnipile('list user posts', () =>
-    new UnipileUsers().getPostsList({
-      ...getUnipileRequestOptions(),
-      path: { account_id: accountId, user_id: userId },
-      query: { limit },
-    }),
+  const { data } = await requestUnipile(
+    'list user posts',
+    () =>
+      new UnipileUsers().getPostsList({
+        ...getUnipileRequestOptions(),
+        path: { account_id: accountId, user_id: userId },
+        query: { limit },
+      }),
+    { deadlineAtMs: Date.now() },
   );
 
   return data.data;
