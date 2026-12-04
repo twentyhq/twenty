@@ -26,6 +26,7 @@ const entries = Object.keys(packageJson.exports)
 
 export default defineConfig(() => {
   return {
+    base: './',
     resolve: {
       tsconfigPaths: true,
       alias: {
@@ -91,6 +92,10 @@ export default defineConfig(() => {
           preserveModules: true,
           preserveModulesRoot: 'src',
           entryFileNames: '[name].js',
+          assetFileNames: ({ names }) =>
+            names.some((name) => name.endsWith('.css'))
+              ? 'twenty-ui.css'
+              : 'assets/[name]-[hash][extname]',
         },
       },
     },
