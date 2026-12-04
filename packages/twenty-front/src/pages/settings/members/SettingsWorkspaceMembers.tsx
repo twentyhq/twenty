@@ -2,17 +2,16 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
-import { IconLock, IconSparkle2 } from 'twenty-ui/icon';
+import { IconSparkle2 } from 'twenty-ui/icon';
 
 import { SettingsDiscoveryHeroCard } from '@/settings/components/SettingsDiscoveryHeroCard';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
+import { useHasSettingsRequiredAccess } from '@/settings/hooks/useHasSettingsRequiredAccess';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_MEMBERS_TABS } from '@/settings/members/constants/SettingsMembersTabs';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { PermissionFlagType } from '~/generated-metadata/graphql';
 import coverDark from '~/pages/settings/members/assets/cover-dark.png';
 import coverLight from '~/pages/settings/members/assets/cover-light.png';
 import { SettingsWorkspaceMembersInviteTab } from '~/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab';
@@ -21,39 +20,16 @@ import { SettingsWorkspaceMembersTeamTab } from '~/pages/settings/members/tabs/S
 
 const SETTINGS_MEMBERS_HERO_INSTANCE_ID_PREFIX = 'settings-members-hero';
 
-const TEAM_TAB =
-  SETTINGS_MEMBERS_PAGE.tabs[SETTINGS_MEMBERS_TABS.TABS_IDS.TEAM];
-const INVITE_TAB =
-  SETTINGS_MEMBERS_PAGE.tabs[SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE];
-
 export const SettingsWorkspaceMembers = () => {
   const { t } = useLingui();
 
   const pageLabel = t(SETTINGS_MEMBERS_PAGE.label);
 
-  const hasRolesPermission = useHasPermissionFlag(PermissionFlagType.ROLES);
+  const hasRequiredAccess = useHasSettingsRequiredAccess();
 
-  const tabs = [
-    {
-      id: SETTINGS_MEMBERS_TABS.TABS_IDS.TEAM,
-      title: t(TEAM_TAB.label),
-      Icon: TEAM_TAB.Icon,
-    },
-    {
-      id: SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE,
-      title: t(INVITE_TAB.label),
-      Icon: INVITE_TAB.Icon,
-    },
-    ...(hasRolesPermission
-      ? [
-          {
-            id: SETTINGS_MEMBERS_TABS.TABS_IDS.ROLES,
-            title: t`Roles`,
-            Icon: IconLock,
-          },
-        ]
-      : []),
-  ];
+  const tabs = Object.entries(SETTINGS_MEMBERS_PAGE.tabs)
+    .filter(([, tab]) => hasRequiredAccess(tab))
+    .map(([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon }));
 
   const activeTabId = useSettingsActiveTabId(
     SETTINGS_MEMBERS_TABS.COMPONENT_INSTANCE_ID,
@@ -65,11 +41,7 @@ export const SettingsWorkspaceMembers = () => {
       case SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE:
         return <SettingsWorkspaceMembersInviteTab />;
       case SETTINGS_MEMBERS_TABS.TABS_IDS.ROLES:
-        return hasRolesPermission ? (
-          <SettingsWorkspaceMembersRolesTab />
-        ) : (
-          <SettingsWorkspaceMembersTeamTab />
-        );
+        return <SettingsWorkspaceMembersRolesTab />;
       default:
         return <SettingsWorkspaceMembersTeamTab />;
     }
