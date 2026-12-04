@@ -11,6 +11,7 @@ import { ILike, In, IsNull, Not } from 'typeorm';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { HARD_SUPPRESSION_REASONS } from 'src/engine/core-modules/emailing-domain/constants/hard-suppression-reasons.constant';
+import { type EmailingDomainSendKind } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-kind.type';
 import {
   EmailingDomainException,
   EmailingDomainExceptionCode,
@@ -19,6 +20,7 @@ import { MessageSuppressionWorkspaceEntity } from 'src/modules/emailing/standard
 import { MessageSuppressionReason } from 'src/engine/core-modules/emailing-domain/types/message-suppression-reason.type';
 import { MessageSuppressionSource } from 'src/engine/core-modules/emailing-domain/types/message-suppression-source.type';
 import { type TopicOptOutState } from 'src/engine/core-modules/emailing-domain/types/topic-opt-out-state.type';
+import { isSuppressionBlockingSend } from 'src/engine/core-modules/emailing-domain/utils/is-suppression-blocking-send.util';
 import { type UnsubscribeTopicEntity } from 'src/engine/core-modules/emailing-domain/unsubscribe-topic.entity';
 import { UnsubscribeTopicService } from 'src/modules/emailing/services/unsubscribe-topic.service';
 
@@ -146,6 +148,36 @@ export class MessageSuppressionService {
         ],
       });
     }, buildSystemAuthContext(workspaceId));
+  }
+
+  async findBlockedRecipientAddresses({
+    workspaceId,
+    sendKind,
+    emailAddresses,
+    unsubscribeTopicId,
+  }: {
+    workspaceId: string;
+    sendKind: EmailingDomainSendKind;
+    emailAddresses: string[];
+    unsubscribeTopicId?: string;
+  }): Promise<Set<string>> {
+    const suppressions = await this.findApplicableSuppressions({
+      workspaceId,
+      emailAddresses,
+      unsubscribeTopicId,
+    });
+
+    return new Set(
+      suppressions
+        .filter((suppression) =>
+          isSuppressionBlockingSend({
+            sendKind,
+            suppression,
+            unsubscribeTopicId,
+          }),
+        )
+        .map((suppression) => suppression.emailAddress),
+    );
   }
 
   async findTrackingOptedOutEmailAddresses({

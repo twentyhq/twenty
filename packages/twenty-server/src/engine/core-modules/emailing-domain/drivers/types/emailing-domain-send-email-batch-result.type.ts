@@ -7,6 +7,7 @@ export type EmailingDomainSendEmailBatchResult = {
     recipientIndex: number;
     messageId: string | null;
     headerMessageId: string | null;
+    threadExternalId?: string;
     errorMessage: string | null;
   }[];
 };

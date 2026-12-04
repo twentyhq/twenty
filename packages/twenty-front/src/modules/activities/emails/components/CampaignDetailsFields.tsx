@@ -1,9 +1,7 @@
 import { styled } from '@linaria/react';
 import { useId } from 'react';
-import {
-  StandardObjectNameSingular,
-  MessageChannelType,
-} from 'twenty-shared/types';
+import { CAMPAIGN_SENDING_PROVIDERS } from 'twenty-shared/constants';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { IconAlertTriangle } from 'twenty-ui/icon';
@@ -19,7 +17,7 @@ import { useUnsubscribeTopics } from '@/activities/emails/hooks/useUnsubscribeTo
 import { type MessageCampaign } from '@/activities/emails/types/MessageCampaign';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
-import { useMyMessageChannels } from '@/settings/accounts/hooks/useMyMessageChannels';
+import { useMyConnectedAccounts } from '@/settings/accounts/hooks/useMyConnectedAccounts';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { Select } from '@/ui/input/components/Select';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -32,6 +30,7 @@ const StyledWarningContainer = styled.div`
 
 const FROM_DROPDOWN_ID = 'campaign-composer-from-account';
 const UNSUBSCRIBE_TOPIC_DROPDOWN_ID = 'campaign-composer-unsubscribe-topic';
+const SENDER_PROVIDERS = new Set(CAMPAIGN_SENDING_PROVIDERS);
 
 type CampaignDetailsFieldsProps = {
   campaign: MessageCampaign;
@@ -48,7 +47,7 @@ export const CampaignDetailsFields = ({
 
   const openDropdownById = (dropdownId: string) =>
     openDropdown({ dropdownComponentInstanceIdFromProps: dropdownId });
-  const { channels } = useMyMessageChannels();
+  const { accounts } = useMyConnectedAccounts({ providers: SENDER_PROVIDERS });
   const { unsubscribeTopics } = useUnsubscribeTopics();
   const { createOneRecord: createMessageList } = useCreateOneRecord({
     objectNameSingular: StandardObjectNameSingular.MessageList,
@@ -65,11 +64,16 @@ export const CampaignDetailsFields = ({
     }
   };
 
-  const senderOptions: SelectOption<string>[] = channels
-    .filter((channel) => channel.type === MessageChannelType.EMAIL_GROUP)
-    .map((channel) => channel.connectedAccount?.handle)
-    .filter(isDefined)
-    .map((handle) => ({ label: handle, value: handle }));
+  const senderAddresses = accounts
+    .filter(
+      (account) =>
+        !isDefined(account.archivedAt) && account.messageChannels.length > 0,
+    )
+    .map((account) => account.handle);
+
+  const senderOptions: SelectOption<string>[] = [
+    ...new Set(senderAddresses),
+  ].map((handle) => ({ label: handle, value: handle }));
 
   const topicOptions: SelectOption<string>[] = unsubscribeTopics.map(
     (topic) => {
@@ -112,7 +116,7 @@ export const CampaignDetailsFields = ({
               embedded
               status="error"
               icon={<IconAlertTriangle aria-hidden="true" />}
-            >{t`No sending address. Connect a verified domain in Settings.`}</InlineBanner>
+            >{t`No sending address. Connect a Google account or a verified domain in Settings.`}</InlineBanner>
           </StyledWarningContainer>
         )
       }

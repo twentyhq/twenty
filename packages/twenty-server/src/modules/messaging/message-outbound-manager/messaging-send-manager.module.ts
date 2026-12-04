@@ -6,7 +6,8 @@ import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FilesFieldModule } from 'src/engine/core-modules/file/files-field/files-field.module';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { UsageLimitModule } from 'src/engine/core-modules/usage-limit/usage-limit.module';
-import { EmailingModule } from 'src/modules/emailing/emailing.module';
+import { EmailingDomainModule } from 'src/engine/core-modules/emailing-domain/emailing-domain.module';
+import { EmailingDomainSenderModule } from 'src/modules/emailing/emailing-domain-sender.module';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { MessageFolderEntity } from 'src/engine/metadata-modules/message-folder/entities/message-folder.entity';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -31,7 +32,8 @@ import { SentMessagePersistenceService } from 'src/modules/messaging/message-out
     MessagingSmtpDriverModule,
     MessagingImportManagerModule,
     MessagingMessageCleanerModule,
-    EmailingModule,
+    EmailingDomainModule,
+    EmailingDomainSenderModule,
     BillingModule,
     UsageLimitModule,
     FilesFieldModule,

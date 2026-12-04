@@ -20,15 +20,21 @@ import { applyReplacementTags } from 'src/engine/core-modules/emailing-domain/ut
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { MessageChannelMetadataService } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.service';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { CampaignSendSlotService } from 'src/modules/emailing/services/campaign-send-slot.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
-import { EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
 import { MessageCampaignLifecycleService } from 'src/modules/emailing/services/message-campaign-lifecycle.service';
 import { MessageCampaignStatisticsService } from 'src/modules/emailing/services/message-campaign-statistics.service';
+import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
 import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
+import {
+  EmailingDomainDriverException,
+  EmailingDomainDriverExceptionCode,
+} from 'src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception';
+import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-batch-result.type';
 import { type EmailingDomainEmailTemplate } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-email-template.type';
 import { type CampaignDeliverySettlement } from 'src/modules/emailing/types/campaign-delivery-settlement.type';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
@@ -44,10 +50,13 @@ import { resolveCampaignBatchSettlements } from 'src/modules/emailing/utils/reso
 import { resolveCampaignSendFailure } from 'src/modules/emailing/utils/resolve-campaign-send-failure.util';
 import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
+import { MessagingMessageOutboundService } from 'src/modules/messaging/message-outbound-manager/services/messaging-message-outbound.service';
+import { type CampaignBatch } from 'src/modules/messaging/message-outbound-manager/types/campaign-batch.type';
 import { buildOutboundThreadingHeaders } from 'src/modules/messaging/message-outbound-manager/utils/build-outbound-threading-headers.util';
 import { PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
 
 type BatchRecipient = SendCampaignEmailBatchJobData['recipients'][number];
+type SentEntry = EmailingDomainSendEmailBatchResult['entries'][number];
 
 @Injectable()
 export class MessageCampaignBatchDeliveryService {
@@ -59,7 +68,9 @@ export class MessageCampaignBatchDeliveryService {
     @InjectMessageQueue(MessageQueue.campaignSendQueue)
     private readonly messageQueueService: MessageQueueService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    private readonly emailingDomainSenderService: EmailingDomainSenderService,
+    private readonly messageChannelMetadataService: MessageChannelMetadataService,
+    private readonly messagingMessageOutboundService: MessagingMessageOutboundService,
+    private readonly messageSuppressionService: MessageSuppressionService,
     private readonly emailBillingService: EmailBillingService,
     private readonly campaignVariableService: CampaignVariableService,
     private readonly campaignTrackingContentService: CampaignTrackingContentService,
@@ -151,22 +162,16 @@ export class MessageCampaignBatchDeliveryService {
     // Suppressed recipients are resolved before the slots are asked for, so a
     // batch full of unsubscribed addresses does not spend send capacity that
     // the recipients it actually has could have used. This only sizes the
-    // charge: the sender resolves suppression again at the handoff, and anyone
+    // charge: deliverBatch resolves suppression again at the handoff, and anyone
     // who unsubscribes in between is dropped there. That leaves the batch
     // having paid for a slot it did not use, which costs throughput rather than
     // mailing someone who opted out.
-    const blockedAddresses =
-      await this.emailingDomainSenderService.findBlockedRecipientAddresses({
+    const { length: deliverableRecipientCount } =
+      await this.findDeliverableRecipients({
         workspaceId,
-        sendKind: 'MARKETING',
-        emailAddresses: claimedRecipients.map((recipient) => recipient.email),
-        unsubscribeTopicId: campaign.unsubscribeTopicId ?? undefined,
+        campaign,
+        recipients: claimedRecipients,
       });
-
-    const deliverableRecipientCount = claimedRecipients.filter(
-      (recipient) =>
-        !blockedAddresses.has(recipient.email.trim().toLowerCase()),
-    ).length;
 
     const sendRefusal =
       deliverableRecipientCount === 0
@@ -229,6 +234,29 @@ export class MessageCampaignBatchDeliveryService {
       claimToken,
       claimedRecipients,
     });
+  }
+
+  private async findDeliverableRecipients({
+    workspaceId,
+    campaign,
+    recipients,
+  }: {
+    workspaceId: string;
+    campaign: MessageCampaignWorkspaceEntity;
+    recipients: BatchRecipient[];
+  }): Promise<BatchRecipient[]> {
+    const blockedAddresses =
+      await this.messageSuppressionService.findBlockedRecipientAddresses({
+        workspaceId,
+        sendKind: 'MARKETING',
+        emailAddresses: recipients.map((recipient) => recipient.email),
+        unsubscribeTopicId: campaign.unsubscribeTopicId ?? undefined,
+      });
+
+    return recipients.filter(
+      (recipient) =>
+        !blockedAddresses.has(recipient.email.trim().toLowerCase()),
+    );
   }
 
   private async deferRateLimitedBatch({
@@ -309,7 +337,8 @@ export class MessageCampaignBatchDeliveryService {
     claimToken: string;
     claimedRecipients: BatchRecipient[];
   }): Promise<void> {
-    const { workspaceId, campaignId, emailingDomainId } = data;
+    const { workspaceId, campaignId, userWorkspaceId } = data;
+    const fromAddress = campaign.fromAddress?.primaryEmail ?? '';
 
     const { template, plainTextSourceHtml, campaignVariables } =
       await compileCampaignBatchTemplate({
@@ -347,7 +376,7 @@ export class MessageCampaignBatchDeliveryService {
     const trackedBatch = await this.campaignTrackingContentService
       .prepareBatch({
         workspaceId,
-        emailingDomainId,
+        fromAddress,
         template,
         plainTextSourceHtml,
         campaignVariables,
@@ -368,16 +397,35 @@ export class MessageCampaignBatchDeliveryService {
         return { template, replacementsByDeliveryId };
       });
 
-    const fromAddress = campaign.fromAddress?.primaryEmail ?? '';
+    // Resolved here, immediately before the handoff, and never taken from the
+    // caller: everything between choosing recipients and sending them is time
+    // in which one of them can unsubscribe.
+    const deliverableRecipients = await this.findDeliverableRecipients({
+      workspaceId,
+      campaign,
+      recipients: claimedRecipients,
+    });
 
-    const providerOutcome = await this.emailingDomainSenderService
-      .sendEmailBatch({
-        workspaceId,
-        emailingDomainId,
-        sendKind: 'MARKETING',
-        from: fromAddress,
+    await this.settleWholeBatchAs({
+      claimToken,
+      recipients: claimedRecipients.filter(
+        (recipient) => !deliverableRecipients.includes(recipient),
+      ),
+      state: CAMPAIGN_DELIVERY_STATE.SKIPPED,
+      skipReason: CAMPAIGN_SKIP_REASON.SUPPRESSED,
+    });
+
+    if (deliverableRecipients.length === 0) {
+      return;
+    }
+
+    const providerOutcome = await this.sendBatch({
+      workspaceId,
+      userWorkspaceId,
+      fromAddress,
+      campaignBatch: {
         template: trackedBatch.template,
-        recipients: claimedRecipients.map((recipient) => ({
+        recipients: deliverableRecipients.map((recipient) => ({
           email: recipient.email,
           replacements:
             trackedBatch.replacementsByDeliveryId.get(recipient.messageId) ??
@@ -390,43 +438,37 @@ export class MessageCampaignBatchDeliveryService {
           }),
         })),
         unsubscribeTopicId: campaign.unsubscribeTopicId ?? undefined,
-      })
-      .catch(async (error) => {
-        const { shouldRetry } = await this.recordBatchFailure({
-          campaignId,
-          claimToken,
-          claimedRecipients,
-          error,
-        });
-
-        if (shouldRetry) {
-          throw error;
-        }
-
-        return null;
+      },
+    }).catch(async (error) => {
+      const { shouldRetry } = await this.recordBatchFailure({
+        campaignId,
+        claimToken,
+        claimedRecipients: deliverableRecipients,
+        error,
       });
+
+      if (shouldRetry) {
+        throw error;
+      }
+
+      return null;
+    });
 
     if (!isDefined(providerOutcome)) {
       return;
     }
 
     const settlements = resolveCampaignBatchSettlements({
-      claimedRecipients,
+      claimedRecipients: deliverableRecipients,
       outcome: providerOutcome,
     });
 
-    const headerMessageIdByDeliveryId = new Map<string, string>();
-
-    for (const entry of providerOutcome.entries) {
-      const recipient = claimedRecipients[entry.recipientIndex];
-
-      if (isDefined(recipient) && isDefined(entry.headerMessageId)) {
-        headerMessageIdByDeliveryId.set(
-          recipient.messageId,
-          entry.headerMessageId,
-        );
-      }
-    }
+    const sentEntryByDeliveryId = new Map(
+      providerOutcome.entries.map((entry) => [
+        deliverableRecipients[entry.recipientIndex]?.messageId,
+        entry,
+      ]),
+    );
 
     try {
       await this.settleDeliveredBatch({
@@ -435,7 +477,7 @@ export class MessageCampaignBatchDeliveryService {
         settlements,
         template,
         replacementsByDeliveryId,
-        headerMessageIdByDeliveryId,
+        sentEntryByDeliveryId,
       });
     } catch (error) {
       await this.settleClaimsAlreadyHandedToProvider({
@@ -448,20 +490,51 @@ export class MessageCampaignBatchDeliveryService {
     }
   }
 
+  private async sendBatch({
+    workspaceId,
+    userWorkspaceId,
+    fromAddress,
+    campaignBatch,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+    fromAddress: string;
+    campaignBatch: CampaignBatch;
+  }): Promise<EmailingDomainSendEmailBatchResult> {
+    const messageChannel =
+      await this.messageChannelMetadataService.findCampaignChannel({
+        fromAddress,
+        userWorkspaceId,
+        workspaceId,
+      });
+
+    if (!isDefined(messageChannel)) {
+      throw new EmailingDomainDriverException(
+        `No message channel can send a campaign from ${fromAddress}`,
+        EmailingDomainDriverExceptionCode.NOT_FOUND,
+      );
+    }
+
+    return this.messagingMessageOutboundService.sendCampaignBatch(
+      campaignBatch,
+      messageChannel.connectedAccount,
+    );
+  }
+
   private async settleDeliveredBatch({
     data,
     claimToken,
     settlements,
     template,
     replacementsByDeliveryId,
-    headerMessageIdByDeliveryId,
+    sentEntryByDeliveryId,
   }: {
     data: SendCampaignEmailBatchJobData;
     claimToken: string;
     settlements: CampaignDeliverySettlement[];
     template: EmailingDomainEmailTemplate;
     replacementsByDeliveryId: Map<string, Record<string, string>>;
-    headerMessageIdByDeliveryId: Map<string, string>;
+    sentEntryByDeliveryId: Map<string, SentEntry>;
   }): Promise<void> {
     const { workspaceId, campaignId, userWorkspaceId } = data;
 
@@ -480,13 +553,13 @@ export class MessageCampaignBatchDeliveryService {
 
     for (const settlement of sentSettlements) {
       const providerMessageId = settlement.providerMessageId ?? '';
+      const sentEntry = sentEntryByDeliveryId.get(settlement.deliveryId);
 
       await this.recordSentMessage({
         deliveryId: settlement.deliveryId,
         providerMessageId,
-        headerMessageId:
-          headerMessageIdByDeliveryId.get(settlement.deliveryId) ??
-          providerMessageId,
+        headerMessageId: sentEntry?.headerMessageId ?? providerMessageId,
+        threadExternalId: sentEntry?.threadExternalId,
         template,
         replacements: replacementsByDeliveryId.get(settlement.deliveryId) ?? {},
       });
@@ -515,12 +588,14 @@ export class MessageCampaignBatchDeliveryService {
     deliveryId,
     providerMessageId,
     headerMessageId,
+    threadExternalId,
     template,
     replacements,
   }: {
     deliveryId: string;
     providerMessageId: string;
     headerMessageId: string;
+    threadExternalId?: string;
     template: EmailingDomainEmailTemplate;
     replacements: Record<string, string>;
   }): Promise<void> {
@@ -544,7 +619,10 @@ export class MessageCampaignBatchDeliveryService {
 
     await associationRepository.update(
       { messageId: deliveryId },
-      { messageExternalId: providerMessageId },
+      {
+        messageExternalId: providerMessageId,
+        messageThreadExternalId: threadExternalId,
+      },
     );
   }
 

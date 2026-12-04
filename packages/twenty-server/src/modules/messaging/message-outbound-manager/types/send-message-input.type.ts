@@ -1,3 +1,5 @@
+import { type EmailingDomainHeader } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-header.type';
+
 type EmailAddress = string | string[];
 
 export type SendMessageInput = {
@@ -16,4 +18,5 @@ export type SendMessageInput = {
   inReplyTo?: string;
   threadExternalId?: string;
   references?: string[];
+  headers?: EmailingDomainHeader[];
 };
