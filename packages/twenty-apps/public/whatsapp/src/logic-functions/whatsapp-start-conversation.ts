@@ -8,16 +8,9 @@ import {
 
 import { WHATSAPP_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/whatsapp-send-message-timeout-seconds.constant';
 import { WHATSAPP_START_CONVERSATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { assertWhatsappChatCanBeSelectedOrThrow } from 'src/logic-functions/utils/assert-whatsapp-chat-can-be-selected-or-throw.util';
 import { findPersonWhatsappPhone } from 'src/logic-functions/utils/find-person-whatsapp-phone.util';
-import {
-  getWhatsappPhoneHandleFromNumber,
-  toWhatsappPhoneJid,
-} from 'src/logic-functions/utils/get-whatsapp-phone-handle.util';
-import { selectWhatsappChat } from 'src/logic-functions/utils/select-whatsapp-chat.util';
-import { findUnipileUserChatId } from 'src/unipile/utils/find-unipile-user-chat-id.util';
-import { sendUnipileChatMessage } from 'src/unipile/utils/send-unipile-chat-message.util';
-import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
+import { getWhatsappPhoneHandleFromNumber } from 'src/logic-functions/utils/get-whatsapp-phone-handle.util';
+import { sendWhatsappMessageToPhone } from 'src/logic-functions/utils/send-whatsapp-message-to-phone.util';
 
 const findRecipientPhoneHandle = async ({
   personId,
@@ -29,32 +22,6 @@ const findRecipientPhoneHandle = async ({
   getWhatsappPhoneHandleFromNumber(
     (await findPersonWhatsappPhone(personId)) ?? undefined,
   );
-
-const sendFirstWhatsappMessage = async ({
-  unipileAccountId,
-  existingChatId,
-  userId,
-  text,
-}: {
-  unipileAccountId: string;
-  existingChatId: string | null;
-  userId: string;
-  text: string;
-}): Promise<{ chatId: string; messageId: string }> => {
-  // Unipile only starts chats that do not exist yet
-  if (!isNonEmptyString(existingChatId)) {
-    return startUnipileChat({ accountId: unipileAccountId, userId, text });
-  }
-
-  const messageId = await sendUnipileChatMessage({
-    accountId: unipileAccountId,
-    chatId: existingChatId,
-    text,
-    attachments: [],
-  });
-
-  return { chatId: existingChatId, messageId };
-};
 
 export const whatsappStartConversationHandler = async ({
   connectedAccountId,
@@ -86,29 +53,12 @@ export const whatsappStartConversationHandler = async ({
     );
   }
 
-  const userId = toWhatsappPhoneJid(phoneHandle);
-
-  const existingChatId = await findUnipileUserChatId({
-    accountId: unipileAccountId,
-    userId,
-  });
-
-  // Checked before sending: a chat that cannot be selected would drop its replies
-  await assertWhatsappChatCanBeSelectedOrThrow({
+  const { chatId, messageId } = await sendWhatsappMessageToPhone({
     connectedAccountId,
-    existingChatId,
-  });
-
-  const { chatId, messageId } = await sendFirstWhatsappMessage({
     unipileAccountId,
-    existingChatId,
-    userId,
+    phoneHandle,
+    chatName: recipient.displayName,
     text,
-  });
-
-  await selectWhatsappChat({
-    connectedAccountId,
-    chat: { id: chatId, name: recipient.displayName ?? phoneHandle },
   });
 
   return {
