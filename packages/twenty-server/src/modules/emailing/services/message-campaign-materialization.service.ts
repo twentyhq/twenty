@@ -374,6 +374,7 @@ export class MessageCampaignMaterializationService {
     }
 
     const { batchSize, limiter } = this.getSendPace(messageChannel.type);
+    const pace = { groupKey: messageChannel.id, limiter };
 
     await this.campaignSendQueueService.bulkAdd<SendCampaignEmailBatchJobData>(
       SEND_CAMPAIGN_EMAIL_BATCH_JOB,
@@ -387,6 +388,7 @@ export class MessageCampaignMaterializationService {
             personId: recipient.personId,
             email: recipient.email,
           })),
+          pace,
         },
         workspaceId,
         isWorkspaceJob: true,
@@ -394,8 +396,7 @@ export class MessageCampaignMaterializationService {
       {
         retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,
         backoff: CAMPAIGN_SEND_RETRY_BACKOFF,
-        groupKey: messageChannel.id,
-        limiter,
+        ...pace,
       },
     );
   }

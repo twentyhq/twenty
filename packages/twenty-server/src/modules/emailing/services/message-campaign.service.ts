@@ -5,9 +5,10 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import { MessageCampaignStatus, MessageChannelType } from 'twenty-shared/types';
 import { getDomainFromEmail, isDefined } from 'twenty-shared/utils';
-import { MoreThan } from 'typeorm';
+import { In, MoreThan } from 'typeorm';
 import { z } from 'zod';
 
+import { CAMPAIGN_DELIVERY_STATE } from 'src/engine/core-modules/emailing-domain/constants/campaign-delivery-state.constant';
 import { CAMPAIGN_SEND_RETRY_BACKOFF } from 'src/engine/core-modules/emailing-domain/constants/campaign-send-retry-backoff.constant';
 import { CAMPAIGN_SEND_RETRY_LIMIT } from 'src/engine/core-modules/emailing-domain/constants/campaign-send-retry-limit.constant';
 import { MATERIALIZE_CAMPAIGN_JOB } from 'src/engine/core-modules/emailing-domain/constants/campaign.constant';
@@ -45,6 +46,7 @@ import { EmailingDomainSenderService } from 'src/modules/emailing/services/email
 import { MessageCampaignAudienceService } from 'src/modules/emailing/services/message-campaign-audience.service';
 import { MessageCampaignLifecycleService } from 'src/modules/emailing/services/message-campaign-lifecycle.service';
 import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
+import { CampaignDeliveryWorkspaceEntity } from 'src/modules/emailing/standard-objects/campaign-delivery.workspace-entity';
 import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
 import { type PreparedCampaignSend } from 'src/modules/emailing/types/prepared-campaign-send.type';
 import { type SendCampaignResult } from 'src/modules/emailing/types/send-campaign-result.type';
@@ -692,22 +694,10 @@ export class MessageCampaignService {
 
     const { maxEmails, windowMs } = MAILBOX_SEND_LIMIT;
 
-    const sentEmailCount =
-      await this.workspaceOrmManager.executeInWorkspaceContext(() =>
-        this.workspaceOrmManager
-          .getRepositoryWithoutPermissionChecks(
-            MessageChannelMessageAssociationWorkspaceEntity,
-          )
-          .count({
-            where: {
-              messageChannelId: messageChannel.id,
-              direction: MessageDirection.OUTGOING,
-              message: {
-                receivedAt: MoreThan(new Date(sendAt.getTime() - windowMs)),
-              },
-            },
-          }),
-      );
+    const sentEmailCount = await this.countEmailsSentFromMailbox({
+      messageChannelId: messageChannel.id,
+      sentAfter: new Date(sendAt.getTime() - windowMs),
+    });
 
     if (sentEmailCount + recipientCount > maxEmails) {
       throw new EmailingDomainException(
@@ -718,6 +708,43 @@ export class MessageCampaignService {
         },
       );
     }
+  }
+
+  private async countEmailsSentFromMailbox({
+    messageChannelId,
+    sentAfter,
+  }: {
+    messageChannelId: string;
+    sentAfter: Date;
+  }): Promise<number> {
+    return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+      const outgoingMessages = await this.workspaceOrmManager
+        .getRepositoryWithoutPermissionChecks(
+          MessageChannelMessageAssociationWorkspaceEntity,
+        )
+        .find({
+          where: {
+            messageChannelId,
+            direction: MessageDirection.OUTGOING,
+            message: { receivedAt: MoreThan(sentAfter) },
+          },
+          select: { id: true, messageId: true },
+        });
+
+      const unsentCampaignEmailCount = await this.workspaceOrmManager
+        .getRepositoryWithoutPermissionChecks(CampaignDeliveryWorkspaceEntity)
+        .count({
+          where: {
+            id: In(outgoingMessages.map(({ messageId }) => messageId)),
+            state: In([
+              CAMPAIGN_DELIVERY_STATE.SKIPPED,
+              CAMPAIGN_DELIVERY_STATE.FAILED,
+            ]),
+          },
+        });
+
+      return outgoingMessages.length - unsentCampaignEmailCount;
+    });
   }
 
   private async findSendReadyEmailingDomainOrThrow({
