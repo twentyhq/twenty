@@ -1,10 +1,58 @@
-import { CONDITIONAL_EVALUATION_EXPRESSION_MAX_LENGTH } from '@/conditional-evaluation/expression-to-nodes/constants/ConditionalEvaluationExpressionMaxLength';
 import { parseConditionalEvaluationExpression } from '@/conditional-evaluation/expression-to-nodes/utils/parseConditionalEvaluationExpression';
+import { EXPRESSION_MAX_LENGTH } from '@/constants/ExpressionMaxLength';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
+import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { RelationType } from '@/types/RelationType';
+
+const FIELDS: ExpressionFieldDescriptor[] = [
+  {
+    name: 'stage',
+    type: FieldMetadataType.SELECT,
+    universalIdentifier: 'stage-universal-identifier',
+  },
+  {
+    name: 'device',
+    type: FieldMetadataType.TEXT,
+    universalIdentifier: 'device-field-universal-identifier',
+  },
+  {
+    name: 'amount',
+    type: FieldMetadataType.CURRENCY,
+    universalIdentifier: 'amount-universal-identifier',
+  },
+  {
+    name: 'people',
+    type: FieldMetadataType.RELATION,
+    relationType: RelationType.ONE_TO_MANY,
+    universalIdentifier: 'people-universal-identifier',
+    relationTargetFields: [
+      {
+        name: 'city',
+        type: FieldMetadataType.TEXT,
+        universalIdentifier: 'person-city-universal-identifier',
+      },
+    ],
+  },
+  {
+    name: 'company',
+    type: FieldMetadataType.RELATION,
+    relationType: RelationType.MANY_TO_ONE,
+    universalIdentifier: 'company-universal-identifier',
+    relationTargetFields: [
+      {
+        name: 'name',
+        type: FieldMetadataType.TEXT,
+        universalIdentifier: 'company-name-universal-identifier',
+      },
+    ],
+  },
+];
 
 const parseWidgetRule = (expression: string | null | undefined) =>
   parseConditionalEvaluationExpression({
     expression,
     metadataName: 'pageLayoutWidget',
+    fields: FIELDS,
   });
 
 const DEVICE_IS_MOBILE = {
@@ -134,8 +182,14 @@ describe('parseConditionalEvaluationExpression', () => {
     });
   });
 
+  it('should point a bracket access to the dot', () => {
+    expect(parseWidgetRule('selectedRecords[0]')).toMatchObject({
+      isValid: false,
+      errorCode: 'BRACKET_ACCESS',
+    });
+  });
+
   it.each([
-    'selectedRecords[0]',
     'device = "MOBILE"',
     'device == "MOBILE" ? true : false',
     'device == "MOBILE" and',
@@ -167,9 +221,88 @@ describe('parseConditionalEvaluationExpression', () => {
 
   it('should refuse a rule over the length limit', () => {
     expect(
-      parseWidgetRule(
-        `device == "${'M'.repeat(CONDITIONAL_EVALUATION_EXPRESSION_MAX_LENGTH)}"`,
-      ),
+      parseWidgetRule(`device == "${'M'.repeat(EXPRESSION_MAX_LENGTH)}"`),
     ).toMatchObject({ isValid: false, errorCode: 'EXPRESSION_TOO_LONG' });
+  });
+
+  describe('record fields', () => {
+    it('should read a field of the current record by its identifier, as the filter builder writes it', () => {
+      expect(parseWidgetRule('currentRecord.stage == "PROPOSAL"')).toEqual({
+        isValid: true,
+        node: {
+          type: 'COMPARISON',
+          operator: 'EQUAL',
+          left: {
+            type: 'FIELD',
+            record: 'currentRecord',
+            fieldUniversalIdentifier: 'stage-universal-identifier',
+          },
+          right: { type: 'LITERAL', value: 'PROPOSAL' },
+        },
+      });
+    });
+
+    it('should read a field through a relation of the current record', () => {
+      expect(parseWidgetRule('currentRecord.company.name == "Acme"')).toEqual({
+        isValid: true,
+        node: {
+          type: 'COMPARISON',
+          operator: 'EQUAL',
+          left: {
+            type: 'FIELD',
+            record: 'currentRecord',
+            relationFieldUniversalIdentifier: 'company-universal-identifier',
+            fieldUniversalIdentifier: 'company-name-universal-identifier',
+          },
+          right: { type: 'LITERAL', value: 'Acme' },
+        },
+      });
+    });
+
+    it('should keep a variable named like a field a variable', () => {
+      expect(parseWidgetRule('device == "MOBILE"')).toEqual({
+        isValid: true,
+        node: DEVICE_IS_MOBILE,
+      });
+    });
+
+    it('should read a subfield of a composite field', () => {
+      expect(
+        parseWidgetRule('currentRecord.amount.amountMicros > 0'),
+      ).toMatchObject({
+        isValid: true,
+        node: {
+          left: {
+            type: 'FIELD',
+            record: 'currentRecord',
+            fieldUniversalIdentifier: 'amount-universal-identifier',
+            subFieldName: 'amountMicros',
+          },
+        },
+      });
+    });
+
+    it.each([
+      ['currentRecord.stag', 'UNKNOWN_FIELD'],
+      ['currentRecord.company.nam', 'UNKNOWN_RELATION_TARGET_FIELD'],
+      ['currentRecord.amount.amuntMicros', 'UNKNOWN_SUBFIELD'],
+      ['currentRecord.amount.amountMicros.extra', 'SUBFIELD_TOO_DEEP'],
+      ['currentRecord.stage.value', 'SUBFIELD_TOO_DEEP'],
+      ['currentRecord.people.city', 'NOT_A_TO_ONE_RELATION'],
+      ['currentRecord.previous.stage', 'UNKNOWN_FIELD'],
+    ])('should refuse %p', (path, errorCode) => {
+      expect(parseWidgetRule(`${path} == "x"`)).toMatchObject({
+        isValid: false,
+        errorCode,
+      });
+    });
+
+    it('should refuse a field named without its record', () => {
+      expect(parseWidgetRule('stage == "PROPOSAL"')).toMatchObject({
+        isValid: false,
+        errorCode: 'UNKNOWN_NAME',
+        errorParams: { name: 'stage' },
+      });
+    });
   });
 });

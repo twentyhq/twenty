@@ -1,6 +1,30 @@
 import { parseConditionalEvaluationExpression } from '@/conditional-evaluation/expression-to-nodes/utils/parseConditionalEvaluationExpression';
 import { printConditionalEvaluationNode } from '@/conditional-evaluation/nodes-to-expression/utils/printConditionalEvaluationNode';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
+import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { RelationType } from '@/types/RelationType';
 import { isDefined } from '@/utils/validation/isDefined';
+
+const FIELDS: ExpressionFieldDescriptor[] = [
+  {
+    name: 'stage',
+    type: FieldMetadataType.SELECT,
+    universalIdentifier: 'stage-universal-identifier',
+  },
+  {
+    name: 'company',
+    type: FieldMetadataType.RELATION,
+    relationType: RelationType.MANY_TO_ONE,
+    universalIdentifier: 'company-universal-identifier',
+    relationTargetFields: [
+      {
+        name: 'name',
+        type: FieldMetadataType.TEXT,
+        universalIdentifier: 'company-name-universal-identifier',
+      },
+    ],
+  },
+];
 
 const CANONICAL_EXPRESSIONS = [
   'featureFlags.A',
@@ -19,12 +43,16 @@ const CANONICAL_EXPRESSIONS = [
   'not (device == "MOBILE")',
   'not (featureFlags.A or featureFlags.B) and arrayLength(selectedRecords) == 1',
   'device == "a \\"quoted\\" text"',
+  'currentRecord.stage == "PROPOSAL"',
+  'currentRecord.company.name != "Acme" and device == "DESKTOP"',
+  'isDefined(currentRecord.stage)',
 ];
 
 const parseWidgetRuleOrThrow = (expression: string) => {
   const result = parseConditionalEvaluationExpression({
     expression,
     metadataName: 'pageLayoutWidget',
+    fields: FIELDS,
   });
 
   if (!result.isValid || !isDefined(result.node)) {
@@ -41,6 +69,7 @@ describe('printConditionalEvaluationNode', () => {
       expect(
         printConditionalEvaluationNode({
           node: parseWidgetRuleOrThrow(expression),
+          fields: FIELDS,
         }),
       ).toBe(expression);
     },
@@ -64,6 +93,7 @@ describe('printConditionalEvaluationNode', () => {
     expect(
       printConditionalEvaluationNode({
         node: parseWidgetRuleOrThrow(expression),
+        fields: FIELDS,
       }),
     ).toBe(canonical);
   });
@@ -88,8 +118,21 @@ describe('printConditionalEvaluationNode', () => {
       };
 
       expect(
-        parseWidgetRuleOrThrow(printConditionalEvaluationNode({ node })),
+        parseWidgetRuleOrThrow(
+          printConditionalEvaluationNode({ node, fields: FIELDS }),
+        ),
       ).toEqual(node);
     },
   );
+
+  it('should print a field under its current name after a rename', () => {
+    const node = parseWidgetRuleOrThrow('currentRecord.stage == "PROPOSAL"');
+    const renamedFields = FIELDS.map((field) =>
+      field.name === 'stage' ? { ...field, name: 'pipelineStage' } : field,
+    );
+
+    expect(
+      printConditionalEvaluationNode({ node, fields: renamedFields }),
+    ).toBe('currentRecord.pipelineStage == "PROPOSAL"');
+  });
 });

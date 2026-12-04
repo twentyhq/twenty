@@ -1,9 +1,5 @@
-// TODO(@neo773): remove once no rule is written as text anymore (stored widget rules are converted in 2.61; built-in rules and app manifests still send text)
-import { Parser } from 'expr-eval-fork';
-
-import { CONDITIONAL_EVALUATION_FUNCTIONS } from '@/conditional-evaluation/common/constants/ConditionalEvaluationFunctions';
-
-export const conditionalEvaluationStrictParser = new Parser({
+// The parser visibility rules were read with in 2.63; unlike the formula parser, it reads length or round as names
+export const LEGACY_CONDITIONAL_AVAILABILITY_EXPRESSION_PARSER_OPTIONS = {
   allowMemberAccess: true,
   operators: {
     comparison: true,
@@ -54,10 +50,4 @@ export const conditionalEvaluationStrictParser = new Parser({
     exp: false,
     sign: false,
   },
-});
-
-conditionalEvaluationStrictParser.consts = { true: true, false: false };
-
-conditionalEvaluationStrictParser.functions = {
-  ...CONDITIONAL_EVALUATION_FUNCTIONS,
 };

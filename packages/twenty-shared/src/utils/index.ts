@@ -140,6 +140,7 @@ export { listExpressionFieldNodes } from './expression/listExpressionFieldNodes'
 export { listStoredExpressionTreeFieldNodes } from './expression/listStoredExpressionTreeFieldNodes';
 export { parseExpression } from './expression/parseExpression';
 export { parseExpressionNode } from './expression/parseExpressionNode';
+export { parseExpressionNodeWithParser } from './expression/parseExpressionNodeWithParser';
 export { printStoredExpressionTree } from './expression/printStoredExpressionTree';
 export { reduceExpressionNumbers } from './expression/reduceExpressionNumbers';
 export { resolveExpressionFieldReferences } from './expression/resolveExpressionFieldReferences';
