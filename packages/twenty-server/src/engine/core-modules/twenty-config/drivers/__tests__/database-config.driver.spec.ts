@@ -114,13 +114,9 @@ describe('DatabaseConfigDriver', () => {
 
       expect(configCache.set).toHaveBeenCalledWith(CONFIG_PASSWORD_KEY, true);
 
-      expect(configCache.clear).toHaveBeenCalledWith(
-        CONFIG_EMAIL_KEY,
-      );
+      expect(configCache.clear).toHaveBeenCalledWith(CONFIG_EMAIL_KEY);
 
-      expect(configCache.clear).not.toHaveBeenCalledWith(
-        CONFIG_ENV_ONLY_KEY,
-      );
+      expect(configCache.clear).not.toHaveBeenCalledWith(CONFIG_ENV_ONLY_KEY);
     });
 
     it('should handle initialization failure gracefully', async () => {
@@ -264,16 +260,10 @@ describe('DatabaseConfigDriver', () => {
 
       await driver.refreshAllCache();
 
-      expect(configCache.clear).toHaveBeenCalledWith(
-        CONFIG_PASSWORD_KEY,
-      );
-      expect(configCache.clear).toHaveBeenCalledWith(
-        CONFIG_EMAIL_KEY,
-      );
+      expect(configCache.clear).toHaveBeenCalledWith(CONFIG_PASSWORD_KEY);
+      expect(configCache.clear).toHaveBeenCalledWith(CONFIG_EMAIL_KEY);
 
-      expect(configCache.clear).not.toHaveBeenCalledWith(
-        CONFIG_ENV_ONLY_KEY,
-      );
+      expect(configCache.clear).not.toHaveBeenCalledWith(CONFIG_ENV_ONLY_KEY);
     });
 
     it('should properly handle mix of found and missing keys', async () => {
@@ -287,9 +277,7 @@ describe('DatabaseConfigDriver', () => {
 
       expect(configCache.set).toHaveBeenCalledWith(CONFIG_PASSWORD_KEY, true);
 
-      expect(configCache.clear).toHaveBeenCalledWith(
-        CONFIG_EMAIL_KEY,
-      );
+      expect(configCache.clear).toHaveBeenCalledWith(CONFIG_EMAIL_KEY);
     });
 
     it('should handle errors gracefully and verify cache remains unchanged', async () => {
