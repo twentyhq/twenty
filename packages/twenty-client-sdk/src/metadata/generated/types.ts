@@ -7447,17 +7447,35 @@ export default {
             ]
         },
         "MinimalView": {
+            "icon": [
+                4
+            ],
             "id": [
                 587
+            ],
+            "isActive": [
+                1
+            ],
+            "isPrivate": [
+                1
             ],
             "key": [
                 723
             ],
+            "name": [
+                4
+            ],
             "objectMetadataId": [
                 587
             ],
+            "position": [
+                9
+            ],
             "type": [
                 728
+            ],
+            "universalIdentifier": [
+                585
             ],
             "__typename": [
                 4
