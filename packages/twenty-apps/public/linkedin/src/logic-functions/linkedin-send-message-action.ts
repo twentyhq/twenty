@@ -13,9 +13,9 @@ import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/
 import { sendLinkedinMessageToProfile } from 'src/logic-functions/utils/send-linkedin-message-to-profile.util';
 
 type LinkedinSendMessageActionInput = {
-  sender?: string;
-  recipientProfileUrl?: string;
-  messageText?: string;
+  sender?: unknown;
+  recipientProfileUrl?: unknown;
+  messageText?: unknown;
 };
 
 type LinkedinSendMessageActionResult = {

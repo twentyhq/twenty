@@ -16,9 +16,9 @@ import { createUnipileRelationRequest } from 'src/unipile/utils/create-unipile-r
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
 type LinkedinSendConnectionRequestActionInput = {
-  sender?: string;
-  recipientProfileUrl?: string;
-  note?: string;
+  sender?: unknown;
+  recipientProfileUrl?: unknown;
+  note?: unknown;
 };
 
 type LinkedinSendConnectionRequestActionResult = {
