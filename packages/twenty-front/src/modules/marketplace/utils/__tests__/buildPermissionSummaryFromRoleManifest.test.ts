@@ -1,12 +1,33 @@
-import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
+import { type RoleRecordsPermissionsManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 
-import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
+import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
+import { buildPermissionSummaryFromRoleManifest as buildPermissionSummaryFromSummaryRole } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 
-const baseRole: LegacyCompliantRoleManifest = {
-  universalIdentifier: 'test-role',
-  label: 'Test Role',
-};
+// Fixtures declare records permissions next to the other role properties, as a flat object
+type TestRole = RoleRecordsPermissionsManifest &
+  Omit<PermissionSummaryRole, 'recordsPermissions'>;
+
+const toSummaryRole = ({
+  canUpdateAllSettings,
+  canAccessAllTools,
+  canAccessAllAgentChatChannels,
+  permissionFlagUniversalIdentifiers,
+  ...recordsPermissions
+}: TestRole): PermissionSummaryRole => ({
+  canUpdateAllSettings,
+  canAccessAllTools,
+  canAccessAllAgentChatChannels,
+  permissionFlagUniversalIdentifiers,
+  recordsPermissions,
+});
+
+const buildPermissionSummaryFromRoleManifest = (
+  role: TestRole,
+  options?: Parameters<typeof buildPermissionSummaryFromSummaryRole>[1],
+) => buildPermissionSummaryFromSummaryRole(toSummaryRole(role), options);
+
+const baseRole: TestRole = {};
 
 const PERSON_OBJECT_UNIVERSAL_IDENTIFIER =
   '20202020-e674-48e5-a542-72570eee7213';
@@ -22,7 +43,7 @@ const objectLabelsByUniversalIdentifier = {
 };
 
 const getLabels = (
-  role: LegacyCompliantRoleManifest,
+  role: TestRole,
   options?: Parameters<typeof buildPermissionSummaryFromRoleManifest>[1],
 ) =>
   buildPermissionSummaryFromRoleManifest(role, options).map(
@@ -30,7 +51,7 @@ const getLabels = (
   );
 
 const getDetails = (
-  role: LegacyCompliantRoleManifest,
+  role: TestRole,
   options?: Parameters<typeof buildPermissionSummaryFromRoleManifest>[1],
 ) =>
   buildPermissionSummaryFromRoleManifest(role, options).map(
@@ -44,30 +65,30 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
 
   describe('all-record permissions', () => {
     it.each([
-      [{ canReadAllObjectRecords: true }, 'Read all records'],
-      [{ canUpdateAllObjectRecords: true }, 'Write all records'],
-      [{ canSoftDeleteAllObjectRecords: true }, 'Delete all records'],
-      [{ canDestroyAllObjectRecords: true }, 'Delete all records'],
+      [{ canReadAllRecords: true }, 'Read all records'],
+      [{ canUpdateAllRecords: true }, 'Write all records'],
+      [{ canSoftDeleteAllRecords: true }, 'Delete all records'],
+      [{ canDestroyAllRecords: true }, 'Delete all records'],
       [
-        { canReadAllObjectRecords: true, canUpdateAllObjectRecords: true },
+        { canReadAllRecords: true, canUpdateAllRecords: true },
         'Read and write all records',
       ],
       [
-        { canReadAllObjectRecords: true, canSoftDeleteAllObjectRecords: true },
+        { canReadAllRecords: true, canSoftDeleteAllRecords: true },
         'Read and delete all records',
       ],
       [
         {
-          canUpdateAllObjectRecords: true,
-          canDestroyAllObjectRecords: true,
+          canUpdateAllRecords: true,
+          canDestroyAllRecords: true,
         },
         'Write and delete all records',
       ],
       [
         {
-          canReadAllObjectRecords: true,
-          canUpdateAllObjectRecords: true,
-          canSoftDeleteAllObjectRecords: true,
+          canReadAllRecords: true,
+          canUpdateAllRecords: true,
+          canSoftDeleteAllRecords: true,
         },
         'Read, write, and delete all records',
       ],
@@ -82,19 +103,19 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         getLabels(
           {
             ...baseRole,
-            canReadAllObjectRecords: true,
-            objectPermissions: [
+            canReadAllRecords: true,
+            objects: [
               {
                 universalIdentifier: 'perm-1',
                 objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: true,
-                canUpdateObjectRecords: true,
+                canReadAllRecords: true,
+                canUpdateAllRecords: true,
               },
               {
                 universalIdentifier: 'perm-2',
                 objectUniversalIdentifier: TASK_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: true,
-                canDestroyObjectRecords: true,
+                canReadAllRecords: true,
+                canDestroyAllRecords: true,
               },
             ],
           },
@@ -108,14 +129,14 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         getLabels(
           {
             ...baseRole,
-            canReadAllObjectRecords: true,
-            canUpdateAllObjectRecords: true,
-            objectPermissions: [
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+            objects: [
               {
                 universalIdentifier: 'perm-1',
                 objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: true,
-                canUpdateObjectRecords: true,
+                canReadAllRecords: true,
+                canUpdateAllRecords: true,
               },
             ],
           },
@@ -131,23 +152,23 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         getLabels(
           {
             ...baseRole,
-            objectPermissions: [
+            objects: [
               {
                 universalIdentifier: 'perm-1',
                 objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: true,
-                canUpdateObjectRecords: true,
+                canReadAllRecords: true,
+                canUpdateAllRecords: true,
               },
               {
                 universalIdentifier: 'perm-2',
                 objectUniversalIdentifier: COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: true,
-                canUpdateObjectRecords: true,
+                canReadAllRecords: true,
+                canUpdateAllRecords: true,
               },
               {
                 universalIdentifier: 'perm-3',
                 objectUniversalIdentifier: TASK_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: true,
+                canReadAllRecords: true,
               },
             ],
           },
@@ -161,21 +182,21 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         getLabels(
           {
             ...baseRole,
-            objectPermissions: [
+            objects: [
               {
                 universalIdentifier: 'perm-1',
                 objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: true,
+                canReadAllRecords: true,
               },
               {
                 universalIdentifier: 'perm-2',
                 objectUniversalIdentifier: 'unknown-object-1',
-                canReadObjectRecords: true,
+                canReadAllRecords: true,
               },
               {
                 universalIdentifier: 'perm-3',
                 objectUniversalIdentifier: 'unknown-object-2',
-                canReadObjectRecords: true,
+                canReadAllRecords: true,
               },
             ],
           },
@@ -189,21 +210,21 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         getDetails(
           {
             ...baseRole,
-            objectPermissions: [
+            objects: [
               {
                 universalIdentifier: 'perm-1',
                 objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: true,
+                canReadAllRecords: true,
               },
               {
                 universalIdentifier: 'perm-2',
                 objectUniversalIdentifier: 'constructor',
-                canReadObjectRecords: true,
+                canReadAllRecords: true,
               },
               {
                 universalIdentifier: 'perm-3',
                 objectUniversalIdentifier: 'hasOwnProperty',
-                canReadObjectRecords: true,
+                canReadAllRecords: true,
               },
             ],
           },
@@ -216,21 +237,21 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
       const [item] = buildPermissionSummaryFromRoleManifest(
         {
           ...baseRole,
-          objectPermissions: [
+          objects: [
             {
               universalIdentifier: 'perm-1',
               objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-              canReadObjectRecords: true,
+              canReadAllRecords: true,
             },
             {
               universalIdentifier: 'perm-2',
               objectUniversalIdentifier: COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
-              canReadObjectRecords: true,
+              canReadAllRecords: true,
             },
             {
               universalIdentifier: 'perm-3',
               objectUniversalIdentifier: 'unknown-object-1',
-              canReadObjectRecords: true,
+              canReadAllRecords: true,
             },
           ],
         },
@@ -247,11 +268,11 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
     it('has no details when no object label is resolved', () => {
       const [item] = buildPermissionSummaryFromRoleManifest({
         ...baseRole,
-        objectPermissions: [
+        objects: [
           {
             universalIdentifier: 'perm-1',
             objectUniversalIdentifier: 'unknown-object-1',
-            canReadObjectRecords: true,
+            canReadAllRecords: true,
           },
         ],
       });
@@ -264,18 +285,18 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
       const [item, ...otherItems] = buildPermissionSummaryFromRoleManifest(
         {
           ...baseRole,
-          objectPermissions: [
+          objects: [
             {
               universalIdentifier: 'perm-1',
               objectUniversalIdentifier: APP_OBJECT_UNIVERSAL_IDENTIFIER,
-              canReadObjectRecords: true,
-              canUpdateObjectRecords: true,
-              canDestroyObjectRecords: true,
+              canReadAllRecords: true,
+              canUpdateAllRecords: true,
+              canDestroyAllRecords: true,
             },
             {
               universalIdentifier: 'perm-2',
               objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-              canReadObjectRecords: true,
+              canReadAllRecords: true,
             },
           ],
         },
@@ -300,12 +321,12 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         buildPermissionSummaryFromRoleManifest(
           {
             ...baseRole,
-            objectPermissions: [
+            objects: [
               {
                 universalIdentifier: 'perm-1',
                 objectUniversalIdentifier: APP_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: true,
-                canUpdateObjectRecords: true,
+                canReadAllRecords: true,
+                canUpdateAllRecords: true,
               },
             ],
           },
@@ -322,12 +343,12 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
       expect(
         getLabels({
           ...baseRole,
-          objectPermissions: [
+          objects: [
             {
               universalIdentifier: 'perm-1',
               objectUniversalIdentifier: 'obj-1',
-              canReadObjectRecords: true,
-              canSoftDeleteObjectRecords: true,
+              canReadAllRecords: true,
+              canSoftDeleteAllRecords: true,
             },
           ],
         }),
@@ -339,22 +360,22 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         getLabels(
           {
             ...baseRole,
-            objectPermissions: [
+            objects: [
               {
                 universalIdentifier: 'perm-1',
                 objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-                canReadObjectRecords: false,
-                canUpdateObjectRecords: false,
+                canReadAllRecords: false,
+                canUpdateAllRecords: false,
               },
               {
                 universalIdentifier: 'perm-2',
                 objectUniversalIdentifier: TASK_OBJECT_UNIVERSAL_IDENTIFIER,
-                canDestroyObjectRecords: true,
+                canDestroyAllRecords: true,
               },
               {
                 universalIdentifier: 'perm-3',
                 objectUniversalIdentifier: TASK_OBJECT_UNIVERSAL_IDENTIFIER,
-                canDestroyObjectRecords: true,
+                canDestroyAllRecords: true,
               },
             ],
           },
@@ -418,8 +439,8 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
       expect(
         getLabels({
           ...baseRole,
-          canReadAllObjectRecords: true,
-          canUpdateAllObjectRecords: true,
+          canReadAllRecords: true,
+          canUpdateAllRecords: true,
           canUpdateAllSettings: true,
           canAccessAllTools: true,
           permissionFlagUniversalIdentifiers: [
@@ -440,13 +461,13 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
       expect(
         getLabels({
           ...baseRole,
-          canReadAllObjectRecords: false,
-          canUpdateAllObjectRecords: false,
-          canSoftDeleteAllObjectRecords: false,
-          canDestroyAllObjectRecords: false,
+          canReadAllRecords: false,
+          canUpdateAllRecords: false,
+          canSoftDeleteAllRecords: false,
+          canDestroyAllRecords: false,
           canUpdateAllSettings: false,
           canAccessAllTools: false,
-          objectPermissions: [],
+          objects: [],
           permissionFlagUniversalIdentifiers: [],
         }),
       ).toEqual([]);
