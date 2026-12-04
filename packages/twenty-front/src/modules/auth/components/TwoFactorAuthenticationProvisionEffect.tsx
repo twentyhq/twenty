@@ -38,9 +38,11 @@ export const TwoFactorAuthenticationSetupEffect = () => {
       return;
     }
 
-    // A response for a login that has since been replaced must not land on the new one.
-    const isLoginTokenStale = () =>
-      store.get(loginTokenState.atom) !== loginToken;
+    let hasLeftSetup = false;
+
+    // A late response must not land after leaving setup or on another login.
+    const isResponseStale = () =>
+      hasLeftSetup || store.get(loginTokenState.atom) !== loginToken;
 
     const handleTwoFactorAuthenticationProvisioningInitiation = async () => {
       try {
@@ -62,7 +64,7 @@ export const TwoFactorAuthenticationSetupEffect = () => {
           });
 
         if (
-          isLoginTokenStale() ||
+          isResponseStale() ||
           !initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri
         ) {
           return;
@@ -72,7 +74,7 @@ export const TwoFactorAuthenticationSetupEffect = () => {
           initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri,
         );
       } catch (error) {
-        if (isLoginTokenStale()) {
+        if (isResponseStale()) {
           return;
         }
 
@@ -92,6 +94,10 @@ export const TwoFactorAuthenticationSetupEffect = () => {
     };
 
     handleTwoFactorAuthenticationProvisioningInitiation();
+
+    return () => {
+      hasLeftSetup = true;
+    };
 
     // Two factor authentication provisioning only needs to run once at mount
     // oxlint-disable-next-line react-hooks/exhaustive-deps
