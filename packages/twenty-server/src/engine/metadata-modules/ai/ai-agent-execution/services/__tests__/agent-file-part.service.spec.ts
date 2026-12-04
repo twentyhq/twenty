@@ -7,6 +7,7 @@ import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-op
 import { type AgentFileLoaderService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-loader.service';
 import { AgentFilePartService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-part.service';
 import { type AgentFileRejectionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-rejection.service';
+import { type AgentFileDeliveryState } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-file-delivery-state.type';
 import { AI_SDK_BEDROCK } from 'src/engine/metadata-modules/ai/ai-models/constants/ai-sdk-package.constant';
 
 const getImageUrl = (index: number) =>
@@ -33,8 +34,9 @@ const readImage = (index: number): ToolModelMessage => ({
   ],
 });
 
-const createPrepareFileParts = () =>
-  new AgentFilePartService(
+const createFileDelivery = () => {
+  const deliveryStates: AgentFileDeliveryState[] = [];
+  const { prepareFileParts } = new AgentFilePartService(
     { get: () => false } as unknown as TwentyConfigService,
     {
       createRunFileLoader: () => ({
@@ -43,7 +45,11 @@ const createPrepareFileParts = () =>
       }),
     } as unknown as AgentFileLoaderService,
     {
-      buildMiddleware: () => ({ specificationVersion: 'v4' }),
+      buildMiddleware: (deliveryState: AgentFileDeliveryState) => {
+        deliveryStates.push(deliveryState);
+
+        return { specificationVersion: 'v4' };
+      },
     } as unknown as AgentFileRejectionService,
   ).createFileDelivery({
     model: new MockLanguageModelV4(),
@@ -54,15 +60,19 @@ const createPrepareFileParts = () =>
     spenders: {} as Parameters<
       AgentFilePartService['createFileDelivery']
     >[0]['spenders'],
-  }).prepareFileParts;
+  });
+
+  return { prepareFileParts, deliveryState: deliveryStates[0] };
+};
+
+const firstStepMessages: ModelMessage[] = [
+  { role: 'user', content: 'Read the six images' },
+  ...[1, 2, 3, 4, 5].map(readImage),
+];
 
 describe('AgentFilePartService', () => {
   it('keeps files sent earlier in the turn when a later read exceeds the file count', async () => {
-    const prepareFileParts = createPrepareFileParts();
-    const firstStepMessages: ModelMessage[] = [
-      { role: 'user', content: 'Read the six images' },
-      ...[1, 2, 3, 4, 5].map(readImage),
-    ];
+    const { prepareFileParts } = createFileDelivery();
 
     const firstStepPrompt = await prepareFileParts(firstStepMessages);
     const secondStepPrompt = await prepareFileParts([
@@ -78,6 +88,28 @@ describe('AgentFilePartService', () => {
     });
     expect(secondStepPrompt[secondStepPrompt.length - 1]).toMatchObject({
       content: [{}, { type: 'text' }],
+    });
+  });
+
+  it('gives the budget of rejected files back to later reads', async () => {
+    const { prepareFileParts, deliveryState } = createFileDelivery();
+
+    await prepareFileParts(firstStepMessages);
+
+    [1, 2, 3, 4, 5].forEach((index) =>
+      deliveryState.rejectedFileIds.add(getImageUrl(index)),
+    );
+
+    const secondStepPrompt = await prepareFileParts([
+      ...firstStepMessages,
+      readImage(6),
+    ]);
+
+    expect(secondStepPrompt[2]).toMatchObject({
+      content: [{}, { type: 'text' }],
+    });
+    expect(secondStepPrompt[secondStepPrompt.length - 1]).toMatchObject({
+      content: [{}, { type: 'file', data: getImageUrl(6) }],
     });
   });
 });

@@ -195,6 +195,8 @@ export class AgentFilePartService {
       };
     }
 
+    await this.withdrawRejectedFileParts(deliveryState);
+
     const preparedCount = deliveryState.currentTurnFileParts.length;
     const newPreparedParts: (FilePart | TextPart)[] = [];
 
@@ -216,49 +218,44 @@ export class AgentFilePartService {
       })),
     );
 
-    return Promise.all(
-      deliveryState.currentTurnFileParts.map(({ url, preparedPart }, index) =>
-        index < preparedCount
-          ? this.withdrawIfRejected({ url, preparedPart, deliveryState })
-          : preparedPart,
-      ),
+    return deliveryState.currentTurnFileParts.map(
+      ({ preparedPart }) => preparedPart,
     );
   }
 
-  private async withdrawIfRejected({
-    url,
-    preparedPart,
-    deliveryState: { areFilesRejected, rejectedFileIds, fileLoader },
-  }: {
-    url: string | null;
-    preparedPart: FilePart | TextPart;
-    deliveryState: Pick<
-      AgentFileDeliveryState,
-      'areFilesRejected' | 'rejectedFileIds' | 'fileLoader'
-    >;
-  }): Promise<FilePart | TextPart> {
-    if (preparedPart.type !== 'file' || !isDefined(url)) {
-      return preparedPart;
+  // a rejected file leaves the prompt, so its slot and bytes go back to the budget
+  private async withdrawRejectedFileParts({
+    currentTurnFileParts,
+    currentTurnFileBudget,
+    areFilesRejected,
+    rejectedFileIds,
+    fileLoader,
+  }: AgentFileDeliveryState): Promise<void> {
+    if (!areFilesRejected && rejectedFileIds.size === 0) {
+      return;
     }
 
-    const rejectedPlaceholder = buildFilePlaceholder({
-      part: preparedPart,
-      reason: 'rejected',
-    });
+    for (const entry of currentTurnFileParts) {
+      if (entry.preparedPart.type !== 'file' || !isDefined(entry.url)) {
+        continue;
+      }
 
-    if (areFilesRejected) {
-      return rejectedPlaceholder;
+      const file = await fileLoader.loadFile(entry.url);
+
+      if (
+        !areFilesRejected &&
+        !(isDefined(file) && rejectedFileIds.has(file.id))
+      ) {
+        continue;
+      }
+
+      entry.preparedPart = buildFilePlaceholder({
+        part: entry.preparedPart,
+        reason: 'rejected',
+      });
+      currentTurnFileBudget.remainingSizeBytes += file?.size ?? 0;
+      currentTurnFileBudget.remainingFileCount += 1;
     }
-
-    if (rejectedFileIds.size === 0) {
-      return preparedPart;
-    }
-
-    const file = await fileLoader.loadFile(url);
-
-    return isDefined(file) && rejectedFileIds.has(file.id)
-      ? rejectedPlaceholder
-      : preparedPart;
   }
 
   private async prepareFilePart({
