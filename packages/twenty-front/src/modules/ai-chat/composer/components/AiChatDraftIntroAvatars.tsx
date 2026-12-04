@@ -18,21 +18,6 @@ const StyledParticipantAvatar = styled.span`
   display: flex;
 `;
 
-const StyledOverflowCount = styled.span`
-  align-items: center;
-  background: ${themeCssVariables.background.tertiary};
-  border-radius: ${themeCssVariables.border.radius.rounded};
-  box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
-    ${themeCssVariables.background.primary};
-  color: ${themeCssVariables.font.color.secondary};
-  corner-shape: round;
-  display: flex;
-  font-weight: ${themeCssVariables.font.weight.medium};
-  height: ${themeCssVariables.spacing[10]};
-  justify-content: center;
-  width: ${themeCssVariables.spacing[10]};
-`;
-
 export const AiChatDraftIntroAvatars = () => {
   const { isAssistantParticipant, workspaceMembers } =
     useAiChatDraftParticipants();
@@ -74,9 +59,8 @@ export const AiChatDraftIntroAvatars = () => {
       maxVisible={AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS}
       overlap="left"
       overlapOffset={themeCssVariables.spacing[3]}
-      renderOverflow={(hiddenCount) => (
-        <StyledOverflowCount>+{hiddenCount}</StyledOverflowCount>
-      )}
+      overflowShape="circle"
+      overflowSize="xxl"
     />
   );
 };

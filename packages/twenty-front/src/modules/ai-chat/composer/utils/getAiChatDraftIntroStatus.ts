@@ -1,5 +1,5 @@
 import { type MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
+import { msg, plural } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getAiChatParticipantShortName } from '@/ai-chat/composer/utils/getAiChatParticipantShortName';
@@ -27,15 +27,23 @@ const getWorkspaceMembersStatus = ({
   if (workspaceMembers.length > 1) {
     const peopleCount = workspaceMembers.length;
 
+    const peopleStatus = msg`${plural(peopleCount, {
+      one: '# person',
+      other: '# people',
+    })}`;
+
     if (!isDefined(onlineWorkspaceMemberIds)) {
-      return [msg`${peopleCount} people`];
+      return [peopleStatus];
     }
 
     const onlineCount = workspaceMembers.filter(({ id }) =>
       onlineWorkspaceMemberIds.includes(id),
     ).length;
 
-    return [msg`${peopleCount} people`, msg`${onlineCount} online`];
+    return [
+      peopleStatus,
+      msg`${plural(onlineCount, { one: '# online', other: '# online' })}`,
+    ];
   }
 
   if (!isDefined(onlineWorkspaceMemberIds)) {

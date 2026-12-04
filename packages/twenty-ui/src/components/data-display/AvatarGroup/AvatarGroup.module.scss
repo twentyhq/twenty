@@ -46,4 +46,16 @@
   &[data-shape='circle'] {
     border-radius: var(--t-border-radius-md-round);
   }
+
+  &[data-size] {
+    flex: none;
+    height: var(--avatar-group-overflow-size);
+    padding: 0;
+    width: var(--avatar-group-overflow-size);
+  }
+
+  &[data-size][data-shape='circle'] {
+    border-radius: 50%;
+    corner-shape: round;
+  }
 }

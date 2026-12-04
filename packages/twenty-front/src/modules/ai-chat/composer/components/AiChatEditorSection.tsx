@@ -9,6 +9,8 @@ import { useLingui } from '@lingui/react/macro';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
+import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
+import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { AiChatInlineBanner } from '@/ai-chat/components/AiChatInlineBanner';
 import { AiChatEmptyState } from '@/ai-chat/composer/components/AiChatEmptyState';
@@ -55,7 +57,7 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
   gap: ${themeCssVariables.spacing[2]};
   margin-top: auto;
   padding-block: ${({ isMobile }) =>
-    isMobile ? '0' : themeCssVariables.spacing[2]};
+    isMobile ? '0' : AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK};
   padding-inline: ${({ hasPageContentInset }) =>
     hasPageContentInset
       ? AI_CHAT_PAGE_CONTENT_INLINE_PADDING
@@ -70,7 +72,7 @@ const StyledViewOnlyRow = styled.div`
 
 const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
   min-height: ${({ isMobile }) =>
-    isMobile ? 'auto' : themeCssVariables.spacing[20]};
+    isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
 `;
 
 const StyledComposerStack = styled.div`
