@@ -94,4 +94,30 @@ describe('getRecordPaginationQueries', () => {
     expect(isPositionUnsupported).toBe(true);
     expect(countBeforeQuery.skip).toBe(true);
   });
+
+  it('should count the position on a composite sort only when every sub-field can be compared', () => {
+    const compositeOrderBy: RecordGqlOperationOrderBy = [
+      { name: { firstName: 'AscNullsLast', lastName: 'AscNullsLast' } },
+    ];
+
+    const { isPositionUnsupported, countBeforeQuery } = getQueries({
+      orderBy: compositeOrderBy,
+      currentRecord: {
+        ...currentRecord,
+        name: { firstName: 'Ada', lastName: 'Lovelace' },
+      },
+    });
+
+    expect(isPositionUnsupported).toBe(false);
+    expect(countBeforeQuery.skip).toBe(false);
+    expect(
+      getQueries({
+        orderBy: compositeOrderBy,
+        currentRecord: {
+          ...currentRecord,
+          name: { firstName: 'Ada', lastName: null },
+        },
+      }).isPositionUnsupported,
+    ).toBe(true);
+  });
 });
