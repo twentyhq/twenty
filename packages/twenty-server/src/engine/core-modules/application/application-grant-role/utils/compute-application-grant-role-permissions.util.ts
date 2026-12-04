@@ -1,82 +1,21 @@
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
 import { ROLE_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/role-permission-columns.constant';
 import { OBJECT_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/object-permission-columns.constant';
 import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
+import { type ApplicationGrantRoleObjectPermissionColumnComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-object-permission-column-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
-import { getDeclaredObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-permission.util';
-import { getEffectiveObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-effective-object-permission.util';
+import { compareApplicationGrantRoleObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission-column.util';
 
 type GrantRoleObjectPermission =
   GrantRolePermissions['objectPermissions'][number];
-
-type ObjectPermissionColumnComparison = {
-  isPending: boolean;
-  valueWithoutPending: boolean | null;
-};
 
 const toObjectUniversalIdentifiers = (permissions: GrantRolePermissions) =>
   permissions.objectPermissions.map(
     ({ objectMetadataUniversalIdentifier }) =>
       objectMetadataUniversalIdentifier,
   );
-
-const compareObjectPermissionColumn = ({
-  comparison: {
-    requestedPermissions,
-    grantPermissions,
-    ownObjectUniversalIdentifiers,
-  },
-  pendingRole,
-  roleWithoutPending,
-  objectUniversalIdentifier,
-  objectPermissionColumn,
-}: {
-  comparison: ApplicationGrantRolePermissionsComparison;
-  pendingRole: GrantRolePermissions['role'];
-  roleWithoutPending: GrantRolePermissions['role'];
-  objectUniversalIdentifier: string;
-  objectPermissionColumn: ObjectPermissionColumn;
-}): ObjectPermissionColumnComparison => {
-  const lookup = { objectUniversalIdentifier, objectPermissionColumn };
-  const roleColumn =
-    ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn];
-
-  const requestedValue = getDeclaredObjectPermission({
-    ...lookup,
-    permissions: requestedPermissions,
-  });
-  const requestedEffectiveValue = getEffectiveObjectPermission({
-    ...lookup,
-    permissions: requestedPermissions,
-  });
-
-  const exceedsGrant =
-    !ownObjectUniversalIdentifiers.has(objectUniversalIdentifier) &&
-    requestedEffectiveValue &&
-    !getEffectiveObjectPermission({ ...lookup, permissions: grantPermissions });
-
-  // An unset value under a pending role column is already shown through that role column
-  const isCoveredByPendingRoleColumn =
-    requestedValue === null && pendingRole[roleColumn];
-
-  // Keep the request's own value when nothing is held back, so nothing pending means an exact copy
-  const canKeepRequestedValue =
-    !exceedsGrant && (requestedValue !== null || !pendingRole[roleColumn]);
-
-  const effectiveValueWithoutPending = requestedEffectiveValue && !exceedsGrant;
-
-  return {
-    isPending: exceedsGrant && !isCoveredByPendingRoleColumn,
-    valueWithoutPending: canKeepRequestedValue
-      ? requestedValue
-      : effectiveValueWithoutPending === roleWithoutPending[roleColumn]
-        ? null
-        : effectiveValueWithoutPending,
-  };
-};
 
 const hasPendingPermissions = (pendingPermissions: GrantRolePermissions) =>
   Object.values(pendingPermissions.role).some(Boolean) ||
@@ -130,7 +69,7 @@ export const computeApplicationGrantRolePermissions = (
     const columnComparisons = Object.fromEntries(
       OBJECT_PERMISSION_COLUMNS.map((objectPermissionColumn) => [
         objectPermissionColumn,
-        compareObjectPermissionColumn({
+        compareApplicationGrantRoleObjectPermissionColumn({
           comparison,
           pendingRole,
           roleWithoutPending,
@@ -138,7 +77,10 @@ export const computeApplicationGrantRolePermissions = (
           objectPermissionColumn,
         }),
       ]),
-    ) as Record<ObjectPermissionColumn, ObjectPermissionColumnComparison>;
+    ) as Record<
+      ObjectPermissionColumn,
+      ApplicationGrantRoleObjectPermissionColumnComparison
+    >;
 
     const pendingObjectPermission: GrantRoleObjectPermission = {
       objectMetadataUniversalIdentifier: objectUniversalIdentifier,
