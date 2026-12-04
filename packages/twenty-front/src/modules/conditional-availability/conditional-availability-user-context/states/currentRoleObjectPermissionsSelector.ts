@@ -1,7 +1,9 @@
-import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
 import { type ConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/types/ConditionalAvailabilityCurrentUserContext';
 import { flatObjectMetadataItemsSelector } from '@/object-metadata/states/flatObjectMetadataItemsSelector';
+import { objectPermissionsByObjectMetadataIdSelector } from '@/object-metadata/states/objectPermissionsByObjectMetadataIdSelector';
+import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
 import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomSelector';
+import { canAccessThroughAllRecordsOrRlsPermission } from 'twenty-shared/utils';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const currentRoleObjectPermissionsSelector = createAtomSelector<
@@ -13,20 +15,43 @@ export const currentRoleObjectPermissionsSelector = createAtomSelector<
   key: 'currentRoleObjectPermissionsSelector',
   areEqual: isDeeplyEqual,
   get: ({ get }) => {
-    const { targetObjectReadPermissions, targetObjectWritePermissions } = get(
-      commandMenuTargetObjectPermissionsSelector,
+    const objectPermissionsByObjectMetadataId = get(
+      objectPermissionsByObjectMetadataIdSelector,
     );
-    const objectMetadataItems = get(flatObjectMetadataItemsSelector);
+
+    const readableObjectUniversalIdentifiers: string[] = [];
+    const updatableObjectUniversalIdentifiers: string[] = [];
+
+    for (const { id, universalIdentifier } of get(
+      flatObjectMetadataItemsSelector,
+    )) {
+      const objectRecordsPermissions = getObjectPermissionsForObject(
+        objectPermissionsByObjectMetadataId,
+        id,
+      );
+
+      if (
+        canAccessThroughAllRecordsOrRlsPermission({
+          objectRecordsPermissions,
+          operationType: 'read',
+        })
+      ) {
+        readableObjectUniversalIdentifiers.push(universalIdentifier);
+      }
+
+      if (
+        canAccessThroughAllRecordsOrRlsPermission({
+          objectRecordsPermissions,
+          operationType: 'update',
+        })
+      ) {
+        updatableObjectUniversalIdentifiers.push(universalIdentifier);
+      }
+    }
 
     return {
-      readableObjectUniversalIdentifiers: objectMetadataItems
-        .filter(({ nameSingular }) => targetObjectReadPermissions[nameSingular])
-        .map(({ universalIdentifier }) => universalIdentifier),
-      updatableObjectUniversalIdentifiers: objectMetadataItems
-        .filter(
-          ({ nameSingular }) => targetObjectWritePermissions[nameSingular],
-        )
-        .map(({ universalIdentifier }) => universalIdentifier),
+      readableObjectUniversalIdentifiers,
+      updatableObjectUniversalIdentifiers,
     };
   },
 });
