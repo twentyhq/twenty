@@ -8,6 +8,7 @@ import {
   OrderByWithGroupBy,
 } from 'twenty-shared/types';
 import {
+  combineFilters,
   isDefined,
   isFieldMetadataArrayKind,
   isFieldMetadataDateKind,
@@ -23,6 +24,8 @@ import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/fl
 import { FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { GraphOrderBy } from 'src/engine/metadata-modules/page-layout-widget/enums/graph-order-by.enum';
+import { type WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { computeRecordGqlOperationFilterFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-filter-from-flat-maps.util';
 import { GRAPH_DEFAULT_DATE_GRANULARITY } from 'src/modules/dashboard/chart-data/constants/graph-default-date-granularity.constant';
 import { GRAPH_DEFAULT_ORDER_BY } from 'src/modules/dashboard/chart-data/constants/graph-default-order-by.constant';
 import {
@@ -30,6 +33,8 @@ import {
   ChartDataExceptionCode,
   generateChartDataExceptionMessage,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
+import { type ChartDataInput } from 'src/modules/dashboard/chart-data/dtos/inputs/chart-data.input';
+import { ChartPageFilterService } from 'src/modules/dashboard/chart-data/services/chart-page-filter.service';
 import { GroupByRawResult } from 'src/modules/dashboard/chart-data/types/group-by-raw-result.type';
 import { buildAggregateFieldKey } from 'src/modules/dashboard/chart-data/utils/build-aggregate-field-key.util';
 import {
@@ -42,7 +47,11 @@ import { getGroupByOrderBy } from 'src/modules/dashboard/chart-data/utils/get-gr
 import { isRelationNestedFieldDateKind } from 'src/modules/dashboard/chart-data/utils/is-relation-nested-field-date-kind.util';
 import { transformAggregateValue } from 'src/modules/dashboard/chart-data/utils/transform-aggregate-value.util';
 
-type ExecuteGroupByQueryParams = {
+type ExecuteGroupByQueryParams = Pick<
+  ChartDataInput,
+  'widgetId' | 'pageFilterValues'
+> & {
+  configurationType?: WidgetConfigurationType;
   flatObjectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
@@ -69,6 +78,7 @@ type ExecuteGroupByQueryParams = {
 export class ChartDataQueryService {
   constructor(
     private readonly commonGroupByQueryRunnerService: CommonGroupByQueryRunnerService,
+    private readonly chartPageFilterService: ChartPageFilterService,
   ) {}
 
   async executeGroupByQuery({
@@ -82,6 +92,9 @@ export class ChartDataQueryService {
     aggregateFieldMetadataId,
     aggregateOperation,
     filter,
+    configurationType,
+    widgetId,
+    pageFilterValues,
     dateGranularity,
     userTimezone,
     firstDayOfTheWeek,
@@ -97,13 +110,49 @@ export class ChartDataQueryService {
       ? authContext.workspaceMemberId
       : undefined;
 
-    const gqlOperationFilter = convertChartFilterToGqlOperationFilter({
-      filter,
+    const pageFilters = await this.chartPageFilterService.resolve({
+      workspaceId: authContext.workspace.id,
+      objectMetadataId: flatObjectMetadata.id,
+      configurationType,
+      widgetId,
+      pageFilterValues,
+      userTimezone,
+      flatFieldMetadataMaps,
+    });
+    const chartFilter = convertChartFilterToGqlOperationFilter({
+      filter: isDefined(pageFilters) ? pageFilters.chartFilter : filter,
       flatFieldMetadataMaps,
       flatObjectMetadataMaps,
       userTimezone,
       currentWorkspaceMemberId,
     });
+    const dashboardFilters = (pageFilters?.recordFilters ?? []).map(
+      (recordFilter) => {
+        const operationFilter = computeRecordGqlOperationFilterFromFlatMaps({
+          flatFieldMetadataMaps,
+          flatObjectMetadataMaps,
+          recordFilters: [recordFilter],
+          recordFilterGroups: [],
+          filterValueDependencies: {
+            timeZone: userTimezone,
+            currentWorkspaceMemberId,
+          },
+        });
+
+        if (Object.keys(operationFilter).length === 0) {
+          throw new ChartDataException(
+            'Dashboard date filter could not be applied',
+            ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
+          );
+        }
+
+        return operationFilter;
+      },
+    );
+    const gqlOperationFilter = combineFilters([
+      chartFilter,
+      ...dashboardFilters,
+    ]);
 
     const primaryGroupByField = getFieldMetadata(
       groupByFieldMetadataId,

@@ -1206,6 +1206,8 @@ export type BarChartData = {
 export type BarChartDataInput = {
   configuration: Scalars['JSON']['input'];
   objectMetadataId: Scalars['UUID']['input'];
+  pageFilterValues?: InputMaybe<Array<PageFilterValueInput>>;
+  widgetId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 /** Display mode for bar charts with secondary grouping */
@@ -3416,6 +3418,8 @@ export type LineChartData = {
 export type LineChartDataInput = {
   configuration: Scalars['JSON']['input'];
   objectMetadataId: Scalars['UUID']['input'];
+  pageFilterValues?: InputMaybe<Array<PageFilterValueInput>>;
+  widgetId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 export type LineChartDataPoint = {
@@ -6120,6 +6124,12 @@ export enum OpenRecordIn {
   SPLIT_VIEW = 'SPLIT_VIEW'
 }
 
+export type PageFilterValueInput = {
+  operand: ViewFilterOperand;
+  pageLayoutFilterId: Scalars['UUID']['input'];
+  value?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type PageInfo = {
   __typename?: 'PageInfo';
   /** The cursor of the last returned record. */
@@ -6361,6 +6371,8 @@ export type PieChartData = {
 export type PieChartDataInput = {
   configuration: Scalars['JSON']['input'];
   objectMetadataId: Scalars['UUID']['input'];
+  pageFilterValues?: InputMaybe<Array<PageFilterValueInput>>;
+  widgetId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 export type PieChartDataItem = {
