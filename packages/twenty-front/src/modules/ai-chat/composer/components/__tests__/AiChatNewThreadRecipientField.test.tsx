@@ -5,14 +5,12 @@ import { Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { AiChatNewThreadRecipientField } from '@/ai-chat/composer/components/AiChatNewThreadRecipientField';
-import { AI_CHAT_FOCUS_NEW_THREAD_RECIPIENT_FIELD_EVENT_NAME } from '@/ai-chat/composer/constants/AiChatFocusNewThreadRecipientFieldEventName';
 import { AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS } from '@/ai-chat/composer/constants/AiChatNewThreadDefaultRecipients';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
-import { type AiChatNewThreadRecipients } from '@/ai-chat/composer/types/AiChatNewThreadRecipients';
+import { aiChatNewThreadRecipientFieldShouldFocusFamilyState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
-import { dispatchBrowserEvent } from '@/browser-event/utils/dispatchBrowserEvent';
 import {
   jotaiStore,
   resetJotaiStore,
@@ -24,18 +22,12 @@ i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
 const NEW_THREAD_ID = '20202020-0000-4000-8000-0000000000bb';
-const NO_RECIPIENTS: AiChatNewThreadRecipients = {
-  channelId: null,
-  isAssistantParticipant: false,
-  recipientWorkspaceMemberIds: [],
-};
+const shouldFocusAtom =
+  aiChatNewThreadRecipientFieldShouldFocusFamilyState.atomFamily({
+    threadId: NEW_THREAD_ID,
+  });
 
-const renderFieldWith = (recipients: AiChatNewThreadRecipients) => {
-  jotaiStore.set(
-    aiChatComposerNewThreadRecipientsFamilyState.atomFamily(NEW_THREAD_ID),
-    recipients,
-  );
-
+const renderField = () => {
   render(
     <JotaiProvider store={jotaiStore}>
       <I18nProvider i18n={i18n}>
@@ -51,38 +43,42 @@ describe('AiChatNewThreadRecipientField', () => {
   beforeEach(() => {
     resetJotaiStore();
     jotaiStore.set(newAiChatThreadIdState.atom, NEW_THREAD_ID);
+    jotaiStore.set(
+      aiChatComposerNewThreadRecipientsFamilyState.atomFamily(NEW_THREAD_ID),
+      AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS,
+    );
     jotaiStore.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
     jotaiStore.set(currentWorkspaceMembersState.atom, [
       mockedWorkspaceMemberData,
     ]);
   });
 
-  it('focuses the input and opens the suggestions when it mounts without a recipient', () => {
-    const input = renderFieldWith(NO_RECIPIENTS);
+  it('focuses the input and opens the suggestions when focus was requested before it mounted', () => {
+    jotaiStore.set(shouldFocusAtom, true);
+
+    const input = renderField();
 
     expect(input).toHaveFocus();
     expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(jotaiStore.get(shouldFocusAtom)).toBe(false);
   });
 
-  it('leaves the input alone when it mounts with a recipient', () => {
-    const input = renderFieldWith(AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS);
+  it('leaves the input alone when no focus was requested', () => {
+    const input = renderField();
 
     expect(input).not.toHaveFocus();
     expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('focuses the input and opens the suggestions when asked to while mounted', () => {
-    const input = renderFieldWith(AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS);
+  it('focuses the input and opens the suggestions when focus is requested while mounted', () => {
+    const input = renderField();
 
     act(() => {
-      jotaiStore.set(
-        aiChatComposerNewThreadRecipientsFamilyState.atomFamily(NEW_THREAD_ID),
-        NO_RECIPIENTS,
-      );
-      dispatchBrowserEvent(AI_CHAT_FOCUS_NEW_THREAD_RECIPIENT_FIELD_EVENT_NAME);
+      jotaiStore.set(shouldFocusAtom, true);
     });
 
     expect(input).toHaveFocus();
     expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(jotaiStore.get(shouldFocusAtom)).toBe(false);
   });
 });

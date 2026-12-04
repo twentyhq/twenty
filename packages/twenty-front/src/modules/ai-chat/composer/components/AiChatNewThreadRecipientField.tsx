@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useStore } from 'jotai';
 import { type MouseEvent, useId, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
@@ -12,16 +11,14 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
 import { ChatRecipientChip } from '@/chat/components/ChatRecipientChip';
+import { AiChatNewThreadRecipientFieldFocusEffect } from '@/ai-chat/composer/components/AiChatNewThreadRecipientFieldFocusEffect';
 import { AiChatNewThreadRecipientPicker } from '@/ai-chat/composer/components/AiChatNewThreadRecipientPicker';
-import { AI_CHAT_FOCUS_NEW_THREAD_RECIPIENT_FIELD_EVENT_NAME } from '@/ai-chat/composer/constants/AiChatFocusNewThreadRecipientFieldEventName';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { useAiChatNewThreadRecipientSuggestions } from '@/ai-chat/composer/hooks/useAiChatNewThreadRecipientSuggestions';
-import { hasAiChatNewThreadRecipients } from '@/ai-chat/composer/utils/hasAiChatNewThreadRecipients';
 import { aiChatChannelFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatChannelFamilySelector';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
-import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowserEvent';
 import { AutocompleteRoot } from '@/ui/input/components/AutocompleteRoot';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
@@ -59,7 +56,6 @@ const StyledAddRecipientsContainer = styled.div`
 
 export const AiChatNewThreadRecipientField = () => {
   const { t } = useLingui();
-  const store = useStore();
   const { displayName: assistantName } = useAiChatAssistantProfile();
   const theme = useTheme();
   const instanceId = useId();
@@ -131,24 +127,7 @@ export const AiChatNewThreadRecipientField = () => {
         enableGlobalHotkeysConflictingWithKeyboard: false,
       },
     });
-
-    // Read from the store: a focus requested in the click that emptied the
-    // recipients runs before this component re-renders.
-    const currentRecipients = store.get(
-      aiChatComposerNewThreadRecipientsFamilyState.atomFamily(
-        newAiChatThreadId,
-      ),
-    );
-
-    if (!hasAiChatNewThreadRecipients(currentRecipients)) {
-      openSuggestions();
-    }
   };
-
-  useListenToBrowserEvent({
-    eventName: AI_CHAT_FOCUS_NEW_THREAD_RECIPIENT_FIELD_EVENT_NAME,
-    onBrowserEvent: focusAddRecipientsInput,
-  });
 
   const handleSuggestionsClose = () => {
     setSearchWhenSuggestionsClosed(search);
@@ -185,6 +164,10 @@ export const AiChatNewThreadRecipientField = () => {
       onValueChange={handleSearchChange}
       onClose={handleSuggestionsClose}
     >
+      <AiChatNewThreadRecipientFieldFocusEffect
+        inputRef={addRecipientsInputRef}
+        suggestionsDropdownId={suggestionsDropdownId}
+      />
       <FormFieldRow aria-label={t`Recipients`} contentPaddingInline={0}>
         <Autocomplete.InputGroup
           render={<StyledRecipients onMouseDown={handleRecipientsMouseDown} />}
@@ -250,7 +233,6 @@ export const AiChatNewThreadRecipientField = () => {
             <Autocomplete.Input
               ref={addRecipientsInputRef}
               type="text"
-              autoFocus={!hasAiChatNewThreadRecipients(recipients)}
               autoComplete="off"
               spellCheck={false}
               aria-label={t`Add people or a channel`}
