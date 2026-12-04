@@ -17,8 +17,6 @@ import { type CampaignProbe } from 'src/modules/emailing/types/campaign-probe.ty
 
 const WORKSPACE_BATCH_SIZE = 50;
 
-// Probes every active workspace with one LIMIT 1 query and queues a job
-// only where a campaign matches, the way stale workflow runs are found.
 @Injectable()
 export class CampaignWorkspaceJobService {
   private readonly logger = new Logger(CampaignWorkspaceJobService.name);
