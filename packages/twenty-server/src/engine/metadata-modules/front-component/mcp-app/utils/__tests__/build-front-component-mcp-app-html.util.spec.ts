@@ -47,8 +47,6 @@ describe('buildFrontComponentMcpAppHtml', () => {
       script: '',
     });
 
-    expect(html).toContain(
-      '<title>&lt;b&gt;Deals&lt;/b&gt; &amp; co</title>',
-    );
+    expect(html).toContain('<title>&lt;b&gt;Deals&lt;/b&gt; &amp; co</title>');
   });
 });

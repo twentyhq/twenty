@@ -176,30 +176,31 @@ export class FrontComponentMcpAppService {
     frontComponent: FrontComponentMcpAppFrontComponent;
     application: FlatApplication;
   }): Promise<string> {
-    const frontComponentSource = await this.readBuiltFile({
-      workspaceId,
-      application,
-      resourcePath: frontComponent.builtComponentPath,
-    });
-
-    const sharedDependenciesBuiltPath =
-      application.frontComponentSharedDependenciesBuiltPath;
-
-    const [sharedDependencies, sdkClient] = await Promise.all([
-      isDefined(sharedDependenciesBuiltPath) &&
-      frontComponentSource.includes(
-        FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER,
-      )
-        ? this.readBuiltFile({
-            workspaceId,
-            application,
-            resourcePath: sharedDependenciesBuiltPath,
-          })
-        : null,
+    const [frontComponentSource, sdkClient] = await Promise.all([
+      this.readBuiltFile({
+        workspaceId,
+        application,
+        resourcePath: frontComponent.builtComponentPath,
+      }),
       frontComponent.usesSdkClient
         ? this.readSdkClientModules({ workspaceId, application })
         : null,
     ]);
+
+    const sharedDependenciesBuiltPath =
+      application.frontComponentSharedDependenciesBuiltPath;
+
+    const sharedDependencies =
+      isDefined(sharedDependenciesBuiltPath) &&
+      frontComponentSource.includes(
+        FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER,
+      )
+        ? await this.readBuiltFile({
+            workspaceId,
+            application,
+            resourcePath: sharedDependenciesBuiltPath,
+          })
+        : null;
 
     return linkFrontComponentMcpAppScript({
       frontComponent: frontComponentSource,
