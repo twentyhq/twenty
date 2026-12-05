@@ -21,12 +21,9 @@ export { createArrayPropertyCheck } from './common/utils/createArrayPropertyChec
 export { joinConditionalEvaluationNodes } from './common/utils/joinConditionalEvaluationNodes';
 export { evaluateConditionalEvaluationExpression } from './evaluate/utils/evaluateConditionalEvaluationExpression';
 export { evaluateConditionalEvaluationNode } from './evaluate/utils/evaluateConditionalEvaluationNode';
-export { CONDITIONAL_EVALUATION_EXPRESSION_MAX_LENGTH } from './expression-to-nodes/constants/ConditionalEvaluationExpressionMaxLength';
 export type { ConditionalEvaluationParseResult } from './expression-to-nodes/types/ConditionalEvaluationParseResult';
 export { conditionalEvaluationParser } from './expression-to-nodes/utils/conditionalEvaluationParser';
-export { conditionalEvaluationStrictParser } from './expression-to-nodes/utils/conditionalEvaluationStrictParser';
 export { parseConditionalEvaluationExpression } from './expression-to-nodes/utils/parseConditionalEvaluationExpression';
-export { toConditionalEvaluationNode } from './expression-to-nodes/utils/toConditionalEvaluationNode';
 export { printConditionalEvaluationNode } from './nodes-to-expression/utils/printConditionalEvaluationNode';
 export { CONDITIONAL_EVALUATION_IDENTIFIER_PATTERN } from './validate/constants/ConditionalEvaluationIdentifierPattern';
 export { CONDITIONAL_EVALUATION_MAX_NODE_COUNT } from './validate/constants/ConditionalEvaluationMaxNodeCount';

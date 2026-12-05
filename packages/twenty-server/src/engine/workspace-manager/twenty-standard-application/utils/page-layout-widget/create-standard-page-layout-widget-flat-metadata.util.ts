@@ -97,6 +97,8 @@ export const createStandardPageLayoutWidgetFlatMetadata = ({
     parseConditionalEvaluationExpression({
       expression: conditionalAvailabilityExpression,
       metadataName: 'pageLayoutWidget',
+      // Built-in rules read no record field, so one naming a field fails here
+      fields: [],
     });
 
   if (!conditionalAvailabilityParseResult.isValid) {

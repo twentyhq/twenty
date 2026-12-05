@@ -60,6 +60,32 @@ describe('definePageLayout', () => {
     ]);
   });
 
+  it('accepts a visibility rule written as text on both a tab and its widget', () => {
+    const config = makePageLayoutConfig();
+    const [tab] = config.tabs;
+    const conditionalAvailability = 'currentRecord.stage == "PROPOSAL"';
+
+    const result = definePageLayout({
+      ...config,
+      tabs: [
+        {
+          ...tab,
+          conditionalAvailability,
+          widgets: tab.widgets.map((widget) => ({
+            ...widget,
+            conditionalAvailability,
+          })),
+        },
+      ],
+    });
+
+    expect(result.errors).toEqual([]);
+    expect(result.config.tabs?.[0]).toMatchObject({
+      conditionalAvailability,
+      widgets: [{ conditionalAvailability }],
+    });
+  });
+
   it('accepts widget header command menu item references', () => {
     const result = definePageLayout(
       makePageLayoutConfig([

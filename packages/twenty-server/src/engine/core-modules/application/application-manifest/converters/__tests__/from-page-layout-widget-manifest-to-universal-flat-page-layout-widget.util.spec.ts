@@ -163,6 +163,7 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
       isDefined(result.conditionalAvailability)
         ? printConditionalEvaluationNode({
             node: result.conditionalAvailability,
+            fields: [],
           })
         : null,
     ).toBe(

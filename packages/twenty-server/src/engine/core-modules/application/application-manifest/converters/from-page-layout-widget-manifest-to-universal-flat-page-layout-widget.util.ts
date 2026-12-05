@@ -1,5 +1,6 @@
 import { type NormalizedPageLayoutWidgetManifest } from 'twenty-shared/application';
 
+import { type WithConditionalAvailabilityTree } from 'src/engine/core-modules/application/application-manifest/types/with-conditional-availability-tree.type';
 import { getLegacyWidgetConditionalAvailability } from 'src/engine/core-modules/application/application-manifest/utils/get-legacy-widget-conditional-availability.util';
 import { type UniversalFlatPageLayoutWidget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-widget.type';
 
@@ -9,7 +10,7 @@ export const fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget = ({
   applicationUniversalIdentifier,
   now,
 }: {
-  pageLayoutWidgetManifest: NormalizedPageLayoutWidgetManifest;
+  pageLayoutWidgetManifest: WithConditionalAvailabilityTree<NormalizedPageLayoutWidgetManifest>;
   pageLayoutTabUniversalIdentifier: string;
   applicationUniversalIdentifier: string;
   now: string;

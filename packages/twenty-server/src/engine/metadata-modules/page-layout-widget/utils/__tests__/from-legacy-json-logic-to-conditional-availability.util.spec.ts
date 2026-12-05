@@ -11,7 +11,9 @@ const recordField = (name: string) => ({ var: `selectedRecords.0.${name}` });
 const printConvertedRule = (jsonLogic: unknown): string | undefined => {
   const node = fromLegacyJsonLogicToConditionalAvailability(jsonLogic);
 
-  return isDefined(node) ? printConditionalEvaluationNode({ node }) : undefined;
+  return isDefined(node)
+    ? printConditionalEvaluationNode({ node, fields: [] })
+    : undefined;
 };
 
 describe('fromLegacyJsonLogicToConditionalAvailability', () => {

@@ -1,4 +1,16 @@
-import { normalizePageLayoutTabManifest } from 'twenty-shared/application';
+import {
+  normalizePageLayoutTabManifest,
+  type NormalizedPageLayoutTabManifest,
+  type NormalizedPageLayoutWidgetManifest,
+} from 'twenty-shared/application';
+
+import { type WithConditionalAvailabilityTree } from 'src/engine/core-modules/application/application-manifest/types/with-conditional-availability-tree.type';
+
+type PageLayoutTabManifestWithTrees = WithConditionalAvailabilityTree<
+  Omit<NormalizedPageLayoutTabManifest, 'widgets'>
+> & {
+  widgets: WithConditionalAvailabilityTree<NormalizedPageLayoutWidgetManifest>[];
+};
 
 export const normalizePageLayoutTabManifestOrThrow = (
   args: Parameters<typeof normalizePageLayoutTabManifest>[0],
@@ -9,5 +21,5 @@ export const normalizePageLayoutTabManifestOrThrow = (
     throw new Error(result.errors.join('\n'));
   }
 
-  return result.pageLayoutTab;
+  return result.pageLayoutTab as PageLayoutTabManifestWithTrees;
 };

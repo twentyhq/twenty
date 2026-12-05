@@ -1,11 +1,11 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   type ConditionalEvaluationNode,
-  parseConditionalEvaluationExpression,
   validateConditionalEvaluationNode,
 } from 'twenty-shared/conditional-evaluation';
 import { isDefined } from 'twenty-shared/utils';
 
+import { parseLegacyConditionalAvailabilityExpression } from 'src/database/commands/upgrade-version-command/2-63/utils/parse-legacy-conditional-availability-expression.util';
 import { fromLegacyJsonLogicToConditionalAvailability } from 'src/engine/metadata-modules/page-layout-widget/utils/from-legacy-json-logic-to-conditional-availability.util';
 
 type LegacyPageLayoutWidgetRuleConversion =
@@ -20,10 +20,9 @@ export const fromLegacyPageLayoutWidgetRuleToConditionalAvailability = ({
   conditionalDisplay: unknown;
 }): LegacyPageLayoutWidgetRuleConversion => {
   if (isNonEmptyString(conditionalAvailabilityExpression)) {
-    return parseConditionalEvaluationExpression({
-      expression: conditionalAvailabilityExpression,
-      metadataName: 'pageLayoutWidget',
-    });
+    return parseLegacyConditionalAvailabilityExpression(
+      conditionalAvailabilityExpression,
+    );
   }
 
   if (!isDefined(conditionalDisplay)) {

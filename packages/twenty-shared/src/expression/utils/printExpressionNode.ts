@@ -118,7 +118,9 @@ export const printExpressionNode = ({
         );
       }
 
-      return printField(node);
+      return isDefined(node.record)
+        ? `${node.record}.${printField(node)}`
+        : printField(node);
     case 'COMPARISON':
       return [
         printAbove({ childNode: node.left, precedence: COMPARISON_PRECEDENCE }),
