@@ -37,7 +37,7 @@ export class ValidateForeignKeyDeferredOperationHandlerService implements Deferr
     });
 
     if (!isDefined(flatFieldMetadata)) {
-      return 'payloadEntityNotFound';
+      return 'retryWithFreshMetadata';
     }
 
     if (!isMorphOrRelationFlatFieldMetadata(flatFieldMetadata)) {
