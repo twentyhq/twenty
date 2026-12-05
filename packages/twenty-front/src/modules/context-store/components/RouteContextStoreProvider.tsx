@@ -2,8 +2,9 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
-import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
+import { RouteContextStoreNativePageKeyEffect } from '@/context-store/components/RouteContextStoreNativePageKeyEffect';
 import { RouteContextStoreProviderEffect } from '@/context-store/components/RouteContextStoreProviderEffect';
+import { getNativePageKeyFromPathname } from '@/navigation-menu-item/display/native-page/utils/getNativePageKeyFromPathname';
 import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { useLastVisitedView } from '@/navigation/hooks/useLastVisitedView';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
@@ -148,13 +149,12 @@ export const RouteContextStoreProvider = () => {
       isCoreAgentPage) &&
     areViewsUpToDate;
 
-  const coreObjectName =
-    isCoreWorkflowIndexPage || isCoreWorkflowShowPage ? 'workflow' : null;
+  const nativePageKey = getNativePageKeyFromPathname(location.pathname);
 
-  // Set on every route: pages without a context store (e.g. /agents) must not keep a previous core object.
+  // Set on every route: pages without a native page must not keep the previous one.
   return (
     <>
-      <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
+      <RouteContextStoreNativePageKeyEffect nativePageKey={nativePageKey} />
       {isDefined(objectMetadataItem) && (
         <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
       )}

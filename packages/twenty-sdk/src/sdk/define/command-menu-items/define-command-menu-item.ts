@@ -1,6 +1,9 @@
 import { type CommandMenuItemConfig } from '@/sdk/define/command-menu-items/command-menu-item-config';
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
+import { normalizeCommandMenuItemManifest } from 'twenty-shared/application';
+import { DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 export const defineCommandMenuItem: DefineEntity<CommandMenuItemConfig> = (
   config,
@@ -22,11 +25,26 @@ export const defineCommandMenuItem: DefineEntity<CommandMenuItemConfig> = (
     );
   }
 
+  if (
+    isDefined(config.availabilityCoreObjectName) &&
+    isDefined(config.availabilityNativePageKey) &&
+    config.availabilityNativePageKey !==
+      DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
+  ) {
+    errors.push(
+      'CommandMenuItem availabilityCoreObjectName is deprecated and conflicts with availabilityNativePageKey, remove it',
+    );
+  }
+
   if (config.icon) {
     warnings.push(
       'CommandMenuItem icon will be ignored in favor of application icon, you should remove it',
     );
   }
 
-  return createValidationResult({ config, errors, warnings });
+  return createValidationResult({
+    config: normalizeCommandMenuItemManifest(config),
+    errors,
+    warnings,
+  });
 };

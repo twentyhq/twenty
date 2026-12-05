@@ -1,6 +1,9 @@
+import { DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS } from 'twenty-shared/types';
+
 import { type CommandMenuItemDTO } from 'src/engine/metadata-modules/command-menu-item/dtos/command-menu-item.dto';
 import { isObjectMetadataCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/utils/is-object-metadata-command-menu-item-payload.util';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
+import { fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/utils/fill-availability-native-page-key-of-cached-flat-command-menu-item.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 
 export const fromFlatCommandMenuItemToCommandMenuItemDto = (
@@ -8,7 +11,10 @@ export const fromFlatCommandMenuItemToCommandMenuItemDto = (
 ): CommandMenuItemDTO => {
   const effectiveFlatCommandMenuItem = resolveEffectiveFlatEntity({
     metadataName: 'commandMenuItem',
-    flatEntity: flatCommandMenuItem,
+    flatEntity:
+      fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem(
+        flatCommandMenuItem,
+      ),
   });
 
   return {
@@ -39,8 +45,13 @@ export const fromFlatCommandMenuItemToCommandMenuItemDto = (
       effectiveFlatCommandMenuItem.conditionalPinnedExpression ?? undefined,
     availabilityObjectMetadataId:
       effectiveFlatCommandMenuItem.availabilityObjectMetadataId ?? undefined,
+    availabilityNativePageKey:
+      effectiveFlatCommandMenuItem.availabilityNativePageKey ?? null,
     availabilityCoreObjectName:
-      effectiveFlatCommandMenuItem.availabilityCoreObjectName ?? null,
+      effectiveFlatCommandMenuItem.availabilityNativePageKey ===
+      DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
+        ? DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.coreObjectName
+        : null,
     navigationTargetObjectMetadataId:
       effectiveFlatCommandMenuItem.navigationTargetObjectMetadataId ??
       undefined,

@@ -52,6 +52,35 @@ describe('defineCommandMenuItem', () => {
     ).toBe(true);
   });
 
+  it('moves the deprecated workflow core object to the workflows native page', () => {
+    const result = defineCommandMenuItem({
+      ...baseValidConfig,
+      availabilityCoreObjectName: 'workflow',
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.config).toEqual({
+      ...baseValidConfig,
+      availabilityNativePageKey: 'workflows',
+    });
+  });
+
+  it('rejects a deprecated core object that conflicts with the native page', () => {
+    const result = defineCommandMenuItem({
+      ...baseValidConfig,
+      availabilityCoreObjectName: 'workflow',
+      availabilityNativePageKey: 'agents',
+    });
+
+    expect(result.success).toBe(false);
+    expect(
+      result.errors.some((error) =>
+        error.includes('conflicts with availabilityNativePageKey'),
+      ),
+    ).toBe(true);
+  });
+
   it('passes through optional fields', () => {
     const result = defineCommandMenuItem({
       ...baseValidConfig,

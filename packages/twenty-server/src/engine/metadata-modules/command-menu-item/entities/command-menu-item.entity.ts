@@ -1,6 +1,6 @@
 import {
   CommandMenuItemAvailabilityType,
-  type CommandMenuCoreObjectName,
+  type NativePageKey,
   type SerializedRelation,
 } from 'twenty-shared/types';
 import {
@@ -24,6 +24,7 @@ import { ADD_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_UPGRADE_COMMAND_NAM
 import { ADD_COMMAND_MENU_ITEM_AVAILABILITY_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-command-menu-item-availability-native-page-key-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { type WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
+import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-renamed-in-upgrade.decorator';
 import { type PathCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/dtos/types/path-command-menu-item-payload.type';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { FrontComponentEntity } from 'src/engine/metadata-modules/front-component/entities/front-component.entity';
@@ -41,7 +42,7 @@ export type CommandMenuItemOverrides = {
   hotKeys?: string[] | null;
   availabilityType?: CommandMenuItemAvailabilityType;
   availabilityObjectMetadataId?: SerializedRelation | null;
-  availabilityCoreObjectName?: CommandMenuCoreObjectName | null;
+  availabilityNativePageKey?: NativePageKey | null;
   engineComponentKey?: EngineComponentKey;
   pageLayoutId?: SerializedRelation | null;
 };
@@ -152,12 +153,19 @@ export class CommandMenuItemEntity
     upgradeCommandName:
       ADD_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_UPGRADE_COMMAND_NAME,
   })
+  @WasRenamedInUpgrade([
+    {
+      previousName: 'availabilityCoreObjectName',
+      upgradeCommandName:
+        ADD_COMMAND_MENU_ITEM_AVAILABILITY_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME,
+    },
+  ])
   @Column({ nullable: true, type: 'varchar' })
-  availabilityCoreObjectName: CommandMenuCoreObjectName | null;
+  availabilityNativePageKey: NativePageKey | null;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:
-      ADD_COMMAND_MENU_ITEM_AVAILABILITY_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME,
+      ADD_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_UPGRADE_COMMAND_NAME,
   })
   @Column({
     nullable: true,
@@ -166,7 +174,7 @@ export class CommandMenuItemEntity
     insert: false,
     update: false,
   })
-  availabilityNativePageKey: WasRemovedInUpgrade<string | null>;
+  availabilityCoreObjectName: WasRemovedInUpgrade<string | null>;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:

@@ -34,7 +34,8 @@ export default defineCommandMenuItem({
 | `isPinned` | No | When `true`, shows the command as a quick-action button in the top-right corner of the page |
 | `availabilityType` | No | Controls where the command appears: `'GLOBAL'` (always available), `'GLOBAL_OBJECT_CONTEXT'` (only on pages with an object context — index and record pages), `'RECORD_SELECTION'` (only when records are selected), or `'FALLBACK'` (shown when no other commands match) |
 | `availabilityObjectUniversalIdentifier` | No | Restrict the command to pages of a specific object type (e.g. only on Company records) |
-| `availabilityCoreObjectName` | No | Restrict the command to the pages of a built-in core object instead of a workspace object. Only `'workflow'` is supported (the Workflows list and a workflow's page). Cannot be combined with `availabilityObjectUniversalIdentifier` |
+| `availabilityNativePageKey` | No | Restrict the command to a native page instead of a workspace object: `'workflows'` (the Workflows list and a workflow's page) or `'agents'` (the Agents list and an agent's page). Cannot be combined with `availabilityObjectUniversalIdentifier` |
+| `availabilityCoreObjectName` | No | **Deprecated**: use `availabilityNativePageKey: 'workflows'`. `'workflow'` is still accepted and mapped to it |
 | `conditionalAvailabilityExpression` | No | A boolean expression that dynamically controls visibility (see below) |
 | `conditionalPinnedExpression` | No | A boolean expression that narrows `isPinned`: the command shows as a quick-action button only while it holds, and stays in the command menu otherwise. Same variables as `conditionalAvailabilityExpression`, but written as a string (such as `'numberOfSelectedRecords >= 2'`): the typed helpers from `twenty-sdk/define` are only compiled inside `conditionalAvailabilityExpression` |
 
@@ -99,7 +100,8 @@ These represent the current state of the page:
 | `targetObjectWritePermissions` | `object` | Write permissions for the target object |
 | `featureFlags` | `object` | Active feature flags |
 | `objectMetadataItem` | `object` | Metadata of the current object type |
-| `coreObjectName` | `string \| null` | Core object of the current page (`'workflow'` on the Workflows pages), otherwise `null`. Not exported from `twenty-sdk/define`: use it in a string expression, such as `'coreObjectName == "workflow"'` |
+| `nativePageKey` | `string \| null` | Native page currently shown (`'workflows'` on the Workflows pages, `'agents'` on the Agents pages), otherwise `null` |
+| `coreObjectName` | `string \| null` | **Deprecated**: use `nativePageKey`. Still `'workflow'` on the Workflows pages, otherwise `null`. Not exported from `twenty-sdk/define` |
 | `currentView` | `object \| null` | The view shown on an index page, as `{ id, universalIdentifier }`, otherwise `null` |
 | `hasAnySoftDeleteFilterOnView` | `boolean` | Whether the current view has a soft-delete filter |
 
