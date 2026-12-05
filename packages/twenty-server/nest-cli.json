@@ -96,6 +96,10 @@
       {
         "include": "engine/metadata-modules/ai/ai-front-component/constants/generated/front-component-sdk-module.json",
         "outDir": "dist"
+      },
+      {
+        "include": "engine/metadata-modules/front-component/mcp-app/constants/generated/front-component-mcp-app-runtime.json",
+        "outDir": "dist"
       }
     ]
   },

@@ -223,6 +223,39 @@ describe('MCP Controller (integration)', () => {
 
       expect(Array.isArray(resources.body.result.resources)).toBe(true);
     });
+
+    it('should list the front component MCP App resource template', async () => {
+      const response = await postMcp({
+        jsonrpc: '2.0',
+        method: 'resources/templates/list',
+        id: 'resource-templates-1',
+      }).expect(200);
+
+      expect(response.body.result.resourceTemplates).toEqual([
+        expect.objectContaining({
+          uriTemplate:
+            'ui://front-components/{frontComponentId}/{documentChecksum}',
+          mimeType: 'text/html;profile=mcp-app',
+        }),
+      ]);
+    });
+
+    it.each([
+      'ui://front-components/20202020-0000-4000-8000-000000000000/unknown',
+      'ui://elsewhere/document',
+    ])('should answer resource not found when reading %s', async (uri) => {
+      const response = await postMcp({
+        jsonrpc: '2.0',
+        method: 'resources/read',
+        params: { uri },
+        id: 'resource-read-1',
+      }).expect(200);
+
+      expect(response.body.error).toMatchObject({
+        code: -32602,
+        data: { uri },
+      });
+    });
   });
 
   describe('SSE Streaming', () => {
