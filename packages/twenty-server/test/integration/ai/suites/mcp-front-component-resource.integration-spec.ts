@@ -16,6 +16,14 @@ const OTHER_APPLICATION_UNIVERSAL_IDENTIFIER = uuidv4();
 const FRONT_COMPONENT_UNIVERSAL_IDENTIFIER = uuidv4();
 const BUILT_COMPONENT_PATH = 'src/front-components/Greeting.mjs';
 const BUILT_COMPONENT_MARKER = 'mcp-app-resource-greeting';
+const GREETING_FRONT_COMPONENT = {
+  universalIdentifier: FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+  name: 'Greeting',
+  componentName: 'Greeting',
+  sourceComponentPath: 'src/front-components/Greeting.tsx',
+  builtComponentPath: BUILT_COMPONENT_PATH,
+  builtComponentChecksum: 'greeting-checksum',
+};
 
 const installApplication = async ({
   applicationUniversalIdentifier,
@@ -66,16 +74,7 @@ const installApplication = async ({
         label: `MCP App Resource Role ${applicationUniversalIdentifier}`,
       })),
       frontComponents: shouldIncludeFrontComponent
-        ? [
-            {
-              universalIdentifier: FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
-              name: 'Greeting',
-              componentName: 'Greeting',
-              sourceComponentPath: 'src/front-components/Greeting.tsx',
-              builtComponentPath: BUILT_COMPONENT_PATH,
-              builtComponentChecksum: 'greeting-checksum',
-            },
-          ]
+        ? [GREETING_FRONT_COMPONENT]
         : [],
     },
     expectToFail: false,
