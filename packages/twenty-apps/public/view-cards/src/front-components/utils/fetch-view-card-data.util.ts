@@ -1,7 +1,8 @@
-import { isNonEmptyString, isNumber, isObject } from '@sniptt/guards';
+import { isNonEmptyString, isNumber, isObject, isString } from '@sniptt/guards';
 import { type MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { type RestApiClient } from 'twenty-client-sdk/rest';
-import { MAIN_COLOR_NAMES, type ThemeColor } from 'twenty-ui/theme';
+import { isDefined } from 'twenty-sdk/utils';
+import { parseThemeColor } from 'twenty-ui/utilities';
 
 import { type ViewCardData } from 'src/front-components/types/view-card-data.type';
 import {
@@ -18,9 +19,6 @@ type FindManyRestResponse = {
   totalCount?: number;
 };
 
-const isThemeColor = (color: unknown): color is ThemeColor =>
-  MAIN_COLOR_NAMES.some((colorName) => colorName === color);
-
 const toFieldOptions = (options: unknown): ViewCardFieldOption[] =>
   Array.isArray(options)
     ? options.flatMap((option) =>
@@ -31,36 +29,25 @@ const toFieldOptions = (options: unknown): ViewCardFieldOption[] =>
               {
                 value: option.value,
                 label: option.label,
-                color: isThemeColor(option.color) ? option.color : 'gray',
+                color: parseThemeColor(
+                  isString(option.color) ? option.color : undefined,
+                ),
               },
             ]
           : [],
       )
     : [];
 
-const fetchRelationTarget = async ({
-  metadataApiClient,
-  objectMetadataId,
-}: {
-  metadataApiClient: MetadataApiClient;
-  objectMetadataId: string;
-}): Promise<ViewCardRelationTarget> => {
-  const { object } = await metadataApiClient.query({
-    object: {
-      __args: { id: objectMetadataId },
-      nameSingular: true,
-      labelIdentifierFieldMetadataId: true,
-      fieldsList: { id: true, name: true, type: true },
-    },
-  });
-
-  return {
-    objectNameSingular: object.nameSingular,
-    labelIdentifierField: object.fieldsList.find(
-      (field) => field.id === object.labelIdentifierFieldMetadataId,
-    ),
-  };
-};
+const toRelationTarget = (targetObjectMetadata: {
+  nameSingular: string;
+  labelIdentifierFieldMetadataId?: string | null;
+  fieldsList: Pick<ViewCardField, 'id' | 'name' | 'type'>[];
+}): ViewCardRelationTarget => ({
+  objectNameSingular: targetObjectMetadata.nameSingular,
+  labelIdentifierField: targetObjectMetadata.fieldsList.find(
+    (field) => field.id === targetObjectMetadata.labelIdentifierFieldMetadataId,
+  ),
+});
 
 // The view's records come back filtered, searched and sorted by the server, as the record table shows them
 export const fetchViewCardData = async ({
@@ -88,7 +75,7 @@ export const fetchViewCardData = async ({
     },
   });
 
-  if (view === undefined || view === null) {
+  if (!isDefined(view)) {
     return undefined;
   }
 
@@ -107,42 +94,20 @@ export const fetchViewCardData = async ({
         options: true,
         settings: true,
         relation: {
-          type: true,
-          targetObjectMetadata: { id: true },
+          targetObjectMetadata: {
+            nameSingular: true,
+            labelIdentifierFieldMetadataId: true,
+            fieldsList: { id: true, name: true, type: true },
+          },
         },
       },
     },
   });
 
-  const visibleFieldIds = new Set(
-    view.viewFields
-      .filter((viewField) => viewField.isVisible)
-      .map((viewField) => viewField.fieldMetadataId),
+  const response = await restApiClient.get<FindManyRestResponse>(
+    `/rest/${object.namePlural}`,
+    { query: { view_id: viewId, limit, depth: 1 } },
   );
-  const relationTargetObjectMetadataIds = [
-    ...new Set(
-      object.fieldsList.flatMap((field) =>
-        visibleFieldIds.has(field.id) && isObject(field.relation)
-          ? [field.relation.targetObjectMetadata.id]
-          : [],
-      ),
-    ),
-  ];
-
-  const [relationTargets, response] = await Promise.all([
-    Promise.all(
-      relationTargetObjectMetadataIds.map(
-        async (objectMetadataId) =>
-          [
-            objectMetadataId,
-            await fetchRelationTarget({ metadataApiClient, objectMetadataId }),
-          ] as const,
-      ),
-    ).then((entries) => new Map(entries)),
-    restApiClient.get<FindManyRestResponse>(`/rest/${object.namePlural}`, {
-      query: { view_id: viewId, limit, depth: 1 },
-    }),
-  ]);
 
   const fields: ViewCardField[] = object.fieldsList.map((field) => ({
     id: field.id,
@@ -151,9 +116,8 @@ export const fetchViewCardData = async ({
     type: field.type,
     options: toFieldOptions(field.options),
     settings: toPlainRecord(field.settings),
-    relationType: field.relation?.type,
-    relationTarget: isObject(field.relation)
-      ? relationTargets.get(field.relation.targetObjectMetadata.id)
+    relationTarget: isDefined(field.relation)
+      ? toRelationTarget(field.relation.targetObjectMetadata)
       : undefined,
   }));
 

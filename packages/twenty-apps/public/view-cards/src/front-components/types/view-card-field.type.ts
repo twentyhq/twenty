@@ -19,6 +19,5 @@ export type ViewCardField = {
   type: MetadataSchema.FieldMetadataType;
   options: ViewCardFieldOption[];
   settings: Record<string, unknown> | undefined;
-  relationType: MetadataSchema.RelationType | undefined;
   relationTarget: ViewCardRelationTarget | undefined;
 };

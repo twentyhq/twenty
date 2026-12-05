@@ -96,7 +96,11 @@ export const ViewCard = () => {
   const { t } = useTranslate();
   const locale = getIntlLocale(useLocale());
   const toolCall = useToolCall();
-  const showViewInput = parseShowViewInput(toolCall?.input);
+  // A streamed viewId can be cut short, so the view loads once the input is complete
+  const showViewInput =
+    toolCall?.status === 'input-streaming'
+      ? undefined
+      : parseShowViewInput(toolCall?.input);
   const viewCardDataState = useViewCardData(showViewInput?.viewId);
 
   if (isUndefined(showViewInput)) {

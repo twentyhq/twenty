@@ -10,7 +10,6 @@ const buildField = (id: string): ViewCardField => ({
   type: 'TEXT',
   options: [],
   settings: undefined,
-  relationType: undefined,
   relationTarget: undefined,
 });
 

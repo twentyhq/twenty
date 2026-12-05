@@ -10,7 +10,6 @@ const buildField = (overrides: Partial<ViewCardField>): ViewCardField => ({
   type: 'TEXT',
   options: [],
   settings: undefined,
-  relationType: undefined,
   relationTarget: undefined,
   ...overrides,
 });
