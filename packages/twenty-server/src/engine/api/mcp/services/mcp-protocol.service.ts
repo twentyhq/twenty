@@ -14,6 +14,7 @@ import {
   GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
+import { FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME } from 'twenty-shared/application';
 import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -171,7 +172,7 @@ export class McpProtocolService {
       excludedToolNames: MCP_EXCLUDED_TOOL_NAMES,
     };
 
-    const preloadedTools = this.annotateRegistryTools({
+    const preloadedTools = await this.annotateRegistryTools({
       descriptors: await this.toolRegistry.getDescriptorsByName({
         names: COMMON_PRELOAD_TOOLS,
         context: toolContext,
@@ -232,6 +233,7 @@ export class McpProtocolService {
         ...createLearnToolsTool(this.toolRegistry, toolContext),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
+      ...this.mcpAppService.buildSessionToolSet(toolContext),
     };
 
     return { toolSet, toolContext };
@@ -417,7 +419,7 @@ export class McpProtocolService {
     const { name: toolName, arguments: toolArguments } = request.params;
     const progressToken = request.params._meta?.progressToken;
 
-    const { toolSet } = await this.resolveMcpToolSet(context);
+    const { toolSet, toolContext } = await this.resolveMcpToolSet(context);
 
     // Also keeps per-object names working for clients that snapshotted an earlier tools/list
     const shouldForwardToExecuteTool =
@@ -425,6 +427,12 @@ export class McpProtocolService {
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
+      includeStructuredContent: await this.isMcpAppTool({
+        toolName,
+        toolSet,
+        toolContext,
+        isRegistryTool: shouldForwardToExecuteTool,
+      }),
       ...(shouldForwardToExecuteTool
         ? {
             toolName: EXECUTE_TOOL_TOOL_NAME,
@@ -483,6 +491,37 @@ export class McpProtocolService {
     };
   }
 
+  // Called by name, a registry tool is not in the tool set, so its MCP App binding is looked up
+  private async isMcpAppTool({
+    toolName,
+    toolSet,
+    toolContext,
+    isRegistryTool,
+  }: {
+    toolName: string;
+    toolSet: McpToolSet;
+    toolContext: ToolContext;
+    isRegistryTool: boolean;
+  }): Promise<boolean> {
+    if (!isRegistryTool) {
+      return (
+        toolName === FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME ||
+        isDefined(toolSet[toolName]?._meta?.ui.resourceUri)
+      );
+    }
+
+    const logicFunctionTools = await this.toolRegistry.getCatalog(toolContext, {
+      categories: [ToolCategory.LOGIC_FUNCTION],
+    });
+    const frontComponentId = logicFunctionTools.find(
+      (descriptor) => descriptor.name === toolName,
+    )?.frontComponentId;
+
+    return isDefined(
+      await this.mcpAppService.buildToolMeta({ frontComponentId, toolContext }),
+    );
+  }
+
   private listRegistryTools({
     toolContext,
     categories,
@@ -503,27 +542,35 @@ export class McpProtocolService {
     );
   }
 
-  private annotateRegistryTools({
+  private async annotateRegistryTools({
     descriptors,
     toolContext,
   }: {
     descriptors: ToolDescriptor[];
     toolContext: ToolContext;
-  }): McpToolSet {
+  }): Promise<McpToolSet> {
     const registryTools = this.toolRegistry.hydrateToolSet(
       descriptors,
       toolContext,
     );
 
     return Object.fromEntries(
-      descriptors.map((descriptor): [string, McpAnnotatedTool] => [
-        descriptor.name,
-        {
-          ...registryTools[descriptor.name],
-          title: descriptor.label,
-          annotations: getMcpToolAnnotations(descriptor),
-        },
-      ]),
+      await Promise.all(
+        descriptors.map(
+          async (descriptor): Promise<[string, McpAnnotatedTool]> => [
+            descriptor.name,
+            {
+              ...registryTools[descriptor.name],
+              title: descriptor.label,
+              annotations: getMcpToolAnnotations(descriptor),
+              _meta: await this.mcpAppService.buildToolMeta({
+                frontComponentId: descriptor.frontComponentId,
+                toolContext,
+              }),
+            },
+          ],
+        ),
+      ),
     );
   }
 }

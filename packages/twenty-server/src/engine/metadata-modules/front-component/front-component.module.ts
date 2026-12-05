@@ -10,6 +10,7 @@ import { FrontComponentController } from 'src/engine/metadata-modules/front-comp
 import { FrontComponentRestApiExceptionFilter } from 'src/engine/metadata-modules/front-component/filters/front-component-rest-api-exception.filter';
 import { FrontComponentResolver } from 'src/engine/metadata-modules/front-component/front-component.resolver';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
+import { FrontComponentApplicationVariablesService } from 'src/engine/metadata-modules/front-component/services/front-component-application-variables.service';
 import { FrontComponentMcpAppService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app.service';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -36,6 +37,7 @@ import { SdkClientModule } from 'src/engine/core-modules/sdk-client/sdk-client.m
   controllers: [FrontComponentController],
   providers: [
     FrontComponentService,
+    FrontComponentApplicationVariablesService,
     FrontComponentMcpAppService,
     FrontComponentResolver,
     FrontComponentRestApiExceptionFilter,

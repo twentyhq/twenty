@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
-import { FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER } from 'twenty-shared/application';
+import {
+  FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER,
+  type FrontComponentMcpAppSession,
+} from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
@@ -14,6 +18,7 @@ import { getInstalledSdkMetadataModule } from 'src/engine/core-modules/sdk-clien
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { type FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
+import { FrontComponentApplicationVariablesService } from 'src/engine/metadata-modules/front-component/services/front-component-application-variables.service';
 import FRONT_COMPONENT_MCP_APP_RUNTIME from 'src/engine/metadata-modules/front-component/mcp-app/constants/generated/front-component-mcp-app-runtime.json';
 import { type FrontComponentMcpAppDocument } from 'src/engine/metadata-modules/front-component/mcp-app/types/front-component-mcp-app-document.type';
 import { buildFrontComponentMcpAppHtml } from 'src/engine/metadata-modules/front-component/mcp-app/utils/build-front-component-mcp-app-html.util';
@@ -51,6 +56,8 @@ export class FrontComponentMcpAppService {
     private readonly sdkClientArchiveService: SdkClientArchiveService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly applicationTokenService: ApplicationTokenService,
+    private readonly frontComponentApplicationVariablesService: FrontComponentApplicationVariablesService,
   ) {}
 
   async buildResourceUri({
@@ -131,6 +138,41 @@ export class FrontComponentMcpAppService {
         ? [apiOrigin, new URL(functionsBaseUrl).origin]
         : [apiOrigin],
       resourceDomains: [apiOrigin],
+    };
+  }
+
+  async createSession({
+    workspaceId,
+    frontComponent,
+    userId,
+    userWorkspaceId,
+  }: {
+    workspaceId: string;
+    frontComponent: Pick<FrontComponentDTO, 'applicationId'>;
+    userId: string;
+    userWorkspaceId: string;
+  }): Promise<FrontComponentMcpAppSession> {
+    const [{ applicationAccessToken }, applicationVariables] =
+      await Promise.all([
+        this.applicationTokenService.generateApplicationTokenPair({
+          workspaceId,
+          applicationId: frontComponent.applicationId,
+          userWorkspaceId,
+          userId,
+        }),
+        this.frontComponentApplicationVariablesService.getPublicApplicationVariables(
+          {
+            workspaceId,
+            applicationId: frontComponent.applicationId,
+            userWorkspaceId,
+          },
+        ),
+      ]);
+
+    return {
+      userId,
+      applicationAccessToken: applicationAccessToken.token,
+      applicationVariables,
     };
   }
 
