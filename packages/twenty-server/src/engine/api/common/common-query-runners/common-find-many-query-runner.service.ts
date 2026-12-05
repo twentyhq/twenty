@@ -5,6 +5,7 @@ import { msg } from '@lingui/core/macro';
 import { QUERY_MAX_RECORDS_FROM_RELATION } from 'twenty-shared/constants';
 import { ObjectRecord } from 'twenty-shared/types';
 import {
+  combineFilters,
   isDefined,
   isEmptyObject,
   isNonEmptyString,
@@ -25,6 +26,7 @@ import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-mess
 import { computeMaxFieldCountPerRecord } from 'src/engine/api/common/common-query-runners/utils/compute-max-field-count-per-record.util';
 import { getFindManyFormulaMetricKind } from 'src/engine/api/common/common-query-runners/metrics/get-find-many-formula-metric-kind.util';
 import { getFindManyPageSize } from 'src/engine/api/common/common-query-runners/utils/get-find-many-page-size.util';
+import { ViewRecordQueryService } from 'src/engine/api/common/common-query-runners/view/services/view-record-query.service';
 import { CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
 import { type CommonQueryRunResult } from 'src/engine/api/common/types/common-query-result.type';
 import { CommonExtendedQueryRunnerContext } from 'src/engine/api/common/types/common-extended-query-runner-context.type';
@@ -41,6 +43,7 @@ import { buildCursorPage } from 'src/engine/api/utils/build-cursor-page.util';
 import { getNonToOneJoinAliases } from 'src/engine/api/common/utils/get-non-to-one-join-aliases.util';
 import { getPageInfo } from 'src/engine/api/common/utils/get-page-info.util';
 import { ProcessAggregateHelper } from 'src/engine/api/common/utils/process-aggregate.helper';
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-to-select';
 import { buildOrderByColumnsToSelect } from 'src/engine/api/common/utils/build-order-by-columns-to-select';
@@ -58,6 +61,10 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
   FindManyQueryArgs,
   CommonFindManyOutput
 > {
+  constructor(private readonly viewRecordQueryService: ViewRecordQueryService) {
+    super();
+  }
+
   protected readonly operationName = CommonQueryNames.FIND_MANY;
   protected readonly isReadOnly = true;
 
@@ -80,7 +87,10 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     const aggregateQueryBuilder = queryBuilder.clone();
 
-    const appliedFilters: Partial<ObjectRecordFilter> = args.filter ?? {};
+    const appliedFilters = await this.computeAppliedFilters({
+      args,
+      queryRunnerContext,
+    });
 
     commonQueryParser.applyFilterToBuilder({
       queryBuilder: aggregateQueryBuilder,
@@ -275,6 +285,38 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     };
   }
 
+  private async computeAppliedFilters({
+    args,
+    queryRunnerContext,
+  }: {
+    args: CommonExtendedInput<FindManyQueryArgs>;
+    queryRunnerContext: CommonExtendedQueryRunnerContext;
+  }): Promise<Partial<ObjectRecordFilter>> {
+    const filter = args.filter ?? {};
+
+    if (!isDefined(args.viewId)) {
+      return filter;
+    }
+
+    const { authContext } = queryRunnerContext;
+
+    const viewFilter = await this.viewRecordQueryService.buildRecordFilter({
+      viewId: args.viewId,
+      workspaceId: authContext.workspace.id,
+      currentWorkspaceMemberId: isUserAuthContext(authContext)
+        ? authContext.workspaceMemberId
+        : undefined,
+      flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
+      flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
+      flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps:
+        queryRunnerContext.flatFieldMetadataOptionMaps,
+      permissionsPrincipals: queryRunnerContext.permissionsPrincipals,
+    });
+
+    return combineFilters([filter, viewFilter]);
+  }
+
   private getAggregatePhase(aggregateNames: string[]) {
     if (!aggregateNames.includes('totalCount')) {
       return 'aggregates';
@@ -295,11 +337,26 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       flatFieldMetadataMaps,
     } = queryRunnerContext;
 
+    const orderBy = this.orderByArgProcessor.process({
+      orderBy: args.orderBy,
+    });
+    const hasCallerOrderBy = (orderBy ?? []).some(
+      (orderByEntry) => !isEmptyObject(orderByEntry),
+    );
+
     return {
       ...args,
-      orderBy: this.orderByArgProcessor.process({
-        orderBy: args.orderBy,
-      }),
+      // Resolved here rather than in run so cursors encode the order rows come back in
+      orderBy:
+        isDefined(args.viewId) && !hasCallerOrderBy
+          ? await this.viewRecordQueryService.buildRecordOrderBy({
+              viewId: args.viewId,
+              workspaceId: queryRunnerContext.authContext.workspace.id,
+              flatObjectMetadata,
+              flatObjectMetadataMaps,
+              flatFieldMetadataMaps,
+            })
+          : orderBy,
       filter: this.filterArgProcessor.process({
         filter: args.filter,
         flatObjectMetadata,
