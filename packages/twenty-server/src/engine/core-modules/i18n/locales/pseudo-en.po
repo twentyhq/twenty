@@ -16465,6 +16465,11 @@ msgstr ""
 msgid "This version of the application is already installed in this workspace."
 msgstr ""
 
+#. js-lingui-id: QjHLXv
+#: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
+msgid "This view was not found."
+msgstr ""
+
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "This widget can only be added to record pages of objects it applies to."

@@ -15,7 +15,7 @@ import { type ObjectRecordOrderBy } from 'src/engine/api/graphql/workspace-query
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
-import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { DEFAULT_LABEL_IDENTIFIER_FIELD_NAME } from 'src/engine/metadata-modules/object-metadata/constants/object-metadata.constants';
 
@@ -23,6 +23,7 @@ export type RecordSortToCompute = {
   fieldMetadataId: string;
   direction: `${ViewSortDirection}`;
   subFieldName?: string | null;
+  relationTargetFieldMetadataId?: string | null;
 };
 
 const POSITION_TIEBREAKER_ORDER_BY = [
@@ -35,12 +36,12 @@ const findLabelIdentifierFlatFieldMetadata = ({
   flatFieldMetadataMaps,
 }: {
   relationFlatFieldMetadata: Pick<
-    FlatFieldMetadata,
+    OrmFlatFieldMetadata,
     'relationTargetObjectMetadataId'
   >;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-}): FlatFieldMetadata | undefined => {
+  flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+}): OrmFlatFieldMetadata | undefined => {
   const targetFlatObjectMetadata = isDefined(relationTargetObjectMetadataId)
     ? findFlatEntityByIdInFlatEntityMaps({
         flatEntityId: relationTargetObjectMetadataId,
@@ -63,7 +64,75 @@ const findLabelIdentifierFlatFieldMetadata = ({
   );
 };
 
-// Same order as the record table computes for these sorts, so a step sorts like the builder previews it
+const computeRecordSortOrderBy = ({
+  recordSort,
+  flatObjectMetadata,
+  flatObjectMetadataMaps,
+  flatFieldMetadataMaps,
+}: {
+  recordSort: RecordSortToCompute;
+  flatObjectMetadata: FlatObjectMetadata;
+  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+  flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+}): RecordGqlOperationOrderBy => {
+  const flatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
+    flatEntityId: recordSort.fieldMetadataId,
+    flatEntityMaps: flatFieldMetadataMaps,
+  });
+
+  if (
+    !isDefined(flatFieldMetadata) ||
+    flatFieldMetadata.objectMetadataId !== flatObjectMetadata.id
+  ) {
+    throw new Error(
+      `Sort references field ${recordSort.fieldMetadataId}, which does not exist on ${flatObjectMetadata.nameSingular}`,
+    );
+  }
+
+  const orderByDirection: OrderBy =
+    recordSort.direction === ViewSortDirection.DESC
+      ? 'DescNullsLast'
+      : 'AscNullsLast';
+
+  if (flatFieldMetadata.type !== FieldMetadataType.RELATION) {
+    return getOrderByForFieldMetadataType({
+      field: flatFieldMetadata,
+      orderByDirection,
+      primaryCompositeSubField: recordSort.subFieldName,
+    });
+  }
+
+  const relationTargetFlatFieldMetadata = isDefined(
+    recordSort.relationTargetFieldMetadataId,
+  )
+    ? findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: recordSort.relationTargetFieldMetadataId,
+        flatEntityMaps: flatFieldMetadataMaps,
+      })
+    : undefined;
+
+  if (isDefined(relationTargetFlatFieldMetadata)) {
+    return getOrderByForFieldMetadataType({
+      field: relationTargetFlatFieldMetadata,
+      orderByDirection,
+      primaryCompositeSubField: recordSort.subFieldName,
+    }).map((relationTargetOrderBy) => ({
+      [flatFieldMetadata.name]: relationTargetOrderBy,
+    }));
+  }
+
+  return getOrderByForRelationField({
+    field: flatFieldMetadata,
+    labelIdentifierField: findLabelIdentifierFlatFieldMetadata({
+      relationFlatFieldMetadata: flatFieldMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    }),
+    orderByDirection,
+  });
+};
+
+// Same order as the record table computes for these sorts, unsorted records included
 export const computeRecordGqlOperationOrderByFromFlatMaps = ({
   recordSorts,
   flatObjectMetadata,
@@ -73,50 +142,16 @@ export const computeRecordGqlOperationOrderByFromFlatMaps = ({
   recordSorts: RecordSortToCompute[];
   flatObjectMetadata: FlatObjectMetadata;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
 }): ObjectRecordOrderBy | undefined => {
-  if (recordSorts.length === 0) {
-    return undefined;
-  }
-
-  const sortsOrderBy = recordSorts.flatMap((recordSort) => {
-    const flatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: recordSort.fieldMetadataId,
-      flatEntityMaps: flatFieldMetadataMaps,
-    });
-
-    if (
-      !isDefined(flatFieldMetadata) ||
-      flatFieldMetadata.objectMetadataId !== flatObjectMetadata.id
-    ) {
-      throw new Error(
-        `Sort references field ${recordSort.fieldMetadataId}, which does not exist on ${flatObjectMetadata.nameSingular}`,
-      );
-    }
-
-    const orderByDirection: OrderBy =
-      recordSort.direction === ViewSortDirection.DESC
-        ? 'DescNullsLast'
-        : 'AscNullsLast';
-
-    if (flatFieldMetadata.type === FieldMetadataType.RELATION) {
-      return getOrderByForRelationField({
-        field: flatFieldMetadata,
-        labelIdentifierField: findLabelIdentifierFlatFieldMetadata({
-          relationFlatFieldMetadata: flatFieldMetadata,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps,
-        }),
-        orderByDirection,
-      });
-    }
-
-    return getOrderByForFieldMetadataType({
-      field: flatFieldMetadata,
-      orderByDirection,
-      primaryCompositeSubField: recordSort.subFieldName,
-    });
-  });
+  const sortsOrderBy = recordSorts.flatMap((recordSort) =>
+    computeRecordSortOrderBy({
+      recordSort,
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    }),
+  );
 
   const hasPositionField = findManyFlatEntityByIdInFlatEntityMaps({
     flatEntityIds: flatObjectMetadata.fieldIds,
@@ -126,9 +161,10 @@ export const computeRecordGqlOperationOrderByFromFlatMaps = ({
       flatFieldMetadata.type === FieldMetadataType.POSITION,
   );
 
-  return (
+  const orderBy =
     !flatObjectMetadata.isRemote && hasPositionField
       ? [...sortsOrderBy, ...POSITION_TIEBREAKER_ORDER_BY]
-      : sortsOrderBy
-  ) as ObjectRecordOrderBy;
+      : sortsOrderBy;
+
+  return orderBy.length > 0 ? (orderBy as ObjectRecordOrderBy) : undefined;
 };
