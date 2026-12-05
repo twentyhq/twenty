@@ -9,7 +9,6 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 const RULE_ONLY_OBJECT_UNIVERSAL_IDENTIFIERS: string[] = [
   STANDARD_OBJECTS.agentChatThread.universalIdentifier,
   STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier,
 ];
 
 export const isRuleOnlyObject = (

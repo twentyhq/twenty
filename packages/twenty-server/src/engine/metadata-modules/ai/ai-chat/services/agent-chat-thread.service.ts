@@ -309,29 +309,41 @@ export class AgentChatThreadService {
     const { workspaceMemberId } = authContext;
     const unassignedThreadCriteria = { workspaceMemberId: IsNull() };
 
+    // A create through the record API already owns its chat, which only
+    // misses its inbox state
     const threadsBefore = await this.threadRepository.find(workspaceId, {
-      where: { id: In(threadIds), ...unassignedThreadCriteria },
+      where: [
+        { id: In(threadIds), ...unassignedThreadCriteria },
+        { id: In(threadIds), workspaceMemberId, lastActivityAt: IsNull() },
+      ],
     });
 
     if (!isNonEmptyArray(threadsBefore)) {
       return;
     }
 
-    const { generatedMaps: assignedThreads } =
-      await this.threadRepository.update(
-        workspaceId,
-        {
-          id: In(threadsBefore.map(({ id }) => id)),
-          ...unassignedThreadCriteria,
-        },
-        { workspaceMemberId },
-      );
+    const unassignedThreadIds = threadsBefore
+      .filter((thread) => !isDefined(thread.workspaceMemberId))
+      .map(({ id }) => id);
+    const { generatedMaps: newlyAssignedThreads } = isNonEmptyArray(
+      unassignedThreadIds,
+    )
+      ? await this.threadRepository.update(
+          workspaceId,
+          { id: In(unassignedThreadIds), ...unassignedThreadCriteria },
+          { workspaceMemberId },
+        )
+      : { generatedMaps: [] };
+    const assignedThreadIds = [
+      ...threadsBefore
+        .filter((thread) => thread.workspaceMemberId === workspaceMemberId)
+        .map(({ id }) => id),
+      ...newlyAssignedThreads.map(({ id }) => id as string),
+    ];
 
-    if (!isNonEmptyArray(assignedThreads)) {
+    if (!isNonEmptyArray(assignedThreadIds)) {
       return;
     }
-
-    const assignedThreadIds = assignedThreads.map(({ id }) => id);
 
     const setUpThreadIds =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(

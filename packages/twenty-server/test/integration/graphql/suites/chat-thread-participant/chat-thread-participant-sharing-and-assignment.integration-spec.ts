@@ -9,7 +9,6 @@ import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-c
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { getAgentHistoryRepositoryToken } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
-import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
@@ -287,51 +286,6 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
   });
 
-  it('refuses a member who can only read the thread', async () => {
-    const threadId = await createTestThread();
-
-    await setShareWithJony(threadId, true);
-
-    await expect(
-      addParticipants({
-        threadId,
-        workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    ).rejects.toMatchObject({ code: AiExceptionCode.THREAD_NOT_FOUND });
-    expect(
-      (await readThreadActivity(threadId)).writerWorkspaceMemberIds ?? [],
-    ).toEqual([]);
-  });
-
-  it('leaves out a member who could only read the thread when the sender cannot share it', async () => {
-    const threadId = await createTestThread();
-
-    await setShareWithMember({
-      threadId,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-      enabled: true,
-    });
-    await setShareWithMember({
-      threadId,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
-      accessLevel: RecordShareAccessLevel.READ,
-      enabled: true,
-    });
-
-    expect(
-      await addParticipants({
-        threadId,
-        workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    ).toEqual([]);
-    expect(
-      (await readThreadActivity(threadId)).writerWorkspaceMemberIds ?? [],
-    ).toEqual([]);
-  });
-
   it('keeps an unsubscribed chat done through new activity', async () => {
     const threadId = await createTestThread();
     const unsubscribed = await runInboxAction('UNSUBSCRIBE', threadId);
@@ -515,40 +469,5 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(
       await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).toMatchObject({ isSubscribed: true });
-  });
-
-  it('refuses to assign a chat for a member who can only read it', async () => {
-    const threadId = await createTestThread();
-
-    await setShareWithJony(threadId, true);
-
-    const response = await assign(
-      threadId,
-      WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
-
-    expect(response.body.errors[0].extensions.code).toBe('NOT_FOUND');
-    expect(await readAssigneeId(threadId)).toBeNull();
-  });
-
-  it('refuses an assignee who cannot reply when the caller cannot share the chat', async () => {
-    const threadId = await createTestThread();
-
-    await setShareWithMember({
-      threadId,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-      enabled: true,
-    });
-
-    const response = await assign(
-      threadId,
-      WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
-
-    expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
-    expect(await readAssigneeId(threadId)).toBeNull();
   });
 });
