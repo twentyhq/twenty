@@ -56,7 +56,7 @@ export const computeManyResultPath = (
     get: {
       tags: [item.namePlural],
       summary: `Find Many ${item.namePlural}`,
-      description: `**order_by**, **filter**, **limit**, **depth**, **fields**, **starting_after** or **ending_before** can be provided to request your **${item.namePlural}**`,
+      description: `**order_by**, **filter**, **limit**, **depth**, **fields**, **starting_after**, **ending_before** or **view_id** can be provided to request your **${item.namePlural}**`,
       operationId: `findMany${capitalize(item.namePlural)}`,
       parameters: [
         { $ref: '#/components/parameters/orderBy' },
@@ -66,6 +66,7 @@ export const computeManyResultPath = (
         { $ref: '#/components/parameters/fields' },
         { $ref: '#/components/parameters/startingAfter' },
         { $ref: '#/components/parameters/endingBefore' },
+        { $ref: '#/components/parameters/viewId' },
       ],
       responses: {
         '200': getFindManyResponse200({ item }),

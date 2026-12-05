@@ -76,7 +76,7 @@ RUN npx nx run twenty-server:build
 
 # Clean server build output (type declarations and compiled tests are not needed at runtime;
 # source maps are kept because twenty-infra extracts them from the image for Sentry uploads)
-RUN find /app/packages/twenty-server/dist -name '*.d.ts' -delete \
+RUN find /app/packages/twenty-server/dist -name '*.d.ts' -not -path '/app/packages/twenty-server/dist/assets/twenty-client-sdk/*' -delete \
  && rm -rf /app/packages/twenty-server/dist/packages/twenty-server/test
 
 RUN yarn workspaces focus --production twenty-emails twenty-shared twenty-client-sdk twenty-server

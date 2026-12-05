@@ -44,6 +44,7 @@ import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/cre
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
   buildAgentExecutionResult,
@@ -816,6 +817,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     const runId = await runFixture(fixture);
 
     await waitForStep(runId, form.id, 'PENDING');
+    await waitForAllJobsToFinish();
     await global.testDataSource.query(
       `UPDATE "${schema}"."workflowRun" SET status = 'STOPPING' WHERE id = $1`,
       [runId],
