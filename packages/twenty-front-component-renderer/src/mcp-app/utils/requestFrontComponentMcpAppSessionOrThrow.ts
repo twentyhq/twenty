@@ -2,6 +2,7 @@ import { type App } from '@modelcontextprotocol/ext-apps';
 import {
   FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME,
   type FrontComponentMcpAppSession,
+  MCP_APP_VIEW_ONLY_RESULT_META_KEY,
 } from 'twenty-shared/application';
 import { CustomError } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -33,5 +34,7 @@ export const requestFrontComponentMcpAppSessionOrThrow = async ({
     );
   }
 
-  return frontComponentMcpAppSessionSchema.parse(result.structuredContent);
+  return frontComponentMcpAppSessionSchema.parse(
+    result._meta?.[MCP_APP_VIEW_ONLY_RESULT_META_KEY],
+  );
 };
