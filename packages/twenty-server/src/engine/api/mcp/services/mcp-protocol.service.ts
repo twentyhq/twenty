@@ -292,8 +292,8 @@ export class McpProtocolService {
     server.setRequestHandler('resources/list', async () => ({
       resources: [],
     }));
-    server.setRequestHandler('resources/templates/list', async () =>
-      this.mcpAppService.listResourceTemplates(),
+    server.setRequestHandler('resources/templates/list', () =>
+      this.mcpAppService.listResourceTemplates(context.workspace.id),
     );
     server.setRequestHandler('resources/read', (request) =>
       this.runWorkspaceMemberRequest({

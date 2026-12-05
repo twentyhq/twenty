@@ -5,7 +5,9 @@ import { findOneApplication } from 'test/integration/metadata/suites/application
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uploadApplicationFile } from 'test/integration/metadata/suites/application/utils/upload-application-file.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -188,5 +190,47 @@ describe('MCP front component resource (integration)', () => {
       code: -32602,
       data: { uri: resourceUri },
     });
+  });
+
+  it('should serve neither the template nor the component while MCP Apps are off', async () => {
+    await updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_MCP_APPS_ENABLED,
+      value: false,
+      expectToFail: false,
+    });
+
+    try {
+      const templates = await request(`http://localhost:${APP_PORT}`)
+        .post('/mcp')
+        .set('Authorization', `Bearer ${API_KEY_ACCESS_TOKEN}`)
+        .set('Content-Type', 'application/json')
+        .set('Accept', 'application/json')
+        .send(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            method: 'resources/templates/list',
+            id: 'resource-templates',
+          }),
+        )
+        .expect(200);
+
+      expect(templates.body.result.resourceTemplates).toEqual([]);
+
+      const response = await readResource({
+        uri: resourceUri,
+        bearer: API_KEY_ACCESS_TOKEN,
+      });
+
+      expect(response.body.error).toMatchObject({
+        code: -32602,
+        data: { uri: resourceUri },
+      });
+    } finally {
+      await updateFeatureFlag({
+        featureFlag: FeatureFlagKey.IS_MCP_APPS_ENABLED,
+        value: true,
+        expectToFail: false,
+      });
+    }
   });
 });
