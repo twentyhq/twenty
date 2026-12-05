@@ -208,4 +208,23 @@ describe('jsonSchemaToInputSchema', () => {
     expect(result[0]?.properties?.empty).toEqual({ type: 'string' });
     expect(result[0]?.properties?.missing).toEqual({ type: 'string' });
   });
+
+  it('keeps a connection input with its provider', () => {
+    const result = jsonSchemaToInputSchema({
+      type: 'object',
+      properties: {
+        sender: {
+          type: 'connection',
+          connectionProviderName: 'linkedin',
+          label: 'Sender',
+        },
+      },
+    });
+
+    expect(result[0]?.properties?.sender).toEqual({
+      type: 'connection',
+      connectionProviderName: 'linkedin',
+      label: 'Sender',
+    });
+  });
 });

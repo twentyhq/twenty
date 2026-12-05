@@ -7,4 +7,6 @@ import {
 export type WorkflowLogicFunctionActionSettings = BaseWorkflowActionSettings &
   WithExpectedOutputSchema & {
     input: WorkflowLogicFunctionActionInput;
+    // Set by the server on save, never taken from the caller
+    approvedConnectionIds?: string[];
   };

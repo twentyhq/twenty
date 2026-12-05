@@ -143,6 +143,7 @@ export type { EmailRecipients } from './types/EmailRecipients';
 export type { FunctionInput } from './types/FunctionInput';
 export type {
   RecordSchemaType,
+  ConnectionSchemaType,
   InputSchemaPropertyType,
   InputSchemaProperty,
   InputSchema,
