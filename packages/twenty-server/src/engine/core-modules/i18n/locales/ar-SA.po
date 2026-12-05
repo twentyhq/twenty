@@ -16473,7 +16473,7 @@ msgstr "هذا الإصدار من التطبيق مثبت بالفعل في م�
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
-msgstr ""
+msgstr "لم يتم العثور على هذا العرض."
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts

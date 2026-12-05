@@ -16473,7 +16473,7 @@ msgstr "此應用程式的這個版本已安裝於此工作區。"
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
-msgstr ""
+msgstr "找不到此檢視。"
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts

@@ -16473,7 +16473,7 @@ msgstr "Hierdie weergawe van die toepassing is reeds in hierdie werkruimte geïn
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
-msgstr ""
+msgstr "Hierdie aansig is nie gevind nie."
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts

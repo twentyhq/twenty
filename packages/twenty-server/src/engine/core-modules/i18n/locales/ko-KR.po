@@ -16473,7 +16473,7 @@ msgstr "이 애플리케이션의 해당 버전은 이 워크스페이스에 이
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
-msgstr ""
+msgstr "이 보기를 찾을 수 없습니다."
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts

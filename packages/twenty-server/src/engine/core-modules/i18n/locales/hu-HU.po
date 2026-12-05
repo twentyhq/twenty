@@ -16473,7 +16473,7 @@ msgstr "Az alkalmazásnak ez a verziója már telepítve van ezen a munkaterüle
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
-msgstr ""
+msgstr "Ez a nézet nem található."
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
