@@ -39,7 +39,7 @@ Link records back to their original Twenty context whenever the workspace origin
 
 - Build record links with the Twenty show-page path: `/object/:objectNameSingular/:objectRecordId`.
 - For absolute links, combine the workspace origin with that path, for example `https://example.twenty.com/object/person/record-id`.
-- Take the record's identity from the tool result: its `id`, the singular object name (the `objectName` you passed, or the `objectName` of each `search_records` hit), and a readable name such as its name field, `label` (`search_records`) or `displayName` (write tools).
+- Take the record's identity from the tool result: its `id`, the object's singular name (`company`, never `companies`, even when you passed the plural as `objectName`; each `search_records` hit already carries it), and a readable name such as its name field, `label` (`search_records`) or `displayName` (write tools).
 - Prefer linking the record display name in tables and summaries instead of adding a raw ID column.
 - When showing records from multiple workspaces, generate links with each record's own workspace origin.
 - If the workspace origin is unknown, do not invent a hostname. Add a compact Record column with the object name and record ID, or say that direct links need the workspace URL.
