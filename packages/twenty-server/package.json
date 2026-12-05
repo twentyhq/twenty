@@ -191,7 +191,7 @@
     "@jest/test-sequencer": "29.7.0",
     "@lingui/cli": "^5.9.5",
     "@lingui/swc-plugin": "^5.11.0",
-    "@nestjs/cli": "^12.0.10",
+    "@nestjs/cli": "^12.0.15",
     "@nestjs/schematics": "^12.0.10",
     "@nestjs/testing": "12.3.0",
     "@smithy/util-stream": "4.5.16",
