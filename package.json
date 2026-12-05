@@ -1,8 +1,8 @@
 {
   "private": true,
   "devDependencies": {
-    "@nx/jest": "24.0.6",
-    "@nx/react": "24.0.6",
+    "@nx/jest": "24.0.7",
+    "@nx/react": "24.0.7",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@yarnpkg/types": "^4.0.0",
@@ -10,7 +10,7 @@
     "eslint-plugin-lingui": "^0.16.0",
     "http-server": "^14.1.1",
     "knip": "^6.37.0",
-    "nx": "24.0.6",
+    "nx": "24.0.7",
     "oxfmt": "0.72.0",
     "tsx": "^4.17.0",
     "verdaccio": "^6.10.7"
