@@ -1,1 +1,0 @@
-export const CAMPAIGN_SPREAD_DURATIONS_IN_MINUTES = [60, 240, 720] as const;

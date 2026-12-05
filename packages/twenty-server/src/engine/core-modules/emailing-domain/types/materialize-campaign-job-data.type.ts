@@ -6,5 +6,4 @@ export type MaterializeCampaignJobData = {
   messageChannelId: string;
   recipients: CampaignRecipient[];
   userWorkspaceId: string;
-  spreadOverMinutes?: number;
 };

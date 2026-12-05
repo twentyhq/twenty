@@ -14086,9 +14086,6 @@ export default {
             "scheduledAt": [
                 236
             ],
-            "spreadOverMinutes": [
-                2
-            ],
             "__typename": [
                 4
             ]

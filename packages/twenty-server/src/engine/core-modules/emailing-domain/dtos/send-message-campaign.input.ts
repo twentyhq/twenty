@@ -1,7 +1,6 @@
-import { Field, InputType, Int } from '@nestjs/graphql';
+import { Field, InputType } from '@nestjs/graphql';
 
-import { IsDate, IsIn, IsOptional, IsUUID } from 'class-validator';
-import { CAMPAIGN_SPREAD_DURATIONS_IN_MINUTES } from 'twenty-shared/constants';
+import { IsDate, IsOptional, IsUUID } from 'class-validator';
 
 @InputType()
 export class SendMessageCampaignInput {
@@ -13,9 +12,4 @@ export class SendMessageCampaignInput {
   @IsOptional()
   @IsDate()
   scheduledAt?: Date;
-
-  @Field(() => Int, { nullable: true })
-  @IsOptional()
-  @IsIn(CAMPAIGN_SPREAD_DURATIONS_IN_MINUTES)
-  spreadOverMinutes?: number;
 }

@@ -89,13 +89,11 @@ export class MessageCampaignService {
     workspaceId,
     userWorkspaceId,
     campaignId,
-    spreadOverMinutes,
     expectedRecipientCount,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     campaignId: string;
-    spreadOverMinutes?: number;
     expectedRecipientCount?: number;
   }): Promise<SendCampaignResult> {
     const prepared = await this.prepareCampaignSendOrThrow({
@@ -112,7 +110,6 @@ export class MessageCampaignService {
       prepared,
       from: prepared.expectedStatus,
       fromScheduledAt: prepared.expectedScheduledAt ?? undefined,
-      spreadOverMinutes,
     });
   }
 
@@ -326,7 +323,6 @@ export class MessageCampaignService {
     prepared,
     from,
     fromScheduledAt,
-    spreadOverMinutes,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
@@ -334,7 +330,6 @@ export class MessageCampaignService {
     prepared: PreparedCampaignSend;
     from: MessageCampaignStatus;
     fromScheduledAt?: Date;
-    spreadOverMinutes?: number;
   }): Promise<SendCampaignResult> {
     const { roleIds, messageChannelId, sendableRecipients } = prepared;
 
@@ -365,7 +360,6 @@ export class MessageCampaignService {
           messageChannelId,
           userWorkspaceId,
           recipients: sendableRecipients,
-          spreadOverMinutes,
         },
         {
           retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,

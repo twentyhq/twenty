@@ -79,7 +79,6 @@ export class MessageCampaignMaterializationService {
     messageChannelId,
     userWorkspaceId,
     recipients,
-    spreadOverMinutes = 0,
   }: MaterializeCampaignJobData): Promise<void> {
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const campaignRepository =
@@ -130,9 +129,6 @@ export class MessageCampaignMaterializationService {
         (recipient) => !existingMessageIds.has(recipient.messageId),
       );
 
-      const recipientCount =
-        recipientsToCreate.length + recipientsStrandedByAnEarlierAttempt.length;
-
       const enqueuedChunkCount = await this.enqueueMaterializationChunks({
         workspaceId,
         campaignId,
@@ -140,7 +136,6 @@ export class MessageCampaignMaterializationService {
         userWorkspaceId,
         recipientsToCreate,
         recipientsStrandedByAnEarlierAttempt,
-        recipientIntervalMs: (spreadOverMinutes * 60_000) / recipientCount,
       });
 
       // Only finalize here when there is no chunk left to run. Doing it while
@@ -162,7 +157,6 @@ export class MessageCampaignMaterializationService {
     userWorkspaceId,
     recipientsToCreate,
     recipientsStrandedByAnEarlierAttempt,
-    recipientIntervalMs,
   }: {
     workspaceId: string;
     campaignId: string;
@@ -170,7 +164,6 @@ export class MessageCampaignMaterializationService {
     userWorkspaceId: string;
     recipientsToCreate: CampaignMessageRecipient[];
     recipientsStrandedByAnEarlierAttempt: CampaignMessageRecipient[];
-    recipientIntervalMs: number;
   }): Promise<number> {
     const receivedAtIso = new Date().toISOString();
 
@@ -190,7 +183,6 @@ export class MessageCampaignMaterializationService {
       receivedAtIso,
       shouldCreateMessages,
       recipients,
-      recipientIntervalMs,
     }));
 
     if (chunks.length === 0) {
@@ -218,7 +210,6 @@ export class MessageCampaignMaterializationService {
     receivedAtIso,
     shouldCreateMessages,
     recipients,
-    recipientIntervalMs = 0,
   }: MaterializeCampaignChunkJobData): Promise<void> {
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const campaignRepository =
@@ -288,7 +279,6 @@ export class MessageCampaignMaterializationService {
         messageChannelType: messageChannel.type,
         userWorkspaceId,
         recipients,
-        recipientIntervalMs,
       });
 
       await this.messageCampaignLifecycleService.finalizeCampaignIfComplete({
@@ -367,14 +357,12 @@ export class MessageCampaignMaterializationService {
     messageChannelType,
     userWorkspaceId,
     recipients,
-    recipientIntervalMs,
   }: {
     workspaceId: string;
     campaignId: string;
     messageChannelType: MessageChannelType;
     userWorkspaceId: string;
     recipients: CampaignMessageRecipient[];
-    recipientIntervalMs: number;
   }): Promise<void> {
     if (recipients.length === 0) {
       return;
@@ -385,7 +373,6 @@ export class MessageCampaignMaterializationService {
       maxBatchSize: resolveCampaignSendBatchSize(
         this.twentyConfigService.get('EMAIL_SEND_RATE_LIMITING_LIMIT'),
       ),
-      recipientIntervalMs,
     });
 
     await this.campaignSendQueueService.bulkAdd<SendCampaignEmailBatchJobData>(

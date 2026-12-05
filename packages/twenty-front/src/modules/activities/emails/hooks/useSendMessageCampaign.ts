@@ -22,7 +22,6 @@ import { useLingui } from '@lingui/react/macro';
 type SendMessageCampaignParams = {
   campaignId: string;
   scheduledAt?: string;
-  spreadOverMinutes?: number;
   wasAlreadyScheduled?: boolean;
 };
 
@@ -42,12 +41,11 @@ export const useSendMessageCampaign = () => {
   const sendMessageCampaign = async ({
     campaignId,
     scheduledAt,
-    spreadOverMinutes,
     wasAlreadyScheduled = false,
   }: SendMessageCampaignParams): Promise<boolean> => {
     try {
       const result = await sendMessageCampaignMutation({
-        variables: { input: { campaignId, scheduledAt, spreadOverMinutes } },
+        variables: { input: { campaignId, scheduledAt } },
       });
 
       const queued = result.data?.sendMessageCampaign;
