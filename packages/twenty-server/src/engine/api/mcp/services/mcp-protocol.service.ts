@@ -14,7 +14,6 @@ import {
   GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
-import { FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME } from 'twenty-shared/application';
 import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -458,12 +457,9 @@ export class McpProtocolService {
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
-      includeStructuredContent: await this.isMcpAppTool({
-        toolName,
-        toolSet,
-        toolContext,
-        isRegistryTool: shouldForwardToExecuteTool,
-      }),
+      includeStructuredContent: shouldForwardToExecuteTool
+        ? await this.isMcpAppRegistryTool({ toolName, toolContext })
+        : isDefined(toolSet[toolName]?._meta?.ui),
       ...(shouldForwardToExecuteTool
         ? {
             toolName: EXECUTE_TOOL_TOOL_NAME,
@@ -523,33 +519,23 @@ export class McpProtocolService {
   }
 
   // Called by name, a registry tool is not in the tool set, so its MCP App binding is looked up
-  private async isMcpAppTool({
+  private async isMcpAppRegistryTool({
     toolName,
-    toolSet,
     toolContext,
-    isRegistryTool,
   }: {
     toolName: string;
-    toolSet: McpToolSet;
     toolContext: ToolContext;
-    isRegistryTool: boolean;
   }): Promise<boolean> {
-    if (!isRegistryTool) {
-      return (
-        toolName === FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME ||
-        isDefined(toolSet[toolName]?._meta?.ui.resourceUri)
-      );
-    }
-
-    const logicFunctionTools = await this.toolRegistry.getCatalog(toolContext, {
-      categories: [ToolCategory.LOGIC_FUNCTION],
-    });
-    const frontComponentId = logicFunctionTools.find(
-      (descriptor) => descriptor.name === toolName,
-    )?.frontComponentId;
+    const catalogEntry = await this.toolRegistry.findCatalogEntry(
+      toolName,
+      toolContext,
+    );
 
     return isDefined(
-      await this.mcpAppService.buildToolMeta({ frontComponentId, toolContext }),
+      await this.mcpAppService.buildToolMeta({
+        frontComponentId: catalogEntry?.frontComponentId,
+        toolContext,
+      }),
     );
   }
 

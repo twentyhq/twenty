@@ -4,7 +4,13 @@ import { setFrontComponentEnvironmentVariables } from '@/remote/environment/util
 import { type HostToWorkerRenderContext } from '@/types/HostToWorkerRenderContext';
 
 export const setFrontComponentEnvironmentVariablesFromRenderContext = (
-  renderContext: HostToWorkerRenderContext,
+  renderContext: Pick<
+    HostToWorkerRenderContext,
+    | 'apiUrl'
+    | 'functionsBaseUrl'
+    | 'applicationAccessToken'
+    | 'applicationVariables'
+  >,
 ): void => {
   if (isDefined(renderContext.applicationVariables)) {
     setFrontComponentEnvironmentVariables({
