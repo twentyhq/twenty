@@ -22,9 +22,9 @@ import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-m
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { DEFAULT_TIMEZONE } from 'src/engine/metadata-modules/view/constants/default-timezone.constant';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { computeViewSortsOrderBy } from 'src/engine/metadata-modules/view/utils/compute-view-sorts-order-by.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { computeRecordGqlOperationFilterFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-filter-from-flat-maps.util';
+import { computeRecordGqlOperationOrderByFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-order-by-from-flat-maps.util';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 
 export type ViewQueryParams = {
@@ -124,10 +124,13 @@ export class ViewQueryParamsService {
       }),
     ]);
 
-    const orderBy = computeViewSortsOrderBy({
-      viewSorts: view.viewSorts ?? [],
-      flatFieldMetadataMaps,
-    });
+    const orderBy =
+      computeRecordGqlOperationOrderByFromFlatMaps({
+        recordSorts: view.viewSorts ?? [],
+        flatObjectMetadata: objectMetadata,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+      }) ?? [];
 
     return {
       objectNameSingular: objectMetadata.nameSingular,

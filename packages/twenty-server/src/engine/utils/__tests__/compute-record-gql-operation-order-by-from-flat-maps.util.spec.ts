@@ -7,7 +7,7 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { computeRecordGqlOperationOrderByFromFlatMaps } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/compute-record-gql-operation-order-by-from-flat-maps.util';
+import { computeRecordGqlOperationOrderByFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-order-by-from-flat-maps.util';
 
 const OPPORTUNITY_ID = '20000000-0000-4000-8000-000000000000';
 const COMPANY_ID = '20000000-0000-4000-8000-000000000001';
@@ -69,6 +69,13 @@ const COMPANY_TITLE = field({
   type: FieldMetadataType.TEXT,
 });
 
+const COMPANY_ADDRESS = field({
+  id: '10000000-0000-4000-8000-000000000006',
+  objectMetadataId: COMPANY_ID,
+  name: 'address',
+  type: FieldMetadataType.ADDRESS,
+});
+
 const buildMaps = () => {
   const opportunity = getFlatObjectMetadataMock({
     id: OPPORTUNITY_ID,
@@ -80,7 +87,7 @@ const buildMaps = () => {
     id: COMPANY_ID,
     universalIdentifier: COMPANY_ID,
     nameSingular: 'company',
-    fieldIds: [COMPANY_TITLE.id],
+    fieldIds: [COMPANY_TITLE.id, COMPANY_ADDRESS.id],
     labelIdentifierFieldMetadataId: COMPANY_TITLE.id,
   });
 
@@ -91,9 +98,11 @@ const buildMaps = () => {
       addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
     createEmptyFlatEntityMaps(),
   );
-  const flatFieldMetadataMaps = [...opportunityFields, COMPANY_TITLE].reduce<
-    FlatEntityMaps<FlatFieldMetadata>
-  >(
+  const flatFieldMetadataMaps = [
+    ...opportunityFields,
+    COMPANY_TITLE,
+    COMPANY_ADDRESS,
+  ].reduce<FlatEntityMaps<FlatFieldMetadata>>(
     (flatEntityMaps, flatEntity) =>
       addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
     createEmptyFlatEntityMaps(),
@@ -109,11 +118,21 @@ const buildMaps = () => {
 describe('computeRecordGqlOperationOrderByFromFlatMaps', () => {
   const maps = buildMaps();
 
-  it('leaves the order to the query when there is no sort', () => {
+  it('orders unsorted records by position', () => {
     expect(
       computeRecordGqlOperationOrderByFromFlatMaps({
         recordSorts: [],
         ...maps,
+      }),
+    ).toEqual([{ position: 'AscNullsFirst' }]);
+  });
+
+  it('leaves the order to the query when there is no sort nor position', () => {
+    expect(
+      computeRecordGqlOperationOrderByFromFlatMaps({
+        recordSorts: [],
+        ...maps,
+        flatObjectMetadata: { ...maps.flatObjectMetadata, fieldIds: [] },
       }),
     ).toBeUndefined();
   });
@@ -139,6 +158,44 @@ describe('computeRecordGqlOperationOrderByFromFlatMaps', () => {
       computeRecordGqlOperationOrderByFromFlatMaps({
         recordSorts: [
           { fieldMetadataId: COMPANY_RELATION.id, direction: 'ASC' },
+        ],
+        ...maps,
+      }),
+    ).toEqual([
+      { company: { title: 'AscNullsLast' } },
+      { position: 'AscNullsFirst' },
+    ]);
+  });
+
+  it('orders a relation by the sub-field of the related record field it targets', () => {
+    expect(
+      computeRecordGqlOperationOrderByFromFlatMaps({
+        recordSorts: [
+          {
+            fieldMetadataId: COMPANY_RELATION.id,
+            direction: 'DESC',
+            subFieldName: 'addressCountry',
+            relationTargetFieldMetadataId: COMPANY_ADDRESS.id,
+          },
+        ],
+        ...maps,
+      }),
+    ).toEqual([
+      { company: { address: { addressCountry: 'DescNullsLast' } } },
+      { position: 'AscNullsFirst' },
+    ]);
+  });
+
+  it('orders a relation by its label identifier when its target field no longer exists', () => {
+    expect(
+      computeRecordGqlOperationOrderByFromFlatMaps({
+        recordSorts: [
+          {
+            fieldMetadataId: COMPANY_RELATION.id,
+            direction: 'ASC',
+            relationTargetFieldMetadataId:
+              '10000000-0000-4000-8000-000000000099',
+          },
         ],
         ...maps,
       }),
