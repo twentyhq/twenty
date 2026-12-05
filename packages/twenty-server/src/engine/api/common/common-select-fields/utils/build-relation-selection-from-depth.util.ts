@@ -1,5 +1,4 @@
-import { FieldMetadataType } from 'twenty-shared/types';
-import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import {
@@ -8,14 +7,13 @@ import {
 } from 'src/engine/api/common/common-select-fields/utils/build-field-selection.util';
 import { getIsFlatFieldAJoinColumn } from 'src/engine/api/common/common-select-fields/utils/get-is-flat-field-a-join-column.util';
 import { getIsFlatFieldAJunctionRelationField } from 'src/engine/api/common/common-select-fields/utils/get-is-flat-field-a-junction-relation-field';
+import { getReadableRelationTargetFlatObjectMetadata } from 'src/engine/api/common/common-select-fields/utils/get-readable-relation-target-flat-object-metadata.util';
 import { isRelationTargetExcludedFromSelection } from 'src/engine/api/common/common-select-fields/utils/is-relation-target-excluded-from-selection.util';
 import { CommonSelectedFields } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { MAX_SELECTION_DEPTH } from 'src/engine/api/common/common-select-fields/constants/max-selection-depth.constant';
 import { SelectionDepth } from 'src/engine/api/common/common-select-fields/types/selection-depth.type';
 import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
 type RelationsSelectFlatObjectMetadata = Pick<
@@ -62,37 +60,21 @@ export const buildRelationSelectionFromDepth = ({
 
   for (const flatField of flatFields) {
     if (
-      !isFlatFieldMetadataOfType(flatField, FieldMetadataType.RELATION) &&
-      !isFlatFieldMetadataOfType(flatField, FieldMetadataType.MORPH_RELATION)
+      currentDepthLevelIsAJunctionTable &&
+      !getIsFlatFieldAJunctionRelationField({ flatField })
     ) {
       continue;
     }
 
-    if (unreadableFieldMetadataIds.has(flatField.id)) {
-      continue;
-    }
-
-    if (currentDepthLevelIsAJunctionTable) {
-      const fieldIsJunctionRelation = getIsFlatFieldAJunctionRelationField({
-        flatField,
-      });
-
-      if (!fieldIsJunctionRelation) {
-        continue;
-      }
-    }
-
-    if (isMorphRelationHead(flatField)) {
-      continue;
-    }
-
     const relationTargetObjectMetadata =
-      findFlatEntityByIdInFlatEntityMapsOrThrow({
-        flatEntityMaps: flatObjectMetadataMaps,
-        flatEntityId: flatField.relationTargetObjectMetadataId,
+      getReadableRelationTargetFlatObjectMetadata({
+        flatField,
+        flatObjectMetadataMaps,
+        unreadableFieldMetadataIds,
+        readableObjectMetadataIds,
       });
 
-    if (!readableObjectMetadataIds.has(relationTargetObjectMetadata.id)) {
+    if (!isDefined(relationTargetObjectMetadata)) {
       continue;
     }
 

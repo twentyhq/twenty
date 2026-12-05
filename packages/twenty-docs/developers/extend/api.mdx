@@ -167,6 +167,20 @@ GET /rest/people?fields=id,name,emails,company
 
 When `fields` is omitted on an object with more than 200 readable fields, each record returns a default set of 200 fields: `id`, the label and image identifier fields, `createdAt`, `updatedAt`, `deletedAt`, `position`, then standard fields before custom fields, ordered by name. Pass `fields` explicitly to read any field beyond that default set.
 
+## Including relations (REST)
+
+`depth=1` expands every direct relation. To reach relations two levels deep, or to expand only the relations you need, list them in an `include` query parameter. Separate the relation names in a path with a dot:
+
+```
+GET /rest/people?include=company.people,pointOfContactForOpportunities
+```
+
+- Each path can be at most 2 relations deep (`company.people`).
+- `include` combines with `depth`. With `depth=1`, every direct relation is expanded and the paths in `include` add their nested relations.
+- Included relations are returned even when they are not listed in `fields`.
+- Unknown relations, or relations your role cannot read at any level, return a `400` error.
+- A one-to-many relation cannot be nested inside another one-to-many relation (for example, `people.opportunities` on a company).
+
 ## Pagination
 
 List endpoints return **60 records per page by default**. Pass `limit` to change it, up to a maximum of **200**. To fetch the next page over REST, pass the `endCursor` from the response's `pageInfo` as `starting_after` (or `startCursor` as `ending_before` to go back). GraphQL uses the standard `first`/`after` connection arguments.

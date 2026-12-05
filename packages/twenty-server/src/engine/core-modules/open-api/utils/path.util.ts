@@ -37,6 +37,7 @@ export const computeBatchPath = (
       parameters: [
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
         { $ref: '#/components/parameters/upsert' },
       ],
       requestBody: getArrayRequestBody(capitalize(item.nameSingular)),
@@ -56,7 +57,7 @@ export const computeManyResultPath = (
     get: {
       tags: [item.namePlural],
       summary: `Find Many ${item.namePlural}`,
-      description: `**order_by**, **filter**, **limit**, **depth**, **fields**, **starting_after** or **ending_before** can be provided to request your **${item.namePlural}**`,
+      description: `**order_by**, **filter**, **limit**, **depth**, **fields**, **include**, **starting_after** or **ending_before** can be provided to request your **${item.namePlural}**`,
       operationId: `findMany${capitalize(item.namePlural)}`,
       parameters: [
         { $ref: '#/components/parameters/orderBy' },
@@ -64,6 +65,7 @@ export const computeManyResultPath = (
         { $ref: '#/components/parameters/limit' },
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
         { $ref: '#/components/parameters/startingAfter' },
         { $ref: '#/components/parameters/endingBefore' },
       ],
@@ -80,6 +82,7 @@ export const computeManyResultPath = (
       parameters: [
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
         { $ref: '#/components/parameters/upsert' },
       ],
       requestBody: getRequestBody(capitalize(item.nameSingular)),
@@ -110,6 +113,7 @@ export const computeManyResultPath = (
       parameters: [
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
         { $ref: '#/components/parameters/filter' },
       ],
       requestBody: getUpdateRequestBody(capitalize(item.nameSingular)),
@@ -129,12 +133,13 @@ export const computeSingleResultPath = (
     get: {
       tags: [item.namePlural],
       summary: `Find One ${item.nameSingular}`,
-      description: `**depth** and **fields** can be provided to request your **${item.nameSingular}**`,
+      description: `**depth**, **fields** and **include** can be provided to request your **${item.nameSingular}**`,
       operationId: `findOne${capitalize(item.nameSingular)}`,
       parameters: [
         { $ref: '#/components/parameters/idPath' },
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
       ],
       responses: {
         '200': getFindOneResponse200(item),
@@ -164,6 +169,7 @@ export const computeSingleResultPath = (
         { $ref: '#/components/parameters/idPath' },
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
       ],
       requestBody: getUpdateRequestBody(capitalize(item.nameSingular)),
       responses: {
@@ -202,11 +208,12 @@ export const computeDuplicatesResultPath = (
     post: {
       tags: [item.namePlural],
       summary: `Find ${item.nameSingular} Duplicates`,
-      description: `**depth** and **fields** can be provided to request your **${item.nameSingular}**`,
+      description: `**depth**, **fields** and **include** can be provided to request your **${item.nameSingular}**`,
       operationId: `find${capitalize(item.nameSingular)}Duplicates`,
       parameters: [
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
       ],
       requestBody: getFindDuplicatesRequestBody(capitalize(item.nameSingular)),
       responses: {
@@ -230,6 +237,7 @@ export const computeRestoreOneResultPath = (
         { $ref: '#/components/parameters/idPath' },
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
       ],
       responses: {
         '200': getRestoreOneResponse200(item),
@@ -252,6 +260,7 @@ export const computeRestoreManyResultPath = (
         { $ref: '#/components/parameters/filter' },
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
       ],
       responses: {
         '200': getRestoreManyResponse200(item),
@@ -273,6 +282,7 @@ export const computeMergeManyResultPath = (
       parameters: [
         { $ref: '#/components/parameters/depth' },
         { $ref: '#/components/parameters/fields' },
+        { $ref: '#/components/parameters/include' },
       ],
       requestBody: getMergeManyRequestBody(),
       responses: {

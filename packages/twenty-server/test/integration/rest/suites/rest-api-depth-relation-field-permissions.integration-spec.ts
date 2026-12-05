@@ -16,7 +16,7 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 
 const client = request(`http://localhost:${APP_PORT}`);
 
-describe('REST depth=1 with a restricted relation field', () => {
+describe('REST relation expansion with a restricted relation field', () => {
   let companyId: string;
   let personId: string;
   let customRoleId: string;
@@ -176,6 +176,37 @@ describe('REST depth=1 with a restricted relation field', () => {
 
     expect(company.id).toBe(companyId);
     expect(company.people).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: personId })]),
+    );
+  });
+
+  it('should reject an include path through a restricted nested relation field', async () => {
+    await upsertFieldPermissions({
+      roleId: customRoleId,
+      fieldPermissions: [
+        {
+          objectMetadataId: companyObjectId,
+          fieldMetadataId: peopleFieldId,
+          canReadFieldValue: false,
+        },
+      ],
+    });
+
+    await makeRestApiRequest({
+      method: 'get',
+      path: `/people/${personId}?include=company.people`,
+      bearer: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    }).expect(400);
+  });
+
+  it('should include the nested relation when the relation field is not restricted', async () => {
+    const response = await makeRestApiRequest({
+      method: 'get',
+      path: `/people/${personId}?include=company.people`,
+      bearer: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    }).expect(200);
+
+    expect(response.body.data.person.company.people).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: personId })]),
     );
   });

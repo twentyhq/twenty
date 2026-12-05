@@ -7,6 +7,7 @@ import {
 } from 'twenty-shared/utils';
 
 import { CommonSelectFieldsBuilder } from 'src/engine/api/common/common-select-fields/common-select-fields-builder';
+import { RelationIncludeTree } from 'src/engine/api/common/common-select-fields/types/relation-include-tree.type';
 import { SelectionDepth } from 'src/engine/api/common/common-select-fields/types/selection-depth.type';
 import { CommonGroupByOutputItem } from 'src/engine/api/common/types/common-group-by-output-item.type';
 import { CommonSelectedFields } from 'src/engine/api/common/types/common-selected-fields-result.type';
@@ -108,6 +109,7 @@ export abstract class RestApiBaseHandler {
     requestedFields,
     authContext,
     depth,
+    include = {},
     flatObjectMetadata,
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
@@ -115,6 +117,7 @@ export abstract class RestApiBaseHandler {
     requestedFields?: ReadonlySet<string>;
     authContext: WorkspaceAuthContext;
     depth?: SelectionDepth | undefined;
+    include?: RelationIncludeTree;
     flatObjectMetadata: FlatObjectMetadata;
     flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
     flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
@@ -127,7 +130,8 @@ export abstract class RestApiBaseHandler {
           authContext,
           objectMetadataId: flatObjectMetadata.id,
           flatObjectMetadataMaps,
-          shouldIncludeRelationTargets: isDefined(depth) && depth > 0,
+          shouldIncludeRelationTargets:
+            (isDefined(depth) && depth > 0) || Object.keys(include).length > 0,
         },
       );
 
@@ -139,6 +143,7 @@ export abstract class RestApiBaseHandler {
       flatObjectMetadata,
       depth,
       requestedFields,
+      includeTree: include,
       maximumDefaultFieldCount: REST_API_DEFAULT_MAX_FIELDS,
     });
   }

@@ -10,6 +10,7 @@ import {
 import { CommonFindManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-find-many-query-runner.service';
 import { pickRestResponseFields } from 'src/engine/api/rest/core/utils/pick-rest-response-fields.util';
 import { parseDepthRestRequest } from 'src/engine/api/rest/input-request-parsers/depth-parser-utils/parse-depth-rest-request.util';
+import { parseIncludeRestRequest } from 'src/engine/api/rest/input-request-parsers/include-parser-utils/parse-include-rest-request.util';
 import { parseEndingBeforeRestRequest } from 'src/engine/api/rest/input-request-parsers/ending-before-parser-utils/parse-ending-before-rest-request.util';
 import { parseFilterRestRequest } from 'src/engine/api/rest/input-request-parsers/filter-parser-utils/parse-filter-rest-request.util';
 import { parseLimitRestRequest } from 'src/engine/api/rest/input-request-parsers/limit-parser-utils/parse-limit-rest-request.util';
@@ -28,7 +29,7 @@ export class RestApiFindManyHandler extends RestApiBaseHandler {
 
   async handle(request: AuthenticatedRequest) {
     try {
-      const { depth, requestedFields, ...queryArgs } =
+      const { depth, include, requestedFields, ...queryArgs } =
         this.parseRequestArgs(request);
       const {
         authContext,
@@ -41,6 +42,7 @@ export class RestApiFindManyHandler extends RestApiBaseHandler {
       const { selectedFields } = await this.computeRecordSelectedFields({
         requestedFields,
         depth,
+        include,
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
@@ -116,6 +118,7 @@ export class RestApiFindManyHandler extends RestApiBaseHandler {
       before: endingBefore,
       after: startingAfter,
       depth,
+      include: parseIncludeRestRequest(request),
     };
   }
 }

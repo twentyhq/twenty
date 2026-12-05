@@ -3,10 +3,12 @@ import { isDefined } from 'twenty-shared/utils';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import { CommonSelectFieldsException } from 'src/engine/api/common/common-select-fields/common-select-fields.exception';
+import { type RelationIncludeTree } from 'src/engine/api/common/common-select-fields/types/relation-include-tree.type';
 import { type SelectionDepth } from 'src/engine/api/common/common-select-fields/types/selection-depth.type';
 import { computeDefaultFieldNamesToSelect } from 'src/engine/api/common/common-select-fields/utils/compute-default-field-names-to-select.util';
 import { buildFieldSelection } from 'src/engine/api/common/common-select-fields/utils/build-field-selection.util';
 import { buildRelationSelectionFromDepth } from 'src/engine/api/common/common-select-fields/utils/build-relation-selection-from-depth.util';
+import { buildRelationSelectionFromInclude } from 'src/engine/api/common/common-select-fields/utils/build-relation-selection-from-include.util';
 import { isFlatFieldMetadataOfTypes } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-types.util';
 import { type CommonSelectedFields } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -98,6 +100,7 @@ export class CommonSelectFieldsBuilder {
     onlyUseLabelIdentifierFieldsInRelations = false,
     recurseIntoJunctionTableRelations = false,
     requestedFields,
+    includeTree = {},
     maximumDefaultFieldCount,
   }: {
     unreadableFieldMetadataIds: ReadonlySet<string>;
@@ -109,6 +112,7 @@ export class CommonSelectFieldsBuilder {
     onlyUseLabelIdentifierFieldsInRelations?: boolean;
     recurseIntoJunctionTableRelations?: boolean;
     requestedFields?: ReadonlySet<string>;
+    includeTree?: RelationIncludeTree;
     maximumDefaultFieldCount?: number;
   }): {
     selectedFields: CommonSelectedFields;
@@ -169,7 +173,17 @@ export class CommonSelectFieldsBuilder {
       selectedFields: {
         fields: selectableFields,
         aggregates: [],
-        relations: relationsSelectFields,
+        relations: {
+          ...relationsSelectFields,
+          ...buildRelationSelectionFromInclude({
+            includeTree,
+            flatObjectMetadata,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+            unreadableFieldMetadataIds,
+            readableObjectMetadataIds,
+          }),
+        },
       },
     };
   }
