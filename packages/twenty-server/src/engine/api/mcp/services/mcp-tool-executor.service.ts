@@ -8,7 +8,7 @@ import {
 } from '@modelcontextprotocol/server';
 import { isString } from '@sniptt/guards';
 import { asSchema, type ToolExecuteFunction } from 'ai';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { TOOL_EXECUTION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-execution-duration-ms-bucket-boundaries.constant';
 import { TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-output-tokens-bucket-boundaries.constant';
@@ -34,11 +34,14 @@ export class McpToolExecutorService {
     toolSet,
     toolName,
     toolArguments,
+    includeStructuredContent = false,
     notifyToolCallStarted,
   }: {
     toolSet: McpToolSet;
     toolName: string;
     toolArguments: Record<string, unknown> | undefined;
+    // MCP App views read the result from structuredContent; other tools skip the duplicate payload
+    includeStructuredContent?: boolean;
     notifyToolCallStarted?: () => Promise<void>;
   }): Promise<CallToolResult> {
     const tool = toolSet[toolName];
@@ -92,6 +95,9 @@ export class McpToolExecutorService {
 
       return {
         content: [{ type: 'text', text: JSON.stringify(result) }],
+        ...(includeStructuredContent && isPlainObject(result)
+          ? { structuredContent: result }
+          : {}),
         isError: !succeeded,
       };
     } catch (executionError) {
@@ -137,6 +143,7 @@ export class McpToolExecutorService {
               type: 'object',
             },
             annotations: { ...tool.annotations, title },
+            _meta: tool._meta,
           };
         }),
     );
