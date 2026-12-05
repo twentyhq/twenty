@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import isEqual from 'lodash.isequal';
 import { getConnectionInputProperties } from 'twenty-shared/logic-function';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
@@ -103,6 +104,10 @@ export class CoreWorkflowStepConnectionInputService {
           : undefined;
       const isSameLogicFunction =
         previousSettings?.input.logicFunctionId === logicFunctionId;
+      // Edits elsewhere in the workflow resave this step as is; they must not re-check it
+      const isUnchangedInput =
+        isDefined(previousSettings) &&
+        isEqual(previousSettings.input, step.settings.input);
 
       // Runs only grant connections for a literal function id, so a new one must be a real id
       if (!isSameLogicFunction && !isValidUuid(logicFunctionId)) {
@@ -145,15 +150,22 @@ export class CoreWorkflowStepConnectionInputService {
           continue;
         }
 
-        if (!previouslyApprovedConnectionIds.has(connectionId)) {
-          await this.assertConnectionIsUsableOrThrow({
-            workspaceId,
-            applicationId: logicFunction.applicationId,
-            connectionId,
-            connectionProviderName,
-            requesterUserWorkspaceId,
-          });
+        if (previouslyApprovedConnectionIds.has(connectionId)) {
+          approvedConnectionIds.push(connectionId);
+          continue;
         }
+
+        if (isUnchangedInput) {
+          continue;
+        }
+
+        await this.assertConnectionIsUsableOrThrow({
+          workspaceId,
+          applicationId: logicFunction.applicationId,
+          connectionId,
+          connectionProviderName,
+          requesterUserWorkspaceId,
+        });
 
         approvedConnectionIds.push(connectionId);
       }

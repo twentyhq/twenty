@@ -53,10 +53,12 @@ jest.mock(
 
 const buildStep = ({
   sender,
+  message = 'Hello',
   logicFunctionId = LOGIC_FUNCTION_ID,
   approvedConnectionIds,
 }: {
   sender: string;
+  message?: string;
   logicFunctionId?: string;
   approvedConnectionIds?: string[];
 }): WorkflowLogicFunctionAction => ({
@@ -72,7 +74,7 @@ const buildStep = ({
     },
     input: {
       logicFunctionId,
-      logicFunctionInput: { options: { sender } },
+      logicFunctionInput: { message, options: { sender } },
     },
     approvedConnectionIds,
   },
@@ -238,7 +240,23 @@ describe('CoreWorkflowStepConnectionInputService', () => {
     expect(connectedAccountRepository.findOne).not.toHaveBeenCalled();
   });
 
-  it('checks an unchanged value that was never approved', async () => {
+  it('does not check or approve an unapproved value of a step left as is', async () => {
+    const { service, connectedAccountRepository } = buildService({
+      connectedAccount: USER_ACCOUNT,
+    });
+
+    const steps = await service.approveConnectionInputsOrThrow({
+      workspaceId: WORKSPACE_ID,
+      previousSteps: [buildStep({ sender: CONNECTION_ID })],
+      steps: [buildStep({ sender: CONNECTION_ID })],
+      requesterUserWorkspaceId: null,
+    });
+
+    expect(getApprovedConnectionIds(steps)).toBeUndefined();
+    expect(connectedAccountRepository.findOne).not.toHaveBeenCalled();
+  });
+
+  it('checks an unapproved value once its step is edited', async () => {
     const { service } = buildService({
       connectedAccount: { ...USER_ACCOUNT, userWorkspaceId: 'someone-else' },
     });
@@ -247,7 +265,7 @@ describe('CoreWorkflowStepConnectionInputService', () => {
       service.approveConnectionInputsOrThrow({
         workspaceId: WORKSPACE_ID,
         previousSteps: [buildStep({ sender: CONNECTION_ID })],
-        steps: [buildStep({ sender: CONNECTION_ID })],
+        steps: [buildStep({ sender: CONNECTION_ID, message: 'Hi again' })],
         requesterUserWorkspaceId: REQUESTER_ID,
       }),
     ).rejects.toBeInstanceOf(WorkflowVersionStepException);
