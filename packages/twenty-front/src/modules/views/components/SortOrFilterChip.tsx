@@ -4,7 +4,7 @@ import { type IconComponent, IconX } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { isDefined } from 'twenty-shared/utils';
 
-const StyledChip = styled.span<{ variant: SortOrFilterChipVariant }>`
+const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
   align-items: center;
   background-color: ${({ variant }) => {
     switch (variant) {
@@ -51,7 +51,7 @@ const StyledChip = styled.span<{ variant: SortOrFilterChipVariant }>`
   white-space: nowrap;
 `;
 
-const StyledIcon = styled.span`
+const StyledIcon = styled.div`
   align-items: center;
   display: flex;
 `;
@@ -74,7 +74,7 @@ const StyledDelete = styled.button`
   width: 20px;
 `;
 
-const StyledLabelKey = styled.span`
+const StyledLabelKey = styled.div`
   font-weight: ${themeCssVariables.font.weight.medium};
 `;
 
@@ -96,7 +96,7 @@ const StyledSubFieldValue = styled.span`
   font-weight: ${themeCssVariables.font.weight.regular};
 `;
 
-const StyledKeyLabelContainer = styled.span`
+const StyledKeyLabelContainer = styled.div`
   display: flex;
 `;
 

@@ -5,8 +5,6 @@ import { ObjectFilterDropdownOperandSelect } from '@/object-record/object-filter
 import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
 import { getRecordFilterOperands } from '@/object-record/record-filter/utils/getRecordFilterOperands';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
-import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
-import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
 import { type RecordFilterOperand } from 'twenty-shared/types';
@@ -18,8 +16,6 @@ import {
   plainDateFilterValueSchema,
   stringifyDateRangeFilterValue,
 } from 'twenty-shared/utils';
-import { LightIconButton } from 'twenty-ui/components/input';
-import { IconCalendarX } from 'twenty-ui/icon';
 import {
   type PageLayoutFilterDefaultValue,
   ViewFilterOperand,
@@ -44,8 +40,6 @@ export const DashboardDateFilterDropdown = ({
   value,
   onChange,
 }: DashboardDateFilterDropdownProps) => {
-  const { t } = useLingui();
-  const { closeDropdown } = useCloseDropdown();
   const { userTimezone } = useUserTimezone();
   const [selectedOperand, setSelectedOperand] = useState<RecordFilterOperand>(
     value?.operand ?? ViewFilterOperand.IS,
@@ -55,10 +49,6 @@ export const DashboardDateFilterDropdown = ({
     (supportsDateTime || isDefined(selectedInstant)) &&
     (selectedOperand === ViewFilterOperand.IS_AFTER ||
       selectedOperand === ViewFilterOperand.IS_BEFORE);
-  const hasCalendarClear =
-    !usesTime &&
-    selectedOperand !== ViewFilterOperand.IS_BETWEEN &&
-    isRecordFilterOperandExpectingValue(selectedOperand);
 
   const handleOperandChange = (operand: RecordFilterOperand) => {
     setSelectedOperand(operand);
@@ -107,25 +97,7 @@ export const DashboardDateFilterDropdown = ({
 
   return (
     <ObjectFilterDropdownContent filterType="DATE">
-      <ObjectFilterDropdownCloseHeader
-        label={label}
-        action={
-          isDefined(value) && !hasCalendarClear ? (
-            <LightIconButton
-              aria-label={t`Clear`}
-              title={t`Clear`}
-              emphasis="subtle"
-              size="sm"
-              onClick={() => {
-                onChange(null);
-                closeDropdown();
-              }}
-            >
-              <IconCalendarX />
-            </LightIconButton>
-          ) : undefined
-        }
-      />
+      <ObjectFilterDropdownCloseHeader label={label} />
       <ObjectFilterDropdownDateFilterInput
         dropdownId={dropdownId}
         filterType={usesTime ? 'DATE_TIME' : 'DATE'}
