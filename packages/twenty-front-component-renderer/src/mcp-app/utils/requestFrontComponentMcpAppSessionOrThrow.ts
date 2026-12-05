@@ -19,7 +19,7 @@ export const requestFrontComponentMcpAppSessionOrThrow = async ({
   app,
   frontComponentId,
 }: {
-  app: App;
+  app: Pick<App, 'callServerTool'>;
   frontComponentId: string;
 }): Promise<FrontComponentMcpAppSession> => {
   const result = await app.callServerTool({
