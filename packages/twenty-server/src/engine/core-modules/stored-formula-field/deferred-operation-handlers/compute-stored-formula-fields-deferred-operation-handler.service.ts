@@ -32,14 +32,16 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>
   >): Promise<DeferredWorkspaceOperationOutcome> {
-    const hasEveryFormulaField =
-      await this.storedFormulaFieldComputationService.hasEveryFormulaField({
-        workspaceId,
-        objectMetadataId,
-        formulaFieldMetadataIds,
-      });
+    const areFormulaFieldsInCachedMetadata =
+      await this.storedFormulaFieldComputationService.areFormulaFieldsInCachedMetadata(
+        {
+          workspaceId,
+          objectMetadataId,
+          formulaFieldMetadataIds,
+        },
+      );
 
-    if (!hasEveryFormulaField) {
+    if (!areFormulaFieldsInCachedMetadata) {
       return 'retryWithFreshMetadata';
     }
 

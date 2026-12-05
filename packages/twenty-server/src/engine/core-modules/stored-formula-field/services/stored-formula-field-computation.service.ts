@@ -60,7 +60,7 @@ export class StoredFormulaFieldComputationService {
     }, buildSystemAuthContext(workspaceId));
   }
 
-  async hasEveryFormulaField({
+  async areFormulaFieldsInCachedMetadata({
     workspaceId,
     objectMetadataId,
     formulaFieldMetadataIds,
