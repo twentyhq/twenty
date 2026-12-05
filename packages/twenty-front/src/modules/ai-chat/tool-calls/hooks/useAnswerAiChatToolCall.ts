@@ -18,7 +18,10 @@ import { updateToolPartOutput } from '@/ai-chat/tool-calls/utils/updateToolPartO
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
-import { markWorkspaceCreditsExhausted } from '@/workspace/utils/updateWorkspaceResourceCreditCap';
+import {
+  markWorkspaceCreditsAvailable,
+  markWorkspaceCreditsExhausted,
+} from '@/workspace/utils/updateWorkspaceResourceCreditCap';
 import { useToast } from 'twenty-ui/components/feedback';
 import { AnswerToolCallDocument } from '~/generated/graphql';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
@@ -70,6 +73,7 @@ export const useAnswerAiChatToolCall = () => {
         );
       }
 
+      store.set(errorAtom, null);
       store.set(
         replyStatusAtom,
         getAiChatReplyStatusUnlessStreaming('awaiting-first-chunk'),
@@ -94,6 +98,8 @@ export const useAnswerAiChatToolCall = () => {
             replyStatusAtom,
             endAiChatReplyStatus('awaiting-first-chunk'),
           );
+        } else if (!isAiChatCreditsExhaustedError(store.get(errorAtom))) {
+          store.set(currentWorkspaceState.atom, markWorkspaceCreditsAvailable);
         }
 
         refetchAiChatThreadMessages(threadId);
