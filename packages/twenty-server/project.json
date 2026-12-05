@@ -105,7 +105,7 @@
       "dependsOn": ["build"],
       "options": {
         "cwd": "packages/twenty-server",
-        "command": "curl -f -s http://localhost:3000/healthz > /dev/null 2>&1 && echo '\u2705 Server already running' || (echo '\ud83d\ude80 Server not running, starting...' && nohup nest start &)"
+        "command": "curl -f -s http://localhost:3000/healthz > /dev/null 2>&1 && echo '✅ Server already running' || (echo '🚀 Server not running, starting...' && nohup nest start &)"
       }
     },
     "start:debug": {
@@ -223,10 +223,7 @@
         "^default",
         "excludeStories",
         "{workspaceRoot}/jest.preset.js",
-        {
-          "projects": "twenty-ui",
-          "input": "production"
-        }
+        { "projects": "twenty-ui", "input": "production" }
       ],
       "options": {
         "command": "jest --config ./jest.config.mjs --silent --coverageReporters=text-summary --cacheDirectory=../../.cache/jest/{projectRoot} --maxWorkers=50%"
