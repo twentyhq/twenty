@@ -74,7 +74,7 @@ type ExecuteGroupByQueryParams = Pick<
   secondaryAxisOrderBy?: GraphOrderBy;
   splitMultiValueFields?: boolean;
   shouldIncludeUngroupedAggregate?: boolean;
-  hideEmptyCategory?: boolean;
+  shouldHideEmptyCategory?: boolean;
 };
 
 @Injectable()
@@ -109,7 +109,7 @@ export class ChartDataQueryService {
     secondaryAxisOrderBy,
     splitMultiValueFields,
     shouldIncludeUngroupedAggregate = false,
-    hideEmptyCategory = false,
+    shouldHideEmptyCategory = false,
   }: ExecuteGroupByQueryParams): Promise<{
     rawResults: GroupByRawResult[];
     ungroupedAggregate?: string;
@@ -328,7 +328,7 @@ export class ChartDataQueryService {
       shouldIncludeUngroupedAggregate && isDefined(pageFilters)
         ? this.commonGroupByQueryRunnerService.execute(
             {
-              filter: hideEmptyCategory
+              filter: shouldHideEmptyCategory
                 ? combineFilters([
                     gqlOperationFilter,
                     { [primaryGroupByField.name]: { is: 'NOT_NULL' } },
