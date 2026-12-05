@@ -10,11 +10,9 @@ import { endAiChatReplyStatus } from '@/ai-chat/utils/endAiChatReplyStatus';
 import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForRequest';
 import { getAiChatReplyStatusUnlessStreaming } from '@/ai-chat/utils/getAiChatReplyStatusUnlessStreaming';
 import { isAiChatCreditsExhaustedError } from '@/ai-chat/usage/utils/isAiChatCreditsExhaustedError';
+import { markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted } from '@/ai-chat/usage/utils/markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import {
-  markWorkspaceCreditsAvailable,
-  markWorkspaceCreditsExhausted,
-} from '@/workspace/utils/updateWorkspaceResourceCreditCap';
+import { markWorkspaceCreditsExhausted } from '@/workspace/utils/updateWorkspaceResourceCreditCap';
 import { RetryChatMessageDocument } from '~/generated-metadata/graphql';
 
 export const useRetryAiChatMessage = () => {
@@ -43,9 +41,10 @@ export const useRetryAiChatMessage = () => {
         variables: { threadId, modelId: getAiChatModelIdForRequest(store) },
       });
 
-      if (!isAiChatCreditsExhaustedError(store.get(errorAtom))) {
-        store.set(currentWorkspaceState.atom, markWorkspaceCreditsAvailable);
-      }
+      markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted({
+        store,
+        threadId,
+      });
 
       refetchAiChatThreadMessages(threadId);
     } catch (retryError) {

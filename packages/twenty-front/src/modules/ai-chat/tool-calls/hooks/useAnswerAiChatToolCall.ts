@@ -13,15 +13,13 @@ import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForR
 import { getAiChatReplyStatusUnlessStreaming } from '@/ai-chat/utils/getAiChatReplyStatusUnlessStreaming';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { isAiChatCreditsExhaustedError } from '@/ai-chat/usage/utils/isAiChatCreditsExhaustedError';
+import { markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted } from '@/ai-chat/usage/utils/markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted';
 import { toAiChatError } from '@/ai-chat/utils/toAiChatError';
 import { updateToolPartOutput } from '@/ai-chat/tool-calls/utils/updateToolPartOutput';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
-import {
-  markWorkspaceCreditsAvailable,
-  markWorkspaceCreditsExhausted,
-} from '@/workspace/utils/updateWorkspaceResourceCreditCap';
+import { markWorkspaceCreditsExhausted } from '@/workspace/utils/updateWorkspaceResourceCreditCap';
 import { useToast } from 'twenty-ui/components/feedback';
 import { AnswerToolCallDocument } from '~/generated/graphql';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
@@ -98,8 +96,11 @@ export const useAnswerAiChatToolCall = () => {
             replyStatusAtom,
             endAiChatReplyStatus('awaiting-first-chunk'),
           );
-        } else if (!isAiChatCreditsExhaustedError(store.get(errorAtom))) {
-          store.set(currentWorkspaceState.atom, markWorkspaceCreditsAvailable);
+        } else {
+          markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted({
+            store,
+            threadId,
+          });
         }
 
         refetchAiChatThreadMessages(threadId);
