@@ -1,15 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { isDefined } from 'twenty-shared/utils';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { type AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
@@ -32,14 +28,7 @@ import {
   readMemberCopy,
   readChannelState,
   listChannels,
-  readChannelGrants,
-  readChannelGrantRoleIds,
   setRoleAllChannelsAccess,
-  waitForChannelGrantRewrites,
-  getChannelGrantService,
-  waitForBlockedChannelGrantLock,
-  countThreadsInChannel,
-  insertChannelGrant,
   simulateNewMessageActivity,
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 
@@ -47,13 +36,9 @@ const { JANE, JONY } = WORKSPACE_MEMBER_DATA_SEED_IDS;
 
 describe('Chat channel access and triage through the authenticated API', () => {
   const {
-    createdThreadIds,
     createChannel,
     updateChannel,
     createThreadInChannel,
-    roleIdsToReopenToAllChannels,
-    markChannelCacheStale,
-    holdChannelGrantLock,
     closeMemberAllChannelsAccess,
   } = setUpChatChannelTests();
 
@@ -148,17 +133,9 @@ describe('Chat channel access and triage through the authenticated API', () => {
   });
 
   it('lets the roles with access to all channels read and reply in its chats', async () => {
-    const { id: adminRoleId } = await findOneRoleByLabel({ label: 'Admin' });
-    const { id: memberRoleId } = await findOneRoleByLabel({ label: 'Member' });
     const channelId = await createChannel();
     const threadId = await createThreadInChannel(channelId);
 
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: channelId },
-    ]);
-    expect(await readChannelGrantRoleIds(threadId)).toEqual(
-      expect.arrayContaining([adminRoleId, memberRoleId]),
-    );
     expect(await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
       threadId,
     );
@@ -278,319 +255,6 @@ describe('Chat channel access and triage through the authenticated API', () => {
       ).not.toContain(threadId),
     );
   });
-
-  it('removes a role taken off a channel from a chat filed into it meanwhile', async () => {
-    const memberRoleId = await closeMemberAllChannelsAccess();
-    const channelId = await createChannel({ roleIds: [memberRoleId] });
-    const threadId = await createThreadInChannel(null);
-    const queryRunner = await holdChannelGrantLock({
-      channelId,
-      mode: 'shared',
-    });
-
-    await queryRunner.query(
-      `UPDATE ${SCHEMA}."inboxThread" SET "channelId" = $1 WHERE id = $2`,
-      [channelId, threadId],
-    );
-    await insertChannelGrant({
-      queryRunner,
-      threadId,
-      roleId: memberRoleId,
-      channelId,
-    });
-
-    const pendingUpdateResponse = Promise.resolve(
-      updateChannel(channelId, { roleIds: [] }),
-    );
-
-    await waitForBlockedChannelGrantLock(channelId);
-    await queryRunner.commitTransaction();
-
-    assertGraphQLSuccessfulResponse(await pendingUpdateResponse);
-    expect(await readChannelGrantRoleIds(threadId)).not.toContain(memberRoleId);
-  });
-
-  it('grants a chat created in a channel the roles the channel has once it may write them', async () => {
-    const memberRoleId = await closeMemberAllChannelsAccess();
-    const channelId = await createChannel({ roleIds: [memberRoleId] });
-    const queryRunner = await holdChannelGrantLock({
-      channelId,
-      mode: 'exclusive',
-    });
-
-    await queryRunner.query(
-      `DELETE FROM core."inboxChannelRole" WHERE "channelId" = $1 AND "roleId" = $2`,
-      [channelId, memberRoleId],
-    );
-    markChannelCacheStale();
-
-    const pendingCreateResponse = Promise.resolve(
-      makeMetadataApiRequest({
-        query: CREATE_THREAD,
-        variables: { channelId },
-      }),
-    );
-
-    await waitForBlockedChannelGrantLock(channelId);
-    await queryRunner.commitTransaction();
-
-    const createResponse = await pendingCreateResponse;
-
-    assertGraphQLSuccessfulResponse(createResponse);
-
-    const threadId = createResponse.body.data.createChatThread.id;
-
-    createdThreadIds.push(threadId);
-
-    expect(await readChannelGrantRoleIds(threadId)).not.toContain(memberRoleId);
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: channelId },
-    ]);
-  });
-
-  it('drops the roles of the channel a chat leaves while that channel is rewritten', async () => {
-    const memberRoleId = await closeMemberAllChannelsAccess();
-    const sourceChannelId = await createChannel();
-    const destinationChannelId = await createChannel();
-    const threadId = await createThreadInChannel(sourceChannelId);
-    const queryRunner = await holdChannelGrantLock({
-      channelId: sourceChannelId,
-      mode: 'exclusive',
-    });
-
-    const pendingMoveResponse = Promise.resolve(
-      makeMetadataApiRequest({
-        query: MOVE_THREAD,
-        variables: { threadId, channelId: destinationChannelId },
-      }),
-    );
-
-    await waitForBlockedChannelGrantLock(sourceChannelId);
-    await insertChannelGrant({
-      queryRunner,
-      threadId,
-      roleId: memberRoleId,
-      channelId: sourceChannelId,
-    });
-    await queryRunner.commitTransaction();
-
-    assertGraphQLSuccessfulResponse(await pendingMoveResponse);
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: destinationChannelId },
-    ]);
-    expect(await readChannelGrantRoleIds(threadId)).not.toContain(memberRoleId);
-  });
-
-  it("makes a chat moved into a channel wait for that channel's rewrite", async () => {
-    const sourceChannelId = await createChannel();
-    const destinationChannelId = await createChannel();
-    const threadId = await createThreadInChannel(sourceChannelId);
-    const queryRunner = await holdChannelGrantLock({
-      channelId: destinationChannelId,
-      mode: 'exclusive',
-    });
-
-    const pendingMoveResponse = Promise.resolve(
-      makeMetadataApiRequest({
-        query: MOVE_THREAD,
-        variables: { threadId, channelId: destinationChannelId },
-      }),
-    );
-
-    await waitForBlockedChannelGrantLock(destinationChannelId);
-    await queryRunner.commitTransaction();
-
-    assertGraphQLSuccessfulResponse(await pendingMoveResponse);
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: destinationChannelId },
-    ]);
-  });
-
-  it("removes a role's access to all channels from a chat filed under the old access", async () => {
-    const channelId = await createChannel();
-    const threadId = await createThreadInChannel(null);
-    const { id: memberRoleId } = await findOneRoleByLabel({ label: 'Member' });
-    const queryRunner = await holdChannelGrantLock({
-      channelId,
-      mode: 'shared',
-    });
-
-    await queryRunner.query(
-      `UPDATE ${SCHEMA}."inboxThread" SET "channelId" = $1 WHERE id = $2`,
-      [channelId, threadId],
-    );
-    await insertChannelGrant({
-      queryRunner,
-      threadId,
-      roleId: memberRoleId,
-      channelId,
-    });
-
-    roleIdsToReopenToAllChannels.add(memberRoleId);
-    await setRoleAllChannelsAccess(memberRoleId, false);
-
-    await waitForBlockedChannelGrantLock(channelId);
-    await queryRunner.commitTransaction();
-    await waitForChannelGrantRewrites();
-
-    expect(await readChannelGrantRoleIds(threadId)).not.toContain(memberRoleId);
-  });
-
-  it('refuses chats filed into a channel whose grants stay locked too long', async () => {
-    const channelId = await createChannel();
-    const threadId = await createThreadInChannel(null);
-
-    await holdChannelGrantLock({ channelId, mode: 'exclusive' });
-
-    const [createResponse, moveResponse] = await Promise.all([
-      makeMetadataApiRequest({
-        query: CREATE_THREAD,
-        variables: { channelId },
-      }),
-      makeMetadataApiRequest({
-        query: MOVE_THREAD,
-        variables: { threadId, channelId },
-      }),
-    ]);
-
-    expect(createResponse.body.errors[0].extensions).toMatchObject({
-      code: 'CONFLICT',
-      subCode: AiExceptionCode.CHAT_CHANNEL_BUSY,
-    });
-    expect(moveResponse.body.errors[0].extensions).toMatchObject({
-      code: 'CONFLICT',
-      subCode: AiExceptionCode.CHAT_CHANNEL_BUSY,
-    });
-    expect((await readChannelState(threadId)).channelId).toBeNull();
-    expect(await countThreadsInChannel(channelId)).toBe(0);
-  });
-
-  it("removes a role's access to all channels once a failed rewrite is retried", async () => {
-    const channelId = await createChannel();
-    const threadId = await createThreadInChannel(channelId);
-    const { id: memberRoleId } = await findOneRoleByLabel({ label: 'Member' });
-
-    expect(await readChannelGrantRoleIds(threadId)).toContain(memberRoleId);
-
-    const rewriteAllChannelGrants = jest
-      .spyOn(getChannelGrantService(), 'rewriteAllChannelGrants')
-      .mockRejectedValueOnce(new Error('Grant rewrite failed'));
-
-    roleIdsToReopenToAllChannels.add(memberRoleId);
-    await setRoleAllChannelsAccess(memberRoleId, false);
-    await waitForChannelGrantRewrites();
-
-    expect(rewriteAllChannelGrants).toHaveBeenCalledTimes(2);
-    expect(await readChannelGrantRoleIds(threadId)).not.toContain(memberRoleId);
-  });
-
-  it("applies a channel's new access once a failed rewrite is retried", async () => {
-    const memberRoleId = await closeMemberAllChannelsAccess();
-    const channelId = await createChannel({ roleIds: [memberRoleId] });
-    const threadId = await createThreadInChannel(channelId);
-
-    expect(await readChannelGrantRoleIds(threadId)).toContain(memberRoleId);
-
-    jest
-      .spyOn(getChannelGrantService(), 'rewriteChannelGrants')
-      .mockRejectedValueOnce(new Error('Grant rewrite failed'));
-
-    const response = await updateChannel(channelId, { roleIds: [] });
-
-    expect(response.body.errors).toBeDefined();
-
-    await waitForChannelGrantRewrites();
-
-    expect(await readChannelGrantRoleIds(threadId)).not.toContain(memberRoleId);
-  });
-
-  it("restores a channel's grants when its unchanged access is saved again", async () => {
-    const channelId = await createChannel();
-    const threadId = await createThreadInChannel(channelId);
-
-    await global.testDataSource.query(
-      `DELETE FROM ${SCHEMA}."recordShare" WHERE "recordId" = $1 AND "rowCause" = 'RULE'`,
-      [threadId],
-    );
-
-    assertGraphQLSuccessfulResponse(
-      await updateChannel(channelId, { roleIds: [] }),
-    );
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: channelId },
-    ]);
-  });
-
-  it("creates a chat under a destroyed chat's id while its channel is rewritten", async () => {
-    const channelId = await createChannel();
-    const threadId = await createThreadInChannel(channelId);
-
-    createdThreadIds.splice(createdThreadIds.indexOf(threadId), 1);
-    await destroyAgentChatThread({ threadId });
-
-    const queryRunner = await holdChannelGrantLock({
-      channelId,
-      mode: 'exclusive',
-    });
-
-    const pendingCreate = getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
-    ).createThreadIfMissing({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      workspaceMemberId: JANE,
-      threadId,
-      channelId,
-    });
-
-    await waitForBlockedChannelGrantLock(channelId);
-    await queryRunner.query(
-      `DELETE FROM ${SCHEMA}."recordShare" WHERE "rowCause" = 'RULE' AND "sourceId" = $1`,
-      [channelId],
-    );
-    await queryRunner.commitTransaction();
-    await pendingCreate;
-    createdThreadIds.push(threadId);
-
-    expect((await readChannelState(threadId)).channelId).toBe(channelId);
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: channelId },
-    ]);
-  });
-
-  it.each(['other', 'private'] as const)(
-    "drops a destroyed chat's channel grants when its id comes back in the %s scope",
-    async (destination) => {
-      const channelId = await createChannel();
-      const recreatedChannelId =
-        destination === 'other' ? await createChannel() : undefined;
-      const threadId = await createThreadInChannel(channelId);
-
-      createdThreadIds.splice(createdThreadIds.indexOf(threadId), 1);
-      await destroyAgentChatThread({ threadId });
-
-      expect(await readChannelGrants(threadId)).toEqual([
-        { principalType: 'ROLE', sourceId: channelId },
-      ]);
-
-      const threadService = getAppProviderByClassName<AgentChatThreadService>(
-        'AgentChatThreadService',
-      );
-
-      await threadService.createThreadIfMissing({
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-        workspaceMemberId: JANE,
-        threadId,
-        channelId: recreatedChannelId,
-      });
-      createdThreadIds.push(threadId);
-
-      expect(await readChannelGrants(threadId)).toEqual(
-        isDefined(recreatedChannelId)
-          ? [{ principalType: 'ROLE', sourceId: recreatedChannelId }]
-          : [],
-      );
-    },
-  );
 
   it('refuses a role from outside the workspace', async () => {
     const response = await makeMetadataApiRequest({
@@ -879,9 +543,6 @@ describe('Chat channel access and triage through the authenticated API', () => {
       channelArchivedAt: null,
       channelSnoozedUntil: null,
     });
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: destinationChannelId },
-    ]);
     expect(
       await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).not.toContain(threadId);
@@ -894,6 +555,5 @@ describe('Chat channel access and triage through the authenticated API', () => {
     );
 
     expect((await readChannelState(threadId)).channelId).toBeNull();
-    expect(await readChannelGrants(threadId)).toEqual([]);
   });
 });

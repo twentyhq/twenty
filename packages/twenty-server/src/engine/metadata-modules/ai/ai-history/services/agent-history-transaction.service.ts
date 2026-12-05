@@ -1,31 +1,19 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { isString } from '@sniptt/guards';
 import { type ObjectLiteral } from 'typeorm';
 import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined } from 'twenty-shared/utils';
 
 import { AgentHistoryStorageException } from 'src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception';
-import { AgentChatDirectMessageConversationPrivacyService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-chat-direct-message-conversation-privacy.service';
 import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
 import { type AgentHistoryTransactionScope } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-transaction-scope.type';
-import { deleteAgentHistoryRecordsWithShares } from 'src/engine/metadata-modules/ai/ai-history/utils/delete-agent-history-records-with-shares.util';
 import { validateAgentHistoryConversationRecordsOrThrow } from 'src/engine/metadata-modules/ai/ai-history/utils/validate-agent-history-conversation-records-or-throw.util';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 @Injectable()
 export class AgentHistoryTransactionService {
-  constructor(
-    private readonly workspaceOrmManager: WorkspaceOrmManager,
-    @Inject(AgentChatDirectMessageConversationPrivacyService)
-    private readonly directMessageConversationPrivacyService: Pick<
-      AgentChatDirectMessageConversationPrivacyService,
-      | 'findDirectMessagePairOfThread'
-      | 'makeConversationRecordsPrivateToPair'
-      | 'deletePairSharesOfConversationRecords'
-    >,
-  ) {}
+  constructor(private readonly workspaceOrmManager: WorkspaceOrmManager) {}
 
   async run<TResult>({
     workspaceId,
@@ -45,26 +33,15 @@ export class AgentHistoryTransactionService {
           );
 
         const writtenMessageIds = new Set<string>();
-        let directMessagePair: Promise<readonly [string, string] | null>;
 
-        const resolveDirectMessagePair = () => {
-          directMessagePair ??= isDefined(threadId)
-            ? this.directMessageConversationPrivacyService.findDirectMessagePairOfThread(
-                { workspaceId, transactionScope, threadId },
-              )
-            : Promise.resolve(null);
-
-          return directMessagePair;
-        };
-
-        const shareInsertedRecords = async ({
+        const trackInsertedRecords = ({
           name,
           identifiers,
         }: {
           name: AgentHistoryObjectName;
           identifiers: ObjectLiteral[];
         }) => {
-          const recordIds = identifiers.map(({ id }) => {
+          for (const { id } of identifiers) {
             if (!isString(id)) {
               throw new AgentHistoryStorageException({
                 code: 'INVALID_RECORD_IDENTIFIER',
@@ -74,30 +51,10 @@ export class AgentHistoryTransactionService {
               });
             }
 
-            return id;
-          });
-
-          if (name === 'agentMessage') {
-            for (const recordId of recordIds) {
-              writtenMessageIds.add(recordId.toLowerCase());
+            if (name === 'agentMessage') {
+              writtenMessageIds.add(id.toLowerCase());
             }
           }
-
-          const pair = await resolveDirectMessagePair();
-
-          if (!isDefined(pair)) {
-            return;
-          }
-
-          await this.directMessageConversationPrivacyService.makeConversationRecordsPrivateToPair(
-            {
-              workspaceId,
-              transactionScope,
-              pair,
-              conversationObjectName: name,
-              conversationRecordIds: recordIds,
-            },
-          );
         };
 
         return work({
@@ -113,7 +70,7 @@ export class AgentHistoryTransactionService {
 
             const { identifiers } = await getRepository(name).insert(values);
 
-            await shareInsertedRecords({ name, identifiers });
+            trackInsertedRecords({ name, identifiers });
           },
           update: async ({ name, where, values }) => {
             const result = await getRepository(name).update(where, values);
@@ -150,27 +107,12 @@ export class AgentHistoryTransactionService {
               conflictPaths,
             );
 
-            await shareInsertedRecords({ name, identifiers });
+            trackInsertedRecords({ name, identifiers });
           },
           delete: async ({ name, where }) => {
-            const pair = await resolveDirectMessagePair();
+            const { raw } = await getRepository(name).delete(where);
 
-            if (!isDefined(pair)) {
-              const { raw } = await getRepository(name).delete(where);
-
-              return raw.length;
-            }
-
-            return deleteAgentHistoryRecordsWithShares({
-              workspaceId,
-              transactionScope,
-              name,
-              where,
-              deleteShares: (records) =>
-                this.directMessageConversationPrivacyService.deletePairSharesOfConversationRecords(
-                  { workspaceId, transactionScope, ...records },
-                ),
-            });
+            return raw.length;
           },
           afterCommit: transactionScope.afterCommit,
         });

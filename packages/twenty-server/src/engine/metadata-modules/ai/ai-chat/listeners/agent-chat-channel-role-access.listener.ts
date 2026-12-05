@@ -1,24 +1,32 @@
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 
-import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/metadata-event.type';
 
-const ALL_CHANNELS_ACCESS_PROPERTY = 'canAccessAllAgentChatChannels';
+// canAccessAllTools grants the AI flag to the whole role
+const CHAT_ACCESS_PROPERTIES = [
+  'canAccessAllAgentChatChannels',
+  'canAccessAllTools',
+] as const;
 
-const hasAllChannelsAccess = (role: object): boolean =>
-  ALL_CHANNELS_ACCESS_PROPERTY in role &&
-  role[ALL_CHANNELS_ACCESS_PROPERTY] === true;
+const hasChatAccessProperty = (role: object): boolean =>
+  CHAT_ACCESS_PROPERTIES.some(
+    (property) =>
+      property in role && (role as Record<string, unknown>)[property] === true,
+  );
 
 const isAllChannelsAccessChanged = (event: MetadataEvent): boolean => {
   switch (event.type) {
     case 'created':
-      return hasAllChannelsAccess(event.properties.after);
+      return hasChatAccessProperty(event.properties.after);
     case 'updated':
-      return ALL_CHANNELS_ACCESS_PROPERTY in event.properties.diff;
+      return CHAT_ACCESS_PROPERTIES.some(
+        (property) => property in event.properties.diff,
+      );
     case 'deleted':
-      return hasAllChannelsAccess(event.properties.before);
+      return hasChatAccessProperty(event.properties.before);
   }
 };
 
@@ -26,25 +34,25 @@ const isAllChannelsAccessChanged = (event: MetadataEvent): boolean => {
 @Injectable()
 export class AgentChatChannelRoleAccessListener {
   constructor(
-    private readonly channelGrantService: AgentChatChannelGrantService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
   ) {}
 
   @OnEvent('metadata.role.created')
   async handleCreatedRoles(batch: MetadataEventBatch<'role'>): Promise<void> {
-    await this.rewriteGrantsIfAccessChanged(batch);
+    await this.syncAccessIfChanged(batch);
   }
 
   @OnEvent('metadata.role.updated')
   async handleUpdatedRoles(batch: MetadataEventBatch<'role'>): Promise<void> {
-    await this.rewriteGrantsIfAccessChanged(batch);
+    await this.syncAccessIfChanged(batch);
   }
 
   @OnEvent('metadata.role.deleted')
   async handleDeletedRoles(batch: MetadataEventBatch<'role'>): Promise<void> {
-    await this.rewriteGrantsIfAccessChanged(batch);
+    await this.syncAccessIfChanged(batch);
   }
 
-  private async rewriteGrantsIfAccessChanged({
+  private async syncAccessIfChanged({
     workspaceId,
     events,
   }: MetadataEventBatch<'role'>): Promise<void> {
@@ -52,6 +60,6 @@ export class AgentChatChannelRoleAccessListener {
       return;
     }
 
-    await this.channelGrantService.enqueueChannelGrantsRewrite({ workspaceId });
+    await this.threadAccessService.scheduleChannelAccessSync(workspaceId);
   }
 }

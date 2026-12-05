@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { IsNull } from 'typeorm';
 
 import {
-  type PermissionFlagType,
+  PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
 import { FieldMetadataType } from 'twenty-shared/types';
@@ -13,6 +13,7 @@ import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/wo
 import { buildResolveMorphRelationPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-morph-relation-permission-field-ids.util';
 import { computeRoleRecordsPermissions } from 'src/engine/permissions/role/utils/compute-role-records-permissions.util';
 import { buildIsPermissionFlagGranted } from 'src/engine/permissions/role/utils/build-is-permission-flag-granted.util';
+import { isWorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/utils/is-workspace-member-individual-role.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { type PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
@@ -86,7 +87,7 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
     const permissionsByRoleId: Record<string, RoleRecordsPermissions> = {};
 
     for (const role of roles) {
-      const isPermissionFlagGranted = buildIsPermissionFlagGranted({
+      const isRolePermissionFlagGranted = buildIsPermissionFlagGranted({
         role,
         permissionFlagUniversalIdentifiers: (
           rolePermissionFlags.byRoleId.get(role.id) ?? []
@@ -99,6 +100,12 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
           }),
         ),
       });
+
+      // The individual role sync only writes chat rules for members whose roles grant AI
+      const isPermissionFlagGranted = (permissionFlag: PermissionFlagType) =>
+        (isWorkspaceMemberIndividualRole(role) &&
+          permissionFlag === PermissionFlagType.AI) ||
+        isRolePermissionFlagGranted(permissionFlag);
 
       permissionsByRoleId[role.id] = computeRoleRecordsPermissions({
         roleDefinition: {

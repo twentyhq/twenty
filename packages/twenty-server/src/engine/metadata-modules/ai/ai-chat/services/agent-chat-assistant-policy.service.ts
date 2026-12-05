@@ -5,7 +5,6 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
-import { RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
 import { WorkspaceNotFoundDefaultError } from 'src/engine/core-modules/workspace/workspace.exception';
 import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
@@ -13,7 +12,6 @@ import { type AgentChatAssistantDecision } from 'src/engine/metadata-modules/ai/
 import { type AgentChatAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-reply-context.type';
 import { type AgentChatReplyExecutionDecision } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-reply-execution-decision.enum';
 import { AgentChatAudience } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-audience.enum';
-import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
 import { resolveAgentChatAssistantParticipation } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-agent-chat-assistant-participation.util';
 import { resolveAgentChatReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-agent-chat-reply-decision.util';
 import { resolveAgentChatReplyExecutionDecision } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-agent-chat-reply-execution-decision.util';
@@ -40,7 +38,6 @@ export class AgentChatAssistantPolicyService {
     private readonly participantService: AgentChatThreadParticipantService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordSharingPermissionsService: RecordSharingPermissionsService,
   ) {}
 
   async resolveAssistantMessageDecisionOrThrow({
@@ -216,38 +213,18 @@ export class AgentChatAssistantPolicyService {
         : AgentChatAudience.CONVERSATION;
     }
 
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-    const threadObjectMetadata = findAgentChatFlatObjectMetadata(
-      flatObjectMetadataMaps,
-      'agentChatThread',
-    );
+    // Members only reach a chat outside a channel by taking part in it
+    const audienceMemberCount = await this.participantService.countMembers({
+      workspaceId,
+      threadId: thread.id,
+      additionalWorkspaceMemberIds: [
+        thread.workspaceMemberId,
+        ...(thread.writerWorkspaceMemberIds ?? []),
+        ...candidateWorkspaceMemberIds,
+      ],
+    });
 
-    if (!isDefined(threadObjectMetadata)) {
-      return AgentChatAudience.CONVERSATION;
-    }
-
-    const [hasSharedAudience, audienceMemberCount] = await Promise.all([
-      this.recordSharingPermissionsService.isRecordSharedBeyondMember({
-        workspaceId,
-        objectMetadataId: threadObjectMetadata.id,
-        recordId: thread.id,
-        workspaceMemberId: thread.workspaceMemberId,
-      }),
-      this.participantService.countMembers({
-        workspaceId,
-        threadId: thread.id,
-        additionalWorkspaceMemberIds: [
-          thread.workspaceMemberId,
-          ...(thread.writerWorkspaceMemberIds ?? []),
-          ...candidateWorkspaceMemberIds,
-        ],
-      }),
-    ]);
-
-    return !hasSharedAudience && audienceMemberCount <= 1
+    return audienceMemberCount <= 1
       ? AgentChatAudience.ASSISTANT_CHAT
       : AgentChatAudience.CONVERSATION;
   }

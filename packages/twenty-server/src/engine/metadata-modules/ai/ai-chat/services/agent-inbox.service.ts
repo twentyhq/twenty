@@ -6,7 +6,6 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
 import { AgentChatInboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-participant-writer.service';
@@ -35,9 +34,6 @@ import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
-import { RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
 
 const findNewWorkspaceMemberIds = (
   thread: AgentChatThreadWorkspaceEntity | null,
@@ -66,7 +62,6 @@ export class AgentInboxService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
     private readonly inboxParticipantWriterService: AgentChatInboxParticipantWriterService,
-    private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
     private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
@@ -305,14 +300,6 @@ export class AgentInboxService {
           isArchived: isArchivedOnCreate,
         });
 
-    if (openedThread.isCreated && sender.type === 'application') {
-      await this.grantApplicationCreatorAccess({
-        workspaceId,
-        threadId,
-        flatApplication: sender.application,
-      });
-    }
-
     if (!isDefined(openedThread.thread.deletedAt)) {
       await this.addParticipants({
         workspaceId,
@@ -322,37 +309,6 @@ export class AgentInboxService {
     }
 
     return openedThread;
-  }
-
-  // Threads are private, and the server writes them, so the sending application gets the grant an API create would give it
-  private async grantApplicationCreatorAccess({
-    workspaceId,
-    threadId,
-    flatApplication,
-  }: {
-    workspaceId: string;
-    threadId: string;
-    flatApplication: FlatApplication;
-  }): Promise<void> {
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-    const threadObjectMetadata = findAgentChatFlatObjectMetadata(
-      flatObjectMetadataMaps,
-      'agentChatThread',
-    );
-
-    if (!isDefined(threadObjectMetadata)) {
-      return;
-    }
-
-    await this.recordShareSystemWriteService.grantApplicationCreatorAccess({
-      workspaceId,
-      objectMetadataId: threadObjectMetadata.id,
-      recordId: threadId,
-      flatApplication,
-    });
   }
 
   private async createThread({
@@ -562,7 +518,7 @@ export class AgentInboxService {
   }): Promise<AgentChatThreadWorkspaceEntity> {
     await this.threadRepository.query(workspaceId, ({ manager, table }) =>
       manager.query(
-        `INSERT INTO ${table('agentChatThread')} (id, title, "${IS_PRIVATE_COLUMN_NAME}") VALUES ($1, $2, true)`,
+        `INSERT INTO ${table('agentChatThread')} (id, title) VALUES ($1, $2)`,
         [threadId, title],
       ),
     );

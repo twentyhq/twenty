@@ -14,10 +14,14 @@ import {
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
+import { AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-thread-child-object-universal-identifiers.constant';
+import { buildAgentChatThreadObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-object-records-permissions.util';
+import { findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/agent-chat-thread-access/utils/find-agent-chat-thread-accessible-channel-ids-by-user-workspace-id.util';
 import { CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/channel-child-object-universal-identifiers.constant';
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
 import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 import { WorkspaceMemberIndividualRoleService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role.service';
+import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const { message, messageThread, calendarEvent } = STANDARD_OBJECTS;
@@ -64,10 +68,20 @@ export class ChannelVisibilityRuleSyncService {
       flatWorkspaceMemberMaps,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
+      flatRoleMaps,
+      flatRoleTargetMaps,
+      flatRolePermissionFlagMaps,
+      flatAgentChatChannelMaps,
+      flatAgentChatChannelRoleMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatWorkspaceMemberMaps',
       'flatObjectMetadataMaps',
       'flatFieldMetadataMaps',
+      'flatRoleMaps',
+      'flatRoleTargetMaps',
+      'flatRolePermissionFlagMaps',
+      'flatAgentChatChannelMaps',
+      'flatAgentChatChannelRoleMaps',
     ]);
     const hasObject = (objectUniversalIdentifier: string) =>
       isDefined(
@@ -90,6 +104,46 @@ export class ChannelVisibilityRuleSyncService {
       // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
       { type: 'apiKeys' as const },
     ];
+
+    const agentChatChannelIdsByUserWorkspaceId =
+      findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId({
+        userWorkspaceIds: Object.keys(
+          flatWorkspaceMemberMaps.idByUserWorkspaceId,
+        ),
+        flatRoleMaps,
+        flatRoleTargetMaps,
+        flatRolePermissionFlagMaps,
+        flatAgentChatChannelMaps,
+        flatAgentChatChannelRoleMaps,
+      });
+    const buildAgentChatThreadObjects = (
+      holder: WorkspaceMemberIndividualRoleHolder,
+    ) => {
+      const accessibleChannelIds =
+        holder.type === 'userWorkspace'
+          ? agentChatChannelIdsByUserWorkspaceId.get(holder.userWorkspaceId)
+          : undefined;
+
+      return [
+        ...(isDefined(accessibleChannelIds)
+          ? buildAgentChatThreadObjectRecordsPermissions({
+              roleUniversalIdentifier:
+                getWorkspaceMemberIndividualRoleUniversalIdentifier({
+                  holder,
+                }),
+              accessibleChannelIds,
+            })
+          : [
+              STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+              STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
+            ].map((objectUniversalIdentifier) => ({
+              objectUniversalIdentifier,
+            }))),
+        ...AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS.map(
+          (objectUniversalIdentifier) => ({ objectUniversalIdentifier }),
+        ),
+      ];
+    };
 
     const [messageChannels, calendarChannels] = await Promise.all([
       this.messageChannelRepository.find({
@@ -150,6 +204,7 @@ export class ChannelVisibilityRuleSyncService {
               },
               canUpdateRecords: true,
             }),
+            ...buildAgentChatThreadObjects(holder),
             ...[
               ...CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
               STANDARD_OBJECTS.attachment.universalIdentifier,

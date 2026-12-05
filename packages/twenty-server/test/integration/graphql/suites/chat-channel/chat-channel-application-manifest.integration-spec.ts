@@ -17,7 +17,7 @@ import {
   CREATE_CHANNEL,
   DELETE_CHANNEL,
   UPDATE_CHANNEL,
-  waitForChannelGrantRewrites,
+  waitForChannelAccessSync,
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -364,7 +364,7 @@ describe('Inbox channels declared in an application manifest', () => {
 
     const generalChannelId = await findGeneralChannelId();
 
-    await waitForChannelGrantRewrites();
+    await waitForChannelAccessSync();
 
     expect(await Promise.all(threadIds.map(readThreadChannelId))).toEqual(
       threadIds.map(() => generalChannelId),
