@@ -7,4 +7,4 @@
  *                              |___/
  */
 
-export const TWENTY_CURRENT_VERSION = '2.68.0' as const;
+export const TWENTY_CURRENT_VERSION = '2.69.0' as const;

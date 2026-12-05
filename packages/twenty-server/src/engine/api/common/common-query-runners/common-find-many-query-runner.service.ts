@@ -76,9 +76,6 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-      flatFieldMetadataOptionMaps,
-      authContext,
-      permissionsPrincipals,
       commonQueryParser,
       measureQueryPhase,
     } = queryRunnerContext;
@@ -90,23 +87,10 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     const aggregateQueryBuilder = queryBuilder.clone();
 
-    const appliedFilters: Partial<ObjectRecordFilter> = isDefined(args.viewId)
-      ? combineFilters([
-          args.filter ?? {},
-          await this.viewRecordQueryService.buildRecordFilter({
-            viewId: args.viewId,
-            workspaceId: authContext.workspace.id,
-            currentWorkspaceMemberId: isUserAuthContext(authContext)
-              ? authContext.workspaceMemberId
-              : undefined,
-            flatObjectMetadata,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-            flatFieldMetadataOptionMaps,
-            permissionsPrincipals,
-          }),
-        ])
-      : (args.filter ?? {});
+    const appliedFilters = await this.computeAppliedFilters(
+      args,
+      queryRunnerContext,
+    );
 
     commonQueryParser.applyFilterToBuilder({
       queryBuilder: aggregateQueryBuilder,
@@ -299,6 +283,35 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       },
       relationAggregatedValues,
     };
+  }
+
+  private async computeAppliedFilters(
+    args: CommonExtendedInput<FindManyQueryArgs>,
+    queryRunnerContext: CommonExtendedQueryRunnerContext,
+  ): Promise<Partial<ObjectRecordFilter>> {
+    const filter = args.filter ?? {};
+
+    if (!isDefined(args.viewId)) {
+      return filter;
+    }
+
+    const { authContext } = queryRunnerContext;
+
+    const viewFilter = await this.viewRecordQueryService.buildRecordFilter({
+      viewId: args.viewId,
+      workspaceId: authContext.workspace.id,
+      currentWorkspaceMemberId: isUserAuthContext(authContext)
+        ? authContext.workspaceMemberId
+        : undefined,
+      flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
+      flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
+      flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps:
+        queryRunnerContext.flatFieldMetadataOptionMaps,
+      permissionsPrincipals: queryRunnerContext.permissionsPrincipals,
+    });
+
+    return combineFilters([filter, viewFilter]);
   }
 
   private getAggregatePhase(aggregateNames: string[]) {
