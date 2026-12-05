@@ -87,10 +87,10 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     const aggregateQueryBuilder = queryBuilder.clone();
 
-    const appliedFilters = await this.computeAppliedFilters(
+    const appliedFilters = await this.computeAppliedFilters({
       args,
       queryRunnerContext,
-    );
+    });
 
     commonQueryParser.applyFilterToBuilder({
       queryBuilder: aggregateQueryBuilder,
@@ -285,10 +285,13 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     };
   }
 
-  private async computeAppliedFilters(
-    args: CommonExtendedInput<FindManyQueryArgs>,
-    queryRunnerContext: CommonExtendedQueryRunnerContext,
-  ): Promise<Partial<ObjectRecordFilter>> {
+  private async computeAppliedFilters({
+    args,
+    queryRunnerContext,
+  }: {
+    args: CommonExtendedInput<FindManyQueryArgs>;
+    queryRunnerContext: CommonExtendedQueryRunnerContext;
+  }): Promise<Partial<ObjectRecordFilter>> {
     const filter = args.filter ?? {};
 
     if (!isDefined(args.viewId)) {
