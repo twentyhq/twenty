@@ -34,6 +34,8 @@ export const SettingsApplications = () => {
   const { t } = useLingui();
   const location = useLocation();
 
+  const pageLabel = t(SETTINGS_APPLICATIONS_PAGE.label);
+
   const tabs = [
     {
       id: SETTINGS_APPLICATIONS_TABS.TABS_IDS.MARKETPLACE,
@@ -75,10 +77,10 @@ export const SettingsApplications = () => {
 
   return (
     <SettingsPageLayout
-      title={t`Applications`}
+      title={pageLabel}
       secondaryBar={
         <SettingsTabBar
-          aria-label={t`Applications`}
+          aria-label={pageLabel}
           tabs={tabs}
           componentInstanceId={SETTINGS_APPLICATIONS_TABS.COMPONENT_INSTANCE_ID}
         />
@@ -88,7 +90,7 @@ export const SettingsApplications = () => {
           children: t`Workspace`,
           href: getSettingsPath(SettingsPath.General),
         },
-        { children: t`Applications` },
+        { children: pageLabel },
       ]}
     >
       <SettingsPageContainer>

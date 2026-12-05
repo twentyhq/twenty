@@ -37,6 +37,7 @@ import {
 } from '~/pages/settings/applications/hooks/useApplicationConnectedAccounts';
 import { SettingsSyncFailedStatus } from '@/settings/applications/components/SettingsSyncFailedStatus';
 import { useStartAppConnection } from '@/settings/applications/hooks/useStartAppConnection';
+import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
 import { type FrontendApplicationConnectionProvider } from '~/pages/settings/applications/types/FrontendApplicationConnectionProvider';
 
 const DETAIL_GRID_TEMPLATE = '220px 1fr';
@@ -281,7 +282,7 @@ export const SettingsApplicationConnectionDetail = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`Applications`,
+          children: t(SETTINGS_APPLICATIONS_PAGE.label),
           href: getSettingsPath(SettingsPath.Applications),
         },
         {

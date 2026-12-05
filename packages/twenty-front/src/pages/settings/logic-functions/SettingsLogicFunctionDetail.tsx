@@ -26,6 +26,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { SettingsLogicFunctionCodeEditorTab } from '@/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab';
 import { useExecuteLogicFunction } from '@/logic-functions/hooks/useExecuteLogicFunction';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
+import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
 import { useLingui } from '@lingui/react/macro';
 
 const LOGIC_FUNCTION_DETAIL_ID = 'logic-function-detail';
@@ -122,7 +123,7 @@ export const SettingsLogicFunctionDetail = () => {
             href: getSettingsPath(SettingsPath.General),
           },
           {
-            children: t`Applications`,
+            children: t(SETTINGS_APPLICATIONS_PAGE.label),
             href: getSettingsPath(SettingsPath.Applications),
           },
           { children: applicationName ?? '', href: applicationContentHref },

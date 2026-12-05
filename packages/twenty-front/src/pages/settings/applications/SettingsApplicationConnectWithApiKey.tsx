@@ -18,6 +18,7 @@ import { getReturnToFromLocationState } from '@/settings/applications/utils/getR
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
+import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { useFindApplicationConnectionProviders } from '~/pages/settings/applications/hooks/useFindApplicationConnectionProviders';
 
@@ -55,7 +56,7 @@ export const SettingsApplicationConnectWithApiKey = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`Applications`,
+          children: t(SETTINGS_APPLICATIONS_PAGE.label),
           href: getSettingsPath(SettingsPath.ApplicationDetail, {
             applicationId,
           }),
