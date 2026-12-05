@@ -13,9 +13,7 @@ import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/em
 import { ShortLinkModule } from 'src/engine/core-modules/short-link/short-link.module';
 import { ClickHouseModule } from 'src/database/clickhouse/clickhouse.module';
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
-import { UnsubscribeTopicEntity } from 'src/engine/core-modules/emailing-domain/unsubscribe-topic.entity';
 import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
-import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { MessageChannelMetadataModule } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
@@ -23,6 +21,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { UsageLimitModule } from 'src/engine/core-modules/usage-limit/usage-limit.module';
+import { EmailingDomainSenderModule } from 'src/modules/emailing/emailing-domain-sender.module';
 import { CampaignTrackingController } from 'src/modules/emailing/controllers/campaign-tracking.controller';
 import { UnsubscribeController } from 'src/modules/emailing/controllers/unsubscribe.controller';
 import { RecordCampaignEngagementJob } from 'src/modules/emailing/jobs/record-campaign-engagement.job';
@@ -43,7 +42,6 @@ import { CampaignSendingWorkspaceService } from 'src/modules/emailing/services/c
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
-import { EmailingDomainSenderService } from 'src/modules/emailing/services/emailing-domain-sender.service';
 import { MessageCampaignDraftService } from 'src/modules/emailing/services/message-campaign-draft.service';
 import { MessageCampaignRecoveryService } from 'src/modules/emailing/services/message-campaign-recovery.service';
 import { MessageCampaignStatisticsService } from 'src/modules/emailing/services/message-campaign-statistics.service';
@@ -51,14 +49,14 @@ import { MessageCampaignAudienceService } from 'src/modules/emailing/services/me
 import { MessageCampaignDeliveryFeedbackService } from 'src/modules/emailing/services/message-campaign-delivery-feedback.service';
 import { MessageCampaignBatchDeliveryService } from 'src/modules/emailing/services/message-campaign-batch-delivery.service';
 import { CampaignSendSlotService } from 'src/modules/emailing/services/campaign-send-slot.service';
+import { CampaignSenderService } from 'src/modules/emailing/services/campaign-sender.service';
+import { CampaignSenderValidationService } from 'src/modules/emailing/services/campaign-sender-validation.service';
 import { MessageCampaignDeliveryService } from 'src/modules/emailing/services/message-campaign-delivery.service';
 import { MessageCampaignLifecycleService } from 'src/modules/emailing/services/message-campaign-lifecycle.service';
 import { MessageCampaignMaterializationService } from 'src/modules/emailing/services/message-campaign-materialization.service';
 import { MessageCampaignScheduleService } from 'src/modules/emailing/services/message-campaign-schedule.service';
 import { MessageCampaignService } from 'src/modules/emailing/services/message-campaign.service';
 import { MessageListDuplicationService } from 'src/modules/emailing/services/message-list-duplication.service';
-import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
-import { UnsubscribeTopicService } from 'src/modules/emailing/services/unsubscribe-topic.service';
 import { UnsubscribePreferencesService } from 'src/modules/emailing/services/unsubscribe-preferences.service';
 import { FindCampaignSuppressionsTool } from 'src/modules/emailing/tools/find-campaign-suppressions.tool';
 import { PreviewCampaignSendTool } from 'src/modules/emailing/tools/preview-campaign-send.tool';
@@ -73,6 +71,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     CoreCommonApiModule,
     UserWorkspaceModule,
     EmailingDomainModule,
+    EmailingDomainSenderModule,
     ThrottlerModule,
     MessageChannelMetadataModule,
     FileUrlModule,
@@ -84,12 +83,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     ClickHouseModule,
     MetricsModule,
     ShortLinkModule,
-    TypeOrmModule.forFeature([
-      MessageChannelEntity,
-      EmailingDomainEntity,
-      UnsubscribeTopicEntity,
-      WorkspaceEntity,
-    ]),
+    TypeOrmModule.forFeature([EmailingDomainEntity, WorkspaceEntity]),
   ],
   controllers: [UnsubscribeController, CampaignTrackingController],
   providers: [
@@ -99,6 +93,8 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     MessageCampaignScheduleService,
     MessageCampaignAudienceService,
     CampaignSendSlotService,
+    CampaignSenderService,
+    CampaignSenderValidationService,
     MessageCampaignDeliveryService,
     MessageCampaignBatchDeliveryService,
     MessageCampaignDeliveryFeedbackService,
@@ -107,10 +103,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     MessageCampaignDraftService,
     MessageCampaignRecoveryService,
     MessageCampaignStatisticsService,
-    MessageSuppressionService,
     UnsubscribePreferencesService,
-    UnsubscribeTopicService,
-    EmailingDomainSenderService,
     SaveCampaignTool,
     PreviewCampaignSendTool,
     SendCampaignTestTool,
@@ -129,7 +122,6 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     CampaignEngagementRecordingService,
     CampaignEngagementEventService,
     RecordCampaignEngagementJob,
-    provideWorkspaceScopedRepository(UnsubscribeTopicEntity),
     CampaignSendingWorkspaceService,
     EmailingOngoingStaleCronCommand,
     EmailingOngoingStaleCronJob,
@@ -139,14 +131,13 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
   ],
   exports: [
     AddPeopleToMessageListService,
-    EmailingDomainSenderService,
+    EmailingDomainSenderModule,
     MessageCampaignScheduleService,
     MessageCampaignDeliveryService,
     MessageCampaignBatchDeliveryService,
     MessageCampaignDeliveryFeedbackService,
     MessageCampaignMaterializationService,
     MessageCampaignStatisticsService,
-    MessageSuppressionService,
     SaveCampaignTool,
     EmailingOngoingStaleCronCommand,
     ReconcileCampaignStatsCronCommand,
