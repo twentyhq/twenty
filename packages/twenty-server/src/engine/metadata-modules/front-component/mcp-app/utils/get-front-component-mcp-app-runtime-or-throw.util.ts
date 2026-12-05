@@ -19,7 +19,7 @@ const RUNTIME_FILE_PATH = join(
 // Read on first use so the server still boots when the runtime target has not run
 let frontComponentMcpAppRuntime: FrontComponentMcpAppRuntime | undefined;
 
-export const getFrontComponentMcpAppRuntime =
+export const getFrontComponentMcpAppRuntimeOrThrow =
   async (): Promise<FrontComponentMcpAppRuntime> => {
     if (!isDefined(frontComponentMcpAppRuntime)) {
       const runtimeFile = await fs

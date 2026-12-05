@@ -22,7 +22,7 @@ import { type FrontComponentMcpAppRuntime } from 'src/engine/metadata-modules/fr
 import { buildFrontComponentMcpAppHtml } from 'src/engine/metadata-modules/front-component/mcp-app/utils/build-front-component-mcp-app-html.util';
 import { buildFrontComponentMcpAppResourceUri } from 'src/engine/metadata-modules/front-component/mcp-app/utils/build-front-component-mcp-app-resource-uri.util';
 import { computeFrontComponentMcpAppScriptChecksum } from 'src/engine/metadata-modules/front-component/mcp-app/utils/compute-front-component-mcp-app-script-checksum.util';
-import { getFrontComponentMcpAppRuntime } from 'src/engine/metadata-modules/front-component/mcp-app/utils/get-front-component-mcp-app-runtime.util';
+import { getFrontComponentMcpAppRuntimeOrThrow } from 'src/engine/metadata-modules/front-component/mcp-app/utils/get-front-component-mcp-app-runtime-or-throw.util';
 import { linkFrontComponentMcpAppScript } from 'src/engine/metadata-modules/front-component/mcp-app/utils/link-front-component-mcp-app-script.util';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
@@ -128,7 +128,7 @@ export class FrontComponentMcpAppService {
         applicationId: frontComponent.applicationId,
         workspaceId,
       }),
-      getFrontComponentMcpAppRuntime(),
+      getFrontComponentMcpAppRuntimeOrThrow(),
     ]);
 
     const sdkClientChecksums = frontComponent.usesSdkClient
