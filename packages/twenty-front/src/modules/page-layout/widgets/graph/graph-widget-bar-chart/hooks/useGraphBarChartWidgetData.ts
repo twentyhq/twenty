@@ -1,3 +1,4 @@
+import { useChartConfigurationWithDraftDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useChartConfigurationWithDraftDashboardFilters';
 import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
@@ -61,9 +62,17 @@ export const useGraphBarChartWidgetData = ({
 
   const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
 
+  const configurationWithDraftDashboardFilters =
+    useChartConfigurationWithDraftDashboardFilters({
+      widgetId,
+      fieldMetadataItems: objectMetadataItem.fields,
+      configuration,
+    });
+
   const dataConfiguration = useMemo(
-    () => extractBarChartDataConfiguration(configuration),
-    [configuration],
+    () =>
+      extractBarChartDataConfiguration(configurationWithDraftDashboardFilters),
+    [configurationWithDraftDashboardFilters],
   );
 
   const {
@@ -76,10 +85,7 @@ export const useGraphBarChartWidgetData = ({
       input: {
         objectMetadataId: objectMetadataItemId,
         ...dashboardFilterInput?.input,
-        configuration: {
-          ...dataConfiguration,
-          ...dashboardFilterInput?.configuration,
-        },
+        configuration: dataConfiguration,
       },
     },
   });

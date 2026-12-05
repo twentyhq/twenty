@@ -1,3 +1,4 @@
+import { useChartConfigurationWithDraftDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useChartConfigurationWithDraftDashboardFilters';
 import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -50,9 +51,21 @@ export const useGraphPieChartWidgetData = ({
 
   const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
 
+  const configurationWithDraftDashboardFilters =
+    useChartConfigurationWithDraftDashboardFilters({
+      widgetId,
+      fieldMetadataItems: objectMetadataItem.fields,
+      configuration,
+    });
+
+  const hasDashboardFilters =
+    isDefined(dashboardFilterInput) ||
+    configurationWithDraftDashboardFilters !== configuration;
+
   const dataConfiguration = useMemo(
-    () => extractPieChartDataConfiguration(configuration),
-    [configuration],
+    () =>
+      extractPieChartDataConfiguration(configurationWithDraftDashboardFilters),
+    [configurationWithDraftDashboardFilters],
   );
 
   const {
@@ -64,10 +77,7 @@ export const useGraphPieChartWidgetData = ({
       input: {
         objectMetadataId: objectMetadataItemId,
         ...dashboardFilterInput?.input,
-        configuration: {
-          ...dataConfiguration,
-          ...dashboardFilterInput?.configuration,
-        },
+        configuration: dataConfiguration,
       },
     },
   });
@@ -118,7 +128,7 @@ export const useGraphPieChartWidgetData = ({
     showLegend: configuration.displayLegend ?? true,
     showDataLabels: configuration.displayDataLabel ?? false,
     showCenterMetric: configuration.showCenterMetric ?? true,
-    filteredCenterMetric: isDefined(dashboardFilterInput)
+    filteredCenterMetric: hasDashboardFilters
       ? (queryData?.pieChartData?.centerMetricRawValue ?? null)
       : undefined,
     hasTooManyGroups: queryData?.pieChartData?.hasTooManyGroups ?? false,
