@@ -16473,7 +16473,7 @@ msgstr "Ilovaning ushbu versiyasi bu ish maydoniga allaqachon o‘rnatilgan."
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
-msgstr ""
+msgstr "Bu koʻrinish topilmadi."
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts

@@ -16473,7 +16473,7 @@ msgstr "Esta versión de la aplicación ya está instalada en este espacio de tr
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
-msgstr ""
+msgstr "No se encontró esta vista."
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
