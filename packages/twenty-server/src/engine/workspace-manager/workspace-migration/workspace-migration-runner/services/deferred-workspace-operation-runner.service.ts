@@ -23,6 +23,7 @@ import {
 } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { DEFERRED_WORKSPACE_OPERATION_JOB_PRIORITY } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/deferred-workspace-operation-job-priority.constant';
@@ -69,6 +70,7 @@ export class DeferredWorkspaceOperationRunnerService {
     private readonly deferredWorkspaceOperationHandlerRegistry: DeferredWorkspaceOperationHandlerRegistryService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly metricsService: MetricsService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   async persist({
@@ -141,6 +143,8 @@ export class DeferredWorkspaceOperationRunnerService {
     if (pendingOperations.length === 0) {
       return;
     }
+
+    await this.workspaceCacheService.markWorkspaceLocalCacheStale(workspaceId);
 
     const flatEntityMapsKeysToLoad =
       this.getFlatEntityMapsKeysToLoad(pendingOperations);
@@ -438,7 +442,7 @@ export class DeferredWorkspaceOperationRunnerService {
       flatEntityMaps.isRecomputed = true;
     }
 
-    if ((await execute()) === 'payloadEntityNotFound') {
+    if ((await execute()) === 'retryWithFreshMetadata') {
       this.logger.log(
         `Skipping deferred operation ${pendingOperation.name} ${pendingOperation.id} for workspace ${workspaceId}: its metadata no longer exists`,
       );

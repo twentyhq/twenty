@@ -40,7 +40,7 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
       });
 
     if (!hasEveryFormulaField) {
-      return 'payloadEntityNotFound';
+      return 'retryWithFreshMetadata';
     }
 
     // A live run already holding ids may have loaded the previous expression of the formula
