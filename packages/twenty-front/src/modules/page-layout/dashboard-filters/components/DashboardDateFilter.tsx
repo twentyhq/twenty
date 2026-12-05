@@ -9,10 +9,7 @@ import { DashboardDateFilterDropdown } from '@/page-layout/dashboard-filters/com
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { Dropdown } from '@/ui/layout/dropdown/components/Dropdown';
-import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { styled } from '@linaria/react';
 import {
   instantFilterValueSchema,
   isDefined,
@@ -20,32 +17,17 @@ import {
 } from 'twenty-shared/utils';
 import { IconCalendarEvent } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { themeCssVariables } from 'twenty-ui/theme';
 import {
   type PageLayoutFilter,
   type PageLayoutFilterDefaultValue,
   ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 
-const StyledTrigger = styled.button`
-  background: transparent;
-  border: none;
-  border-radius: ${themeCssVariables.border.radius.smRound};
-  padding: 0;
-
-  &[aria-expanded='true'],
-  &[data-selected='true'],
-  &:focus-visible {
-    outline: 1px solid ${themeCssVariables.accent.accent9};
-  }
-`;
-
 type DashboardDateFilterProps = {
   filter: Pick<PageLayoutFilter, 'id' | 'label' | 'icon'> & {
     bindings: Pick<PageLayoutFilter['bindings'][number], 'fieldMetadataId'>[];
   };
   onOpen?: () => void;
-  isSelected?: boolean;
   value: PageLayoutFilterDefaultValue | null;
   onChange: (value: PageLayoutFilterDefaultValue | null) => void;
 };
@@ -53,7 +35,6 @@ type DashboardDateFilterProps = {
 export const DashboardDateFilter = ({
   filter,
   onOpen,
-  isSelected = false,
   value,
   onChange,
 }: DashboardDateFilterProps) => {
@@ -74,10 +55,6 @@ export const DashboardDateFilter = ({
   const { getDateRangeFilterDisplayValue } =
     useGetDateRangeFilterDisplayValue();
   const dropdownId = `dashboard-date-filter-${filter.id}`;
-  const isDropdownOpen = useAtomComponentStateValue(
-    isDropdownOpenComponentState,
-    dropdownId,
-  );
   const plainDate = plainDateFilterValueSchema.safeParse(value?.value).data;
   const instant = instantFilterValueSchema.safeParse(value?.value).data;
   let displayValue = '';
@@ -107,23 +84,15 @@ export const DashboardDateFilter = ({
       excludedClickOutsideIds={
         onOpen ? [SIDE_PANEL_CLICK_OUTSIDE_ID] : undefined
       }
-      clickableComponentRole="presentation"
       clickableComponent={
-        <StyledTrigger
-          type="button"
-          aria-expanded={isDropdownOpen}
-          data-selected={isSelected}
-          aria-haspopup="dialog"
-        >
-          <SortOrFilterChip
-            type="filter"
-            labelKey={filter.label}
-            labelValue={labelValue}
-            Icon={
-              isDefined(filter.icon) ? getIcon(filter.icon) : IconCalendarEvent
-            }
-          />
-        </StyledTrigger>
+        <SortOrFilterChip
+          type="filter"
+          labelKey={filter.label}
+          labelValue={labelValue}
+          Icon={
+            isDefined(filter.icon) ? getIcon(filter.icon) : IconCalendarEvent
+          }
+        />
       }
       dropdownComponents={
         <DashboardDateFilterDropdown

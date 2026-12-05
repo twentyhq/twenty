@@ -87,9 +87,13 @@ describe('dashboard date filters', () => {
     );
 
     await user.click(screen.getByRole('button', { name: /Reporting period/ }));
-    await user.click(await screen.findByRole('button', { name: 'Clear' }));
+    await user.click(await screen.findByText(/Is today/));
+    await user.click(await screen.findByText(/Is in past/));
+    await user.keyboard('{Escape}');
 
-    expect(screen.getByRole('status')).toHaveTextContent('All dates');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      ViewFilterOperand.IS_IN_PAST,
+    );
 
     rerender(dashboard('summary'));
     expect(
@@ -98,7 +102,9 @@ describe('dashboard date filters', () => {
     expect(screen.getByRole('status')).toHaveTextContent('All dates');
 
     rerender(dashboard('team'));
-    expect(screen.getByRole('status')).toHaveTextContent('All dates');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      ViewFilterOperand.IS_IN_PAST,
+    );
 
     await user.click(screen.getByRole('button', { name: 'Reset' }));
 
