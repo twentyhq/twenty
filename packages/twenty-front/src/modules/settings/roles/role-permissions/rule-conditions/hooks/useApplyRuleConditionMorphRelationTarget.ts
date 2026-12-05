@@ -11,8 +11,9 @@ import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object
 import { useUpsertRecordFilter } from '@/object-record/record-filter/hooks/useUpsertRecordFilter';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { useStore } from 'jotai';
 
 export const useApplyRuleConditionMorphRelationTarget = () => {
   const setSelectedOperandInDropdown = useSetAtomComponentState(
@@ -34,9 +35,10 @@ export const useApplyRuleConditionMorphRelationTarget = () => {
   const setObjectFilterDropdownCurrentRecordFilter = useSetAtomComponentState(
     objectFilterDropdownCurrentRecordFilterComponentState,
   );
-  const currentRecordFilters = useAtomComponentStateValue(
+  const currentRecordFilters = useAtomComponentStateCallbackState(
     currentRecordFiltersComponentState,
   );
+  const store = useStore();
   const { upsertRecordFilter } = useUpsertRecordFilter();
 
   const applyRuleConditionMorphRelationTarget = ({
@@ -48,9 +50,9 @@ export const useApplyRuleConditionMorphRelationTarget = () => {
     morphRelationTargetFieldMetadataId: string;
     label: string;
   }) => {
-    const existingRecordFilter = currentRecordFilters.find(
-      (recordFilter) => recordFilter.id === recordFilterId,
-    );
+    const existingRecordFilter = store
+      .get(currentRecordFilters)
+      .find((recordFilter) => recordFilter.id === recordFilterId);
 
     const recordFilter = {
       id: recordFilterId,

@@ -101,11 +101,9 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
   async revokeRoleWideAccess({
     workspaceId,
     isDryRun = false,
-    roleIds,
   }: {
     workspaceId: string;
     isDryRun?: boolean;
-    roleIds?: string[];
   }): Promise<void> {
     const {
       flatRoleMaps,
@@ -123,8 +121,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
 
     const userRoles = Object.values(flatRoleMaps.byUniversalIdentifier)
       .filter(isDefined)
-      .filter(({ canBeAssignedToUsers }) => canBeAssignedToUsers)
-      .filter(({ id }) => !isDefined(roleIds) || roleIds.includes(id));
+      .filter(({ canBeAssignedToUsers }) => canBeAssignedToUsers);
     const channelObjectUniversalIdentifiers =
       CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS.filter((objectUniversalIdentifier) =>
         isDefined(

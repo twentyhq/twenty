@@ -35,11 +35,18 @@ const getPredicateSignature = (
     predicate.workspaceMemberSubFieldName ?? null,
   ]);
 
+type RoleRowLevelPermissions = Pick<
+  RoleWithPartialMembers,
+  | 'rowLevelPermissionPredicateGroups'
+  | 'rowLevelPermissionPredicates'
+  | 'rowLevelPermissionFieldPermissions'
+>;
+
 const getRuleSignature = ({
   role,
   rule,
 }: {
-  role: RoleWithPartialMembers;
+  role: RoleRowLevelPermissions;
   rule: NonNullable<RoleWithPartialMembers['rowLevelPermissionRules']>[number];
 }) => {
   const ruleGroups = (role.rowLevelPermissionPredicateGroups ?? []).filter(
@@ -50,6 +57,7 @@ const getRuleSignature = ({
   return JSON.stringify({
     operations: [
       rule.canReadRecords,
+      rule.canCreateRecords,
       rule.canUpdateRecords,
       rule.canSoftDeleteRecords,
       rule.canDestroyRecords,
@@ -75,7 +83,11 @@ const getObjectPermissionsSignature = ({
   role,
   objectMetadataId,
 }: {
-  role: RoleWithPartialMembers;
+  role: RoleRowLevelPermissions &
+    Pick<
+      RoleWithPartialMembers,
+      'objectPermissions' | 'fieldPermissions' | 'rowLevelPermissionRules'
+    >;
   objectMetadataId: string;
 }) => {
   const objectPermission = role.objectPermissions?.find(

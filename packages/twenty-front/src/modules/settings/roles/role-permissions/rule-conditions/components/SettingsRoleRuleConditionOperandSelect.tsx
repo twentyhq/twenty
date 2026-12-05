@@ -38,7 +38,7 @@ export const SettingsRoleRuleConditionOperandSelect = ({
 
   if (
     isDefined(recordFilter) &&
-    readonly !== true &&
+    !readonly &&
     fieldMetadataItem?.type === FieldMetadataType.MORPH_RELATION
   ) {
     return (

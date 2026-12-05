@@ -405,12 +405,12 @@ describe('roles permissions', () => {
           workspaceMembers: [],
           agents: [],
           apiKeys: [{ id: relationsApiKeyId }],
-          rowLevelPermissionPredicates: expect.arrayContaining([
+          rowLevelPermissionPredicates: [
             { id: relationsPredicateId, roleId: relationsRoleId },
-          ]),
-          rowLevelPermissionPredicateGroups: expect.arrayContaining([
+          ],
+          rowLevelPermissionPredicateGroups: [
             { id: relationsPredicateGroupId, roleId: relationsRoleId },
-          ]),
+          ],
         });
 
         expect(guestRole?.workspaceMembers).toEqual([

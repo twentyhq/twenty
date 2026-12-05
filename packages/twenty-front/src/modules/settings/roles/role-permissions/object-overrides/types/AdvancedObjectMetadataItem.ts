@@ -2,5 +2,16 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 
 export type AdvancedObjectMetadataItem = Pick<
   EnrichedObjectMetadataItem,
-  'id' | 'universalIdentifier' | 'fields'
->;
+  'id' | 'universalIdentifier'
+> & {
+  fields: {
+    id: string;
+    name: string;
+    morphRelations?:
+      | {
+          sourceFieldMetadata: { id: string };
+          targetObjectMetadata: { nameSingular: string };
+        }[]
+      | null;
+  }[];
+};

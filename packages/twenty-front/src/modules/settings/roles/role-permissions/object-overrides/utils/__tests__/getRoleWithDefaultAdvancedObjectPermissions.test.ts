@@ -7,31 +7,41 @@ import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/o
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { RowLevelPermissionPredicateOperand } from '~/generated-metadata/graphql';
 
-const buildObject = (
-  id: string,
-  universalIdentifier: string,
-  fields: { id: string; name: string; morphRelations?: unknown[] }[] = [],
-): AdvancedObjectMetadataItem => ({
+const buildObject = ({
   id,
   universalIdentifier,
-  fields: fields as unknown as AdvancedObjectMetadataItem['fields'],
-});
+  fields = [],
+}: {
+  id: string;
+  universalIdentifier: string;
+  fields?: AdvancedObjectMetadataItem['fields'];
+}): AdvancedObjectMetadataItem => ({ id, universalIdentifier, fields });
 
 const ADVANCED_OBJECTS = [
-  buildObject('message', STANDARD_OBJECTS.message.universalIdentifier),
-  buildObject('attachment', STANDARD_OBJECTS.attachment.universalIdentifier, [
-    {
-      id: 'target-field',
-      name: 'target',
-      morphRelations: [
-        {
-          sourceFieldMetadata: { id: 'target-message-field', name: 'target' },
-          targetObjectMetadata: { nameSingular: 'message' },
-        },
-      ],
-    },
-  ]),
-  buildObject('blocklist', STANDARD_OBJECTS.blocklist.universalIdentifier),
+  buildObject({
+    id: 'message',
+    universalIdentifier: STANDARD_OBJECTS.message.universalIdentifier,
+  }),
+  buildObject({
+    id: 'attachment',
+    universalIdentifier: STANDARD_OBJECTS.attachment.universalIdentifier,
+    fields: [
+      {
+        id: 'target-field',
+        name: 'target',
+        morphRelations: [
+          {
+            sourceFieldMetadata: { id: 'target-message-field' },
+            targetObjectMetadata: { nameSingular: 'message' },
+          },
+        ],
+      },
+    ],
+  }),
+  buildObject({
+    id: 'blocklist',
+    universalIdentifier: STANDARD_OBJECTS.blocklist.universalIdentifier,
+  }),
 ];
 
 const ROLE_SEEING_ALL_RECORDS = {

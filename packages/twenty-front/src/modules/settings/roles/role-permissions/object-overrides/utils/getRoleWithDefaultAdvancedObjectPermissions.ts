@@ -17,20 +17,26 @@ const getChannelRecordFieldMetadataId = ({
   objectMetadataItem,
   objectFollowingAChannelRecord,
 }: {
-  objectMetadataItem: AdvancedObjectMetadataItem;
+  objectMetadataItem: Pick<AdvancedObjectMetadataItem, 'fields'>;
   objectFollowingAChannelRecord: ObjectFollowingAChannelRecord;
-}): string | undefined =>
-  objectMetadataItem.fields.flatMap((field) =>
-    field.name === objectFollowingAChannelRecord.channelRecordFieldName
-      ? [field.id]
-      : (field.morphRelations ?? [])
-          .filter(
-            ({ targetObjectMetadata }) =>
-              targetObjectMetadata.nameSingular ===
-              objectFollowingAChannelRecord.channelObjectNameSingular,
-          )
-          .map(({ sourceFieldMetadata }) => sourceFieldMetadata.id),
-  )[0];
+}): string | undefined => {
+  const channelRecordField = objectMetadataItem.fields.find(
+    (field) =>
+      field.name === objectFollowingAChannelRecord.channelRecordFieldName,
+  );
+
+  if (isDefined(channelRecordField)) {
+    return channelRecordField.id;
+  }
+
+  return objectMetadataItem.fields
+    .flatMap((field) => field.morphRelations ?? [])
+    .find(
+      ({ targetObjectMetadata }) =>
+        targetObjectMetadata.nameSingular ===
+        objectFollowingAChannelRecord.channelObjectNameSingular,
+    )?.sourceFieldMetadata.id;
+};
 
 const getRoleWithChannelRecordRule = ({
   role,

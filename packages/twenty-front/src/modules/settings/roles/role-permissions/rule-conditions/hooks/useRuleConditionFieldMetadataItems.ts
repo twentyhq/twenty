@@ -18,7 +18,7 @@ export const useRuleConditionFieldMetadataItems = (
     () =>
       objectMetadataItem.fields.filter(
         (fieldMetadataItem) =>
-          fieldMetadataItem.isActive === true &&
+          fieldMetadataItem.isActive &&
           fieldMetadataItem.type === FieldMetadataType.MORPH_RELATION &&
           (fieldMetadataItem.morphRelations ?? []).some(
             (morphRelation) => morphRelation.type === RelationType.MANY_TO_ONE,
