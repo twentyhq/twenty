@@ -22,6 +22,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { UsageLimitModule } from 'src/engine/core-modules/usage-limit/usage-limit.module';
 import { EmailingDomainSenderModule } from 'src/modules/emailing/emailing-domain-sender.module';
+import { MessagingSendManagerModule } from 'src/modules/messaging/message-outbound-manager/messaging-send-manager.module';
 import { CampaignTrackingController } from 'src/modules/emailing/controllers/campaign-tracking.controller';
 import { UnsubscribeController } from 'src/modules/emailing/controllers/unsubscribe.controller';
 import { RecordCampaignEngagementJob } from 'src/modules/emailing/jobs/record-campaign-engagement.job';
@@ -72,6 +73,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     UserWorkspaceModule,
     EmailingDomainModule,
     EmailingDomainSenderModule,
+    MessagingSendManagerModule,
     ThrottlerModule,
     MessageChannelMetadataModule,
     FileUrlModule,
