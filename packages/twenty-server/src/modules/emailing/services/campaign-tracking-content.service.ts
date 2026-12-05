@@ -36,6 +36,8 @@ import { MessageSuppressionService } from 'src/modules/emailing/services/message
 import { collectTrackableLinkUrls } from 'src/modules/emailing/utils/collect-trackable-link-urls.util';
 import { normalizeCampaignRecipientEmailAddress } from 'src/modules/emailing/utils/normalize-campaign-recipient-email-address.util';
 import { replaceTrackableLinkUrls } from 'src/modules/emailing/utils/replace-trackable-link-urls.util';
+import { type CampaignSender } from 'src/engine/core-modules/emailing-domain/types/campaign-sender.type';
+import { getServerRecipientLinksBaseUrl } from 'src/engine/core-modules/emailing-domain/utils/get-server-recipient-links-base-url.util';
 
 const OPEN_PIXEL_TAG = 'o_h';
 
@@ -55,7 +57,7 @@ type TrackingRecipient = {
 
 type PrepareBatchArgs = {
   workspaceId: string;
-  emailingDomainId: string;
+  sender: CampaignSender;
   template: EmailingDomainEmailTemplate;
   plainTextSourceHtml: string;
   campaignVariables: TemplateVariableWithFallback[];
@@ -77,7 +79,7 @@ export class CampaignTrackingContentService {
 
   async prepareBatch({
     workspaceId,
-    emailingDomainId,
+    sender,
     template,
     plainTextSourceHtml,
     campaignVariables,
@@ -122,7 +124,7 @@ export class CampaignTrackingContentService {
 
     const baseUrl = await this.findTrackingBaseUrl({
       workspace,
-      emailingDomainId,
+      sender,
     });
 
     if (!isDefined(baseUrl)) {
@@ -397,11 +399,17 @@ export class CampaignTrackingContentService {
 
   private async findTrackingBaseUrl({
     workspace,
-    emailingDomainId,
+    sender,
   }: {
     workspace: WorkspaceEntity;
-    emailingDomainId: string;
+    sender: CampaignSender;
   }): Promise<string | undefined> {
+    if (isDefined(sender.connectedAccountId)) {
+      return getServerRecipientLinksBaseUrl(
+        this.twentyConfigService.get('SERVER_URL'),
+      );
+    }
+
     if (
       this.twentyConfigService.get('EMAILING_DOMAIN_DRIVER') ===
       EmailingDomainDriver.LOG
@@ -421,7 +429,7 @@ export class CampaignTrackingContentService {
 
     const emailingDomain = await this.emailingDomainRepository.findOne(
       workspace.id,
-      { where: { id: emailingDomainId } },
+      { where: { id: sender.emailingDomainId } },
     );
     const unsubscribeHostname = emailingDomain?.unsubscribeHostname;
 
