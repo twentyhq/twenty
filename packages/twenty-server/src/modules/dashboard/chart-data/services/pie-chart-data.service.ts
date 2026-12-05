@@ -142,7 +142,7 @@ export class PieChartDataService {
         primaryAxisOrderBy: configuration.orderBy,
         splitMultiValueFields: configuration.splitMultiValueFields,
         shouldIncludeUngroupedAggregate: true,
-        hideEmptyCategory: configuration.hideEmptyCategory,
+        shouldHideEmptyCategory: configuration.hideEmptyCategory,
       });
       const { rawResults, ungroupedAggregate } = chartData;
 
