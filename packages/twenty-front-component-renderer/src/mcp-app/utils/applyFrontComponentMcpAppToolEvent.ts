@@ -13,7 +13,7 @@ const getToolCallProgressUpdate = (
     case 'input':
       return { status: 'input-available', input: event.arguments ?? {} };
     case 'result':
-      return event.result.isError === true
+      return event.result.isError
         ? {
             status: 'output-error',
             errorText: getCallToolResultText(event.result),
@@ -29,10 +29,13 @@ const getToolCallProgressUpdate = (
   }
 };
 
-export const applyFrontComponentMcpAppToolEvent = (
-  toolCallProgress: FrontComponentMcpAppToolCallProgress,
-  event: FrontComponentMcpAppToolEvent,
-): FrontComponentMcpAppToolCallProgress => ({
+export const applyFrontComponentMcpAppToolEvent = ({
+  toolCallProgress,
+  event,
+}: {
+  toolCallProgress: FrontComponentMcpAppToolCallProgress;
+  event: FrontComponentMcpAppToolEvent;
+}): FrontComponentMcpAppToolCallProgress => ({
   ...toolCallProgress,
   ...getToolCallProgressUpdate(event),
 });

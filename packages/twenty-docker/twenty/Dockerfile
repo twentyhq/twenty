@@ -52,6 +52,7 @@ RUN yarn workspaces focus twenty-monorepo twenty-server twenty-emails twenty-sha
 FROM front-deps AS twenty-front-component-mcp-app-build
 
 COPY ./packages/twenty-front-component-renderer /app/packages/twenty-front-component-renderer
+COPY ./packages/twenty-ui /app/packages/twenty-ui
 COPY ./packages/twenty-shared /app/packages/twenty-shared
 COPY ./packages/twenty-sdk /app/packages/twenty-sdk
 RUN npx nx run twenty-front-component-renderer:mcp-app:build
