@@ -4,6 +4,7 @@ import {
   jsonSchemaToInputSchema,
   type LogicFunctionExecutionContext,
 } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_ACTION_INPUT_PROPERTIES } from 'src/constants/linkedin-action-input-properties.constant';
 import { LINKEDIN_LAST_POSTS_SCAN_COUNT } from 'src/constants/linkedin-last-posts-scan-count.constant';
@@ -51,7 +52,7 @@ export const linkedinLikeLastPostActionHandler = (
       });
       const post = posts.find(({ permissions }) => permissions.can_react);
 
-      if (post === undefined || post.user_reacted !== false) {
+      if (!isDefined(post) || post.user_reacted !== false) {
         return { liked: false, postUrl: post?.share_url };
       }
 
