@@ -18,5 +18,6 @@ export enum CacheStorageNamespace {
   EngineWebPush = 'engine:web-push',
   EngineTabPresence = 'engine:tab-presence',
   EngineStoredFormulaField = 'engine:stored-formula-field',
+  EngineFrontComponentMcpApp = 'engine:front-component-mcp-app',
   IntegrationTests = 'integration-tests',
 }

@@ -1,13 +1,13 @@
 import { createHash } from 'crypto';
 
-import { FRONT_COMPONENT_MCP_APP_RUNTIME_CHECKSUM } from 'src/engine/metadata-modules/front-component/mcp-app/constants/front-component-mcp-app-runtime-checksum.constant';
-
 // Hosts may cache a resource by URI, so the URI carries every input of the linked script
 export const computeFrontComponentMcpAppDocumentChecksum = ({
+  runtimeChecksum,
   builtComponentChecksum,
   sharedDependenciesChecksum,
   sdkClientChecksums,
 }: {
+  runtimeChecksum: string;
   builtComponentChecksum: string;
   sharedDependenciesChecksum: string | null;
   sdkClientChecksums: { core: string | null; metadata: string } | null;
@@ -15,7 +15,7 @@ export const computeFrontComponentMcpAppDocumentChecksum = ({
   createHash('sha256')
     .update(
       JSON.stringify([
-        FRONT_COMPONENT_MCP_APP_RUNTIME_CHECKSUM,
+        runtimeChecksum,
         builtComponentChecksum,
         sharedDependenciesChecksum,
         sdkClientChecksums,

@@ -3,7 +3,6 @@ import { FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER } from 'twenty-sha
 import { isDefined } from 'twenty-shared/utils';
 
 import { FRONT_COMPONENT_MCP_APP_BOOT_CONFIG_ELEMENT_ID } from 'src/engine/metadata-modules/front-component/mcp-app/constants/front-component-mcp-app-boot-config-element-id.constant';
-import FRONT_COMPONENT_MCP_APP_RUNTIME from 'src/engine/metadata-modules/front-component/mcp-app/constants/generated/front-component-mcp-app-runtime.json';
 import { type FrontComponentMcpAppScriptModules } from 'src/engine/metadata-modules/front-component/mcp-app/types/front-component-mcp-app-script-modules.type';
 
 const MODULE_NAMESPACE = 'front-component-mcp-app';
@@ -28,13 +27,14 @@ bootFrontComponentMcpApp({
 `;
 
 const buildModuleSourceBySpecifier = ({
+  runtime,
   frontComponent,
   sharedDependencies,
   sdkClient,
 }: FrontComponentMcpAppScriptModules): Map<string, string> =>
   new Map([
     [ENTRY_SPECIFIER, ENTRY_SOURCE],
-    [RUNTIME_SPECIFIER, FRONT_COMPONENT_MCP_APP_RUNTIME.source],
+    [RUNTIME_SPECIFIER, runtime],
     [FRONT_COMPONENT_SPECIFIER, frontComponent],
     ...(isDefined(sharedDependencies)
       ? [
