@@ -260,7 +260,8 @@
                     "group": "How-Tos",
                     "pages": [
                       "user-guide/ai/how-tos/ai-faq",
-                      "user-guide/ai/how-tos/inbox-notifications"
+                      "user-guide/ai/how-tos/inbox-notifications",
+                      "user-guide/ai/how-tos/use-twenty-in-slack"
                     ]
                   }
                 ]
@@ -3631,7 +3632,8 @@
                     "group": "Guide pratiche",
                     "pages": [
                       "it/user-guide/ai/how-tos/ai-faq",
-                      "it/user-guide/ai/how-tos/inbox-notifications"
+                      "it/user-guide/ai/how-tos/inbox-notifications",
+                      "it/user-guide/ai/how-tos/use-twenty-in-slack"
                     ]
                   }
                 ]
@@ -5668,7 +5670,8 @@
                     "group": "How-Tos",
                     "pages": [
                       "ro/user-guide/ai/how-tos/ai-faq",
-                      "ro/user-guide/ai/how-tos/inbox-notifications"
+                      "ro/user-guide/ai/how-tos/inbox-notifications",
+                      "ro/user-guide/ai/how-tos/use-twenty-in-slack"
                     ]
                   }
                 ]
