@@ -1,30 +1,16 @@
 import { Injectable } from '@nestjs/common';
 
-import { turnViewPresetFilterIntoRecordGqlOperationFilter } from 'twenty-shared/ai';
-import {
-  RecordFilterGroupLogicalOperator,
-  type RecordGqlOperationFilter,
-  ViewFilterGroupLogicalOperator,
-  ViewType,
-} from 'twenty-shared/types';
-import {
-  combineFilters,
-  convertViewFilterValueToString,
-  getValidTimeZoneOrUndefined,
-  isDefined,
-  type RecordFilter,
-  type RecordFilterGroup,
-} from 'twenty-shared/utils';
+import { type RecordGqlOperationFilter, ViewType } from 'twenty-shared/types';
+import { getValidTimeZoneOrUndefined, isDefined } from 'twenty-shared/utils';
 
 import { type ObjectRecordOrderBy } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { DEFAULT_TIMEZONE } from 'src/engine/metadata-modules/view/constants/default-timezone.constant';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
+import { computeViewRecordGqlOperationFilter } from 'src/engine/metadata-modules/view/utils/compute-view-record-gql-operation-filter.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { computeRecordGqlOperationFilterFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-filter-from-flat-maps.util';
 import { computeRecordGqlOperationOrderByFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-order-by-from-flat-maps.util';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 
@@ -76,54 +62,14 @@ export class ViewQueryParamsService {
       currentWorkspaceMemberId,
     );
 
-    const recordFilters: RecordFilter[] = (view.viewFilters ?? [])
-      .map((viewFilter) => {
-        const field = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: viewFilter.fieldMetadataId,
-          flatEntityMaps: flatFieldMetadataMaps,
-        });
-
-        if (!field) {
-          return null;
-        }
-
-        return {
-          id: viewFilter.id,
-          fieldMetadataId: viewFilter.fieldMetadataId,
-          value: convertViewFilterValueToString(viewFilter.value ?? ''),
-          recordFilterGroupId: viewFilter.viewFilterGroupId,
-          operand: viewFilter.operand,
-          subFieldName: viewFilter.subFieldName,
-          relationTargetFieldMetadataId:
-            viewFilter.relationTargetFieldMetadataId ?? null,
-        } as RecordFilter;
-      })
-      .filter(isDefined);
-
-    const recordFilterGroups: RecordFilterGroup[] = (
-      view.viewFilterGroups ?? []
-    ).map((group) => ({
-      id: group.id,
-      parentRecordFilterGroupId: group.parentViewFilterGroupId,
-      logicalOperator:
-        group.logicalOperator === ViewFilterGroupLogicalOperator.OR
-          ? RecordFilterGroupLogicalOperator.OR
-          : RecordFilterGroupLogicalOperator.AND,
-    }));
-
-    const filter = combineFilters([
-      computeRecordGqlOperationFilterFromFlatMaps({
-        flatFieldMetadataMaps,
-        flatObjectMetadataMaps,
-        recordFilters,
-        recordFilterGroups,
-        filterValueDependencies: { currentWorkspaceMemberId, timeZone },
-      }),
-      turnViewPresetFilterIntoRecordGqlOperationFilter({
-        presetFilter: view.presetFilter,
-        currentWorkspaceMemberId,
-      }),
-    ]);
+    const filter = computeViewRecordGqlOperationFilter({
+      viewFilters: view.viewFilters ?? [],
+      viewFilterGroups: view.viewFilterGroups ?? [],
+      presetFilter: view.presetFilter,
+      flatFieldMetadataMaps,
+      flatObjectMetadataMaps,
+      filterValueDependencies: { currentWorkspaceMemberId, timeZone },
+    });
 
     const orderBy =
       computeRecordGqlOperationOrderByFromFlatMaps({

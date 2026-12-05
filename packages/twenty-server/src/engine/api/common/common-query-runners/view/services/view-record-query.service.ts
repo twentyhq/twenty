@@ -2,15 +2,9 @@ import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 
-import { turnViewPresetFilterIntoRecordGqlOperationFilter } from 'twenty-shared/ai';
-import {
-  type CompositeFieldSubFieldName,
-  type PartialFieldMetadataItemOption,
-  type RecordFilterGroupLogicalOperator,
-} from 'twenty-shared/types';
+import { type PartialFieldMetadataItemOption } from 'twenty-shared/types';
 import {
   combineFilters,
-  convertViewFilterValueToString,
   isDefined,
   turnAnyFieldFilterIntoRecordGqlFilter,
 } from 'twenty-shared/utils';
@@ -39,10 +33,10 @@ import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
+import { computeViewRecordGqlOperationFilter } from 'src/engine/metadata-modules/view/utils/compute-view-record-gql-operation-filter.util';
 import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
-import { computeRecordGqlOperationFilterFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-filter-from-flat-maps.util';
 import { computeRecordGqlOperationOrderByFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-order-by-from-flat-maps.util';
 
 @Injectable()
@@ -99,41 +93,23 @@ export class ViewRecordQueryService {
       ),
     ]);
 
-    const recordFilters = viewFilters.map((viewFilter) => {
-      const fieldMetadata = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: viewFilter.fieldMetadataId,
-        flatEntityMaps: flatFieldMetadataMaps,
-      });
+    const missingFieldMetadataId = viewFilters.find(
+      (viewFilter) =>
+        !isDefined(
+          findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: viewFilter.fieldMetadataId,
+            flatEntityMaps: flatFieldMetadataMaps,
+          }),
+        ),
+    )?.fieldMetadataId;
 
-      if (!isDefined(fieldMetadata)) {
-        throw new CommonQueryRunnerException(
-          `Field metadata not found for field ${viewFilter.fieldMetadataId}`,
-          CommonQueryRunnerExceptionCode.INTERNAL_SERVER_ERROR,
-          { userFriendlyMessage: STANDARD_ERROR_MESSAGE },
-        );
-      }
-
-      return {
-        id: viewFilter.id,
-        fieldMetadataId: viewFilter.fieldMetadataId,
-        value: convertViewFilterValueToString(viewFilter.value),
-        operand: viewFilter.operand,
-        recordFilterGroupId: viewFilter.viewFilterGroupId,
-        positionInRecordFilterGroup: viewFilter.positionInViewFilterGroup,
-        subFieldName: viewFilter.subFieldName as CompositeFieldSubFieldName,
-        relationTargetFieldMetadataId:
-          viewFilter.relationTargetFieldMetadataId ?? null,
-      };
-    });
-
-    const recordFilterGroups = viewFilterGroups.map((viewFilterGroup) => {
-      return {
-        id: viewFilterGroup.id,
-        logicalOperator:
-          viewFilterGroup.logicalOperator as unknown as RecordFilterGroupLogicalOperator, // TODO - https://github.com/twentyhq/twenty/issues/14746
-        parentRecordFilterGroupId: viewFilterGroup.parentViewFilterGroupId,
-      };
-    });
+    if (isDefined(missingFieldMetadataId)) {
+      throw new CommonQueryRunnerException(
+        `Field metadata not found for field ${missingFieldMetadataId}`,
+        CommonQueryRunnerExceptionCode.INTERNAL_SERVER_ERROR,
+        { userFriendlyMessage: STANDARD_ERROR_MESSAGE },
+      );
+    }
 
     const fields = getFlatFieldsFromFlatObjectMetadata(
       flatObjectMetadata,
@@ -154,22 +130,14 @@ export class ViewRecordQueryService {
     const visibleView = isViewVisibleToCaller({ view }) ? view : null;
 
     const filtersFromView = this.filterArgProcessor.process({
-      filter: combineFilters([
-        computeRecordGqlOperationFilterFromFlatMaps({
-          recordFilters,
-          recordFilterGroups: recordFilterGroups,
-          flatFieldMetadataMaps,
-          flatObjectMetadataMaps,
-          filterValueDependencies: {
-            currentWorkspaceMemberId,
-            timeZone,
-          },
-        }),
-        turnViewPresetFilterIntoRecordGqlOperationFilter({
-          presetFilter: visibleView?.presetFilter,
-          currentWorkspaceMemberId,
-        }),
-      ]),
+      filter: computeViewRecordGqlOperationFilter({
+        viewFilters,
+        viewFilterGroups,
+        presetFilter: visibleView?.presetFilter,
+        flatFieldMetadataMaps,
+        flatObjectMetadataMaps,
+        filterValueDependencies: { currentWorkspaceMemberId, timeZone },
+      }),
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
