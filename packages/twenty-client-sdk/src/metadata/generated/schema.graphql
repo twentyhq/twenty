@@ -4297,7 +4297,7 @@ enum OpenRecordIn {
 input PageFilterValueInput {
   operand: ViewFilterOperand!
   pageLayoutFilterId: UUID!
-  value: String
+  value: String!
 }
 
 type PageInfo {

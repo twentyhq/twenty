@@ -8232,7 +8232,7 @@ export interface OnboardingStepSuccessGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface PageFilterValueInput {operand: ViewFilterOperand,pageLayoutFilterId: Scalars['UUID'],value?: (Scalars['String'] | null)}
+export interface PageFilterValueInput {operand: ViewFilterOperand,pageLayoutFilterId: Scalars['UUID'],value: Scalars['String']}
 
 export interface PageInfoGenqlSelection{
     /** The cursor of the last returned record. */
