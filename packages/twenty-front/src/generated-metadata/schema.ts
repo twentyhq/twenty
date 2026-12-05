@@ -6094,7 +6094,7 @@ export enum OpenRecordIn {
 export type PageFilterValueInput = {
   operand: ViewFilterOperand;
   pageLayoutFilterId: Scalars['UUID']['input'];
-  value?: InputMaybe<Scalars['String']['input']>;
+  value: Scalars['String']['input'];
 };
 
 export type PageInfo = {
