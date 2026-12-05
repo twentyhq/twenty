@@ -42,25 +42,11 @@ import { FrontComponentGraphqlApiExceptionInterceptor } from 'src/engine/metadat
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
 import { FRONT_COMPONENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/front-component/constants/front-component-read-access-policy.constant';
+import { FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY } from 'src/engine/metadata-modules/front-component/constants/front-component-user-session-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { getGraphqlFieldSelections } from 'src/engine/api/graphql/workspace-resolver-builder/utils/get-graphql-field-selections.util';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-
-const FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: false,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
-    oauthClient: false,
-    application: false,
-  },
-  requiredPermissionFlags: [],
-};
 
 const FRONT_COMPONENT_WRITE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {

@@ -1,15 +1,9 @@
+import { FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY } from 'src/engine/metadata-modules/front-component/constants/front-component-user-session-access-policy.constant';
 import { type AuthPrincipalGuardConfig } from 'src/engine/guards/types/auth-principal-guard-config.type';
 
-// A session acts as a signed-in member, so only callers that carry one open it
+// MCP hosts call through OAuth clients, which act as their signed-in member
 export const FRONT_COMPONENT_MCP_APP_SESSION_AUTH_PRINCIPALS: AuthPrincipalGuardConfig =
   {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: false,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
+    ...FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY.authPrincipals,
     oauthClient: { withUser: true, withoutUser: false },
-    application: false,
   };
