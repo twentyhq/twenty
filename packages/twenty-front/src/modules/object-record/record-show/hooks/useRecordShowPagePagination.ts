@@ -3,11 +3,12 @@ import { useState } from 'react';
 import {
   parsePath,
   useLocation,
-  useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router-dom';
 
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
@@ -27,6 +28,7 @@ import {
 } from 'twenty-shared/types';
 import { combineFilters, getAppPath, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useRecordShowPagePagination = (
   propsObjectNameSingular: string,
@@ -38,7 +40,8 @@ export const useRecordShowPagePagination = (
   } = useParams();
 
   const store = useStore();
-  const navigate = useNavigate();
+  const navigateApp = useNavigateApp();
+  const contextStoreInstanceId = useContextStoreInstanceId();
   const location = useLocation();
   const { navigateSidePanelHistory } = useSidePanelHistory();
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
@@ -187,17 +190,28 @@ export const useRecordShowPagePagination = (
   const recordBefore = recordsBefore[0];
   const recordAfter = recordsAfter[0];
 
-  // oxlint-disable-next-line twenty/no-navigate-prefer-link
   const navigateToRecord = (targetRecordId: string) => {
-    const destinationPath = `${getAppPath(
+    const parentView = store.get(
+      contextStoreRecordShowParentViewComponentState.atomFamily({
+        instanceId: contextStoreInstanceId,
+      }),
+    );
+
+    navigateApp(
       AppPath.RecordShowPage,
       { objectNameSingular, objectRecordId: targetRecordId },
       { viewId: viewIdQueryParam },
-    )}${location.hash}`;
-
-    navigate(
-      destinationPath,
-      ownsSidePanelRoute ? { replace: true } : undefined,
+      {
+        replace: ownsSidePanelRoute,
+        hash: location.hash,
+        onDestinationPageInitialization: (destinationPageId) =>
+          store.set(
+            contextStoreRecordShowParentViewComponentState.atomFamily({
+              instanceId: destinationPageId,
+            }),
+            parentView,
+          ),
+      },
     );
   };
 
@@ -278,7 +292,11 @@ export const useRecordShowPagePagination = (
       return;
     }
 
-    navigate(indexPath);
+    navigateApp(
+      AppPath.RecordIndexPage,
+      { objectNamePlural: objectMetadataItem.namePlural },
+      { viewId: viewIdQueryParam },
+    );
     setLastShowPageRecordId(objectRecordId);
   };
 

@@ -6,7 +6,6 @@ import {
   StandardObjectNameSingular,
   SidePanelPages,
 } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
 import { IconDotsVertical } from 'twenty-ui/icon';
 
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
@@ -18,15 +17,22 @@ import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/conte
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
+import { type useNavigateApp } from '~/hooks/useNavigateApp';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
-const navigateMock = jest.fn();
+const MAIN_PANE_PAGE_ID = 'main-pane-page-id';
+
+const navigateAppMock = jest.fn<
+  void,
+  Parameters<ReturnType<typeof useNavigateApp>>
+>((_to, _params, _queryParams, options) =>
+  options?.onDestinationPageInitialization?.(MAIN_PANE_PAGE_ID),
+);
 const closeSidePanelMenuMock = jest.fn();
 const closeDropdownMock = jest.fn();
 
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
-  useNavigate: () => navigateMock,
+jest.mock('~/hooks/useNavigateApp', () => ({
+  useNavigateApp: () => navigateAppMock,
 }));
 
 jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
@@ -122,16 +128,8 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
   });
 
   it('expands the canonical routed record path, including query and tab hash', () => {
-    const recordPath = `${getAppPath(
-      AppPath.RecordShowPage,
-      {
-        objectNameSingular: StandardObjectNameSingular.Company,
-        objectRecordId: RECORD_ID,
-      },
-      { viewId: 'company-view' },
-    )}#files`;
     const { result } = renderNavigateToRecordPage({
-      currentRoutedPath: recordPath,
+      currentRoutedPath: `/object/${StandardObjectNameSingular.Company}/${RECORD_ID}?viewId=company-view#files`,
     });
 
     act(() => {
@@ -141,7 +139,19 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
       });
     });
 
-    expect(navigateMock).toHaveBeenCalledWith(recordPath, { surface: 'main' });
+    expect(navigateAppMock).toHaveBeenCalledWith(
+      AppPath.RecordShowPage,
+      {
+        objectNameSingular: StandardObjectNameSingular.Company,
+        objectRecordId: RECORD_ID,
+      },
+      { viewId: 'company-view' },
+      {
+        surface: 'main',
+        hash: '#files',
+        onDestinationPageInitialization: expect.any(Function),
+      },
+    );
     expect(closeSidePanelMenuMock).toHaveBeenCalled();
     expect(closeDropdownMock).toHaveBeenCalledWith(
       getSidePanelCommandMenuDropdownIdFromCommandMenuId(
@@ -160,12 +170,18 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
       });
     });
 
-    expect(navigateMock).toHaveBeenCalledWith(
-      `${getAppPath(AppPath.RecordShowPage, {
+    expect(navigateAppMock).toHaveBeenCalledWith(
+      AppPath.RecordShowPage,
+      {
         objectNameSingular: StandardObjectNameSingular.Company,
         objectRecordId: RECORD_ID,
-      })}#timeline`,
-      { surface: 'main' },
+      },
+      undefined,
+      {
+        surface: 'main',
+        hash: '#timeline',
+        onDestinationPageInitialization: expect.any(Function),
+      },
     );
   });
 
@@ -181,17 +197,20 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
         });
       });
 
-      expect(navigateMock).toHaveBeenCalledWith(
-        `${getAppPath(AppPath.RecordShowPage, {
-          objectNameSingular,
-          objectRecordId: RECORD_ID,
-        })}#richText`,
-        { surface: 'main' },
+      expect(navigateAppMock).toHaveBeenCalledWith(
+        AppPath.RecordShowPage,
+        { objectNameSingular, objectRecordId: RECORD_ID },
+        undefined,
+        {
+          surface: 'main',
+          hash: '#richText',
+          onDestinationPageInitialization: expect.any(Function),
+        },
       );
     },
   );
 
-  it('should clear the parent view when it belongs to another object', () => {
+  it('should not carry the parent view of another object to the main page', () => {
     const { result, getStore } = renderNavigateToRecordPage({
       parentView: {
         parentViewObjectNameSingular: StandardObjectNameSingular.Person,
@@ -208,13 +227,13 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
     expect(
       getStore().get(
         contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+          instanceId: MAIN_PANE_PAGE_ID,
         }),
       ),
     ).toBeUndefined();
   });
 
-  it('should keep the parent view when it belongs to the same object', () => {
+  it('should carry the parent view of the same object to the main page', () => {
     const parentView = {
       parentViewObjectNameSingular: StandardObjectNameSingular.Company,
     };
@@ -233,7 +252,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
     expect(
       getStore().get(
         contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+          instanceId: MAIN_PANE_PAGE_ID,
         }),
       ),
     ).toMatchObject(parentView);
