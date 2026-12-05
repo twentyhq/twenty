@@ -152,22 +152,21 @@ export class FrontComponentMcpAppService {
     userId: string;
     userWorkspaceId: string;
   }): Promise<FrontComponentMcpAppSession> {
-    const [{ applicationAccessToken }, applicationVariables] =
-      await Promise.all([
-        this.applicationTokenService.generateApplicationTokenPair({
+    const [applicationAccessToken, applicationVariables] = await Promise.all([
+      this.applicationTokenService.generateApplicationAccessToken({
+        workspaceId,
+        applicationId: frontComponent.applicationId,
+        userWorkspaceId,
+        userId,
+      }),
+      this.frontComponentApplicationVariablesService.getPublicApplicationVariables(
+        {
           workspaceId,
           applicationId: frontComponent.applicationId,
           userWorkspaceId,
-          userId,
-        }),
-        this.frontComponentApplicationVariablesService.getPublicApplicationVariables(
-          {
-            workspaceId,
-            applicationId: frontComponent.applicationId,
-            userWorkspaceId,
-          },
-        ),
-      ]);
+        },
+      ),
+    ]);
 
     return {
       userId,
