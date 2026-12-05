@@ -10,18 +10,24 @@ import {
 } from 'src/engine/core-modules/application/application-package/utils/extract-tarball-securely.util';
 import { ApplicationExceptionCode } from 'src/engine/core-modules/application/application.exception';
 
-const encodeFileHeader = (path: string, size: number): Uint8Array => {
-  const header = new tar.Header({
+const encodeFileHeader = ({
+  path,
+  size,
+}: {
+  path: string;
+  size: number;
+}): Uint8Array => {
+  const block = new Uint8Array(512);
+
+  new tar.Header({
     path,
     size,
     type: 'File',
     mode: 0o644,
     mtime: new Date(0),
-  });
+  }).encode(block);
 
-  header.encode();
-
-  return header.block as Uint8Array;
+  return block;
 };
 
 describe('extractTarballSecurely', () => {
@@ -75,9 +81,12 @@ describe('extractTarballSecurely', () => {
     await fs.writeFile(
       tarballPath,
       Buffer.concat([
-        encodeFileHeader('package/first.js', 2),
+        encodeFileHeader({ path: 'package/first.js', size: 2 }),
         firstFileBody,
-        encodeFileHeader('package/huge.bin', MAX_EXTRACTED_SIZE_BYTES + 1),
+        encodeFileHeader({
+          path: 'package/huge.bin',
+          size: MAX_EXTRACTED_SIZE_BYTES + 1,
+        }),
       ]),
     );
 
