@@ -1,4 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { hasRestrictableFields } from '@/settings/roles/role-permissions/field-permissions/utils/hasRestrictableFields';
 import { SettingsRoleObjectFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleObjectFieldsSelect';
 import { SettingsRolePermissionsObjectOverrideActionContainer } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideActionContainer';
 import { SettingsRolePermissionsObjectOverrideSelectContainer } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideSelectContainer';
@@ -79,9 +80,12 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
     SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation];
 
   const hasFieldsSelect =
-    !objectMetadataItem.isSystem &&
     (operation === 'canReadObjectRecords' ||
-      operation === 'canUpdateObjectRecords');
+      operation === 'canUpdateObjectRecords') &&
+    hasRestrictableFields({
+      objectMetadataItem,
+      mode: operation === 'canReadObjectRecords' ? 'read' : 'update',
+    });
 
   return (
     <TableRow gridTemplateColumns={OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS}>

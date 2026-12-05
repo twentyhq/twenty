@@ -47,7 +47,7 @@ const buildFieldPermission = ({
 });
 
 describe('getObjectFieldsSelectState', () => {
-  it('allows every field and locks the label identifier and read-only fields when seeing', () => {
+  it('allows every field and locks only the label identifier when seeing', () => {
     const { allowedFieldIds, lockedReasonByFieldId } =
       getObjectFieldsSelectState({
         objectMetadataItem: OBJECT_METADATA_ITEM,
@@ -56,10 +56,7 @@ describe('getObjectFieldsSelectState', () => {
       });
 
     expect(allowedFieldIds).toEqual(['city', 'createdBy', 'name']);
-    expect(Object.keys(lockedReasonByFieldId).sort()).toEqual([
-      'createdBy',
-      'name',
-    ]);
+    expect(Object.keys(lockedReasonByFieldId)).toEqual(['name']);
   });
 
   it('treats a field that cannot be seen as not editable, and locks read-only fields', () => {

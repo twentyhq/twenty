@@ -1,3 +1,4 @@
+import { hasRestrictableFields } from '@/settings/roles/role-permissions/field-permissions/utils/hasRestrictableFields';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsRoleRecordLevelPermissionFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleRecordLevelPermissionFieldsSelect';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
@@ -123,10 +124,13 @@ export const SettingsRoleRuleAllowsSection = ({
           const isAllowedOnAllRecords =
             allRecordsOperations.includes(operation);
           const hasFieldsSelect =
-            !objectMetadataItem.isSystem &&
             !isAllowedOnAllRecords &&
             (operation === 'canReadObjectRecords' ||
-              operation === 'canUpdateObjectRecords');
+              operation === 'canUpdateObjectRecords') &&
+            hasRestrictableFields({
+              objectMetadataItem,
+              mode: operation === 'canReadObjectRecords' ? 'read' : 'update',
+            });
 
           return (
             <SettingsOptionCardContentSwitch
