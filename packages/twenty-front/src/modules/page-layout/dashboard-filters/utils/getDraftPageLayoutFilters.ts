@@ -37,6 +37,11 @@ export const getDraftPageLayoutFilters = (draft: DraftPageLayout) => {
   for (const id of new Set([...savedFilters.keys(), ...Object.keys(edits)])) {
     const savedFilter = savedFilters.get(id);
     const edit = edits[id];
+
+    if (edit?.isDeleted === true) {
+      continue;
+    }
+
     const bindingsByWidgetId = new Map(
       savedFilter?.bindings.map(({ pageLayoutWidgetId, fieldMetadataId }) => [
         pageLayoutWidgetId,
