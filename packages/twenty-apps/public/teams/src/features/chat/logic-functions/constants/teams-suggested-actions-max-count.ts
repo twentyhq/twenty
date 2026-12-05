@@ -1,1 +1,0 @@
-export const TEAMS_SUGGESTED_ACTIONS_MAX_COUNT = 3;

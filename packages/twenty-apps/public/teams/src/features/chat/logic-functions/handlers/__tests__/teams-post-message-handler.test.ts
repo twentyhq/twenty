@@ -133,13 +133,14 @@ describe('teamsPostMessageHandler', () => {
     });
   });
 
-  it('should attach one imBack suggested action per non-empty reply line', async () => {
+  it('should attach one imBack suggested action per filled suggested reply', async () => {
     await teamsPostMessageHandler(
       {
         workspaceMemberId: WORKSPACE_MEMBER_ID,
         messageText: 'New deal: Acme',
-        suggestedReplies:
-          '  Summarize Acme  \r\n\nWho is the main contact at Acme?\n',
+        suggestedReply1: '  Summarize Acme  ',
+        suggestedReply2: ' ',
+        suggestedReply3: 'Who is the main contact at Acme?',
       },
       CONTEXT,
     );
@@ -166,37 +167,13 @@ describe('teamsPostMessageHandler', () => {
     });
   });
 
-  it('should keep only the first three suggested replies', async () => {
+  it('should send no suggested actions when every suggested reply is blank', async () => {
     await teamsPostMessageHandler(
       {
         workspaceMemberId: WORKSPACE_MEMBER_ID,
         messageText: 'hello',
-        suggestedReplies: 'one\ntwo\nthree\nfour',
-      },
-      CONTEXT,
-    );
-
-    expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
-      serviceUrl: REFERENCE.serviceUrl,
-      conversationId: REFERENCE.conversationId,
-      text: 'hello',
-      textFormat: 'extendedmarkdown',
-      suggestedActions: {
-        actions: ['one', 'two', 'three'].map((reply) => ({
-          type: 'imBack',
-          title: reply,
-          value: reply,
-        })),
-      },
-    });
-  });
-
-  it('should send no suggested actions when the replies are blank', async () => {
-    await teamsPostMessageHandler(
-      {
-        workspaceMemberId: WORKSPACE_MEMBER_ID,
-        messageText: 'hello',
-        suggestedReplies: ' \n \n',
+        suggestedReply1: '',
+        suggestedReply2: '  ',
       },
       CONTEXT,
     );

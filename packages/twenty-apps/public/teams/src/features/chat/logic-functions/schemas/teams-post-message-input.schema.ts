@@ -1,5 +1,8 @@
 import { type InputJsonSchema } from 'twenty-sdk/logic-function';
 
+const SUGGESTED_REPLY_DESCRIPTION =
+  'Optional. Shown as a button under the message. Tapping it sends this text to the Twenty bot as if the member typed it, and the bot answers it like any other question. The bot does not see this message when it answers, so make the reply self-contained, for example "Summarize recent activity on Acme" rather than "Summarize this". Teams removes the buttons once another message arrives in the chat.';
+
 export const teamsPostMessageInputSchema: InputJsonSchema = {
   type: 'object',
   properties: {
@@ -23,12 +26,20 @@ export const teamsPostMessageInputSchema: InputJsonSchema = {
       description:
         'Optional. `markdown` (default): render `messageText` as Markdown. `plain`: send the text as-is with no Markdown formatting.',
     },
-    suggestedReplies: {
+    suggestedReply1: {
       type: 'string',
-      label: 'Suggested replies',
-      multiline: true,
-      description:
-        'Optional. Up to 3 replies shown as buttons under the message, one per line; extra lines are ignored. Tapping one sends its text to the Twenty bot as if the member typed it, and the bot answers it like any other question. The bot does not see this message when it answers, so make each reply self-contained, for example "Summarize recent activity on Acme" rather than "Summarize this". Teams removes the buttons once another message arrives in the chat.',
+      label: 'Suggested reply 1',
+      description: SUGGESTED_REPLY_DESCRIPTION,
+    },
+    suggestedReply2: {
+      type: 'string',
+      label: 'Suggested reply 2',
+      description: SUGGESTED_REPLY_DESCRIPTION,
+    },
+    suggestedReply3: {
+      type: 'string',
+      label: 'Suggested reply 3',
+      description: SUGGESTED_REPLY_DESCRIPTION,
     },
   },
   required: ['workspaceMemberId', 'messageText'],
