@@ -233,15 +233,14 @@ describe('MCP Controller (integration)', () => {
 
       expect(response.body.result.resourceTemplates).toEqual([
         expect.objectContaining({
-          uriTemplate:
-            'ui://front-components/{frontComponentId}/{documentChecksum}',
+          uriTemplate: 'ui://front-components/{frontComponentId}',
           mimeType: 'text/html;profile=mcp-app',
         }),
       ]);
     });
 
     it.each([
-      'ui://front-components/20202020-0000-4000-8000-000000000000/unknown',
+      'ui://front-components/20202020-0000-4000-8000-000000000000',
       'ui://elsewhere/document',
     ])('should answer resource not found when reading %s', async (uri) => {
       const response = await postMcp({

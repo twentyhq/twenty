@@ -21,7 +21,7 @@ import { type FrontComponentMcpAppDocument } from 'src/engine/metadata-modules/f
 import { type FrontComponentMcpAppRuntime } from 'src/engine/metadata-modules/front-component/mcp-app/types/front-component-mcp-app-runtime.type';
 import { buildFrontComponentMcpAppHtml } from 'src/engine/metadata-modules/front-component/mcp-app/utils/build-front-component-mcp-app-html.util';
 import { buildFrontComponentMcpAppResourceUri } from 'src/engine/metadata-modules/front-component/mcp-app/utils/build-front-component-mcp-app-resource-uri.util';
-import { computeFrontComponentMcpAppDocumentChecksum } from 'src/engine/metadata-modules/front-component/mcp-app/utils/compute-front-component-mcp-app-document-checksum.util';
+import { computeFrontComponentMcpAppScriptChecksum } from 'src/engine/metadata-modules/front-component/mcp-app/utils/compute-front-component-mcp-app-script-checksum.util';
 import { getFrontComponentMcpAppRuntime } from 'src/engine/metadata-modules/front-component/mcp-app/utils/get-front-component-mcp-app-runtime.util';
 import { linkFrontComponentMcpAppScript } from 'src/engine/metadata-modules/front-component/mcp-app/utils/link-front-component-mcp-app-script.util';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
@@ -57,24 +57,6 @@ export class FrontComponentMcpAppService {
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
-  async buildResourceUri({
-    workspaceId,
-    frontComponent,
-  }: {
-    workspaceId: string;
-    frontComponent: FrontComponentMcpAppFrontComponent;
-  }): Promise<string> {
-    const { documentChecksum } = await this.resolveDocumentInputs({
-      workspaceId,
-      frontComponent,
-    });
-
-    return buildFrontComponentMcpAppResourceUri({
-      frontComponentId: frontComponent.id,
-      documentChecksum,
-    });
-  }
-
   async buildDocument({
     workspace,
     frontComponent,
@@ -82,7 +64,7 @@ export class FrontComponentMcpAppService {
     workspace: FlatWorkspace;
     frontComponent: FrontComponentMcpAppFrontComponent;
   }): Promise<FrontComponentMcpAppDocument> {
-    const { application, runtime, documentChecksum } =
+    const { application, runtime, scriptChecksum } =
       await this.resolveDocumentInputs({
         workspaceId: workspace.id,
         frontComponent,
@@ -94,7 +76,7 @@ export class FrontComponentMcpAppService {
         frontComponent,
         application,
         runtime,
-        documentChecksum,
+        scriptChecksum,
       }),
       this.workspaceDomainsService.buildApplicationFunctionsBaseUrl({
         workspace,
@@ -106,10 +88,7 @@ export class FrontComponentMcpAppService {
     const apiOrigin = new URL(apiUrl).origin;
 
     return {
-      uri: buildFrontComponentMcpAppResourceUri({
-        frontComponentId: frontComponent.id,
-        documentChecksum,
-      }),
+      uri: buildFrontComponentMcpAppResourceUri(frontComponent.id),
       html: buildFrontComponentMcpAppHtml({
         title: frontComponent.name,
         bootConfig: {
@@ -139,7 +118,7 @@ export class FrontComponentMcpAppService {
   }): Promise<{
     application: FlatApplication;
     runtime: FrontComponentMcpAppRuntime;
-    documentChecksum: string;
+    scriptChecksum: string;
   }> {
     const [application, runtime] = await Promise.all([
       this.applicationService.findInstalledFlatApplicationOrThrow({
@@ -161,7 +140,7 @@ export class FrontComponentMcpAppService {
     return {
       application,
       runtime,
-      documentChecksum: computeFrontComponentMcpAppDocumentChecksum({
+      scriptChecksum: computeFrontComponentMcpAppScriptChecksum({
         runtimeChecksum: runtime.checksum,
         builtComponentChecksum: frontComponent.builtComponentChecksum,
         sharedDependenciesChecksum:
@@ -173,12 +152,12 @@ export class FrontComponentMcpAppService {
 
   // Linking bundles a megabyte of runtime, so each document is linked once for every pod
   private async getLinkedScript({
-    documentChecksum,
+    scriptChecksum,
     ...scriptInputs
   }: FrontComponentMcpAppScriptInputs & {
-    documentChecksum: string;
+    scriptChecksum: string;
   }): Promise<string> {
-    const cacheKey = `${scriptInputs.workspaceId}:${scriptInputs.frontComponent.id}:${documentChecksum}`;
+    const cacheKey = `${scriptInputs.workspaceId}:${scriptInputs.frontComponent.id}:${scriptChecksum}`;
     const cachedScript = await this.cacheStorage.get<string>(cacheKey);
 
     if (isDefined(cachedScript)) {

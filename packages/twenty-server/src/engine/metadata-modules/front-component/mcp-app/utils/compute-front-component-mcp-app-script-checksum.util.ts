@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 
-// Hosts may cache a resource by URI, so the URI carries every input of the linked script
-export const computeFrontComponentMcpAppDocumentChecksum = ({
+// Keys the linked script cache, so it covers every input of the link step
+export const computeFrontComponentMcpAppScriptChecksum = ({
   runtimeChecksum,
   builtComponentChecksum,
   sharedDependenciesChecksum,
