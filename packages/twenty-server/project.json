@@ -58,13 +58,7 @@
             "NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=12288 --import tsx/esm\" nx database:reset > reset-logs.log && NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=6144\" nx jest --config ./jest-integration.config.ts --logHeapUsage"
           ]
         }
-      },
-      "dependsOn": [
-        {
-          "target": "mcp-app:build",
-          "projects": "twenty-front-component-renderer"
-        }
-      ]
+      }
     },
     "test:ci": {
       "executor": "nx:run-commands",
