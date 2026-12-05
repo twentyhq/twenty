@@ -55,62 +55,71 @@ const buildRule = ({
   };
 };
 
+const buildWorkspaceMemberThreadRules = (
+  roleUniversalIdentifier: string,
+): RowLevelRecordsPermissionsManifest[] => [
+  buildRule({
+    roleUniversalIdentifier,
+    seed: 'owner',
+    predicate: {
+      fieldUniversalIdentifier:
+        agentChatThread.fields.workspaceMember.universalIdentifier,
+      workspaceMemberFieldUniversalIdentifier:
+        workspaceMember.fields.id.universalIdentifier,
+    },
+    canSoftDeleteRecords: true,
+  }),
+  ...(
+    [
+      'directMessageFirstWorkspaceMemberId',
+      'directMessageSecondWorkspaceMemberId',
+    ] as const
+  ).map((fieldName) =>
+    buildRule({
+      roleUniversalIdentifier,
+      seed: fieldName,
+      predicate: {
+        fieldUniversalIdentifier:
+          agentChatThread.fields[fieldName].universalIdentifier,
+        workspaceMemberFieldUniversalIdentifier:
+          workspaceMember.fields.id.universalIdentifier,
+      },
+      canSoftDeleteRecords: false,
+    }),
+  ),
+  buildRule({
+    roleUniversalIdentifier,
+    seed: 'participant',
+    predicate: {
+      relationFieldUniversalIdentifier:
+        agentChatThread.fields.participants.universalIdentifier,
+      fieldUniversalIdentifier:
+        agentChatThreadParticipant.fields.workspaceMember.universalIdentifier,
+      workspaceMemberFieldUniversalIdentifier:
+        workspaceMember.fields.id.universalIdentifier,
+    },
+    canSoftDeleteRecords: false,
+  }),
+];
+
 // A member reads a chat they own, take part in, are one of the two members of
-// a direct message of, or that is triaged in a channel their roles open. Participant rows hold each member's own inbox
-// state, so a member only reads theirs
+// a direct message of, or that is triaged in a channel their roles open.
+// Participant rows hold each member's own inbox state, so a member only reads theirs
 export const buildAgentChatThreadObjectRecordsPermissions = ({
   roleUniversalIdentifier,
   accessibleChannelIds,
+  isHeldByWorkspaceMember,
 }: {
   roleUniversalIdentifier: string;
   accessibleChannelIds: string[];
+  isHeldByWorkspaceMember: boolean;
 }): ObjectRecordsPermissionsManifest[] => [
   {
     objectUniversalIdentifier: agentChatThread.universalIdentifier,
     rowLevelRecordsPermissions: [
-      buildRule({
-        roleUniversalIdentifier,
-        seed: 'owner',
-        predicate: {
-          fieldUniversalIdentifier:
-            agentChatThread.fields.workspaceMember.universalIdentifier,
-          workspaceMemberFieldUniversalIdentifier:
-            workspaceMember.fields.id.universalIdentifier,
-        },
-        canSoftDeleteRecords: true,
-      }),
-      ...(
-        [
-          'directMessageFirstWorkspaceMemberId',
-          'directMessageSecondWorkspaceMemberId',
-        ] as const
-      ).map((fieldName) =>
-        buildRule({
-          roleUniversalIdentifier,
-          seed: fieldName,
-          predicate: {
-            fieldUniversalIdentifier:
-              agentChatThread.fields[fieldName].universalIdentifier,
-            workspaceMemberFieldUniversalIdentifier:
-              workspaceMember.fields.id.universalIdentifier,
-          },
-          canSoftDeleteRecords: false,
-        }),
-      ),
-      buildRule({
-        roleUniversalIdentifier,
-        seed: 'participant',
-        predicate: {
-          relationFieldUniversalIdentifier:
-            agentChatThread.fields.participants.universalIdentifier,
-          fieldUniversalIdentifier:
-            agentChatThreadParticipant.fields.workspaceMember
-              .universalIdentifier,
-          workspaceMemberFieldUniversalIdentifier:
-            workspaceMember.fields.id.universalIdentifier,
-        },
-        canSoftDeleteRecords: false,
-      }),
+      ...(isHeldByWorkspaceMember
+        ? buildWorkspaceMemberThreadRules(roleUniversalIdentifier)
+        : []),
       ...(accessibleChannelIds.length > 0
         ? [
             buildRule({
@@ -129,20 +138,22 @@ export const buildAgentChatThreadObjectRecordsPermissions = ({
   },
   {
     objectUniversalIdentifier: agentChatThreadParticipant.universalIdentifier,
-    rowLevelRecordsPermissions: [
-      buildRule({
-        roleUniversalIdentifier,
-        seed: 'ownParticipant',
-        predicate: {
-          fieldUniversalIdentifier:
-            agentChatThreadParticipant.fields.workspaceMember
-              .universalIdentifier,
-          workspaceMemberFieldUniversalIdentifier:
-            workspaceMember.fields.id.universalIdentifier,
-        },
-        canSoftDeleteRecords: false,
-        canUpdateRecords: false,
-      }),
-    ],
+    rowLevelRecordsPermissions: isHeldByWorkspaceMember
+      ? [
+          buildRule({
+            roleUniversalIdentifier,
+            seed: 'ownParticipant',
+            predicate: {
+              fieldUniversalIdentifier:
+                agentChatThreadParticipant.fields.workspaceMember
+                  .universalIdentifier,
+              workspaceMemberFieldUniversalIdentifier:
+                workspaceMember.fields.id.universalIdentifier,
+            },
+            canSoftDeleteRecords: false,
+            canUpdateRecords: false,
+          }),
+        ]
+      : [],
   },
 ];

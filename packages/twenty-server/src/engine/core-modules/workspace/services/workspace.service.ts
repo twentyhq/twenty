@@ -764,6 +764,9 @@ export class WorkspaceService {
       await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
         { workspaceId: workspace.id },
       );
+      await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccessToAgentChatObjects(
+        { workspaceId: workspace.id },
+      );
       await this.channelVisibilityRuleSyncService.syncWorkspace(workspace.id);
 
       await this.activateAndInitializeUpgradeState({

@@ -309,41 +309,29 @@ export class AgentChatThreadService {
     const { workspaceMemberId } = authContext;
     const unassignedThreadCriteria = { workspaceMemberId: IsNull() };
 
-    // A create through the record API already owns its chat, which only
-    // misses its inbox state
     const threadsBefore = await this.threadRepository.find(workspaceId, {
-      where: [
-        { id: In(threadIds), ...unassignedThreadCriteria },
-        { id: In(threadIds), workspaceMemberId, lastActivityAt: IsNull() },
-      ],
+      where: { id: In(threadIds), ...unassignedThreadCriteria },
     });
 
     if (!isNonEmptyArray(threadsBefore)) {
       return;
     }
 
-    const unassignedThreadIds = threadsBefore
-      .filter((thread) => !isDefined(thread.workspaceMemberId))
-      .map(({ id }) => id);
-    const { generatedMaps: newlyAssignedThreads } = isNonEmptyArray(
-      unassignedThreadIds,
-    )
-      ? await this.threadRepository.update(
-          workspaceId,
-          { id: In(unassignedThreadIds), ...unassignedThreadCriteria },
-          { workspaceMemberId },
-        )
-      : { generatedMaps: [] };
-    const assignedThreadIds = [
-      ...threadsBefore
-        .filter((thread) => thread.workspaceMemberId === workspaceMemberId)
-        .map(({ id }) => id),
-      ...newlyAssignedThreads.map(({ id }) => id as string),
-    ];
+    const { generatedMaps: assignedThreads } =
+      await this.threadRepository.update(
+        workspaceId,
+        {
+          id: In(threadsBefore.map(({ id }) => id)),
+          ...unassignedThreadCriteria,
+        },
+        { workspaceMemberId },
+      );
 
-    if (!isNonEmptyArray(assignedThreadIds)) {
+    if (!isNonEmptyArray(assignedThreads)) {
       return;
     }
+
+    const assignedThreadIds = assignedThreads.map(({ id }) => id);
 
     const setUpThreadIds =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
@@ -562,28 +550,20 @@ export class AgentChatThreadService {
     });
   }
 
-  // An inbox chat's id derives from its sender's key, so a sender filing the
-  // chat it just opened needs no access to it yet
   async moveToChannel({
     channelId,
     authContext,
     threadId,
-    isOpenedByCaller = false,
   }: {
     authContext: AgentInboxCallerAuthContext;
     threadId: string;
     channelId: string | null;
-    isOpenedByCaller?: boolean;
   }): Promise<void> {
     const workspaceId = authContext.workspace.id;
-    const thread = isOpenedByCaller
-      ? ((await this.threadRepository.findOne(workspaceId, {
-          where: { id: threadId },
-        })) ?? throwAgentChatThreadNotFound())
-      : await this.sharingService.getCallerWritableThreadOrThrow({
-          authContext,
-          threadId,
-        });
+    const thread = await this.sharingService.getCallerWritableThreadOrThrow({
+      authContext,
+      threadId,
+    });
 
     if (
       thread.conversationType ===

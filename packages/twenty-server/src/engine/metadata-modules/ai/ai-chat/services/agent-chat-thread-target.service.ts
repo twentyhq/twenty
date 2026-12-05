@@ -83,13 +83,9 @@ export class AgentChatThreadTargetService {
         recordId,
       });
 
-      // Links follow their chat, whose access the caller already proved
       await writeLink({
         link: { threadId, [joinColumnName]: recordId },
-        repository:
-          this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
-            'inboxThreadTarget',
-          ),
+        repository: this.workspaceOrmManager.getRepository('inboxThreadTarget'),
       });
     }, authContext);
   }

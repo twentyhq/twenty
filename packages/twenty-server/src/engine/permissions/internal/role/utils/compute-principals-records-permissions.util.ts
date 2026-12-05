@@ -11,8 +11,6 @@ import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { computePermissionIntersection } from 'src/engine/permissions/internal/role/utils/compute-permission-intersection.util';
 import { computePermissionUnion } from 'src/engine/permissions/internal/role/utils/compute-permission-union.util';
-import { isRuleOnlyObject } from 'src/engine/permissions/internal/role/utils/is-rule-only-object.util';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { restrictRecordsPermissionsToDisabledActions } from 'src/engine/permissions/internal/role/utils/restrict-records-permissions-to-disabled-actions.util';
 import { toLimitingRoleRecordsPermissions } from 'src/engine/permissions/internal/role/utils/to-limiting-role-records-permissions.util';
 import { restrictRecordsPermissionsToRuntimeLimitingRole } from 'src/engine/permissions/internal/role/utils/restrict-records-permissions-to-runtime-limiting-role.util';
@@ -116,39 +114,19 @@ export const computePrincipalsRecordsPermissions = ({
     return NO_ROLE_RECORDS_PERMISSIONS;
   }
 
-  const mainRecordsPermissions = computePermissionUnion(
-    mainRecordsPermissionsPerRole,
-  );
-  const intersectedRecordsPermissions = computePermissionIntersection([
-    mainRecordsPermissions,
+  const recordsPermissionsPerRole = [
+    computePermissionUnion(mainRecordsPermissionsPerRole),
     ...limitingRecordsPermissionsPerRole,
-  ]);
-  const recordsPermissions = isDefined(principals.runtimeLimitingRole)
+  ];
+
+  const recordsPermissions = computePermissionIntersection(
+    recordsPermissionsPerRole,
+  );
+
+  return isDefined(principals.runtimeLimitingRole)
     ? restrictRecordsPermissionsToRuntimeLimitingRole({
-        recordsPermissions: intersectedRecordsPermissions,
+        recordsPermissions,
         runtimeLimitingRole: principals.runtimeLimitingRole,
       })
-    : intersectedRecordsPermissions;
-
-  return {
-    ...recordsPermissions,
-    objects: {
-      ...recordsPermissions.objects,
-      ...Object.fromEntries(
-        Object.entries(mainRecordsPermissions.objects).filter(
-          ([objectMetadataId]) => {
-            const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
-              flatEntityId: objectMetadataId,
-              flatEntityMaps: flatObjectMetadataMaps,
-            });
-
-            return (
-              isDefined(flatObjectMetadata) &&
-              isRuleOnlyObject(flatObjectMetadata)
-            );
-          },
-        ),
-      ),
-    },
-  };
+    : recordsPermissions;
 };

@@ -1,5 +1,4 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { randomUUID } from 'node:crypto';
@@ -58,7 +57,6 @@ export class AgentChatSharingService {
     private readonly rolePermissionsService: RolePermissionsService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly threadAccessService: AgentChatThreadAccessService,
-    private readonly channelAccessService: AgentChatChannelAccessService,
     @InjectWorkspaceScopedRepository(AgentChatChannelEntity)
     private readonly channelRepository: WorkspaceScopedRepository<AgentChatChannelEntity>,
     @InjectRepository(UserWorkspaceEntity)
@@ -179,20 +177,7 @@ export class AgentChatSharingService {
           threadId,
         }),
     ]);
-    // Applications hold no individual role, so they reach channel chats
-    // through the channel's roles directly
-    const isApplicationInChannel =
-      isApplicationAuthContext(authContext) &&
-      isDefined(thread.channelId) &&
-      (
-        await this.channelAccessService.findCallerAccessibleChannels(
-          authContext,
-        )
-      )
-        .map(({ id }) => id)
-        .includes(thread.channelId);
-
-    if (!isApplicationParticipant && !isApplicationInChannel) {
+    if (!isApplicationParticipant) {
       await this.assertOperationAllowedForCallerOrThrow({
         authContext,
         threadId,

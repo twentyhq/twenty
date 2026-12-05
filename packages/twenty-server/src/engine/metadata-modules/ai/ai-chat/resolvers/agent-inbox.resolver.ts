@@ -82,7 +82,6 @@ export class AgentInboxResolver {
               threadId,
               channelId: channel.id,
               authContext,
-              isOpenedByCaller: true,
             })
         : undefined,
       resolveProposal: (proposeToolCallInput) =>

@@ -11,6 +11,7 @@ import { v4 } from 'uuid';
 
 import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-records-permissions.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-thread-child-object-universal-identifiers.constant';
 import { CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS } from 'src/engine/permissions/channel-visibility/constants/channel-record-rule-universal-identifier-seeds.constant';
 import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
 import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
@@ -30,6 +31,12 @@ const CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS = [
     .universalIdentifier,
   STANDARD_OBJECTS.calendarEvent.universalIdentifier,
   STANDARD_OBJECTS.calendarChannelEventAssociation.universalIdentifier,
+];
+
+const AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS = [
+  STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+  STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
+  ...AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
 ];
 
 const { attachment, callRecording } = STANDARD_OBJECTS;
@@ -105,6 +112,49 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
     workspaceId: string;
     isDryRun?: boolean;
   }): Promise<void> {
+    await this.revokeRoleWideAccessToObjects({
+      workspaceId,
+      isDryRun,
+      objectUniversalIdentifiers: CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
+      objectsFollowingAChannelRecord: OBJECTS_FOLLOWING_A_CHANNEL_RECORD,
+      objectsLabel: 'channel objects',
+      isCreateKept: false,
+    });
+  }
+
+  async revokeRoleWideAccessToAgentChatObjects({
+    workspaceId,
+    isDryRun = false,
+  }: {
+    workspaceId: string;
+    isDryRun?: boolean;
+  }): Promise<void> {
+    await this.revokeRoleWideAccessToObjects({
+      workspaceId,
+      isDryRun,
+      objectUniversalIdentifiers: AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
+      objectsFollowingAChannelRecord: [],
+      objectsLabel: 'chat objects',
+      // Opening a chat exposes no one else's
+      isCreateKept: true,
+    });
+  }
+
+  private async revokeRoleWideAccessToObjects({
+    workspaceId,
+    isDryRun,
+    objectUniversalIdentifiers,
+    objectsFollowingAChannelRecord,
+    objectsLabel,
+    isCreateKept,
+  }: {
+    workspaceId: string;
+    isDryRun: boolean;
+    objectUniversalIdentifiers: string[];
+    objectsFollowingAChannelRecord: typeof OBJECTS_FOLLOWING_A_CHANNEL_RECORD;
+    objectsLabel: string;
+    isCreateKept: boolean;
+  }): Promise<void> {
     const {
       flatRoleMaps,
       flatObjectPermissionMaps,
@@ -122,14 +172,14 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
     const userRoles = Object.values(flatRoleMaps.byUniversalIdentifier)
       .filter(isDefined)
       .filter(({ canBeAssignedToUsers }) => canBeAssignedToUsers);
-    const channelObjectUniversalIdentifiers =
-      CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS.filter((objectUniversalIdentifier) =>
+    const channelObjectUniversalIdentifiers = objectUniversalIdentifiers.filter(
+      (objectUniversalIdentifier) =>
         isDefined(
           flatObjectMetadataMaps.byUniversalIdentifier[
             objectUniversalIdentifier
           ],
         ),
-      );
+    );
     const existingObjectPermissions = Object.values(
       flatObjectPermissionMaps.byUniversalIdentifier,
     ).filter(isDefined);
@@ -156,6 +206,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
       label,
       universalIdentifier: roleUniversalIdentifier,
       applicationUniversalIdentifier,
+      canCreateAllObjectRecords,
     } of userRoles) {
       const operations = operationsByApplicationUniversalIdentifier.get(
         applicationUniversalIdentifier,
@@ -193,6 +244,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
             roleUniversalIdentifier,
             objectMetadataUniversalIdentifier,
             ...NO_RECORDS_PERMISSIONS,
+            canCreateObjectRecords: isCreateKept && canCreateAllObjectRecords,
             createdAt: now,
             updatedAt: now,
           });
@@ -200,9 +252,14 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
           continue;
         }
 
+        const canCreateObjectRecords =
+          isCreateKept &&
+          (existingObjectPermission.canCreateObjectRecords ??
+            canCreateAllObjectRecords);
         const isAlreadyRevoked =
           existingObjectPermission.canReadObjectRecords === false &&
-          existingObjectPermission.canCreateObjectRecords === false &&
+          existingObjectPermission.canCreateObjectRecords ===
+            canCreateObjectRecords &&
           existingObjectPermission.canUpdateObjectRecords === false &&
           existingObjectPermission.canSoftDeleteObjectRecords === false &&
           existingObjectPermission.canDestroyObjectRecords === false;
@@ -215,6 +272,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
             roleUniversalIdentifier,
             objectMetadataUniversalIdentifier,
             ...NO_RECORDS_PERMISSIONS,
+            canCreateObjectRecords,
             createdAt: existingObjectPermission.createdAt,
             updatedAt: now,
           });
@@ -226,7 +284,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
         channelRecordFieldUniversalIdentifier,
         ruleUniversalIdentifierSeed,
         recordsFollowingAChannelRecord,
-      } of OBJECTS_FOLLOWING_A_CHANNEL_RECORD) {
+      } of objectsFollowingAChannelRecord) {
         const flatObjectMetadata =
           flatObjectMetadataMaps.byUniversalIdentifier[
             objectUniversalIdentifier
@@ -353,7 +411,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
       }
 
       this.logger.log(
-        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: revoking role wide access to channel objects for application ${applicationUniversalIdentifier} (${flatEntityToCreate.length} object permissions to create, ${flatEntityToUpdate.length} to update)`,
+        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: revoking role wide access to ${objectsLabel} for application ${applicationUniversalIdentifier} (${flatEntityToCreate.length} object permissions to create, ${flatEntityToUpdate.length} to update)`,
       );
 
       if (isDryRun) {
@@ -397,7 +455,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
       if (result.status === 'fail') {
         throw new WorkspaceMigrationBuilderException(
           result,
-          `Failed to revoke role wide access to channel objects for workspace ${workspaceId}`,
+          `Failed to revoke role wide access to ${objectsLabel} for workspace ${workspaceId}`,
         );
       }
     }

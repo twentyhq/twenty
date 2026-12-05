@@ -119,10 +119,13 @@ export class ChannelVisibilityRuleSyncService {
     const buildAgentChatThreadObjects = (
       holder: WorkspaceMemberIndividualRoleHolder,
     ) => {
+      // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
       const accessibleChannelIds =
         holder.type === 'userWorkspace'
           ? agentChatChannelIdsByUserWorkspaceId.get(holder.userWorkspaceId)
-          : undefined;
+          : Object.values(flatAgentChatChannelMaps.byUniversalIdentifier)
+              .filter(isDefined)
+              .map(({ id }) => id);
 
       return [
         ...(isDefined(accessibleChannelIds)
@@ -132,6 +135,7 @@ export class ChannelVisibilityRuleSyncService {
                   holder,
                 }),
               accessibleChannelIds,
+              isHeldByWorkspaceMember: holder.type === 'userWorkspace',
             })
           : [
               STANDARD_OBJECTS.agentChatThread.universalIdentifier,

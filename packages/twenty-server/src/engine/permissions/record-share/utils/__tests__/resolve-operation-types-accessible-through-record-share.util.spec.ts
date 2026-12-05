@@ -1,6 +1,5 @@
 /* @license Enterprise */
 
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { resolveOperationTypesAccessibleThroughRecordShare } from 'src/engine/permissions/record-share/utils/resolve-operation-types-accessible-through-record-share.util';
@@ -46,18 +45,5 @@ describe('resolveOperationTypesAccessibleThroughRecordShare', () => {
         featureFlagsMap: RECORD_SHARING,
       }),
     ).toEqual(['read', 'softDelete']);
-  });
-
-  it('should grant nothing on a chat, reached through rules, even with record sharing enabled', () => {
-    expect(
-      resolveOperationTypesAccessibleThroughRecordShare({
-        flatObjectMetadata: {
-          ...OBJECT,
-          universalIdentifier:
-            STANDARD_OBJECTS.agentChatThread.universalIdentifier,
-        },
-        featureFlagsMap: RECORD_SHARING,
-      }),
-    ).toEqual([]);
   });
 });
