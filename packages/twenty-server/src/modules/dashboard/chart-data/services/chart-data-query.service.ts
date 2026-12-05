@@ -10,6 +10,7 @@ import {
 import {
   combineFilters,
   isDefined,
+  isEmptyObject,
   isFieldMetadataArrayKind,
   isFieldMetadataDateKind,
 } from 'twenty-shared/utils';
@@ -51,7 +52,7 @@ type ExecuteGroupByQueryParams = Pick<
   ChartDataInput,
   'widgetId' | 'pageFilterValues'
 > & {
-  configurationType?: WidgetConfigurationType;
+  configurationType: WidgetConfigurationType;
   flatObjectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
@@ -72,7 +73,7 @@ type ExecuteGroupByQueryParams = Pick<
   primaryAxisOrderBy?: GraphOrderBy;
   secondaryAxisOrderBy?: GraphOrderBy;
   splitMultiValueFields?: boolean;
-  includeUngroupedAggregate?: boolean;
+  shouldIncludeUngroupedAggregate?: boolean;
   hideEmptyCategory?: boolean;
 };
 
@@ -107,7 +108,7 @@ export class ChartDataQueryService {
     secondaryDateGranularity,
     secondaryAxisOrderBy,
     splitMultiValueFields,
-    includeUngroupedAggregate = false,
+    shouldIncludeUngroupedAggregate = false,
     hideEmptyCategory = false,
   }: ExecuteGroupByQueryParams): Promise<{
     rawResults: GroupByRawResult[];
@@ -117,15 +118,16 @@ export class ChartDataQueryService {
       ? authContext.workspaceMemberId
       : undefined;
 
-    const pageFilters = await this.chartPageFilterService.resolve({
-      workspaceId: authContext.workspace.id,
-      objectMetadataId: flatObjectMetadata.id,
-      configurationType,
-      widgetId,
-      pageFilterValues,
-      userTimezone,
-      flatFieldMetadataMaps,
-    });
+    const pageFilters =
+      await this.chartPageFilterService.resolvePageFiltersOrThrow({
+        workspaceId: authContext.workspace.id,
+        objectMetadataId: flatObjectMetadata.id,
+        configurationType,
+        widgetId,
+        pageFilterValues,
+        userTimezone,
+        flatFieldMetadataMaps,
+      });
     const chartFilter = convertChartFilterToGqlOperationFilter({
       filter: isDefined(pageFilters) ? pageFilters.chartFilter : filter,
       flatFieldMetadataMaps,
@@ -133,32 +135,32 @@ export class ChartDataQueryService {
       userTimezone,
       currentWorkspaceMemberId,
     });
-    const dashboardFilters = (pageFilters?.recordFilters ?? []).map(
-      (recordFilter) => {
-        const operationFilter = computeRecordGqlOperationFilterFromFlatMaps({
-          flatFieldMetadataMaps,
-          flatObjectMetadataMaps,
-          recordFilters: [recordFilter],
-          recordFilterGroups: [],
-          filterValueDependencies: {
-            timeZone: userTimezone,
-            currentWorkspaceMemberId,
-          },
-        });
+    const pageFilterGqlOperationFilters = (
+      pageFilters?.recordFilters ?? []
+    ).map((recordFilter) => {
+      const operationFilter = computeRecordGqlOperationFilterFromFlatMaps({
+        flatFieldMetadataMaps,
+        flatObjectMetadataMaps,
+        recordFilters: [recordFilter],
+        recordFilterGroups: [],
+        filterValueDependencies: {
+          timeZone: userTimezone,
+          currentWorkspaceMemberId,
+        },
+      });
 
-        if (Object.keys(operationFilter).length === 0) {
-          throw new ChartDataException(
-            'Dashboard date filter could not be applied',
-            ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
-          );
-        }
+      if (isEmptyObject(operationFilter)) {
+        throw new ChartDataException(
+          'Dashboard date filter could not be applied',
+          ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
+        );
+      }
 
-        return operationFilter;
-      },
-    );
+      return operationFilter;
+    });
     const gqlOperationFilter = combineFilters([
       chartFilter,
-      ...dashboardFilters,
+      ...pageFilterGqlOperationFilters,
     ]);
 
     const primaryGroupByField = getFieldMetadata(
@@ -323,7 +325,7 @@ export class ChartDataQueryService {
         },
         queryContext,
       ),
-      includeUngroupedAggregate && isDefined(pageFilters)
+      shouldIncludeUngroupedAggregate && isDefined(pageFilters)
         ? this.commonGroupByQueryRunnerService.execute(
             {
               filter: hideEmptyCategory
