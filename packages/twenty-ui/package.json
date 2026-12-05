@@ -52,7 +52,7 @@
     "@vitest/browser-playwright": "^4.1.0",
     "esbuild": "^0.28.1",
     "frimousse": "^0.4.0",
-    "glob": "^11.1.0",
+    "glob": "^14.0.7",
     "jsdom": "^30.0.1",
     "lightningcss": "^1.32.0",
     "monaco-editor": "0.52.2",
