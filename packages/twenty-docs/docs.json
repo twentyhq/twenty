@@ -260,7 +260,8 @@
                     "group": "How-Tos",
                     "pages": [
                       "user-guide/ai/how-tos/ai-faq",
-                      "user-guide/ai/how-tos/inbox-notifications"
+                      "user-guide/ai/how-tos/inbox-notifications",
+                      "user-guide/ai/how-tos/use-twenty-in-slack"
                     ]
                   }
                 ]
