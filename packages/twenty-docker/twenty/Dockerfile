@@ -49,12 +49,23 @@ COPY ./packages/twenty-oxlint-rules/package.json /app/packages/twenty-oxlint-rul
 RUN yarn workspaces focus twenty-monorepo twenty-server twenty-emails twenty-shared twenty-client-sdk && yarn cache clean && npx nx reset
 
 
+FROM front-deps AS twenty-front-component-mcp-app-build
+
+COPY ./packages/twenty-front-component-renderer /app/packages/twenty-front-component-renderer
+COPY ./packages/twenty-ui /app/packages/twenty-ui
+COPY ./packages/twenty-shared /app/packages/twenty-shared
+COPY ./packages/twenty-sdk /app/packages/twenty-sdk
+RUN npx nx run twenty-front-component-renderer:mcp-app:build
+
+
 FROM server-deps AS twenty-server-build
 
 COPY ./packages/twenty-emails /app/packages/twenty-emails
 COPY ./packages/twenty-shared /app/packages/twenty-shared
 COPY ./packages/twenty-client-sdk /app/packages/twenty-client-sdk
 COPY ./packages/twenty-server /app/packages/twenty-server
+# Built in a front stage because the renderer's dependencies are not installed here
+COPY --from=twenty-front-component-mcp-app-build /app/packages/twenty-server/src/engine/metadata-modules/front-component/mcp-app/generated /app/packages/twenty-server/src/engine/metadata-modules/front-component/mcp-app/generated
 
 RUN npx nx run twenty-server:lingui:extract && \
     npx nx run twenty-server:lingui:compile && \

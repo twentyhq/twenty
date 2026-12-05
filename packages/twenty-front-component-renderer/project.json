@@ -70,17 +70,43 @@
         "{projectRoot}/scripts/front-component-sandbox/**/*",
         "{projectRoot}/src/remote/**/*",
         "!{projectRoot}/src/remote/sandbox/generated/**/*",
+        "!{projectRoot}/src/remote/iframe/generated/**/*",
+        "{projectRoot}/scripts/front-component-iframe/**/*",
+        "{projectRoot}/scripts/front-component-document/**/*",
         "{projectRoot}/src/constants/**/*",
         "{projectRoot}/src/polyfills/**/*",
         "{projectRoot}/src/types/**/*",
         "{projectRoot}/src/utils/**/*"
       ],
       "outputs": [
-        "{projectRoot}/src/remote/sandbox/generated/frontComponentSandboxDocument.ts"
+        "{projectRoot}/src/remote/sandbox/generated/frontComponentSandboxDocument.ts",
+        "{projectRoot}/src/remote/iframe/generated/frontComponentIframeDocument.ts"
       ],
       "options": {
         "cwd": "packages/twenty-front-component-renderer",
-        "command": "tsx -r tsconfig-paths/register scripts/front-component-sandbox/build-sandbox-document.ts"
+        "commands": [
+          "tsx -r tsconfig-paths/register scripts/front-component-sandbox/build-sandbox-document.ts",
+          "tsx scripts/front-component-iframe/build-iframe-document.ts"
+        ],
+        "parallel": false
+      }
+    },
+    "mcp-app:build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": [
+        {
+          "target": "build",
+          "projects": "twenty-ui"
+        }
+      ],
+      "inputs": ["production", "^production"],
+      "outputs": [
+        "{workspaceRoot}/packages/twenty-server/src/engine/metadata-modules/front-component/mcp-app/generated/front-component-mcp-app-runtime.json"
+      ],
+      "options": {
+        "cwd": "packages/twenty-front-component-renderer",
+        "command": "tsx scripts/front-component-mcp-app/build-front-component-mcp-app-runtime.ts"
       }
     },
     "storybook:prebuild": {

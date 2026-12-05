@@ -9711,6 +9711,29 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@modelcontextprotocol/ext-apps@npm:^2.0.4":
+  version: 2.1.0
+  resolution: "@modelcontextprotocol/ext-apps@npm:2.1.0"
+  dependencies:
+    "@standard-schema/spec": "npm:^1.1.0"
+  peerDependencies:
+    "@modelcontextprotocol/client": ^2.0.0
+    "@modelcontextprotocol/core": ^2.0.0
+    "@modelcontextprotocol/server": ^2.0.0
+    react: ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
+    zod: ^4.2.0
+  peerDependenciesMeta:
+    "@modelcontextprotocol/server":
+      optional: true
+    react:
+      optional: true
+    react-dom:
+      optional: true
+  checksum: 10c0/cd630b646e06edc403c74314c43aaaddf0268192c171b6e825ce482cae3928b8809d8e552f798592b8b72a6e3163503f09314f970752cfc3b7a463d665310dda
+  languageName: node
+  linkType: hard
+
 "@modelcontextprotocol/server@npm:2.4.0":
   version: 2.4.0
   resolution: "@modelcontextprotocol/server@npm:2.4.0"
@@ -44860,6 +44883,10 @@ __metadata:
     "@chakra-ui/react": "npm:^3.33.0"
     "@emotion/react": "npm:^11.14.0"
     "@emotion/styled": "npm:^11.14.0"
+    "@fontsource/inter": "npm:^5.2.8"
+    "@modelcontextprotocol/client": "npm:2.4.0"
+    "@modelcontextprotocol/core": "npm:2.4.0"
+    "@modelcontextprotocol/ext-apps": "npm:^2.0.4"
     "@monaco-editor/react": "npm:^4.7.0"
     "@mui/material": "npm:^7.3.8"
     "@quilted/threads": "npm:^4.0.1"
@@ -44875,6 +44902,7 @@ __metadata:
     "@vitest/browser-playwright": "npm:^4.1.0"
     css-select: "npm:^7.0.0"
     css-what: "npm:^8.0.0"
+    esbuild: "npm:^0.28.1"
     monaco-editor: "npm:0.52.2"
     playwright: "npm:^1.65.0"
     prettier: "npm:^3.1.1"
