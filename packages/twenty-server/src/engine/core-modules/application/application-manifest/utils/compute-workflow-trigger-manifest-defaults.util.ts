@@ -38,7 +38,6 @@ export const computeWorkflowTriggerManifestDefaults = ({
             ? getOutputSchemaFromValue(trigger.settings.expectedBody)
             : {},
       };
-    // Matches what the builder stores when the event is picked
     case 'APP_EVENT':
       return isDefined(appEvent)
         ? {

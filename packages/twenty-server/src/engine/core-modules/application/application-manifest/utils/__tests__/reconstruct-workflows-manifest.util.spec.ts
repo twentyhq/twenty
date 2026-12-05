@@ -1,6 +1,7 @@
 import { type WorkflowManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
 import { fromWorkflowManifestToUniversalFlatWorkflowOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-workflow-manifest-to-universal-flat-workflow-or-throw.util';
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
 import { reconstructWorkflowsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-workflows-manifest.util';
@@ -30,18 +31,24 @@ const TRIGGER_UID = '77777777-7777-4777-8777-777777777777';
 const STEP_UID = '88888888-8888-4888-8888-888888888888';
 const APP_EVENT_UID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
-const appEvent = {
+const appEvent: FlatEventMetadata = {
+  ...fromEventManifestToUniversalFlatEventMetadata({
+    eventManifest: {
+      universalIdentifier: APP_EVENT_UID,
+      name: 'messageReceived',
+      label: 'Message received',
+      schema: {
+        type: 'object',
+        properties: { text: { type: 'string' } },
+      },
+    },
+    applicationUniversalIdentifier: APP_UID,
+    now: NOW,
+  }),
   id: 'app-event-id',
-  universalIdentifier: APP_EVENT_UID,
+  workspaceId: WORKSPACE_ID,
   applicationId: APP_ID,
-  applicationUniversalIdentifier: APP_UID,
-  name: 'messageReceived',
-  label: 'Message received',
-  schema: {
-    type: 'object',
-    properties: { text: { type: 'string' } },
-  } as FlatEventMetadata['schema'],
-} as FlatEventMetadata;
+};
 
 const appEventWorkflow = (universalIdentifier: string): WorkflowManifest => ({
   universalIdentifier,

@@ -2,6 +2,7 @@ import { type UniversalFlatWorkflow } from 'src/engine/workspace-manager/workspa
 import { type FlatEventMetadata } from 'src/engine/metadata-modules/flat-event-metadata/types/flat-event-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
+import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
 import { addWorkflowManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/add-workflow-manifests-to-flat-entity-maps-or-throw.util';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -127,14 +128,24 @@ describe('application workflow manifest updates', () => {
   it("refuses an app event trigger on another application's event", () => {
     const eventUniversalIdentifier = '77777777-7777-4777-8777-777777777777';
     const existing = createEmptyAllFlatEntityMaps();
+    const otherApplicationEvent: FlatEventMetadata = {
+      ...fromEventManifestToUniversalFlatEventMetadata({
+        eventManifest: {
+          universalIdentifier: eventUniversalIdentifier,
+          name: 'messageReceived',
+          label: 'Message received',
+        },
+        applicationUniversalIdentifier: '99999999-9999-4999-8999-999999999999',
+        now: '2026-12-04T00:00:00.000Z',
+      }),
+      id: 'other-application-event-id',
+      workspaceId: 'workspace-id',
+      applicationId: 'other-application-id',
+    };
+
     existing.flatEventMetadataMaps.byUniversalIdentifier[
       eventUniversalIdentifier
-    ] = {
-      universalIdentifier: eventUniversalIdentifier,
-      applicationId: '99999999-9999-4999-8999-999999999999',
-      name: 'messageReceived',
-      label: 'Message received',
-    } as FlatEventMetadata;
+    ] = otherApplicationEvent;
     const [workflow] = MANIFEST.workflows ?? [];
 
     expect(() =>
