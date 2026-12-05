@@ -221,6 +221,11 @@ const workflowTriggerManifestOptions = [
     type: z.literal('WEBHOOK'),
     settings: webhookTriggerSettingsManifestSchema,
   }),
+  z.strictObject({
+    ...baseTriggerShape,
+    type: z.literal('APP_EVENT'),
+    settings: z.strictObject({ eventUniversalIdentifier: z.uuid() }),
+  }),
 ] as const;
 
 export const APPLICATION_WORKFLOW_TRIGGER_TYPES: readonly string[] =

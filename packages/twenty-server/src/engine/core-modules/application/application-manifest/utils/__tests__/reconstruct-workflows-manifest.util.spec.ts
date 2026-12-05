@@ -8,6 +8,7 @@ import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/applica
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { type FlatEventMetadata } from 'src/engine/metadata-modules/flat-event-metadata/types/flat-event-metadata.type';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -27,6 +28,42 @@ const PLAIN_FUNCTION_UID = '66666666-6666-4666-8666-666666666666';
 const OTHER_APPLICATION_FUNCTION_UID = '99999999-9999-4999-8999-999999999999';
 const TRIGGER_UID = '77777777-7777-4777-8777-777777777777';
 const STEP_UID = '88888888-8888-4888-8888-888888888888';
+const APP_EVENT_UID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+const appEvent = {
+  id: 'app-event-id',
+  universalIdentifier: APP_EVENT_UID,
+  applicationId: APP_ID,
+  applicationUniversalIdentifier: APP_UID,
+  name: 'messageReceived',
+  label: 'Message received',
+  schema: {
+    type: 'object',
+    properties: { text: { type: 'string' } },
+  } as FlatEventMetadata['schema'],
+} as FlatEventMetadata;
+
+const appEventWorkflow = (universalIdentifier: string): WorkflowManifest => ({
+  universalIdentifier,
+  name: `Workflow ${universalIdentifier.slice(0, 2)}`,
+  version: {
+    trigger: {
+      universalIdentifier: TRIGGER_UID,
+      type: 'APP_EVENT',
+      settings: { eventUniversalIdentifier: APP_EVENT_UID },
+      nextStepIds: [STEP_UID],
+    },
+    steps: [
+      {
+        universalIdentifier: STEP_UID,
+        name: 'Create',
+        type: 'CREATE_RECORD',
+        nextStepIds: [],
+        input: { objectUniversalIdentifier: TICKET_UID, objectRecord: {} },
+      },
+    ],
+  },
+});
 
 const buildObject = ({
   universalIdentifier,
@@ -177,6 +214,7 @@ const syncWorkflow = ({
           object,
         ]),
       ),
+      eventByUniversalIdentifier: new Map([[APP_EVENT_UID, appEvent]]),
     });
 
   if (!isDefined(flatUniversalWorkflowVersion)) {
@@ -222,6 +260,10 @@ const buildMaps = ({
       flatEntities: flatLogicFunctions,
       flatEntityMaps: maps.flatLogicFunctionMaps,
     }),
+    flatEventMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+      flatEntities: [appEvent],
+      flatEntityMaps: maps.flatEventMetadataMaps,
+    }),
     flatWorkflowMaps: addAllFlatEntitiesToFlatEntityMaps({
       flatEntities: synced.map(({ flatWorkflow }) => flatWorkflow),
       flatEntityMaps: maps.flatWorkflowMaps,
@@ -238,9 +280,11 @@ const buildMaps = ({
 const reconstruct = ({
   synced,
   isWorkspaceCustomApplication = false,
+  exportedEventUniversalIdentifiers = new Set([APP_EVENT_UID]),
 }: {
   synced: ReturnType<typeof syncWorkflow>[];
   isWorkspaceCustomApplication?: boolean;
+  exportedEventUniversalIdentifiers?: ReadonlySet<string>;
 }) =>
   reconstructWorkflowsManifest({
     applicationAllFlatEntityMaps: buildMaps({
@@ -255,6 +299,7 @@ const reconstruct = ({
     exportedObjectUniversalIdentifiers: new Set([TICKET_UID]),
     resolvableFieldUniversalIdentifiers: new Set(),
     exportedAgentUniversalIdentifiers: new Set(),
+    exportedEventUniversalIdentifiers,
     isWorkspaceCustomApplication,
     connectedAccounts: [],
   });
@@ -288,6 +333,27 @@ describe('reconstructWorkflowsManifest', () => {
         status: ApplicationExportCoverageStatus.EXPORTED,
       })),
     );
+  });
+
+  it('exports a workflow on an event of the application, and reports one on an event it does not export', () => {
+    const manifest = appEventWorkflow('d0000000-0000-4000-8000-000000000000');
+    const synced = [syncWorkflow({ manifest })];
+
+    expect(reconstruct({ synced }).workflows).toEqual([manifest]);
+    expect(
+      reconstruct({
+        synced,
+        exportedEventUniversalIdentifiers: new Set(),
+      }).coverage,
+    ).toEqual([
+      {
+        metadataName: 'workflow',
+        universalIdentifier: 'd0000000-0000-4000-8000-000000000000',
+        status: ApplicationExportCoverageStatus.UNSUPPORTED,
+        reason:
+          'app event trigger on an event this application does not declare',
+      },
+    ]);
   });
 
   it('reports system and unsupported workflows', () => {
@@ -410,6 +476,7 @@ describe('reconstructWorkflowsManifest', () => {
         exportedObjectUniversalIdentifiers: new Set([TICKET_UID]),
         resolvableFieldUniversalIdentifiers: new Set(),
         exportedAgentUniversalIdentifiers: new Set(),
+        exportedEventUniversalIdentifiers: new Set(),
         isWorkspaceCustomApplication: false,
         connectedAccounts: [],
       }).coverage,

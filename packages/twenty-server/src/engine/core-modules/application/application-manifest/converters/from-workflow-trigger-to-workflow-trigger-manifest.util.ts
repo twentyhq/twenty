@@ -12,6 +12,7 @@ import { computeWorkflowTriggerManifestDefaults } from 'src/engine/core-modules/
 import { buildWorkflowManifestInverseReferenceResolvers } from 'src/engine/core-modules/application/application-manifest/utils/build-workflow-manifest-inverse-reference-resolvers.util';
 import { type UpdateEventTriggerSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 import {
+  type WorkflowAppEventTrigger,
   type WorkflowCronTrigger,
   type WorkflowDatabaseEventTrigger,
   type WorkflowManualTrigger,
@@ -142,11 +143,35 @@ const fromWebhookTriggerSettings = ({
     : { httpMethod: settings.httpMethod, expectedBody: settings.expectedBody };
 };
 
+const fromAppEventTriggerSettings = ({
+  settings,
+  references,
+  resolvers,
+}: {
+  settings: WorkflowAppEventTrigger['settings'];
+  references: WorkflowManifestReferences;
+  resolvers: WorkflowManifestInverseReferenceResolvers;
+}) => {
+  if (
+    !references.eventByUniversalIdentifier?.has(
+      settings.eventUniversalIdentifier,
+    )
+  ) {
+    resolvers.markUnsupported(
+      'app event trigger on an event this application does not declare',
+    );
+  }
+
+  return { eventUniversalIdentifier: settings.eventUniversalIdentifier };
+};
+
 const fromTriggerSettings = ({
   trigger,
+  references,
   resolvers,
 }: {
   trigger: WorkflowTrigger;
+  references: WorkflowManifestReferences;
   resolvers: WorkflowManifestInverseReferenceResolvers;
 }): unknown => {
   const triggerType: string = trigger.type;
@@ -169,6 +194,12 @@ const fromTriggerSettings = ({
         settings: trigger.settings,
         resolvers,
       });
+    case WorkflowTriggerType.APP_EVENT:
+      return fromAppEventTriggerSettings({
+        settings: trigger.settings,
+        references,
+        resolvers,
+      });
     default:
       return resolvers.markUnsupported(
         `${triggerType} triggers are not supported in application workflows`,
@@ -184,7 +215,7 @@ export const fromWorkflowTriggerToWorkflowTriggerManifest = ({
   references: WorkflowManifestReferences;
 }): { manifest: WorkflowTriggerManifest } | { reason: string } => {
   const resolvers = buildWorkflowManifestInverseReferenceResolvers(references);
-  const settings = fromTriggerSettings({ trigger, resolvers });
+  const settings = fromTriggerSettings({ trigger, references, resolvers });
   const unsupportedReason = resolvers.getUnsupportedReason();
 
   if (isDefined(unsupportedReason)) {
@@ -199,9 +230,15 @@ export const fromWorkflowTriggerToWorkflowTriggerManifest = ({
     nextStepIds: trigger.nextStepIds ?? [],
     ...(isDefined(settings) ? { settings: sortKeysDeeply(settings) } : {}),
   } as WorkflowTriggerManifest;
-  const defaults = computeWorkflowTriggerManifestDefaults(
-    manifestWithoutBuilderState,
-  );
+  const defaults = computeWorkflowTriggerManifestDefaults({
+    trigger: manifestWithoutBuilderState,
+    appEvent:
+      trigger.type === WorkflowTriggerType.APP_EVENT
+        ? references.eventByUniversalIdentifier?.get(
+            trigger.settings.eventUniversalIdentifier,
+          )
+        : undefined,
+  });
   const { outputSchema } = trigger.settings;
   return {
     manifest: {
