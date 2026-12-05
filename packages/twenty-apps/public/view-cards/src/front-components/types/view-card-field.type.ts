@@ -1,16 +1,7 @@
 import { type MetadataSchema } from 'twenty-client-sdk/metadata';
-import { type ThemeColor } from 'twenty-ui/theme';
 
-export type ViewCardFieldOption = {
-  value: string;
-  label: string;
-  color: ThemeColor;
-};
-
-export type ViewCardRelationTarget = {
-  objectNameSingular: string;
-  labelIdentifierField: Pick<ViewCardField, 'name' | 'type'> | undefined;
-};
+import { type ViewCardFieldOption } from 'src/front-components/types/view-card-field-option.type';
+import { type ViewCardRelationTarget } from 'src/front-components/types/view-card-relation-target.type';
 
 export type ViewCardField = {
   id: string;

@@ -5,12 +5,10 @@ import { isDefined } from 'twenty-sdk/utils';
 import { parseThemeColor } from 'twenty-ui/utilities';
 
 import { type ViewCardData } from 'src/front-components/types/view-card-data.type';
-import {
-  type ViewCardField,
-  type ViewCardFieldOption,
-  type ViewCardRelationTarget,
-} from 'src/front-components/types/view-card-field.type';
+import { type ViewCardField } from 'src/front-components/types/view-card-field.type';
+import { type ViewCardFieldOption } from 'src/front-components/types/view-card-field-option.type';
 import { type ViewCardRecord } from 'src/front-components/types/view-card-record.type';
+import { type ViewCardRelationTarget } from 'src/front-components/types/view-card-relation-target.type';
 import { buildViewCardColumns } from 'src/front-components/utils/build-view-card-columns.util';
 import { toPlainRecord } from 'src/front-components/utils/to-plain-record.util';
 

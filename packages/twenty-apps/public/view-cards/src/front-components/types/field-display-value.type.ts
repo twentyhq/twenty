@@ -1,4 +1,4 @@
-import { type ViewCardFieldOption } from 'src/front-components/types/view-card-field.type';
+import { type ViewCardFieldOption } from 'src/front-components/types/view-card-field-option.type';
 import { type ViewCardRecordChip } from 'src/front-components/types/view-card-record-chip.type';
 
 export type FieldDisplayValue =
