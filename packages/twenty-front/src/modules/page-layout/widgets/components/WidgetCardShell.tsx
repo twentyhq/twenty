@@ -1,3 +1,5 @@
+import { dashboardDateFilterSelectionComponentSelector } from '@/page-layout/dashboard-filters/states/dashboardDateFilterSelectionComponentSelector';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { usePageLayoutContentContext } from '@/page-layout/contexts/PageLayoutContentContext';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
@@ -66,6 +68,14 @@ export const WidgetCardShell = ({
   const { layoutMode, presentation } = usePageLayoutContentContext();
   const { currentPageLayout } = useCurrentPageLayoutOrThrow();
 
+  const dashboardDateFilterSelection = useAtomComponentSelectorValue(
+    dashboardDateFilterSelectionComponentSelector,
+    currentPageLayout.id,
+  );
+  const isHighlighted =
+    isEditable &&
+    dashboardDateFilterSelection?.widgetIds.has(widget.id) === true;
+
   const isVerticalList = layoutMode === PageLayoutTabLayoutMode.VERTICAL_LIST;
   const isFixedHeightIframe =
     currentPageLayout.type === PageLayoutType.RECORD_PAGE &&
@@ -92,6 +102,7 @@ export const WidgetCardShell = ({
         isEditable={isEditable}
         onClick={onClick}
         isEditing={isEditing}
+        isHighlighted={isHighlighted}
         isDragging={isDragging}
         isResizing={isResizing}
         onMouseEnter={onMouseEnter}

@@ -43,6 +43,7 @@ type GraphWidgetPieChartProps = {
   onSliceClick?: (datum: PieChartDataItemWithColor) => void;
   showDataLabels?: boolean;
   showCenterMetric?: boolean;
+  filteredCenterMetric?: string | null;
   tooltipDisplayType?: GraphValueFormatOptions['displayType'];
 } & GraphValueFormatOptions;
 
@@ -92,6 +93,7 @@ export const GraphWidgetPieChart = ({
   onSliceClick,
   showDataLabels = false,
   showCenterMetric = true,
+  filteredCenterMetric,
 }: GraphWidgetPieChartProps) => {
   const theme = useTheme();
   const colorRegistry = createGraphColorRegistry(theme.color);
@@ -237,6 +239,7 @@ export const GraphWidgetPieChart = ({
             objectMetadataItemId={objectMetadataItemId}
             configuration={configuration}
             show={showCenterMetric && !hasNoData}
+            filteredCenterMetric={filteredCenterMetric}
             hasNoData={hasNoData}
           />
         </StyledPieChartWrapper>

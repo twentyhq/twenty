@@ -1,3 +1,5 @@
+import { useChartConfigurationWithDraftDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useChartConfigurationWithDraftDashboardFilters';
+import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { type BarChartSeriesWithColor } from '@/page-layout/widgets/graph/graph-widget-bar-chart/types/BarChartSeries';
@@ -22,6 +24,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 type UseGraphBarChartWidgetDataProps = {
+  widgetId?: string;
   objectMetadataItemId: string;
   configuration: BarChartConfiguration;
 };
@@ -49,6 +52,7 @@ type UseGraphBarChartWidgetDataResult = {
 };
 
 export const useGraphBarChartWidgetData = ({
+  widgetId,
   objectMetadataItemId,
   configuration,
 }: UseGraphBarChartWidgetDataProps): UseGraphBarChartWidgetDataResult => {
@@ -56,9 +60,19 @@ export const useGraphBarChartWidgetData = ({
     objectId: objectMetadataItemId,
   });
 
+  const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
+
+  const configurationWithDraftDashboardFilters =
+    useChartConfigurationWithDraftDashboardFilters({
+      widgetId,
+      fieldMetadataItems: objectMetadataItem.fields,
+      configuration,
+    });
+
   const dataConfiguration = useMemo(
-    () => extractBarChartDataConfiguration(configuration),
-    [configuration],
+    () =>
+      extractBarChartDataConfiguration(configurationWithDraftDashboardFilters),
+    [configurationWithDraftDashboardFilters],
   );
 
   const {
@@ -70,6 +84,7 @@ export const useGraphBarChartWidgetData = ({
     variables: {
       input: {
         objectMetadataId: objectMetadataItemId,
+        ...dashboardFilterInput?.input,
         configuration: dataConfiguration,
       },
     },

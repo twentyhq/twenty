@@ -10,15 +10,18 @@ import {
   stringifyDateRangeFilterValue,
 } from 'twenty-shared/utils';
 
-export const ObjectFilterDropdownDateRangeInput = () => {
+type ObjectFilterDropdownDateRangeInputContentProps = {
+  instanceId: string;
+  filter?: { value: string } | null;
+  onChange: (value: string, displayValue: string) => void;
+};
+
+export const ObjectFilterDropdownDateRangeInputContent = ({
+  instanceId,
+  filter,
+  onChange,
+}: ObjectFilterDropdownDateRangeInputContentProps) => {
   const { userTimezone } = useUserTimezone();
-
-  const objectFilterDropdownCurrentRecordFilter = useAtomComponentStateValue(
-    objectFilterDropdownCurrentRecordFilterComponentState,
-  );
-
-  const { applyObjectFilterDropdownFilterValue } =
-    useApplyObjectFilterDropdownFilterValue();
 
   const { getDateRangeFilterDisplayValue } =
     useGetDateRangeFilterDisplayValue();
@@ -26,20 +29,34 @@ export const ObjectFilterDropdownDateRangeInput = () => {
   const handleChange = (dateRange: DateRangeFilterValue) => {
     const newFilterValue = stringifyDateRangeFilterValue(dateRange);
 
-    applyObjectFilterDropdownFilterValue(
-      newFilterValue,
-      getDateRangeFilterDisplayValue(newFilterValue),
-    );
+    onChange(newFilterValue, getDateRangeFilterDisplayValue(newFilterValue));
   };
 
   return (
     <DateRangePicker
-      instanceId="object-filter-dropdown-date-range-input"
+      instanceId={instanceId}
       dateRange={getDateRangeFilterValueFromDateFilterValue({
-        value: objectFilterDropdownCurrentRecordFilter?.value,
+        value: filter?.value,
         timeZone: userTimezone,
       })}
       onChange={handleChange}
+    />
+  );
+};
+
+export const ObjectFilterDropdownDateRangeInput = () => {
+  const objectFilterDropdownCurrentRecordFilter = useAtomComponentStateValue(
+    objectFilterDropdownCurrentRecordFilterComponentState,
+  );
+
+  const { applyObjectFilterDropdownFilterValue } =
+    useApplyObjectFilterDropdownFilterValue();
+
+  return (
+    <ObjectFilterDropdownDateRangeInputContent
+      instanceId="object-filter-dropdown-date-range-input"
+      filter={objectFilterDropdownCurrentRecordFilter}
+      onChange={applyObjectFilterDropdownFilterValue}
     />
   );
 };

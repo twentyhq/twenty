@@ -57,6 +57,7 @@ export const GraphWidgetBarChartRenderer = () => {
     colorMode,
     objectMetadataItem,
   } = useGraphBarChartWidgetData({
+    widgetId: widget.id,
     objectMetadataItemId: widget.objectMetadataId,
     configuration: widget.configuration,
   });

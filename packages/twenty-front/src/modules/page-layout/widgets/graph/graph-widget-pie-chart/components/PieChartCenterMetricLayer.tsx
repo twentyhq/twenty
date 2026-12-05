@@ -10,6 +10,7 @@ type PieChartCenterMetricProps = {
   configuration: PieChartConfiguration;
   show: boolean;
   hasNoData?: boolean;
+  filteredCenterMetric?: string | null;
 };
 
 const StyledCenterMetricContainerBase = styled.div`
@@ -47,6 +48,7 @@ export const PieChartCenterMetric = ({
   objectMetadataItemId,
   configuration,
   show,
+  filteredCenterMetric,
   hasNoData = false,
 }: PieChartCenterMetricProps) => {
   const theme = useTheme();
@@ -56,6 +58,7 @@ export const PieChartCenterMetric = ({
     objectMetadataItemId,
     configuration,
     skip: !show && !hasNoData,
+    filteredCenterMetric,
   });
 
   const shouldShowContent = show || hasNoData;

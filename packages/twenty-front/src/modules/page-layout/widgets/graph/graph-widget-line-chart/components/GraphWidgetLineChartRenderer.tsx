@@ -52,6 +52,7 @@ export const GraphWidgetLineChartRenderer = () => {
     colorMode,
     objectMetadataItem,
   } = useGraphLineChartWidgetData({
+    widgetId: widget.id,
     objectMetadataItemId: widget.objectMetadataId,
     configuration: widget.configuration,
   });

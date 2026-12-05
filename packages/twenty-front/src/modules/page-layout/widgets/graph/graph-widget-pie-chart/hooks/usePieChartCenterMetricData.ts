@@ -21,6 +21,7 @@ type UsePieChartCenterMetricDataProps = {
   objectMetadataItemId: string;
   configuration: PieChartConfiguration;
   skip: boolean;
+  filteredCenterMetric?: string | null;
 };
 
 type UsePieChartCenterMetricDataResult = {
@@ -32,6 +33,7 @@ export const usePieChartCenterMetricData = ({
   objectMetadataItemId,
   configuration,
   skip,
+  filteredCenterMetric,
 }: UsePieChartCenterMetricDataProps): UsePieChartCenterMetricDataResult => {
   const { t } = useLingui();
   const { objectMetadataItem } = useObjectMetadataItemById({
@@ -80,7 +82,7 @@ export const usePieChartCenterMetricData = ({
     objectNameSingular: objectMetadataItem.nameSingular,
     recordGqlFieldsAggregate,
     filter: centerMetricFilter,
-    skip,
+    skip: skip || filteredCenterMetric !== undefined,
   });
 
   const { dateFormat, timeFormat, timeZone } = useContext(UserContext);
@@ -121,33 +123,23 @@ export const usePieChartCenterMetricData = ({
   }, [centerMetricAggregateOperation, t]);
 
   const centerMetricValue = useMemo(() => {
-    if (!isDefined(aggregateFieldMetadataItem)) {
-      const totalCountValue =
-        centerMetricData?.[FIELD_FOR_TOTAL_COUNT_AGGREGATE_OPERATION]?.[
-          AggregateOperations.COUNT
-        ];
-
-      if (!isDefined(totalCountValue)) {
-        return totalCountValue;
-      }
-
-      return transformAggregateRawValueIntoAggregateDisplayValue({
-        aggregateFieldMetadataItem,
-        aggregateOperation: extendedAggregateOperation,
-        aggregateRawValue: totalCountValue,
-        dateFormat,
-        localeCatalog: dateLocale.localeCatalog,
-        timeFormat,
-        timeZone,
-        numberFormat,
-        chartNumberFormat,
-      });
-    }
-
     const aggregateRawValue =
-      centerMetricData?.[aggregateFieldMetadataItem.name]?.[
-        centerMetricAggregateOperation
-      ];
+      filteredCenterMetric !== undefined
+        ? filteredCenterMetric
+        : isDefined(aggregateFieldMetadataItem)
+          ? centerMetricData?.[aggregateFieldMetadataItem.name]?.[
+              centerMetricAggregateOperation
+            ]
+          : centerMetricData?.[FIELD_FOR_TOTAL_COUNT_AGGREGATE_OPERATION]?.[
+              AggregateOperations.COUNT
+            ];
+
+    if (
+      !isDefined(aggregateFieldMetadataItem) &&
+      !isDefined(aggregateRawValue)
+    ) {
+      return undefined;
+    }
 
     return transformAggregateRawValueIntoAggregateDisplayValue({
       aggregateFieldMetadataItem,
@@ -163,6 +155,7 @@ export const usePieChartCenterMetricData = ({
   }, [
     aggregateFieldMetadataItem,
     centerMetricData,
+    filteredCenterMetric,
     centerMetricAggregateOperation,
     extendedAggregateOperation,
     dateFormat,
