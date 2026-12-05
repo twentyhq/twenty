@@ -14,7 +14,7 @@ describe('application dependency defaults', () => {
     expect(standard.packageJsonChecksum).toBe(
       'cef9d3a2aa5f384ee5caf3159fbc59bd',
     );
-    expect(standard.yarnLockChecksum).toBe('135846b96bf075b9a48fe61b99664bbe');
+    expect(standard.yarnLockChecksum).toBe('28b1dc0e68788cb4c40dfcb95e542200');
     const standardPackage = JSON.parse(standard.packageJsonContent);
     const customPackage = JSON.parse(custom.packageJsonContent);
     expect(standardPackage.devDependencies).toBeUndefined();
