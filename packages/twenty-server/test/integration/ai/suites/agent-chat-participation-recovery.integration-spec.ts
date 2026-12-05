@@ -6,7 +6,7 @@ import { runWithRejectedChatWrite } from 'test/integration/ai/utils/run-with-rej
 import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -113,46 +113,6 @@ describe('Chat message participation with real storage', () => {
         threadId,
       }),
     ).toBe(false);
-  });
-
-  it('keeps the accepted message and Ada selection when initial recipient delivery fails', async () => {
-    const threadId = await context.createThread();
-    const messageId = randomUUID();
-    const response = await runWithRejectedChatWrite({
-      workspaceId: context.workspaceId,
-      threadId,
-      operation: 'share',
-      work: async () =>
-        sendChatParticipationMessage({
-          threadId,
-          messageId,
-          isAssistantParticipant: false,
-          shouldAssistantReply: false,
-          recipientWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-        }),
-    });
-
-    expect(response.body.errors).toBeUndefined();
-    expect(response.body.data.sendChatMessage).toMatchObject({
-      messageId,
-      queued: false,
-      recipientParticipantWorkspaceMemberIds: [],
-    });
-    expect((await context.readThread(threadId)).isAssistantParticipant).toBe(
-      false,
-    );
-    expect(
-      await context.chatService.getMessagesForThread({
-        workspaceId: context.workspaceId,
-        workspaceMemberId: context.workspaceMemberId,
-        threadId,
-      }),
-    ).toContainEqual(expect.objectContaining({ id: messageId }));
-    expect(await context.readParticipants(threadId)).not.toContainEqual(
-      expect.objectContaining({
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    );
   });
 
   it('replays a first message stored before its send failed with the revised choices', async () => {
@@ -291,7 +251,7 @@ describe('Chat message participation with real storage', () => {
     const response = await runWithRejectedChatWrite({
       workspaceId: context.workspaceId,
       threadId,
-      operation: 'share',
+      operation: 'participant',
       principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       work: async () =>
         sendChatParticipationMessage({
@@ -337,7 +297,7 @@ describe('Chat message participation with real storage', () => {
     );
   });
 
-  it('mentions a participant created by an earlier inbox action', async () => {
+  it('mentions participants, one of them archived by an earlier inbox action', async () => {
     const threadId = await context.createThread();
     const participantService =
       getAppProviderByClassName<AgentChatThreadParticipantService>(
@@ -352,10 +312,10 @@ describe('Chat message participation with real storage', () => {
       recipientWorkspaceMemberId,
       WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
     ]) {
-      await context.share({
+      await context.setParticipation({
         threadId,
-        recipientWorkspaceMemberId: workspaceMemberId,
-        accessLevel: RecordShareAccessLevel.READ_WRITE,
+        participantWorkspaceMemberId: workspaceMemberId,
+        isParticipant: true,
       });
     }
 
@@ -418,8 +378,8 @@ describe('Chat message participation with real storage', () => {
 
       expect(actions).toEqual(
         participant.id === archivedParticipant.id
-          ? [DatabaseEventAction.CREATED, DatabaseEventAction.UPDATED]
-          : [DatabaseEventAction.CREATED],
+          ? [DatabaseEventAction.UPDATED, DatabaseEventAction.UPDATED]
+          : [DatabaseEventAction.UPDATED],
       );
     }
   });

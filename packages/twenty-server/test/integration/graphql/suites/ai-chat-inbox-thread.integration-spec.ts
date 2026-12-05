@@ -368,18 +368,6 @@ describe('Inbox thread mutations for members and applications', () => {
     expect(await readCompanyLinks(threadId)).toEqual([{ deletedAt: null }]);
   });
 
-  it('grants the application a creator share on the conversation it opens', async () => {
-    const threadId = await createApplicationThread();
-
-    expect(
-      await global.testDataSource.query(
-        `SELECT "accessLevel", "rowCause" FROM ${SCHEMA}."recordShare"
-         WHERE "recordId" = $1 AND "principalId" = $2`,
-        [threadId, applicationRoleId],
-      ),
-    ).toEqual([{ accessLevel: 'FULL', rowCause: 'APPLICATION' }]);
-  });
-
   it('attaches and detaches as the application that wrote in the conversation', async () => {
     const threadId = await createApplicationThread();
 
@@ -460,20 +448,6 @@ describe('Inbox thread mutations for members and applications', () => {
       AiExceptionCode.THREAD_NOT_FOUND,
     );
     expect(await readCompanyLinks(threadId)).toEqual([]);
-  });
-
-  it('lets an application whose role was granted the conversation attach records', async () => {
-    const threadId = await createMemberThread();
-
-    await grantApplicationRoleAccess({
-      threadId,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-    });
-
-    expect(
-      (await attachRecord({ threadId, token: applicationToken })).body,
-    ).toEqual({ data: { attachRecordToInboxThread: true } });
-    expect(await readCompanyLinks(threadId)).toEqual([{ deletedAt: null }]);
   });
 
   it('archives the conversation for the members the application wrote to', async () => {

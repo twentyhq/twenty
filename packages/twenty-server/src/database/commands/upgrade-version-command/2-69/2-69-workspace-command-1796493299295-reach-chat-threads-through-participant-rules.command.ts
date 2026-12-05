@@ -11,7 +11,6 @@ import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/w
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
 import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
@@ -43,8 +42,8 @@ const SHARED_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS = [
   agentMessageReaction.universalIdentifier,
 ];
 
-// Revokes role wide reads before chats stop being private, so no role reads
-// every chat in between
+// Writes every member's chat rules before chats stop being private, so no
+// member loses a chat in between
 @RegisteredWorkspaceCommand('2.69.0', 1796493299295)
 @Command({
   name: 'upgrade:2-69:reach-chat-threads-through-participant-rules',
@@ -55,7 +54,6 @@ export class ReachChatThreadsThroughParticipantRulesCommand extends ProvisionedW
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly channelVisibilityRoleWideAccessRevokeService: ChannelVisibilityRoleWideAccessRevokeService,
     private readonly channelVisibilityRuleSyncService: ChannelVisibilityRuleSyncService,
     private readonly recordAccessGroupWriteService: RecordAccessGroupWriteService,
     private readonly applicationService: ApplicationService,
@@ -104,9 +102,6 @@ export class ReachChatThreadsThroughParticipantRulesCommand extends ProvisionedW
     }
 
     await this.addThreadRecordTargetsRelatedRecordPath(workspaceId);
-    await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
-      { workspaceId },
-    );
     await this.channelVisibilityRuleSyncService.syncWorkspace(workspaceId);
 
     const schemaName = getWorkspaceSchemaName(workspaceId);

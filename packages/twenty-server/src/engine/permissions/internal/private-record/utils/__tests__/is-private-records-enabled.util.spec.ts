@@ -36,19 +36,4 @@ describe('isPrivateRecordsEnabled', () => {
       }),
     ).toBe(false);
   });
-
-  it.each([
-    STANDARD_OBJECTS.agentChatThread.universalIdentifier,
-    STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
-  ])(
-    'should stay on for AI chat object %s with both flags off',
-    (universalIdentifier) => {
-      expect(
-        isPrivateRecordsEnabled({
-          flatObjectMetadata: { universalIdentifier },
-          featureFlagsMap: {},
-        }),
-      ).toBe(true);
-    },
-  );
 });

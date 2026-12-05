@@ -13,6 +13,7 @@ import { type ObjectMetadataEntity } from 'src/engine/metadata-modules/object-me
 import { type ObjectPermissionEntity } from 'src/engine/metadata-modules/object-permission/object-permission.entity';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type RowLevelPermissionRuleEntity } from 'src/engine/metadata-modules/row-level-permission-predicate/entities/row-level-permission-rule.entity';
+import { isRuleOnlyObject } from 'src/engine/permissions/internal/role/utils/is-rule-only-object.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const WORKFLOW_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS: string[] = [
@@ -258,6 +259,7 @@ export const computeRoleRecordsPermissions = ({
       objectMetadata,
       roleDefinition,
     });
+    const isReachedThroughRulesOnly = isRuleOnlyObject(objectMetadata);
     const hasAiAccess =
       universalIdentifier !==
         STANDARD_OBJECTS.agentChatThread.universalIdentifier ||
@@ -318,10 +320,22 @@ export const computeRoleRecordsPermissions = ({
           },
       objectRecordsAccess: {
         canCreate: objectRecordsAccess.canCreate && hasAiAccess,
-        canRead: objectRecordsAccess.canRead && hasAiAccess,
-        canUpdate: objectRecordsAccess.canUpdate && hasAiAccess,
-        canSoftDelete: objectRecordsAccess.canSoftDelete && hasAiAccess,
-        canDestroy: objectRecordsAccess.canDestroy && hasAiAccess,
+        canRead:
+          objectRecordsAccess.canRead &&
+          hasAiAccess &&
+          !isReachedThroughRulesOnly,
+        canUpdate:
+          objectRecordsAccess.canUpdate &&
+          hasAiAccess &&
+          !isReachedThroughRulesOnly,
+        canSoftDelete:
+          objectRecordsAccess.canSoftDelete &&
+          hasAiAccess &&
+          !isReachedThroughRulesOnly,
+        canDestroy:
+          objectRecordsAccess.canDestroy &&
+          hasAiAccess &&
+          !isReachedThroughRulesOnly,
       },
       rowLevelRecordsPermissions,
     });

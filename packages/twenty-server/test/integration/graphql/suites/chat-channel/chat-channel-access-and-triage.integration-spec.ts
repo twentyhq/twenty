@@ -192,8 +192,11 @@ describe('Chat channel access and triage through the authenticated API', () => {
     expect(
       [...openResponse.body.data.updateAgentChatChannel.roleIds].sort(),
     ).toEqual([adminRoleId, memberRoleId].sort());
-    expect(await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
-      threadId,
+    // Access groups follow the new rules in the background, as for messaging
+    await expectEventually(async () =>
+      expect(
+        await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      ).toContain(threadId),
     );
     expect(
       (await getChannelSummaries(APPLE_JONY_MEMBER_ACCESS_TOKEN)).find(
@@ -213,9 +216,11 @@ describe('Chat channel access and triage through the authenticated API', () => {
       await updateChannel(channelId, { roleIds: [adminRoleId] }),
     );
 
-    expect(
-      await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).not.toContain(threadId);
+    await expectEventually(async () =>
+      expect(
+        await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      ).not.toContain(threadId),
+    );
     expect(
       (await getChannelSummaries(APPLE_JONY_MEMBER_ACCESS_TOKEN)).map(
         (summary) => summary.channelId,

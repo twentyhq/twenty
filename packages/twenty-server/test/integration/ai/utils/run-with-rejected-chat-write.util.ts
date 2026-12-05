@@ -18,11 +18,11 @@ const CHAT_WRITE_REJECTION_OPERATIONS = {
     condition:
       'NEW.id = TG_ARGV[0]::uuid AND OLD."deletedAt" IS NOT NULL AND NEW."deletedAt" IS NULL',
   },
-  share: {
-    tableName: 'recordShare',
-    triggerOperations: 'INSERT OR UPDATE',
+  participant: {
+    tableName: 'inboxThreadParticipant',
+    triggerOperations: 'INSERT',
     condition:
-      'NEW."recordId" = TG_ARGV[0]::uuid AND (TG_NARGS < 2 OR NEW."principalId"::text = TG_ARGV[1])',
+      'NEW."threadId" = TG_ARGV[0]::uuid AND (TG_NARGS < 2 OR NEW."workspaceMemberId"::text = TG_ARGV[1])',
   },
 };
 
@@ -35,7 +35,7 @@ export const runWithRejectedChatWrite = async <TResult>({
 }: {
   workspaceId: string;
   threadId: string;
-  operation: 'message' | 'restore' | 'share';
+  operation: 'message' | 'restore' | 'participant';
   principalId?: string;
   work: () => Promise<TResult>;
 }): Promise<TResult> => {

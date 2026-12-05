@@ -9,7 +9,7 @@ import { sendChatParticipationMessage } from 'test/integration/graphql/utils/sen
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -158,34 +158,9 @@ describe('Chat participation through the authenticated API', () => {
 
       expect(assistantRecords).not.toHaveLength(0);
 
-      const recordShares = await global.testDataSource
-        .createQueryBuilder()
-        .select('share."recordId"', 'recordId')
-        .addSelect('share."principalId"', 'principalId')
-        .from(`${context.schema}.recordShare`, 'share')
-        .where('share."recordId" IN (:...recordIds)', {
-          recordIds: assistantRecords
-            .flatMap(({ messageId, partId }) => [messageId, partId])
-            .filter(isDefined),
-        })
-        .orderBy('share."principalId"', 'ASC')
-        .getRawMany<{ recordId: string; principalId: string }>();
-
       for (const record of assistantRecords) {
-        expect(record.messageIsPrivate).toBe(true);
-        expect(record.partIsPrivate).toBe(true);
-        for (const recordId of [record.messageId, record.partId]) {
-          expect(
-            recordShares
-              .filter((share) => share.recordId === recordId)
-              .map(({ principalId }) => principalId),
-          ).toEqual(
-            [
-              context.workspaceMemberId,
-              WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-            ].sort(),
-          );
-        }
+        expect(record.messageIsPrivate).toBe(false);
+        expect(record.partIsPrivate ?? false).toBe(false);
       }
     },
   );
@@ -419,74 +394,6 @@ describe('Chat participation through the authenticated API', () => {
     expect(
       response.body.data.sendChatMessage.mentionedParticipantWorkspaceMemberIds,
     ).toEqual([]);
-  });
-
-  it('refuses a read-only sender without changing ownership or adding a message', async () => {
-    const threadId = await context.createThread(false);
-
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
-    const response = await sendChatParticipationMessage({
-      threadId,
-      isAssistantMentioned: true,
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-
-    expect(response.body.errors).toBeDefined();
-    expect(await context.readThread(threadId)).toMatchObject({
-      isAssistantParticipant: false,
-      workspaceMemberId: context.workspaceMemberId,
-    });
-    expect(
-      await context.chatService.hasMessages({
-        workspaceId: context.workspaceId,
-        threadId,
-      }),
-    ).toBe(false);
-  });
-
-  it('excludes read-only recipients when the sender cannot grant them access', async () => {
-    const threadId = await context.createThread(false);
-    const senderId = WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
-    const recipientId = WORKSPACE_MEMBER_DATA_SEED_IDS.TIM;
-
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: senderId,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-    });
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: recipientId,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
-
-    expect(
-      await context.sharingService.findEligibleParticipantWorkspaceMemberIds({
-        workspaceId: context.workspaceId,
-        workspaceMemberId: senderId,
-        threadId,
-        memberIds: [recipientId, randomUUID()],
-      }),
-    ).toEqual([]);
-
-    const response = await sendChatParticipationMessage({
-      threadId,
-      isAssistantParticipant: false,
-      recipientWorkspaceMemberIds: [recipientId],
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-
-    expect(response.body.errors).toBeUndefined();
-    expect(
-      response.body.data.sendChatMessage.recipientParticipantWorkspaceMemberIds,
-    ).toEqual([]);
-    expect(await context.readParticipants(threadId)).not.toContainEqual(
-      expect.objectContaining({ workspaceMemberId: recipientId }),
-    );
   });
 
   it('allows revised initial choices after a failed send leaves an empty thread', async () => {

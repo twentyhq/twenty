@@ -1,3 +1,6 @@
+import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
+import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
 import { randomUUID } from 'node:crypto';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 
@@ -153,16 +156,25 @@ describe('Canonical direct message identity', () => {
     }
   });
 
-  it('keeps new identities private', async () => {
-    const threadId = await getOrCreate();
-    const identity = await global.testDataSource
-      .createQueryBuilder()
-      .select(`thread."${IS_PRIVATE_COLUMN_NAME}"`, 'isPrivate')
-      .from(`${context.schema}.inboxThread`, 'thread')
-      .where('thread.id = :threadId', { threadId })
-      .getRawOne<{ isPrivate: boolean }>();
+  it('lets the pair read a new identity, and no one else', async () => {
+    await syncChannelVisibilityRules();
 
-    expect(identity).toEqual({ isPrivate: true });
+    const threadId = await getOrCreate();
+    const findThreadIds = async (token: string) =>
+      (
+        await makeGraphqlApiRequest(
+          findManyOperationFactory({
+            objectMetadataSingularName: 'inboxThread',
+            objectMetadataPluralName: 'inboxThreads',
+            gqlFields: 'id',
+            filter: { id: { eq: threadId } },
+          }),
+          token,
+        )
+      ).body.data?.inboxThreads?.edges ?? [];
+
+    expect(await findThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toHaveLength(1);
+    expect(await findThreadIds(APPLE_PHIL_GUEST_ACCESS_TOKEN)).toHaveLength(0);
   });
 
   it('allocates a normalized pair-shared identity without inbox or assistant side effects', async () => {
@@ -185,7 +197,7 @@ describe('Canonical direct message identity', () => {
       deletedAt: null,
     });
 
-    const [participants, messages, shares] = await Promise.all([
+    const [participants, messages] = await Promise.all([
       global.testDataSource
         .createQueryBuilder()
         .select('id')
@@ -198,22 +210,10 @@ describe('Canonical direct message identity', () => {
         .from(`${context.schema}.inboxMessage`, 'message')
         .where('"threadId" = :threadId', { threadId })
         .getRawMany<{ id: string }>(),
-      global.testDataSource
-        .createQueryBuilder()
-        .select('"principalId"')
-        .from(`${context.schema}.recordShare`, 'share')
-        .where('"recordId" = :threadId', { threadId })
-        .getRawMany<{ principalId: string }>(),
     ]);
 
     expect(participants).toHaveLength(0);
     expect(messages).toHaveLength(0);
-    expect(shares.map(({ principalId }) => principalId).sort()).toEqual(
-      [
-        WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-        WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      ].sort(),
-    );
   });
 
   it('rejects duplicate pairs at the database boundary', async () => {

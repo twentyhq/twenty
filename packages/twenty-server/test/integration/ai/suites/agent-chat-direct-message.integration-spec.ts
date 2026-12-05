@@ -157,7 +157,7 @@ describe('Private text direct messages', () => {
     return threadId;
   };
 
-  it('reuses one private pair and restores it on reply or reopen without running Ada', async () => {
+  it('reuses one pair and restores it on reply or reopen without running Ada', async () => {
     const threadId = await openDirectMessage();
 
     expect(
@@ -217,18 +217,11 @@ describe('Private text direct messages', () => {
 
     expect(contentRecords).toHaveLength(7);
 
-    for (const { id, isPrivate } of contentRecords) {
-      expect(isPrivate).toBe(true);
-
-      const shares = await readShares([id]);
-
-      expect(shares.map(({ principalId }) => principalId)).toEqual(
-        [
-          WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-          WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-        ].sort(),
-      );
-    }
+    // The pair reaches the conversation through its rules, not through shares
+    expect(contentRecords.map(({ isPrivate }) => isPrivate)).not.toContain(
+      true,
+    );
+    expect(await readShares(contentRecords.map(({ id }) => id))).toEqual([]);
 
     await softDeleteThread(threadId);
 
@@ -238,7 +231,7 @@ describe('Private text direct messages', () => {
     });
   });
 
-  it('replaces streamed parts and removes their grants when the assistant message is deleted', async () => {
+  it('replaces streamed parts and removes them when the assistant message is deleted', async () => {
     const threadId = await openDirectMessage();
     const turnId = await conversationWriter.insertTurn({
       workspaceId: context.workspaceId,
@@ -261,8 +254,6 @@ describe('Private text direct messages', () => {
     const originalParts = await readParts(snapshot.id);
 
     expect(originalParts).toHaveLength(1);
-    const originalPartIds = originalParts.map(({ id }) => id);
-    expect(await readShares(originalPartIds)).toHaveLength(2);
 
     await conversationWriter.upsertAssistantMessage({
       ...snapshot,
@@ -274,18 +265,9 @@ describe('Private text direct messages', () => {
       expect.objectContaining({
         messageId: snapshot.id.toLowerCase(),
         textContent: 'Complete reply',
-        isPrivate: true,
+        isPrivate: false,
       }),
     ]);
-    expect(await readShares(originalPartIds)).toEqual([]);
-    const currentRecordIds = [
-      snapshot.id,
-      ...replacedParts.map(({ id }) => id),
-    ];
-    expect(await readShares(currentRecordIds)).toHaveLength(4);
-    for (const { isPrivate } of await readContentRecords(threadId)) {
-      expect(isPrivate).toBe(true);
-    }
 
     await context.chatService.deleteAssistantMessagesForTurn({
       workspaceId: context.workspaceId,
@@ -294,60 +276,9 @@ describe('Private text direct messages', () => {
     });
 
     expect(await readParts(snapshot.id)).toEqual([]);
-    expect(await readShares(currentRecordIds)).toEqual([]);
     expect(
       (await readContentRecords(threadId)).map(({ id }) => id).sort(),
     ).toEqual([threadId, turnId].sort());
-  });
-
-  it('rolls back a message, its parts and grants when sharing the parts fails', async () => {
-    const threadId = await openDirectMessage();
-    const turnId = await conversationWriter.insertTurn({
-      workspaceId: context.workspaceId,
-      threadId,
-      agentId: null,
-      status: AgentTurnStatus.COMPLETED,
-    });
-    const recordsBefore = await readContentRecords(threadId);
-    const recordShareSystemWriteService =
-      getAppProviderByClassName<RecordShareSystemWriteService>(
-        'RecordShareSystemWriteService',
-      );
-    const sharingFailure = new Error('Part sharing failed');
-    const insertRecordShares =
-      recordShareSystemWriteService.insertRecordShares.bind(
-        recordShareSystemWriteService,
-      );
-    const insertShares = jest
-      .spyOn(recordShareSystemWriteService, 'insertRecordShares')
-      .mockImplementationOnce(insertRecordShares)
-      .mockRejectedValueOnce(sharingFailure);
-    const messageId = randomUUID();
-
-    try {
-      await expect(
-        conversationWriter.insertMessage({
-          workspaceId: context.workspaceId,
-          threadId,
-          turnId,
-          id: messageId,
-          role: AgentMessageRole.ASSISTANT,
-          agentId: null,
-          senderWorkspaceMemberId: null,
-          parts: [{ type: 'text', text: 'Uncommitted reply' }],
-        }),
-      ).rejects.toThrow(sharingFailure.message);
-
-      expect(insertShares).toHaveBeenCalledTimes(2);
-      expect(await readContentRecords(threadId)).toEqual(recordsBefore);
-      expect(await readParts(messageId)).toEqual([]);
-      const attemptedRecordIds = insertShares.mock.calls.flatMap(
-        ([{ recordShares }]) => recordShares.map(({ recordId }) => recordId),
-      );
-      expect(await readShares(attemptedRecordIds)).toEqual([]);
-    } finally {
-      insertShares.mockRestore();
-    }
   });
 
   it('denies an outside administrator access to another pair', async () => {
@@ -425,7 +356,7 @@ describe('Private text direct messages', () => {
     );
   });
 
-  it('shares an attached file with the pair only', async () => {
+  it('attaches a file to the pair conversation without sharing it', async () => {
     const threadId = await openDirectMessage();
     const fileId = randomUUID();
     const filename = 'private.txt';
@@ -475,17 +406,8 @@ describe('Private text direct messages', () => {
       const parts = await readParts(messageId);
 
       expect(parts).toHaveLength(2);
-      for (const { id, isPrivate } of parts) {
-        expect(isPrivate).toBe(true);
-        expect(
-          (await readShares([id])).map(({ principalId }) => principalId),
-        ).toEqual(
-          [
-            WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-            WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-          ].sort(),
-        );
-      }
+      expect(parts.map(({ isPrivate }) => isPrivate)).toEqual([false, false]);
+      expect(await readShares(parts.map(({ id }) => id))).toEqual([]);
     } finally {
       await fileRepository.delete({ id: fileId });
     }

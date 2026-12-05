@@ -227,20 +227,28 @@ export class AgentChatChannelThreadsService {
 
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const repository = this.workspaceOrmManager.getRepository('inboxThread');
-      const readableThreadQueryBuilder = await repository
-        .createQueryBuilder('readableThread')
-        .select('"readableThread"."id"', 'id')
-        .applyRowLevelPermissions();
+      // Applications hold no chat rules: they list the channels their roles
+      // open, which every caller of this query has already checked
+      const readableThreadQueryBuilder = isUserAuthContext(authContext)
+        ? await repository
+            .createQueryBuilder('readableThread')
+            .select('"readableThread"."id"', 'id')
+            .applyRowLevelPermissions()
+        : null;
 
       const { sql, parameters } = buildQuery({
         fromClause: `FROM ${table('agentChatThread')} thread
           LEFT JOIN ${table('agentChatThreadParticipant')} participant
             ON participant."threadId" = thread.id
             AND participant."workspaceMemberId" = :channelThreadsWorkspaceMemberId::uuid
-          WHERE thread."deletedAt" IS NULL
-            AND thread.id IN (${readableThreadQueryBuilder.getQuery()})`,
+          WHERE thread."deletedAt" IS NULL${
+            isDefined(readableThreadQueryBuilder)
+              ? `
+            AND thread.id IN (${readableThreadQueryBuilder.getQuery()})`
+              : ''
+          }`,
         parameters: {
-          ...readableThreadQueryBuilder.getParameters(),
+          ...(readableThreadQueryBuilder?.getParameters() ?? {}),
           channelThreadsWorkspaceMemberId: workspaceMemberId,
         },
       });

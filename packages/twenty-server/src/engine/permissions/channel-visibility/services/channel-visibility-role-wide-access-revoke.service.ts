@@ -32,14 +32,6 @@ const CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS = [
   STANDARD_OBJECTS.calendarChannelEventAssociation.universalIdentifier,
 ];
 
-// Chats keep the create grant: a chat created through the record API is
-// assigned to its creator, who then reads it through their owner rule
-const AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS: string[] = [
-  STANDARD_OBJECTS.agentChatThread.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier,
-];
-
 const { attachment, callRecording } = STANDARD_OBJECTS;
 
 const OBJECTS_FOLLOWING_A_CHANNEL_RECORD = [
@@ -130,14 +122,14 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
     const userRoles = Object.values(flatRoleMaps.byUniversalIdentifier)
       .filter(isDefined)
       .filter(({ canBeAssignedToUsers }) => canBeAssignedToUsers);
-    const channelObjectUniversalIdentifiers = [
-      ...CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
-      ...AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
-    ].filter((objectUniversalIdentifier) =>
-      isDefined(
-        flatObjectMetadataMaps.byUniversalIdentifier[objectUniversalIdentifier],
-      ),
-    );
+    const channelObjectUniversalIdentifiers =
+      CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS.filter((objectUniversalIdentifier) =>
+        isDefined(
+          flatObjectMetadataMaps.byUniversalIdentifier[
+            objectUniversalIdentifier
+          ],
+        ),
+      );
     const existingObjectPermissions = Object.values(
       flatObjectPermissionMaps.byUniversalIdentifier,
     ).filter(isDefined);
@@ -188,23 +180,6 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
             objectPermission.objectMetadataUniversalIdentifier ===
               objectMetadataUniversalIdentifier,
         );
-        const objectMetadataId =
-          flatObjectMetadataMaps.byUniversalIdentifier[
-            objectMetadataUniversalIdentifier
-          ]?.id;
-        const revokedRecordsPermissions =
-          AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS.includes(
-            objectMetadataUniversalIdentifier,
-          )
-            ? {
-                ...NO_RECORDS_PERMISSIONS,
-                canCreateObjectRecords:
-                  (isDefined(objectMetadataId) &&
-                    rolesPermissions[roleId]?.objects[objectMetadataId]
-                      ?.canCreateAllRecords) ??
-                  false,
-              }
-            : NO_RECORDS_PERMISSIONS;
 
         if (!isDefined(existingObjectPermission)) {
           operations.flatEntityToCreate.push({
@@ -217,7 +192,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
             applicationUniversalIdentifier,
             roleUniversalIdentifier,
             objectMetadataUniversalIdentifier,
-            ...revokedRecordsPermissions,
+            ...NO_RECORDS_PERMISSIONS,
             createdAt: now,
             updatedAt: now,
           });
@@ -227,8 +202,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
 
         const isAlreadyRevoked =
           existingObjectPermission.canReadObjectRecords === false &&
-          existingObjectPermission.canCreateObjectRecords ===
-            revokedRecordsPermissions.canCreateObjectRecords &&
+          existingObjectPermission.canCreateObjectRecords === false &&
           existingObjectPermission.canUpdateObjectRecords === false &&
           existingObjectPermission.canSoftDeleteObjectRecords === false &&
           existingObjectPermission.canDestroyObjectRecords === false;
@@ -240,7 +214,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
               existingObjectPermission.applicationUniversalIdentifier,
             roleUniversalIdentifier,
             objectMetadataUniversalIdentifier,
-            ...revokedRecordsPermissions,
+            ...NO_RECORDS_PERMISSIONS,
             createdAt: existingObjectPermission.createdAt,
             updatedAt: now,
           });

@@ -10,7 +10,7 @@ const compute = ({
   canAccessAllTools = false,
   canUpdateAllSettings = false,
   hasAiFlag = false,
-  canUpdateObjectRecords = true,
+  canCreateObjectRecords = true,
 } = {}) => {
   const service = new WorkspaceRolesPermissionsCacheService();
   return service.computeForCache({
@@ -21,6 +21,7 @@ const compute = ({
           id: 'role',
           canAccessAllTools,
           canUpdateAllSettings,
+          canCreateAllObjectRecords: true,
           canReadAllObjectRecords: true,
           canUpdateAllObjectRecords: true,
           canSoftDeleteAllObjectRecords: true,
@@ -37,7 +38,7 @@ const compute = ({
       ],
       objectPermission: {
         byRoleId: new Map([
-          ['role', [{ objectMetadataId: 'thread', canUpdateObjectRecords }]],
+          ['role', [{ objectMetadataId: 'thread', canCreateObjectRecords }]],
         ]),
       },
       rolePermissionFlag: {
@@ -63,33 +64,34 @@ const compute = ({
 describe('Conversation role permissions', () => {
   it('grants AI tool access through canAccessAllTools', () => {
     expect(compute({ canAccessAllTools: true })).toMatchObject({
-      canReadAllRecords: true,
-      canUpdateAllRecords: true,
+      canCreateAllRecords: true,
     });
   });
 
   it('grants AI tool access through its explicit permission flag', () => {
     expect(compute({ hasAiFlag: true })).toMatchObject({
-      canReadAllRecords: true,
-      canUpdateAllRecords: true,
+      canCreateAllRecords: true,
     });
   });
 
   it('does not infer AI access from settings administration', () => {
     expect(compute({ canUpdateAllSettings: true })).toMatchObject({
-      canReadAllRecords: false,
-      canUpdateAllRecords: false,
-      canDestroyAllRecords: false,
-      canSoftDeleteAllRecords: false,
+      canCreateAllRecords: false,
     });
   });
 
   it('preserves explicit record operation denials for AI-enabled roles', () => {
     expect(
-      compute({ canAccessAllTools: true, canUpdateObjectRecords: false }),
-    ).toMatchObject({
-      canReadAllRecords: true,
+      compute({ canAccessAllTools: true, canCreateObjectRecords: false }),
+    ).toMatchObject({ canCreateAllRecords: false });
+  });
+
+  it('never reaches every chat, as chats are reached through rules only', () => {
+    expect(compute({ canAccessAllTools: true })).toMatchObject({
+      canReadAllRecords: false,
       canUpdateAllRecords: false,
+      canSoftDeleteAllRecords: false,
+      canDestroyAllRecords: false,
     });
   });
 });

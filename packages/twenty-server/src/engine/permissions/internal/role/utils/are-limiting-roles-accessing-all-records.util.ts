@@ -6,6 +6,7 @@ import {
 } from 'twenty-shared/utils';
 
 import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { isRuleOnlyObject } from 'src/engine/permissions/internal/role/utils/is-rule-only-object.util';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-limiting-role-ids.util';
 
 export const areLimitingRolesAccessingAllRecords = ({
@@ -14,6 +15,10 @@ export const areLimitingRolesAccessingAllRecords = ({
   flatObjectMetadata,
   operationType,
 }: PermissionsObjectAccessRequest): boolean => {
+  if (isRuleOnlyObject(flatObjectMetadata)) {
+    return true;
+  }
+
   const limitingObjectRecordsPermissions = [
     ...getPermissionsPrincipalsLimitingRoleIds(principals).map(
       (limitingRoleId) =>

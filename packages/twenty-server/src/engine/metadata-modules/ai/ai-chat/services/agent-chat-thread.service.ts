@@ -550,20 +550,28 @@ export class AgentChatThreadService {
     });
   }
 
+  // An inbox chat's id derives from its sender's key, so a sender filing the
+  // chat it just opened needs no access to it yet
   async moveToChannel({
     channelId,
     authContext,
     threadId,
+    isOpenedByCaller = false,
   }: {
     authContext: AgentInboxCallerAuthContext;
     threadId: string;
     channelId: string | null;
+    isOpenedByCaller?: boolean;
   }): Promise<void> {
     const workspaceId = authContext.workspace.id;
-    const thread = await this.sharingService.getCallerWritableThreadOrThrow({
-      authContext,
-      threadId,
-    });
+    const thread = isOpenedByCaller
+      ? ((await this.threadRepository.findOne(workspaceId, {
+          where: { id: threadId },
+        })) ?? throwAgentChatThreadNotFound())
+      : await this.sharingService.getCallerWritableThreadOrThrow({
+          authContext,
+          threadId,
+        });
 
     if (
       thread.conversationType ===
