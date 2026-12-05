@@ -253,6 +253,21 @@ describe('CoreWorkflowStepConnectionInputService', () => {
     ).rejects.toBeInstanceOf(WorkflowVersionStepException);
   });
 
+  it('leaves approved ids out of a step without connections', async () => {
+    const { service } = buildService({ connectedAccount: USER_ACCOUNT });
+
+    const steps = await service.approveConnectionInputsOrThrow({
+      workspaceId: WORKSPACE_ID,
+      previousSteps: null,
+      steps: [
+        buildStep({ sender: '', approvedConnectionIds: [CONNECTION_ID] }),
+      ],
+      requesterUserWorkspaceId: REQUESTER_ID,
+    });
+
+    expect(steps?.[0]?.settings).not.toHaveProperty('approvedConnectionIds');
+  });
+
   it('ignores approved ids sent by the caller', async () => {
     const { service } = buildService({
       connectedAccount: { ...USER_ACCOUNT, userWorkspaceId: 'someone-else' },

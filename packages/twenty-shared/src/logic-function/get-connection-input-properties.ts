@@ -44,7 +44,6 @@ const collectConnectionInputProperties = ({
       : [];
   });
 
-// Walks nested objects the way the step form renders them
 export const getConnectionInputProperties = ({
   inputSchema,
   input,

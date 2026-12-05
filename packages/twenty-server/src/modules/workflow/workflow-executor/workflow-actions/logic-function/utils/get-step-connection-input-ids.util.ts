@@ -4,7 +4,6 @@ import { type InputSchema } from 'twenty-shared/workflow';
 
 import { type WorkflowLogicFunctionActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/types/workflow-logic-function-action-settings.type';
 
-// Only ids the save approved, and only for the function the step names literally
 export const getStepConnectionInputIds = ({
   logicFunctionId,
   inputSchema,

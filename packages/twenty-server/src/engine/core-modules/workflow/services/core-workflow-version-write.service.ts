@@ -155,19 +155,19 @@ export class CoreWorkflowVersionWriteService {
     // Steps copied from a saved version keep the connections approved when they were saved
     isCopyOfSavedSteps?: boolean;
   }): Promise<CoreWorkflowVersionContent> {
-    const tipTapVersionedSteps =
-      ensureWorkflowStepsTipTapSchemaVersion(callerSteps);
+    let versionedSteps = ensureWorkflowStepsTipTapSchemaVersion(callerSteps);
 
-    const versionedSteps = isCopyOfSavedSteps
-      ? tipTapVersionedSteps
-      : await this.coreWorkflowStepConnectionInputService.approveConnectionInputsOrThrow(
+    if (!isCopyOfSavedSteps) {
+      versionedSteps =
+        await this.coreWorkflowStepConnectionInputService.approveConnectionInputsOrThrow(
           {
             workspaceId,
             previousSteps: expectedVersion.steps ?? null,
-            steps: tipTapVersionedSteps,
+            steps: versionedSteps,
             requesterUserWorkspaceId,
           },
         );
+    }
 
     await this.assertContentIsNotMalformed({
       workspaceId,

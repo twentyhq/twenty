@@ -20,9 +20,12 @@ import {
   WorkflowVersionStepExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
 import { isWorkflowLogicFunctionAction } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/guards/is-workflow-logic-function-action.guard';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowLogicFunctionAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
-const buildUnusableConnectionException = (message: string) =>
+const buildUnusableConnectionException = ({ message }: { message: string }) =>
   new WorkflowVersionStepException(
     message,
     WorkflowVersionStepExceptionCode.INVALID_REQUEST,
@@ -31,7 +34,26 @@ const buildUnusableConnectionException = (message: string) =>
     },
   );
 
-// Runs act with the connections a step names, so a step may only name one its editor could use
+// Omitted when empty so steps without connections keep the shape app manifests produce
+const withApprovedConnectionIds = ({
+  step,
+  approvedConnectionIds,
+}: {
+  step: WorkflowLogicFunctionAction;
+  approvedConnectionIds: string[];
+}): WorkflowLogicFunctionAction => {
+  const { approvedConnectionIds: _callerApprovedConnectionIds, ...settings } =
+    step.settings;
+
+  return {
+    ...step,
+    settings:
+      approvedConnectionIds.length > 0
+        ? { ...settings, approvedConnectionIds }
+        : settings,
+  };
+};
+
 @Injectable()
 export class CoreWorkflowStepConnectionInputService {
   constructor(
@@ -99,10 +121,9 @@ export class CoreWorkflowStepConnectionInputService {
       });
 
       if (!isDefined(logicFunction)) {
-        approvedSteps.push({
-          ...step,
-          settings: { ...step.settings, approvedConnectionIds: [] },
-        });
+        approvedSteps.push(
+          withApprovedConnectionIds({ step, approvedConnectionIds: [] }),
+        );
         continue;
       }
 
@@ -137,10 +158,9 @@ export class CoreWorkflowStepConnectionInputService {
         approvedConnectionIds.push(connectionId);
       }
 
-      approvedSteps.push({
-        ...step,
-        settings: { ...step.settings, approvedConnectionIds },
-      });
+      approvedSteps.push(
+        withApprovedConnectionIds({ step, approvedConnectionIds }),
+      );
     }
 
     return approvedSteps;
@@ -161,9 +181,9 @@ export class CoreWorkflowStepConnectionInputService {
   }): Promise<void> {
     // A variable would resolve to an unchecked id at run time
     if (!isValidUuid(connectionId)) {
-      throw buildUnusableConnectionException(
-        'A connection input must hold a connected account id',
-      );
+      throw buildUnusableConnectionException({
+        message: 'A connection input must hold a connected account id',
+      });
     }
 
     const connectedAccount = await this.connectedAccountRepository.findOne({
@@ -176,9 +196,9 @@ export class CoreWorkflowStepConnectionInputService {
     });
 
     if (!isDefined(connectedAccount)) {
-      throw buildUnusableConnectionException(
-        `Connection ${connectionId} does not belong to this step's application`,
-      );
+      throw buildUnusableConnectionException({
+        message: `Connection ${connectionId} does not belong to this step's application`,
+      });
     }
 
     const isUsableByRequester = isDefined(requesterUserWorkspaceId)
@@ -189,9 +209,9 @@ export class CoreWorkflowStepConnectionInputService {
       : connectedAccount.scope === 'WORKSPACE';
 
     if (!isUsableByRequester) {
-      throw buildUnusableConnectionException(
-        `Connection ${connectionId} is another member's personal account`,
-      );
+      throw buildUnusableConnectionException({
+        message: `Connection ${connectionId} is another member's personal account`,
+      });
     }
 
     if (!isNonEmptyString(connectionProviderName)) {
@@ -205,9 +225,9 @@ export class CoreWorkflowStepConnectionInputService {
       : null;
 
     if (connectionProvider?.name !== connectionProviderName) {
-      throw buildUnusableConnectionException(
-        `Connection ${connectionId} is not a ${connectionProviderName} connection`,
-      );
+      throw buildUnusableConnectionException({
+        message: `Connection ${connectionId} is not a ${connectionProviderName} connection`,
+      });
     }
   }
 }
