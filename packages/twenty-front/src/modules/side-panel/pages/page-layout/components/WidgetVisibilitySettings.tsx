@@ -41,7 +41,10 @@ type WidgetVisibilitySettingsProps = {
   target:
     | Pick<PageLayoutTab, 'id' | 'conditionalAvailability'>
     | Pick<PageLayoutWidget, 'id' | 'conditionalAvailability'>;
-  metadataName: ConditionalEvaluationMetadataName;
+  metadataName: Extract<
+    ConditionalEvaluationMetadataName,
+    'pageLayoutTab' | 'pageLayoutWidget'
+  >;
 };
 
 export const WidgetVisibilitySettings = ({
