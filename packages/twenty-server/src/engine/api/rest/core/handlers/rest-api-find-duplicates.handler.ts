@@ -7,6 +7,7 @@ import { pickRestResponseFields } from 'src/engine/api/rest/core/utils/pick-rest
 import { CommonFindDuplicatesQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-find-duplicates-query-runner.service';
 import { RestApiBaseHandler } from 'src/engine/api/rest/core/handlers/rest-api-base.handler';
 import { parseDepthRestRequest } from 'src/engine/api/rest/input-request-parsers/depth-parser-utils/parse-depth-rest-request.util';
+import { parseIncludeRestRequest } from 'src/engine/api/rest/input-request-parsers/include-parser-utils/parse-include-rest-request.util';
 import { AuthenticatedRequest } from 'src/engine/api/rest/types/authenticated-request.type';
 import { workspaceQueryRunnerRestApiExceptionHandler } from 'src/engine/api/rest/utils/workspace-query-runner-rest-api-exception-handler.util';
 
@@ -20,7 +21,7 @@ export class RestApiFindDuplicatesHandler extends RestApiBaseHandler {
 
   async handle(request: AuthenticatedRequest) {
     try {
-      const { data, ids, depth, requestedFields } =
+      const { data, ids, depth, include, requestedFields } =
         this.parseRequestArgs(request);
 
       const {
@@ -34,6 +35,7 @@ export class RestApiFindDuplicatesHandler extends RestApiBaseHandler {
       const { selectedFields } = await this.computeRecordSelectedFields({
         requestedFields,
         depth,
+        include,
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
@@ -100,6 +102,7 @@ export class RestApiFindDuplicatesHandler extends RestApiBaseHandler {
       data: request.body.data,
       ids: request.body.ids,
       depth: parseDepthRestRequest(request),
+      include: parseIncludeRestRequest(request),
     };
   }
 }

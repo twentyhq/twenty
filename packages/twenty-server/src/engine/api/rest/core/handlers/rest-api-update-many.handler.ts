@@ -8,6 +8,7 @@ import { RestApiBaseHandler } from 'src/engine/api/rest/core/handlers/rest-api-b
 import { CommonUpdateManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-update-many-query-runner.service';
 import { pickRestResponseFields } from 'src/engine/api/rest/core/utils/pick-rest-response-fields.util';
 import { parseDepthRestRequest } from 'src/engine/api/rest/input-request-parsers/depth-parser-utils/parse-depth-rest-request.util';
+import { parseIncludeRestRequest } from 'src/engine/api/rest/input-request-parsers/include-parser-utils/parse-include-rest-request.util';
 import { parseFilterRestRequest } from 'src/engine/api/rest/input-request-parsers/filter-parser-utils/parse-filter-rest-request.util';
 import { AuthenticatedRequest } from 'src/engine/api/rest/types/authenticated-request.type';
 import { workspaceQueryRunnerRestApiExceptionHandler } from 'src/engine/api/rest/utils/workspace-query-runner-rest-api-exception-handler.util';
@@ -22,7 +23,7 @@ export class RestApiUpdateManyHandler extends RestApiBaseHandler {
 
   async handle(request: AuthenticatedRequest) {
     try {
-      const { data, depth, requestedFields, filter } =
+      const { data, depth, include, requestedFields, filter } =
         this.parseRequestArgs(request);
 
       const {
@@ -36,6 +37,7 @@ export class RestApiUpdateManyHandler extends RestApiBaseHandler {
       const { selectedFields } = await this.computeRecordSelectedFields({
         requestedFields,
         depth,
+        include,
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
@@ -87,6 +89,7 @@ export class RestApiUpdateManyHandler extends RestApiBaseHandler {
       requestedFields: parseFieldsRestRequest(request),
       data: request.body,
       depth: parseDepthRestRequest(request),
+      include: parseIncludeRestRequest(request),
       filter: parseFilterRestRequest(request),
     };
   }
