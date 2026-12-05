@@ -47,7 +47,7 @@ describe('API rate limiting', () => {
     });
 
   // Every test starts from a full bucket so it does not inherit whatever the
-  // previous one spent. The window stays wide so a slow request cannot refill it.
+  // previous one spent.
   const resetBucket = async () => {
     const keys = await redis.keys(`*:speed:*:apiKey:${apiKeyId}:*`);
 
