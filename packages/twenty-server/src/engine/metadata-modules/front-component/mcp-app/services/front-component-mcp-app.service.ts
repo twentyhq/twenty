@@ -194,11 +194,12 @@ export class FrontComponentMcpAppService {
     const sharedDependenciesBuiltPath =
       application.frontComponentSharedDependenciesBuiltPath;
 
+    const importsSharedDependencies = frontComponentSource.includes(
+      FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER,
+    );
+
     const sharedDependencies =
-      isDefined(sharedDependenciesBuiltPath) &&
-      frontComponentSource.includes(
-        FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER,
-      )
+      isDefined(sharedDependenciesBuiltPath) && importsSharedDependencies
         ? await this.readBuiltFile({
             workspaceId,
             application,
