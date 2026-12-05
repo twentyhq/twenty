@@ -15,7 +15,7 @@ import { buildFrontComponentMcpAppHostCommunicationApi } from '@/mcp-app/utils/b
 import { getFrontComponentMcpAppColorScheme } from '@/mcp-app/utils/getFrontComponentMcpAppColorScheme';
 import { requestFrontComponentMcpAppSession } from '@/mcp-app/utils/requestFrontComponentMcpAppSession';
 import { frontComponentHostCommunicationApi } from '@/remote/environment/states/frontComponentHostCommunicationApi';
-import { setFrontComponentEnvironmentVariables } from '@/remote/environment/utils/setFrontComponentEnvironmentVariables';
+import { setFrontComponentEnvironmentVariablesFromRenderContext } from '@/remote/environment/utils/setFrontComponentEnvironmentVariablesFromRenderContext';
 import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
 
 // The MCP App iframe is the sandbox, so the component renders on its real DOM instead of in a worker
@@ -74,13 +74,11 @@ export const bootFrontComponentMcpApp = async ({
       frontComponentId: bootConfig.frontComponentId,
     });
 
-    setFrontComponentEnvironmentVariables({
-      TWENTY_API_URL: bootConfig.apiUrl,
-      ...(isDefined(bootConfig.functionsBaseUrl)
-        ? { TWENTY_FUNCTIONS_URL: bootConfig.functionsBaseUrl }
-        : {}),
-      TWENTY_APP_ACCESS_TOKEN: session.applicationAccessToken,
-      applicationVariables: JSON.stringify(session.applicationVariables),
+    setFrontComponentEnvironmentVariablesFromRenderContext({
+      apiUrl: bootConfig.apiUrl,
+      functionsBaseUrl: bootConfig.functionsBaseUrl ?? undefined,
+      applicationAccessToken: session.applicationAccessToken,
+      applicationVariables: session.applicationVariables,
     });
     publishExecutionContext();
 
