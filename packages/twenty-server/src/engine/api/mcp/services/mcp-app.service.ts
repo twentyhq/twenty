@@ -43,7 +43,7 @@ export class McpAppService {
     context,
   }: {
     uri: string;
-    context: McpCoreQueryContext;
+    context: Pick<McpCoreQueryContext, 'workspace' | 'application'>;
   }): Promise<ReadResourceResult> {
     const parsedUri = parseFrontComponentMcpAppResourceUri(uri);
 

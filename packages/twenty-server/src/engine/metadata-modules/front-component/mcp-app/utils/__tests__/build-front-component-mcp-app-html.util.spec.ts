@@ -7,7 +7,13 @@ const BOOT_CONFIG = {
   workspaceUrl: 'https://acme.twenty.com/',
 };
 
-const getRawTextElements = (html: string, tagName: 'script' | 'style') =>
+const getRawTextElements = ({
+  html,
+  tagName,
+}: {
+  html: string;
+  tagName: 'script' | 'style';
+}) =>
   [
     ...html.matchAll(
       new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)</${tagName}>`, 'g'),
@@ -26,8 +32,11 @@ describe('buildFrontComponentMcpAppHtml', () => {
       script: 'console.log("</script><script>alert(1)</SCRIPT>")',
     });
 
-    const [stylesheet] = getRawTextElements(html, 'style');
-    const [bootConfigJson, script] = getRawTextElements(html, 'script');
+    const [stylesheet] = getRawTextElements({ html, tagName: 'style' });
+    const [bootConfigJson, script] = getRawTextElements({
+      html,
+      tagName: 'script',
+    });
 
     expect(stylesheet).toBe('.a::after{content:"<\\/style><b>"}');
     expect(JSON.parse(bootConfigJson)).toEqual({

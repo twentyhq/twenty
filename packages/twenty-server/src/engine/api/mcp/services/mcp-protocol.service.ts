@@ -328,7 +328,6 @@ export class McpProtocolService {
 
       return await handleRequest();
     } catch (error) {
-      // Raised by handlers for expected outcomes, such as an unknown resource, and already safe to send
       if (error instanceof ProtocolError) {
         throw error;
       }

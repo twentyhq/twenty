@@ -61,7 +61,10 @@ export class FrontComponentMcpAppService {
     workspace,
     frontComponent,
   }: {
-    workspace: FlatWorkspace;
+    workspace: Pick<
+      FlatWorkspace,
+      'id' | 'subdomain' | 'customDomain' | 'isCustomDomainEnabled'
+    >;
     frontComponent: FrontComponentMcpAppFrontComponent;
   }): Promise<FrontComponentMcpAppDocument> {
     const { application, runtime, scriptChecksum } =
