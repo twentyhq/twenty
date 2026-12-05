@@ -17,7 +17,8 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import { isResourceCreditSubscriptionItem } from '@/workspace/utils/isResourceCreditSubscriptionItem';
+import { hasReachedCurrentBillingPeriodCapSelector } from '@/workspace/states/hasReachedCurrentBillingPeriodCapSelector';
+import { markWorkspaceCreditsExhausted } from '@/workspace/utils/updateWorkspaceResourceCreditCap';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 jest.mock('@/ai-chat/utils/refetchAiChatThreadMessages', () => ({
@@ -40,31 +41,6 @@ const key = { threadId: 'thread-id' };
 const messagesAtom = aiChatThreadDisplayedMessagesFamilyState.atomFamily(key);
 const replyStatusAtom = aiChatThreadReplyStatusFamilyState.atomFamily(key);
 const errorAtom = aiChatThreadReplyErrorFamilyState.atomFamily(key);
-
-const setWorkspaceCreditsExhausted = () => {
-  jotaiStore.set(currentWorkspaceState.atom, {
-    ...mockCurrentWorkspace,
-    currentBillingSubscription: {
-      ...mockCurrentWorkspace.currentBillingSubscription,
-      billingSubscriptionItems:
-        mockCurrentWorkspace.currentBillingSubscription.billingSubscriptionItems.map(
-          (billingSubscriptionItem) => ({
-            ...billingSubscriptionItem,
-            hasReachedCurrentPeriodCap: true,
-          }),
-        ),
-    },
-  });
-};
-
-const hasReachedResourceCreditCap = () =>
-  jotaiStore
-    .get(currentWorkspaceState.atom)
-    ?.currentBillingSubscription?.billingSubscriptionItems?.some(
-      (billingSubscriptionItem) =>
-        isResourceCreditSubscriptionItem(billingSubscriptionItem) &&
-        billingSubscriptionItem.hasReachedCurrentPeriodCap,
-    );
 
 const PENDING_OUTPUT = { result: { questions: [], status: 'pending' } };
 const ANSWERED_OUTPUT = { result: { questions: [], status: 'answered' } };
@@ -142,7 +118,10 @@ describe('useAnswerAiChatToolCall', () => {
   });
 
   it('clears an earlier credits error and marks credits available once the answer is accepted', async () => {
-    setWorkspaceCreditsExhausted();
+    jotaiStore.set(
+      currentWorkspaceState.atom,
+      markWorkspaceCreditsExhausted(mockCurrentWorkspace),
+    );
     jotaiStore.set(
       errorAtom,
       createAiChatCodedError(
@@ -155,7 +134,9 @@ describe('useAnswerAiChatToolCall', () => {
     await answer();
 
     expect(jotaiStore.get(errorAtom)).toBeNull();
-    expect(hasReachedResourceCreditCap()).toBe(false);
+    expect(jotaiStore.get(hasReachedCurrentBillingPeriodCapSelector.atom)).toBe(
+      false,
+    );
   });
 
   it('expects no stream when the answer resumes a workflow run', async () => {

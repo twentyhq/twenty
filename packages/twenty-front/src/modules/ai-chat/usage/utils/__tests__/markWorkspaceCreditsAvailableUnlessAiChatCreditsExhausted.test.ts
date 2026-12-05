@@ -5,7 +5,7 @@ import { markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted } from '@/ai-
 import { AiChatErrorCode } from '@/ai-chat/utils/aiChatErrorCode';
 import { createAiChatCodedError } from '@/ai-chat/utils/createAiChatCodedError';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { isResourceCreditSubscriptionItem } from '@/workspace/utils/isResourceCreditSubscriptionItem';
+import { hasReachedCurrentBillingPeriodCapSelector } from '@/workspace/states/hasReachedCurrentBillingPeriodCapSelector';
 import { markWorkspaceCreditsExhausted } from '@/workspace/utils/updateWorkspaceResourceCreditCap';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
@@ -22,15 +22,6 @@ const createStoreWithExhaustedCredits = () => {
   return store;
 };
 
-const hasReachedResourceCreditCap = (store: ReturnType<typeof createStore>) =>
-  store
-    .get(currentWorkspaceState.atom)
-    ?.currentBillingSubscription?.billingSubscriptionItems?.some(
-      (billingSubscriptionItem) =>
-        isResourceCreditSubscriptionItem(billingSubscriptionItem) &&
-        billingSubscriptionItem.hasReachedCurrentPeriodCap,
-    );
-
 describe('markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted', () => {
   it('marks workspace credits available when the reply did not run out of credits', () => {
     const store = createStoreWithExhaustedCredits();
@@ -40,7 +31,9 @@ describe('markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted', () => {
       threadId: THREAD_ID,
     });
 
-    expect(hasReachedResourceCreditCap(store)).toBe(false);
+    expect(store.get(hasReachedCurrentBillingPeriodCapSelector.atom)).toBe(
+      false,
+    );
   });
 
   it('keeps workspace credits exhausted when the reply ran out of credits', () => {
@@ -56,6 +49,8 @@ describe('markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted', () => {
       threadId: THREAD_ID,
     });
 
-    expect(hasReachedResourceCreditCap(store)).toBe(true);
+    expect(store.get(hasReachedCurrentBillingPeriodCapSelector.atom)).toBe(
+      true,
+    );
   });
 });
