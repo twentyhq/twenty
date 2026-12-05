@@ -31,6 +31,7 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { throwAgentChatChannelBusy } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-channel-busy.util';
 import { lockAgentChatChannelForThreadWriteOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/lock-agent-chat-channel-for-thread-write-or-throw.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
+import { updateAgentChatThreadAssigneeOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/update-agent-chat-thread-assignee-or-throw.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -308,10 +309,10 @@ export class AgentChatThreadService {
 
     const workspaceId = authContext.workspace.id;
     const { workspaceMemberId } = authContext;
-    const unassignedThreadCriteria = { workspaceMemberId: IsNull() };
+    const unownedThreadCriteria = { workspaceMemberId: IsNull() };
 
     const threadsBefore = await this.threadRepository.find(workspaceId, {
-      where: { id: In(threadIds), ...unassignedThreadCriteria },
+      where: { id: In(threadIds), ...unownedThreadCriteria },
     });
 
     if (!isNonEmptyArray(threadsBefore)) {
@@ -321,15 +322,24 @@ export class AgentChatThreadService {
     const participantObjectMetadata =
       await this.sharingService.getParticipantObjectMetadata(workspaceId);
 
-    const { generatedMaps: assignedThreads } =
+    const ownerCriteria = {
+      id: In(threadsBefore.map(({ id }) => id)),
+      ...unownedThreadCriteria,
+    };
+    const { generatedMaps: threadsAssignedToCreator } =
       await this.threadRepository.update(
         workspaceId,
-        {
-          id: In(threadsBefore.map(({ id }) => id)),
-          ...unassignedThreadCriteria,
-        },
-        { workspaceMemberId },
+        { ...ownerCriteria, assigneeId: IsNull() },
+        { workspaceMemberId, assigneeId: workspaceMemberId },
       );
+    const { generatedMaps: threadsKeepingTheirAssignee } =
+      await this.threadRepository.update(workspaceId, ownerCriteria, {
+        workspaceMemberId,
+      });
+    const assignedThreads = [
+      ...threadsAssignedToCreator,
+      ...threadsKeepingTheirAssignee,
+    ];
 
     if (!isNonEmptyArray(assignedThreads)) {
       return;
@@ -506,36 +516,16 @@ export class AgentChatThreadService {
       }
     }
 
-    const writeAssignment = async ({
+    const writeAssignment = ({
       manager,
       table,
-    }: Pick<
-      AgentHistoryStorageContext,
-      'manager' | 'table'
-    >): Promise<void> => {
-      const assignedThreadIds = await manager.query<{ id: string }[]>(
-        `WITH assigned_thread AS (
-           UPDATE ${table('agentChatThread')}
-           SET "assigneeId" = $2::uuid,
-             "updatedAt" = now(),
-             "writerWorkspaceMemberIds" = CASE
-               WHEN $2::uuid IS NULL
-                 OR $2::uuid = "workspaceMemberId"
-                 OR $2::uuid::text = ANY(COALESCE("writerWorkspaceMemberIds", '{}'))
-               THEN "writerWorkspaceMemberIds"
-               ELSE array_append(COALESCE("writerWorkspaceMemberIds", '{}'), $2::uuid::text)
-             END
-           WHERE id = $1
-           RETURNING id
-         )
-         SELECT id FROM assigned_thread`,
-        [args.threadId, assigneeWorkspaceMemberId],
-      );
-
-      if (assignedThreadIds.length !== 1) {
-        throwAgentChatThreadNotFound();
-      }
-    };
+    }: Pick<AgentHistoryStorageContext, 'manager' | 'table'>): Promise<void> =>
+      updateAgentChatThreadAssigneeOrThrow({
+        manager,
+        table,
+        threadId: args.threadId,
+        assigneeWorkspaceMemberId,
+      });
 
     if (isDefined(assigneeWorkspaceMemberId)) {
       await this.participantService.markAsAssigned({

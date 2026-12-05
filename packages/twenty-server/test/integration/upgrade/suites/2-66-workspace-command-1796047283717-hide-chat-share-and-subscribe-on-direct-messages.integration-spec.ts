@@ -19,6 +19,15 @@ const RUN_ON_WORKSPACE_ARGUMENTS = {
 const EXCLUDE_DIRECT_MESSAGES_CLAUSE =
   ' and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
+const FORMER_EXPRESSION_BY_UNIVERSAL_IDENTIFIER: Record<string, string> = {
+  [STANDARD_COMMAND_MENU_ITEMS.shareRecord.universalIdentifier]:
+    'numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")',
+  [STANDARD_COMMAND_MENU_ITEMS.subscribeToAiChat.universalIdentifier]:
+    'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", false)',
+  [STANDARD_COMMAND_MENU_ITEMS.unsubscribeFromAiChat.universalIdentifier]:
+    'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", true) and noneEquals(selectedRecords, "inboxStatus.isAssignedToMe", true)',
+};
+
 const CHAT_COMMAND_MENU_ITEMS = [
   STANDARD_COMMAND_MENU_ITEMS.shareRecord,
   STANDARD_COMMAND_MENU_ITEMS.subscribeToAiChat,
@@ -26,13 +35,14 @@ const CHAT_COMMAND_MENU_ITEMS = [
 ].map(({ universalIdentifier, conditionalAvailabilityExpression }) => {
   assertIsDefinedOrThrow(conditionalAvailabilityExpression);
 
+  const formerExpression =
+    FORMER_EXPRESSION_BY_UNIVERSAL_IDENTIFIER[universalIdentifier];
+
   return {
     universalIdentifier,
-    currentExpression: conditionalAvailabilityExpression,
-    formerExpression: conditionalAvailabilityExpression.replace(
-      EXCLUDE_DIRECT_MESSAGES_CLAUSE,
-      '',
-    ),
+    seededExpression: conditionalAvailabilityExpression,
+    formerExpression,
+    currentExpression: `${formerExpression}${EXCLUDE_DIRECT_MESSAGES_CLAUSE}`,
   };
 });
 
@@ -77,9 +87,9 @@ describe('2-66 workspace command - hide chat share and subscribe on direct messa
   afterAll(async () => {
     for (const {
       universalIdentifier,
-      currentExpression,
+      seededExpression,
     } of CHAT_COMMAND_MENU_ITEMS) {
-      await setExpression(universalIdentifier, currentExpression);
+      await setExpression(universalIdentifier, seededExpression);
     }
   });
 

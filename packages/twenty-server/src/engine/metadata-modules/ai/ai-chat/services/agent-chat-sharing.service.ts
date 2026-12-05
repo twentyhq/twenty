@@ -474,6 +474,8 @@ export class AgentChatSharingService {
           id: threadId,
           title: args.title ?? null,
           workspaceMemberId: authContext.workspaceMemberId,
+          assigneeId:
+            (args.isSubscribed ?? true) ? authContext.workspaceMemberId : null,
           ...(isDefined(args.channelId) ? { channelId: args.channelId } : {}),
         });
         await this.privateRecordSystemWriteService.setRecordsPrivacy({

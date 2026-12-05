@@ -184,11 +184,12 @@ export const createChatParticipationTestContext = async () => {
       conversationType: AgentChatThreadConversationType;
       channelId: string | null;
       workspaceMemberId: string;
+      assigneeId: string | null;
       lastActivityAt: Date;
       deletedAt: Date | null;
       activeStreamId: string | null;
     }[] = await global.testDataSource.query(
-      `SELECT "isAssistantParticipant", "conversationType", "channelId", "workspaceMemberId", "lastActivityAt", "deletedAt", "activeStreamId"
+      `SELECT "isAssistantParticipant", "conversationType", "channelId", "workspaceMemberId", "assigneeId", "lastActivityAt", "deletedAt", "activeStreamId"
        FROM "${schema}"."inboxThread" WHERE id = $1`,
       [threadId],
     );
