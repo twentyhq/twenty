@@ -3,11 +3,12 @@
 @import 'twenty-ui/theme-light.css';
 @import 'twenty-ui/theme-dark.css';
 
+/* The card sits on the host's surface in the host's font, which the runtime sets from the host context */
 body {
   margin: 0;
-  font-family: var(--t-font-family);
+  font-family: var(--font-sans, var(--t-font-family));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: var(--t-background-primary);
-  color: var(--t-font-color-primary);
+  background: transparent;
+  color: var(--color-text-primary, var(--t-font-color-primary));
 }

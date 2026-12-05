@@ -9,6 +9,7 @@ import { type FrontComponentMcpAppToolCallProgress } from '@/mcp-app/types/Front
 import { type FrontComponentMcpAppToolEvent } from '@/mcp-app/types/FrontComponentMcpAppToolEvent';
 import { type RenderFrontComponentFunction } from '@/mcp-app/types/RenderFrontComponentFunction';
 import { applyFrontComponentMcpAppColorScheme } from '@/mcp-app/utils/applyFrontComponentMcpAppColorScheme';
+import { applyFrontComponentMcpAppHostStyles } from '@/mcp-app/utils/applyFrontComponentMcpAppHostStyles';
 import { applyFrontComponentMcpAppToolEvent } from '@/mcp-app/utils/applyFrontComponentMcpAppToolEvent';
 import { buildFrontComponentMcpAppExecutionContext } from '@/mcp-app/utils/buildFrontComponentMcpAppExecutionContext';
 import { buildFrontComponentMcpAppHostCommunicationApi } from '@/mcp-app/utils/buildFrontComponentMcpAppHostCommunicationApi';
@@ -54,9 +55,12 @@ export const bootFrontComponentMcpApp = async ({
   };
 
   const syncHostContext = () => {
+    const hostContext = app.getHostContext();
+
     applyFrontComponentMcpAppColorScheme(
-      getFrontComponentMcpAppColorScheme(app.getHostContext()),
+      getFrontComponentMcpAppColorScheme(hostContext),
     );
+    applyFrontComponentMcpAppHostStyles(hostContext);
     publishExecutionContext();
   };
 
