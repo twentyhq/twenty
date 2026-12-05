@@ -2,26 +2,51 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { getFieldPermissions } from '@/object-metadata/utils/getFieldPermissions';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
+import { isWidgetViewAvailableComponentFamilySelector } from '@/page-layout/states/selectors/isWidgetViewAvailableComponentFamilySelector';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { extractFieldMetadataIdsFromWidget } from '@/page-layout/utils/extractFieldMetadataIdsFromWidget';
+import { getWidgetConfigurationViewId } from '@/page-layout/utils/getWidgetConfigurationViewId';
+import { widgetUsesRecordTableView } from '@/page-layout/utils/widgetUsesRecordTableView';
 import { type WidgetAccessDenialInfo } from '@/page-layout/widgets/types/WidgetAccessDenialInfo';
+import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import {
   canAccessThroughAllRecordsOrRlsPermission,
   isDefined,
 } from 'twenty-shared/utils';
 import { useLingui } from '@lingui/react/macro';
+import { WidgetType } from '~/generated-metadata/graphql';
 
 export type UseWidgetPermissionsReturn = {
   hasAccess: boolean;
   restriction: WidgetAccessDenialInfo;
 };
 
-export const useWidgetPermissions = (
-  widget: PageLayoutWidget,
-): UseWidgetPermissionsReturn => {
+export const useWidgetPermissions = ({
+  widget,
+  isInEditMode,
+}: {
+  widget: PageLayoutWidget;
+  isInEditMode: boolean;
+}): UseWidgetPermissionsReturn => {
   const { t } = useLingui();
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const { objectMetadataItems } = useObjectMetadataItems();
+  const isViewAvailable = useAtomComponentFamilySelectorValue(
+    isWidgetViewAvailableComponentFamilySelector,
+    {
+      widgetId: widget.id,
+      widgetType: widget.type,
+      viewId:
+        widget.type === WidgetType.FIELDS || widgetUsesRecordTableView(widget)
+          ? getWidgetConfigurationViewId(widget.configuration)
+          : null,
+      isInEditMode,
+    },
+  );
+
+  if (!isViewAvailable) {
+    return { hasAccess: false, restriction: { type: 'view' } };
+  }
 
   if (!isDefined(widget.objectMetadataId)) {
     return {

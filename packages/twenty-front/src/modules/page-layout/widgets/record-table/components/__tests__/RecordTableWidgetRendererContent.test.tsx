@@ -54,10 +54,9 @@ jest.mock(
   }),
 );
 
-const renderWidgetForViewType = (viewType: ViewType | undefined) => {
+const renderWidgetForViewType = (viewType: ViewType) => {
   mockUseViewById.mockReturnValue({
-    view:
-      viewType === undefined ? undefined : { id: 'view-id', type: viewType },
+    view: { id: 'view-id', type: viewType },
   });
 
   render(
@@ -124,11 +123,5 @@ describe('RecordTableWidgetRendererContent', () => {
     renderWidgetForViewType(ViewType.LIST);
 
     expect(screen.getByText('record list widget')).toBeVisible();
-  });
-
-  it('should render a widget with no view as a table', () => {
-    renderWidgetForViewType(undefined);
-
-    expect(screen.getByText('record table widget')).toBeVisible();
   });
 });
