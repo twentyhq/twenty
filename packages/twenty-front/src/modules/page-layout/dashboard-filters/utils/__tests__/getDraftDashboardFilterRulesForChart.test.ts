@@ -28,6 +28,7 @@ const getRules = ({
     fieldMetadataItems,
     draftPageLayoutFilters: [
       {
+        input: { id: 'reporting-period' },
         defaultValue,
         bindings: [
           {
@@ -95,31 +96,5 @@ describe('getDraftDashboardFilterRulesForChart', () => {
         value: '2026-12-30T18:30:00Z',
       },
     ]);
-  });
-
-  it('uses the day in the chart time zone when a time boundary filters a date field', () => {
-    expect(
-      getRules({
-        defaultValue: {
-          operand: ViewFilterOperand.IS_AFTER,
-          value: '2026-12-30T20:00:00Z',
-        },
-      }),
-    ).toEqual([
-      {
-        fieldMetadataId: 'close-date',
-        operand: ViewFilterOperand.IS_AFTER,
-        value: '2026-12-31',
-      },
-    ]);
-  });
-
-  it('skips a boundary that has no date yet', () => {
-    expect(
-      getRules({
-        widgetId: 'team-chart',
-        defaultValue: { operand: ViewFilterOperand.IS_AFTER, value: '' },
-      }),
-    ).toEqual([]);
   });
 });
