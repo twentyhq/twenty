@@ -2,3 +2,4 @@ dist/*
 .local-storage
 logs/**/*
 *.log
+src/engine/metadata-modules/front-component/mcp-app/generated
