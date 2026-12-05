@@ -1,0 +1,13 @@
+/* Front components expect the page around them to style twenty-ui, as twenty-front's index.tsx does */
+@import 'twenty-ui/style.css';
+@import 'twenty-ui/theme-light.css';
+@import 'twenty-ui/theme-dark.css';
+
+body {
+  margin: 0;
+  font-family: var(--t-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--t-background-primary);
+  color: var(--t-font-color-primary);
+}

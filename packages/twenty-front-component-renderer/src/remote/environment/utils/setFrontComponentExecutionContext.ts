@@ -4,9 +4,9 @@ import { FRONT_COMPONENT_CONTEXT_KEY } from 'twenty-sdk/front-component-renderer
 import { isDefined } from 'twenty-shared/utils';
 
 import { toGlobalScopeRecord } from '@/polyfills/utils/toGlobalScopeRecord';
-import { getFrontComponentExecutionContext } from '@/remote/worker/environment/utils/getFrontComponentExecutionContext';
-import { getFrontComponentExecutionContextListeners } from '@/remote/worker/environment/utils/getFrontComponentExecutionContextListeners';
-import { reuseUnchangedExecutionContextValues } from '@/remote/worker/environment/utils/reuseUnchangedExecutionContextValues';
+import { getFrontComponentExecutionContext } from '@/remote/environment/utils/getFrontComponentExecutionContext';
+import { getFrontComponentExecutionContextListeners } from '@/remote/environment/utils/getFrontComponentExecutionContextListeners';
+import { reuseUnchangedExecutionContextValues } from '@/remote/environment/utils/reuseUnchangedExecutionContextValues';
 
 export const setFrontComponentExecutionContext = (
   context: FrontComponentExecutionContext,

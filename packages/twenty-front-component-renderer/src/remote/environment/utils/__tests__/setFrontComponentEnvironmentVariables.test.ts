@@ -1,12 +1,12 @@
-import { setWorkerEnvironmentVariables } from '../setWorkerEnvironmentVariables';
+import { setFrontComponentEnvironmentVariables } from '../setFrontComponentEnvironmentVariables';
 
-describe('setWorkerEnvironmentVariables', () => {
+describe('setFrontComponentEnvironmentVariables', () => {
   beforeEach(() => {
     delete (globalThis as Record<string, unknown>)['process'];
   });
 
   it('should set process.env on globalThis', () => {
-    setWorkerEnvironmentVariables({
+    setFrontComponentEnvironmentVariables({
       TWENTY_APP_ACCESS_TOKEN: 'test-key',
       TWENTY_API_URL: 'https://api.example.com',
     });
@@ -23,10 +23,10 @@ describe('setWorkerEnvironmentVariables', () => {
   });
 
   it('should let later calls win when the same variable is set twice', () => {
-    setWorkerEnvironmentVariables({
+    setFrontComponentEnvironmentVariables({
       TWENTY_API_URL: 'https://application-provided.example.com',
     });
-    setWorkerEnvironmentVariables({
+    setFrontComponentEnvironmentVariables({
       TWENTY_API_URL: 'https://system-provided.example.com',
     });
 
@@ -48,7 +48,7 @@ describe('setWorkerEnvironmentVariables', () => {
       version: 'test-version',
     };
 
-    setWorkerEnvironmentVariables({
+    setFrontComponentEnvironmentVariables({
       TWENTY_APP_ACCESS_TOKEN: 'test-key',
     });
 
