@@ -26,7 +26,7 @@ export const buildFrontComponentMcpAppHostCommunicationApi = ({
       url: new URL(path, workspaceUrl).toString(),
     });
 
-    if (isError === true) {
+    if (isError) {
       throw new CustomError(
         'The host refused to open the link.',
         'FRONT_COMPONENT_MCP_APP_LINK_REFUSED',

@@ -15,8 +15,8 @@ export const buildFrontComponentMcpAppExecutionContext = ({
   hostContext,
   toolCallProgress,
 }: {
-  bootConfig: FrontComponentMcpAppBootConfig;
-  session: FrontComponentMcpAppSession;
+  bootConfig: Pick<FrontComponentMcpAppBootConfig, 'frontComponentId'>;
+  session: Pick<FrontComponentMcpAppSession, 'userId'>;
   hostContext: McpUiHostContext | undefined;
   toolCallProgress: FrontComponentMcpAppToolCallProgress;
 }): FrontComponentExecutionContext => ({

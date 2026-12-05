@@ -86,6 +86,12 @@
     "mcp-app:build": {
       "executor": "nx:run-commands",
       "cache": true,
+      "dependsOn": [
+        {
+          "target": "build",
+          "projects": "twenty-ui"
+        }
+      ],
       "inputs": ["production", "^production"],
       "outputs": [
         "{workspaceRoot}/packages/twenty-server/src/engine/metadata-modules/front-component/mcp-app/generated/front-component-mcp-app-runtime.json"

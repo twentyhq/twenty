@@ -26,7 +26,7 @@ export const requestFrontComponentMcpAppSession = async ({
     arguments: { frontComponentId },
   });
 
-  if (result.isError === true) {
+  if (result.isError) {
     throw new CustomError(
       getCallToolResultText(result),
       'FRONT_COMPONENT_MCP_APP_SESSION_UNAVAILABLE',

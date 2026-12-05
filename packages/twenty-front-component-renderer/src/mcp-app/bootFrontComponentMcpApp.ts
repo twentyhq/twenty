@@ -65,10 +65,10 @@ export const bootFrontComponentMcpApp = async ({
   };
 
   const applyToolEvent = (event: FrontComponentMcpAppToolEvent) => {
-    toolCallProgress = applyFrontComponentMcpAppToolEvent(
+    toolCallProgress = applyFrontComponentMcpAppToolEvent({
       toolCallProgress,
       event,
-    );
+    });
     publishExecutionContext();
   };
 
