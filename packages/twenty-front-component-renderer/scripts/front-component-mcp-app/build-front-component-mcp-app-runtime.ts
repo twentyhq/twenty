@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
-import { writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 
 const RENDERER_DIRECTORY = resolve(__dirname, '../..');
 
@@ -24,7 +24,7 @@ const buildStylesheet = async (): Promise<string> => {
 };
 
 // The server links this module into each front component's MCP App document
-export const buildFrontComponentMcpAppRuntime = async (): Promise<{
+const buildFrontComponentMcpAppRuntime = async (): Promise<{
   source: string;
   stylesheet: string;
 }> => {
@@ -62,14 +62,17 @@ export const buildFrontComponentMcpAppRuntime = async (): Promise<{
   };
 };
 
-if (require.main === module) {
-  void buildFrontComponentMcpAppRuntime().then((runtime) =>
-    writeFile(
-      resolve(
-        RENDERER_DIRECTORY,
-        '../twenty-server/src/engine/metadata-modules/front-component/mcp-app/constants/generated/front-component-mcp-app-runtime.json',
-      ),
-      `${JSON.stringify(runtime, null, 2)}\n`,
-    ),
-  );
-}
+const OUTPUT_FILE = resolve(
+  RENDERER_DIRECTORY,
+  '../twenty-server/src/engine/metadata-modules/front-component/mcp-app/generated/front-component-mcp-app-runtime.json',
+);
+
+buildFrontComponentMcpAppRuntime()
+  .then(async (runtime) => {
+    await mkdir(dirname(OUTPUT_FILE), { recursive: true });
+    await writeFile(OUTPUT_FILE, JSON.stringify(runtime));
+  })
+  .catch((error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  });

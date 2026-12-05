@@ -83,8 +83,13 @@
         "command": "tsx -r tsconfig-paths/register scripts/front-component-sandbox/build-sandbox-document.ts"
       }
     },
-    "mcp-app:generate": {
+    "mcp-app:build": {
       "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["production", "^production"],
+      "outputs": [
+        "{workspaceRoot}/packages/twenty-server/src/engine/metadata-modules/front-component/mcp-app/generated/front-component-mcp-app-runtime.json"
+      ],
       "options": {
         "cwd": "packages/twenty-front-component-renderer",
         "command": "tsx scripts/front-component-mcp-app/build-front-component-mcp-app-runtime.ts"
