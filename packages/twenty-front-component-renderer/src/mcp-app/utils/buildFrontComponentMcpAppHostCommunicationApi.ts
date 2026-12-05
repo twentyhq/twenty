@@ -21,7 +21,7 @@ export const buildFrontComponentMcpAppHostCommunicationApi = ({
   requestAccessTokenRefresh: () => Promise<string>;
 }): FrontComponentMcpAppHostCommunicationApi => {
   // Twenty pages cannot open inside the host, so they open in Twenty itself
-  const openWorkspacePath = async (path: string): Promise<void> => {
+  const openWorkspacePathOrThrow = async (path: string): Promise<void> => {
     const { isError } = await app.openLink({
       url: new URL(path, workspaceUrl).toString(),
     });
@@ -36,7 +36,7 @@ export const buildFrontComponentMcpAppHostCommunicationApi = ({
 
   return {
     navigate: (to, params, queryParams) =>
-      openWorkspacePath(getAppPath(to, params, queryParams)),
+      openWorkspacePathOrThrow(getAppPath(to, params, queryParams)),
     openSidePanelPage: (params) => {
       if ('to' in params) {
         const path = getAppPath(
@@ -45,7 +45,7 @@ export const buildFrontComponentMcpAppHostCommunicationApi = ({
           params.queryParams,
         );
 
-        return openWorkspacePath(
+        return openWorkspacePathOrThrow(
           isNonEmptyString(params.hash)
             ? `${path}#${encodeURIComponent(params.hash)}`
             : path,
@@ -53,7 +53,7 @@ export const buildFrontComponentMcpAppHostCommunicationApi = ({
       }
 
       if (params.page === SidePanelPages.ViewRecord) {
-        return openWorkspacePath(
+        return openWorkspacePathOrThrow(
           getAppPath(AppPath.RecordShowPage, {
             objectNameSingular: params.objectNameSingular,
             objectRecordId: params.recordId,
