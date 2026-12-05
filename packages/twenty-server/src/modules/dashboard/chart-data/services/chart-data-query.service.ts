@@ -8,7 +8,9 @@ import {
   OrderByWithGroupBy,
 } from 'twenty-shared/types';
 import {
+  combineFilters,
   isDefined,
+  isEmptyObject,
   isFieldMetadataArrayKind,
   isFieldMetadataDateKind,
 } from 'twenty-shared/utils';
@@ -23,6 +25,8 @@ import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/fl
 import { FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { GraphOrderBy } from 'src/engine/metadata-modules/page-layout-widget/enums/graph-order-by.enum';
+import { type WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { computeRecordGqlOperationFilterFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-filter-from-flat-maps.util';
 import { GRAPH_DEFAULT_DATE_GRANULARITY } from 'src/modules/dashboard/chart-data/constants/graph-default-date-granularity.constant';
 import { GRAPH_DEFAULT_ORDER_BY } from 'src/modules/dashboard/chart-data/constants/graph-default-order-by.constant';
 import {
@@ -30,6 +34,8 @@ import {
   ChartDataExceptionCode,
   generateChartDataExceptionMessage,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
+import { type ChartDataInput } from 'src/modules/dashboard/chart-data/dtos/inputs/chart-data.input';
+import { ChartPageFilterService } from 'src/modules/dashboard/chart-data/services/chart-page-filter.service';
 import { GroupByRawResult } from 'src/modules/dashboard/chart-data/types/group-by-raw-result.type';
 import { buildAggregateFieldKey } from 'src/modules/dashboard/chart-data/utils/build-aggregate-field-key.util';
 import {
@@ -42,7 +48,11 @@ import { getGroupByOrderBy } from 'src/modules/dashboard/chart-data/utils/get-gr
 import { isRelationNestedFieldDateKind } from 'src/modules/dashboard/chart-data/utils/is-relation-nested-field-date-kind.util';
 import { transformAggregateValue } from 'src/modules/dashboard/chart-data/utils/transform-aggregate-value.util';
 
-type ExecuteGroupByQueryParams = {
+type ExecuteGroupByQueryParams = Pick<
+  ChartDataInput,
+  'widgetId' | 'pageFilterValues'
+> & {
+  configurationType: WidgetConfigurationType;
   flatObjectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
@@ -63,12 +73,15 @@ type ExecuteGroupByQueryParams = {
   primaryAxisOrderBy?: GraphOrderBy;
   secondaryAxisOrderBy?: GraphOrderBy;
   splitMultiValueFields?: boolean;
+  shouldIncludeUngroupedAggregate?: boolean;
+  shouldHideEmptyCategory?: boolean;
 };
 
 @Injectable()
 export class ChartDataQueryService {
   constructor(
     private readonly commonGroupByQueryRunnerService: CommonGroupByQueryRunnerService,
+    private readonly chartPageFilterService: ChartPageFilterService,
   ) {}
 
   async executeGroupByQuery({
@@ -82,6 +95,9 @@ export class ChartDataQueryService {
     aggregateFieldMetadataId,
     aggregateOperation,
     filter,
+    configurationType,
+    widgetId,
+    pageFilterValues,
     dateGranularity,
     userTimezone,
     firstDayOfTheWeek,
@@ -92,18 +108,60 @@ export class ChartDataQueryService {
     secondaryDateGranularity,
     secondaryAxisOrderBy,
     splitMultiValueFields,
-  }: ExecuteGroupByQueryParams): Promise<GroupByRawResult[]> {
+    shouldIncludeUngroupedAggregate = false,
+    shouldHideEmptyCategory = false,
+  }: ExecuteGroupByQueryParams): Promise<{
+    rawResults: GroupByRawResult[];
+    ungroupedAggregate?: string;
+  }> {
     const currentWorkspaceMemberId = isUserAuthContext(authContext)
       ? authContext.workspaceMemberId
       : undefined;
 
-    const gqlOperationFilter = convertChartFilterToGqlOperationFilter({
-      filter,
+    const pageFilters =
+      await this.chartPageFilterService.resolvePageFiltersOrThrow({
+        workspaceId: authContext.workspace.id,
+        objectMetadataId: flatObjectMetadata.id,
+        configurationType,
+        widgetId,
+        pageFilterValues,
+        userTimezone,
+        flatFieldMetadataMaps,
+      });
+    const chartFilter = convertChartFilterToGqlOperationFilter({
+      filter: isDefined(pageFilters) ? pageFilters.chartFilter : filter,
       flatFieldMetadataMaps,
       flatObjectMetadataMaps,
       userTimezone,
       currentWorkspaceMemberId,
     });
+    const pageFilterGqlOperationFilters = (
+      pageFilters?.recordFilters ?? []
+    ).map((recordFilter) => {
+      const operationFilter = computeRecordGqlOperationFilterFromFlatMaps({
+        flatFieldMetadataMaps,
+        flatObjectMetadataMaps,
+        recordFilters: [recordFilter],
+        recordFilterGroups: [],
+        filterValueDependencies: {
+          timeZone: userTimezone,
+          currentWorkspaceMemberId,
+        },
+      });
+
+      if (isEmptyObject(operationFilter)) {
+        throw new ChartDataException(
+          'Dashboard date filter could not be applied',
+          ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
+        );
+      }
+
+      return operationFilter;
+    });
+    const gqlOperationFilter = combineFilters([
+      chartFilter,
+      ...pageFilterGqlOperationFilters,
+    ]);
 
     const primaryGroupByField = getFieldMetadata(
       groupByFieldMetadataId,
@@ -248,30 +306,57 @@ export class ChartDataQueryService {
       relations: {},
     };
 
-    const { results } = await this.commonGroupByQueryRunnerService.execute(
-      {
-        filter: gqlOperationFilter,
-        orderBy: orderBy.length > 0 ? orderBy : undefined,
-        groupBy: groupBy as ObjectRecordGroupBy,
-        selectedFields,
-        limit,
-      },
-      {
-        authContext,
-        flatObjectMetadata,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-        objectIdByNameSingular,
-      },
-    );
+    const queryContext = {
+      authContext,
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      objectIdByNameSingular,
+    };
 
-    return results.map((result) => ({
-      groupByDimensionValues: result.groupByDimensionValues ?? [],
-      aggregateValue: transformAggregateValue({
-        rawValue: result[aggregateFieldKey],
-        aggregateFieldType: aggregateField.type,
-        aggregateOperation,
-      }),
-    }));
+    const [grouped, ungrouped] = await Promise.all([
+      this.commonGroupByQueryRunnerService.execute(
+        {
+          filter: gqlOperationFilter,
+          orderBy: orderBy.length > 0 ? orderBy : undefined,
+          groupBy: groupBy as ObjectRecordGroupBy,
+          selectedFields,
+          limit,
+        },
+        queryContext,
+      ),
+      shouldIncludeUngroupedAggregate && isDefined(pageFilters)
+        ? this.commonGroupByQueryRunnerService.execute(
+            {
+              filter: shouldHideEmptyCategory
+                ? combineFilters([
+                    gqlOperationFilter,
+                    { [primaryGroupByField.name]: { is: 'NOT_NULL' } },
+                  ])
+                : gqlOperationFilter,
+              groupBy: [],
+              selectedFields,
+              limit: 1,
+            },
+            queryContext,
+          )
+        : undefined,
+    ]);
+
+    const ungroupedValue = ungrouped?.results[0]?.[aggregateFieldKey];
+
+    return {
+      rawResults: grouped.results.map((result) => ({
+        groupByDimensionValues: result.groupByDimensionValues ?? [],
+        aggregateValue: transformAggregateValue({
+          rawValue: result[aggregateFieldKey],
+          aggregateFieldType: aggregateField.type,
+          aggregateOperation,
+        }),
+      })),
+      ungroupedAggregate: isDefined(ungroupedValue)
+        ? String(ungroupedValue)
+        : undefined,
+    };
   }
 }
