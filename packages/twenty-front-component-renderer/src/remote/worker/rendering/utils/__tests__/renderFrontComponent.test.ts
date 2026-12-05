@@ -3,8 +3,8 @@ import { type FrontComponentExecutionContext } from 'twenty-sdk/front-component'
 
 import { FRONT_COMPONENT_CONTEXT_KEY } from 'twenty-sdk/front-component-renderer';
 
-import { getFrontComponentExecutionContext } from '@/remote/worker/environment/utils/getFrontComponentExecutionContext';
-import { setFrontComponentExecutionContext } from '@/remote/worker/environment/utils/setFrontComponentExecutionContext';
+import { getFrontComponentExecutionContext } from '@/remote/environment/utils/getFrontComponentExecutionContext';
+import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
 import { loadFrontComponentModule } from '@/remote/worker/module-loading/utils/loadFrontComponentModule';
 import { attachRemoteRenderRootToWorkerDocument } from '@/remote/worker/rendering/utils/attachRemoteRenderRootToWorkerDocument';
 import { waitForScheduledReactCommit } from '@/remote/worker/rendering/utils/waitForScheduledReactCommit';

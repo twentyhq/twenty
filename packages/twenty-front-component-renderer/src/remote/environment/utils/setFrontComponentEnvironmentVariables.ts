@@ -1,4 +1,4 @@
-export const setWorkerEnvironmentVariables = (
+export const setFrontComponentEnvironmentVariables = (
   variables: Record<string, string>,
 ) => {
   const globalObject = globalThis as Record<string, unknown>;

@@ -1,4 +1,4 @@
-import { getFrontComponentExecutionContextListeners } from '@/remote/worker/environment/utils/getFrontComponentExecutionContextListeners';
+import { getFrontComponentExecutionContextListeners } from '@/remote/environment/utils/getFrontComponentExecutionContextListeners';
 
 export const subscribeToFrontComponentExecutionContextUpdates = (
   listener: () => void,

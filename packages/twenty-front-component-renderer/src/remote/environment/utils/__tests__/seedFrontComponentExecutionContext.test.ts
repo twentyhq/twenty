@@ -2,9 +2,9 @@ import { type FrontComponentExecutionContext } from 'twenty-sdk/front-component'
 
 import { FRONT_COMPONENT_CONTEXT_KEY } from 'twenty-sdk/front-component-renderer';
 
-import { getFrontComponentExecutionContext } from '@/remote/worker/environment/utils/getFrontComponentExecutionContext';
-import { seedFrontComponentExecutionContext } from '@/remote/worker/environment/utils/seedFrontComponentExecutionContext';
-import { setFrontComponentExecutionContext } from '@/remote/worker/environment/utils/setFrontComponentExecutionContext';
+import { getFrontComponentExecutionContext } from '@/remote/environment/utils/getFrontComponentExecutionContext';
+import { seedFrontComponentExecutionContext } from '@/remote/environment/utils/seedFrontComponentExecutionContext';
+import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
 
 const createExecutionContext = (
   overrides: Partial<FrontComponentExecutionContext> = {},
