@@ -1,17 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
+import { FeatureFlagKey, WidgetType } from 'twenty-shared/types';
 import {
-  FeatureFlagKey,
-  FieldMetadataType,
-  ViewFilterOperand,
-  WidgetType,
-} from 'twenty-shared/types';
-import {
+  buildPageFilterRecordFilters,
   isDefined,
   isNonEmptyArray,
-  instantFilterValueSchema,
-  plainDateFilterValueSchema,
-  type RecordFilter,
 } from 'twenty-shared/utils';
 
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
@@ -118,7 +111,6 @@ export class ChartPageFilterService {
       );
     }
 
-    const recordFilters: Omit<RecordFilter, 'id'>[] = [];
     const chartFilter = configuration.filter;
     const tab = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: widget.pageLayoutTabId,
@@ -135,98 +127,70 @@ export class ChartPageFilterService {
       isDefined(layout.deletedAt) ||
       !PAGE_LAYOUT_TYPES_SUPPORTING_FILTERS.includes(layout.type)
     ) {
-      return { chartFilter, recordFilters };
+      return { chartFilter, recordFilters: [] };
     }
 
     const valueByFilterId = new Map(
-      pageFilterValues.map((value) => [
-        value.pageLayoutFilterId.toLowerCase(),
-        value,
+      pageFilterValues.map(({ pageLayoutFilterId, operand, value }) => [
+        pageLayoutFilterId.toLowerCase(),
+        { operand, value },
       ]),
     );
     const bindings = getPageLayoutFilterBindings({
       filterIds: [...valueByFilterId.keys()],
       flatPageLayoutFilterBindingMaps: maps.flatPageLayoutFilterBindingMaps,
-    });
+    })
+      .filter(({ pageLayoutWidgetId }) => pageLayoutWidgetId === widget.id)
+      .map((flatEntity) =>
+        resolveEffectiveFlatEntity({
+          metadataName: 'pageLayoutFilterBinding',
+          flatEntity,
+        }),
+      )
+      .filter(
+        (binding) =>
+          binding.isActive &&
+          !isDefined(binding.relationTargetFieldMetadataId) &&
+          !isDefined(binding.subFieldName) &&
+          !isDefined(
+            validatePageLayoutFilterBindingTarget({
+              binding,
+              flatEntityMaps: { ...maps, flatFieldMetadataMaps },
+            }),
+          ),
+      );
+    const hasInvalidValue = bindings.some(({ pageLayoutFilterId }) =>
+      isNonEmptyArray(
+        validatePageLayoutFilterDefaultValue(
+          valueByFilterId.get(pageLayoutFilterId),
+        ),
+      ),
+    );
 
-    for (const rawBinding of bindings) {
-      if (rawBinding.pageLayoutWidgetId !== widget.id) {
-        continue;
-      }
-
-      const binding = resolveEffectiveFlatEntity({
-        metadataName: 'pageLayoutFilterBinding',
-        flatEntity: rawBinding,
-      });
-      const pageFilterValue = valueByFilterId.get(binding.pageLayoutFilterId);
-
-      if (
-        !binding.isActive ||
-        !isDefined(pageFilterValue?.value) ||
-        isDefined(binding.relationTargetFieldMetadataId) ||
-        isDefined(binding.subFieldName) ||
-        isDefined(
-          validatePageLayoutFilterBindingTarget({
-            binding,
-            flatEntityMaps: { ...maps, flatFieldMetadataMaps },
-          }),
-        )
-      ) {
-        continue;
-      }
-
-      const { operand, value } = pageFilterValue;
-
-      if (
-        isNonEmptyArray(
-          validatePageLayoutFilterDefaultValue({ operand, value }),
-        )
-      ) {
-        throw new ChartDataException(
-          'Invalid dashboard date filter value',
-          ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
-        );
-      }
-
-      const field = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: binding.fieldMetadataId,
-        flatEntityMaps: flatFieldMetadataMaps,
-      });
-      const isBoundaryOperand =
-        operand === ViewFilterOperand.IS_AFTER ||
-        operand === ViewFilterOperand.IS_BEFORE;
-      let bindingValue = value;
-
-      if (isBoundaryOperand) {
-        const instant = instantFilterValueSchema.safeParse(value).data;
-
-        if (
-          field?.type === FieldMetadataType.DATE_TIME &&
-          !isDefined(instant)
-        ) {
-          const date = plainDateFilterValueSchema.parse(value);
-
-          bindingValue = date
-            .toZonedDateTime(userTimezone)
-            .toInstant()
-            .toString();
-        } else if (
-          field?.type === FieldMetadataType.DATE &&
-          isDefined(instant)
-        ) {
-          bindingValue = instant
-            .toZonedDateTimeISO(userTimezone)
-            .toPlainDate()
-            .toString();
-        }
-      }
-
-      recordFilters.push({
-        fieldMetadataId: binding.fieldMetadataId,
-        operand,
-        value: bindingValue,
-      });
+    if (hasInvalidValue) {
+      throw new ChartDataException(
+        'Invalid dashboard date filter value',
+        ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
+      );
     }
+
+    const recordFilters = buildPageFilterRecordFilters({
+      bindings: bindings.flatMap(({ pageLayoutFilterId, fieldMetadataId }) => {
+        const field = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: fieldMetadataId,
+          flatEntityMaps: flatFieldMetadataMaps,
+        });
+
+        return isDefined(field)
+          ? [{ pageLayoutFilterId, fieldMetadataId, fieldType: field.type }]
+          : [];
+      }),
+      values: [...valueByFilterId].map(([pageLayoutFilterId, value]) => ({
+        pageLayoutFilterId,
+        ...value,
+      })),
+      timeZone: userTimezone,
+    });
 
     return { chartFilter, recordFilters };
   }
