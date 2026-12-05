@@ -14,12 +14,12 @@ export const validatePageLayoutFilterDefaultValue = (
     return [];
   }
 
-  const usesInstant =
+  const isInstantBoundary =
     (defaultValue.operand === ViewFilterOperand.IS_AFTER ||
       defaultValue.operand === ViewFilterOperand.IS_BEFORE) &&
     instantFilterValueSchema.safeParse(defaultValue.value).success;
   const filter = {
-    fieldType: usesInstant
+    fieldType: isInstantBoundary
       ? FieldMetadataType.DATE_TIME
       : FieldMetadataType.DATE,
     operand: defaultValue.operand,

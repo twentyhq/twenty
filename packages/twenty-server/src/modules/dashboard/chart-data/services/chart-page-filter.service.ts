@@ -31,7 +31,7 @@ export class ChartPageFilterService {
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {}
 
-  async resolve({
+  async resolvePageFiltersOrThrow({
     workspaceId,
     objectMetadataId,
     configurationType,
@@ -42,7 +42,7 @@ export class ChartPageFilterService {
   }: Pick<ChartDataInput, 'widgetId' | 'pageFilterValues'> & {
     workspaceId: string;
     objectMetadataId: string;
-    configurationType?: WidgetConfigurationType;
+    configurationType: WidgetConfigurationType;
     userTimezone: string;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   }) {
@@ -150,8 +150,6 @@ export class ChartPageFilterService {
       .filter(
         (binding) =>
           binding.isActive &&
-          !isDefined(binding.relationTargetFieldMetadataId) &&
-          !isDefined(binding.subFieldName) &&
           !isDefined(
             validatePageLayoutFilterBindingTarget({
               binding,
@@ -159,6 +157,18 @@ export class ChartPageFilterService {
             }),
           ),
       );
+    const hasUnsupportedBinding = bindings.some(
+      ({ relationTargetFieldMetadataId, subFieldName }) =>
+        isDefined(relationTargetFieldMetadataId) || isDefined(subFieldName),
+    );
+
+    if (hasUnsupportedBinding) {
+      throw new ChartDataException(
+        'Page filter bindings through a relation or a sub field are not supported on charts',
+        ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
+      );
+    }
+
     const hasInvalidValue = bindings.some(({ pageLayoutFilterId }) =>
       isNonEmptyArray(
         validatePageLayoutFilterDefaultValue(
