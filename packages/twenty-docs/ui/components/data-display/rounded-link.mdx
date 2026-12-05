@@ -1,0 +1,77 @@
+---
+title: RoundedLink
+description: Show a link as a compact rounded chip, such as an email, phone number, or website.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import RoundedLinkReference from '/snippets/ui/generated/components/data-display/rounded-link.mdx';
+
+## Overview
+
+`RoundedLink` renders a link as an outlined, rounded [Chip](/ui/primitives/data-display/chip). Use it for contact values and websites shown in tables, cards, and record rows.
+
+<StoryEmbed
+  storyId="ui-data-display-roundedlink--display"
+  title="Rounded link example"
+  height={80}
+/>
+
+## Usage
+
+```tsx
+import { RoundedLink } from 'twenty-ui/components/data-display';
+
+export const ContactEmail = () => (
+  <RoundedLink href="mailto:sarah.miller@initech.com">
+    sarah.miller@initech.com
+  </RoundedLink>
+);
+```
+
+The application builds the destination and the label: `mailto:` and `tel:` URLs, formatted phone numbers, and shortened website labels. The chip only displays them.
+
+An empty or missing label renders nothing, so you can map over optional values without filtering them first.
+
+## Lists of links
+
+Put several chips in an [OverflowingList](/ui/components/layout/overflowing-list) to collapse the ones that do not fit.
+
+<StoryEmbed
+  storyId="ui-data-display-roundedlink--in-overflowing-list"
+  title="Rounded links in an overflowing list"
+  height={100}
+/>
+
+```tsx
+import { RoundedLink, OverflowingList } from 'twenty-ui/components';
+
+type Phone = { uri: string; label: string };
+
+export const ContactPhones = ({ phones }: { phones: Phone[] }) => (
+  <OverflowingList showOverflowCount overflowLabel="Show all phone numbers">
+    {phones.map((phone) => (
+      <RoundedLink key={phone.uri} href={phone.uri} dir="ltr">
+        {phone.label}
+      </RoundedLink>
+    ))}
+  </OverflowingList>
+);
+```
+
+## Behavior
+
+Links open in a new tab with `rel="noreferrer"`. Destinations without a scheme get `https://`. Unsafe protocols such as `javascript:` render the chip without an `href`.
+
+Clicks stop propagating, so a chip inside a clickable row or cell opens the link without also selecting the row. `onClick` still runs; call `preventDefault()` in it to handle the destination yourself, for example to copy it.
+
+`dir` defaults to `auto` and applies to the chip and its label. Pass `dir="ltr"` for phone numbers and other values that must keep their order in right-to-left layouts. Long labels are ellipsized without a tooltip.
+
+Native anchor attributes, `className`, `style`, and `ref` target the link. `render` can replace it, for example with a router link.
+
+## Props
+
+<RoundedLinkReference />
+
+<PageBanner illustration="dashboards" />

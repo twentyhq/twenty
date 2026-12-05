@@ -1105,6 +1105,230 @@
     ]
   },
   {
+    "name": "RoundedLink",
+    "entryPoint": "twenty-ui/components/data-display",
+    "slug": "components/data-display/rounded-link",
+    "props": [
+      {
+        "name": "children",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Visible label, also the accessible name. An empty or missing label renders nothing."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "CSS class applied to the link root."
+      },
+      {
+        "name": "color",
+        "type": "\"primary\" | \"secondary\"",
+        "required": false,
+        "defaultValue": "primary",
+        "description": "Chip text color."
+      },
+      {
+        "name": "dir",
+        "type": "string",
+        "required": false,
+        "defaultValue": "auto",
+        "description": "Direction of the chip and its label. Use ltr for phone numbers and other values that must not be mirrored."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "required": true,
+        "defaultValue": null,
+        "description": "Link destination. Values without a scheme get https; unsafe protocols render the chip without an href."
+      },
+      {
+        "name": "onClick",
+        "type": "MouseEventHandler<HTMLAnchorElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called on click after propagation stops, so surrounding rows and cells do not also react. Call preventDefault to handle the destination yourself."
+      },
+      {
+        "name": "rel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "noreferrer",
+        "description": "Link relationship."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replaces the link root element, for example with a router link."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the link root."
+      },
+      {
+        "name": "target",
+        "type": "HTMLAttributeAnchorTarget",
+        "required": false,
+        "defaultValue": "_blank",
+        "description": "Browsing context for the link."
+      }
+    ]
+  },
+  {
+    "name": "TextLink",
+    "entryPoint": "twenty-ui/components/data-display",
+    "slug": "components/data-display/text-link",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Link content, also the accessible name."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "CSS class applied to the link root."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "required": true,
+        "defaultValue": null,
+        "description": "Link destination. Values without a scheme get https; unsafe protocols render the text without an href."
+      },
+      {
+        "name": "maxWidth",
+        "type": "string | number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Maximum width as pixels or a CSS length. Defaults to the container width; longer content is ellipsized."
+      },
+      {
+        "name": "rel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "noopener noreferrer",
+        "description": "Link relationship."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replaces the link root element, for example with a router link."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the link root."
+      },
+      {
+        "name": "target",
+        "type": "HTMLAttributeAnchorTarget",
+        "required": false,
+        "defaultValue": "_blank",
+        "description": "Browsing context for the link."
+      }
+    ]
+  },
+  {
+    "name": "LinkifiedText",
+    "entryPoint": "twenty-ui/components/data-display",
+    "slug": "components/data-display/linkified-text",
+    "props": [
+      {
+        "name": "children",
+        "type": "string | null",
+        "required": false,
+        "defaultValue": null,
+        "description": "Plain text. http and https URLs become links that open in a new tab; empty text renders nothing."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "CSS class applied to the text root."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replaces the span root element while preserving its contents."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the text root."
+      }
+    ]
+  },
+  {
+    "name": "BooleanValue",
+    "entryPoint": "twenty-ui/components/data-display",
+    "slug": "components/data-display/boolean-value",
+    "props": [
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "CSS class applied to the root."
+      },
+      {
+        "name": "falseLabel",
+        "type": "ReactNode",
+        "required": true,
+        "defaultValue": null,
+        "description": "Caller-translated label shown next to the cross icon."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replaces the root element while preserving its contents."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the root."
+      },
+      {
+        "name": "trueLabel",
+        "type": "ReactNode",
+        "required": true,
+        "defaultValue": null,
+        "description": "Caller-translated label shown next to the check icon."
+      },
+      {
+        "name": "value",
+        "type": "boolean | null | undefined",
+        "required": true,
+        "defaultValue": null,
+        "description": "Value to display. null and undefined keep the row height but show nothing."
+      }
+    ]
+  },
+  {
     "name": "Shortcut",
     "entryPoint": "twenty-ui/primitives/typography",
     "slug": "typography/shortcut",

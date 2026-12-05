@@ -1,4 +1,6 @@
-import { linkifyText } from '@/ui/field/display/components/LinkifiedText/linkifyText';
+import { describe, expect, it } from 'vitest';
+
+import { linkifyText } from '../internal/linkifyText';
 
 describe('linkifyText', () => {
   it('splits text around a URL into text and link segments', () => {
@@ -15,18 +17,14 @@ describe('linkifyText', () => {
     ]);
   });
 
-  it('parses Teams meeting descriptions with angle-bracket URLs and encoded characters', () => {
-    const teamsDescription =
-      'Need help?<https://aka.ms/JoinTeamsMeeting?omkt=en-GB> | System reference<https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc%40thread.v2>';
-
-    const result = linkifyText(teamsDescription);
-
-    expect(result).toEqual([
+  it('parses angle-bracket URLs with encoded characters', () => {
+    expect(
+      linkifyText(
+        'Need help?<https://aka.ms/JoinTeamsMeeting?omkt=en-GB> | System reference<https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc%40thread.v2>',
+      ),
+    ).toEqual([
       { type: 'text', content: 'Need help?<' },
-      {
-        type: 'link',
-        content: 'https://aka.ms/JoinTeamsMeeting?omkt=en-GB',
-      },
+      { type: 'link', content: 'https://aka.ms/JoinTeamsMeeting?omkt=en-GB' },
       { type: 'text', content: '> | System reference<' },
       {
         type: 'link',
@@ -45,7 +43,7 @@ describe('linkifyText', () => {
     ]);
   });
 
-  it('returns empty array for empty string', () => {
+  it('returns no segments for an empty string', () => {
     expect(linkifyText('')).toEqual([]);
   });
 });

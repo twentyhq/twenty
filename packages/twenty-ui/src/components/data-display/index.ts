@@ -15,6 +15,8 @@ export type { AssistantAvatarShape } from './AssistantAvatar/types/AssistantAvat
 export type { AssistantAvatarSize } from './AssistantAvatar/types/AssistantAvatarSize';
 export { AvatarGroup } from './AvatarGroup/AvatarGroup';
 export type { AvatarGroupProps } from './AvatarGroup/types/AvatarGroupProps';
+export { BooleanValue } from './BooleanValue/BooleanValue';
+export type { BooleanValueProps } from './BooleanValue/types/BooleanValueProps';
 export { CommandBlock } from './CommandBlock/CommandBlock';
 export type { CommandBlockProps } from './CommandBlock/types/CommandBlockProps';
 export { DetailsRow } from './DetailsRow/DetailsRow';
@@ -25,10 +27,16 @@ export type { JsonNodeHighlighting } from './JsonTree/types/JsonNodeHighlighting
 export type { JsonTreeEntry } from './JsonTree/types/JsonTreeEntry';
 export type { JsonTreeProps } from './JsonTree/types/JsonTreeProps';
 export type { ShouldExpandNodeInitiallyProps } from './JsonTree/types/ShouldExpandNodeInitiallyProps';
+export { LinkifiedText } from './LinkifiedText/LinkifiedText';
+export type { LinkifiedTextProps } from './LinkifiedText/types/LinkifiedTextProps';
 export { MetricRow } from './MetricRow/MetricRow';
 export type { MetricRowProps } from './MetricRow/types/MetricRowProps';
+export { RoundedLink } from './RoundedLink/RoundedLink';
+export type { RoundedLinkProps } from './RoundedLink/types/RoundedLinkProps';
 export { StackIcon } from './StackIcon/StackIcon';
 export type { StackIconProps } from './StackIcon/types/StackIconProps';
+export { TextLink } from './TextLink/TextLink';
+export type { TextLinkProps } from './TextLink/types/TextLinkProps';
 export { TintedIconTile } from './TintedIconTile/TintedIconTile';
 export type { TintedIconTileProps } from './TintedIconTile/types/TintedIconTileProps';
 export type { IconTileColorShades } from './TintedIconTile/utils/getIconTileColorShades';

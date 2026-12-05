@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import { useMemo } from 'react';
 
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
-import { LinkifiedText } from '@/ui/field/display/components/LinkifiedText/LinkifiedText';
+import { LinkifiedText } from 'twenty-ui/components/data-display';
 
 const styles = {
   container: css`
@@ -28,7 +28,10 @@ type TextDisplayProps = {
 };
 
 export const TextDisplay = ({ text, displayedMaxRows }: TextDisplayProps) => {
-  const linkifiedText = useMemo(() => <LinkifiedText text={text} />, [text]);
+  const linkifiedText = useMemo(
+    () => <LinkifiedText>{text}</LinkifiedText>,
+    [text],
+  );
   const fixHeight = isUndefined(displayedMaxRows) || displayedMaxRows === 1;
 
   return (

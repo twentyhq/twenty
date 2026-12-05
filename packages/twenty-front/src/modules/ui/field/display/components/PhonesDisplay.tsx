@@ -6,7 +6,7 @@ import { styled } from '@linaria/react';
 import { parsePhoneNumber } from 'libphonenumber-js';
 import React, { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { RoundedLink } from '@/ui/navigation/link/components/RoundedLink/RoundedLink';
+import { RoundedLink } from 'twenty-ui/components/data-display';
 
 type PhonesDisplayProps = {
   value?: FieldPhonesValue;
@@ -63,13 +63,12 @@ export const PhonesDisplay = ({
             key={index}
             href={URI || ''}
             dir="ltr"
-            label={
-              parsedPhone ? parsedPhone.formatInternational() : invalidPhone
-            }
             onClick={(event) =>
               onPhoneNumberClick?.(callingCode + number, event)
             }
-          />
+          >
+            {parsedPhone ? parsedPhone.formatInternational() : invalidPhone}
+          </RoundedLink>
         );
       })}
     </OverflowingList>
@@ -84,13 +83,12 @@ export const PhonesDisplay = ({
             key={index}
             href={URI || ''}
             dir="ltr"
-            label={
-              parsedPhone ? parsedPhone.formatInternational() : invalidPhone
-            }
             onClick={(event) =>
               onPhoneNumberClick?.(callingCode + number, event)
             }
-          />
+          >
+            {parsedPhone ? parsedPhone.formatInternational() : invalidPhone}
+          </RoundedLink>
         );
       })}
     </StyledContainer>

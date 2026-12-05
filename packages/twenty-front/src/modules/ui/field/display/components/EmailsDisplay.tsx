@@ -5,7 +5,7 @@ import { type FieldEmailsValue } from '@/object-record/record-field/ui/types/Fie
 import { OverflowingList } from 'twenty-ui/components/layout';
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
-import { RoundedLink } from '@/ui/navigation/link/components/RoundedLink/RoundedLink';
+import { RoundedLink } from 'twenty-ui/components/data-display';
 
 type EmailsDisplayProps = {
   value?: FieldEmailsValue;
@@ -47,10 +47,11 @@ export const EmailsDisplay = ({
       {emails.map((email, index) => (
         <RoundedLink
           key={index}
-          label={email}
           href={`mailto:${email}`}
           onClick={(event) => onEmailClick?.(email, event)}
-        />
+        >
+          {email}
+        </RoundedLink>
       ))}
     </OverflowingList>
   ) : (
@@ -58,10 +59,11 @@ export const EmailsDisplay = ({
       {emails.map((email, index) => (
         <RoundedLink
           key={index}
-          label={email}
           href={`mailto:${email}`}
           onClick={(event) => onEmailClick?.(email, event)}
-        />
+        >
+          {email}
+        </RoundedLink>
       ))}
     </StyledContainer>
   );

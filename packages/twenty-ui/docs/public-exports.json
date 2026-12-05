@@ -37,12 +37,16 @@
     "values": {
       "AssistantAvatar": "components/data-display/AssistantAvatar/AssistantAvatar",
       "AvatarGroup": "components/data-display/AvatarGroup/AvatarGroup",
+      "BooleanValue": "components/data-display/BooleanValue/BooleanValue",
       "CommandBlock": "components/data-display/CommandBlock/CommandBlock",
       "DetailsRow": "components/data-display/DetailsRow/DetailsRow",
       "getIconTileColorShades": "components/data-display/TintedIconTile/utils/getIconTileColorShades",
       "JsonTree": "components/data-display/JsonTree/JsonTree",
+      "LinkifiedText": "components/data-display/LinkifiedText/LinkifiedText",
       "MetricRow": "components/data-display/MetricRow/MetricRow",
+      "RoundedLink": "components/data-display/RoundedLink/RoundedLink",
       "StackIcon": "components/data-display/StackIcon/StackIcon",
+      "TextLink": "components/data-display/TextLink/TextLink",
       "TintedIconTile": "components/data-display/TintedIconTile/TintedIconTile"
     },
     "types": {
@@ -52,6 +56,7 @@
       "AssistantAvatarShape": "components/data-display/AssistantAvatar/types/AssistantAvatarShape",
       "AssistantAvatarSize": "components/data-display/AssistantAvatar/types/AssistantAvatarSize",
       "AvatarGroupProps": "components/data-display/AvatarGroup/types/AvatarGroupProps",
+      "BooleanValueProps": "components/data-display/BooleanValue/types/BooleanValueProps",
       "CommandBlockProps": "components/data-display/CommandBlock/types/CommandBlockProps",
       "DetailsRowProps": "components/data-display/DetailsRow/types/DetailsRowProps",
       "GetJsonNodeHighlighting": "components/data-display/JsonTree/types/GetJsonNodeHighlighting",
@@ -59,9 +64,12 @@
       "JsonNodeHighlighting": "components/data-display/JsonTree/types/JsonNodeHighlighting",
       "JsonTreeEntry": "components/data-display/JsonTree/types/JsonTreeEntry",
       "JsonTreeProps": "components/data-display/JsonTree/types/JsonTreeProps",
+      "LinkifiedTextProps": "components/data-display/LinkifiedText/types/LinkifiedTextProps",
       "MetricRowProps": "components/data-display/MetricRow/types/MetricRowProps",
+      "RoundedLinkProps": "components/data-display/RoundedLink/types/RoundedLinkProps",
       "ShouldExpandNodeInitiallyProps": "components/data-display/JsonTree/types/ShouldExpandNodeInitiallyProps",
       "StackIconProps": "components/data-display/StackIcon/types/StackIconProps",
+      "TextLinkProps": "components/data-display/TextLink/types/TextLinkProps",
       "TintedIconTileProps": "components/data-display/TintedIconTile/types/TintedIconTileProps"
     }
   },

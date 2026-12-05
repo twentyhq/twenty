@@ -150,15 +150,22 @@ export const DOCUMENTATION_PATHS = {
     '/ui/components/data-display/assistant-avatar',
   UI_COMPONENTS_DATA_DISPLAY_AVATAR_GROUP:
     '/ui/components/data-display/avatar-group',
+  UI_COMPONENTS_DATA_DISPLAY_BOOLEAN_VALUE:
+    '/ui/components/data-display/boolean-value',
   UI_COMPONENTS_DATA_DISPLAY_COMMAND_BLOCK:
     '/ui/components/data-display/command-block',
   UI_COMPONENTS_DATA_DISPLAY_DETAILS_ROW:
     '/ui/components/data-display/details-row',
   UI_COMPONENTS_DATA_DISPLAY_JSON_TREE: '/ui/components/data-display/json-tree',
+  UI_COMPONENTS_DATA_DISPLAY_LINKIFIED_TEXT:
+    '/ui/components/data-display/linkified-text',
   UI_COMPONENTS_DATA_DISPLAY_METRIC_ROW:
     '/ui/components/data-display/metric-row',
+  UI_COMPONENTS_DATA_DISPLAY_ROUNDED_LINK:
+    '/ui/components/data-display/rounded-link',
   UI_COMPONENTS_DATA_DISPLAY_STACK_ICON:
     '/ui/components/data-display/stack-icon',
+  UI_COMPONENTS_DATA_DISPLAY_TEXT_LINK: '/ui/components/data-display/text-link',
   UI_COMPONENTS_DATA_DISPLAY_TINTED_ICON_TILE:
     '/ui/components/data-display/tinted-icon-tile',
   UI_COMPONENTS_FEEDBACK_APPROVAL_CARD: '/ui/components/feedback/approval-card',
