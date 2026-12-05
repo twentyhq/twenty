@@ -11,6 +11,7 @@ import { createOneViewSort } from 'test/integration/metadata/suites/view-sort/ut
 import { createOneViewOnObject } from 'test/integration/metadata/suites/view/utils/create-one-view-on-object.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
+import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import {
@@ -19,15 +20,21 @@ import {
   ViewSortDirection,
 } from 'twenty-shared/types';
 
-// One person matches both the view filter and the view search text, one only
-// the filter, one only the search text
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
+
 const PERSON_IDS = [randomUUID(), randomUUID(), randomUUID()];
 const SUFFIX = randomUUID().slice(0, 8);
 const FILTER_VALUE = `filtered-${SUFFIX}`;
 const SEARCH_TEXT = `searched-${SUFFIX}`;
 const KEPT_JOB_TITLE = `${FILTER_VALUE} ${SEARCH_TEXT}`;
 
-const findPeopleJobTitles = (viewId: string, orderBy?: object) =>
+const findPeopleJobTitles = ({
+  viewId,
+  orderBy,
+}: {
+  viewId: string;
+  orderBy?: object;
+}) =>
   makeGraphqlApiRequest(
     findManyOperationFactory({
       objectMetadataSingularName: 'person',
@@ -140,14 +147,14 @@ describe('find many with a view (integration)', () => {
   });
 
   it('should apply the view filters and search text on top of the given filter', async () => {
-    const response = await findPeopleJobTitles(viewId);
+    const response = await findPeopleJobTitles({ viewId });
 
     expect(response.body.errors).toBeUndefined();
     expect(getJobTitles(response)).toEqual([KEPT_JOB_TITLE]);
   });
 
   it('should order records as the view sorts them', async () => {
-    const response = await findPeopleJobTitles(sortedViewId);
+    const response = await findPeopleJobTitles({ viewId: sortedViewId });
 
     expect(response.body.errors).toBeUndefined();
     expect(getJobTitles(response)).toEqual(
@@ -156,8 +163,11 @@ describe('find many with a view (integration)', () => {
   });
 
   it('should order records as asked rather than as the view sorts them', async () => {
-    const response = await findPeopleJobTitles(sortedViewId, {
-      jobTitle: 'AscNullsLast',
+    const response = await findPeopleJobTitles({
+      viewId: sortedViewId,
+      orderBy: {
+        jobTitle: 'AscNullsLast',
+      },
     });
 
     expect(response.body.errors).toBeUndefined();
@@ -181,7 +191,7 @@ describe('find many with a view (integration)', () => {
   });
 
   it('should reject a view of another object', async () => {
-    const response = await findPeopleJobTitles(companyViewId);
+    const response = await findPeopleJobTitles({ viewId: companyViewId });
 
     expect(response.body.data).toEqual({ people: null });
     expect(response.body.errors[0].extensions.userFriendlyMessage).toBe(
@@ -190,7 +200,7 @@ describe('find many with a view (integration)', () => {
   });
 
   it('should reject an unknown view', async () => {
-    const response = await findPeopleJobTitles(randomUUID());
+    const response = await findPeopleJobTitles({ viewId: randomUUID() });
 
     expect(response.body.errors[0].extensions.userFriendlyMessage).toBe(
       'This view was not found.',
@@ -210,5 +220,86 @@ describe('find many with a view (integration)', () => {
     expect(response.body.errors[0].extensions.userFriendlyMessage).toBe(
       'This view was not found.',
     );
+  });
+  // Noon UTC on the 15th is already the 16th in Kiritimati (UTC+14)
+  it('should resolve view date filters in the member time zone', async () => {
+    const personId = randomUUID();
+    const dateViewId = await createOneViewOnObject({
+      objectNameSingular: 'person',
+      input: { name: `Date find many view ${SUFFIX}` },
+    });
+
+    const setMemberTimeZone = (timeZone: string) =>
+      makeGraphqlApiRequest(
+        updateOneOperationFactory({
+          objectMetadataSingularName: 'workspaceMember',
+          gqlFields: 'timeZone',
+          recordId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+          data: { timeZone },
+        }),
+      );
+
+    const findPersonIds = async () => {
+      const response = await makeGraphqlApiRequest(
+        findManyOperationFactory({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          gqlFields: 'id',
+          filter: { id: { eq: personId } },
+          viewId: dateViewId,
+        }),
+      );
+
+      expect(response.body.errors).toBeUndefined();
+
+      return response.body.data.people.edges.map(
+        ({ node }: { node: { id: string } }) => node.id,
+      );
+    };
+
+    const originalTimeZone = (await setMemberTimeZone('Pacific/Kiritimati'))
+      .body.data.updateWorkspaceMember.timeZone;
+
+    try {
+      await makeGraphqlApiRequest(
+        createManyOperationFactory({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          gqlFields: 'id',
+          data: [{ id: personId, createdAt: '2026-01-15T12:00:00.000Z' }],
+        }),
+      );
+
+      await createOneViewFilter({
+        expectToFail: false,
+        gqlFields: 'id',
+        input: {
+          viewId: dateViewId,
+          fieldMetadataId: await findFieldMetadataIdByName({
+            objectMetadataId: await findObjectMetadataIdByName('person'),
+            fieldName: 'createdAt',
+          }),
+          operand: ViewFilterOperand.IS_BETWEEN,
+          value: JSON.stringify({ start: '2026-01-15', end: '2026-01-15' }),
+        },
+      });
+
+      expect(await findPersonIds()).toEqual([]);
+
+      await setMemberTimeZone('UTC');
+
+      expect(await findPersonIds()).toEqual([personId]);
+    } finally {
+      await setMemberTimeZone(originalTimeZone);
+      await destroyOneView({ viewId: dateViewId, expectToFail: false });
+      await makeGraphqlApiRequest(
+        destroyManyOperationFactory({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          gqlFields: 'id',
+          filter: { id: { eq: personId } },
+        }),
+      );
+    }
   });
 });

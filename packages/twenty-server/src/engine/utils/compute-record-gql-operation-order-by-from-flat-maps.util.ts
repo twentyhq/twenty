@@ -111,7 +111,6 @@ const computeRecordSortOrderBy = ({
       })
     : undefined;
 
-  // A sort on a field of the related record, or else on its label identifier
   if (isDefined(relationTargetFlatFieldMetadata)) {
     return getOrderByForFieldMetadataType({
       field: relationTargetFlatFieldMetadata,

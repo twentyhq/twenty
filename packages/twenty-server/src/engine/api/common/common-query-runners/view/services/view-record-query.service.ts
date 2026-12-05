@@ -37,6 +37,7 @@ import { ViewFilterGroupService } from 'src/engine/metadata-modules/view-filter-
 import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
 import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/view-sort.service';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
+import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
@@ -53,9 +54,9 @@ export class ViewRecordQueryService {
     private readonly viewService: ViewService,
     private readonly filterArgProcessor: FilterArgProcessorService,
     private readonly recordFieldPermissionsReadService: RecordFieldPermissionsReadService,
+    private readonly viewQueryParamsService: ViewQueryParamsService,
   ) {}
 
-  // The view's filters, preset filter and search, as the record table applies them
   async buildRecordFilter({
     viewId,
     workspaceId,
@@ -75,20 +76,28 @@ export class ViewRecordQueryService {
     flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMaps;
     permissionsPrincipals: PermissionsPrincipalsWithRolesContext | undefined;
   }): Promise<ObjectRecordFilter> {
-    const [viewFilters, viewFilterGroups, view, unreadableFieldMetadataIds] =
-      await Promise.all([
-        this.viewFilterService.findByViewId({ workspaceId, viewId }),
-        this.viewFilterGroupService.findByViewId({ workspaceId, viewId }),
-        this.findViewOfObjectOrThrow({
-          viewId,
-          workspaceId,
-          flatObjectMetadata,
-        }),
-        this.recordFieldPermissionsReadService.findUnreadableFields({
-          principals: permissionsPrincipals,
-          objectMetadataId: flatObjectMetadata.id,
-        }),
-      ]);
+    const [
+      viewFilters,
+      viewFilterGroups,
+      view,
+      unreadableFieldMetadataIds,
+      timeZone,
+    ] = await Promise.all([
+      this.viewFilterService.findByViewId({ workspaceId, viewId }),
+      this.viewFilterGroupService.findByViewId({ workspaceId, viewId }),
+      this.findViewOfObjectOrThrow({
+        viewId,
+        workspaceId,
+        flatObjectMetadata,
+      }),
+      this.recordFieldPermissionsReadService.findUnreadableFields({
+        principals: permissionsPrincipals,
+        objectMetadataId: flatObjectMetadata.id,
+      }),
+      this.viewQueryParamsService.getWorkspaceMemberTimezoneIfAvailable(
+        currentWorkspaceMemberId,
+      ),
+    ]);
 
     const recordFilters = viewFilters.map((viewFilter) => {
       const fieldMetadata = findFlatEntityByIdInFlatEntityMaps({
@@ -96,7 +105,7 @@ export class ViewRecordQueryService {
         flatEntityMaps: flatFieldMetadataMaps,
       });
 
-      if (!fieldMetadata) {
+      if (!isDefined(fieldMetadata)) {
         throw new CommonQueryRunnerException(
           `Field metadata not found for field ${viewFilter.fieldMetadataId}`,
           CommonQueryRunnerExceptionCode.INTERNAL_SERVER_ERROR,
@@ -153,7 +162,7 @@ export class ViewRecordQueryService {
           flatObjectMetadataMaps,
           filterValueDependencies: {
             currentWorkspaceMemberId,
-            timeZone: 'UTC', // TODO: see if we use workspace member timezone here
+            timeZone,
           },
         }),
         turnViewPresetFilterIntoRecordGqlOperationFilter({
@@ -175,7 +184,6 @@ export class ViewRecordQueryService {
     return combineFilters([filtersFromView, anyFieldFilter]);
   }
 
-  // The view's sorts, as the record table orders its rows
   async buildRecordOrderBy({
     viewId,
     workspaceId,
@@ -210,7 +218,7 @@ export class ViewRecordQueryService {
   }: {
     viewId: string;
     workspaceId: string;
-    flatObjectMetadata: FlatObjectMetadata;
+    flatObjectMetadata: Pick<FlatObjectMetadata, 'id' | 'nameSingular'>;
   }): Promise<ViewDTO> {
     const view = await this.viewService.findById(viewId, workspaceId);
 
