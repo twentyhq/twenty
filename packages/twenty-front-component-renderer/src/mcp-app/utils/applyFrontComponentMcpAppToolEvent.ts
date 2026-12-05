@@ -13,17 +13,19 @@ const getToolCallProgressUpdate = (
     case 'input':
       return { status: 'input-available', input: event.arguments ?? {} };
     case 'result':
-      return event.result.isError
-        ? {
-            status: 'output-error',
-            errorText: getCallToolResultText(event.result),
-          }
-        : {
-            status: 'output-available',
-            output: isPlainObject(event.result.structuredContent)
-              ? event.result.structuredContent
-              : undefined,
-          };
+      if (event.result.isError) {
+        return {
+          status: 'output-error',
+          errorText: getCallToolResultText(event.result),
+        };
+      }
+
+      return {
+        status: 'output-available',
+        output: isPlainObject(event.result.structuredContent)
+          ? event.result.structuredContent
+          : undefined,
+      };
     case 'cancelled':
       return { status: 'output-error', errorText: event.reason };
   }

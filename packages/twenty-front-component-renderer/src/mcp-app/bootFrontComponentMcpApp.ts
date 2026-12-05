@@ -14,7 +14,7 @@ import { applyFrontComponentMcpAppToolEvent } from '@/mcp-app/utils/applyFrontCo
 import { buildFrontComponentMcpAppExecutionContext } from '@/mcp-app/utils/buildFrontComponentMcpAppExecutionContext';
 import { buildFrontComponentMcpAppHostCommunicationApi } from '@/mcp-app/utils/buildFrontComponentMcpAppHostCommunicationApi';
 import { getFrontComponentMcpAppColorScheme } from '@/mcp-app/utils/getFrontComponentMcpAppColorScheme';
-import { requestFrontComponentMcpAppSession } from '@/mcp-app/utils/requestFrontComponentMcpAppSession';
+import { requestFrontComponentMcpAppSessionOrThrow } from '@/mcp-app/utils/requestFrontComponentMcpAppSessionOrThrow';
 import { frontComponentHostCommunicationApi } from '@/remote/environment/states/frontComponentHostCommunicationApi';
 import { setFrontComponentEnvironmentVariablesFromRenderContext } from '@/remote/environment/utils/setFrontComponentEnvironmentVariablesFromRenderContext';
 import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
@@ -73,7 +73,7 @@ export const bootFrontComponentMcpApp = async ({
   };
 
   const refreshSession = async (): Promise<FrontComponentMcpAppSession> => {
-    session = await requestFrontComponentMcpAppSession({
+    session = await requestFrontComponentMcpAppSessionOrThrow({
       app,
       frontComponentId: bootConfig.frontComponentId,
     });

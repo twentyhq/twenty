@@ -14,7 +14,7 @@ const frontComponentMcpAppSessionSchema = z.object({
   applicationVariables: z.record(z.string(), z.string()),
 }) satisfies z.ZodType<FrontComponentMcpAppSession>;
 
-export const requestFrontComponentMcpAppSession = async ({
+export const requestFrontComponentMcpAppSessionOrThrow = async ({
   app,
   frontComponentId,
 }: {
