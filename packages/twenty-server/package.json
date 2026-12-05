@@ -173,7 +173,7 @@
     "sns-payload-validator": "^2.1.0",
     "stream-json": "3.8.0",
     "stripe": "20.4.1",
-    "tar": "^8.0.2",
+    "tar": "^8.0.5",
     "temporal-polyfill": "^0.3.0",
     "timezones-ical-library": "3.0.0",
     "tsconfig-paths": "^4.2.0",

@@ -43906,10 +43906,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:^8.0.2":
-  version: 8.0.2
-  resolution: "tar@npm:8.0.2"
-  checksum: 10c0/fbdf2240bbcf40e8a04a33f5ce5a0de51265bebc09a6a9fdefe913cd0ed15b26d7144d94fb5f535d8b2f1ab6a122b492b197310f533a73c9d5e7aee040a33157
+"tar@npm:^8.0.5":
+  version: 8.0.5
+  resolution: "tar@npm:8.0.5"
+  checksum: 10c0/7cd9daf67c4e0892122205185dc76bed338f0c7fde888d87fbb4be3a77dc7ef063eefbf7600da92d12373f0da5d570296ededf201573e09721d83cb225067fc3
   languageName: node
   linkType: hard
 
@@ -45316,7 +45316,7 @@ __metadata:
     stream-json: "npm:3.8.0"
     stripe: "npm:20.4.1"
     supertest: "npm:^6.1.3"
-    tar: "npm:^8.0.2"
+    tar: "npm:^8.0.5"
     temporal-polyfill: "npm:^0.3.0"
     testcontainers: "npm:12.1.0"
     timezones-ical-library: "npm:3.0.0"
