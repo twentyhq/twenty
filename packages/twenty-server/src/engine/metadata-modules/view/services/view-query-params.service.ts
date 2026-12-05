@@ -10,6 +10,7 @@ import {
 import {
   combineFilters,
   convertViewFilterValueToString,
+  getValidTimeZoneOrUndefined,
   isDefined,
   type RecordFilter,
   type RecordFilterGroup,
@@ -141,7 +142,7 @@ export class ViewQueryParamsService {
     };
   }
 
-  private async getWorkspaceMemberTimezoneIfAvailable(
+  async getWorkspaceMemberTimezoneIfAvailable(
     currentWorkspaceMemberId?: string,
   ): Promise<string> {
     if (!isDefined(currentWorkspaceMemberId)) {
@@ -158,7 +159,10 @@ export class ViewQueryParamsService {
         where: { id: currentWorkspaceMemberId },
       });
 
-      return workspaceMember?.timeZone ?? DEFAULT_TIMEZONE;
+      return (
+        getValidTimeZoneOrUndefined(workspaceMember?.timeZone) ??
+        DEFAULT_TIMEZONE
+      );
     } catch {
       return DEFAULT_TIMEZONE;
     }
