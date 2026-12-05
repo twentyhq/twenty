@@ -1,0 +1,131 @@
+import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { ViewFilterOperand } from '@/types/ViewFilterOperand';
+import { buildPageFilterRecordFilters } from '@/utils/pageLayout/buildPageFilterRecordFilters';
+
+const closeDateBinding = {
+  pageLayoutFilterId: 'period',
+  fieldMetadataId: 'close-date',
+  fieldType: FieldMetadataType.DATE,
+};
+const createdAtBinding = {
+  pageLayoutFilterId: 'period',
+  fieldMetadataId: 'created-at',
+  fieldType: FieldMetadataType.DATE_TIME,
+};
+
+const buildFilters = ({
+  binding = closeDateBinding,
+  operand,
+  value,
+}: {
+  binding?: typeof closeDateBinding;
+  operand: ViewFilterOperand;
+  value: string;
+}) =>
+  buildPageFilterRecordFilters({
+    bindings: [binding],
+    values: [{ pageLayoutFilterId: 'period', operand, value }],
+    timeZone: 'Asia/Kolkata',
+  });
+
+describe('buildPageFilterRecordFilters', () => {
+  it('filters the bound field with the operand and value of its page filter', () => {
+    expect(
+      buildFilters({ operand: ViewFilterOperand.IS_IN_FUTURE, value: '' }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_IN_FUTURE,
+        value: '',
+      },
+    ]);
+  });
+
+  it('applies nothing for a binding whose page filter has no value', () => {
+    expect(
+      buildPageFilterRecordFilters({
+        bindings: [closeDateBinding],
+        values: [
+          {
+            pageLayoutFilterId: 'owner',
+            operand: ViewFilterOperand.IS_TODAY,
+            value: '',
+          },
+        ],
+        timeZone: 'Asia/Kolkata',
+      }),
+    ).toEqual([]);
+  });
+
+  it('starts a day boundary at midnight in the time zone for a date and time field', () => {
+    expect(
+      buildFilters({
+        binding: createdAtBinding,
+        operand: ViewFilterOperand.IS_BEFORE,
+        value: '2026-12-31',
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'created-at',
+        operand: ViewFilterOperand.IS_BEFORE,
+        value: '2026-12-30T18:30:00Z',
+      },
+    ]);
+  });
+
+  it('uses the day in the time zone when a time boundary filters a date field', () => {
+    expect(
+      buildFilters({
+        operand: ViewFilterOperand.IS_AFTER,
+        value: '2026-12-30T20:00:00Z',
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_AFTER,
+        value: '2026-12-31',
+      },
+    ]);
+  });
+
+  it('keeps a boundary that already matches the field as is', () => {
+    expect(
+      buildFilters({
+        operand: ViewFilterOperand.IS_AFTER,
+        value: '2026-12-01',
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_AFTER,
+        value: '2026-12-01',
+      },
+    ]);
+    expect(
+      buildFilters({
+        binding: createdAtBinding,
+        operand: ViewFilterOperand.IS_BEFORE,
+        value: '2026-12-30T20:00:00Z',
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'created-at',
+        operand: ViewFilterOperand.IS_BEFORE,
+        value: '2026-12-30T20:00:00Z',
+      },
+    ]);
+  });
+
+  it.each([closeDateBinding, createdAtBinding])(
+    'applies nothing for a boundary that has no date yet on $fieldMetadataId',
+    (binding) => {
+      expect(
+        buildFilters({
+          binding,
+          operand: ViewFilterOperand.IS_AFTER,
+          value: '',
+        }),
+      ).toEqual([]);
+    },
+  );
+});
