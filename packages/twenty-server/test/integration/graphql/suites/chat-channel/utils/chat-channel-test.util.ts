@@ -363,6 +363,8 @@ export const deleteChannelBehindStaleCache = async (channelId: string) => {
       variables: { channelId },
     }),
   );
+  // The deletion queues a job that holds the channel deletion lock while it moves threads
+  await waitForChannelGrantRewrites();
 
   const channelAccessService =
     getAppProviderByClassName<AgentChatChannelAccessService>(
