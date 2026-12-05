@@ -2,6 +2,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isMorphRelationHead } from 'twenty-shared/utils';
 
 import { type FieldSelectionFlatFieldMetadata } from 'src/engine/api/common/common-select-fields/utils/build-field-selection.util';
+import { isRelationTargetExcludedFromSelection } from 'src/engine/api/common/common-select-fields/utils/is-relation-target-excluded-from-selection.util';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -40,7 +41,10 @@ export const getReadableRelationTargetFlatObjectMetadata = <
       flatEntityId: flatField.relationTargetObjectMetadataId,
     });
 
-  if (!readableObjectMetadataIds.has(relationTargetObjectMetadata.id)) {
+  if (
+    !readableObjectMetadataIds.has(relationTargetObjectMetadata.id) ||
+    isRelationTargetExcludedFromSelection(relationTargetObjectMetadata)
+  ) {
     return undefined;
   }
 

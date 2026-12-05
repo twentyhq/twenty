@@ -177,9 +177,10 @@ GET /rest/people?include=company.people,pointOfContactForOpportunities
 
 - Each path can be at most 2 relations deep (`company.people`).
 - `include` combines with `depth`. With `depth=1`, every direct relation is expanded and the paths in `include` add their nested relations.
-- Included relations are returned even when they are not listed in `fields`.
+- Included relations are returned even when they are not listed in `fields`. Listing an included one-to-many relation in `fields` does not require `depth=1`.
 - Unknown relations, or relations your role cannot read at any level, return a `400` error.
 - A one-to-many relation cannot be nested inside another one-to-many relation (for example, `people.opportunities` on a company).
+- Timeline activities cannot be included, because they grow with every update of a record.
 
 ## Pagination
 

@@ -138,9 +138,10 @@ export class CommonSelectFieldsBuilder {
         requestedFields,
         readableFlatFields,
         objectNameSingular: flatObjectMetadata.nameSingular,
-        fieldNamesFromDepth: new Set(
-          fieldsFromDepth.map((field) => field.name),
-        ),
+        fieldNamesFromDepth: new Set([
+          ...fieldsFromDepth.map((field) => field.name),
+          ...Object.keys(includeTree),
+        ]),
       }) ??
       computeDefaultFieldNamesToSelect({
         flatObjectMetadata,

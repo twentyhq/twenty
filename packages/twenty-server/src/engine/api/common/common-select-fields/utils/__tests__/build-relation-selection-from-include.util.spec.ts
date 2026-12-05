@@ -1,3 +1,4 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import { CommonSelectFieldsException } from 'src/engine/api/common/common-select-fields/common-select-fields.exception';
@@ -13,6 +14,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 const PERSON_ID = 'person-id';
 const COMPANY_ID = 'company-id';
 const NOTE_ID = 'note-id';
+const TIMELINE_ACTIVITY_ID = 'timeline-activity-id';
 
 const personName = getFlatFieldMetadataMock({
   id: 'person-name',
@@ -62,6 +64,15 @@ const companyNotes = getFlatFieldMetadataMock({
   settings: { relationType: RelationType.ONE_TO_MANY },
   relationTargetObjectMetadataId: NOTE_ID,
 });
+const companyTimelineActivities = getFlatFieldMetadataMock({
+  id: 'company-timeline-activities',
+  universalIdentifier: 'company-timeline-activities',
+  name: 'timelineActivities',
+  objectMetadataId: COMPANY_ID,
+  type: FieldMetadataType.RELATION,
+  settings: { relationType: RelationType.ONE_TO_MANY },
+  relationTargetObjectMetadataId: TIMELINE_ACTIVITY_ID,
+});
 const noteTitle = getFlatFieldMetadataMock({
   id: 'note-title',
   universalIdentifier: 'note-title',
@@ -85,6 +96,7 @@ const companyObject = getFlatObjectMetadataMock({
     companySecret.id,
     companyPeople.id,
     companyNotes.id,
+    companyTimelineActivities.id,
   ],
 });
 const noteObject = getFlatObjectMetadataMock({
@@ -92,6 +104,13 @@ const noteObject = getFlatObjectMetadataMock({
   id: NOTE_ID,
   nameSingular: 'note',
   fieldIds: [noteTitle.id],
+});
+
+const timelineActivityObject = getFlatObjectMetadataMock({
+  universalIdentifier: STANDARD_OBJECTS.timelineActivity.universalIdentifier,
+  id: TIMELINE_ACTIVITY_ID,
+  nameSingular: 'timelineActivity',
+  fieldIds: [],
 });
 
 const buildMaps = <TEntity extends FlatFieldMetadata | FlatObjectMetadata>(
@@ -113,25 +132,29 @@ const flatFieldMetadataMaps = buildMaps([
   companySecret,
   companyPeople,
   companyNotes,
+  companyTimelineActivities,
   noteTitle,
 ]);
 const flatObjectMetadataMaps = buildMaps([
   personObject,
   companyObject,
   noteObject,
+  timelineActivityObject,
 ]);
 
-const ALL_OBJECT_IDS = [PERSON_ID, COMPANY_ID, NOTE_ID];
+const ALL_OBJECT_IDS = [PERSON_ID, COMPANY_ID, NOTE_ID, TIMELINE_ACTIVITY_ID];
 
-const compute = (
+const compute = ({
+  includeTree,
+  unreadableObjectIds = [],
+  unreadableFieldIds = [],
+}: {
   includeTree: Parameters<
     typeof buildRelationSelectionFromInclude
-  >[0]['includeTree'],
-  {
-    unreadableObjectIds = [],
-    unreadableFieldIds = [],
-  }: { unreadableObjectIds?: string[]; unreadableFieldIds?: string[] } = {},
-) =>
+  >[0]['includeTree'];
+  unreadableObjectIds?: string[];
+  unreadableFieldIds?: string[];
+}) =>
   buildRelationSelectionFromInclude({
     includeTree,
     flatObjectMetadata: personObject,
@@ -145,15 +168,21 @@ const compute = (
 
 describe('buildRelationSelectionFromInclude', () => {
   it('should return no fields for an empty include tree', () => {
-    expect(compute({})).toEqual({});
+    expect(compute({ includeTree: {} })).toEqual({});
   });
 
   it('should select only the requested nested relations', () => {
-    expect(compute({ company: { people: {} } })).toEqual({
+    expect(compute({ includeTree: { company: { people: {} } } })).toEqual({
       company: {
         fieldName: 'company',
         selectedFields: {
-          fields: { name: true, secret: true, people: true, notes: true },
+          fields: {
+            name: true,
+            secret: true,
+            people: true,
+            notes: true,
+            timelineActivities: true,
+          },
           aggregates: [],
           relations: {
             people: {
@@ -172,12 +201,20 @@ describe('buildRelationSelectionFromInclude', () => {
 
   it('should omit fields the role cannot read on included relations', () => {
     expect(
-      compute({ company: {} }, { unreadableFieldIds: [companySecret.id] }),
+      compute({
+        includeTree: { company: {} },
+        unreadableFieldIds: [companySecret.id],
+      }),
     ).toEqual({
       company: {
         fieldName: 'company',
         selectedFields: {
-          fields: { name: true, people: true, notes: true },
+          fields: {
+            name: true,
+            people: true,
+            notes: true,
+            timelineActivities: true,
+          },
           aggregates: [],
           relations: {},
         },
@@ -188,28 +225,39 @@ describe('buildRelationSelectionFromInclude', () => {
   it.each(['unknown', 'constructor', 'toString'])(
     'should throw on unknown relation "%s"',
     (relationFieldName) => {
-      expect(() => compute({ [relationFieldName]: {} })).toThrow(
-        CommonSelectFieldsException,
-      );
+      expect(() =>
+        compute({ includeTree: { [relationFieldName]: {} } }),
+      ).toThrow(CommonSelectFieldsException);
     },
   );
 
   it('should throw when the path targets a non-relation field', () => {
-    expect(() => compute({ name: {} })).toThrow(CommonSelectFieldsException);
+    expect(() => compute({ includeTree: { name: {} } })).toThrow(
+      CommonSelectFieldsException,
+    );
   });
 
   it('should throw when the relation field is not readable', () => {
     expect(() =>
-      compute(
-        { company: { notes: {} } },
-        { unreadableFieldIds: [companyNotes.id] },
-      ),
+      compute({
+        includeTree: { company: { notes: {} } },
+        unreadableFieldIds: [companyNotes.id],
+      }),
     ).toThrow(CommonSelectFieldsException);
   });
 
   it('should throw when the nested relation target object is not readable', () => {
     expect(() =>
-      compute({ company: { notes: {} } }, { unreadableObjectIds: [NOTE_ID] }),
+      compute({
+        includeTree: { company: { notes: {} } },
+        unreadableObjectIds: [NOTE_ID],
+      }),
+    ).toThrow(CommonSelectFieldsException);
+  });
+
+  it('should throw when the relation targets an object excluded from selection', () => {
+    expect(() =>
+      compute({ includeTree: { company: { timelineActivities: {} } } }),
     ).toThrow(CommonSelectFieldsException);
   });
 });

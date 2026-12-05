@@ -45,12 +45,10 @@ export const buildRelationSelectionFromInclude = ({
               readableObjectMetadataIds,
             })
           : undefined;
-
-        // Unknown and unreadable relations share one error so the response does
-        // not reveal fields hidden by permissions
+        // One error for unknown and unreadable relations, so permissions stay hidden
         if (!isDefined(relationTargetObjectMetadata)) {
           throw new CommonSelectFieldsException(
-            `'${relationFieldName}' is not a readable relation of '${flatObjectMetadata.nameSingular}'`,
+            `'${relationFieldName}' is not an includable relation of '${flatObjectMetadata.nameSingular}'`,
           );
         }
 

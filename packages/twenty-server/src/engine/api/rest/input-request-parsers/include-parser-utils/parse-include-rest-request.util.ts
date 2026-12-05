@@ -11,10 +11,13 @@ import { type AuthenticatedRequest } from 'src/engine/api/rest/types/authenticat
 
 const RELATION_FIELD_NAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9]*$/;
 
-const addRelationPathToIncludeTree = (
-  includeTree: RelationIncludeTree,
-  [relationFieldName, ...nestedRelationFieldNames]: string[],
-): RelationIncludeTree => {
+const addRelationPathToIncludeTree = ({
+  includeTree,
+  relationFieldNames: [relationFieldName, ...nestedRelationFieldNames],
+}: {
+  includeTree: RelationIncludeTree;
+  relationFieldNames: string[];
+}): RelationIncludeTree => {
   // Own-property check, since names like 'constructor' pass the name pattern
   const existingNestedIncludeTree = Object.prototype.hasOwnProperty.call(
     includeTree,
@@ -28,10 +31,10 @@ const addRelationPathToIncludeTree = (
     [relationFieldName]:
       nestedRelationFieldNames.length === 0
         ? existingNestedIncludeTree
-        : addRelationPathToIncludeTree(
-            existingNestedIncludeTree,
-            nestedRelationFieldNames,
-          ),
+        : addRelationPathToIncludeTree({
+            includeTree: existingNestedIncludeTree,
+            relationFieldNames: nestedRelationFieldNames,
+          }),
   };
 };
 
@@ -76,5 +79,9 @@ export const parseIncludeRestRequest = (
     );
   }
 
-  return relationPaths.reduce(addRelationPathToIncludeTree, {});
+  return relationPaths.reduce<RelationIncludeTree>(
+    (includeTree, relationFieldNames) =>
+      addRelationPathToIncludeTree({ includeTree, relationFieldNames }),
+    {},
+  );
 };

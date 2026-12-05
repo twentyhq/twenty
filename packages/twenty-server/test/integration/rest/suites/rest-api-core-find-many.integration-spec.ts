@@ -360,6 +360,20 @@ describe('Core REST API Find Many endpoint', () => {
     expect(person.pointOfContactForOpportunities).toBeDefined();
   });
 
+  it('should accept a one-to-many relation in fields when it is included', async () => {
+    const response = await makeRestApiRequest({
+      method: 'get',
+      path: `/companies/${TEST_COMPANY_1_ID}?fields=id,people&include=people`,
+    }).expect(200);
+
+    const company = response.body.data.company;
+
+    expect(company.people.map(({ id }: { id: string }) => id)).toEqual(
+      expect.arrayContaining(testPersonIds),
+    );
+    expect(company.opportunities).not.toBeDefined();
+  });
+
   it('should reject an unknown relation in include', async () => {
     await makeRestApiRequest({
       method: 'get',

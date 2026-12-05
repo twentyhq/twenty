@@ -8,7 +8,6 @@ import {
 import { getIsFlatFieldAJoinColumn } from 'src/engine/api/common/common-select-fields/utils/get-is-flat-field-a-join-column.util';
 import { getIsFlatFieldAJunctionRelationField } from 'src/engine/api/common/common-select-fields/utils/get-is-flat-field-a-junction-relation-field';
 import { getReadableRelationTargetFlatObjectMetadata } from 'src/engine/api/common/common-select-fields/utils/get-readable-relation-target-flat-object-metadata.util';
-import { isRelationTargetExcludedFromSelection } from 'src/engine/api/common/common-select-fields/utils/is-relation-target-excluded-from-selection.util';
 import { CommonSelectedFields } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { MAX_SELECTION_DEPTH } from 'src/engine/api/common/common-select-fields/constants/max-selection-depth.constant';
 import { SelectionDepth } from 'src/engine/api/common/common-select-fields/types/selection-depth.type';
@@ -75,10 +74,6 @@ export const buildRelationSelectionFromDepth = ({
       });
 
     if (!isDefined(relationTargetObjectMetadata)) {
-      continue;
-    }
-
-    if (isRelationTargetExcludedFromSelection(relationTargetObjectMetadata)) {
       continue;
     }
 
