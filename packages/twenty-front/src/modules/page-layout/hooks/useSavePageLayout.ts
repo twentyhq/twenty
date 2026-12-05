@@ -86,6 +86,11 @@ export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
           transformPageLayout(updatedPageLayout);
 
         store.set(pageLayoutPersistedCallbackState, persistedLayout);
+        store.set(pageLayoutDraftCallbackState, (draft) => ({
+          ...draft,
+          filters: persistedLayout.filters,
+          dateFilterEdits: undefined,
+        }));
         store.set(
           pageLayoutCurrentLayoutsCallbackState,
           convertPageLayoutToTabLayouts(persistedLayout),

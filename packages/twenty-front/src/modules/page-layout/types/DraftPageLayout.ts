@@ -16,6 +16,7 @@ export type DraftPageLayout = Pick<
 };
 
 export type DraftPageLayoutDateFilterEdit = {
+  isDeleted?: boolean;
   label?: string;
   defaultValue?: PageLayoutFilterDefaultValueInput | null;
   widgetBindings?: Record<

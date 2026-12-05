@@ -256,6 +256,33 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     ).toEqual([]);
   });
 
+  it('should leave a deleted filter out of the saved filters so it is removed', () => {
+    const otherSavedDateFilter = {
+      ...savedDateFilter,
+      id: 'other-saved-filter',
+      position: 1,
+    };
+    const draft = {
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [savedDateFilter, otherSavedDateFilter],
+      dateFilterEdits: { 'saved-filter': { isDeleted: true } },
+    };
+
+    expect(
+      convertPageLayoutDraftToUpdateInput(draft).filters?.map(({ id }) => id),
+    ).toEqual(['other-saved-filter']);
+  });
+
+  it('should send no filters when the only saved filter is deleted', () => {
+    const draft = {
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [savedDateFilter],
+      dateFilterEdits: { 'saved-filter': { isDeleted: true } },
+    };
+
+    expect(convertPageLayoutDraftToUpdateInput(draft).filters).toEqual([]);
+  });
+
   it('should send the visibility rules the draft holds', () => {
     const conditionalDisplay = { '===': [{ var: 'device' }, 'MOBILE'] };
     const conditionalAvailability: ConditionalEvaluationNode = {

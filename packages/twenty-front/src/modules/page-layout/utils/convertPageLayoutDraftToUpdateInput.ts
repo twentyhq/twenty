@@ -56,9 +56,14 @@ export const convertPageLayoutDraftToUpdateInput = (
   const editedFilters = isDefined(pageLayoutDraft.dateFilterEdits)
     ? getDraftPageLayoutFilters(pageLayoutDraft)
     : [];
+  const hasDeletedSavedFilter =
+    pageLayoutDraft.filters?.some(
+      ({ id }) => pageLayoutDraft.dateFilterEdits?.[id]?.isDeleted === true,
+    ) ?? false;
 
   return {
-    ...(editedFilters.some(({ hasChanges }) => hasChanges)
+    ...(hasDeletedSavedFilter ||
+    editedFilters.some(({ hasChanges }) => hasChanges)
       ? { filters: editedFilters.map(({ input }) => input) }
       : {}),
     name: pageLayoutDraft.name,
