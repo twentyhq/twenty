@@ -77,8 +77,11 @@ const PUBLIC_SVG_BRAND_FILES = new Set([
   'public/images/logo-bar/faz.svg',
   'public/images/logo-bar/wazoku.svg',
   'public/images/pricing/plans/apps/call-recorder.svg',
+  'public/images/shared/companies/logos/anthropic-ivory.svg',
+  'public/images/shared/companies/logos/google.svg',
   'public/images/shared/companies/logos/linear.svg',
   'public/images/shared/companies/logos/microsoft.svg',
+  'public/images/shared/companies/logos/openai-white.svg',
   'public/images/shared/companies/logos/twenty.svg',
   // The halftone studio's default image input: fetched at runtime as an
   // <img> and fed through the halftone shader, not rendered as an icon glyph.
@@ -103,6 +106,7 @@ const ROW_GAP_MULTI_AXIS_FILES = new Set([
   'sections/case-study-detail/CaseStudyHero.tsx',
   'sections/faq/Faq.tsx',
   'sections/faq/FaqItems.tsx',
+  'sections/partner-programs/IntegratorLedger.tsx',
   'sections/pricing-plans/PricingBoard.tsx',
   'sections/problem/Problem.tsx',
   'sections/releases-feed/ReleasesFeed.tsx',
