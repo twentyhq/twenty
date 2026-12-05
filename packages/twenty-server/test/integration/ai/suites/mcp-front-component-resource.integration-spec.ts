@@ -20,11 +20,11 @@ const BUILT_COMPONENT_MARKER = 'mcp-app-resource-greeting';
 const installApplication = async ({
   applicationUniversalIdentifier,
   name,
-  withFrontComponent,
+  shouldIncludeFrontComponent,
 }: {
   applicationUniversalIdentifier: string;
   name: string;
-  withFrontComponent: boolean;
+  shouldIncludeFrontComponent: boolean;
 }): Promise<string> => {
   await setupApplicationForSync({
     applicationUniversalIdentifier,
@@ -33,7 +33,7 @@ const installApplication = async ({
     sourcePath: `mcp-app-resource-${applicationUniversalIdentifier}`,
   });
 
-  if (withFrontComponent) {
+  if (shouldIncludeFrontComponent) {
     // setupApplicationForSync leaves fake timers on, which stall the upload
     jest.useRealTimers();
 
@@ -65,7 +65,7 @@ const installApplication = async ({
         ...role,
         label: `MCP App Resource Role ${applicationUniversalIdentifier}`,
       })),
-      frontComponents: withFrontComponent
+      frontComponents: shouldIncludeFrontComponent
         ? [
             {
               universalIdentifier: FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
@@ -114,13 +114,13 @@ describe('MCP front component resource (integration)', () => {
     await installApplication({
       applicationUniversalIdentifier: OWNER_APPLICATION_UNIVERSAL_IDENTIFIER,
       name: 'MCP App Greeting',
-      withFrontComponent: true,
+      shouldIncludeFrontComponent: true,
     });
 
     const otherApplicationId = await installApplication({
       applicationUniversalIdentifier: OTHER_APPLICATION_UNIVERSAL_IDENTIFIER,
       name: 'MCP App Bystander',
-      withFrontComponent: false,
+      shouldIncludeFrontComponent: false,
     });
 
     const [frontComponent] = await globalThis.testDataSource.query<
