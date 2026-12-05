@@ -95,6 +95,7 @@ describe('linkedinSendConnectionRequestActionHandler', () => {
     expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'grace-hopper',
+      deadlineAtMs: expect.any(Number),
     });
     expect(mocks.createUnipileRelationRequest).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',

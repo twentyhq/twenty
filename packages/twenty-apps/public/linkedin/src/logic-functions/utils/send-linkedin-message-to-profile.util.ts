@@ -15,15 +15,22 @@ const sendFirstLinkedinMessage = async ({
   existingChatId,
   userId,
   text,
+  isInmail,
 }: {
   unipileAccountId: string;
   existingChatId: string | null;
   userId: string;
   text: string;
+  isInmail?: boolean;
 }): Promise<{ chatId: string; messageId: string }> => {
   // Unipile only starts chats that do not exist yet
   if (!isNonEmptyString(existingChatId)) {
-    return startUnipileChat({ accountId: unipileAccountId, userId, text });
+    return startUnipileChat({
+      accountId: unipileAccountId,
+      userId,
+      text,
+      isInmail,
+    });
   }
 
   const messageId = await sendUnipileChatMessage({
@@ -42,12 +49,14 @@ export const sendLinkedinMessageToProfile = async ({
   profileIdentifier,
   chatName,
   text,
+  isInmail,
 }: {
   connectedAccountId: string;
   unipileAccountId: string;
   profileIdentifier: string;
   chatName?: string | null;
   text: string;
+  isInmail?: boolean;
 }): Promise<{ chatId: string; messageId: string; user: UnipileUser }> => {
   await consumeLinkedinProfileLookupOrThrow({
     unipileAccountId,
@@ -75,6 +84,7 @@ export const sendLinkedinMessageToProfile = async ({
     existingChatId,
     userId: user.id,
     text,
+    isInmail,
   });
 
   await selectLinkedinChat({
