@@ -54,9 +54,6 @@ export class AgentChatThreadRuleSyncService {
     }
 
     await this.writeOrRemoveRules(workspaceId);
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      'rolesPermissions',
-    ]);
   }
 
   private async writeOrRemoveRules(workspaceId: string): Promise<void> {
