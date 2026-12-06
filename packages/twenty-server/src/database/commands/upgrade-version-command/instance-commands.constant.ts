@@ -376,6 +376,7 @@ import { AddPageLayoutFilterBindingFastInstanceCommand } from 'src/database/comm
 import { DropInboxViewTypeSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796305559042-drop-inbox-view-type';
 import { LowercaseWorkspaceCustomDomainSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796317041355-lowercase-workspace-custom-domain';
 import { AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-fast-1796568288781-add-conditional-availability-to-navigation-menu-item';
+import { BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-slow-1796591594987-backfill-direct-messages-section-visible-item-limit';
 import { CreateMetadataShareCoreTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-fast-1796592836768-create-metadata-share-core-table';
 
 export const INSTANCE_COMMANDS = [
@@ -755,5 +756,6 @@ export const INSTANCE_COMMANDS = [
   DropInboxViewTypeSlowInstanceCommand,
   LowercaseWorkspaceCustomDomainSlowInstanceCommand,
   AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand,
+  BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand,
   CreateMetadataShareCoreTableFastInstanceCommand,
 ];
