@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { frontComponentStorageBridges } from '@/polyfills/storage/states/frontComponentStorageBridges';
 import { appendFrontComponentContainer } from '@/remote/document/utils/appendFrontComponentContainer';
 import { applyFrontComponentDocumentColorScheme } from '@/remote/document/utils/applyFrontComponentDocumentColorScheme';
+import { getFrontComponentColorScheme } from '@/remote/environment/utils/getFrontComponentColorScheme';
 import { seedFrontComponentExecutionContext } from '@/remote/environment/utils/seedFrontComponentExecutionContext';
 import { setFrontComponentEnvironmentVariablesFromRenderContext } from '@/remote/environment/utils/setFrontComponentEnvironmentVariablesFromRenderContext';
 import { installHostFetchProxy } from '@/remote/fetch-proxy/utils/installHostFetchProxy';
@@ -22,10 +23,10 @@ export const renderFrontComponentInIframe = async ({
 
   if (isDefined(renderContext.initialExecutionContext)) {
     seedFrontComponentExecutionContext(renderContext.initialExecutionContext);
-    applyFrontComponentDocumentColorScheme(
-      renderContext.initialExecutionContext.colorScheme,
-    );
   }
+
+  // A context update may have landed while sources loaded, and seeding keeps it
+  applyFrontComponentDocumentColorScheme(getFrontComponentColorScheme());
 
   if (isDefined(renderContext.storageSnapshots)) {
     frontComponentStorageBridges.localStorage.seed(
