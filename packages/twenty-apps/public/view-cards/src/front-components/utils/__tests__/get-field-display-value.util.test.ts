@@ -132,12 +132,6 @@ describe('getFieldDisplayValue', () => {
   it('shows composite values by their meaningful parts', () => {
     expect(
       display({
-        field: { type: 'LINKS' },
-        value: { primaryLinkUrl: 'https://twenty.com', primaryLinkLabel: '' },
-      }),
-    ).toEqual({ kind: 'text', text: 'twenty.com' });
-    expect(
-      display({
         field: { type: 'ADDRESS' },
         value: {
           addressStreet1: '',
@@ -146,15 +140,59 @@ describe('getFieldDisplayValue', () => {
         },
       }),
     ).toEqual({ kind: 'text', text: 'Paris, France' });
+  });
+
+  it('shows emails, phones and links as links, primary first', () => {
+    expect(
+      display({
+        field: { type: 'EMAILS' },
+        value: {
+          primaryEmail: 'jane@twenty.com',
+          additionalEmails: ['', 'jane@example.com'],
+        },
+      }),
+    ).toEqual({
+      kind: 'links',
+      links: [
+        { href: 'mailto:jane@twenty.com', label: 'jane@twenty.com' },
+        { href: 'mailto:jane@example.com', label: 'jane@example.com' },
+      ],
+    });
     expect(
       display({
         field: { type: 'PHONES' },
         value: {
           primaryPhoneNumber: '612345678',
           primaryPhoneCallingCode: '+33',
+          additionalPhones: [{ number: '2025550123', callingCode: '+1' }],
         },
       }),
-    ).toEqual({ kind: 'text', text: '+33 612345678' });
+    ).toEqual({
+      kind: 'links',
+      links: [
+        { href: 'tel:+33612345678', label: '+33 612345678' },
+        { href: 'tel:+12025550123', label: '+1 2025550123' },
+      ],
+    });
+    expect(
+      display({
+        field: { type: 'LINKS' },
+        value: {
+          primaryLinkUrl: 'https://twenty.com',
+          primaryLinkLabel: '',
+          secondaryLinks: [{ url: 'docs.twenty.com', label: 'Docs' }],
+        },
+      }),
+    ).toEqual({
+      kind: 'links',
+      links: [
+        { href: 'https://twenty.com', label: 'twenty.com' },
+        { href: 'https://docs.twenty.com', label: 'Docs' },
+      ],
+    });
+    expect(
+      display({ field: { type: 'EMAILS' }, value: { primaryEmail: '' } }),
+    ).toEqual({ kind: 'empty' });
   });
 
   it('shows related records as chips labelled by their label identifier', () => {
