@@ -96,7 +96,6 @@ export class McpToolExecutorService {
         bucketBoundaries: TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES,
       });
 
-      // MCP Apps: content is for the model, structuredContent for the view
       const viewContent =
         isDefined(uiMeta) && isPlainObject(result) ? result : undefined;
 
