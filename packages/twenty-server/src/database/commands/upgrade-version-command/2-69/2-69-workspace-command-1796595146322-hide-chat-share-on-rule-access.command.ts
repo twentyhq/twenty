@@ -17,7 +17,7 @@ const FORMER_EXPRESSION =
 
 const EXPRESSION = `${FORMER_EXPRESSION} and not featureFlags.IS_AGENT_CHAT_RULE_ACCESS_ENABLED`;
 
-@RegisteredWorkspaceCommand('2.69.0', 1796584681762)
+@RegisteredWorkspaceCommand('2.69.0', 1796595146322)
 @Command({
   name: 'upgrade:2-69:hide-chat-share-on-rule-access',
   description:
