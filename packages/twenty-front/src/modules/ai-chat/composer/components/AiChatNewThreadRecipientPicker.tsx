@@ -7,6 +7,7 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { Autocomplete } from 'twenty-ui/primitives/input';
 
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
+import { AiChatMemberPresence } from '@/ai-chat/threads/components/AiChatMemberPresence';
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
 import { AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID } from '@/ai-chat/composer/constants/AiChatAssistantRecipientSuggestionId';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
@@ -98,13 +99,15 @@ export const AiChatNewThreadRecipientPicker = ({
               key={workspaceMember.id}
               value={workspaceMember.id}
               startIcon={
-                <Avatar
-                  name={label}
-                  colorSeed={workspaceMember.id}
-                  src={getAbsoluteImageUrl(workspaceMember.avatarUrl)}
-                  size="sm"
-                  shape="circle"
-                />
+                <AiChatMemberPresence workspaceMemberId={workspaceMember.id}>
+                  <Avatar
+                    name={label}
+                    colorSeed={workspaceMember.id}
+                    src={getAbsoluteImageUrl(workspaceMember.avatarUrl)}
+                    size="sm"
+                    shape="circle"
+                  />
+                </AiChatMemberPresence>
               }
               description={workspaceMember.userEmail}
               onClick={() => {

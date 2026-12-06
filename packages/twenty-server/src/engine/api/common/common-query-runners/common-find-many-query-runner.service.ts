@@ -289,8 +289,16 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     args,
     queryRunnerContext,
   }: {
-    args: CommonExtendedInput<FindManyQueryArgs>;
-    queryRunnerContext: CommonExtendedQueryRunnerContext;
+    args: Pick<CommonExtendedInput<FindManyQueryArgs>, 'filter' | 'viewId'>;
+    queryRunnerContext: Pick<
+      CommonExtendedQueryRunnerContext,
+      | 'authContext'
+      | 'flatObjectMetadata'
+      | 'flatObjectMetadataMaps'
+      | 'flatFieldMetadataMaps'
+      | 'flatFieldMetadataOptionMaps'
+      | 'permissionsPrincipals'
+    >;
   }): Promise<Partial<ObjectRecordFilter>> {
     const filter = args.filter ?? {};
 

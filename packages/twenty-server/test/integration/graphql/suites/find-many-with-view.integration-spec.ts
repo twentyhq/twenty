@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { createManyOperationFactory } from 'test/integration/graphql/utils/create-many-operation-factory.util';
 import { destroyManyOperationFactory } from 'test/integration/graphql/utils/destroy-many-operation-factory.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
+import { findOneOperationFactory } from 'test/integration/graphql/utils/find-one-operation-factory.util';
 import { groupByOperationFactory } from 'test/integration/graphql/utils/group-by-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { createOneViewFilterGroup } from 'test/integration/metadata/suites/view-filter-group/utils/create-one-view-filter-group.util';
@@ -257,8 +258,17 @@ describe('find many with a view (integration)', () => {
       );
     };
 
-    const originalTimeZone = (await setMemberTimeZone('Pacific/Kiritimati'))
-      .body.data.updateWorkspaceMember.timeZone;
+    const originalTimeZone = (
+      await makeGraphqlApiRequest(
+        findOneOperationFactory({
+          objectMetadataSingularName: 'workspaceMember',
+          gqlFields: 'timeZone',
+          filter: { id: { eq: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE } },
+        }),
+      )
+    ).body.data.workspaceMember.timeZone;
+
+    await setMemberTimeZone('Pacific/Kiritimati');
 
     try {
       await makeGraphqlApiRequest(
