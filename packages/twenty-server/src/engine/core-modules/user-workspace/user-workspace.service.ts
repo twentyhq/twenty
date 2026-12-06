@@ -296,14 +296,21 @@ export class UserWorkspaceService {
       await this.billingSeatService.addMemberWithinSeatLimit({
         workspaceId: workspace.id,
         addMember: () =>
-          this.createUserWorkspaceWithRole({
-            user,
-            workspace,
-            roleId: resolvedRoleId,
+          this.create({
+            userId: user.id,
+            workspaceId: workspace.id,
+            isExistingUser: true,
+            locale: user.locale,
           }),
       });
 
     try {
+      await this.roleAssignmentWriteService.assignRoleToUserWorkspaces({
+        workspaceId: workspace.id,
+        userWorkspaceIds: [userWorkspace.id],
+        roleId: resolvedRoleId,
+      });
+
       await this.createWorkspaceMember(workspace.id, user);
     } catch (error) {
       await this.deleteUserWorkspace({
@@ -316,9 +323,6 @@ export class UserWorkspaceService {
 
     await this.workspaceCacheService.invalidateAndRecompute(workspace.id, [
       'flatWorkspaceMemberMaps',
-      'flatRoleTargetMaps',
-      'rolesPermissions',
-      'rlsWorkspaceMemberRelationValueMaps',
     ]);
 
     await this.workspaceInvitationService.invalidateWorkspaceInvitation(
@@ -331,41 +335,6 @@ export class UserWorkspaceService {
       workspaceId: workspace.id,
       value: true,
     });
-  }
-
-  private async createUserWorkspaceWithRole({
-    user,
-    workspace,
-    roleId,
-  }: {
-    user: Pick<UserEntity, 'id' | 'locale'>;
-    workspace: Pick<WorkspaceEntity, 'id' | 'workspaceCustomApplicationId'>;
-    roleId: string;
-  }): Promise<UserWorkspaceEntity> {
-    return this.userWorkspaceRepository.manager.transaction(
-      async ({ queryRunner }) => {
-        assertIsDefinedOrThrow(queryRunner);
-
-        const userWorkspace = await this.create(
-          {
-            userId: user.id,
-            workspaceId: workspace.id,
-            isExistingUser: true,
-            locale: user.locale,
-          },
-          queryRunner,
-        );
-
-        await this.roleAssignmentWriteService.assignRoleToNewUserWorkspace({
-          workspace,
-          userWorkspaceId: userWorkspace.id,
-          roleId,
-          queryRunner,
-        });
-
-        return userWorkspace;
-      },
-    );
   }
 
   private async resolveRoleIdForNewMember(

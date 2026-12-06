@@ -3,11 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { In, type QueryRunner, Repository } from 'typeorm';
-import { v4 } from 'uuid';
+import { In, Repository } from 'typeorm';
 
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
-import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import {
   PermissionsException,
@@ -15,7 +13,6 @@ import {
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
 import { RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -139,26 +136,6 @@ export class RoleAssignmentWriteService {
         }),
       ),
       workspaceId,
-    });
-  }
-
-  public async assignRoleToNewUserWorkspace({
-    workspace,
-    userWorkspaceId,
-    roleId,
-    queryRunner,
-  }: {
-    workspace: Pick<WorkspaceEntity, 'id' | 'workspaceCustomApplicationId'>;
-    userWorkspaceId: string;
-    roleId: string;
-    queryRunner: QueryRunner;
-  }): Promise<void> {
-    await queryRunner.manager.insert(RoleTargetEntity, {
-      roleId,
-      userWorkspaceId,
-      workspaceId: workspace.id,
-      applicationId: workspace.workspaceCustomApplicationId,
-      universalIdentifier: v4(),
     });
   }
 
