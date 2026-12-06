@@ -10,6 +10,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { RATING_VALUES } from 'src/front-components/constants/rating-values';
 import { type FieldDisplayValue } from 'src/front-components/types/field-display-value.type';
 import { type ViewCardField } from 'src/front-components/types/view-card-field.type';
+import { type ViewCardLink } from 'src/front-components/types/view-card-link.type';
 import { type ViewCardRecordChip } from 'src/front-components/types/view-card-record-chip.type';
 import { getRecordLabel } from 'src/front-components/utils/get-record-label.util';
 import { toPlainRecord } from 'src/front-components/utils/to-plain-record.util';
@@ -27,14 +28,54 @@ const joinNonEmpty = ({
   separator: string;
 }) => values.filter(isNonEmptyString).join(separator);
 
-const formatLink = (value: Record<string, unknown>): string => {
-  if (isNonEmptyString(value.primaryLinkLabel)) {
-    return value.primaryLinkLabel;
+const toLinks = (links: ViewCardLink[]): FieldDisplayValue =>
+  links.length > 0 ? { kind: 'links', links } : EMPTY;
+
+const toPlainRecords = (value: unknown): Record<string, unknown>[] =>
+  isArray(value) ? value.map(toPlainRecord).filter(isDefined) : [];
+
+const toEmailLinks = (value: Record<string, unknown>): ViewCardLink[] =>
+  [
+    value.primaryEmail,
+    ...(isArray(value.additionalEmails) ? value.additionalEmails : []),
+  ]
+    .filter(isNonEmptyString)
+    .map((email) => ({ href: `mailto:${email}`, label: email }));
+
+const toPhoneLinks = ({
+  number,
+  callingCode,
+}: {
+  number: unknown;
+  callingCode: unknown;
+}): ViewCardLink[] => {
+  if (!isNonEmptyString(number)) {
+    return [];
   }
 
-  return isString(value.primaryLinkUrl)
-    ? value.primaryLinkUrl.replace(/^https?:\/\//, '')
-    : '';
+  const label = joinNonEmpty({ values: [callingCode, number], separator: ' ' });
+
+  return [{ href: `tel:${label.replace(/\s/g, '')}`, label }];
+};
+
+const toWebLinks = ({
+  url,
+  label,
+}: {
+  url: unknown;
+  label: unknown;
+}): ViewCardLink[] => {
+  if (!isNonEmptyString(url)) {
+    return [];
+  }
+
+  return [
+    {
+      // Links are often stored without a scheme, which an href needs
+      href: /^[a-z][a-z\d+.-]*:/i.test(url) ? url : `https://${url}`,
+      label: isNonEmptyString(label) ? label : url.replace(/^https?:\/\//, ''),
+    },
+  ];
 };
 
 const formatNumber = ({
@@ -74,18 +115,30 @@ const formatCompositeValue = ({
         }),
       );
     case 'EMAILS':
-      return toText(isString(value.primaryEmail) ? value.primaryEmail : '');
+      return toLinks(toEmailLinks(value));
     case 'PHONES':
-      return isNonEmptyString(value.primaryPhoneNumber)
-        ? toText(
-            joinNonEmpty({
-              values: [value.primaryPhoneCallingCode, value.primaryPhoneNumber],
-              separator: ' ',
-            }),
-          )
-        : EMPTY;
+      return toLinks([
+        ...toPhoneLinks({
+          number: value.primaryPhoneNumber,
+          callingCode: value.primaryPhoneCallingCode,
+        }),
+        ...toPlainRecords(value.additionalPhones).flatMap((phone) =>
+          toPhoneLinks({
+            number: phone.number,
+            callingCode: phone.callingCode,
+          }),
+        ),
+      ]);
     case 'LINKS':
-      return toText(formatLink(value));
+      return toLinks([
+        ...toWebLinks({
+          url: value.primaryLinkUrl,
+          label: value.primaryLinkLabel,
+        }),
+        ...toPlainRecords(value.secondaryLinks).flatMap((link) =>
+          toWebLinks({ url: link.url, label: link.label }),
+        ),
+      ]);
     case 'ADDRESS':
       return toText(
         joinNonEmpty({
