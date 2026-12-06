@@ -1,5 +1,3 @@
-import { MetadataApiClient } from 'twenty-client-sdk/metadata';
-import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
@@ -8,7 +6,6 @@ import {
   SHOW_VIEW_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   VIEW_CARD_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { VIEW_CARD_RECORD_LIMIT } from 'src/front-components/constants/view-card-record-limit';
 import { fetchViewCardData } from 'src/front-components/utils/fetch-view-card-data.util';
 import { type ShowViewInput } from 'src/logic-functions/types/show-view-input.type';
 import { type ShowViewResult } from 'src/logic-functions/types/show-view-result.type';
@@ -24,12 +21,7 @@ export const showViewHandler = async (
     throw new Error('show-view must be called by a signed-in member');
   }
 
-  const data = await fetchViewCardData({
-    viewId,
-    limit: VIEW_CARD_RECORD_LIMIT,
-    metadataApiClient: new MetadataApiClient(),
-    restApiClient: new RestApiClient(),
-  });
+  const data = await fetchViewCardData(viewId);
 
   if (!isDefined(data)) {
     throw new Error(`View ${viewId} was not found`);

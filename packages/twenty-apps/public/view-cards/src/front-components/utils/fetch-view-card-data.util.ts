@@ -1,8 +1,9 @@
 import { isArray, isNonEmptyString, isNumber, isString } from '@sniptt/guards';
-import { type MetadataApiClient } from 'twenty-client-sdk/metadata';
-import { type RestApiClient } from 'twenty-client-sdk/rest';
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { RestApiClient } from 'twenty-client-sdk/rest';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { VIEW_CARD_RECORD_LIMIT } from 'src/front-components/constants/view-card-record-limit';
 import { type ViewCardData } from 'src/front-components/types/view-card-data.type';
 import { type ViewCardField } from 'src/front-components/types/view-card-field.type';
 import { type ViewCardFieldOption } from 'src/front-components/types/view-card-field-option.type';
@@ -53,17 +54,10 @@ const toRelationTarget = (targetObjectMetadata: {
 });
 
 // The view's records come back filtered, searched and sorted by the server, as the record table shows them
-export const fetchViewCardData = async ({
-  viewId,
-  limit,
-  metadataApiClient,
-  restApiClient,
-}: {
-  viewId: string;
-  limit: number;
-  metadataApiClient: MetadataApiClient;
-  restApiClient: RestApiClient;
-}): Promise<ViewCardData | undefined> => {
+export const fetchViewCardData = async (
+  viewId: string,
+): Promise<ViewCardData | undefined> => {
+  const metadataApiClient = new MetadataApiClient();
   const { getView: view } = await metadataApiClient.query({
     getView: {
       __args: { id: viewId },
@@ -107,9 +101,9 @@ export const fetchViewCardData = async ({
     },
   });
 
-  const response = await restApiClient.get<FindManyRestResponse>(
+  const response = await new RestApiClient().get<FindManyRestResponse>(
     `/rest/${object.namePlural}`,
-    { query: { view_id: viewId, limit, depth: 1 } },
+    { query: { view_id: viewId, limit: VIEW_CARD_RECORD_LIMIT, depth: 1 } },
   );
   const records = response.data?.[object.namePlural];
 
@@ -130,7 +124,6 @@ export const fetchViewCardData = async ({
   }));
 
   return {
-    viewId,
     viewName: view.name,
     objectNameSingular: object.nameSingular,
     objectNamePlural: object.namePlural,

@@ -39,7 +39,7 @@ export const buildViewCardColumns = ({
     ? fieldsById.get(labelIdentifierFieldMetadataId)
     : undefined;
 
-  const visibleFields = [...viewFields]
+  const visibleFields = viewFields
     .filter(
       (viewField) =>
         viewField.isVisible &&

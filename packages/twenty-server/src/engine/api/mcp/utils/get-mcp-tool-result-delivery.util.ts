@@ -4,7 +4,7 @@ import { type McpAppToolMeta } from 'src/engine/api/mcp/types/mcp-app-tool-meta.
 import { type McpToolResultDelivery } from 'src/engine/api/mcp/types/mcp-tool-result-delivery.type';
 
 export const getMcpToolResultDelivery = (
-  toolMeta: Pick<McpAppToolMeta, 'ui'> | undefined,
+  toolMeta: McpAppToolMeta | undefined,
 ): McpToolResultDelivery => {
   if (!isDefined(toolMeta?.ui)) {
     return 'model';

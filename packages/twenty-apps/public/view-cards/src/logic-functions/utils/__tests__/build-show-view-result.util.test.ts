@@ -23,7 +23,6 @@ const buildColumn = ({
 });
 
 const buildData = (columns: ViewCardColumn[]) => ({
-  viewId: 'view-id',
   viewName: 'All people',
   objectNameSingular: 'person',
   objectNamePlural: 'people',

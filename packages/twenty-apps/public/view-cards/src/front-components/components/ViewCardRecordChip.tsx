@@ -1,8 +1,7 @@
+import { openSidePanelPage, SidePanelPages } from 'twenty-sdk/front-component';
 import { Avatar, Chip } from 'twenty-ui/primitives/data-display';
 
 import { type ViewCardRecordChip as ViewCardRecordChipValue } from 'src/front-components/types/view-card-record-chip.type';
-import { getRecordAvatarShape } from 'src/front-components/utils/get-record-avatar-shape.util';
-import { openRecord } from 'src/front-components/utils/open-record.util';
 
 type ViewCardRecordChipProps = {
   record: ViewCardRecordChipValue;
@@ -13,8 +12,10 @@ export const ViewCardRecordChip = ({
   record,
   variant,
 }: ViewCardRecordChipProps) => {
+  // ViewRecord follows the object's "open record in" setting, like native chips
   const handleClick = () => {
-    void openRecord({
+    void openSidePanelPage({
+      page: SidePanelPages.ViewRecord,
       objectNameSingular: record.objectNameSingular,
       recordId: record.recordId,
     });
@@ -29,7 +30,13 @@ export const ViewCardRecordChip = ({
         <Avatar
           name={record.label}
           colorSeed={record.recordId}
-          shape={getRecordAvatarShape(record.objectNameSingular)}
+          // Matches the avatar shapes of Twenty's record chips
+          shape={
+            record.objectNameSingular === 'person' ||
+            record.objectNameSingular === 'workspaceMember'
+              ? 'circle'
+              : 'square'
+          }
           size="sm"
         />
       }

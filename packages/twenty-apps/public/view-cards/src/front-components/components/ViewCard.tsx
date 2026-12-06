@@ -3,6 +3,8 @@ import 'twenty-ui/style.css';
 import styled from '@emotion/styled';
 import { isUndefined } from '@sniptt/guards';
 import {
+  AppPath,
+  navigate,
   useLocale,
   useToolCall,
   useTranslate,
@@ -16,9 +18,7 @@ import { FrontComponentThemeProvider } from 'src/front-components/components/Fro
 import { ViewCardTable } from 'src/front-components/components/ViewCardTable';
 import { ViewCardTableSkeleton } from 'src/front-components/components/ViewCardTableSkeleton';
 import { useViewCardData } from 'src/front-components/hooks/use-view-card-data';
-import { formatViewSummary } from 'src/front-components/utils/format-view-summary.util';
 import { getIntlLocale } from 'src/front-components/utils/get-intl-locale.util';
-import { openView } from 'src/front-components/utils/open-view.util';
 import { parseShowViewInput } from 'src/front-components/utils/parse-show-view-input.util';
 
 const StyledViewCard = styled.div`
@@ -124,7 +124,7 @@ export const ViewCard = () => {
                 height={themeCssVariables.spacing[4]}
               />
             )}
-            {viewCardDataState.status === 'unavailable' && (
+            {isUnavailable && (
               <StyledViewName $isUnavailable>
                 {t('View not available')}
               </StyledViewName>
@@ -135,11 +135,10 @@ export const ViewCard = () => {
                   {viewCardDataState.data.viewName}
                 </StyledViewName>
                 <StyledViewSummary>
-                  {formatViewSummary({
-                    objectLabelPlural: viewCardDataState.data.objectLabelPlural,
-                    totalCount: viewCardDataState.data.totalCount,
-                    locale,
-                  })}
+                  {viewCardDataState.data.objectLabelPlural} ·{' '}
+                  {new Intl.NumberFormat(locale, {
+                    notation: 'compact',
+                  }).format(viewCardDataState.data.totalCount)}
                 </StyledViewSummary>
               </>
             )}
@@ -148,7 +147,7 @@ export const ViewCard = () => {
         {!isUnavailable && (
           <StyledViewRecords>
             {viewCardDataState.status === 'loaded' ? (
-              <ViewCardTable data={viewCardDataState.data} />
+              <ViewCardTable data={viewCardDataState.data} locale={locale} />
             ) : (
               <ViewCardTableSkeleton />
             )}
@@ -160,10 +159,11 @@ export const ViewCard = () => {
               size="sm"
               variant="outline"
               onClick={() =>
-                void openView({
-                  objectNamePlural: viewCardDataState.data.objectNamePlural,
-                  viewId: viewCardDataState.data.viewId,
-                })
+                void navigate(
+                  AppPath.RecordIndexPage,
+                  { objectNamePlural: viewCardDataState.data.objectNamePlural },
+                  { viewId: showViewInput.viewId },
+                )
               }
             >
               {t('Open view')}
