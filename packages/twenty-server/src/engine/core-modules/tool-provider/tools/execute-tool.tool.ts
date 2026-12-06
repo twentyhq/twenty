@@ -21,7 +21,31 @@ const executeToolInputZodSchema = z.object({
 
 export type ExecuteToolInput = z.infer<typeof executeToolInputZodSchema>;
 
-const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
+const acceptedExecuteToolInputZodSchema = executeToolInputZodSchema.partial({
+  toolName: true,
+});
+
+type AcceptedExecuteToolInput = z.infer<
+  typeof acceptedExecuteToolInputZodSchema
+>;
+
+const nestedExecuteToolInputZodSchema = z.object({
+  arguments: executeToolInputZodSchema,
+});
+
+const unwrapNestedExecuteToolInput = (
+  parameters: AcceptedExecuteToolInput,
+): AcceptedExecuteToolInput => {
+  if (isNonEmptyString(parameters.toolName)) {
+    return parameters;
+  }
+
+  const nestedInput = nestedExecuteToolInputZodSchema.safeParse(parameters);
+
+  return nestedInput.success ? nestedInput.data.arguments : parameters;
+};
+
+const executeToolInputSchema = jsonSchema<AcceptedExecuteToolInput>(
   () => {
     const schema = z.toJSONSchema(executeToolInputZodSchema, {
       target: 'draft-7',
@@ -34,7 +58,10 @@ const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
   },
   {
     validate: async (value) => {
-      const result = await z.safeParseAsync(executeToolInputZodSchema, value);
+      const result = await z.safeParseAsync(
+        acceptedExecuteToolInputZodSchema,
+        value,
+      );
 
       return result.success
         ? { success: true, value: result.data }
@@ -56,17 +83,19 @@ export const createExecuteToolTool = (
   description:
     'Execute a tool by name with arguments. Call learn_tools first to discover the required input schema.',
   inputSchema: executeToolInputSchema,
-  execute: async (parameters: ExecuteToolInput): Promise<ToolOutput> => {
-    if (!isNonEmptyString(parameters?.toolName)) {
+  execute: async (
+    parameters: AcceptedExecuteToolInput,
+  ): Promise<ToolOutput> => {
+    const { toolName, arguments: args = {} } =
+      unwrapNestedExecuteToolInput(parameters);
+
+    if (!isNonEmptyString(toolName)) {
       return {
         success: false,
         message: 'Tool name is required',
-        error:
-          'Tool name is required. Pass the tool name confirmed by learn_tools as toolName.',
+        error: `toolName is missing. Call ${EXECUTE_TOOL_TOOL_NAME} again as { "toolName": "<tool name confirmed by learn_tools>", "arguments": { ... } }, keeping the same arguments.`,
       };
     }
-
-    const { toolName, arguments: args = {} } = parameters;
 
     const isToolAllowed = options?.isToolAllowed?.(toolName);
 
