@@ -40,7 +40,7 @@ const meta: Meta<typeof FrontComponentIframeRenderer> = {
 export default meta;
 type Story = StoryObj<typeof FrontComponentIframeRenderer>;
 
-const findFrontComponentIframe = async (
+const findFrontComponentIframeOrThrow = async (
   canvasElement: HTMLElement,
 ): Promise<HTMLIFrameElement> =>
   waitFor(
@@ -62,7 +62,7 @@ export const Static: Story = {
     componentUrl: getBuiltStoryComponentPathForRender('static.front-component'),
   },
   play: async ({ canvasElement }) => {
-    const iframe = await findFrontComponentIframe(canvasElement);
+    const iframe = await findFrontComponentIframeOrThrow(canvasElement);
 
     expect(iframe.getAttribute('sandbox')).not.toContain('allow-same-origin');
     expect(iframe.contentDocument).toBeNull();
@@ -121,7 +121,7 @@ export const Playground: StoryObj<PlaygroundStoryArgs> = {
     />
   ),
   play: async ({ canvasElement }) => {
-    await findFrontComponentIframe(canvasElement);
+    await findFrontComponentIframeOrThrow(canvasElement);
 
     await waitFor(() => expect(readyHandler).toHaveBeenCalled(), {
       timeout: 30000,
