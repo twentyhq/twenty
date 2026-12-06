@@ -15,20 +15,15 @@ import { FRONT_COMPONENT_HOST_COMMUNICATION_API_NOOP } from '@/host/thread/const
 import { type FrontComponentHostCommunicationApi } from '@/types/FrontComponentHostCommunicationApi';
 import { type FrontComponentIframeThread } from '@/types/FrontComponentIframeThread';
 import { type FrontComponentSources } from '@/types/FrontComponentSources';
-import { type SdkClientSources } from '@/types/SdkClientSources';
 import { type SdkClientUrls } from '@/types/SdkClientUrls';
 
 type FrontComponentIframeRendererProps = {
   componentUrl: string;
-  componentSource?: string;
-  componentProps?: Record<string, unknown>;
-  sharedDependenciesSource?: string;
   onReady?: () => void;
   applicationAccessToken?: string;
   apiUrl?: string;
   functionsBaseUrl?: string;
   sdkClientUrls?: SdkClientUrls;
-  sdkClientSources?: SdkClientSources;
   sharedDependenciesUrl?: string;
   shouldPrefetchSdkClientSources?: boolean;
   shouldPrefetchSharedDependenciesSource?: boolean;
@@ -46,15 +41,11 @@ type FrontComponentIframeRendererProps = {
 // The same real-DOM model MCP App hosts impose
 export const FrontComponentIframeRenderer = ({
   componentUrl,
-  componentSource,
-  componentProps,
-  sharedDependenciesSource,
   onReady,
   applicationAccessToken,
   apiUrl,
   functionsBaseUrl,
   sdkClientUrls,
-  sdkClientSources,
   sharedDependenciesUrl,
   shouldPrefetchSdkClientSources,
   shouldPrefetchSharedDependenciesSource,
@@ -100,15 +91,11 @@ export const FrontComponentIframeRenderer = ({
     <div style={ROOT_CONTAINER_STYLE}>
       <FrontComponentIframeEffect
         componentUrl={componentUrl}
-        componentSource={componentSource}
-        componentProps={componentProps}
-        sharedDependenciesSource={sharedDependenciesSource}
         onReady={onReady}
         applicationAccessToken={applicationAccessToken}
         apiUrl={apiUrl}
         functionsBaseUrl={functionsBaseUrl}
         sdkClientUrls={sdkClientUrls}
-        sdkClientSources={sdkClientSources}
         sharedDependenciesUrl={sharedDependenciesUrl}
         shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
         shouldPrefetchSharedDependenciesSource={

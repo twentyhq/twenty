@@ -1,16 +1,9 @@
 import {
   FRONT_COMPONENT_MCP_APP_BOOT_CONFIG_ELEMENT_ID,
   type FrontComponentMcpAppBootConfig,
+  frontComponentMcpAppBootConfigSchema,
 } from 'twenty-shared/application';
 import { CustomError, isDefined } from 'twenty-shared/utils';
-import { z } from 'zod';
-
-const frontComponentMcpAppBootConfigSchema = z.object({
-  frontComponentId: z.string(),
-  apiUrl: z.string(),
-  functionsBaseUrl: z.string().nullable(),
-  workspaceUrl: z.string(),
-}) satisfies z.ZodType<FrontComponentMcpAppBootConfig>;
 
 export const readFrontComponentMcpAppBootConfigOrThrow = (
   targetDocument: Document,
