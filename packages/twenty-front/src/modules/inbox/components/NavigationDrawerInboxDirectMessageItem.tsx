@@ -1,4 +1,4 @@
-import { AiChatMemberPresence } from '@/ai-chat/threads/components/AiChatMemberPresence';
+import { InboxDirectMessageAvatar } from '@/inbox/components/InboxDirectMessageAvatar';
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
@@ -10,7 +10,6 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 
 type NavigationDrawerInboxDirectMessageItemProps = {
   directMessage: InboxDirectMessageSidebarItem;
@@ -39,19 +38,14 @@ export const NavigationDrawerInboxDirectMessageItem = ({
     <NavigationDrawerItem
       label={peerName}
       Icon={
-        <AiChatMemberPresence
+        <InboxDirectMessageAvatar
           workspaceMemberId={directMessage.peer?.workspaceMemberId}
-        >
-          <Avatar
-            name={peerName}
-            src={directMessage.peer?.avatarUrl}
-            colorSeed={
-              directMessage.peer?.workspaceMemberId ?? directMessage.threadId
-            }
-            shape="circle"
-            size="md"
-          />
-        </AiChatMemberPresence>
+          name={peerName}
+          avatarUrl={directMessage.peer?.avatarUrl}
+          colorSeed={
+            directMessage.peer?.workspaceMemberId ?? directMessage.threadId
+          }
+        />
       }
       active={isActive}
       isUnread={directMessage.isUnread}
