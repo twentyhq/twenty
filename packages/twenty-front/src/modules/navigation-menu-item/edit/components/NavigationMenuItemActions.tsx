@@ -208,14 +208,14 @@ export const NavigationMenuItemActions = ({
       onClick: () =>
         onAdd({ parentId: item.parentId ?? undefined, position: index + 1 }),
     },
-    {
-      id: 'remove',
-      label: t`Remove from sidebar`,
-      Icon: IconTrash,
-      accent: 'danger',
-      onClick: () => run(() => remove(item.id)),
-    },
   ];
+  const removeAction: NavigationMenuItemOption = {
+    id: 'remove',
+    label: t`Remove from sidebar`,
+    Icon: IconTrash,
+    accent: 'danger',
+    onClick: () => run(() => remove(item.id)),
+  };
   const workspaceItemVisibilityOption =
     useNavigationMenuItemVisibilityOption(item);
   const visibilityOption =
@@ -228,19 +228,23 @@ export const NavigationMenuItemActions = ({
   return (
     <>
       <Dropdown.Page id="root">
-        {isDefined(visibilityOption) && (
-          <>
-            <Dropdown.Section>
-              <NavigationMenuItemSelectableItem item={visibilityOption} />
-            </Dropdown.Section>
-            <Dropdown.Separator />
-          </>
-        )}
         <Dropdown.Section>
           {visibleActions.map((option) => (
             <NavigationMenuItemSelectableItem key={option.id} item={option} />
           ))}
+          {!isDefined(visibilityOption) && (
+            <NavigationMenuItemSelectableItem item={removeAction} />
+          )}
         </Dropdown.Section>
+        {isDefined(visibilityOption) && (
+          <>
+            <Dropdown.Separator />
+            <Dropdown.Section>
+              <NavigationMenuItemSelectableItem item={visibilityOption} />
+              <NavigationMenuItemSelectableItem item={removeAction} />
+            </Dropdown.Section>
+          </>
+        )}
       </Dropdown.Page>
       {isDefined(visibilityOption) && (
         <Dropdown.Page id="visibility">

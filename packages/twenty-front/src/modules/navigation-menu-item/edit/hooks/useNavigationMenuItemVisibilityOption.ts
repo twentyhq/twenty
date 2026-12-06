@@ -30,6 +30,7 @@ export const useNavigationMenuItemVisibilityOption = (
     label: t`Visibility`,
     Icon: hasVisibilityRule ? IconEyeX : IconEye,
     contextualText: hasVisibilityRule ? t`Custom rule` : t`Everyone`,
+    contextualTextPlacement: 'end',
     hasSubMenu: true,
     onClick: () => goToPage('visibility'),
   };

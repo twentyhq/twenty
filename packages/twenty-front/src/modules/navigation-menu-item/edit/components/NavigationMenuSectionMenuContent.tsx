@@ -69,6 +69,16 @@ export const NavigationMenuSectionMenuContent = ({
   });
 
   const visibilityOption = useNavigationMenuItemVisibilityOption(section);
+  const removeOption: NavigationMenuItemOption = {
+    id: 'remove',
+    label: t`Remove section`,
+    Icon: IconTrash,
+    accent: 'danger',
+    onClick: () => {
+      void remove(section.id);
+      onClose();
+    },
+  };
 
   const isBuiltInSection = isNavigationMenuItemBuiltInSection(section);
   const isVisibleItemLimitEditable = section.builtInSectionKey !== 'favorites';
@@ -123,9 +133,7 @@ export const NavigationMenuSectionMenuContent = ({
             <Dropdown.Separator />
           </>
         )}
-        {(isDefined(onAddItem) ||
-          isVisibleItemLimitEditable ||
-          isDefined(visibilityOption)) && (
+        {(isDefined(onAddItem) || isVisibleItemLimitEditable) && (
           <>
             <Dropdown.Section>
               {isDefined(onAddItem) && (
@@ -151,9 +159,6 @@ export const NavigationMenuSectionMenuContent = ({
                   }}
                 />
               )}
-              {isDefined(visibilityOption) && (
-                <NavigationMenuItemSelectableItem item={visibilityOption} />
-              )}
             </Dropdown.Section>
             <Dropdown.Separator />
           </>
@@ -172,19 +177,19 @@ export const NavigationMenuSectionMenuContent = ({
               onClick: () => goToPage('tabs'),
             }}
           />
-          <NavigationMenuItemSelectableItem
-            item={{
-              id: 'remove',
-              label: t`Remove section`,
-              Icon: IconTrash,
-              accent: 'danger',
-              onClick: () => {
-                void remove(section.id);
-                onClose();
-              },
-            }}
-          />
+          {!isDefined(visibilityOption) && (
+            <NavigationMenuItemSelectableItem item={removeOption} />
+          )}
         </Dropdown.Section>
+        {isDefined(visibilityOption) && (
+          <>
+            <Dropdown.Separator />
+            <Dropdown.Section>
+              <NavigationMenuItemSelectableItem item={visibilityOption} />
+              <NavigationMenuItemSelectableItem item={removeOption} />
+            </Dropdown.Section>
+          </>
+        )}
       </Dropdown.Page>
       {isVisibleItemLimitEditable && (
         <Dropdown.Page id="visible-item-limit">
