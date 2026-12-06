@@ -14,6 +14,7 @@ const buildForHolder = (holder: WorkspaceMemberIndividualRoleHolder) =>
       ['jony', ['sales', 'general']],
       ['tim', []],
     ]),
+    allAgentChatChannelIds: ['general', 'sales', 'support'],
   });
 
 const findRules = ({
@@ -136,11 +137,26 @@ describe('buildAgentChatThreadHolderObjectRecordsPermissions', () => {
     ]);
   });
 
-  it('gives API keys no chat rule', () => {
+  // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
+  it('lets API keys reach the chats of every channel and nothing else', () => {
     expect(
-      buildForHolder({ type: 'apiKeys' }).flatMap(
-        ({ rowLevelRecordsPermissions }) => rowLevelRecordsPermissions ?? [],
-      ),
+      findRules({
+        holder: { type: 'apiKeys' },
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        fieldUniversalIdentifier:
+          agentChatThread.fields.channelId.universalIdentifier,
+        value: ['general', 'sales', 'support'],
+      }),
+    ]);
+    expect(
+      findRules({
+        holder: { type: 'apiKeys' },
+        objectUniversalIdentifier:
+          agentChatThreadParticipant.universalIdentifier,
+      }),
     ).toEqual([]);
   });
 

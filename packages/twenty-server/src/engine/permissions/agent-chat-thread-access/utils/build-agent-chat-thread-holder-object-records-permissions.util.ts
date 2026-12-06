@@ -17,15 +17,17 @@ const buildNoAccessObjects = (
 export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
   holder,
   agentChatChannelIdsByUserWorkspaceId,
+  allAgentChatChannelIds,
 }: {
   holder: WorkspaceMemberIndividualRoleHolder;
   agentChatChannelIdsByUserWorkspaceId: Map<string, string[]>;
+  allAgentChatChannelIds: string[];
 }): ObjectRecordsPermissionsManifest[] => {
-  // API keys keep their own role's chat access until role-wide chat access is revoked
+  // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   const accessibleChannelIds =
     holder.type === 'userWorkspace'
       ? agentChatChannelIdsByUserWorkspaceId.get(holder.userWorkspaceId)
-      : undefined;
+      : allAgentChatChannelIds;
 
   if (!isDefined(accessibleChannelIds)) {
     return buildNoAccessObjects([
@@ -40,6 +42,7 @@ export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
       roleUniversalIdentifier:
         getWorkspaceMemberIndividualRoleUniversalIdentifier({ holder }),
       accessibleChannelIds,
+      isHeldByWorkspaceMember: holder.type === 'userWorkspace',
     }),
     // Children of a chat get no access of their own: they follow the chat
     ...buildNoAccessObjects(

@@ -106,14 +106,18 @@ const buildWorkspaceMemberThreadRules = (
 export const buildAgentChatThreadObjectRecordsPermissions = ({
   roleUniversalIdentifier,
   accessibleChannelIds,
+  isHeldByWorkspaceMember,
 }: {
   roleUniversalIdentifier: string;
   accessibleChannelIds: string[];
+  isHeldByWorkspaceMember: boolean;
 }): ObjectRecordsPermissionsManifest[] => [
   {
     objectUniversalIdentifier: agentChatThread.universalIdentifier,
     rowLevelRecordsPermissions: [
-      ...buildWorkspaceMemberThreadRules(roleUniversalIdentifier),
+      ...(isHeldByWorkspaceMember
+        ? buildWorkspaceMemberThreadRules(roleUniversalIdentifier)
+        : []),
       ...(accessibleChannelIds.length > 0
         ? [
             buildRule({
@@ -132,20 +136,22 @@ export const buildAgentChatThreadObjectRecordsPermissions = ({
   },
   {
     objectUniversalIdentifier: agentChatThreadParticipant.universalIdentifier,
-    rowLevelRecordsPermissions: [
-      buildRule({
-        roleUniversalIdentifier,
-        seed: 'ownParticipant',
-        predicate: {
-          fieldUniversalIdentifier:
-            agentChatThreadParticipant.fields.workspaceMember
-              .universalIdentifier,
-          workspaceMemberFieldUniversalIdentifier:
-            workspaceMember.fields.id.universalIdentifier,
-        },
-        canSoftDeleteRecords: false,
-        canUpdateRecords: false,
-      }),
-    ],
+    rowLevelRecordsPermissions: isHeldByWorkspaceMember
+      ? [
+          buildRule({
+            roleUniversalIdentifier,
+            seed: 'ownParticipant',
+            predicate: {
+              fieldUniversalIdentifier:
+                agentChatThreadParticipant.fields.workspaceMember
+                  .universalIdentifier,
+              workspaceMemberFieldUniversalIdentifier:
+                workspaceMember.fields.id.universalIdentifier,
+            },
+            canSoftDeleteRecords: false,
+            canUpdateRecords: false,
+          }),
+        ]
+      : [],
   },
 ];

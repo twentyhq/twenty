@@ -199,13 +199,15 @@ describe('Chat rules written into individual roles (integration)', () => {
     expect(await findHolderChannelIds(JONY)).toContain(channelId);
   });
 
-  it('writes no chat rule for API keys', async () => {
+  // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
+  it('lets API keys reach the chats of every channel, and only those', async () => {
+    expect(await findHolderChannelIds(API_KEYS)).toContain(channelId);
     expect(
       await findHolderRules({
         holder: API_KEYS,
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
-    ).toEqual([]);
+    ).toEqual([expect.objectContaining({ canReadRecords: true })]);
   });
 
   it('follows a member moved to a role without AI, and back', async () => {
@@ -245,6 +247,12 @@ describe('Chat rules written into individual roles (integration)', () => {
     expect(
       await findHolderRules({
         holder: JONY,
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+    ).toEqual([]);
+    expect(
+      await findHolderRules({
+        holder: API_KEYS,
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).toEqual([]);

@@ -95,10 +95,10 @@ export class ChannelVisibilityRuleSyncService {
       { type: 'apiKeys' as const },
     ];
 
-    const agentChatChannelIdsByUserWorkspaceId = featureFlagsMap[
+    const agentChatChannelAccess = featureFlagsMap[
       FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED
     ]
-      ? await this.findAgentChatChannelIdsByUserWorkspaceId({
+      ? await this.findAgentChatChannelAccess({
           workspaceId,
           userWorkspaceIds: Object.keys(
             flatWorkspaceMemberMaps.idByUserWorkspaceId,
@@ -165,10 +165,10 @@ export class ChannelVisibilityRuleSyncService {
               },
               canUpdateRecords: true,
             }),
-            ...(isDefined(agentChatChannelIdsByUserWorkspaceId)
+            ...(isDefined(agentChatChannelAccess)
               ? buildAgentChatThreadHolderObjectRecordsPermissions({
                   holder,
-                  agentChatChannelIdsByUserWorkspaceId,
+                  ...agentChatChannelAccess,
                 })
               : []),
             ...[
@@ -210,13 +210,13 @@ export class ChannelVisibilityRuleSyncService {
     });
   }
 
-  private async findAgentChatChannelIdsByUserWorkspaceId({
+  private async findAgentChatChannelAccess({
     workspaceId,
     userWorkspaceIds,
   }: {
     workspaceId: string;
     userWorkspaceIds: string[];
-  }): Promise<Map<string, string[]>> {
+  }) {
     const {
       flatRoleMaps,
       flatRoleTargetMaps,
@@ -231,13 +231,21 @@ export class ChannelVisibilityRuleSyncService {
       'flatAgentChatChannelRoleMaps',
     ]);
 
-    return findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId({
-      userWorkspaceIds,
-      flatRoleMaps,
-      flatRoleTargetMaps,
-      flatRolePermissionFlagMaps,
-      flatAgentChatChannelMaps,
-      flatAgentChatChannelRoleMaps,
-    });
+    return {
+      agentChatChannelIdsByUserWorkspaceId:
+        findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId({
+          userWorkspaceIds,
+          flatRoleMaps,
+          flatRoleTargetMaps,
+          flatRolePermissionFlagMaps,
+          flatAgentChatChannelMaps,
+          flatAgentChatChannelRoleMaps,
+        }),
+      allAgentChatChannelIds: Object.values(
+        flatAgentChatChannelMaps.byUniversalIdentifier,
+      )
+        .filter(isDefined)
+        .map(({ id }) => id),
+    };
   }
 }
