@@ -4090,6 +4090,14 @@
                         "pages": [
                           "it/ui/components/code-editor/code-editor"
                         ]
+                      },
+                      {
+                        "group": "Grafici",
+                        "pages": [
+                          "it/ui/components/charts/bar-chart",
+                          "it/ui/components/charts/line-chart",
+                          "it/ui/components/charts/pie-chart"
+                        ]
                       }
                     ]
                   }
@@ -6131,6 +6139,14 @@
                         "group": "Editor de cod",
                         "pages": [
                           "ro/ui/components/code-editor/code-editor"
+                        ]
+                      },
+                      {
+                        "group": "Grafice",
+                        "pages": [
+                          "ro/ui/components/charts/bar-chart",
+                          "ro/ui/components/charts/line-chart",
+                          "ro/ui/components/charts/pie-chart"
                         ]
                       }
                     ]
