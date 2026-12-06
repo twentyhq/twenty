@@ -19,9 +19,11 @@ import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { NavigationMenuItemVisibilityEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemVisibilityEditor';
 import { NavigationMenuSectionVisibleItemLimitEditor } from '@/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor';
 import { useNavigationMenuContainerReorderOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
+import { useNavigationMenuItemVisibilityOption } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
@@ -35,6 +37,7 @@ type NavigationMenuSectionMenuContentProps = {
     | 'type'
     | 'builtInSectionKey'
     | 'visibleItemLimit'
+    | 'conditionalAvailability'
   >;
   onAddItem?: () => void;
   onClose: () => void;
@@ -64,6 +67,18 @@ export const NavigationMenuSectionMenuContent = ({
     containerId: currentContainerId,
     onMoved: onClose,
   });
+
+  const visibilityOption = useNavigationMenuItemVisibilityOption(section);
+  const removeOption: NavigationMenuItemOption = {
+    id: 'remove',
+    label: t`Remove section`,
+    Icon: IconTrash,
+    accent: 'danger',
+    onClick: () => {
+      void remove(section.id);
+      onClose();
+    },
+  };
 
   const isBuiltInSection = isNavigationMenuItemBuiltInSection(section);
   const isVisibleItemLimitEditable = section.builtInSectionKey !== 'favorites';
@@ -162,19 +177,19 @@ export const NavigationMenuSectionMenuContent = ({
               onClick: () => goToPage('tabs'),
             }}
           />
-          <NavigationMenuItemSelectableItem
-            item={{
-              id: 'remove',
-              label: t`Remove section`,
-              Icon: IconTrash,
-              accent: 'danger',
-              onClick: () => {
-                void remove(section.id);
-                onClose();
-              },
-            }}
-          />
+          {!isDefined(visibilityOption) && (
+            <NavigationMenuItemSelectableItem item={removeOption} />
+          )}
         </Dropdown.Section>
+        {isDefined(visibilityOption) && (
+          <>
+            <Dropdown.Separator />
+            <Dropdown.Section>
+              <NavigationMenuItemSelectableItem item={visibilityOption} />
+              <NavigationMenuItemSelectableItem item={removeOption} />
+            </Dropdown.Section>
+          </>
+        )}
       </Dropdown.Page>
       {isVisibleItemLimitEditable && (
         <Dropdown.Page id="visible-item-limit">
@@ -184,6 +199,12 @@ export const NavigationMenuSectionMenuContent = ({
             visibleItemLimit={visibleItemLimit}
             onSubmit={onClose}
           />
+        </Dropdown.Page>
+      )}
+      {isDefined(visibilityOption) && (
+        <Dropdown.Page id="visibility">
+          <Dropdown.Back>{visibilityOption.label}</Dropdown.Back>
+          <NavigationMenuItemVisibilityEditor item={section} />
         </Dropdown.Page>
       )}
       <Dropdown.Page id="tabs">
