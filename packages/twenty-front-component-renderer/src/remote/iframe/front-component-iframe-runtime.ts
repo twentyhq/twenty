@@ -8,6 +8,7 @@ import { frontComponentHostCommunicationApi } from '@/remote/environment/states/
 import { getFrontComponentColorScheme } from '@/remote/environment/utils/getFrontComponentColorScheme';
 import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
 import { subscribeToFrontComponentExecutionContextUpdates } from '@/remote/environment/utils/subscribeToFrontComponentExecutionContextUpdates';
+import { forwardFrontComponentIframeKeyDowns } from '@/remote/iframe/utils/forwardFrontComponentIframeKeyDowns';
 import { installFrontComponentIframeClipboard } from '@/remote/iframe/utils/installFrontComponentIframeClipboard';
 import { installFrontComponentIframeStorage } from '@/remote/iframe/utils/installFrontComponentIframeStorage';
 import { renderFrontComponentInIframe } from '@/remote/iframe/utils/renderFrontComponentInIframe';
@@ -44,6 +45,12 @@ installFrontComponentIframeClipboard({
   targetNavigator: navigator,
   copyToClipboard: (text) =>
     getHostThreadOrThrow().imports.copyToClipboard(text),
+});
+forwardFrontComponentIframeKeyDowns({
+  targetWindow: window,
+  forwardKeyDown: (keyDown) => {
+    hostThread?.imports.forwardKeyDown(keyDown);
+  },
 });
 
 window.addEventListener('error', (errorEvent) => {
