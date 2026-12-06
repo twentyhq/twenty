@@ -1,3 +1,4 @@
+import { type LegacyObjectPermissionManifest } from 'twenty-shared/application';
 import { randomUUID } from 'node:crypto';
 
 import { parse } from 'graphql';
@@ -73,14 +74,16 @@ const REOPEN_THREAD = parse(
 const setupApplicationUnderTestOrThrow = async ({
   name,
   permissionFlagUniversalIdentifiers,
+  objectPermissions = AGENT_CHAT_OBJECT_PERMISSIONS,
 }: {
   name: string;
   permissionFlagUniversalIdentifiers: string[];
+  objectPermissions?: LegacyObjectPermissionManifest[];
 }): Promise<ApplicationUnderTest> => {
   const application = await setupApplicationWithResources({
     name,
     permissionFlagUniversalIdentifiers,
-    objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS,
+    objectPermissions,
   });
 
   jest.useRealTimers();
@@ -462,15 +465,28 @@ describe('Inbox channels for applications', () => {
       subCode: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
     });
 
-    const threadId = await createThreadInChannel(generalChannelId);
-    const response = await makeMetadataApiRequest(
-      { query: MARK_THREAD_DONE, variables: { threadId } },
-      channelReader.token,
-    );
-
-    expect(response.body.errors[0].extensions).toMatchObject({
-      code: 'NOT_FOUND',
-      subCode: AiExceptionCode.THREAD_NOT_FOUND,
+    const outsider = await setupApplicationUnderTestOrThrow({
+      name: 'Application Without Chats',
+      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
+      objectPermissions: [],
     });
+
+    try {
+      const threadId = await createThreadInChannel(generalChannelId);
+      const response = await makeMetadataApiRequest(
+        { query: MARK_THREAD_DONE, variables: { threadId } },
+        outsider.token,
+      );
+
+      expect(response.body.errors[0].extensions).toMatchObject({
+        code: 'NOT_FOUND',
+        subCode: AiExceptionCode.THREAD_NOT_FOUND,
+      });
+    } finally {
+      await cleanupApplicationAndAppRegistration({
+        applicationUniversalIdentifier:
+          outsider.application.universalIdentifier,
+      });
+    }
   });
 });

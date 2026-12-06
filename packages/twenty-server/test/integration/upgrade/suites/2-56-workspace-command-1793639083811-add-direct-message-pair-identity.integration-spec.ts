@@ -15,6 +15,8 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { removeRowLevelPermissionRulesUsingFields } from 'test/integration/utils/remove-row-level-permission-rules-using-fields.util';
+import { type ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { type WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -145,6 +147,10 @@ describe('2-56 workspace command - add direct message pair identity (integration
   const removePairIndexAndFields = async (
     fieldUniversalIdentifiers: string[],
   ) => {
+    await removeRowLevelPermissionRulesUsingFields({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      fieldUniversalIdentifiers,
+    });
     const { flatFieldMetadataMaps, flatIndexMaps } =
       await workspaceCacheService.getOrRecompute(SEED_APPLE_WORKSPACE_ID, [
         'flatFieldMetadataMaps',
@@ -218,6 +224,9 @@ describe('2-56 workspace command - add direct message pair identity (integration
 
   afterAll(async () => {
     await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGS);
+    await getAppProviderByClassName<ChannelVisibilityRuleSyncService>(
+      'ChannelVisibilityRuleSyncService',
+    ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
     await setIdentityFlag(originalFlagValue);
   });
 

@@ -107,12 +107,32 @@ describe('Records shared beyond the role that can access their object', () => {
       token,
     );
 
-  const setMemberObjectAccess = (canAccessObject: boolean) =>
+  // The upsert replaces the role's whole list, so keep its other objects as they are
+  const findOtherMemberObjectPermissions = async () => {
+    const { flatObjectPermissionMaps } =
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatObjectPermissionMaps']);
+
+    return Object.values(flatObjectPermissionMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter(
+        (objectPermission) =>
+          objectPermission.roleId === memberRoleId &&
+          objectPermission.objectMetadataId !== objectMetadataId,
+      )
+      .map((objectPermission) => ({
+        objectMetadataId: objectPermission.objectMetadataId,
+      }));
+  };
+
+  const setMemberObjectAccess = async (canAccessObject: boolean) =>
     upsertObjectPermissions({
       expectToFail: false,
       input: {
         roleId: memberRoleId,
         objectPermissions: [
+          ...(await findOtherMemberObjectPermissions()),
           {
             objectMetadataId,
             canReadObjectRecords: canAccessObject,

@@ -146,27 +146,7 @@ const isThreadFollowed = async ({
   return participant?.isSubscribed ?? null;
 };
 
-const countThreadOwnerGrants = async ({
-  threadId,
-  workspaceMemberId,
-}: {
-  threadId: string;
-  workspaceMemberId: string;
-}) => {
-  const [{ count }] = await globalThis.testDataSource.query(
-    `SELECT count(*)::int AS count FROM "${WORKSPACE_SCHEMA}"."recordShare"
-     WHERE "recordId" = $1 AND "principalId" = $2 AND "rowCause" = 'OWNER'`,
-    [threadId, workspaceMemberId],
-  );
-
-  return count;
-};
-
 const disownThread = async (threadId: string) => {
-  await globalThis.testDataSource.query(
-    `DELETE FROM "${WORKSPACE_SCHEMA}"."recordShare" WHERE "recordId" = $1`,
-    [threadId],
-  );
   await globalThis.testDataSource.query(
     `DELETE FROM "${WORKSPACE_SCHEMA}"."inboxThreadParticipant" WHERE "threadId" = $1`,
     [threadId],
@@ -445,12 +425,6 @@ describe('Agent run conversation should be recorded for the caller', () => {
       WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     );
     expect(
-      await countThreadOwnerGrants({
-        threadId,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    ).toBe(1);
-    expect(
       await isThreadFollowed({
         threadId,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
@@ -473,12 +447,6 @@ describe('Agent run conversation should be recorded for the caller', () => {
     });
 
     expect(await findThreadOwner(threadId)).toBeNull();
-    expect(
-      await countThreadOwnerGrants({
-        threadId,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    ).toBe(0);
   });
 
   it('should bring back a thread its owner deleted when they run it again', async () => {
