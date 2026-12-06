@@ -39,27 +39,23 @@ const buildAdapter = async (
     ],
   };
 
+  const getLastAttemptedInstanceCommand = jest
+    .fn()
+    .mockResolvedValue(lastAttemptedInstanceCommand);
+  const getUpgradeSequence = jest
+    .fn()
+    .mockReturnValue([{ name: EARLIER_STEP }, { name: INTRODUCE_SCOPE_STEP }]);
+
   const moduleRef = await Test.createTestingModule({
     providers: [
       UpgradeAwareEntityMetadataAdapter,
       {
         provide: UpgradeMigrationService,
-        useValue: {
-          getLastAttemptedInstanceCommand: jest
-            .fn()
-            .mockResolvedValue(lastAttemptedInstanceCommand),
-        },
+        useValue: { getLastAttemptedInstanceCommand },
       },
       {
         provide: UpgradeSequenceReaderService,
-        useValue: {
-          getUpgradeSequence: jest
-            .fn()
-            .mockReturnValue([
-              { name: EARLIER_STEP },
-              { name: INTRODUCE_SCOPE_STEP },
-            ]),
-        },
+        useValue: { getUpgradeSequence },
       },
       {
         provide: getDataSourceToken(),
@@ -71,6 +67,11 @@ const buildAdapter = async (
   const adapter = moduleRef.get(UpgradeAwareEntityMetadataAdapter);
 
   await adapter.onModuleInit();
+
+  expect(getUpgradeSequence).toHaveBeenCalledTimes(1);
+  expect(getUpgradeSequence).toHaveBeenCalledWith();
+  expect(getLastAttemptedInstanceCommand).toHaveBeenCalledTimes(1);
+  expect(getLastAttemptedInstanceCommand).toHaveBeenCalledWith();
 
   return { adapter, metadata };
 };
