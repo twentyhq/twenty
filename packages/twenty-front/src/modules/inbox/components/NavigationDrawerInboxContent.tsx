@@ -1,6 +1,7 @@
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
@@ -98,8 +99,8 @@ export const NavigationDrawerInboxContent = () => {
           />
           <NavigationDrawerInboxChannelsSection />
           {isDirectMessageEnabled &&
-            (inboxDirectMessageSidebarItems.length > 0 ||
-              inboxDirectMessageSuggestedMembers.length > 0) && (
+            (isNonEmptyArray(inboxDirectMessageSidebarItems) ||
+              isNonEmptyArray(inboxDirectMessageSuggestedMembers)) && (
               <NavigationDrawerInboxDirectMessagesSection
                 directMessages={inboxDirectMessageSidebarItems}
                 suggestedMembers={inboxDirectMessageSuggestedMembers}

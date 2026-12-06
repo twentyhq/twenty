@@ -6,6 +6,7 @@ import { INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID } from '@/inbox/constants/I
 import { type InboxDirectMessageMember } from '@/inbox/types/InboxDirectMessageMember';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { getVisibleInboxDirectMessageSidebarItems } from '@/inbox/utils/getVisibleInboxDirectMessageSidebarItems';
+import { getVisibleInboxDirectMessageSuggestedMembers } from '@/inbox/utils/getVisibleInboxDirectMessageSuggestedMembers';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
@@ -50,13 +51,10 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
   const visibleDirectMessages = isShowingMore
     ? expandedDirectMessages
     : collapsedDirectMessages;
-  const visibleSuggestedMembers = suggestedMembers.slice(
-    0,
-    Math.max(
-      0,
-      INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT - directMessages.length,
-    ),
-  );
+  const visibleSuggestedMembers = getVisibleInboxDirectMessageSuggestedMembers({
+    suggestedMembers,
+    directMessageCount: directMessages.length,
+  });
 
   return (
     <CollapsibleNavigationDrawerSection
