@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef } from 'react';
-import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { type FrontComponentExecutionContext } from 'twenty-sdk/front-component';
 
 import { fetchFrontComponentSources } from '@/host/component-source/utils/fetchFrontComponentSources';
@@ -12,21 +12,16 @@ import { FRONT_COMPONENT_IFRAME_DOCUMENT } from '@/remote/iframe/generated/front
 import { createFrontComponentSandboxMessageHandler } from '@/remote/sandbox/utils/createFrontComponentSandboxMessageHandler';
 import { type FrontComponentIframeThread } from '@/types/FrontComponentIframeThread';
 import { type FrontComponentSources } from '@/types/FrontComponentSources';
-import { type SdkClientSources } from '@/types/SdkClientSources';
 import { type SdkClientUrls } from '@/types/SdkClientUrls';
 
 type FrontComponentIframeEffectProps = {
   containerRef: RefObject<HTMLDivElement | null>;
   componentUrl: string;
-  componentSource?: string;
-  componentProps?: Record<string, unknown>;
-  sharedDependenciesSource?: string;
   onReady?: () => void;
   applicationAccessToken?: string;
   apiUrl?: string;
   functionsBaseUrl?: string;
   sdkClientUrls?: SdkClientUrls;
-  sdkClientSources?: SdkClientSources;
   sharedDependenciesUrl?: string;
   shouldPrefetchSdkClientSources?: boolean;
   shouldPrefetchSharedDependenciesSource?: boolean;
@@ -42,15 +37,11 @@ type FrontComponentIframeEffectProps = {
 export const FrontComponentIframeEffect = ({
   containerRef,
   componentUrl,
-  componentSource: providedComponentSource,
-  componentProps,
-  sharedDependenciesSource: providedSharedDependenciesSource,
   onReady,
   applicationAccessToken,
   apiUrl,
   functionsBaseUrl,
   sdkClientUrls,
-  sdkClientSources: providedSdkClientSources,
   sharedDependenciesUrl,
   shouldPrefetchSdkClientSources,
   shouldPrefetchSharedDependenciesSource,
@@ -63,13 +54,6 @@ export const FrontComponentIframeEffect = ({
   setError,
 }: FrontComponentIframeEffectProps) => {
   const onReadyRef = useRef(onReady);
-  const componentPropsRef = useRef(componentProps);
-
-  if (!fastDeepEqual(componentPropsRef.current, componentProps)) {
-    componentPropsRef.current = componentProps;
-  }
-
-  const stableComponentProps = componentPropsRef.current;
 
   useEffect(() => {
     onReadyRef.current = onReady;
@@ -127,11 +111,8 @@ export const FrontComponentIframeEffect = ({
           (await preloadedSourcesPromise) ??
           (await fetchFrontComponentSources({
             componentUrl,
-            componentSource: providedComponentSource,
             sdkClientUrls,
-            sdkClientSources: providedSdkClientSources,
             sharedDependenciesUrl,
-            sharedDependenciesSource: providedSharedDependenciesSource,
             applicationAccessToken,
             shouldPrefetchSdkClientSources,
             shouldPrefetchSharedDependenciesSource,
@@ -144,7 +125,6 @@ export const FrontComponentIframeEffect = ({
         await thread.imports.render({
           componentUrl,
           componentSource,
-          componentProps: stableComponentProps,
           applicationAccessToken,
           apiUrl,
           functionsBaseUrl,
@@ -181,10 +161,6 @@ export const FrontComponentIframeEffect = ({
   }, [
     containerRef,
     componentUrl,
-    providedComponentSource,
-    providedSdkClientSources,
-    stableComponentProps,
-    providedSharedDependenciesSource,
     applicationAccessToken,
     apiUrl,
     functionsBaseUrl,

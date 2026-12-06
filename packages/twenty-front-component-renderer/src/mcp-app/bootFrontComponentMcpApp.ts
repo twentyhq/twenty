@@ -12,13 +12,13 @@ import { applyFrontComponentMcpAppToolEvent } from '@/mcp-app/utils/applyFrontCo
 import { buildFrontComponentMcpAppExecutionContext } from '@/mcp-app/utils/buildFrontComponentMcpAppExecutionContext';
 import { buildFrontComponentMcpAppHostCommunicationApi } from '@/mcp-app/utils/buildFrontComponentMcpAppHostCommunicationApi';
 import { getFrontComponentMcpAppColorScheme } from '@/mcp-app/utils/getFrontComponentMcpAppColorScheme';
-import { importFrontComponentModule } from '@/mcp-app/utils/importFrontComponentModule';
 import { requestFrontComponentMcpAppSessionOrThrow } from '@/mcp-app/utils/requestFrontComponentMcpAppSessionOrThrow';
 import { appendFrontComponentContainer } from '@/remote/document/utils/appendFrontComponentContainer';
 import { applyFrontComponentDocumentColorScheme } from '@/remote/document/utils/applyFrontComponentDocumentColorScheme';
 import { frontComponentHostCommunicationApi } from '@/remote/environment/states/frontComponentHostCommunicationApi';
 import { setFrontComponentEnvironmentVariablesFromRenderContext } from '@/remote/environment/utils/setFrontComponentEnvironmentVariablesFromRenderContext';
 import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
+import { type FrontComponentModule } from '@/types/FrontComponentModule';
 
 // Renders exactly as Twenty's iframe does; only the host transport differs
 export const bootFrontComponentMcpApp = async (
@@ -111,8 +111,11 @@ export const bootFrontComponentMcpApp = async (
 
   const { frontComponentUrl } = await refreshSession();
 
-  // The component and its SDK client read process.env as they evaluate, so they load once the session set it
-  const componentModule = await importFrontComponentModule(frontComponentUrl);
+  // The component and its SDK client read process.env as they evaluate, so they load once the session set it.
+  // MCP App hosts refuse blob: scripts, so the server rewrites the component's imports to its own URLs.
+  const componentModule: FrontComponentModule = await import(
+    /* @vite-ignore */ frontComponentUrl
+  );
 
   await componentModule.default(appendFrontComponentContainer());
 };
