@@ -5,24 +5,28 @@ const gmailApiErrorSchema = z.object({
   response: z.object({
     status: z.number().optional(),
     data: z
-      .object({
-        error: z
-          .union([
-            z.object({
-              errors: z
-                .array(
-                  z.object({
-                    reason: z.string().optional(),
-                    message: z.string().optional(),
-                  }),
-                )
-                .optional(),
-            }),
-            z.string(),
-          ])
-          .optional(),
-        error_description: z.string().optional(),
-      })
+      .union([
+        z.object({
+          error: z
+            .union([
+              z.object({
+                errors: z
+                  .array(
+                    z.object({
+                      reason: z.string().optional(),
+                      message: z.string().optional(),
+                    }),
+                  )
+                  .optional(),
+              }),
+              z.string(),
+            ])
+            .optional(),
+          error_description: z.string().optional(),
+        }),
+        // Google edge errors (e.g. 502) return an HTML page instead of JSON
+        z.string(),
+      ])
       .optional(),
   }),
 });

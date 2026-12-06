@@ -1,3 +1,4 @@
+import { isString } from '@sniptt/guards';
 import { type GaxiosError } from 'gaxios';
 
 import {
@@ -18,7 +19,9 @@ export const parseGmailApiError = (
     message:
       error.response?.data?.error?.errors?.[0].message ||
       error.response?.data?.error_description ||
-      'Unknown error',
+      (isString(error.response?.data)
+        ? `Gmail API returned HTTP ${error.response.status} ${error.response.statusText}`.trim()
+        : 'Unknown error'),
   };
 
   if (gmailApiError.code === 400) {

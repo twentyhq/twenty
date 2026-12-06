@@ -38,6 +38,17 @@ describe('isGmailApiError', () => {
     expect(isGmailApiError(error)).toBe(true);
   });
 
+  it('should detect error when data is an HTML error page', () => {
+    const error = {
+      response: {
+        status: 502,
+        data: '<!DOCTYPE html><html><title>Error 502 (Server Error)!!1</title></html>',
+      },
+    };
+
+    expect(isGmailApiError(error)).toBe(true);
+  });
+
   it('should reject network errors that have no response', () => {
     const networkError = new Error('connect ECONNREFUSED');
 
