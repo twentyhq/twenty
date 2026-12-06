@@ -28,12 +28,16 @@ export const AgentToolCallApprovalCard = ({
     );
   }
 
-  return proposal.template === 'email' ? (
-    <AgentToolCallApprovalEmailCard
-      toolCallId={toolCallId}
-      proposal={proposal}
-    />
-  ) : (
+  if (proposal.template === 'email') {
+    return (
+      <AgentToolCallApprovalEmailCard
+        toolCallId={toolCallId}
+        proposal={proposal}
+      />
+    );
+  }
+
+  return (
     <AgentToolCallApprovalArgumentsCard
       toolCallId={toolCallId}
       proposal={proposal}
