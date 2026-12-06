@@ -3,7 +3,7 @@ import { buildFrontComponentMcpAppHtml } from 'src/engine/metadata-modules/front
 const BOOT_CONFIG = {
   frontComponentId: '20202020-0000-4000-8000-000000000001',
   apiUrl: 'https://api.twenty.com',
-  functionsBaseUrl: null,
+  functionsBaseUrl: 'https://acme.twenty.app',
   workspaceUrl: 'https://acme.twenty.com/',
 };
 

@@ -4,7 +4,6 @@ import { FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME } from 'twenty-shared/applica
 
 import { McpAppService } from 'src/engine/api/mcp/services/mcp-app.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
@@ -49,10 +48,10 @@ describe('McpAppService', () => {
   let mcpAppService: McpAppService;
   let findById: jest.Mock;
   let createSession: jest.Mock;
-  let isFeatureEnabled: jest.Mock;
+  let isEnabled: jest.Mock;
 
   beforeEach(async () => {
-    isFeatureEnabled = jest.fn().mockResolvedValue(true);
+    isEnabled = jest.fn().mockResolvedValue(true);
     findById = jest.fn().mockResolvedValue(buildFrontComponent());
     createSession = jest.fn().mockResolvedValue({
       userId: 'user-id',
@@ -66,9 +65,8 @@ describe('McpAppService', () => {
         { provide: FrontComponentService, useValue: { findById } },
         {
           provide: FrontComponentMcpAppService,
-          useValue: { createSession },
+          useValue: { createSession, isEnabled },
         },
-        { provide: FeatureFlagService, useValue: { isFeatureEnabled } },
       ],
     }).compile();
 
@@ -110,7 +108,7 @@ describe('McpAppService', () => {
     });
 
     it('should not bind tools while MCP Apps are off', async () => {
-      isFeatureEnabled.mockResolvedValue(false);
+      isEnabled.mockResolvedValue(false);
 
       await expect(
         mcpAppService.buildToolMeta({
@@ -179,7 +177,7 @@ describe('McpAppService', () => {
     });
 
     it('should not offer the session tool while MCP Apps are off', async () => {
-      isFeatureEnabled.mockResolvedValue(false);
+      isEnabled.mockResolvedValue(false);
 
       await expect(
         mcpAppService.buildSessionToolSet(buildToolContext(memberAuthContext)),
