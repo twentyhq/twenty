@@ -3,8 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
-import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
+import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
@@ -17,25 +16,12 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 export class AgentChatThreadAccessService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
-    private readonly channelVisibilityRuleSyncService: ChannelVisibilityRuleSyncService,
+    private readonly agentChatThreadRuleSyncService: AgentChatThreadRuleSyncService,
     private readonly recordAccessGroupWriteService: RecordAccessGroupWriteService,
   ) {}
 
-  async scheduleChannelAccessSync(workspaceId: string): Promise<void> {
-    await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
-      workspaceId,
-    );
-  }
-
   async syncChannelAccess(workspaceId: string): Promise<void> {
-    await this.channelVisibilityRuleSyncService
-      .syncWorkspace(workspaceId)
-      .catch(async (error: unknown) => {
-        await this.scheduleChannelAccessSync(workspaceId);
-
-        throw error;
-      });
+    await this.agentChatThreadRuleSyncService.syncWorkspace(workspaceId);
   }
 
   // For participant and channel writes made outside the ORM: the chats and

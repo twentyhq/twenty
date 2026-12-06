@@ -102,9 +102,6 @@ const buildWorkspaceMemberThreadRules = (
   }),
 ];
 
-// A member reads a chat they own, take part in, are one of the two members of
-// a direct message of, or that is triaged in a channel their roles open.
-// Participant rows hold each member's own inbox state, so a member only reads theirs
 export const buildAgentChatThreadObjectRecordsPermissions = ({
   roleUniversalIdentifier,
   accessibleChannelIds,

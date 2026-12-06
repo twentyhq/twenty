@@ -44,6 +44,7 @@ import { WorkspaceDataSourceModule } from 'src/engine/workspace-datasource/works
 import { WorkspaceManagerModule } from 'src/engine/workspace-manager/workspace-manager.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { StandardObjectsPrefillModule } from 'src/engine/workspace-manager/standard-objects-prefill-data/standard-objects-prefill.module';
+import { AgentChatThreadAccessModule } from 'src/engine/permissions/agent-chat-thread-access/agent-chat-thread-access.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 
 @Module({
@@ -62,6 +63,7 @@ import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibili
     FileModule,
     UserWorkspaceModule,
     WorkspaceManagerModule,
+    AgentChatThreadAccessModule,
     ChannelVisibilityModule,
     FeatureFlagModule,
     WorkspaceDataSourceModule,

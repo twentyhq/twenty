@@ -137,6 +137,7 @@ import { WorkspaceManagerService } from 'src/engine/workspace-manager/workspace-
 import { DEFAULT_FEATURE_FLAGS } from 'src/engine/workspace-manager/workspace-migration/constant/default-feature-flags';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
+import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 
 // far longer than a real activation, so an older ONGOING_CREATION is a crashed attempt that may be reclaimed
@@ -189,6 +190,7 @@ export class WorkspaceService {
   constructor(
     private readonly channelVisibilityRoleWideAccessRevokeService: ChannelVisibilityRoleWideAccessRevokeService,
     private readonly channelVisibilityRuleSyncService: ChannelVisibilityRuleSyncService,
+    private readonly agentChatThreadRuleSyncService: AgentChatThreadRuleSyncService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly eventEmitter: EventEmitter2,
@@ -768,6 +770,7 @@ export class WorkspaceService {
         { workspaceId: workspace.id },
       );
       await this.channelVisibilityRuleSyncService.syncWorkspace(workspace.id);
+      await this.agentChatThreadRuleSyncService.syncWorkspace(workspace.id);
 
       await this.activateAndInitializeUpgradeState({
         workspaceId: workspace.id,

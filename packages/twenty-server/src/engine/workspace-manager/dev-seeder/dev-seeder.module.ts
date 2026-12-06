@@ -12,6 +12,7 @@ import { ApplicationModule } from 'src/engine/core-modules/application/applicati
 import { SdkClientModule } from 'src/engine/core-modules/sdk-client/sdk-client.module';
 import { SecretEncryptionModule } from 'src/engine/core-modules/secret-encryption/secret-encryption.module';
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
+import { AgentChatThreadAccessModule } from 'src/engine/permissions/agent-chat-thread-access/agent-chat-thread-access.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
@@ -61,6 +62,7 @@ import { WorkflowRunModule } from 'src/modules/workflow/workflow-runner/workflow
     WorkspaceDataSourceModule,
     WorkspaceCacheStorageModule,
     RoleModule,
+    AgentChatThreadAccessModule,
     ChannelVisibilityModule,
     PermissionsModule,
     RolePermissionFlagModule,
