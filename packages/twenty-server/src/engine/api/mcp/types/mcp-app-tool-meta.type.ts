@@ -1,9 +1,8 @@
-import { MCP_APP_LEGACY_RESOURCE_URI_META_KEY } from 'src/engine/api/mcp/constants/mcp-app-legacy-resource-uri-meta-key.constant';
+import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
+import { type RESOURCE_URI_META_KEY } from '@modelcontextprotocol/ext-apps/server';
 
+// Hosts released before the ui object read the flat key, so both are set, as the SDK's registerAppTool does
 export type McpAppToolMeta = {
-  ui: {
-    resourceUri?: string;
-    visibility?: ('model' | 'app')[];
-  };
-  [MCP_APP_LEGACY_RESOURCE_URI_META_KEY]?: string;
+  ui: McpUiToolMeta;
+  [RESOURCE_URI_META_KEY]?: string;
 };

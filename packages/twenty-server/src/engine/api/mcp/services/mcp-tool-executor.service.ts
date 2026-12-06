@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
 import {
   type CallToolResult,
   type JSONObject,
@@ -25,7 +26,6 @@ import {
   McpException,
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
-import { type McpToolResultDelivery } from 'src/engine/api/mcp/types/mcp-tool-result-delivery.type';
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 
 const VIEW_ONLY_TOOL_RESULT_TEXT = 'Result delivered to the view';
@@ -38,13 +38,13 @@ export class McpToolExecutorService {
     toolSet,
     toolName,
     toolArguments,
-    resultDelivery = 'model',
+    uiMeta,
     notifyToolCallStarted,
   }: {
     toolSet: McpToolSet;
     toolName: string;
     toolArguments: Record<string, unknown> | undefined;
-    resultDelivery?: McpToolResultDelivery;
+    uiMeta?: McpUiToolMeta;
     notifyToolCallStarted?: () => Promise<void>;
   }): Promise<CallToolResult> {
     const tool = toolSet[toolName];
@@ -96,14 +96,15 @@ export class McpToolExecutorService {
         bucketBoundaries: TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES,
       });
 
+      // MCP Apps: content is for the model, structuredContent for the view
       const viewContent =
-        resultDelivery !== 'model' && isPlainObject(result)
-          ? result
-          : undefined;
+        isDefined(uiMeta) && isPlainObject(result) ? result : undefined;
 
-      // A result only the view reads can carry credentials, which stay out of what the model may see
+      // An app-only tool's result can carry credentials, so it goes in _meta, which hosts keep from the model
       const isViewOnly =
-        resultDelivery === 'view' && succeeded && isDefined(viewContent);
+        !(uiMeta?.visibility?.includes('model') ?? true) &&
+        succeeded &&
+        isDefined(viewContent);
 
       return {
         content: [
