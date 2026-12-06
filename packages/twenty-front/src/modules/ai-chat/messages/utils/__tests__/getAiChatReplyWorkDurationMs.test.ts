@@ -26,7 +26,6 @@ describe('getAiChatReplyWorkDurationMs', () => {
     description: string;
     messages: Pick<ExtendedUIMessage, 'metadata'>[];
     isStreaming: boolean;
-    streamEndedAt?: string;
     expected: number | null;
   }>([
     {
@@ -34,13 +33,6 @@ describe('getAiChatReplyWorkDurationMs', () => {
       messages: [buildMessage('00.000')],
       isStreaming: true,
       expected: 30_000,
-    },
-    {
-      description: 'measures a reply up to when its stream ended',
-      messages: [buildMessage('00.000')],
-      isStreaming: false,
-      streamEndedAt: '09.000',
-      expected: 9_000,
     },
     {
       description: 'adds the durations of the message and its continuation',
@@ -83,26 +75,9 @@ describe('getAiChatReplyWorkDurationMs', () => {
       isStreaming: true,
       expected: 10_000,
     },
-    {
-      description: 'measures only the last piece up to when the stream ended',
-      messages: [
-        buildMessage('00.000'),
-        buildMessage('10.000'),
-        buildMessage('20.000'),
-      ],
-      isStreaming: false,
-      streamEndedAt: '25.000',
-      expected: 5_000,
-    },
-  ])('$description', ({ messages, isStreaming, streamEndedAt, expected }) => {
-    expect(
-      getAiChatReplyWorkDurationMs({
-        messages,
-        isStreaming,
-        streamEndedAt: streamEndedAt
-          ? new Date(`2026-01-01T10:00:${streamEndedAt}Z`).getTime()
-          : null,
-      }),
-    ).toBe(expected);
+  ])('$description', ({ messages, isStreaming, expected }) => {
+    expect(getAiChatReplyWorkDurationMs({ messages, isStreaming })).toBe(
+      expected,
+    );
   });
 });

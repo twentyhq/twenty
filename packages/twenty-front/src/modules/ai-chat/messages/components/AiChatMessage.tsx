@@ -19,7 +19,7 @@ import { ChatMessageDaySeparator } from '@/chat/components/ChatMessageDaySeparat
 import { AiChatMessageAuthorHeader } from '@/ai-chat/messages/components/AiChatMessageAuthorHeader';
 import { AiChatMessageWaitingStatus } from '@/ai-chat/messages/components/AiChatMessageWaitingStatus';
 import { AiChatToolsOnlyTurn } from '@/ai-chat/messages/components/AiChatToolsOnlyTurn';
-import { useAiChatMessageStreamingSnapshot } from '@/ai-chat/messages/hooks/useAiChatMessageStreamingSnapshot';
+import { useHasAiChatMessageFinishedStreamingInView } from '@/ai-chat/messages/hooks/useHasAiChatMessageFinishedStreamingInView';
 import { isToolsOnlyAiChatMessage } from '@/ai-chat/messages/utils/isToolsOnlyAiChatMessage';
 import { AiChatMessageReplyQuote } from '@/ai-chat/messages/components/AiChatMessageReplyQuote';
 import { AiChatMessagePartsRenderer } from '@/ai-chat/messages/components/AiChatMessagePartsRenderer';
@@ -196,14 +196,11 @@ export const AiChatMessage = ({
     ? aiChatMessageGroupPosition
     : AI_CHAT_UNGROUPED_MESSAGE_POSITION;
   const continuationMessages = continuationGroup?.messages ?? [];
-  const lastContinuation = continuationMessages.at(-1);
   const isActivityStreaming =
     isLastMessageStreaming || continuationGroup?.isStreaming === true;
-  const { hasFinishedStreamingInView, streamEndedAt } =
-    useAiChatMessageStreamingSnapshot({
-      messageId: lastContinuation?.id ?? messageId,
-      isStreaming: isActivityStreaming,
-    });
+  const hasFinishedStreamingInView = useHasAiChatMessageFinishedStreamingInView(
+    { messageId, isStreaming: isLastMessageStreaming },
+  );
 
   if (
     !isDefined(aiChatMessage) ||
@@ -347,7 +344,6 @@ export const AiChatMessage = ({
   const workDurationMs = getAiChatReplyWorkDurationMs({
     messages: replyMessages,
     isStreaming: isActivityStreaming,
-    streamEndedAt,
   });
   const displayParts = mergeAiChatContinuationDisplayParts({
     displayParts: messageDisplayParts,

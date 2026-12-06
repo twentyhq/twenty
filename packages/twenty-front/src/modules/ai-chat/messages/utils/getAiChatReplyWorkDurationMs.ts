@@ -6,22 +6,17 @@ import { getAiChatMessageWorkDurationMs } from '@/ai-chat/messages/utils/getAiCh
 export const getAiChatReplyWorkDurationMs = ({
   messages,
   isStreaming,
-  streamEndedAt,
 }: {
   messages: Pick<ExtendedUIMessage, 'metadata'>[];
   isStreaming: boolean;
-  streamEndedAt: number | null;
 }): number | null => {
   const durationsMs = messages
-    .map((message, index) => {
-      const isLastMessage = index === messages.length - 1;
-
-      return getAiChatMessageWorkDurationMs({
+    .map((message, index) =>
+      getAiChatMessageWorkDurationMs({
         metadata: message.metadata,
-        isStreaming: isStreaming && isLastMessage,
-        streamEndedAt: isLastMessage ? streamEndedAt : undefined,
-      });
-    })
+        isStreaming: isStreaming && index === messages.length - 1,
+      }),
+    )
     .filter(isDefined);
 
   if (!isNonEmptyArray(durationsMs)) {
