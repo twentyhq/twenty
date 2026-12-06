@@ -80,12 +80,7 @@ export class AgentChatThreadAccessSyncListener {
     );
 
     // The sync assigns individual roles itself, so skipping them keeps it from retriggering
-    const isMemberRoleAssignmentChanged = events.some((event) => {
-      const roleTarget =
-        event.type === 'deleted'
-          ? event.properties.before
-          : event.properties.after;
-
+    const isMemberRoleAssignment = (roleTarget: object): boolean => {
       if (
         !('userWorkspaceId' in roleTarget) ||
         !('roleId' in roleTarget) ||
@@ -101,6 +96,20 @@ export class AgentChatThreadAccessSyncListener {
       });
 
       return !isDefined(flatRole) || !isWorkspaceMemberIndividualRole(flatRole);
+    };
+
+    const isMemberRoleAssignmentChanged = events.some((event) => {
+      switch (event.type) {
+        case 'created':
+          return isMemberRoleAssignment(event.properties.after);
+        case 'updated':
+          return (
+            isMemberRoleAssignment(event.properties.before) ||
+            isMemberRoleAssignment(event.properties.after)
+          );
+        case 'deleted':
+          return isMemberRoleAssignment(event.properties.before);
+      }
     });
 
     if (isMemberRoleAssignmentChanged) {
@@ -121,6 +130,7 @@ export class AgentChatThreadAccessSyncListener {
   }
 
   @OnEvent('metadata.rolePermissionFlag.created')
+  @OnEvent('metadata.rolePermissionFlag.updated')
   @OnEvent('metadata.rolePermissionFlag.deleted')
   @OnEvent('metadata.agentChatChannel.created')
   @OnEvent('metadata.agentChatChannel.deleted')

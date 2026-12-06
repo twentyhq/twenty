@@ -10,6 +10,7 @@ import {
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
+import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -21,6 +22,7 @@ import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const { agentChatThread, agentChatThreadParticipant } = STANDARD_OBJECTS;
 
@@ -206,6 +208,37 @@ describe('Chat rules written into individual roles (integration)', () => {
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).toHaveLength(1);
+  });
+
+  it('follows a member moved to a role without AI, and back', async () => {
+    const guestRoleId = (await findOneRoleByLabel({ label: 'Guest' })).id;
+    const setJonyRole = async (roleId: string) => {
+      await updateWorkspaceMemberRole({
+        input: {
+          roleId,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+      });
+      await waitForRuleSync();
+    };
+
+    await setJonyRole(guestRoleId);
+
+    expect(
+      await findHolderRules({
+        holder: JONY,
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+    ).toEqual([]);
+
+    await setJonyRole(memberRoleId);
+
+    expect(
+      await findHolderRules({
+        holder: JONY,
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+    ).not.toEqual([]);
   });
 
   it('removes the chat rules once the flag is off again', async () => {
