@@ -2,6 +2,7 @@ import { STANDARD_OBJECT_FIELDS } from '@/metadata/constants/standard-object-fie
 import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from '@/metadata/constants/standard-object-universal-identifiers.constant';
 import { buildStandardObjectIndexView } from '@/metadata/utils/internal/build-standard-object-index-view.util';
 import { buildStandardObjectRecordPageFieldsView } from '@/metadata/utils/internal/build-standard-object-record-page-fields-view.util';
+import { type StandardObjectDefinition } from '@/metadata/types/StandardObjectDefinition';
 
 // Never mutate an existing universal identifier, and delete one only rarely.
 // Group names passed to buildStandardObjectRecordPageFieldsView MUST match the server's standard view-field-group builders.
@@ -10,7 +11,9 @@ export const STANDARD_OBJECTS = {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.attachment,
     fields: STANDARD_OBJECT_FIELDS.attachment,
     morphIds: {
-      targetMorphId: { morphId: '20202020-f634-435d-ab8d-e1168b375c69' },
+      targetMorphId: {
+        morphId: STANDARD_OBJECT_FIELDS.attachment.target.universalIdentifier,
+      },
     },
     indexes: {
       taskIdIndex: {
@@ -31,11 +34,11 @@ export const STANDARD_OBJECTS = {
       dashboardIdIndex: {
         universalIdentifier: 'c10eba2d-ff1a-4eab-9285-50481c12a003',
       },
-      workflowIdIndex: {
-        universalIdentifier: 'fadeab4b-79ee-4173-af79-72c51fbad888',
-      },
       agentChatThreadIdIndex: {
         universalIdentifier: '69857371-6ff9-48fa-a9de-db4f71593431',
+      },
+      messageIdIndex: {
+        universalIdentifier: '83c77988-2dc4-4575-bac5-f0f50c05568e',
       },
     },
     views: {
@@ -54,7 +57,6 @@ export const STANDARD_OBJECTS = {
           'targetTask',
           'targetNote',
           'targetDashboard',
-          'targetWorkflow',
         ],
       }),
       attachmentRecordPageFields: buildStandardObjectRecordPageFieldsView({
@@ -103,6 +105,12 @@ export const STANDARD_OBJECTS = {
       },
       calendarEventIdIndex: {
         universalIdentifier: '47a3c8d2-9f14-4b6e-8c5d-1a2b3f4e5c69',
+      },
+      eventExternalIdIndex: {
+        universalIdentifier: 'b14d63d0-c1ab-470f-927d-9c0c05277caa',
+      },
+      accountOwnerIdIndex: {
+        universalIdentifier: '740776d1-fe14-41b9-80b9-11c610765f0c',
       },
     },
     views: {
@@ -193,7 +201,11 @@ export const STANDARD_OBJECTS = {
   calendarEvent: {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEvent,
     fields: STANDARD_OBJECT_FIELDS.calendarEvent,
-    indexes: {},
+    indexes: {
+      iCalUidIndex: {
+        universalIdentifier: 'e38d1418-f994-4f0d-b0cd-41d4da240ea0',
+      },
+    },
     views: {
       allCalendarEvents: buildStandardObjectIndexView({
         objectUniversalIdentifier:
@@ -241,7 +253,10 @@ export const STANDARD_OBJECTS = {
       STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEventTarget,
     fields: STANDARD_OBJECT_FIELDS.calendarEventTarget,
     morphIds: {
-      targetMorphId: { morphId: '676e9f68-7b5c-41e6-b46d-2fb9527b7051' },
+      targetMorphId: {
+        morphId:
+          STANDARD_OBJECT_FIELDS.calendarEventTarget.target.universalIdentifier,
+      },
     },
     indexes: {
       calendarEventIdIndex: {
@@ -412,16 +427,42 @@ export const STANDARD_OBJECTS = {
           'fromAddress',
           'scheduledAt',
           'sentAt',
-          'sentCount',
-          'deliveredCount',
-          'failedCount',
-          'skippedCount',
-          'bouncedCount',
-          'complainedCount',
           'recipients',
           'createdAt',
         ],
       }),
+      messageCampaignList: {
+        universalIdentifier: '99ca5417-e5e0-4fd4-8e64-67acd7b21e25',
+        viewFields: {
+          name: {
+            universalIdentifier: 'fcda0c3b-7ee3-40dd-b280-da3ff4da5452',
+          },
+          subject: {
+            universalIdentifier: '700087d2-bd10-4ab9-b8a9-b0710146927c',
+          },
+          status: {
+            universalIdentifier: 'ff29b192-5a52-42a1-8a1e-1a03d26f5464',
+          },
+          list: {
+            universalIdentifier: '8e28bc70-eaa0-4768-bb13-606571e65ac8',
+          },
+          fromAddress: {
+            universalIdentifier: 'b9798ecc-de06-4717-8b42-057181437dbc',
+          },
+          scheduledAt: {
+            universalIdentifier: 'caba5417-964d-416c-a5a9-b64ef71e5964',
+          },
+          sentAt: {
+            universalIdentifier: '9d546249-b029-4b01-8389-65a88ae583c8',
+          },
+          recipients: {
+            universalIdentifier: 'e065a2d1-1352-4869-b527-58e3c37557c0',
+          },
+          createdAt: {
+            universalIdentifier: '27548f0a-5ed4-4412-b23a-718b99eb697e',
+          },
+        },
+      },
       messageCampaignRecordPageFields: buildStandardObjectRecordPageFieldsView({
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageCampaign,
@@ -436,6 +477,10 @@ export const STANDARD_OBJECTS = {
           'skippedCount',
           'bouncedCount',
           'complainedCount',
+          'uniqueClickCount',
+          'clickRate',
+          'uniqueOpenCount',
+          'openRate',
         ],
         viewFieldGroupNames: {
           stats: 'Stats',
@@ -500,6 +545,9 @@ export const STANDARD_OBJECTS = {
       },
       messageChannelIdMessageIdUniqueIndex: {
         universalIdentifier: '1b86ece8-7ce3-4df3-8771-fd4b5d45b2f2',
+      },
+      accountOwnerIdIndex: {
+        universalIdentifier: '0797b417-8f87-4df1-b838-d85fbb663110',
       },
     },
     views: {
@@ -655,7 +703,10 @@ export const STANDARD_OBJECTS = {
       STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageThreadTarget,
     fields: STANDARD_OBJECT_FIELDS.messageThreadTarget,
     morphIds: {
-      targetMorphId: { morphId: 'e85e853d-c26e-41b3-bec0-7afc4bdbc2f7' },
+      targetMorphId: {
+        morphId:
+          STANDARD_OBJECT_FIELDS.messageThreadTarget.target.universalIdentifier,
+      },
     },
     indexes: {
       messageThreadIdIndex: {
@@ -765,7 +816,9 @@ export const STANDARD_OBJECTS = {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.noteTarget,
     fields: STANDARD_OBJECT_FIELDS.noteTarget,
     morphIds: {
-      targetMorphId: { morphId: '20202020-f635-435d-ab8d-e1168b375c70' },
+      targetMorphId: {
+        morphId: STANDARD_OBJECT_FIELDS.noteTarget.target.universalIdentifier,
+      },
     },
     indexes: {
       noteIdIndex: {
@@ -984,6 +1037,22 @@ export const STANDARD_OBJECTS = {
       },
     },
   },
+  accessGroup: {
+    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.accessGroup,
+    fields: STANDARD_OBJECT_FIELDS.accessGroup,
+    indexes: {
+      roleIdIndex: {
+        universalIdentifier: '933f2eee-0856-46fd-b144-ffd4bad7e9c8',
+      },
+      groupHashUniqueIndex: {
+        universalIdentifier: 'dcb0d254-43ae-442e-9223-8ac052eddb28',
+      },
+      objectMetadataIdIndex: {
+        universalIdentifier: '60e48c2a-a3db-4f11-b25b-49c7e8a385bc',
+      },
+    },
+    views: {},
+  },
   recordShare: {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.recordShare,
     fields: STANDARD_OBJECT_FIELDS.recordShare,
@@ -1133,7 +1202,9 @@ export const STANDARD_OBJECTS = {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.taskTarget,
     fields: STANDARD_OBJECT_FIELDS.taskTarget,
     morphIds: {
-      targetMorphId: { morphId: '20202020-f636-435d-ab8d-e1168b375c71' },
+      targetMorphId: {
+        morphId: STANDARD_OBJECT_FIELDS.taskTarget.target.universalIdentifier,
+      },
     },
     indexes: {
       taskIdIndex: {
@@ -1177,7 +1248,10 @@ export const STANDARD_OBJECTS = {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.timelineActivity,
     fields: STANDARD_OBJECT_FIELDS.timelineActivity,
     morphIds: {
-      targetMorphId: { morphId: '20202020-9a2b-4c3d-a4e5-f6a7b8c9d0e1' },
+      targetMorphId: {
+        morphId:
+          STANDARD_OBJECT_FIELDS.timelineActivity.target.universalIdentifier,
+      },
     },
     indexes: {
       workspaceMemberIdIndex: {
@@ -1198,12 +1272,6 @@ export const STANDARD_OBJECTS = {
       taskIdIndex: {
         universalIdentifier: '609cf622-86ef-48d1-812b-e1cab610a46c',
       },
-      workflowIdIndex: {
-        universalIdentifier: 'd6059ec2-92b0-4cfc-9fd8-78050f03108f',
-      },
-      workflowVersionIdIndex: {
-        universalIdentifier: 'd94329b3-5dc8-4141-ae28-31afe28f7135',
-      },
       workflowRunIdIndex: {
         universalIdentifier: '1a2bd046-7c23-4e0a-9f8a-c3ca3a16d3b9',
       },
@@ -1215,6 +1283,9 @@ export const STANDARD_OBJECTS = {
       },
       messageCampaignIdIndex: {
         universalIdentifier: 'e808e721-91cc-4b9b-b24b-806d64b4d5e2',
+      },
+      linkedRecordIdIndex: {
+        universalIdentifier: '00e9bf50-0e98-4105-8cb7-31c94995ff55',
       },
     },
     views: {
@@ -1231,76 +1302,18 @@ export const STANDARD_OBJECTS = {
           'targetOpportunity',
           'targetTask',
           'targetNote',
-          'targetWorkflow',
-          'targetWorkflowVersion',
           'targetWorkflowRun',
           'targetDashboard',
         ],
       }),
     },
   },
-  workflow: {
-    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflow,
-    fields: STANDARD_OBJECT_FIELDS.workflow,
-    indexes: {
-      searchVectorGinIndex: {
-        universalIdentifier: 'c7e64c55-eb0c-4b93-b076-5cfcf2e2e042',
-      },
-    },
-    views: {
-      allWorkflows: buildStandardObjectIndexView({
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflow,
-        fields: STANDARD_OBJECT_FIELDS.workflow,
-        viewFieldNames: [
-          'name',
-          'statuses',
-          'updatedAt',
-          'createdBy',
-          'versions',
-          'runs',
-        ],
-      }),
-    },
-  },
-  workflowAutomatedTrigger: {
-    universalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflowAutomatedTrigger,
-    fields: STANDARD_OBJECT_FIELDS.workflowAutomatedTrigger,
-    indexes: {
-      workflowIdIndex: {
-        universalIdentifier: '7331ff89-a3f9-4ac0-9fa9-0de5663ae7b2',
-      },
-    },
-    views: {
-      allWorkflowAutomatedTriggers: buildStandardObjectIndexView({
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflowAutomatedTrigger,
-        fields: STANDARD_OBJECT_FIELDS.workflowAutomatedTrigger,
-        viewFieldNames: ['type', 'workflow', 'createdAt'],
-      }),
-      workflowAutomatedTriggerRecordPageFields:
-        buildStandardObjectRecordPageFieldsView({
-          objectUniversalIdentifier:
-            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflowAutomatedTrigger,
-          fields: STANDARD_OBJECT_FIELDS.workflowAutomatedTrigger,
-          viewFieldNames: ['type', 'workflow', 'createdAt', 'createdBy'],
-          viewFieldGroupNames: {
-            general: 'General',
-            system: 'System',
-          },
-        }),
-    },
-  },
   workflowRun: {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflowRun,
     fields: STANDARD_OBJECT_FIELDS.workflowRun,
     indexes: {
-      workflowVersionIdIndex: {
-        universalIdentifier: '8183c8d2-9114-4b6e-8c5d-12a3b14a5a14',
-      },
-      workflowIdIndex: {
-        universalIdentifier: '9294d9e3-0225-4c7f-9d6e-23b4c25b6b25',
+      coreWorkflowIdCreatedAtIndex: {
+        universalIdentifier: '5f16fa40-7dd4-4a30-8331-9ad4a106f6be',
       },
       searchVectorGinIndex: {
         universalIdentifier: 'e0ac5ad2-d0c8-4f72-b710-8e53b9dc18d9',
@@ -1311,7 +1324,7 @@ export const STANDARD_OBJECTS = {
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflowRun,
         fields: STANDARD_OBJECT_FIELDS.workflowRun,
-        viewFieldNames: ['name', 'workflow', 'status'],
+        viewFieldNames: ['name', 'coreWorkflowId', 'status'],
       }),
       workflowRunRecordPageFields: buildStandardObjectRecordPageFieldsView({
         objectUniversalIdentifier:
@@ -1319,8 +1332,7 @@ export const STANDARD_OBJECTS = {
         fields: STANDARD_OBJECT_FIELDS.workflowRun,
         viewFieldNames: [
           'status',
-          'workflow',
-          'workflowVersion',
+          'coreWorkflowId',
           'startedAt',
           'endedAt',
           'createdAt',
@@ -1329,47 +1341,6 @@ export const STANDARD_OBJECTS = {
           'state',
           'updatedAt',
           'updatedBy',
-          'timelineActivities',
-        ],
-        viewFieldGroupNames: {
-          general: 'General',
-          system: 'System',
-        },
-      }),
-    },
-  },
-  workflowVersion: {
-    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflowVersion,
-    fields: STANDARD_OBJECT_FIELDS.workflowVersion,
-    indexes: {
-      workflowIdIndex: {
-        universalIdentifier: '8138c3b3-0b14-4ee1-be0e-debdde6b3219',
-      },
-      searchVectorGinIndex: {
-        universalIdentifier: '6f3a65eb-2aee-4108-b8a0-c62da419d1dc',
-      },
-    },
-    views: {
-      allWorkflowVersions: buildStandardObjectIndexView({
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflowVersion,
-        fields: STANDARD_OBJECT_FIELDS.workflowVersion,
-        viewFieldNames: ['name', 'workflow', 'status', 'updatedAt', 'runs'],
-      }),
-      workflowVersionRecordPageFields: buildStandardObjectRecordPageFieldsView({
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workflowVersion,
-        fields: STANDARD_OBJECT_FIELDS.workflowVersion,
-        viewFieldNames: [
-          'status',
-          'workflow',
-          'trigger',
-          'createdAt',
-          'steps',
-          'createdBy',
-          'updatedAt',
-          'updatedBy',
-          'runs',
           'timelineActivities',
         ],
         viewFieldGroupNames: {
@@ -1391,6 +1362,25 @@ export const STANDARD_OBJECTS = {
       },
     },
     views: {
+      workspaceMemberRecordPageFields: buildStandardObjectRecordPageFieldsView({
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workspaceMember,
+        fields: STANDARD_OBJECT_FIELDS.workspaceMember,
+        viewFieldNames: [
+          'userEmail',
+          'jobTitle',
+          'createdAt',
+          'updatedAt',
+          'assignedTasks',
+          'accountOwnerForCompanies',
+          'ownedOpportunities',
+        ],
+        viewFieldGroupNames: {
+          general: 'General',
+          system: 'System',
+          relations: 'Relations',
+        },
+      }),
       allWorkspaceMembers: buildStandardObjectIndexView({
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workspaceMember,
@@ -1408,14 +1398,167 @@ export const STANDARD_OBJECTS = {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThread,
     fields: STANDARD_OBJECT_FIELDS.agentChatThread,
     indexes: {
-      ownerIndex: {
-        universalIdentifier: 'c97a4c97-266b-490a-a4d6-76274f5de429',
+      directMessagePairUniqueIndex: {
+        universalIdentifier: '365c5b24-cd52-4ebc-98d2-23c5684216d5',
       },
       workspaceMemberIndex: {
         universalIdentifier: '079f2dd7-6c11-4eae-be8a-cce2d1bee0fb',
       },
       assigneeIndex: {
         universalIdentifier: 'a65524f8-c999-448b-b9f4-c9ecce15fd13',
+      },
+      channelLastActivityIndex: {
+        universalIdentifier: 'bd129bd1-db66-4c74-a64e-819d2edd3062',
+      },
+    },
+    views: {
+      open: {
+        universalIdentifier: 'e9a3781b-db78-41bb-a0e4-f6324770432a',
+        viewFields: {
+          title: {
+            universalIdentifier: 'ee0068ac-e2e1-41f3-ab91-7e170f8d57e9',
+          },
+          channelId: {
+            universalIdentifier: '11bb7c71-b3b8-40ac-83bc-7b898c143396',
+          },
+          lastMessageSenderWorkspaceMemberId: {
+            universalIdentifier: '80112b71-a98a-4bd1-9368-75c4def1e1d2',
+          },
+          lastMessageText: {
+            universalIdentifier: 'b2a48e39-4497-40a2-ab6d-fc149e14b86b',
+          },
+          assignee: {
+            universalIdentifier: '66d7c094-38ae-48ec-b13e-b0ab1524191d',
+          },
+          createdAt: {
+            universalIdentifier: 'dddf8ac0-a06b-42c6-a046-ea4c6c5b3fea',
+          },
+        },
+      },
+      needsInput: {
+        universalIdentifier: '0b97f7e4-423a-4e2f-93b9-7a5bcde62c03',
+        viewFields: {
+          title: {
+            universalIdentifier: '21f4b070-eae9-4ee6-bd12-d8d32a49051a',
+          },
+          channelId: {
+            universalIdentifier: '3bb7d1e3-3f20-45fe-bb21-60129f802503',
+          },
+          lastMessageSenderWorkspaceMemberId: {
+            universalIdentifier: '0efa3f82-9f99-4144-8eef-0e5a51459ee9',
+          },
+          lastMessageText: {
+            universalIdentifier: 'a856d3ac-dc8c-48b8-8b3a-9294a9a4ed9e',
+          },
+          assignee: {
+            universalIdentifier: '8c6353a2-a98a-4872-9c08-bbaa5009d1a0',
+          },
+          createdAt: {
+            universalIdentifier: 'c0cdc31f-35d1-411b-8f76-0ff3bc4ff1be',
+          },
+        },
+        viewFilters: {
+          pendingQuestionMessageIdIsNotEmpty: {
+            universalIdentifier: '05baa741-58a6-4641-abe2-267a1268e53b',
+          },
+        },
+      },
+      mentions: {
+        universalIdentifier: '0a5d7727-2263-46b1-a795-9227559faf6f',
+        viewFields: {
+          title: {
+            universalIdentifier: '3bb06dae-01f9-419c-8713-b578fb6db17e',
+          },
+          channelId: {
+            universalIdentifier: '2908aae6-ddac-43da-8126-ec723064d176',
+          },
+          lastMessageSenderWorkspaceMemberId: {
+            universalIdentifier: '0cc4c6ad-85aa-42a5-8753-d8e9c8f6006f',
+          },
+          lastMessageText: {
+            universalIdentifier: '7da6c3f5-d109-4172-a1ac-e8dd51a628cf',
+          },
+          assignee: {
+            universalIdentifier: '923ab6e6-6b33-484c-922b-b1d2b498ee6f',
+          },
+          createdAt: {
+            universalIdentifier: '9260f1b6-d144-4c3e-86ef-a94a9b7a3886',
+          },
+        },
+      },
+      assignedToMe: {
+        universalIdentifier: '1cddfa2c-38c0-4fda-80f3-cd01e37bf8e3',
+        viewFields: {
+          title: {
+            universalIdentifier: '842e98ae-5749-41c2-890e-d802a69103c2',
+          },
+          channelId: {
+            universalIdentifier: 'c98ab809-cb33-45a3-8060-b935578dab4d',
+          },
+          lastMessageSenderWorkspaceMemberId: {
+            universalIdentifier: 'b72268ee-b72c-4e76-a4bd-43d3efb8ecd7',
+          },
+          lastMessageText: {
+            universalIdentifier: 'bc270344-a41b-4b32-8c51-9c244ffc3261',
+          },
+          assignee: {
+            universalIdentifier: '86d1e298-5878-43bb-bac8-3d856ac94ee8',
+          },
+          createdAt: {
+            universalIdentifier: 'f30f67f7-ea19-48fa-acf9-e0a3530fbe01',
+          },
+        },
+        viewFilters: {
+          assigneeIsMe: {
+            universalIdentifier: 'defbcad5-d91f-4e9a-90c6-9bac578ef374',
+          },
+        },
+      },
+      snoozed: {
+        universalIdentifier: '31e8f41f-53ed-4dfd-aaa7-6d0d5dd2d56d',
+        viewFields: {
+          title: {
+            universalIdentifier: 'c178dd98-fd51-488c-9c79-3d05dcba71e8',
+          },
+          channelId: {
+            universalIdentifier: 'fcf7ec22-671a-4da0-afd1-268adc014419',
+          },
+          lastMessageSenderWorkspaceMemberId: {
+            universalIdentifier: 'f2e2b179-2422-40d9-8283-d71911f363d8',
+          },
+          lastMessageText: {
+            universalIdentifier: 'a7723344-d641-4065-a227-2cc12eceedb8',
+          },
+          assignee: {
+            universalIdentifier: 'cf4acc66-0a78-4674-a857-93c54d555515',
+          },
+          createdAt: {
+            universalIdentifier: 'fecf62fb-bbe8-4047-94b8-98dc5b81025f',
+          },
+        },
+      },
+      done: {
+        universalIdentifier: '81ee1b41-8035-46d1-85ae-18a75616954a',
+        viewFields: {
+          title: {
+            universalIdentifier: 'bd6443df-ffd7-4f47-8c21-0ae9d2ebf914',
+          },
+          channelId: {
+            universalIdentifier: 'd21a5acf-35a2-4336-8cb8-08d9cc5a3178',
+          },
+          lastMessageSenderWorkspaceMemberId: {
+            universalIdentifier: '39d57c55-54ef-4120-8419-51f70b2b1619',
+          },
+          lastMessageText: {
+            universalIdentifier: 'f7d8f9ee-a16a-4fd5-b66a-67bb07ca9ae6',
+          },
+          assignee: {
+            universalIdentifier: '7f42091b-4767-4c79-ac8f-0764356d89df',
+          },
+          createdAt: {
+            universalIdentifier: '5b0fa198-535c-47df-91fd-4f57c2cf5daa',
+          },
+        },
       },
     },
   },
@@ -1437,7 +1580,11 @@ export const STANDARD_OBJECTS = {
       STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadTarget,
     fields: STANDARD_OBJECT_FIELDS.agentChatThreadTarget,
     morphIds: {
-      targetMorphId: { morphId: '2c4cc537-39a2-4df9-81a1-dda26eb19658' },
+      targetMorphId: {
+        morphId:
+          STANDARD_OBJECT_FIELDS.agentChatThreadTarget.target
+            .universalIdentifier,
+      },
     },
     indexes: {
       threadIdIndex: {
@@ -1471,6 +1618,9 @@ export const STANDARD_OBJECTS = {
       agentIndex: {
         universalIdentifier: '606e8ba3-f322-426b-bef8-2208f67a541a',
       },
+      agentIdCreatedAtIndex: {
+        universalIdentifier: '39fbc85e-22ec-4279-8c67-f3f0850b68c9',
+      },
       threadIndex: {
         universalIdentifier: '7d351559-4546-4307-ba28-de9fc4c40ef4',
       },
@@ -1492,8 +1642,18 @@ export const STANDARD_OBJECTS = {
       senderWorkspaceMemberIndex: {
         universalIdentifier: '8ecdac01-7bbe-411e-8461-6ff265c90759',
       },
-      hiddenKickoffIndex: {
-        universalIdentifier: '1d423c31-007a-4fcd-8514-dcb1f7a8fa78',
+    },
+  },
+  agentMessageReaction: {
+    universalIdentifier:
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentMessageReaction,
+    fields: STANDARD_OBJECT_FIELDS.agentMessageReaction,
+    indexes: {
+      messageWorkspaceMemberEmojiUniqueIndex: {
+        universalIdentifier: '4089a239-e2d0-4e3e-83e8-e9b555a8a31d',
+      },
+      workspaceMemberIndex: {
+        universalIdentifier: '565d89ab-2c11-4ebe-aaaf-8dbc4d79a9e5',
       },
     },
   },
@@ -1537,22 +1697,4 @@ export const STANDARD_OBJECTS = {
       },
     },
   },
-} as const satisfies Record<
-  string,
-  {
-    universalIdentifier: string;
-    morphIds?: Record<string, { morphId: string }>;
-    fields: Record<string, { universalIdentifier: string }>;
-    indexes: Record<string, { universalIdentifier: string }>;
-    views?: Record<
-      string,
-      {
-        universalIdentifier: string;
-        viewFields: Record<string, { universalIdentifier: string }>;
-        viewFieldGroups?: Record<string, { universalIdentifier: string }>;
-        viewFilters?: Record<string, { universalIdentifier: string }>;
-        viewGroups?: Record<string, { universalIdentifier: string }>;
-      }
-    >;
-  }
->;
+} as const satisfies Record<string, StandardObjectDefinition>;

@@ -1,26 +1,84 @@
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
+import { PROVIDER_NAME_PATTERN } from '@/sdk/define/common/constants/provider-name-pattern.constant';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
 import { isValidPostgresUuid } from '@/sdk/define/common/utils/is-valid-postgres-uuid';
-import { type ConnectionProviderManifest } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  CONNECTION_PROVIDER_SCOPES,
+  type ConnectionProviderManifest,
+  type CustomConnectionProviderConfig,
+  normalizeConnectionProviderManifest,
+  withDeprecatedConnectionProviderReferences,
+} from 'twenty-shared/application';
+import { isDefined, isHttpUrl } from 'twenty-shared/utils';
 
-const PROVIDER_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
-const SUPPORTED_TYPES = ['oauth'] as const;
+const SUPPORTED_TYPES = [
+  'oauth',
+  'oauth-discovery',
+  'custom',
+  'api-key',
+] as const;
 
-type ConnectionProviderLifecycleHookKey = Extract<
+type ConnectionProviderLogicFunctionReferenceKey = Extract<
   keyof ConnectionProviderManifest,
-  `on${string}LogicFunction`
+  `${string}LogicFunctionUniversalIdentifier`
 >;
 
-const LIFECYCLE_HOOK_KEYS = [
-  'onConnectLogicFunction',
-  'onDisconnectLogicFunction',
-] as const satisfies readonly ConnectionProviderLifecycleHookKey[];
+const LOGIC_FUNCTION_REFERENCE_KEYS = [
+  'identifyAccountLogicFunctionUniversalIdentifier',
+  'onConnectLogicFunctionUniversalIdentifier',
+  'onDisconnectLogicFunctionUniversalIdentifier',
+  'checkConnectionLogicFunctionUniversalIdentifier',
+] as const satisfies readonly ConnectionProviderLogicFunctionReferenceKey[];
+
+const CUSTOM_LOGIC_FUNCTION_KEYS = [
+  'authorizeLogicFunction',
+  'callbackLogicFunction',
+] as const;
+
+const getInvalidLogicFunctionReferenceError = ({
+  path,
+  universalIdentifier,
+}: {
+  path: string;
+  universalIdentifier: string;
+}): string | null =>
+  isValidPostgresUuid(universalIdentifier)
+    ? null
+    : `Connection provider ${path}UniversalIdentifier "${universalIdentifier}" must be the UUID universalIdentifier of a logic function in this app.`;
+
+const getCustomConfigErrors = (
+  custom: CustomConnectionProviderConfig | undefined,
+): string[] => {
+  if (!isDefined(custom)) {
+    return [
+      "Connection provider with type 'custom' must declare a `custom` config block",
+    ];
+  }
+
+  return CUSTOM_LOGIC_FUNCTION_KEYS.flatMap((logicFunctionKey) => {
+    const universalIdentifier =
+      custom[`${logicFunctionKey}UniversalIdentifier`];
+
+    if (!isDefined(universalIdentifier)) {
+      return [
+        `Custom connection provider must declare custom.${logicFunctionKey}UniversalIdentifier`,
+      ];
+    }
+
+    const referenceError = getInvalidLogicFunctionReferenceError({
+      path: `custom.${logicFunctionKey}`,
+      universalIdentifier,
+    });
+
+    return isDefined(referenceError) ? [referenceError] : [];
+  });
+};
 
 export const defineConnectionProvider: DefineEntity<
   ConnectionProviderManifest
 > = (config) => {
   const errors: string[] = [];
+  const normalizedConfig = normalizeConnectionProviderManifest(config);
 
   if (!config.universalIdentifier) {
     errors.push('Connection provider must have a universalIdentifier');
@@ -42,13 +100,17 @@ export const defineConnectionProvider: DefineEntity<
     errors.push('Connection provider must have a displayName');
   }
 
-  for (const hookKey of LIFECYCLE_HOOK_KEYS) {
-    const hook = config[hookKey];
+  for (const logicFunctionReferenceKey of LOGIC_FUNCTION_REFERENCE_KEYS) {
+    const universalIdentifier = normalizedConfig[logicFunctionReferenceKey];
+    const referenceError = isDefined(universalIdentifier)
+      ? getInvalidLogicFunctionReferenceError({
+          path: logicFunctionReferenceKey.replace(/UniversalIdentifier$/, ''),
+          universalIdentifier,
+        })
+      : null;
 
-    if (isDefined(hook) && !isValidPostgresUuid(hook.universalIdentifier)) {
-      errors.push(
-        `Connection provider ${hookKey}.universalIdentifier "${hook.universalIdentifier}" must be the UUID universalIdentifier of a logic function in this app.`,
-      );
+    if (isDefined(referenceError)) {
+      errors.push(referenceError);
     }
   }
 
@@ -57,6 +119,15 @@ export const defineConnectionProvider: DefineEntity<
   } else if (!(SUPPORTED_TYPES as readonly string[]).includes(config.type)) {
     errors.push(
       `Connection provider type "${config.type}" is not supported. Supported types: ${SUPPORTED_TYPES.join(', ')}.`,
+    );
+  }
+
+  if (
+    isDefined(config.scope) &&
+    !CONNECTION_PROVIDER_SCOPES.includes(config.scope)
+  ) {
+    errors.push(
+      `Connection provider scope must be one of ${CONNECTION_PROVIDER_SCOPES.join(', ')}`,
     );
   }
 
@@ -92,5 +163,22 @@ export const defineConnectionProvider: DefineEntity<
     }
   }
 
-  return createValidationResult({ config, errors });
+  if (
+    config.type === 'oauth-discovery' &&
+    !isHttpUrl(config.oauthDiscovery?.resourceUrl ?? '')
+  ) {
+    errors.push(
+      "Connection provider with type 'oauth-discovery' must declare oauthDiscovery.resourceUrl as an HTTP or HTTPS URL",
+    );
+  }
+
+  if (normalizedConfig.type === 'custom') {
+    errors.push(...getCustomConfigErrors(normalizedConfig.custom));
+  }
+
+  // Both spellings, so a manifest built by a CLI older than this SDK still reads on older servers.
+  return createValidationResult({
+    config: withDeprecatedConnectionProviderReferences(config),
+    errors,
+  });
 };

@@ -1,7 +1,8 @@
 ---
 title: Backend Commands
-icon: "terminal"
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 
 ## Useful commands
@@ -24,13 +25,13 @@ npx nx run twenty-server:start
 ### Lint
 
 ```
-npx nx run twenty-server:lint # pass --fix to fix lint errors
+npx nx run twenty-server:lint # pass --configuration=fix to fix lint errors
 ```
 
 ### Test
 
 ```
-npx nx run twenty-server:test:unit          # run unit tests
+npx nx run twenty-server:test               # run unit tests
 npx nx run twenty-server:test:integration   # run integration tests
 ```
 Note: you can run `npx nx run twenty-server:test:integration:with-db-reset` in case you need to reset the database before running the integration tests.
@@ -48,7 +49,7 @@ npx nx run twenty-server:database:reset
 #### For objects in Core/Metadata schemas (TypeORM)
 
 ```bash
-npx nx run twenty-server:database:migrate:generate
+npx nx run twenty-server:database:migrate:generate --name <name> --type <fast|slow>
 ```
 
 ## Tech Stack
@@ -81,4 +82,4 @@ Here's what the tech stack now looks like.
 **Development**
 - [AWS EKS](https://aws.amazon.com/eks/)
 
-
+<PageBanner illustration="card-page-cli" />

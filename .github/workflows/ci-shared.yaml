@@ -2,6 +2,7 @@ name: CI Shared
 
 on:
   pull_request:
+    branches: [main, 'v[0-9]+.[0-9]+']
   merge_group:
 
 permissions:
@@ -18,6 +19,7 @@ jobs:
     with:
       files: |
         packages/twenty-shared/**
+        packages/twenty-oxlint-rules/**
   shared-test:
     needs: changed-files-check
     if: needs.changed-files-check.outputs.any_changed == 'true'
@@ -43,7 +45,7 @@ jobs:
   ci-shared-status-check:
     if: always() && !cancelled()
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
     needs: [changed-files-check, shared-test]
     steps:
       - name: Fail job if any needs failed

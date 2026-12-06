@@ -1,21 +1,27 @@
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
-import { CommandMenuItemDropdown } from '@/command-menu/components/CommandMenuItemDropdown';
+import { CommandMenuItemDropdownTrigger } from '@/command-menu/components/CommandMenuItemDropdownTrigger';
+import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { TabSettingsPlacementSection } from '@/side-panel/pages/page-layout/components/TabSettingsPlacementSection';
-import { SingleWidgetTabVisibilityDropdownContent } from '@/side-panel/pages/page-layout/components/dropdown-content/SingleWidgetTabVisibilityDropdownContent';
+import { WidgetVisibilitySettingItem } from '@/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem';
+import { WidgetVisibilityOptionsList } from '@/side-panel/pages/page-layout/components/dropdown-content/WidgetVisibilityOptionsList';
 import { TAB_SETTINGS_SELECTABLE_ITEM_IDS } from '@/side-panel/pages/page-layout/constants/settings/TabSettingsSelectableItemIds';
 import { useTranslatedVisibilityLabel } from '@/side-panel/pages/page-layout/hooks/useTranslatedVisibilityLabel';
 import { getTabSettingsPlacementItems } from '@/side-panel/pages/page-layout/utils/getTabSettingsPlacementItems';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
+import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
+import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
+import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { IconEyeX, IconRefreshDot, IconTrash } from 'twenty-ui/icon';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const RESET_TAB_TO_DEFAULT_MODAL_ID =
   'reset-single-widget-tab-to-default-modal';
@@ -25,6 +31,7 @@ const RESET_TAB_TO_DEFAULT_MENU_ITEM_ID =
 type SingleWidgetTabSettingsContentProps = {
   pageLayoutId: string;
   singleWidget: PageLayoutWidget;
+  tabConditionalAvailability: PageLayoutTab['conditionalAvailability'];
   canSetAsPinned: boolean;
   canUnpin: boolean;
   canMoveLeft: boolean;
@@ -42,6 +49,7 @@ type SingleWidgetTabSettingsContentProps = {
 export const SingleWidgetTabSettingsContent = ({
   pageLayoutId,
   singleWidget,
+  tabConditionalAvailability,
   canSetAsPinned,
   canUnpin,
   canMoveLeft,
@@ -57,9 +65,12 @@ export const SingleWidgetTabSettingsContent = ({
 }: SingleWidgetTabSettingsContentProps) => {
   const { t } = useLingui();
   const { openDialog } = useDialog();
+  const { openDropdown } = useOpenDropdown();
 
-  const visibilityLabel = useTranslatedVisibilityLabel(
-    singleWidget.conditionalAvailabilityExpression,
+  const visibilityLabel = useTranslatedVisibilityLabel(singleWidget);
+
+  const isWidgetConditionalAvailabilityEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
   );
 
   const handleResetToDefault = () => {
@@ -92,32 +103,48 @@ export const SingleWidgetTabSettingsContent = ({
       <SidePanelList selectableItemIds={selectableItemIds}>
         <TabSettingsPlacementSection items={placementItems} />
         <SidePanelGroup heading={t`Manage`}>
-          <SelectableListItem
-            itemId={TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
-          >
-            <CommandMenuItemDropdown
-              id={TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
-              label={t`Visibility restriction`}
-              Icon={IconEyeX}
-              dropdownId={
-                TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION
-              }
-              dropdownComponents={
-                <LegacyDropdownContent>
-                  <SingleWidgetTabVisibilityDropdownContent
-                    widgetId={singleWidget.id}
-                    currentExpression={
-                      singleWidget.conditionalAvailabilityExpression
-                    }
-                    pageLayoutId={pageLayoutId}
-                  />
-                </LegacyDropdownContent>
-              }
-              dropdownPlacement="bottom-end"
-              description={visibilityLabel}
-              contextualTextPosition="right"
+          {isWidgetConditionalAvailabilityEnabled && (
+            <WidgetVisibilitySettingItem
+              itemId={TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
+              conditionalAvailability={tabConditionalAvailability}
             />
-          </SelectableListItem>
+          )}
+          {!isWidgetConditionalAvailabilityEnabled && (
+            <SelectableListItem
+              itemId={TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
+              onEnter={() =>
+                openDropdown({
+                  dropdownComponentInstanceIdFromProps:
+                    TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION,
+                })
+              }
+            >
+              <DropdownRoot
+                dropdownId={
+                  TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION
+                }
+                type="picker"
+              >
+                <CommandMenuItemDropdownTrigger
+                  id={TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
+                  label={t`Visibility restriction`}
+                  Icon={IconEyeX}
+                  description={visibilityLabel}
+                  contextualTextPosition="right"
+                />
+                <DropdownContent
+                  side="bottom"
+                  align="end"
+                  collisionPadding={{ left: 0, right: 0 }}
+                >
+                  <WidgetVisibilityOptionsList
+                    pageLayoutId={pageLayoutId}
+                    widget={singleWidget}
+                  />
+                </DropdownContent>
+              </DropdownRoot>
+            </SelectableListItem>
+          )}
           <Tooltip
             delay={TooltipDelay.mediumDelay}
             content={t`No default configuration available for this tab`}

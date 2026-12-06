@@ -6,6 +6,7 @@ import { styled } from '@linaria/react';
 import { Handle, Position, type HandleProps } from '@xyflow/react';
 import { useMemo, type CSSProperties } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 const HANDLE_SCALE_ON_HOVER = 1.5;
 
@@ -73,8 +74,9 @@ export const WorkflowDiagramHandleSource = ({
   const dynamicStyles = useMemo(() => {
     const isRight = position === Position.Right;
     const transform = isRight ? 'translate(50%, -50%)' : 'translate(-50%, 50%)';
-    // oxlint-disable-next-line lingui/no-unlocalized-strings
-    const transformOrigin = isRight ? 'top right' : 'bottom left';
+    const transformOrigin = doNotTranslate(
+      isRight ? 'top right' : 'bottom left',
+    );
 
     let bg: string;
     let borderColor: string;
@@ -86,7 +88,7 @@ export const WorkflowDiagramHandleSource = ({
     } else {
       bg = themeCssVariables.background.primary;
       borderColor =
-        hovered && disableHoverEffect !== true
+        hovered && !disableHoverEffect
           ? themeCssVariables.font.color.light
           : themeCssVariables.border.color.strong;
     }
@@ -99,7 +101,7 @@ export const WorkflowDiagramHandleSource = ({
       '--handle-transform-origin': transformOrigin,
     };
 
-    if (disableHoverEffect !== true) {
+    if (!disableHoverEffect) {
       const hoverColors = getWorkflowDiagramColors({});
       styles['--handle-hover-bg'] = hoverColors.selected.background;
       styles['--handle-hover-border-color'] = hoverColors.selected.borderColor;

@@ -3,21 +3,24 @@ title: Crea una vista Calendario per le attività in scadenza
 description: Visualizza le tue attività e le scadenze su un calendario.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Panoramica
+
 <img src="/images/user-guide/views/calendar-view-zoom.png" style={{width:'100%'}} />
 
 ## Prerequisiti
 
-Il tuo oggetto Attività necessita di un campo **Data di scadenza** (tipo Data o Data e Ora).
+Il tuo oggetto Attività ha bisogno di un campo **Data di scadenza** (Data o Tipo di Data e ora).
 
 ## Passaggi
 
 1. Vai su **Attività**
 2. Clicca sul menu a discesa della vista → **+ Aggiungi vista**
 3. Dai un nome alla tua vista (ad es., "Calendario attività")
-4. Clicca **Crea**
-5. Clicca su **Opzioni** e seleziona **Calendario** come layout
-6. Scegli **Data di scadenza** come campo data
-7. Clicca su **Salva**
+4. Imposta **Visualizza tipo** su **Calendar**
+5. Scegli **Data di scadenza** come **Campo data**
+6. Clicca **Crea**
 
 ## Configura il tuo calendario
 
@@ -59,3 +62,5 @@ Crea viste mirate:
 
 * [Vista calendario](/it/user-guide/views-pipelines/capabilities/calendar-view) — tutte le funzionalità del calendario
 * [Filtri e ordinamento](/it/user-guide/views-pipelines/capabilities/filters-and-sorting) — filtra il calendario
+
+<PageBanner illustration="calendar-emails" />

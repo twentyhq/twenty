@@ -1,7 +1,9 @@
 ---
-title: "Pregătiți fișierele CSV "
+title: Pregătiți fișierele CSV
 description: Ghid complet, pas cu pas, pentru a formata datele pentru import în Twenty.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Prezentare generală
 
@@ -25,7 +27,7 @@ Acest ghid vă ghidează în pregătirea fișierului CSV pentru un import reuși
 **Acesta este cel mai important pas.** Fișierul de mostră vă arată exact denumirile de coloane și formatul pe care îl așteaptă Twenty.
 
 1. Accesați vizualizarea obiectului (Persoane, Companii etc.)
-2. Faceți clic pe **⋮** → **Importați înregistrări**
+2. Faceți clic pe **⋮** → **Importați [Obiect]** (de exemplu, **Importați Persoane**)
 3. Faceți clic pe **Descărcați fișierul de mostră**
 4. Folosiți acest fișier ca șablon
 
@@ -47,7 +49,7 @@ Twenty impune unicitatea pentru anumite câmpuri. Valorile duplicate vor provoca
 2. Eliminați sau îmbinați rândurile duplicate
 3. Verificați duplicatele care există deja în Twenty
 
-<Warning>**Înregistrările șterse temporar se iau în calcul pentru unicitate.** Înregistrările din Meniul Comenzi → Vezi înregistrările șterse vor provoca erori de duplicat. Ștergeți-le definitiv sau restaurați-le și actualizați-le.</Warning>
+<Warning>**Înregistrările șterse temporar sunt luate în calcul pentru unicitate.** Dacă un rând are aceeași valoare unică precum o înregistrare din Meniu de comenzi → Vedeți [Obiect] șterse, importul restaurează acea înregistrare ștearsă cu datele noi. Ștergeți-o permanent mai întâi dacă nu doriți să revină.</Warning>
 
 ## Pasul 4: Formatați corect fiecare tip de câmp
 
@@ -70,11 +72,8 @@ Tipurile de câmpuri diferite necesită formate specifice. Iată referința comp
 
 ### Câmpuri domeniu
 
-* **Format recomandat**: `https://domain.com`
-* Acesta corespunde formatului folosit de sincronizarea căsuței poștale/calendarului (previne duplicatele)
-* Completați ambele coloane:
-  * **Domain / Domain Label**: `domain.com`
-  * **Domain / Domain URL**: `https://domain.com`
+* Câmpul **Nume domeniu** pentru Companii stochează doar domeniul: `https://www.domain.com/about` este importat ca `domain.com`
+* Mapați domeniul la **Nume domeniu / URL link**. **Nume domeniu / Etichetă link** este opțional
 * Trebuie să fie unic în fișierul dvs. și în Twenty
 
 ### Câmpuri telefon
@@ -122,19 +121,17 @@ Moneda este un **câmp îmbricat** care necesită două coloane ce **trebuie amb
 
 ### Câmpuri booleene
 
-Folosiți majuscule: `TRUE` sau `FALSE`
-
-<Warning>`true` sau `false` cu litere mici nu vor funcționa.</Warning>
+Folosiți `true` sau `false` (funcționează și `yes` și `no`). Majusculele și minusculele nu contează. Orice altă valoare este importată ca `false`.
 
 ### Câmpuri de selectare
 
-Folosiți **numele API** al opțiunii, nu eticheta de afișare.
+Folosiți **numele API** al opțiunii sau eticheta sa exactă de afișare. Valorile care nu corespund niciunei opțiuni pot fi asociate manual în pasul de mapare a coloanelor.
 
 **Cum găsiți numele API:**
 
 1. Accesați **Setări → Model de date**
 2. Selectați obiectul și câmpul
-3. Activați **Modul avansat** (comutator în dreapta jos)
+3. Deschideți meniul **⋮** de lângă **Opțiuni** și alegeți **Afișați valorile API**
 4. Copiați numele API (de ex., `OPTION_1`, nu "Option 1")
 
 <Note>Opțiunile noi de selectare nu sunt create automat. Adăugați-le în **Setări → Model de date** înainte de import.</Note>
@@ -229,7 +226,7 @@ Importul creează **înregistrări**, nu **câmpuri**. Toate câmpurile pe care 
 1. Accesați **Setări → Model de date**
 2. Selectați obiectul
 3. Creați câmpurile personalizate de care aveți nevoie
-4. Notați denumirile exacte ale câmpurilor (trebuie să se potrivească antetelor coloanelor)
+4. Rețineți numele câmpurilor (coloanele cu anteturi corespunzătoare sunt mapate automat)
 
 ## Pasul 7: Lista finală de verificare
 
@@ -240,23 +237,19 @@ Importul creează **înregistrări**, nu **câmpuri**. Toate câmpurile pe care 
 <Check>Codarea este UTF-8</Check>
 <Check>Fără emailuri duplicate (pentru Persoane) sau domenii (pentru Companii)</Check>
 <Check>Datele folosesc un format consecvent peste tot</Check>
-<Check>Domeniile folosesc formatul `https://domain.com`</Check>
-<Check>Câmpurile booleene folosesc `TRUE` sau `FALSE` (majuscule)</Check>
-<Check>Câmpurile de selectare folosesc nume API, nu etichete de afișare</Check>
+<Check>Câmpurile booleene folosesc `true` sau `false`</Check>
+<Check>Câmpurile de selectare folosesc nume API sau etichete exacte de afișare</Check>
 <Check>Toate câmpurile personalizate există în Setări → Model de date</Check>
-<Check>Înregistrările părinte importate înaintea înregistrărilor copil</Check>
+<Check>Înregistrările părinte sunt importate înaintea înregistrărilor copil</Check>
 <Check>Coloanele de relație fac referire la înregistrări existente</Check>
 
 ## Greșeli comune de evitat
 
-| Greșeală                                                       | Soluție                                           |
-| -------------------------------------------------------------- | ------------------------------------------------- |
-| Folosirea lui `true` în loc de `TRUE`                          | Valorile booleene trebuie să fie cu majuscule     |
-| Folosirea etichetelor de afișare pentru câmpurile de selectare | Găsiți și folosiți numele API în Setări           |
-| Importarea Persoanelor înaintea Companiilor                    | Importați întotdeauna mai întâi obiectele părinte |
-| Lipsește codul monedei pentru câmpurile de monedă              | Completați ambele coloane, Sumă și Monedă         |
-| Format de domeniu greșit                                       | Folosiți `https://domain.com` în mod consecvent   |
-| Maparea mai multor câmpuri unice pentru relații                | Mapați doar UNUL (domeniu SAU id, nu ambele)      |
+| Greșeală                                          | Soluție                                           |
+| ------------------------------------------------- | ------------------------------------------------- |
+| Importarea Persoanelor înaintea Companiilor       | Importați întotdeauna mai întâi obiectele părinte |
+| Lipsește codul monedei pentru câmpurile de monedă | Completați ambele coloane, Sumă și Monedă         |
+| Maparea mai multor câmpuri unice pentru relații   | Mapați doar UNUL (domeniu SAU id, nu ambele)      |
 
 ## Pașii următori
 
@@ -265,3 +258,5 @@ Fișierul este gata! Acum:
 * [Importați companii](/ro/user-guide/data-migration/how-tos/import-companies-via-csv) (importați-le pe acestea mai întâi)
 * [Importați contacte](/ro/user-guide/data-migration/how-tos/import-contacts-via-csv)
 * [Remediați eventualele erori de import](/ro/user-guide/data-migration/how-tos/fix-import-errors)
+
+<PageBanner illustration="card-page-csv-files" />

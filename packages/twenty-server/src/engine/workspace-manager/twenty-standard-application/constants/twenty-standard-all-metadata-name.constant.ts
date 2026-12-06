@@ -5,6 +5,7 @@ export const TWENTY_STANDARD_ALL_METADATA_NAME = [
   'searchFieldMetadata',
   'objectMetadata',
   'fieldMetadata',
+  'fieldMetadataOption',
   'viewField',
   'viewFieldGroup',
   'viewFilter',
@@ -12,7 +13,6 @@ export const TWENTY_STANDARD_ALL_METADATA_NAME = [
   'view',
   'navigationMenuItem',
   'permissionFlag',
-  'role',
   'agent',
   'skill',
   'pageLayout',
@@ -20,4 +20,6 @@ export const TWENTY_STANDARD_ALL_METADATA_NAME = [
   'pageLayoutWidget',
   'commandMenuItem',
   'timelineActivityType',
+  'agentChatChannel',
+  'relatedRecordPath',
 ] as const satisfies AllMetadataName[];

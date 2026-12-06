@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type UsageLimitFormValues } from '@/settings/billing/types/UsageLimitFormValues';
 import { buildUsageQuotaScopeInput } from '@/settings/billing/utils/buildUsageQuotaScopeInput';
 import { getUsageLimitInputScale } from '@/settings/billing/utils/getUsageLimitInputScale';
+import { parseUsageLimitValue } from '@/settings/billing/utils/parseUsageLimitValue';
 import { type CreateUsageLimitInput } from '~/generated-metadata/graphql';
 
 export const buildCreateUsageLimitInput = (
@@ -14,11 +15,13 @@ export const buildCreateUsageLimitInput = (
     return null;
   }
 
-  const limitValue = Math.round(
-    Number(values.limitValue) * getUsageLimitInputScale(scope.unit),
-  );
+  const limitValue = parseUsageLimitValue({
+    value: values.limitValue,
+    min: 0,
+    scale: getUsageLimitInputScale(scope.unit),
+  });
 
-  if (!Number.isSafeInteger(limitValue) || limitValue < 1) {
+  if (!isDefined(limitValue)) {
     return null;
   }
 

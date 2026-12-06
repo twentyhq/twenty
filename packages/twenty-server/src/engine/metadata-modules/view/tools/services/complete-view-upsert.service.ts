@@ -5,10 +5,11 @@ import {
   AggregateOperations,
   ViewCalendarLayout,
   ViewType,
-  ViewVisibility,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -60,13 +61,13 @@ export class CompleteViewUpsertService {
 
   async upsertCompleteView({
     workspaceId,
-    userWorkspaceId,
+    authContext,
     existingViewId,
     objectMetadataId,
     name,
     icon,
     type,
-    visibility,
+    isPrivate,
     mainGroupByFieldMetadataId,
     kanbanAggregateOperation,
     kanbanAggregateOperationFieldMetadataId,
@@ -78,13 +79,13 @@ export class CompleteViewUpsertService {
     sorts,
   }: {
     workspaceId: string;
-    userWorkspaceId?: string;
+    authContext: WorkspaceAuthContext | undefined;
     existingViewId?: string;
     objectMetadataId?: string;
     name?: string;
     icon?: string;
     type?: ViewType;
-    visibility?: ViewVisibility;
+    isPrivate?: boolean;
     mainGroupByFieldMetadataId?: string;
     kanbanAggregateOperation?: AggregateOperations;
     kanbanAggregateOperationFieldMetadataId?: string;
@@ -107,6 +108,7 @@ export class CompleteViewUpsertService {
 
     const {
       flatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps,
       flatObjectMetadataMaps,
       flatViewMaps,
       flatViewGroupMaps,
@@ -121,6 +123,7 @@ export class CompleteViewUpsertService {
           workspaceId,
           flatMapsKeys: [
             'flatFieldMetadataMaps',
+            'flatFieldMetadataOptionMaps',
             'flatObjectMetadataMaps',
             'flatViewMaps',
             'flatViewGroupMaps',
@@ -141,27 +144,29 @@ export class CompleteViewUpsertService {
           name,
           icon,
           calendarEndFieldMetadataId,
-          userWorkspaceId,
           applicationUniversalIdentifier,
           flatViewMaps,
           flatViewGroupMaps,
           flatFieldMetadataMaps,
+          flatFieldMetadataOptionMaps,
         })
       : this.buildCreateViewRootOperationsOrThrow({
           objectMetadataId,
           name,
           icon,
           type,
-          visibility,
+          isPrivate,
           mainGroupByFieldMetadataId,
           kanbanAggregateOperation,
           kanbanAggregateOperationFieldMetadataId,
           calendarLayout,
           calendarFieldMetadataId,
           calendarEndFieldMetadataId,
-          userWorkspaceId,
+          createdByUserWorkspaceId:
+            getUserWorkspaceIdFromAuthContext(authContext),
           flatApplication: workspaceCustomFlatApplication,
           flatFieldMetadataMaps,
+          flatFieldMetadataOptionMaps,
           flatObjectMetadataMaps,
         });
 
@@ -218,6 +223,7 @@ export class CompleteViewUpsertService {
           allFlatEntityOperationByMetadataName,
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier,
         },
       );
@@ -249,32 +255,34 @@ export class CompleteViewUpsertService {
     name,
     icon,
     type,
-    visibility,
+    isPrivate,
     mainGroupByFieldMetadataId,
     kanbanAggregateOperation,
     kanbanAggregateOperationFieldMetadataId,
     calendarLayout,
     calendarFieldMetadataId,
     calendarEndFieldMetadataId,
-    userWorkspaceId,
+    createdByUserWorkspaceId,
     flatApplication,
     flatFieldMetadataMaps,
+    flatFieldMetadataOptionMaps,
     flatObjectMetadataMaps,
   }: {
     objectMetadataId?: string;
     name?: string;
     icon?: string;
     type?: ViewType;
-    visibility?: ViewVisibility;
+    isPrivate?: boolean;
     mainGroupByFieldMetadataId?: string;
     kanbanAggregateOperation?: AggregateOperations;
     kanbanAggregateOperationFieldMetadataId?: string;
     calendarLayout?: ViewCalendarLayout;
     calendarFieldMetadataId?: string;
     calendarEndFieldMetadataId?: string;
-    userWorkspaceId?: string;
+    createdByUserWorkspaceId?: string;
     flatApplication: FlatApplication;
     flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
+    flatFieldMetadataOptionMaps: AllFlatEntityMaps['flatFieldMetadataOptionMaps'];
     flatObjectMetadataMaps: AllFlatEntityMaps['flatObjectMetadataMaps'];
   }): ViewUpsertRootOperations {
     if (!isDefined(objectMetadataId)) {
@@ -291,7 +299,7 @@ export class CompleteViewUpsertService {
           objectMetadataId,
           icon: icon ?? 'IconList',
           type: type ?? ViewType.TABLE,
-          visibility: visibility ?? ViewVisibility.WORKSPACE,
+          isPrivate: isPrivate ?? false,
           mainGroupByFieldMetadataId,
           kanbanAggregateOperation,
           kanbanAggregateOperationFieldMetadataId,
@@ -299,9 +307,10 @@ export class CompleteViewUpsertService {
           calendarFieldMetadataId,
           calendarEndFieldMetadataId,
         },
-        createdByUserWorkspaceId: userWorkspaceId,
+        createdByUserWorkspaceId,
         flatApplication,
         flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
         flatObjectMetadataMaps,
       });
 
@@ -330,21 +339,21 @@ export class CompleteViewUpsertService {
     name,
     icon,
     calendarEndFieldMetadataId,
-    userWorkspaceId,
     applicationUniversalIdentifier,
     flatViewMaps,
     flatViewGroupMaps,
     flatFieldMetadataMaps,
+    flatFieldMetadataOptionMaps,
   }: {
     existingViewId: string;
     name?: string;
     icon?: string;
     calendarEndFieldMetadataId?: string;
-    userWorkspaceId?: string;
     applicationUniversalIdentifier: string;
     flatViewMaps: AllFlatEntityMaps['flatViewMaps'];
     flatViewGroupMaps: AllFlatEntityMaps['flatViewGroupMaps'];
     flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
+    flatFieldMetadataOptionMaps: AllFlatEntityMaps['flatFieldMetadataOptionMaps'];
   }): ViewUpsertRootOperations {
     if (
       !isDefined(name) &&
@@ -365,7 +374,7 @@ export class CompleteViewUpsertService {
         flatViewMaps,
         flatViewGroupMaps,
         flatFieldMetadataMaps,
-        userWorkspaceId,
+        flatFieldMetadataOptionMaps,
         callerApplicationUniversalIdentifier: applicationUniversalIdentifier,
         workspaceCustomApplicationUniversalIdentifier:
           applicationUniversalIdentifier,

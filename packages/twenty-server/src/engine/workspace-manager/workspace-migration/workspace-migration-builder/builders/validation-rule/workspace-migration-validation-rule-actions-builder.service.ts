@@ -1,3 +1,5 @@
+/* @license Enterprise */
+
 import { Injectable } from '@nestjs/common';
 
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
@@ -46,7 +48,7 @@ export class WorkspaceMigrationValidationRuleActionsBuilderService extends Works
       action: {
         type: 'create',
         metadataName: 'validationRule',
-        flatEntity: flatValidationRuleToValidate,
+        flatEntities: [flatValidationRuleToValidate],
       },
     };
   }

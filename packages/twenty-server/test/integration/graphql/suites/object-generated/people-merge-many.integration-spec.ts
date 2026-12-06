@@ -7,6 +7,10 @@ import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graph
 import { mergeManyOperationFactory } from 'test/integration/graphql/utils/merge-many-operation-factory.util';
 import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import {
+  grantRoleWideAccessToChannelObjects,
+  revokeRoleWideAccessToChannelObjects,
+} from 'test/integration/utils/role-wide-access-to-channel-objects.util';
 import { gql } from 'graphql-tag';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
@@ -57,6 +61,7 @@ describe('people merge resolvers (integration)', () => {
   };
 
   beforeAll(async () => {
+    await grantRoleWideAccessToChannelObjects();
     const response = await makeMetadataApiRequest({
       query: FIND_CREATED_TIMELINE_ACTIVITY_TYPE,
     });
@@ -348,23 +353,35 @@ describe('people merge resolvers (integration)', () => {
 
       expect(mergeResponse.body.errors).toBeUndefined();
 
-      const findMigratedResponse = await makeGraphqlApiRequest(
-        findManyOperationFactory({
-          objectMetadataSingularName: 'timelineActivity',
-          objectMetadataPluralName: 'timelineActivities',
-          gqlFields: 'id targetPersonId',
-          filter: { id: { in: createdTimelineActivityIdsForCleaning } },
-          first: timelineActivityCount,
-        }),
-      );
+      const migratedTargetPersonIds: string[] = [];
+      let after: string | undefined;
+      let hasNextPage = true;
 
-      expect(findMigratedResponse.body.errors).toBeUndefined();
-
-      const migratedTargetPersonIds =
-        findMigratedResponse.body.data.timelineActivities.edges.map(
-          ({ node }: { node: { targetPersonId: string } }) =>
-            node.targetPersonId,
+      while (hasNextPage) {
+        const findMigratedResponse = await makeGraphqlApiRequest(
+          findManyOperationFactory({
+            objectMetadataSingularName: 'timelineActivity',
+            objectMetadataPluralName: 'timelineActivities',
+            gqlFields: 'id targetPersonId',
+            filter: { id: { in: createdTimelineActivityIdsForCleaning } },
+            after,
+          }),
         );
+
+        expect(findMigratedResponse.body.errors).toBeUndefined();
+
+        const { edges, pageInfo } =
+          findMigratedResponse.body.data.timelineActivities;
+
+        migratedTargetPersonIds.push(
+          ...edges.map(
+            ({ node }: { node: { targetPersonId: string } }) =>
+              node.targetPersonId,
+          ),
+        );
+        after = pageInfo.endCursor;
+        hasNextPage = pageInfo.hasNextPage;
+      }
 
       expect(migratedTargetPersonIds).toHaveLength(timelineActivityCount);
       expect(new Set(migratedTargetPersonIds)).toEqual(
@@ -841,5 +858,9 @@ describe('people merge resolvers (integration)', () => {
       );
       expect(mergedPerson.whatsapp.additionalPhones).toHaveLength(3);
     });
+  });
+
+  afterAll(async () => {
+    await revokeRoleWideAccessToChannelObjects();
   });
 });

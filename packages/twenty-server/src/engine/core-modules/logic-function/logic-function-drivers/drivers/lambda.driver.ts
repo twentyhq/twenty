@@ -6,27 +6,48 @@ import {
 } from '@aws-sdk/client-lambda';
 import { Logger } from '@nestjs/common';
 
-import {
-  type LogicFunctionDriver,
-  type LogicFunctionExecuteParams,
-  type LogicFunctionExecuteResult,
-  type LogicFunctionInstallPrebuiltBundleParams,
-  type LogicFunctionTranspileParams,
-  type LogicFunctionTranspileResult,
-} from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
+import { isDefined } from 'twenty-shared/utils';
 
-import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
-import {
-  type LambdaDriverExecutorPayload,
-  type LambdaDriverOptions,
-  LambdaExecutionPhase,
-} from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
+import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
+import { WARM_UP_INVOKE_TIMEOUT_MS } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
+import { LambdaExecutorCodeService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-code.service';
+import { LambdaExecutorConfigurationService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-configuration.service';
 import { LambdaExecutorManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-manager.service';
 import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
 import { LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
+import {
+  type LambdaDriverExecutorPayload,
+  type LambdaDriverOptions,
+  type LambdaDriverWarmUpPayload,
+  LambdaExecutionPhase,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
+import { HTTP_EGRESS_UNAVAILABLE_ERROR_CODE } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-unavailable-response.util';
+import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildLogicFunctionTimeoutResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-logic-function-timeout-result.util';
+import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { parseLambdaLogResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/parse-lambda-log-result.util';
+import {
+  type LogicFunctionDeleteApplicationResourcesParams,
+  type LogicFunctionDriver,
+  type LogicFunctionExecuteParams,
+  type LogicFunctionExecuteResult,
+  type LogicFunctionTranspileParams,
+  type LogicFunctionTranspileResult,
+  type LogicFunctionEnsureExecutorUpToDateParams,
+  type LogicFunctionWarmUpParams,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
+import {
+  type BrowserTranspileParams,
+  type BrowserTranspileResult,
+  type BrowserDependenciesBuildParams,
+  type TranspileParams,
+  type TranspileResult,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/types/transpile.type';
+import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
+import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
+import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
+import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-response.type';
 import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.contant';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
@@ -34,8 +55,9 @@ import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
-import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
+import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
+import { redactSecretValues } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-secret-values.util';
 
 export {
   type LambdaDriverOptions,
@@ -60,80 +82,132 @@ export class LambdaDriver implements LogicFunctionDriver {
     this.toolFunctions = new LambdaToolFunctionsService(
       options,
       this.awsClient,
+      options.cacheLockService,
+      new LambdaAwsClientService(options, 1),
     );
     this.layerManager = new LambdaLayerManagerService(
       options,
       this.awsClient,
       this.toolFunctions,
-      options.logicFunctionResourceService,
+      options.applicationDependencyFilesService,
       options.sdkClientArchiveService,
       options.cacheLockService,
       options.workspaceCacheService,
+      options.coreEntityCacheService,
     );
     this.executorManager = new LambdaExecutorManagerService(
       options,
       this.awsClient,
-      this.layerManager,
+      new LambdaExecutorConfigurationService(this.awsClient, this.layerManager),
+      new LambdaExecutorCodeService(
+        this.awsClient,
+        options.logicFunctionResourceService,
+      ),
       options.cacheLockService,
-      options.logicFunctionResourceService,
       options.workspaceCacheService,
     );
   }
 
-  async transpile({
-    sourceCode,
-    sourceFileName,
-    builtFileName,
-  }: LogicFunctionTranspileParams): Promise<LogicFunctionTranspileResult> {
-    const { builtCode } = await this.toolFunctions.transpile({
-      sourceCode,
-      sourceFileName,
-      builtFileName,
-    });
-
-    return { builtCode };
+  async transpile(
+    params: LogicFunctionTranspileParams,
+  ): Promise<LogicFunctionTranspileResult>;
+  async transpile(
+    params: BrowserTranspileParams,
+  ): Promise<BrowserTranspileResult>;
+  async transpile(params: TranspileParams): Promise<TranspileResult>;
+  async transpile(params: TranspileParams): Promise<TranspileResult> {
+    return this.toolFunctions.transpile(params);
   }
 
-  async delete(flatLogicFunction: FlatLogicFunction): Promise<void> {
+  async buildDependencies(params: BrowserDependenciesBuildParams) {
+    return this.toolFunctions.buildDependencies(params);
+  }
+
+  async delete(flatLogicFunction: ExecutableFlatLogicFunction): Promise<void> {
     await this.executorManager.delete(flatLogicFunction);
   }
 
   async deleteApplicationResources({
     workspaceId,
     applicationUniversalIdentifier,
-  }: {
-    workspaceId: string;
-    applicationUniversalIdentifier: string;
-  }): Promise<void> {
+  }: LogicFunctionDeleteApplicationResourcesParams): Promise<void> {
+    await this.executorManager.delete({
+      id: getWorkflowCodeStepLogicFunctionId({
+        workspaceId,
+        applicationUniversalIdentifier,
+      }),
+      executorNamePrefix:
+        NON_PERSISTED_EXECUTOR_NAME_PREFIXES.WORKFLOW_CODE_STEP,
+    });
+
     await this.layerManager.deleteSdkLayer({
       workspaceId,
       applicationUniversalIdentifier,
     });
   }
 
-  async installPrebuiltBundle(
-    params: LogicFunctionInstallPrebuiltBundleParams,
-  ): Promise<void> {
-    await this.executorManager.installPrebuiltBundle(params);
+  async ensureExecutorUpToDate({
+    flatLogicFunction,
+    flatApplication,
+  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
+    await this.executorManager.ensureExecutorUpToDate({
+      flatLogicFunction,
+      flatApplication,
+    });
   }
 
-  async getInstalledBundleChecksum(
-    flatLogicFunction: FlatLogicFunction,
-  ): Promise<string | null> {
-    return this.executorManager.getInstalledBundleChecksum(flatLogicFunction);
+  async warmUp({
+    flatLogicFunction,
+    env,
+    secretValues,
+  }: LogicFunctionWarmUpParams): Promise<void> {
+    // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
+    const warmUpPayload: LambdaDriverWarmUpPayload = {
+      isWarmUp: true,
+      env: env ?? {},
+    };
+
+    try {
+      const lambdaClient = await this.awsClient.getLambdaClient();
+      const result = await lambdaClient.send(
+        new InvokeCommand({
+          FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+          Payload: JSON.stringify(warmUpPayload),
+        }),
+        { abortSignal: AbortSignal.timeout(WARM_UP_INVOKE_TIMEOUT_MS) },
+      );
+
+      if (isDefined(result.FunctionError)) {
+        this.logger.warn(
+          `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${redactSecretValues(
+            {
+              text: result.Payload?.transformToString() ?? result.FunctionError,
+              secretValues,
+            },
+          )}`,
+        );
+      }
+    } catch (error) {
+      this.logger.warn(
+        `Warm-up invoke of function '${flatLogicFunction.id}' failed: ${redactSecretValues(
+          {
+            text: error instanceof Error ? error.message : String(error),
+            secretValues,
+          },
+        )}`,
+      );
+    }
   }
 
   async execute({
     flatLogicFunction,
     flatApplication,
-    applicationUniversalIdentifier,
     payload,
     context,
     env,
     timeoutMs = 900_000,
-    forceExecutionMode,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
-    const executionMode = forceExecutionMode ?? flatLogicFunction.executionMode;
+    const { executionMode } = flatLogicFunction;
 
     if (
       executionMode === LogicFunctionExecutionMode.PREBUILT &&
@@ -148,15 +222,12 @@ export class LambdaDriver implements LogicFunctionDriver {
     let currentPhase: LambdaExecutionPhase = LambdaExecutionPhase.BUILD;
     let buildExecutorMs = 0;
     let getBuiltCodeMs = 0;
+    let invokeAbortSignal: AbortSignal | undefined;
 
     try {
       const buildStart = Date.now();
 
-      await this.executorManager.buildExecutor({
-        flatLogicFunction,
-        flatApplication,
-        applicationUniversalIdentifier,
-      });
+      await this.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;
@@ -182,7 +253,7 @@ export class LambdaDriver implements LogicFunctionDriver {
         executorPayload.code =
           await this.logicFunctionResourceService.getBuiltCode({
             workspaceId: flatLogicFunction.workspaceId,
-            applicationUniversalIdentifier,
+            applicationUniversalIdentifier: flatApplication.universalIdentifier,
             builtHandlerPath: flatLogicFunction.builtHandlerPath,
           });
         getBuiltCodeMs = Date.now() - fetchStart;
@@ -192,7 +263,7 @@ export class LambdaDriver implements LogicFunctionDriver {
 
       const payloadString = JSON.stringify(executorPayload);
       const params: InvokeCommandInput = {
-        FunctionName: flatLogicFunction.id,
+        FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
         Payload: payloadString,
         LogType: LogType.Tail,
       };
@@ -201,9 +272,18 @@ export class LambdaDriver implements LogicFunctionDriver {
       const lambdaClient = await this.awsClient.getLambdaClient();
 
       const invokeStart = Date.now();
-      const result = await lambdaClient.send(command, {
-        abortSignal: AbortSignal.timeout(timeoutMs),
-      });
+
+      invokeAbortSignal = AbortSignal.timeout(timeoutMs);
+
+      const result = await lambdaClient
+        .send(command, { abortSignal: invokeAbortSignal })
+        .catch(async (error) => {
+          await this.executorManager.clearLambdaExecutorCache(
+            flatLogicFunction,
+          );
+
+          throw error;
+        });
       const invokeDurationMs = Date.now() - invokeStart;
 
       const parsedResult = result.Payload
@@ -246,7 +326,9 @@ export class LambdaDriver implements LogicFunctionDriver {
       const phaseTiming = `phase=${currentPhase} buildMs=${buildExecutorMs} fetchCodeMs=${getBuiltCodeMs}`;
 
       const isTimeoutError =
-        error instanceof Error && error.name === 'TimeoutError';
+        (isDefined(invokeAbortSignal) &&
+          isLambdaRequestTimeout(error, invokeAbortSignal)) ||
+        (error instanceof Error && error.name === 'TimeoutError');
 
       if (isTimeoutError && currentPhase === LambdaExecutionPhase.INVOKE) {
         // User-level outcome (function ran too long), not a platform error: return, don't throw.
@@ -291,5 +373,21 @@ export class LambdaDriver implements LogicFunctionDriver {
         LogicFunctionExceptionCode.LOGIC_FUNCTION_PLATFORM_EXECUTION_ERROR,
       );
     }
+  }
+
+  async executeHttpRequest(
+    request: HttpEgressRequest,
+  ): Promise<HttpEgressResponse> {
+    const response = await this.toolFunctions.executeHttpRequest(request);
+
+    if (
+      response.outcomeDetails.errorCode === HTTP_EGRESS_UNAVAILABLE_ERROR_CODE
+    ) {
+      this.logger.error(
+        `HTTP egress Lambda unavailable for workspace ${request.context.workspaceId}: ${response.outcomeDetails.reason}`,
+      );
+    }
+
+    return response;
   }
 }

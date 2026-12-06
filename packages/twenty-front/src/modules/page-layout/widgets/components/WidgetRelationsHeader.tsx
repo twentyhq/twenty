@@ -8,11 +8,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div`
+  align-items: center;
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
   box-sizing: border-box;
   display: flex;
   flex-shrink: 0;
-  padding: ${themeCssVariables.spacing[2]};
+  height: ${themeCssVariables.spacing[10]};
+  padding: 0 ${themeCssVariables.spacing[6]};
   width: 100%;
 `;
 

@@ -5,17 +5,27 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { Temporal } from 'temporal-polyfill';
 
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { SnoozeAiChatUntilDatePicker } from '@/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker';
 import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
 
-const snoozeAgentChatThreads = jest.fn();
+const updateAiChatThreadInboxState = jest.fn();
+const snoozeInboxThreadsInChannel = jest.fn();
 const onSnoozed = jest.fn();
 
-jest.mock('@/ai/hooks/useAgentChatThreadParticipants', () => ({
-  useAgentChatThreadParticipants: () => ({ snoozeAgentChatThreads }),
+jest.mock('@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState', () => ({
+  useUpdateAiChatThreadInboxState: () => ({
+    updateAiChatThreadInboxState,
+  }),
+}));
+
+jest.mock('@/inbox/hooks/useSnoozeInboxThreadsInChannel', () => ({
+  useSnoozeInboxThreadsInChannel: () => ({
+    snoozeInboxThreadsInChannel,
+  }),
 }));
 
 jest.mock('@/ui/input/components/internal/date/hooks/useUserTimezone', () => ({
@@ -50,7 +60,13 @@ jest.mock(
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <JotaiProvider store={jotaiStore}>
-    <I18nProvider i18n={i18n}>{children}</I18nProvider>
+    <I18nProvider i18n={i18n}>
+      <SidePanelPageComponentInstanceContext.Provider
+        value={{ instanceId: 'snooze-page' }}
+      >
+        {children}
+      </SidePanelPageComponentInstanceContext.Provider>
+    </I18nProvider>
   </JotaiProvider>
 );
 
@@ -78,8 +94,9 @@ describe('SnoozeAiChatUntilDatePicker', () => {
     fireEvent.click(screen.getByRole('button', { name: /Snooze until/ }));
 
     expect(onSnoozed).toHaveBeenCalled();
-    expect(snoozeAgentChatThreads).toHaveBeenCalledWith({
+    expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
       threadIds: ['thread-1'],
+      action: 'SNOOZE',
       snoozedUntil: new Date(2026, 9, 2, 9, 0),
     });
   });
@@ -101,7 +118,7 @@ describe('SnoozeAiChatUntilDatePicker', () => {
     expect(
       screen.getByRole('button', { name: 'Pick a time in the future' }),
     ).toBeDisabled();
-    expect(snoozeAgentChatThreads).not.toHaveBeenCalled();
+    expect(updateAiChatThreadInboxState).not.toHaveBeenCalled();
     expect(onSnoozed).not.toHaveBeenCalled();
   });
 
@@ -118,7 +135,7 @@ describe('SnoozeAiChatUntilDatePicker', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Snooze until/ }));
 
-    expect(snoozeAgentChatThreads).not.toHaveBeenCalled();
+    expect(updateAiChatThreadInboxState).not.toHaveBeenCalled();
     expect(onSnoozed).not.toHaveBeenCalled();
     expect(
       screen.getByRole('button', { name: 'Pick a time in the future' }),

@@ -338,6 +338,68 @@ export class CommandMenuItemService {
     );
   }
 
+  async activate(id: string, workspaceId: string): Promise<CommandMenuItemDTO> {
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
+    const { flatCommandMenuItemMaps: existingFlatCommandMenuItemMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatCommandMenuItemMaps'],
+        },
+      );
+
+    const existingFlatCommandMenuItem =
+      findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityId: id,
+        flatEntityMaps: existingFlatCommandMenuItemMaps,
+      });
+
+    const activatedFlatCommandMenuItem = {
+      ...dispatchIsActiveUpdateToAuthoredOverride({
+        metadataName: 'commandMenuItem',
+        flatEntity: existingFlatCommandMenuItem,
+        isActive: true,
+        authorUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+      }),
+      updatedAt: new Date().toISOString(),
+    };
+
+    const validateAndBuildResult =
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+        {
+          allFlatEntityOperationByMetadataName: {
+            commandMenuItem: {
+              flatEntityToCreate: [],
+              flatEntityToDelete: [],
+              flatEntityToUpdate: [activatedFlatCommandMenuItem],
+            },
+          },
+          workspaceId,
+          isSystemBuild: false,
+          applicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+        },
+      );
+
+    if (validateAndBuildResult.status === 'fail') {
+      throw new WorkspaceMigrationBuilderException(
+        validateAndBuildResult,
+        'Multiple validation errors occurred while activating command menu item',
+      );
+    }
+
+    return fromFlatCommandMenuItemToCommandMenuItemDto(
+      activatedFlatCommandMenuItem,
+    );
+  }
+
   async delete(id: string, workspaceId: string): Promise<CommandMenuItemDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -534,36 +596,16 @@ export class CommandMenuItemService {
     coreWorkflowVersionId: string,
     workspaceId: string,
   ): Promise<CommandMenuItemDTO | null> {
-    return this.findByWorkflowVersionReference(
-      coreWorkflowVersionId,
-      workspaceId,
-      'coreWorkflowVersionId',
-    );
-  }
-
-  async findByWorkflowVersionId(
-    workflowVersionId: string,
-    workspaceId: string,
-  ): Promise<CommandMenuItemDTO | null> {
-    return this.findByWorkflowVersionReference(
-      workflowVersionId,
-      workspaceId,
-      'workflowVersionId',
-    );
-  }
-
-  private async findByWorkflowVersionReference(
-    versionId: string,
-    workspaceId: string,
-    reference: 'workflowVersionId' | 'coreWorkflowVersionId',
-  ): Promise<CommandMenuItemDTO | null> {
     const { flatCommandMenuItemMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         { workspaceId, flatMapsKeys: ['flatCommandMenuItemMaps'] },
       );
     const flatCommandMenuItem = Object.values(
       flatCommandMenuItemMaps.byUniversalIdentifier,
-    ).find((item) => isDefined(item) && item[reference] === versionId);
+    ).find(
+      (item) =>
+        isDefined(item) && item.coreWorkflowVersionId === coreWorkflowVersionId,
+    );
 
     return isDefined(flatCommandMenuItem)
       ? fromFlatCommandMenuItemToCommandMenuItemDto(flatCommandMenuItem)

@@ -1,10 +1,5 @@
 import { getFieldUniversalIdentifier } from 'twenty-shared/application';
-import {
-  MetadataReadability,
-  MetadataWritability,
-  ObjectOpenRecordIn,
-  ObjectSharingReach,
-} from 'twenty-shared/types';
+import { ObjectOpenRecordIn } from 'twenty-shared/types';
 import {
   capitalize,
   isDefined,
@@ -76,10 +71,7 @@ export const fromCreateObjectInputToFlatObjectMetadataAndFlatFieldMetadatasToCre
       isSearchable: true,
       isUIEditable: true,
       isUICreatable: true,
-      writability: MetadataWritability.OPEN,
-      readability: MetadataReadability.OPEN,
-      readabilityParentFieldUniversalIdentifiers: null,
-      sharingReach: ObjectSharingReach.WORKSPACE,
+      disabledObjectPermissionActions: null,
       isSystem: false,
       labelPlural: capitalize(createObjectInput.labelPlural),
       labelSingular: capitalize(createObjectInput.labelSingular),
@@ -92,6 +84,7 @@ export const fromCreateObjectInputToFlatObjectMetadataAndFlatFieldMetadatasToCre
       fieldUniversalIdentifiers: [],
       objectPermissionUniversalIdentifiers: [],
       fieldPermissionUniversalIdentifiers: [],
+      rowLevelPermissionRuleUniversalIdentifiers: [],
       viewUniversalIdentifiers: [],
       indexMetadataUniversalIdentifiers: [],
       searchFieldMetadataUniversalIdentifiers: [],
@@ -102,16 +95,14 @@ export const fromCreateObjectInputToFlatObjectMetadataAndFlatFieldMetadatasToCre
       imageIdentifierFieldMetadataUniversalIdentifier: null,
     };
 
-    const nameFlatFieldMetadata =
-      createObjectInput.skipNameField === true
-        ? null
-        : buildNameFlatFieldMetadataForCustomObject({
-            flatObjectMetadata: {
-              applicationUniversalIdentifier:
-                flatApplication.universalIdentifier,
-              universalIdentifier,
-            },
-          });
+    const nameFlatFieldMetadata = createObjectInput.skipNameField
+      ? null
+      : buildNameFlatFieldMetadataForCustomObject({
+          flatObjectMetadata: {
+            applicationUniversalIdentifier: flatApplication.universalIdentifier,
+            universalIdentifier,
+          },
+        });
 
     const flatFieldMetadataToCreateOnObject: UniversalFlatFieldMetadata[] =
       isDefined(nameFlatFieldMetadata) ? [nameFlatFieldMetadata] : [];

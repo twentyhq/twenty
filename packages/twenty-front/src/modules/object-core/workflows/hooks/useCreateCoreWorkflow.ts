@@ -2,16 +2,15 @@ import { useMutation } from '@apollo/client/react';
 import { t } from '@lingui/core/macro';
 import { useCallback, useState } from 'react';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { AppPath, CoreObjectNameSingular } from 'twenty-shared/types';
+import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CREATE_CORE_WORKFLOW } from '@/object-core/workflows/graphql/mutations/createCoreWorkflow';
 import { invalidateCoreWorkflowQueries } from '@/object-core/workflows/utils/invalidateCoreWorkflowQueries';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
-import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
-import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
-import { canCreateRecordsForObjectMetadataItem } from '@/object-record/utils/canCreateRecordsForObjectMetadataItem';
+import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useToast } from 'twenty-ui/components/feedback';
 import {
   type CreateCoreWorkflowMutation,
@@ -23,19 +22,9 @@ import { logError } from '~/utils/logError';
 export const useCreateCoreWorkflow = () => {
   const apolloCoreClient = useApolloCoreClient();
 
-  const canManageWorkflows = useHasPermissionFlag(PermissionFlagType.WORKFLOWS);
-  const { objectMetadataItem } = useObjectMetadataItem({
-    objectNameSingular: CoreObjectNameSingular.Workflow,
-  });
-  const objectPermissions = useObjectPermissionsForObject(
-    objectMetadataItem.id,
+  const canCreateCoreWorkflow = useHasPermissionFlag(
+    PermissionFlagType.WORKFLOWS,
   );
-  const canCreateCoreWorkflow =
-    canManageWorkflows &&
-    canCreateRecordsForObjectMetadataItem({
-      objectPermissions,
-      objectMetadataItem,
-    });
 
   const [createCoreWorkflowMutation] = useMutation<
     CreateCoreWorkflowMutation,
@@ -45,6 +34,10 @@ export const useCreateCoreWorkflow = () => {
   const [isCreatingCoreWorkflow, setIsCreatingCoreWorkflow] = useState(false);
 
   const navigate = useNavigateApp();
+
+  const setNewRecordTitleCellToOpen = useSetAtomState(
+    newRecordTitleCellToOpenState,
+  );
 
   const { enqueueToast } = useToast();
 
@@ -66,7 +59,7 @@ export const useCreateCoreWorkflow = () => {
     } catch (error) {
       logError(error);
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: t`Failed to create workflow`,
       });
 
@@ -77,13 +70,17 @@ export const useCreateCoreWorkflow = () => {
 
     if (!isDefined(coreWorkflowId)) {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: t`Failed to create workflow`,
       });
 
       return;
     }
 
+    setNewRecordTitleCellToOpen({
+      recordId: coreWorkflowId,
+      fieldName: 'name',
+    });
     navigate(AppPath.WorkflowCoreShowPage, { coreWorkflowId });
     await invalidateCoreWorkflowQueries(apolloCoreClient);
   }, [
@@ -91,6 +88,7 @@ export const useCreateCoreWorkflow = () => {
     apolloCoreClient,
     createCoreWorkflowMutation,
     navigate,
+    setNewRecordTitleCellToOpen,
     enqueueToast,
     isCreatingCoreWorkflow,
   ]);

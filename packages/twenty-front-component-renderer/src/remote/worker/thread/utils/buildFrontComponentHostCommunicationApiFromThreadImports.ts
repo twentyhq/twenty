@@ -1,10 +1,13 @@
-import { createOpenCommandConfirmationModalAdapter } from '@/remote/worker/thread/utils/createOpenCommandConfirmationModalAdapter';
+import { rejectPreviewHostActionOrThrow } from '@/host/thread/utils/rejectPreviewHostActionOrThrow';
 import { type WorkerFrontComponentHostCommunicationApi } from '@/types/WorkerFrontComponentHostCommunicationApi';
-import { type FrontComponentHostThreadExports } from '@/types/FrontComponentHostThreadExports';
+import { createOpenCommandConfirmationModalAdapter } from '@/remote/worker/thread/utils/createOpenCommandConfirmationModalAdapter';
+import { type FrontComponentHostCommunicationApi } from '@/types/FrontComponentHostCommunicationApi';
 
 export const buildFrontComponentHostCommunicationApiFromThreadImports = (
-  hostThreadImports: FrontComponentHostThreadExports,
+  hostThreadImports: FrontComponentHostCommunicationApi,
 ): Required<WorkerFrontComponentHostCommunicationApi> => ({
+  queryMetadata:
+    hostThreadImports.queryMetadata ?? rejectPreviewHostActionOrThrow,
   navigate: hostThreadImports.navigate,
   requestAccessTokenRefresh: hostThreadImports.requestAccessTokenRefresh,
   openSidePanelPage: hostThreadImports.openSidePanelPage,
@@ -15,6 +18,7 @@ export const buildFrontComponentHostCommunicationApiFromThreadImports = (
   closeSidePanel: hostThreadImports.closeSidePanel,
   updateProgress: hostThreadImports.updateProgress,
   copyToClipboard: hostThreadImports.copyToClipboard,
+  answerToolCallApproval: hostThreadImports.answerToolCallApproval,
   uploadFile: hostThreadImports.uploadFile,
   storageSet: hostThreadImports.storageSet,
   storageDelete: hostThreadImports.storageDelete,

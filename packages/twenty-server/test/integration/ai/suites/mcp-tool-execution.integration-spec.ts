@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 
 import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
+import { waitForTimelineActivities } from 'test/integration/utils/wait-for-timeline-activities.util';
 
 const TEST_WORKSPACE_SCHEMA = 'workspace_1wgvd1injqtife6y4rvfbu3h5';
 
@@ -10,6 +11,10 @@ const TOOL_NAMES = {
   createCompany: 'create_one_company',
   createNote: 'create_one_note',
   createNoteTarget: 'create_one_note_target',
+  createPerson: 'create_one_person',
+  findCompanies: 'find_many_companies',
+  findPeople: 'find_many_people',
+  mergeCompanies: 'merge_many_companies',
   groupByNoteTargets: 'group_by_note_targets',
   groupByCompanies: 'group_by_companies',
 } as const;
@@ -33,10 +38,13 @@ type LearnToolsPayload = {
     inputSchema?: Record<string, unknown>;
   }>;
   notFound: string[];
+  suggestions?: Record<string, string[]>;
   message: string;
 };
 
 type CreatedRecord = { id: string };
+
+type FoundRecords = { records: CreatedRecord[] };
 
 const baseUrl = `http://localhost:${APP_PORT}`;
 const endpoint = '/mcp';
@@ -116,6 +124,52 @@ const learnToolSchema = async (
 };
 
 describe('MCP tool execution (integration)', () => {
+  describe('learn_tools with names it cannot learn', () => {
+    const learnTools = async (toolNames: string[]) =>
+      parseToolPayload<LearnToolsPayload>(
+        await callMcpTool('learn_tools', {
+          toolNames,
+          aspects: ['description'],
+        }),
+      );
+
+    it('should report a misspelled name under notFound with the closest match', async () => {
+      const misspelledToolName = 'create_one_noteTarget';
+
+      const payload = await learnTools([
+        TOOL_NAMES.createNote,
+        misspelledToolName,
+      ]);
+
+      expect(payload.tools.map((tool) => tool.name)).toEqual([
+        TOOL_NAMES.createNote,
+      ]);
+      expect(payload.notFound).toEqual([misspelledToolName]);
+      expect(payload.suggestions?.[misspelledToolName]).toContain(
+        TOOL_NAMES.createNoteTarget,
+      );
+    });
+
+    it('should report an excluded tool under notFound and never suggest it', async () => {
+      const excludedToolName = 'http_request';
+      const misspelledExcludedToolName = 'http_requests';
+
+      const payload = await learnTools([
+        excludedToolName,
+        misspelledExcludedToolName,
+      ]);
+
+      expect(payload.tools).toEqual([]);
+      expect(payload.notFound).toEqual([
+        excludedToolName,
+        misspelledExcludedToolName,
+      ]);
+      expect(Object.values(payload.suggestions ?? {}).flat()).not.toContain(
+        excludedToolName,
+      );
+    });
+  });
+
   describe('create_note_target (morph relation join)', () => {
     let createdCompanyId: string | undefined;
     let createdNoteId: string | undefined;
@@ -151,7 +205,9 @@ describe('MCP tool execution (integration)', () => {
       const resolveProperty = (
         prop: { type?: string; format?: string; $ref?: string } | undefined,
       ) => {
-        if (!prop) return undefined;
+        if (!prop) {
+          return undefined;
+        }
         if (prop.$ref && schema.$defs) {
           const defKey = prop.$ref.replace('#/$defs/', '');
 
@@ -452,6 +508,202 @@ describe('MCP tool execution (integration)', () => {
       expect(result.groups.map((group) => Number(group.value))).toEqual([
         1, 1, 1, 1,
       ]);
+    });
+  });
+
+  describe('merge_many_companies', () => {
+    const keptCompanyName = `mcp-merge-kept-${randomUUID()}`;
+    let keptCompanyId: string;
+    let duplicateCompanyId: string;
+    let relatedPersonId: string;
+
+    type MergedCompany = { id: string; name: string; employees: number };
+
+    beforeAll(async () => {
+      const keptCompany = await executeWorkspaceTool<CreatedRecord>(
+        TOOL_NAMES.createCompany,
+        { name: keptCompanyName },
+      );
+
+      keptCompanyId = keptCompany.id;
+
+      const duplicateCompany = await executeWorkspaceTool<CreatedRecord>(
+        TOOL_NAMES.createCompany,
+        { name: `mcp-merge-duplicate-${randomUUID()}`, employees: 42 },
+      );
+
+      duplicateCompanyId = duplicateCompany.id;
+
+      const relatedPerson = await executeWorkspaceTool<CreatedRecord>(
+        TOOL_NAMES.createPerson,
+        {
+          name: { firstName: 'Merge', lastName: 'Contact' },
+          companyId: duplicateCompanyId,
+        },
+      );
+
+      relatedPersonId = relatedPerson.id;
+
+      await waitForTimelineActivities('targetCompanyId', [
+        keptCompanyId,
+        duplicateCompanyId,
+      ]);
+      await waitForTimelineActivities('targetPersonId', [relatedPersonId]);
+    });
+
+    afterAll(async () => {
+      await deleteRecordsByIds('person', [relatedPersonId]);
+      await deleteRecordsByIds('company', [keptCompanyId, duplicateCompanyId]);
+    });
+
+    const findCompanyIds = async (): Promise<string[]> => {
+      const rows = (await global.testDataSource.query(
+        `SELECT id FROM "${TEST_WORKSPACE_SCHEMA}"."company" WHERE id = ANY($1)`,
+        [[keptCompanyId, duplicateCompanyId]],
+      )) as Array<{ id: string }>;
+
+      return rows.map(({ id }) => id);
+    };
+
+    const findRelatedPersonCompanyId = async (): Promise<string> => {
+      const [person] = (await global.testDataSource.query(
+        `SELECT "companyId" FROM "${TEST_WORKSPACE_SCHEMA}"."person" WHERE id = $1`,
+        [relatedPersonId],
+      )) as Array<{ companyId: string }>;
+
+      return person.companyId;
+    };
+
+    it('should preview the merged company with dryRun without changing any data', async () => {
+      const preview = await executeWorkspaceTool<MergedCompany>(
+        TOOL_NAMES.mergeCompanies,
+        {
+          ids: [keptCompanyId, duplicateCompanyId],
+          conflictPriorityIndex: 0,
+          dryRun: true,
+        },
+      );
+
+      expect(preview).toMatchObject({
+        id: keptCompanyId,
+        name: keptCompanyName,
+        employees: 42,
+      });
+      expect(await findCompanyIds()).toHaveLength(2);
+      expect(await findRelatedPersonCompanyId()).toBe(duplicateCompanyId);
+    });
+
+    it('should move the related person to the kept company and delete the duplicate', async () => {
+      const mergedCompany = await executeWorkspaceTool<MergedCompany>(
+        TOOL_NAMES.mergeCompanies,
+        { ids: [keptCompanyId, duplicateCompanyId], conflictPriorityIndex: 0 },
+      );
+
+      expect(mergedCompany).toMatchObject({
+        id: keptCompanyId,
+        name: keptCompanyName,
+        employees: 42,
+      });
+      expect(await findCompanyIds()).toEqual([keptCompanyId]);
+      expect(await findRelatedPersonCompanyId()).toBe(keptCompanyId);
+    });
+  });
+
+  describe('relation filters', () => {
+    const companyName = `mcp-relation-filter-${randomUUID()}`;
+    let companyId: string;
+    let linkedPersonId: string;
+    let unlinkedPersonId: string;
+
+    beforeAll(async () => {
+      companyId = (
+        await executeWorkspaceTool<CreatedRecord>(TOOL_NAMES.createCompany, {
+          name: companyName,
+        })
+      ).id;
+
+      linkedPersonId = (
+        await executeWorkspaceTool<CreatedRecord>(TOOL_NAMES.createPerson, {
+          name: { firstName: 'Relation', lastName: 'Linked' },
+          companyId,
+        })
+      ).id;
+
+      unlinkedPersonId = (
+        await executeWorkspaceTool<CreatedRecord>(TOOL_NAMES.createPerson, {
+          name: { firstName: 'Relation', lastName: 'Unlinked' },
+        })
+      ).id;
+    });
+
+    afterAll(async () => {
+      await deleteRecordsByIds('person', [linkedPersonId, unlinkedPersonId]);
+      await deleteRecordsByIds('company', [companyId]);
+    });
+
+    const toIds = ({ records }: FoundRecords) => records.map(({ id }) => id);
+
+    it('should advertise a filter on the related company in the find_many_people schema', async () => {
+      expect(await learnToolSchema(TOOL_NAMES.findPeople)).toMatchObject({
+        properties: { company: { $ref: '#/$defs/company_RecordFilter' } },
+        $defs: {
+          company_RecordFilter: {
+            properties: { name: { $ref: '#/$defs/TextFilter' } },
+          },
+        },
+      });
+    });
+
+    it('should advertise relation filters on system objects but not on bulk mutation tools', async () => {
+      expect(await learnToolSchema('find_many_note_targets')).toMatchObject({
+        properties: {
+          targetCompany: { $ref: '#/$defs/company_RecordFilter' },
+        },
+      });
+
+      const deleteManySchema = await learnToolSchema('delete_many_people');
+
+      expect(JSON.stringify(deleteManySchema)).not.toContain(
+        'company_RecordFilter',
+      );
+    });
+
+    it('should filter people by a field of their company with find_many_people', async () => {
+      const result = await executeWorkspaceTool<FoundRecords>(
+        TOOL_NAMES.findPeople,
+        { select: ['id'], company: { name: { ilike: `%${companyName}%` } } },
+      );
+
+      expect(toIds(result)).toEqual([linkedPersonId]);
+    });
+
+    it('should filter people by a field of their company with find_records', async () => {
+      const payload = parseToolPayload<DatabaseToolPayload<FoundRecords>>(
+        await callMcpTool('find_records', {
+          objectName: 'person',
+          select: ['id'],
+          filter: { company: { name: { ilike: `%${companyName}%` } } },
+        }),
+      );
+
+      expect(payload.success).toBe(true);
+      expect(toIds(payload.result)).toEqual([linkedPersonId]);
+    });
+
+    it('should match companies when any of their people matches', async () => {
+      const findCompanyIdsByPersonLastName = async (lastName: string) =>
+        toIds(
+          await executeWorkspaceTool<FoundRecords>(TOOL_NAMES.findCompanies, {
+            select: ['id'],
+            name: { eq: companyName },
+            people: { name: { lastName: { eq: lastName } } },
+          }),
+        );
+
+      expect(await findCompanyIdsByPersonLastName('Linked')).toEqual([
+        companyId,
+      ]);
+      expect(await findCompanyIdsByPersonLastName('Unlinked')).toEqual([]);
     });
   });
 });

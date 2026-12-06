@@ -3,13 +3,15 @@ title: Vizualizări și fluxuri
 description: Aflați cum să creați și să gestionați vizualizările în Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 ## Înțelegerea vizualizărilor
 
 Vizualizările sunt configurații salvate care determină cum sunt afișate datele dvs. Fiecare vizualizare poate avea propriile setări:
 
-* **Aspect**: Tabel, Kanban sau Calendar
+* **Aspect**: Tabel, Kanban, Calendar sau Listă
 * **Filtre**: ce înregistrări să fie afișate
 * **Sortare**: modul în care sunt ordonate înregistrările
 * **Câmpuri**: ce coloane sunt vizibile
@@ -45,18 +47,17 @@ Există două modalități de a crea o vizualizare nouă.
 1. Navigați la orice obiect (Persoane, Companii etc.)
 2. Faceți clic pe numele vizualizării din stânga sus (afișează vizualizarea curentă cu o săgeată pentru listă derulantă)
 3. Faceți clic pe **+ Adaugă vizualizare**
-4. Denumiți vizualizarea și faceți clic pe **Creează**
-5. Alegeți un aspect (Tabel, Kanban sau Calendar) în **Opțiuni**
-6. Adăugați filtre și sortare după necesități
-7. Selectați ce câmpuri să afișați și reordonați-le
-8. Faceți clic pe **Salvare**
+4. Denumiți vizualizarea, alegeți un **Tip de vizualizare** (Tabel, Kanban, Calendar sau Listă) și faceți clic pe **Creează**
+5. Adăugați filtre și sortare după necesități
+6. Selectați ce câmpuri să afișați și reordonați-le
+7. Faceți clic pe **Actualizează vizualizarea** pentru a salva filtrele și sortarea
 
 <VimeoEmbed videoId="1145648745" title="Demonstrație video" />
 
 ### Începeți prin editarea unei vizualizări existente
 
 1. Navigați la orice obiect (Persoane, Companii etc.)
-2. Alegeți un aspect (Tabel, Kanban sau Calendar) în **Opțiuni** și adăugați filtre și sortare după necesități
+2. Adăugați filtre și sortare după necesități (aspectul vizualizării implicite nu poate fi modificat; modificați-l din **Opțiuni → Aspect** după ce există noua vizualizare)
 3. Faceți clic pe **Salvează ca vizualizare nouă**
 4. Denumiți vizualizarea și faceți clic pe **Creează**
 5. Continuați să editați noua vizualizare
@@ -70,7 +71,7 @@ Există două modalități de a crea o vizualizare nouă.
 
 1. Selectați vizualizarea din lista derulantă
 2. Efectuați modificările (filtre, sortare, coloane)
-3. Faceți clic pe **Salvare** pentru a actualiza vizualizarea
+3. Faceți clic pe **Actualizează vizualizarea** pentru a salva filtrele și sortarea
 
 ### Redenumiți o vizualizare sau schimbați-i pictograma
 
@@ -78,7 +79,7 @@ Există două modalități de a crea o vizualizare nouă.
 2. Faceți clic pe meniul **⋮** de lângă numele vizualizării
 3. Selectați **Editare**
 4. Schimbați numele sau pictograma
-5. Faceți clic pe **Salvare**
+5. Apăsați **Enter** sau faceți clic pe săgeata înapoi pentru a salva
 
 ### Reordonați vizualizările
 
@@ -102,7 +103,6 @@ Fixați vizualizările utilizate frecvent pentru acces rapid:
 2. Faceți clic pe meniul derulant al vizualizării
 3. Faceți clic pe meniul **⋮** de lângă vizualizare
 4. Selectați **Ștergere**
-5. Confirmați ștergerea
 
 <Warning>
 Vizualizările șterse nu pot fi recuperate. Asigurați-vă că doriți să o eliminați înainte de confirmare.
@@ -118,10 +118,10 @@ Pentru a modifica vizibilitatea:
 2. Faceți clic pe **Opțiuni → Vizibilitate**
 3. Alegeți:
    * **Spațiu de lucru**: Vizibilă pentru toți membrii spațiului de lucru
-   * **Nelistată**: Vizibilă doar pentru dvs.
+   * **Nelistată**: Vizibilă doar pentru dvs
 
 <Note>
-Vizualizările implicite "Toate [Numele obiectului]" nu pot avea vizibilitatea modificată.
+Vizualizările implicite "Toate [Numele obiectului]" nu pot avea vizibilitatea modificată. Pentru a face o vizualizare **Spațiu de lucru** este necesară permisiunea **Gestionare vizualizări**; fără aceasta, vizualizările pe care le creați nu sunt listate.
 </Note>
 
 ## Pașii următori
@@ -130,3 +130,5 @@ Vizualizările implicite "Toate [Numele obiectului]" nu pot avea vizibilitatea m
 * [Vizualizări Kanban](/ro/user-guide/views-pipelines/capabilities/kanban-views)
 * [Filtre și sortare](/ro/user-guide/views-pipelines/capabilities/filters-and-sorting)
 * [Setări ale vizualizării](/ro/user-guide/views-pipelines/capabilities/view-settings)
+
+<PageBanner illustration="section-views-pipelines" />

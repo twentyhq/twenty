@@ -22,8 +22,11 @@ export const APPLICATION_FRAGMENT = gql`
       logoUrl
     }
     canBeUninstalled
+    functionsBaseUrl
+    primaryPublicDomainId
     autoUpgrade
-    defaultRoleId
+    createdAt
+    requestedRoleId
     settingsCustomTabFrontComponentId
     healthCheckLogicFunctionId
     availablePackages
@@ -80,6 +83,7 @@ export const APPLICATION_FRAGMENT = gql`
       icon
       position
       scope
+      slug
     }
     objects {
       ...ObjectMetadataFields

@@ -1,15 +1,11 @@
-import { Suspense, lazy } from 'react';
+import { LazyFrontComponentRenderer } from '@/front-components/components/LazyFrontComponentRenderer';
+import { Suspense } from 'react';
 
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
 import { CommandComponentInstanceContext } from '@/command-menu-item/engine-command/states/contexts/CommandComponentInstanceContext';
 import { isHeadlessFrontComponentCommandContextApi } from '@/command-menu-item/engine-command/utils/isHeadlessFrontComponentCommandContextApi';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
-
-const FrontComponentRenderer = lazy(() =>
-  import('@/front-components/components/FrontComponentRenderer').then(
-    (module) => ({ default: module.FrontComponentRenderer }),
-  ),
-);
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const HeadlessFrontComponentRendererEngineCommand = () => {
   const commandMenuItemId = useAvailableComponentInstanceIdOrThrow(
@@ -20,7 +16,9 @@ export const HeadlessFrontComponentRendererEngineCommand = () => {
 
   if (!isHeadlessFrontComponentCommandContextApi(context)) {
     throw new Error(
-      'Context is not a headless front component command context API',
+      doNotTranslate(
+        'Context is not a headless front component command context API',
+      ),
     );
   }
 
@@ -28,7 +26,8 @@ export const HeadlessFrontComponentRendererEngineCommand = () => {
 
   return (
     <Suspense fallback={null}>
-      <FrontComponentRenderer
+      <LazyFrontComponentRenderer
+        hostInstanceId={`command-menu-item-${commandMenuItemId}`}
         frontComponentId={context.frontComponentId}
         commandMenuItemId={commandMenuItemId}
         selectedRecordIds={selectedRecordIds}

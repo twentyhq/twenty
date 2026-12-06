@@ -1,15 +1,22 @@
 import { Injectable } from '@nestjs/common';
 
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
+import { findActiveFlatApplicationByUniversalIdentifier } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-universal-identifier.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
 import { resolveUniversalRelationIdentifiersToIds } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-relation-identifiers-to-ids.util';
 import {
   FlatCreateRoleTargetAction,
   UniversalCreateRoleTargetAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role-target/types/workspace-migration-role-target-action.type';
+import {
+  WorkspaceMigrationRunnerException,
+  WorkspaceMigrationRunnerExceptionCode,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception';
 import {
   WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
@@ -20,6 +27,10 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
   'create',
   'roleTarget',
 ) {
+  constructor(private readonly workspaceCacheService: WorkspaceCacheService) {
+    super();
+  }
+
   override async transpileUniversalActionToFlatAction({
     action,
     allFlatEntityMaps,
@@ -27,12 +38,15 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
     workspaceId,
     preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRoleTargetAction>): Promise<FlatCreateRoleTargetAction> {
-    const { roleId, agentId } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
-      preallocatedIdByUniversalIdentifierByMetadataName,
-    });
+    const [universalFlatEntity] = action.flatEntities;
+
+    const { roleId, agentId, webhookId } =
+      resolveUniversalRelationIdentifiersToIds({
+        flatEntityMaps: allFlatEntityMaps,
+        metadataName: action.metadataName,
+        universalForeignKeyValues: universalFlatEntity,
+        preallocatedIdByUniversalIdentifierByMetadataName,
+      });
 
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
@@ -41,27 +55,70 @@ export class CreateRoleTargetActionHandlerService extends WorkspaceMigrationRunn
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        roleId,
-        agentId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          roleId,
+          agentId,
+          webhookId,
+          targetApplicationId: await this.resolveTargetApplicationId({
+            workspaceId,
+            targetApplicationUniversalIdentifier:
+              universalFlatEntity.targetApplicationUniversalIdentifier,
+          }),
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
+  }
+
+  private async resolveTargetApplicationId({
+    workspaceId,
+    targetApplicationUniversalIdentifier,
+  }: {
+    workspaceId: string;
+    targetApplicationUniversalIdentifier: string | null;
+  }): Promise<string | null> {
+    if (!isDefined(targetApplicationUniversalIdentifier)) {
+      return null;
+    }
+
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    const targetFlatApplication =
+      findActiveFlatApplicationByUniversalIdentifier(
+        flatApplicationMaps,
+        targetApplicationUniversalIdentifier,
+      );
+
+    if (!isDefined(targetFlatApplication)) {
+      throw new WorkspaceMigrationRunnerException({
+        message: `Could not find target application with universal identifier: ${targetApplicationUniversalIdentifier}`,
+        code: WorkspaceMigrationRunnerExceptionCode.APPLICATION_NOT_FOUND,
+      });
+    }
+
+    return targetFlatApplication.id;
   }
 
   async executeForMetadata(
     context: WorkspaceMigrationActionRunnerContext<FlatCreateRoleTargetAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

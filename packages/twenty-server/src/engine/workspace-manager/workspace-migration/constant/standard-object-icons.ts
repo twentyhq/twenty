@@ -1,8 +1,9 @@
 export const STANDARD_OBJECT_ICONS = {
   activityTarget: 'IconCheckbox',
   activity: 'IconCheckbox',
-  agentChatThreadTarget: 'IconMessage',
-  agentChatThreadParticipant: 'IconMessage',
+  inboxThreadTarget: 'IconMessage',
+  inboxThreadParticipant: 'IconMessage',
+  inboxMessageReaction: 'IconMoodSmile',
   apiKey: 'IconRobot',
   attachment: 'IconFileImport',
   blocklist: 'IconForbid2',

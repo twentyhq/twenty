@@ -1,14 +1,16 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { Section } from 'twenty-ui/components/layout';
+import { IconAddressBook } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SettingsDataModelPreviewFormCard } from '@/settings/data-model/components/SettingsDataModelPreviewFormCard';
+import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { Select } from '@/ui/input/components/Select';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
-import { SettingsValidationRuleExpressionEditor } from '@/validation-rules/components/SettingsValidationRuleExpressionEditor';
+import { ValidationRuleExpressionEditor } from '@/validation-rules/components/ValidationRuleExpressionEditor';
 import { SettingsValidationRuleNameForm } from '@/validation-rules/components/SettingsValidationRuleNameForm';
 import { SettingsValidationRulePreview } from '@/validation-rules/components/SettingsValidationRulePreview';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
@@ -25,7 +27,7 @@ const StyledRow = styled.div`
 
 type SettingsValidationRuleFormProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   values: ValidationRuleFormValues;
   onChange: (values: ValidationRuleFormValues) => void;
@@ -39,9 +41,14 @@ export const SettingsValidationRuleForm = ({
   onChange,
 }: SettingsValidationRuleFormProps) => {
   const { t } = useLingui();
+  const { getIcon } = useIcons();
 
   const errorFieldOptions = [
-    { label: t`Whole record`, value: RECORD_LEVEL_OPTION_VALUE },
+    {
+      label: t`Whole record`,
+      value: RECORD_LEVEL_OPTION_VALUE,
+      Icon: IconAddressBook,
+    },
     ...objectMetadataItem.fields
       .filter(
         (field) =>
@@ -51,6 +58,7 @@ export const SettingsValidationRuleForm = ({
       .map((field) => ({
         label: field.label,
         value: field.id,
+        Icon: getIcon(field.icon),
         contextualText: field.isActive ? undefined : t`Deactivated`,
       })),
   ];
@@ -69,17 +77,19 @@ export const SettingsValidationRuleForm = ({
           title={t`Condition`}
           description={t`Must be true to save. A write that makes it false is rejected.`}
         />
-        <SettingsDataModelPreviewFormCard
+        <SettingsPreviewCard
+          isPreviewTitleVisible={false}
           preview={
             <SettingsValidationRulePreview
               objectMetadataItem={objectMetadataItem}
               fields={fields}
               editorFields={editorFields}
               expression={values.expression}
+              message={values.message}
             />
           }
-          form={
-            <SettingsValidationRuleExpressionEditor
+          content={
+            <ValidationRuleExpressionEditor
               value={values.expression}
               fields={fields}
               editorFields={editorFields}

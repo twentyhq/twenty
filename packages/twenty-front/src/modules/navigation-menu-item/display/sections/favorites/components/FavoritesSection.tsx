@@ -9,6 +9,7 @@ import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 import { NavigationMenuItemDroppableIds } from '@/navigation-menu-item/common/constants/NavigationMenuItemDroppableIds';
 import { NavigationSections } from '@/navigation-menu-item/common/constants/NavigationSections';
+import { FAVORITES_NAVIGATION_SECTION_ID } from '@/navigation-menu-item/display/sections/favorites/constants/FavoritesNavigationSectionId';
 import { NavigationMenuItemDragContext } from '@/navigation-menu-item/common/contexts/NavigationMenuItemDragContext';
 import { useDeleteManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useDeleteManyNavigationMenuItems';
 import { isNavigationMenuItemFolder } from '@/navigation-menu-item/common/utils/isNavigationMenuItemFolder';
@@ -50,14 +51,14 @@ export const FavoritesSection = () => {
   const { t } = useLingui();
 
   const { toggleNavigationSection, openNavigationSection } =
-    useNavigationSection('Favorites');
+    useNavigationSection(FAVORITES_NAVIGATION_SECTION_ID);
   const isNavigationSectionOpen = useAtomFamilyStateValue(
     isNavigationSectionOpenFamilyState,
-    'Favorites',
+    FAVORITES_NAVIGATION_SECTION_ID,
   );
 
   const allTopLevelItems = useMemo(
-    () => navigationMenuItemsSorted.filter((item) => !item.folderId),
+    () => navigationMenuItemsSorted.filter((item) => !item.parentId),
     [navigationMenuItemsSorted],
   );
 

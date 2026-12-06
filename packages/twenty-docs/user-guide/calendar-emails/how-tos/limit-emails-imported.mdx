@@ -3,6 +3,8 @@ title: Limit Emails Imported
 description: Control which emails are imported into Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Overview
 
 By default, Twenty syncs all external emails from your connected mailbox. You can limit what gets imported using **folder selection** and **visibility settings**.
@@ -11,9 +13,9 @@ By default, Twenty syncs all external emails from your connected mailbox. You ca
 
 Control which email folders sync with Twenty:
 
-1. Go to **Settings → Accounts**
+1. Go to **Settings → Apps preferences** and open the **Accounts** tab
 2. Select your connected email account
-3. Choose which folders to sync:
+3. In the **Emails** tab, under **Import**, choose **Some folders**, then choose which folders to sync:
 
 | Folder | Description |
 |--------|-------------|
@@ -30,29 +32,36 @@ Control which email folders sync with Twenty:
 
 Control when contacts are created from emails:
 
-1. Go to **Settings → Accounts**
+1. Go to **Settings → Apps preferences** and open the **Accounts** tab
 2. Select your connected mailbox
-3. Choose an option:
-   - **Deactivated**: No contacts created, but emails still sync to existing contacts
-   - **Sent & Received**: Create contacts from all external emails
-   - **Sent Only**: Only create contacts from emails you send
+3. Under **Contact auto-creation**, choose an option:
+   - **None**: No contacts created, but emails still sync to existing contacts
+   - **Sent and Received**: Create contacts from all external emails
+   - **Sent**: Only create contacts from emails you send
 
 ## Internal Emails
 
 Messages between colleagues (same domain) can be synchronized in Twenty:
 
-1. Go to **Settings → General → Security**
+1. Go to **Settings → Communication**
 2. Toggle **Sync Internal Emails** on/off
 
 <Note>By default, this option is turned off.</Note>
 
-## What's Always Excluded
+## Blocklist
 
-These emails are never synced, regardless of settings:
+Emails from blocked addresses or domains (for example `@apple.com`) are never imported:
 
-- **Group emails**: Distribution lists and group messages
-- **Spam/Trash**: System folders are typically excluded
+- **Your own blocklist**: in **Settings → Apps preferences**, open your email app (for example **Gmail and Calendar**) and add entries under **Blocklist**
+- **Workspace blocklist**: in **Settings → Communication**, click **Manage blocklist** to exclude people and domains from every workspace member's email and calendar sync
+
+## What's Excluded by Default
+
+- **Group emails**: Distribution lists and group messages (team@, support@, noreply@) are skipped while **Exclude group emails** is on, which is the default
+- **Spam/Trash**: These folders are always excluded
 
 ## Important Note
 
 <Note>We don't provide a CC email address for selective syncing yet. Use the folder selection feature above to achieve the same level of control.</Note>
+
+<PageBanner illustration="page-cover-email" />

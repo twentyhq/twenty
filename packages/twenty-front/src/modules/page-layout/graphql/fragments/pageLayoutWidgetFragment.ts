@@ -15,6 +15,7 @@ export const PAGE_LAYOUT_WIDGET_FRAGMENT = gql`
     deletedAt
     conditionalDisplay
     conditionalAvailabilityExpression
+    conditionalAvailability
     gridPosition {
       column
       columnSpan
@@ -148,6 +149,7 @@ export const PAGE_LAYOUT_WIDGET_FRAGMENT = gql`
         body {
           blocknote
           markdown
+          tiptap
         }
       }
       ... on CalendarConfiguration {

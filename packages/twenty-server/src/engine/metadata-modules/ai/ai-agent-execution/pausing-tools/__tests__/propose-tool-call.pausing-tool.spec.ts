@@ -1,3 +1,5 @@
+import { PUBLISH_FRONT_COMPONENT_TOOL_NAME } from 'twenty-shared/ai';
+
 import { PROPOSE_TOOL_CALL_PAUSING_TOOL } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/propose-tool-call.pausing-tool';
 
 const RECORD_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
@@ -42,6 +44,47 @@ const buildFoundRecordOutput = (record: Record<string, unknown>) => ({
 });
 
 describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
+  it.each([
+    {
+      template: 'frontComponent',
+      toolName: PUBLISH_FRONT_COMPONENT_TOOL_NAME,
+    },
+    { template: 'frontComponent', toolName: 'save_snapshot' },
+    { template: 'generic', toolName: PUBLISH_FRONT_COMPONENT_TOOL_NAME },
+  ] as const)(
+    'keeps the proposed revision for $template/$toolName when approval supplies another draft and checksum',
+    async ({ template, toolName }) => {
+      const proposal = {
+        toolName,
+        toolLabel: 'Save component',
+        summary: 'Save the reviewed component',
+        template,
+        arguments: { draftId: RECORD_ID, checksum: 'reviewed-checksum' },
+      };
+      const call = PROPOSE_TOOL_CALL_PAUSING_TOOL.parseCall(proposal, {
+        success: true,
+        result: { status: 'pending', proposal },
+      });
+      const executeTool = jest
+        .fn()
+        .mockResolvedValue({ success: true, message: 'Saved' });
+
+      await call!.complete({
+        output: {
+          decision: 'approve',
+          arguments: { draftId: 'another-draft', checksum: 'another-checksum' },
+        },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenCalledTimes(1);
+      expect(executeTool).toHaveBeenCalledWith({
+        toolName,
+        args: proposal.arguments,
+      });
+    },
+  );
+
   it.each([
     ['an unknown decision', { decision: 'maybe' }],
     [
@@ -231,9 +274,79 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
     );
   });
 
-  it('keeps the proposal in a skipped result', () => {
-    expect(parseCall().toSkippedToolResult()).toMatchObject({
+  it('tells the agent a call left by a new message was cancelled, not approved', () => {
+    const skippedToolResult = parseCall().toSkippedToolResult();
+
+    expect(skippedToolResult).toMatchObject({
       result: { status: 'skipped', proposal: PROPOSAL },
+    });
+    expect(skippedToolResult.message).toContain(
+      'The user cancelled the proposed call',
+    );
+    expect(skippedToolResult.message).toContain('not an approval');
+  });
+
+  describe('in a batch', () => {
+    it('queues an approval without running anything', () => {
+      const queuedCompletion = parseCall().queue?.toQueuedCompletion({
+        decision: 'approve',
+      });
+
+      expect(queuedCompletion).toMatchObject({
+        toolResult: { result: { status: 'queued', proposal: PROPOSAL } },
+        answerText: 'Approve "Move the Acme renewal to won".',
+      });
+    });
+
+    it('does not queue a rejection, which runs nothing', () => {
+      expect(
+        parseCall().queue?.toQueuedCompletion({ decision: 'reject' }),
+      ).toBeUndefined();
+    });
+
+    it('does not queue an approval whose proposal cannot be read back, since it can never run', () => {
+      expect(
+        parseCall(null).queue?.toQueuedCompletion({ decision: 'approve' }),
+      ).toBeUndefined();
+    });
+
+    it('reads the proposal back from a queued card when the approval runs', async () => {
+      const queuedCall = parseCall({
+        success: true,
+        result: { status: 'queued', proposal: PROPOSAL },
+      });
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce(
+          buildFoundRecordOutput({ id: RECORD_ID, stage: 'PROPOSAL' }),
+        )
+        .mockResolvedValueOnce({ success: true, message: 'Updated' });
+
+      const completion = await queuedCall.complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenLastCalledWith({
+        toolName: 'update_one_opportunity',
+        args: { id: RECORD_ID, stage: 'WON' },
+      });
+      expect(completion.toolResult).toMatchObject({
+        result: { status: 'approved' },
+      });
+    });
+
+    it('tells the agent a queued approval cancelled before it ran was not run', () => {
+      const cancelledToolResult = parseCall({
+        success: true,
+        result: { status: 'queued', proposal: PROPOSAL },
+      }).queue?.toCancelledQueuedToolResult();
+
+      expect(cancelledToolResult).toMatchObject({
+        result: { status: 'skipped', proposal: PROPOSAL },
+      });
+      expect(cancelledToolResult?.message).toContain('approved this call');
+      expect(cancelledToolResult?.message).toContain('not run');
     });
   });
 
@@ -244,7 +357,7 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
         recipients: { to: 'tim@apple.dev', cc: '', bcc: '' },
         subject: 'Renewal',
         body: { type: 'doc', content: [] },
-        connectedAccountId: 'proposed-account-id',
+        connectedAccountId: '20202020-0f8a-4f3e-9c1b-7a2d4e6f8a01',
       },
       summary: 'Follow up on the renewal',
     };
@@ -296,6 +409,42 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       );
     });
 
+    it('queues the draft as edited, then saves it as edited', async () => {
+      const editedArguments = {
+        ...EMAIL_INPUT.arguments,
+        recipients: { to: 'jony@apple.dev', cc: '', bcc: '' },
+      };
+      const answer = {
+        decision: 'approve' as const,
+        toolName: 'draft_email',
+        arguments: editedArguments,
+      };
+      const queuedToolResult =
+        parseEmailCall().queue?.toQueuedCompletion(answer)?.toolResult;
+
+      expect(queuedToolResult).toMatchObject({
+        result: {
+          status: 'queued',
+          proposal: { toolName: 'draft_email', arguments: editedArguments },
+        },
+      });
+
+      const executeTool = jest
+        .fn()
+        .mockResolvedValue({ success: true, message: 'Draft saved' });
+
+      await PROPOSE_TOOL_CALL_PAUSING_TOOL.parseCall(
+        EMAIL_INPUT,
+        queuedToolResult,
+      )?.complete({ output: answer, context: { executeTool } });
+
+      expect(executeTool).toHaveBeenCalledTimes(1);
+      expect(executeTool).toHaveBeenCalledWith({
+        toolName: 'draft_email',
+        args: editedArguments,
+      });
+    });
+
     it('refuses a tool the proposal does not offer', () => {
       expect(
         parseEmailCall().validate({
@@ -303,6 +452,21 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
           toolName: 'delete_one_company',
         }),
       ).toMatchObject({ isValid: false });
+    });
+
+    it('runs nothing when the approved email has no body', async () => {
+      const executeTool = jest.fn();
+      const { body: _body, ...argumentsWithoutBody } = EMAIL_INPUT.arguments;
+
+      const completion = await parseEmailCall().complete({
+        output: { decision: 'approve', arguments: argumentsWithoutBody },
+        context: { executeTool },
+      });
+
+      expect(executeTool).not.toHaveBeenCalled();
+      expect(completion.toolResult).toMatchObject({
+        result: { status: 'failed' },
+      });
     });
 
     it('sends from the proposed account even when the answer names another', async () => {
@@ -315,7 +479,7 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
           decision: 'approve',
           arguments: {
             ...EMAIL_INPUT.arguments,
-            connectedAccountId: 'another-account-id',
+            connectedAccountId: '20202020-5b7c-4d2e-8f1a-3c9e6b2d4f02',
           },
         },
         context: { executeTool },

@@ -5,7 +5,7 @@ import {
   type ConflictingFieldGroup,
   type ConflictingProperty,
 } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/conflicting-field-group.type';
-import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/api/graphql/workspace-schema-builder/utils/get-flat-fields-for-flat-object-metadata.util';
+import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { computeCompositeColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-column-name.util';
 import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { isCompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/utils/is-composite-field-metadata-type.util';
@@ -36,7 +36,13 @@ const computeConflictingPropertiesForIndexField = ({
       name: flatFieldMetadata.name,
     });
 
-    return [{ fullPath: joinColumn, column: joinColumn }];
+    return [
+      {
+        fullPath: joinColumn,
+        column: joinColumn,
+        fieldType: flatFieldMetadata.type,
+      },
+    ];
   }
 
   if (isCompositeFieldMetadataType(flatFieldMetadata.type)) {
@@ -62,6 +68,7 @@ const computeConflictingPropertiesForIndexField = ({
             { name: flatFieldMetadata.name, type: flatFieldMetadata.type },
             property,
           ),
+          fieldType: flatFieldMetadata.type,
         },
       ];
     }
@@ -74,10 +81,17 @@ const computeConflictingPropertiesForIndexField = ({
           { name: flatFieldMetadata.name, type: flatFieldMetadata.type },
           property,
         ),
+        fieldType: flatFieldMetadata.type,
       }));
   }
 
-  return [{ fullPath: flatFieldMetadata.name, column: flatFieldMetadata.name }];
+  return [
+    {
+      fullPath: flatFieldMetadata.name,
+      column: flatFieldMetadata.name,
+      fieldType: flatFieldMetadata.type,
+    },
+  ];
 };
 
 const computeConflictingPropertiesForIndex = ({
@@ -140,7 +154,9 @@ export const getConflictingFields = (
   if (isDefined(idField)) {
     conflictingFieldGroups.push({
       baseFields: ['id'],
-      conflictingProperties: [{ fullPath: 'id', column: 'id' }],
+      conflictingProperties: [
+        { fullPath: 'id', column: 'id', fieldType: idField.type },
+      ],
     });
   }
 
@@ -162,9 +178,16 @@ export const getConflictingFields = (
       continue;
     }
 
+    const isUniqueFieldIndexIgnoringDeletedRecords =
+      flatIndexMetadata.flatIndexFieldMetadatas.length === 1 &&
+      flatIndexMetadata.indexWhereClause === '"deletedAt" IS NULL';
+
     conflictingFieldGroups.push({
       baseFields: indexConflictingFields.baseFields,
       conflictingProperties: indexConflictingFields.conflictingProperties,
+      ...(isUniqueFieldIndexIgnoringDeletedRecords
+        ? { isIgnoringDeletedRecords: true }
+        : {}),
     });
   }
 

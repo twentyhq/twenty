@@ -13,6 +13,7 @@ import {
 import { v4 } from 'uuid';
 import { EntityManager, Repository } from 'typeorm';
 
+import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import {
   AuthException,
   AuthExceptionCode,
@@ -61,6 +62,7 @@ export class GoogleAPIsService {
   private readonly logger = new Logger(GoogleAPIsService.name);
 
   constructor(
+    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectMessageQueue(MessageQueue.messagingQueue)
     private readonly messageQueueService: MessageQueueService,
@@ -285,6 +287,10 @@ export class GoogleAPIsService {
         },
       );
 
+      await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+        workspaceId,
+      );
+
       if (isMessagingEnabled && isMessagingAvailable) {
         const connectedAccountForAliases =
           await this.connectedAccountRepository.findOne({
@@ -329,11 +335,12 @@ export class GoogleAPIsService {
         });
 
         if (!isMessagingAvailable && messageChannels.length > 0) {
-          await this.messagingChannelSyncStatusService.markAsFailed(
-            messageChannels.map((channel) => channel.id),
+          await this.messagingChannelSyncStatusService.markAsFailed({
+            messageChannelIds: messageChannels.map((channel) => channel.id),
             workspaceId,
-            MessageChannelSyncStatus.FAILED_INSUFFICIENT_PERMISSIONS,
-          );
+            syncStatus:
+              MessageChannelSyncStatus.FAILED_INSUFFICIENT_PERMISSIONS,
+          });
         }
 
         if (isMessagingAvailable) {
@@ -349,6 +356,10 @@ export class GoogleAPIsService {
               await this.messageQueueService.add<MessagingMessageListFetchJobData>(
                 MessagingMessageListFetchJob.name,
                 { workspaceId, messageChannelId: messageChannel.id },
+                {
+                  workspaceId,
+                  isWorkspaceJob: true,
+                },
               );
               await this.enqueueWebhookSubscriptionCreation({
                 channelType: WebhookSubscriptionChannelType.MESSAGING,
@@ -395,6 +406,10 @@ export class GoogleAPIsService {
               await this.calendarQueueService.add<CalendarEventListFetchJobData>(
                 CalendarEventListFetchJob.name,
                 { workspaceId, calendarChannelId: calendarChannel.id },
+                {
+                  workspaceId,
+                  isWorkspaceJob: true,
+                },
               );
               await this.enqueueWebhookSubscriptionCreation({
                 channelType: WebhookSubscriptionChannelType.CALENDAR,
@@ -435,7 +450,11 @@ export class GoogleAPIsService {
       await this.webhookQueueService.add<CreateWebhookSubscriptionJobData>(
         CreateWebhookSubscriptionJob.name,
         { channelType, channelId, workspaceId },
-        { retryLimit: WEBHOOK_SUBSCRIPTION_JOB_RETRY_LIMIT },
+        {
+          retryLimit: WEBHOOK_SUBSCRIPTION_JOB_RETRY_LIMIT,
+          workspaceId,
+          isWorkspaceJob: true,
+        },
       );
     } catch (error) {
       this.logger.warn(

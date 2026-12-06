@@ -3,10 +3,11 @@ import { type FlatViewField } from '@/metadata-store/types/FlatViewField';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type RecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/types/RecordTableWidgetViewSnapshot';
 import { filterFieldsForRecordTableViewCreation } from '@/page-layout/widgets/record-table/utils/filterFieldsForRecordTableViewCreation';
-import { normalizeRecordTableWidgetViewFields } from '@/page-layout/widgets/record-table/utils/normalizeRecordTableWidgetViewFields';
+import { normalizeRecordTableWidgetViewFields } from 'twenty-shared/utils';
 import { sortFieldsByRelevanceForRecordTableWidget } from '@/page-layout/widgets/record-table/utils/sortFieldsByRelevanceForRecordTableWidget';
+import { t } from '@lingui/core/macro';
 import { v4 } from 'uuid';
-import { ViewType, ViewVisibility } from '~/generated-metadata/graphql';
+import { ViewType } from '~/generated-metadata/graphql';
 
 const DEFAULT_VIEW_FIELD_SIZE = 180;
 const INITIAL_VISIBLE_FIELDS_COUNT_IN_WIDGET = 6;
@@ -18,13 +19,13 @@ export const buildRecordTableWidgetViewSnapshot = (
 
   const flatView: FlatView = {
     id: newViewId,
-    name: `${objectMetadataItem.labelPlural} Table`,
+    name: t`${objectMetadataItem.labelPlural} Table`,
     icon: objectMetadataItem.icon ?? 'IconTable',
     objectMetadataId: objectMetadataItem.id,
     type: ViewType.TABLE_WIDGET,
     isCompact: false,
     position: 0,
-    visibility: ViewVisibility.WORKSPACE,
+    isPrivate: false,
     shouldHideEmptyGroups: false,
     isActive: true,
   };

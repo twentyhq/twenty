@@ -1,6 +1,6 @@
 import { buildTestAppWorker } from '@/app/__tests__/utils/build-test-app-worker';
 import { writeTestSourceSdk } from '@/app/__tests__/utils/write-test-source-sdk';
-import { createHash } from 'node:crypto';
+import { hashContent } from '@/utils/hash-content';
 import { existsSync } from 'node:fs';
 import {
   mkdir,
@@ -61,7 +61,11 @@ const APPLICATION = {
   name: 'apply-app',
   displayName: 'Apply App',
 };
-const MANIFEST = { application: APPLICATION };
+const MANIFEST = {
+  application: APPLICATION,
+  frontComponents: [],
+  logicFunctions: [],
+};
 const WORKSPACE_ID = '48eb6ca1-dbd6-492e-8b53-5785a266c454';
 const EXPORTED_MANIFEST = {
   application: { ...APPLICATION, displayName: 'Server-normalized app' },
@@ -138,6 +142,8 @@ type ServerState = {
   schemaError?: string;
   isSchemaHeld?: boolean;
   heldSchemaResponse?: ServerResponse;
+  pendingDeferredOperationCounts: number[];
+  isDeferredOperationQueryUnsupported: boolean;
 };
 
 const state: ServerState = {
@@ -146,6 +152,8 @@ const state: ServerState = {
   hasInvalidFirstUploadUrl: false,
   isSyncHeld: false,
   snapshotPath: '',
+  pendingDeferredOperationCounts: [],
+  isDeferredOperationQueryUnsupported: false,
 };
 
 const graphqlError = (code: string, subCode?: string) => ({
@@ -176,6 +184,7 @@ const getOperation = (request: RecordedRequest) => {
       ['createApplicationFileUploads', 'upload-targets'],
       ['completeApplicationFileUploads', 'upload-complete'],
       ['syncApplication', 'sync'],
+      ['findApplicationPendingDeferredOperationCount', 'deferred-operations'],
       ['applicationCoreGraphqlSchema', 'schema'],
       ['currentWorkspace', 'workspace'],
       ['exportApplication', 'export'],
@@ -339,6 +348,26 @@ const server = await startTestServer((request, response) => {
     return sendJson(response, 200, syncResponse(variables));
   }
 
+  if (operation === 'deferred-operations') {
+    if (state.isDeferredOperationQueryUnsupported) {
+      return sendJson(response, 400, {
+        errors: [
+          {
+            message:
+              'Cannot query field "findApplicationPendingDeferredOperationCount" on type "Query".',
+          },
+        ],
+      });
+    }
+
+    return sendJson(response, 200, {
+      data: {
+        findApplicationPendingDeferredOperationCount:
+          state.pendingDeferredOperationCounts.shift() ?? 0,
+      },
+    });
+  }
+
   if (operation === 'workspace') {
     return sendJson(
       response,
@@ -414,8 +443,10 @@ describe('app apply', () => {
     application = APPLICATION,
     generateClientBody,
     editDuringBuild,
+    hasSourceCollections = true,
   }: {
     corruptPath?: string;
+    hasSourceCollections?: boolean;
     application?: typeof APPLICATION;
     generateClientBody?: string;
     editDuringBuild?: { relativePath: string; content: string };
@@ -457,7 +488,7 @@ describe('app apply', () => {
             contentHash: 'a'.repeat(64),
             application: ${JSON.stringify(application)},
             manifestFormat: 'twenty-application',
-            manifest: ${JSON.stringify({ application })},
+            manifest: ${JSON.stringify({ application, ...(hasSourceCollections ? { frontComponents: [], logicFunctions: [] } : {}) })},
             files,
           },
           diagnostics: [],
@@ -525,6 +556,8 @@ describe('app apply', () => {
       schemaError: undefined,
       isSchemaHeld: false,
       heldSchemaResponse: undefined,
+      pendingDeferredOperationCounts: [],
+      isDeferredOperationQueryUnsupported: false,
     });
     server.requests.length = 0;
   });
@@ -539,17 +572,22 @@ describe('app apply', () => {
 
   afterAll(() => server.close());
 
-  it.each([true, false])(
-    'previews, installs, uploads without credentials, then syncs with deletion inference %s',
-    async (inferDeletion) => {
-      const { envelope, exitCode } = await runJson(
-        ...(inferDeletion ? [] : ['--no-delete']),
-      );
+  it.each([
+    { flags: [], inferDeletion: undefined },
+    { flags: ['--prune'], inferDeletion: true },
+    { flags: ['--no-prune'], inferDeletion: false },
+  ])(
+    'previews, installs, uploads without credentials, then syncs with $flags',
+    async ({ flags, inferDeletion }) => {
+      const { envelope, exitCode } = await runJson(...flags);
+      const deletionArgument = isDefined(inferDeletion)
+        ? { inferDeletionFromMissingEntities: inferDeletion }
+        : {};
 
       expect(exitCode).toBe(0);
       expect(envelope.data).toMatchObject({
         application: APPLICATION,
-        inferDeletionFromMissingEntities: inferDeletion,
+        inferDeletionFromMissingEntities: inferDeletion ?? null,
         registrationCreated: false,
         completedPhases: [
           'build',
@@ -557,6 +595,7 @@ describe('app apply', () => {
           'installation',
           'upload',
           'sync',
+          'deferredOperations',
           'pullBase',
         ],
         actions: [CREATE_ACTION],
@@ -575,6 +614,7 @@ describe('app apply', () => {
         'put',
         'upload-complete',
         'sync',
+        'deferred-operations',
         'workspace',
         'export',
       ]);
@@ -584,16 +624,17 @@ describe('app apply', () => {
         (request) => getOperation(request) === 'sync',
       );
 
-      expect(readGraphqlRequest(preview).arguments).toMatchObject({
+      expect(readGraphqlRequest(preview).arguments).toEqual({
         manifest: MANIFEST,
-        inferDeletionFromMissingEntities: inferDeletion,
+        dryRun: true,
+        ...deletionArgument,
       });
       expect(isDefined(sync) && readGraphqlRequest(sync)).toMatchObject({
         query: expect.not.stringContaining('dryRun'),
-        arguments: {
-          manifest: MANIFEST,
-          inferDeletionFromMissingEntities: inferDeletion,
-        },
+      });
+      expect(isDefined(sync) && readGraphqlRequest(sync).arguments).toEqual({
+        manifest: MANIFEST,
+        ...deletionArgument,
       });
       expect(readGraphqlRequest(uploadTargets).arguments).toMatchObject({
         applicationUniversalIdentifier: APPLICATION.universalIdentifier,
@@ -622,6 +663,23 @@ describe('app apply', () => {
       expect(existsSync(state.snapshotPath)).toBe(false);
     },
   );
+
+  it('treats the deprecated --no-delete as --no-prune and warns about it', async () => {
+    const { exitCode, stderr } = await run('--no-delete');
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toContain('--no-delete is deprecated, use --no-prune');
+    expect(
+      server.requests
+        .filter((request) =>
+          ['preview', 'sync'].includes(getOperation(request)),
+        )
+        .map((request) => readGraphqlRequest(request).arguments),
+    ).toEqual([
+      expect.objectContaining({ inferDeletionFromMissingEntities: false }),
+      expect.objectContaining({ inferDeletionFromMissingEntities: false }),
+    ]);
+  });
 
   it('accepts the lowercase identifier the server returns for an uppercase manifest identifier', async () => {
     await writeTooling({
@@ -659,9 +717,13 @@ describe('app apply', () => {
       applicationUniversalIdentifier: APPLICATION.universalIdentifier,
       manifest: EXPORTED_MANIFEST,
       sourceFingerprints: {
-        'application.ts': createHash('sha256')
-          .update('unrelated local edits')
-          .digest('hex'),
+        'test-tooling.cjs': hashContent(
+          await readFile(join(appPath, 'test-tooling.cjs')),
+        ),
+        'package.json': hashContent(
+          await readFile(join(appPath, 'package.json')),
+        ),
+        'application.ts': hashContent('unrelated local edits'),
       },
     });
     expect(await readFile(legacyBasePath, 'utf8')).toBe('legacy baseline');
@@ -681,9 +743,31 @@ describe('app apply', () => {
     ]);
   });
 
+  it('keeps the previous pull base when the applied snapshot omits source collections', async () => {
+    await writeTooling({ hasSourceCollections: false });
+    const basePath = join(appPath, '.twenty/cli/pull-base.json');
+    await mkdir(join(appPath, '.twenty/cli'), { recursive: true });
+    await writeFile(basePath, 'previous baseline');
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.pullBase).toBe('failed');
+    expect(envelope.warnings).toContainEqual(
+      expect.objectContaining({
+        code: 'PULL_BASE_NOT_RECORDED',
+        message: expect.stringContaining(
+          'missing its frontend component or logic function collection',
+        ),
+      }),
+    );
+    expect(await readFile(basePath, 'utf8')).toBe('previous baseline');
+  });
+
   it('fingerprints the source files as they were built, not as edited during the build', async () => {
     await mkdir(join(appPath, 'src'), { recursive: true });
     await writeFile(join(appPath, 'src/role.ts'), 'applied role');
+    await writeFile(join(appPath, 'src/style.css'), '.card { color: red; }');
     await mkdir(join(appPath, 'locales'), { recursive: true });
     await writeFile(join(appPath, 'locales/fr-FR.json'), '{"Pet":"Animal"}');
     await writeTooling({
@@ -702,10 +786,15 @@ describe('app apply', () => {
         await readFile(join(appPath, '.twenty/cli/pull-base.json'), 'utf8'),
       ).sourceFingerprints,
     ).toEqual({
-      'locales/fr-FR.json': createHash('sha256')
-        .update('{"Pet":"Animal"}')
-        .digest('hex'),
-      'src/role.ts': createHash('sha256').update('applied role').digest('hex'),
+      'test-tooling.cjs': hashContent(
+        await readFile(join(appPath, 'test-tooling.cjs')),
+      ),
+      'package.json': hashContent(
+        await readFile(join(appPath, 'package.json')),
+      ),
+      'locales/fr-FR.json': hashContent('{"Pet":"Animal"}'),
+      'src/role.ts': hashContent('applied role'),
+      'src/style.css': hashContent('.card { color: red; }'),
     });
     expect(await readFile(join(appPath, 'src/role.ts'), 'utf8')).toBe(
       'edited during the build',
@@ -933,7 +1022,7 @@ describe('app apply', () => {
       { ...EXPORTED_MANIFEST, futureCollection: [{ name: 'preserved' }] },
     ],
   ])(
-    'records %s exactly as the server sent them',
+    'preserves %s and records the applied source definitions',
     async (_description, manifest) => {
       state.exportResponse = {
         data: { exportApplication: { ...APPLICATION_EXPORT, manifest } },
@@ -947,7 +1036,7 @@ describe('app apply', () => {
         JSON.parse(
           await readFile(join(appPath, '.twenty/cli/pull-base.json'), 'utf8'),
         ).manifest,
-      ).toEqual(manifest);
+      ).toEqual({ ...manifest, frontComponents: [], logicFunctions: [] });
     },
   );
 
@@ -1146,6 +1235,7 @@ describe('app apply', () => {
         'installation',
         'upload',
         'sync',
+        'deferredOperations',
         'pullBase',
         'clientGeneration',
       ],
@@ -1156,8 +1246,9 @@ describe('app apply', () => {
       ]),
     });
     expect(envelope.warnings).toEqual([]);
-    expect(operations().slice(-4)).toEqual([
+    expect(operations().slice(-5)).toEqual([
       'sync',
+      'deferred-operations',
       'workspace',
       'export',
       'schema',
@@ -1228,6 +1319,7 @@ describe('app apply', () => {
         'installation',
         'upload',
         'sync',
+        'deferredOperations',
         'pullBase',
       ],
     });
@@ -1308,6 +1400,7 @@ describe('app apply', () => {
             'installation',
             'upload',
             'sync',
+            'deferredOperations',
             'pullBase',
           ],
         },
@@ -1502,6 +1595,27 @@ describe('app apply', () => {
     expect(await readReleasedBuildId()).toBe('build-id');
   });
 
+  it('waits for the deferred operations of the app before reporting it applied', async () => {
+    state.pendingDeferredOperationCounts = [2, 1];
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.completedPhases).toContain('deferredOperations');
+    expect(
+      operations().filter((operation) => operation === 'deferred-operations'),
+    ).toHaveLength(3);
+  });
+
+  it('does not wait for deferred operations on a server without the query', async () => {
+    state.isDeferredOperationQueryUnsupported = true;
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.completedPhases).toContain('deferredOperations');
+  });
+
   it('registers, installs and previews an unknown app with --create before uploading', async () => {
     state.isRegistered = false;
 
@@ -1517,6 +1631,7 @@ describe('app apply', () => {
         'preview',
         'upload',
         'sync',
+        'deferredOperations',
         'pullBase',
       ],
     });
@@ -1530,6 +1645,7 @@ describe('app apply', () => {
       'put',
       'upload-complete',
       'sync',
+      'deferred-operations',
       'workspace',
       'export',
     ]);

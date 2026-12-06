@@ -5,8 +5,9 @@ import {
   type MetadataEntityKey,
 } from '@/metadata-store/states/metadataStoreState';
 import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMetadataItem';
-import { type FlatView } from '@/metadata-store/types/FlatView';
 import { type FindMinimalMetadataQuery } from '@/metadata-store/types/MinimalMetadata';
+import { invalidateMetadataEntitiesWithOutdatedSchemaVersion } from '@/metadata-store/utils/invalidateMetadataEntitiesWithOutdatedSchemaVersion';
+import { markStaleRelationsAsNotFullyLoaded } from '@/metadata-store/utils/markStaleRelationsAsNotFullyLoaded';
 import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
@@ -29,6 +30,8 @@ export const useLoadMinimalMetadata = () => {
 
     const { objectMetadataItems, views, collectionHashes } =
       result.data.minimalMetadata;
+
+    invalidateMetadataEntitiesWithOutdatedSchemaVersion(store);
 
     const staleEntityKeys: MetadataEntityKey[] = [];
 
@@ -66,6 +69,8 @@ export const useLoadMinimalMetadata = () => {
       }
     }
 
+    markStaleRelationsAsNotFullyLoaded({ store, staleEntityKeys });
+
     const objectsEntry = store.get(
       metadataStoreState.atomFamily('objectMetadataItems'),
     );
@@ -83,19 +88,7 @@ export const useLoadMinimalMetadata = () => {
       );
     }
 
-    const viewsEntry = store.get(metadataStoreState.atomFamily('views'));
-
-    if (viewsEntry.status === 'empty') {
-      store.set(metadataStoreState.atomFamily('views'), (prev) => ({
-        ...prev,
-        current: views as unknown as FlatView[],
-        status: 'up-to-date',
-        currentCollectionHash: prev.draftCollectionHash,
-        draftCollectionHash: undefined,
-      }));
-    }
-
-    return { staleEntityKeys };
+    return { staleEntityKeys, minimalViews: views };
   }, [client, store]);
 
   return { loadMinimalMetadata };

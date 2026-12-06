@@ -10,21 +10,24 @@ import {
   WorkflowStepExecutorException,
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
+import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { WorkflowRunInboxSenderWorkspaceService } from 'src/modules/workflow/workflow-executor/services/workflow-run-inbox-sender.workspace-service';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { buildStepExecutionKey } from 'src/modules/workflow/workflow-executor/utils/build-step-execution-key.util';
-import { buildWorkflowStepCaller } from 'src/modules/workflow/workflow-executor/utils/build-workflow-step-caller.util';
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { resolveConversationThreadKey } from 'src/modules/workflow/workflow-executor/utils/resolve-conversation-thread-key.util';
 import { isWorkflowSendChatMessageAction } from 'src/modules/workflow/workflow-executor/workflow-actions/send-chat-message/guards/is-workflow-send-chat-message-action.guard';
 import { type WorkflowSendChatMessageActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/send-chat-message/types/workflow-send-chat-message-action-input.type';
+import { WorkflowStepWaitWorkspaceService } from 'src/modules/workflow/workflow-wait/services/workflow-step-wait.workspace-service';
 
 @Injectable()
 export class SendChatMessageWorkflowAction implements WorkflowAction {
   constructor(
     private readonly agentCallerConversationService: AgentCallerConversationService,
     private readonly workflowRunInboxSenderService: WorkflowRunInboxSenderWorkspaceService,
+    private readonly workflowStepWaitWorkspaceService: WorkflowStepWaitWorkspaceService,
+    private readonly workflowExecutionContextService: WorkflowExecutionContextService,
   ) {}
 
   async execute({
@@ -80,7 +83,7 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
       workspaceId: runInfo.workspaceId,
       sender,
       message: {
-        workspaceMemberId,
+        workspaceMemberIds: [workspaceMemberId],
         threadKey,
         // a conversation shared by key holds every run's messages, so each run keys its own
         idempotencyKey:
@@ -90,13 +93,21 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
         title: isNonEmptyString(title) ? title : step.name,
         text,
       },
+      fallbackThreadKey: `${threadKey}:${runInfo.workflowRunId}:${currentStepId}`,
       awaitedToolCall: isDefined(toolCall)
         ? {
             ...toolCall,
-            caller: buildWorkflowStepCaller({
-              workflowRunId: runInfo.workflowRunId,
-              stepId: currentStepId,
-            }),
+            permissions:
+              await this.workflowExecutionContextService.getExecutionContext(
+                runInfo,
+              ),
+            waitOnAnswer: (postedCall) =>
+              this.workflowStepWaitWorkspaceService.arm({
+                workspaceId: runInfo.workspaceId,
+                workflowRunId: runInfo.workflowRunId,
+                stepId: currentStepId,
+                wait: { type: 'ANSWER', ...postedCall },
+              }),
           }
         : undefined,
     });
@@ -109,9 +120,15 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
           'The recipient deleted this conversation, so the action cannot be approved',
           WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
         );
-      // the step waits for the member, and the engine hands it their answer
+      // the step waits for the member, and their answer resolves the wait
       case 'AWAITING':
-        return { wait: { type: 'CALLBACK' } };
+        return {
+          wait: {
+            type: 'ANSWER',
+            threadId: delivery.threadId,
+            toolCallId: delivery.toolCallId,
+          },
+        };
       case 'ANSWERED':
         return { result: { threadId: delivery.threadId, ...delivery.answer } };
     }

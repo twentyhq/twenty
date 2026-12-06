@@ -55,6 +55,7 @@ export class S3Driver implements StorageDriver {
   private s3Client: S3;
   private metadataClient: S3;
   private presignClient: S3 | undefined;
+  private presignEndpoint: string | undefined;
   private bucketName: string;
   private readonly logger = new Logger(S3Driver.name);
   private supportsConditionalCopy = true;
@@ -96,6 +97,7 @@ export class S3Driver implements StorageDriver {
     this.bucketName = bucketName;
 
     if (presignEnabled) {
+      this.presignEndpoint = presignEndpoint ?? endpoint;
       this.presignClient = presignEndpoint
         ? new S3({
             ...s3Options,
@@ -594,6 +596,28 @@ export class S3Driver implements StorageDriver {
     });
   }
 
+  async getPresignedUrlHostname(): Promise<string | null> {
+    if (!isDefined(this.presignClient)) {
+      return null;
+    }
+
+    if (isDefined(this.presignEndpoint)) {
+      return new URL(this.presignEndpoint).hostname;
+    }
+
+    // The SDK's own rules, so partitions, FIPS and dual-stack match the URLs it signs.
+    const { config } = this.presignClient;
+    const { url } = config.endpointProvider({
+      Bucket: this.bucketName,
+      Region: await config.region(),
+      ForcePathStyle: config.forcePathStyle,
+      UseFIPS: await config.useFipsEndpoint(),
+      UseDualStack: await config.useDualstackEndpoint(),
+    });
+
+    return url.hostname;
+  }
+
   async checkBucketExists(args: HeadBucketCommandInput) {
     try {
       await this.s3Client.headBucket(args);
@@ -638,8 +662,9 @@ export class S3Driver implements StorageDriver {
     if (
       !isDefined(listedObjects.Contents) ||
       listedObjects.Contents.length === 0
-    )
+    ) {
       return;
+    }
 
     const deleteParams = {
       Bucket: this.bucketName,

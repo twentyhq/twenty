@@ -1,4 +1,4 @@
-import { WorkflowVersionCoreSyncService } from 'src/engine/core-modules/workflow/services/workflow-version-core-sync.service';
+import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
@@ -15,24 +15,19 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { SentryCronMonitor } from 'src/engine/core-modules/cron/sentry-cron-monitor.decorator';
 import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
-import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
-import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { type QueueJobScope } from 'src/engine/core-modules/message-queue/drivers/interfaces/job-options.interface';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { isApplicationInstallPending } from 'src/engine/core-modules/application/utils/is-application-install-pending.util';
 import { isCachedCronTrigger } from 'src/engine/core-modules/workflow/utils/cached-workflow-automated-trigger.util';
-import { WorkflowCoreSyncService } from 'src/engine/core-modules/workflow/services/workflow-core-sync.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { buildCoreDispatchIds } from 'src/engine/core-modules/workflow/utils/build-core-dispatch-ids.util';
-import { type QueuedWorkflowTriggerDispatchIds } from 'src/modules/workflow/workflow-trigger/utils/resolve-workflow-trigger-dispatch-mode.util';
+import { buildApplicationQueueJobScope } from 'src/engine/core-modules/application/utils/build-application-queue-job-scope.util';
 import { WORKFLOW_CRON_TRIGGER_CACHE_KEY } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/constants/workflow-cron-trigger-cache-key.constant';
 import { WORKFLOW_CRON_TRIGGER_CACHE_TTL_MS } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/constants/workflow-cron-trigger-cache-ttl.constant';
 import { type CachedCronTrigger } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/types/cached-cron-trigger.type';
-import {
-  WorkflowTriggerJob,
-  type WorkflowTriggerJobData,
-} from 'src/modules/workflow/workflow-trigger/jobs/workflow-trigger.job';
+import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 export const WORKFLOW_CRON_TRIGGER_CRON_PATTERN = '* * * * *';
 
@@ -43,14 +38,12 @@ export class WorkflowCronTriggerCronJob {
   constructor(
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
-    @InjectMessageQueue(MessageQueue.workflowQueue)
-    private readonly messageQueueService: MessageQueueService,
+    private readonly workflowTriggerDispatchWorkspaceService: WorkflowTriggerDispatchWorkspaceService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
     @InjectCacheStorage(CacheStorageNamespace.ModuleWorkflow)
     private readonly cacheStorageService: CacheStorageService,
     private readonly cronTriggerDeduplicationService: CronTriggerDeduplicationService,
-    private readonly workflowVersionCoreSyncService: WorkflowVersionCoreSyncService,
-    private readonly workflowCoreSyncService: WorkflowCoreSyncService,
+    private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
@@ -84,13 +77,18 @@ export class WorkflowCronTriggerCronJob {
   private async getAndRunTriggersFromCache(cachedValues: string[], now: Date) {
     for (const serialized of cachedValues) {
       try {
-        const trigger = await this.normalizeCachedTrigger(
+        const normalizedTrigger = await this.normalizeCachedTrigger(
           JSON.parse(serialized) as CachedCronTrigger,
         );
 
-        if (!isDefined(trigger)) {
+        if (
+          !isDefined(normalizedTrigger) ||
+          !normalizedTrigger.isApplicationInstalled
+        ) {
           continue;
         }
+
+        const { trigger, jobScope } = normalizedTrigger;
 
         const shouldDispatch = await this.shouldDispatch({ trigger, now });
 
@@ -102,15 +100,16 @@ export class WorkflowCronTriggerCronJob {
           `Enqueuing WorkflowTriggerJob for workflow ${trigger.workflowId} in workspace ${trigger.workspaceId}`,
         );
 
-        await this.messageQueueService.add<WorkflowTriggerJobData>(
-          WorkflowTriggerJob.name,
+        await this.workflowTriggerDispatchWorkspaceService.enqueueTriggerOrFailRun(
           {
-            workspaceId: trigger.workspaceId,
-            workflowId: trigger.legacyWorkflowId ?? trigger.workflowId,
-            ...buildCoreDispatchIds(trigger),
-            payload: {},
+            jobData: {
+              workspaceId: trigger.workspaceId,
+              workflowId: trigger.workflowId,
+              coreWorkflowVersionId: trigger.coreWorkflowVersionId,
+              payload: {},
+            },
+            jobOptions: { retryLimit: 3, ...jobScope },
           },
-          { retryLimit: 3 },
         );
       } catch (error) {
         this.logger.error(`Error processing cached trigger: ${error}`);
@@ -179,19 +178,28 @@ export class WorkflowCronTriggerCronJob {
           continue;
         }
 
-        const cachedTrigger = await this.normalizeCachedTrigger({
+        const normalizedTrigger = await this.normalizeCachedTrigger({
           workspaceId,
           workflowId,
-          legacyWorkflowId: cronTrigger.legacyWorkflowId,
-          ...buildCoreDispatchIds(cronTrigger),
+          coreWorkflowVersionId: cronTrigger.coreWorkflowVersionId,
           pattern,
         });
 
-        if (!isDefined(cachedTrigger)) {
+        if (!isDefined(normalizedTrigger)) {
           continue;
         }
 
+        const {
+          trigger: cachedTrigger,
+          isApplicationInstalled,
+          jobScope,
+        } = normalizedTrigger;
+
         triggersToCache.push(cachedTrigger);
+
+        if (!isApplicationInstalled) {
+          continue;
+        }
 
         const shouldDispatch = await this.shouldDispatch({
           trigger: cachedTrigger,
@@ -203,16 +211,16 @@ export class WorkflowCronTriggerCronJob {
             `Enqueuing WorkflowTriggerJob for workflow ${workflowId}`,
           );
 
-          await this.messageQueueService.add<WorkflowTriggerJobData>(
-            WorkflowTriggerJob.name,
+          await this.workflowTriggerDispatchWorkspaceService.enqueueTriggerOrFailRun(
             {
-              workspaceId,
-              workflowId:
-                cachedTrigger.legacyWorkflowId ?? cachedTrigger.workflowId,
-              ...buildCoreDispatchIds(cachedTrigger),
-              payload: {},
+              jobData: {
+                workspaceId,
+                workflowId: cachedTrigger.workflowId,
+                coreWorkflowVersionId: cachedTrigger.coreWorkflowVersionId,
+                payload: {},
+              },
+              jobOptions: { retryLimit: 3, ...jobScope },
             },
-            { retryLimit: 3 },
           );
         }
       }
@@ -229,13 +237,11 @@ export class WorkflowCronTriggerCronJob {
   }
 
   private async getWorkspaceCronTriggers(workspaceId: string): Promise<
-    Array<
-      {
-        workflowId: string;
-        legacyWorkflowId?: string;
-        pattern?: string;
-      } & QueuedWorkflowTriggerDispatchIds
-    >
+    Array<{
+      workflowId: string;
+      coreWorkflowVersionId: string;
+      pattern?: string;
+    }>
   > {
     const { workflowAutomatedTriggerMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -246,30 +252,34 @@ export class WorkflowCronTriggerCronJob {
       .filter(isCachedCronTrigger)
       .map((trigger) => ({
         workflowId: trigger.workflowId,
-        legacyWorkflowId: trigger.legacyWorkflowId,
-        ...buildCoreDispatchIds(trigger),
+        coreWorkflowVersionId: trigger.coreWorkflowVersionId,
         pattern: trigger.settings.pattern,
       }));
   }
 
-  private async normalizeCachedTrigger(
-    trigger: CachedCronTrigger,
-  ): Promise<CachedCronTrigger | null> {
+  private async normalizeCachedTrigger(trigger: CachedCronTrigger): Promise<{
+    trigger: CachedCronTrigger;
+    isApplicationInstalled: boolean;
+    jobScope: QueueJobScope;
+  } | null> {
     const workflow =
-      await this.workflowCoreSyncService.findCoreWorkflowByIdOrWorkspaceWorkflowId(
-        trigger.workspaceId,
-        trigger.workflowId,
+      await this.coreWorkflowTriggerService.findCoreWorkflowByIdOrWorkspaceWorkflowId(
+        { workspaceId: trigger.workspaceId, workflowId: trigger.workflowId },
       );
 
     if (!isDefined(workflow?.lastPublishedCoreWorkflowVersionId)) {
       return null;
     }
 
-    const version =
-      await this.workflowVersionCoreSyncService.findCoreVersionById(
-        trigger.workspaceId,
-        workflow.lastPublishedCoreWorkflowVersionId,
-      );
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(trigger.workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    const version = await this.coreWorkflowTriggerService.findCoreVersionById(
+      trigger.workspaceId,
+      workflow.lastPublishedCoreWorkflowVersionId,
+    );
     const definition = version?.triggers?.[0];
 
     if (
@@ -282,14 +292,22 @@ export class WorkflowCronTriggerCronJob {
     }
 
     return {
-      workspaceId: trigger.workspaceId,
-      workflowId: workflow.id,
-      legacyWorkflowId: workflow.workspaceWorkflowId ?? undefined,
-      ...buildCoreDispatchIds({
+      trigger: {
+        workspaceId: trigger.workspaceId,
+        workflowId: workflow.id,
+        legacyWorkflowId: workflow.workspaceWorkflowId ?? undefined,
         coreWorkflowVersionId: version.id,
-        workspaceWorkflowVersionId: version.workspaceWorkflowVersionId,
+        pattern: computeCronPatternFromSchedule(definition),
+      },
+      isApplicationInstalled: !isApplicationInstallPending(
+        flatApplicationMaps,
+        workflow.applicationId,
+      ),
+      jobScope: buildApplicationQueueJobScope({
+        workspaceId: trigger.workspaceId,
+        applicationId: workflow.applicationId,
+        flatApplicationMaps,
       }),
-      pattern: computeCronPatternFromSchedule(definition),
     };
   }
 

@@ -1,0 +1,93 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Approving application pending permissions should fail should refuse a member who can only manage applications 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "PERMISSION_DENIED",
+    "userFriendlyMessage": "User does not have permission.",
+  },
+  "message": "Entity performing the request does not have permission",
+  "name": "ForbiddenError",
+}
+`;
+
+exports[`Approving application pending permissions should fail should refuse a member who can only manage roles 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "PERMISSION_DENIED",
+    "userFriendlyMessage": "User does not have permission.",
+  },
+  "message": "Entity performing the request does not have permission",
+  "name": "ForbiddenError",
+}
+`;
+
+exports[`Approving application pending permissions should fail should refuse a version other than the installed one 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "This app was upgraded since you reviewed its permissions. Review them again before approving.",
+  },
+  "message": "Application <applicationId> is no longer at version 1.0.0",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Approving application pending permissions should fail should refuse an API key 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Approving application pending permissions should fail should refuse an application with nothing pending 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "This app has no pending permissions to approve.",
+  },
+  "message": "Application <applicationId> has no pending permissions to approve",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Approving application pending permissions should fail should refuse an approval while the approval feature flag is off 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "This app has no pending permissions to approve.",
+  },
+  "message": "Application <applicationId> has no pending permissions to approve",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Approving application pending permissions should fail should refuse an unknown application 1`] = `
+{
+  "extensions": {
+    "code": "NOT_FOUND",
+    "subCode": "APPLICATION_NOT_FOUND",
+    "userFriendlyMessage": "Application not found.",
+  },
+  "message": "Application <applicationId> has no requested role to approve",
+  "name": "NotFoundError",
+}
+`;
+
+exports[`Approving application pending permissions should fail should refuse the application itself 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;

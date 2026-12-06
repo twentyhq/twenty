@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
+import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { CreateCalendarEventToolInputZodSchema } from 'src/engine/core-modules/tool/tools/calendar-tool/calendar-tool.schema';
 import { type CreateCalendarEventToolInput } from 'src/engine/core-modules/tool/tools/calendar-tool/types/create-calendar-event-tool-input.type';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
@@ -18,11 +19,11 @@ export class CreateCalendarEventTool implements Tool {
   description =
     'Create a calendar event on a connected Google or Microsoft account. Requires CREATE_CALENDAR_EVENT_TOOL permission. Set sendInvitations to true to attach attendees and email them an invitation; when false the event is created with no attendees and nobody is notified.';
   inputSchema = CreateCalendarEventToolInputZodSchema;
-  flag = PermissionFlagType.CREATE_CALENDAR_EVENT_TOOL;
 
   constructor(
     private readonly calendarEventComposerService: CalendarEventComposerService,
     private readonly createCalendarEventService: CreateCalendarEventService,
+    private readonly i18nService: I18nService,
   ) {}
 
   async execute(
@@ -40,7 +41,9 @@ export class CreateCalendarEventTool implements Tool {
         return {
           success: false,
           message: 'Failed to create calendar event',
-          error: result.error,
+          error: this.i18nService
+            .getI18nInstance(SOURCE_LOCALE)
+            ._(result.error),
         };
       }
 
@@ -69,7 +72,9 @@ export class CreateCalendarEventTool implements Tool {
           startsAt: createdEvent.startsAt,
           endsAt: createdEvent.endsAt,
           conferenceLink: createdEvent.conferenceLinkUrl || undefined,
-          attendeeCount: createdEvent.participants.length,
+          attendeeCount: createdEvent.participants.filter(
+            (participant) => !participant.isOrganizer,
+          ).length,
           connectedAccountId: data.connectedAccount.id,
         },
       };

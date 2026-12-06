@@ -19,7 +19,7 @@ export type AggregationField = {
 };
 
 export const getAvailableAggregationsFromObjectFields = (
-  fields: OrmFlatFieldMetadata[],
+  fields: Pick<OrmFlatFieldMetadata, 'name' | 'type'>[],
 ): Record<string, AggregationField> => {
   return fields.reduce<Record<string, AggregationField>>(
     (acc, field) => {
@@ -142,6 +142,31 @@ export const getAvailableAggregationsFromObjectFields = (
             fromField: field.name,
             fromFieldType: field.type,
             aggregateOperation: AggregateOperations.SUM,
+          };
+          break;
+        case FieldMetadataType.RATING:
+          acc[`min${capitalize(field.name)}`] = {
+            type: GraphQLFloat,
+            description: `Minimum rating contained in the field ${field.name}`,
+            fromField: field.name,
+            fromFieldType: field.type,
+            aggregateOperation: AggregateOperations.MIN,
+          };
+
+          acc[`max${capitalize(field.name)}`] = {
+            type: GraphQLFloat,
+            description: `Maximum rating contained in the field ${field.name}`,
+            fromField: field.name,
+            fromFieldType: field.type,
+            aggregateOperation: AggregateOperations.MAX,
+          };
+
+          acc[`avg${capitalize(field.name)}`] = {
+            type: GraphQLFloat,
+            description: `Average rating contained in the field ${field.name}`,
+            fromField: field.name,
+            fromFieldType: field.type,
+            aggregateOperation: AggregateOperations.AVG,
           };
           break;
         case FieldMetadataType.CURRENCY:

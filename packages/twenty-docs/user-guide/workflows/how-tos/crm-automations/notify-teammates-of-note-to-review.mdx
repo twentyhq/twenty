@@ -2,13 +2,15 @@
 title: Notify Teammates of a Note to Review
 description: Send automatic email notifications when assigning a colleague to review a note.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+
+## The Challenge
 
 <Note>
 **Tagging teammates directly in notes is not yet supported.** This feature is planned for the second half of 2026. In the meantime, this workflow provides a practical workaround.
 </Note>
-
-## The Challenge
 
 You want to tag a colleague in a note so they receive a notification to review it. Today, Twenty doesn't support @mentions in notes or tasks.
 
@@ -29,7 +31,7 @@ Instead of tagging in the note text, you can:
 ### Step 1: Create the Reviewer Field
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}}/>
 
-1. Go to **Settings → Data Model → Notes**
+1. Go to **Settings → Data model → Notes**
 2. Click **Add Field**
 3. Configure:
 
@@ -81,7 +83,7 @@ This retrieves the full workspace member record, including their email address a
 
 | Field | Value |
 |-------|-------|
-| **To** | Search Record → First Workspace Member → User Email |
+| **To** | Search Records → First Workspace Member → User Email |
 | **Subject** | A note needs your review |
 | **Body** | See example below |
 
@@ -105,10 +107,9 @@ Replace `yourSubDomain` with your actual Twenty workspace subdomain.
 
 #### Test and Activate
 
-1. Click **Test** to run the workflow manually
+1. Activate the workflow (the **Test** button is not available for record triggers)
 2. Create or edit a note and assign a reviewer
 3. Check the reviewer's inbox for the notification email
-4. Activate the workflow
 
 ## Usage
 
@@ -124,3 +125,4 @@ Once set up, your team can use this workflow by:
 - [Create Custom Fields](/user-guide/data-model/how-tos/create-custom-fields)
 - [Create Relation Fields](/user-guide/data-model/how-tos/create-relation-fields)
 
+<PageBanner illustration="page-cover-email" />

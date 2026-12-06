@@ -7,12 +7,11 @@ import { WidgetContentRenderer } from '@/page-layout/widgets/components/WidgetCo
 import { WidgetComponentInstanceContext } from '@/page-layout/widgets/states/contexts/WidgetComponentInstanceContext';
 import { type WidgetAccessDenialInfo } from '@/page-layout/widgets/types/WidgetAccessDenialInfo';
 import { type WidgetCardVariant } from '@/page-layout/widgets/types/WidgetCardVariant';
-import { getWidgetContentPadding } from '@/page-layout/widgets/utils/getWidgetContentPadding';
+import { getWidgetCardContentPadding } from '@/page-layout/widgets/utils/getWidgetCardContentPadding';
 import { isViewportFillingWidget } from '@/page-layout/widgets/utils/isViewportFillingWidget';
-import { isWidgetCardFlushInViewMode } from '@/page-layout/widgets/utils/isWidgetCardFlushInViewMode';
 import { WidgetCard } from '@/page-layout/widgets/widget-card/components/WidgetCard';
 import { WidgetCardContent } from '@/page-layout/widgets/widget-card/components/WidgetCardContent';
-import { WidgetCardHeader } from '@/page-layout/widgets/widget-card/components/WidgetCardHeader';
+import { PageLayoutWidgetCardHeader } from '@/page-layout/widgets/widget-card/components/PageLayoutWidgetCardHeader';
 import { styled } from '@linaria/react';
 import { type MouseEvent } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -38,6 +37,7 @@ type WidgetCardShellProps = {
   isDragging: boolean;
   isResizing: boolean;
   showHeader: boolean;
+  hasSectionedContent?: boolean;
   hasAccess: boolean;
   restriction: WidgetAccessDenialInfo;
   onClick?: () => void;
@@ -54,6 +54,7 @@ export const WidgetCardShell = ({
   isDragging,
   isResizing,
   showHeader,
+  hasSectionedContent = false,
   hasAccess,
   restriction,
   onClick,
@@ -62,7 +63,7 @@ export const WidgetCardShell = ({
   onMouseLeave,
 }: WidgetCardShellProps) => {
   const theme = useTheme();
-  const { layoutMode } = usePageLayoutContentContext();
+  const { layoutMode, presentation } = usePageLayoutContentContext();
   const { currentPageLayout } = useCurrentPageLayoutOrThrow();
 
   const isVerticalList = layoutMode === PageLayoutTabLayoutMode.VERTICAL_LIST;
@@ -71,12 +72,14 @@ export const WidgetCardShell = ({
     isVerticalList &&
     widget.type === WidgetType.IFRAME &&
     !isViewportFillingWidget(widget);
-  const contentPadding = isWidgetCardFlushInViewMode({
+  const contentPadding = getWidgetCardContentPadding({
+    hasSectionedContent,
     isEditable,
+    pageLayoutType: currentPageLayout.type,
+    presentation,
     variant,
-  })
-    ? getWidgetContentPadding(widget.type)
-    : 'default';
+    widgetType: widget.type,
+  });
 
   const dataTestId =
     widget.type === WidgetType.FIELDS ? 'record-fields-widget' : widget.id;
@@ -98,7 +101,7 @@ export const WidgetCardShell = ({
         className="widget"
       >
         {showHeader && (
-          <WidgetCardHeader
+          <PageLayoutWidgetCardHeader
             className="widget-card-header"
             widgetId={widget.id}
             variant={variant}
@@ -106,6 +109,7 @@ export const WidgetCardShell = ({
             hasAccess={hasAccess}
             isResizing={isResizing}
             title={widget.title}
+            isTitleQuiet={hasSectionedContent}
             onRemove={onRemove}
             forbiddenDisplay={
               !hasAccess && (

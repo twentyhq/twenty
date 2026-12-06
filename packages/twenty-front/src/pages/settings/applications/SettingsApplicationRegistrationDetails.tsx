@@ -1,6 +1,9 @@
+import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
+import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { useRefetchOnApplicationRegistrationChange } from '@/applications/hooks/useRefetchOnApplicationRegistrationChange';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
+import { SETTINGS_DEVELOPERS_TABS } from '@/settings/developers/constants/SettingsDevelopersTabs';
 import { useQuery } from '@apollo/client/react';
 import { useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
@@ -53,7 +56,11 @@ export const SettingsApplicationRegistrationDetails = () => {
 
   const registration = data?.findOneApplicationRegistration;
 
-  if (loading || !isDefined(registration)) {
+  if (loading) {
+    return <SettingsSkeletonLoader />;
+  }
+
+  if (!isDefined(registration)) {
     return null;
   }
 
@@ -114,12 +121,12 @@ export const SettingsApplicationRegistrationDetails = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`Applications - Developer`,
+          children: t(SETTINGS_DEVELOPERS_PAGE.label),
           href: getSettingsPath(
-            SettingsPath.Applications,
+            SettingsPath.Developers,
             undefined,
             undefined,
-            'developer',
+            SETTINGS_DEVELOPERS_TABS.TABS_IDS.APPS,
           ),
         },
         { children: registration.name },

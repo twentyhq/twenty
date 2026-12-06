@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { getDomainFromEmail, isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import {
@@ -17,6 +17,7 @@ import {
   MessageChannelVisibility,
 } from 'twenty-shared/types';
 
+import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import { EmailingDomainDriver } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-driver.type';
 import { EmailingDomainService } from 'src/engine/core-modules/emailing-domain/services/emailing-domain.service';
 import { StorageDriverType } from 'src/engine/core-modules/file-storage/interfaces/file-storage.interface';
@@ -34,7 +35,7 @@ import { type MessageChannelDeletedEvent } from 'src/engine/metadata-modules/mes
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { INBOUND_EMAIL_LOCAL_PART_PREFIX } from 'src/modules/messaging/message-import-manager/drivers/inbound-email/constants/inbound-email-local-part-prefix.constant';
 import { INBOUND_EMAIL_LOCAL_PART_RANDOM_BYTES } from 'src/modules/messaging/message-import-manager/drivers/inbound-email/constants/inbound-email-local-part-random-bytes.constant';
-import { getDomainFromEmail } from 'src/utils/get-domain-from-email';
+import { MessageChannelSyncStatusService } from 'src/modules/messaging/common/services/message-channel-sync-status.service';
 
 @Injectable()
 export class MessageChannelMetadataService {
@@ -45,7 +46,22 @@ export class MessageChannelMetadataService {
     private readonly twentyConfigService: TwentyConfigService,
     private readonly emailingDomainService: EmailingDomainService,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
+    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
+    private readonly messageChannelSyncStatusService: MessageChannelSyncStatusService,
   ) {}
+
+  async getImportProgress({
+    messageChannelId,
+    workspaceId,
+  }: {
+    messageChannelId: string;
+    workspaceId: string;
+  }): Promise<number | null> {
+    return this.messageChannelSyncStatusService.getImportProgress({
+      messageChannelId,
+      workspaceId,
+    });
+  }
 
   async findAll(workspaceId: string): Promise<MessageChannelDTO[]> {
     return this.repository.find({ where: { workspaceId } });
@@ -157,12 +173,10 @@ export class MessageChannelMetadataService {
     id,
     userWorkspaceId,
     workspaceId,
-    applicationId,
   }: {
     id: string;
     userWorkspaceId: string;
     workspaceId: string;
-    applicationId?: string;
   }): Promise<MessageChannelEntity> {
     const messageChannel = await this.findByIdOrThrow({ id, workspaceId });
 
@@ -183,8 +197,6 @@ export class MessageChannelMetadataService {
       await this.connectedAccountMetadataService.isAdministrableByCaller({
         connectedAccount,
         userWorkspaceId,
-        workspaceId,
-        applicationId,
       });
 
     if (!isAdministrableByCaller) {
@@ -229,8 +241,13 @@ export class MessageChannelMetadataService {
     },
   ): Promise<MessageChannelDTO> {
     const entity = this.repository.create(data);
+    const savedEntity = await this.repository.save(entity);
 
-    return this.repository.save(entity);
+    await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+      data.workspaceId,
+    );
+
+    return savedEntity;
   }
 
   async update({
@@ -246,6 +263,12 @@ export class MessageChannelMetadataService {
       { id, workspaceId },
       data as Record<string, unknown>,
     );
+
+    if ('visibility' in data) {
+      await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+        workspaceId,
+      );
+    }
 
     return this.repository.findOneOrFail({ where: { id, workspaceId } });
   }
@@ -313,7 +336,7 @@ export class MessageChannelMetadataService {
       userWorkspaceId,
       accessToken: null,
       refreshToken: null,
-      visibility: 'workspace',
+      scope: 'WORKSPACE',
     });
 
     const trimmedDisplayName = displayName?.trim();
@@ -383,6 +406,10 @@ export class MessageChannelMetadataService {
     });
 
     await this.repository.delete({ id, workspaceId });
+
+    await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+      workspaceId,
+    );
 
     this.workspaceEventEmitter.emitCustomBatchEvent<MessageChannelDeletedEvent>(
       MESSAGE_CHANNEL_DELETED_EVENT,
@@ -456,6 +483,10 @@ export class MessageChannelMetadataService {
         MessageChannelExceptionCode.INVALID_MESSAGE_CHANNEL_INPUT,
       );
     }
+
+    await this.emailingDomainService.validateNoCampaignSendingOrThrow(
+      workspaceId,
+    );
 
     const connectedAccount =
       await this.connectedAccountMetadataService.findById({

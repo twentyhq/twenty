@@ -16,7 +16,7 @@ import { LogConsoleToolbar } from '@/log-console/components/LogConsoleToolbar';
 import { LOG_CONSOLE_TABLE_SCROLL_WRAPPER_ID } from '@/log-console/constants/LogConsoleTableScrollWrapperId';
 import { useLogConsoleRetention } from '@/log-console/hooks/useLogConsoleRetention';
 import { useLogConsoleTimeZone } from '@/log-console/hooks/useLogConsoleTimeZone';
-import { logConsoleFiltersState } from '@/log-console/states/logConsoleFiltersState';
+import { logConsoleFiltersFamilyState } from '@/log-console/states/logConsoleFiltersFamilyState';
 import { logConsoleSelectedLogState } from '@/log-console/states/logConsoleSelectedLogState';
 import { logConsoleTimeRangeState } from '@/log-console/states/logConsoleTimeRangeState';
 import { type LogConsoleFilter } from '@/log-console/types/LogConsoleFilter';
@@ -24,11 +24,12 @@ import { type LogConsoleSource } from '@/log-console/types/LogConsoleSource';
 import { type LogConsoleTimeRange } from '@/log-console/types/LogConsoleTimeRange';
 import { getLogConsoleFieldFilters } from '@/log-console/utils/getLogConsoleFieldFilters';
 import { getLogConsoleTimeRangeBounds } from '@/log-console/utils/getLogConsoleTimeRangeBounds';
-import { isLogConsoleTimeRangeWithinRetention } from '@/log-console/utils/isLogConsoleTimeRangeWithinRetention';
+import { getLogConsoleTimeRangeWithinRetention } from '@/log-console/utils/getLogConsoleTimeRangeWithinRetention';
 import { SettingsEmptyPlaceholder } from '@/settings/components/SettingsEmptyPlaceholder';
 import { useEventLogsLiveStream } from '@/settings/event-logs/hooks/useEventLogsLiveStream';
 import { useEventLogs } from '@/settings/event-logs/hooks/useQueryEventLogs';
 import { useScrollWrapperHTMLElement } from '@/ui/utilities/scroll/hooks/useScrollWrapperHTMLElement';
+import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { type EventLogRecord } from '~/generated-metadata/graphql';
 import { sortByProperty } from '~/utils/array/sortByProperty';
@@ -52,7 +53,7 @@ type LogConsoleResultsProps = {
 export const LogConsoleResults = ({ source }: LogConsoleResultsProps) => {
   const { t } = useLingui();
   const timeZone = useLogConsoleTimeZone();
-  const { retentionInDays } = useLogConsoleRetention(source);
+  const { retentionInHours } = useLogConsoleRetention();
 
   const [logConsoleSelectedLog, setLogConsoleSelectedLog] = useAtomState(
     logConsoleSelectedLogState,
@@ -60,8 +61,9 @@ export const LogConsoleResults = ({ source }: LogConsoleResultsProps) => {
   const [logConsoleTimeRange, setLogConsoleTimeRange] = useAtomState(
     logConsoleTimeRangeState,
   );
-  const [logConsoleFilters, setLogConsoleFilters] = useAtomState(
-    logConsoleFiltersState,
+  const [logConsoleFilters, setLogConsoleFilters] = useAtomFamilyState(
+    logConsoleFiltersFamilyState,
+    source.id,
   );
   const [refreshedAt, setRefreshedAt] = useState(() =>
     new Date().toISOString(),
@@ -71,12 +73,10 @@ export const LogConsoleResults = ({ source }: LogConsoleResultsProps) => {
   const [clearedLiveRecordCount, setClearedLiveRecordCount] =
     useState<number>();
 
-  const timeRange = isLogConsoleTimeRangeWithinRetention({
+  const timeRange = getLogConsoleTimeRangeWithinRetention({
     timeRange: logConsoleTimeRange,
-    retentionInDays,
-  })
-    ? logConsoleTimeRange
-    : '24h';
+    retentionInHours,
+  });
 
   const fieldFilters = getLogConsoleFieldFilters({
     source,
@@ -223,7 +223,6 @@ export const LogConsoleResults = ({ source }: LogConsoleResultsProps) => {
           </IconButton>
         )}
         <LogConsoleTimeRangeDropdown
-          source={source}
           timeRange={timeRange}
           onTimeRangeChange={changeTimeRange}
         />

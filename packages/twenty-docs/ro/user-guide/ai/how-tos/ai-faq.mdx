@@ -3,6 +3,10 @@ title: Întrebări frecvente despre IA
 description: Întrebări frecvente despre funcționalitățile IA din Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Întrebări frecvente
+
 <AccordionGroup>
 
   <Accordion title="Ce capabilități IA sunt disponibile?">
@@ -17,15 +21,21 @@ description: Întrebări frecvente despre funcționalitățile IA din Twenty.
   </Accordion>
 
   <Accordion title="Cum funcționează creditele IA?">
-    Acțiunile IA consumă credite pentru fluxuri de lucru în funcție de complexitatea sarcinii și de modelul IA utilizat.
+    În abonamentele Pro și Organization, chatul IA și căutarea pe web folosesc mai întâi utilizarea personală de IA a fiecărui membru, o alocare săptămânală inclusă în abonament. După aceea, precum și pentru agenții IA din fluxurile de lucru, acțiunile IA consumă credite pentru spațiul de lucru în funcție de complexitatea sarcinii și de modelul IA utilizat. Consultați [Credite](/ro/user-guide/billing/capabilities/credits#personal-ai-usage).
   </Accordion>
 
   <Accordion title="Pot folosi propriile modele IA?">
-    În cloud, poți utiliza doar modelele IA furnizate de Twenty. Pe instanța ta self‑hosted, poți utiliza propriile modele IA după obținerea unei licențe Organization.
+    În cloud, modelele rulează pe propriile conturi de furnizor ale Twenty: alegeți pe care le utilizează spațiul dvs. de lucru în **Setări → AI** și nu există nicio modalitate de a conecta propria cheie API.
+
+    Într-o instanță auto-găzduită, furnizorii integrați (OpenAI, Anthropic, Google, Mistral, xAI) funcționează cu fiecare plan, inclusiv Free. Set the matching API key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `MISTRAL_API_KEY`, `XAI_API_KEY`) în **Settings → Admin Panel → Config**, sau în `. nv` urmat de o repornire a serverului. Modelele apar apoi în **Setări → Panou de administrare → AI**.
+
+    Furnizorii personalizați (endpointuri personalizate, gateway-uri private, modele compatibile cu OpenAI sau locale, regiuni suplimentare), adăugați în **Setări → Panou de administrare → AI → Furnizori personalizați**, sunt în prezent incluși gratuit pentru până la 25 de locuri. Peste acest prag, este necesar un plan Organization. Secțiunea AI din panoul de administrare indică situația instanței dvs.
   </Accordion>
 
   <Accordion title="Nu văd un rol atribuit unui agent AI, unde este?">
-    În mod implicit, lista de roluri este filtrată pentru rolurile care pot fi atribuite membrilor spațiului de lucru. Dacă un rol poate fi atribuit doar agentului AI, trebuie să schimbi filtrul pentru a include rolurile agentului AI.
+    În mod implicit, lista de roluri este filtrată pentru rolurile care pot fi atribuite membrilor spațiului de lucru. Dacă un rol este atribuit doar agentului AI, deschideți filtrul lângă căutarea de rol și activați **Rolurile Agentului**.
   </Accordion>
 
 </AccordionGroup>
+
+<PageBanner illustration="card-page-billing-faq" />

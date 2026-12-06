@@ -1,53 +1,56 @@
 ---
 title: Calendario & Email
+sidebarTitle: Panoramica
 description: Collega i tuoi account email e calendario a Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Opzioni di Connessione
+
+<Note>Gli account sono gestiti in **Impostazioni → Preferenze app**. Questa pagina appare solo se il tuo ruolo ha il permesso **User Apps**.</Note>
 
 ### Account Google (Gmail & Google Calendar)
 
-1. Vai a **Impostazioni → Account**
-2. Clicca su **Aggiungi account**
-3. Seleziona **Continua con Google**
-4. Autorizza Twenty ad accedere al tuo Gmail e Google Calendar
-5. Configura le impostazioni di sincronizzazione delle email (visibilità, creazione automatica) → fai clic su **Avanti**
-6. Configura le impostazioni di sincronizzazione del calendario (visibilità, creazione automatica) → fai clic su **Aggiungi account**
-7. Le tue email e gli eventi del calendario inizieranno a sincronizzarsi automaticamente
+1. Vai a **Impostazioni → Preferenze app** e apri la scheda **Account**
+2. Clicca su **Connettiti con Google**. Se hai già un account connesso, apri **Gmail and Calendar** nella scheda **Apps** e fai clic su **Connetti con Google**, o **Aggiungi account** se un account Google è già connesso
+3. Autorizza Twenty ad accedere al tuo Gmail e Google Calendar
+4. Configura le impostazioni di sincronizzazione delle email (visibilità, creazione automatica) → fai clic su **Avanti**
+5. Configurare le impostazioni di sincronizzazione calendario (visibilità, auto-creazione) → fare clic su **Completare la configurazione**
+6. Le tue email e gli eventi del calendario inizieranno a sincronizzarsi automaticamente
 
 ### Account Microsoft (Outlook & Microsoft Calendar)
 
-1. Vai a **Impostazioni → Account**
-2. Clicca su **Aggiungi account**
-3. Seleziona **Continua con Microsoft**
-4. Autorizza Twenty ad accedere al tuo Outlook e Microsoft Calendar
-5. Configura le impostazioni di sincronizzazione delle email (visibilità, creazione automatica) → fai clic su **Avanti**
-6. Configura le impostazioni di sincronizzazione del calendario (visibilità, creazione automatica) → fai clic su **Aggiungi account**
-7. Le tue email e gli eventi del calendario inizieranno a sincronizzarsi automaticamente
+1. Vai a **Impostazioni → Preferenze app** e apri la scheda **Account**
+2. Clicca su **Connettiti con Microsoft**. Se hai già un account connesso, apri **Outlook** nella scheda **Apps** e fai clic su **Connetti con Microsoft**, o **Aggiungi account** se un account Microsoft è già connesso
+3. Autorizza Twenty ad accedere al tuo Outlook e Microsoft Calendar
+4. Configura le impostazioni di sincronizzazione delle email (visibilità, creazione automatica) → fai clic su **Avanti**
+5. Configurare le impostazioni di sincronizzazione calendario (visibilità, auto-creazione) → fare clic su **Completare la configurazione**
+6. Le tue email e gli eventi del calendario inizieranno a sincronizzarsi automaticamente
 
 ### Configurazione IMAP/SMTP/CalDAV (Altri Fornitori)
 
 Per altri fornitori di email e calendario:
 
-1. Vai a **Impostazioni → Account**
+1. Vai a **Impostazioni → Preferenze app**, apri la scheda **Account** e fai clic su **Connetti tramite IMAP/SMTP** (o apri **IMAP** nella scheda **Apps** e fai clic su **Connetti tramite IMAP/SMTP**, o **Aggiungi account** se un account IMAP è già connesso)
 2. Configura le impostazioni IMAP per sincronizzare le email in arrivo e le impostazioni SMTP per inviare email
-3. Configura le impostazioni CalDAV per il calendario
-4. Testa la connessione
+3. Configura le impostazioni CalDAV per il calendario. È possibile impostare qualsiasi combinazione dei tre
+4. Fai clic su **Salva**. Venti test la connessione prima di salvarla
 
 <Note>
-**Self-hosting su una rete air-gapped o interna**: Per impostazione predefinita, Twenty rifiuta le connessioni in uscita verso indirizzi IP privati/interni (protezione SSRF). Se il tuo server di posta o calendario è in esecuzione su un IP locale/privato (ad es. un server on-premise su una LAN), le connessioni verso di esso verranno bloccate. Per consentirle, imposta la seguente variabile di ambiente sul server:
+**Self-hosting su una rete interna**: Per impostazione predefinita, Twenty rifiuta le connessioni in uscita verso indirizzi IP privati/interni (protezione SSRF). Se il server del provider di posta, calendario o identità è in esecuzione su un IP locale/privato (ad es. un server on-premise su una LAN), le connessioni verso di esso verranno bloccate. Per consentirle, elenca i nomi host o i letterali IP nella seguente variabile di ambiente sul server:
 
 ```
-OUTBOUND_HTTP_SAFE_MODE_ENABLED=false
+OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS=mail.internal,keycloak,192.168.1.10
 ```
 
-Questo disabilita la modalità sicura per **tutte** le richieste in uscita (azioni del flusso di lavoro HTTP, webhook e connessioni IMAP/SMTP/CalDAV), quindi impostalo solo su reti affidabili e isolate in cui la protezione SSRF non è necessaria.
+Le voci vengono confrontate solo in base al nome host (`keycloak`, non `http://keycloak:8080/realms/…`), senza caratteri jolly. Ogni altra richiesta in uscita (azioni del workflow HTTP, webhook, connessioni SSO e IMAP/SMTP/CalDAV) rimane protetta e persino un host consentito non può mai raggiungere l'intervallo di indirizzi dei metadati cloud. Impostala su `*` per disabilitare completamente la protezione, operazione appropriata solo su reti affidabili e isolate. Se in precedenza hai impostato `OUTBOUND_HTTP_SAFE_MODE_ENABLED=false`, rimuovilo: finché è impostato, la protezione rimane completamente disattivata e l'elenco viene ignorato.
 </Note>
 
 ### Caselle Multiple
 
 * **Account Illimitati**: Collega vari account email per utente
-* **Gestione Account**: Passa tra diverse caselle di posta
+* **Selezione del mittente**: scegli quale account invia ogni email che scrivi in Twenty
 * **Impostazioni di Sincronizzazione**: Configura impostazioni differenti per ciascuna casella
 
 <Warning>
@@ -60,24 +63,23 @@ Solo vere caselle di posta possono essere collegate (es. supporto@dominio.com co
 
 Scegli diversi livelli di visibilità per le tue email:
 
-* **Solo Metadati**: Condividi solo informazioni di base (mittente, destinatario, data, ora)
-* **Oggetto e Metadati**: Condividi l'oggetto insieme ai metadati
-* **Tutto il Contenuto dell'Email**: Condividi l'intero contenuto dell'email inclusi gli allegati
+* **Metadata**: Condividi solo le informazioni di base (partecipanti e timestamp)
+* **Oggetto e metadati**: Condividi la linea dell'oggetto con i metadati
+* **Tutto**: Condividi oggetto, corpo e allegati
 
 ### Creazione Automatica Contatti
 
-* **Disattivato**: Nessuna creazione automatica di contatti
-* **Per i messaggi inviati e ricevuti**: Crea contatti per tutte le interazioni e-mail esterne
-* **Solo per messaggi inviati**: Crea contatti solo per email che invii
+* **Inviato e Ricevuto**: Crea contatti per le persone che hai inviato email a e ricevuto email da
+* **Inviato**: Crea contatti solo per le persone a cui hai inviato email
+* **Nessuno**: Nessuna creazione automatica del contatto
 * **Nota**: Per impostazione predefinita, le email interne (quando tutti i partecipanti condividono il tuo dominio) non vengono sincronizzate per proteggere la privacy
 
 <Note>Quando è attivata, i contatti vengono collegati automaticamente ai relativi record di Azienda in base al loro dominio email. Se l'Azienda non esiste ancora, Twenty la crea per te.</Note>
 
 <Note>
-**Sincronizzazione delle email interne**: Il comportamento "email interne non sincronizzate" è l’impostazione predefinita, ma può essere disattivato. L’interruttore si trova nelle impostazioni avanzate:
-1. Apri **Impostazioni** e abilita l’interruttore **Avanzate** in fondo alla pagina delle impostazioni
-2. Vai a **Generale → Sicurezza**
-3. Abilita l’interruttore **Sincronizza email interne** per includere le email in cui tutti i partecipanti condividono lo stesso dominio
+**Sincronizzazione delle email interne**: Il comportamento "email interne non sincronizzate" è l’impostazione predefinita, ma può essere disattivato:
+1. Vai a **Impostazioni → Comunicazione**
+2. Abilita l’interruttore **Sincronizza email interne** per includere le email in cui tutti i partecipanti condividono lo stesso dominio
 
 Questa è un’impostazione valida per l’intero spazio di lavoro (utile per università o organizzazioni con dominio condiviso).
 </Note>
@@ -86,20 +88,20 @@ Questa è un’impostazione valida per l’intero spazio di lavoro (utile per un
 
 Controlla quali cartelle email sincronizzano con Twenty:
 
-1. Vai a **Impostazioni → Account** e seleziona il tuo account email collegato
-2. Scegli quali cartelle sincronizzare:
-   * **Posta in Arrivo**: Email in entrata principali
-   * **Inviati**: Email in uscita che hai inviato
-   * **Cartelle Personalizzate**: Qualsiasi cartella specifica che vuoi includere
-   * **Escludi Cartelle**: Salta cartelle come Spam, Cestino o cartelle personali
+1. Vai a **Impostazioni → Preferenze app**, apri la scheda **Account** e seleziona il tuo account di posta elettronica connesso
+2. Nella scheda **Email** sotto **Importa**, scegliere:
+   * **Tutto**: Importa tutte le email
+   * **Alcune cartelle**: Importa solo le cartelle o le etichette selezionate, come le cartelle Posta in arrivo, Inviate o Personalizzate
+
+Le cartelle Cestino e Spam (Junk) non vengono mai importate.
 
 Questo ti offre un controllo preciso su quali email appaiono nel tuo CRM senza sincronizzare tutto.
 
 **Cosa viene sincronizzato:**
 
 * **Email Esterne**: Tutte le email con contatti esterni dalle cartelle selezionate
-* **Email Interne**: Non sincronizzate per impostazione predefinita (le email dello stesso dominio rimangono private). Abilita l’interruttore **Avanzate** in fondo a **Impostazioni**, quindi attiva **Sincronizza email interne** in **Generale → Sicurezza** per includerle a livello di spazio di lavoro.
-* **Allegati**: In arrivo nel H1 2026
+* **Email Interne**: Non sincronizzate per impostazione predefinita (le email dello stesso dominio rimangono private). Attiva **Sincronizza email interne** in **Impostazioni → Comunicazione** per includerle nell'intero spazio di lavoro.
+* **Allegati**: Importato con ogni email e mostrato nel thread
 
 **Nota**: Non forniamo un indirizzo email CC per la sincronizzazione selettiva. Invece, usa la funzionalità Cartella Messaggi sopra per ottenere lo stesso livello di controllo su quali email sincronizzano con Twenty.
 
@@ -114,15 +116,15 @@ Scegli cosa sarà visibile ad altri utenti nel tuo spazio di lavoro:
 
 ### Creazione Automatica Contatti per Riunioni
 
-* **Sì**: Crea automaticamente contatti per i partecipanti alle riunioni non nel tuo CRM
-* **No**: Collega solo le riunioni ai contatti esistenti
+* **Auto-creazione** su: Crea automaticamente i contatti per i partecipanti alla riunione non nel tuo CRM
+* **Auto-creazione** off: Collega solo le riunioni ai contatti esistenti
 
 <Note>Quando è attivata, i contatti vengono collegati automaticamente ai relativi record di Azienda in base al loro dominio email. Se l'Azienda non esiste ancora, Twenty la crea per te.</Note>
 
 ### Controlla quali eventi vengono sincronizzati
 
-* **Importazione Riunioni**: Importa automaticamente gli eventi del calendario
-* **Collegamento Contatti**: Collega le riunioni ai record di Persone e Aziende
+* **Sincronizza calendario**: Pausa o riprende l'importazione di eventi da questo account
+* **Escludi eventi privati**: Non importare eventi contrassegnati come privati
 
 **Cosa viene sincronizzato:**
 
@@ -142,3 +144,5 @@ Scegli cosa sarà visibile ad altri utenti nel tuo spazio di lavoro:
 
 * [Funzionalità della casella di posta](/it/user-guide/calendar-emails/capabilities/mailbox)
 * [Risolvi i problemi delle email mancanti](/it/user-guide/calendar-emails/how-tos/i-dont-see-emails-on-records)
+
+<PageBanner illustration="calendar-emails" />

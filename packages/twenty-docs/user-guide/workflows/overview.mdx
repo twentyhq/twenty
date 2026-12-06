@@ -1,7 +1,10 @@
 ---
 title: Workflows
+sidebarTitle: Overview
 description: Learn how to build automations in Twenty.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Why Workflows Matter
 
@@ -19,9 +22,13 @@ We recommend building automations for two main purposes:
 ## Building Your First Workflow
 
 ### Step 1: Create a New Workflow
-1. Go to **Workflows** accessible below the other objects
-2. Click **+ New Record**
+1. Go to **Workflows** in the **Automations** folder of the sidebar
+2. Click **New Workflow**
 3. Give your workflow a name
+
+<Note>
+You need a role with the **Workflows** permission to see and edit workflows. Ask an admin to grant it under **Settings → Members → Roles**.
+</Note>
 
 ### Step 2: Add a Trigger
 Every workflow starts with a trigger. Choose from:
@@ -29,6 +36,7 @@ Every workflow starts with a trigger. Choose from:
 - **Schedule**: Run at specific times (daily, weekly, etc.)
 - **Manual**: Triggered by a user action
 - **Webhook**: Triggered by a webhook
+- **App event**: When an installed app reports one of its events, such as a message received. These are listed under **Apps** in the trigger picker
 
 <img src="/images/user-guide/workflows/workflow_triggers.png" style={{width:'100%'}}/>
 
@@ -38,7 +46,7 @@ After your trigger, add one or more actions:
 - **Update Record**: Modify existing record data
 - **Delete Record**: Remove records from objects
 - **Search Records**: Find records matching criteria
-- **Upsert Record**: Create or update based on matching criteria
+- **Create or Update Record**: Create or update based on matching criteria
 - **Iterator**: Loop through arrays of records
 - **Filter**: Control which records proceed
 - **Delay**: Wait before continuing (duration or scheduled date)
@@ -46,15 +54,15 @@ After your trigger, add one or more actions:
 - **Code**: Run custom JavaScript
 - **HTTP Request**: Call external APIs
 - **Form**: Get inputs from users within Twenty UI at the time of execution
-- **AI Agent**: Run intelligent AI tasks
+- **AI Agent** (**Generate**, or one of your agents): Run intelligent AI tasks
 
 <img src="/images/user-guide/workflows/workflow_actions.png" style={{width:'100%'}}/>
 
 
 ### Step 4: Test and Activate
-1. Use the **Test** button to run your workflow with sample data
+1. Use the **Test** button to run your workflow with sample data (available for Manual triggers with Global availability, Schedule, and Webhook triggers)
 2. Review the results to ensure it works as expected
-3. Toggle the workflow **Active** when ready
+3. Click **Activate** when ready
 
 ## Workflow Best Practices
 
@@ -75,3 +83,5 @@ After your trigger, add one or more actions:
 <Tip>
   Want help automating your workflows? [Find a certified Twenty partner](https://twenty.com/partners/list?categories=SOLUTIONING&ref=docs-workflows) to design and build your automations end-to-end.
 </Tip>
+
+<PageBanner illustration="workflows" />

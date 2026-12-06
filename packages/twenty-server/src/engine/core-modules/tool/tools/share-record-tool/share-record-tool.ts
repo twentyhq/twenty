@@ -1,16 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import {
   RecordShareException,
   RecordShareExceptionCode,
-} from 'src/engine/core-modules/record-share/record-share.exception';
-import { RecordSharingService } from 'src/engine/core-modules/record-share/services/record-sharing.service';
+} from 'src/engine/permissions/record-share/record-share.exception';
+import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import { ShareRecordToolInputZodSchema } from 'src/engine/core-modules/tool/tools/share-record-tool/share-record-tool.schema';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
@@ -29,30 +27,14 @@ export class ShareRecordTool implements Tool {
   inputSchema = ShareRecordToolInputZodSchema;
 
   constructor(
-    private readonly featureFlagService: FeatureFlagService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordSharingService: RecordSharingService,
+    private readonly recordSharingWriteService: RecordSharingWriteService,
   ) {}
-
-  isEnabled(workspaceId: string): Promise<boolean> {
-    return this.featureFlagService.isFeatureEnabled(
-      FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-      workspaceId,
-    );
-  }
 
   async execute(
     parameters: ToolInput,
     context: ToolExecutionContext,
   ): Promise<ToolOutput> {
-    if (!(await this.isEnabled(context.workspaceId))) {
-      return {
-        success: false,
-        message: FAILURE_MESSAGE,
-        error: 'Record sharing is not enabled in this workspace',
-      };
-    }
-
     const parseResult = ShareRecordToolInputZodSchema.safeParse(parameters);
 
     if (!parseResult.success) {
@@ -100,7 +82,7 @@ export class ShareRecordTool implements Tool {
     }
 
     try {
-      await this.recordSharingService.setShare({
+      await this.recordSharingWriteService.setShare({
         objectMetadataId,
         recordId,
         principal: {

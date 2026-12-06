@@ -21,6 +21,16 @@ jest.mock('@/views/states/selectors/viewsSelector', () => ({
   viewsSelector: { key: 'views' },
 }));
 
+const mockObjectViewsLoadEffect = jest.fn();
+
+jest.mock('@/views/components/ObjectViewsLoadEffect', () => ({
+  ObjectViewsLoadEffect: (props: { objectMetadataId: string }) => {
+    mockObjectViewsLoadEffect(props);
+
+    return null;
+  },
+}));
+
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
   useAtomStateValue: ({ key }: { key: string }) =>
     key === 'object-metadata-items'
@@ -41,14 +51,9 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
             nameSingular: 'new',
           },
           {
-            id: 'workflow-object',
-            namePlural: 'workflows',
-            nameSingular: 'workflow',
-          },
-          {
             id: 'chat-object',
-            namePlural: 'agentChatThreads',
-            nameSingular: 'agentChatThread',
+            namePlural: 'inboxThreads',
+            nameSingular: 'inboxThread',
           },
         ]
       : [
@@ -71,9 +76,12 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
         ],
 }));
 
-jest.mock('@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue', () => ({
-  useAtomFamilyStateValue: () => ({ status: 'up-to-date' }),
-}));
+jest.mock(
+  '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue',
+  () => ({
+    useAtomFamilySelectorValue: () => true,
+  }),
+);
 
 jest.mock('@/context-store/components/RouteContextStoreProviderEffect', () => ({
   RouteContextStoreProviderEffect: ({
@@ -97,6 +105,22 @@ jest.mock('@/context-store/components/RouteContextStoreProviderEffect', () => ({
   ),
 }));
 
+jest.mock(
+  '@/context-store/components/RouteContextStoreCoreObjectNameEffect',
+  () => ({
+    RouteContextStoreCoreObjectNameEffect: ({
+      coreObjectName,
+    }: {
+      coreObjectName: string | null;
+    }) => (
+      <div
+        data-testid="route-context-store-core-object-name"
+        data-core-object-name={coreObjectName ?? 'none'}
+      />
+    ),
+  }),
+);
+
 const MAIN_AND_SIDE_PANEL = ['main', 'side-panel'] as const;
 
 const routeObjects: WorkspaceRouteObject[] = [
@@ -111,12 +135,27 @@ const routeObjects: WorkspaceRouteObject[] = [
     handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
   },
   {
+    path: AppPath.WorkflowIndexPage,
+    element: null,
+    handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
+  },
+  {
     path: AppPath.WorkflowCoreShowPage,
     element: null,
     handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
   },
   {
     path: AppPath.AiChat,
+    element: null,
+    handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
+  },
+  {
+    path: AppPath.AgentIndexPage,
+    element: null,
+    handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
+  },
+  {
+    path: AppPath.AgentShowPage,
     element: null,
     handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
   },
@@ -172,6 +211,14 @@ const renderAt = (initialEntry: string, children: ReactNode) =>
   );
 
 describe('RouteContextStoreProvider', () => {
+  it('loads the views of the route object', () => {
+    renderAt('/objects/companies', <MainSurfaceRoutes />);
+
+    expect(mockObjectViewsLoadEffect).toHaveBeenLastCalledWith({
+      objectMetadataId: 'company-object',
+    });
+  });
+
   it('accepts a query-param view owned by the route object', () => {
     renderAt('/objects/companies?viewId=company-view', <MainSurfaceRoutes />);
 
@@ -186,21 +233,52 @@ describe('RouteContextStoreProvider', () => {
 
     expect(screen.getByTestId('route-context-store')).toHaveAttribute(
       'data-view-id',
-      'company-index-view',
+      'company-view',
     );
+  });
+
+  it('provides workflow index context on the core workflows page', () => {
+    renderAt('/workflows', <MainSurfaceRoutes />);
+
+    const routeContextStore = screen.getByTestId('route-context-store');
+
+    expect(routeContextStore).not.toHaveAttribute('data-object-metadata-id');
+    expect(routeContextStore).toHaveAttribute(
+      'data-is-record-index-page',
+      'true',
+    );
+    expect(routeContextStore).not.toHaveAttribute('data-view-id');
+    expect(
+      screen.getByTestId('route-context-store-core-object-name'),
+    ).toHaveAttribute('data-core-object-name', 'workflow');
   });
 
   it('provides workflow context on the core workflow show page', () => {
     renderAt('/workflow/core-workflow-id', <MainSurfaceRoutes />);
 
-    expect(screen.getByTestId('route-context-store')).toHaveAttribute(
+    expect(screen.getByTestId('route-context-store')).not.toHaveAttribute(
       'data-object-metadata-id',
-      'workflow-object',
     );
     expect(screen.getByTestId('route-context-store')).toHaveAttribute(
       'data-is-record-index-page',
       'false',
     );
+  });
+
+  it('sets the workflow core object on the core workflow show page', () => {
+    renderAt('/workflow/core-workflow-id', <MainSurfaceRoutes />);
+
+    expect(
+      screen.getByTestId('route-context-store-core-object-name'),
+    ).toHaveAttribute('data-core-object-name', 'workflow');
+  });
+
+  it('clears the core object on agent pages', () => {
+    renderAt('/agents', <MainSurfaceRoutes />);
+
+    expect(
+      screen.getByTestId('route-context-store-core-object-name'),
+    ).toHaveAttribute('data-core-object-name', 'none');
   });
 
   it('treats the chat page as the record page of a chat', () => {
@@ -218,6 +296,21 @@ describe('RouteContextStoreProvider', () => {
     );
     expect(routeContextStore).not.toHaveAttribute('data-view-id');
   });
+
+  it.each(['/agents', '/agent/agent-id'])(
+    'clears the object on %s so the previous page object does not linger',
+    (agentPath) => {
+      renderAt(agentPath, <MainSurfaceRoutes />);
+
+      const routeContextStore = screen.getByTestId('route-context-store');
+
+      expect(routeContextStore).not.toHaveAttribute('data-object-metadata-id');
+      expect(routeContextStore).toHaveAttribute(
+        'data-is-record-index-page',
+        'false',
+      );
+    },
+  );
 
   it('resolves the object on settings object pages', () => {
     renderAt(

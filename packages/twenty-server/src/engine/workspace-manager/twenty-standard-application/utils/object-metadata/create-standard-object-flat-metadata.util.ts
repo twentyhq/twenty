@@ -1,12 +1,9 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { ObjectOpenRecordIn } from 'twenty-shared/types';
 import {
-  MetadataReadability,
-  MetadataWritability,
-  ObjectOpenRecordIn,
-  ObjectSharingReach,
-} from 'twenty-shared/types';
-import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
+  type DisableableObjectPermissionAction,
+  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/application';
 
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type AllStandardObjectFieldName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-field-name.type';
@@ -15,7 +12,7 @@ import { type StandardBuilderArgs } from 'src/engine/workspace-manager/twenty-st
 
 export type CreateStandardObjectContext<O extends AllStandardObjectName> = {
   universalIdentifier: string;
-  nameSingular: O;
+  nameSingular: string;
   namePlural: string;
   labelSingular: string;
   labelPlural: string;
@@ -26,9 +23,7 @@ export type CreateStandardObjectContext<O extends AllStandardObjectName> = {
   isAuditLogged?: boolean;
   isUIEditable?: boolean;
   isUICreatable?: boolean;
-  writability?: MetadataWritability;
-  readability?: MetadataReadability;
-  readabilityParentFieldMetadataNames?: AllStandardObjectFieldName<O>[];
+  disabledObjectPermissionActions?: DisableableObjectPermissionAction[];
   openRecordIn?: ObjectOpenRecordIn;
   shortcut?: string | null;
   duplicateCriteria?: string[][] | null;
@@ -74,15 +69,14 @@ export const createStandardObjectFlatMetadata = <
     isAuditLogged = true,
     isUIEditable = true,
     isUICreatable = true,
-    writability = MetadataWritability.OPEN,
-    readability = MetadataReadability.OPEN,
-    readabilityParentFieldMetadataNames,
+    disabledObjectPermissionActions,
     openRecordIn = ObjectOpenRecordIn.USER_CHOICE,
     shortcut = null,
     duplicateCriteria = null,
     labelIdentifierFieldMetadataName,
     imageIdentifierFieldMetadataName,
   },
+  objectName,
   workspaceId,
   standardObjectMetadataRelatedEntityIds,
   twentyStandardApplicationId,
@@ -90,29 +84,17 @@ export const createStandardObjectFlatMetadata = <
 }: CreateStandardObjectArgs<O>): FlatObjectMetadata => {
   const labelIdentifierFieldMetadataUniversalIdentifier =
     getStandardFieldUniversalIdentifier({
-      objectName: nameSingular,
+      objectName,
       fieldName: labelIdentifierFieldMetadataName,
     });
 
   const imageIdentifierFieldMetadataUniversalIdentifier =
     imageIdentifierFieldMetadataName
       ? getStandardFieldUniversalIdentifier({
-          objectName: nameSingular,
+          objectName,
           fieldName: imageIdentifierFieldMetadataName,
         })
       : null;
-
-  const readabilityParentFieldUniversalIdentifiers = isDefined(
-    readabilityParentFieldMetadataNames,
-  )
-    ? readabilityParentFieldMetadataNames.map(
-        (readabilityParentFieldMetadataName) =>
-          getStandardFieldUniversalIdentifier({
-            objectName: nameSingular,
-            fieldName: readabilityParentFieldMetadataName,
-          }),
-      )
-    : null;
 
   return {
     universalIdentifier,
@@ -132,21 +114,18 @@ export const createStandardObjectFlatMetadata = <
     isAuditLogged,
     isUIEditable,
     isUICreatable,
-    writability,
-    readability,
-    readabilityParentFieldUniversalIdentifiers,
-    sharingReach: ObjectSharingReach.WORKSPACE,
+    disabledObjectPermissionActions: disabledObjectPermissionActions ?? null,
     openRecordIn,
     isLabelSyncedWithName: false,
     overrides: null,
     duplicateCriteria,
     shortcut,
     labelIdentifierFieldMetadataId:
-      standardObjectMetadataRelatedEntityIds[nameSingular].fields[
+      standardObjectMetadataRelatedEntityIds[objectName].fields[
         labelIdentifierFieldMetadataName
       ].id,
     imageIdentifierFieldMetadataId: imageIdentifierFieldMetadataName
-      ? standardObjectMetadataRelatedEntityIds[nameSingular].fields[
+      ? standardObjectMetadataRelatedEntityIds[objectName].fields[
           imageIdentifierFieldMetadataName
         ].id
       : null,
@@ -158,16 +137,18 @@ export const createStandardObjectFlatMetadata = <
     commandMenuItemIds: [],
     objectPermissionIds: [],
     fieldPermissionIds: [],
+    rowLevelPermissionRuleIds: [],
     viewIds: [],
     pageLayoutIds: [],
     createdAt: now,
     updatedAt: now,
-    id: standardObjectMetadataRelatedEntityIds[nameSingular].id,
+    id: standardObjectMetadataRelatedEntityIds[objectName].id,
     applicationUniversalIdentifier:
       TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
     fieldUniversalIdentifiers: [],
     objectPermissionUniversalIdentifiers: [],
     fieldPermissionUniversalIdentifiers: [],
+    rowLevelPermissionRuleUniversalIdentifiers: [],
     viewUniversalIdentifiers: [],
     indexMetadataUniversalIdentifiers: [],
     searchFieldMetadataUniversalIdentifiers: [],

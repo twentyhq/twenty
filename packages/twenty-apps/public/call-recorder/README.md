@@ -2,16 +2,17 @@
 
 **Record, transcribe, and save every meeting — right inside your CRM.**
 
-## ✨ What you get
+## What you get
 
 - **Recordings on every meeting**
 - **A Call Recording tab**
 - **A per-meeting on/off switch**
 - **Customizable in-meeting recording notices**
 - **AI meeting summaries**
+- **Call participants and recordings on record pages**
 - **Built for AI & automation**
 
-## 💳 Billing
+## Billing
 
 Metered in Twenty credits based on the bot's actual recording time, prorated by
 duration — **$1.00 per recording-hour** (1 credit). No recording — opted out,
@@ -26,33 +27,68 @@ is already being recorded is never cut short for credits.
 AI summaries use workspace AI credits, billed on the model's token usage — the
 cost scales with how much was said in the meeting, typically **$0.02–$0.06 per
 meeting** on default models. Set the `CALL_RECORDER_SUMMARY_ENABLED` app
-variable to `false` to turn summaries off.
+variable to `false` to turn summaries off. Planning follow-up actions, when
+turned on, also uses AI credits, once per recording.
 
-## 🤖 The Recording Bot field
+## The Recording Bot field
 
 Each calendar event has a **Recording Bot** field. It starts blank and the app
-sets it to On when it actually schedules the recorder for that meeting, which
-happens once the meeting is within the seven-day scheduling window. Set it to
-Off to skip a meeting. Past meetings the recorder never joined simply stay
-blank.
+sets it to Auto when it schedules the recorder for that meeting, which happens
+once the meeting is less than a day away. Set it to On to record a meeting, or
+to Off to skip it. Past meetings the recorder never joined simply stay blank.
 
-## 🗓️ Pausing the recorder
+## Choosing which of your meetings are recorded
+
+Each member chooses which of their meetings are recorded under **Settings →
+Apps preferences → Call Recorder**: all of them (the default), only internal
+ones, only external ones, or none.
+
+## Recording message in the inbox
+
+When Inbox is turned on, each member gets a one-time message in their inbox
+when a recording of theirs has its summary, with a link to it. Members who turn
+on **Recaps in my inbox** get a recap after each of their recorded calls
+instead: a card for the meeting, with its title and attendees as they are
+allowed to see them, then the action items and the follow-up actions planned
+for them, such as an email to an attendee. Each action runs only once they
+approve it, with their own access and email account, and they can edit or
+discard it first. An agent plans these once per recording from the transcript
+and the notes, and the app keeps only the actions it can check. When none are
+planned, a recap with action items offers to prepare the follow-up instead.
+Follow-up actions start off: turn on **Follow-up actions** in the app
+settings, which needs **AI summaries** on, to plan them for the workspace.
+
+## Calls on record pages
+
+The app provides two record page widgets. Both read the meeting the recording
+belongs to, so nothing is copied onto the recording.
+
+- **Call participants** is added to the Home tab of call recording pages. It
+  shows the meeting's attendees.
+  People in your CRM open their record when clicked; workspace members are
+  shown by name. Attendees that match no one are shown by name, or by email
+  when the invite has no name.
+- **Call recordings** lists the 20 most recent recordings of meetings linked
+  to a person, company or opportunity. To show it, edit that record page's
+  layout and add the widget from the layout editor.
+
+## Pausing the recorder
 
 The **Record my calendar meetings** toggle in the app settings is on
 by default. Turn it off to stop scheduling bots for upcoming meetings and cancel
-every recording that is already scheduled; the Recording Bot field of those
-meetings goes back to blank, and an Off you set yourself is left alone. Turn it
-back on and the app sweeps upcoming meetings to schedule bots again.
+every recording that is already scheduled; an Auto on those meetings goes back
+to blank, and an On or Off you set yourself is left alone. Turn it back on and
+the app sweeps upcoming meetings to schedule bots again.
 
-## 🎥 Supported meeting platforms
+## Supported meeting platforms
 
 The recording bot can only join meetings on these platforms:
 
-- ✅ Google Meet
-- ✅ Zoom
-- ✅ Microsoft Teams
-- ✅ Webex
-- ✅ GoTo Meeting
+- Google Meet
+- Zoom
+- Microsoft Teams
+- Webex
+- GoTo Meeting
 
 Events whose conference link points to any other platform (e.g. ro.am, Daily,
 Whereby) or that only have a dial-in number are **ignored** — no bot is
@@ -62,7 +98,7 @@ Recording notices are supported in Zoom, Google Meet, and Microsoft Teams.
 Workspace admins can turn them off or customize their text in the Call Recorder
 app settings. Webex and GoTo Meeting do not support bot chat messages.
 
-## 📌 Heads up
+## Heads up
 
 - **Needs a synced calendar + video link** — ad-hoc calls that were never on
   your Google, Outlook, or CalDAV calendar aren't recorded.

@@ -10,6 +10,23 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app`: documented `defineInboxChannel` and `inboxChannelUniversalIdentifier` on `sendInboxMessage`, for posting an app's conversations to a channel it ships instead of naming members.
+- `develop-app`: noted that secret variable values and token-shaped strings are redacted from logic function logs and errors.
+- `develop-app`: noted that an OAuth provider's client secret no longer reaches logic functions.
+- `develop-app`: documented `allowedOutboundHosts` for restricting where logic functions connect.
+- `manage-app`: `twenty app apply` now waits for the deferred operations its sync started, and uninstall is refused while a background data model operation runs (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`).
+- `develop-app`: documented `checkConnectionLogicFunctionUniversalIdentifier` on connection providers, for telling members when a connection needs more access.
+- `develop-app`: documented `toolCalls` on `sendInboxMessage`, for an inbox message that ends on several actions, and marked `toolCall` deprecated.
+- `develop-app`: documented computed `formula` fields on the app data model.
+- `develop-app`: documented `formula.evaluation`, the choice between live and stored formulas.
+- `develop-app`: documented `cronTriggerSettings.spreadMs` for spreading crons across workspaces, the `enqueueJobs` `limiter` option and the `scheduledAt` job field.
+- `develop-app`: documented `isWorkEmail` from the new `twenty-sdk/email` entry for telling a company address from a personal one.
+- `develop-app`: replaced `daysSince` with the date functions `dateDiff`, `dateAdd`, `dateTrunc` and `datePart` in validation rule expressions.
+- `manage-app`: covered CLI connections through authenticating proxies (`--proxy-header`, `--proxy-header-command`, `TWENTY_PROXY_HEADERS`, `TWENTY_PROXY_HEADER_COMMAND`, `PROXY_AUTH_REQUIRED`).
+- `develop-app`: documented `api-key` connection providers for services that authenticate with a key the user pastes.
+- `develop-app`: documented `oauth-discovery` connection providers for services that publish their OAuth settings, such as remote MCP servers.
+- `use-twenty-mcp`: the Twenty MCP server now lists record tools that take the object as an argument by default (`find_records`, `create_records`); `/mcp?mode=direct` lists one tool per object and `learn_tools -> execute_tool` applies to `/mcp?mode=meta`.
+- Made Twenty UI the default for visible front components in `develop-app` and both app bootstrap instruction files, with essential renderer rules and links to current component APIs.
 - Consolidated canonical skills, shared references, and Codex metadata into `packages/twenty-agent-skills`, replacing the separate source and generated packages. The Codex plugin identifier remains `twenty`.
 - Build one distribution in ignored `dist/` for both the `skills` CLI and Codex. Individual skills contain their required references; only the publishing branch contains generated copies.
 - Publish the built distribution at the root of the `agent-skills` branch from `main`. Installation instructions use that branch and explain local installation before the first publish.

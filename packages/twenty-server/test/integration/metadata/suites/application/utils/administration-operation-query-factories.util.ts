@@ -103,14 +103,14 @@ export const ADMINISTRATION_OPERATION_QUERY_FACTORIES = {
     `,
     variables: { universalIdentifier: applicationUniversalIdentifier },
   }),
-  triggerInstallApplicationJob: ({
+  triggerInstallApplication: ({
     applicationUniversalIdentifier,
   }: CallingApplication) => ({
     query: gql`
-      mutation TriggerInstallApplicationJob(
-        $input: TriggerInstallApplicationJobInput!
+      mutation TriggerInstallApplication(
+        $input: TriggerInstallApplicationInput!
       ) {
-        triggerInstallApplicationJob(input: $input) {
+        triggerInstallApplication(input: $input) {
           __typename
         }
       }
@@ -119,20 +119,39 @@ export const ADMINISTRATION_OPERATION_QUERY_FACTORIES = {
       input: { universalIdentifier: applicationUniversalIdentifier },
     },
   }),
-  triggerUninstallApplicationJob: ({
+  triggerUninstallApplication: ({
     applicationUniversalIdentifier,
   }: CallingApplication) => ({
     query: gql`
-      mutation TriggerUninstallApplicationJob(
-        $input: TriggerUninstallApplicationJobInput!
+      mutation TriggerUninstallApplication(
+        $input: TriggerUninstallApplicationInput!
       ) {
-        triggerUninstallApplicationJob(input: $input) {
+        triggerUninstallApplication(input: $input) {
           __typename
         }
       }
     `,
     variables: {
       input: { universalIdentifier: applicationUniversalIdentifier },
+    },
+  }),
+  triggerUpgradeApplication: ({
+    applicationUniversalIdentifier,
+  }: CallingApplication) => ({
+    query: gql`
+      mutation TriggerUpgradeApplication(
+        $input: TriggerUpgradeApplicationInput!
+      ) {
+        triggerUpgradeApplication(input: $input) {
+          __typename
+        }
+      }
+    `,
+    variables: {
+      input: {
+        universalIdentifier: applicationUniversalIdentifier,
+        targetVersion: PLACEHOLDER_TEXT,
+      },
     },
   }),
   updateApplication: ({ applicationId }: CallingApplication) => ({
@@ -154,23 +173,6 @@ export const ADMINISTRATION_OPERATION_QUERY_FACTORIES = {
       }
     `,
     variables: { universalIdentifier: applicationUniversalIdentifier },
-  }),
-  upgradeApplication: ({ applicationRegistrationId }: CallingApplication) => ({
-    query: gql`
-      mutation UpgradeApplication(
-        $appRegistrationId: String!
-        $targetVersion: String!
-      ) {
-        upgradeApplication(
-          appRegistrationId: $appRegistrationId
-          targetVersion: $targetVersion
-        )
-      }
-    `,
-    variables: {
-      appRegistrationId: applicationRegistrationId,
-      targetVersion: PLACEHOLDER_TEXT,
-    },
   }),
   createApplicationRegistration: () => ({
     query: gql`
@@ -341,12 +343,12 @@ export const ADMINISTRATION_OPERATION_QUERY_FACTORIES = {
       },
     },
   }),
-  upsertRowLevelPermissionPredicates: () => ({
+  upsertRowLevelPermissionRules: () => ({
     query: gql`
-      mutation UpsertRowLevelPermissionPredicates(
-        $input: UpsertRowLevelPermissionPredicatesInput!
+      mutation UpsertRowLevelPermissionRules(
+        $input: UpsertRowLevelPermissionRulesInput!
       ) {
-        upsertRowLevelPermissionPredicates(input: $input) {
+        upsertRowLevelPermissionRules(input: $input) {
           __typename
         }
       }
@@ -355,8 +357,7 @@ export const ADMINISTRATION_OPERATION_QUERY_FACTORIES = {
       input: {
         roleId: PLACEHOLDER_ID,
         objectMetadataId: PLACEHOLDER_ID,
-        predicates: [],
-        predicateGroups: [],
+        rules: [],
       },
     },
   }),

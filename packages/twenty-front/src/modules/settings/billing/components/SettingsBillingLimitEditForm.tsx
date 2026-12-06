@@ -22,6 +22,7 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 const DELETE_MODAL_ID = 'usage-limit-edit-delete';
@@ -54,11 +55,11 @@ export const SettingsBillingLimitEditForm = ({
   const handleDelete = async () => {
     try {
       await deleteUsageLimit({ variables: { usageLimitId } });
-      enqueueToast({ variant: 'success', children: t`Limit deleted.` });
+      enqueueToast({ status: 'success', children: t`Limit deleted.` });
       navigate(SettingsPath.BillingLimits);
     } catch {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: t`Failed to delete the limit.`,
       });
     } finally {
@@ -76,7 +77,7 @@ export const SettingsBillingLimitEditForm = ({
         variables: { input: { id: usageLimitId, payload: input } },
       });
 
-      enqueueToast({ variant: 'success', children: t`Limit updated.` });
+      enqueueToast({ status: 'success', children: t`Limit updated.` });
       navigate(SettingsPath.BillingLimits);
     } catch (error) {
       const serverMessage =
@@ -85,7 +86,7 @@ export const SettingsBillingLimitEditForm = ({
           : undefined;
 
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: serverMessage ?? t`Failed to update the limit.`,
       });
     }
@@ -100,7 +101,7 @@ export const SettingsBillingLimitEditForm = ({
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: <Trans>Billing</Trans>,
+          children: t(SETTINGS_BILLING_PAGE.label),
           href: getSettingsPath(SettingsPath.Billing),
         },
         {

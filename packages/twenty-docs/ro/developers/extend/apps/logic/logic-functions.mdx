@@ -1,8 +1,11 @@
 ---
 title: Funcții logice
 description: Definește funcții TypeScript pe partea de server cu declanșatoare HTTP, cron și de evenimente din baza de date.
-icon: bolt
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Prezentare generală
 
 Funcțiile de logică sunt funcții TypeScript pe partea de server care rulează pe platforma Twenty. Acestea pot fi declanșate de solicitări HTTP, programări cron sau evenimente din baza de date — și pot fi, de asemenea, expuse ca instrumente pentru agenți AI.
 
@@ -41,8 +44,11 @@ export default defineLogicFunction({
     httpMethod: 'POST',
     isAuthRequired: true,
   },
-  /*databaseEventTriggerSettings: {
-    eventName: 'people.created',
+  /*eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier:
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
+    action: 'created',
   },*/
   /*cronTriggerSettings: {
     pattern: '0 0 1 1 *',
@@ -51,32 +57,43 @@ export default defineLogicFunction({
 ```
 
 Tipuri de declanșatoare disponibile:
+
 * **httpRoute**: Expune funcția pe o cale și o metodă HTTP. În codul aplicației, prefixează calea rutei cu `/s/` când folosești `RestApiClient`; URL-ul implementat folosește baza injectată `TWENTY_FUNCTIONS_URL` (sau `\<server-url>/s` atunci când nu este setată).
 
 <Note>
 Pentru a apela o funcție logică declanșată de o rută dintr-o componentă front-end (headless), consultă [Apelarea unei funcții logice](/ro/developers/extend/apps/layout/front-components#calling-a-logic-function).
 </Note>
-* **cron**: Rulează funcția pe un program folosind o expresie CRON.
-* **databaseEvent**: Rulează la evenimentele ciclului de viață ale obiectelor din spațiul de lucru. Când operațiunea evenimentului este `updated`, câmpurile specifice de urmărit pot fi specificate în array-ul `updatedFields`. Dacă este lăsat nedefinit sau gol, orice actualizare va declanșa funcția.
-> de ex. `person.updated`, `*.created`, `company.*`
+* **cron**: Rulează funcția pe un program folosind o expresie CRON. Setați `spreadMs` pentru a împiedica toate spațiile de lucru să îl ruleze în același minut. Consultați [Distribuiți un cron între spațiile de lucru](#spread-a-cron-across-workspaces).
+* **databaseEvent**: Se execută când înregistrările unui obiect sunt create, actualizate, șterse, distruse, restaurate sau upsertate. Îl puteți limita la actualizările unor câmpuri și la înregistrările care îndeplinesc o condiție. Consultați [încărcăturile utile ale evenimentelor bazei de date](#database-event-trigger-payload).
+* **appEvent**: Se execută atunci când aplicația ta emite unul dintre evenimentele pe care le declară. Funcția primește apariția evenimentului. Consultă [Declanșarea unei funcții logice](/ro/developers/extend/apps/logic/events#triggering-a-logic-function).
 * **serverRoute**: Expune o singură rută HTTP la nivelul înregistrării. O funcție de tip **resolver** (declarată cu `serverRouteTriggerSettings`) rulează în workspace-ul proprietar și fie returnează un `Response` sincron, fie workspace-ul țintă ȘI funcția logică de pus în coadă; pe ramura de punere în coadă, platforma confirmă cu `202` și rulează acea **țintă** în coada worker-ului. Consultați [declanșatorul de rută de server](#server-route-trigger).
 
 <Note>
 Puteți, de asemenea, să executați manual o funcție folosind CLI:
 
 ```bash filename="Terminal"
-yarn twenty dev:function:exec -n create-new-post-card -p '{"key": "value"}'
+twenty app exec --name create-new-post-card --payload '{"key": "value"}'
 ```
 
 ```bash filename="Terminal"
-yarn twenty dev:function:exec -u e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf
+twenty app exec --universal-identifier e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf
 ```
 
 Puteți urmări jurnalele cu:
 
 ```bash filename="Terminal"
-yarn twenty dev:function:logs
+twenty app logs
 ```
+
+Twenty înlocuiește valoarea fiecărei variabile secrete, așa cum este scrisă sau cu caractere escape JSON, precum și orice are forma unui JSON Web Token (ceea ce include tokenurile de acces pe care le injectează, inclusiv cele din rulări anterioare), cu `[REDACTED]` în jurnalele și erorile unei funcții. O valoare de variabilă mai scurtă de 8 caractere este lăsată așa cum este scrisă. Alte codificări, cum ar fi base64, nu sunt detectate, așa că nu înregistrați un secret într-o altă formă. Datele returnate de o funcție nu sunt modificate.
+
+</Note>
+
+<Note>
+  În cloud, fiecare rulare consumă credite ale spațiului de lucru: o taxă fixă per
+  apelare plus o taxă per milisecundă pentru timpul de rulare al funcției, astfel
+  încât menținerea unui `timeoutSeconds` scurt și a codului rapid reduce costurile. Consultați
+  [Credite](/ro/user-guide/billing/capabilities/credits) pentru tarife.
 </Note>
 
 #### Payload-ul declanșatorului de rută
@@ -98,17 +115,16 @@ const handler = async (event: RoutePayload) => {
 
 Tipul `RoutePayload` are următoarea structură:
 
-  | Proprietate                  | Tip                                                     | Descriere                                                                                                                                                                                                                                               | Exemplu                                                                    |
-  | ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-  | `headers`                    | `Record\<string, string \| undefined>` | Anteturi HTTP (doar cele listate în `forwardedRequestHeaders`)                                                                                                                                                                                          | consultați secțiunea de mai jos                                            |
-  | `queryStringParameters`      | `Record\<string, string \| undefined>` | Parametri query string (valorile multiple unite cu virgule)                                                                                                                                                                                             | `/users?ids=1&ids=2&ids=3&name=Alice` -> `{ ids: '1,2,3', name: 'Alice' }` |
-  | `pathParameters`             | `Record\<string, string \| undefined>` | Parametri de cale extrași din modelul rutei                                                                                                                                                                                                             | `/users/:id`, `/users/123` -> `{ id: '123' }`                              |
-  | `body`                       | `object \| null`                                        | Corpul cererii analizat (JSON)                                                                                                                                                                                                                          | `{ id: 1 }` -> `{ id: 1 }`                                                 |
-  | `rawBody`                    | `string \| undefined`                                   | Corpul original al cererii în UTF-8, înainte de parsarea JSON. Util pentru verificarea semnăturilor de tip HMAC pentru webhook-uri (de exemplu, `X-Hub-Signature-256` de la GitHub, Stripe). `undefined` atunci când mediul de execuție nu a păstrat-o. |                                                                            |
-  | `isBase64Encoded`            | `boolean`                                               | Indică dacă corpul este codificat în base64                                                                                                                                                                                                             |                                                                            |
-  | `requestContext.http.method` | `string`                                                | Metoda HTTP (GET, POST, PUT, PATCH, DELETE)                                                                                                                                                                                                             |                                                                            |
-  | `requestContext.http.path`   | `string`                                                | Calea brută a cererii                                                                                                                                                                                                                                   |                                                                            |
-
+| Proprietate                  | Tip                                                     | Descriere                                                                                                                                                                                                                                               | Exemplu                                                                    |
+| ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `headers`                    | `Record\<string, string \| undefined>` | Anteturi HTTP (doar cele listate în `forwardedRequestHeaders`)                                                                                                                                                                                          | consultați secțiunea de mai jos                                            |
+| `queryStringParameters`      | `Record\<string, string \| undefined>` | Parametri query string (valorile multiple unite cu virgule)                                                                                                                                                                                             | `/users?ids=1&ids=2&ids=3&name=Alice` -> `{ ids: '1,2,3', name: 'Alice' }` |
+| `pathParameters`             | `Record\<string, string \| undefined>` | Parametri de cale extrași din modelul rutei                                                                                                                                                                                                             | `/users/:id`, `/users/123` -> `{ id: '123' }`                              |
+| `body`                       | `object \| null`                                        | Corpul cererii analizat (JSON)                                                                                                                                                                                                                          | `{ id: 1 }` -> `{ id: 1 }`                                                 |
+| `rawBody`                    | `string \| undefined`                                   | Corpul original al cererii în UTF-8, înainte de parsarea JSON. Util pentru verificarea semnăturilor de tip HMAC pentru webhook-uri (de exemplu, `X-Hub-Signature-256` de la GitHub, Stripe). `undefined` atunci când mediul de execuție nu a păstrat-o. |                                                                            |
+| `isBase64Encoded`            | `boolean`                                               | Indică dacă corpul este codificat în base64                                                                                                                                                                                                             |                                                                            |
+| `requestContext.http.method` | `string`                                                | Metoda HTTP (GET, POST, PUT, PATCH, DELETE)                                                                                                                                                                                                             |                                                                            |
+| `requestContext.http.path`   | `șir`                                                   | Calea brută a cererii                                                                                                                                                                                                                                   |                                                                            |
 
 #### forwardedRequestHeaders
 
@@ -142,7 +158,8 @@ const handler = async (event: RoutePayload) => {
 ```
 
 <Note>
-Numele anteturilor sunt normalizate la litere mici. Accesați-le folosind chei cu litere mici (de exemplu, `event.headers['content-type']`).
+  Numele anteturilor sunt normalizate la litere mici. Accesați-le folosind chei cu litere mici
+  (de exemplu, `event.headers['content-type']`).
 </Note>
 
 #### Răspuns HTTP personalizat
@@ -160,7 +177,7 @@ const handler = async (event: RoutePayload) => {
 };
 ```
 
-Din motive de securitate, anteturile de răspuns sunt limitate la o listă de antete permise. Orice antet care nu se află pe listă (de exemplu, `Set-Cookie`, anteturi CORS precum `Access-Control-Allow-Origin` sau anteturi personalizate `X-*`) este eliminat în mod silențios înainte ca răspunsul să fie trimis. Anteturile de răspuns permise sunt:
+Pe gazda spațiului de lucru (`/s/`) și pe rutele serverului, antetele de răspuns sunt restricționate la o listă de elemente permise din motive de securitate. Orice antet care nu se află pe listă (de exemplu, `Set-Cookie`, anteturi CORS precum `Access-Control-Allow-Origin` sau anteturi personalizate `X-*`) este eliminat în mod silențios înainte ca răspunsul să fie trimis. Pe un [domeniu public](#where-route-pages-run), toate antetele sunt păstrate. Anteturile de răspuns permise sunt:
 
 * `content-type`
 * `content-language`
@@ -169,12 +186,39 @@ Din motive de securitate, anteturile de răspuns sunt limitate la o listă de an
 * `retry-after`
 
 <Note>
-Codul de stare trebuie să fie un cod de stare HTTP valid (între 100 și 599). Numele anteturilor de răspuns sunt comparate fără a ține cont de majuscule și minuscule.
+  Codul de stare trebuie să fie un cod de stare HTTP valid (între 100 și 599).
+  Numele anteturilor de răspuns sunt comparate fără a ține cont de majuscule și minuscule.
+</Note>
+
+#### Unde rulează paginile rutelor
+
+Fiecare răspuns al unei rute conține `X-Content-Type-Options: nosniff`, astfel încât o rută încărcată ca script sau foaie de stil trebuie să declare un tip de conținut JavaScript sau CSS. Majoritatea conțin și o politică de sandbox, care izolează paginile returnate de rutele dvs. de aplicația Twenty și de alte aplicații:
+
+```
+Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads
+```
+
+O pagină izolată în sandbox păstrează scripturile, formularele, ferestrele pop-up, ferestrele modale și descărcările, dar rulează cu o origine opacă: `document.cookie`, `localStorage` și `sessionStorage` generează erori, iar cererile sale, chiar și către propriile rute, sunt de origine încrucișată. Bibliotecile de browser care au nevoie de o origine reală, precum Stripe.js, nu funcționează acolo.
+
+| Unde este servită ruta                                                                                          | Antete de răspuns                    | Mediu sandbox |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------- |
+| `/s/` pe gazda spațiului de lucru și rutele serverului                                                          | Lista de elemente permise de mai sus | Da            |
+| Domeniul funcțiilor spațiului de lucru (`https://\<workspace>.withtwenty.com` pe Twenty Cloud) | Toate                                | Da            |
+| Un domeniu personalizat validat al aplicației dvs.                                                              | Toate                                | Nu            |
+
+Un domeniu personalizat aparține unei singure aplicații. Înregistrați-l în **Setări → Aplicații → aplicația dvs. → Domeniu personalizat**, adăugați înregistrările DNS afișate acolo și așteptați până când este validat. De atunci, `TWENTY_FUNCTIONS_URL` indică spre acesta, astfel încât linkurile create cu `RestApiClient` sau `resolveUrl` utilizează acel domeniu.
+
+O aplicație poate avea mai multe domenii personalizate, iar toate deservesc rutele sale. `TWENTY_FUNCTIONS_URL` îl utilizează pe cel marcat **Principal**: selectați-l cu **Setare ca principal** în meniul domeniului. Până când selectați unul, este utilizat cel mai vechi domeniu validat.
+
+<Note>
+  Domeniile personalizate sunt validate prin Cloudflare. Pe o instanță fără
+  Cloudflare configurat, un domeniu personalizat servește rute de îndată ce există
+  înregistrarea `core.publicDomain`.
 </Note>
 
 #### Răspunsuri de eroare ale platformei
 
-Pe lângă propriile răspunsuri ale handlerului tău, platforma răspunde direct la apelurile către rute în anumite situații: `404` când ruta sau funcția nu există, `403` când aplicația este oprită, `429` când este atinsă limita ratei de execuție și `422` când `dependencies` de producție ale aplicației sunt prea mari pentru a fi instalate — vezi [limite privind dimensiunea dependențelor](/ro/developers/extend/apps/getting-started/project-structure#dependencies).
+Pe lângă propriile răspunsuri ale handlerului tău, platforma răspunde direct la apelurile către rute în anumite situații: `404` când ruta sau funcția nu există, `403` când aplicația este oprită, `402` când spațiul de lucru și-a epuizat alocarea de credite sau nu are un abonament activ, `409` când este atinsă o limită de stocare, `429` când este atinsă o limită a ratei de execuție sau o limită de utilizare și `422` când `dependencies` de producție ale aplicației sunt prea mari pentru a fi instalate — vezi [limite privind dimensiunea dependențelor](/ro/developers/extend/apps/getting-started/project-structure#dependencies).
 
 #### Declanșator de rută de server
 
@@ -188,6 +232,7 @@ Declanșatorul are două părți:
    * un `Response` de la `twenty-sdk/logic-function` — platforma transmite mai departe acel răspuns HTTP **sincron** și **nu** pune în coadă nicio țintă (folosiți acest lucru pentru handshake-uri de tip challenge, cum ar fi Slack `url_verification`).
 
    Resolver-ul este singurul punct de autorizare — URL-ul conține doar identificatorul resolver-ului. **Acesta este locul preferat pentru a verifica semnăturile cererilor**: resolver-ul rulează înaintea oricărui efect secundar, are acces la `rawBody` original și la headerele redirecționate și poate respinge fără a atinge vreodată ținta.
+
 2. O funcție logică **țintă** — o funcție logică obișnuită per-workspace — rulează apoi în workspace-ul rezolvat cu payload-ul returnat de resolver (sau payload-ul original al cererii dacă resolver-ul nu l-a transformat). Valoarea de returnare **nu** este observată de apelantul HTTP atunci când resolver-ul a ales calea de punere în coadă.
 
 ```ts src/logic-functions/resolve-server-route.logic-function.ts
@@ -210,7 +255,9 @@ const handler = async (event: RoutePayload) => {
   const signature = event.headers['x-hub-signature-256'] ?? '';
   const expected =
     'sha256=' +
-    createHmac('sha256', secret).update(event.rawBody ?? '').digest('hex');
+    createHmac('sha256', secret)
+      .update(event.rawBody ?? '')
+      .digest('hex');
 
   const a = Buffer.from(signature);
   const b = Buffer.from(expected);
@@ -278,10 +325,26 @@ export default defineLogicFunction({
 Endpoint-ul este accesibil la:
 
 ```
-POST https://your-twenty-server.com/webhooks/server/:resolverLogicFunctionUniversalIdentifier
+POST https://your-twenty-server.com/webhooks/server/:applicationRegistrationId/:resolverLogicFunctionUniversalIdentifier
 ```
 
-Identificatorul este `universalIdentifier` al resolver-ului din manifestul dvs. Înregistrați acel URL la furnizor.
+Primul segment este ID-ul înregistrării aplicației dvs., iar al doilea este `universalIdentifier` al resolver-ului din manifestul dvs. O rută se rezolvă doar către un resolver al acelei înregistrări, în spațiul de lucru al proprietarului. Când aplicația dvs. înregistrează webhook-ul propriu-zis, construiți URL-ul dintr-o funcție logică folosind `getServerRouteUrl`; Twenty injectează URL-ul de bază al rutelor de server ale aplicației dvs. ca `TWENTY_SERVER_ROUTES_URL`:
+
+```ts
+import { getServerRouteUrl } from 'twenty-sdk/utils';
+
+const destinationUrl = getServerRouteUrl(
+  INVOICE_PAID_RESOLVER_UNIVERSAL_IDENTIFIER,
+);
+```
+
+<Note>
+  URL-urile care conțin doar `id` sau `universalIdentifier` ale resolverului
+  (`/webhooks/server/:identifier`) sunt încă rezolvate deocamdată, iar ambele răspund cu
+  un antet `Deprecation`. Forma `universalIdentifier` returnează `409` atunci când două
+  înregistrări declară același identificator. Mutați URL-urile înregistrate la
+  furnizorii dvs. în formularul de înregistrare.
+</Note>
 
 **Răspunsul la un GET de verificare.** Unii furnizori verifică un punct final înainte de a livra către acesta, trimițând un `GET` care conține o provocare la același URL către care vor trimite ulterior evenimente prin `POST` — WhatsApp Cloud API de la Meta este unul dintre aceștia. O rută de server răspunde numai la `POST`, cu excepția cazului în care specifici altfel, așa că declară ambele metode:
 
@@ -306,20 +369,39 @@ const handler = async (event: RoutePayload) => {
 `httpMethods` înlocuiește valoarea implicită, în loc să se adauge la aceasta, astfel încât doar `['GET']` face ca ruta să respingă `POST`. Sunt acceptate numai `GET` și `POST`. Lăsați-o nesetată, cu excepția cazului în care furnizorul are nevoie de al doilea verb: o rută care declară `GET` își va executa resolverul pentru orice apelant neautentificat, inclusiv pentru crawlerele și serviciile de desfășurare a linkurilor care trimit `GET` fără solicitare. Orice pentru care platforma nu are o metodă primește răspunsul `405`, fără ca resolverul să fie vreodată executat.
 
 <Note>
-**Aplicația trebuie revendicată și instalată în spațiul de lucru al proprietarului.** Deoarece resolverul rulează în **spațiul de lucru al proprietarului** (spațiul de lucru care deține înregistrarea aplicației), un declanșator de rută de server funcționează doar după ce aplicația a fost *revendicată* — adică are un spațiu de lucru al proprietarului — **și** acea aplicație este **instalată în spațiul de lucru al proprietarului**. Până când ambele condiții sunt adevărate, resolverul nu are unde să ruleze, astfel ruta nu poate fi apelată. O aplicație care expune o funcție logică `serverRouteTriggerSettings` nu poate fi, așadar, listată în marketplace până când nu este revendicată și instalată în spațiul de lucru al proprietarului.
+  **Aplicația trebuie revendicată și instalată în spațiul de lucru al proprietarului său.**
+  Urmați instrucțiunile din Revendicarea
+  aplicației dvs. pentru a
+  atribui un proprietar, apoi instalați aplicația în acel spațiu de lucru. Până când ambele condiții sunt îndeplinite,
+  resolver-ul nu are unde să ruleze, iar ruta serverului returnează `404`
+  (`LOGIC_FUNCTION_NOT_FOUND`), chiar dacă aplicația este instalată în altă parte.
+  Căutarea Marketplace ascunde aplicațiile cu rute de server până când această configurare și toate
+  variabilele de server necesare sunt complete. Consultați costurile și
+  disponibilitatea spațiului de lucru al proprietarului
+  pentru detalii despre facturare și funcționare.
 </Note>
 
-**Contractul resolver-ului.** Tipul `LogicFunctionConfig` din SDK impune acest lucru la compilare: de îndată ce setați `serverRouteTriggerSettings`, handler-ul este constrâns să returneze fie un `Response`, fie `{ workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object }` (sau un `Promise` al uneia dintre acestea). Pe calea de trimitere, `workspaceId` trebuie să fie un workspace în care funcția țintă este instalată, altfel cererea este respinsă cu `404`. Un rezultat care nu corespunde niciuneia dintre forme — inclusiv unul ale cărui identificatoare nu sunt UUID-uri — este respins cu `502`.
+**Contractul resolver-ului.** Tipul `LogicFunctionConfig` din SDK impune acest lucru la compilare: de îndată ce setați `serverRouteTriggerSettings`, handler-ul este constrâns să returneze fie un `Response`, fie `{ workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object }` (sau un `Promise` al uneia dintre acestea). Pe calea de dispecerizare, dacă aplicația nu este instalată în `workspaceId`, nu se execută nimic, iar solicitarea este confirmată cu `200` și `{ queued: false, reason: "APPLICATION_NOT_INSTALLED" }`, astfel încât furnizorul nu mai livrează din nou un eveniment pe care niciun spațiu de lucru nu îl poate procesa. Dacă aplicația este instalată acolo, dar nu are nicio funcție cu acel `targetLogicFunctionUniversalIdentifier`, solicitarea este respinsă cu `404`. Un rezultat care nu corespunde niciuneia dintre forme — inclusiv unul ale cărui identificatoare nu sunt UUID-uri — este respins cu `502`.
 
 | Câmp                                     | Tip                 | Notițe                                                                            |
 | ---------------------------------------- | ------------------- | --------------------------------------------------------------------------------- |
 | `workspaceId`                            | `șir`               | UUID-ul workspace-ului în care va rula ținta.                                     |
-| `targetLogicFunctionUniversalIdentifier` | `string`            | `universalIdentifier` al funcției logice care trebuie invocată în acel workspace. |
+| `targetLogicFunctionUniversalIdentifier` | `șir`               | `universalIdentifier` al funcției logice care trebuie invocată în acel workspace. |
 | `payload`                                | `object` (opțional) | Dacă este setat, înlocuiește corpul cererii trimis către țintă.                   |
 
 <Warning>
-**Verificarea semnăturii este responsabilitatea dvs. — verificați în resolver.** Platforma nu verifică semnăturile cererilor. Resolver-ul este locul recomandat pentru a face acest lucru: rulează primul, cu acces la `event.rawBody` și la headerele pe care le-ați enumerat în `forwardedRequestHeaders`, iar o eroare aruncată (sau orice `workspaceId` care nu se potrivește) oprește livrarea înainte ca ținta să fie invocată. Dacă, în schimb, mutați verificarea în funcția țintă, funcția țintă trebuie să aibă grijă să nu piardă `rawBody` și headerele — adică resolver-ul nu trebuie să returneze un `payload`. Verificați întotdeauna **înainte** de orice efect secundar și folosiți o comparație în timp constant.
+  **Verificarea semnăturii este responsabilitatea dvs. — verificați în resolver.**
+  Platforma nu verifică semnăturile cererilor. Resolver-ul este locul
+  recomandat pentru a face acest lucru: rulează primul, cu acces la `event.rawBody` și
+  la headerele pe care le-ați enumerat în `forwardedRequestHeaders`, iar o eroare aruncată (sau
+  orice `workspaceId` care nu se potrivește) oprește livrarea înainte ca ținta să fie
+  invocată. Dacă, în schimb, mutați verificarea în țintă, ținta
+  trebuie să aibă grijă să nu piardă `rawBody` și headerele — adică resolver-ul nu trebuie să
+  returneze un `payload`. Verificați întotdeauna **înainte** de orice efect secundar și folosiți o
+  comparație în timp constant.
 </Warning>
+
+**Tokenuri Bearer.** Unii furnizori, precum Microsoft Bot Framework, semnează fiecare solicitare cu un JWT în antetul `Authorization` în locul unui antet de semnătură. O rută de server poate lista `authorization` în `forwardedRequestHeaders` pentru a-l primi, iar resolverul îl verifică la fel ca orice altă semnătură. Platforma elimină antetul dacă acesta conține un token emis de Twenty, astfel încât o rută de server nu primește niciodată o sesiune Twenty. `cookie` și `proxy-authorization` nu sunt niciodată redirecționate, iar rutele HTTP nu pot redirecționa niciunul dintre aceste trei anteturi.
 
 Pentru semnăturile cererilor, majoritatea furnizorilor semnează cu HMAC-SHA256; părțile care diferă sunt numele headerului, codificarea digestului și șirul de payload semnat. Câteva exemple:
 
@@ -336,15 +418,19 @@ Exemplul de resolver de mai sus arată deja fluxul GitHub HMAC-SHA256 — adapta
 <Note>
 Când resolver-ul returnează un obiect de dispatch, ruta răspunde cu `202 { queued: true }`, iar ținta rulează în coada worker-ului — apelantul nu observă niciodată latența, rezultatul sau erorile țintei (acestea sunt înregistrate în jurnalele de execuție). Acest lucru împiedică retrimiterile expeditorului să amplifice încetinirile procesării, ceea ce este de dorit pentru ingestia de webhook-uri.
 
+Resolverul rulează în spațiul de lucru al proprietarului și îi cheltuiește creditele, astfel încât ruta răspunde cu `402` când acel spațiu de lucru și-a epuizat alocarea sau nu are un abonament activ și cu `429` când este atinsă o limită de utilizare. Expeditorii care reîncearcă la `5xx` nu vor reîncerca aceste răspunsuri, ceea ce este de dorit: refuzul nu va dispărea la următoarea încercare.
+
 Atunci când apelantul trebuie să citească corpul răspunsului în cadrul aceleiași cereri (challenge handshakes, confirmări interactive), returnați în schimb un `Response` din **resolver**. Platforma îl reflectă sincron și omite coada; header-ele acestuia trec prin aceeași listă de permisiuni ca răspunsurile rutelor HTTP. Mențineți resolver-ul rapid — unii furnizori (de ex. Slack) expiră după câteva secunde. Deoarece resolver-ul este accesibil ca endpoint public, protejați-l cu limitare de rată la marginea infrastructurii dvs.
+
 </Note>
 
 #### Payload-ul declanșatorului de eveniment al bazei de date
 
-Când un declanșator de eveniment al bazei de date apelează funcția dvs. logică, aceasta primește un `DatabaseEventPayload` pentru fiecare înregistrare modificată. Payload-ul combină metadatele despre spațiul de lucru și obiectul sursă cu evenimentul la nivel de înregistrare.
+Atunci când un declanșator de eveniment al bazei de date invocă funcția logică, aceasta primește câte un `DatabaseEventPayload` pentru fiecare înregistrare modificată (sau un `DatabaseEventBatchPayload` care acoperă mai multe înregistrări atunci când `batchMode` este activat). Payload-ul combină metadatele despre spațiul de lucru și obiectul sursă cu evenimentul la nivel de înregistrare.
 
 ```ts
 import type {
+  DatabaseEventBatchPayload,
   DatabaseEventPayload,
   ObjectRecordCreateEvent,
   ObjectRecordDestroyEvent,
@@ -378,16 +464,34 @@ Pentru ștergeri logice (soft delete), `.deleted` urmează structura de tip upda
 Pentru ștergeri permanente, folosiți `.destroyed`.
 
 <Note>
-`databaseEventTriggerSettings.updatedFields` filtrează ce evenimente de actualizare declanșează funcția.
-`event.properties.updatedFields` vă indică ce câmpuri s-au modificat efectiv în evenimentul curent.
+  `eventTriggerSettings.watchedFieldUniversalIdentifiers` filtrează ce evenimente de actualizare
+  declanșează funcția. `event.properties.updatedFields` vă indică ce câmpuri
+  s-au modificat efectiv în evenimentul curent.
+</Note>
+
+`eventTriggerSettings` cu `on: 'recordEvent'` acceptă:
+
+| Proprietate                        | Descriere                                                                                                                                                                                                                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `on`                               | `'recordEvent'`: declanșatorul monitorizează evenimentele privind înregistrările.                                                                                                                                                                                       |
+| `objectUniversalIdentifier`        | Obiect opțional de monitorizat. Omiteți-l pentru a monitoriza fiecare obiect.                                                                                                                                                                                           |
+| `acțiune`                          | `created`, `updated`, `deleted`, `destroyed`, `restored`, `upserted` sau `*` pentru toate acestea.                                                                                                                                                                      |
+| `watchedFieldUniversalIdentifiers` | Listă opțională de câmpuri ale obiectului. La actualizări și upserturi, numai modificările care afectează unul dintre ele declanșează funcția. Relațiile către mai multe înregistrări nu pot fi listate.                                                                |
+| `condiție`                         | [Expresie de regulă](/ro/user-guide/data-model/capabilities/validation-rules#write-a-condition) opțională pe care înregistrarea trebuie să o îndeplinească. `anterior.\<field>` o citește înainte de o actualizare. Necesită `objectUniversalIdentifier`. |
+| `batchMode`                        | Boolean opțional. Când este `true`, funcția de gestionare este apelată o dată pentru fiecare lot de înregistrări, în loc de o dată pentru fiecare înregistrare. Serverul decide câte înregistrări conține un lot, până la 200.                                          |
+
+Compilarea eșuează atunci când un obiect sau un câmp este necunoscut ori când condiția citește un câmp pe care obiectul nu îl are. O condiție citește înregistrarea în modul în care o returnează API-ul, ca o regulă de validare: `company.id` pentru compania asociată, `company.employees > 100` pentru unul dintre câmpurile sale. Câmpurile asociate sunt citite când evenimentul este declanșat, cu permisiunile aplicației, astfel că o înregistrare asociată pe care aplicația nu o poate citi este considerată goală. `previous.` acoperă numai câmpurile proprii ale înregistrării.
+
+<Note>
+  Anteriorul `databaseEventTriggerSettings`, cu `eventName` (precum
+  `person.updated` sau `*.created`) și `updatedFields` (nume de câmpuri), este în continuare
+  acceptat, dar va fi eliminat într-o versiune viitoare. Setați una dintre cele două, nu pe ambele.
 </Note>
 
 Exemplu de eveniment de creare:
 
 ```ts
-type PersonCreatedEvent = DatabaseEventPayload<
-  ObjectRecordCreateEvent<Person>
->;
+type PersonCreatedEvent = DatabaseEventPayload<ObjectRecordCreateEvent<Person>>;
 
 const handler = async (event: PersonCreatedEvent) => {
   const person = event.properties.after;
@@ -402,9 +506,7 @@ const handler = async (event: PersonCreatedEvent) => {
 Exemplu de eveniment de actualizare:
 
 ```ts
-type PersonUpdatedEvent = DatabaseEventPayload<
-  ObjectRecordUpdateEvent<Person>
->;
+type PersonUpdatedEvent = DatabaseEventPayload<ObjectRecordUpdateEvent<Person>>;
 
 const handler = async (event: PersonUpdatedEvent) => {
   const { before, after, diff, updatedFields } = event.properties;
@@ -422,11 +524,32 @@ const handler = async (event: PersonUpdatedEvent) => {
 Declanșare doar la actualizări ale e-mailului:
 
 ```ts
+const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
+
 export default defineLogicFunction({
   ...,
-  databaseEventTriggerSettings: {
-    eventName: 'person.updated',
-    updatedFields: ['emails'],
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: PERSON.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+  },
+});
+```
+
+Declanșați doar atunci când o oportunitate trece în etapa de client:
+
+```ts
+const OPPORTUNITY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity;
+
+export default defineLogicFunction({
+  ...,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [OPPORTUNITY.fields.stage.universalIdentifier],
+    condition: "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'",
   },
 });
 ```
@@ -448,9 +571,53 @@ const handler = async (event: PersonDestroyedEvent) => {
 };
 ```
 
-#### Contextul execuției.
+#### Gruparea în loturi a evenimentelor bazei de date
 
-Fiecare gestionar primește un al doilea argument care descrie execuția propriu-zisă, indiferent de ce a declanșat-o. În timp ce primul argument își schimbă forma pentru fiecare declanșator, acesta nu se schimbă:
+O scriere în masă emite multe evenimente simultan: de exemplu, importarea unei cutii poștale poate actualiza mii de înregistrări într-o singură operație, iar un apel pentru fiecare înregistrare inundă coada. Setați `batchMode` pentru a le primi împreună:
+
+```ts
+export default defineLogicFunction({
+  ...,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier:
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
+    action: 'updated',
+    batchMode: true,
+  },
+});
+```
+
+Funcția de gestionare primește apoi un `DatabaseEventBatchPayload`, care conține aceleași metadate ca `DatabaseEventPayload`, dar înlocuiește câmpurile de la nivelul înregistrării cu o matrice `events`:
+
+```ts
+type PeopleUpdatedBatch = DatabaseEventBatchPayload<
+  ObjectRecordUpdateEvent<Person>
+>;
+
+const handler = async (batch: PeopleUpdatedBatch) => {
+  const updatedEmails = batch.events.map(
+    (event) => event.properties.after.emails?.primaryEmail,
+  );
+
+  return { workspaceId: batch.workspaceId, updatedEmails };
+};
+```
+
+<Note>
+  Dimensiunea lotului nu este ceva pe care o funcție de gestionare se poate baza. Serverul decide câte
+  evenimente conține un apel, cu o limită de 200, iar un lot conține de la un singur
+  eveniment până la această limită, în funcție de câte a produs scrierea inițială.
+  Scrieți funcția de gestionare astfel încât să parcurgă `events`, indiferent de lungimea sa.
+</Note>
+
+Evenimentele sunt grupate după utilizatorul care le-a provocat înainte de a fi incluse în loturi, astfel încât fiecare apel acoperă un singur actor, iar `context.workspaceMemberId` rămâne relevant. Filtrarea după câmpuri și condiții se aplică înainte de gruparea în loturi, astfel încât un lot conține doar înregistrările pe care le-ați solicitat.
+
+Fără `batchMode`, funcția de gestionare continuă să primească un `DatabaseEventPayload` pentru fiecare înregistrare.
+
+#### Contextul execuției
+
+Handler-ele funcțiilor logice generice primesc un al doilea argument care descrie rularea în sine, indiferent de ce a declanșat-o. În timp ce primul argument își schimbă forma pentru fiecare declanșator, acesta nu se schimbă:
 
 ```ts
 import type { LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
@@ -478,7 +645,8 @@ const handler = async (
 `userWorkspaceId` și `workspaceMemberId` sunt `null` atunci când nimeni nu a declanșat execuția: programările cron, hookurile de instalare și webhookurile neautentificate nu au nicio persoană în spatele lor. De asemenea, sunt `null` atunci când persoana nu are o înregistrare de membru al spațiului de lucru sau când aceasta a fost ștearsă.
 
 <Note>
-**Contextul vă indică cine a declanșat execuția.** Ceea ce poate *face* execuția este o declarație separată, mai jos.
+  **Contextul vă indică cine a declanșat rularea.** Ce poate *face* rularea este o
+  declarație separată, mai jos.
 </Note>
 
 #### Ale cui accesări le utilizează un apel
@@ -487,7 +655,7 @@ Fiecare client — `CoreApiClient`, `MetadataApiClient` și `RestApiClient` — 
 
 Când nimeni nu a declanșat execuția, nu există nicio persoană în numele căreia să se acționeze, astfel încât același client revine la accesul propriu al aplicației dvs.: programările cron, hookurile de instalare și webhookurile neautentificate nu necesită o gestionare specială.
 
-Unele apeluri au nevoie în mod legitim de accesul propriu al aplicației chiar și atunci când o persoană *se află* în spatele execuției — de exemplu, pentru a citi înregistrările de configurare ale aplicației dvs. sau pentru a efectua lucrări pe care persoana respectivă nu le-ar putea face singură. Creați un al doilea client pentru acestea:
+Unele apeluri au nevoie în mod legitim de propriul acces al aplicației chiar și atunci când o persoană *se află* în spatele rulării — pentru a citi înregistrările de configurare ale aplicației dvs. sau pentru a efectua operațiuni pe care acea persoană nu le-ar putea face singură. Creați un al doilea client pentru acestea:
 
 ```ts
 import { CoreApiClient } from 'twenty-client-sdk/core';
@@ -516,9 +684,10 @@ const asApplication = new RestApiClient({ runAs: 'application' });
 **O execuție pe care nu a declanșat-o nimeni acționează ca aplicația dvs.** Programările cron, hookurile de instalare și webhookurile neautentificate nu au nicio persoană în spatele lor, astfel încât clientul implicit revine la accesul propriu al aplicației dvs. și continuă să funcționeze. `runAs: 'application'` este necesar doar când doriți acel acces într-o execuție pe care o persoană *a* declanșat-o.
 
 Verificați `context.workspaceMemberId` atunci când o funcție se comportă diferit în funcție de existența unei persoane în spatele ei, de exemplu pentru a atribui o înregistrare.
+
 </Note>
 
-Ajutoarele SDK care accesează resursele proprii ale aplicației dvs. folosesc întotdeauna accesul acesteia și ignoră `runAs`: [stocarea cheie-valoare](/ro/developers/extend/apps/logic/key-value-store), [conexiunile](/ro/developers/extend/apps/logic/connections), `runAgent`, `getPublicAssetUrl` și taxarea creditelor.
+Funcțiile ajutătoare SDK care accesează propriile resurse ale aplicației dvs. folosesc întotdeauna accesul acesteia și ignoră `runAs`: [stocarea cheie-valoare](/ro/developers/extend/apps/logic/key-value-store), [conexiunile](/ro/developers/extend/apps/logic/connections), [canalele de mesagerie](/ro/developers/extend/apps/logic/messaging-channels), `runAgent`, `getPublicAssetUrl` și [taxarea creditelor](/ro/developers/extend/apps/logic/credits). `ai.generate` urmează în schimb clienții impliciți: acționează ca persoana care a declanșat execuția, în cadrul rolului aplicației tale, sau ca aplicația ta atunci când nu a făcut-o nimeni.
 
 #### Expunerea unei funcții ca instrument AI sau ca acțiune în fluxul de lucru
 
@@ -527,10 +696,17 @@ Funcțiile logice pot fi expuse în două locuri, fiecare cu propriul declanșat
 * **`toolTriggerSettings`** — face funcția descoperibilă de către funcționalitățile AI ale Twenty (chat, MCP, apelarea de funcții). Folosește JSON Schema standard, formatul pe care LLM-urile îl înțeleg nativ.
 * **`workflowActionTriggerSettings`** — determină ca funcția să apară ca un pas în constructorul vizual de fluxuri de lucru. Folosește `InputSchema` bogat al Twenty, astfel încât constructorul să poată afișa editori de câmp adecvați, selectoare de variabile și etichete.
 
-O funcție poate opta pentru una, cealaltă sau ambele. Acestea stau alături de `cronTriggerSettings`, `databaseEventTriggerSettings` și `httpRouteTriggerSettings` — același tipar, aceeași formă.
+O funcție poate opta pentru una, cealaltă sau ambele. Acestea stau alături de `cronTriggerSettings`, `eventTriggerSettings` și `httpRouteTriggerSettings` — același tipar, aceeași formă.
 
 <Note>
-**Relația cu acțiunea Code din fluxul de lucru.** Acțiunea integrată **Code** din constructorul de fluxuri de lucru este ea însăși o funcție logică — Twenty creează câte una pentru fiecare pas Code și afișează editorul inline. `workflowActionTriggerSettings` este modul în care transformi acel cod inline, de unică folosință, într-o acțiune **reutilizabilă**: definești funcția o singură dată în aplicația ta și devine selectabilă în orice flux de lucru, în loc să fie copiată și lipită în fiecare pas Code. Vezi [acțiunea Code](/ro/user-guide/workflows/capabilities/workflow-actions#code) în ghidul utilizatorului pentru vizualizarea din perspectiva utilizatorului final.
+  **Relația cu acțiunea Code din fluxul de lucru.** Acțiunea integrată **Code** din
+  constructorul de fluxuri de lucru este ea însăși o funcție logică — Twenty creează câte una pentru fiecare pas Code
+  și afișează editorul acesteia inline. `workflowActionTriggerSettings` este modul în care
+  transformați acel cod inline, de unică folosință, într-o acțiune **reutilizabilă**: definiți funcția
+  o singură dată în aplicația dvs. și devine selectabilă în orice flux de lucru, în loc să fie
+  copiată și lipită în fiecare pas Code. Vezi acțiunea Code
+  &#x20;în ghidul
+  utilizatorului pentru vizualizarea din perspectiva utilizatorului final.
 </Note>
 
 ```ts src/logic-functions/enrich-company.logic-function.ts
@@ -618,6 +794,103 @@ export default defineLogicFunction({
 });
 ```
 
+##### Afișarea unui apel de instrument cu o componentă front.
+
+În mod implicit, un apel de instrument apare în chatul AI ca un rând de pași: numele instrumentului și un indicator de încărcare până când acesta returnează un rezultat. Configurați `toolTriggerSettings.frontComponentUniversalIdentifier` să indice către una dintre [componentele front](/ro/developers/extend/apps/layout/front-components), iar chatul va afișa în schimb acea componentă în linie, pentru fiecare apel al acestui instrument.
+
+```ts
+export default defineLogicFunction({
+  ...,
+  toolTriggerSettings: {
+    frontComponentUniversalIdentifier: '74c526eb-cb68-4cf7-b05c-0dd8c288d948',
+  },
+});
+```
+
+Componenta citește apelul pe care îl afișează folosind `useToolCall()`:
+
+```tsx src/front-components/invoice-preview.tsx
+import { defineFrontComponent } from 'twenty-sdk/define';
+import { useToolCall } from 'twenty-sdk/front-component';
+
+const InvoicePreview = () => {
+  const toolCall = useToolCall();
+
+  if (toolCall === null) {
+    return null;
+  }
+
+  if (toolCall.status !== 'output-available') {
+    return <p>Generating the invoice...</p>;
+  }
+
+  const { invoiceUrl } = toolCall.output ?? {};
+
+  return typeof invoiceUrl === 'string' ? (
+    <a href={invoiceUrl}>Open the invoice</a>
+  ) : (
+    <p>The invoice could not be generated.</p>
+  );
+};
+
+export default defineFrontComponent({
+  universalIdentifier: '74c526eb-cb68-4cf7-b05c-0dd8c288d948',
+  name: 'invoice-preview',
+  component: InvoicePreview,
+});
+```
+
+Componenta se montează imediat ce agentul a terminat transmiterea în flux a argumentelor sale, astfel încât gestionează întregul apel, nu doar rezultatul. Când apelul nu necesită aprobare, `toolCall.status` trece prin `input-available` și apoi prin `output-available`, `output-denied` sau `output-error`; `input` este ceea ce a propus agentul, iar `output` este ceea ce a returnat gestionarul tău. Afișați fiecare stare care vă interesează, deoarece rândul de pași nu mai este disponibil pentru a le acoperi.
+
+Când agentul propune un apel care așteaptă aprobarea unei persoane, componenta afișează întregul card de aprobare, inclusiv butoanele, în timp ce `toolCall.status` este `approval-requested`, apoi `approval-responded` în timp ce răspunsul este trimis. După ce persoana decide, conversația afișează decizia, argumentele și orice feedback în propriul card și nu mai redă componenta ta pentru acel apel. Folosește [`ApprovalCard`](/ro/ui/components/feedback/approval-card) pentru a te alinia cardurilor încorporate și răspunde cu `useToolCallApproval()`:
+
+```tsx
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
+
+const toolCall = useToolCall();
+const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
+
+<ApprovalCard
+  title="Decline booking"
+  actions={
+    <>
+      <Button
+        size="sm"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'reject'}
+        onClick={() => reject()}
+      >
+        Keep it
+      </Button>
+      <Button
+        size="sm"
+        variant="solid"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'approve'}
+        onClick={() => approve({ ...toolCall?.input, decision: 'DECLINE' })}
+      >
+        Decline
+      </Button>
+    </>
+  }
+>
+  Intro call with Ada, Tuesday 10:00
+</ApprovalCard>;
+```
+
+`approve(arguments?)` rulează instrumentul cu argumentele pe care le transmiteți sau cu cele propuse de agent dacă nu transmiteți niciun argument. `reject()` omite apelul. Dacă componenta nu se poate încărca sau se blochează, chatul afișează în schimb cardul standard. Chatul fixează în zona de compunere fiecare card de nivel superior pe care îl redă componenta dvs., fie un `ApprovalCard`, fie orice `Card`, așadar redați un singur card la nivelul superior.
+
+Atât `input`, cât și `output` sunt tipizate ca `Record\<string, unknown>`, așa că restrângeți tipul fiecărui câmp înainte de a-l utiliza, în loc să faceți conversii de tip. Acest lucru contează cel mai mult pentru orice transmiteți DOM-ului: o valoare pe care o introduceți într-un `href` fără să verificați că este un șir este un link controlat de rezultatul instrumentului.
+
+<Note>
+  Dacă identificatorul nu corespunde niciunei componente frontale din aplicație, chatul revine
+  la rândul de pas implicit. Componentele frontale din chatul AI rulează sub același
+  [rol pe care îl declară aplicația dvs.](/ro/developers/extend/apps/config/roles), astfel încât un widget
+  poate doar să citească și să scrie ceea ce aplicația însăși are permisiunea să facă.
+</Note>
+
 ##### Un exemplu complet de acțiune de flux de lucru
 
 `workflowActionTriggerSettings` acceptă patru câmpuri:
@@ -633,7 +906,10 @@ Reunind totul — o funcție expusă ca o acțiune de flux de lucru, cu o ieșir
 
 ```ts src/logic-functions/enrich-company.logic-function.ts
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { jsonSchemaToInputSchema, type InputJsonSchema } from 'twenty-sdk/logic-function';
+import {
+  jsonSchemaToInputSchema,
+  type InputJsonSchema,
+} from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
 const inputSchema: InputJsonSchema = {
@@ -690,7 +966,9 @@ export default defineLogicFunction({
 Odată ce aplicația este instalată, **Enrich Company** apare în selectorul de acțiuni al constructorului de fluxuri de lucru. Constructorul afișează `companyName` și `domain` ca câmpuri de intrare (fiecare putând prelua valori din pașii anteriori), iar pașii ulteriori pot face referire la ieșirile `taskId` și `enriched` ale pasului.
 
 <Note>
-**Scrieți o `description` bună.** Agenții AI se bazează pe câmpul `description` al funcției pentru a decide când să folosească instrumentul. Fiți specifici cu privire la ceea ce face instrumentul și când ar trebui apelat.
+  **Scrieți o `description` bună.** Agenții AI se bazează pe câmpul `description`
+  al funcției pentru a decide când să folosească instrumentul. Fiți specifici cu privire la ce face instrumentul și
+  când ar trebui apelat.
 </Note>
 
 </Accordion>
@@ -708,13 +986,127 @@ const handler = async (params: { parentMessageId?: string }) => {
   }
 };
 ```
+
 </Note>
 
 <Note>
-**Hook-uri de instalare** — handleri pre-instalare, post-instalare și dezinstalare — partajează acest runtime, dar sunt declarați cu propriile lor funcții `define` și nu folosesc setări de declanșare. Consultați [Hook-uri de instalare](/ro/developers/extend/apps/config/install-hooks) pentru `definePreInstallLogicFunction`, `definePostInstallLogicFunction` și `defineUninstallLogicFunction`.
+**Adrese de serviciu.** `isWorkEmail(address)` din `twenty-sdk/email` diferențiază o adresă de companie de una personală, folosind aceeași listă de furnizori de e-mail gratuit și temporar pe care o utilizează Twenty. Are propria intrare deoarece lista respectivă are aproximativ 240 KB, astfel încât doar funcțiile care o importă o includ în pachet:
+
+```ts
+import { isWorkEmail } from 'twenty-sdk/email';
+
+isWorkEmail('ada@acme.com'); // true
+isWorkEmail('ada@gmail.com'); // false
+```
+
+Domeniul este comparat exact așa cum este scris, deci mai întâi transformă adresa în litere mici.
+
 </Note>
 
-## Creați o activitate pe cronologie.
+<Note>
+  **Hook-urile de instalare** — handlerii de preinstalare, postinstalare și dezinstalare — partajează
+  acest runtime, dar sunt declarați cu propriile lor funcții define și nu acceptă
+  setări de declanșare. Consultați Hook-uri de
+  instalare pentru
+  `definePreInstallLogicFunction`, `definePostInstallLogicFunction` și
+  `defineUninstallLogicFunction`.
+</Note>
+
+## Verificare de sănătate a aplicației.
+
+Declară o verificare de sănătate cu `defineHealthCheck` pentru a raporta dacă aplicația ta poate rula efectiv. Este pentru lucruri pe care numai aplicația le poate ști: o cheie prezentă, dar revocată, un cont cu planul greșit, un webhook care nu a fost niciodată înregistrat. Ceea ce Twenty poate vedea singur — o variabilă obligatorie pe care nimeni nu a completat-o — este acoperit de [`isRequired`](/ro/developers/extend/apps/config/application) și nu necesită cod.
+
+Rulează pe partea de server, deci citește variabile secrete ca orice altă funcție logică. O verificare a spațiului de lucru nu are pe nimeni în spatele ei, deci handler-ul nu are nevoie de argumente.
+
+```ts src/logic-functions/health-check.ts
+import { defineHealthCheck } from 'twenty-sdk/define';
+
+export default defineHealthCheck({
+  universalIdentifier: 'f3b6a4d2-9c81-4e0a-b5c7-2d1e8f4a6b03',
+  name: 'health-check',
+  handler: async () => {
+    const response = await fetch('https://api.stripe.com/v1/account', {
+      headers: { Authorization: `Bearer ${process.env.API_KEY}` },
+    });
+
+    if (response.status === 401) {
+      return {
+        status: 'ERROR',
+        title: 'Your Stripe key was revoked',
+        description: 'Generate a new one from the Stripe dashboard.',
+        action: { label: 'Add a key', location: '/settings/billing' },
+      };
+    }
+
+    return { status: 'OK' };
+  },
+});
+```
+
+Rezultatul este o uniune discriminată, nu un boolean:
+
+| Câmp          | Obligatoriu                            | Descriere                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status`      | Da                                     | `OK` atunci când nu există nimic de raportat, altfel `SUCCESS`, `INFO`, `WARNING`, `ERROR` sau `NEUTRAL`                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `titlu`       | Pentru fiecare stare, cu excepția `OK` | Prima linie a bannerului de pe pagina de setări a aplicației                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `description` | Nu                                     | O a doua linie sub titlu, despre ce trebuie făcut în această privință                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `acțiune`     | Nu                                     | `{ label, location }` pentru butonul bannerului. `location` este locul către care redirecționează butonul: o cale din Twenty, cum ar fi `/settings/billing`, opțional cu un hash pentru a selecta o filă, sau doar un hash, cum ar fi `#variables`, pentru a merge la o filă a propriei pagini de setări. Adăugați `/` și o secțiune la hash-ul acelei file, cum ar fi `#general/connections` pentru conexiunile aplicației, pentru a derula la acea secțiune și a o evidenția; omiteți locația pentru a ajunge la fila de configurare a aplicației |
+
+`OK` nu afișează deloc un banner; orice altă stare redă titlul într-un banner colorat în funcție de aceasta, așa că alege-o pe cea care corespunde măsurii în care persoana trebuie să acționeze. Stările sunt propriile `ApplicationHealthStatus` ale Twenty, astfel încât șirul simplu și membrul enum sunt interschimbabile:
+
+```ts
+import { ApplicationHealthStatus } from 'twenty-sdk/define';
+
+return {
+  status: ApplicationHealthStatus.WARNING,
+  title: 'Quota almost reached',
+};
+```
+
+Twenty rulează verificarea când se deschide pagina de setări a aplicației și afișează rezultatul acolo într-un banner. Nu se stochează nimic, astfel încât ceea ce raportezi este întotdeauna ceea ce a returnat verificarea tocmai efectuată.
+
+O verificare care aruncă o excepție, expiră sau returnează o structură pe care Twenty nu o poate citi este tratată ca fiind **necunoscută**, niciodată ca o eroare, și nu se afișează niciun banner. O indisponibilitate a unui serviciu terț nu ar trebui să coloreze în roșu fiecare aplicație instalată — dacă ar face-o, oamenii ar învăța să ignore semnalul.
+
+Locația trebuie să rămână în Twenty, deci începe cu `/` sau `#`: una externă, relativă la protocol sau relativă își pierde butonul în loc să devină o redirecționare în altă parte. Butonul este, de asemenea, eliminat atunci când aplicația nu raportează nicio locație și nu are nicio filă de configurare la care să revină, astfel încât o verificare a unei aplicații fără variabile și fără elemente de meniu de setări îi afișează titlul fără un buton inactiv.
+
+### Verificarea configurației fiecărui membru
+
+O aplicație declară o funcție de verificare a stării. Omiteți `runOnUserPreferences` sau setați-o la `false` pentru a rula o verificare a spațiului de lucru în pagina de setări a aplicației, cu un handler fără argumente. Setați `runOnUserPreferences: true` pentru a rula în schimb o verificare a membrului în pagina sa de preferințe Apps. Un handler de membru primește `{ userWorkspaceId: string }` obligatoriu din sesiunea autentificată:
+
+```ts src/logic-functions/health-check.ts
+import { defineHealthCheck } from 'twenty-sdk/define';
+import { listConnections } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
+
+export default defineHealthCheck({
+  universalIdentifier: 'f3b6a4d2-9c81-4e0a-b5c7-2d1e8f4a6b03',
+  name: 'health-check',
+  runOnUserPreferences: true,
+  handler: async ({ userWorkspaceId }) => {
+    const [myConnection] = await listConnections({
+      scope: 'USER',
+      userWorkspaceId,
+    });
+
+    if (!isDefined(myConnection) || isDefined(myConnection.authFailedAt)) {
+      return { status: 'WARNING', title: 'Connect your account' };
+    }
+
+    return { status: 'OK' };
+  },
+});
+```
+
+O verificare a membrului rulează atunci când un membru deschide aplicația în pagina sa de **preferințe Apps**, iar numai acel membru îi vede bannerul. Rulează ca acel membru: handler-ul primește `{ userWorkspaceId }` din sesiunea autentificată, iar variabilele cu domeniu de utilizator își păstrează valorile. Obiectul parametrului și ID-ul sunt obligatorii pentru acest mod. Nu rulează în setările aplicației pentru spațiul de lucru. Transmiteți `userWorkspaceId` la `listConnections()` pentru ca aceasta să returneze numai conexiunile acelui membru. O conexiune a cărei reîmprospătare a tokenului eșuează este omisă din listă, deci „nicio conexiune” acoperă și „reconectare”. Un buton fără `location` duce la fila Prezentare generală a aplicației din pagina respectivă.
+
+<Note>
+  Verificările membrilor necesită Twenty 2.55.0 sau o versiune ulterioară. **Preferințele Apps** nu sunt încă activate
+  în fiecare spațiu de lucru: acolo unde nu sunt, o verificare a membrului nu rulează niciodată.
+</Note>
+
+O aplicație poate declara o singură funcție de verificare a stării, fie în modul spațiu de lucru, fie în modul membru. Declarațiile existente își păstrează handler-ul spațiului de lucru fără argumente. Declararea unei a doua funcții face ca compilarea să eșueze.
+
+## Creați o activitate pe cronologie
 
 Utilizați `createTimelineActivity()` pentru a publica un eveniment de domeniu explicit dintr-o funcție logică. Definiți mai întâi evenimentul ca [tip de activitate pe cronologie](/ro/developers/extend/apps/data/timeline-activity-types), apoi faceți referire la tip și la obiecte prin identificatorii lor universali stabili:
 
@@ -735,9 +1127,9 @@ await createTimelineActivity({
 
 Twenty convertește identificatorii universali în ID-urile metadatelor specifice instalării, validează că tipul de activitate pe cronologie aparține aplicației apelante și captează metadatele sale de prezentare în noua activitate.
 
-Parametrii de intrare obligatorii sunt `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier` și `targetRecordId`. De asemenea, puteți furniza `happensAt`, `properties` și `workspaceMemberId`. `happensAt` controlează poziția și ora afișată a evenimentului pe cronologie; în mod implicit, este momentul creării.
+Parametrii de intrare obligatorii sunt `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier` și `targetRecordId`. De asemenea, puteți furniza `happensAt` și `properties`. `happensAt` controlează poziția și ora afișată a evenimentului pe cronologie; în mod implicit, este momentul creării.
 
-Pentru a asocia o altă înregistrare cu evenimentul, furnizați împreună `linkedRecordId` și `linkedObjectMetadataUniversalIdentifier`. În plus, puteți furniza `linkedRecordCachedName` ca alternativă istorică pentru afișare:
+Pentru a asocia o altă înregistrare cu evenimentul, furnizați `linkedRecordId` și `linkedObjectMetadataUniversalIdentifier` împreună:
 
 ```ts
 await createTimelineActivity({
@@ -747,7 +1139,6 @@ await createTimelineActivity({
   targetRecordId: postCardId,
   linkedObjectMetadataUniversalIdentifier: RECIPIENT_UNIVERSAL_IDENTIFIER,
   linkedRecordId: recipientId,
-  linkedRecordCachedName: recipientName,
 });
 ```
 
@@ -757,15 +1148,15 @@ Rolul funcției logice trebuie să aibă permisiunea de scriere pentru obiectul 
 
 Pachetul `twenty-client-sdk` oferă doi clienți GraphQL tipați pentru a interacționa cu API-ul Twenty din funcțiile de logică și componentele Front.
 
-| Client              | Importați                    | Endpoint                                                            | Generat?                     |
-| ------------------- | ---------------------------- | ------------------------------------------------------------------- | ---------------------------- |
-| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — date ale spațiului de lucru (înregistrări, obiecte)    | Da, în timpul dev/build      |
-| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — configurarea spațiului de lucru, încărcări de fișiere | Nu, este livrat preconstruit |
+| Client              | Importați                    | Endpoint                                                            | Generat?                                    |
+| ------------------- | ---------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — date ale spațiului de lucru (înregistrări, obiecte)    | Da, de `generate-client`, `apply` sau `dev` |
+| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — configurarea spațiului de lucru, încărcări de fișiere | Nu, este livrat preconstruit                |
 
 <AccordionGroup>
 <Accordion title="CoreApiClient" description="Interogați și modificați datele spațiului de lucru (înregistrări, obiecte)">
 
-`CoreApiClient` este clientul principal pentru interogarea și modificarea datelor din spațiul de lucru. Este **generat din schema spațiului de lucru** în timpul `yarn twenty dev` sau `yarn twenty dev:build`, astfel încât este complet tipizat pentru a corespunde obiectelor și câmpurilor dvs.
+`CoreApiClient` este clientul principal pentru interogarea și modificarea datelor din spațiul de lucru. Este **generat din schema spațiului de lucru** cu `twenty app generate-client` sau după o sincronizare cu `twenty app apply` ori `twenty app dev`, astfel încât este complet tipizat pentru a corespunde obiectelor și câmpurilor dvs.
 
 ```ts
 import { CoreApiClient } from 'twenty-client-sdk/core';
@@ -800,12 +1191,35 @@ const { createCompany } = await client.mutation({
     name: true,
   },
 });
+
+// Only on an object whose records are private: choose who can read the created record
+const { createContract } = await client.mutation({
+  createContract: {
+    __args: {
+      data: {
+        name: 'Acme Corp renewal',
+      },
+      shareWith: [
+        {
+          roleId: '7f0c1b6e-2d4a-4c8e-9b3f-5a6d7e8f9a0b',
+          accessLevel: 'READ_WRITE',
+        },
+      ],
+    },
+    id: true,
+  },
+});
 ```
+
+`shareWith` contează numai pentru un obiect ale cărui înregistrări sunt private; în rest, argumentul este ignorat. Pentru un astfel de obiect, acesta enumeră cine primește acces la înregistrarea creată: fiecare intrare vizează exact unul dintre `workspaceMemberId`, `roleId` sau `everyone: true`, cu un `accessLevel` de `READ`, `READ_WRITE` sau `FULL`. Un membru al spațiului de lucru care creează o înregistrare primește întotdeauna o acordare de proprietar `FULL`, astfel că argumentul este opțional pentru acesta; o funcție logică care acționează ca aplicația sa sau o cheie API primește, de asemenea, o acordare `FULL` pentru rolul său, iar astfel de apelanți, precum un apelant de sistem, trebuie să transmită `shareWith`, altfel crearea este respinsă. Fiecare intrare trebuie să indice un membru sau un rol al spațiului de lucru. O funcție logică sau o cheie API partajează prin intermediul rolului său, astfel încât fiecare deținător al acelui rol primește același acces la înregistrările pe care le creează; atribuiți unei chei ale cărei înregistrări trebuie să rămână private un rol propriu.
 
 Clientul folosește o sintaxă de tip selection-set: transmiteți `true` pentru a include un câmp, folosiți `__args` pentru argumente și imbricați obiecte pentru relații. Obțineți autocompletare și verificare completă a tipurilor, pe baza schemei spațiului dvs. de lucru.
 
 <Note>
-**CoreApiClient este generat în timpul dev/build.** Dacă îl utilizați fără a rula mai întâi `yarn twenty dev` sau `yarn twenty dev:build`, va arunca o eroare. Generarea are loc automat — CLI inspectează schema GraphQL a spațiului dvs. de lucru și generează un client tipizat folosind `@genql/cli`.
+  Rulați `twenty app generate-client` pentru a reîmprospăta clientul din schema
+  GraphQL a spațiului de lucru. `twenty app apply` și `twenty app dev` îl regenerează, de asemenea,
+  după sincronizare. `twenty app build` doar compilează local și nu generează
+  clientul.
 </Note>
 
 #### Folosirea CoreSchema pentru adnotări de tip
@@ -836,6 +1250,10 @@ setCompany(result.company);
 
 `MetadataApiClient` este livrat preconstruit împreună cu SDK-ul (nu este necesară generarea). Interoghează endpointul `/metadata` pentru configurarea spațiului de lucru, aplicații și încărcări de fișiere. Acceptă aceeași opțiune `runAs` ca `CoreApiClient` — consultați [Ale cui accesări le utilizează un apel](#whose-access-a-call-uses).
 
+Este, de asemenea, modul în care o aplicație citește și actualizează propriile [variabile de aplicație](/ro/developers/extend/apps/layout/front-components#reading-and-updating-variables-at-runtime), într-o funcție de logică, la fel ca într-o componentă front-end. Un token de aplicație ajunge doar la propria aplicație, în propriul spațiu de lucru.
+
+O [variabilă de utilizator](/ro/developers/extend/apps/config/application#workspace-and-user-variables) se află în `process.env` cu valoarea membrului care a declanșat execuția sau cu valoarea sa implicită până când acesta își setează propria valoare. O execuție pe care nu a declanșat-o nimeni nu primește variabile de utilizator. Pentru a citi valoarea variabilelor de utilizator ale aplicației dvs. pentru fiecare membru, de exemplu într-o sarcină cron, interogați `myUserApplicationVariables` cu `runAs: 'application'`.
+
 ```ts
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 
@@ -850,7 +1268,7 @@ const { objects } = await metadataClient.query({
         nameSingular: true,
         namePlural: true,
         labelSingular: true,
-        isCustom: true,
+        applicationId: true,
       },
     },
     __args: {
@@ -863,7 +1281,7 @@ const { objects } = await metadataClient.query({
 
 #### Încărcarea fișierelor
 
-`MetadataApiClient` include o metodă `uploadFile` pentru atașarea fișierelor la câmpuri de tip fișier:
+`MetadataApiClient` include o metodă `uploadFile` pentru atașarea fișierelor la câmpuri de tip fișier. Fișierul ajunge direct în stocarea de fișiere a Twenty: API-ul emite o destinație de încărcare, clientul trimite octeții acolo, apoi API-ul confirmă încărcarea.
 
 ```ts
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
@@ -871,14 +1289,11 @@ import * as fs from 'fs';
 
 const metadataClient = new MetadataApiClient();
 
-const fileBuffer = fs.readFileSync('./invoice.pdf');
-
-const uploadedFile = await metadataClient.uploadFile(
-  fileBuffer,                                         // file contents as a Buffer
-  'invoice.pdf',                                      // filename
-  'application/pdf',                                  // MIME type
-  '58a0a314-d7ea-4865-9850-7fb84e72f30b',            // field universalIdentifier
-);
+const uploadedFile = await metadataClient.uploadFile({
+  fileBuffer: fs.readFileSync('./invoice.pdf'),
+  filename: 'invoice.pdf',
+  fieldMetadataUniversalIdentifier: '58a0a314-d7ea-4865-9850-7fb84e72f30b',
+});
 
 console.log(uploadedFile);
 // { id: '...', path: '...', size: 12345, createdAt: '...', url: 'https://...' }
@@ -887,12 +1302,13 @@ console.log(uploadedFile);
 | Parametru                          | Tip      | Descriere                                                           |
 | ---------------------------------- | -------- | ------------------------------------------------------------------- |
 | `fileBuffer`                       | `Buffer` | Conținutul brut al fișierului                                       |
-| `filename`                         | `string` | Numele fișierului (folosit pentru stocare și afișare)               |
-| `contentType`                      | `șir`    | Tipul MIME (implicit `application/octet-stream` dacă este omis)     |
+| `filename`                         | `șir`    | Numele fișierului (folosit pentru stocare și afișare)               |
 | `fieldMetadataUniversalIdentifier` | `șir`    | `universalIdentifier` al câmpului de tip fișier de pe obiectul dvs. |
 
 Puncte cheie:
+
 * Folosește `universalIdentifier` al câmpului (nu ID-ul specific spațiului de lucru), astfel încât codul dvs. de încărcare funcționează în orice spațiu de lucru în care aplicația dvs. este instalată.
+* Tipul MIME este detectat din conținutul fișierului după încărcare, deci nu există nimic de declarat.
 * `url` returnat este un URL semnat pe care îl puteți folosi pentru a accesa fișierul încărcat.
 
 </Accordion>
@@ -901,9 +1317,34 @@ Puncte cheie:
 <Note>
   Când codul dvs. rulează pe Twenty (funcții de logică sau componente Front), platforma injectează acreditările ca variabile de mediu:
 
-  * `TWENTY_API_URL` — URL-ul de bază al API-ului Twenty
-  * `TWENTY_APP_ACCESS_TOKEN` — Cheie cu durată scurtă pentru accesul implicit: rolul unei persoane se intersectează cu cel al aplicației dvs. atunci când cineva se află în spatele execuției, iar rolul propriu al aplicației dvs. atunci când nu se află nimeni. Persoana este cea care a declanșat execuția într-o funcție logică sau cea care privește pagina într-o componentă front-end.
-  * `TWENTY_APP_APPLICATION_ACCESS_TOKEN` — Cheie cu durată scurtă, limitată numai la rolul propriu al aplicației dvs. Numai funcții logice, injectată întotdeauna acolo și utilizată de `runAs: 'application'`.
+* `TWENTY_API_URL` — URL-ul de bază al API-ului Twenty
+* `TWENTY_INTERNAL_API_URL`: adresa privată a Twenty. Numai funcțiile logice și numai atunci când operatorul setează `SERVER_INTERNAL_URL`, de exemplu, în spatele unui proxy de autentificare. Clienții îl folosesc automat, inclusiv `RestApiClient.resolveUrl`. Dacă apelezi API-ul direct, folosește-l când este setat și revino la `TWENTY_API_URL`. Construiește linkurile pe care le oferi browserelor sau altor servicii, precum URL-urile webhook, folosind `TWENTY_API_URL` sau `getServerRouteUrl`.
+* `TWENTY_APP_ACCESS_TOKEN` — Cheie cu durată scurtă pentru accesul implicit: rolul unei persoane se intersectează cu cel al aplicației dvs. atunci când cineva se află în spatele execuției, iar rolul propriu al aplicației dvs. atunci când nu se află nimeni. Persoana este cea care a declanșat execuția într-o funcție logică sau cea care privește pagina într-o componentă front-end.
+* `TWENTY_APP_APPLICATION_ACCESS_TOKEN` — Cheie cu durată scurtă, limitată numai la rolul propriu al aplicației dvs. Numai funcții logice, injectată întotdeauna acolo și utilizată de `runAs: 'application'`.
 
-  Nu trebuie să transmiteți aceste valori clienților — aceștia citesc automat din `process.env`, iar [Ale cui accesări le utilizează un apel](#whose-access-a-call-uses) explică alegerea dintre ele. Permisiunile proprii ale aplicației dvs. sunt determinate de rolul declarat cu `defineApplicationRole()` (sau referențiat prin `defaultRoleUniversalIdentifier` în `application-config.ts`); o execuție care acționează ca o persoană nu poate depăși niciodată acel rol sau rolul persoanei.
+Nu trebuie să transmiteți aceste valori clienților — aceștia citesc automat din `process.env`, iar [Ale cui accesări le utilizează un apel](#whose-access-a-call-uses) explică alegerea dintre ele. Permisiunile proprii ale aplicației dvs. sunt determinate de rolul declarat cu `defineApplicationRole()` (sau referențiat prin `defaultRoleUniversalIdentifier` în `application-config.ts`); o execuție care acționează ca o persoană nu poate depăși niciodată acel rol sau rolul persoanei.
+
 </Note>
+
+## Distribuiți un cron între spațiile de lucru
+
+O expresie cron se potrivește în același minut în fiecare spațiu de lucru care a instalat aplicația dvs. Adăugați `spreadMs` pentru a decala execuțiile fiecărui spațiu de lucru cu propriul său decalaj:
+
+```ts
+export default defineLogicFunction({
+  universalIdentifier: 'b7c2e4d1-0f5a-4c3e-9d8b-6a1f2e3c4d5b',
+  name: 'nightly-sweep',
+  cronTriggerSettings: { pattern: '0 3 * * *', spreadMs: 60 * 60 * 1000 },
+  handler,
+});
+```
+
+Fiecare spațiu de lucru primește un decalaj în `[0, spreadMs)`, rotunjit în jos la minut și derivat din spațiul de lucru și `universalIdentifier` al funcției, astfel încât rămâne același de la o execuție la următoarea. Expresia este evaluată cu acest decalaj mai târziu în spațiul de lucru: în exemplul de mai sus, un spațiu de lucru cu un decalaj de 37 de minute rulează la 03:37 în fiecare zi.
+
+* `spreadMs` este un număr întreg între `120000` (2 minute) și `86400000` (24 de ore).
+* Decalajul modifică momentul în care rulează cron-ul, nu frecvența. Un cron care rulează în fiecare minut rulează în continuare în fiecare minut, iar un cron orar cu un `spreadMs` de 24 de ore rulează în continuare o dată pe oră în fiecare spațiu de lucru.
+* Nu există un interval minim între spațiile de lucru și nicio limită pentru câte rulează în același minut: decalajele sunt distribuite, nu coordonate.
+* Modificarea `spreadMs` modifică decalajul, astfel încât execuția din jurul modificării poate fi omisă sau poate avea loc de două ori.
+* Fără `spreadMs`, cron-ul rulează în minutul în care expresia sa se potrivește.
+
+<PageBanner illustration="card-page-logic-functions" />

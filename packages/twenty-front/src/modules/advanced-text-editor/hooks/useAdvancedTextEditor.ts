@@ -1,24 +1,30 @@
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
+import { type UploadErrorHandler } from '@/advanced-text-editor/types/UploadErrorHandler';
+import { type UploadedFile } from '@/advanced-text-editor/types/UploadedFile';
 import { type UploadedImage } from '@/advanced-text-editor/types/UploadedImage';
 import { buildAdvancedTextEditorExtensions } from '@/advanced-text-editor/utils/buildAdvancedTextEditorExtensions';
 import { deserializeAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/deserializeAdvancedTextEditorDocument';
 import { type Content } from '@tiptap/core';
+import { type PlaceholderOptions } from '@tiptap/extensions/placeholder';
 import { type Editor, type EditorOptions, useEditor } from '@tiptap/react';
 import { type DependencyList, useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 type UseAdvancedTextEditorProps = {
   profile: AdvancedTextEditorProfile;
-  placeholder: string | undefined;
+  placeholder: PlaceholderOptions['placeholder'] | undefined;
   readonly: boolean | undefined;
   defaultValue: string | undefined | null;
   onUpdate: (editor: Editor) => void;
   onFocus?: (editor: Editor) => void;
   onBlur?: (editor: Editor) => void;
   onImageUpload?: (file: File) => Promise<UploadedImage>;
-  onImageUploadError?: (error: Error, file: File) => void;
+  onImageUploadError?: UploadErrorHandler;
+  onFileUpload?: (file: File) => Promise<UploadedFile>;
+  onFileUploadError?: UploadErrorHandler;
   content?: Content;
   editorProps?: EditorOptions['editorProps'];
+  autofocus?: EditorOptions['autofocus'];
 };
 
 export const useAdvancedTextEditor = (
@@ -32,8 +38,11 @@ export const useAdvancedTextEditor = (
     onBlur,
     onImageUpload,
     onImageUploadError,
+    onFileUpload,
+    onFileUploadError,
     content,
     editorProps,
+    autofocus = false,
   }: UseAdvancedTextEditorProps,
   dependencies?: DependencyList,
 ) => {
@@ -44,11 +53,21 @@ export const useAdvancedTextEditor = (
         context: {
           onImageUpload,
           onImageUploadError,
+          onFileUpload,
+          onFileUploadError,
         },
         placeholder,
         readonly,
       }),
-    [profile, placeholder, onImageUpload, onImageUploadError, readonly],
+    [
+      profile,
+      placeholder,
+      onImageUpload,
+      onImageUploadError,
+      onFileUpload,
+      onFileUploadError,
+      readonly,
+    ],
   );
 
   const getEditorContent = (): Content | undefined => {
@@ -71,6 +90,7 @@ export const useAdvancedTextEditor = (
       extensions,
       content: getEditorContent(),
       editable: !readonly,
+      autofocus,
       onUpdate: ({ editor }) => {
         onUpdate(editor);
       },

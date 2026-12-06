@@ -3,6 +3,8 @@ title: Kanban Board Views
 description: Learn how to use Kanban views to visualize and manage your workflows.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 ## About Kanban Views
@@ -27,7 +29,7 @@ To add a stage, access the Select field settings by navigating to Settings > Dat
 
 ### Remove Stages
 
-To remove a stage, hover over the stage name or the `⋮` icon, click `Edit from settings` in the Select field settings, and then click **Delete** next to the relevant stage.
+To remove a stage, hover over the stage name or the `⋮` icon and click `Edit` to open the Select field settings (this requires the **Data Model** permission). Then open the menu next to the relevant stage and click **Remove option**.
 
 ## Display Fields
 
@@ -40,7 +42,7 @@ You can also rearrange the order of fields by holding down the field name and dr
 ## Compact view
 
 You can hide all the fields and get an overview of all records at a glance. To enable:
-1. Click **Options** on the top right
+1. Click **Options** on the top right, then **Layout**
 2. Turn on the toggle for **Compact view**
 
 <img src="/images/user-guide/kanban-views/compact-view.png" style={{width:'100%'}}/>
@@ -53,11 +55,15 @@ Each column in a Kanban view can display aggregated values at the top, helping y
 
 | Aggregation | Description |
 |-------------|-------------|
-| **Count** | Number of records in the column |
+| **Count all** | Number of records in the column |
+| **Count empty**, **Count not empty**, **Count unique values** | Number of records with an empty, filled, or distinct value in a field |
+| **Percent empty**, **Percent not empty** | Share of records with an empty or filled value in a field |
 | **Sum** | Total of a numeric field (e.g., deal amounts) |
 | **Average** | Average value of a numeric field |
 | **Min** | Lowest value |
 | **Max** | Highest value |
+| **Earliest date**, **Latest date** | First or last value of a date field |
+| **Count true**, **Count false** | Number of records where a True/False field is true or false |
 
 ### Configuring Aggregations
 
@@ -91,3 +97,5 @@ Kanban views are ideal for:
 - **Update regularly**: Keep cards moving through stages
 - **Archive completed**: Move closed items out of active view
 - **Review stale cards**: Follow up on cards stuck in stages
+
+<PageBanner illustration="section-views-pipelines" />

@@ -3,6 +3,8 @@ title: Importa dati via API
 description: Quando e come usare le API di Twenty per importazioni di dati su larga scala.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Panoramica
 
 Twenty offre sia **GraphQL** che **API REST** per l'importazione programmatica dei dati. Usa l'API quando l'importazione CSV non è pratica per il tuo volume di dati o quando hai bisogno di importazioni automatizzate e ricorrenti.
@@ -25,27 +27,33 @@ Twenty offre sia **GraphQL** che **API REST** per l'importazione programmatica d
 
 Twenty applica limiti di frequenza per garantire la stabilità del sistema:
 
-| Limite                        | Valore               |
-| ----------------------------- | -------------------- |
-| **Richieste al minuto**       | 100                  |
-| **Record per chiamata batch** | 60                   |
-| **Throughput massimo**        | ~6.000 record/minuto |
+| Limite                                            | Valore                   |
+| ------------------------------------------------- | ------------------------ |
+| **Richieste al minuto**                           | 100 per spazio di lavoro |
+| **Record per chiamata di creazione/upsert batch** | 200                      |
+| **Throughput massimo**                            | ~20.000 record/minuto    |
 
 <Warning>
 **Pianifica la tua importazione tenendo conto di questi limiti.**
 
-Per 100.000 record al throughput massimo, prevedi circa 17 minuti di tempo di importazione. Aggiungi un margine di tempo per la gestione degli errori e i nuovi tentativi.
+Per 100.000 record al throughput massimo, prevedi almeno 5 minuti di tempo di importazione. Aggiungi un margine di tempo per la gestione degli errori e i nuovi tentativi. Il limite di richieste è condiviso da tutte le chiavi API nel workspace.
 </Warning>
 
 ## Per iniziare
 
 ### Passaggio 1: Ottieni la tua chiave API
 
-1. Vai a **Impostazioni → Sviluppatori**
-2. Fai clic su **+ Crea chiave API**
-3. Assegna alla tua chiave un nome descrittivo
+1. Vai a **Impostazioni → Sviluppatori** (scheda API)
+2. In **Chiavi API**, fai clic su **Crea chiave API**
+3. Assegna alla chiave un nome descrittivo, scegli un **Ruolo** e una data di scadenza
 4. Copia immediatamente la chiave API (non verrà più mostrata)
 5. Conservala in modo sicuro
+
+<Note>
+**Non vedi Sviluppatori nelle tue impostazioni?** Solo i ruoli con l'autorizzazione **Sviluppatori** possono visualizzarla — gli amministratori ce l'hanno, il ruolo predefinito Membro no. Chiedi a un amministratore dello spazio di lavoro di creare la chiave o aggiornare il tuo ruolo. L'accesso API è disponibile in ogni piano.
+</Note>
+
+La chiave può fare solo ciò che il suo ruolo consente. Per creare oggetti o campi (ad esempio, per ricreare i campi personalizzati del tuo vecchio CRM), il ruolo necessita dell'autorizzazione **Modello dati** — il ruolo **Amministratore** integrato ce l'ha. Vedi [Scegli il ruolo giusto per la chiave](/it/developers/extend/api#pick-the-right-role-for-the-key).
 
 <Warning>
 **Mantieni segreta la tua chiave API.**
@@ -65,11 +73,15 @@ Twenty supporta due tipi di API:
 Entrambe le API supportano:
 
 * Creazione, lettura, aggiornamento ed eliminazione dei record
-* **Operazioni batch** — crea o aggiorna fino a 60 record per chiamata
+* **Operazioni batch** — crea o esegui l'upsert di fino a 200 record per chiamata
 
 **Per le importazioni, usa le operazioni batch** per massimizzare il throughput entro i limiti di frequenza.
 
-### Passaggio 3: Pianifica l'ordine di importazione
+### Passaggio 3: Crea i tuoi campi personalizzati
+
+Se il tuo vecchio CRM ha proprietà personalizzate, ricreale in Twenty prima di importare i record. Se sono più di una manciata, usa uno script con l'API Metadata anziché aggiungerli manualmente — vedi [Crea campi con l'API Metadata](/it/developers/extend/api#create-fields-with-the-metadata-api).
+
+### Passaggio 4: Pianifica l'ordine di importazione
 
 Proprio come per le importazioni CSV, **l'ordine è importante** per le relazioni:
 
@@ -84,7 +96,7 @@ Proprio come per le importazioni CSV, **l'ordine è importante** per le relazion
 ### Raggruppa le richieste in batch
 
 * Non inviare i record uno alla volta
-* Raggruppa fino a **60 record per chiamata API**
+* Raggruppa fino a **200 record per chiamata API**
 * Questo massimizza il throughput entro i limiti di frequenza
 
 ### Gestisci i limiti di frequenza
@@ -113,14 +125,14 @@ Proprio come per le importazioni CSV, **l'ordine è importante** per le relazion
 
 ### Usa l'upsert per evitare duplicati
 
-L'API GraphQL supporta **l'upsert in batch** — aggiorna se il record esiste, crea se non esiste. Questo evita duplicati quando riesegui le importazioni.
+Entrambe le API supportano **l'upsert in batch** — aggiornano se il record esiste, creano se non esiste. Usa `POST /rest/batch/{objects}?upsert=true` (REST) o `create{Objects}(data: [...], upsert: true)` (GraphQL). Questo evita duplicati quando riesegui le importazioni.
 
 ## Trovare i nomi di oggetti e campi
 
 Per vedere oggetti e campi disponibili:
 
-1. Vai a **Impostazioni → API e Webhooks**
-2. Esplora la **Metadata API**
+1. Vai a **Impostazioni → Sviluppatori → API**
+2. In **Documentazione**, seleziona lo schema **Metadata** e fai clic su **Avvia**
 3. Visualizza tutti gli oggetti standard e personalizzati con i relativi campi
 
 La documentazione mostra tutti gli oggetti standard e personalizzati, i loro campi e i tipi di dati previsti.
@@ -157,7 +169,7 @@ Contattaci a [contact@twenty.com](mailto:contact@twenty.com) oppure scopri i nos
   </Accordion>
 
   <Accordion title="Come gestisco i duplicati?">
-    Esegui prima una query per i record esistenti usando identificatori univoci (email, dominio). Aggiorna se esiste, crea se non esiste.
+    Usa l'upsert in batch (`?upsert=true` su REST, `upsert: true` su GraphQL). In alternativa, esegui prima una query per i record esistenti usando identificatori univoci (email, dominio), quindi aggiorna o crea.
   </Accordion>
 
   <Accordion title="Posso eliminare i record tramite API?">
@@ -174,3 +186,5 @@ Contattaci a [contact@twenty.com](mailto:contact@twenty.com) oppure scopri i nos
 Per i dettagli completi di implementazione, esempi di codice e riferimento allo schema:
 
 * [Documentazione API](/it/developers/extend/api)
+
+<PageBanner illustration="dev-api" />

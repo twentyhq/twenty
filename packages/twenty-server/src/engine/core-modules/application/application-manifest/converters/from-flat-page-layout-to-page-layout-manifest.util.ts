@@ -30,5 +30,6 @@ export const fromFlatPageLayoutToPageLayoutManifest = ({
           flatPageLayout.defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
       }
     : {}),
+  ...(!flatPageLayout.isFirstTabPinned ? { isFirstTabPinned: false } : {}),
   ...(isNonEmptyArray(tabs) ? { tabs } : {}),
 });

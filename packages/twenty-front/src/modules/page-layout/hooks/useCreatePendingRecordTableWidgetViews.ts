@@ -8,6 +8,7 @@ import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const useCreatePendingRecordTableWidgetViews = () => {
   const { performViewApiCreate, performViewApiDestroy } =
@@ -93,7 +94,7 @@ export const useCreatePendingRecordTableWidgetViews = () => {
               type: view.type,
               isCompact: view.isCompact,
               position: view.position,
-              visibility: view.visibility,
+              isPrivate: view.isPrivate,
               shouldHideEmptyGroups: view.shouldHideEmptyGroups,
               mainGroupByFieldMetadataId:
                 view.mainGroupByFieldMetadataId ?? undefined,
@@ -114,7 +115,9 @@ export const useCreatePendingRecordTableWidgetViews = () => {
 
         if (result.status === 'failed') {
           throw new Error(
-            `Failed to create view for RECORD_TABLE widget ${widget.id}`,
+            doNotTranslate(
+              `Failed to create view for RECORD_TABLE widget ${widget.id}`,
+            ),
           );
         }
       }

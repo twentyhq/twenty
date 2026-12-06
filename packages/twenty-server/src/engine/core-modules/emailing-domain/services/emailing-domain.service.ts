@@ -2,10 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { msg } from '@lingui/core/macro';
 
+import { MessageCampaignStatus } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
+import { CAMPAIGN_DELIVERY_STATE } from 'src/engine/core-modules/emailing-domain/constants/campaign-delivery-state.constant';
 import {
   EmailingDomainDriverException,
   EmailingDomainDriverExceptionCode,
@@ -20,8 +22,12 @@ import {
 import { DmarcRecordService } from 'src/engine/core-modules/emailing-domain/services/dmarc-record.service';
 import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { CampaignDeliveryWorkspaceEntity } from 'src/modules/emailing/standard-objects/campaign-delivery.workspace-entity';
+import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
 
 @Injectable()
 export class EmailingDomainService {
@@ -37,6 +43,7 @@ export class EmailingDomainService {
     private readonly emailingDomainDriverFactory: EmailingDomainDriverFactory,
     private readonly unsubscribeHostnameService: UnsubscribeHostnameService,
     private readonly dmarcRecordService: DmarcRecordService,
+    private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
   private async withDnsRecords(
@@ -70,6 +77,11 @@ export class EmailingDomainService {
 
     const emailingDomainDriver =
       this.emailingDomainDriverFactory.getCurrentDriver();
+
+    await emailingDomainDriver.assertDomainIsAvailableOrThrow({
+      domain,
+      workspaceId,
+    });
 
     await emailingDomainDriver.provisionWorkspace(workspaceId);
 
@@ -150,11 +162,44 @@ export class EmailingDomainService {
       emailingDomainId,
     );
 
+    await this.validateNoCampaignSendingOrThrow(workspace.id);
+
     await this.unsubscribeHostnameService.deprovision(emailingDomain);
     await this.deleteRemoteEmailingDomain(emailingDomain);
     await this.emailingDomainRepository.delete(workspace.id, {
       id: emailingDomain.id,
     });
+  }
+
+  async validateNoCampaignSendingOrThrow(workspaceId: string): Promise<void> {
+    const isCampaignSending =
+      await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+        const hasSendingCampaign = await this.workspaceOrmManager
+          .getRepositoryWithoutPermissionChecks(MessageCampaignWorkspaceEntity)
+          .exists({ where: { status: MessageCampaignStatus.SENDING } });
+
+        if (hasSendingCampaign) {
+          return true;
+        }
+
+        return this.workspaceOrmManager
+          .getRepositoryWithoutPermissionChecks(CampaignDeliveryWorkspaceEntity)
+          .exists({
+            where: {
+              state: In([
+                CAMPAIGN_DELIVERY_STATE.QUEUED,
+                CAMPAIGN_DELIVERY_STATE.SENDING,
+              ]),
+            },
+          });
+      }, buildSystemAuthContext(workspaceId));
+
+    if (isCampaignSending) {
+      throw new EmailingDomainException(
+        `Workspace ${workspaceId} has a campaign sending`,
+        EmailingDomainExceptionCode.EMAILING_DOMAIN_CAMPAIGN_SENDING,
+      );
+    }
   }
 
   async cleanupEmailingDomainsForWorkspace(
@@ -215,10 +260,17 @@ export class EmailingDomainService {
     const emailingDomainDriver =
       this.emailingDomainDriverFactory.getCurrentDriver();
 
-    const verificationResult = await emailingDomainDriver.verifyDomain({
+    const resourceInput = {
       domain: emailingDomain.domain,
       workspaceId: emailingDomain.workspaceId,
-    });
+    };
+
+    if (emailingDomain.status === EmailingDomainStatus.FAILED) {
+      await emailingDomainDriver.retryVerification(resourceInput);
+    }
+
+    const verificationResult =
+      await emailingDomainDriver.verifyDomain(resourceInput);
 
     const hasJustBecomeVerified =
       emailingDomain.status !== EmailingDomainStatus.VERIFIED &&

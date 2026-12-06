@@ -7,7 +7,6 @@ export const GET_CORE_WORKFLOWS = gql`
     $orderBy: CoreWorkflowOrderByField
     $orderByDirection: CoreWorkflowOrderByDirection
     $filter: CoreWorkflowFilterInput
-    $includeSystem: Boolean
   ) {
     coreWorkflows(
       first: $first
@@ -15,7 +14,6 @@ export const GET_CORE_WORKFLOWS = gql`
       orderBy: $orderBy
       orderByDirection: $orderByDirection
       filter: $filter
-      includeSystem: $includeSystem
     ) {
       edges {
         node {
@@ -24,7 +22,7 @@ export const GET_CORE_WORKFLOWS = gql`
           statuses
           workspaceWorkflowId
           isSystem
-          visibility
+          isPrivate
           canChangeVisibility
           updatedAt
         }
@@ -35,6 +33,16 @@ export const GET_CORE_WORKFLOWS = gql`
         hasNextPage
       }
       totalCount
+      runSummaries {
+        coreWorkflowId
+        runCountLast14Days
+        isRunCountLowerBound
+        recentRuns {
+          id
+          status
+          createdAt
+        }
+      }
     }
   }
 `;

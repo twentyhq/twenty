@@ -1,6 +1,8 @@
+import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
+import { SidePanelOptionsDropdown } from '@/side-panel/components/SidePanelOptionsDropdown';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { currentFocusIdSelector } from '@/ui/utilities/focus/states/currentFocusIdSelector';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
@@ -9,45 +11,53 @@ import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMeta
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getFieldPermissions } from '@/object-metadata/utils/getFieldPermissions';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
+import { recordFieldInputIsFieldInErrorComponentState } from '@/object-record/record-field/ui/states/recordFieldInputIsFieldInErrorComponentState';
 import { RecordFormFieldInputs } from '@/object-record/record-form/components/RecordFormFieldInputs';
 import { useRecordCreationFormSettle } from '@/object-record/record-form/hooks/useRecordCreationFormSettle';
 import { useRecordFormFields } from '@/object-record/record-form/hooks/useRecordFormFields';
 import { computeRecordFormCreateRecordInput } from '@/object-record/record-form/utils/computeRecordFormCreateRecordInput';
+import { getRecordFormFieldInputInstanceId } from '@/object-record/record-form/utils/getRecordFormFieldInputInstanceId';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useOpenRecordCreationFormSettingsInSidePanel } from '@/side-panel/hooks/useOpenRecordCreationFormSettingsInSidePanel';
 import { recordCreationFormAreHiddenFieldsShownComponentState } from '@/side-panel/pages/record-creation-form/states/recordCreationFormAreHiddenFieldsShownComponentState';
 import { recordCreationFormDraftComponentState } from '@/side-panel/pages/record-creation-form/states/recordCreationFormDraftComponentState';
 import { recordCreationFormRequestComponentState } from '@/side-panel/pages/record-creation-form/states/recordCreationFormRequestComponentState';
 import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
 import { useValidationRules } from '@/validation-rules/hooks/useValidationRules';
-import { type DraftValidationRuleViolation } from '@/validation-rules/types/DraftValidationRuleViolation';
+import { type ValidationRuleViolation } from '@/validation-rules/types/ValidationRuleViolation';
 import { buildValidationRuleFieldDescriptors } from '@/validation-rules/utils/buildValidationRuleFieldDescriptors';
 import { computeDraftValidationRuleViolations } from '@/validation-rules/utils/computeDraftValidationRuleViolations';
-import { getValidationRuleViolationFieldMetadataIdsFromError } from '@/validation-rules/utils/getValidationRuleViolationFieldMetadataIdsFromError';
+import { getValidationRuleViolationsFromError } from '@/validation-rules/utils/getValidationRuleViolationsFromError';
+import { groupValidationRuleViolationsByField } from '@/validation-rules/utils/groupValidationRuleViolationsByField';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useState } from 'react';
+import { useStore } from 'jotai';
+import { useId, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { styled } from '@linaria/react';
-import { t } from '@lingui/core/macro';
 import { Key } from 'ts-key-enum';
 import { type JsonValue } from 'type-fest';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
+import { InlineBanner, useToast } from 'twenty-ui/components/feedback';
 import { LightButton } from 'twenty-ui/components/input';
-import { IconChevronDown, IconChevronUp, IconPlus } from 'twenty-ui/icon';
+import { Dropdown } from 'twenty-ui/components/navigation';
+import {
+  IconChevronDown,
+  IconChevronUp,
+  IconEdit,
+  IconPlus,
+} from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
+import { useLingui } from '@lingui/react/macro';
 
 const StyledContainer = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
-`;
-
-const StyledValidationRuleError = styled.div`
-  background: ${themeCssVariables.background.danger};
-  border-radius: ${themeCssVariables.border.radius.sm};
-  color: ${themeCssVariables.font.color.danger};
-  font-size: ${themeCssVariables.font.size.sm};
-  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
+  outline: none;
 `;
 
 const StyledValidationRuleErrors = styled.div`
@@ -88,6 +98,7 @@ export const SidePanelRecordCreationFormPage = () => {
       requestId={recordCreationFormRequest.requestId}
       objectMetadataId={recordCreationFormRequest.objectMetadataId}
       initialDraftRecord={recordCreationFormRequest.initialDraftRecord}
+      canCreateAnother={recordCreationFormRequest.canCreateAnother}
     />
   );
 };
@@ -96,11 +107,14 @@ const SidePanelRecordCreationForm = ({
   requestId,
   objectMetadataId,
   initialDraftRecord,
+  canCreateAnother,
 }: {
   requestId: string;
   objectMetadataId: string;
   initialDraftRecord: Partial<ObjectRecord>;
+  canCreateAnother: boolean;
 }) => {
+  const { t } = useLingui();
   const { objectMetadataItem } = useObjectMetadataItemById({
     objectId: objectMetadataId,
   });
@@ -108,7 +122,9 @@ const SidePanelRecordCreationForm = ({
   const { objectMetadataItems } = useObjectMetadataItems();
   const theme = useTheme();
 
+  const store = useStore();
   const { settleRecordCreationDraft } = useRecordCreationFormSettle();
+  const { enqueueToast } = useToast();
 
   const [recordCreationFormDraft, setRecordCreationFormDraft] =
     useAtomComponentState(recordCreationFormDraftComponentState);
@@ -121,14 +137,25 @@ const SidePanelRecordCreationForm = ({
   );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [validationRuleViolations, setValidationRuleViolations] = useState<
-    DraftValidationRuleViolation[]
-  >([]);
+  const [formResetCount, setFormResetCount] = useState(0);
+  const contentId = useId();
+  const formMountId = useId();
+  const formInstanceId = `${formMountId}-${formResetCount}`;
+  const optionsDropdownId = useId();
+  const [draftValidationRuleViolations, setDraftValidationRuleViolations] =
+    useState<ValidationRuleViolation[]>([]);
+  const [serverValidationRuleViolations, setServerValidationRuleViolations] =
+    useState<ValidationRuleViolation[]>([]);
 
   const { validationRules } = useValidationRules({ objectMetadataId });
   const currentFocusId = useAtomStateValue(currentFocusIdSelector);
 
   const draftRecord = recordCreationFormDraft ?? initialDraftRecord;
+
+  const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
+
+  const { openRecordCreationFormSettingsInSidePanel } =
+    useOpenRecordCreationFormSettingsInSidePanel();
 
   const { recordFormFields } = useRecordFormFields({ objectMetadataItem });
   const objectPermissions = useObjectPermissionsForObject(
@@ -152,6 +179,23 @@ const SidePanelRecordCreationForm = ({
     .map((recordFormField) => recordFormField.fieldMetadataItem);
 
   const hiddenFieldsCount = hiddenFieldMetadataItems.length;
+  const editableFieldsCount = editableRecordFormFields.length;
+
+  const displayedFieldMetadataItems = [
+    ...visibleFieldMetadataItems,
+    ...(recordCreationFormAreHiddenFieldsShown ? hiddenFieldMetadataItems : []),
+  ];
+
+  const { violationsByFieldMetadataId, recordViolations } =
+    groupValidationRuleViolationsByField({
+      violations: [
+        ...draftValidationRuleViolations,
+        ...serverValidationRuleViolations,
+      ],
+      displayedFieldMetadataIds: displayedFieldMetadataItems.map(
+        (fieldMetadataItem) => fieldMetadataItem.id,
+      ),
+    });
 
   const computeViolations = (draftRecordToCheck: Partial<ObjectRecord>) =>
     computeDraftValidationRuleViolations({
@@ -171,8 +215,8 @@ const SidePanelRecordCreationForm = ({
       [gqlFieldName]: value,
     }));
 
-    if (validationRuleViolations.length > 0) {
-      setValidationRuleViolations(
+    if (draftValidationRuleViolations.length > 0) {
+      setDraftValidationRuleViolations(
         computeViolations({ ...draftRecord, [gqlFieldName]: value }),
       );
     }
@@ -184,6 +228,27 @@ const SidePanelRecordCreationForm = ({
 
   const handleFieldValueClear = (gqlFieldName: string) => {
     updateDraftRecord(gqlFieldName, null);
+  };
+
+  const getFieldInputIsInErrorAtom = (fieldMetadataId: string) =>
+    recordFieldInputIsFieldInErrorComponentState.atomFamily({
+      instanceId: getRecordFormFieldInputInstanceId({
+        formInstanceId,
+        fieldMetadataId,
+      }),
+    });
+
+  const handleHiddenFieldsToggleClick = () => {
+    // Collapsed inputs unmount and come back without their error text, so drop their error state too.
+    if (recordCreationFormAreHiddenFieldsShown) {
+      for (const fieldMetadataItem of hiddenFieldMetadataItems) {
+        store.set(getFieldInputIsInErrorAtom(fieldMetadataItem.id), false);
+      }
+    }
+
+    setRecordCreationFormAreHiddenFieldsShown(
+      !recordCreationFormAreHiddenFieldsShown,
+    );
   };
 
   const revealHiddenFieldsIfTargeted = (
@@ -199,21 +264,46 @@ const SidePanelRecordCreationForm = ({
     }
   };
 
-  const handleCreateClick = async () => {
+  const scrollToFirstFieldViolation = () =>
+    document
+      .getElementById(contentId)
+      ?.querySelector('[role="alert"]')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  const submitDraftRecord = async ({
+    shouldKeepOpen,
+  }: {
+    shouldKeepOpen: boolean;
+  }) => {
     if (isSubmitting) {
       return;
     }
 
+    const isAnyDisplayedFieldInputInError = displayedFieldMetadataItems.some(
+      (fieldMetadataItem) =>
+        store.get(getFieldInputIsInErrorAtom(fieldMetadataItem.id)),
+    );
+
+    if (isAnyDisplayedFieldInputInError) {
+      scrollToFirstFieldViolation();
+      return;
+    }
+
+    setServerValidationRuleViolations([]);
+
     if (validationRules.length > 0) {
       const draftViolations = computeViolations(draftRecord);
 
-      setValidationRuleViolations(draftViolations);
+      flushSync(() => {
+        setDraftValidationRuleViolations(draftViolations);
 
-      revealHiddenFieldsIfTargeted(
-        draftViolations.map((violation) => violation.fieldMetadataId),
-      );
+        revealHiddenFieldsIfTargeted(
+          draftViolations.map((violation) => violation.fieldMetadataId),
+        );
+      });
 
       if (draftViolations.length > 0) {
+        scrollToFirstFieldViolation();
         return;
       }
     }
@@ -227,25 +317,73 @@ const SidePanelRecordCreationForm = ({
           fieldMetadataItems: objectMetadataItem.fields,
           objectMetadataItems,
         }),
+        shouldKeepOpen,
       });
 
-      revealHiddenFieldsIfTargeted(
-        getValidationRuleViolationFieldMetadataIdsFromError(error),
-      );
+      if (!isDefined(error)) {
+        if (shouldKeepOpen) {
+          setRecordCreationFormDraft(null);
+          setDraftValidationRuleViolations([]);
+          setRecordCreationFormAreHiddenFieldsShown(false);
+          setFormResetCount(
+            (previousFormResetCount) => previousFormResetCount + 1,
+          );
+          enqueueToast({
+            status: 'success',
+            children: t`${objectMetadataItem.labelSingular} created`,
+          });
+        }
+
+        return;
+      }
+
+      const serverViolations = getValidationRuleViolationsFromError(error);
+
+      flushSync(() => {
+        setServerValidationRuleViolations(serverViolations);
+
+        revealHiddenFieldsIfTargeted(
+          serverViolations.map((violation) => violation.fieldMetadataId),
+        );
+      });
+
+      if (serverViolations.length === 0) {
+        enqueueToast(getToastOptionsFromError({ error }));
+        return;
+      }
+
+      scrollToFirstFieldViolation();
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const handleCreateClick = () => submitDraftRecord({ shouldKeepOpen: false });
+
+  const handleCreateAnotherClick = () =>
+    submitDraftRecord({ shouldKeepOpen: true });
+
   const containerRef = useHotkeysOnFocusedElement({
-    keys: [`${Key.Meta}+${Key.Enter}`, `${Key.Control}+${Key.Enter}`],
+    keys: [
+      `${Key.Meta}+${Key.Enter}`,
+      `${Key.Control}+${Key.Enter}`,
+      ...(canCreateAnother ? [`${Key.Alt}+${Key.Enter}`] : []),
+    ],
     focusId: currentFocusId ?? SIDE_PANEL_FOCUS_ID,
-    callback: handleCreateClick,
-    dependencies: [currentFocusId, handleCreateClick],
+    callback: (keyboardEvent) =>
+      keyboardEvent.altKey ? handleCreateAnotherClick() : handleCreateClick(),
+    dependencies: [
+      canCreateAnother,
+      currentFocusId,
+      handleCreateClick,
+      handleCreateAnotherClick,
+    ],
   });
 
+  const isOptionsDropdownShown = canCreateAnother || hasLayoutsPermission;
+
   return (
-    <StyledContainer ref={containerRef}>
+    <StyledContainer ref={containerRef} tabIndex={-1}>
       <PageCardHeader
         title={
           <HeaderIdentifier
@@ -260,13 +398,17 @@ const SidePanelRecordCreationForm = ({
           />
         }
       />
-      <StyledContent>
+      <StyledContent key={formResetCount} id={contentId}>
         <RecordFormFieldInputs
           objectMetadataItem={objectMetadataItem}
           fieldMetadataItems={visibleFieldMetadataItems}
           draftRecord={draftRecord}
+          validationRuleViolationsByFieldMetadataId={
+            violationsByFieldMetadataId
+          }
           onFieldValueChange={handleFieldValueChange}
           onFieldValueClear={handleFieldValueClear}
+          formInstanceId={formInstanceId}
         />
         {hiddenFieldsCount > 0 && (
           <StyledHiddenFieldsToggle>
@@ -278,15 +420,11 @@ const SidePanelRecordCreationForm = ({
                   <IconChevronDown />
                 )
               }
-              onClick={() =>
-                setRecordCreationFormAreHiddenFieldsShown(
-                  !recordCreationFormAreHiddenFieldsShown,
-                )
-              }
+              onClick={handleHiddenFieldsToggleClick}
             >
               {recordCreationFormAreHiddenFieldsShown
-                ? t`Collapse hidden fields`
-                : t`Show hidden fields (${hiddenFieldsCount})`}
+                ? t`Hide fields`
+                : t`All fields (${editableFieldsCount})`}
             </LightButton>
           </StyledHiddenFieldsToggle>
         )}
@@ -295,22 +433,51 @@ const SidePanelRecordCreationForm = ({
             objectMetadataItem={objectMetadataItem}
             fieldMetadataItems={hiddenFieldMetadataItems}
             draftRecord={draftRecord}
+            validationRuleViolationsByFieldMetadataId={
+              violationsByFieldMetadataId
+            }
             onFieldValueChange={handleFieldValueChange}
             onFieldValueClear={handleFieldValueClear}
+            formInstanceId={formInstanceId}
           />
         )}
       </StyledContent>
-      {validationRuleViolations.length > 0 && (
+      {recordViolations.length > 0 && (
         <StyledValidationRuleErrors>
-          {validationRuleViolations.map((violation) => (
-            <StyledValidationRuleError key={violation.ruleId} role="alert">
+          {recordViolations.map((violation) => (
+            <InlineBanner key={violation.ruleId} status="error" role="alert">
               {violation.message}
-            </StyledValidationRuleError>
+            </InlineBanner>
           ))}
         </StyledValidationRuleErrors>
       )}
       <SidePanelFooter
         actions={[
+          isOptionsDropdownShown && (
+            <SidePanelOptionsDropdown
+              key="options"
+              dropdownId={optionsDropdownId}
+            >
+              {canCreateAnother && (
+                <Dropdown.ActionItem
+                  startIcon={<IconPlus />}
+                  shortcut={['Alt', 'Enter']}
+                  disabled={isSubmitting}
+                  onClick={handleCreateAnotherClick}
+                >{t`Create another`}</Dropdown.ActionItem>
+              )}
+              {hasLayoutsPermission && (
+                <Dropdown.ActionItem
+                  startIcon={<IconEdit />}
+                  onClick={() =>
+                    openRecordCreationFormSettingsInSidePanel(
+                      objectMetadataItem,
+                    )
+                  }
+                >{t`Edit form`}</Dropdown.ActionItem>
+              )}
+            </SidePanelOptionsDropdown>
+          ),
           <Button
             key="create-record"
             startIcon={<IconPlus />}

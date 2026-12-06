@@ -6,6 +6,7 @@ import { useRedeemSsoExchangeToken } from '@/auth/hooks/useRedeemSsoExchangeToke
 import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { clearSessionGeneration } from '@/auth/utils/clearSessionGeneration';
 import { getSessionGeneration } from '@/auth/utils/getSessionGeneration';
+import { logError } from '~/utils/logError';
 
 import {
   jotaiStore,
@@ -26,23 +27,14 @@ jest.mock('twenty-ui/components/feedback', () => ({
   useToast: () => ({ enqueueToast: mockEnqueueToast }),
 }));
 
+jest.mock('~/utils/logError');
+
 const renderHooks = () => {
   const { result } = renderHook(() => useRedeemSsoExchangeToken(), {
     wrapper: ({ children }) => JotaiProvider({ store: jotaiStore, children }),
   });
 
   return { result };
-};
-
-const freshTokenPair = {
-  accessOrWorkspaceAgnosticToken: {
-    token: 'fresh-access-token',
-    expiresAt: '2100-01-01T00:00:00.000Z',
-  },
-  refreshToken: {
-    token: 'fresh-refresh-token',
-    expiresAt: '2100-01-01T00:00:00.000Z',
-  },
 };
 
 describe('useRedeemSsoExchangeToken', () => {
@@ -54,7 +46,7 @@ describe('useRedeemSsoExchangeToken', () => {
 
     mockGetAuthTokensFromSsoExchangeToken.mockResolvedValue({
       data: {
-        getAuthTokensFromSSOExchangeToken: { tokens: freshTokenPair },
+        getAuthTokensFromSSOExchangeToken: { __typename: 'AuthTokens' },
       },
     });
   });
@@ -68,7 +60,9 @@ describe('useRedeemSsoExchangeToken', () => {
       );
 
       return Promise.resolve({
-        data: { getAuthTokensFromSSOExchangeToken: { tokens: freshTokenPair } },
+        data: {
+          getAuthTokensFromSSOExchangeToken: { __typename: 'AuthTokens' },
+        },
       });
     });
 
@@ -113,9 +107,27 @@ describe('useRedeemSsoExchangeToken', () => {
     await result.current.redeemSsoExchangeToken('sso-exchange-token');
 
     expect(mockEnqueueToast).toHaveBeenCalledWith({
-      variant: 'error',
-      children: 'Invalid SSO exchange token',
+      status: 'error',
+      children: 'Authentication failed',
     });
     expect(jotaiStore.get(isAppEffectRedirectEnabledState.atom)).toBe(true);
+  });
+
+  it('reports a missing exchange result without showing technical details', async () => {
+    mockGetAuthTokensFromSsoExchangeToken.mockResolvedValueOnce({ data: {} });
+
+    const { result } = renderHooks();
+
+    await result.current.redeemSsoExchangeToken('sso-exchange-token');
+
+    expect(jest.mocked(logError)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'No getAuthTokensFromSSOExchangeToken result',
+      }),
+    );
+    expect(mockEnqueueToast).toHaveBeenCalledWith({
+      status: 'error',
+      children: 'Authentication failed',
+    });
   });
 });

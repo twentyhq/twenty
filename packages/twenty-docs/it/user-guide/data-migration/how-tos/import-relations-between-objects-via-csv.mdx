@@ -3,6 +3,8 @@ title: Importare le relazioni tra oggetti tramite CSV
 description: Guida completa passo dopo passo per collegare i record durante l'importazione CSV.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Panoramica
 
 Questa guida ti accompagna nell'importazione delle relazioni tra oggetti — ad esempio, collegare Persone ad Aziende o Opportunità a Persone.
@@ -110,28 +112,26 @@ La colonna `companyDomain` fa riferimento al dominio dell'Azienda.
 
 ### Requisiti di formato
 
-| Identificatore | Formato        | Esempio                                |
-| -------------- | -------------- | -------------------------------------- |
-| Dominio        | Formato URL    | `https://acme.com`                     |
-| Email          | Email standard | `john@acme.com`                        |
-| ID             | UUID           | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
+| Identificatore | Formato                         | Esempio                                |
+| -------------- | ------------------------------- | -------------------------------------- |
+| Dominio        | Dominio, con o senza `https://` | `acme.com`                             |
+| Email          | Email standard                  | `john@acme.com`                        |
+| ID             | UUID                            | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
 
-<Warning>
-**Il formato del dominio è importante!**
-
-Usa `https://domain.com` (non solo `domain.com`). Questo corrisponde a come Twenty archivia i domini delle Aziende e previene errori di corrispondenza.
-</Warning>
+<Note>
+I domini sono normalizzati prima dell'abbinamento: `https://www.acme.com`, `www.acme.com` e `acme.com` tutti corrispondono all'azienda il cui dominio è `acme.com`.
+</Note>
 
 ### Regole importanti
 
 1. **Corrispondenza esatta richiesta** — il valore deve corrispondere esattamente al record genitore
 2. **Mappa un solo identificatore univoco** — non includere sia `companyId` che `companyDomain`
-3. **Sensibile alle maiuscole/minuscole** — `Acme.com` ≠ `acme.com`
+3. **Maiuscole/minuscole** — tranne per domini ed email, `Acme` ≠ `acme`
 
 ## Passaggio 6: Carica e mappa la relazione
 
 1. Vai all'oggetto figlio (ad es., Persone)
-2. Fai clic su **⋮** → **Importa record**
+2. Fai clic su **⋮** → **Importa [oggetto]** (ad esempio, **Importa persone**)
 3. Carica il tuo file CSV
 4. Nella fase di mappatura dei campi:
    * Trova la tua colonna di relazione (ad es., `companyDomain`)
@@ -151,14 +151,13 @@ Dopo l'importazione:
 
 ## Errori comuni da evitare
 
-| Errore                                    | Problema                                          | Soluzione                                                                          |
-| ----------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Ordine di importazione errato**         | Importare le Persone prima delle Aziende          | Importa sempre prima i genitori, poi i figli                                       |
-| **Formato del dominio errato**            | Uso di `acme.com` invece di `https://acme.com`    | Usa il formato URL completo con `https://`                                         |
-| **Più campi univoci**                     | Mappare sia `companyId` che `companyDomain`       | Mappa un solo identificatore univoco                                               |
-| **Campo di relazione mancante**           | Il campo di relazione non esiste nel modello dati | Crealo in **Impostazioni → Modello dati** prima dell'importazione                  |
-| **Record inesistenti**                    | Il record genitore non esiste in Twenty           | Importa prima i record genitore oppure verifica la presenza di errori di battitura |
-| **Discrepanza tra maiuscole e minuscole** | `Acme.com` nel file ma `acme.com` in Twenty       | Assicurati che le maiuscole/minuscole corrispondano esattamente                    |
+| Errore                                    | Problema                                                                      | Soluzione                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Ordine di importazione errato**         | Importare le Persone prima delle Aziende                                      | Importa sempre prima i genitori, poi i figli                                       |
+| **Più campi univoci**                     | Mappare sia `companyId` che `companyDomain`                                   | Mappa un solo identificatore univoco                                               |
+| **Campo di relazione mancante**           | Il campo di relazione non esiste nel modello dati                             | Crealo in **Impostazioni → Modello dati** prima dell'importazione                  |
+| **Record inesistenti**                    | Il record genitore non esiste in Twenty                                       | Importa prima i record genitore oppure verifica la presenza di errori di battitura |
+| **Discrepanza tra maiuscole e minuscole** | `ACME-01` nel file ma `acme-01` in Twenty (per un campo unico personalizzato) | Assicurati che le maiuscole/minuscole corrispondano esattamente                    |
 
 ## Collegamento ai membri del Workspace
 
@@ -203,7 +202,6 @@ Review proposal,jane@yourcompany.com
 
   <Accordion title="Perché la mia relazione non si collega correttamente?">
     Cause comuni:
-    * Formato errato (usa `https://domain.com` per i domini)
     * Discrepanza tra maiuscole e minuscole (controlla l'ortografia esatta)
     * Il genitore non esiste (importa prima i genitori)
     * Mappatura di più identificatori (usane uno solo)
@@ -213,7 +211,7 @@ Review proposal,jane@yourcompany.com
 <Warning>
 **Ricorda: i record eliminati in modo non definitivo contano ai fini dell'unicità.**
 
-Se ricevi errori "not found" ma il record sembra esistere, controlla Menu comandi → Visualizza record eliminati. Il genitore potrebbe essere stato eliminato in modo non definitivo.
+Se stai ottenendo errori "non trovati", ma il record sembra esistere, controlla il Menu Comando → Vedi cancellato [Object]. Il genitore potrebbe essere stato eliminato in modo non definitivo.
 </Warning>
 
 ## Risoluzione dei problemi
@@ -223,3 +221,5 @@ Hai problemi? Controlla:
 * [Come correggere gli errori di importazione](/it/user-guide/data-migration/how-tos/fix-import-errors)
 * [Capacità di importazione delle relazioni](/it/user-guide/data-migration/capabilities/import-relations)
 * [Vincoli di unicità](/it/user-guide/data-migration/capabilities/uniqueness-constraints)
+
+<PageBanner illustration="card-page-relations" />

@@ -18,7 +18,7 @@
   background-color: transparent;
   border: 1px solid var(--t-font-color-secondary);
   border-radius: var(--t-border-radius-rounded);
-  box-sizing: content-box;
+  box-sizing: border-box;
   corner-shape: round;
   display: inline-flex;
   flex-shrink: 0;
@@ -39,7 +39,7 @@
 }
 
 .root[data-checked] .control {
-  background-color: var(--t-color-blue);
+  background-color: var(--t-accent-accent9);
   border: none;
   transform: scale(1.05);
 }
@@ -64,8 +64,8 @@
   }
 
   .root[data-checked]:not([data-disabled]):not([data-readonly]):hover .control {
-    background-color: var(--t-color-blue);
-    outline-color: var(--t-color-transparent-blue2);
+    background-color: var(--t-accent-accent9);
+    outline-color: var(--t-accent-transparent);
   }
 }
 
@@ -101,6 +101,10 @@
 
 .card:hover {
   background: var(--t-background-tertiary);
+}
+
+.card[data-checked] {
+  border-color: var(--t-accent-accent9);
 }
 
 .card > .control {

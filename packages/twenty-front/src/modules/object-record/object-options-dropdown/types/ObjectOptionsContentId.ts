@@ -7,7 +7,9 @@ export type ObjectOptionsContentId =
   | 'recordGroupFields'
   | 'recordGroupSort'
   | 'recordGroupLoadLimit'
+  | 'recordGroupDisplay'
   | 'addRecordGroup'
   | 'calendarFields'
   | 'calendarView'
+  | 'listPinnedField'
   | 'visibility';

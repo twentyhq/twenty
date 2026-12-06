@@ -4,7 +4,6 @@ import {
 } from 'twenty-shared/ai';
 
 import { closeOpenToolParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/close-open-tool-parts.util';
-import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
 
 const PROPOSAL = {
@@ -49,7 +48,7 @@ const closeParts = async (
         },
       }),
     ),
-  } as unknown as AgentHistoryRepository<AgentMessagePartWorkspaceEntity>;
+  };
 
   await closeOpenToolParts({
     messagePartRepository,
@@ -100,6 +99,31 @@ describe('closeOpenToolParts', () => {
             'Interrupted before its outcome was recorded. It may or may not have run.',
         },
         expectedStatus: 'running',
+      },
+    ]);
+  });
+
+  it('closes a queued approval as not run, since its batch never ran', async () => {
+    expect(
+      await closeParts([
+        {
+          id: 'queued',
+          toolName: PROPOSE_TOOL_CALL_TOOL_NAME,
+          toolInput: PROPOSE_INPUT,
+          toolOutput: {
+            result: { status: 'queued', proposal: PROPOSAL },
+            queuedAnswer: {
+              output: { decision: 'approve' },
+              workspaceMemberId: 'member-1',
+            },
+          },
+        },
+      ]),
+    ).toEqual([
+      {
+        id: 'queued',
+        result: { status: 'skipped', proposal: PROPOSAL },
+        expectedStatus: 'queued',
       },
     ]);
   });

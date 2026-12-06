@@ -3,12 +3,16 @@ title: Întrebări frecvente despre widget
 description: Întrebări comune și mesaje de eroare explicate.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Întrebări frecvente
+
 <AccordionGroup>
   <Accordion title="Cum afișez procente în loc de numărări?">
     Trei opțiuni:
 
     * **Procent gol/completat**: În Date afișate, selectează Procent gol sau Procent completat
-    * **Raport**: Pentru câmpurile Select sau Checkbox, activează Raport pentru a afișa o opțiune specifică drept procent din toate înregistrările
+    * **Raport**: Pentru câmpurile Select, Multi-select sau True/False, activează Raport pentru a afișa o opțiune specifică drept procent din toate înregistrările
     * **Sufix**: Pentru diagrame agregate, adaugă `%` ca Sufix în Setările de stil
   </Accordion>
 
@@ -18,7 +22,7 @@ description: Întrebări comune și mesaje de eroare explicate.
     * **Grupate**: Bare alăturate—cel mai bine pentru compararea valorilor exacte
     * **Stivuite**: Bare una peste alta—cel mai bine pentru a arăta compoziția
 
-    Comută opțiunea **Stivuite** în Setările de stil.
+    Comută **Bare suprapuse** (sau **Linii suprapuse**) în setările de stil pentru a schimba afișarea.
   </Accordion>
 
   <Accordion title="De ce nu văd opțiunile Sumă sau Medie?">
@@ -26,7 +30,7 @@ description: Întrebări comune și mesaje de eroare explicate.
 
     * **Câmpuri numerice**: Sumă, Medie, Minim, Maxim
     * **Câmpuri de tip dată**: Cel mai devreme, Cel mai târziu (doar pentru diagrame agregate)
-    * **Câmpuri Checkbox**: Număr valori adevărate, Număr valori false
+    * **Câmpuri True/False**: Număr adevărate, Număr false
 
     Dacă nu vezi o opțiune, verifică dacă ai selectat un tip de câmp compatibil.
   </Accordion>
@@ -65,3 +69,5 @@ description: Întrebări comune și mesaje de eroare explicate.
     **Pentru remediere:** Încearcă un alt câmp sau verifică dacă înregistrările au valori pentru câmpul selectat.
   </Accordion>
 </AccordionGroup>
+
+<PageBanner illustration="card-page-billing-faq" />

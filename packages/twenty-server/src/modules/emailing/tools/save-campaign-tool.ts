@@ -31,7 +31,10 @@ export class SaveCampaignTool implements Tool {
     parameters: SaveCampaignToolInput,
     context: ToolExecutionContext,
   ): Promise<ToolOutput> {
-    if (!isDefined(context.userWorkspaceId)) {
+    if (
+      !isDefined(context.userWorkspaceId) ||
+      !isDefined(context.authContext)
+    ) {
       return {
         success: false,
         message: 'Failed to save campaign',
@@ -42,7 +45,7 @@ export class SaveCampaignTool implements Tool {
     try {
       const result = await this.messageCampaignDraftService.saveDraft({
         workspaceId: context.workspaceId,
-        userWorkspaceId: context.userWorkspaceId,
+        authContext: context.authContext,
         campaignId: parameters.campaignId,
         name: parameters.name,
         subject: parameters.subject,
@@ -55,13 +58,6 @@ export class SaveCampaignTool implements Tool {
           ? `Draft campaign "${result.campaignName}" created`
           : `Campaign "${result.campaignName}" updated`,
         result,
-        recordReferences: [
-          {
-            objectNameSingular: 'messageCampaign',
-            recordId: result.campaignId,
-            displayName: result.campaignName,
-          },
-        ],
       };
     } catch (error) {
       if (error instanceof EmailingDomainException) {

@@ -3,6 +3,8 @@ title: Importați date prin API
 description: Când și cum să utilizați API-urile Twenty pentru importuri de date la scară mare.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Prezentare generală
 
 Twenty oferă atât **GraphQL**, cât și **API-uri REST** pentru importul programatic de date. Utilizați API-ul când importul CSV nu este practic pentru volumul dvs. de date sau când aveți nevoie de importuri automate, recurente.
@@ -25,27 +27,33 @@ Twenty oferă atât **GraphQL**, cât și **API-uri REST** pentru importul progr
 
 Twenty impune limitări de rată pentru a asigura stabilitatea sistemului:
 
-| Limită                           | Valoare                   |
-| -------------------------------- | ------------------------- |
-| **Cereri pe minut**              | 100                       |
-| **Înregistrări per apel de lot** | 60                        |
-| **Debit maxim**                  | ~6.000 înregistrări/minut |
+| Limită                                            | Valoare                       |
+| ------------------------------------------------- | ----------------------------- |
+| **Cereri pe minut**                               | 100 per spațiu de lucru       |
+| **Înregistrări per apel de creare/upsert în lot** | 200                           |
+| **Debit maxim**                                   | ~20.000 de înregistrări/minut |
 
 <Warning>
 **Planificați importul în jurul acestor limite.**
 
-Pentru 100.000 de înregistrări la debit maxim, așteptați-vă la aproximativ 17 minute de timp de import. Adăugați timp tampon pentru gestionarea erorilor și reîncercări.
+Pentru 100.000 de înregistrări la debit maxim, așteptați-vă la cel puțin 5 minute de timp de import. Adăugați timp tampon pentru gestionarea erorilor și reîncercări. Limita de solicitări este partajată de toate cheile API din spațiul de lucru.
 </Warning>
 
 ## Începeți
 
 ### Pasul 1: Obțineți cheia API
 
-1. Accesați **Setări → Dezvoltatori**
-2. Faceți clic pe **+ Creați cheie API**
-3. Dați cheii un nume descriptiv
+1. Accesați **Setări → Dezvoltatori** (fila API)
+2. Sub **Chei API**, faceți clic pe **Creați cheie API**
+3. Dați cheii un nume descriptiv, alegeți un **Rol** și o dată de expirare
 4. Copiați imediat cheia API (nu va mai fi afișată).
 5. Stocați-o în siguranță
+
+<Note>
+**Nu vedeți Dezvoltatori în setări?** Doar rolurile cu permisiunea **Dezvoltatori** o pot vedea — administratorii o au, rolul implicit Membru nu o are. Cereți unui administrator al spațiului de lucru să creeze cheia sau să vă actualizeze rolul. Accesul la API este disponibil în fiecare plan.
+</Note>
+
+Cheia poate face doar ceea ce îi permite rolul său. Pentru a crea obiecte sau câmpuri (de exemplu, pentru a recrea câmpurile personalizate ale vechiului dvs. CRM), rolul are nevoie de permisiunea **Model de date** — rolul încorporat **Admin** o are. Consultați [Alegeți rolul potrivit pentru cheie](/ro/developers/extend/api#pick-the-right-role-for-the-key).
 
 <Warning>
 **Păstrați cheia API secretă.**
@@ -65,11 +73,15 @@ Twenty acceptă două tipuri de API:
 Ambele API-uri acceptă:
 
 * Crearea, citirea, actualizarea și ștergerea înregistrărilor
-* **Operațiuni în lot** — creați sau actualizați până la 60 de înregistrări per apel
+* **Operațiuni în lot** — creați sau efectuați upsert pentru până la 200 de înregistrări per apel
 
 **Pentru importuri, utilizați operațiuni în lot** pentru a maximiza debitul în limitele de rată.
 
-### Pasul 3: Planificați ordinea de import
+### Pasul 3: Creați-vă câmpurile personalizate
+
+Dacă vechiul dvs. CRM are proprietăți personalizate, recreați-le în Twenty înainte de a importa înregistrările. Pentru mai mult de câteva, automatizați procesul cu API-ul Metadata în loc să le adăugați manual — consultați [Creați câmpuri cu API-ul Metadata](/ro/developers/extend/api#create-fields-with-the-metadata-api).
+
+### Pasul 4: Planificați ordinea de import
 
 La fel ca la importurile CSV, **ordinea contează** pentru relații:
 
@@ -84,7 +96,7 @@ La fel ca la importurile CSV, **ordinea contează** pentru relații:
 ### Grupați cererile în loturi
 
 * Nu trimiteți înregistrările una câte una
-* Grupați până la **60 de înregistrări per apel API**
+* Grupați până la **200 de înregistrări per apel API**
 * Aceasta maximizează debitul în limitele de rată
 
 ### Gestionați limitările de rată
@@ -113,14 +125,14 @@ La fel ca la importurile CSV, **ordinea contează** pentru relații:
 
 ### Upsert pentru a evita duplicatele
 
-API-ul GraphQL acceptă **upsert în lot** — actualizați dacă înregistrarea există, creați dacă nu. Acest lucru previne duplicatele când rulați din nou importurile.
+Ambele API-uri acceptă **upsert în lot** — actualizați dacă înregistrarea există, creați dacă nu. Utilizați `POST /rest/batch/{objects}?upsert=true` (REST) sau `create{Objects}(data: [...], upsert: true)` (GraphQL). Acest lucru previne duplicatele când rulați din nou importurile.
 
 ## Găsirea numelor de obiecte și câmpuri
 
 Pentru a vedea obiectele și câmpurile disponibile:
 
-1. Accesați **Setări → API și webhook-uri**
-2. Explorați **Metadata API**
+1. Accesați **Setări → Dezvoltatori → API**
+2. Sub **Documentație**, selectați schema **Metadata** și faceți clic pe **Lansare**
 3. Vizualizați toate obiectele standard și personalizate cu câmpurile lor
 
 Documentația prezintă toate obiectele standard și personalizate, câmpurile acestora și tipurile de date așteptate.
@@ -157,7 +169,7 @@ Contactați-ne la [contact@twenty.com](mailto:contact@twenty.com) sau explorați
   </Accordion>
 
   <Accordion title="Cum gestionez duplicatele?">
-    Interogați mai întâi înregistrările existente folosind identificatori unici (email, domeniu). Actualizați dacă există, creați dacă nu.
+    Utilizați upsert în lot (`?upsert=true` în REST, `upsert: true` în GraphQL). Alternativ, interogați mai întâi înregistrările existente folosind identificatori unici (email, domeniu), apoi actualizați sau creați.
   </Accordion>
 
   <Accordion title="Pot șterge înregistrări prin API?">
@@ -174,3 +186,5 @@ Contactați-ne la [contact@twenty.com](mailto:contact@twenty.com) sau explorați
 Pentru detalii complete de implementare, exemple de cod și referință de schemă:
 
 * [Documentație API](/ro/developers/extend/api)
+
+<PageBanner illustration="dev-api" />

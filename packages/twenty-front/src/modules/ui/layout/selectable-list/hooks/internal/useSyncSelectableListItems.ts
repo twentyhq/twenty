@@ -1,7 +1,10 @@
+import { isObject } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
+import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { useSelectableList } from '@/ui/layout/selectable-list/hooks/useSelectableList';
 import { selectableItemIdsComponentState } from '@/ui/layout/selectable-list/states/selectableItemIdsComponentState';
 import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
@@ -12,16 +15,21 @@ type UseSyncSelectableListItemsParams = {
   selectableListInstanceId: string;
   selectableItemIdArray?: string[];
   selectableItemIdMatrix?: string[][];
-  shouldPreselectFirstItem: boolean;
+  preselection: SelectableListPreselection;
 };
 
 export const useSyncSelectableListItems = ({
   selectableListInstanceId,
   selectableItemIdArray,
   selectableItemIdMatrix,
-  shouldPreselectFirstItem,
+  preselection,
 }: UseSyncSelectableListItemsParams) => {
   const store = useStore();
+
+  const isPreselectionEnabled = preselection !== 'none';
+  const itemIdToPreselect = isObject(preselection)
+    ? preselection.itemId
+    : undefined;
 
   const { resetSelectedItem, setSelectedItemId } = useSelectableList(
     selectableListInstanceId,
@@ -35,7 +43,9 @@ export const useSyncSelectableListItems = ({
   useEffect(() => {
     if (!selectableItemIdArray && !selectableItemIdMatrix) {
       throw new Error(
-        'Either selectableItemIdArray or selectableItemIdsMatrix must be provided',
+        doNotTranslate(
+          'Either selectableItemIdArray or selectableItemIdsMatrix must be provided',
+        ),
       );
     }
 
@@ -47,15 +57,15 @@ export const useSyncSelectableListItems = ({
       setSelectableItemIds(arrayToChunks(selectableItemIdArray, 1));
     }
 
-    if (shouldPreselectFirstItem !== true) {
+    if (!isPreselectionEnabled) {
       return;
     }
 
     const itemIds =
       selectableItemIdArray ?? selectableItemIdMatrix?.flat() ?? [];
-    const firstItemId = itemIds[0];
+    const itemIdToSelect = itemIdToPreselect ?? itemIds[0];
 
-    if (!isDefined(firstItemId)) {
+    if (!isDefined(itemIdToSelect)) {
       resetSelectedItem();
       return;
     }
@@ -67,14 +77,15 @@ export const useSyncSelectableListItems = ({
     );
 
     if (!isDefined(selectedItemId) || !itemIds.includes(selectedItemId)) {
-      setSelectedItemId(firstItemId);
+      setSelectedItemId(itemIdToSelect);
     }
   }, [
     selectableItemIdArray,
     selectableItemIdMatrix,
     selectableListInstanceId,
     setSelectableItemIds,
-    shouldPreselectFirstItem,
+    isPreselectionEnabled,
+    itemIdToPreselect,
     resetSelectedItem,
     setSelectedItemId,
     store,
@@ -82,10 +93,10 @@ export const useSyncSelectableListItems = ({
 
   useEffect(
     () => () => {
-      if (shouldPreselectFirstItem) {
+      if (isPreselectionEnabled) {
         resetSelectedItem();
       }
     },
-    [resetSelectedItem, shouldPreselectFirstItem],
+    [resetSelectedItem, isPreselectionEnabled],
   );
 };

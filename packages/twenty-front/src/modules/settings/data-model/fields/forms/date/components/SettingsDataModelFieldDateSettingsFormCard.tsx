@@ -1,7 +1,7 @@
 import { useFormContext } from 'react-hook-form';
 
-import { Separator } from '@/settings/components/Separator';
-import { SettingsDataModelPreviewFormCard } from '@/settings/data-model/components/SettingsDataModelPreviewFormCard';
+import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
+import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { SettingsDataModelFieldIsUniqueForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm';
 import {
   SettingsDataModelFieldDateForm,
@@ -29,7 +29,7 @@ export const SettingsDataModelFieldDateSettingsFormCard = ({
   >();
 
   return (
-    <SettingsDataModelPreviewFormCard
+    <SettingsPreviewCard
       preview={
         <SettingsDataModelFieldPreviewWidget
           fieldMetadataItem={{
@@ -46,13 +46,13 @@ export const SettingsDataModelFieldDateSettingsFormCard = ({
           objectNameSingular={objectNameSingular}
         />
       }
-      form={
+      content={
         <>
           <SettingsDataModelFieldDateForm
             disabled={disabled}
             existingFieldMetadataId={existingFieldMetadataId}
           />
-          <Separator />
+          <SettingsCardSeparator />
           <SettingsDataModelFieldIsUniqueForm
             fieldType={fieldType}
             existingFieldMetadataId={existingFieldMetadataId}

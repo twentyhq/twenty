@@ -14,6 +14,7 @@ const GET_ROLES_QUERY = `
       canUpdateAllSettings
       canAccessAllTools
       isEditable
+      areRecordPermissionsEditable
       canReadAllObjectRecords
       canUpdateAllObjectRecords
       canSoftDeleteAllObjectRecords
@@ -21,6 +22,7 @@ const GET_ROLES_QUERY = `
       canBeAssignedToUsers
       canBeAssignedToAgents
       canBeAssignedToApiKeys
+      applicationId
       workspaceMembers {
         __typename
         id
@@ -43,7 +45,6 @@ const GET_ROLES_QUERY = `
         modelId
         responseFormat
         roleId
-        isCustom
         modelConfiguration
         applicationId
         createdAt
@@ -69,7 +70,8 @@ const GET_ROLES_QUERY = `
         canUpdateObjectRecords
         canSoftDeleteObjectRecords
         canDestroyObjectRecords
-        restrictedFields
+        unreadableFields
+        uneditableFields
         rowLevelPermissionPredicates {
           __typename
           id

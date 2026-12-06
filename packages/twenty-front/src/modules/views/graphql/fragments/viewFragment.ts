@@ -27,14 +27,19 @@ export const VIEW_FRAGMENT = gql`
     kanbanAggregateOperationFieldMetadataId
     mainGroupByFieldMetadataId
     shouldHideEmptyGroups
+    shouldDisplayGroupsAsTabs
     kanbanColumnWidth
     groupLoadLimit
     anyFieldFilterValue
+    presetFilter
     calendarFieldMetadataId
     calendarEndFieldMetadataId
+    listPinnedFieldMetadataId
     calendarLayout
-    visibility
+    isPrivate
     createdByUserWorkspaceId
+    applicationId
+    universalIdentifier
     isActive
     viewFields {
       ...ViewFieldFragment

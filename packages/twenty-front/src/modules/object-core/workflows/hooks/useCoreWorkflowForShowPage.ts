@@ -1,13 +1,10 @@
 import { useQuery } from '@apollo/client/react';
 import { isDefined } from 'twenty-shared/utils';
 
+import { useCoreWorkflowVersions } from '@/object-core/workflows/versions/hooks/useCoreWorkflowVersions';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { type Workflow, type WorkflowVersion } from '@/workflow/types/Workflow';
-import {
-  CoreWorkflowVersionStatus,
-  GetCoreWorkflowDocument,
-  GetCoreWorkflowVersionsDocument,
-} from '~/generated/graphql';
+import { GetCoreWorkflowDocument } from '~/generated/graphql';
 
 type CoreWorkflowShowPageVersion = Pick<
   WorkflowVersion,
@@ -21,50 +18,31 @@ type CoreWorkflowShowPageWorkflow = Pick<
 
 export const useCoreWorkflowForShowPage = ({
   coreWorkflowId,
-  skip,
 }: {
   coreWorkflowId: string | undefined;
-  skip: boolean;
 }): {
   coreWorkflow: CoreWorkflowShowPageWorkflow | undefined;
   versions: CoreWorkflowShowPageVersion[];
-  draftVersionIdFromServer: string | undefined;
 } => {
   const apolloCoreClient = useApolloCoreClient();
-
-  const shouldSkip = skip || !isDefined(coreWorkflowId);
 
   const { data: coreWorkflowData } = useQuery(GetCoreWorkflowDocument, {
     client: apolloCoreClient,
     fetchPolicy: 'cache-and-network',
     variables: { coreWorkflowId: coreWorkflowId ?? '' },
-    skip: shouldSkip,
+    skip: !isDefined(coreWorkflowId),
   });
 
-  const { data: coreWorkflowVersionsData } = useQuery(
-    GetCoreWorkflowVersionsDocument,
-    {
-      client: apolloCoreClient,
-      fetchPolicy: 'cache-and-network',
-      variables: { coreWorkflowId: coreWorkflowId ?? '' },
-      skip: shouldSkip,
-    },
-  );
+  const { coreWorkflowVersions } = useCoreWorkflowVersions(coreWorkflowId);
 
   const coreWorkflow = coreWorkflowData?.coreWorkflow;
 
-  const versions = (coreWorkflowVersionsData?.coreWorkflowVersions ?? []).map(
-    (version) => ({
-      id: version.id,
-      name: version.label,
-      status: version.status,
-      createdAt: version.createdAt,
-    }),
-  );
-
-  const draftVersionIdFromServer = versions.find(
-    (version) => version.status === CoreWorkflowVersionStatus.DRAFT,
-  )?.id;
+  const versions = coreWorkflowVersions.map((version) => ({
+    id: version.id,
+    name: version.label,
+    status: version.status,
+    createdAt: version.createdAt,
+  }));
 
   return {
     coreWorkflow: isDefined(coreWorkflow)
@@ -77,6 +55,5 @@ export const useCoreWorkflowForShowPage = ({
         }
       : undefined,
     versions,
-    draftVersionIdFromServer,
   };
 };

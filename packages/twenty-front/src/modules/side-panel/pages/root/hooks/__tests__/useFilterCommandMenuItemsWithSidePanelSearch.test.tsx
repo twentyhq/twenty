@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { useFilterCommandMenuItemsWithSidePanelSearch } from '@/side-panel/pages/root/hooks/useFilterCommandMenuItemsWithSidePanelSearch';
 import {
   CommandMenuItemAvailabilityType,
@@ -7,18 +8,21 @@ import {
 } from '~/generated-metadata/graphql';
 import { type CommandMenuContextApi } from 'twenty-shared/types';
 
-const MOCK_CONTEXT_API = {
+const MOCK_CONTEXT_API: CommandMenuContextApi = {
+  ...EMPTY_COMMAND_MENU_CONTEXT_API,
   objectMetadataItem: { id: '', nameSingular: '', namePlural: '' },
-  numberOfSelectedRecords: 0,
-  selectedRecords: [],
-  isInSidePanel: false,
-  pageType: 'INDEX_PAGE',
-} as unknown as CommandMenuContextApi;
+};
 
 const buildMockItem = (
   overrides: Partial<CommandMenuItemFieldsFragment>,
 ): CommandMenuItemFieldsFragment => ({
   __typename: 'CommandMenuItem',
+  universalIdentifier: null,
+  applicationId: null,
+  coreWorkflowVersionId: null,
+  conditionalPinnedExpression: null,
+  navigationTargetObjectMetadataId: null,
+  pageLayoutId: null,
   id: 'default-id',
   workflowVersionId: null,
   frontComponentId: null,
@@ -33,6 +37,7 @@ const buildMockItem = (
   conditionalAvailabilityExpression: null,
   availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
   availabilityObjectMetadataId: null,
+  availabilityCoreObjectName: null,
   payload: null,
   isActive: true,
   ...overrides,
@@ -139,5 +144,40 @@ describe('useFilterCommandMenuItemsWithSidePanelSearch', () => {
       );
 
     expect(filtered).toHaveLength(3);
+  });
+
+  it('should match settings Go to commands by their Settings subtitle', () => {
+    const settingsGoToCommandMenuItems = [
+      buildMockItem({
+        id: 'go-to-settings-experience',
+        label: 'Go to Experience',
+        engineComponentKey: EngineComponentKey.NAVIGATION,
+        payload: {
+          __typename: 'PathCommandMenuItemPayload',
+          path: '/settings/experience',
+        },
+      }),
+      buildMockItem({
+        id: 'go-to-people',
+        label: 'Go to People',
+        engineComponentKey: EngineComponentKey.NAVIGATION,
+        payload: { __typename: 'PathCommandMenuItemPayload', path: '/people' },
+      }),
+    ];
+
+    const { result } = renderHook(() =>
+      useFilterCommandMenuItemsWithSidePanelSearch({
+        sidePanelSearch: 'experience settings',
+        commandMenuContextApi: MOCK_CONTEXT_API,
+      }),
+    );
+
+    const filtered = result.current.filterCommandMenuItemsWithSidePanelSearch(
+      settingsGoToCommandMenuItems,
+    );
+
+    expect(filtered.map((item) => item.id)).toEqual([
+      'go-to-settings-experience',
+    ]);
   });
 });

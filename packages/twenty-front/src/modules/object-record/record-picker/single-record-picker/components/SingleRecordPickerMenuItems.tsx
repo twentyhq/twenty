@@ -1,3 +1,4 @@
+import { ListItemButton } from 'twenty-ui/components/navigation';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { isDefined } from 'twenty-shared/utils';
 import { isUndefined } from '@sniptt/guards';
@@ -11,9 +12,11 @@ import { RecordPickerLoadingSkeletonList } from '@/object-record/record-picker/c
 import { RecordPickerNoRecordFoundMenuItem } from '@/object-record/record-picker/components/RecordPickerNoRecordFoundMenuItem';
 import { SingleRecordPickerMenuItem } from '@/object-record/record-picker/single-record-picker/components/SingleRecordPickerMenuItem';
 import { SingleRecordPickerComponentInstanceContext } from '@/object-record/record-picker/single-record-picker/states/contexts/SingleRecordPickerComponentInstanceContext';
+import { singleRecordPickerSearchFilterComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerSearchFilterComponentState';
 import { singleRecordPickerSelectedIdComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerSelectedIdComponentState';
 import { singleRecordPickerShouldShowInitialLoadingComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerShouldShowInitialLoadingComponentState';
 import { singleRecordPickerShouldShowSkeletonComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerShouldShowSkeletonComponentState';
+import { getSingleRecordPickerPreselection } from '@/object-record/record-picker/single-record-picker/utils/getSingleRecordPickerPreselection';
 import { getSingleRecordPickerSelectableListId } from '@/object-record/record-picker/single-record-picker/utils/getSingleRecordPickerSelectableListId';
 import { type RecordPickerPickableMorphItem } from '@/object-record/record-picker/types/RecordPickerPickableMorphItem';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
@@ -24,7 +27,6 @@ import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomC
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { type IconComponent } from 'twenty-ui/icon';
-import { ListItem } from 'twenty-ui/primitives/navigation';
 
 export type SingleRecordPickerMenuItemsProps = {
   EmptyIcon?: IconComponent;
@@ -33,6 +35,7 @@ export type SingleRecordPickerMenuItemsProps = {
   onCancel?: () => void;
   onMorphItemSelected: (morphItem?: RecordPickerPickableMorphItem) => void;
   focusId: string;
+  isSearchLoading?: boolean;
 };
 
 export const SingleRecordPickerMenuItems = ({
@@ -42,6 +45,7 @@ export const SingleRecordPickerMenuItems = ({
   onCancel,
   onMorphItemSelected,
   focusId,
+  isSearchLoading = false,
 }: SingleRecordPickerMenuItemsProps) => {
   const recordPickerComponentInstanceId =
     useAvailableComponentInstanceIdOrThrow(
@@ -90,15 +94,28 @@ export const SingleRecordPickerMenuItems = ({
     (morphItem) => morphItem.isMatchingSearchFilter,
   );
 
+  const singleRecordPickerSearchFilter = useAtomComponentStateValue(
+    singleRecordPickerSearchFilterComponentState,
+  );
+
+  const preselection = getSingleRecordPickerPreselection({
+    hasEmptyOption: isDefined(emptyLabel),
+    searchFilter: singleRecordPickerSearchFilter,
+    isSearchLoading,
+    firstMatchingRecordId: itemsMatchingSearchFilter[0]?.recordId,
+  });
+
   const searchHasNoResults = itemsMatchingSearchFilter.length === 0;
+
+  const shouldShowInitialLoading =
+    singleRecordPickerShouldShowInitialLoading && searchHasNoResults;
 
   return (
     <SelectableList
       selectableListInstanceId={selectableListComponentInstanceId}
       selectableItemIdArray={selectableItemIds}
       focusId={focusId}
-      // The empty option leads, so preselecting it would make Enter detach the relation.
-      shouldPreselectFirstItem={!isDefined(emptyLabel)}
+      preselection={preselection}
     >
       {emptyLabel && (
         <SelectableListItem
@@ -109,7 +126,7 @@ export const SingleRecordPickerMenuItems = ({
             onMorphItemSelected();
           }}
         >
-          <ListItem
+          <ListItemButton
             onClick={() => {
               setSingleRecordPickerSelectedId(undefined);
               onMorphItemSelected();
@@ -122,10 +139,10 @@ export const SingleRecordPickerMenuItems = ({
             startIcon={<SelectOptionIcon Icon={EmptyIcon} />}
           >
             {emptyLabel}
-          </ListItem>
+          </ListItemButton>
         </SelectableListItem>
       )}
-      {singleRecordPickerShouldShowInitialLoading ? (
+      {shouldShowInitialLoading ? (
         <RecordPickerInitialLoadingEmptyContainer />
       ) : singleRecordPickerShouldShowSkeleton ? (
         <RecordPickerLoadingSkeletonList />

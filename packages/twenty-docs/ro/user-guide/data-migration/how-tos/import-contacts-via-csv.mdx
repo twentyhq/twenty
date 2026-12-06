@@ -3,6 +3,8 @@ title: Importați contacte via CSV
 description: Ghid complet, pas cu pas, pentru importul persoanelor/contactelor în Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Prezentare generală
 
 Acest ghid vă arată cum să importați contactele (Persoane) în Twenty.
@@ -75,13 +77,13 @@ Telefonul este un **câmp îmbricat** care necesită mai multe coloane:
 
 Adăugați o coloană cu identificatorul unic al Companiei:
 
-| Nume coloană    | Format     | Exemplu                                |
-| --------------- | ---------- | -------------------------------------- |
-| `companyDomain` | Format URL | `https://acme.com`                     |
-| `companyId`     | UUID       | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
+| Nume coloană    | Format                          | Exemplu                                |
+| --------------- | ------------------------------- | -------------------------------------- |
+| `companyDomain` | Domeniu, cu sau fără `https://` | `acme.com`                             |
+| `companyId`     | UUID                            | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
 
 <Note>
-**Folosiți formatul URL de domeniu** (`https://acme.com`), nu eticheta. Acest lucru corespunde modului în care Companiile sunt stocate în Twenty.
+**Utilizați domeniul**, nu eticheta. Domeniile sunt normalizate înainte de potrivire, așa că atât `https://acme.com` cât și `acme.com` funcționează.
 </Note>
 
 ### Exemplu de structură CSV
@@ -93,7 +95,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 ```
 
 <Note>
-**Sfat profesional:** Faceți clic pe **Download sample file** în timpul importului sau exportați câteva Persoane existente pentru a vedea denumirile exacte ale coloanelor pe care le așteaptă Twenty.
+**Sfat Pro:** Apasă **Descarcă eșantionul** în timpul importării sau exportării câtorva Persoane existente pentru a vedea numele exacte de coloană pe care douăzeci le așteaptă.
 </Note>
 
 ## Pasul 2: Accesați funcția de import
@@ -102,14 +104,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 
 1. Navigați la **Persoane** în bara laterală stângă
 2. Faceți clic pe pictograma **⋮** din dreapta sus
-3. Selectați **Importă înregistrări**
+3. Selectați **Oameni**
 
 **Opțiunea 2: Folosind meniul de comenzi**
 
 1. Apăsați `Cmd + K` (Mac) sau `Ctrl + K` (Windows)
 2. Tastați "import"
-3. Selectați **Importă înregistrări**
-4. Alegeți **Persoane**
+3. Selectaţi **Importă oameni** (disponibil din pagina Persoane)
 
 ## Pasul 3: Încărcați fișierul
 
@@ -123,7 +124,7 @@ Twenty încearcă automat să potrivească coloanele cu câmpurile. Revizuiți �
 
 1. **Verificați mapările automate** — confirmați că sunt corecte
 2. **Corectați mapările incorecte** — faceți clic pe lista derulantă pentru a selecta câmpul corect
-3. **Omiteți coloanele** — selectați **Do not map** pentru coloanele pe care nu doriți să le importați
+3. **Sari peste coloane** - selectează **Nu importa** pentru coloanele pe care nu vrei să le imporți
 
 ### Reguli importante de mapare
 
@@ -159,7 +160,7 @@ Dacă aveți câmpuri Select sau Multi-Select (cum ar fi Sursa leadului):
 3. Sau creați opțiuni noi, dacă este necesar
 
 <Note>
-Opțiunile Select folosesc **nume API**, nu etichete de afișare. Accesați **Setări → Model de date** → activați **Mod avansat** pentru a vedea numele API.
+Valorile care se potrivesc cu **numele API al unei opțiuni** sau eticheta exactă de afișare sunt potrivite automat. Pentru a le vedea, deschideți câmpul în **Setări → Model de date**, apoi alegeți **Afișează valorile API** din meniul **⋮** de lângă **Opțiuni**.
 </Note>
 
 ## Pasul 6: Revizuiți și remediați erorile
@@ -173,12 +174,12 @@ Opțiunile Select folosesc **nume API**, nu etichete de afișare. Accesați **Se
 
 ### Erori frecvente la importul contactelor
 
-| Eroare                       | Cauză                                       | Soluție                                                      |
-| ---------------------------- | ------------------------------------------- | ------------------------------------------------------------ |
-| **Email duplicat**           | Emailul există deja în Twenty sau în fișier | Eliminați duplicatul sau actualizați înregistrarea existentă |
-| **Format de email invalid**  | Formatul emailului este incorect            | Corectați la `name@domain.com`                               |
-| **Relația nu a fost găsită** | Compania nu există                          | Importați mai întâi Companiile sau corectați referința       |
-| **Câmp obligatoriu lipsă**   | Câmpul obligatoriu este gol                 | Completați valoarea sau eliminați rândul                     |
+| Eroare                       | Cauză                                      | Soluție                                                                                                 |
+| ---------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| **Email duplicat**           | E-mailul apare de două ori în fișierul tău | Îndepărtați unul dintre rânduri. Un e-mail care există deja în douăzeci de actualizări la acea persoană |
+| **Format de email invalid**  | Formatul emailului este incorect           | Corectați la `name@domain.com`                                                                          |
+| **Relația nu a fost găsită** | Compania nu există                         | Importați mai întâi Companiile sau corectați referința                                                  |
+| **Câmp obligatoriu lipsă**   | Câmpul obligatoriu este gol                | Completați valoarea sau eliminați rândul                                                                |
 
 ## Pasul 7: Finalizați importul
 
@@ -240,3 +241,5 @@ Aveți probleme? Verificați:
 * [Cum să remediați erorile de import](/ro/user-guide/data-migration/how-tos/fix-import-errors)
 * [Cum să importați relații](/ro/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)
 * [Referință pentru maparea câmpurilor](/ro/user-guide/data-migration/capabilities/field-mapping)
+
+<PageBanner illustration="data-migration" />

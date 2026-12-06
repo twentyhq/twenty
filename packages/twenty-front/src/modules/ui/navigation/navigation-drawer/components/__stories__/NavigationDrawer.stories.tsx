@@ -3,7 +3,6 @@ import { useEffect } from 'react';
 import { expect, within } from 'storybook/test';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { AdvancedSettingsSwitch } from '@/ui/input/components/AdvancedSettingsSwitch';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -17,7 +16,6 @@ import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
-import { NavigationDrawerFixedContent } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerFixedContent';
 import { NavigationDrawerSubItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSubItem';
 import { getSettingsPath } from 'twenty-shared/utils';
 import {
@@ -142,18 +140,28 @@ export const Settings: Story = {
           <NavigationDrawerItemGroup>
             <NavigationDrawerItem
               label="Accounts"
-              to={getSettingsPath(SettingsPath.Accounts)}
+              to={getSettingsPath(SettingsPath.AppPreferences)}
               Icon={IconAt}
             />
             <NavigationDrawerSubItem
               label="Emails"
-              to={getSettingsPath(SettingsPath.AccountsEmails)}
+              to={getSettingsPath(
+                SettingsPath.AppPreferences,
+                undefined,
+                undefined,
+                'emails',
+              )}
               Icon={IconMail}
               subItemState="intermediate-before-selected"
             />
             <NavigationDrawerSubItem
               label="Calendar"
-              to={getSettingsPath(SettingsPath.AccountsCalendars)}
+              to={getSettingsPath(
+                SettingsPath.AppPreferences,
+                undefined,
+                undefined,
+                'calendar',
+              )}
               Icon={IconCalendarEvent}
               subItemState="last-selected"
             />
@@ -182,14 +190,6 @@ export const Settings: Story = {
             Icon={IconServer}
           />
         </NavigationDrawerSection>
-
-        <NavigationDrawerFixedContent>
-          <AdvancedSettingsSwitch
-            isAdvancedModeEnabled={false}
-            setIsAdvancedModeEnabled={() => {}}
-            label="Advanced:"
-          />
-        </NavigationDrawerFixedContent>
       </>
     ),
   },

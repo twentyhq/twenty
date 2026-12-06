@@ -14,6 +14,8 @@ const buildFlatApplication = (
   logo: null,
   billing: {},
   grantedCapabilities: [],
+  grantedIframeMediaPermissions: [],
+  allowedOutboundHosts: null,
   packageJsonChecksum: 'package-json-checksum',
   yarnLockChecksum: 'yarn-lock-checksum',
   ...overrides,
@@ -61,6 +63,23 @@ describe('fromFlatApplicationToApplicationManifest', () => {
     ).toMatchObject({ requestedCapabilities: ['microphone', 'camera'] });
   });
 
+  it('should emit granted iframe media permissions', () => {
+    const iframeMediaPermissions = [
+      { origin: 'https://phone.example.com', microphone: true, camera: false },
+    ];
+
+    expect(
+      fromFlatApplicationToApplicationManifest({
+        flatApplication: buildFlatApplication({
+          grantedIframeMediaPermissions: iframeMediaPermissions,
+        }),
+        defaultRoleUniversalIdentifier: ROLE_UID,
+      }),
+    ).toMatchObject({
+      requestedIframeMediaPermissions: iframeMediaPermissions,
+    });
+  });
+
   it('should default a missing description to an empty string', () => {
     expect(
       fromFlatApplicationToApplicationManifest({
@@ -87,5 +106,16 @@ describe('fromFlatApplicationToApplicationManifest', () => {
         universalIdentifier: 'uninstall-logic-function-universal-identifier',
       },
     });
+  });
+
+  it('should keep the allowed outbound hosts', () => {
+    expect(
+      fromFlatApplicationToApplicationManifest({
+        flatApplication: buildFlatApplication({
+          allowedOutboundHosts: ['us-west-2.recall.ai'],
+        }),
+        defaultRoleUniversalIdentifier: ROLE_UID,
+      }).allowedOutboundHosts,
+    ).toEqual(['us-west-2.recall.ai']);
   });
 });

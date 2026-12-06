@@ -14,11 +14,11 @@ import {
 
 import { isApiKeyAuthContext } from 'src/engine/core-modules/auth/guards/is-api-key-auth-context.guard';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { STANDARD_ERROR_MESSAGE } from 'src/engine/api/common/common-query-runners/errors/standard-error-message.constant';
+import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import {
-  GraphqlQueryRunnerException,
-  GraphqlQueryRunnerExceptionCode,
-} from 'src/engine/api/graphql/graphql-query-runner/errors/graphql-query-runner.exception';
+  CommonQueryRunnerException,
+  CommonQueryRunnerExceptionCode,
+} from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { isQueryResultFieldValueAConnection } from 'src/engine/api/graphql/workspace-query-runner/factories/query-result-getters/guards/is-query-result-field-value-a-connection.guard';
 import { isQueryResultFieldValueANestedRecordArray } from 'src/engine/api/graphql/workspace-query-runner/factories/query-result-getters/guards/is-query-result-field-value-a-nested-record-array.guard';
 import { isQueryResultFieldValueARecordArray } from 'src/engine/api/graphql/workspace-query-runner/factories/query-result-getters/guards/is-query-result-field-value-a-record-array.guard';
@@ -89,7 +89,7 @@ export class WorkspaceQueryHookExplorer implements OnModuleInit {
 
   async handlePreHook(
     executeParams: Parameters<WorkspacePreQueryHookInstance['execute']>,
-    instance: object,
+    instance: WorkspacePreQueryHookInstance,
     host: Module,
     isRequestScoped: boolean,
   ): Promise<ReturnType<WorkspacePreQueryHookInstance['execute']>> {
@@ -120,15 +120,13 @@ export class WorkspaceQueryHookExplorer implements OnModuleInit {
         contextId,
       );
 
-      // @ts-expect-error legacy noImplicitAny
       return contextInstance[methodName].call(
         contextInstance,
         ...executeParams,
       );
-    } else {
-      // @ts-expect-error legacy noImplicitAny
-      return instance[methodName].call(instance, ...executeParams);
     }
+
+    return instance[methodName].call(instance, ...executeParams);
   }
 
   private transformPayload(payload: QueryResultFieldValue): ObjectRecord[] {
@@ -148,16 +146,16 @@ export class WorkspaceQueryHookExplorer implements OnModuleInit {
       return [payload];
     }
 
-    throw new GraphqlQueryRunnerException(
+    throw new CommonQueryRunnerException(
       `Unsupported payload type: ${payload}`,
-      GraphqlQueryRunnerExceptionCode.INVALID_POST_HOOK_PAYLOAD,
+      CommonQueryRunnerExceptionCode.INVALID_POST_HOOK_PAYLOAD,
       { userFriendlyMessage: STANDARD_ERROR_MESSAGE },
     );
   }
 
   async handlePostHook(
     executeParams: Parameters<WorkspacePostQueryHookInstance['execute']>,
-    instance: object,
+    instance: WorkspacePostQueryHookInstance,
     host: Module,
     isRequestScoped: boolean,
   ): Promise<ReturnType<WorkspacePostQueryHookInstance['execute']>> {
@@ -204,22 +202,20 @@ export class WorkspaceQueryHookExplorer implements OnModuleInit {
         contextId,
       );
 
-      // @ts-expect-error legacy noImplicitAny
       return contextInstance[methodName].call(
         contextInstance,
         executeParams[0],
         executeParams[1],
         transformedPayload,
       );
-    } else {
-      // @ts-expect-error legacy noImplicitAny
-      return instance[methodName].call(
-        instance,
-        executeParams[0],
-        executeParams[1],
-        transformedPayload,
-      );
     }
+
+    return instance[methodName].call(
+      instance,
+      executeParams[0],
+      executeParams[1],
+      transformedPayload,
+    );
   }
 
   private registerWorkspaceQueryHook(

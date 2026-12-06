@@ -4,6 +4,8 @@ import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
+import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
+import { SecretEncryptionService } from 'src/engine/core-modules/secret-encryption/secret-encryption.service';
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
 import {
   FlatCreateApplicationVariableAction,
@@ -19,7 +21,9 @@ export class CreateApplicationVariableActionHandlerService extends WorkspaceMigr
   'create',
   'applicationVariable',
 ) {
-  constructor() {
+  constructor(
+    private readonly secretEncryptionService: SecretEncryptionService,
+  ) {
     super();
   }
 
@@ -28,20 +32,37 @@ export class CreateApplicationVariableActionHandlerService extends WorkspaceMigr
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateApplicationVariableAction>): Promise<FlatCreateApplicationVariableAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'applicationVariable',
       });
 
+    const { scope, defaultValue } = universalFlatEntity;
+
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          // A user variable's values belong to each member, so it has no workspace value
+          value:
+            scope === 'USER'
+              ? null
+              : this.secretEncryptionService.encryptVersioned(
+                  (defaultValue ?? '') as PlaintextString,
+                  { workspaceId },
+                ),
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -49,11 +70,11 @@ export class CreateApplicationVariableActionHandlerService extends WorkspaceMigr
     context: WorkspaceMigrationActionRunnerContext<FlatCreateApplicationVariableAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

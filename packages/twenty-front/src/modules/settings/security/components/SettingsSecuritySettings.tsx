@@ -11,12 +11,14 @@ import { useSettingsAllRoles } from '@/settings/roles/hooks/useSettingsAllRoles'
 import { SettingsSecurityAuthBypassOptionsList } from '@/settings/security/components/SettingsSecurityAuthBypassOptionsList';
 import { SettingsSecurityAuthProvidersOptionsList } from '@/settings/security/components/SettingsSecurityAuthProvidersOptionsList';
 import { SettingsSecurityEditableProfileFields } from '@/settings/security/components/SettingsSecurityEditableProfileFields';
+import { SettingsSecurityIframeMediaPermissions } from '@/settings/security/components/SettingsSecurityIframeMediaPermissions';
 import { SettingsSecurityIframeOrigins } from '@/settings/security/components/SettingsSecurityIframeOrigins';
 import { SettingsSsoIdentitiesProvidersListCard } from '@/settings/security/components/sso/SettingsSsoIdentitiesProvidersListCard';
 import { ssoIdentitiesProvidersState } from '@/settings/security/states/ssoIdentitiesProvidersState';
 import { ImpersonationSwitch } from '@/settings/workspace/components/ImpersonationSwitch';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useMutation } from '@apollo/client/react';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -26,6 +28,8 @@ import { IconClockHour8, IconHistory, IconTrash } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';
+import { EVENT_LOG_RETENTION } from 'twenty-shared/constants';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import {
   BillingEntitlementKey,
   UpdateWorkspaceDocument,
@@ -33,6 +37,11 @@ import {
 import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
 
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
+import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
+import { SETTINGS_GENERAL_TABS } from '@/settings/workspace/constants/SettingsGeneralTabs';
+import { checkIfBillingEntitlementIsEnabledOnWorkspace } from '@/workspace/utils/checkIfBillingEntitlementIsEnabledOnWorkspace';
 
 const StyledContainer = styled.div`
   width: 100%;
@@ -49,12 +58,18 @@ const StyledSectionContainer = styled.div`
   flex-shrink: 0;
 `;
 
+const SECURITY_SECTIONS =
+  SETTINGS_GENERAL_PAGE.tabs[SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY].sections;
+
 export const SettingsSecuritySettings = () => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
 
   const isMultiWorkspaceEnabled = useAtomStateValue(
     isMultiWorkspaceEnabledState,
+  );
+  const isAiDataPolicyEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_AI_DATA_POLICY_ENABLED,
   );
   const isClickHouseConfigured = useAtomStateValue(isClickHouseConfiguredState);
   const authProviders = useAtomStateValue(authProvidersState);
@@ -142,58 +157,117 @@ export const SettingsSecuritySettings = () => {
     !hasDirectAuthEnabled &&
     hasBypassProviderAvailable;
 
-  const hasEnterpriseAccess =
-    currentWorkspace?.hasValidEnterpriseValidityToken === true;
-  const isEventLogsEnabled = hasEnterpriseAccess && isClickHouseConfigured;
-  const hasSsoEntitlement =
-    currentWorkspace?.billingEntitlements?.some(
-      (entitlement) =>
-        entitlement.key === BillingEntitlementKey.SSO && entitlement.value,
-    ) === true;
+  const hasAuditLogsEntitlement = checkIfBillingEntitlementIsEnabledOnWorkspace(
+    BillingEntitlementKey.AUDIT_LOGS,
+    currentWorkspace,
+  );
+  const isEventLogsEnabled = hasAuditLogsEntitlement && isClickHouseConfigured;
+  const minEventLogRetentionInDays = EVENT_LOG_RETENTION.minInDays;
+  const maxEventLogRetentionInDays = EVENT_LOG_RETENTION.maxInDays;
+  const proPlanEventLogRetentionInHours = EVENT_LOG_RETENTION.proPlanInHours;
+  const hasSsoEntitlement = currentWorkspace?.billingEntitlements?.some(
+    (entitlement) =>
+      entitlement.key === BillingEntitlementKey.SSO && entitlement.value,
+  );
 
   return (
     <>
       <SettingsRolesQueryEffect />
       <StyledMainContent>
         <StyledSectionContainer>
+          <SettingsSectionAnchor sectionId={SETTINGS_GENERAL_SECTION_IDS.SSO}>
+            <Section.Root>
+              <Section.Header
+                title={t(
+                  SECURITY_SECTIONS[SETTINGS_GENERAL_SECTION_IDS.SSO].label,
+                )}
+                description={t`Configure an SSO connection`}
+                actions={<OrganizationAdornment />}
+              />
+              {hasSsoEntitlement ? (
+                <SettingsSsoIdentitiesProvidersListCard />
+              ) : (
+                <SettingsEnterpriseFeatureGateCard
+                  title={t`Organization feature`}
+                  description={t`Upgrade to Organization to configure SSO.`}
+                  buttonTitle={t`Activate`}
+                />
+              )}
+            </Section.Root>
+          </SettingsSectionAnchor>
+        </StyledSectionContainer>
+
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_GENERAL_SECTION_IDS.AUTHENTICATION}
+        >
+          <Section.Root>
+            <StyledContainer>
+              <Section.Header
+                title={t(
+                  SECURITY_SECTIONS[SETTINGS_GENERAL_SECTION_IDS.AUTHENTICATION]
+                    .label,
+                )}
+                description={t`Customize your workspace security`}
+              />
+              <SettingsSecurityAuthProvidersOptionsList />
+            </StyledContainer>
+          </Section.Root>
+        </SettingsSectionAnchor>
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_GENERAL_SECTION_IDS.AUDIT_LOGS}
+        >
           <Section.Root>
             <Section.Header
-              title={t`SSO`}
-              description={t`Configure an SSO connection`}
-              adornment={<OrganizationAdornment />}
+              title={t(
+                SECURITY_SECTIONS[SETTINGS_GENERAL_SECTION_IDS.AUDIT_LOGS]
+                  .label,
+              )}
+              description={t`Configure how long audit logs are retained`}
+              actions={<OrganizationAdornment />}
             />
-            {hasSsoEntitlement ? (
-              <SettingsSsoIdentitiesProvidersListCard />
+            {hasAuditLogsEntitlement ? (
+              <Card.Root>
+                {isEventLogsEnabled ? (
+                  <SettingsOptionCardContentCounter
+                    Icon={IconClockHour8}
+                    title={t`Log retention`}
+                    description={t`Number of days to retain logs (${minEventLogRetentionInDays}-${maxEventLogRetentionInDays} days)`}
+                    value={
+                      currentWorkspace?.eventLogRetentionDays ??
+                      EVENT_LOG_RETENTION.defaultInDays
+                    }
+                    onChange={handleEventLogRetentionDaysChange}
+                    minValue={minEventLogRetentionInDays}
+                    maxValue={maxEventLogRetentionInDays}
+                    showButtons={false}
+                  />
+                ) : (
+                  <SettingsOptionCardContentButton
+                    Icon={IconHistory}
+                    title={t`Audit Logs`}
+                    description={t`ClickHouse is required for audit logs. Contact your administrator.`}
+                  />
+                )}
+              </Card.Root>
             ) : (
               <SettingsEnterpriseFeatureGateCard
                 title={t`Organization feature`}
-                description={t`Upgrade to Organization to configure SSO.`}
+                description={t`Logs are kept ${proPlanEventLogRetentionInHours} hours on your plan. Upgrade to customize retention.`}
                 buttonTitle={t`Activate`}
               />
             )}
           </Section.Root>
-        </StyledSectionContainer>
-
-        <Section.Root>
-          <StyledContainer>
-            <Section.Header
-              title={t`Authentication`}
-              description={t`Customize your workspace security`}
-            />
-            <SettingsSecurityAuthProvidersOptionsList />
-          </StyledContainer>
-        </Section.Root>
-        <Section.Root>
-          <StyledContainer>
-            <Section.Header
-              title={t`Editable Profile Fields`}
-              description={t`Choose which profile fields users with the Edit Profile permission can modify`}
-            />
-            <SettingsSecurityEditableProfileFields />
-          </StyledContainer>
-        </Section.Root>
-        <SettingsRoleDefaultRole roles={roles} />
-        <SettingsSecurityIframeOrigins />
+        </SettingsSectionAnchor>
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_GENERAL_SECTION_IDS.EMBEDDING}
+        >
+          <SettingsSecurityIframeOrigins />
+        </SettingsSectionAnchor>
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_GENERAL_SECTION_IDS.IFRAME_MEDIA_PERMISSIONS}
+        >
+          <SettingsSecurityIframeMediaPermissions />
+        </SettingsSectionAnchor>
         {shouldShowBypassSection && (
           <Section.Root>
             <StyledContainer>
@@ -205,67 +279,43 @@ export const SettingsSecuritySettings = () => {
             </StyledContainer>
           </Section.Root>
         )}
-        {isMultiWorkspaceEnabled && (
+        {isMultiWorkspaceEnabled && !isAiDataPolicyEnabled && (
           <Section.Root>
             <Section.Header
               title={t`Support`}
               description={t`Manage support access settings`}
             />
-            <ImpersonationSwitch />
+            <Card.Root>
+              <ImpersonationSwitch />
+            </Card.Root>
           </Section.Root>
         )}
-        <Section.Root>
-          <Section.Header
-            title={t`Audit Logs`}
-            description={t`Configure how long audit logs are retained`}
-            adornment={<OrganizationAdornment />}
-          />
-          {hasEnterpriseAccess ? (
-            <Card.Root rounded>
-              {isEventLogsEnabled ? (
-                <SettingsOptionCardContentCounter
-                  Icon={IconClockHour8}
-                  title={t`Log retention`}
-                  description={t`Number of days to retain audit logs (30-1095 days)`}
-                  value={currentWorkspace?.eventLogRetentionDays ?? 90}
-                  onChange={handleEventLogRetentionDaysChange}
-                  minValue={30}
-                  maxValue={1095}
-                  showButtons={false}
-                />
-              ) : (
-                <SettingsOptionCardContentButton
-                  Icon={IconHistory}
-                  title={t`Audit Logs`}
-                  description={t`ClickHouse is required for audit logs. Contact your administrator.`}
-                />
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_GENERAL_SECTION_IDS.SECURITY_OTHER}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(
+                SECURITY_SECTIONS[SETTINGS_GENERAL_SECTION_IDS.SECURITY_OTHER]
+                  .label,
               )}
+              description={t`Other security settings`}
+            />
+            <Card.Root>
+              <SettingsRoleDefaultRole roles={roles} divider />
+              <SettingsSecurityEditableProfileFields divider />
+              <SettingsOptionCardContentCounter
+                Icon={IconTrash}
+                title={t`Erasure of soft-deleted records`}
+                description={t`Permanent deletion. Enter the number of days.`}
+                value={currentWorkspace?.trashRetentionDays ?? 14}
+                onChange={handleTrashRetentionDaysChange}
+                minValue={0}
+                showButtons={false}
+              />
             </Card.Root>
-          ) : (
-            <SettingsEnterpriseFeatureGateCard
-              title={t`Organization feature`}
-              description={t`Upgrade to Organization to access audit logs.`}
-              buttonTitle={t`Activate`}
-            />
-          )}
-        </Section.Root>
-        <Section.Root>
-          <Section.Header
-            title={t`Other`}
-            description={t`Other security settings`}
-          />
-          <Card.Root rounded>
-            <SettingsOptionCardContentCounter
-              Icon={IconTrash}
-              title={t`Erasure of soft-deleted records`}
-              description={t`Permanent deletion. Enter the number of days.`}
-              value={currentWorkspace?.trashRetentionDays ?? 14}
-              onChange={handleTrashRetentionDaysChange}
-              minValue={0}
-              showButtons={false}
-            />
-          </Card.Root>
-        </Section.Root>
+          </Section.Root>
+        </SettingsSectionAnchor>
       </StyledMainContent>
     </>
   );

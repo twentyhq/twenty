@@ -1,23 +1,24 @@
 ---
 title: Gestione dei Membri
-description: Invita i membri del team e gestisci l'accesso allo spazio di lavoro.
+description: Invita i membri del team e gestisci l'accesso al workspace in Impostazioni → Membri.
 ---
 
-Gestisci chi ha accesso al tuo spazio di lavoro in **Impostazioni → Membri**.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Invita Nuovi Membri
 
 ### Utilizzo dell'invito via email
 
 1. Vai a **Impostazioni → Membri → Invita**
-2. Fai clic su **+ Invita**
-3. Inserisci l'indirizzo email della persona
-4. Seleziona un ruolo per il nuovo membro
-5. Fai clic su **Invia invito**
+2. Sotto **Invita via email**, inserisci uno o più indirizzi email, separati da virgole
+3. Opzionalmente seleziona un ruolo per i nuovi membri (altrimenti ottengono il ruolo predefinito)
+4. Clicca **Invita**
 
 La persona invitata riceverà un'email con un link per unirsi al tuo spazio di lavoro.
 
 ### Utilizzo del link di invito
+
+La sezione **Invite by link** appare solo quando **Invite by Link** è attivata sotto **Impostazioni → General → Security**.
 
 1. Vai a **Impostazioni → Membri → Invita**
 2. Copia il link di invito allo spazio di lavoro
@@ -48,39 +49,60 @@ Nella pagina del profilo del membro:
 1. Apri la scheda **Autorizzazioni**
 2. Visualizza il ruolo attualmente assegnato
 3. Seleziona un ruolo diverso dall'elenco a discesa
-4. La modifica ha effetto immediato
+4. Clicca su **Aggiorna ruolo** per confermare. La modifica ha effetto immediato
 
 → [Scopri di più su ruoli e autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions)
 
 ### Rimuovi un membro
 
 1. Fai clic sul membro per aprire il suo profilo
-2. Clicca su **Elimina account** per rimuoverli dal workspace
+2. Clicca su **Elimina account**, poi **Rimuovi membro** per confermare
 
 <Warning>
-I membri rimossi perdono immediatamente l'accesso. I loro dati (record, note, attività) rimangono nello spazio di lavoro.
+I membri rimossi perdono immediatamente l'accesso. I loro record rimangono nello spazio di lavoro, ma non sono assegnati da loro.
 </Warning>
 
 <Note>
-Le email e gli eventi di calendario del membro cancellato sono archiviati e disponibili per gli altri membri.
+L'email e gli account di calendario sincronizzati del membro rimosso smettono di sincronizzare e vengono riassegnati a te.
+</Note>
+
+### Reimpostare l'autenticazione a due fattori di un membro
+
+Se un membro ha perso l'accesso alla propria app di autenticazione, un amministratore può fornirgli un codice di recupero monouso.
+
+Sono necessari l'autorizzazione **Sicurezza** e l'autenticazione a due fattori configurata sul proprio account.
+
+1. Fai clic sul membro per aprire il suo profilo
+2. Nella sezione **Autenticazione a due fattori**, fai clic su **Genera codice di recupero**
+3. Inserisci il codice dalla tua app di autenticazione per confermare
+4. Copia il codice e condividilo con il membro tramite un canale affidabile
+
+Il codice funziona una sola volta e, per impostazione predefinita, scade dopo 1 ora. Viene visualizzato una sola volta. La generazione di un nuovo codice sostituisce quello precedente e puoi fare clic su **Revoca** per annullare un codice in attesa. Il membro riceve un'email quando viene emesso un codice.
+
+Quando il membro utilizza il codice, la sua app di autenticazione per questo spazio di lavoro viene rimossa e viene disconnesso dalle altre sessioni. Se lo spazio di lavoro applica l'autenticazione a due fattori, gli verrà chiesto di configurare subito una nuova app di autenticazione. Se esce prima di terminare, genera un nuovo codice per lui: finché la configurazione non è completata, il membro può configurare un'app di autenticazione solo tramite un codice di recupero.
+
+<Note>
+Non puoi generare un codice di recupero per te stesso. Solo un amministratore del server può generarne uno per un altro amministratore del server.
 </Note>
 
 ## Inviti in sospeso
 
-Gestisci gli inviti non ancora accettati:
+Gli inviti in sospeso sono elencati sotto **Invito via email** in **Impostazioni → Membri → Inviti**, con il loro ruolo e scadenza:
 
-* **Reinvia**: Invia nuovamente l'email di invito
-* **Annulla**: Revoca l'invito prima che venga accettato
+* **Reinvia l'invito** (ricarica l'icona): Invia nuovamente l'email di invito
+* **Rimuovi invito** (icona cestino): Revoca l'invito prima che sia accettato
 
 ## Domini di Accesso Approvati
 
 Consenti ai membri del team di unirsi automaticamente in base al loro dominio email:
 
 1. Vai a **Impostazioni → Membri → Invita**
-2. Aggiungi il dominio della tua azienda (ad es., `yourcompany.com`)
-3. Chiunque con quel dominio email può unirsi senza invito
+2. Sotto **Domini approvati**, fare clic su **Aggiungi dominio di accesso approvato** e inserire il dominio della tua azienda (ad esempio, `yourcompany.com`)
+3. Verifica il dominio dal link email. Una volta verificato, chiunque con quel dominio di posta elettronica può unirsi senza invito
 
 ## Correlati
 
 * [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions) — configura ciò che ogni ruolo può fare
 * [Impostazioni dominio](/it/user-guide/settings/capabilities/domains-settings) — configurare i domini approvati
+
+<PageBanner illustration="page-cover-users" />

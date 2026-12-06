@@ -1,32 +1,28 @@
-import { Global, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 
-import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { RecordPositionModule } from 'src/engine/core-modules/record-position/record-position.module';
-import { DASHBOARD_TOOL_SERVICE_TOKEN } from 'src/engine/core-modules/tool-provider/constants/dashboard-tool-service.token';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab/page-layout-tab.module';
 import { PageLayoutWidgetModule } from 'src/engine/metadata-modules/page-layout-widget/page-layout-widget.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
+import { PageLayoutToolsModule } from 'src/engine/metadata-modules/page-layout/tools/page-layout-tools.module';
+import { CreateCompleteDashboardTool } from 'src/modules/dashboard/tools/create-complete-dashboard.tool';
+import { GetDashboardTool } from 'src/modules/dashboard/tools/get-dashboard.tool';
+import { ListDashboardsTool } from 'src/modules/dashboard/tools/list-dashboards.tool';
 
-import { DashboardToolWorkspaceService } from './services/dashboard-tool.workspace-service';
-
-@Global()
 @Module({
   imports: [
+    PageLayoutToolsModule,
     PageLayoutModule,
     PageLayoutTabModule,
     PageLayoutWidgetModule,
     RecordPositionModule,
-    ApplicationModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
   ],
   providers: [
-    DashboardToolWorkspaceService,
-    {
-      provide: DASHBOARD_TOOL_SERVICE_TOKEN,
-      useExisting: DashboardToolWorkspaceService,
-    },
+    CreateCompleteDashboardTool,
+    GetDashboardTool,
+    ListDashboardsTool,
   ],
-  exports: [DashboardToolWorkspaceService, DASHBOARD_TOOL_SERVICE_TOKEN],
 })
 export class DashboardToolsModule {}

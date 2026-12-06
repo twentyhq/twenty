@@ -1,3 +1,4 @@
+import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
 import { DragDropProvider } from '@dnd-kit/react';
 import { styled } from '@linaria/react';
 
@@ -18,7 +19,9 @@ import { useToggleUngroupedFieldVisibilityInDraft } from '@/page-layout/widgets/
 import { useUpdateFieldsWidgetEditorGroup } from '@/page-layout/widgets/fields/hooks/useUpdateFieldsWidgetEditorGroup';
 import { type FieldsConfigurationDndData } from '@/page-layout/widgets/fields/types/FieldsConfigurationDndData';
 import { type FieldsConfigurationGroupDragData } from '@/page-layout/widgets/fields/types/FieldsConfigurationGroupDragData';
+import { filterDraftGroupsForDisplay } from '@/page-layout/widgets/fields/utils/filterDraftGroupsForDisplay';
 import { getFieldsConfigurationGroupRenameDropdownId } from '@/page-layout/widgets/fields/utils/getFieldsConfigurationGroupRenameDropdownId';
+import { shouldDisplayFieldsWidgetGroupHeaders } from '@/page-layout/widgets/fields/utils/shouldDisplayFieldsWidgetGroupHeaders';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { DragDropItemDropTarget } from '@/ui/utilities/drag-and-drop/components/DragDropItemDropTarget';
 import { DragDropItemSortableCell } from '@/ui/utilities/drag-and-drop/components/DragDropItemSortableCell';
@@ -29,7 +32,8 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useLingui } from '@lingui/react/macro';
 import { Fragment, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { MenuItem } from 'twenty-ui/components/navigation';
+import { ListItemButton } from 'twenty-ui/components/navigation';
+import { useTheme } from 'twenty-ui/theme';
 import { IconNewSection } from 'twenty-ui/icon';
 
 const StyledGroupsDroppable = styled.div`
@@ -52,6 +56,7 @@ export const FieldsConfigurationEditor = ({
   widgetId,
 }: FieldsConfigurationEditorProps) => {
   const { t } = useLingui();
+  const theme = useTheme();
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
 
   const { editorMode } = useFieldsWidgetEditorMode({
@@ -65,6 +70,11 @@ export const FieldsConfigurationEditor = ({
   );
 
   const draftGroups = fieldsWidgetGroupsDraft[widgetId] ?? [];
+
+  const canCollapseGroupsByDefault = shouldDisplayFieldsWidgetGroupHeaders({
+    groups: filterDraftGroupsForDisplay(draftGroups),
+    displayMode: 'grouped',
+  });
 
   const fieldsWidgetUngroupedFieldsDraft = useAtomComponentStateValue(
     fieldsWidgetUngroupedFieldsDraftComponentState,
@@ -126,6 +136,16 @@ export const FieldsConfigurationEditor = ({
     newName: string;
   }) => {
     updateGroup({ groupId, name: newName });
+  };
+
+  const handleToggleGroupCollapsedByDefault = ({
+    groupId,
+    isCollapsedByDefault,
+  }: {
+    groupId: string;
+    isCollapsedByDefault: boolean;
+  }) => {
+    updateGroup({ groupId, isCollapsedByDefault });
   };
 
   const handleDeleteGroup = ({ groupId }: { groupId: string }) => {
@@ -210,6 +230,10 @@ export const FieldsConfigurationEditor = ({
                     }
                     onRenameGroup={handleRenameGroup}
                     onDeleteGroup={handleDeleteGroup}
+                    canCollapseGroupByDefault={canCollapseGroupsByDefault}
+                    onToggleGroupCollapsedByDefault={
+                      handleToggleGroupCollapsedByDefault
+                    }
                     renamingGroupValue={renamingGroupValue}
                     onRenamingGroupValueChange={setRenamingGroupValue}
                     onStartRename={handleStartRename}
@@ -228,13 +252,19 @@ export const FieldsConfigurationEditor = ({
           />
 
           <StyledAddGroupButtonContainer>
-            <MenuItem
-              LeftIcon={IconNewSection}
-              text={t`Add a Group`}
+            <ListItemButton
+              startIcon={
+                <ListItemIconContainer background="none">
+                  <IconNewSection
+                    size={theme.icon.size.md}
+                    stroke={theme.icon.stroke.sm}
+                  />
+                </ListItemIconContainer>
+              }
               onClick={() => handleAddGroup({})}
-              withIconContainer
-              withIconContainerBackground={false}
-            />
+            >
+              {t`Add a Group`}
+            </ListItemButton>
           </StyledAddGroupButtonContainer>
         </StyledGroupsDroppable>
       </DragDropProvider>

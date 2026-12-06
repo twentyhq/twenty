@@ -19,6 +19,11 @@ msgstr ""
 "X-Crowdin-File-ID: 27\n"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "{actorName} generated a recovery code that lets you sign in to {workspaceDisplayName} without your authenticator app."
+msgstr "{actorName} autentifikator ilovangizsiz {workspaceDisplayName} tizimiga kirish imkonini beruvchi tiklash kodini yaratdi."
+
+#. js-lingui-explicit-id
 #: src/emails/server-admin-access-changed.email.tsx
 msgid "{actorName} updated server administrator access for {targetName} ({targetEmail})."
 msgstr "{actorName} {targetName} ({targetEmail}) uchun server administratori ruxsatini yangiladi."
@@ -34,9 +39,19 @@ msgid "{senderName} (<0>{senderEmail}</0>): Please validate this domain to allow
 msgstr "{senderName} (<0>{senderEmail}</0>): Iltimos, ushbu domenni tasdiqlang, shunda <1>@{domain}</1> elektron pochta manzillariga ega foydalanuvchilar taklifnomasiz ish maydoningizga qoʻshila oladilar."
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "A backup code was used to sign in to {workspaceDisplayName}. Backup codes left: {remainingBackupCodeCount}."
+msgstr "{workspaceDisplayName} tizimiga kirish uchun zaxira kodi ishlatildi. Qolgan zaxira kodlari: {remainingBackupCodeCount}."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-trial-converting.email.tsx
 msgid "A heads up before your trial ends"
 msgstr "Sinov muddati tugashidan oldin ogohlantirish"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "A recovery code was used to sign in to {workspaceDisplayName}. Your authenticator for this workspace was removed and your other sessions there were signed out."
+msgstr "{workspaceDisplayName} tizimiga kirish uchun tiklash kodi ishlatildi. Bu ish maydoni uchun autentifikatoringiz olib tashlandi va u yerdagi boshqa seanslaringizdan chiqildi."
 
 #. js-lingui-explicit-id
 #: src/emails/send-invite-link.email.tsx
@@ -52,6 +67,11 @@ msgstr "Toʻlov usulini qoʻshish"
 #: src/emails/warn-suspended-workspace.email.tsx
 msgid "After that, the workspace and all of its data will be permanently deleted — and we won't be able to bring it back."
 msgstr "Shundan soʻng ish maydoni va uning barcha maʼlumotlari butunlay oʻchirib tashlanadi — biz ularni qayta tiklay olmaymiz."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "Backup code used"
+msgstr "Zaxira kodi ishlatildi"
 
 #. js-lingui-explicit-id
 #: src/emails/send-email-verification-link.email.tsx
@@ -128,9 +148,30 @@ msgid "Hi {userName},"
 msgstr "Salom, {userName},"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "If this was not you, change your password and generate new backup codes under Settings, Profile, Two-factor authentication."
+msgstr "Agar buni siz qilmagan bo'lsangiz, parolingizni o'zgartiring va Sozlamalar, Profil, Ikki faktorli autentifikatsiya bo'limida yangi zaxira kodlarini yarating."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "If this was not you, change your password and generate new backup codes."
+msgstr "Agar buni siz qilmagan bo'lsangiz, parolingizni o'zgartiring va yangi zaxira kodlarini yarating."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "If this was not you, contact your workspace administrator and change your password."
+msgstr "Agar buni siz qilmagan bo‘lsangiz, ish maydoni administratoringiz bilan bog‘laning va parolingizni o‘zgartiring."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-trial-converting.email.tsx
 msgid "If Twenty is working for you, you're all set — there's nothing to do. If it's not the right fit, you can cancel in one click before then and you won't be charged."
 msgstr "Agar Twenty siz uchun mos boʻlsa, hammasi tayyor — siz hech narsa qilishingiz shart emas. Agar u sizga toʻgʻri kelmasa, shu muddatgacha bir marta bosish bilan bekor qilishingiz mumkin va sizdan toʻlov olinmaydi."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "If you did not ask for this, contact your workspace administrator and change your password."
+msgstr "Agar buni siz so‘ramagan bo‘lsangiz, ish maydoni administratoringiz bilan bog‘laning va parolingizni o‘zgartiring."
 
 #. js-lingui-explicit-id
 #: src/emails/server-admin-access-changed.email.tsx
@@ -184,6 +225,16 @@ msgid "Manage subscription"
 msgstr "Obunani boshqarish"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "New backup codes generated"
+msgstr "Yangi zaxira kodlari yaratildi"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "New backup codes were generated for your account in {workspaceDisplayName}. Your previous backup codes no longer work."
+msgstr "{workspaceDisplayName} dagi hisob qaydnomangiz uchun yangi zaxira kodlari yaratildi. Avvalgi zaxira kodlaringiz endi ishlamaydi."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-subscription-renewing.email.tsx
 msgid "No action is needed if you'd like to continue. If you'd rather not renew, you can cancel anytime before then."
 msgstr "Davom ettirmoqchi boʻlsangiz, hech qanday harakat zarur emas. Agar yangilashni istamasangiz, shu muddatgacha istalgan vaqtda bekor qilishingiz mumkin."
@@ -195,8 +246,8 @@ msgstr "Parol yangilandi"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Uni keyingi {remainingDays} {dayOrDays} ichida qayta faollashtirsangiz, barcha yozuvlar, koʻrinishlar va sozlamalar bilan aynan qoldirgan joyingizdan davom etasiz."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Uni keyingi {remainingDays, plural, one {# kun} other {# kun}} ichida qayta faollashtiring va barcha yozuvlar, ko‘rinishlar va sozlamalar bilan aynan qoldirgan joyingizdan davom etasiz."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
@@ -234,6 +285,12 @@ msgid "Set"
 msgstr "Oʻrnatish"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "Set up two-factor authentication again under Settings, Profile."
+msgstr "Sozlamalar, Profil bo‘limida ikki faktorli autentifikatsiyani qayta sozlang."
+
+#. js-lingui-explicit-id
 #: src/emails/password-reset-link.email.tsx
 msgid "Set your password 🗝"
 msgstr "Parolingizni oʻrnating 🗝"
@@ -247,6 +304,21 @@ msgstr "Yangi ish maydoni yaratish"
 #: src/emails/test.email.tsx
 msgid "Test email"
 msgstr "Sinov xati"
+
+#. js-lingui-explicit-id
+#: src/emails/send-email-verification-link.email.tsx
+msgid "Thanks for registering for an account on Twenty! Before we get started, we just need to confirm that this is you. Click below to verify your email address."
+msgstr "Twenty’da hisob qaydnomasidan o‘tganingiz uchun rahmat! Boshlashdan oldin, bu siz ekaningizni tasdiqlashimiz kerak. Elektron pochta manzilingizni tasdiqlash uchun quyidagi tugmani bosing."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+msgid "The authenticator for your account in {workspaceDisplayName} was removed from Settings. Your backup codes for this workspace no longer work."
+msgstr "{workspaceDisplayName} dagi hisob qaydnomangiz uchun autentifikator Sozlamalardan olib tashlandi. Ushbu ish maydoni uchun zaxira kodlaringiz endi ishlamaydi."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "The code can be used once and expires on {formattedExpiresAt}. Using it removes your current authenticator for this workspace and signs you out of your other sessions there."
+msgstr "Koddan bir marta foydalanish mumkin va uning muddati {formattedExpiresAt} da tugaydi. Undan foydalanish ushbu ish maydoni uchun joriy autentifikatoringizni olib tashlaydi va sizni u yerdagi boshqa seanslaringizdan chiqaradi."
 
 #. js-lingui-explicit-id
 #: src/emails/password-update-notify.email.tsx
@@ -264,9 +336,34 @@ msgid "To keep your workspace and everything you've built, add a payment method 
 msgstr "Ish maydoningiz va unda yaratganlaringizni saqlab qolish uchun toʻlov usulini qoʻshing va rejani tanlang."
 
 #. js-lingui-explicit-id
+#: src/components/BaseHead.tsx
+msgid "Twenty email"
+msgstr "Twenty elektron pochtasi"
+
+#. js-lingui-explicit-id
+#: src/components/Logo.tsx
+msgid "Twenty logo"
+msgstr "Twenty logotipi"
+
+#. js-lingui-explicit-id
 #: src/components/Footer.tsx
 msgid "Twenty.com, Public Benefit Corporation"
 msgstr "Twenty.com, Public Benefit Corporation"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "Two-factor authentication recovery code issued"
+msgstr "Ikki faktorli autentifikatsiya tiklash kodi berildi"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+msgid "Two-factor authentication removed"
+msgstr "Ikki faktorli autentifikatsiya olib tashlandi"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "Two-factor authentication reset"
+msgstr "Ikki faktorli autentifikatsiyani qayta o‘rnatish"
 
 #. js-lingui-explicit-id
 #: src/components/Footer.tsx
@@ -305,6 +402,11 @@ msgid "We don't like surprise charges, so here's a friendly heads up."
 msgstr "Kutilmagan toʻlovlarni yoqtirmaymiz, shuning uchun sizni doʻstona tarzda oldindan ogohlantiramiz."
 
 #. js-lingui-explicit-id
+#: src/emails/send-email-verification-link.email.tsx
+msgid "We received a request to change the email address associated with your Twenty account. Click below to confirm this change."
+msgstr "Twenty hisob qaydnomangiz bilan bog‘langan elektron pochta manzilini o‘zgartirish so‘rovini oldik. Ushbu o‘zgarishni tasdiqlash uchun quyidagi tugmani bosing."
+
+#. js-lingui-explicit-id
 #: src/components/Footer.tsx
 msgid "Website"
 msgstr "Veb-sayt"
@@ -313,6 +415,17 @@ msgstr "Veb-sayt"
 #: src/components/WhatIsTwenty.tsx
 msgid "What is Twenty?"
 msgstr "Twenty nima?"
+
+#. js-lingui-explicit-id
+#: src/emails/send-invite-link.email.tsx
+#: src/emails/validate-approved-access-domain.email.tsx
+msgid "Workspace logo"
+msgstr "Ish maydoni logotipi"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "You can generate new backup codes under Settings, Profile, Two-factor authentication."
+msgstr "Sozlamalar, Profil, Ikki faktorli autentifikatsiya bo'limida yangi zaxira kodlarini yaratishingiz mumkin."
 
 #. js-lingui-explicit-id
 #: src/emails/billing-subscription-renewing.email.tsx

@@ -43,6 +43,8 @@ export const computeRecordTableWidgetViewLoadContentSignature = (
       calendarLayout: view.calendarLayout,
       calendarFieldMetadataId: view.calendarFieldMetadataId,
       calendarEndFieldMetadataId: view.calendarEndFieldMetadataId,
+      listPinnedFieldMetadataId: view.listPinnedFieldMetadataId,
+      isCompact: view.isCompact,
     },
     groups: [...(view.viewGroups ?? [])]
       .sort((groupA, groupB) => groupA.position - groupB.position)

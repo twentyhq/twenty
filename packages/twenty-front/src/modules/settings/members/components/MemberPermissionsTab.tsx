@@ -6,17 +6,18 @@ import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { useMutation } from '@apollo/client/react';
 import { styled } from '@linaria/react';
-import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { SettingsPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
-import { IconArrowUpRight, IconUser, useIcons } from 'twenty-ui/icon';
+import { IconArrowUpRight, IconUser } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { UpdateWorkspaceMemberRoleDocument } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
+import { useLingui } from '@lingui/react/macro';
 
 const CONFIRM_ROLE_CHANGE_MODAL_ID = 'confirm-role-change-modal';
 
@@ -40,7 +41,7 @@ const StyledRoleSelector = styled.div`
 `;
 
 type MemberPermissionsTabProps = {
-  member: WorkspaceMember;
+  member: Pick<WorkspaceMember, 'id'>;
   roles: RoleWithPartialMembers[];
   allRoles: RoleWithPartialMembers[];
 };
@@ -50,6 +51,7 @@ export const MemberPermissionsTab = ({
   roles,
   allRoles,
 }: MemberPermissionsTabProps) => {
+  const { t } = useLingui();
   const primaryRole = roles?.[0];
   const { getIcon } = useIcons();
   const navigateSettings = useNavigateSettings();
@@ -74,14 +76,18 @@ export const MemberPermissionsTab = ({
 
   const handleRoleChangeRequest = (newRoleId: string) => {
     const newRole = allRoles.find((role) => role.id === newRoleId);
-    if (!newRole || newRoleId === primaryRole?.id) return;
+    if (!newRole || newRoleId === primaryRole?.id) {
+      return;
+    }
 
     setPendingRole(newRole);
     openDialog(CONFIRM_ROLE_CHANGE_MODAL_ID);
   };
 
   const handleConfirmRoleChange = async () => {
-    if (!member?.id || !pendingRole) return;
+    if (!member?.id || !pendingRole) {
+      return;
+    }
 
     try {
       await updateWorkspaceMemberRoleMutation({
@@ -92,12 +98,12 @@ export const MemberPermissionsTab = ({
         refetchQueries: ['GetRoles'],
       });
       enqueueToast({
-        variant: 'success',
+        status: 'success',
         children: t`Role updated successfully`,
       });
     } catch (error) {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children:
           error instanceof Error ? error.message : t`Failed to update role`,
       });
@@ -145,7 +151,11 @@ export const MemberPermissionsTab = ({
             variant="outline"
           >{t`Open in Roles`}</Button>
         </StyledRoleContainer>
-        <SettingsRolePermissions roleId={primaryRole.id} isEditable={false} />
+        <SettingsRolePermissions
+          roleId={primaryRole.id}
+          areRecordPermissionsEditable={false}
+          arePermissionFlagsEditable={false}
+        />
       </Section.Root>
 
       {pendingRole && (

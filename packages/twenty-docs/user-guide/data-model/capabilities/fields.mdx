@@ -3,6 +3,8 @@ title: Fields
 description: Understand the role of fields and how to manage them.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 
@@ -38,20 +40,21 @@ Twenty supports various field types:
 |------|-------------|---------|
 | Address | Structured address with street, city, state, country, postal code | Office Address |
 | Array | List of text values | Tags |
-| Boolean | True/false checkbox | Is Active |
+| True/False | True/false checkbox | Is Active |
 | Currency | Monetary value with currency code | Deal Amount (USD) |
 | Date | Date values | Close Date |
-| Date & Time | Date with time | Meeting Time |
-| Domain | Website domain (used for Companies) | acme.com |
-| Email | Email addresses (with primary + additional) | Contact Email |
+| Date and Time | Date with time | Meeting Time |
+| Emails | Email addresses (with primary + additional) | Contact Email |
+| Files | Files attached to the record | Contracts |
+| Full Name | First name and last name | Contact Name |
 | JSON | Structured JSON data | Custom metadata |
 | Links | URLs with labels (primary + secondary) | Website, LinkedIn |
-| Long Text | Multi-line text | Description, Notes |
-| Multi-Select | Multiple choices from a predefined list | Tags, Categories |
+| Multi-select | Multiple choices from a predefined list | Tags, Categories |
 | Number | Numeric values (integers or decimals) | Quantity, Score |
-| Phone | Phone numbers with country code | Work Phone |
+| Phones | Phone numbers with country code (primary + additional) | Work Phone |
 | Rating | Star rating (1-5) | Priority, Score |
 | Relation | Links to records in other objects | Company → People |
+| Rich Text | Formatted multi-line text | Description, Notes |
 | Select | Single choice from a predefined list | Stage, Status |
 | Text | Single line of text | Name, Title |
 
@@ -78,8 +81,8 @@ You can deactivate a field to hide it from the app without losing your data. Thi
 Here's how you can do it:
 
 1. Find the field you want to deactivate in your object settings.
-2. Click the three dots `⋮` next to the field to open the menu.
-3. Select `Deactivate` from the dropdown.
+2. Click the field to open it.
+3. In the **Danger zone** section, click `Deactivate`.
 
 <img src="/images/user-guide/fields/deactivate-field.png" style={{width:'100%'}}/>
 
@@ -99,13 +102,13 @@ If you get an error when setting uniqueness, check for duplicate values in your 
 
 ## Indexes (Advanced)
 
-Database indexes are managed automatically — adding your own is rarely necessary and easy to get wrong. With Advanced mode on, each object has an **Indexes** section under `Settings → Data Model → <object>` for the cases where you know you need one.
+Database indexes are managed automatically — adding your own is rarely necessary and easy to get wrong. For the cases where you know you need one, open `Settings → Data Model → <object>`, go to the **Settings** tab and click **Manage indexes** in the **Advanced** section.
 
 ## Field Configuration Best Practices
 
 ### Naming Conventions and Limitations
 - **Singular and plural names must be distinct**: Our GraphQL API needs distinct names for mutations
-- **Protected field names**: some names are reserved for system usage (e.g., `Type`, `Application`)
+- **Protected field names**: some names are reserved for system usage (e.g., `type`, `workflow`)
 
 ### Currency and Phone Fields
 - **Default currency**: can be configured via the data model
@@ -115,4 +118,6 @@ Database indexes are managed automatically — adding your own is rarely necessa
 - **A default option can be selected** for each Select field
 
 ### Record Text Fields
-- **Each object has one main display field**: This field appears in the leftmost column and represents the record when linked to other objects. It must be a text field. For example, People uses `Name` as the main field, so when you link a person to a company, you'll see their name in the company's view.
+- **Each object has one main display field**: This field appears in the leftmost column and represents the record when linked to other objects. It must be a Text or Full Name field. For example, People uses `Name` as the main field, so when you link a person to a company, you'll see their name in the company's view.
+
+<PageBanner illustration="card-page-fields" />

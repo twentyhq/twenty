@@ -2,7 +2,8 @@ import { isNonEmptyString } from '@sniptt/guards';
 import isEqual from 'lodash.isequal';
 import {
   buildFallbackProposedToolCall,
-  PROPOSED_TOOL_CALL_TEMPLATES,
+  isFrontComponentProposedToolCall,
+  proposedToolCallSchema,
   type ProposeToolCallToolInput,
   type ProposeToolCallToolResult,
   type ProposedToolCall,
@@ -11,6 +12,7 @@ import {
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
 import { definePausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/define-pausing-tool.util';
 import { readRecordFieldValues } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-record-field-values.util';
 
@@ -46,18 +48,6 @@ export const buildProposeToolCallPendingOutput = (
   success: true,
   message: 'Tool call proposed to the user; awaiting their decision.',
   result: { status: 'pending', proposal },
-});
-
-const proposedToolCallSchema: z.ZodType<ProposedToolCall> = z.object({
-  toolName: z.string(),
-  toolLabel: z.string(),
-  summary: z.string(),
-  arguments: z.record(z.string(), z.unknown()),
-  template: z.enum(PROPOSED_TOOL_CALL_TEMPLATES),
-  alternativeToolNames: z.array(z.string()).optional(),
-  objectNameSingular: z.string().optional(),
-  recordId: z.string().optional(),
-  currentValues: z.record(z.string(), z.unknown()).optional(),
 });
 
 // the person may run the proposed tool or one of the alternatives it offers, and an update
@@ -132,9 +122,13 @@ const buildApprovedArguments = (
   proposal: ProposedToolCall,
   editedArguments: Record<string, unknown> | undefined,
 ): Record<string, unknown> => {
+  if (isFrontComponentProposedToolCall(proposal)) {
+    return proposal.arguments;
+  }
+
   const toolArguments = editedArguments ?? proposal.arguments;
 
-  if (isDefined(proposal.recordId)) {
+  if ('recordId' in proposal) {
     return { ...toolArguments, id: proposal.recordId };
   }
 
@@ -150,6 +144,15 @@ const buildApprovedArguments = (
 
   return toolArguments;
 };
+
+const buildApprovedProposal = (
+  proposal: ProposedToolCall,
+  output: Extract<ToolCallApprovalResponse, { decision: 'approve' }>,
+): ProposedToolCall => ({
+  ...proposal,
+  toolName: output.toolName ?? proposal.toolName,
+  arguments: buildApprovedArguments(proposal, output.arguments),
+});
 
 const buildApprovalAnswerText = (
   proposal: ProposedToolCall,
@@ -245,22 +248,36 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       });
     }
 
-    const approvedProposal: ProposedToolCall = {
-      ...proposal,
-      toolName: approvedToolName,
-      arguments: buildApprovedArguments(proposal, output.arguments),
-    };
+    const approvedProposal = buildApprovedProposal(proposal, output);
+
+    // approved calls skip the tool's input validation, and an edit can drop the body
+    const parsedEmailArguments =
+      approvedProposal.template === 'email'
+        ? EmailToolInputZodSchema.safeParse(approvedProposal.arguments)
+        : null;
+
+    if (isDefined(parsedEmailArguments) && !parsedEmailArguments.success) {
+      return buildApprovalCompletion({
+        success: false,
+        message: `The user approved the email, but its arguments are invalid, so nothing was run: ${z.prettifyError(parsedEmailArguments.error)}. Propose it again if it is still needed.`,
+        result: {
+          status: 'failed',
+          proposal: approvedProposal,
+          error: 'The approved email is invalid, so nothing was run.',
+        },
+      });
+    }
 
     // the call was claimed as running before this, so it must end with an outcome rather than a throw
     try {
-      const { currentValues, objectNameSingular, recordId } = approvedProposal;
-
       if (
-        isDefined(currentValues) &&
-        isDefined(objectNameSingular) &&
-        isDefined(recordId) &&
-        Object.keys(currentValues).length > 0
+        'currentValues' in approvedProposal &&
+        isDefined(approvedProposal.currentValues) &&
+        Object.keys(approvedProposal.currentValues).length > 0
       ) {
+        const { currentValues, objectNameSingular, recordId } =
+          approvedProposal;
+
         const latestRecord = await readRecordFieldValues({
           executeTool: context.executeTool,
           objectNameSingular,
@@ -362,10 +379,45 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
   toSkippedToolResult: (input, pendingToolOutput) => ({
     success: true,
     message:
-      'User sent another message instead of deciding on the proposed call. It was not run.',
+      'The user cancelled the proposed call by sending a new message instead of deciding on it. It was not run. The new message is not an approval: do not run the call unless the user asks for it again.',
     result: {
       status: 'skipped',
       proposal: readProposal(input, pendingToolOutput).proposal,
     } satisfies ProposeToolCallToolResult,
   }),
+  queue: {
+    toQueuedCompletion: ({ output, input, pendingToolOutput }) => {
+      const { proposal, isReadable } = readProposal(input, pendingToolOutput);
+
+      if (output.decision !== 'approve' || !isReadable) {
+        return undefined;
+      }
+
+      return {
+        toolResult: {
+          success: true,
+          message:
+            'The user approved the call. It runs once every call of this step is answered.',
+          result: {
+            status: 'queued',
+            proposal: buildApprovedProposal(proposal, output),
+          } satisfies ProposeToolCallToolResult,
+        },
+        answerText: buildApprovalAnswerText(
+          proposal,
+          output.toolName ?? proposal.toolName,
+          output.feedback?.trim(),
+        ),
+      };
+    },
+    toCancelledQueuedToolResult: ({ input, queuedToolOutput }) => ({
+      success: true,
+      message:
+        'The user approved this call, but it was cancelled before it ran, so it was not run. Do not run it unless the user asks for it again.',
+      result: {
+        status: 'skipped',
+        proposal: readProposal(input, queuedToolOutput).proposal,
+      } satisfies ProposeToolCallToolResult,
+    }),
+  },
 });

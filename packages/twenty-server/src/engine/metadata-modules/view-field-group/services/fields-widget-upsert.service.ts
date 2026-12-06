@@ -5,7 +5,6 @@ import {
   isDefined,
   isFieldMetadataEligibleForFieldsWidget,
 } from 'twenty-shared/utils';
-import { IsNull } from 'typeorm';
 import { v4 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -199,7 +198,7 @@ export class FieldsWidgetUpsertService {
     }
 
     const view = await this.viewRepository.findOne(workspaceId, {
-      where: { id: viewId, deletedAt: IsNull() },
+      where: { id: viewId },
     });
 
     if (!isDefined(view)) {
@@ -277,6 +276,9 @@ export class FieldsWidgetUpsertService {
               name: inputGroup.name,
               position: inputGroup.position,
               isVisible: inputGroup.isVisible,
+              ...(isDefined(inputGroup.isCollapsedByDefault)
+                ? { isCollapsedByDefault: inputGroup.isCollapsedByDefault }
+                : {}),
             },
             shouldOverride,
             callerApplicationUniversalIdentifier:
@@ -550,10 +552,16 @@ export class FieldsWidgetUpsertService {
           size: DEFAULT_VIEW_FIELD_SIZE,
           position: inputField.position,
           aggregateOperation: null,
+          relationTargetFieldMetadataId: null,
+          relationScope: null,
+          relationTargetFieldMetadataUniversalIdentifier: null,
+          universalRelationScope: null,
+          label: null,
           overrides: null,
           universalOverrides: null,
           isActive: true,
           isSystemSideEffect: false,
+          isCanonical: true,
           createdAt: now,
           updatedAt: now,
           deletedAt: null,
@@ -813,10 +821,16 @@ export class FieldsWidgetUpsertService {
         size: DEFAULT_VIEW_FIELD_SIZE,
         position: inputField.position,
         aggregateOperation: null,
+        relationTargetFieldMetadataId: null,
+        relationScope: null,
+        relationTargetFieldMetadataUniversalIdentifier: null,
+        universalRelationScope: null,
+        label: null,
         overrides: null,
         universalOverrides: null,
         isActive: true,
         isSystemSideEffect: false,
+        isCanonical: true,
         createdAt: now,
         updatedAt: now,
         deletedAt: null,
@@ -896,6 +910,7 @@ export class FieldsWidgetUpsertService {
       name: inputGroup.name,
       position: inputGroup.position,
       isVisible: inputGroup.isVisible,
+      isCollapsedByDefault: inputGroup.isCollapsedByDefault ?? false,
       viewId,
       viewUniversalIdentifier,
       isActive: true,
@@ -921,7 +936,9 @@ export class FieldsWidgetUpsertService {
     return (
       effectiveExisting.name !== input.name ||
       effectiveExisting.position !== input.position ||
-      effectiveExisting.isVisible !== input.isVisible
+      effectiveExisting.isVisible !== input.isVisible ||
+      (isDefined(input.isCollapsedByDefault) &&
+        effectiveExisting.isCollapsedByDefault !== input.isCollapsedByDefault)
     );
   }
 }

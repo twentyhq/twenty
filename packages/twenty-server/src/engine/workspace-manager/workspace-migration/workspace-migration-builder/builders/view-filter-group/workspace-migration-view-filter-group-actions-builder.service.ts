@@ -4,6 +4,7 @@ import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 
 import { type UniversalUpdateViewFilterGroupAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-filter-group/types/workspace-migration-view-filter-group-action.type';
 import { WorkspaceEntityMigrationBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service';
+import { type FlatEntityCreationValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-creation-validation-args.type';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { type UniversalFlatEntityValidationReturnType } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-result.type';
@@ -20,7 +21,7 @@ export class WorkspaceMigrationViewFilterGroupActionsBuilderService extends Work
   }
 
   protected validateFlatEntityCreation(
-    args: UniversalFlatEntityValidationArgs<
+    args: FlatEntityCreationValidationArgs<
       typeof ALL_METADATA_NAME.viewFilterGroup
     >,
   ): UniversalFlatEntityValidationReturnType<
@@ -46,7 +47,7 @@ export class WorkspaceMigrationViewFilterGroupActionsBuilderService extends Work
       action: {
         type: 'create',
         metadataName: 'viewFilterGroup',
-        flatEntity: flatViewFilterGroupToValidate,
+        flatEntities: [flatViewFilterGroupToValidate],
       },
     };
   }

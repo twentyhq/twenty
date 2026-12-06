@@ -2,11 +2,12 @@ import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { SidePanelPages } from 'twenty-shared/types';
-import { IconClock } from 'twenty-ui/icon';
+import { IconZzz } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
 
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { snoozeAiChatThreadIdsComponentState } from '@/side-panel/pages/snooze-ai-chat/states/snoozeAiChatThreadIdsComponentState';
+import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
+import { snoozeAiChatThreadIdsComponentState } from '@/side-panel/states/snoozeAiChatThreadIdsComponentState';
 
 export const useOpenSnoozeAiChatInSidePanel = () => {
   const { t } = useLingui();
@@ -14,18 +15,30 @@ export const useOpenSnoozeAiChatInSidePanel = () => {
   const { navigateSidePanelMenu } = useSidePanelMenu();
 
   const openSnoozeAiChatInSidePanel = useCallback(
-    (threadIds: string[]) => {
+    ({
+      threadIds,
+      isInChannel,
+    }: {
+      threadIds: string[];
+      isInChannel: boolean;
+    }) => {
       const pageId = v4();
 
       store.set(
         snoozeAiChatThreadIdsComponentState.atomFamily({ instanceId: pageId }),
         threadIds,
       );
+      store.set(
+        isSnoozeInboxForChannelComponentState.atomFamily({
+          instanceId: pageId,
+        }),
+        isInChannel,
+      );
 
       navigateSidePanelMenu({
         page: SidePanelPages.SnoozeAiChat,
         pageTitle: t`Snooze`,
-        pageIcon: IconClock,
+        pageIcon: IconZzz,
         pageId,
       });
     },

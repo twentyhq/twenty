@@ -2,6 +2,62 @@
 
 exports[`STANDARD_OBJECTS universal identifiers should never change without an explicit snapshot update 1`] = `
 {
+  "accessGroup": {
+    "fields": {
+      "createdAt": {
+        "universalIdentifier": "33aeb537-bd63-5f25-8623-d0e62867de62",
+      },
+      "createdBy": {
+        "universalIdentifier": "25371b89-ffee-5d25-a2d9-48d877189573",
+      },
+      "deletedAt": {
+        "universalIdentifier": "16080650-3c69-5b30-bea7-8f684bcee608",
+      },
+      "groupHash": {
+        "universalIdentifier": "04687cce-1268-4774-b47e-04076a152630",
+      },
+      "id": {
+        "universalIdentifier": "24bab7ca-6503-5243-8d11-8c35f5cb8855",
+      },
+      "memberFieldValues": {
+        "universalIdentifier": "a0d519f8-cc6b-4bb5-b107-89213d683705",
+      },
+      "objectMetadataId": {
+        "universalIdentifier": "a1e1a495-ed2e-4e8d-8814-6ef0d1e484d0",
+      },
+      "position": {
+        "universalIdentifier": "0e58d739-4e5d-53b2-b472-1f747198202e",
+      },
+      "roleId": {
+        "universalIdentifier": "0f8c81b0-6d46-4593-97cb-97216de930ff",
+      },
+      "rowLevelPermissionPredicateGroupId": {
+        "universalIdentifier": "03f12114-2b40-4dc0-9963-6c2e059bc4b3",
+      },
+      "searchVector": {
+        "universalIdentifier": "a6e1fe3d-d28c-55dd-9416-2e5c5984f186",
+      },
+      "updatedAt": {
+        "universalIdentifier": "4ee4a2f8-a42c-5b14-917f-a9ff57d4a40f",
+      },
+      "updatedBy": {
+        "universalIdentifier": "63f9ebe7-c3d5-53b2-b6eb-e4c527ee7c20",
+      },
+    },
+    "indexes": {
+      "groupHashUniqueIndex": {
+        "universalIdentifier": "dcb0d254-43ae-442e-9223-8ac052eddb28",
+      },
+      "objectMetadataIdIndex": {
+        "universalIdentifier": "60e48c2a-a3db-4f11-b25b-49c7e8a385bc",
+      },
+      "roleIdIndex": {
+        "universalIdentifier": "933f2eee-0856-46fd-b144-ffd4bad7e9c8",
+      },
+    },
+    "universalIdentifier": "47f4ed44-4312-467f-b6f5-787f91037a1d",
+    "views": {},
+  },
   "agentChatThread": {
     "fields": {
       "activeStreamId": {
@@ -16,11 +72,23 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "attachments": {
         "universalIdentifier": "2a0e0b57-e55b-5432-9ec1-04a43f4cd8b8",
       },
+      "channelArchivedAt": {
+        "universalIdentifier": "ec6f5b94-277e-4f06-85f9-08d724518eda",
+      },
+      "channelId": {
+        "universalIdentifier": "5a3f55ff-a486-4a69-a673-7873deb306bd",
+      },
+      "channelSnoozedUntil": {
+        "universalIdentifier": "6d2963a4-7266-42b9-8d76-a06c3f2b7520",
+      },
       "contextWindowTokens": {
         "universalIdentifier": "c58dc0b0-bd0e-4ee2-8a80-615a2d8fc7c8",
       },
       "conversationSize": {
         "universalIdentifier": "f34617ff-a0de-4116-a5ad-7cfd1d0c6d5a",
+      },
+      "conversationType": {
+        "universalIdentifier": "66f93c2f-ae10-4c1a-8510-355a521f7899",
       },
       "createdAt": {
         "universalIdentifier": "a8019021-2b81-5991-bf86-b1eab8e55500",
@@ -28,8 +96,17 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "deletedAt": {
         "universalIdentifier": "58116005-31cb-59be-9a8d-da2dd428d9b7",
       },
+      "directMessageFirstWorkspaceMemberId": {
+        "universalIdentifier": "dd7e093b-06af-47f3-a246-57ae2de33244",
+      },
+      "directMessageSecondWorkspaceMemberId": {
+        "universalIdentifier": "730c7491-35fa-4bce-90e1-29901e08eba3",
+      },
       "id": {
         "universalIdentifier": "59b74693-2b88-5eb9-82ef-23b1e75c2b78",
+      },
+      "isAssistantParticipant": {
+        "universalIdentifier": "d901f5bc-23ba-48ac-9103-145da4b76afe",
       },
       "lastActivityAt": {
         "universalIdentifier": "b3847509-8e98-4038-88de-dd891767d6fc",
@@ -39,9 +116,6 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "lastMessageText": {
         "universalIdentifier": "1c16eaef-172b-4778-b14b-f302bc6021e4",
-      },
-      "lastStreamError": {
-        "universalIdentifier": "2e389238-ba5c-4951-83d4-b14f94592c5c",
       },
       "messages": {
         "universalIdentifier": "5c851a60-e5d9-4b1e-9926-c2eab6fc9e62",
@@ -82,9 +156,6 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "updatedAt": {
         "universalIdentifier": "d6db0ef9-8f0f-5a8c-b218-2837154c29fe",
       },
-      "userWorkspaceId": {
-        "universalIdentifier": "bf830886-b6dc-46e9-a229-eecbb0e66032",
-      },
       "workspaceMember": {
         "universalIdentifier": "6f3ed3b5-0642-4a2a-9558-98376adb60f4",
       },
@@ -96,14 +167,167 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "assigneeIndex": {
         "universalIdentifier": "a65524f8-c999-448b-b9f4-c9ecce15fd13",
       },
-      "ownerIndex": {
-        "universalIdentifier": "c97a4c97-266b-490a-a4d6-76274f5de429",
+      "channelLastActivityIndex": {
+        "universalIdentifier": "bd129bd1-db66-4c74-a64e-819d2edd3062",
+      },
+      "directMessagePairUniqueIndex": {
+        "universalIdentifier": "365c5b24-cd52-4ebc-98d2-23c5684216d5",
       },
       "workspaceMemberIndex": {
         "universalIdentifier": "079f2dd7-6c11-4eae-be8a-cce2d1bee0fb",
       },
     },
     "universalIdentifier": "fab0fff8-0c90-4116-9bb0-7dbc07392633",
+    "views": {
+      "assignedToMe": {
+        "universalIdentifier": "1cddfa2c-38c0-4fda-80f3-cd01e37bf8e3",
+        "viewFields": {
+          "assignee": {
+            "universalIdentifier": "86d1e298-5878-43bb-bac8-3d856ac94ee8",
+          },
+          "channelId": {
+            "universalIdentifier": "c98ab809-cb33-45a3-8060-b935578dab4d",
+          },
+          "createdAt": {
+            "universalIdentifier": "f30f67f7-ea19-48fa-acf9-e0a3530fbe01",
+          },
+          "lastMessageSenderWorkspaceMemberId": {
+            "universalIdentifier": "b72268ee-b72c-4e76-a4bd-43d3efb8ecd7",
+          },
+          "lastMessageText": {
+            "universalIdentifier": "bc270344-a41b-4b32-8c51-9c244ffc3261",
+          },
+          "title": {
+            "universalIdentifier": "842e98ae-5749-41c2-890e-d802a69103c2",
+          },
+        },
+        "viewFilters": {
+          "assigneeIsMe": {
+            "universalIdentifier": "defbcad5-d91f-4e9a-90c6-9bac578ef374",
+          },
+        },
+      },
+      "done": {
+        "universalIdentifier": "81ee1b41-8035-46d1-85ae-18a75616954a",
+        "viewFields": {
+          "assignee": {
+            "universalIdentifier": "7f42091b-4767-4c79-ac8f-0764356d89df",
+          },
+          "channelId": {
+            "universalIdentifier": "d21a5acf-35a2-4336-8cb8-08d9cc5a3178",
+          },
+          "createdAt": {
+            "universalIdentifier": "5b0fa198-535c-47df-91fd-4f57c2cf5daa",
+          },
+          "lastMessageSenderWorkspaceMemberId": {
+            "universalIdentifier": "39d57c55-54ef-4120-8419-51f70b2b1619",
+          },
+          "lastMessageText": {
+            "universalIdentifier": "f7d8f9ee-a16a-4fd5-b66a-67bb07ca9ae6",
+          },
+          "title": {
+            "universalIdentifier": "bd6443df-ffd7-4f47-8c21-0ae9d2ebf914",
+          },
+        },
+      },
+      "mentions": {
+        "universalIdentifier": "0a5d7727-2263-46b1-a795-9227559faf6f",
+        "viewFields": {
+          "assignee": {
+            "universalIdentifier": "923ab6e6-6b33-484c-922b-b1d2b498ee6f",
+          },
+          "channelId": {
+            "universalIdentifier": "2908aae6-ddac-43da-8126-ec723064d176",
+          },
+          "createdAt": {
+            "universalIdentifier": "9260f1b6-d144-4c3e-86ef-a94a9b7a3886",
+          },
+          "lastMessageSenderWorkspaceMemberId": {
+            "universalIdentifier": "0cc4c6ad-85aa-42a5-8753-d8e9c8f6006f",
+          },
+          "lastMessageText": {
+            "universalIdentifier": "7da6c3f5-d109-4172-a1ac-e8dd51a628cf",
+          },
+          "title": {
+            "universalIdentifier": "3bb06dae-01f9-419c-8713-b578fb6db17e",
+          },
+        },
+      },
+      "needsInput": {
+        "universalIdentifier": "0b97f7e4-423a-4e2f-93b9-7a5bcde62c03",
+        "viewFields": {
+          "assignee": {
+            "universalIdentifier": "8c6353a2-a98a-4872-9c08-bbaa5009d1a0",
+          },
+          "channelId": {
+            "universalIdentifier": "3bb7d1e3-3f20-45fe-bb21-60129f802503",
+          },
+          "createdAt": {
+            "universalIdentifier": "c0cdc31f-35d1-411b-8f76-0ff3bc4ff1be",
+          },
+          "lastMessageSenderWorkspaceMemberId": {
+            "universalIdentifier": "0efa3f82-9f99-4144-8eef-0e5a51459ee9",
+          },
+          "lastMessageText": {
+            "universalIdentifier": "a856d3ac-dc8c-48b8-8b3a-9294a9a4ed9e",
+          },
+          "title": {
+            "universalIdentifier": "21f4b070-eae9-4ee6-bd12-d8d32a49051a",
+          },
+        },
+        "viewFilters": {
+          "pendingQuestionMessageIdIsNotEmpty": {
+            "universalIdentifier": "05baa741-58a6-4641-abe2-267a1268e53b",
+          },
+        },
+      },
+      "open": {
+        "universalIdentifier": "e9a3781b-db78-41bb-a0e4-f6324770432a",
+        "viewFields": {
+          "assignee": {
+            "universalIdentifier": "66d7c094-38ae-48ec-b13e-b0ab1524191d",
+          },
+          "channelId": {
+            "universalIdentifier": "11bb7c71-b3b8-40ac-83bc-7b898c143396",
+          },
+          "createdAt": {
+            "universalIdentifier": "dddf8ac0-a06b-42c6-a046-ea4c6c5b3fea",
+          },
+          "lastMessageSenderWorkspaceMemberId": {
+            "universalIdentifier": "80112b71-a98a-4bd1-9368-75c4def1e1d2",
+          },
+          "lastMessageText": {
+            "universalIdentifier": "b2a48e39-4497-40a2-ab6d-fc149e14b86b",
+          },
+          "title": {
+            "universalIdentifier": "ee0068ac-e2e1-41f3-ab91-7e170f8d57e9",
+          },
+        },
+      },
+      "snoozed": {
+        "universalIdentifier": "31e8f41f-53ed-4dfd-aaa7-6d0d5dd2d56d",
+        "viewFields": {
+          "assignee": {
+            "universalIdentifier": "cf4acc66-0a78-4674-a857-93c54d555515",
+          },
+          "channelId": {
+            "universalIdentifier": "fcf7ec22-671a-4da0-afd1-268adc014419",
+          },
+          "createdAt": {
+            "universalIdentifier": "fecf62fb-bbe8-4047-94b8-98dc5b81025f",
+          },
+          "lastMessageSenderWorkspaceMemberId": {
+            "universalIdentifier": "f2e2b179-2422-40d9-8283-d71911f363d8",
+          },
+          "lastMessageText": {
+            "universalIdentifier": "a7723344-d641-4065-a227-2cc12eceedb8",
+          },
+          "title": {
+            "universalIdentifier": "c178dd98-fd51-488c-9c79-3d05dcba71e8",
+          },
+        },
+      },
+    },
   },
   "agentChatThreadParticipant": {
     "fields": {
@@ -127,6 +351,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "lastReadAt": {
         "universalIdentifier": "7e3a8319-c127-4c4f-add4-6feac37ea555",
+      },
+      "mentionsResolvedAt": {
+        "universalIdentifier": "12c0b0c8-86b2-48e5-8e2f-56a9eb9162c4",
       },
       "snoozedUntil": {
         "universalIdentifier": "65bc5785-877d-4363-b65c-95175ba20fd0",
@@ -161,6 +388,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "id": {
         "universalIdentifier": "3fa2b4a3-bd88-50cb-954b-db72480f7290",
+      },
+      "target": {
+        "universalIdentifier": "2c4cc537-39a2-4df9-81a1-dda26eb19658",
       },
       "targetCompany": {
         "universalIdentifier": "b06cb6c7-6dc1-5b79-a2fc-c6abab6c1969",
@@ -223,23 +453,20 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "id": {
         "universalIdentifier": "ca1c5b84-2d21-50c8-87d9-11dad536c9bd",
       },
-      "isHidden": {
-        "universalIdentifier": "be06f3d5-edb4-4243-89ad-71810b79b319",
-      },
       "parts": {
         "universalIdentifier": "017e4930-118d-4624-8ce4-4e574f89f86d",
       },
       "processedAt": {
         "universalIdentifier": "b1a72274-095e-41f6-95d3-e5b407ff3f0b",
       },
+      "reactions": {
+        "universalIdentifier": "945e1e83-af08-45c9-8d6c-fb49f1e4a21c",
+      },
       "role": {
         "universalIdentifier": "5dc985f3-edad-4ebf-9844-b34ca686855b",
       },
       "senderApplicationId": {
         "universalIdentifier": "d204d45a-6ccc-40cb-8281-b6ed635c247b",
-      },
-      "senderUserWorkspaceId": {
-        "universalIdentifier": "f4184c3a-b85c-4cef-8181-b2fefdf98fda",
       },
       "senderWorkspaceMember": {
         "universalIdentifier": "69bea8e1-451d-4c3c-9d34-505b5a67e06e",
@@ -260,9 +487,6 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
     "indexes": {
       "agentIndex": {
         "universalIdentifier": "465b20e1-d4cd-4d80-a85b-78bd1f0e70ad",
-      },
-      "hiddenKickoffIndex": {
-        "universalIdentifier": "1d423c31-007a-4fcd-8514-dcb1f7a8fa78",
       },
       "senderWorkspaceMemberIndex": {
         "universalIdentifier": "8ecdac01-7bbe-411e-8461-6ff265c90759",
@@ -367,6 +591,43 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
     },
     "universalIdentifier": "214bacb0-df89-494e-be42-e5b11c99cff6",
   },
+  "agentMessageReaction": {
+    "fields": {
+      "agentId": {
+        "universalIdentifier": "08851641-cb7e-442c-a698-145ade9dd611",
+      },
+      "createdAt": {
+        "universalIdentifier": "f7d1a78c-7a05-5f20-9d7f-c53adcb5a8d3",
+      },
+      "deletedAt": {
+        "universalIdentifier": "05ea3618-9342-5067-b98c-250bddc14152",
+      },
+      "emoji": {
+        "universalIdentifier": "88eeecdd-08a7-4744-bdd1-86b7f4a14394",
+      },
+      "id": {
+        "universalIdentifier": "a147d91d-7109-526a-bebe-3a0eb81f251f",
+      },
+      "message": {
+        "universalIdentifier": "18fec29f-89bd-4f33-8b80-f7a83a9a2e31",
+      },
+      "updatedAt": {
+        "universalIdentifier": "e149d3c2-4a6a-5f01-b156-c6a63550c59e",
+      },
+      "workspaceMember": {
+        "universalIdentifier": "77265b6b-b634-426a-8972-8601947ca6ad",
+      },
+    },
+    "indexes": {
+      "messageWorkspaceMemberEmojiUniqueIndex": {
+        "universalIdentifier": "4089a239-e2d0-4e3e-83e8-e9b555a8a31d",
+      },
+      "workspaceMemberIndex": {
+        "universalIdentifier": "565d89ab-2c11-4ebe-aaaf-8dbc4d79a9e5",
+      },
+    },
+    "universalIdentifier": "7d34e524-cbaf-4a53-b021-eb0313397f22",
+  },
   "agentTurn": {
     "fields": {
       "agentId": {
@@ -428,6 +689,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
     },
     "indexes": {
+      "agentIdCreatedAtIndex": {
+        "universalIdentifier": "39fbc85e-22ec-4279-8c67-f3f0850b68c9",
+      },
       "agentIndex": {
         "universalIdentifier": "606e8ba3-f322-426b-bef8-2208f67a541a",
       },
@@ -469,6 +733,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "searchVector": {
         "universalIdentifier": "e3222f8c-aad5-5873-9a10-648908f48f81",
       },
+      "target": {
+        "universalIdentifier": "20202020-f634-435d-ab8d-e1168b375c69",
+      },
       "targetAgentChatThread": {
         "universalIdentifier": "5beddb5d-6e18-5e7b-be55-de88e47fc337",
       },
@@ -477,6 +744,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "targetDashboard": {
         "universalIdentifier": "3af87717-6757-5d61-940e-3016cff35cdc",
+      },
+      "targetMessage": {
+        "universalIdentifier": "4d1a84b6-ba6c-5f18-baf6-084aae64eccd",
       },
       "targetNote": {
         "universalIdentifier": "a627557c-db37-53be-8a59-9aa2d45cd7ee",
@@ -489,9 +759,6 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "targetTask": {
         "universalIdentifier": "ace06117-9980-5506-adae-74c71556728b",
-      },
-      "targetWorkflow": {
-        "universalIdentifier": "edbe3ea7-b9ff-5b23-9a81-ef53a190c873",
       },
       "updatedAt": {
         "universalIdentifier": "8ac2b742-975b-5633-9f7f-fcf9920a72e8",
@@ -510,6 +777,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "dashboardIdIndex": {
         "universalIdentifier": "c10eba2d-ff1a-4eab-9285-50481c12a003",
       },
+      "messageIdIndex": {
+        "universalIdentifier": "83c77988-2dc4-4575-bac5-f0f50c05568e",
+      },
       "noteIdIndex": {
         "universalIdentifier": "9d31ea73-13b6-4e06-84ee-c66c72bf7787",
       },
@@ -521,9 +791,6 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "taskIdIndex": {
         "universalIdentifier": "b8d4f9a3-0c25-4e7b-9f6a-2d3e4c5b6f70",
-      },
-      "workflowIdIndex": {
-        "universalIdentifier": "fadeab4b-79ee-4173-af79-72c51fbad888",
       },
     },
     "morphIds": {
@@ -565,9 +832,6 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           },
           "targetTask": {
             "universalIdentifier": "cc9c44ea-c27e-5f57-9094-85cf14dae3e2",
-          },
-          "targetWorkflow": {
-            "universalIdentifier": "75d1d092-412f-57b1-9e74-e3f8285a3f0c",
           },
         },
       },
@@ -668,6 +932,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
   },
   "calendarChannelEventAssociation": {
     "fields": {
+      "accountOwner": {
+        "universalIdentifier": "c87b6c5a-d761-4d8f-b62e-af459a11ba1f",
+      },
       "calendarChannelId": {
         "universalIdentifier": "20202020-93ee-4da4-8d58-0282c4a9cb7d",
       },
@@ -685,6 +952,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "eventExternalId": {
         "universalIdentifier": "20202020-9ec8-48bb-b279-21d0734a75a1",
+      },
+      "handle": {
+        "universalIdentifier": "f3a2e285-abb7-44c5-a4bf-06a44101a33f",
       },
       "id": {
         "universalIdentifier": "091cefe6-349d-57a5-8a88-1e1d8bf99937",
@@ -706,11 +976,17 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
     },
     "indexes": {
+      "accountOwnerIdIndex": {
+        "universalIdentifier": "740776d1-fe14-41b9-80b9-11c610765f0c",
+      },
       "calendarChannelIdIndex": {
         "universalIdentifier": "ff6b86c1-3112-4dfa-b734-c4789111a716",
       },
       "calendarEventIdIndex": {
         "universalIdentifier": "47a3c8d2-9f14-4b6e-8c5d-1a2b3f4e5c69",
+      },
+      "eventExternalIdIndex": {
+        "universalIdentifier": "b14d63d0-c1ab-470f-927d-9c0c05277caa",
       },
     },
     "universalIdentifier": "20202020-491b-4aaa-9825-afd1bae6ae00",
@@ -837,7 +1113,11 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
         "universalIdentifier": "ace17dae-1488-50eb-849e-02f409627627",
       },
     },
-    "indexes": {},
+    "indexes": {
+      "iCalUidIndex": {
+        "universalIdentifier": "e38d1418-f994-4f0d-b0cd-41d4da240ea0",
+      },
+    },
     "universalIdentifier": "20202020-8f1d-4eef-9f85-0d1965e27221",
     "views": {
       "allCalendarEvents": {
@@ -1083,6 +1363,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "searchVector": {
         "universalIdentifier": "03336cfc-bec6-5aeb-81a4-eff824e4fcea",
+      },
+      "target": {
+        "universalIdentifier": "676e9f68-7b5c-41e6-b46d-2fb9527b7051",
       },
       "targetCompany": {
         "universalIdentifier": "86d8ec48-6546-5434-a5bc-ba7e4374ecfc",
@@ -1583,6 +1866,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
   },
   "message": {
     "fields": {
+      "attachments": {
+        "universalIdentifier": "cd2ccd87-c134-5aba-a8e7-937a4a1ca2d6",
+      },
       "createdAt": {
         "universalIdentifier": "74d0ddc0-4dbe-5c29-8d4a-2e512c1e66ab",
       },
@@ -1718,6 +2004,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "bouncedCount": {
         "universalIdentifier": "20d884a9-34dd-4667-8ecb-ceec224258e2",
       },
+      "clickRate": {
+        "universalIdentifier": "7999aebc-51f4-4b93-9925-717db707c703",
+      },
       "complainedCount": {
         "universalIdentifier": "82842cfa-f12a-4bab-bbde-b2cf587d0406",
       },
@@ -1751,6 +2040,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "name": {
         "universalIdentifier": "dc8bca0e-37c4-4b78-814d-2e91124274e3",
       },
+      "openRate": {
+        "universalIdentifier": "77529a55-d723-4c91-9df7-0190fd760e93",
+      },
       "position": {
         "universalIdentifier": "e43f6c94-602c-54af-a398-559510beb43b",
       },
@@ -1781,6 +2073,12 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "timelineActivities": {
         "universalIdentifier": "b4dd1932-bcfa-50c6-ada7-37de5d9c2825",
       },
+      "uniqueClickCount": {
+        "universalIdentifier": "d9a4e1c6-5b3f-4e0a-9c8d-4f7b9a3e6c12",
+      },
+      "uniqueOpenCount": {
+        "universalIdentifier": "865d188f-3178-4173-a986-80d01a8c7147",
+      },
       "unsubscribeTopicId": {
         "universalIdentifier": "0648e7ad-1769-4ff6-a4d5-72da79ef169c",
       },
@@ -1807,20 +2105,8 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "allMessageCampaigns": {
         "universalIdentifier": "8094a87e-310b-58e7-9c05-a76c59ac6535",
         "viewFields": {
-          "bouncedCount": {
-            "universalIdentifier": "3c273c7f-b577-5213-8597-198dac6fdae1",
-          },
-          "complainedCount": {
-            "universalIdentifier": "30317d2b-5212-56be-a5fe-0ab15722dde3",
-          },
           "createdAt": {
             "universalIdentifier": "88484379-8afd-5f7c-ab3c-7d937bb7ed13",
-          },
-          "deliveredCount": {
-            "universalIdentifier": "5b202e1b-0267-5c56-a039-2434d9eeb35b",
-          },
-          "failedCount": {
-            "universalIdentifier": "2f44ac38-194f-56a7-bd94-a292db4bc210",
           },
           "fromAddress": {
             "universalIdentifier": "2ebb7a5d-e03d-5c6e-955f-4efb99fffb46",
@@ -1840,17 +2126,43 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           "sentAt": {
             "universalIdentifier": "a9389297-3927-5364-8c9d-4bcb8039020e",
           },
-          "sentCount": {
-            "universalIdentifier": "e55b655a-038e-5257-ab2c-f2966900d2de",
-          },
-          "skippedCount": {
-            "universalIdentifier": "9ab64cf1-133e-56a4-8eda-e33a4bc8aba9",
-          },
           "status": {
             "universalIdentifier": "68714967-d906-5082-af8c-2791705ce682",
           },
           "subject": {
             "universalIdentifier": "2a4fe259-612f-5d10-a451-a047e605917c",
+          },
+        },
+      },
+      "messageCampaignList": {
+        "universalIdentifier": "99ca5417-e5e0-4fd4-8e64-67acd7b21e25",
+        "viewFields": {
+          "createdAt": {
+            "universalIdentifier": "27548f0a-5ed4-4412-b23a-718b99eb697e",
+          },
+          "fromAddress": {
+            "universalIdentifier": "b9798ecc-de06-4717-8b42-057181437dbc",
+          },
+          "list": {
+            "universalIdentifier": "8e28bc70-eaa0-4768-bb13-606571e65ac8",
+          },
+          "name": {
+            "universalIdentifier": "fcda0c3b-7ee3-40dd-b280-da3ff4da5452",
+          },
+          "recipients": {
+            "universalIdentifier": "e065a2d1-1352-4869-b527-58e3c37557c0",
+          },
+          "scheduledAt": {
+            "universalIdentifier": "caba5417-964d-416c-a5a9-b64ef71e5964",
+          },
+          "sentAt": {
+            "universalIdentifier": "9d546249-b029-4b01-8389-65a88ae583c8",
+          },
+          "status": {
+            "universalIdentifier": "ff29b192-5a52-42a1-8a1e-1a03d26f5464",
+          },
+          "subject": {
+            "universalIdentifier": "700087d2-bd10-4ab9-b8a9-b0710146927c",
           },
         },
       },
@@ -1865,6 +2177,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           "bouncedCount": {
             "universalIdentifier": "4c4caad8-5d4c-5584-b7ae-22766c382843",
           },
+          "clickRate": {
+            "universalIdentifier": "e05920e7-6b18-52bb-9660-1b4f5fd177c0",
+          },
           "complainedCount": {
             "universalIdentifier": "7188a9aa-4821-5ae6-adec-642a7aca271b",
           },
@@ -1873,6 +2188,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           },
           "failedCount": {
             "universalIdentifier": "a46efdb6-a451-5dfe-bd85-a5b9a6a0306a",
+          },
+          "openRate": {
+            "universalIdentifier": "31b6a399-f288-5f50-8f7c-cd859404b38e",
           },
           "scheduledAt": {
             "universalIdentifier": "b4789064-9ec6-5200-8017-30c47583a7f1",
@@ -1889,12 +2207,21 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           "status": {
             "universalIdentifier": "246db7b1-e241-5d06-87df-99af5d4ba9bc",
           },
+          "uniqueClickCount": {
+            "universalIdentifier": "9127e49b-046f-5d31-a31b-02caf08b2b91",
+          },
+          "uniqueOpenCount": {
+            "universalIdentifier": "5059d5cc-3887-53c5-bd46-07ea21e701e8",
+          },
         },
       },
     },
   },
   "messageChannelMessageAssociation": {
     "fields": {
+      "accountOwner": {
+        "universalIdentifier": "a54a940b-d839-4c47-a02c-5bab7e300841",
+      },
       "createdAt": {
         "universalIdentifier": "044a7327-5d2a-5d40-b23b-79342304ff26",
       },
@@ -1906,6 +2233,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "direction": {
         "universalIdentifier": "75c9b0f7-9e76-44d4-a2f9-47051e61eec7",
+      },
+      "handle": {
+        "universalIdentifier": "ff274ea7-69e0-4d54-9389-8ec8f14c7073",
       },
       "id": {
         "universalIdentifier": "a433efbf-d423-5a5a-9615-143b0abd53ed",
@@ -1942,6 +2272,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
     },
     "indexes": {
+      "accountOwnerIdIndex": {
+        "universalIdentifier": "0797b417-8f87-4df1-b838-d85fbb663110",
+      },
       "messageChannelIdIndex": {
         "universalIdentifier": "9894f9a3-0225-4e7b-9f6a-23d4e2576784",
       },
@@ -2480,6 +2813,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "searchVector": {
         "universalIdentifier": "95d8f54c-ebe5-56f9-89f3-e8257f69aae1",
       },
+      "target": {
+        "universalIdentifier": "e85e853d-c26e-41b3-bec0-7afc4bdbc2f7",
+      },
       "targetCompany": {
         "universalIdentifier": "70235b19-5ab1-588d-a25c-45c259190354",
       },
@@ -2639,6 +2975,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "searchVector": {
         "universalIdentifier": "d853a31b-f266-57a1-9a9f-ecc187864a01",
+      },
+      "target": {
+        "universalIdentifier": "20202020-f635-435d-ab8d-e1168b375c70",
       },
       "targetCompany": {
         "universalIdentifier": "26b5a2d6-3296-5660-8f5b-a5710c11ae33",
@@ -3458,6 +3797,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "searchVector": {
         "universalIdentifier": "821c713e-bf1c-569d-9f0c-8e10e80eee5e",
       },
+      "target": {
+        "universalIdentifier": "20202020-f636-435d-ab8d-e1168b375c71",
+      },
       "targetCompany": {
         "universalIdentifier": "805997f5-d539-5676-9aa8-0de602ac4152",
       },
@@ -3564,6 +3906,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "searchVector": {
         "universalIdentifier": "23a0482b-f41b-5e13-9b3e-356c5aaa90a3",
       },
+      "target": {
+        "universalIdentifier": "20202020-9a2b-4c3d-a4e5-f6a7b8c9d0e1",
+      },
       "targetCompany": {
         "universalIdentifier": "500e6797-19a2-5f11-b239-259b58765533",
       },
@@ -3588,14 +3933,8 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "targetTask": {
         "universalIdentifier": "9022391d-5b5b-519e-be9f-fa954856bb29",
       },
-      "targetWorkflow": {
-        "universalIdentifier": "7bdf04f6-a598-57b2-b485-5263c25e1257",
-      },
       "targetWorkflowRun": {
         "universalIdentifier": "b1df837a-e304-5cde-97e6-ab8348739774",
-      },
-      "targetWorkflowVersion": {
-        "universalIdentifier": "2da44ef9-dc63-5c9c-a9fb-58933ed03bc2",
       },
       "timelineActivityTypeId": {
         "universalIdentifier": "20202020-e5f8-4839-9dcf-781e260624ee",
@@ -3620,6 +3959,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "dashboardIdIndex": {
         "universalIdentifier": "e8821da9-728d-470a-bf5b-5a981fff7880",
       },
+      "linkedRecordIdIndex": {
+        "universalIdentifier": "00e9bf50-0e98-4105-8cb7-31c94995ff55",
+      },
       "messageCampaignIdIndex": {
         "universalIdentifier": "e808e721-91cc-4b9b-b24b-806d64b4d5e2",
       },
@@ -3638,14 +3980,8 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "taskIdIndex": {
         "universalIdentifier": "609cf622-86ef-48d1-812b-e1cab610a46c",
       },
-      "workflowIdIndex": {
-        "universalIdentifier": "d6059ec2-92b0-4cfc-9fd8-78050f03108f",
-      },
       "workflowRunIdIndex": {
         "universalIdentifier": "1a2bd046-7c23-4e0a-9f8a-c3ca3a16d3b9",
-      },
-      "workflowVersionIdIndex": {
-        "universalIdentifier": "d94329b3-5dc8-4141-ae28-31afe28f7135",
       },
       "workspaceMemberIdIndex": {
         "universalIdentifier": "5e0b2391-85ca-4a66-aef4-52d74245bec2",
@@ -3685,187 +4021,11 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           "targetTask": {
             "universalIdentifier": "3e21cd2a-77ca-5e49-90be-4532dd804c24",
           },
-          "targetWorkflow": {
-            "universalIdentifier": "8e0e94b7-9c2a-5fda-bbfe-2604a0f9cbb4",
-          },
           "targetWorkflowRun": {
             "universalIdentifier": "13fff327-8fbe-5a91-8d95-4a9ca455cfe9",
           },
-          "targetWorkflowVersion": {
-            "universalIdentifier": "c4aa8b50-d9bb-5395-a90a-fa0d36312634",
-          },
           "workspaceMember": {
             "universalIdentifier": "09d2d7d9-6809-561b-9dc7-1588b6a18673",
-          },
-        },
-      },
-    },
-  },
-  "workflow": {
-    "fields": {
-      "attachments": {
-        "universalIdentifier": "78d27c16-be35-54d2-988a-451dc24f77ff",
-      },
-      "automatedTriggers": {
-        "universalIdentifier": "20202020-3319-4234-a34c-117ecad2b8a9",
-      },
-      "coreWorkflowId": {
-        "universalIdentifier": "20202020-058a-42ad-8eb8-0662a5552aad",
-      },
-      "createdAt": {
-        "universalIdentifier": "0be9023c-cf26-56ef-8512-3c2104b849cc",
-      },
-      "createdBy": {
-        "universalIdentifier": "428266c9-9b2e-5731-9fbb-3593ef69179b",
-      },
-      "deletedAt": {
-        "universalIdentifier": "281f5133-77fa-5a1f-ba01-928f21476076",
-      },
-      "id": {
-        "universalIdentifier": "f9f32131-bd7d-5be4-92a9-8bfd368d595a",
-      },
-      "lastPublishedVersionId": {
-        "universalIdentifier": "20202020-326a-4fba-8639-3456c0a169e8",
-      },
-      "name": {
-        "universalIdentifier": "20202020-b3d3-478f-acc0-5d901e725b20",
-      },
-      "position": {
-        "universalIdentifier": "c3550e45-4525-5690-913e-3803b1e964ae",
-      },
-      "runs": {
-        "universalIdentifier": "20202020-759b-4340-b58b-e73595c4df4f",
-      },
-      "searchVector": {
-        "universalIdentifier": "22c22cc7-cdb9-59f8-bf09-82bd8a8c1a5a",
-      },
-      "statuses": {
-        "universalIdentifier": "20202020-357c-4432-8c50-8c31b4a552d9",
-      },
-      "timelineActivities": {
-        "universalIdentifier": "0ca041cd-598d-5c6b-881c-fe89ee97a0bc",
-      },
-      "updatedAt": {
-        "universalIdentifier": "b277195f-91aa-5e90-9362-3b2a162aaa63",
-      },
-      "updatedBy": {
-        "universalIdentifier": "c88a7b7f-6bcd-5f56-bfed-90c4c1722a3f",
-      },
-      "versions": {
-        "universalIdentifier": "20202020-9432-416e-8f3c-27ee3153d099",
-      },
-    },
-    "indexes": {
-      "searchVectorGinIndex": {
-        "universalIdentifier": "c7e64c55-eb0c-4b93-b076-5cfcf2e2e042",
-      },
-    },
-    "universalIdentifier": "20202020-62be-406c-b9ca-8caa50d51392",
-    "views": {
-      "allWorkflows": {
-        "universalIdentifier": "84dddf6b-edfa-55c4-ab1d-886602c1ca38",
-        "viewFields": {
-          "createdBy": {
-            "universalIdentifier": "982cf2c6-a9a2-5557-9733-e3124168ee9f",
-          },
-          "name": {
-            "universalIdentifier": "d0c96ceb-e6f7-562d-b859-35341481cdf2",
-          },
-          "runs": {
-            "universalIdentifier": "869394ba-f9b4-5ce2-8312-b9a9827baea8",
-          },
-          "statuses": {
-            "universalIdentifier": "47e57811-bc0b-5b77-9936-384590672b71",
-          },
-          "updatedAt": {
-            "universalIdentifier": "22bc20fd-c132-50e0-9bff-b0a405e729db",
-          },
-          "versions": {
-            "universalIdentifier": "4978149a-4ed7-5d59-aafb-2dd69b6cd6fe",
-          },
-        },
-      },
-    },
-  },
-  "workflowAutomatedTrigger": {
-    "fields": {
-      "createdAt": {
-        "universalIdentifier": "7ee2cc68-428a-5444-88a4-5a15d91f1116",
-      },
-      "createdBy": {
-        "universalIdentifier": "af66a149-1b58-5425-ad99-22fa66562ffe",
-      },
-      "deletedAt": {
-        "universalIdentifier": "a324fdae-e74f-5ff7-bbb2-1284cf437d42",
-      },
-      "id": {
-        "universalIdentifier": "6db40451-f242-5339-95e8-f55c05851cb9",
-      },
-      "position": {
-        "universalIdentifier": "01133ea9-73a2-5716-abb0-cb3df663352c",
-      },
-      "searchVector": {
-        "universalIdentifier": "ef7eafb7-035a-5cb9-bf9d-139ab2f2972b",
-      },
-      "settings": {
-        "universalIdentifier": "20202020-3319-4234-a34c-bac8f903de12",
-      },
-      "type": {
-        "universalIdentifier": "20202020-3319-4234-a34c-3f92c1ab56e7",
-      },
-      "updatedAt": {
-        "universalIdentifier": "b41eded4-52ad-5862-aa65-9d8e1db33aec",
-      },
-      "updatedBy": {
-        "universalIdentifier": "75454a63-09aa-5914-834a-c609fc07c858",
-      },
-      "workflow": {
-        "universalIdentifier": "20202020-3319-4234-a34c-8e1a4d2f7c03",
-      },
-    },
-    "indexes": {
-      "workflowIdIndex": {
-        "universalIdentifier": "7331ff89-a3f9-4ac0-9fa9-0de5663ae7b2",
-      },
-    },
-    "universalIdentifier": "20202020-3319-4234-a34c-7f3b9d2e4d1f",
-    "views": {
-      "allWorkflowAutomatedTriggers": {
-        "universalIdentifier": "d53c1b59-4f9c-5647-aaf5-ac8197ca1c3f",
-        "viewFields": {
-          "createdAt": {
-            "universalIdentifier": "5897f02c-e29d-5085-9bbe-60c48a8360b5",
-          },
-          "type": {
-            "universalIdentifier": "f4456853-dad8-57e8-81a4-6987477a40f7",
-          },
-          "workflow": {
-            "universalIdentifier": "53a781ed-4cd6-58fd-8de9-26e5cc7f01a7",
-          },
-        },
-      },
-      "workflowAutomatedTriggerRecordPageFields": {
-        "universalIdentifier": "726cd0e6-fad0-5ab0-b815-bd8d927eae32",
-        "viewFieldGroups": {
-          "general": {
-            "universalIdentifier": "cd93e6a9-298c-5399-96d8-2cdadaf6c0de",
-          },
-          "system": {
-            "universalIdentifier": "f14d5e18-bc68-59ef-b846-b5b66d6a4dbd",
-          },
-        },
-        "viewFields": {
-          "createdAt": {
-            "universalIdentifier": "6e37e868-05a8-5e8a-863c-71b684aa6fbb",
-          },
-          "createdBy": {
-            "universalIdentifier": "d901af0e-43fe-5a20-b744-2e57961e36e9",
-          },
-          "type": {
-            "universalIdentifier": "5798f060-3be3-5d79-83d1-ddf057015b68",
-          },
-          "workflow": {
-            "universalIdentifier": "779e6a36-818a-5610-903d-4655a66db500",
           },
         },
       },
@@ -3927,22 +4087,13 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "updatedBy": {
         "universalIdentifier": "0411c5af-6d79-5c36-b3a6-895d1e40ce8a",
       },
-      "workflow": {
-        "universalIdentifier": "20202020-8c57-4e7f-84f5-f373f68e1b82",
-      },
-      "workflowVersion": {
-        "universalIdentifier": "20202020-2f52-4ba8-8dc4-d0d6adb9578d",
-      },
     },
     "indexes": {
+      "coreWorkflowIdCreatedAtIndex": {
+        "universalIdentifier": "5f16fa40-7dd4-4a30-8331-9ad4a106f6be",
+      },
       "searchVectorGinIndex": {
         "universalIdentifier": "e0ac5ad2-d0c8-4f72-b710-8e53b9dc18d9",
-      },
-      "workflowIdIndex": {
-        "universalIdentifier": "9294d9e3-0225-4c7f-9d6e-23b4c25b6b25",
-      },
-      "workflowVersionIdIndex": {
-        "universalIdentifier": "8183c8d2-9114-4b6e-8c5d-12a3b14a5a14",
       },
     },
     "universalIdentifier": "20202020-4e28-4e95-a9d7-6c00874f843c",
@@ -3950,14 +4101,14 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "allWorkflowRuns": {
         "universalIdentifier": "7f1e3269-5de1-56e9-b89f-4cccaf4d53d6",
         "viewFields": {
+          "coreWorkflowId": {
+            "universalIdentifier": "57a21f4e-dc7b-5ccf-bf41-229de9b4666a",
+          },
           "name": {
             "universalIdentifier": "b1ae1446-834a-54bb-b995-04644ee4f0cf",
           },
           "status": {
             "universalIdentifier": "f62369bb-a4cc-5d88-ac8e-7740ea318837",
-          },
-          "workflow": {
-            "universalIdentifier": "1c323f33-aa9a-5975-8a60-095817bf6412",
           },
         },
       },
@@ -3972,6 +4123,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           },
         },
         "viewFields": {
+          "coreWorkflowId": {
+            "universalIdentifier": "53167364-d6b2-576b-975d-ea88f58e42a7",
+          },
           "createdAt": {
             "universalIdentifier": "c9d89cd5-73f2-5937-a1b8-d4049d1eca7d",
           },
@@ -4002,152 +4156,29 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           "updatedBy": {
             "universalIdentifier": "adba3145-4271-5477-b3f0-d26928c06cbe",
           },
-          "workflow": {
-            "universalIdentifier": "b4533c40-0bdd-5059-8105-d4174e40d7e9",
-          },
-          "workflowVersion": {
-            "universalIdentifier": "725c75f2-a07e-5740-8b6b-62574e5f3acf",
-          },
-        },
-      },
-    },
-  },
-  "workflowVersion": {
-    "fields": {
-      "coreWorkflowVersionId": {
-        "universalIdentifier": "20202020-58b4-46e8-b6d2-f1f3c74cf7f4",
-      },
-      "createdAt": {
-        "universalIdentifier": "97b8d13e-ea41-5da4-90df-886ff017f584",
-      },
-      "createdBy": {
-        "universalIdentifier": "d0f60c58-354e-5174-b852-98bac4c24285",
-      },
-      "deletedAt": {
-        "universalIdentifier": "0a9cb619-d402-5d91-81ab-5a8e51a95274",
-      },
-      "id": {
-        "universalIdentifier": "81e02441-5817-54f7-9edc-fac66c7c3415",
-      },
-      "name": {
-        "universalIdentifier": "20202020-a12f-4cca-9937-a2e40cc65509",
-      },
-      "position": {
-        "universalIdentifier": "bb0c73bd-d371-5e72-b2a0-05d8be1668f1",
-      },
-      "runs": {
-        "universalIdentifier": "20202020-1d08-46df-901a-85045f18099a",
-      },
-      "searchVector": {
-        "universalIdentifier": "19e1428c-2e0e-5a3d-a4f2-099856164cd8",
-      },
-      "status": {
-        "universalIdentifier": "20202020-5a34-440e-8a25-39d8c3d1d4cf",
-      },
-      "steps": {
-        "universalIdentifier": "20202020-5988-4a64-b94a-1f9b7b989039",
-      },
-      "timelineActivities": {
-        "universalIdentifier": "4be90325-f6ca-5931-a977-1194bb4b3d5c",
-      },
-      "trigger": {
-        "universalIdentifier": "20202020-4eae-43e7-86e0-212b41a30b48",
-      },
-      "updatedAt": {
-        "universalIdentifier": "f1ee5b97-9893-5124-8c7c-1a57888808f1",
-      },
-      "updatedBy": {
-        "universalIdentifier": "c48bd686-933c-57b7-8767-55dba5090eac",
-      },
-      "workflow": {
-        "universalIdentifier": "20202020-afa3-46c3-91b0-0631ca6aa1c8",
-      },
-    },
-    "indexes": {
-      "searchVectorGinIndex": {
-        "universalIdentifier": "6f3a65eb-2aee-4108-b8a0-c62da419d1dc",
-      },
-      "workflowIdIndex": {
-        "universalIdentifier": "8138c3b3-0b14-4ee1-be0e-debdde6b3219",
-      },
-    },
-    "universalIdentifier": "20202020-d65d-4ab9-9344-d77bfb376a3d",
-    "views": {
-      "allWorkflowVersions": {
-        "universalIdentifier": "a305b346-a83c-5bdd-880b-7a8e71310bf3",
-        "viewFields": {
-          "name": {
-            "universalIdentifier": "84a34cf6-7fd8-5972-894d-bc21e026f334",
-          },
-          "runs": {
-            "universalIdentifier": "255ab204-2ebe-582c-bfbd-4a846490d721",
-          },
-          "status": {
-            "universalIdentifier": "6ec4080f-d57e-5837-8f99-b36cebbb2fde",
-          },
-          "updatedAt": {
-            "universalIdentifier": "604b9aaa-ed58-5e44-869a-0e6402c00c64",
-          },
-          "workflow": {
-            "universalIdentifier": "9c66dd1e-1b6d-5ad9-9e81-25c4c0c20799",
-          },
-        },
-      },
-      "workflowVersionRecordPageFields": {
-        "universalIdentifier": "4325242c-c819-5ecf-8b66-4c7b02627a77",
-        "viewFieldGroups": {
-          "general": {
-            "universalIdentifier": "86ed1b24-a576-5498-8fb8-b7819ace07c3",
-          },
-          "system": {
-            "universalIdentifier": "e08b6ee2-ade7-541b-b4e2-2c0cd03b1a5c",
-          },
-        },
-        "viewFields": {
-          "createdAt": {
-            "universalIdentifier": "4e95828c-c5f8-5b7e-a8a3-7f247d8bdfac",
-          },
-          "createdBy": {
-            "universalIdentifier": "2885fb8d-a2c0-5198-bbc3-c6b77bfdd570",
-          },
-          "runs": {
-            "universalIdentifier": "cd54fd1a-bd06-5c9a-ab49-5569ec37f12f",
-          },
-          "status": {
-            "universalIdentifier": "73f2e3f5-38b3-541e-9d96-797f0ae6455a",
-          },
-          "steps": {
-            "universalIdentifier": "300eae90-9f50-5e85-8e5f-9da4a4c6ec28",
-          },
-          "timelineActivities": {
-            "universalIdentifier": "f94ccbfc-4cbf-5a62-b857-b6874698f9da",
-          },
-          "trigger": {
-            "universalIdentifier": "b03c8136-8e0a-5f40-826f-77e5db12ae26",
-          },
-          "updatedAt": {
-            "universalIdentifier": "2467c5d2-a894-59f4-a11c-2e121d02badc",
-          },
-          "updatedBy": {
-            "universalIdentifier": "c9412819-e456-58a8-bae9-8d6110772f09",
-          },
-          "workflow": {
-            "universalIdentifier": "3ca9ea65-0539-5185-8762-a51c26bf08c7",
-          },
         },
       },
     },
   },
   "workspaceMember": {
     "fields": {
+      "accountOwnerForCalendarChannelEventAssociations": {
+        "universalIdentifier": "56aec2c7-5ae1-413c-81e8-880623b8f8b2",
+      },
       "accountOwnerForCompanies": {
         "universalIdentifier": "20202020-dc29-4bd4-a3c1-29eafa324bee",
+      },
+      "accountOwnerForMessageChannelMessageAssociations": {
+        "universalIdentifier": "cfe10518-02e1-456f-a41a-0cc99b1686fe",
       },
       "agentChatThreadParticipants": {
         "universalIdentifier": "d1de909f-a0eb-4e94-8903-abec012864c9",
       },
       "agentChatThreads": {
         "universalIdentifier": "fbaf92a6-44ae-4b6d-9d10-2c15d84eaea1",
+      },
+      "agentMessageReactions": {
+        "universalIdentifier": "9242d7b0-bb3a-4bb6-a830-5e84e722c684",
       },
       "agentMessages": {
         "universalIdentifier": "211b2717-450a-4f5f-808f-39695c819319",
@@ -4264,6 +4295,43 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           },
           "ownedOpportunities": {
             "universalIdentifier": "e15281a1-9f03-5b59-87d9-7f6a5b7a8d99",
+          },
+        },
+      },
+      "workspaceMemberRecordPageFields": {
+        "universalIdentifier": "2279f421-1f27-5d05-8fbe-5a32e1c76644",
+        "viewFieldGroups": {
+          "general": {
+            "universalIdentifier": "8eb47630-e2d2-5b10-a203-c8c62c5cf306",
+          },
+          "relations": {
+            "universalIdentifier": "d498fcae-c66e-51d6-9f50-f0666b6a3fcb",
+          },
+          "system": {
+            "universalIdentifier": "74be40ee-8b93-5c68-980b-a271d3a090bb",
+          },
+        },
+        "viewFields": {
+          "accountOwnerForCompanies": {
+            "universalIdentifier": "2e094fb9-f06f-5ad4-9a7f-903e826b4421",
+          },
+          "assignedTasks": {
+            "universalIdentifier": "d9a72b6a-98e0-5749-8878-4dcf5bdca254",
+          },
+          "createdAt": {
+            "universalIdentifier": "4558b0f9-71d4-593c-8991-e7bcc3ddb550",
+          },
+          "jobTitle": {
+            "universalIdentifier": "868f1240-f6f0-533b-b09a-eef7c3f357ba",
+          },
+          "ownedOpportunities": {
+            "universalIdentifier": "63bd7dfb-b384-550f-8424-9839c6f446b6",
+          },
+          "updatedAt": {
+            "universalIdentifier": "9c1bfc43-2cef-572f-b6f6-c656ce6ba89f",
+          },
+          "userEmail": {
+            "universalIdentifier": "6410f7bb-faf1-564f-ace5-5babf385d3e6",
           },
         },
       },

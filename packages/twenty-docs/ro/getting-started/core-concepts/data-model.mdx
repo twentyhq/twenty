@@ -1,12 +1,12 @@
 ---
 title: Model de date
 description: Înțelege cum Twenty îți structurează datele cu obiecte, câmpuri și relații.
-icon: database
 ---
 
-import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-Totul în Twenty este construit în jurul **obiectelor** și **câmpurilor** — elementele de bază ale modelului tău de date.
+import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { CardTitle } from "/snippets/card-title.mdx"
 
 ## Obiecte
 
@@ -26,9 +26,9 @@ Câmpurile sunt proprietățile fiecărui obiect. Twenty acceptă o gamă largă
 
 | Category     | Tipuri                                                                               |
 | ------------ | ------------------------------------------------------------------------------------ |
-| **De bază**  | Text, Number, Boolean, Date, Currency, Rating, Select                                |
+| **De bază**  | Text, Număr, Adevărat/Fals, Dată, Monedă, Evaluare, Selectare                        |
 | **Compuse**  | Adresă (stradă, oraș, județ, cod poștal), Nume complet, Linkuri, Telefoane, Emailuri |
-| **Speciale** | Relație, atașament de fișier, JSON, Actor (cine a creat/modificat)                   |
+| **Speciale** | Relație, Fișiere, JSON, Actor (cine a creat/modificat)                               |
 
 Fiecare obiect primește, de asemenea, câmpuri de sistem automate: `id`, `createdAt`, `updatedAt`, `createdBy` și `position`.
 
@@ -40,8 +40,13 @@ Obiectele se conectează între ele prin relații. O companie are multe persoane
 
 Spre deosebire de CRM-urile tradiționale, unde ești limitat la câmpuri predefinite pe obiecte predefinite, Twenty îți permite să modelezi datele exact așa cum funcționează afacerea ta. Obiectele personalizate primesc același tratament de prim rang ca cele încorporate — inclusiv endpoint-uri API, vizualizări, permisiuni și declanșatoare de fluxuri de lucru.
 
-<Card title="Analiză detaliată a modelului de date" icon="arrow-right" href="/ro/user-guide/data-model/overview">
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/ro/user-guide/data-model/overview" img="/images/documentation/topic-icons-v1/schema.svg">
+  <CardTitle>Aprofundează Modelul de date</CardTitle>
   Referință completă despre obiecte, câmpuri, relații și cum să le configurezi.
 </Card>
+</CardGroup>
 
 <VimeoEmbed videoId="1185511827" title="Model de date" />
+
+<PageBanner illustration="getting-started-data-model" />

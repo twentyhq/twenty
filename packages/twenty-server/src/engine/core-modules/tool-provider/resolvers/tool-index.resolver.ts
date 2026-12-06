@@ -6,6 +6,7 @@ import { type APP_LOCALES } from 'twenty-shared/translations';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -14,13 +15,10 @@ import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-worksp
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { RequestLocale } from 'src/engine/decorators/locale/request-locale.decorator';
-import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-import { AuthPrincipalGuard } from 'src/engine/guards/auth-principal.guard';
-import { UserRoleService } from 'src/engine/metadata-modules/user-role/user-role.service';
-import { resolveRoleIdsForUser } from 'src/engine/twenty-orm/utils/resolve-role-ids-for-user.util';
+import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @ObjectType('ToolIndexEntry')
-export class ToolIndexEntryDTO {
+class ToolIndexEntryDTO {
   @Field()
   name: string;
 
@@ -37,115 +35,90 @@ export class ToolIndexEntryDTO {
   objectName?: string;
 
   @Field({ nullable: true })
-  icon?: string;
+  operation?: string;
 
   @Field({ nullable: true })
+  icon?: string;
+
+  @Field({
+    nullable: true,
+    deprecationReason:
+      'No longer set: a tool call renders with its frontComponentId, if any.',
+  })
   widgetName?: string;
 
   @Field({ nullable: true })
   frontComponentId?: string;
 
-  @Field(() => graphqlTypeJson, { nullable: true })
+  @Field(() => graphqlTypeJson, {
+    nullable: true,
+    deprecationReason: 'Use getToolInputSchema instead.',
+  })
   inputSchema?: object;
 }
 
 @MetadataResolver()
 @UseGuards(
-  AuthPrincipalGuard({
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
+  AccessPolicyGuard({
+    authPrincipals: {
+      userSession: {
+        standard: true,
+        impersonated: true,
+        playground: true,
+        workspaceAgnostic: false,
+      },
+      apiKey: true,
+      oauthClient: true,
+      application: true,
     },
-    apiKey: true,
-    oauthClient: true,
-    application: true,
+    requiredPermissionFlags: [],
   }),
 )
 export class ToolIndexResolver {
-  constructor(
-    private readonly toolRegistryService: ToolRegistryService,
-    private readonly userRoleService: UserRoleService,
-  ) {}
+  constructor(private readonly toolRegistryService: ToolRegistryService) {}
 
   @Query(() => [ToolIndexEntryDTO])
-  @UseGuards(NoPermissionGuard)
   async getToolIndex(
     @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
     @AuthApplication({ allowUndefined: true })
     application: FlatApplication | undefined,
     @RequestLocale() locale: keyof typeof APP_LOCALES | undefined,
   ): Promise<ToolIndexEntryDTO[]> {
-    const { userRoleId, roleIds } = await this.resolveCallerRoles({
-      userWorkspaceId,
+    return this.toolRegistryService.getCatalog({
       workspaceId: workspace.id,
-      application,
-    });
-
-    return this.toolRegistryService.buildToolIndex(workspace.id, userRoleId, {
-      rolePermissionConfig: { intersectionOf: roleIds },
       userId: user?.id,
       userWorkspaceId,
       locale,
+      authContext: getWorkspaceAuthContext(),
       application,
     });
   }
 
   // On demand, so listing the tool index does not compute every tool's schema.
   @Query(() => graphqlTypeJson, { nullable: true })
-  @UseGuards(NoPermissionGuard)
   async getToolInputSchema(
     @Args('toolName') toolName: string,
     @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
     @AuthApplication({ allowUndefined: true })
     application: FlatApplication | undefined,
   ): Promise<object | null> {
-    const { userRoleId, roleIds } = await this.resolveCallerRoles({
-      userWorkspaceId,
-      workspaceId: workspace.id,
-      application,
-    });
-
     const schemas = await this.toolRegistryService.resolveSchemas({
       toolNames: [toolName],
       context: {
         workspaceId: workspace.id,
-        roleId: userRoleId,
-        rolePermissionConfig: { intersectionOf: roleIds },
         userId: user?.id,
         userWorkspaceId,
+        authContext: getWorkspaceAuthContext(),
         application,
       },
     });
 
     return schemas.get(toolName) ?? null;
-  }
-
-  private async resolveCallerRoles({
-    userWorkspaceId,
-    workspaceId,
-    application,
-  }: {
-    userWorkspaceId: string;
-    workspaceId: string;
-    application: FlatApplication | undefined;
-  }): Promise<{ userRoleId: string; roleIds: string[] }> {
-    const userRoleId = await this.userRoleService.getRoleIdForUserWorkspace({
-      userWorkspaceId,
-      workspaceId,
-    });
-
-    return {
-      userRoleId,
-      roleIds: resolveRoleIdsForUser({
-        userRoleId,
-        applicationRoleId: application?.defaultRoleId,
-      }),
-    };
   }
 }

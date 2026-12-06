@@ -3,6 +3,8 @@ title: Migrazione da altri CRM
 description: Guida passo-passo per migrare i tuoi dati da qualsiasi CRM a Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Panoramica
 
 Questa guida ti accompagna nella migrazione dei tuoi dati da qualsiasi CRM a Twenty. Il processo prevede la revisione dei tuoi dati, la preparazione del tuo spazio di lavoro Twenty, l'esportazione dal sistema attuale e l'importazione in Twenty.
@@ -108,18 +110,12 @@ Apri ogni file CSV esportato in un'applicazione di fogli di calcolo e preparalo 
 
 | Tipo di campo          | Formato richiesto                                          |
 | ---------------------- | ---------------------------------------------------------- |
-| **Dominio**            | `https://domain.com`                                       |
+| **Dominio**            | `domain.com` (Twenty strips `https://`, `www.` e percorsi) |
 | **Email**              | `name@domain.com` (deve essere univoco)                    |
 | **Data**               | `YYYY-MM-DD`                                               |
 | **Telefono**           | Tre colonne: Numero, Codice paese, Prefisso internazionale |
-| **Booleano**           | `TRUE` o `FALSE` (maiuscolo)                               |
-| **Campi di selezione** | Usa i nomi API, non le etichette visualizzate              |
-
-<Warning>
-**Il formato del dominio è fondamentale.**
-
-Usa `https://domain.com` (non `domain.com` o `www.domain.com`). Questo corrisponde al formato di Twenty ed evita duplicati quando colleghi la sincronizzazione di email e calendario.
-</Warning>
+| **Booleano**           | `true` o `false` (caso non importa)                        |
+| **Campi di selezione** | Usa nomi API o etichette di visualizzazione esatte         |
 
 Consulta [Come preparare i tuoi file CSV](/it/user-guide/data-migration/how-tos/prepare-your-csv-files) per i requisiti di formattazione completi per tutti i tipi di campo.
 
@@ -166,7 +162,7 @@ Il record padre deve esistere prima di potervi fare riferimento.
 Per ogni file CSV, in ordine:
 
 1. Vai all'oggetto in Twenty
-2. Fai clic su **⋮ → Importa record**
+2. Fai clic su **⋮ → Import [Object]** (ad esempio, **Import People**)
 3. Carica il file CSV
 4. Mappa le colonne ai campi:
    * Mappa le colonne delle email degli utenti ai campi relazione appropriati
@@ -194,7 +190,7 @@ Per migrazioni di grandi dimensioni:
 **Per le importazioni tramite API:**
 
 * Più veloce e più affidabile per set di dati di grandi dimensioni
-* Supporta operazioni in batch (fino a 60 record per chiamata)
+* Supporta operazioni in batch (fino a 200 record per chiamata)
 * Consulta [Come importare i dati tramite API](/it/user-guide/data-migration/how-tos/import-data-via-api)
 
 ## Passaggio 8: Configurazione post-migrazione
@@ -208,7 +204,7 @@ Dopo aver importato i dati, completa la configurazione del tuo spazio di lavoro:
 
 ### Ricrea i Flussi di Lavoro
 
-* Ricrea le automazioni in **Impostazioni → Flussi di lavoro**
+* Ricostruisci le tue automazioni da **Flussi di lavoro** nella barra laterale sinistra
 * Inizia dai flussi di lavoro più critici
 * Testa ciascuno prima di farci affidamento
 
@@ -219,7 +215,7 @@ Dopo aver importato i dati, completa la configurazione del tuo spazio di lavoro:
 
 ### Collega email e calendario
 
-* Ogni utente collega il proprio account in **Impostazioni → Account**
+* Ogni utente collega il proprio account in **Impostazioni → Preferenze applicazioni**
 * Twenty inizierà a sincronizzare le email con i record dei contatti
 * Consulta [Email e Calendario](/it/user-guide/calendar-emails/overview)
 
@@ -230,13 +226,13 @@ Dopo aver importato i dati, completa la configurazione del tuo spazio di lavoro:
 
 ## Problemi comuni e soluzioni
 
-| Problema                          | Causa                              | Soluzione                                                                                               |
-| --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Errori di duplicazione**        | Email/dominio già esistente        | Rimuovi i duplicati dal file oppure includi un identificatore univoco per aggiornare i record esistenti |
-| **Relazione non trovata**         | Il record padre non esiste         | Importa prima gli oggetti padre (Aziende prima delle Persone)                                           |
-| **Campi mancanti**                | Il campo personalizzato non esiste | Crea il campo in Impostazioni → Modello dati prima dell'importazione                                    |
-| **Errori nei campi di selezione** | Uso delle etichette visualizzate   | Usa i nomi API (attiva la modalità Avanzata in Impostazioni per trovarli)                               |
-| **Relazione utente vuota**        | L'utente non ha accettato l'invito | Assicurati che tutti gli utenti accettino gli inviti prima di importare                                 |
+| Problema                          | Causa                                       | Soluzione                                                                                                                                                                       |
+| --------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Errori di duplicazione**        | Email/dominio appare due volte nel tuo file | Rimuovi i duplicati dal file. Valori che già esistono in Twenty aggiornare il record esistente                                                                                  |
+| **Relazione non trovata**         | Il record padre non esiste                  | Importa prima gli oggetti padre (Aziende prima delle Persone)                                                                                                                   |
+| **Campi mancanti**                | Il campo personalizzato non esiste          | Crea il campo in Impostazioni → Modello dati prima dell'importazione                                                                                                            |
+| **Errori nei campi di selezione** | Il valore non corrisponde a nessuna opzione | Usa nomi API (scegli **Mostra valori API** nel menu delle opzioni del campo per trovarli) o etichette esatte, o corrisponde al valore a mano durante la mappatura delle colonne |
+| **Relazione utente vuota**        | L'utente non ha accettato l'invito          | Assicurati che tutti gli utenti accettino gli inviti prima di importare                                                                                                         |
 
 Consulta [Come correggere gli errori di importazione](/it/user-guide/data-migration/how-tos/fix-import-errors) per passaggi dettagliati di risoluzione dei problemi.
 
@@ -287,3 +283,5 @@ Consulta [Come correggere gli errori di importazione](/it/user-guide/data-migrat
 <Tip>
   Vuoi aiuto con la tua migrazione? [Trova un partner Twenty certificato](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-migrate-crm) per spostare i dati, le pipeline e gli utenti end-to-end.
 </Tip>
+
+<PageBanner illustration="data-migration" />

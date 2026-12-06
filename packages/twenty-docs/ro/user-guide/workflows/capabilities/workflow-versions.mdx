@@ -3,6 +3,8 @@ title: Versiunile fluxului de lucru
 description: Gestionați versiunile și schițele fluxului de lucru.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Despre versiuni
 
 De fiecare dată când activați un flux de lucru, se creează o versiune nouă. Acest lucru vă permite să urmăriți modificările în timp și să reveniți la configurațiile anterioare, dacă este necesar.
@@ -23,21 +25,21 @@ Când editați un flux de lucru activ, modificările sunt salvate ca **schiță*
 După ce ați terminat editarea, puteți:
 
 * **Activați**: Publicați schița ca noua versiune activă (versiunea anterioară este arhivată)
-* **Renunțați**: Ștergeți schița și păstrați versiunea activă curentă
+* **Renunțați la schiță**: Ștergeți schița și păstrați versiunea activă curentă
 
 ## Istoria versiunilor
 
 ### Vizualizarea versiunilor anterioare
 
 1. Deschideți fluxul de lucru
-2. Faceți clic pe fila **Versiuni**
+2. Faceți clic pe **Vedeți versiunile** pentru a deschide lista de versiuni în panoul lateral
 3. Vedeți toate versiunile anterioare cu marcaje de timp
 
 ### Restaurarea unei versiuni
 
 1. Găsiți versiunea pe care doriți să o restaurați
-2. Faceți clic pe **Utilizează ca schiță**
-3. Versiunea este copiată într-o nouă schiță
+2. Faceți clic pe **Restaurare**
+3. Versiunea este copiată într-o schiță nouă (dacă există deja o schiță, confirmați cu **Suprascrieți schița**)
 4. Efectuați actualizările necesare
 5. Activați când sunteți gata
 
@@ -75,10 +77,12 @@ După ce ați terminat editarea, puteți:
 
 1. Identificați problema versiunii curente
 2. Găsiți în istoric ultima versiune funcțională
-3. Faceți clic pe **Utilizează ca schiță**
+3. Faceți clic pe **Restaurare**
 4. Activați pentru a restabili comportamentul vechi
 
 ## Conexe
 
 * [Noțiuni de bază despre fluxuri de lucru](/ro/user-guide/workflows/overview)
 * [Execuții ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-runs)
+
+<PageBanner illustration="card-page-workflow-history" />

@@ -3,12 +3,16 @@ title: Întrebări frecvente despre fluxuri de lucru
 description: Întrebări frecvente despre fluxurile de lucru din Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Întrebări frecvente
+
 <AccordionGroup>
 
   <Accordion title="De ce nu pot activa un flux de lucru?">
     Este probabil o problemă de permisiuni. Aveți nevoie de acces la fluxuri de lucru pentru a le crea și activa.
 
-    **Soluție**: Contactați administratorul spațiului de lucru pentru a vă acorda acces la fluxuri de lucru în **Setări → Membri → Roluri**.
+    **Soluţie**: Contactaţi administratorul spaţiului de lucru pentru a vă acorda rolul **fluxuri de lucru** permisiunea în **Setări → Membri → Roluri**.
 
     Dacă nu vedeți deloc secțiunea Fluxuri de lucru în bara laterală, acest lucru confirmă că este o problemă de permisiuni.
   </Accordion>
@@ -20,7 +24,7 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
     2. Poziționarea în bara de navigare trebuie setată la **Pinned**
     3. Pentru declanșatoarele Single/Bulk, trebuie să vă aflați pe pagina obiectului corect
 
-    **Pentru a verifica**: Deschideți fluxul de lucru → faceți clic pe declanșator → verificați că "Navbar placement" este setat la "Pinned".
+    **Pentru a verifica**: Deschideți fluxul de lucru → faceți clic pe declanșator → verificați că **Navbar** este setat pe "Pinned".
 
     Puteți accesa oricând fluxurile de lucru manuale prin **Cmd + K** (sau **Ctrl + K**), indiferent de setările barei de navigare.
   </Accordion>
@@ -39,20 +43,8 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
     Consultați [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers) pentru detalii.
   </Accordion>
 
-  <Accordion title="Nu văd un nod If/Else. Ce ar trebui să fac?">
-    Un nod If/Else explicit nu este încă disponibil, dar se află pe foaia noastră de parcurs.
-
-    **Soluție temporară**: Creați mai multe ramuri din pasul dvs., fiecare începând cu o acțiune **Filter**:
-
-    ```
-    Step 1
-       │
-       ├── Branch A: Filter (condition = true) → Actions...
-       │
-       └── Branch B: Filter (condition = false) → Actions...
-    ```
-
-    Doar ramura în care condiția filtrului este îndeplinită își va executa acțiunile următoare.
+  <Accordion title="Cum adaug un nod If/Else?">
+    Adăugați o acțiune **If/else** din secțiunea **Flow** a selectorului de acțiuni, la fel cum ați adăuga orice altă acțiune. Configurați o condiție pe ramura **If**, adăugați opțional ramuri **Else if** cu propriile condiții și o ramură finală **Else** care preia toate celelalte cazuri — rulează doar prima ramură care corespunde.
 
     Consultați [Cum să utilizați ramurile](/ro/user-guide/workflows/capabilities/workflow-branches) pentru un ghid pas cu pas.
   </Accordion>
@@ -90,9 +82,7 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
   </Accordion>
 
   <Accordion title="Pot adăuga persoane în CC în e-mailurile fluxurilor de lucru?">
-    **Încă nu.** Câmpurile CC și BCC pentru acțiunea Send Email se află pe foaia noastră de parcurs.
-
-    **Soluție temporară**: Adăugați mai multe acțiuni Send Email pentru a trimite către destinatari suplimentari sau utilizați un HTTP Request pentru a trimite printr-un serviciu extern de e-mail care acceptă CC.
+    **Da.** În acțiunea de trimitere prin e-mail, faceți clic pe **Opțiuni avansate**, apoi **Adăugați CC** sau **Adăugați BCC**. Câmpurile **Pla**, **CC** și **BCC** acceptă mai multe adrese separate prin virgule.
   </Accordion>
 
   <Accordion title="Cum folosesc rezultatele din pașii anteriori?">
@@ -103,7 +93,7 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
     * Sau tastați direct `{{stepName.fieldName}}`
 
     **Exemple**:
-    * Datele declanșatorului: `{{trigger.object.email}}`
+    * Date de declanșare: `{{trigger.properties.after.name}}` pentru un declanșator de înregistrare, `{{trigger.payload.name}}` pentru un declanșator manual pe o înregistrare selectată
     * Rezultatele căutării: `{{searchRecords[0].name}}`
     * Rezultatul codului: `{{code.calculatedValue}}`
 
@@ -125,9 +115,9 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
   </Accordion>
 
   <Accordion title="Care este timpul maxim de execuție pentru acțiunile Code?">
-    Acțiunile Code (funcții logice) au un **timeout implicit de 5 minute** (300 de secunde).
+    Acțiunile codului au un **timp de 5 minute** (300 de secunde).
 
-    Timeoutul maxim configurabil este de **15 minute** (900 de secunde).
+    Funcțiile logice reutilizabile definite într-o aplicație pot seta o pauză de până la **15 minute** (900 secunde).
 
     Dacă codul depășește această limită, acțiunea va eșua cu o eroare de timeout.
 
@@ -142,11 +132,11 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
     Rulările fluxului de lucru afișează istoricul execuției și vă ajută să depanați problemele.
 
     **Accesarea rulărilor**:
-    * În editorul de fluxuri de lucru → panoul **Runs** din dreapta
-    * Sau accesați **Rulări ale fluxurilor de lucru** în bara laterală
+    * În fila de flux de lucru → **Rulează**
+    * Sau mergeți la **Fluxuri de lucru** în folderul **Automations** al barei
 
     **Înțelegerea unei rulări**:
-    * **Status**: Running, Completed, Failed, Waiting
+    * **Status**: Bazat, Rulat, Finalizat, Eșuat, Oprire, Oprire
     * **Pași**: Vedeți ce pași au fost executați și rezultatul lor
     * **Erori**: Faceți clic pe pașii eșuați pentru a vedea mesajele de eroare
     * **Date**: Vizualizați datele de intrare/ieșire la fiecare pas
@@ -176,7 +166,7 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
 
     | Limită | Valoare | Comportament |
     | ------ | ------- | ------------ |
-    \| **Limită soft** | 100 rulări/minut | Rulările se pun în coadă cu statusul "Not Started", procesate treptat |
+    \| **Limită soft** | 100 rulări/minut | Rulările așteaptă cu statusul "Enqueued", procesate treptat |
     \| **Limită hard** | 5.000 rulări/oră | Rulările eșuează imediat |
 
     **Limită soft (100/min)**: Fluxurile dvs. de lucru nu vor eșua — doar așteaptă în coadă și sunt procesate în timp. Puteți declanșa mai mult de 100 de înregistrări; execuția va fi mai lentă.
@@ -190,19 +180,17 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
   </Accordion>
 
   <Accordion title="Pot reîncerca o rulare de flux de lucru eșuată?">
-    **Nu, momentan nu există o funcționalitate de reîncercare automată.**
+    **Da.** Pentru a reîncerca un pas automat, deschideți pasul, apăsați **Setările node**, și setați **Reîncercați eșecul** (până la 3 reluări). Activează doar pașii care sunt în siguranță pentru a rula de două ori. De asemenea, puteți porni **Continuați pe eșec** astfel încât următorii pași să fie încă executați.
 
-    Dacă o rulare de flux de lucru eșuează, va trebui să:
-    1. Examinați eroarea în **Setări → Workflows → [Workflow-ul dvs.] → Runs**
+    Pentru a reîncerca o execuție care a eșuat deja:
+    1. Revizuiește eroarea în fila **Ruleaza** de lucru
     2. Remediați problema (date, configurație sau serviciu extern)
-    3. Declanșați manual din nou fluxul de lucru pe înregistrarea/înregistrările afectate
+    3. În cazul în care reparația a fost în date sau un serviciu extern, selectați eșuarea și folosiți \*\*Reîncercați \*\* pentru a rula pașii nereușiți din nou. Reîncercați reutilizarea setărilor salvate cu această rulare, deci dacă ați schimbat configurația fluxului de lucru, activaţi versiunea actualizată şi declanşaţi fluxul de lucru din nou pe înregistrările afectate în schimb
 
     **Sfaturi pentru a reduce eșecurile**:
     * Adăugați noduri **Filter** pentru a valida datele înaintea acțiunilor
     * Utilizați **Search Records** pentru a verifica dacă există înregistrări asociate
     * Testați temeinic cu câteva înregistrări înainte de operațiuni în masă
-
-    Funcționalitatea de reîncercare automată este pe foaia noastră de parcurs pentru o versiune viitoare.
   </Accordion>
 
   <Accordion title="Ar trebui să dezactivez fluxurile de lucru înainte de importurile CSV?">
@@ -215,7 +203,7 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
     * Creează sarcini sau înregistrări duplicate
 
     **Înaintea unui import în masă**:
-    1. Accesați **Setări → Fluxuri de lucru**
+    1. Mergeți la **Fluxuri de lucru** în bara laterală
     2. Identificați fluxurile de lucru declanșate de obiectul pe care îl importați
     3. **Dezactivați**-le temporar
     4. Rulați importul CSV
@@ -234,3 +222,5 @@ description: Întrebări frecvente despre fluxurile de lucru din Twenty.
   </Accordion>
 
 </AccordionGroup>
+
+<PageBanner illustration="card-page-billing-faq" />

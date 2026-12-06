@@ -9,8 +9,9 @@ module.exports = {
     './src/modules/users/graphql/**/*.{ts,tsx}',
     './src/modules/views/graphql/**/*.{ts,tsx}',
     './src/modules/ai/graphql/**/*.{ts,tsx}',
+    './src/modules/ai-chat/**/graphql/**/*.{ts,tsx}',
     // answerToolCall is served by the core (/graphql) schema via @CoreResolver.
-    '!./src/modules/ai/graphql/mutations/answerToolCall.ts',
+    '!./src/modules/ai-chat/tool-calls/graphql/mutations/answerToolCall.ts',
     './src/modules/object-record/record-sharing/graphql/**/*.{ts,tsx}',
     './src/modules/applications/graphql/**/*.{ts,tsx}',
 
@@ -24,14 +25,17 @@ module.exports = {
     // not the metadata schema, so they must not be validated against /metadata.
     '!./src/modules/settings/legal/**/graphql/**/*.{ts,tsx}',
     './src/modules/logic-functions/graphql/**/*.{ts,tsx}',
+    './src/modules/mcp-servers/graphql/**/*.{ts,tsx}',
 
     './src/modules/analytics/graphql/**/*.{ts,tsx}',
     './src/modules/object-metadata/graphql/**/*.{ts,tsx}',
     './src/modules/validation-rules/graphql/**/*.{ts,tsx}',
+    './src/modules/related-record-paths/graphql/**/*.{ts,tsx}',
     './src/modules/navigation-menu-item/**/graphql/**/*.{ts,tsx}',
     './src/modules/command-menu-item/graphql/**/*.{ts,tsx}',
     './src/modules/file/graphql/**/*.{ts,tsx}',
     './src/modules/onboarding/graphql/**/*.{ts,tsx}',
+    './src/modules/getting-started/graphql/**/*.{ts,tsx}',
     './src/modules/front-components/graphql/**/*.{ts,tsx}',
 
     './src/modules/page-layout/widgets/**/graphql/**/*.{ts,tsx}',
@@ -46,6 +50,7 @@ module.exports = {
     './src/modules/record-export/graphql/**/*.{ts,tsx}',
     './src/modules/metadata-store/graphql/**/*.{ts,tsx}',
     './src/modules/sse-db-event/graphql/**/*.{ts,tsx}',
+    './src/modules/tab-presence/graphql/**/*.{ts,tsx}',
     './src/modules/geo-map/graphql-query/*.{ts,tsx}',
 
     './src/pages/**/graphql/**/*.{ts,tsx}',
@@ -55,18 +60,30 @@ module.exports = {
     '!./src/**/__mocks__/*.ts',
   ],
   overwrite: true,
+  config: {
+    useTypeImports: true,
+    defaultScalarType: 'any',
+    scalars: {
+      DateTime: 'string',
+      UUID: 'string',
+    },
+    namingConvention: { enumValues: 'keep' },
+    enumType: 'native',
+  },
   generates: {
+    './src/generated-metadata/schema.ts': {
+      plugins: ['typescript'],
+    },
     './src/generated-metadata/graphql.ts': {
-      plugins: ['typescript', 'typescript-operations', 'typed-document-node'],
+      plugins: [
+        { add: { content: "export * from './schema';" } },
+        'typescript-operations',
+        'typed-document-node',
+      ],
       config: {
-        skipTypename: false,
-        useTypeImports: true,
-        defaultScalarType: 'any',
-        scalars: {
-          DateTime: 'string',
-          UUID: 'string',
-        },
-        namingConvention: { enumValues: 'keep' },
+        importSchemaTypesFrom: './src/generated-metadata/schema',
+        nonOptionalTypename: true,
+        skipTypeNameForRoot: true,
       },
     },
   },

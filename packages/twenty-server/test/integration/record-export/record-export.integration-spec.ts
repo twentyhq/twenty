@@ -1,4 +1,17 @@
+import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { loginAsTwentyCli } from 'test/integration/metadata/suites/application/utils/login-as-twenty-cli.util';
+import { findOneApplication } from 'test/integration/metadata/suites/application/utils/find-one-application.util';
+import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
+import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
+import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { type ApiKeyRoleService } from 'src/engine/core-modules/api-key/services/api-key-role.service';
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import { type ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import { SESSION_COOKIE_OPT_IN_HEADER_NAME } from 'twenty-shared/constants';
 import { type RecordExportDownloadTokenJwtPayload } from 'src/engine/core-modules/record-export/types/record-export-download-token-jwt-payload.type';
 import { type PendingFileCleanupCronJob } from 'src/engine/core-modules/file/file-upload/crons/jobs/pending-file-cleanup.cron.job';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
@@ -12,9 +25,7 @@ import { UserSessionRevokedReason } from 'src/engine/core-modules/user-session/t
 import { hashUserSessionToken } from 'src/engine/core-modules/user-session/utils/hash-user-session-token.util';
 import { isUserSessionToken } from 'src/engine/core-modules/user-session/utils/is-user-session-token.util';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
-import { upsertRowLevelPermissionPredicates } from 'test/integration/metadata/suites/row-level-permission-predicate/utils/upsert-row-level-permission-predicates.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
-import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/row-level-permission-predicate/utils/upsert-row-level-permission-rules.util';
 import { createClient } from 'graphql-sse';
 import { setTimeout } from 'node:timers/promises';
 import { Readable } from 'node:stream';
@@ -24,6 +35,7 @@ import { destroyManyOperationFactory } from 'test/integration/graphql/utils/dest
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { upsertContainsRlsPredicate } from 'test/integration/graphql/utils/upsert-contains-rls-predicate.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
+import { revokeObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/revoke-object-records-permissions.util';
 import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
@@ -31,11 +43,8 @@ import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/
 import { updateOneRole } from 'test/integration/metadata/suites/role/utils/update-one-role.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import {
-  FeatureFlagKey,
-  FileFolder,
-  OrderByDirection,
-} from 'twenty-shared/types';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
+import { FileFolder, OrderByDirection } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -44,7 +53,11 @@ import { type MessageQueueService } from 'src/engine/core-modules/message-queue/
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { type CreateRecordExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-export.input';
+import { type ExportQueryResultsInput } from 'src/engine/core-modules/record-export/dtos/export-query-results.input';
+import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
+import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type RecordExportDTO } from 'src/engine/core-modules/record-export/dtos/record-export.dto';
+import { type RecordExportQueryService } from 'src/engine/core-modules/record-export/services/record-export-query.service';
 import { type RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
 import { type RecordExport } from 'src/engine/core-modules/record-export/types/record-export.type';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -67,28 +80,63 @@ const waitUntil = async (condition: () => Promise<boolean>) => {
 };
 
 describe('record export lifecycle (integration)', () => {
+  let cliToken: string;
+  let cliApplicationId: string;
+  const applicationCache = () =>
+    getAppProviderByClassName<WorkspaceCacheService>('WorkspaceCacheService');
+  const setApplicationRole = async (applicationRoleId: string | null) => {
+    await globalThis.testDataSource.query(
+      'UPDATE core.application SET "requestedRoleId" = $1, "deletedAt" = NULL WHERE id = $2',
+      [applicationRoleId, cliApplicationId],
+    );
+    await applicationCache().invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+      'flatApplicationMaps',
+    ]);
+  };
   let input: CreateRecordExportInput;
   let exports: RecordExportWorkspaceService;
   let cache: CacheStorageService;
   let storage: FileStorageService;
   let query: RecordExportWorkspaceService;
+  let reader: RecordExportQueryService;
   let originalRoleId: string;
   let roleId: string;
-  let wasAsyncCsvExportEnabled: boolean;
   const connections: ReturnType<typeof createClient>[] = [];
   const exportIds = new Set<string>();
   const downloadTokens = new Map<string, string>();
   const sessionTokens = new Set<string>();
+  const apiKeyIds = new Set<string>();
+  const apiKeys = () =>
+    getAppProviderByClassName<ApiKeyService>('ApiKeyService');
+  const createApiKey = async () => {
+    const apiKey = await apiKeys().create({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      name: `Record export ${v4()}`,
+      expiresAt: new Date(Date.now() + 60_000),
+      revokedAt: null,
+      roleId,
+    });
+    apiKeyIds.add(apiKey.id);
+    const credentials = await apiKeys().generateApiKeyToken(
+      SEED_APPLE_WORKSPACE_ID,
+      apiKey.id,
+    );
+    if (!isDefined(credentials)) {
+      throw new Error('API key token missing');
+    }
+    return { id: apiKey.id, token: credentials.token };
+  };
   const authenticationHeaders = (token: string): Record<string, string> =>
     isUserSessionToken(token)
       ? {
           Cookie: `${USER_SESSION_COOKIE_NAME}=${token}`,
           Origin: `http://localhost:${APP_PORT}`,
+          [SESSION_COOKIE_OPT_IN_HEADER_NAME]: '1',
         }
       : { Authorization: `Bearer ${token}` };
 
   const subscribe = (
-    parameters = input,
+    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const connection = createClient({
@@ -97,9 +145,13 @@ describe('record export lifecycle (integration)', () => {
       retryAttempts: 0,
     });
     connections.push(connection);
+    const [inputType, subscriptionName] =
+      'query' in parameters
+        ? ['ExportQueryResultsInput', 'exportQueryResults']
+        : ['CreateRecordExportInput', 'exportRecords'];
     const events = connection.iterate<{ exportRecords: RecordExportDTO }>({
-      query: `subscription ExportRecords($input: CreateRecordExportInput!) {
-        exportRecords(input: $input) {
+      query: `subscription ExportRecords($input: ${inputType}!) {
+        exportRecords: ${subscriptionName}(input: $input) {
           id filename progress downloadPath errorMessage
         }
       }`,
@@ -118,8 +170,15 @@ describe('record export lifecycle (integration)', () => {
     return recordExport;
   };
 
+  const subscribeError = async (
+    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
+  ) => {
+    const event = await subscribe(parameters).events.next();
+    return event.value?.errors?.[0];
+  };
+
   const exportToCompletion = async (
-    parameters = input,
+    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const { connection, events } = subscribe(parameters, token);
@@ -189,10 +248,7 @@ describe('record export lifecycle (integration)', () => {
     id: string;
   }) => (await cache.get<string>(`{${workspaceId}}:active`)) === id;
 
-  const changeRole = async (updatePayload: {
-    canAccessAllTools?: boolean;
-    canReadAllObjectRecords?: boolean;
-  }) => {
+  const changeRole = async (updatePayload: { canAccessAllTools?: boolean }) => {
     const result = await updateOneRole({
       input: { idToUpdate: roleId, updatePayload },
       expectToFail: false,
@@ -201,23 +257,13 @@ describe('record export lifecycle (integration)', () => {
   };
 
   beforeAll(async () => {
-    const featureFlagService =
-      getAppProviderByClassName<FeatureFlagService>('FeatureFlagService');
-    wasAsyncCsvExportEnabled = await featureFlagService.isFeatureEnabled(
-      FeatureFlagKey.IS_ASYNC_CSV_EXPORT_ENABLED,
-      SEED_APPLE_WORKSPACE_ID,
-    );
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_ASYNC_CSV_EXPORT_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
     exports = getAppProviderByClassName('RecordExportWorkspaceService');
     cache = global.app.get<CacheStorageService>(
       CacheStorageNamespace.EngineRecordExport,
     );
     storage = getAppProviderByClassName('FileStorageService');
     query = getAppProviderByClassName('RecordExportWorkspaceService');
+    reader = getAppProviderByClassName('RecordExportQueryService');
     const { objects } = await findManyObjectMetadata({
       input: { filter: {}, paging: { first: 1000 } },
       gqlFields: 'id nameSingular fieldsList { id name }',
@@ -250,21 +296,34 @@ describe('record export lifecycle (integration)', () => {
         canAccessAllTools: true,
         canReadAllObjectRecords: true,
         canBeAssignedToUsers: true,
+        canBeAssignedToApiKeys: true,
       },
       expectToFail: false,
     });
     expect(result.errors).toBeUndefined();
     roleId = result.data.createOneRole.id;
+    cliToken = await loginAsTwentyCli();
+    const applicationResult = await findOneApplication({
+      input: {
+        universalIdentifier:
+          TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
+      },
+      gqlFields: 'id',
+    });
+    cliApplicationId = applicationResult.data.findOneApplication.id;
     await updateWorkspaceMemberRole({
       input: { roleId, workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY },
     });
   }, 60_000);
 
   afterEach(async () => {
-    for (const connection of connections.splice(0)) connection.dispose();
+    for (const connection of connections.splice(0)) {
+      connection.dispose();
+    }
     jest.restoreAllMocks();
-    for (const id of exportIds)
+    for (const id of exportIds) {
       await exports.cancel({ workspaceId: SEED_APPLE_WORKSPACE_ID, id });
+    }
     exportIds.clear();
     downloadTokens.clear();
     const sessions =
@@ -276,28 +335,45 @@ describe('record export lifecycle (integration)', () => {
       );
     }
     sessionTokens.clear();
+    for (const id of apiKeyIds) {
+      await apiKeys().revoke(id, SEED_APPLE_WORKSPACE_ID);
+    }
+    apiKeyIds.clear();
+    if (isDefined(cliApplicationId)) {
+      await setApplicationRole(null);
+    }
     if (isDefined(roleId)) {
-      await upsertRowLevelPermissionPredicates({
+      await upsertRowLevelPermissionRules({
         input: {
           roleId,
           objectMetadataId: input.objectMetadataId,
-          predicates: [],
-          predicateGroups: [],
+          rules: [],
         },
       });
-      await changeRole({
-        canAccessAllTools: true,
-        canReadAllObjectRecords: true,
+      await upsertObjectPermissions({
+        input: {
+          roleId,
+          objectPermissions: [
+            {
+              objectMetadataId: input.objectMetadataId,
+              canReadObjectRecords: true,
+            },
+          ],
+        },
+        expectToFail: false,
       });
+      await changeRole({ canAccessAllTools: true });
     }
   });
 
   afterAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_ASYNC_CSV_EXPORT_ENABLED,
-      value: wasAsyncCsvExportEnabled,
-      expectToFail: false,
-    });
+    if (isDefined(cliApplicationId)) {
+      await uninstallApplication({
+        universalIdentifier:
+          TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
+        expectToFail: false,
+      });
+    }
     if (isDefined(originalRoleId)) {
       await updateWorkspaceMemberRole({
         input: {
@@ -325,28 +401,6 @@ describe('record export lifecycle (integration)', () => {
     }
   }, 60_000);
 
-  it('rejects new async exports when disabled and still downloads an already prepared file', async () => {
-    const ready = await exportToCompletion();
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_ASYNC_CSV_EXPORT_ENABLED,
-      value: false,
-      expectToFail: false,
-    });
-    try {
-      const { events } = subscribe();
-      await expect(nextExport(events)).rejects.toThrow(
-        'Asynchronous CSV export is not enabled for this workspace',
-      );
-      await download(ready).expect(200);
-    } finally {
-      await updateFeatureFlag({
-        featureFlag: FeatureFlagKey.IS_ASYNC_CSV_EXPORT_ENABLED,
-        value: true,
-        expectToFail: false,
-      });
-    }
-  });
-
   it('exports every selected page in column and record order, then deletes the download', async () => {
     const recordExport = await exportToCompletion({
       ...input,
@@ -372,7 +426,7 @@ describe('record export lifecycle (integration)', () => {
       return rows.length === 0;
     });
     expect(response.headers['content-disposition']).toBe(
-      'attachment; filename="company.csv"',
+      'attachment; filename=company.csv',
     );
     expect(response.headers['cache-control']).toBe('private, no-store');
     expect(response.text.replace(/^\uFEFF/, '')).toBe(
@@ -389,6 +443,261 @@ describe('record export lifecycle (integration)', () => {
     await download(recordExport).expect(404);
   });
 
+  it('exports with API key row permissions and only allows the requesting key to download', async () => {
+    const requester = await createApiKey();
+    const otherKey = await createApiKey();
+    await upsertContainsRlsPredicate({
+      roleId,
+      objectNameSingular: 'company',
+      fieldName: 'name',
+      value: companies[0].name,
+      ruleGrants: { canReadRecords: true },
+    });
+    await waitForAllJobsToFinish();
+    const ready = await exportToCompletion(input, requester.token);
+    expect(await authorization(ready)).toMatchObject({
+      apiKeyId: requester.id,
+    });
+    await download(ready, otherKey.token).expect(403);
+    await download(ready, APPLE_JANE_ADMIN_ACCESS_TOKEN).expect(403);
+    const response = await download(ready).expect(200);
+    expect(response.text.replace(/^\uFEFF/, '')).toBe(
+      `Id,Name\n${companies[0].id},${companies[0].name}\n`,
+    );
+  });
+
+  it('exports and downloads with the real CLI OAuth login', async () => {
+    const ready = await exportToCompletion(
+      {
+        ...input,
+        filter: { id: { eq: companies[0].id } },
+      },
+      cliToken,
+    );
+    const payload = await authorization(ready);
+    expect(payload).toMatchObject({ applicationId: cliApplicationId });
+    const requester = await exports.resolveRequester(payload);
+    expect(requester).toMatchObject({
+      type: 'user',
+      application: { id: cliApplicationId },
+    });
+    for (const applicationId of [undefined, v4()]) {
+      expect(() =>
+        exports.assertDownloader({
+          recordExport: payload,
+          request: {
+            workspaceId: payload.workspaceId,
+            userWorkspaceId: payload.userWorkspaceId,
+            workspaceMemberId: payload.workspaceMemberId,
+            applicationId,
+            requestTokenHash: payload.requestTokenHash,
+          },
+        }),
+      ).toThrow('This export belongs to another session');
+    }
+    await download(ready, APPLE_JANE_ADMIN_ACCESS_TOKEN).expect(403);
+    const response = await download(ready).expect(200);
+    expect(response.text.replace(/^\uFEFF/, '')).toBe(
+      `Id,Name\n${companies[0].id},${companies[0].name}\n`,
+    );
+  });
+
+  it('rejects an OAuth export when its application only reads the object through a row level rule', async () => {
+    await setApplicationRole(roleId);
+    await upsertContainsRlsPredicate({
+      roleId,
+      objectNameSingular: 'company',
+      fieldName: 'name',
+      value: companies[0].name,
+      ruleGrants: { canReadRecords: true },
+    });
+    await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
+      'does not have permission',
+    );
+  });
+
+  it('rejects an OAuth export when its application cannot read the object', async () => {
+    await setApplicationRole(roleId);
+    await revokeObjectRecordsPermissions({
+      roleId,
+      objectMetadataId: input.objectMetadataId,
+    });
+    await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
+      'does not have permission',
+    );
+  });
+
+  it.each(['user', 'application'] as const)(
+    'rejects an OAuth export when the %s lacks export permission',
+    async (principal) => {
+      const { applicationAccessToken } = await generateApplicationTokenPair({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        applicationId: cliApplicationId,
+        userId: USER_DATA_SEED_IDS[principal === 'user' ? 'JONY' : 'JANE'],
+        userWorkspaceId:
+          USER_WORKSPACE_DATA_SEED_IDS[principal === 'user' ? 'JONY' : 'JANE'],
+      });
+      if (principal === 'application') {
+        await setApplicationRole(roleId);
+      }
+      await changeRole({ canAccessAllTools: false });
+      const { events } = subscribe(input, applicationAccessToken.token);
+      await expect(nextExport(events)).rejects.toThrow(/permission/i);
+    },
+  );
+
+  it('still rejects an application token without a user', async () => {
+    const { applicationAccessToken } = await generateApplicationTokenPair({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId: cliApplicationId,
+    });
+    const { events } = subscribe(input, applicationAccessToken.token);
+    await expect(nextExport(events)).rejects.toThrow();
+  });
+
+  it.each(['user', 'apiKey', 'oauth'] as const)(
+    'keeps a completed %s export after an application setting changes',
+    async (principal) => {
+      const token =
+        principal === 'oauth'
+          ? cliToken
+          : principal === 'apiKey'
+            ? (await createApiKey()).token
+            : APPLE_JANE_ADMIN_ACCESS_TOKEN;
+      const ready = await exportToCompletion(input, token);
+      const { flatApplicationMaps } = await applicationCache().getOrRecompute(
+        SEED_APPLE_WORKSPACE_ID,
+        ['flatApplicationMaps'],
+      );
+      const application = flatApplicationMaps.byId[cliApplicationId];
+      if (!isDefined(application)) {
+        throw new Error('CLI application not found');
+      }
+      const applications =
+        getAppProviderByClassName<ApplicationService>('ApplicationService');
+      await applications.update(cliApplicationId, {
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        autoUpgrade: !application.autoUpgrade,
+      });
+      await download(ready).expect(200);
+    },
+  );
+
+  it('keeps an OAuth export after another application changes its role', async () => {
+    const { flatApplicationMaps } = await applicationCache().getOrRecompute(
+      SEED_APPLE_WORKSPACE_ID,
+      ['flatApplicationMaps'],
+    );
+    const otherApplication = Object.values(flatApplicationMaps.byId).find(
+      (application) =>
+        application?.universalIdentifier ===
+        TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+    );
+    if (!isDefined(otherApplication)) {
+      throw new Error('Standard application not found');
+    }
+    const ready = await exportToCompletion(input, cliToken);
+    const applications =
+      getAppProviderByClassName<ApplicationService>('ApplicationService');
+    try {
+      await applications.update(otherApplication.id, {
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        requestedRoleId: roleId,
+      });
+      await download(ready).expect(200);
+    } finally {
+      await applications.update(otherApplication.id, {
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        requestedRoleId: otherApplication.requestedRoleId,
+      });
+    }
+  });
+
+  it('invalidates an OAuth export when its application role changes', async () => {
+    const ready = await exportToCompletion(input, cliToken);
+    await setApplicationRole(roleId);
+    await download(ready).expect(403);
+  });
+
+  it('rejects a deleted OAuth application when reconstructing the export requester', async () => {
+    const ready = await exportToCompletion(input, cliToken);
+    const payload = await authorization(ready);
+    await globalThis.testDataSource.query(
+      'UPDATE core.application SET "deletedAt" = NOW() WHERE id = $1',
+      [cliApplicationId],
+    );
+    await applicationCache().invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+      'flatApplicationMaps',
+    ]);
+    await expect(exports.assertPermissionsUnchanged(payload)).rejects.toThrow(
+      'Access permissions have changed.',
+    );
+    await expect(exports.resolveRequester(payload)).rejects.toThrow(
+      /permission/i,
+    );
+    await download(ready).expect(403);
+  });
+
+  it('rejects an API key without export permission', async () => {
+    const requester = await createApiKey();
+    await changeRole({ canAccessAllTools: false });
+    const { events } = subscribe(input, requester.token);
+    await expect(nextExport(events)).rejects.toThrow(/permission/i);
+  });
+
+  it.each(['revoked', 'expired'])(
+    'rejects a completed export when its API key is %s',
+    async (state) => {
+      const requester = await createApiKey();
+      const ready = await exportToCompletion(input, requester.token);
+      const payload = await authorization(ready);
+      await apiKeys().update(
+        requester.id,
+        SEED_APPLE_WORKSPACE_ID,
+        state === 'revoked'
+          ? { revokedAt: new Date() }
+          : { expiresAt: new Date(Date.now() - 1000) },
+      );
+      await expect(exports.resolveRequester(payload)).rejects.toThrow(
+        /permission/i,
+      );
+      await download(ready).expect(403);
+    },
+  );
+
+  it('invalidates an API key export when its role permissions change', async () => {
+    const requester = await createApiKey();
+    const ready = await exportToCompletion(input, requester.token);
+    await changeRole({ canAccessAllTools: false });
+    await download(ready).expect(403);
+  });
+
+  it('invalidates an API key export when reassigned to a role that can still export', async () => {
+    const requester = await createApiKey();
+    const adminRole = await findOneRoleByLabel({ label: 'Admin' });
+    const ready = await exportToCompletion(input, requester.token);
+    const payload = await authorization(ready);
+    await expect(
+      exports.assertPermissionsUnchanged(payload),
+    ).resolves.toBeUndefined();
+
+    await getAppProviderByClassName<ApiKeyRoleService>(
+      'ApiKeyRoleService',
+    ).assignRoleToApiKey({
+      apiKeyId: requester.id,
+      roleId: adminRole.id,
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+    });
+
+    await expect(exports.resolveRequester(payload)).resolves.toMatchObject({
+      apiKey: { id: requester.id },
+    });
+    await expect(exports.assertPermissionsUnchanged(payload)).rejects.toThrow(
+      'Access permissions have changed.',
+    );
+    await download(ready).expect(403);
+  });
+
   it('exports headers when the selection is empty', async () => {
     const recordExport = await exportToCompletion({
       ...input,
@@ -397,6 +706,271 @@ describe('record export lifecycle (integration)', () => {
     expect(recordExport.progress).toBe(100);
     const response = await download(recordExport).expect(200);
     expect(response.text.replace(/^\uFEFF/, '')).toBe('Id,Name\n');
+  });
+
+  it('writes a single page without queueing a job or holding the workspace slot', async () => {
+    const queue = global.app.get<MessageQueueService>(
+      getQueueToken(MessageQueue.recordExportQueue),
+    );
+    const add = jest.spyOn(queue, 'add');
+    const { connection, events } = subscribe({
+      ...input,
+      filter: { id: { in: companies.slice(0, 2).map(({ id }) => id) } },
+    });
+    try {
+      const recordExport = await nextExport(events);
+      downloadTokens.set(recordExport.id, APPLE_JANE_ADMIN_ACCESS_TOKEN);
+      expect(recordExport).toMatchObject({ progress: 100, errorMessage: null });
+      expect(add).not.toHaveBeenCalled();
+      expect(
+        await cache.get<string>(`{${SEED_APPLE_WORKSPACE_ID}}:active`),
+      ).toBeFalsy();
+      const response = await download(recordExport).expect(200);
+      expect(response.text.replace(/^\uFEFF/, '').split('\n')).toHaveLength(4);
+    } finally {
+      connection.dispose();
+    }
+  });
+
+  describe('from a findMany query', () => {
+    const token = v4();
+    const people = [
+      {
+        id: v4(),
+        jobTitle: `${token} Buyer`,
+        companyId: companies[0].id,
+        linkedinLink: {
+          primaryLinkUrl: 'https://linkedin.com/in/buyer',
+          secondaryLinks: [{ url: 'https://buyer.dev', label: 'Blog' }],
+        },
+      },
+      { id: v4(), jobTitle: `${token} CEO`, companyId: companies[1].id },
+      { id: v4(), jobTitle: `${token} Advisor`, companyId: null },
+      { id: v4(), jobTitle: `Elsewhere ${v4()}`, companyId: companies[2].id },
+    ];
+    const peopleQuery = `query ExportPeople($filter: PersonFilterInput) {
+      people(filter: $filter, orderBy: [{ jobTitle: DescNullsLast }], first: 1) {
+        edges { node { __typename jobTitle company { name } name { lastName } } }
+        totalCount
+      }
+    }`;
+
+    beforeAll(async () => {
+      const result = await createManyOperation({
+        objectMetadataSingularName: 'person',
+        objectMetadataPluralName: 'people',
+        data: people,
+      });
+      expect(result.errors).toBeUndefined();
+    });
+
+    afterAll(async () => {
+      await makeGraphqlApiRequest(
+        destroyManyOperationFactory({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          gqlFields: 'id',
+          filter: { id: { in: people.map(({ id }) => id) } },
+        }),
+      );
+    });
+
+    it('exports the fields it selects, through its filter and order, ignoring its page size', async () => {
+      const recordExport = await exportToCompletion({
+        query: peopleQuery,
+        variables: {
+          filter: {
+            id: { in: people.map(({ id }) => id) },
+            jobTitle: { like: `${token}%` },
+          },
+        },
+      });
+      const response = await download(recordExport).expect(200);
+
+      expect(response.text.replace(/^\uFEFF/, '')).toBe(
+        'Id,Job Title,Company › Name,Name / Last Name\n' +
+          `${people[1].id},${people[1].jobTitle},${companies[1].name},\n` +
+          `${people[0].id},${people[0].jobTitle},${companies[0].name},\n` +
+          `${people[2].id},${people[2].jobTitle},,\n`,
+      );
+    });
+
+    const buildContext = async ({
+      query,
+      variables,
+    }: {
+      query: string;
+      variables?: Record<string, unknown>;
+    }) => {
+      const workspace = await getAppProviderByClassName<CoreEntityCacheService>(
+        'CoreEntityCacheService',
+      ).get('workspaceEntity', SEED_APPLE_WORKSPACE_ID);
+
+      return reader.buildContext({
+        parameters: { query, variables },
+        authContext: buildSystemAuthContext({ workspace: workspace! }),
+      });
+    };
+
+    it('exports what findMany returns for a nested selection', async () => {
+      const recordExport = await exportToCompletion({
+        query:
+          'query ($filter: PersonFilterInput) { people(filter: $filter) { edges { node { linkedinLink { secondaryLinks { label } } } } } }',
+        variables: { filter: { id: { eq: people[0].id } } },
+      });
+      const response = await download(recordExport).expect(200);
+
+      expect(response.text.replace(/^\uFEFF/, '')).toBe(
+        `Id,Linkedin / Secondary Links\n${people[0].id},"[{""label"":""Blog""}]"\n`,
+      );
+    });
+
+    it.each([
+      ['not GraphQL', 'people {', 'must be a single findMany query'],
+      [
+        'a mutation',
+        'mutation { createPerson(data: {}) { id } }',
+        'must be a single findMany query',
+      ],
+      [
+        'two queries at once',
+        'query { people { edges { node { id } } } companies { edges { node { id } } } }',
+        'must be a single findMany query',
+      ],
+      [
+        'a single record query',
+        'query { person(filter: {}) { id } }',
+        'must be a single findMany query',
+      ],
+      [
+        'a relation of related records',
+        'query { companies { edges { node { people { edges { node { company { name } } } } } } } }',
+        'not their relations',
+      ],
+      [
+        'an aggregate related records do not have',
+        'query { companies { edges { node { people { sumJobTitle } } } } }',
+        'is not an aggregate of',
+      ],
+      [
+        'a skipped query',
+        'query { people @skip(if: true) { edges { node { id } } } }',
+        'cannot use fragments or directives',
+      ],
+      [
+        'a query excluded through its root fragment',
+        'query { ...Root @include(if: false) } fragment Root on Query { people { edges { node { id } } } }',
+        'cannot use fragments or directives',
+      ],
+      [
+        'a nested fragment',
+        'query { people { edges { node { ...Person } } } } fragment Person on Person { id }',
+        'cannot use fragments or directives',
+      ],
+      [
+        'an argument findMany does not take',
+        'query { people(where: {}) { edges { node { id } } } }',
+        'Argument not allowed: where',
+      ],
+      [
+        'a query using a variable it does not declare',
+        'query ($filter: PersonFilterInput) { people(filter: $fliter) { edges { node { id } } } }',
+        'uses fliter without declaring it',
+      ],
+      [
+        'a query without a required variable',
+        'query ($filter: PersonFilterInput!) { people(filter: $filter) { edges { node { id } } } }',
+        'needs a value for filter',
+      ],
+    ])('rejects %s', async (_case, query, message) => {
+      expect(await subscribeError({ query })).toMatchObject({
+        message: expect.stringContaining(message),
+        extensions: { code: 'BAD_USER_INPUT', subCode: 'INVALID_QUERY' },
+      });
+    });
+
+    it('rejects a filter the query runner refuses', async () => {
+      expect(
+        await subscribeError({
+          query:
+            'query ($filter: PersonFilterInput) { people(filter: $filter) { edges { node { id } } } }',
+          variables: { filter: { id: { eq: 'not-a-uuid' } } },
+        }),
+      ).toMatchObject({
+        message: 'Invalid UUID value \'not-a-uuid\' for field "id"',
+        extensions: { code: 'BAD_USER_INPUT', subCode: 'INVALID_ARGS_FILTER' },
+      });
+    });
+
+    describe('with related records', () => {
+      const relatedToken = v4();
+      const [companyWithPeople, companyWithoutPeople] = companies.slice(3, 5);
+      const relatedPeople = ['Lead A', 'Analyst', 'Lead B'].map((jobTitle) => ({
+        id: v4(),
+        jobTitle: `${relatedToken} ${jobTitle}`,
+        companyId: companyWithPeople.id,
+      }));
+
+      beforeAll(async () => {
+        const result = await createManyOperation({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          data: relatedPeople,
+        });
+        expect(result.errors).toBeUndefined();
+      });
+
+      afterAll(async () => {
+        await makeGraphqlApiRequest(
+          destroyManyOperationFactory({
+            objectMetadataSingularName: 'person',
+            objectMetadataPluralName: 'people',
+            gqlFields: 'id',
+            filter: { id: { in: relatedPeople.map(({ id }) => id) } },
+          }),
+        );
+      });
+
+      it('exports a filtered count as a summary column and capped related records as a list column', async () => {
+        const recordExport = await exportToCompletion({
+          query: `query ExportCompanies($filter: CompanyFilterInput, $leads: PersonFilterInput) {
+            companies(filter: $filter, orderBy: [{ name: AscNullsFirst }]) {
+              edges { node {
+                name
+                leads: people(filter: $leads) { totalCount }
+                people(orderBy: [{ jobTitle: AscNullsFirst }], first: 2) { edges { node { jobTitle } } }
+              } }
+            }
+          }`,
+          variables: {
+            filter: {
+              id: { in: [companyWithPeople.id, companyWithoutPeople.id] },
+            },
+            leads: { jobTitle: { like: '%Lead%' } },
+          },
+        });
+        const response = await download(recordExport).expect(200);
+
+        expect(response.text.replace(/^\uFEFF/, '')).toBe(
+          'Id,Name,People › Count all,People › Job Title\n' +
+            `${companyWithPeople.id},${companyWithPeople.name},2,${relatedToken} Analyst; ${relatedToken} Lead A; +1\n` +
+            `${companyWithoutPeople.id},${companyWithoutPeople.name},0,\n`,
+        );
+      });
+    });
+
+    it('exports the fields of every aliased node selection', async () => {
+      const { columns } = await buildContext({
+        query:
+          'query { people { edges { first: node { jobTitle } second: node { name { lastName } } } } }',
+      });
+
+      expect(columns.map(({ label }) => label)).toEqual([
+        'Id',
+        'Job Title',
+        'Name / Last Name',
+      ]);
+    });
   });
 
   it('cancels on a lost SSE connection and allows the next export', async () => {
@@ -416,12 +990,12 @@ describe('record export lifecycle (integration)', () => {
   });
 
   it('reports progress between pages and rejects a second active export', async () => {
-    const readPage = query.readPage.bind(query);
+    const readPage = reader.readPage.bind(reader);
     let releasePage = () => {};
     const pageGate = new Promise<void>((resolve) => {
       releasePage = resolve;
     });
-    jest.spyOn(query, 'readPage').mockImplementation(async (...args) => {
+    jest.spyOn(reader, 'readPage').mockImplementation(async (...args) => {
       if (isDefined(args[0].after)) {
         await pageGate;
       }
@@ -435,8 +1009,10 @@ describe('record export lifecycle (integration)', () => {
       }
       expect(progress.progress).toBe(99);
       expect(progress.downloadPath).toBeNull();
-      const second = subscribe();
-      await expect(nextExport(second.events)).rejects.toThrow();
+      expect(await subscribeError()).toMatchObject({
+        message: expect.stringContaining('already running'),
+        extensions: { code: 'CONFLICT', subCode: 'EXPORT_ALREADY_RUNNING' },
+      });
     } finally {
       first.connection.dispose();
       releasePage();
@@ -454,10 +1030,10 @@ describe('record export lifecycle (integration)', () => {
     const create = exports.create.bind(exports);
     let failed: RecordExport | undefined;
     jest.spyOn(exports, 'create').mockImplementation(async (parameters) => {
-      const recordExport = await create(parameters);
-      exportIds.add(recordExport.id);
-      failed = recordExport;
-      return recordExport;
+      const result = await create(parameters);
+      exportIds.add(result.recordExport.id);
+      failed = result.recordExport;
+      return result;
     });
     jest
       .spyOn(queue, 'add')
@@ -498,15 +1074,19 @@ describe('record export lifecycle (integration)', () => {
       await enqueueGate;
       return enqueue(recordExport);
     });
-    const readPage = query.readPage.bind(query);
+    const readPage = reader.readPage.bind(reader);
     let releasePage = () => {};
     const pageGate = new Promise<void>((resolve) => {
       releasePage = resolve;
     });
-    jest.spyOn(query, 'readPage').mockImplementation(async (args) => {
-      await pageGate;
-      return readPage(args);
-    });
+    // The first read decides the export is too large to write inline, the worker's reads wait
+    jest
+      .spyOn(reader, 'readPage')
+      .mockImplementationOnce(readPage)
+      .mockImplementation(async (args) => {
+        await pageGate;
+        return readPage(args);
+      });
     const subscription = exports.stream({
       parameters: input,
       authContext: requester,
@@ -615,6 +1195,7 @@ describe('record export lifecycle (integration)', () => {
           state: 'failed',
           attemptsMade: 1,
           timestamp: Date.now(),
+          scheduledAt: Date.now(),
           progress,
         },
       });
@@ -638,11 +1219,12 @@ describe('record export lifecycle (integration)', () => {
   it('does not let cancellation of an older export release a newer connection', async () => {
     const ready = await exportToCompletion();
     const requester = await query.resolveRequester(await authorization(ready));
-    const current = await exports.create({
+    const { recordExport: current } = await exports.create({
       parameters: input,
       authContext: requester,
       requestTokenHash: hashUserSessionToken(APPLE_JANE_ADMIN_ACCESS_TOKEN),
     });
+    await exports.acquireSlot(current);
     exportIds.add(current.id);
     await exports.cancel({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -659,9 +1241,10 @@ describe('record export lifecycle (integration)', () => {
     const create = exports.create.bind(exports);
     let created: RecordExport;
     jest.spyOn(exports, 'create').mockImplementation(async (args) => {
-      created = await create(args);
+      const result = await create(args);
+      created = result.recordExport;
       exportIds.add(created.id);
-      return created;
+      return result;
     });
     jest.spyOn(exports, 'enqueue').mockResolvedValue('not-started');
     const events = await exports.stream({
@@ -795,10 +1378,10 @@ describe('record export lifecycle (integration)', () => {
     }
   });
 
-  it.each(['export', 'row'])(
+  it.each(['export', 'row', 'application'])(
     'stops generation when %s permission changes between pages',
     async (permission) => {
-      const readPage = query.readPage.bind(query);
+      const readPage = reader.readPage.bind(reader);
       let releasePage = () => {};
       let notifyPage = () => {};
       const pageGate = new Promise<void>((resolve) => {
@@ -807,25 +1390,33 @@ describe('record export lifecycle (integration)', () => {
       const pageStarted = new Promise<void>((resolve) => {
         notifyPage = resolve;
       });
-      jest.spyOn(query, 'readPage').mockImplementation(async (...args) => {
+      jest.spyOn(reader, 'readPage').mockImplementation(async (...args) => {
         if (isDefined(args[0].after)) {
           notifyPage();
           await pageGate;
         }
         return readPage(...args);
       });
-      const { events } = subscribe(input, APPLE_JONY_MEMBER_ACCESS_TOKEN);
+      const { events } = subscribe(
+        input,
+        permission === 'application'
+          ? cliToken
+          : APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
       try {
         let recordExport = await nextExport(events);
         await pageStarted;
         if (permission === 'export') {
           await changeRole({ canAccessAllTools: false });
+        } else if (permission === 'application') {
+          await setApplicationRole(roleId);
         } else {
           await upsertContainsRlsPredicate({
             roleId,
             objectNameSingular: 'company',
             fieldName: 'name',
             value: companies[0].name,
+            ruleGrants: { canReadRecords: true },
           });
         }
         releasePage();
@@ -846,7 +1437,9 @@ describe('record export lifecycle (integration)', () => {
       objectNameSingular: 'company',
       fieldName: 'name',
       value: companies[0].name,
+      ruleGrants: { canReadRecords: true },
     });
+    await waitForAllJobsToFinish();
     const recordExport = await exportToCompletion(
       input,
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -875,8 +1468,8 @@ describe('record export lifecycle (integration)', () => {
         );
         return writeFileStream(resource);
       });
-    const readPage = query.readPage.bind(query);
-    jest.spyOn(query, 'readPage').mockImplementation(async (...args) => {
+    const readPage = reader.readPage.bind(reader);
+    jest.spyOn(reader, 'readPage').mockImplementation(async (...args) => {
       if (isDefined(args[0].after)) {
         throw new Error('Interrupted database read');
       }
@@ -923,6 +1516,9 @@ describe('record export lifecycle (integration)', () => {
     const requester = await query.resolveRequester(
       await authorization(recordExport),
     );
+    if (!isUserAuthContext(requester)) {
+      throw new Error('Expected user requester');
+    }
     const tokens =
       getAppProviderByClassName<AccessTokenService>('AccessTokenService');
     const otherToken = await tokens.generateAccessToken({
@@ -946,6 +1542,9 @@ describe('record export lifecycle (integration)', () => {
       const requester = await query.resolveRequester(
         await authorization(ready),
       );
+      if (!isUserAuthContext(requester)) {
+        throw new Error('Expected user requester');
+      }
       const sessions =
         getAppProviderByClassName<UserSessionService>('UserSessionService');
       const createSession = async () => {
@@ -954,7 +1553,6 @@ describe('record export lifecycle (integration)', () => {
           workspaceId: requester.workspace.id,
           userWorkspaceId: requester.userWorkspaceId,
           authProvider: AuthProviderEnum.Password,
-          origin: 'renewal_bridge',
         });
         sessionTokens.add(sessionToken);
         return sessionToken;
@@ -1033,6 +1631,7 @@ describe('record export lifecycle (integration)', () => {
           objectNameSingular: 'company',
           fieldName: 'name',
           value: companies[0].name,
+          ruleGrants: { canReadRecords: true },
         });
       if (when === 'during-storage-open') {
         const readFile = storage.readFile.bind(storage);
@@ -1086,6 +1685,7 @@ describe('record export lifecycle (integration)', () => {
           objectNameSingular: 'company',
           fieldName: 'name',
           value: companies[0].name,
+          ruleGrants: { canReadRecords: true },
         });
       if (when === 'access-check') {
         const resolveRequester = query.resolveRequester.bind(query);

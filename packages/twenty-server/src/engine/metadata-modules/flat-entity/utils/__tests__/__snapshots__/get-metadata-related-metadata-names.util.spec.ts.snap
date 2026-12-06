@@ -1,6 +1,24 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`getMetadataRelatedMetadataNames should return related metadata names for agent 1`] = `[]`;
+exports[`getMetadataRelatedMetadataNames should return related metadata names for agent 1`] = `
+[
+  "navigationMenuItem",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for agentChatChannel 1`] = `
+[
+  "agentChatChannelRole",
+  "navigationMenuItem",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for agentChatChannelRole 1`] = `
+[
+  "agentChatChannel",
+  "role",
+]
+`;
 
 exports[`getMetadataRelatedMetadataNames should return related metadata names for applicationVariable 1`] = `[]`;
 
@@ -14,6 +32,8 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 
 exports[`getMetadataRelatedMetadataNames should return related metadata names for connectionProvider 1`] = `[]`;
 
+exports[`getMetadataRelatedMetadataNames should return related metadata names for eventMetadata 1`] = `[]`;
+
 exports[`getMetadataRelatedMetadataNames should return related metadata names for fieldMetadata 1`] = `
 [
   "objectMetadata",
@@ -24,6 +44,14 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "viewFilter",
   "view",
   "searchFieldMetadata",
+  "fieldMetadataOption",
+  "rowLevelPermissionPredicate",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for fieldMetadataOption 1`] = `
+[
+  "fieldMetadata",
 ]
 `;
 
@@ -32,6 +60,8 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "role",
   "objectMetadata",
   "fieldMetadata",
+  "rowLevelPermissionPredicateGroup",
+  "rowLevelPermissionRule",
 ]
 `;
 
@@ -45,12 +75,23 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 
 exports[`getMetadataRelatedMetadataNames should return related metadata names for logicFunction 1`] = `[]`;
 
+exports[`getMetadataRelatedMetadataNames should return related metadata names for mcpServer 1`] = `
+[
+  "connectionProvider",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for messagingProvider 1`] = `[]`;
+
 exports[`getMetadataRelatedMetadataNames should return related metadata names for navigationMenuItem 1`] = `
 [
   "objectMetadata",
   "navigationMenuItem",
   "view",
   "pageLayout",
+  "agentChatChannel",
+  "workflow",
+  "agent",
 ]
 `;
 
@@ -60,6 +101,7 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "index",
   "objectPermission",
   "fieldPermission",
+  "rowLevelPermissionRule",
   "view",
   "searchFieldMetadata",
   "pageLayout",
@@ -79,7 +121,23 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 [
   "objectMetadata",
   "pageLayoutTab",
+  "pageLayoutFilter",
   "navigationMenuItem",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for pageLayoutFilter 1`] = `
+[
+  "pageLayout",
+  "fieldMetadata",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for pageLayoutFilterBinding 1`] = `
+[
+  "pageLayoutFilter",
+  "pageLayoutWidget",
+  "fieldMetadata",
 ]
 `;
 
@@ -103,6 +161,13 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 ]
 `;
 
+exports[`getMetadataRelatedMetadataNames should return related metadata names for relatedRecordPath 1`] = `
+[
+  "objectMetadata",
+  "fieldMetadata",
+]
+`;
+
 exports[`getMetadataRelatedMetadataNames should return related metadata names for role 1`] = `
 [
   "roleTarget",
@@ -111,6 +176,8 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "fieldPermission",
   "rowLevelPermissionPredicate",
   "rowLevelPermissionPredicateGroup",
+  "rowLevelPermissionRule",
+  "agentChatChannelRole",
 ]
 `;
 
@@ -125,6 +192,7 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 [
   "role",
   "agent",
+  "webhook",
 ]
 `;
 
@@ -134,6 +202,7 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "fieldMetadata",
   "objectMetadata",
   "rowLevelPermissionPredicateGroup",
+  "rowLevelPermissionRule",
 ]
 `;
 
@@ -142,7 +211,15 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "objectMetadata",
   "role",
   "rowLevelPermissionPredicateGroup",
+  "rowLevelPermissionRule",
   "rowLevelPermissionPredicate",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for rowLevelPermissionRule 1`] = `
+[
+  "objectMetadata",
+  "role",
 ]
 `;
 
@@ -230,6 +307,14 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 
 exports[`getMetadataRelatedMetadataNames should return related metadata names for webhook 1`] = `[]`;
 
-exports[`getMetadataRelatedMetadataNames should return related metadata names for workflow 1`] = `[]`;
+exports[`getMetadataRelatedMetadataNames should return related metadata names for workflow 1`] = `
+[
+  "navigationMenuItem",
+]
+`;
 
-exports[`getMetadataRelatedMetadataNames should return related metadata names for workflowVersion 1`] = `[]`;
+exports[`getMetadataRelatedMetadataNames should return related metadata names for workflowVersion 1`] = `
+[
+  "workflow",
+]
+`;

@@ -1,31 +1,32 @@
+import { SETTINGS_COMMUNITY_PAGE } from '@/settings/community/constants/SettingsCommunityPage';
+import { SETTINGS_COMMUNITY_SECTION_IDS } from '@/settings/community/constants/SettingsCommunitySectionIds';
+import { SETTINGS_COMMUNITY_TAB_ID } from '@/settings/community/constants/SettingsCommunityTabId';
 import { SettingsCard } from '@/settings/components/SettingsCard';
 import { SettingsDiscoveryHeroCard } from '@/settings/components/SettingsDiscoveryHeroCard';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsLabContent } from '@/settings/lab/components/SettingsLabContent';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { styled } from '@linaria/react';
-import { t } from '@lingui/core/macro';
 import { Section } from 'twenty-ui/components/layout';
 import {
   IconBrandX,
   IconBriefcase,
   IconTransform,
   type IconComponent,
-  useIcons,
 } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { MOBILE_VIEWPORT, useTheme, themeCssVariables } from 'twenty-ui/theme';
 import coverDark from '~/pages/settings/community/assets/cover-dark.png';
 import coverLight from '~/pages/settings/community/assets/cover-light.png';
+import { useLingui } from '@lingui/react/macro';
 
 const SETTINGS_COMMUNITY_HERO_INSTANCE_ID_PREFIX = 'settings-community-hero';
 
-const StyledCardLink = styled.a`
-  display: block;
-  min-width: 0;
-  text-decoration: none;
-`;
+const COMMUNITY_SECTIONS =
+  SETTINGS_COMMUNITY_PAGE.tabs[SETTINGS_COMMUNITY_TAB_ID].sections;
 
 const StyledCardsGrid = styled.div`
   display: grid;
@@ -50,7 +51,9 @@ type SettingsCommunityLink = {
 };
 
 export const SettingsCommunity = () => {
+  const { t } = useLingui();
   const theme = useTheme();
+  const pageLabel = t(SETTINGS_COMMUNITY_PAGE.label);
   const { getIcon } = useIcons();
   const IconBrandDiscord = getIcon('IconBrandDiscord');
 
@@ -71,13 +74,13 @@ export const SettingsCommunity = () => {
 
   return (
     <SettingsPageLayout
-      title={t`Community`}
+      title={pageLabel}
       links={[
         {
           children: t`Other`,
           href: getSettingsPath(SettingsPath.Community),
         },
-        { children: t`Community` },
+        { children: pageLabel },
       ]}
     >
       <SettingsPageContainer>
@@ -90,20 +93,23 @@ export const SettingsCommunity = () => {
           />
         </Section.Root>
 
-        <Section.Root>
-          <Section.Header
-            title={t`Join the community`}
-            description={t`Stay up to date with product news and community updates.`}
-          />
-          <StyledCardsGrid>
-            {socialLinks.map(({ href, Icon, iconColor, cardTitle }) => (
-              <StyledCardLink
-                key={href}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_COMMUNITY_SECTION_IDS.JOIN_THE_COMMUNITY}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(
+                COMMUNITY_SECTIONS[
+                  SETTINGS_COMMUNITY_SECTION_IDS.JOIN_THE_COMMUNITY
+                ].label,
+              )}
+              description={t`Stay up to date with product news and community updates.`}
+            />
+            <StyledCardsGrid>
+              {socialLinks.map(({ href, Icon, iconColor, cardTitle }) => (
                 <SettingsCard
+                  key={href}
+                  href={href}
                   Icon={
                     <Icon
                       size={theme.icon.size.md}
@@ -113,22 +119,24 @@ export const SettingsCommunity = () => {
                   iconColor={iconColor}
                   title={cardTitle}
                 />
-              </StyledCardLink>
-            ))}
-          </StyledCardsGrid>
-        </Section.Root>
+              ))}
+            </StyledCardsGrid>
+          </Section.Root>
+        </SettingsSectionAnchor>
 
-        <Section.Root>
-          <Section.Header
-            title={t`Partners`}
-            description={t`Hire a partner to help you implement and customize Twenty.`}
-          />
-          <StyledCardLink
-            href="https://twenty.com/partners/list"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_COMMUNITY_SECTION_IDS.PARTNERS}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(
+                COMMUNITY_SECTIONS[SETTINGS_COMMUNITY_SECTION_IDS.PARTNERS]
+                  .label,
+              )}
+              description={t`Hire a partner to help you implement and customize Twenty.`}
+            />
             <SettingsCard
+              href="https://twenty.com/partners/list"
               Icon={
                 <IconBriefcase
                   size={theme.icon.size.md}
@@ -137,22 +145,24 @@ export const SettingsCommunity = () => {
               }
               title={t`Browse partners`}
             />
-          </StyledCardLink>
-        </Section.Root>
+          </Section.Root>
+        </SettingsSectionAnchor>
 
-        <Section.Root>
-          <Section.Header
-            title={t`Features`}
-            description={t`Try our upcoming features. Note they are still in beta. Please bear with us and report any issues you find.`}
-          />
-          <StyledFeaturesContent>
-            <SettingsLabContent />
-            <StyledCardLink
-              href="https://twenty.com/releases"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_COMMUNITY_SECTION_IDS.FEATURES}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(
+                COMMUNITY_SECTIONS[SETTINGS_COMMUNITY_SECTION_IDS.FEATURES]
+                  .label,
+              )}
+              description={t`Try our upcoming features. Note they are still in beta. Please bear with us and report any issues you find.`}
+            />
+            <StyledFeaturesContent>
+              <SettingsLabContent />
               <SettingsCard
+                href="https://twenty.com/releases"
                 Icon={
                   <IconTransform
                     size={theme.icon.size.md}
@@ -161,9 +171,9 @@ export const SettingsCommunity = () => {
                 }
                 title={t`Read changelog`}
               />
-            </StyledCardLink>
-          </StyledFeaturesContent>
-        </Section.Root>
+            </StyledFeaturesContent>
+          </Section.Root>
+        </SettingsSectionAnchor>
       </SettingsPageContainer>
     </SettingsPageLayout>
   );

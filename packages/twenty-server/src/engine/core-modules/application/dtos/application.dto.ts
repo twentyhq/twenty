@@ -2,14 +2,17 @@ import { Field, ObjectType } from '@nestjs/graphql';
 
 import {
   IsBoolean,
+  IsDateString,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
 } from 'class-validator';
 import GraphQLJSON from 'graphql-type-json';
+import { type IframeMediaPermission } from 'twenty-shared/types';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { ApplicationContentDTO } from 'src/engine/core-modules/application/application-content/dtos/application-content.dto';
 import { ApplicationRegistrationSummaryDTO } from 'src/engine/core-modules/application/application-registration/dtos/application-registration-summary.dto';
 import { ApplicationVariableEntityDTO } from 'src/engine/core-modules/application/application-variable/dtos/application-variable.dto';
 import { AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
@@ -19,6 +22,7 @@ import { FrontComponentDTO } from 'src/engine/metadata-modules/front-component/d
 import { LogicFunctionDTO } from 'src/engine/metadata-modules/logic-function/dtos/logic-function.dto';
 import { ObjectMetadataDTO } from 'src/engine/metadata-modules/object-metadata/dtos/object-metadata.dto';
 import { RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
+import { IframeMediaPermissionDTO } from 'src/engine/core-modules/workspace/dtos/iframe-media-permission.dto';
 
 @ObjectType('Application')
 export class ApplicationDTO {
@@ -84,6 +88,11 @@ export class ApplicationDTO {
   @Field(() => UUIDScalarType, { nullable: true })
   applicationRegistrationId?: string;
 
+  @IsOptional()
+  @IsUUID()
+  @Field(() => UUIDScalarType, { nullable: true })
+  primaryPublicDomainId?: string;
+
   @Field(() => Boolean)
   @IsBoolean()
   canBeUninstalled: boolean;
@@ -92,10 +101,14 @@ export class ApplicationDTO {
   @IsBoolean()
   autoUpgrade: boolean;
 
+  @IsDateString()
+  @Field()
+  createdAt: Date;
+
   @IsOptional()
-  @IsString()
-  @Field({ nullable: true })
-  defaultRoleId?: string;
+  @IsUUID()
+  @Field(() => UUIDScalarType, { nullable: true })
+  requestedRoleId?: string;
 
   @IsOptional()
   @IsUUID()
@@ -106,6 +119,10 @@ export class ApplicationDTO {
   @IsUUID()
   @Field(() => UUIDScalarType, { nullable: true })
   healthCheckLogicFunctionId?: string;
+
+  @IsBoolean()
+  @Field(() => Boolean)
+  runHealthCheckOnUserPreferences: boolean;
 
   @IsOptional()
   @Field(() => RoleDTO, { nullable: true })
@@ -132,7 +149,16 @@ export class ApplicationDTO {
   @Field(() => [ApplicationVariableEntityDTO])
   applicationVariables?: ApplicationVariableEntityDTO[];
 
+  @Field(() => ApplicationContentDTO, { nullable: true })
+  content?: ApplicationContentDTO;
+
   @IsOptional()
   @Field(() => ApplicationRegistrationSummaryDTO, { nullable: true })
   applicationRegistration?: ApplicationRegistrationSummaryDTO;
+
+  @Field(() => [IframeMediaPermissionDTO])
+  requestedIframeMediaPermissions?: IframeMediaPermission[];
+
+  @Field(() => [IframeMediaPermissionDTO])
+  grantedIframeMediaPermissions?: IframeMediaPermission[];
 }

@@ -3,7 +3,11 @@ title: Creați o vizualizare Kanban pentru proiecte
 description: Urmăriți proiectele prin etape folosind un tablou vizual.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+
+## Prezentare generală
 
 Utilizați o vizualizare Kanban pentru a afișa proiectele (sau orice obiect cu etape) ca carduri care se deplasează între coloane.
 
@@ -24,10 +28,9 @@ Dacă nu aveți unul:
 1. Navigați la obiectul dvs. (de ex., Proiecte, Sarcini)
 2. Faceți clic pe meniul derulant al vizualizării → **+ Adaugă vizualizare**
 3. Denumiți vizualizarea (de ex., "Tablou proiect")
-4. Faceți clic pe **Creare**
-5. Faceți clic pe **Opțiuni** și selectați **Kanban** ca tip de afișare
-6. Vizualizarea utilizează automat câmpul dvs. Select pentru coloane
-7. Faceți clic pe **Salvare**
+4. Setează **View type** la **Kanban**
+5. Sub **Staguri**, alege câmpul Selectare pentru a fi folosit pentru coloane
+6. Faceți clic pe **Creare**
 
 ## Configurați tabloul
 
@@ -44,7 +47,7 @@ Dacă nu aveți unul:
 
 Pentru o vedere de ansamblu:
 
-1. Faceți clic pe **Opțiuni**
+1. Click \*\*Opţiuni → Aspect \*\*
 2. Activați comutatorul pentru **Vizualizare compactă**
 
 Cardurile afișează doar numele înregistrării.
@@ -56,7 +59,7 @@ Cardurile afișează doar numele înregistrării.
 Afișați numărul de elemente sau totalurile în partea de sus a fiecărei coloane:
 
 1. Faceți clic pe numărul de lângă numele unei coloane
-2. Selectați o agregare (Număr, Sumă etc.)
+2. Selectați o agregare (numărare totală, Sum, etc.)
 3. Alegeți un câmp, dacă este necesar
 
 ## Mutarea cardurilor
@@ -78,3 +81,5 @@ Trageți și plasați cardurile între coloane pentru a le actualiza starea.
 
 * [Vizualizări Kanban](/ro/user-guide/views-pipelines/capabilities/kanban-views) — agregări, vizualizare compactă, etape
 * [Cum să configurați un pipeline de vânzări](/ro/user-guide/views-pipelines/how-tos/set-up-a-sales-pipeline) — Kanban pentru oportunități
+
+<PageBanner illustration="section-views-pipelines" />

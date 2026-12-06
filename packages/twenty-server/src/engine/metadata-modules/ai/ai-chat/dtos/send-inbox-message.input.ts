@@ -1,15 +1,42 @@
 import { Field, InputType } from '@nestjs/graphql';
 
 import GraphQLJSON from 'graphql-type-json';
-import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+import {
+  ArrayNotEmpty,
+  IsArray,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  ValidateIf,
+} from 'class-validator';
+import { isDefined } from 'twenty-shared/utils';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 
 @InputType('SendInboxMessageInput')
 export class SendInboxMessageInputDTO {
+  // Optional once a channel is named, since the channel's members read the conversation
+  @ValidateIf(
+    (
+      input: Pick<
+        SendInboxMessageInputDTO,
+        'workspaceMemberIds' | 'inboxChannelUniversalIdentifier'
+      >,
+    ) =>
+      isDefined(input.workspaceMemberIds) ||
+      !isDefined(input.inboxChannelUniversalIdentifier),
+  )
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsUUID(undefined, { each: true })
+  @Field(() => [UUIDScalarType], { nullable: true })
+  workspaceMemberIds?: string[];
+
+  @IsOptional()
   @IsUUID()
-  @Field(() => UUIDScalarType)
-  workspaceMemberId: string;
+  @Field(() => UUIDScalarType, { nullable: true })
+  inboxChannelUniversalIdentifier?: string;
 
   @IsString()
   @IsNotEmpty()
@@ -32,6 +59,13 @@ export class SendInboxMessageInputDTO {
   text: string;
 
   @IsOptional()
-  @Field(() => GraphQLJSON, { nullable: true })
+  @Field(() => GraphQLJSON, {
+    nullable: true,
+    deprecationReason: 'Use toolCalls instead.',
+  })
   toolCall?: unknown;
+
+  @IsOptional()
+  @Field(() => [GraphQLJSON], { nullable: true })
+  toolCalls?: unknown[];
 }

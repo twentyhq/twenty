@@ -9,6 +9,8 @@ import { BILLING_ENTITLEMENT_STATE_LOCK_OPTIONS } from 'src/engine/core-modules/
 import { buildBillingEntitlementStateLockKey } from 'src/engine/core-modules/billing/utils/build-billing-entitlement-state-lock-key.util';
 import { buildBillingEntitlementsFromLookupKeys } from 'src/engine/core-modules/billing/utils/build-billing-entitlements-from-lookup-keys.util';
 import { UsageLimitQuotaService } from 'src/engine/core-modules/usage-limit/services/usage-limit-quota.service';
+import { UsageLimitStockService } from 'src/engine/core-modules/usage-limit/services/usage-limit-stock.service';
+import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
 import { RowLevelPermissionPredicateGroupService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate-group.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -29,7 +31,9 @@ export class BillingEntitlementSyncService {
     @InjectWorkspaceScopedRepository(BillingEntitlementEntity)
     private readonly billingEntitlementRepository: WorkspaceScopedRepository<BillingEntitlementEntity>,
     private readonly rowLevelPermissionPredicateGroupService: RowLevelPermissionPredicateGroupService,
+    private readonly channelVisibilityRoleWideAccessRevokeService: ChannelVisibilityRoleWideAccessRevokeService,
     private readonly usageLimitQuotaService: UsageLimitQuotaService,
+    private readonly usageLimitStockService: UsageLimitStockService,
     private readonly cacheLockService: CacheLockService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
@@ -82,6 +86,9 @@ export class BillingEntitlementSyncService {
       await this.usageLimitQuotaService.dropIntraWorkspaceLimitCounters(
         workspaceId,
       );
+      await this.usageLimitStockService.dropIntraWorkspaceLimitCounters(
+        workspaceId,
+      );
     }
 
     await this.billingEntitlementRepository.upsert(
@@ -99,8 +106,14 @@ export class BillingEntitlementSyncService {
 
     // After the commit so a failure fails closed (rows stay filtered); checked every pass so a failed cleanup retries
     if (!isGranted(BillingEntitlementKey.RLS)) {
-      await this.rowLevelPermissionPredicateGroupService.deleteAllRowLevelPermissionPredicateGroups(
-        workspaceId,
+      await this.rowLevelPermissionPredicateGroupService.deleteRowLevelPermissionPredicateGroupsOutsideIndividualRoles(
+        {
+          workspaceId,
+          keptPredicateGroupIds:
+            await this.channelVisibilityRoleWideAccessRevokeService.findChannelRecordPredicateGroupIds(
+              workspaceId,
+            ),
+        },
       );
     }
 

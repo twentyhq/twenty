@@ -16,25 +16,29 @@ import { setupGoogleMock } from 'test/integration/google/mocks/setup-google-mock
 import { connectMessagingAccount } from 'test/integration/utils/connect-messaging-account.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { runMessageChannelSync } from 'test/integration/utils/run-message-channel-sync.util';
+import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 const HANDLE = 'gmail-channel-visibility@apple.dev';
+const SENDER_HANDLE = 'gmail-channel-visibility-sender@example.com';
 
 const RESTRICTED = FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED;
 
 describe('Message channel visibility (integration)', () => {
-  const inbox = [gmailMessage()];
+  const inbox = [gmailMessage({ from: SENDER_HANDLE })];
   const subject = getGmailMessageSubject(inbox[0]);
 
   setupGoogleMock({ handle: HANDLE, inbox });
 
   let channel: Awaited<ReturnType<typeof connectMessagingAccount>>;
+  let messageIds: string[];
 
   const messageQuery = () =>
     findManyOperationFactory({
       objectMetadataSingularName: 'message',
       objectMetadataPluralName: 'messages',
-      gqlFields: 'subject text',
-      filter: { subject: { eq: subject } },
+      gqlFields: 'id subject text',
+      filter: { id: { in: messageIds } },
     });
 
   const readMessageAs = async (
@@ -51,11 +55,34 @@ describe('Message channel visibility (integration)', () => {
     );
   };
 
+  const readMessageThroughParticipantAs = async (
+    makeRequest:
+      | typeof makeGraphqlApiRequest
+      | typeof makeGraphqlApiRequestWithMemberRole,
+  ) => {
+    const response = await makeRequest(
+      findManyOperationFactory({
+        objectMetadataSingularName: 'messageParticipant',
+        objectMetadataPluralName: 'messageParticipants',
+        gqlFields: 'message { subject text }',
+        filter: { handle: { eq: SENDER_HANDLE } },
+      }),
+    );
+
+    expect(response.body.errors).toBeUndefined();
+
+    return response.body.data.messageParticipants.edges.map(
+      (edge: { node: { message: { subject: string; text: string } } }) =>
+        edge.node.message,
+    );
+  };
+
   const setVisibility = async (visibility: MessageChannelVisibility) => {
     await getCoreRepository<MessageChannelEntity>(MessageChannelEntity).update(
       { id: channel.channelId },
       { visibility },
     );
+    await syncChannelVisibilityRules();
   };
 
   beforeAll(async () => {
@@ -65,6 +92,22 @@ describe('Message channel visibility (integration)', () => {
     });
 
     await runMessageChannelSync(channel.channelId);
+
+    const ownerResponse = await makeGraphqlApiRequest(
+      findManyOperationFactory({
+        objectMetadataSingularName: 'message',
+        objectMetadataPluralName: 'messages',
+        gqlFields: 'id',
+        filter: { subject: { eq: subject } },
+      }),
+    );
+
+    messageIds = ownerResponse.body.data.messages.edges.map(
+      (edge: { node: { id: string } }) => edge.node.id,
+    );
+
+    await syncChannelVisibilityRules();
+    await waitForAllJobsToFinish();
   }, 120000);
 
   afterAll(async () => {
@@ -102,6 +145,39 @@ describe('Message channel visibility (integration)', () => {
     await setVisibility(MessageChannelVisibility.METADATA);
 
     const [message] = await readMessageAs(makeGraphqlApiRequest);
+
+    expect(message.subject).toBe(subject);
+    expect(message.text).not.toBe(RESTRICTED);
+  }, 60000);
+
+  it('masks a message fetched through a relation for another member under metadata visibility', async () => {
+    await setVisibility(MessageChannelVisibility.METADATA);
+
+    const [message] = await readMessageThroughParticipantAs(
+      makeGraphqlApiRequestWithMemberRole,
+    );
+
+    expect(message.subject).toBe(RESTRICTED);
+    expect(message.text).toBe(RESTRICTED);
+  }, 60000);
+
+  it('masks only the body of a message fetched through a relation under subject visibility', async () => {
+    await setVisibility(MessageChannelVisibility.SUBJECT);
+
+    const [message] = await readMessageThroughParticipantAs(
+      makeGraphqlApiRequestWithMemberRole,
+    );
+
+    expect(message.subject).toBe(subject);
+    expect(message.text).toBe(RESTRICTED);
+  }, 60000);
+
+  it('shows a message fetched through a relation to the owner of the connected account', async () => {
+    await setVisibility(MessageChannelVisibility.METADATA);
+
+    const [message] = await readMessageThroughParticipantAs(
+      makeGraphqlApiRequest,
+    );
 
     expect(message.subject).toBe(subject);
     expect(message.text).not.toBe(RESTRICTED);

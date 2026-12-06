@@ -3,13 +3,19 @@ import { type TeamsChannelAccount } from 'src/features/chat/logic-functions/type
 
 export type TeamsInboundActivity = {
   type?: string;
+  action?: string;
   id?: string;
   text?: string;
+  serviceUrl?: string;
   from?: TeamsChannelAccount;
   recipient?: TeamsChannelAccount;
   conversation?: {
     id?: string;
     conversationType?: string;
+    tenantId?: string;
+  };
+  channelData?: {
+    tenant?: { id?: string };
   };
   entities?: TeamsActivityEntity[];
 };

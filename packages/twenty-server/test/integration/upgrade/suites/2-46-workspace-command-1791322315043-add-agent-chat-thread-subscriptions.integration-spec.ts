@@ -2,7 +2,6 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
-import { type AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { type AddAgentChatThreadSubscriptionsCommand } from 'src/database/commands/upgrade-version-command/2-46/2-46-workspace-command-1791322315043-add-agent-chat-thread-subscriptions.command';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -62,7 +61,7 @@ describe('2-46 workspace command - add agent chat thread subscriptions (integrat
     const columns: { column_name: string }[] =
       await global.testDataSource.query(
         `SELECT column_name FROM information_schema.columns
-         WHERE table_schema = $1 AND table_name = 'agentChatThreadParticipant'
+         WHERE table_schema = $1 AND table_name = 'inboxThreadParticipant'
            AND column_name IN ('isSubscribed', 'lastMentionedAt')
          ORDER BY column_name`,
         [getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)],
@@ -88,12 +87,6 @@ describe('2-46 workspace command - add agent chat thread subscriptions (integrat
       commandMenuItems: [],
     });
     expect(await listParticipantColumns()).toEqual([]);
-    // Chats keep working without the inbox until the command reaches them
-    expect(
-      await getAppProviderByClassName<AgentChatSharingService>(
-        'AgentChatSharingService',
-      ).hasInboxState(SEED_APPLE_WORKSPACE_ID),
-    ).toBe(false);
   });
 
   it('adds them back on up, with every existing row subscribed', async () => {
@@ -110,16 +103,11 @@ describe('2-46 workspace command - add agent chat thread subscriptions (integrat
 
     const [{ unsubscribedCount }] = await global.testDataSource.query(
       `SELECT count(*)::int AS "unsubscribedCount"
-       FROM ${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}."agentChatThreadParticipant"
+       FROM ${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}."inboxThreadParticipant"
        WHERE "isSubscribed" IS NOT TRUE`,
     );
 
     expect(unsubscribedCount).toBe(0);
-    expect(
-      await getAppProviderByClassName<AgentChatSharingService>(
-        'AgentChatSharingService',
-      ).hasInboxState(SEED_APPLE_WORKSPACE_ID),
-    ).toBe(true);
   });
 
   it('changes nothing when it runs again', async () => {

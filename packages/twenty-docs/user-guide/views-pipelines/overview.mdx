@@ -3,12 +3,14 @@ title: Views & Pipelines
 description: Learn how to create and manage views in Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 ## Understanding Views
 
 Views are saved configurations that determine how your data is displayed. Each view can have its own:
-- **Layout**: Table, Kanban, or Calendar
+- **Layout**: Table, Kanban, Calendar, or List
 - **Filters**: Which records to show
 - **Sorting**: How records are ordered
 - **Fields**: Which columns are visible
@@ -36,17 +38,16 @@ There are two ways to create a new view.
 1. Navigate to any object (People, Companies, etc.)
 2. Click the view name at the top left (shows current view with a dropdown arrow)
 3. Click **+ Add view**
-4. Name your view and click **Create**
-5. Choose a layout (Table, Kanban, or Calendar) under **Options**
-6. Add filters and sorting as needed
-7. Select which fields to display and reorder them
-8. Click **Save**
+4. Name your view, choose a **View type** (Table, Kanban, Calendar, or List), and click **Create**
+5. Add filters and sorting as needed
+6. Select which fields to display and reorder them
+7. Click **Update view** to save your filters and sorting
 
 <VimeoEmbed videoId="1145648745" title="Video demonstration" />
 
 ### Start by Editing an Existing View
 1. Navigate to any object (People, Companies, etc.)
-2. Choose a layout (Table, Kanban, or Calendar) under **Options**, and add filters and sorting as needed
+2. Add filters and sorting as needed (the layout of the default view cannot be changed; change it under **Options → Layout** once your new view exists)
 3. Click on **Save as new view**
 4. Name your view and click **Create**
 5. Keep editing your new view
@@ -59,14 +60,14 @@ There are two ways to create a new view.
 ### Edit a View
 1. Select the view from the dropdown
 2. Make your changes (filters, sorting, columns)
-3. Click **Save** to update the view
+3. Click **Update view** to save your filters and sorting
 
 ### Rename a View or Change Its Icon
 1. Open the view dropdown
 2. Click the **⋮** menu next to the view name
 3. Select **Edit**
 4. Change the name or icon
-5. Click **Save**
+5. Press **Enter** or click the back arrow to save
 
 ### Reorder Views
 1. Open the view dropdown
@@ -78,7 +79,7 @@ There are two ways to create a new view.
 Pin frequently used views for quick access:
 1. Open the view dropdown
 2. Click the **⋮** menu next to a view
-3. Select **Add to favorites**
+3. Select **Add to Favorite**
 4. The view appears in your favorites section
 
 ### Delete a View
@@ -86,7 +87,6 @@ Pin frequently used views for quick access:
 2. Click the view dropdown
 3. Click the **⋮** menu next to the view
 4. Select **Delete**
-5. Confirm deletion
 
 <Warning>
 Deleted views cannot be recovered. Make sure you want to remove it before confirming.
@@ -104,7 +104,7 @@ To change visibility:
    - **Unlisted**: Visible only to you
 
 <Note>
-The default "All [Object Name]" views cannot have their visibility changed.
+The default "All [Object Name]" views cannot have their visibility changed. Making a view **Workspace** requires the **Manage Views** permission; without it, the views you create are unlisted.
 </Note>
 
 ## Next Steps
@@ -113,3 +113,5 @@ The default "All [Object Name]" views cannot have their visibility changed.
 - [Kanban Views](/user-guide/views-pipelines/capabilities/kanban-views)
 - [Filters and Sorting](/user-guide/views-pipelines/capabilities/filters-and-sorting)
 - [View Settings](/user-guide/views-pipelines/capabilities/view-settings)
+
+<PageBanner illustration="section-views-pipelines" />

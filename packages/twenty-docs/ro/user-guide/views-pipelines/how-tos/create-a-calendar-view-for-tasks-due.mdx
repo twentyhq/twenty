@@ -3,21 +3,24 @@ title: Creați o vizualizare Calendar pentru sarcini scadente
 description: Vizualizați sarcinile și termenele limită într-un calendar.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Prezentare generală
+
 <img src="/images/user-guide/views/calendar-view-zoom.png" style={{width:'100%'}} />
 
 ## Cerințe
 
-Obiectul Sarcini trebuie să aibă un câmp **Data scadenței** (tip Dată sau Dată și oră).
+Obiectul dvs. de activitate are nevoie de un câmp **Data de terminare** (data și ora de timp).
 
 ## Pași
 
 1. Navigați la **Sarcini**
 2. Faceți clic pe meniul derulant al vizualizării → **+ Adaugă vizualizare**
 3. Denumiți vizualizarea (de ex., "Calendar sarcini")
-4. Faceți clic pe **Creare**
-5. Faceți clic pe **Opțiuni** și selectați **Calendar** ca tip de afișare
-6. Alegeți **Data scadenței** ca câmp de dată
-7. Faceți clic pe **Salvare**
+4. A setat **View type** în **Calendar**
+5. Alege **Data scadentă** ca **Câmpul datei**
+6. Faceți clic pe **Creare**
 
 ## Configurați calendarul
 
@@ -59,3 +62,5 @@ Creați vizualizări axate:
 
 * [Vizualizare Calendar](/ro/user-guide/views-pipelines/capabilities/calendar-view) — toate funcționalitățile calendarului
 * [Filtre și sortare](/ro/user-guide/views-pipelines/capabilities/filters-and-sorting) — filtrați calendarul
+
+<PageBanner illustration="calendar-emails" />

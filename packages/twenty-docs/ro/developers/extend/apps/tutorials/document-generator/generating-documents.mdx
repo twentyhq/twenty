@@ -1,8 +1,13 @@
 ---
 title: 2. Generarea documentelor
-icon: bolt
 description: O funcţie logică, expusă ca instrument AI şi acţiune a fluxului de lucru.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Prezentare generală
 
 Acum, nucleul: o [funcţie logică](/ro/developers/extend/apps/logic/logic-functions)
 care încarcă un şablon şi o înregistrare, completează substituenţii şi salvează un nou document
@@ -57,7 +62,7 @@ export const generateDocumentHandler = async (
   const { documentTemplates } = await client.query({
     documentTemplates: {
       __args: { filter: { id: { eq: input.templateId } }, first: 1 },
-      edges: { node: { id: true, name: true, body: true, target: true } },
+      edges: { node: { id: true, name: true, body: { markdown: true }, target: true } },
     },
   });
   const documentTemplate = documentTemplates?.edges?.[0]?.node;
@@ -66,7 +71,8 @@ export const generateDocumentHandler = async (
   const record = await loadRecordValues(client, documentTemplate.target, input.recordId);
   if (!record.found) return { success: false, status: 404, message: 'Record not found.' };
 
-  const { content, missingTokens } = renderTemplate(documentTemplate.body ?? '', record.values);
+  // RICH_TEXT stores { blocknote, markdown }; the Markdown feeds the placeholders.
+  const { content, missingTokens } = renderTemplate(documentTemplate.body?.markdown ?? '', record.values);
 
   const { createDocument } = await client.mutation({
     createDocument: {
@@ -131,8 +137,7 @@ Funcțiile logice funcționează ca rolul aplicației. Trebuie să citească șa
 export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Document Generator default role',
-  canReadAllObjectRecords: true,
-  canUpdateAllObjectRecords: true,
+  recordsPermissions: { canReadAllRecords: true, canUpdateAllRecords: true },
   canAccessAllTools: true,
   canBeAssignedToAgents: true,
   permissionFlagUniversalIdentifiers: [SystemPermissionFlag.UPLOAD_FILE],
@@ -177,7 +182,7 @@ blocuri de citat și linii — o redare A4 finisată, pe mai multe pagini, a șa
 în sine, mai degrabă decât un zid de text.
 
 <Frame caption="PDF-ul generat: tipografie reală şi formatare Markdown, redând corpul şablonului.">
-  <img src="/imagini/documente/dezvoltatori/extinderi/aplicații/generator/07b-generat-pdf.png" alt="Un PDF generat lustruit si vanzabil" />
+  <img src="/images/docs/developers/extends/apps/document-generator/07b-generated-pdf.png" alt="Un PDF generat lustruit si vanzabil" />
 </Frame>
 
 <Note>
@@ -187,23 +192,22 @@ din cutie; Hărțile ajutătoare nu pot codifica ghilimele, ghilimele și scadea
 încorporarea unui font Unicode.
 </Note>
 
-Apoi încărcați-l și stocați referința în înregistrare. `uploadFile` trasee bytes
-către câmpul de fișiere deținute de aplicație; `id` returnat este ceea ce salvați:
+Apoi încărcați-l și stocați referința în înregistrare. `uploadFile` trimite
+octeții direct către stocarea de fișiere și îi atașează câmpului de fișiere deținut de aplicația dvs.;
+`id` returnat este cel pe care îl salvați:
 
 ```ts filename="src/logic-functions/handlers/generate-document-handler.ts"
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { generateDocumentPdf } from 'src/logic-functions/utils/generate-document-pdf';
 
-const documentName = `${documentTemplate.name} — ${record.displayName}`;
-const bytes = await generateDocumentPdf(documentName, content);
+const bytes = await generateDocumentPdf(content);
 const fileName = 'proposal.pdf';
 
-const uploaded = await new MetadataApiClient().uploadFile(
-  Buffer.from(bytes),
-  fileName,
-  'application/pdf',
-  DOCUMENT_FILE_FIELD_UNIVERSAL_IDENTIFIER,
-);
+const uploaded = await new MetadataApiClient().uploadFile({
+  fileBuffer: Buffer.from(bytes),
+  filename: fileName,
+  fieldMetadataUniversalIdentifier: DOCUMENT_FILE_FIELD_UNIVERSAL_IDENTIFIER,
+});
 
 await client.mutation({
   updateDocument: {
@@ -219,7 +223,7 @@ await client.mutation({
 Documentul generat poartă acum un PDF care poate fi descărcat:
 
 <Frame caption="Fișierul PDF generat, stocat pe câmpul Fișier al documentului.">
-  <img src="/imagini/documente/dezvoltatori/extensii/aplicații/document-generator/08-document-with-pdf.png" alt="O înregistrare document cu un fișier PDF generat" />
+  <img src="/images/docs/developers/extends/apps/document-generator/08-document-with-pdf.png" alt="O înregistrare document cu un fișier PDF generat" />
 </Frame>
 
 <Note>
@@ -233,6 +237,11 @@ folosit pentru înregistrări.
 **După acest pas:** fiecare document generat are un PDF real, descărcabil. Dar
 nimic nu poate *apela* generatorul din interfață — pentru asta avem nevoie de un traseu HTTP.
 
-<Card title="Următorul: Rute HTTP →" icon="glob" href="/dezvoltatori/extindere/aplicații/tutoriale/document-generator/http-routes">
-  Serviți funcția de HTTP și redați documentele ca pagini web.
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/ro/developers/extend/apps/tutorials/document-generator/http-routes" img="/images/user-guide/halftone/card-page-tutorial-http.svg">
+  <CardTitle>Următorul: Rute HTTP →</CardTitle>
+  Serviți funcția deasupra HTTP și redați documente ca pagini web.
 </Card>
+</CardGroup>
+
+<PageBanner illustration="card-page-tutorial-documents" />

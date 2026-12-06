@@ -3,13 +3,13 @@ title: Genera un preventivo o una fattura da Twenty
 description: Crea automaticamente fatture negli strumenti esterni quando le opportunità vengono chiuse.
 ---
 
-Invia automaticamente i dati dell'opportunità al tuo sistema di fatturazione (Stripe, QuickBooks, Xero, ecc.) quando un'opportunità è chiusa come vinta.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Struttura del flusso di lavoro
 
 1. **Trigger**: Il Record è Aggiornato (Opportunità)
 2. **Filtro**: Fase = Closed Won
-3. **Search Record**: Recupera i dettagli dell'azienda
+3. **Search Records**: Recupera i dettagli dell'azienda
 4. **Code** (opzionale): Formatta il payload
 5. **HTTP Request**: Invia al sistema di fatturazione
 
@@ -35,12 +35,12 @@ Il trigger si attiva a ogni aggiornamento di un'Opportunità. Il filtro garantis
 
 ## Passaggio 3: Ottieni i dettagli dell'azienda
 
-Il record Opportunity potrebbe non includere tutti i campi dell'azienda necessari per la fattura. Aggiungi un'azione **Search Record**:
+Il record Opportunity potrebbe non includere tutti i campi dell'azienda necessari per la fattura. Aggiungi un'azione **Search Records**:
 
-| Impostazione           | Valore                                     |
-| ---------------------- | ------------------------------------------ |
-| **Oggetto**            | Azienda                                    |
-| **Corrispondenza per** | ID uguale a `{{trigger.object.companyId}}` |
+| Impostazione | Valore                                               |
+| ------------ | ---------------------------------------------------- |
+| **Oggetto**  | Azienda                                              |
+| **Filtro**   | ID uguale a `{{trigger.properties.after.companyId}}` |
 
 Questo recupera il record completo dell'azienda con indirizzo di fatturazione, partita IVA, ecc.
 
@@ -126,7 +126,7 @@ Body: {{code.invoice}}
 | --------- | ----------------------- | --------------------------------------------------------- |
 | 1         | Trigger: Record Updated | Si attiva a ogni modifica di un'Opportunità               |
 | 2         | Filtro                  | Procedi solo se Fase = Closed Won                         |
-| 3         | Search Record           | Ottieni tutti i dettagli dell'azienda per la fatturazione |
+| 3         | Cerca Record            | Ottieni tutti i dettagli dell'azienda per la fatturazione |
 | 4         | Codice                  | Formatta i dati per l'API di fatturazione                 |
 | 5         | Richiesta HTTP          | Crea la fattura in un sistema esterno                     |
 
@@ -142,3 +142,5 @@ Body: {{code.invoice}}
 * [Trigger dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-triggers)
 * [Azioni dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-actions)
 * [Automazioni Closed Won](/it/user-guide/workflows/how-tos/crm-automations/closed-won-automations)
+
+<PageBanner illustration="section-document-generator" />

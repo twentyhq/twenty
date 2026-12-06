@@ -19,6 +19,11 @@ msgstr ""
 "X-Crowdin-File-ID: 27\n"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "{actorName} generated a recovery code that lets you sign in to {workspaceDisplayName} without your authenticator app."
+msgstr "{actorName} skapade en återställningskod som gör att du kan logga in på {workspaceDisplayName} utan din autentiseringsapp."
+
+#. js-lingui-explicit-id
 #: src/emails/server-admin-access-changed.email.tsx
 msgid "{actorName} updated server administrator access for {targetName} ({targetEmail})."
 msgstr "{actorName} uppdaterade serveradministratörsåtkomsten för {targetName} ({targetEmail})."
@@ -34,9 +39,19 @@ msgid "{senderName} (<0>{senderEmail}</0>): Please validate this domain to allow
 msgstr "{senderName} (<0>{senderEmail}</0>): Var vänlig och validera denna domän för att tillåta användare med <1>@{domain}</1> e-postadresser att ansluta till din arbetsyta utan att behöva en inbjudan."
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "A backup code was used to sign in to {workspaceDisplayName}. Backup codes left: {remainingBackupCodeCount}."
+msgstr "En reservkod användes för att logga in på {workspaceDisplayName}. Återstående reservkoder: {remainingBackupCodeCount}."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-trial-converting.email.tsx
 msgid "A heads up before your trial ends"
 msgstr "En förvarning innan din testperiod slutar"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "A recovery code was used to sign in to {workspaceDisplayName}. Your authenticator for this workspace was removed and your other sessions there were signed out."
+msgstr "En återställningskod användes för att logga in på {workspaceDisplayName}. Din autentiseringsapp för den här arbetsytan togs bort och dina andra sessioner där loggades ut."
 
 #. js-lingui-explicit-id
 #: src/emails/send-invite-link.email.tsx
@@ -52,6 +67,11 @@ msgstr "Lägg till en betalningsmetod"
 #: src/emails/warn-suspended-workspace.email.tsx
 msgid "After that, the workspace and all of its data will be permanently deleted — and we won't be able to bring it back."
 msgstr "Efter det kommer arbetsytan och alla dess data att raderas permanent — och vi kommer inte att kunna återskapa den."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "Backup code used"
+msgstr "Reservkod användes"
 
 #. js-lingui-explicit-id
 #: src/emails/send-email-verification-link.email.tsx
@@ -128,9 +148,30 @@ msgid "Hi {userName},"
 msgstr "Hej {userName},"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "If this was not you, change your password and generate new backup codes under Settings, Profile, Two-factor authentication."
+msgstr "Om det inte var du, ändra ditt lösenord och generera nya reservkoder under Inställningar, Profil, Tvåfaktorsautentisering."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "If this was not you, change your password and generate new backup codes."
+msgstr "Om det inte var du, ändra ditt lösenord och generera nya reservkoder."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "If this was not you, contact your workspace administrator and change your password."
+msgstr "Om det inte var du, kontakta administratören för din arbetsyta och ändra ditt lösenord."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-trial-converting.email.tsx
 msgid "If Twenty is working for you, you're all set — there's nothing to do. If it's not the right fit, you can cancel in one click before then and you won't be charged."
 msgstr "Om Twenty fungerar bra för dig är allt klart — du behöver inte göra någonting. Om det inte är rätt för dig kan du säga upp med ett klick innan dess och du kommer inte att debiteras."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "If you did not ask for this, contact your workspace administrator and change your password."
+msgstr "Om du inte begärde detta, kontakta administratören för din arbetsyta och ändra ditt lösenord."
 
 #. js-lingui-explicit-id
 #: src/emails/server-admin-access-changed.email.tsx
@@ -184,6 +225,16 @@ msgid "Manage subscription"
 msgstr "Hantera prenumeration"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "New backup codes generated"
+msgstr "Nya reservkoder har genererats"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "New backup codes were generated for your account in {workspaceDisplayName}. Your previous backup codes no longer work."
+msgstr "Nya reservkoder har genererats för ditt konto i {workspaceDisplayName}. Dina tidigare reservkoder fungerar inte längre."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-subscription-renewing.email.tsx
 msgid "No action is needed if you'd like to continue. If you'd rather not renew, you can cancel anytime before then."
 msgstr "Du behöver inte göra någonting om du vill fortsätta. Om du hellre inte vill förnya kan du säga upp när som helst innan dess."
@@ -195,8 +246,8 @@ msgstr "Lösenordet uppdaterat"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Återaktivera den inom de kommande {remainingDays} {dayOrDays} så kan du fortsätta exakt där du slutade, med alla poster, vyer och inställningar kvar precis där du lämnade dem."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Återaktivera den inom de kommande {remainingDays, plural, one {# dagen} other {# dagarna}} så kan du fortsätta exakt där du slutade, med alla poster, vyer och inställningar precis där du lämnade dem."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
@@ -234,6 +285,12 @@ msgid "Set"
 msgstr "Ställ in"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "Set up two-factor authentication again under Settings, Profile."
+msgstr "Konfigurera tvåfaktorsautentisering igen under Inställningar, Profil."
+
+#. js-lingui-explicit-id
 #: src/emails/password-reset-link.email.tsx
 msgid "Set your password 🗝"
 msgstr "Ställ in ditt lösenord 🗝"
@@ -247,6 +304,21 @@ msgstr "Starta en ny arbetsyta"
 #: src/emails/test.email.tsx
 msgid "Test email"
 msgstr "Test e-post"
+
+#. js-lingui-explicit-id
+#: src/emails/send-email-verification-link.email.tsx
+msgid "Thanks for registering for an account on Twenty! Before we get started, we just need to confirm that this is you. Click below to verify your email address."
+msgstr "Tack för att du registrerade ett konto på Twenty! Innan vi börjar behöver vi bara bekräfta att det är du. Klicka nedan för att verifiera din e-postadress."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+msgid "The authenticator for your account in {workspaceDisplayName} was removed from Settings. Your backup codes for this workspace no longer work."
+msgstr "Autentiseringsappen för ditt konto i {workspaceDisplayName} togs bort från Inställningar. Dina reservkoder för den här arbetsytan fungerar inte längre."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "The code can be used once and expires on {formattedExpiresAt}. Using it removes your current authenticator for this workspace and signs you out of your other sessions there."
+msgstr "Koden kan användas en gång och upphör att gälla den {formattedExpiresAt}. Om du använder den tas din nuvarande autentiseringsapp bort för den här arbetsytan och du loggas ut från dina andra sessioner där."
 
 #. js-lingui-explicit-id
 #: src/emails/password-update-notify.email.tsx
@@ -264,9 +336,34 @@ msgid "To keep your workspace and everything you've built, add a payment method 
 msgstr "För att behålla din arbetsyta och allt du har byggt, lägg till en betalningsmetod och välj en plan."
 
 #. js-lingui-explicit-id
+#: src/components/BaseHead.tsx
+msgid "Twenty email"
+msgstr "Twenty e-post"
+
+#. js-lingui-explicit-id
+#: src/components/Logo.tsx
+msgid "Twenty logo"
+msgstr "Twenty-logotyp"
+
+#. js-lingui-explicit-id
 #: src/components/Footer.tsx
 msgid "Twenty.com, Public Benefit Corporation"
 msgstr "Twenty.com, Public Benefit Corporation"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "Two-factor authentication recovery code issued"
+msgstr "Återställningskod för tvåfaktorsautentisering utfärdad"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+msgid "Two-factor authentication removed"
+msgstr "Tvåfaktorsautentisering borttagen"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "Two-factor authentication reset"
+msgstr "Tvåfaktorsautentisering återställd"
 
 #. js-lingui-explicit-id
 #: src/components/Footer.tsx
@@ -305,6 +402,11 @@ msgid "We don't like surprise charges, so here's a friendly heads up."
 msgstr "Vi gillar inte oväntade avgifter, så här kommer en vänlig förvarning."
 
 #. js-lingui-explicit-id
+#: src/emails/send-email-verification-link.email.tsx
+msgid "We received a request to change the email address associated with your Twenty account. Click below to confirm this change."
+msgstr "Vi har fått en begäran om att ändra e-postadressen som är kopplad till ditt Twenty-konto. Klicka nedan för att bekräfta ändringen."
+
+#. js-lingui-explicit-id
 #: src/components/Footer.tsx
 msgid "Website"
 msgstr "Webbplats"
@@ -313,6 +415,17 @@ msgstr "Webbplats"
 #: src/components/WhatIsTwenty.tsx
 msgid "What is Twenty?"
 msgstr "Vad är Twenty?"
+
+#. js-lingui-explicit-id
+#: src/emails/send-invite-link.email.tsx
+#: src/emails/validate-approved-access-domain.email.tsx
+msgid "Workspace logo"
+msgstr "Arbetsytans logotyp"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "You can generate new backup codes under Settings, Profile, Two-factor authentication."
+msgstr "Du kan generera nya reservkoder under Inställningar, Profil, Tvåfaktorsautentisering."
 
 #. js-lingui-explicit-id
 #: src/emails/billing-subscription-renewing.email.tsx

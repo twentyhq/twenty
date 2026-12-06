@@ -7,12 +7,14 @@ import {
   isDefined,
   isValidUrl,
 } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import {
   IconAddressBook,
+  IconAlertCircle,
   IconAlertTriangle,
+  IconApps,
   IconArrowUpRight,
   IconBox,
-  IconBrandTypescript,
   IconClock,
   IconCoins,
   IconEye,
@@ -20,10 +22,12 @@ import {
   IconHistory,
   IconKey,
   IconLink,
+  IconMail,
   IconStatusChange,
   IconSum,
   IconTerminal,
   IconUsers,
+  IconVersions,
   IconWebhook,
 } from 'twenty-ui/icon';
 import { Status, Tag } from 'twenty-ui/primitives/data-display';
@@ -33,6 +37,7 @@ import { LogConsoleMemberChip } from '@/log-console/components/LogConsoleMemberC
 import { LogConsoleRecordChangeDetail } from '@/log-console/components/LogConsoleRecordChangeDetail';
 import { LogConsoleWebhookEndpointLink } from '@/log-console/components/LogConsoleWebhookEndpointLink';
 import { LOG_CONSOLE_ACTOR_FILTER_FIELD } from '@/log-console/constants/LogConsoleActorFilterField';
+import { LOG_CONSOLE_APPLICATION_LOG_APP_COLUMN } from '@/log-console/constants/LogConsoleApplicationLogAppColumn';
 import { LOG_CONSOLE_APPLICATION_LOG_COLUMNS } from '@/log-console/constants/LogConsoleApplicationLogColumns';
 import { LOG_CONSOLE_APPLICATION_LOG_FILTER_FIELDS } from '@/log-console/constants/LogConsoleApplicationLogFilterFields';
 import { LOG_CONSOLE_LEVELS } from '@/log-console/constants/LogConsoleLevels';
@@ -47,8 +52,11 @@ import { LOG_CONSOLE_USAGE_EVENT_COLUMNS } from '@/log-console/constants/LogCons
 import { LOG_CONSOLE_WEBHOOK_COLUMNS } from '@/log-console/constants/LogConsoleWebhookColumns';
 import { type LogConsoleDetailField } from '@/log-console/types/LogConsoleDetailField';
 import { type LogConsoleSource } from '@/log-console/types/LogConsoleSource';
+import { getLogConsoleApplicationLogEventIcon } from '@/log-console/utils/getLogConsoleApplicationLogEventIcon';
 import { getLogConsoleRecordLabel } from '@/log-console/utils/getLogConsoleRecordLabel';
 import { getLogConsoleSecurityEvent } from '@/log-console/utils/getLogConsoleSecurityEvent';
+import { getApplicationLogFunctionOrEventLabel } from '@/settings/application-monitoring/utils/getApplicationLogFunctionOrEventLabel';
+import { getApplicationLogSourceLabel } from '@/settings/application-monitoring/utils/getApplicationLogSourceLabel';
 import { getUsageOperationTypeLabel } from '@/settings/usage/utils/getUsageOperationTypeLabel';
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import {
@@ -122,14 +130,16 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
       {
         field: 'event',
         operand: EventLogFilterOperand.IS,
-        values: [
+        values: doNotTranslate([
           'AuthSession',
           'Impersonation',
           'ServerAdminAccessChanged',
+          'ApplicationRegistrationVariableUpdated',
           'User Signup',
+          'UserEmailChanged',
           'Custom Domain Activated',
           'Custom Domain Deactivated',
-        ],
+        ]),
       },
     ],
     filterFields: LOG_CONSOLE_SECURITY_FILTER_FIELDS,
@@ -158,8 +168,25 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
           />
         ),
       },
+      {
+        label: msg`Previous email`,
+        Icon: IconMail,
+        renderValue: (entry) => entry.properties?.previousEmail,
+      },
+      {
+        label: msg`New email`,
+        Icon: IconMail,
+        renderValue: (entry) => entry.properties?.newEmail,
+      },
     ],
-    idFields: [{ label: msg`User ID`, getId: (entry) => entry.userId }],
+    idFields: [
+      { label: msg`User ID`, getId: (entry) => entry.userId },
+      { label: msg`Variable`, getId: (entry) => entry.properties?.key },
+      {
+        label: msg`App registration ID`,
+        getId: (entry) => entry.properties?.applicationRegistrationId,
+      },
+    ],
     getSeverity: (entry) => getLogConsoleSecurityEvent(entry)?.severity,
     getDetailTitle: (entry) => {
       const securityEvent = getLogConsoleSecurityEvent(entry);
@@ -171,7 +198,7 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
     id: 'app-logs',
     label: msg`App logs`,
     Icon: IconTerminal,
-    DetailIcon: IconBrandTypescript,
+    getDetailIcon: (entry) => getLogConsoleApplicationLogEventIcon(entry.event),
     table: EventLogTable.APPLICATION_LOG,
     filterFields: LOG_CONSOLE_APPLICATION_LOG_FILTER_FIELDS,
     requiresAuditLogs: false,
@@ -188,7 +215,40 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
           ) : null;
         },
       },
+      {
+        label: msg`Source`,
+        Icon: IconApps,
+        renderValue: (entry) => {
+          const sourceLabel = getApplicationLogSourceLabel(
+            entry.properties?.source ?? '',
+          );
+
+          return isDefined(sourceLabel) ? t(sourceLabel) : null;
+        },
+      },
+      {
+        label: msg`Error code`,
+        Icon: IconAlertCircle,
+        renderValue: (entry) =>
+          isNonEmptyString(entry.properties?.errorCode)
+            ? entry.properties.errorCode
+            : null,
+      },
+      {
+        label: msg`Version`,
+        Icon: IconVersions,
+        renderValue: (entry) =>
+          isNonEmptyString(entry.properties?.applicationVersion)
+            ? entry.properties.applicationVersion
+            : null,
+      },
       TIME_DETAIL_FIELD,
+      {
+        label: msg`App`,
+        Icon: IconApps,
+        renderValue: (entry) =>
+          LOG_CONSOLE_APPLICATION_LOG_APP_COLUMN.renderCell(entry),
+      },
     ],
     idFields: [
       {
@@ -199,7 +259,11 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
     ],
     getSeverity: (entry) =>
       LOG_CONSOLE_LEVELS[entry.properties?.level]?.severity,
-    getDetailTitle: (entry) => entry.event,
+    getDetailTitle: (entry) =>
+      getApplicationLogFunctionOrEventLabel({
+        logicFunctionName: entry.event,
+        source: entry.properties?.source ?? '',
+      }),
   },
   {
     id: 'webhooks',
@@ -210,7 +274,7 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
       {
         field: 'event',
         operand: EventLogFilterOperand.IS,
-        values: ['Webhook Response'],
+        values: [doNotTranslate('Webhook Response')],
       },
     ],
     requiresAuditLogs: true,

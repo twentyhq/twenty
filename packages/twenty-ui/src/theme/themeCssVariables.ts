@@ -132,6 +132,7 @@ export const themeCssVariables = {
     accent10: 'var(--t-accent-accent10)',
     accent11: 'var(--t-accent-accent11)',
     accent12: 'var(--t-accent-accent12)',
+    transparent: 'var(--t-accent-transparent)',
   },
   background: {
     noisy: 'var(--t-background-noisy)',
@@ -142,6 +143,7 @@ export const themeCssVariables = {
     invertedPrimary: 'var(--t-background-inverted-primary)',
     invertedSecondary: 'var(--t-background-inverted-secondary)',
     danger: 'var(--t-background-danger)',
+    dangerSolid: 'var(--t-background-danger-solid)',
     transparent: {
       primary: 'var(--t-background-transparent-primary)',
       secondary: 'var(--t-background-transparent-secondary)',
@@ -184,6 +186,7 @@ export const themeCssVariables = {
       md: 'var(--t-border-radius-md)',
       smRound: 'var(--t-border-radius-sm-round)',
       mdRound: 'var(--t-border-radius-md-round)',
+      lgRound: 'var(--t-border-radius-lg-round)',
       lg: 'var(--t-border-radius-lg)',
       xl: 'var(--t-border-radius-xl)',
       xxl: 'var(--t-border-radius-xxl)',
@@ -208,6 +211,7 @@ export const themeCssVariables = {
       light: 'var(--t-font-color-light)',
       extraLight: 'var(--t-font-color-extra-light)',
       inverted: 'var(--t-font-color-inverted)',
+      onAccent: 'var(--t-font-color-on-accent)',
       danger: 'var(--t-font-color-danger)',
     },
     size: {

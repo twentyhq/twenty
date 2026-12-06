@@ -40,6 +40,27 @@ import { V2_44_UpgradeVersionCommandModule } from 'src/database/commands/upgrade
 import { V2_45_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-45/2-45-upgrade-version-command.module';
 import { V2_46_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-46/2-46-upgrade-version-command.module';
 import { V2_47_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-47/2-47-upgrade-version-command.module';
+import { V2_48_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-48/2-48-upgrade-version-command.module';
+import { V2_49_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-49/2-49-upgrade-version-command.module';
+import { V2_50_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-50/2-50-upgrade-version-command.module';
+import { V2_51_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-51/2-51-upgrade-version-command.module';
+import { V2_52_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-52/2-52-upgrade-version-command.module';
+import { V2_53_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-53/2-53-upgrade-version-command.module';
+import { V2_54_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-54/2-54-upgrade-version-command.module';
+import { V2_55_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-55/2-55-upgrade-version-command.module';
+import { V2_56_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-56/2-56-upgrade-version-command.module';
+import { V2_57_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-57/2-57-upgrade-version-command.module';
+import { V2_58_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-58/2-58-upgrade-version-command.module';
+import { V2_59_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-59/2-59-upgrade-version-command.module';
+import { V2_60_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-60/2-60-upgrade-version-command.module';
+import { V2_61_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-61/2-61-upgrade-version-command.module';
+import { V2_62_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-62/2-62-upgrade-version-command.module';
+import { V2_63_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-63/2-63-upgrade-version-command.module';
+import { V2_64_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-64/2-64-upgrade-version-command.module';
+import { V2_65_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-65/2-65-upgrade-version-command.module';
+import { V2_66_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-66/2-66-upgrade-version-command.module';
+import { V2_67_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-67/2-67-upgrade-version-command.module';
+import { V2_68_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-68/2-68-upgrade-version-command.module';
 import { V2_4_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-4/2-4-upgrade-version-command.module';
 import { V2_5_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-5/2-5-upgrade-version-command.module';
 import { V2_7_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-7/2-7-upgrade-version-command.module';
@@ -93,6 +114,27 @@ import { V2_9_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-
     V2_45_UpgradeVersionCommandModule,
     V2_46_UpgradeVersionCommandModule,
     V2_47_UpgradeVersionCommandModule,
+    V2_48_UpgradeVersionCommandModule,
+    V2_49_UpgradeVersionCommandModule,
+    V2_50_UpgradeVersionCommandModule,
+    V2_51_UpgradeVersionCommandModule,
+    V2_52_UpgradeVersionCommandModule,
+    V2_53_UpgradeVersionCommandModule,
+    V2_54_UpgradeVersionCommandModule,
+    V2_55_UpgradeVersionCommandModule,
+    V2_56_UpgradeVersionCommandModule,
+    V2_57_UpgradeVersionCommandModule,
+    V2_58_UpgradeVersionCommandModule,
+    V2_59_UpgradeVersionCommandModule,
+    V2_60_UpgradeVersionCommandModule,
+    V2_61_UpgradeVersionCommandModule,
+    V2_62_UpgradeVersionCommandModule,
+    V2_63_UpgradeVersionCommandModule,
+    V2_64_UpgradeVersionCommandModule,
+    V2_65_UpgradeVersionCommandModule,
+    V2_66_UpgradeVersionCommandModule,
+    V2_67_UpgradeVersionCommandModule,
+    V2_68_UpgradeVersionCommandModule,
   ],
 })
 export class WorkspaceCommandProviderModule {}

@@ -32,6 +32,35 @@ jest.mock('@/settings/roles/role/hooks/useSaveDraftRoleToDB', () => ({
   useSaveDraftRoleToDB: () => ({ saveDraftRoleToDB: mockSaveDraftRoleToDB }),
 }));
 
+jest.mock(
+  '@/settings/roles/role-permissions/inbox-channels/hooks/useIsRoleInboxChannelAccessDirty',
+  () => ({
+    useIsRoleInboxChannelAccessDirty: () => false,
+  }),
+);
+
+jest.mock(
+  '@/settings/roles/role-permissions/inbox-channels/hooks/useSaveRoleInboxChannelAccess',
+  () => ({
+    useSaveRoleInboxChannelAccess: () => ({
+      saveRoleInboxChannelAccess: jest.fn(),
+    }),
+  }),
+);
+
+jest.mock(
+  '@/settings/roles/role-permissions/inbox-channels/hooks/useResetRoleInboxChannelAccess',
+  () => ({
+    useResetRoleInboxChannelAccess: () => ({
+      resetRoleInboxChannelAccess: jest.fn(),
+    }),
+  }),
+);
+
+jest.mock('@/inbox/hooks/useRefreshInboxChannels', () => ({
+  useRefreshInboxChannels: () => ({ refreshInboxChannels: jest.fn() }),
+}));
+
 jest.mock('@/users/hooks/useLoadCurrentUser', () => ({
   useLoadCurrentUser: () => ({ loadCurrentUser: mockLoadCurrentUser }),
 }));
@@ -96,6 +125,7 @@ const PERSISTED_ROLE: RoleWithPartialMembers = {
   icon: 'IconUser',
   canUpdateAllSettings: false,
   canAccessAllTools: false,
+  canAccessAllAgentChatChannels: false,
   canReadAllObjectRecords: true,
   canUpdateAllObjectRecords: true,
   canSoftDeleteAllObjectRecords: true,
@@ -103,7 +133,9 @@ const PERSISTED_ROLE: RoleWithPartialMembers = {
   canBeAssignedToUsers: true,
   canBeAssignedToAgents: true,
   canBeAssignedToApiKeys: true,
+  applicationId: 'application-id',
   isEditable: true,
+  areRecordPermissionsEditable: true,
   workspaceMembers: [],
   agents: [],
   apiKeys: [],
@@ -212,7 +244,7 @@ describe('SettingsRole', () => {
 
     expect(mockEnqueueToast).toHaveBeenCalledWith(
       expect.objectContaining({
-        variant: 'error',
+        status: 'error',
         children: 'Role name cannot be empty',
       }),
     );
@@ -265,7 +297,7 @@ describe('SettingsRole', () => {
       expect(mockEnqueueToast).toHaveBeenCalledTimes(1);
     });
     expect(mockEnqueueToast).toHaveBeenCalledWith(
-      expect.objectContaining({ variant: 'error' }),
+      expect.objectContaining({ status: 'error' }),
     );
     expect(mockLoadCurrentUser).not.toHaveBeenCalled();
     expect(saveButton).not.toHaveAttribute('aria-busy', 'true');

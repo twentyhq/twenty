@@ -12,11 +12,11 @@ export const ORM_FLAT_FIELD_METADATA_KEYS = [
   'name',
   'label',
   'defaultValue',
-  'options',
+  'fieldMetadataOptionUniversalIdentifiers',
   'settings',
+  'formula',
   'isNullable',
   'isUnique',
-  'writability',
   'relationTargetFieldMetadataId',
   'relationTargetObjectMetadataId',
   'morphId',
@@ -25,6 +25,7 @@ export const ORM_FLAT_FIELD_METADATA_KEYS = [
   'isSystem',
   // read by the timeline write path to drop non-audited fields
   'isAuditLogged',
+  'disabledFieldPermissionActions',
 ] as const satisfies readonly (keyof FlatFieldMetadata)[];
 
 export type OrmFlatFieldMetadataKey =

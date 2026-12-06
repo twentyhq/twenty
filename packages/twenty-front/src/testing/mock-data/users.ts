@@ -1,13 +1,20 @@
+import { getMockedDateWithOffset } from '~/testing/utils/getMockedDateWithOffset';
 import { type CurrentUserWorkspace } from '@/auth/states/currentUserWorkspaceState';
 import { CUSTOM_WORKSPACE_APPLICATION_MOCK } from '@/object-metadata/hooks/__tests__/constants/CustomWorkspaceApplicationMock.test.constant';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
+import { DEFAULT_AI_CHAT_ASSISTANT_PROFILE } from 'twenty-shared/ai';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import {
+  AiChatAssistantMode,
   AiModelTier,
+  BillingPlanKey,
+  BillingProductKey,
   OnboardingStatus,
   PermissionFlagType,
   SubscriptionInterval,
   SubscriptionStatus,
   type User,
+  UserCreditsFallback,
   type Workspace,
   WorkspaceActivationStatus,
   WorkspaceDiscoverability,
@@ -45,13 +52,11 @@ export const avatarUrl =
 export const workspaceLogoUrl =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACb0lEQVR4nO2VO4taQRTHr3AblbjxEVlwCwVhg7BoqqCIjy/gAyyFWNlYBOxsfH0KuxgQGwXRUkGuL2S7i1barGAgiwbdW93SnGOc4BonPiKahf3DwXFmuP/fPM4ZlvmlTxAhCBdzHnEQWYiv7Mr4C3NeuVYhQYDPzOUUQgDLBQGcLHNhvQK8DACPx8PTxiqVyvISG43GbyaT6Qfpn06n0m63e/tPAPF4vJ1MJu8kEsnWTCkWi1yr1RKGw+GDRqPBOTfr44vFQvD7/Q/lcpmaaVQAr9fLp1IpO22c47hGOBz+MB6PH+Vy+VYDAL8qlUoGtVotzOfzq4MAgsHgE/6KojiQyWR/bKVSqbSszHFM8Pl8z1YK48JsNltCOBwOnrYLO+8AAIjb+nHbycoTiUQfDJ7tFq4YAHiVSmXBxcD41u8flQU8z7fhzO0r83atVns3Go3u9Xr9x0O/RQXo9/tsIBBg6vX606a52Wz+bZ7P5/WwG29gxSJzhKgA6XTaDoFNF+krFAocmC//4yWEcSf2wTm7mCO19xFgSsKOLI16vV7b7XY7mRNoLwA0JymJ5uQIzgIAuX5PzDElT2m+E8BqtQ4ymcx7Yq7T6a6ZE4sKgOadTucaCwkxp1UzlEKh0GDxIXOwDWHAdi6Xe3swQDQa/Q7mywoolUpvsaptymazDWKxmBHTlWXZm405BFZoNpuGgwEmk4mE2SGtVivii4f1AO7J3ZopkQCQj7Ar1FeRChCJRJzVapX6DKNIfSc1Ax+wtQWQ55h6bH8FWDfYV4fO3wlwDr0C/BcADYiTPCxHqIEA2QsCZAkAKnRGkMbKN/sTX5YHPQ1e7SkAAAAASUVORK5CYII=';
 
-const PRO_PLAN = mockBillingPlans.listPlans.find((p) => p.planKey === 'PRO')!;
+const PRO_PLAN = mockBillingPlans.billingPlans.find(
+  (p) => p.planKey === 'PRO',
+)!;
 const PRO_BASE_LICENSED_PRODUCT = PRO_PLAN?.baseProducts?.[0]!;
 const PRO_BASE_MONTHLY_PRICE = PRO_BASE_LICENSED_PRODUCT?.prices?.find(
-  (pr) => pr.recurringInterval === 'Month',
-)!;
-const PRO_METERED_PRODUCT = PRO_PLAN?.meteredProducts?.[0]!;
-const PRO_METERED_MONTHLY_PRICE = PRO_METERED_PRODUCT?.prices?.find(
   (pr) => pr.recurringInterval === 'Month',
 )!;
 
@@ -64,6 +69,8 @@ export const mockCurrentWorkspace = {
   displayName: 'Twenty',
   inviteHash: 'twenty.com-invite-hash',
   logo: workspaceLogoUrl,
+  accentColor: 'blue',
+  uiScale: 'Normal',
   isPublicInviteLinkEnabled: true,
   isCampaignClickTrackingEnabled: false,
   isCampaignOpenTrackingEnabled: false,
@@ -72,10 +79,12 @@ export const mockCurrentWorkspace = {
   activationStatus: WorkspaceActivationStatus.ACTIVE,
   hasValidSignedEnterpriseKey: false,
   hasValidEnterpriseValidityToken: false,
+  isTrialAvailable: true,
   isGoogleAuthEnabled: true,
   isPasswordAuthEnabled: true,
   isMicrosoftAuthEnabled: false,
   isCustomDomainEnabled: false,
+  iframeMediaPermissions: [],
   isPasswordAuthBypassEnabled: false,
   isGoogleAuthBypassEnabled: false,
   isMicrosoftAuthBypassEnabled: false,
@@ -83,22 +92,38 @@ export const mockCurrentWorkspace = {
     customUrl: undefined,
     subdomainUrl: 'twenty.twenty.com',
   },
-  featureFlags: [],
+  featureFlags: [
+    { key: FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED, value: true },
+  ],
   createdAt: '2023-04-26T10:23:42.33625+00:00',
   updatedAt: '2023-04-26T10:23:42.33625+00:00',
   metadataVersion: 1,
   trashRetentionDays: 14,
   aiChatModelTier: AiModelTier.fast,
+  aiChatAssistantProfile: {
+    ...DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
+    __typename: 'AiChatAssistantProfile',
+  },
+  aiChatDirectMessageAssistantMode: AiChatAssistantMode.MENTION_ONLY,
+  aiChatInboxAssistantMode: AiChatAssistantMode.AUTOMATIC,
   aiAgentModelTier: AiModelTier.fast,
   isAutoModelSelectionEnabled: true,
   aiModelIdByTier: {},
+  isInternalImportEnabled: false,
   isInternalMessagesImportEnabled: false,
+  billingCustomer: {
+    __typename: 'BillingCustomer',
+    id: '7efbc3f7-6e5e-4128-957e-8d86808cdf6c',
+    stripeCustomerEmail: 'billing@test.com',
+    hasPaymentMethod: null,
+    userCreditsFallback: UserCreditsFallback.WORKSPACE_CREDITS,
+  },
   currentBillingSubscription: {
     __typename: 'BillingSubscription',
     id: '7efbc3f7-6e5e-4128-957e-8d86808cdf6a',
     interval: SubscriptionInterval.Month,
     status: SubscriptionStatus.Active,
-    currentPeriodEnd: new Date().toString(),
+    currentPeriodEnd: getMockedDateWithOffset({ months: 1 }),
     metadata: {
       plan: PRO_PLAN.planKey,
     },
@@ -124,14 +149,19 @@ export const mockCurrentWorkspace = {
         id: '11111111-1111-4111-8111-111111111112',
         hasReachedCurrentPeriodCap: false,
         quantity: null,
-        stripePriceId: PRO_METERED_MONTHLY_PRICE.stripePriceId,
+        stripePriceId: 'price_1S5245Qh1LFc4XrXPCSjYIq0',
         unitAmount: null,
         creditAmount: null,
         billingProduct: {
-          name: PRO_METERED_PRODUCT.name,
-          description: PRO_METERED_PRODUCT.description,
-          images: PRO_METERED_PRODUCT.images,
-          metadata: PRO_METERED_PRODUCT.metadata,
+          name: 'Resource Usage - Pro',
+          description: '',
+          images: [],
+          metadata: {
+            __typename: 'BillingProductMetadata',
+            isLegacy: null,
+            productKey: BillingProductKey.RESOURCE_CREDIT,
+            planKey: BillingPlanKey.PRO,
+          },
         },
       },
     ],
@@ -208,16 +238,17 @@ export const mockedUserData: MockedUser = {
       PermissionFlagType.CONNECTED_ACCOUNTS,
     ],
     twoFactorAuthenticationMethodSummary: [],
-    objectsPermissions: getTestEnrichedObjectMetadataItemsMock().map(
+    objectRecordsPermissions: getTestEnrichedObjectMetadataItemsMock().map(
       (item) => ({
         objectMetadataId: item.id,
-        canReadObjectRecords: true,
-        canUpdateObjectRecords: true,
-        canSoftDeleteObjectRecords: true,
-        canDestroyObjectRecords: true,
+        canCreateAllRecords: true,
+        canReadAllRecords: true,
+        canUpdateAllRecords: true,
+        canSoftDeleteAllRecords: true,
+        canDestroyAllRecords: true,
+        unreadableFields: [],
+        uneditableFields: [],
         restrictedFields: {},
-        rowLevelPermissionPredicates: [],
-        rowLevelPermissionPredicateGroups: [],
       }),
     ),
   },
@@ -236,21 +267,24 @@ export const mockedLimitedPermissionsUserData: MockedUser = {
   ...mockedUserData,
   currentUserWorkspace: {
     ...mockedUserData.currentUserWorkspace,
-    objectsPermissions: getTestEnrichedObjectMetadataItemsMock().map((item) => {
-      const hasAccess =
-        item.nameSingular !== 'task' && item.nameSingular !== 'opportunity';
+    objectRecordsPermissions: getTestEnrichedObjectMetadataItemsMock().map(
+      (item) => {
+        const hasAccess =
+          item.nameSingular !== 'task' && item.nameSingular !== 'opportunity';
 
-      return {
-        objectMetadataId: item.id,
-        canReadObjectRecords: hasAccess,
-        canUpdateObjectRecords: hasAccess,
-        canSoftDeleteObjectRecords: hasAccess,
-        canDestroyObjectRecords: hasAccess,
-        restrictedFields: {},
-        rowLevelPermissionPredicates: [],
-        rowLevelPermissionPredicateGroups: [],
-      };
-    }),
+        return {
+          objectMetadataId: item.id,
+          canCreateAllRecords: hasAccess,
+          canReadAllRecords: hasAccess,
+          canUpdateAllRecords: hasAccess,
+          canSoftDeleteAllRecords: hasAccess,
+          canDestroyAllRecords: hasAccess,
+          unreadableFields: [],
+          uneditableFields: [],
+          restrictedFields: {},
+        };
+      },
+    ),
   },
 };
 
@@ -273,16 +307,17 @@ export const mockedOnboardingUserData = (
     currentWorkspace: mockCurrentWorkspace,
     currentUserWorkspace: {
       permissionFlags: [PermissionFlagType.WORKSPACE_MEMBERS],
-      objectPermissions: getTestEnrichedObjectMetadataItemsMock().map(
+      objectRecordsPermissions: getTestEnrichedObjectMetadataItemsMock().map(
         (item) => ({
           objectMetadataId: item.id,
-          canReadObjectRecords: true,
-          canUpdateObjectRecords: true,
-          canSoftDeleteObjectRecords: true,
-          canDestroyObjectRecords: true,
+          canCreateAllRecords: true,
+          canReadAllRecords: true,
+          canUpdateAllRecords: true,
+          canSoftDeleteAllRecords: true,
+          canDestroyAllRecords: true,
+          unreadableFields: [],
+          uneditableFields: [],
           restrictedFields: {},
-          rowLevelPermissionPredicates: [],
-          rowLevelPermissionPredicateGroups: [],
         }),
       ),
     },

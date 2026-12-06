@@ -1,76 +1,137 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { isMultiWorkspaceEnabledState } from '@/client-config/states/isMultiWorkspaceEnabledState';
+import { useIsLogConsoleAllowed } from '@/log-console/hooks/useIsLogConsoleAllowed';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
+import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
 import { SettingsWorkspaceDomainCard } from '@/settings/domains/components/SettingsWorkspaceDomainCard';
 import { SettingsLogs } from '@/settings/event-logs/components/SettingsLogs';
+import { useSettingsRequiredAccess } from '@/settings/hooks/useSettingsRequiredAccess';
 import { DeleteWorkspace } from '@/settings/profile/components/DeleteWorkspace';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { SettingsPrivacy } from '@/settings/privacy/components/SettingsPrivacy';
+import { useHasPrivacySettings } from '@/settings/privacy/hooks/useHasPrivacySettings';
 import { SettingsSecuritySettings } from '@/settings/security/components/SettingsSecuritySettings';
+import { getAccessibleSettingsPageDefinition } from '@/settings/utils/getAccessibleSettingsPageDefinition';
 import { NameField } from '@/settings/workspace/components/NameField';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
+import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
+import { SETTINGS_GENERAL_TABS } from '@/settings/workspace/constants/SettingsGeneralTabs';
+import { WorkspaceAccentColorPreview } from '@/settings/workspace/components/WorkspaceAccentColorPreview';
+import { WorkspaceInterfaceSection } from '@/settings/workspace/components/WorkspaceInterfaceSection';
 import { WorkspaceLogoUploader } from '@/settings/workspace/components/WorkspaceLogoUploader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { Section } from 'twenty-ui/components/layout';
-import { IconHistory, IconKey, IconSettings2 } from 'twenty-ui/icon';
-import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { IconHistory, IconShield } from 'twenty-ui/icon';
+import { isDefined } from 'twenty-shared/utils';
 
-const SETTINGS_GENERAL_TABS_INSTANCE_ID = 'settings-general-tabs';
-
-const GENERAL_TAB_GENERAL = 'general';
-const GENERAL_TAB_SECURITY = 'security';
-const GENERAL_TAB_LOGS = 'logs';
+const GENERAL_TAB =
+  SETTINGS_GENERAL_PAGE.tabs[SETTINGS_GENERAL_TABS.TABS_IDS.GENERAL];
 
 export const SettingsGeneral = () => {
   const { t } = useLingui();
+
+  const pageLabel = t(SETTINGS_GENERAL_PAGE.label);
 
   const isMultiWorkspaceEnabled = useAtomStateValue(
     isMultiWorkspaceEnabledState,
   );
 
-  const hasSecurityPermission = useHasPermissionFlag(
-    PermissionFlagType.SECURITY,
+  const { hasRequiredAccess } = useSettingsRequiredAccess();
+  const isLogConsoleAllowed = useIsLogConsoleAllowed();
+  const hasPrivacySettings = useHasPrivacySettings();
+
+  const privacyTabs = hasPrivacySettings
+    ? [
+        {
+          id: SETTINGS_GENERAL_TABS.TABS_IDS.PRIVACY,
+          title: t`Privacy`,
+          Icon: IconShield,
+        },
+      ]
+    : [];
+
+  const accessibleTabs =
+    getAccessibleSettingsPageDefinition({
+      pageDefinition: SETTINGS_GENERAL_PAGE,
+      hasRequiredAccess,
+    }).tabs ?? {};
+
+  const isSecurityTabAccessible = isDefined(
+    accessibleTabs[SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY],
   );
 
   const tabs = [
-    {
-      id: GENERAL_TAB_GENERAL,
-      title: t`General`,
-      Icon: IconSettings2,
-    },
-    ...(hasSecurityPermission
+    ...Object.entries(accessibleTabs).map(([id, tab]) => ({
+      id,
+      title: t(tab.label),
+      Icon: tab.Icon,
+    })),
+    ...(isSecurityTabAccessible
       ? [
-          { id: GENERAL_TAB_SECURITY, title: t`Security`, Icon: IconKey },
-          { id: GENERAL_TAB_LOGS, title: t`Logs`, Icon: IconHistory },
+          ...privacyTabs,
+          ...(isLogConsoleAllowed
+            ? []
+            : [
+                {
+                  id: SETTINGS_GENERAL_TABS.TABS_IDS.LOGS,
+                  title: t`Logs`,
+                  Icon: IconHistory,
+                },
+              ]),
         ]
       : []),
   ];
 
   const activeTabId = useSettingsActiveTabId(
-    SETTINGS_GENERAL_TABS_INSTANCE_ID,
+    SETTINGS_GENERAL_TABS.COMPONENT_INSTANCE_ID,
     tabs.map((tab) => tab.id),
   );
 
   const renderActiveTabContent = () => {
-    if (activeTabId === GENERAL_TAB_SECURITY) {
+    if (activeTabId === SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY) {
       return <SettingsSecuritySettings />;
+    }
+
+    if (activeTabId === SETTINGS_GENERAL_TABS.TABS_IDS.PRIVACY) {
+      return <SettingsPrivacy />;
     }
 
     return (
       <>
         <Section.Root>
-          <Section.Header title={t`Picture`} />
-          <WorkspaceLogoUploader />
-        </Section.Root>
-        <Section.Root>
-          <Section.Header
-            title={t`Name`}
-            description={t`Name of your workspace`}
+          <SettingsPreviewCard
+            hasPreviewGutter={false}
+            isPreviewTitleVisible={false}
+            preview={<WorkspaceAccentColorPreview />}
           />
-          <NameField />
         </Section.Root>
+        <SettingsSectionAnchor sectionId={SETTINGS_GENERAL_SECTION_IDS.PICTURE}>
+          <Section.Root>
+            <Section.Header
+              title={t(
+                GENERAL_TAB.sections[SETTINGS_GENERAL_SECTION_IDS.PICTURE]
+                  .label,
+              )}
+            />
+            <WorkspaceLogoUploader />
+          </Section.Root>
+        </SettingsSectionAnchor>
+        <SettingsSectionAnchor sectionId={SETTINGS_GENERAL_SECTION_IDS.NAME}>
+          <Section.Root>
+            <Section.Header
+              title={t(
+                GENERAL_TAB.sections[SETTINGS_GENERAL_SECTION_IDS.NAME].label,
+              )}
+              description={t`Name of your workspace`}
+            />
+            <NameField />
+          </Section.Root>
+        </SettingsSectionAnchor>
+        <WorkspaceInterfaceSection />
         {isMultiWorkspaceEnabled && (
           <Section.Root>
             <Section.Header
@@ -80,28 +141,39 @@ export const SettingsGeneral = () => {
             <SettingsWorkspaceDomainCard />
           </Section.Root>
         )}
-        <Section.Root>
-          <DeleteWorkspace />
-        </Section.Root>
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_GENERAL_SECTION_IDS.DANGER_ZONE}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(
+                GENERAL_TAB.sections[SETTINGS_GENERAL_SECTION_IDS.DANGER_ZONE]
+                  .label,
+              )}
+              description={t`Delete your whole workspace`}
+            />
+            <DeleteWorkspace />
+          </Section.Root>
+        </SettingsSectionAnchor>
       </>
     );
   };
 
   return (
     <SettingsPageLayout
-      title={t`General`}
+      title={pageLabel}
       secondaryBar={
-        hasSecurityPermission ? (
+        tabs.length > 1 ? (
           <SettingsTabBar
             aria-label={t`General settings`}
             tabs={tabs}
-            componentInstanceId={SETTINGS_GENERAL_TABS_INSTANCE_ID}
+            componentInstanceId={SETTINGS_GENERAL_TABS.COMPONENT_INSTANCE_ID}
           />
         ) : undefined
       }
-      links={[{ children: t`Workspace` }, { children: t`General` }]}
+      links={[{ children: t`Workspace` }, { children: pageLabel }]}
     >
-      {activeTabId === GENERAL_TAB_LOGS ? (
+      {activeTabId === SETTINGS_GENERAL_TABS.TABS_IDS.LOGS ? (
         <SettingsLogs />
       ) : (
         <SettingsPageContainer>

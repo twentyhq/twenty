@@ -32,9 +32,15 @@ export const convertUpdateViewInputToGql = (
     ...(view.calendarEndFieldMetadataId !== undefined && {
       calendarEndFieldMetadataId: view.calendarEndFieldMetadataId,
     }),
-    ...(isDefined(view.visibility) && { visibility: view.visibility }),
+    ...(view.listPinnedFieldMetadataId !== undefined && {
+      listPinnedFieldMetadataId: view.listPinnedFieldMetadataId,
+    }),
+    ...(isDefined(view.isPrivate) && { isPrivate: view.isPrivate }),
     ...(isDefined(view.shouldHideEmptyGroups) && {
       shouldHideEmptyGroups: view.shouldHideEmptyGroups,
+    }),
+    ...(isDefined(view.shouldDisplayGroupsAsTabs) && {
+      shouldDisplayGroupsAsTabs: view.shouldDisplayGroupsAsTabs,
     }),
     ...(view.kanbanColumnWidth !== undefined && {
       kanbanColumnWidth: view.kanbanColumnWidth,

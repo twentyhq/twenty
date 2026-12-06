@@ -2,30 +2,30 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import * as Sentry from '@sentry/node';
 import { type ToolSet, jsonSchema } from 'ai';
-import { type ToolCategory } from 'twenty-shared/ai';
-import { type APP_LOCALES } from 'twenty-shared/translations';
-import { isDefined } from 'twenty-shared/utils';
+import { type DatabaseCrudOperation, ToolCategory } from 'twenty-shared/ai';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolRetrievalOptions } from 'src/engine/core-modules/tool-provider/interfaces/tool-retrieval-options.type';
 
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { TOOL_PROVIDERS } from 'src/engine/core-modules/tool-provider/constants/tool-providers.token';
-import { compactToolOutput } from 'src/engine/core-modules/tool-provider/output-transforms/compact-tool-output.util';
+import { stripEmptyValues } from 'src/engine/core-modules/tool-provider/output-transforms/strip-empty-values.util';
 import { normalizeToolOutputToJsonValues } from 'src/engine/core-modules/tool-provider/output-transforms/normalize-tool-output-to-json-values.util';
+import { DefinedToolRegistryService } from 'src/engine/core-modules/tool-provider/services/defined-tool-registry.service';
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { type LearnToolsAspect } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
+import { type ToolCatalogOptions } from 'src/engine/core-modules/tool-provider/types/tool-catalog-options.type';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
+import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
+import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
+import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
 import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
 import { ToolOutputSpillService } from 'src/engine/core-modules/tool/services/tool-output-spill.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { type RolePermissionConfig } from 'src/engine/twenty-orm/types/role-permission-config.type';
 
 @Injectable()
 export class ToolRegistryService {
@@ -34,40 +34,44 @@ export class ToolRegistryService {
   constructor(
     @Inject(TOOL_PROVIDERS)
     private readonly providers: ToolProvider[],
+    private readonly definedToolRegistryService: DefinedToolRegistryService,
     private readonly toolExecutorService: ToolExecutorService,
     private readonly toolOutputSpillService: ToolOutputSpillService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
+  getCatalog(
+    context: ToolContext,
+    options: ToolCatalogOptions & { includeSchemas: true },
+  ): Promise<ToolDescriptor[]>;
+  getCatalog(
+    context: ToolContext,
+    options?: ToolCatalogOptions & { includeSchemas?: false },
+  ): Promise<ToolIndexEntry[]>;
   async getCatalog(
-    context: ToolProviderContext,
-    options?: { categories?: ToolCategory[]; excludeTools?: Set<string> },
-  ): Promise<ToolIndexEntry[]> {
-    const executionContext = await (context.resolveExecutionContext?.() ??
-      context);
-    const categorySet = options?.categories
-      ? new Set(options.categories)
-      : undefined;
+    context: ToolContext,
+    {
+      categories,
+      includeSchemas = false,
+    }: ToolCatalogOptions & { includeSchemas?: boolean } = {},
+  ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
+    const executionContext = await this.resolveExecutionContext(context);
 
-    const results = await Promise.all(
-      this.providers.map(async (provider) => {
-        if (categorySet && !categorySet.has(provider.category)) {
-          return [];
-        }
-
-        if (await provider.isAvailable(executionContext)) {
-          return this.generateProviderDescriptors(provider, executionContext, {
-            includeSchemas: false,
-          });
-        }
-
-        return [];
+    const [providerDescriptors, definedToolDescriptors] = await Promise.all([
+      this.listProviderDescriptors({
+        context: executionContext,
+        categories,
+        includeSchemas,
       }),
+      this.definedToolRegistryService.getAvailableDescriptors(
+        executionContext,
+        { categories, includeSchemas },
+      ),
+    ]);
+
+    return [...providerDescriptors, ...definedToolDescriptors].filter(
+      (entry) => !context.excludedToolNames?.has(entry.name),
     );
-
-    const excludeTools = options?.excludeTools;
-
-    return results.flat().filter((entry) => !excludeTools?.has(entry.name));
   }
 
   async resolveSchemas({
@@ -76,26 +80,34 @@ export class ToolRegistryService {
     precomputedCatalog,
   }: {
     toolNames: string[];
-    context: ToolProviderContext;
+    context: ToolContext;
     precomputedCatalog?: ToolIndexEntry[];
   }): Promise<Map<string, object>> {
-    const executionContext = await (context.resolveExecutionContext?.() ??
-      context);
+    const executionContext = await this.resolveExecutionContext(context);
     const index =
       precomputedCatalog ?? (await this.getCatalog(executionContext));
     const nameSet = new Set(toolNames);
     const matchingEntries = index.filter((entry) => nameSet.has(entry.name));
 
+    const schemas = new Map<string, object>();
     const byCategory = new Map<string, ToolIndexEntry[]>();
 
     for (const entry of matchingEntries) {
+      const definedTool = this.definedToolRegistryService.findDefinedTool(
+        entry.name,
+      );
+
+      if (isDefined(definedTool)) {
+        schemas.set(entry.name, definedTool.inputJsonSchema);
+
+        continue;
+      }
+
       const existing = byCategory.get(entry.category) ?? [];
 
       existing.push(entry);
       byCategory.set(entry.category, existing);
     }
-
-    const schemas = new Map<string, object>();
 
     for (const [category, entries] of byCategory) {
       const provider = this.providers.find(
@@ -108,11 +120,11 @@ export class ToolRegistryService {
 
       const entryNameSet = new Set(entries.map((entry) => entry.name));
 
-      const descriptors = await this.generateProviderDescriptors(
+      const descriptors = await this.generateProviderDescriptors({
         provider,
-        executionContext,
-        { includeSchemas: true, toolNames: entryNameSet },
-      );
+        context: executionContext,
+        options: { includeSchemas: true, toolNames: entryNameSet },
+      });
 
       for (const descriptor of descriptors) {
         if (
@@ -130,15 +142,10 @@ export class ToolRegistryService {
 
   hydrateToolSet(
     descriptors: ToolDescriptor[],
-    context: ToolProviderContext,
-    options?: {
-      compactOutput?: boolean;
-      spillLargeOutput?: boolean;
-    },
+    context: ToolContext,
+    options?: ToolOutputTransformOptions,
   ): ToolSet {
     const toolSet: ToolSet = {};
-    const compactOutput = options?.compactOutput ?? false;
-    const spillLargeOutput = options?.spillLargeOutput ?? false;
 
     for (const descriptor of descriptors) {
       const schema = descriptor.inputSchema as Record<string, unknown>;
@@ -152,19 +159,12 @@ export class ToolRegistryService {
           context,
         );
 
-        const compacted = compactOutput
-          ? (compactToolOutput(result) as ToolOutput)
-          : result;
-
-        const inlined = spillLargeOutput
-          ? await this.toolOutputSpillService.spillIfTooLarge(
-              compacted,
-              { workspaceId: context.workspaceId },
-              { toolName: descriptor.name },
-            )
-          : compacted;
-
-        return normalizeToolOutputToJsonValues(inlined);
+        return this.transformToolOutput({
+          output: result,
+          toolName: descriptor.name,
+          workspaceId: context.workspaceId,
+          options,
+        });
       };
 
       toolSet[descriptor.name] = {
@@ -177,66 +177,41 @@ export class ToolRegistryService {
     return toolSet;
   }
 
-  async buildToolIndex(
-    workspaceId: string,
-    roleId: string,
-    options?: {
-      userId?: string;
-      userWorkspaceId?: string;
-      locale?: keyof typeof APP_LOCALES;
-      rolePermissionConfig?: RolePermissionConfig;
-      categories?: ToolCategory[];
-      excludeTools?: Set<string>;
-      application?: FlatApplication;
-    },
-  ): Promise<ToolIndexEntry[]> {
-    const context = this.buildContextFromToolContext({
-      workspaceId,
-      roleId,
-      rolePermissionConfig: options?.rolePermissionConfig,
-      userId: options?.userId,
-      userWorkspaceId: options?.userWorkspaceId,
-      locale: options?.locale,
-      application: options?.application,
-    });
-
-    return this.getCatalog(context, {
-      categories: options?.categories,
-      excludeTools: options?.excludeTools,
-    });
-  }
-
   async getToolsByName(
     names: string[],
     context: ToolContext,
-    options?: {
-      compactOutput?: boolean;
-      spillLargeOutput?: boolean;
-    },
+    options?: ToolOutputTransformOptions,
   ): Promise<ToolSet> {
-    const fullContext = this.buildContextFromToolContext(context);
+    return this.hydrateToolSet(
+      await this.getDescriptorsByName({ names, context }),
+      context,
+      options,
+    );
+  }
 
-    const catalog = await this.getCatalog(fullContext);
+  async getDescriptorsByName({
+    names,
+    context,
+  }: {
+    names: string[];
+    context: ToolContext;
+  }): Promise<ToolDescriptor[]> {
+    const catalog = await this.getCatalog(context);
     const nameSet = new Set(names);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
     const schemas = await this.resolveSchemas({
       toolNames: names,
-      context: fullContext,
+      context: context,
       precomputedCatalog: catalog,
     });
 
-    const descriptors: ToolDescriptor[] = matchingEntries
+    return matchingEntries
       .filter((entry) => schemas.has(entry.name))
       .map((entry) => ({
         ...entry,
         inputSchema: schemas.get(entry.name)!,
       }));
-
-    return this.hydrateToolSet(descriptors, fullContext, {
-      compactOutput: options?.compactOutput,
-      spillLargeOutput: options?.spillLargeOutput,
-    });
   }
 
   async getToolInfo(
@@ -250,9 +225,7 @@ export class ToolRegistryService {
       inputSchema?: object;
     }>
   > {
-    const fullContext = this.buildContextFromToolContext(context);
-
-    const catalog = await this.getCatalog(fullContext);
+    const catalog = await this.getCatalog(context);
     const nameSet = new Set(names);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
@@ -261,7 +234,7 @@ export class ToolRegistryService {
     if (aspects.includes('schema')) {
       schemas = await this.resolveSchemas({
         toolNames: names,
-        context: fullContext,
+        context: context,
         precomputedCatalog: catalog,
       });
     }
@@ -289,9 +262,7 @@ export class ToolRegistryService {
     toolName: string,
     context: ToolContext,
   ): Promise<ToolIndexEntry | undefined> {
-    const catalog = await this.getCatalog(
-      this.buildContextFromToolContext(context),
-    );
+    const catalog = await this.getCatalog(context);
 
     return catalog.find((entry) => entry.name === toolName);
   }
@@ -299,11 +270,12 @@ export class ToolRegistryService {
   async suggestSimilarToolNames(
     toolNames: string[],
     context: ToolContext,
+    isToolAllowed: (toolName: string) => boolean = () => true,
   ): Promise<Record<string, string[]>> {
-    const fullContext = this.buildContextFromToolContext(context);
-
-    const catalog = await this.getCatalog(fullContext);
-    const candidateToolNames = catalog.map((entry) => entry.name);
+    const catalog = await this.getCatalog(context);
+    const candidateToolNames = catalog
+      .map((entry) => entry.name)
+      .filter(isToolAllowed);
 
     const suggestionsByToolName: Record<string, string[]> = {};
 
@@ -325,50 +297,159 @@ export class ToolRegistryService {
     toolName: string,
     args: Record<string, unknown> | undefined,
     context: ToolContext,
-    options?: { compactOutput?: boolean; spillLargeOutput?: boolean },
+    options?: ToolOutputTransformOptions,
   ): Promise<ToolOutput> {
+    return this.executeOrBuildFailure({
+      toolName,
+      context,
+      execute: async () => {
+        if (context.excludedToolNames?.has(toolName)) {
+          return buildToolNotCallableOutput(toolName);
+        }
+
+        const index = await this.getCatalog(context);
+        const entry = index.find((indexEntry) => indexEntry.name === toolName);
+
+        if (!isDefined(entry)) {
+          const similarToolNames = findSimilarToolNames(
+            toolName,
+            index.map((indexEntry) => indexEntry.name),
+          );
+          const suggestionHint =
+            similarToolNames.length > 0
+              ? ` Did you mean: ${similarToolNames.join(', ')}?`
+              : '';
+
+          return {
+            success: false,
+            message: `Tool "${toolName}" not found`,
+            error: `Tool "${toolName}" not found.${suggestionHint} Pass your best candidate name to learn_tools to confirm it before executing.`,
+          };
+        }
+
+        return this.executeCatalogEntry({ entry, args, context, options });
+      },
+    });
+  }
+
+  async resolveAndExecuteDatabaseCrud({
+    objectName,
+    operation,
+    args,
+    context,
+    outputOptions,
+  }: {
+    objectName: string;
+    operation: DatabaseCrudOperation;
+    args: Record<string, unknown>;
+    context: ToolContext;
+    outputOptions?: ToolOutputTransformOptions;
+  }): Promise<ToolOutput> {
+    return this.executeOrBuildFailure({
+      toolName: operation,
+      context,
+      execute: async () => {
+        const lookup = findDatabaseCrudToolIndexEntry({
+          toolIndex: await this.getCatalog(context, {
+            categories: [ToolCategory.DATABASE_CRUD],
+          }),
+          objectName,
+          operation,
+        });
+
+        switch (lookup.status) {
+          case 'found':
+            return this.executeCatalogEntry({
+              entry: lookup.entry,
+              args,
+              context,
+              options: outputOptions,
+            });
+          case 'operationNotAvailable':
+            return {
+              success: false,
+              message: `Operation "${operation}" is not available on "${lookup.objectNameSingular}"`,
+              error: `Operation "${operation}" is not available on "${lookup.objectNameSingular}": the object does not support it or your role does not allow it. Do not retry it.`,
+            };
+          case 'objectNotFound':
+            return {
+              success: false,
+              message: `Object "${objectName}" not found`,
+              error: `Object "${objectName}" not found.${
+                lookup.similarObjectNames.length > 0
+                  ? ` Did you mean: ${lookup.similarObjectNames.join(', ')}?`
+                  : ''
+              } Call list_object_metadata_names for the objects of this workspace.`,
+            };
+          default:
+            return assertUnreachable(lookup);
+        }
+      },
+    });
+  }
+
+  private async executeCatalogEntry({
+    entry,
+    args,
+    context,
+    options,
+  }: {
+    entry: ToolIndexEntry;
+    args: Record<string, unknown> | undefined;
+    context: ToolContext;
+    options?: ToolOutputTransformOptions;
+  }): Promise<ToolOutput> {
+    const result = await this.toolExecutorService.dispatch(
+      entry,
+      args,
+      context,
+    );
+
+    return this.transformToolOutput({
+      output: result,
+      toolName: entry.name,
+      workspaceId: context.workspaceId,
+      options,
+    });
+  }
+
+  private async transformToolOutput({
+    output,
+    toolName,
+    workspaceId,
+    options,
+  }: {
+    output: ToolOutput;
+    toolName: string;
+    workspaceId: string;
+    options?: ToolOutputTransformOptions;
+  }): Promise<ToolOutput> {
+    const compacted = options?.compactOutput
+      ? (stripEmptyValues(output) as ToolOutput)
+      : output;
+
+    const inlined = options?.spillLargeOutput
+      ? await this.toolOutputSpillService.spillIfTooLarge(
+          compacted,
+          { workspaceId },
+          { toolName },
+        )
+      : compacted;
+
+    return normalizeToolOutputToJsonValues(inlined);
+  }
+
+  private async executeOrBuildFailure({
+    toolName,
+    context,
+    execute,
+  }: {
+    toolName: string;
+    context: ToolContext;
+    execute: () => Promise<ToolOutput>;
+  }): Promise<ToolOutput> {
     try {
-      const fullContext = this.buildContextFromToolContext(context);
-
-      const index = await this.getCatalog(fullContext);
-      const entry = index.find((indexEntry) => indexEntry.name === toolName);
-
-      if (!entry) {
-        const similarToolNames = findSimilarToolNames(
-          toolName,
-          index.map((indexEntry) => indexEntry.name),
-        );
-        const suggestionHint =
-          similarToolNames.length > 0
-            ? ` Did you mean: ${similarToolNames.join(', ')}?`
-            : '';
-
-        return {
-          success: false,
-          message: `Tool "${toolName}" not found`,
-          error: `Tool "${toolName}" not found.${suggestionHint} Pass your best candidate name to learn_tools to confirm it before executing.`,
-        };
-      }
-
-      const result = await this.toolExecutorService.dispatch(
-        entry,
-        args,
-        fullContext,
-      );
-
-      const compacted = options?.compactOutput
-        ? (compactToolOutput(result) as ToolOutput)
-        : result;
-
-      const inlined = options?.spillLargeOutput
-        ? await this.toolOutputSpillService.spillIfTooLarge(
-            compacted,
-            { workspaceId: fullContext.workspaceId },
-            { toolName },
-          )
-        : compacted;
-
-      return normalizeToolOutputToJsonValues(inlined);
+      return await execute();
     } catch (error) {
       const { output, shouldCapture } = buildToolExecutionFailure({
         error,
@@ -402,73 +483,66 @@ export class ToolRegistryService {
   }
 
   async getToolsByCategories(
-    context: ToolProviderContext,
-    options: ToolRetrievalOptions = {},
-  ): Promise<ToolSet> {
-    const { categories, excludeTools, compactOutput, spillLargeOutput } =
-      options;
-
-    const descriptors = await this.getDescriptorsByCategories(context, {
+    context: ToolContext,
+    {
       categories,
-      excludeTools,
-    });
+      isToolOffered,
+    }: {
+      categories: ToolCategory[];
+      isToolOffered: (tool: ToolIndexEntry) => boolean;
+    },
+  ): Promise<ToolSet> {
+    const descriptors = (
+      await this.getCatalog(context, { categories, includeSchemas: true })
+    ).filter(isToolOffered);
 
-    const toolSet = this.hydrateToolSet(descriptors, context, {
-      compactOutput,
-      spillLargeOutput,
-    });
+    const toolSet = this.hydrateToolSet(descriptors, context);
 
     this.logger.log(
-      `Generated ${Object.keys(toolSet).length} tools for categories: [${categories?.join(', ') ?? 'all'}]`,
+      `Generated ${Object.keys(toolSet).length} tools for categories: [${categories.join(', ')}]`,
     );
 
     return toolSet;
   }
 
-  // MCP and the workflow agent need full schemas.
-  async getDescriptorsByCategories(
-    context: ToolProviderContext,
-    options: Pick<ToolRetrievalOptions, 'categories' | 'excludeTools'> = {},
-  ): Promise<ToolDescriptor[]> {
-    const { categories, excludeTools } = options;
-    const categorySet = categories ? new Set(categories) : undefined;
-
-    const results = await Promise.all(
+  private async listProviderDescriptors({
+    context,
+    categories,
+    includeSchemas,
+  }: {
+    context: ToolContext;
+    categories: ToolCategory[] | undefined;
+    includeSchemas: boolean;
+  }): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
+    const descriptorsByProvider = await Promise.all(
       this.providers
         .filter(
-          (provider) => !categorySet || categorySet.has(provider.category),
+          (provider) =>
+            !isDefined(categories) || categories.includes(provider.category),
         )
-        .map(async (provider) => {
-          if (await provider.isAvailable(context)) {
-            return this.generateProviderDescriptors(provider, context, {
-              includeSchemas: true,
-            });
-          }
-
-          return [];
-        }),
+        .map(async (provider) =>
+          (await provider.isAvailable(context))
+            ? this.generateProviderDescriptors({
+                provider,
+                context,
+                options: { includeSchemas },
+              })
+            : [],
+        ),
     );
 
-    const descriptors = results.flat() as ToolDescriptor[];
-
-    let filteredDescriptors = descriptors;
-
-    if (excludeTools?.length) {
-      const excludeSet = new Set(excludeTools);
-
-      filteredDescriptors = filteredDescriptors.filter(
-        (descriptor) => !excludeSet.has(descriptor.name),
-      );
-    }
-
-    return filteredDescriptors;
+    return descriptorsByProvider.flat();
   }
 
-  private generateProviderDescriptors(
-    provider: ToolProvider,
-    context: ToolProviderContext,
-    options: GenerateDescriptorOptions,
-  ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
+  private generateProviderDescriptors({
+    provider,
+    context,
+    options,
+  }: {
+    provider: ToolProvider;
+    context: ToolContext;
+    options: GenerateDescriptorOptions;
+  }): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     return Sentry.startSpan(
       {
         name: `tool provider ${provider.category} descriptors`,
@@ -483,9 +557,16 @@ export class ToolRegistryService {
         },
       },
       async (span) => {
-        const descriptors = await provider.generateDescriptors(
+        const providerDescriptors = await provider.generateDescriptors(
           context,
           options,
+        );
+
+        const descriptors = providerDescriptors.filter(
+          (descriptor) =>
+            !isDefined(
+              this.definedToolRegistryService.findDefinedTool(descriptor.name),
+            ),
         );
 
         span.setAttribute('tool.descriptor_count', descriptors.length);
@@ -495,32 +576,17 @@ export class ToolRegistryService {
     );
   }
 
-  private buildContextFromToolContext(
+  // Resolvers rebuild the caller's authorization and know nothing of an agent's explicit grants
+  private async resolveExecutionContext(
     context: ToolContext,
-  ): ToolProviderContext {
-    const rolePermissionConfig: RolePermissionConfig =
-      context.rolePermissionConfig ?? {
-        unionOf: [context.roleId],
-      };
+  ): Promise<ToolContext> {
+    if (!isDefined(context.resolveExecutionContext)) {
+      return context;
+    }
 
     return {
-      resolveExecutionContext: context.resolveExecutionContext
-        ? async () =>
-            this.buildContextFromToolContext(
-              await context.resolveExecutionContext!(),
-            )
-        : undefined,
-      workspaceId: context.workspaceId,
-      roleId: context.roleId,
-      rolePermissionConfig,
-      authContext: context.authContext,
-      application: context.application,
-      actorContext: context.actorContext,
-      userId: context.userId,
-      userWorkspaceId: context.userWorkspaceId,
-      threadId: context.threadId,
-      locale: context.locale,
-      onCodeExecutionUpdate: context.onCodeExecutionUpdate,
+      ...(await context.resolveExecutionContext()),
+      explicitObjectGrants: context.explicitObjectGrants,
     };
   }
 }

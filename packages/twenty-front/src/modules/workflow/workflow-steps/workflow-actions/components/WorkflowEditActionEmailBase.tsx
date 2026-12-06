@@ -1,5 +1,6 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { buildConnectedAccountSenderOptions } from '@/accounts/utils/buildConnectedAccountSenderOptions';
+import { filterConnectedAccountsAbleToSendEmail } from '@/accounts/utils/filterConnectedAccountsAbleToSendEmail';
 import { getMissingDraftEmailScopes } from '@/accounts/utils/hasMissingDraftEmailScopes';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
@@ -8,6 +9,8 @@ import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { useMyConnectedAccounts } from '@/settings/accounts/hooks/useMyConnectedAccounts';
 import { useTriggerApisOAuth } from '@/settings/accounts/hooks/useTriggerApiOAuth';
+import { useTriggerProviderReconnect } from '@/settings/accounts/hooks/useTriggerProviderReconnect';
+import { isConnectedAccountEligibleForProviderReconnect } from '@/settings/accounts/utils/isConnectedAccountEligibleForProviderReconnect';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -18,6 +21,7 @@ import { WORKFLOW_STEP_CONNECTED_ACCOUNT_HANDLE } from '@/workflow/graphql/queri
 import { useWorkflowWithCurrentVersion } from '@/workflow/hooks/useWorkflowWithCurrentVersion';
 import { workflowVisualizerWorkflowIdComponentState } from '@/workflow/states/workflowVisualizerWorkflowIdComponentState';
 import { type WorkflowEmailAction } from '@/workflow/types/WorkflowEmailAction';
+import { getWorkflowStepDisplayName } from '@/workflow/utils/getWorkflowStepDisplayName';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
 import { WorkflowSendEmailAttachments } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowSendEmailAttachments';
@@ -25,19 +29,10 @@ import { WORKFLOW_EMAIL_BODY_EDITOR_PROFILE } from '@/workflow/workflow-steps/wo
 import { useEmailForm } from '@/workflow/workflow-steps/workflow-actions/hooks/useEmailForm';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { useQuery } from '@apollo/client/react';
-import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
-import {
-  ConnectedAccountProvider,
-  EmailOperation,
-  SettingsPath,
-} from 'twenty-shared/types';
-import {
-  canConnectedAccountPerformEmailOperation,
-  getSendableEmailHandles,
-  isDefined,
-} from 'twenty-shared/utils';
+import { ConnectedAccountProvider, SettingsPath } from 'twenty-shared/types';
+import { getSendableEmailHandles, isDefined } from 'twenty-shared/utils';
 import { isStandaloneVariableString } from 'twenty-shared/workflow';
 import { Callout } from 'twenty-ui/components/feedback';
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -45,6 +40,7 @@ import { IconPlus } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
+import { useLingui } from '@lingui/react/macro';
 
 type WorkflowEditActionEmailBaseProps = {
   action: WorkflowEmailAction;
@@ -62,7 +58,9 @@ export const WorkflowEditActionEmailBase = ({
   action,
   actionOptions,
 }: WorkflowEditActionEmailBaseProps) => {
+  const { t } = useLingui();
   const { triggerApisOAuth } = useTriggerApisOAuth();
+  const { triggerProviderReconnect } = useTriggerProviderReconnect();
   const hasConnectedAccountsPermission = useHasPermissionFlag(
     PermissionFlagType.CONNECTED_ACCOUNTS,
   );
@@ -78,11 +76,10 @@ export const WorkflowEditActionEmailBase = ({
   const { formData, handleFieldChange, handleFieldsChange, saveAction } =
     useEmailForm({
       action,
-      onActionUpdate:
-        actionOptions.readonly === true
-          ? undefined
-          : actionOptions.onActionUpdate,
-      readonly: actionOptions.readonly === true,
+      onActionUpdate: actionOptions.readonly
+        ? undefined
+        : actionOptions.onActionUpdate,
+      readonly: actionOptions.readonly ?? false,
     });
 
   const [visibleAdvancedFields, setVisibleAdvancedFields] = useState<{
@@ -93,9 +90,9 @@ export const WorkflowEditActionEmailBase = ({
     const inputRecipients = action.settings.input.recipients;
 
     return {
-      cc: Boolean(inputRecipients?.cc),
-      bcc: Boolean(inputRecipients?.bcc),
-      inReplyTo: Boolean(action.settings.input.inReplyTo),
+      cc: isNonEmptyString(inputRecipients?.cc),
+      bcc: isNonEmptyString(inputRecipients?.bcc),
+      inReplyTo: isNonEmptyString(action.settings.input.inReplyTo),
     };
   });
 
@@ -156,6 +153,26 @@ export const WorkflowEditActionEmailBase = ({
     (account) => account.id === configuredAccountId,
   );
 
+  const isOwnAccountDisconnected =
+    isDefined(ownAccount) && isDefined(ownAccount.archivedAt);
+
+  const canReconnectOwnAccount =
+    isDefined(ownAccount) &&
+    isOwnAccountDisconnected &&
+    hasConnectedAccountsPermission &&
+    isConnectedAccountEligibleForProviderReconnect(ownAccount);
+
+  const handleReconnect = async () => {
+    if (!isDefined(ownAccount)) {
+      return;
+    }
+
+    await triggerProviderReconnect(ownAccount.provider, ownAccount.id, {
+      redirectLocation: redirectUrl,
+      loginHint: ownAccount.handle,
+    });
+  };
+
   const missingDraftScopes =
     action.type === 'DRAFT_EMAIL' && isDefined(ownAccount)
       ? getMissingDraftEmailScopes(ownAccount)
@@ -163,6 +180,7 @@ export const WorkflowEditActionEmailBase = ({
 
   const missingScopes =
     isDefined(ownAccount) &&
+    !isOwnAccountDisconnected &&
     ownAccount.provider !== ConnectedAccountProvider.IMAP_SMTP_CALDAV &&
     missingDraftScopes.length > 0
       ? {
@@ -172,12 +190,7 @@ export const WorkflowEditActionEmailBase = ({
       : null;
 
   const sendableAccounts = [
-    ...myAccounts.filter((connectedAccount) =>
-      canConnectedAccountPerformEmailOperation({
-        connectedAccount,
-        operation: EmailOperation.SEND,
-      }),
-    ),
+    ...filterConnectedAccountsAbleToSendEmail(myAccounts),
     ...(isDefined(otherAccount) ? [otherAccount] : []),
   ];
 
@@ -244,7 +257,7 @@ export const WorkflowEditActionEmailBase = ({
                 ? {
                     onClick: () => {
                       closeSidePanelMenu();
-                      navigate(SettingsPath.NewAccount);
+                      navigate(SettingsPath.AppPreferencesNewAccount);
                     },
                     Icon: IconPlus,
                     text: t`Add account`,
@@ -255,20 +268,42 @@ export const WorkflowEditActionEmailBase = ({
           {isDefined(missingScopes) && (
             <>
               <Callout
-                variant={'error'}
+                status={'error'}
                 title={t`Missing email draft permission.`}
                 description={
                   hasConnectedAccountsPermission
                     ? t`This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access.`
-                    : t`Ask a workspace admin for the Sync Account permission to reconnect this account.`
+                    : t`Ask a workspace admin for the User Apps permission to reconnect this account.`
                 }
                 action={
-                  hasConnectedAccountsPermission
-                    ? { label: t`Reauthorize`, onClick: handleReauthorize }
-                    : undefined
+                  hasConnectedAccountsPermission ? (
+                    <Callout.Action
+                      type="button"
+                      onClick={handleReauthorize}
+                    >{t`Reauthorize`}</Callout.Action>
+                  ) : undefined
                 }
               />
             </>
+          )}
+          {isOwnAccountDisconnected && (
+            <Callout
+              status={'error'}
+              title={t`This account is disconnected.`}
+              description={
+                hasConnectedAccountsPermission
+                  ? t`Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it.`
+                  : t`Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account.`
+              }
+              action={
+                canReconnectOwnAccount ? (
+                  <Callout.Action
+                    type="button"
+                    onClick={handleReconnect}
+                  >{t`Reconnect`}</Callout.Action>
+                ) : undefined
+              }
+            />
           )}
           <FormMultiTextFieldInput
             label={t`To`}
@@ -394,7 +429,12 @@ export const WorkflowEditActionEmailBase = ({
                 href: '#',
               },
               {
-                children: isDefined(action.name) ? action.name : t`Email`,
+                children: isDefined(action.name)
+                  ? getWorkflowStepDisplayName({
+                      name: action.name,
+                      type: action.type,
+                    })
+                  : t`Email`,
                 href: '#',
               },
               {

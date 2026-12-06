@@ -3,7 +3,7 @@ title: Utilizați Iterator
 description: Parcurgeți array-uri de înregistrări pentru a executa acțiuni asupra fiecărui element.
 ---
 
-Iterator vă permite să parcurgeți un array de înregistrări și să efectuați acțiuni pe fiecare în parte. Este esențial pentru fluxuri de lucru care trebuie să proceseze mai multe înregistrări returnate de Search Records sau primite prin webhook-uri.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Când să folosiți Iterator
 
@@ -81,7 +81,7 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
 | `{{iterator.currentItem.id}}`           | ID-ul înregistrării                         |
 | `{{iterator.currentItem.email}}`        | Câmp de e-mail                              |
 | `{{iterator.currentItem.company.name}}` | Numele companiei asociate                   |
-| `{{iterator.index}}`                    | Poziția curentă în array (indexare de la 0) |
+| `{{iterator.currentItemIndex}}`         | Poziția curentă în array (indexare de la 0) |
 
 În selectorul de variabile, poți fie să intri într-un câmp specific al elementului curent, fie să alegi **Use the whole item** pentru a face referire la întregul element curent (`{{iterator.currentItem}}`). Selectarea întregului element este utilă atunci când vrei să transmiți o înregistrare completă direct într-un pas ulterior, în loc să o reconstruiești câmp cu câmp.
 
@@ -108,12 +108,12 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
 ```
 1. Webhook Trigger (receives items array)
 2. Filter (items.length > 0)
-3. Iterator (trigger.body.items)
+3. Iterator (trigger.items)
    └── Create Record
        - Object: Order Items
        - Name: {{iterator.currentItem.name}}
        - Quantity: {{iterator.currentItem.qty}}
-       - Related Order: {{trigger.body.orderId}}
+       - Related Order: {{trigger.orderId}}
 ```
 
 ### Procesare condițională în interiorul buclei
@@ -130,7 +130,7 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
 
 ## Depanare
 
-### "Iterator expects an array"
+### "Elementele de intrare Iterator trebuie să fie o array"
 
 **Cauză**: Ați transmis o singură înregistrare în loc de un array.
 
@@ -165,7 +165,7 @@ Filter: {{searchRecords.length}} > 0
 
 * **Utilizarea creditelor**: Fiecare iterație consumă credite pentru acțiunile sale
 * **Timp**: Array-urile mari necesită mai mult timp pentru a fi procesate
-* **Limite**: Luați în considerare procesarea în loturi a operațiunilor foarte mari
+* **Limite**: Un Iterator a eșuat după 10.000 de iterații. Gândiți-vă la operațiuni foarte mari
 * **Limite de rată**: Apelurile către API-uri externe pot atinge limitele de rată la multe iterații
 
 ## Cele mai bune practici
@@ -181,3 +181,5 @@ Filter: {{searchRecords.length}} > 0
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
 * [Cum să utilizați ramurile](/ro/user-guide/workflows/capabilities/use-branches-in-workflows)
 * [Întrebări frecvente despre fluxurile de lucru](/ro/user-guide/workflows/how-tos/need-more-help/workflows-faq)
+
+<PageBanner illustration="card-page-iterator" />

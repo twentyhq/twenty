@@ -22,6 +22,7 @@ import { I18nProvider } from '@lingui/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { ToastProvider } from 'twenty-ui/components/feedback';
+import { IconApps } from 'twenty-ui/icon';
 import { messages } from '~/locales/generated/en';
 
 i18n.load({
@@ -71,9 +72,19 @@ const setPermissionFlags = (permissionFlags: PermissionFlagType[]) => {
   jotaiStore.set(currentUserWorkspaceState.atom, {
     permissionFlags,
     twoFactorAuthenticationMethodSummary: [],
-    objectsPermissions: [],
+    objectRecordsPermissions: [],
     isImpersonating: false,
   });
+};
+
+const getAppPreferencesItem = () => {
+  const { result } = renderHook(() => useSettingsNavigationItems(), {
+    wrapper: Wrapper,
+  });
+
+  return result.current
+    .find((section) => section.label === 'User')
+    ?.items.find((item) => item.path === SettingsPath.AppPreferences);
 };
 
 describe('useSettingsNavigationItems', () => {
@@ -172,6 +183,30 @@ describe('useSettingsNavigationItems', () => {
     expect(billingItem?.isHidden).toBe(true);
   });
 
+  it.each([
+    { permissionFlags: [PermissionFlagType.BILLING], isHidden: false },
+    { permissionFlags: [PermissionFlagType.WORKSPACE], isHidden: true },
+  ])(
+    'should set billing navigation hidden to $isHidden with $permissionFlags',
+    ({ permissionFlags, isHidden }) => {
+      jotaiStore.set(billingState.atom, {
+        ...mockBilling,
+        isBillingEnabled: true,
+      });
+      setPermissionFlags(permissionFlags);
+
+      const { result } = renderHook(() => useSettingsNavigationItems(), {
+        wrapper: Wrapper,
+      });
+
+      const billingItem = result.current
+        .find((section) => section.label === 'Workspace')
+        ?.items.find((item) => item.label === 'Billing');
+
+      expect(billingItem?.isHidden).toBe(isHidden);
+    },
+  );
+
   it('should show user section items regardless of permissions', () => {
     setPermissionFlags([]);
 
@@ -187,8 +222,19 @@ describe('useSettingsNavigationItems', () => {
     ).toBeGreaterThan(0);
     expect(
       userSection?.items
-        .filter((item) => item.path !== SettingsPath.Accounts)
+        .filter((item) => item.path !== SettingsPath.AppPreferences)
         .every((item) => !item.isHidden),
     ).toBe(true);
+  });
+
+  it('should show Apps preferences without sub-items', () => {
+    setPermissionFlags([PermissionFlagType.CONNECTED_ACCOUNTS]);
+
+    const appPreferencesItem = getAppPreferencesItem();
+
+    expect(appPreferencesItem?.label).toBe('Apps preferences');
+    expect(appPreferencesItem?.Icon).toBe(IconApps);
+    expect(appPreferencesItem?.isHidden).toBe(false);
+    expect(appPreferencesItem?.subItems).toBeUndefined();
   });
 });

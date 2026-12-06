@@ -2,6 +2,8 @@
 title: Field Mapping
 description: How field mapping works during data import.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 ## How Field Mapping Works
@@ -19,13 +21,13 @@ Twenty tries to match columns based on:
 ### Manual Mapping Options
 For each column, you can:
 - **Map to a field**: Select the matching Twenty field from a dropdown
-- **Do not map**: Skip the column entirely (data won't be imported)
+- **Do not import**: Skip the column entirely (data won't be imported)
 
 <Note>**Fields must exist before import.** The import creates records, not fields. Create custom fields under **Settings → Data Model** before importing.</Note>
 
 ## Field Type Compatibility
 
-All field types available in the Data Model are supported for import.
+Most field types available in the Data Model are supported for import. Files fields, Actor fields (such as **Created by**), relations that point to several object types, and one-to-many collection fields (such as **People** on a Company) cannot be imported. Many-to-one fields (such as **Company** on a Person) can be imported. For Rich Text fields, only the Markdown value is imported.
 
 You can also import `id` values to either assign a specific ID to new records or update existing ones.
 
@@ -51,7 +53,7 @@ Use the following format:
 ```
 
 ### Boolean Fields
-Use `TRUE` or `FALSE` (uppercase) - not `true` or `false`
+Use `true` or `false` (`yes` and `no` also work). Case does not matter. Any other value is imported as `false`.
 
 ### Currency Fields
 Currency is a nested field with two columns that **both must be filled**:
@@ -62,12 +64,13 @@ Currency is a nested field with two columns that **both must be filled**:
 Supported formats:
 - `YYYY-MM-DD` (recommended)
 - `MM/DD/YYYY`
-- `DD/MM/YYYY`
 - ISO 8601 format
 
+Dates written with slashes are read month first, so `DD/MM/YYYY` is not supported.
+
 ### Domain Fields
-- It is recommended to use the format `https://domain.com` to avoid creating duplicates, as this is the format used for Companies created by the mailbox and calendar synchronizations
-- A `Domain Label` and `Domain URL` can be filled: best practice is to fill `domain.com` in the label and `https://domain.com` in the url
+- The Companies **Domain Name** field stores only the domain: `https://www.domain.com/about` is imported as `domain.com`
+- Map your domain column to **Domain Name / Link URL**. **Domain Name / Link Label** is optional
 - Domains must be unique within the Companies object
 - **Domains must be unique within the file to import**
 
@@ -106,11 +109,12 @@ Similar to Domain fields:
 ```
 
 ### Multi-Select Fields
-Use the **API names** (not the display labels) in the following format:
+Use the option **API names** or display labels, in either of these formats:
 ```
 ["VALUE1","VALUE2"]
 ```
-See [here](#finding-api-names-for-select-fields) where to find the API names.
+or `VALUE1,VALUE2`. Values that match no option can be matched to an option by hand in the column mapping step.
+See [here](#finding-api-names) where to find the API names.
 
 <Note>New select options will not be created automatically by the import. They must be added under **Settings → Data Model** before importing.</Note>
 
@@ -127,7 +131,7 @@ If a record already has `VALUE2` and `VALUE3` selected, and you import `["VALUE1
 - No thousands separators
 
 ### Phone Fields
-Phone is a nested field with multiple columns that **must be filled**
+Phone is a nested field with multiple columns. If the calling code is empty, Twenty derives it from the number (and the country code, if provided)
 - **Phones / Primary Phone Number**: The phone number (e.g., `4159095555`)
 - **Phones / Primary Phone Country Code**: Country code (e.g., `US`)
 - **Phones / Primary Phone Calling Code**: Dialing code (e.g., `+1`)
@@ -139,11 +143,12 @@ Use the API name format: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4`, `RATING
 Please see our dedicated article: [Import Relations Between Objects](/user-guide/data-migration/capabilities/import-relations)
 
 ### Select Fields
-Use the **API name** of the option (not the display label):
+Use the **API name** or the display label of the option:
 ```
 VALUE1
 ```
-See [here](#finding-api-names-for-select-fields) where to find the API names.
+Values that match no option can be matched to an option by hand in the column mapping step.
+See [here](#finding-api-names) where to find the API names.
 <Note>New select options will not be created automatically by the import. They must be added under **Settings → Data Model** before importing.</Note>
 ### Text Fields
 - No special formatting required
@@ -151,14 +156,14 @@ See [here](#finding-api-names-for-select-fields) where to find the API names.
 
 ## Finding API Names
 
-For Select, Multi-Select, and Array fields with predefined options, you must use the **API names**, not the display labels.
+For Select and Multi-Select fields, the **API names** always match, even when display labels change or are translated.
 
 ### How to Find API Names
 1. Go to **Settings → Data Model**
 2. Select the object and field
-3. Enable **Advanced mode** (toggle at the bottom right of the settings page)
+3. In the options card, open the **⋮** (More options) menu next to **Options** and choose **Show API values**
 4. View the API name for each option
 
 <VimeoEmbed videoId="1144910809" title="Video demonstration" />
 
-
+<PageBanner illustration="card-page-field-mapping" />

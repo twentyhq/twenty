@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode } from 'react';
+import { type JSX, type ReactElement, type ReactNode } from 'react';
 import { type IconComponent, type TablerIconsProps } from 'twenty-ui/icon';
 import { type NavigationDrawerItemIndentationLevel } from './NavigationDrawerItemIndentationLevel';
 import { type NavigationDrawerItemModifier } from './NavigationDrawerItemModifier';
@@ -9,11 +9,19 @@ export type NavigationDrawerItemProps = {
   className?: string;
   label: string;
   secondaryLabel?: string;
+  accessibleSecondaryLabel?: string;
   indentationLevel?: NavigationDrawerItemIndentationLevel;
   subItemState?: NavigationDrawerSubItemState;
+  subItemIndentation?: 'default' | 'compact';
   to?: string;
   onClick?: () => void;
-  Icon?: IconComponent | ((props: TablerIconsProps) => JSX.Element);
+  Icon?:
+    | IconComponent
+    | ((props: TablerIconsProps) => JSX.Element)
+    | ReactElement;
+  trailingIcon?: ReactNode;
+  'aria-expanded'?: boolean;
+  'aria-controls'?: string;
   active?: boolean;
   modifier?: NavigationDrawerItemModifier;
   rightOptions?: ReactNode;

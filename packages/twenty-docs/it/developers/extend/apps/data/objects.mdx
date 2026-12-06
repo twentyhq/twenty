@@ -1,8 +1,11 @@
 ---
 title: Oggetti
 description: Dichiara nuovi tipi di record — tabelle personalizzate con i propri campi — usando defineObject.
-icon: table
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Panoramica
 
 Gli **oggetti** personalizzati sono nuovi tipi di record che la tua app aggiunge a uno spazio di lavoro — Cartolina, Fattura, Abbonamento, qualsiasi cosa specifica per il tuo dominio. Ogni oggetto dichiara il proprio schema (campi, relazioni, valori predefiniti) e un identificatore universale stabile che persiste tra le sincronizzazioni e le distribuzioni.
 
@@ -55,10 +58,30 @@ export default defineObject({
       icon: 'IconSend',
       defaultValue: `'${PostCardStatus.DRAFT}'`,
       options: [
-        { value: PostCardStatus.DRAFT, label: 'Draft', position: 0, color: 'gray' },
-        { value: PostCardStatus.SENT, label: 'Sent', position: 1, color: 'orange' },
-        { value: PostCardStatus.DELIVERED, label: 'Delivered', position: 2, color: 'green' },
-        { value: PostCardStatus.RETURNED, label: 'Returned', position: 3, color: 'orange' },
+        {
+          value: PostCardStatus.DRAFT,
+          label: 'Draft',
+          position: 0,
+          color: 'gray',
+        },
+        {
+          value: PostCardStatus.SENT,
+          label: 'Sent',
+          position: 1,
+          color: 'orange',
+        },
+        {
+          value: PostCardStatus.DELIVERED,
+          label: 'Delivered',
+          position: 2,
+          color: 'green',
+        },
+        {
+          value: PostCardStatus.RETURNED,
+          label: 'Returned',
+          position: 3,
+          color: 'orange',
+        },
       ],
     },
     {
@@ -78,31 +101,62 @@ export default defineObject({
 
 * Il `universalIdentifier` deve essere univoco e stabile tra i deployment.
 * Ogni campo richiede un `name`, `type`, `label` e il proprio `universalIdentifier` stabile.
-* L'array `fields` è facoltativo: puoi definire oggetti senza campi personalizzati.
-* `openRecordIn` imposta dove si aprono i record di questo oggetto quando vengono cliccati: `ObjectOpenRecordIn.USER_CHOICE` (l'impostazione predefinita, che segue la preferenza di ciascun membro dell'area di lavoro da Settings → Experience), `ObjectOpenRecordIn.SIDE_PANEL` oppure `ObjectOpenRecordIn.RECORD_PAGE`. Fissalo su `RECORD_PAGE` per i record che devono occupare un'intera pagina per essere usabili, come avviene per i workflow e le dashboard, oppure su `SIDE_PANEL` per i record che hanno senso solo come pannello rapido, come avviene per gli eventi di calendario.
-* `writability` controlla chi può scrivere i record dell'oggetto in generale, prima che si applichino le autorizzazioni basate sui ruoli: `MetadataWritability.OPEN` (impostazione predefinita — i ruoli dello spazio di lavoro decidono), `MetadataWritability.APPLICATION` (solo le funzioni logiche della tua app possono creare, aggiornare o eliminare record; usa questa impostazione per oggetti simili a configurazioni i cui record determinano il comportamento, in modo che i membri dello spazio di lavoro con un ampio accesso ai record non possano modificarli tramite l'API) oppure `MetadataWritability.SYSTEM` (riservato ai dati gestiti dalla piattaforma). Le letture non sono influenzate — questo è applicato lato server, diversamente da `isUIEditable`, che si limita a nascondere gli elementi dell'interfaccia utente. Esiste anche per singolo campo, dove può essere soltanto più restrittivo rispetto al livello dell'oggetto.
+* L'array `fields` è richiesto, ma può essere vuoto — puoi definire oggetti senza campi personalizzati.
+* `openRecordIn` imposta dove si aprono i record di questo oggetto quando vengono cliccati: `ObjectOpenRecordIn.USER_CHOICE` (l'impostazione predefinita, che segue la preferenza di ciascun membro dell'area di lavoro da Settings → Experience), `ObjectOpenRecordIn.SIDE_PANEL`, `ObjectOpenRecordIn.RECORD_PAGE` o `ObjectOpenRecordIn.SPLIT_VIEW`. Fissalo su `RECORD_PAGE` per i record che devono occupare un'intera pagina per essere usabili, come avviene per i workflow e le dashboard, oppure su `SIDE_PANEL` per i record che hanno senso solo come pannello rapido, come avviene per gli eventi di calendario. `SPLIT_VIEW` serve a mantenere l'elenco accanto al record aperto; questa disposizione non è ancora disponibile, quindi per ora i record fissati a essa si aprono nella pagina completa.
+* `disabledObjectPermissionActions` elenca le autorizzazioni dell'oggetto che non possono essere concesse sull'oggetto: una qualsiasi tra `'canReadObjectRecords'`, `'canCreateObjectRecords'`, `'canUpdateObjectRecords'`, `'canSoftDeleteObjectRecords'` e `'canDestroyObjectRecords'`, gli stessi flag che un ruolo imposta per ciascun oggetto. Per ora, la creazione di record segue ancora l'autorizzazione di aggiornamento: la disabilitazione di `'canUpdateObjectRecords'` disabilita anche `'canCreateObjectRecords'`, mentre la disabilitazione del solo `'canCreateObjectRecords'` non ha ancora alcun effetto. Gli utenti, le chiavi API e gli agenti non ottengono mai queste azioni sull'oggetto, indipendentemente da ciò che concede il loro ruolo, e il salvataggio di un'autorizzazione per l'oggetto che ne concede una non riesce. Le funzioni della logica della tua app le mantengono. Ad esempio, `['canUpdateObjectRecords', 'canSoftDeleteObjectRecords', 'canDestroyObjectRecords']` rende un oggetto scrivibile solo dalla tua app, per record simili a configurazioni che concedono comportamenti.
+* `color` imposta il colore di accento dell'oggetto nell'interfaccia utente. Omettilo e Twenty ne sceglierà uno per l'oggetto.
+* `imageIdentifierFieldMetadataUniversalIdentifier` denomina il campo il cui valore viene mostrato come avatar del record. Omettilo per consentire a Twenty di scegliere quello predefinito.
+* `isLabelSyncedWithName`, su un oggetto o su un campo, mantiene il nome API sincronizzato con l'etichetta quando quest'ultima viene modificata in Impostazioni. Per impostazione predefinita è `false`, quindi un'etichetta rinominata lascia invariato il nome.
+* `isSearchable: true`, su un campo, include i relativi valori nella ricerca full-text dell'oggetto (ricerca globale e menu dei comandi). Richiede che l'oggetto stesso sia ricercabile e un tipo di campo compatibile con il testo. Un valore omesso indica che non è ricercabile, ad eccezione del campo identificatore dell'etichetta dell'oggetto, che è sempre ricercabile e non può essere escluso. Ogni sincronizzazione applica lo stato dichiarato, quindi un campo reso ricercabile da Impostazioni viene ripristinato alla successiva sincronizzazione dell'app, a meno che il manifest non lo dichiari.
+* `isAuditLogged: false`, su un campo, mantiene le relative modifiche fuori dalla cronologia del record. Per impostazione predefinita è `true`, tranne che su un campo `POSITION`, le cui modifiche vengono visualizzate vuote nella cronologia e non vengono mai registrate. Impostalo sui campi che la tua app riscrive periodicamente, ad esempio un timestamp dell'ultimo contatto o una relazione di rollup, in modo che ogni sincronizzazione non aggiunga una riga di attività a ogni record che modifica. Un aggiornamento la cui intera differenza è costituita da campi non registrati nell'audit non produce alcuna attività nella cronologia. Come `isSearchable`, ogni sincronizzazione applica lo stato dichiarato.
+* `disabledFieldPermissionActions`, in un campo, elenca le autorizzazioni del campo che non possono esservi concesse: `'canReadFieldValue'`, `'canUpdateFieldValue'` o entrambe, gli stessi flag impostati da un ruolo per ciascun campo. Gli utenti, le chiavi API, gli agenti e le altre app non ottengono mai queste azioni sul campo, indipendentemente da ciò che concede il loro ruolo, e il salvataggio di un'autorizzazione del campo che ne concede una non riesce. Le funzioni della logica della tua app le mantengono. Ad esempio, `['canUpdateFieldValue']` mantiene in sola lettura per tutti gli altri un valore che la tua app calcola o sincronizza, come uno stato o un punteggio. Funziona anche sui campi che aggiungi a oggetti che non possiedi con `defineField()`.
+* Un'opzione select o multi-select può avere il proprio `id`. Se impostato, deve essere un UUID in minuscolo (versione 4 o successiva) e appartenere a una sola opzione: la sincronizzazione non riesce se due campi condividono un `id` dell'opzione.
 * I campi inline definiti qui **non** hanno bisogno di un `objectUniversalIdentifier` — viene ereditato dall'oggetto padre. Usa [`defineField()`](/it/developers/extend/apps/data/extending-objects) per aggiungere campi a oggetti che non possiedi.
-* Puoi generare nuovi oggetti con `yarn twenty dev:add object`, che ti guida nella denominazione, nei campi e nelle relazioni. Vedi [Architettura → Scaffolding delle entità](/it/developers/extend/apps/getting-started/scaffolding).
+* Puoi impalcare nuovi oggetti con `venti app aggiungi oggetto`, che richiede i suoi nomi e può anche creare una vista, una voce di menu di navigazione e un layout di pagina di record. Vedi [Scaffolding](/it/developers/extend/apps/getting-started/scaffolding).
 
 <Note>
-**I campi base vengono aggiunti automaticamente.** Quando definisci un oggetto personalizzato, Twenty crea per te campi standard come `id`, `name`, `createdAt`, `updatedAt`, `createdBy`, `updatedBy` e `deletedAt`. Non è necessario dichiararli nel tuo array `fields` — solo i tuoi campi personalizzati. Puoi sovrascrivere un campo predefinito dichiarandone uno con lo stesso nome, ma è raramente una buona idea.
+  **I campi base vengono aggiunti automaticamente.** Quando definisci un oggetto personalizzato,
+  Twenty crea per te campi standard come `id`, `name`, `createdAt`, `updatedAt`,
+  `createdBy`, `updatedBy` e `deletedAt`. Non è necessario dichiararli
+  nel tuo array `fields` — solo i tuoi campi personalizzati. Puoi sovrascrivere un
+  campo predefinito dichiarandone uno con lo stesso nome, ma è raramente una buona
+  idea.
 </Note>
 
 ## Tipi di campo
 
 L’insieme completo dei valori di `FieldType`, esportati da `twenty-sdk/define`:
 
-| Categoria                  | Tipi                                                                                                                               |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Testo                      | `TEXT`, `RICH_TEXT`, `ARRAY` (di stringhe), `RAW_JSON`                                                                             |
-| Numerico                   | `NUMBER` (`universalSettings.dataType`: `'float'` / `'int'` / `'bigint'`), `NUMERIC` (precisione arbitraria), `RATING`, `POSITION` |
-| Date                       | `DATE`, `DATE_TIME`                                                                                                                |
-| Scelta                     | `BOOLEAN`, `SELECT`, `MULTI_SELECT`                                                                                                |
-| Compositi                  | `FULL_NAME`, `ADDRESS`, `EMAILS`, `PHONES`, `LINKS`, `CURRENCY`, `ACTOR`, `FILES`                                                  |
-| Identificatori e relazioni | `UUID`, `RELATION`, `MORPH_RELATION` (vedi [Relazioni](/it/developers/extend/apps/data/relations))                                    |
-| Sistema                    | `TS_VECTOR` (vettore per la ricerca full-text, gestito dal server)                                                                 |
+| Categoria                  | Tipi                                                                                                                                                                                                                                                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Testo                      | `TEXT`, `RICH_TEXT`, `ARRAY` (di stringhe), `RAW_JSON`                                                                                                                                                                                                                                                                      |
+| Numerico                   | `NUMBER` (`universalSettings.dataType`: `'float'` / `'int'` / `'bigint'`), `NUMERIC` (precisione arbitraria), `RATING`, `POSITION`                                                                                                                                                                                          |
+| Date                       | `DATE`, `DATE_TIME`                                                                                                                                                                                                                                                                                                         |
+| Scelta                     | `BOOLEAN`, `SELECT`, `MULTI_SELECT`                                                                                                                                                                                                                                                                                         |
+| Compositi                  | `FULL_NAME`, `ADDRESS`, `EMAILS`, `PHONES`, `LINKS` (`universalSettings.type`: `'url'` (predefinito) / `'domain'` — un campo di dominio memorizza l'host senza prefisso, pertanto `https://www.acme.com/careers` viene scritto come `acme.com` e un valore che non è un host viene rifiutato), `CURRENCY`, `ACTOR`, `FILES` |
+| Identificatori e relazioni | `UUID`, `RELATION`, `MORPH_RELATION` (vedi [Relazioni](/it/developers/extend/apps/data/relations))                                                                                                                                                                                                                             |
+| Sistema                    | `TS_VECTOR` (vettore per la ricerca full-text, gestito dal server)                                                                                                                                                                                                                                                          |
 
 I tipi compositi memorizzano più sotto-campi (ad es. `FULL_NAME` = nome + cognome; `CURRENCY` = `amountMicros` + `currencyCode`). `SELECT` e `MULTI_SELECT` richiedono un array `options` come nell’esempio sopra.
+
+### Seleziona opzioni
+
+Per `SELECT` e `MULTI_SELECT`, fornisci un array `options` non vuoto di oggetti. Ogni opzione ha un `value`, un `label` e una `position`. Il relativo `color` è facoltativo e, se omesso o null, il valore predefinito è `gray`. Anche la relativa `description` è facoltativa: fino a 255 caratteri, mostrata come tooltip quando gli utenti selezionano l'opzione.
+
+Se fornito, `color` deve essere uno dei seguenti: `red`, `ruby`, `crimson`, `tomato`, `orange`, `amber`, `yellow`, `lime`, `grass`, `green`, `jade`, `mint`, `turquoise`, `cyan`, `sky`, `blue`, `iris`, `violet`, `purple`, `plum`, `pink`, `bronze`, `gold`, `brown`, `gray`.
+
+Sia `defineObject()` sia `defineField()` restituiscono errori di convalida per colori non supportati o voci di opzione che sono null, primitive o array.
+
+#### Modifiche dello spazio di lavoro alle tue opzioni
+
+Uno spazio di lavoro può rinominare, ricolorare, descrivere, riordinare e disattivare le opzioni fornite dall'app, nonché aggiungere opzioni proprie. Non può rimuovere le tue opzioni né modificarne il `value`.
+
+Queste modifiche vengono mantenute quando la tua app viene nuovamente sincronizzata. La modifica di `label`, `color`, `description` o `position` di un'opzione nell'app modifica il valore predefinito, non ciò che uno spazio di lavoro ha già sovrascritto. Le opzioni aggiunte dallo spazio di lavoro e quelle che ha disattivato rimangono invariate.
+
+Quando leggi le `options` di un campo dall'API dei metadati, due proprietà descrivono lo stato di tale spazio di lavoro. Twenty le imposta; la tua app non le dichiara:
+
+* `isActive: false` contrassegna un'opzione che lo spazio di lavoro ha disattivato. I record mantengono il valore, ma non viene più offerto quando si seleziona un valore.
+* `applicationId` è presente in un'opzione di proprietà di un'applicazione diversa da quella del campo, come un'opzione che lo spazio di lavoro ha aggiunto al tuo campo. È di sola lettura e viene ignorato quando scrivi le opzioni.
 
 ## Valori predefiniti
 
@@ -122,7 +176,12 @@ La stessa convenzione si applica ai sotto-campi stringa dei valori compositi pre
 Le modifiche a `isNullable` vengono applicate a ogni sincronizzazione, incluse quelle che aggiornano un campo esistente — quindi puoi cambiare la nullabilità di un campo modificando il manifest e rieseguendo la sincronizzazione.
 
 <Note>
-**Rendere un campo esistente che non ammette `NULL` richiede un valore predefinito.** Quando imposti `isNullable: false` per un campo, devi anche fornire un `defaultValue` non nullo. Il valore predefinito esegue il backfill di tutte le righe `NULL` esistenti prima che venga applicato il vincolo `NOT NULL`; senza di esso la sincronizzazione non riesce con l'errore `Default value cannot be null for non-nullable fields`. I campi di relazione e i campi `TS_VECTOR` ammettono sempre `NULL`, quindi `isNullable` non ha alcun effetto su di essi.
+  **Rendere un campo esistente non nullable richiede un valore predefinito.** Quando
+  modifichi un campo impostando `isNullable: false`, devi anche fornire un
+  `defaultValue` non nullo. Il valore predefinito riempie tutte le righe `NULL` esistenti prima che venga applicato il vincolo `NOT
+    NULL`; senza di esso la sincronizzazione non riesce con `Default value
+    cannot be null for non-nullable fields`. I campi di relazione e i campi `TS_VECTOR`
+  ammettono sempre `NULL`, quindi `isNullable` non ha alcun effetto su di essi.
 </Note>
 
 ```ts
@@ -136,8 +195,40 @@ Le modifiche a `isNullable` vengono applicate a ogni sincronizzazione, incluse q
 }
 ```
 
+## Campi formula
+
+Una `formula` rende un campo calcolato: il suo valore deriva da un'espressione su altri campi e i record non possono scriverlo. È una proprietà del campo, accanto a `universalSettings`, non al suo interno, e si applica ai campi `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `RATING` e `CURRENCY`.
+
+* `formula.expression` legge i campi del record in base al nome (`price * quantity`), le parti composte con un punto (`amount.amountMicros`), i campi di un record correlato molti-a-uno (`company.name`) e le aggregazioni su una relazione uno-a-molti (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`, `join(people.emails.primaryEmail)`).
+* Una formula `CURRENCY` calcola l'importo in micro e necessita anche di `formula.currencyCodeExpression`, ad esempio `"USD"` o `amount.currencyCode`.
+* `formula.evaluation` indica quando viene calcolato il valore:
+  * `QUERY_TIME`: a ogni lettura. Non viene mai scritto, quindi gli eventi, i webhook e i trigger dei workflow non lo includono e altre formule non possono leggerlo.
+  * `WRITE_TIME`: alla scrittura del relativo record. Il record salvato, il relativo evento e i relativi trigger includono subito il valore. Legge i campi del proprio record e altre formule `WRITE_TIME`: nessuna relazione, nessuna formula `STORED`.
+  * `STORED`: in background, poco dopo una scrittura del record o di un record correlato, effettua la lettura. Una formula con un aggregato deve essere `STORED` (altrimenti non riesce con `AGGREGATE_IN_LIVE_FORMULA`); una lookup molti-a-uno può anche essere `QUERY_TIME`.
+  * `WRITE_TIME` e `STORED` vengono scritti nella colonna: restituiscono `null` sui record esistenti finché il relativo backfill non li raggiunge e non possono leggere `now` o `updatedAt`. Una formula letta da altre non può essere modificata in `QUERY_TIME` e una letta da formule `WRITE_TIME` deve rimanere `WRITE_TIME`.
+  * Se omessa, la formula è `QUERY_TIME` a ogni sincronizzazione, pertanto una formula con un aggregato deve indicare `evaluation: 'STORED'`.
+* Un campo formula non può essere univoco, ricercabile né l'identificatore dell'etichetta dell'oggetto.
+
+```ts
+{
+  universalIdentifier: 'c2b8d1ef-5678-4a11-8bcd-111111111111',
+  name: 'total',
+  type: FieldType.NUMBER,
+  label: 'Total',
+  formula: { expression: 'price * quantity' },
+}
+```
+
+<Note>
+  I campi formula dipendono dal flag di funzionalità `IS_FORMULA_FIELD_ENABLED`. La sincronizzazione
+  di una formula con uno spazio di lavoro senza il flag non riesce e restituisce `Formula fields are not
+    enabled for this workspace`.
+</Note>
+
 ## Cosa c'è dopo
 
 * **Collega questo oggetto ad altri** — vedi [Relazioni](/it/developers/extend/apps/data/relations) per il pattern di relazione bidirezionale.
 * **Aggiungi campi a oggetti di altre app** — vedi [Estendere gli oggetti](/it/developers/extend/apps/data/extending-objects) per `defineField()`.
 * **Visualizza questo oggetto nell'interfaccia utente (UI)** — vedi [Voci del menu di navigazione](/it/developers/extend/apps/layout/navigation-menu-items) per aggiungere una voce nella barra laterale; vedi [Viste](/it/developers/extend/apps/layout/views) per aggiungere configurazioni di elenco personalizzate.
+
+<PageBanner illustration="card-page-objects" />

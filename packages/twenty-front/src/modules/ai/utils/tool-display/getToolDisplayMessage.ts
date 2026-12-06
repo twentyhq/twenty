@@ -1,15 +1,23 @@
 import { i18n } from '@lingui/core';
 import { t } from '@lingui/core/macro';
-import { isNonEmptyString, isObject } from '@sniptt/guards';
-import { ATTACH_CONVERSATION_TO_RECORD_TOOL_NAME } from 'twenty-shared/ai';
+import { isNonEmptyString } from '@sniptt/guards';
+import {
+  ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+  REACT_TO_MESSAGE_TOOL_NAME,
+  SEARCH_RECORDS_TOOL_NAME,
+  ToolCategory,
+} from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { ACTION_TOOL_STATUS_LABELS } from '@/ai/constants/ActionToolStatusLabels';
 import { type ToolDisplayContext } from '@/ai/types/ToolDisplayContext';
 import { type ToolInput } from '@/ai/types/ToolInput';
+import { buildAttachConversationToRecordsStatusMessage } from '@/ai/utils/tool-display/buildAttachConversationToRecordsStatusMessage';
+import { buildCrudToolStatusMessage } from '@/ai/utils/tool-display/buildCrudToolStatusMessage';
 import { buildNamedItemsStatusMessage } from '@/ai/utils/tool-display/buildNamedItemsStatusMessage';
-import { buildToolStatusMessageByCategory } from '@/ai/utils/tool-display/buildToolStatusMessageByCategory';
 import { extractSearchQuery } from '@/ai/utils/tool-display/extractSearchQuery';
+import { hasToolOutputFailed } from '@/ai/utils/tool-display/hasToolOutputFailed';
 import { pickStatusLabel } from '@/ai/utils/tool-display/pickStatusLabel';
 import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
@@ -19,13 +27,11 @@ const ModelGeneratedLabelSchema = z.object({
 });
 const LearnToolsSchema = z.object({ toolNames: z.array(z.string()) });
 const LoadSkillsSchema = z.object({ skillNames: z.array(z.string()) });
-const AttachConversationToRecordSchema = z.object({
-  objectNameSingular: z.string(),
-});
+const ReactToMessageSchema = z.object({ emoji: z.string() });
 
 export const getToolDisplayMessage = ({
-  input,
-  toolName,
+  input: rawInput,
+  toolName: rawToolName,
   isFinished,
   displayContext,
   output,
@@ -36,33 +42,11 @@ export const getToolDisplayMessage = ({
   displayContext: ToolDisplayContext;
   output?: unknown;
 }): string => {
-  const { toolInput, toolName: resolvedToolName } = unwrapToolInput({
-    input,
-    toolName,
+  const { toolInput: input, toolName } = unwrapToolInput({
+    input: rawInput,
+    toolName: rawToolName,
   });
 
-  return buildToolDisplayMessage({
-    input: toolInput,
-    toolName: resolvedToolName,
-    isFinished,
-    displayContext,
-    output,
-  });
-};
-
-const buildToolDisplayMessage = ({
-  input,
-  toolName,
-  isFinished,
-  displayContext,
-  output,
-}: {
-  input: ToolInput;
-  toolName: string;
-  isFinished: boolean;
-  displayContext: ToolDisplayContext;
-  output?: unknown;
-}): string => {
   switch (toolName) {
     case 'web_search':
     case 'app_exa_web_search': {
@@ -80,6 +64,23 @@ const buildToolDisplayMessage = ({
         isFinished,
         completedLabel: t`Searched the web`,
         loadingLabel: t`Searching the web`,
+      });
+    }
+    case SEARCH_RECORDS_TOOL_NAME: {
+      const query = extractSearchQuery(input);
+
+      if (isNonEmptyString(query)) {
+        return pickStatusLabel({
+          isFinished,
+          completedLabel: t`Searched records for ${query}`,
+          loadingLabel: t`Searching records for ${query}`,
+        });
+      }
+
+      return pickStatusLabel({
+        isFinished,
+        completedLabel: t`Searched records`,
+        loadingLabel: t`Searching records`,
       });
     }
     case 'learn_tools': {
@@ -131,44 +132,59 @@ const buildToolDisplayMessage = ({
         loadingLabel: t`Running code`,
       });
     }
-    case ATTACH_CONVERSATION_TO_RECORD_TOOL_NAME: {
-      const parsed = AttachConversationToRecordSchema.safeParse(input);
-      const objectMetadataItem = parsed.success
-        ? displayContext.objectMetadataItems.find(
-            (metadataItem) =>
-              metadataItem.nameSingular === parsed.data.objectNameSingular,
-          )
-        : undefined;
-      const hasFailed =
-        isObject(output) && 'success' in output && output.success === false;
-
-      if (isDefined(objectMetadataItem)) {
-        const objectLabel = objectMetadataItem.labelSingular.toLocaleLowerCase(
-          i18n.locale,
-        );
-
-        return pickStatusLabel({
-          isFinished,
-          completedLabel: hasFailed
-            ? t`Could not attach this conversation to the ${objectLabel}`
-            : t`Attached this conversation to the ${objectLabel}`,
-          loadingLabel: t`Attaching this conversation to the ${objectLabel}`,
-        });
-      }
+    case ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME:
+      return buildAttachConversationToRecordsStatusMessage({
+        input,
+        isFinished,
+        displayContext,
+        output,
+      });
+    case REACT_TO_MESSAGE_TOOL_NAME: {
+      const parsed = ReactToMessageSchema.safeParse(input);
+      const emoji = parsed.success ? parsed.data.emoji : '';
+      const hasFailed = hasToolOutputFailed(output);
 
       return pickStatusLabel({
         isFinished,
         completedLabel: hasFailed
-          ? t`Could not attach this conversation to a record`
-          : t`Attached this conversation to a record`,
-        loadingLabel: t`Attaching this conversation to a record`,
+          ? t`Could not react with ${emoji}`
+          : t`Reacted with ${emoji}`,
+        loadingLabel: t`Reacting with ${emoji}`,
       });
     }
-    default:
-      return buildToolStatusMessageByCategory({
+    default: {
+      const crudMessage = buildCrudToolStatusMessage({
         toolName,
+        toolInput: input,
         isFinished,
         displayContext,
       });
+
+      if (isDefined(crudMessage)) {
+        return crudMessage;
+      }
+
+      const actionStatusLabels =
+        displayContext.indexByName.get(toolName)?.category ===
+        ToolCategory.ACTION
+          ? ACTION_TOOL_STATUS_LABELS[toolName]
+          : undefined;
+
+      if (isDefined(actionStatusLabels)) {
+        return pickStatusLabel({
+          isFinished,
+          loadingLabel: i18n._(actionStatusLabels.loading),
+          completedLabel: i18n._(actionStatusLabels.completed),
+        });
+      }
+
+      const label = displayContext.labelByName.get(toolName) ?? toolName;
+
+      return pickStatusLabel({
+        isFinished,
+        loadingLabel: t`Running ${label}`,
+        completedLabel: t`Ran ${label}`,
+      });
+    }
   }
 };

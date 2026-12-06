@@ -3,7 +3,11 @@ title: Configura una pipeline di vendita
 description: Configura la tua pipeline di vendita per tracciare le opportunità attraverso le fasi.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+
+## Panoramica
 
 Una pipeline di vendita in Twenty è una vista Kanban del tuo oggetto Opportunità, in cui ogni colonna rappresenta una fase del tuo processo di vendita.
 
@@ -39,10 +43,8 @@ Le fasi sono definite nel campo **Fase** dell'oggetto Opportunità.
 1. Vai a **Opportunità**
 2. Clicca sul menu a discesa della vista → **+ Aggiungi vista**
 3. Chiamala "Pipeline di vendita"
-4. Clicca **Crea**
-5. Apri **Opzioni** e seleziona **Kanban** come layout
-
-La vista utilizza automaticamente il campo Fase per le colonne.
+4. Imposta **Visualizza tipo** su **Kanban** e scegli **Stage** sotto **Stages**
+5. Clicca **Crea**
 
 ## Passaggio 3: Configura la tua vista
 
@@ -57,7 +59,7 @@ La vista utilizza automaticamente il campo Fase per le colonne.
 Mostra i totali nella parte superiore di ogni colonna:
 
 1. Clicca sul numero visualizzato accanto al nome di una fase nella parte superiore di una colonna
-2. Seleziona il tipo di aggregazione (Conteggio, Somma, Media, ecc.)
+2. Selezionare il tipo di aggregazione (Contare tutti, Sum, Media, ecc.)
 3. Scegli il campo da aggregare (ad es., Importo)
 
 **Esempio:** Mostra il valore totale delle trattative per fase aggregando il campo Importo con Somma.
@@ -66,7 +68,7 @@ Mostra i totali nella parte superiore di ogni colonna:
 
 Per una panoramica di alto livello con contenuto della scheda minimo:
 
-1. Clicca su **Opzioni**
+1. Clicca Su **Opzioni → Layout**
 2. Attiva l'interruttore per **Vista compatta**
 
 ## Passaggio 4: Crea viste personali e di team
@@ -118,3 +120,5 @@ Trascina e rilascia le schede delle opportunità tra le colonne per aggiornarne 
 
 * [Viste Kanban](/it/user-guide/views-pipelines/capabilities/kanban-views) — aggregazioni e vista compatta
 * [Filtri e ordinamento](/it/user-guide/views-pipelines/capabilities/filters-and-sorting) — creazione di viste filtrate
+
+<PageBanner illustration="section-views-pipelines" />

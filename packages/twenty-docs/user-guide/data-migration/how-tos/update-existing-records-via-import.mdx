@@ -3,6 +3,8 @@ title: Update Existing Records via Import
 description: Complete step-by-step guide to bulk updating records using CSV import.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Overview
 
 Need to update many records at once? Instead of editing them one by one, use the CSV import to bulk update existing records.
@@ -40,7 +42,7 @@ First, export the records you want to update:
 1. Navigate to the object (People, Companies, etc.)
 2. **Add the columns you need** — click **Options → Fields** to show the fields you want to update
 3. **Filter if needed** — narrow down to only the records you want to update
-4. Click **⋮** → **Export view**
+4. Click **⋮** → **Export View**
 5. Save the CSV file
 
 <Note>**Why export first?** The exported file has the correct format, includes unique identifiers, and maps automatically during import.</Note>
@@ -87,7 +89,7 @@ If you change `john@acme.com` to `john.smith@acme.com`, Twenty will create a new
 ## Step 3: Import the Updated File
 
 1. Navigate to the object
-2. Click **⋮** → **Import records**
+2. Click **⋮** → **Import [Object]** (for example, **Import People**)
 3. Upload your edited CSV file
 4. **Ensure the unique identifier is mapped** — verify `email`, `domain`, or `id` is mapped correctly
 5. Review the field mappings
@@ -159,7 +161,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 
   <Accordion title="Can I clear/empty a field value?">
-    Yes, leave the cell empty in your CSV. The import will clear that field's value on the existing record.
+    No. An empty cell is skipped, so the existing record keeps its current value. To clear a value, edit the record in Twenty.
   </Accordion>
 
   <Accordion title="What happens to fields I don't include in the import?">
@@ -193,3 +195,5 @@ Having issues? Check:
 - [How to Fix Import Errors](/user-guide/data-migration/how-tos/fix-import-errors)
 - [Uniqueness Constraints](/user-guide/data-migration/capabilities/uniqueness-constraints)
 - [Field Mapping Reference](/user-guide/data-migration/capabilities/field-mapping)
+
+<PageBanner illustration="data-migration" />

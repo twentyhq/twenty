@@ -3,6 +3,10 @@ title: Manage Unsubscribes and Topics
 description: See who opted out and let people choose which updates they receive.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Overview
+
 Every campaign includes an unsubscribe link. Twenty keeps track of who uses it. Topics give people a little more control: they can leave your newsletter while still receiving product updates.
 
 ## How unsubscribing works
@@ -12,10 +16,12 @@ Every campaign email includes:
 - A line in the footer: "Don't want these emails? Unsubscribe."
 - The one-click unsubscribe headers that Gmail, Yahoo and other email apps use to show their own **Unsubscribe** button.
 
-The link opens an unsubscribe page on your domain, for example `unsubscribe.yourcompany.com`:
+The link opens an unsubscribe page on your domain, for example `links.yourcompany.com`:
 
 - **No public topics**: people see one **Unsubscribe** button.
 - **Public topics**: people see one checkbox for each topic. They can untick topics and click **Update**, or click **Unsubscribe all**.
+
+If open or click tracking is turned on under **Settings → Communication → Tracking**, the page also lets people opt out of tracking, with the same **Update** and **Unsubscribe all** buttons.
 
 An unsubscribe takes effect right away. Twenty skips that person in later campaigns.
 
@@ -55,7 +61,7 @@ New topics are private until you turn on **Listed on the unsubscribe page**.
 
 ## Part 2: Use a topic in a campaign
 
-In the campaign's **Email** tab, choose a topic under **Unsubscribe topic**. The field appears after you create your first topic.
+In the campaign's **Email** tab, choose a topic under **Topic**. The field appears after you create your first topic.
 
 When the campaign sends, Twenty skips:
 
@@ -68,15 +74,15 @@ People who only left a different topic still receive it.
 
 1. Go to **Settings → Communication**.
 2. Under **Unsubscribe**, click **Manage unsubscribe**.
-3. Open the **Unsubscribers** tab.
+3. Open the **Opt-outs** tab.
 
-The list shows every address that no longer receives campaigns:
+The list shows every address that no longer receives campaigns, plus addresses that only opted out of tracking:
 
 | Column            | What it shows                                                                                                 |
 | ----------------- | ------------------------------------------------------------------------------------------------------------- |
 | **Email address** | The address Twenty skips.                                                                                      |
-| **Scope**         | **All emails**, or the topic they left.                                                                       |
-| **Reason**        | **Unsubscribed**, **Bounce** (the address does not exist), or **Complaint** (they reported the email as spam). |
+| **Scope**         | **All emails**, the topic they left, or **Opens and clicks only**.                                            |
+| **Reason**        | **Unsubscribed**, **Bounce** (the address does not exist), **Complaint** (they reported the email as spam), or **Tracking off**. |
 | **Date**          | When it happened.                                                                                             |
 
 Use search and filters to find an address, reason, or topic.
@@ -113,3 +119,5 @@ The **Unsubscribe page** tab shows what people see with your current public topi
   from the last 30 days, tick the topics they want, and click **Update**.
   Bounces and spam complaints cannot be undone.
 </Accordion>
+
+<PageBanner illustration="section-email-campaigns" />

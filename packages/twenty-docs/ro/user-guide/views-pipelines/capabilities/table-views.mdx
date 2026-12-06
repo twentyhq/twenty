@@ -3,6 +3,8 @@ title: Vizualizări de Tabel
 description: Afișați datele într-un format de listă asemănător unei foi de calcul.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Despre Vizualizările de Tabel
 
 Vizualizările tip tabel afișează înregistrările în rânduri, cu coloane personalizabile — ca într-o foaie de calcul. Acesta este tipul de vizualizare implicit pentru majoritatea obiectelor.
@@ -19,7 +21,7 @@ Vizualizările tip tabel afișează înregistrările în rânduri, cu coloane pe
 
 ### Grupați după un câmp de tip Select
 
-Organizați înregistrările în grupuri pliabile pe baza unui câmp de tip Select.
+Organizați înregistrările în grupuri pliabile pe baza unui câmp de tip Select. Gruparea nu este disponibilă în vizualizarea implicită "Toate [Numele obiectului]", deci creați mai întâi o vizualizare personalizată.
 
 <img src="/images/user-guide/table-views/table-group-by.png" style={{width:'100%'}} />
 
@@ -27,8 +29,8 @@ Organizați înregistrările în grupuri pliabile pe baza unui câmp de tip Sele
 2. Selectați **Grupare**
 3. Alegeți un câmp de tip Select
 4. Configurați ordinea grupurilor în **Opțiuni → Grupare → Sortare**:
-   * **Alfabetic** sau **Alfabetic invers**
-   * **Ordine manuală**: Glisați grupurile sub "Grupuri vizibile" pentru a le reordona
+   * **Alfabetic** sau **Reverse Alfabetic**
+   * **Manual**: Trage grupurile sub "Grupuri vizibile" pentru a reordona
    * Faceți clic pe **pictograma în formă de ochi** de lângă un grup pentru a-l ascunde
 
 **Cazuri de utilizare:**
@@ -62,3 +64,5 @@ Vizualizările tip tabel sunt cele mai potrivite pentru:
 
 * [Câmpuri și coloane](/ro/user-guide/views-pipelines/capabilities/fields-and-columns) — configurarea câmpurilor de afișat
 * [Filtre și sortare](/ro/user-guide/views-pipelines/capabilities/filters-and-sorting) — restrângerea înregistrărilor
+
+<PageBanner illustration="card-page-views" />

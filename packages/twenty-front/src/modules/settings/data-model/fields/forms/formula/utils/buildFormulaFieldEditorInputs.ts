@@ -1,0 +1,81 @@
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
+import {
+  getFieldMetadataFormulaEvaluation,
+  isDefined,
+  isQueryTimeFormulaFieldMetadata,
+  isExpressionPreviousValuePath,
+} from 'twenty-shared/utils';
+
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
+import { buildValidationRuleEditorFields } from '@/validation-rules/utils/buildValidationRuleEditorFields';
+import { buildValidationRuleFieldDescriptors } from '@/validation-rules/utils/buildValidationRuleFieldDescriptors';
+import { RelationType } from '~/generated-metadata/graphql';
+
+// One-to-many relations are read inside aggregates such as count(tasks)
+const FORMULA_READABLE_RELATION_TYPES = [
+  RelationType.MANY_TO_ONE,
+  RelationType.ONE_TO_MANY,
+];
+
+type FormulaFieldEditorObject = Pick<
+  EnrichedObjectMetadataItem,
+  'id' | 'fields' | 'labelSingular' | 'icon'
+>;
+
+export const buildFormulaFieldEditorInputs = ({
+  objectMetadataItem,
+  objectMetadataItems,
+  fieldMetadataId,
+}: {
+  objectMetadataItem: FormulaFieldEditorObject;
+  objectMetadataItems: FormulaFieldEditorObject[];
+  fieldMetadataId?: string;
+}): {
+  fields: ExpressionFieldDescriptor[];
+  editorFields: ValidationRuleEditorField[];
+} => {
+  const withStoredFieldsOnly = <TObject extends FormulaFieldEditorObject>(
+    object: TObject,
+  ): TObject => ({
+    ...object,
+    fields: object.fields.filter(
+      (fieldMetadataItem) =>
+        fieldMetadataItem.id !== fieldMetadataId &&
+        !isQueryTimeFormulaFieldMetadata(fieldMetadataItem),
+    ),
+  });
+
+  const storedObjectMetadataItem = withStoredFieldsOnly(objectMetadataItem);
+  const storedObjectMetadataItems =
+    objectMetadataItems.map(withStoredFieldsOnly);
+
+  const formulaEvaluationByFieldName = new Map(
+    storedObjectMetadataItem.fields.map((fieldMetadataItem) => [
+      fieldMetadataItem.name,
+      getFieldMetadataFormulaEvaluation(fieldMetadataItem),
+    ]),
+  );
+
+  return {
+    // A formula computed on save cannot read one computed in the background, so the compiler needs to tell them apart
+    fields: buildValidationRuleFieldDescriptors({
+      objectMetadataItem: storedObjectMetadataItem,
+      objectMetadataItems: storedObjectMetadataItems,
+      readableRelationTypes: FORMULA_READABLE_RELATION_TYPES,
+    }).map((fieldDescriptor) => {
+      const formulaEvaluation = formulaEvaluationByFieldName.get(
+        fieldDescriptor.name,
+      );
+
+      return isDefined(formulaEvaluation)
+        ? { ...fieldDescriptor, formulaEvaluation }
+        : fieldDescriptor;
+    }),
+    editorFields: buildValidationRuleEditorFields({
+      objectMetadataItem: storedObjectMetadataItem,
+      objectMetadataItems: storedObjectMetadataItems,
+      readableRelationTypes: FORMULA_READABLE_RELATION_TYPES,
+    }).filter(({ path }) => !isExpressionPreviousValuePath(path)),
+  };
+};

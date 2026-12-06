@@ -16,6 +16,7 @@ export const mockedClientConfig: ClientConfig = {
     sso: [],
   },
   frontDomain: 'localhost',
+  serverUrl: 'http://localhost:3000',
   defaultSubdomain: 'app',
   analyticsEnabled: true,
   support: {
@@ -69,6 +70,5 @@ export const mockedClientConfig: ClientConfig = {
   isClickHouseConfigured: false,
   isWorkspaceSchemaDDLLocked: false,
   isOnboardingAiChatEnabled: false,
-  isBookCallOnboardingStepEnabled: false,
   isCompanyEnrichmentEnabled: false,
 };

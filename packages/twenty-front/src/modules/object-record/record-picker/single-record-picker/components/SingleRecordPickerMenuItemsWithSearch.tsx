@@ -1,4 +1,4 @@
-import { ListItem } from 'twenty-ui/primitives/navigation';
+import { ListItemButton } from 'twenty-ui/components/navigation';
 import { type SingleRecordPickerMenuItemsWithSearchProps } from '@/object-record/record-picker/single-record-picker/types/SingleRecordPickerMenuItemsWithSearchProps';
 import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEffect';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -9,15 +9,17 @@ import { useSingleRecordPickerRecords } from '@/object-record/record-picker/sing
 import { useSingleRecordPickerSearch } from '@/object-record/record-picker/single-record-picker/hooks/useSingleRecordPickerSearch';
 import { SingleRecordPickerComponentInstanceContext } from '@/object-record/record-picker/single-record-picker/states/contexts/SingleRecordPickerComponentInstanceContext';
 import { singleRecordPickerSearchFilterComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerSearchFilterComponentState';
+import { getSingleRecordPickerSelectableListId } from '@/object-record/record-picker/single-record-picker/utils/getSingleRecordPickerSelectableListId';
 import { canCreateRecordsForObjectMetadataItem } from '@/object-record/utils/canCreateRecordsForObjectMetadataItem';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
+import { useSelectableList } from '@/ui/layout/selectable-list/hooks/useSelectableList';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { isDefined } from 'twenty-shared/utils';
-import { t } from '@lingui/core/macro';
 import { IconPlus } from 'twenty-ui/icon';
+import { useLingui } from '@lingui/react/macro';
 
 export const SingleRecordPickerMenuItemsWithSearch = ({
   EmptyIcon,
@@ -30,6 +32,7 @@ export const SingleRecordPickerMenuItemsWithSearch = ({
   layoutDirection = 'search-bar-on-top',
   focusId,
 }: SingleRecordPickerMenuItemsWithSearchProps) => {
+  const { t } = useLingui();
   const { handleSearchFilterChange } = useSingleRecordPickerSearch();
 
   const recordPickerInstanceId = useAvailableComponentInstanceIdOrThrow(
@@ -74,6 +77,20 @@ export const SingleRecordPickerMenuItemsWithSearch = ({
     );
   });
 
+  const { resetSelectedItem } = useSelectableList(
+    getSingleRecordPickerSelectableListId(recordPickerInstanceId),
+  );
+
+  const handleSearchInputChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    if (isDefined(emptyLabel)) {
+      resetSelectedItem();
+    }
+
+    handleSearchFilterChange(event);
+  };
+
   const handleCreateNew = () => {
     onCreate?.(singleRecordPickerSearchFilter);
   };
@@ -90,10 +107,10 @@ export const SingleRecordPickerMenuItemsWithSearch = ({
           {isDefined(onCreate) && canCreateRecords && (
             <>
               <DropdownMenuItemsContainer scrollable={false}>
-                <ListItem
+                <ListItemButton
                   onClick={handleCreateNew}
                   startIcon={<IconPlus />}
-                >{t`Add New`}</ListItem>
+                >{t`Add New`}</ListItemButton>
               </DropdownMenuItemsContainer>
               <DropdownMenuSeparator />
             </>
@@ -104,6 +121,7 @@ export const SingleRecordPickerMenuItemsWithSearch = ({
               focusId={focusId}
               pickableMorphItems={pickableMorphItems}
               onMorphItemSelected={onMorphItemSelected}
+              isSearchLoading={loading}
               {...{
                 EmptyIcon,
                 emptyLabel,
@@ -115,7 +133,7 @@ export const SingleRecordPickerMenuItemsWithSearch = ({
         </>
       )}
       <DropdownMenuSearchInput
-        onChange={handleSearchFilterChange}
+        onChange={handleSearchInputChange}
         autoFocus
         role="combobox"
       />
@@ -127,6 +145,7 @@ export const SingleRecordPickerMenuItemsWithSearch = ({
               focusId={focusId}
               pickableMorphItems={pickableMorphItems}
               onMorphItemSelected={onMorphItemSelected}
+              isSearchLoading={loading}
               {...{
                 EmptyIcon,
                 emptyLabel,
@@ -138,10 +157,10 @@ export const SingleRecordPickerMenuItemsWithSearch = ({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItemsContainer scrollable={false}>
-                <ListItem
+                <ListItemButton
                   onClick={handleCreateNew}
                   startIcon={<IconPlus />}
-                >{t`Add New`}</ListItem>
+                >{t`Add New`}</ListItemButton>
               </DropdownMenuItemsContainer>
             </>
           )}

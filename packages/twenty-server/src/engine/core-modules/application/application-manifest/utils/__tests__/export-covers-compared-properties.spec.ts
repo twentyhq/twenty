@@ -1,11 +1,12 @@
 import {
-  type FieldPermissionManifest,
+  type AgentManifest,
+  type InboxChannelManifest,
   type NavigationMenuItemManifest,
-  type ObjectPermissionManifest,
+  type ObjectRecordsPermissionsManifest,
   type PermissionFlagManifest,
-  type RoleManifest,
-  type RowLevelPermissionPredicateGroupManifest,
-  type RowLevelPermissionPredicateManifest,
+  type LegacyCompliantRoleManifest,
+  type LegacyRowLevelPermissionPredicateGroupManifest,
+  type LegacyRowLevelPermissionPredicateManifest,
   type PageLayoutManifest,
   type NormalizedPageLayoutTabManifest,
   type NormalizedPageLayoutWidgetManifest,
@@ -16,8 +17,13 @@ import {
   type ViewFilterManifest,
   type ViewGroupManifest,
   type ViewManifest,
+  type RelatedRecordPathManifest,
+  type SkillManifest,
   type ViewSortManifest,
+  type WorkflowManifest,
+  normalizeLegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -30,31 +36,41 @@ import {
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewOpenRecordIn,
+  ViewPresetFilter,
   ViewSortDirection,
   ViewType,
-  ViewVisibility,
   WidgetType,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
-import { fromFieldPermissionManifestToUniversalFlatFieldPermission } from 'src/engine/core-modules/application/application-manifest/converters/from-field-permission-manifest-to-universal-flat-field-permission.util';
+import { fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-rule-to-row-level-permission-rule-manifest.util';
+import { fromRowLevelPermissionRuleManifestToUniversalFlatRowLevelPermissionRule } from 'src/engine/core-modules/application/application-manifest/converters/from-row-level-permission-rule-manifest-to-universal-flat-row-level-permission-rule.util';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { fromFlatAgentToAgentManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-to-agent-manifest.util';
+import { fromFlatRelatedRecordPathToRelatedRecordPathManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-related-record-path-to-related-record-path-manifest.util';
+import { fromRelatedRecordPathManifestToUniversalFlatRelatedRecordPath } from 'src/engine/core-modules/application/application-manifest/converters/from-related-record-path-manifest-to-universal-flat-related-record-path.util';
+import { fromFlatAgentChatChannelToInboxChannelManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-chat-channel-to-inbox-channel-manifest.util';
+import { fromInboxChannelManifestToUniversalFlatAgentChatChannel } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-manifest-to-universal-flat-agent-chat-channel.util';
+import { fromFlatSkillToSkillManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-skill-to-skill-manifest.util';
+import { fromSkillManifestToUniversalFlatSkill } from 'src/engine/core-modules/application/application-manifest/converters/from-skill-manifest-to-universal-flat-skill.util';
+import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
 import { fromFlatFieldMetadataToFieldManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-field-metadata-to-field-manifest.util';
-import { fromFlatFieldPermissionToFieldPermissionManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-field-permission-to-field-permission-manifest.util';
 import { fromFlatIndexMetadataToIndexManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-index-metadata-to-index-manifest.util';
 import { fromFlatNavigationMenuItemToNavigationMenuItemManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-navigation-menu-item-to-navigation-menu-item-manifest.util';
 import { fromFlatObjectMetadataToObjectManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-object-metadata-to-object-manifest.util';
-import { fromFlatObjectPermissionToObjectPermissionManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-object-permission-to-object-permission-manifest.util';
+import { fromFlatObjectPermissionToObjectRecordsPermissionsManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-object-permission-to-object-records-permissions-manifest.util';
 import { fromFlatPageLayoutTabToPageLayoutTabManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-tab-to-page-layout-tab-manifest.util';
 import { fromFlatPageLayoutToPageLayoutManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-to-page-layout-manifest.util';
 import { fromFlatPageLayoutWidgetToStandalonePageLayoutWidgetManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-widget-to-standalone-page-layout-widget-manifest.util';
 import { fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem } from 'src/engine/core-modules/application/application-manifest/converters/from-navigation-menu-item-manifest-to-universal-flat-navigation-menu-item.util';
-import { fromObjectPermissionManifestToUniversalFlatObjectPermission } from 'src/engine/core-modules/application/application-manifest/converters/from-object-permission-manifest-to-universal-flat-object-permission.util';
+import { fromObjectRecordsPermissionsManifestToUniversalFlatObjectPermission } from 'src/engine/core-modules/application/application-manifest/converters/from-object-records-permissions-manifest-to-universal-flat-object-permission.util';
 import { fromPageLayoutManifestToUniversalFlatPageLayout } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-manifest-to-universal-flat-page-layout.util';
 import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-tab-manifest-to-universal-flat-page-layout-tab.util';
 import { fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-widget-manifest-to-universal-flat-page-layout-widget.util';
 import { fromFlatPermissionFlagToPermissionFlagManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-permission-flag-to-permission-flag-manifest.util';
-import { fromFlatRoleToRoleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-role-to-role-manifest.util';
-import { fromFlatRowLevelPermissionPredicateGroupToRowLevelPermissionPredicateGroupManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-group-to-row-level-permission-predicate-group-manifest.util';
-import { fromFlatRowLevelPermissionPredicateToRowLevelPermissionPredicateManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-to-row-level-permission-predicate-manifest.util';
+import { fromFlatRoleToLegacyCompliantRoleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-role-to-legacy-compliant-role-manifest.util';
+import { fromFlatRowLevelPermissionPredicateGroupToLegacyRowLevelPermissionPredicateGroupManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-group-to-legacy-row-level-permission-predicate-group-manifest.util';
+import { fromFlatRowLevelPermissionPredicateToLegacyRowLevelPermissionPredicateManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-to-legacy-row-level-permission-predicate-manifest.util';
 import { fromFlatViewFieldGroupToViewFieldGroupManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-view-field-group-to-view-field-group-manifest.util';
 import { fromFlatViewFieldToStandaloneViewFieldManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-view-field-to-standalone-view-field-manifest.util';
 import { fromFlatViewFilterGroupToViewFilterGroupManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-view-filter-group-to-view-filter-group-manifest.util';
@@ -72,6 +88,8 @@ import { fromViewFilterGroupManifestToUniversalFlatViewFilterGroup } from 'src/e
 import { fromViewFilterManifestToUniversalFlatViewFilter } from 'src/engine/core-modules/application/application-manifest/converters/from-view-filter-manifest-to-universal-flat-view-filter.util';
 import { fromViewGroupManifestToUniversalFlatViewGroup } from 'src/engine/core-modules/application/application-manifest/converters/from-view-group-manifest-to-universal-flat-view-group.util';
 import { fromViewManifestToUniversalFlatView } from 'src/engine/core-modules/application/application-manifest/converters/from-view-manifest-to-universal-flat-view.util';
+import { fromFlatWorkflowToWorkflowManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-workflow-to-workflow-manifest.util';
+import { fromWorkflowManifestToUniversalFlatWorkflowOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-workflow-manifest-to-universal-flat-workflow-or-throw.util';
 import { fromViewSortManifestToUniversalFlatViewSort } from 'src/engine/core-modules/application/application-manifest/converters/from-view-sort-manifest-to-universal-flat-view-sort.util';
 import { ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY } from 'src/engine/metadata-modules/flat-entity/constant/all-universal-flat-entity-properties-to-compare-and-stringify.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
@@ -100,6 +118,19 @@ const VIEW_FIELD_MANIFEST: ViewFieldManifest = {
   position: 0,
   aggregateOperation: AggregateOperations.COUNT,
   viewFieldGroupUniversalIdentifier: VIEW_FIELD_GROUP_UID,
+  relationTargetFieldMetadataUniversalIdentifier: FIELD_UID,
+  relationScope: {
+    filters: [],
+    filterGroups: [],
+    sorts: [
+      {
+        fieldMetadataUniversalIdentifier: FIELD_UID,
+        direction: ViewSortDirection.ASC,
+      },
+    ],
+    limit: 1,
+  },
+  label: 'Open opportunities',
 };
 
 const STANDALONE_VIEW_FIELD_MANIFEST: StandaloneViewFieldManifest = {
@@ -144,6 +175,7 @@ const VIEW_SORT_MANIFEST: ViewSortManifest = {
   fieldMetadataUniversalIdentifier: FIELD_UID,
   direction: ViewSortDirection.DESC,
   subFieldName: 'primaryLinkUrl',
+  relationTargetFieldMetadataUniversalIdentifier: FIELD_UID,
 };
 
 const VIEW_MANIFEST: ViewManifest = {
@@ -154,18 +186,19 @@ const VIEW_MANIFEST: ViewManifest = {
   icon: 'IconLayoutKanban',
   position: 3,
   isCompact: true,
-  visibility: ViewVisibility.UNLISTED,
   openRecordIn: ViewOpenRecordIn.RECORD_PAGE,
   mainGroupByFieldMetadataUniversalIdentifier: FIELD_UID,
   shouldHideEmptyGroups: true,
   groupLoadLimit: 25,
   anyFieldFilterValue: 'acme',
+  presetFilter: ViewPresetFilter.INBOX_OPEN,
   kanbanColumnWidth: 240,
   kanbanAggregateOperation: AggregateOperations.SUM,
   kanbanAggregateOperationFieldMetadataUniversalIdentifier: FIELD_UID,
   calendarLayout: ViewCalendarLayout.WEEK,
   calendarFieldMetadataUniversalIdentifier: FIELD_UID,
   calendarEndFieldMetadataUniversalIdentifier: FIELD_UID,
+  listPinnedFieldMetadataUniversalIdentifier: FIELD_UID,
 };
 
 const VIEW_CHILD_CONVERSION_CONTEXT = {
@@ -184,6 +217,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
   type: WidgetType.FIELDS,
   objectUniversalIdentifier: OBJECT_UID,
   conditionalDisplay: { device: 'DESKTOP' },
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
   position: { layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST, index: 0 },
   configuration: {
     configurationType: 'FIELDS',
@@ -195,6 +229,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
 const PAGE_LAYOUT_TAB_MANIFEST: NormalizedPageLayoutTabManifest = {
   universalIdentifier: PAGE_LAYOUT_TAB_UID,
   title: 'Overview',
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
   position: 0,
   icon: 'IconHome',
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
@@ -207,10 +242,13 @@ const PAGE_LAYOUT_MANIFEST: PageLayoutManifest = {
   type: PageLayoutType.RECORD_PAGE,
   objectUniversalIdentifier: OBJECT_UID,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: PAGE_LAYOUT_TAB_UID,
+  isFirstTabPinned: false,
   tabs: [PAGE_LAYOUT_TAB_MANIFEST],
 };
 
-const NAVIGATION_MENU_ITEM_MANIFEST: Required<NavigationMenuItemManifest> = {
+const NAVIGATION_MENU_ITEM_MANIFEST: Required<
+  Omit<NavigationMenuItemManifest, 'folderUniversalIdentifier'>
+> = {
   universalIdentifier: '77777777-7777-4777-8777-777777777777',
   type: NavigationMenuItemType.VIEW,
   name: 'All pets',
@@ -218,7 +256,10 @@ const NAVIGATION_MENU_ITEM_MANIFEST: Required<NavigationMenuItemManifest> = {
   color: 'green',
   position: 12,
   link: 'https://example.com/pets',
-  folderUniversalIdentifier: '88888888-8888-4888-8888-888888888888',
+  nativePageKey: 'workflows',
+  builtInSectionKey: 'favorites',
+  visibleItemLimit: 10,
+  parentUniversalIdentifier: '88888888-8888-4888-8888-888888888888',
   viewUniversalIdentifier: VIEW_UID,
   targetObjectUniversalIdentifier: OBJECT_UID,
   pageLayoutUniversalIdentifier: '99999999-9999-4999-8999-999999999999',
@@ -229,37 +270,23 @@ const PAGE_LAYOUT_KIND_GAPS = {
     'page layouts, tabs and widgets are never soft-deleted; the column is scheduled for removal',
 };
 
-const VIEW_KIND_GAPS = {
-  deletedAt:
-    'views and their children are never soft-deleted; the column is scheduled for removal',
-};
-
 const NESTED_VIEW_CHILD_GAPS = {
-  ...VIEW_KIND_GAPS,
   viewUniversalIdentifier:
     'a nested child is written under its view; the standalone view field converter emits it',
 };
 
 const ROLE_UID = 'abababab-abab-4bab-8bab-abababababab';
 const OBJECT_PERMISSION_UID = 'acacacac-acac-4cac-8cac-acacacacacac';
-const FIELD_PERMISSION_UID = 'adadadad-adad-4dad-8dad-adadadadadad';
 const PERMISSION_FLAG_UID = 'aeaeaeae-aeae-4eae-8eae-aeaeaeaeaeae';
 
-const OBJECT_PERMISSION_MANIFEST: ObjectPermissionManifest = {
+const OBJECT_RECORDS_PERMISSIONS_MANIFEST: ObjectRecordsPermissionsManifest = {
   universalIdentifier: OBJECT_PERMISSION_UID,
   objectUniversalIdentifier: OBJECT_UID,
-  canReadObjectRecords: true,
-  canUpdateObjectRecords: false,
-  canSoftDeleteObjectRecords: false,
-  canDestroyObjectRecords: false,
-};
-
-const FIELD_PERMISSION_MANIFEST: FieldPermissionManifest = {
-  universalIdentifier: FIELD_PERMISSION_UID,
-  objectUniversalIdentifier: OBJECT_UID,
-  fieldUniversalIdentifier: FIELD_UID,
-  canReadFieldValue: true,
-  canUpdateFieldValue: false,
+  canReadAllRecords: true,
+  canCreateAllRecords: false,
+  canUpdateAllRecords: false,
+  canSoftDeleteAllRecords: false,
+  canDestroyAllRecords: false,
 };
 
 const PERMISSION_FLAG_MANIFEST: PermissionFlagManifest = {
@@ -271,17 +298,14 @@ const PERMISSION_FLAG_MANIFEST: PermissionFlagManifest = {
   permissionType: 'settings',
 };
 
-const ROLE_MANIFEST: RoleManifest = {
+const ROLE_MANIFEST: LegacyCompliantRoleManifest = {
   universalIdentifier: ROLE_UID,
   label: 'Support',
   description: 'Handles tickets',
   icon: 'IconHeadset',
   canUpdateAllSettings: false,
   canAccessAllTools: true,
-  canReadAllObjectRecords: true,
-  canUpdateAllObjectRecords: false,
-  canSoftDeleteAllObjectRecords: false,
-  canDestroyAllObjectRecords: false,
+  recordsPermissions: { canReadAllRecords: true },
   canBeAssignedToUsers: true,
   canBeAssignedToAgents: false,
   canBeAssignedToApiKeys: true,
@@ -303,8 +327,9 @@ const PARENT_ROW_LEVEL_PERMISSION_PREDICATE_GROUP_UID =
   'babababa-baba-4aba-8aba-babababababa';
 const ROW_LEVEL_PERMISSION_PREDICATE_UID =
   'bcbcbcbc-bcbc-4cbc-8cbc-bcbcbcbcbcbc';
+const ROW_LEVEL_PERMISSION_RULE_UID = 'bdbdbdbd-bdbd-4dbd-8dbd-bdbdbdbdbdbd';
 
-const ROW_LEVEL_PERMISSION_PREDICATE_GROUP_MANIFEST: RowLevelPermissionPredicateGroupManifest =
+const ROW_LEVEL_PERMISSION_PREDICATE_GROUP_MANIFEST: LegacyRowLevelPermissionPredicateGroupManifest =
   {
     universalIdentifier: ROW_LEVEL_PERMISSION_PREDICATE_GROUP_UID,
     objectUniversalIdentifier: OBJECT_UID,
@@ -314,7 +339,7 @@ const ROW_LEVEL_PERMISSION_PREDICATE_GROUP_MANIFEST: RowLevelPermissionPredicate
     position: 1,
   };
 
-const ROW_LEVEL_PERMISSION_PREDICATE_MANIFEST: RowLevelPermissionPredicateManifest =
+const ROW_LEVEL_PERMISSION_PREDICATE_MANIFEST: LegacyRowLevelPermissionPredicateManifest =
   {
     universalIdentifier: ROW_LEVEL_PERMISSION_PREDICATE_UID,
     objectUniversalIdentifier: OBJECT_UID,
@@ -328,9 +353,137 @@ const ROW_LEVEL_PERMISSION_PREDICATE_MANIFEST: RowLevelPermissionPredicateManife
     position: 0,
   };
 
+const ALL_RECORDS_UNDER_RECORDS_PERMISSIONS =
+  'written as can…AllRecords under recordsPermissions';
+const FIELD_RESTRICTION_LISTS =
+  'written as unreadableFields and uneditableFields under its object or rule';
+
+const NOT_IN_APP_MANIFESTS_YET =
+  'only set on individual roles, which are not exported';
+
+const NESTED_IN_RULE =
+  'a predicate and a predicate group are written under their rule';
+const PREDICATE_GROUP_OPERATIONS_GAP =
+  'not in app manifests until the engine reads predicate group operations';
+
+const WORKSPACE_MEMBER_RELATION_GAP =
+  'declared by an application, not written back on export yet';
+
 const ROW_LEVEL_PERMISSION_KIND_GAPS = {
   deletedAt:
     'soft-deleted row-level permission predicates and groups are reported as excluded instead of exported',
+};
+
+const WORKFLOW_MANIFEST: WorkflowManifest = {
+  universalIdentifier: APP_UID,
+  name: 'Workflow',
+  version: {
+    trigger: {
+      universalIdentifier: OBJECT_UID,
+      type: 'MANUAL',
+      nextStepIds: [FIELD_UID],
+    },
+    steps: [
+      {
+        universalIdentifier: FIELD_UID,
+        name: 'Empty',
+        type: 'EMPTY',
+        nextStepIds: [],
+        input: {},
+      },
+    ],
+  },
+};
+
+const exportWorkflowManifestOrThrow = (manifest: WorkflowManifest) => {
+  const references = { logicFunctionIdByUniversalIdentifier: new Map() };
+  const { flatUniversalWorkflowVersion, ...universalFlatWorkflow } =
+    fromWorkflowManifestToUniversalFlatWorkflowOrThrow({
+      manifest,
+      applicationUniversalIdentifier: APP_UID,
+      now: NOW,
+      ...references,
+    });
+
+  if (!isDefined(flatUniversalWorkflowVersion)) {
+    throw new Error('Expected the synced workflow version');
+  }
+  const conversion = fromFlatWorkflowToWorkflowManifest({
+    flatWorkflow: {
+      ...universalFlatWorkflow,
+      workspaceId: 'workspace-id',
+      applicationId: 'application-id',
+      navigationMenuItemIds: [],
+    },
+    flatWorkflowVersion: {
+      ...flatUniversalWorkflowVersion,
+      workspaceId: 'workspace-id',
+      applicationId: 'application-id',
+      coreWorkflowId: universalFlatWorkflow.id,
+    },
+    references,
+  });
+
+  if ('reason' in conversion) {
+    throw new Error(conversion.reason);
+  }
+
+  return conversion.manifest;
+};
+
+const AGENT_MANIFEST: AgentManifest = {
+  universalIdentifier: APP_UID,
+  name: 'lead-scorer',
+  label: 'Lead Scorer',
+  icon: 'IconRobot',
+  avatarColor: 'pink',
+  avatarShape: 'pill',
+  description: 'Scores new leads',
+  prompt: 'Score the lead.',
+  modelId: 'gpt-4o',
+  responseFormat: { type: 'text' },
+  roleUniversalIdentifier: OBJECT_UID,
+  triggers: [
+    {
+      universalIdentifier: FIELD_UID,
+      type: 'CRON',
+      settings: { pattern: '0 9 * * 1' },
+    },
+  ],
+};
+
+const EXPORTED_AGENT_MANIFEST = fromFlatAgentToAgentManifest({
+  flatAgent: fromAgentManifestToUniversalFlatAgent({
+    agentManifest: AGENT_MANIFEST,
+    applicationUniversalIdentifier: APP_UID,
+    now: NOW,
+  }),
+  roleUniversalIdentifier: AGENT_MANIFEST.roleUniversalIdentifier,
+});
+
+const SKILL_MANIFEST: SkillManifest = {
+  universalIdentifier: APP_UID,
+  name: 'sales-outreach',
+  label: 'Sales Outreach',
+  icon: 'IconBrain',
+  description: 'Guides an outreach',
+  content: 'Research the company first.',
+};
+
+const RELATED_RECORD_PATH_MANIFEST: RelatedRecordPathManifest = {
+  universalIdentifier: APP_UID,
+  objectUniversalIdentifier: OBJECT_UID,
+  firstFieldMetadataUniversalIdentifier: FIELD_UID,
+  secondFieldMetadataUniversalIdentifier: FIELD_UID,
+  thirdFieldMetadataUniversalIdentifier: FIELD_UID,
+  isInherent: true,
+};
+
+const INBOX_CHANNEL_MANIFEST: InboxChannelManifest = {
+  universalIdentifier: APP_UID,
+  name: 'Factory',
+  icon: 'IconBuildingFactory2',
+  color: 'blue',
 };
 
 type ExportedKind = {
@@ -354,6 +507,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
           description: 'An object',
           icon: 'IconBox',
           color: 'blue',
+          disabledObjectPermissionActions: ['canDestroyObjectRecords'],
           imageIdentifierFieldMetadataUniversalIdentifier: FIELD_UID,
           labelIdentifierFieldMetadataUniversalIdentifier: FIELD_UID,
         }),
@@ -369,6 +523,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
     metadataName: 'fieldMetadata',
     emittedProperties: Object.keys(
       fromFlatFieldMetadataToFieldManifest({
+        formulaFields: [],
+        flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
         flatFieldMetadata: getFlatFieldMetadataMock({
           universalIdentifier: FIELD_UID,
           objectMetadataId: 'object-id',
@@ -377,6 +533,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
           type: FieldMetadataType.TEXT,
           description: 'A field',
           icon: 'IconAbc',
+          disabledFieldPermissionActions: ['canUpdateFieldValue'],
           defaultValue: "'x'",
           options: null,
           universalSettings: null,
@@ -427,12 +584,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [
-      'isActive',
-      'universalOverrides',
-      'createdByUserWorkspaceId',
-    ],
-    knownGaps: VIEW_KIND_GAPS,
+    workspaceLocalProperties: ['isActive', 'universalOverrides', 'isPrivate'],
+    knownGaps: {},
   },
   {
     metadataName: 'viewField',
@@ -444,9 +597,9 @@ const EXPORTED_KINDS: ExportedKind[] = [
         }),
       }),
     ),
-    renamedProperties: {},
+    renamedProperties: { universalRelationScope: 'relationScope' },
     workspaceLocalProperties: ['isActive', 'universalOverrides'],
-    knownGaps: VIEW_KIND_GAPS,
+    knownGaps: {},
   },
   {
     metadataName: 'viewFilter',
@@ -533,7 +686,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: WORKSPACE_LOCAL_PROPERTIES,
     knownGaps: {},
   },
   {
@@ -552,11 +705,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       objectMetadataUniversalIdentifier: 'objectUniversalIdentifier',
     },
     workspaceLocalProperties: [],
-    knownGaps: {
-      ...PAGE_LAYOUT_KIND_GAPS,
-      isFirstTabPinned:
-        'workspace-owned: the sync keeps the live value, so the forward default never diffs',
-    },
+    knownGaps: PAGE_LAYOUT_KIND_GAPS,
   },
   {
     metadataName: 'pageLayoutTab',
@@ -607,9 +756,12 @@ const EXPORTED_KINDS: ExportedKind[] = [
   {
     metadataName: 'role',
     emittedProperties: Object.keys(
-      fromFlatRoleToRoleManifest({
+      fromFlatRoleToLegacyCompliantRoleManifest({
         flatRole: fromRoleManifestToUniversalFlatRole({
-          roleManifest: ROLE_MANIFEST,
+          roleManifest: normalizeLegacyCompliantRoleManifest({
+            role: ROLE_MANIFEST,
+            applicationUniversalIdentifier: APP_UID,
+          }),
           applicationUniversalIdentifier: APP_UID,
           now: NOW,
         }),
@@ -617,49 +769,63 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: {},
     workspaceLocalProperties: [],
-    knownGaps: {},
+    knownGaps: {
+      canReadAllObjectRecords: ALL_RECORDS_UNDER_RECORDS_PERMISSIONS,
+      canCreateAllObjectRecords: ALL_RECORDS_UNDER_RECORDS_PERMISSIONS,
+      canUpdateAllObjectRecords: ALL_RECORDS_UNDER_RECORDS_PERMISSIONS,
+      canSoftDeleteAllObjectRecords: ALL_RECORDS_UNDER_RECORDS_PERMISSIONS,
+      canDestroyAllObjectRecords: ALL_RECORDS_UNDER_RECORDS_PERMISSIONS,
+    },
   },
   {
     metadataName: 'objectPermission',
     emittedProperties: Object.keys(
-      fromFlatObjectPermissionToObjectPermissionManifest({
+      fromFlatObjectPermissionToObjectRecordsPermissionsManifest({
         flatObjectPermission:
-          fromObjectPermissionManifestToUniversalFlatObjectPermission({
-            objectPermissionManifest: OBJECT_PERMISSION_MANIFEST,
+          fromObjectRecordsPermissionsManifestToUniversalFlatObjectPermission({
+            objectRecordsPermissionsManifest:
+              OBJECT_RECORDS_PERMISSIONS_MANIFEST,
             ...ROLE_CHILD_CONVERSION_CONTEXT,
           }),
       }),
     ),
     renamedProperties: {
       objectMetadataUniversalIdentifier: 'objectUniversalIdentifier',
+      canReadObjectRecords: 'canReadAllRecords',
+      canCreateObjectRecords: 'canCreateAllRecords',
+      canUpdateObjectRecords: 'canUpdateAllRecords',
+      canSoftDeleteObjectRecords: 'canSoftDeleteAllRecords',
+      canDestroyObjectRecords: 'canDestroyAllRecords',
     },
     workspaceLocalProperties: [],
     knownGaps: NESTED_ROLE_CHILD_GAPS,
   },
   {
     metadataName: 'fieldPermission',
-    emittedProperties: Object.keys(
-      fromFlatFieldPermissionToFieldPermissionManifest({
-        flatFieldPermission:
-          fromFieldPermissionManifestToUniversalFlatFieldPermission({
-            fieldPermissionManifest: FIELD_PERMISSION_MANIFEST,
-            ...ROLE_CHILD_CONVERSION_CONTEXT,
-          }),
-      }),
-    ),
-    renamedProperties: {
-      objectMetadataUniversalIdentifier: 'objectUniversalIdentifier',
-      fieldMetadataUniversalIdentifier: 'fieldUniversalIdentifier',
-    },
+    emittedProperties: [],
+    renamedProperties: {},
     workspaceLocalProperties: [],
-    knownGaps: NESTED_ROLE_CHILD_GAPS,
+    knownGaps: {
+      roleUniversalIdentifier: FIELD_RESTRICTION_LISTS,
+      objectMetadataUniversalIdentifier: FIELD_RESTRICTION_LISTS,
+      fieldMetadataUniversalIdentifier: FIELD_RESTRICTION_LISTS,
+      canReadFieldValue: FIELD_RESTRICTION_LISTS,
+      canUpdateFieldValue: FIELD_RESTRICTION_LISTS,
+      rowLevelPermissionPredicateGroupUniversalIdentifier:
+        FIELD_RESTRICTION_LISTS,
+      rowLevelPermissionRuleUniversalIdentifier: FIELD_RESTRICTION_LISTS,
+      sourceFieldMetadataUniversalIdentifier: NOT_IN_APP_MANIFESTS_YET,
+    },
   },
   {
     metadataName: 'rolePermissionFlag',
     emittedProperties: Object.keys(
-      fromFlatRoleToRoleManifest({
+      fromFlatRoleToLegacyCompliantRoleManifest({
         flatRole: fromRoleManifestToUniversalFlatRole({
-          roleManifest: ROLE_MANIFEST,
+          roleManifest: normalizeLegacyCompliantRoleManifest({
+            role: ROLE_MANIFEST,
+            applicationUniversalIdentifier: APP_UID,
+          }),
           applicationUniversalIdentifier: APP_UID,
           now: NOW,
         }),
@@ -677,7 +843,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
   {
     metadataName: 'rowLevelPermissionPredicateGroup',
     emittedProperties: Object.keys(
-      fromFlatRowLevelPermissionPredicateGroupToRowLevelPermissionPredicateGroupManifest(
+      fromFlatRowLevelPermissionPredicateGroupToLegacyRowLevelPermissionPredicateGroupManifest(
         {
           flatRowLevelPermissionPredicateGroup:
             fromRowLevelPermissionPredicateGroupManifestToUniversalFlatRowLevelPermissionPredicateGroup(
@@ -696,21 +862,31 @@ const EXPORTED_KINDS: ExportedKind[] = [
       positionInRowLevelPermissionPredicateGroup: 'position',
     },
     workspaceLocalProperties: [],
-    knownGaps: ROW_LEVEL_PERMISSION_KIND_GAPS,
+    knownGaps: {
+      ...ROW_LEVEL_PERMISSION_KIND_GAPS,
+      canReadRecords: PREDICATE_GROUP_OPERATIONS_GAP,
+      canCreateRecords: PREDICATE_GROUP_OPERATIONS_GAP,
+      canUpdateRecords: PREDICATE_GROUP_OPERATIONS_GAP,
+      canSoftDeleteRecords: PREDICATE_GROUP_OPERATIONS_GAP,
+      canDestroyRecords: PREDICATE_GROUP_OPERATIONS_GAP,
+      rowLevelPermissionRuleUniversalIdentifier: NESTED_IN_RULE,
+    },
   },
   {
     metadataName: 'rowLevelPermissionPredicate',
     emittedProperties: Object.keys(
-      fromFlatRowLevelPermissionPredicateToRowLevelPermissionPredicateManifest({
-        flatRowLevelPermissionPredicate:
-          fromRowLevelPermissionPredicateManifestToUniversalFlatRowLevelPermissionPredicate(
-            {
-              rowLevelPermissionPredicateManifest:
-                ROW_LEVEL_PERMISSION_PREDICATE_MANIFEST,
-              ...ROLE_CHILD_CONVERSION_CONTEXT,
-            },
-          ),
-      }),
+      fromFlatRowLevelPermissionPredicateToLegacyRowLevelPermissionPredicateManifest(
+        {
+          flatRowLevelPermissionPredicate:
+            fromRowLevelPermissionPredicateManifestToUniversalFlatRowLevelPermissionPredicate(
+              {
+                rowLevelPermissionPredicateManifest:
+                  ROW_LEVEL_PERMISSION_PREDICATE_MANIFEST,
+                ...ROLE_CHILD_CONVERSION_CONTEXT,
+              },
+            ),
+        },
+      ),
     ),
     renamedProperties: {
       fieldMetadataUniversalIdentifier: 'fieldUniversalIdentifier',
@@ -721,7 +897,37 @@ const EXPORTED_KINDS: ExportedKind[] = [
         'workspaceMemberFieldUniversalIdentifier',
     },
     workspaceLocalProperties: [],
-    knownGaps: ROW_LEVEL_PERMISSION_KIND_GAPS,
+    knownGaps: {
+      ...ROW_LEVEL_PERMISSION_KIND_GAPS,
+      relationFieldMetadataUniversalIdentifier:
+        'no manifest slot yet for a predicate reached through a relation',
+      workspaceMemberRelationFieldMetadataUniversalIdentifier:
+        WORKSPACE_MEMBER_RELATION_GAP,
+      workspaceMemberRelationFilterFieldMetadataUniversalIdentifier:
+        WORKSPACE_MEMBER_RELATION_GAP,
+      workspaceMemberRelationFilterValues: WORKSPACE_MEMBER_RELATION_GAP,
+      rowLevelPermissionRuleUniversalIdentifier: NESTED_IN_RULE,
+    },
+  },
+  {
+    metadataName: 'rowLevelPermissionRule',
+    emittedProperties: Object.keys(
+      fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest({
+        flatRowLevelPermissionRule:
+          fromRowLevelPermissionRuleManifestToUniversalFlatRowLevelPermissionRule(
+            {
+              rowLevelPermissionRuleManifest: {
+                universalIdentifier: ROW_LEVEL_PERMISSION_RULE_UID,
+                objectUniversalIdentifier: OBJECT_UID,
+              },
+              ...ROLE_CHILD_CONVERSION_CONTEXT,
+            },
+          ),
+      }),
+    ),
+    renamedProperties: {},
+    workspaceLocalProperties: [],
+    knownGaps: {},
   },
   {
     metadataName: 'permissionFlag',
@@ -737,6 +943,102 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: {},
     workspaceLocalProperties: [],
+    knownGaps: {},
+  },
+  {
+    metadataName: 'workflow',
+    emittedProperties: Object.keys(
+      exportWorkflowManifestOrThrow(WORKFLOW_MANIFEST),
+    ),
+    renamedProperties: { versionDefinitionHash: 'version' },
+    workspaceLocalProperties: ['isPrivate'],
+    knownGaps: {
+      isSystem: 'system workflows are reported as excluded',
+      lastPublishedCoreWorkflowVersionId:
+        'the sync points it at the active version, or at the one it publishes from the definition',
+    },
+  },
+  {
+    metadataName: 'agent',
+    emittedProperties: Object.keys(EXPORTED_AGENT_MANIFEST),
+    renamedProperties: {},
+    workspaceLocalProperties: [...WORKSPACE_LOCAL_PROPERTIES, 'isPrivate'],
+    knownGaps: {
+      modelConfiguration:
+        'no manifest slot; an agent with one is reported as unsupported',
+      isSystem:
+        'always true for application agents; any other value is reported as unsupported',
+    },
+  },
+  {
+    metadataName: 'roleTarget',
+    emittedProperties: Object.keys(EXPORTED_AGENT_MANIFEST),
+    renamedProperties: { agentUniversalIdentifier: 'universalIdentifier' },
+    workspaceLocalProperties: [],
+    knownGaps: {
+      userWorkspaceId:
+        'member role assignments are reported as excluded, only agent roles are exported',
+      apiKeyId:
+        'API key role assignments are reported as excluded, only agent roles are exported',
+      webhookUniversalIdentifier:
+        'webhook role assignments are reported as excluded, only agent roles are exported',
+      isSystemSideEffect:
+        'only the system holds a role for a member this way, and member role assignments are reported as excluded',
+    },
+  },
+  {
+    metadataName: 'skill',
+    emittedProperties: Object.keys(
+      fromFlatSkillToSkillManifest({
+        flatSkill: fromSkillManifestToUniversalFlatSkill({
+          skillManifest: SKILL_MANIFEST,
+          applicationUniversalIdentifier: APP_UID,
+          now: NOW,
+        }),
+      }),
+    ),
+    renamedProperties: {},
+    workspaceLocalProperties: WORKSPACE_LOCAL_PROPERTIES,
+    knownGaps: {
+      isSystem:
+        'always false for application skills; any other value is reported as unsupported',
+    },
+  },
+  {
+    metadataName: 'relatedRecordPath',
+    emittedProperties: Object.keys(
+      fromFlatRelatedRecordPathToRelatedRecordPathManifest({
+        flatRelatedRecordPath:
+          fromRelatedRecordPathManifestToUniversalFlatRelatedRecordPath({
+            relatedRecordPathManifest: RELATED_RECORD_PATH_MANIFEST,
+            applicationUniversalIdentifier: APP_UID,
+            now: NOW,
+          }),
+      }),
+    ),
+    renamedProperties: {
+      objectMetadataUniversalIdentifier: 'objectUniversalIdentifier',
+    },
+    workspaceLocalProperties: WORKSPACE_LOCAL_PROPERTIES,
+    knownGaps: {},
+  },
+  {
+    metadataName: 'agentChatChannel',
+    emittedProperties: Object.keys(
+      fromFlatAgentChatChannelToInboxChannelManifest({
+        flatAgentChatChannel:
+          fromInboxChannelManifestToUniversalFlatAgentChatChannel({
+            inboxChannelManifest: INBOX_CHANNEL_MANIFEST,
+            position: 0,
+            applicationUniversalIdentifier: APP_UID,
+            now: NOW,
+          }),
+        roleUniversalIdentifiers: [],
+      }),
+    ),
+    renamedProperties: {},
+    // The workspace orders its channels; a definition places a new one last
+    workspaceLocalProperties: ['position'],
     knownGaps: {},
   },
 ];

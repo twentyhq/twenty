@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { useQuery } from '@apollo/client/react';
 import { isDefined } from 'twenty-shared/utils';
@@ -10,7 +10,6 @@ import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { sortedFieldByTableFamilyState } from '@/ui/layout/table/states/sortedFieldByTableFamilyState';
 import { type TableSortValue } from '@/ui/layout/table/types/TableSortValue';
-import { isAdvancedModeEnabledState } from '@/ui/navigation/navigation-drawer/states/isAdvancedModeEnabledState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -57,6 +56,12 @@ const mergeFetchedCoreWorkflowPage = (
           (edge) => !alreadyLoadedIds.has(edge.node.id),
         ),
       ],
+      runSummaries: [
+        ...previousResult.coreWorkflows.runSummaries,
+        ...fetchMoreResult.coreWorkflows.runSummaries.filter(
+          (runSummary) => !alreadyLoadedIds.has(runSummary.coreWorkflowId),
+        ),
+      ],
     },
   };
 };
@@ -87,8 +92,6 @@ export const useCoreWorkflows = ({
     coreWorkflowsFilterSettingsState,
   );
 
-  const isAdvancedModeEnabled = useAtomStateValue(isAdvancedModeEnabledState);
-
   const { userTimezone } = useUserTimezone();
   const filter = buildCoreWorkflowFilterInput({
     filterSettings: coreWorkflowsFilterSettings,
@@ -108,11 +111,26 @@ export const useCoreWorkflows = ({
         orderBy,
         orderByDirection,
         filter,
-        includeSystem: isAdvancedModeEnabled,
       },
     },
   );
   const connection = (data ?? previousData)?.coreWorkflows;
+
+  const coreWorkflows = useMemo(
+    () => connection?.edges.map((edge) => edge.node) ?? [],
+    [connection],
+  );
+
+  const runSummaryByCoreWorkflowId = useMemo(
+    () =>
+      new Map(
+        (connection?.runSummaries ?? []).map((runSummary) => [
+          runSummary.coreWorkflowId,
+          runSummary,
+        ]),
+      ),
+    [connection],
+  );
 
   const { enqueueToast } = useToast();
 
@@ -166,7 +184,8 @@ export const useCoreWorkflows = ({
   }, [fetchMore, loadedCount, refetch]);
 
   return {
-    coreWorkflows: connection?.edges.map((edge) => edge.node) ?? [],
+    coreWorkflows,
+    runSummaryByCoreWorkflowId,
     totalCount: connection?.totalCount ?? 0,
     hasNextPage: connection?.pageInfo.hasNextPage ?? false,
     fetchNextPage,

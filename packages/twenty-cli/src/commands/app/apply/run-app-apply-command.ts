@@ -8,6 +8,7 @@ import { createPostSyncFailure } from '@/app/deployment/create-post-sync-failure
 import { formatApplySummary } from '@/app/deployment/format-apply-summary';
 import { generateAppClient } from '@/app/generate-app-client';
 import { getAppPlanSummary } from '@/app/deployment/get-app-plan-summary';
+import { readInferDeletionOption } from '@/app/deployment/read-infer-deletion-option';
 import { getClientGenerationSkipReason } from '@/app/get-client-generation-skip-reason';
 import { collectSourceFingerprints } from '@/app/pull/collect-source-fingerprints';
 import { type PullBaseRecording, recordPullBase } from '@/app/record-pull-base';
@@ -25,7 +26,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
   context,
 ) => {
   const startedAt = performance.now();
-  const inferDeletionFromMissingEntities = context.options.delete !== false;
+  const inferDeletionFromMissingEntities = readInferDeletionOption(context);
   let applyResult: AppApplyResult | undefined;
   const appProject = await resolveAppProject({
     explicitPath: readStringOption(context.options, 'path'),
@@ -50,6 +51,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
         inferDeletionFromMissingEntities,
         isCreationApproved: readBooleanOption(context.options, 'create'),
         isDeletionApproved: readBooleanOption(context.options, 'yes'),
+        shouldWaitForDeferredOperations: true,
       });
     },
   });
@@ -81,6 +83,10 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
       appPath: project.path,
       universalIdentifier: applyResult.acknowledgedUniversalIdentifier,
       sourceFingerprints,
+      appliedManifest: {
+        frontComponents: build.manifest.frontComponents,
+        logicFunctions: build.manifest.logicFunctions,
+      },
       context,
     });
     if (pullBase === 'recorded') {
@@ -140,7 +146,8 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
       sdk: { version: sdk.version },
       application: build.application,
       contentHash: build.contentHash,
-      inferDeletionFromMissingEntities,
+      inferDeletionFromMissingEntities:
+        inferDeletionFromMissingEntities ?? null,
       registrationCreated: applyResult.isRegistrationCreated,
       completedPhases: applyResult.completedPhases,
       actions: applyResult.appliedActions ?? null,

@@ -3,13 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { renderEmail } from 'twenty-emails';
 import { TwoFactorAuthenticationStrategy } from 'twenty-shared/types';
-import {
-  IsNull,
-  MoreThan,
-  MoreThanOrEqual,
-  Not,
-  QueryFailedError,
-} from 'typeorm';
+import { IsNull, MoreThanOrEqual, Not, QueryFailedError } from 'typeorm';
 
 import {
   AppTokenEntity,
@@ -20,6 +14,8 @@ import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { TwoFactorAuthenticationMethodEntity } from 'src/engine/core-modules/two-factor-authentication/entities/two-factor-authentication-method.entity';
+import { TwoFactorAuthenticationBackupCodeService } from 'src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-backup-code.service';
+import { TwoFactorAuthenticationEmailService } from 'src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service';
 import { TwoFactorAuthenticationRecoveryService } from 'src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service';
 import { OTPStatus } from 'src/engine/core-modules/two-factor-authentication/strategies/otp/otp.constants';
 import { TwoFactorAuthenticationExceptionCode } from 'src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception';
@@ -83,14 +79,7 @@ describe('TwoFactorAuthenticationRecoveryService', () => {
   let methodRepository: { exists: jest.Mock };
   let transactionalRepositories: {
     method: { delete: jest.Mock; insert: jest.Mock };
-    appToken: { update: jest.Mock; createQueryBuilder: jest.Mock };
-  };
-  let refreshTokenRevocationQueryBuilder: {
-    update: jest.Mock;
-    set: jest.Mock;
-    where: jest.Mock;
-    setParameters: jest.Mock;
-    execute: jest.Mock;
+    appToken: { update: jest.Mock };
   };
   let twoFactorAuthenticationService: {
     assertFreshStepUpAuthenticationOrThrow: jest.Mock;
@@ -103,18 +92,10 @@ describe('TwoFactorAuthenticationRecoveryService', () => {
   let emailService: { send: jest.Mock };
 
   beforeEach(async () => {
-    refreshTokenRevocationQueryBuilder = {
-      update: jest.fn(() => refreshTokenRevocationQueryBuilder),
-      set: jest.fn(() => refreshTokenRevocationQueryBuilder),
-      where: jest.fn(() => refreshTokenRevocationQueryBuilder),
-      setParameters: jest.fn(() => refreshTokenRevocationQueryBuilder),
-      execute: jest.fn(),
-    };
     transactionalRepositories = {
       method: { delete: jest.fn(), insert: jest.fn() },
       appToken: {
         update: jest.fn().mockResolvedValue({ affected: 1 }),
-        createQueryBuilder: jest.fn(() => refreshTokenRevocationQueryBuilder),
       },
     };
 
@@ -132,6 +113,7 @@ describe('TwoFactorAuthenticationRecoveryService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TwoFactorAuthenticationRecoveryService,
+        TwoFactorAuthenticationEmailService,
         {
           provide: getWorkspaceScopedRepositoryToken(
             TwoFactorAuthenticationMethodEntity,
@@ -164,6 +146,14 @@ describe('TwoFactorAuthenticationRecoveryService', () => {
               encryptedSecret: 'encrypted-replacement-secret',
               status: OTPStatus.PENDING,
             }),
+          },
+        },
+        {
+          provide: TwoFactorAuthenticationBackupCodeService,
+          useValue: {
+            consumeBackupCode: jest.fn().mockResolvedValue(false),
+            revokeBackupCodes: jest.fn(),
+            getRemainingBackupCodeCount: jest.fn().mockResolvedValue(9),
           },
         },
         {
@@ -384,7 +374,10 @@ describe('TwoFactorAuthenticationRecoveryService', () => {
     };
 
     it('consumes the code, removes the authenticator and revokes refresh tokens together, then signs out the member', async () => {
-      await expect(redeem()).resolves.toEqual({ provisioningUri: null });
+      await expect(redeem()).resolves.toEqual({
+        provisioningUri: null,
+        isTwoFactorAuthenticationReset: true,
+      });
 
       expect(throttlerService.tokenBucketThrottleOrThrow).toHaveBeenCalledWith(
         buildTwoFactorAuthenticationRecoveryCodeRedemptionRateLimitKey({
@@ -403,28 +396,16 @@ describe('TwoFactorAuthenticationRecoveryService', () => {
         workspaceId: WORKSPACE_ID,
         userWorkspaceId: TARGET_USER_WORKSPACE_ID,
       });
-      expect(refreshTokenRevocationQueryBuilder.where).toHaveBeenCalledWith({
-        userId: TARGET_USER_ID,
-        workspaceId: WORKSPACE_ID,
-        type: AppTokenType.RefreshToken,
-        expiresAt: MoreThan(expect.any(Date)),
-      });
-      expect(refreshTokenRevocationQueryBuilder.set).toHaveBeenCalledWith({
-        revokedAt: expect.any(Function),
-        context: expect.any(Function),
-      });
-      expect(
-        refreshTokenRevocationQueryBuilder.set.mock.calls[0][0].revokedAt(),
-      ).toBe(`COALESCE("revokedAt", now())`);
-      expect(
-        refreshTokenRevocationQueryBuilder.set.mock.calls[0][0].context(),
-      ).toContain(`COALESCE("context", '{}'::jsonb) ||`);
-      expect(
-        refreshTokenRevocationQueryBuilder.setParameters,
-      ).toHaveBeenCalledWith({
-        revokedReason: UserSessionRevokedReason.TwoFactorAuthenticationReset,
-      });
-      expect(refreshTokenRevocationQueryBuilder.execute).toHaveBeenCalled();
+      expect(transactionalRepositories.appToken.update).toHaveBeenNthCalledWith(
+        2,
+        {
+          userId: TARGET_USER_ID,
+          workspaceId: WORKSPACE_ID,
+          type: AppTokenType.RefreshToken,
+          revokedAt: IsNull(),
+        },
+        { revokedAt: expect.any(Date) },
+      );
       expect(transactionalRepositories.method.insert).not.toHaveBeenCalled();
       expect(userSessionService.revokeAllSessionsForUser).toHaveBeenCalledWith({
         userId: TARGET_USER_ID,
@@ -444,7 +425,10 @@ describe('TwoFactorAuthenticationRecoveryService', () => {
     it('hands the replacement authenticator only to the redeeming request when the workspace enforces two-factor authentication', async () => {
       await expect(
         redeem({ isTwoFactorAuthenticationEnforced: true }),
-      ).resolves.toEqual({ provisioningUri: REPLACEMENT_PROVISIONING_URI });
+      ).resolves.toEqual({
+        provisioningUri: REPLACEMENT_PROVISIONING_URI,
+        isTwoFactorAuthenticationReset: true,
+      });
 
       expect(transactionalRepositories.appToken.update).toHaveBeenNthCalledWith(
         1,

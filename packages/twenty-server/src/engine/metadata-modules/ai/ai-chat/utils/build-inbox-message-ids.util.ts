@@ -1,6 +1,7 @@
 import { v5 } from 'uuid';
 
 import { INBOX_MESSAGE_ID_NAMESPACE } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-message-id-namespace.constant';
+import { buildInboxMessageToolCallId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-message-tool-call-id.util';
 import { buildInboxThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-id.util';
 
 type InboxMessageIds = {
@@ -13,20 +14,14 @@ type InboxMessageIds = {
 
 export const buildInboxMessageIds = ({
   senderKey,
-  workspaceMemberId,
   threadKey,
   idempotencyKey,
 }: {
   senderKey: string;
-  workspaceMemberId: string;
   threadKey: string;
   idempotencyKey: string;
 }): InboxMessageIds => {
-  const threadId = buildInboxThreadId({
-    senderKey,
-    workspaceMemberId,
-    threadKey,
-  });
+  const threadId = buildInboxThreadId({ senderKey, threadKey });
   const messageId = v5(
     `${threadId}:message:${idempotencyKey}`,
     INBOX_MESSAGE_ID_NAMESPACE,
@@ -37,7 +32,7 @@ export const buildInboxMessageIds = ({
   return {
     threadId,
     messageId,
-    toolCallId: `call_${messageId.replace(/-/g, '')}`,
+    toolCallId: buildInboxMessageToolCallId({ messageId, position: 0 }),
     turnId: v5(`${threadId}:turn`, INBOX_MESSAGE_ID_NAMESPACE),
     openingMessageId: v5(`${threadId}:opening`, INBOX_MESSAGE_ID_NAMESPACE),
   };

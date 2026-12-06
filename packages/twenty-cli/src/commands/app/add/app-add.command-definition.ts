@@ -3,12 +3,12 @@ import { type LocalCommandDefinition } from '@/catalog/types/command-definition.
 export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
   path: ['app', 'add'],
   description:
-    'Add an object, field, logic function or front component to an app',
+    'Add an object, field, logic function, front component or validation rule to an app',
   arguments: [
     {
       name: 'entity',
       description:
-        'object, field, logic-function or front-component (prompted when omitted)',
+        'object, field, logic-function, front-component or validation-rule (prompted when omitted)',
       required: false,
     },
   ],
@@ -21,6 +21,19 @@ export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
     {
       flags: '--name <name>',
       description: 'Definition name; also determines the generated filename',
+    },
+    {
+      flags: '--create-view',
+      description: 'Create a table view for the new object',
+    },
+    {
+      flags: '--create-navigation-menu-item',
+      description: 'Create a navigation menu item for the new object',
+    },
+    {
+      flags: '--create-page-layout',
+      description:
+        'Create a record page layout and its fields view for the new object',
     },
     { flags: '--name-plural <name>', description: 'Plural API name (object)' },
     {
@@ -40,7 +53,8 @@ export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
     },
     {
       flags: '--object <uuid>',
-      description: 'Parent object universal identifier (field)',
+      description:
+        'Parent object universal identifier (field or validation rule)',
     },
     { flags: '--description <text>', description: 'Field description' },
     {
@@ -65,6 +79,7 @@ export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
   examples: [
     'twenty app add',
     'twenty app add object --name invoice --name-plural invoices --no-input',
+    'twenty app add object --name invoice --name-plural invoices --create-view --create-navigation-menu-item --create-page-layout --no-input',
     'twenty app add field --name amount --type NUMBER --object <object-universal-identifier> --json',
     'twenty app add logic-function --name send-invoice --no-input',
     'twenty app add front-component --name invoice-panel --no-input',

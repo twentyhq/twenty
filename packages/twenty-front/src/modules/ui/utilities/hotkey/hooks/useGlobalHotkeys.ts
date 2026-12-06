@@ -6,6 +6,7 @@ import { useStore } from 'jotai';
 import { useHotkeys } from 'react-hotkeys-hook';
 import {
   type HotkeyCallback,
+  type HotkeysEvent,
   type Keys,
   type Options,
 } from 'react-hotkeys-hook/dist/types';
@@ -17,12 +18,14 @@ export const useGlobalHotkeys = ({
   keys,
   callback,
   containsModifier,
+  enableOnSettingsPage,
   dependencies,
   options,
 }: {
   keys: Keys;
   callback: HotkeyCallback;
   containsModifier: boolean;
+  enableOnSettingsPage?: boolean;
   dependencies?: unknown[];
   options?: UseHotkeysOptionsWithoutBuggyOptions;
 }) => {
@@ -47,7 +50,7 @@ export const useGlobalHotkeys = ({
     : false;
 
   const handleCallback = useCallback(
-    async (keyboardEvent: KeyboardEvent, hotkeysEvent: any) => {
+    async (keyboardEvent: KeyboardEvent, hotkeysEvent: HotkeysEvent) => {
       const pendingHotkey = store.get(pendingHotkeyState.atom);
 
       if (!isDefined(pendingHotkey)) {
@@ -70,6 +73,7 @@ export const useGlobalHotkeys = ({
         },
         preventDefault,
         containsModifier,
+        enableOnSettingsPage,
       });
     },
     {

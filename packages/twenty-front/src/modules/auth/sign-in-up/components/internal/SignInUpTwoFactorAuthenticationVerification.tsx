@@ -8,13 +8,13 @@ import {
   useTwoFactorAuthenticationForm,
 } from '@/auth/sign-in-up/hooks/useTwoFactorAuthenticationForm';
 import { loginTokenState } from '@/auth/states/loginTokenState';
+import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
 } from '@/auth/states/signInUpStepState';
 import { getTwoFactorAuthenticationErrorToastOptions } from '@/auth/utils/getTwoFactorAuthenticationErrorToastOptions';
-import { useReadCaptchaToken } from '@/captcha/hooks/useReadCaptchaToken';
-import { useCaptcha } from '@/client-config/hooks/useCaptcha';
+import { useGetCaptchaToken } from '@/captcha/hooks/useGetCaptchaToken';
 import { ONBOARDING_CONTENT_BLOCK_WIDTH } from '@/onboarding/constants/OnboardingContentBlockWidth';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -24,6 +24,7 @@ import { OTPInput, type SlotProps } from 'input-otp';
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { AppPath } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { MainButton } from 'twenty-ui/components/input';
 import { Button } from 'twenty-ui/primitives/input';
@@ -164,6 +165,7 @@ const StyledSlotGroup = styled.div`
 
 const StyledActionBackLinkContainer = styled.div`
   margin: ${themeCssVariables.spacing[3]} 0 0;
+  max-width: 100%;
 `;
 
 export const SignInUpTOTPVerification = () => {
@@ -173,9 +175,9 @@ export const SignInUpTOTPVerification = () => {
   const { enqueueToast } = useToast();
 
   const navigate = useNavigateApp();
-  const { readCaptchaToken } = useReadCaptchaToken();
-  const { isCaptchaReady } = useCaptcha();
+  const { getCaptchaToken } = useGetCaptchaToken();
   const loginToken = useAtomStateValue(loginTokenState);
+  const qrCode = useAtomStateValue(qrCodeState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
   const { t } = useLingui();
 
@@ -184,20 +186,11 @@ export const SignInUpTOTPVerification = () => {
   const submitOTP = async (values: OTPFormValues) => {
     setIsLoading(true);
     try {
-      if (!isCaptchaReady) {
-        enqueueToast({
-          variant: 'error',
-          children: t`Captcha (anti-bot check) is still loading, try again`,
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      const captchaToken = readCaptchaToken();
-
       if (!loginToken) {
         return navigate(AppPath.SignInUp);
       }
+
+      const captchaToken = await getCaptchaToken();
 
       await getAuthTokensFromOTP(values.otp, loginToken, captchaToken);
     } catch (error) {
@@ -215,7 +208,11 @@ export const SignInUpTOTPVerification = () => {
   };
 
   const handleBack = () => {
-    setSignInUpStep(SignInUpStep.TwoFactorAuthenticationProvision);
+    setSignInUpStep(
+      isDefined(qrCode)
+        ? SignInUpStep.TwoFactorAuthenticationProvision
+        : SignInUpStep.Init,
+    );
   };
 
   const handleUseRecoveryCode = () => {
@@ -275,7 +272,7 @@ export const SignInUpTOTPVerification = () => {
       >{t`Submit`}</MainButton>
       <StyledActionBackLinkContainer>
         <Button variant="link" onClick={handleUseRecoveryCode}>
-          <Trans>Lost your authenticator? Use a recovery code</Trans>
+          <Trans>Lost your authenticator?</Trans>
         </Button>
       </StyledActionBackLinkContainer>
       <StyledActionBackLinkContainer>

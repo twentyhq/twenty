@@ -1,7 +1,7 @@
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { getLinkNavigationMenuItemLabel } from '@/navigation-menu-item/display/link/utils/getLinkNavigationMenuItemLabel';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
-import { useIcons } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { NavigationMenuItemNameInputFocusEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemNameInputFocusEffect';
 import { useState, type ReactNode } from 'react';
 import { styled } from '@linaria/react';
@@ -28,22 +28,28 @@ const StyledEditor = styled.div`
 
 const StyledIconPickerTrigger = styled.div`
   align-items: center;
+  border-radius: ${themeCssVariables.border.radius.sm};
   cursor: pointer;
   display: flex;
+
+  &:focus-visible {
+    outline: 2px solid ${themeCssVariables.accent.accent9};
+    outline-offset: 1px;
+  }
 `;
 
 const StyledButton = styled.button`
   align-items: center;
-  background: transparent;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
+  border-radius: ${themeCssVariables.border.radius.sm};
   display: flex;
-  font: inherit;
   font-weight: ${themeCssVariables.font.weight.medium};
   min-width: 0;
-  padding: 0;
   text-align: left;
+
+  &:focus-visible {
+    outline: 2px solid ${themeCssVariables.accent.accent9};
+    outline-offset: 1px;
+  }
 `;
 const StyledLabelButton = styled(StyledButton)`
   display: block;
@@ -51,6 +57,14 @@ const StyledLabelButton = styled(StyledButton)`
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 100%;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+`;
+const StyledFolderLabelButton = styled(StyledLabelButton)`
+  flex: 0 1 auto;
+  width: auto;
 `;
 const StyledNameInput = styled(TextInput)`
   font-weight: ${themeCssVariables.font.weight.medium};
@@ -111,6 +125,7 @@ export const NavigationMenuItemInlineEditor = ({
     );
   };
   const isFolder = item.type === NavigationMenuItemType.FOLDER;
+  const LabelButton = isFolder ? StyledFolderLabelButton : StyledLabelButton;
   const select = () => setSelectedNavigationMenuItemIdInEditMode(item.id);
   const finishRename = (value: string, clearSelection = true) => {
     void updateItem(item.id, { name: value.trim() || initialName });
@@ -147,9 +162,11 @@ export const NavigationMenuItemInlineEditor = ({
     isFolder && isNameInputVisible ? (
       <StyledNameInput
         instanceId={focusId}
+        aria-label={t`Folder name`}
         autoFocus
         selectOnFocus
         copyButton={false}
+        shouldTrim={false}
         value={name}
         onChange={setName}
         onEnter={finishRename}
@@ -167,8 +184,12 @@ export const NavigationMenuItemInlineEditor = ({
         }
       />
     ) : (
-      <StyledLabelButton
+      <LabelButton
         type="button"
+        aria-pressed={isFolder ? isSelected : undefined}
+        aria-description={
+          isFolder && isSelected ? t`Select again to rename` : undefined
+        }
         onClick={(event) => {
           event.stopPropagation();
           if (!isFolder) {
@@ -183,7 +204,7 @@ export const NavigationMenuItemInlineEditor = ({
         }}
       >
         {isFolder ? item.name : getLinkNavigationMenuItemLabel(item)}
-      </StyledLabelButton>
+      </LabelButton>
     );
   return (
     <NavigationDrawerItemEditingContext.Provider

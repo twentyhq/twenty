@@ -1,12 +1,13 @@
 import { t } from '@lingui/core/macro';
 import { print } from 'graphql';
 import { createClient } from 'graphql-sse';
+import { SESSION_COOKIE_OPT_IN_HEADER_NAME } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 import {
-  ExportRecordsDocument,
-  type CreateRecordExportInput,
-  type ExportRecordsSubscription,
+  ExportQueryResultsDocument,
+  type ExportQueryResultsInput,
+  type ExportQueryResultsSubscription,
 } from '~/generated-metadata/graphql';
 
 export const createRecordExportConnection = () => {
@@ -17,7 +18,7 @@ export const createRecordExportConnection = () => {
     input,
     onProgress,
   }: {
-    input: CreateRecordExportInput;
+    input: ExportQueryResultsInput;
     onProgress?: (progress: number) => void;
   }): Promise<void> => {
     cancel?.();
@@ -25,6 +26,7 @@ export const createRecordExportConnection = () => {
     const client = createClient({
       url: `${serverBaseUrl}/metadata`,
       credentials: 'include',
+      headers: { [SESSION_COOKIE_OPT_IN_HEADER_NAME]: '1' },
       retryAttempts: 0,
     });
 
@@ -44,8 +46,8 @@ export const createRecordExportConnection = () => {
         }
       };
       cancel = () => finish();
-      client.subscribe<ExportRecordsSubscription>(
-        { query: print(ExportRecordsDocument), variables: { input } },
+      client.subscribe<ExportQueryResultsSubscription>(
+        { query: print(ExportQueryResultsDocument), variables: { input } },
         {
           next: ({ data, errors }) => {
             if (isSettled) {
@@ -55,7 +57,7 @@ export const createRecordExportConnection = () => {
               finish(new Error(errors[0].message));
               return;
             }
-            const recordExport = data?.exportRecords;
+            const recordExport = data?.exportQueryResults;
             if (!isDefined(recordExport)) {
               return;
             }

@@ -126,6 +126,13 @@
     "isNumber": false
   },
   {
+    "path": "accent.transparent",
+    "cssVariable": "--t-accent-transparent",
+    "light": "#0047f112",
+    "dark": "#3566ff57",
+    "isNumber": false
+  },
+  {
     "path": "animation.duration.fast",
     "cssVariable": "--t-animation-duration-fast",
     "light": "0.15",
@@ -158,6 +165,13 @@
     "cssVariable": "--t-background-danger",
     "light": "color(display-p3 0.985 0.925 0.925)",
     "dark": "color(display-p3 0.211 0.081 0.099)",
+    "isNumber": false
+  },
+  {
+    "path": "background.dangerSolid",
+    "cssVariable": "--t-background-danger-solid",
+    "light": "color(display-p3 0.744 0.234 0.222)",
+    "dark": "color(display-p3 0.744 0.234 0.222)",
     "isNumber": false
   },
   {
@@ -417,6 +431,13 @@
     "cssVariable": "--t-border-radius-lg",
     "light": "16px",
     "dark": "16px",
+    "isNumber": false
+  },
+  {
+    "path": "border.radius.lgRound",
+    "cssVariable": "--t-border-radius-lg-round",
+    "light": "12px",
+    "dark": "12px",
     "isNumber": false
   },
   {
@@ -5828,6 +5849,13 @@
     "cssVariable": "--t-font-color-light",
     "light": "color(display-p3 0.702 0.702 0.702)",
     "dark": "color(display-p3 0.4 0.4 0.4)",
+    "isNumber": false
+  },
+  {
+    "path": "font.color.onAccent",
+    "cssVariable": "--t-font-color-on-accent",
+    "light": "color(display-p3 1 1 1)",
+    "dark": "color(display-p3 1 1 1)",
     "isNumber": false
   },
   {

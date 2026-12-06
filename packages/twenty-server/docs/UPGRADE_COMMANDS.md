@@ -44,7 +44,11 @@ export class AddWorkspaceIdToTotoFastInstanceCommand
 
 ### Slow instance commands
 
-Slow commands are used when a potentially long-running data migration must happen before the schema change. They only run when the `--include-slow` flag is passed.
+Use slow instance commands for potentially long-running data migrations and for new columns on heavily used core tables, such as `workspace`. A slow command can contain only schema changes; leave `runDataMigration` empty when no data backfill is needed.
+
+For new columns, annotate each entity property with `@WasIntroducedInUpgrade` pointing to the introducing command. Introduce query selections, API exposure, cache projections, generated client contracts and frontend usage only after the containing version is deployed and the slow upgrade has completed. Older released commands retain their original classification.
+
+The `upgrade` command runs slow commands in sequence. With `run-instance-commands`, pass `--include-slow` to include them.
 
 A slow command implements `SlowInstanceCommand`, which extends `FastInstanceCommand` with an additional `runDataMigration` method that executes before `up`:
 
@@ -71,7 +75,7 @@ export class BackfillWorkspaceIdSlowInstanceCommand
 }
 ```
 
-A common pattern is to pair a **fast** command (add a nullable column) with a **slow** command (backfill existing rows, then set `NOT NULL`).
+When an immediate column addition is appropriate, a common pattern is to pair a **fast** command (add a nullable column) with a **slow** command (backfill existing rows, then set `NOT NULL`). New columns on heavily used tables follow the slow-command rollout above.
 
 ## Workspace Commands
 
@@ -133,8 +137,25 @@ An upgrade command is frozen once released: self-hosters can jump several versio
 
 - **Command logic lives in its version folder.** Helpers, SQL builders, constants and legacy formats that only a command needs go under `upgrade-version-command/<version>/` (or its `utils/`), never in `src/engine` or `src/modules`. Generic primitives (flat-entity utils, schema managers, repositories) are fine to call. The `twenty/no-runtime-import-from-upgrade-command` lint rule rejects runtime imports from `upgrade-version-command/`, except the `*-upgrade-command-name.constant` files that upgrade-aware entities use.
 - **Runtime code never branches on migration state.** Do not teach the runtime to serve both the old and the new shape. When a runtime must not run against a workspace mid-migration, fence it with one explicit check and remove that check once the command leaves the cross-upgrade window.
+- **A workspace command the new runtime depends on needs a fence, or must be safe without one.** On cloud the new version serves traffic before the command reaches every workspace. Instance commands get this from the upgrade-aware decorators; workspace commands do not, so decide which one applies when you write the command.
 
 A command should also not reach into runtime services to do its work. Their behavior changes with every release; the command's must not.
+
+## Keeping workspace commands cheap
+
+A workspace command runs once per workspace (about 6k on cloud), one after another, on the primary database while it serves traffic. Whatever it costs per workspace is paid 6k times: 10 ms is a minute of writer time, 200 ms is twenty.
+
+- **Prefer idempotent DDL to reading first.** `ADD COLUMN IF NOT EXISTS` and `DROP COLUMN IF EXISTS` (`WorkspaceSchemaColumnManagerService`, `shouldSkipExistingColumns`) need no lookup at all.
+- **Scope every catalog lookup to named tables.** The command already knows its tables from the workspace cache. Filter `pg_class` with `relname = ANY(...)` or `pg_attribute` with `attrelid = to_regclass(...)`, as `2-38/utils/read-existing-column-names-by-table-name.util.ts` does. Never filter `information_schema` or `pg_class` by schema alone: there is no index on the schema, so each call scans the catalog of every workspace, and it grows with each one. In 2.65 that cost about 200 ms per workspace and held the writer at 80% CPU for 30 minutes. The `twenty/no-unscoped-catalog-query` lint rule rejects these queries.
+
+## Adding a sub-field to a composite type
+
+Every read of a composite field selects the columns of all the sub-fields its composite type declares. Code that declares a sub-field serves every workspace as soon as it deploys, while a workspace command adds the column one workspace at a time. Split the change across two releases:
+
+1. **Release N: provision the column.** List the sub-field in `PROVISIONED_COMPOSITE_PROPERTIES`, so field creation, rename and deletion handle its column and no field can take its name, and add a workspace command that adds the column to existing fields. Nothing reads or writes it.
+2. **Release N+1: declare it.** Move the sub-field from `PROVISIONED_COMPOSITE_PROPERTIES` to its composite type. The code that reads or writes it must not ship in release N.
+
+The column is named like any sub-field column, `<field><SubField>`. A field of the same object may already have that name: the workspace command of release N must fail on such a workspace rather than share the column.
 
 ## Execution Order
 

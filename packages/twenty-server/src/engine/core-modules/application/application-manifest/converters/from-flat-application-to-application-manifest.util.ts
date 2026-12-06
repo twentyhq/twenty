@@ -11,6 +11,8 @@ export type FlatApplicationHeader = Pick<
   | 'logo'
   | 'billing'
   | 'grantedCapabilities'
+  | 'grantedIframeMediaPermissions'
+  | 'allowedOutboundHosts'
   | 'packageJsonChecksum'
   | 'yarnLockChecksum'
 >;
@@ -38,6 +40,15 @@ export const fromFlatApplicationToApplicationManifest = ({
   ...(isNonEmptyArray(flatApplication.grantedCapabilities)
     ? { requestedCapabilities: flatApplication.grantedCapabilities }
     : {}),
+  ...(isNonEmptyArray(flatApplication.grantedIframeMediaPermissions)
+    ? {
+        requestedIframeMediaPermissions:
+          flatApplication.grantedIframeMediaPermissions,
+      }
+    : {}),
+  ...(isDefined(flatApplication.allowedOutboundHosts)
+    ? { allowedOutboundHosts: flatApplication.allowedOutboundHosts }
+    : {}),
   ...(isDefined(settingsFrontComponentUniversalIdentifier)
     ? {
         settingsFrontComponent: {
@@ -52,6 +63,6 @@ export const fromFlatApplicationToApplicationManifest = ({
         },
       }
     : {}),
-  packageJsonChecksum: flatApplication.packageJsonChecksum,
+  packageJsonChecksum: flatApplication.packageJsonChecksum ?? '',
   yarnLockChecksum: flatApplication.yarnLockChecksum,
 });

@@ -1,39 +1,21 @@
 import { styled } from '@linaria/react';
 import { useMemo } from 'react';
 
+import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
-import { SettingsDataModelCardTitle } from '@/settings/data-model/components/SettingsDataModelCardTitle';
+import { SettingsDataModelPreviewMiniCard } from '@/settings/data-model/components/SettingsDataModelPreviewMiniCard';
 import { SettingsDataModelFieldPreviewWidget } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewWidget';
 import { SettingsDataModelObjectPreview } from '@/settings/data-model/objects/components/SettingsDataModelObjectSummary';
 import { SettingsDataModelObjectIdentifiersForm } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm';
-import { Trans } from '@lingui/react/macro';
 import { Card } from 'twenty-ui/primitives/surfaces';
-import { themeCssVariables } from 'twenty-ui/theme';
 
 type SettingsDataModelObjectSettingsFormCardProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
 };
 
-const StyledTopCardContentContainer = styled.div`
-  > div {
-    background-color: ${themeCssVariables.background.transparent.lighter};
-  }
-`;
-
 const StyledObjectSummaryCardContainer = styled.div`
   max-width: 480px;
-
-  > div {
-    border-radius: ${themeCssVariables.border.radius.md};
-    color: ${themeCssVariables.font.color.primary};
-  }
-`;
-
-const StyledObjectSummaryCardContentContainer = styled.div`
-  > div {
-    padding: ${themeCssVariables.spacing[2]};
-  }
 `;
 
 export const SettingsDataModelObjectSettingsFormCard = ({
@@ -48,38 +30,31 @@ export const SettingsDataModelObjectSettingsFormCard = ({
   }, [objectMetadataItem]);
 
   return (
-    <Card.Root fullWidth>
-      <StyledTopCardContentContainer>
-        <Card.Content divider>
-          <SettingsDataModelCardTitle>
-            <Trans>Preview</Trans>
-          </SettingsDataModelCardTitle>
-          {labelIdentifierFieldMetadataItem ? (
-            <SettingsDataModelFieldPreviewWidget
-              objectNameSingular={objectMetadataItem.nameSingular}
-              fieldMetadataItem={labelIdentifierFieldMetadataItem}
-              withFieldLabel={false}
-            />
-          ) : (
-            <StyledObjectSummaryCardContainer>
-              <Card.Root>
-                <StyledObjectSummaryCardContentContainer>
-                  <Card.Content>
-                    <SettingsDataModelObjectPreview
-                      objectMetadataItems={[objectMetadataItem]}
-                    />
-                  </Card.Content>
-                </StyledObjectSummaryCardContentContainer>
-              </Card.Root>
-            </StyledObjectSummaryCardContainer>
-          )}
+    <SettingsPreviewCard
+      preview={
+        labelIdentifierFieldMetadataItem ? (
+          <SettingsDataModelFieldPreviewWidget
+            objectNameSingular={objectMetadataItem.nameSingular}
+            fieldMetadataItem={labelIdentifierFieldMetadataItem}
+            withFieldLabel={false}
+          />
+        ) : (
+          <StyledObjectSummaryCardContainer>
+            <SettingsDataModelPreviewMiniCard>
+              <SettingsDataModelObjectPreview
+                objectMetadataItems={[objectMetadataItem]}
+              />
+            </SettingsDataModelPreviewMiniCard>
+          </StyledObjectSummaryCardContainer>
+        )
+      }
+      content={
+        <Card.Content>
+          <SettingsDataModelObjectIdentifiersForm
+            objectMetadataItem={objectMetadataItem}
+          />
         </Card.Content>
-      </StyledTopCardContentContainer>
-      <Card.Content>
-        <SettingsDataModelObjectIdentifiersForm
-          objectMetadataItem={objectMetadataItem}
-        />
-      </Card.Content>
-    </Card.Root>
+      }
+    />
   );
 };

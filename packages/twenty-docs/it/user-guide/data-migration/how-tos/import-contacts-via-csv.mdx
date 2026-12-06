@@ -3,6 +3,8 @@ title: Importa contatti tramite CSV
 description: Guida completa passo per passo all'importazione di persone/contatti in Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Panoramica
 
 Questa guida ti accompagna nell'importazione dei tuoi contatti (Persone) in Twenty.
@@ -75,13 +77,13 @@ Telefono è un **campo annidato** che richiede più colonne:
 
 Aggiungi una colonna con l'identificatore univoco dell'Azienda:
 
-| Nome colonna    | Formato     | Esempio                                |
-| --------------- | ----------- | -------------------------------------- |
-| `companyDomain` | Formato URL | `https://acme.com`                     |
-| `companyId`     | UUID        | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
+| Nome colonna    | Formato                         | Esempio                                |
+| --------------- | ------------------------------- | -------------------------------------- |
+| `companyDomain` | Dominio, con o senza `https://` | `acme.com`                             |
+| `companyId`     | UUID                            | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
 
 <Note>
-**Usa il formato URL del dominio** (`https://acme.com`), non l'etichetta. Questo corrisponde al modo in cui le Aziende sono memorizzate in Twenty.
+**Usa il dominio**, non l'etichetta. I domini vengono normalizzati prima della corrispondenza, quindi sia `https://acme.com` sia `acme.com` funzionano.
 </Note>
 
 ### Esempio di struttura CSV
@@ -93,7 +95,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 ```
 
 <Note>
-**Suggerimento avanzato:** Fai clic su **Scarica file di esempio** durante l'importazione oppure esporta alcune Persone esistenti per vedere i nomi di colonna esatti che Twenty si aspetta.
+**Suggerimento avanzato:** Fai clic su **Scarica esempio** durante l'importazione oppure esporta alcune Persone esistenti per vedere i nomi di colonna esatti che Twenty si aspetta.
 </Note>
 
 ## Passo 2: Accedi alla funzione di importazione
@@ -102,14 +104,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 
 1. Vai a **Persone** nella barra laterale sinistra
 2. Fai clic sull'icona **⋮** in alto a destra
-3. Seleziona **Importa record**
+3. Seleziona **Importa Persone**
 
 **Opzione 2: tramite Menu Comandi**
 
 1. Premi `Cmd + K` (Mac) o `Ctrl + K` (Windows)
 2. Digita "import"
-3. Seleziona **Importa record**
-4. Scegli **Persone**
+3. Seleziona **Importa Persone** (disponibile dalla pagina Persone)
 
 ## Passo 3: Carica il tuo file
 
@@ -123,7 +124,7 @@ Twenty tenta automaticamente di associare le tue colonne ai campi. Verifica e re
 
 1. **Controlla le mappature automatiche** — verifica che siano corrette
 2. **Correggi le mappature errate** — fai clic sul menu a discesa per selezionare il campo corretto
-3. **Salta colonne** — seleziona **Non mappare** per le colonne che non vuoi importare
+3. **Salta colonne** — seleziona **Non importare** per le colonne che non vuoi importare
 
 ### Regole importanti di mappatura
 
@@ -159,7 +160,7 @@ Se hai campi Selezione o Multiselezione (come Origine del lead):
 3. Oppure crea nuove opzioni se necessario
 
 <Note>
-Le opzioni dei campi Selezione usano i **nomi API**, non le etichette visualizzate. Controlla **Impostazioni → Modello dati** → Abilita la **Modalità avanzata** per vedere i nomi API.
+I valori che corrispondono al **nome API** di un'opzione o all'etichetta visualizzata esatta vengono associati automaticamente. Per visualizzarli, apri il campo in **Impostazioni → Modello di dati**, quindi scegli **Mostra valori API** dal menu **⋮** accanto a **Opzioni**.
 </Note>
 
 ## Passaggio 6: Rivedi e correggi gli errori
@@ -173,12 +174,12 @@ Prima di completare l'importazione, Twenty convalida i tuoi dati:
 
 ### Errori comuni di importazione dei contatti
 
-| Errore                          | Causa                                   | Soluzione                                               |
-| ------------------------------- | --------------------------------------- | ------------------------------------------------------- |
-| **Email duplicata**             | L'email esiste già in Twenty o nel file | Rimuovi il duplicato o aggiorna il record esistente     |
-| **Formato email non valido**    | Formato email errato                    | Correggi in `name@domain.com`                           |
-| **Relazione non trovata**       | L'Azienda non esiste                    | Importa prima le Aziende oppure correggi il riferimento |
-| **Campo obbligatorio mancante** | Il campo obbligatorio è vuoto           | Compila il valore oppure rimuovi la riga                |
+| Errore                          | Causa                                            | Soluzione                                                                                   |
+| ------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| **Email duplicata**             | L'indirizzo email compare due volte nel tuo file | Rimuovi una delle righe. Un indirizzo email già esistente in Twenty aggiorna quella persona |
+| **Formato email non valido**    | Formato email errato                             | Correggi in `name@domain.com`                                                               |
+| **Relazione non trovata**       | L'Azienda non esiste                             | Importa prima le Aziende oppure correggi il riferimento                                     |
+| **Campo obbligatorio mancante** | Il campo obbligatorio è vuoto                    | Compila il valore oppure rimuovi la riga                                                    |
 
 ## Passaggio 7: Completa l'importazione
 
@@ -240,3 +241,5 @@ Problemi? Controlla:
 * [Come correggere gli errori di importazione](/it/user-guide/data-migration/how-tos/fix-import-errors)
 * [Come importare le relazioni](/it/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)
 * [Riferimento alla mappatura dei campi](/it/user-guide/data-migration/capabilities/field-mapping)
+
+<PageBanner illustration="data-migration" />

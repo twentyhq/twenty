@@ -1,18 +1,19 @@
-import { Suspense, lazy } from 'react';
+import { LazyFrontComponentRenderer } from '@/front-components/components/LazyFrontComponentRenderer';
+import { Suspense } from 'react';
 
 import { FrontComponentSkeletonLoader } from '@/front-components/components/FrontComponentSkeletonLoader';
 import { viewableFrontComponentIdComponentState } from '@/side-panel/pages/front-component/states/viewableFrontComponentIdComponentState';
 import { viewableFrontComponentRecordContextComponentState } from '@/side-panel/pages/front-component/states/viewableFrontComponentRecordContextComponentState';
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
+import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { isDefined } from 'twenty-shared/utils';
 
-const FrontComponentRenderer = lazy(() =>
-  import('@/front-components/components/FrontComponentRenderer').then(
-    (module) => ({ default: module.FrontComponentRenderer }),
-  ),
-);
-
 export const SidePanelFrontComponentPage = () => {
+  const sidePanelPageInstanceId = useAvailableComponentInstanceIdOrThrow(
+    SidePanelPageComponentInstanceContext,
+  );
+
   const viewableFrontComponentId = useAtomComponentStateValue(
     viewableFrontComponentIdComponentState,
   );
@@ -25,17 +26,17 @@ export const SidePanelFrontComponentPage = () => {
     return null;
   }
 
-  const selectedRecordIds = isDefined(
-    viewableFrontComponentRecordContext?.recordId,
-  )
-    ? [viewableFrontComponentRecordContext.recordId]
-    : undefined;
-
   return (
     <Suspense fallback={<FrontComponentSkeletonLoader />}>
-      <FrontComponentRenderer
+      <LazyFrontComponentRenderer
+        hostInstanceId={`side-panel-page-${sidePanelPageInstanceId}`}
         frontComponentId={viewableFrontComponentId}
-        selectedRecordIds={selectedRecordIds}
+        selectedRecordIds={
+          viewableFrontComponentRecordContext?.selectedRecordIds
+        }
+        selectedRecordsFilter={
+          viewableFrontComponentRecordContext?.selectedRecordsFilter
+        }
         objectNameSingular={
           viewableFrontComponentRecordContext?.objectNameSingular
         }

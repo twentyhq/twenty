@@ -3,11 +3,13 @@ title: Importare le relazioni tra oggetti
 description: Importare le relazioni tra record tramite CSV.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Panoramica
 
 Twenty supporta l'importazione delle relazioni tra oggetti durante l'importazione CSV. Ciò consente di collegare i record (ad es., associare Persone ad Aziende) come parte della migrazione dei dati.
 
-<Note>**Attualmente supportate per l'importazione**: Relazioni uno a molti che puntano a un singolo tipo di oggetto su ciascun lato (ad es., Persone → Aziende). Le relazioni che puntano a più tipi di oggetto non sono ancora supportate per importazione/esportazione.</Note>
+<Note>**Attualmente supportate per l'importazione**: Relazioni uno a molti che puntano a un singolo tipo di oggetto su ciascun lato (ad es., Persone → Aziende). Le relazioni che puntano a più tipi di oggetti non sono ancora supportate nell'importazione.</Note>
 
 ## Come funzionano le relazioni in Twenty
 
@@ -44,21 +46,14 @@ Qui, il Progetto è sul lato "uno". Più record di oggetti diversi possono colle
 <img src="/images/user-guide/fields/one-to-many-morph.png" style={{width:'100%'}} />
 
 <Warning>
-**Limitazione di import/export**: Le relazioni che puntano a più tipi di oggetto (come Note → Persone/Aziende/Opportunità) non sono ancora supportate nell'importazione o esportazione CSV.
+**Limitazione di importazione**: Le relazioni che puntano a più tipi di oggetti (come Note → Persone/Aziende/Opportunità) sono **non ancora supportate** nell'importazione CSV. Possono essere importate solo le relazioni che indicano un singolo tipo di oggetto.
 
-* **Importazione**: Possono essere importate solo relazioni uno a molti che puntano a un singolo tipo di oggetto su ciascun lato
-* **Esportazione**: Le colonne per le relazioni che puntano a più tipi di oggetto sono attualmente lasciate vuote
-
-È nella nostra roadmap.
+Esportazione li supporta: sul lato "molti", gli ID record collegati vengono esportati in una colonna per oggetto di destinazione.
 </Warning>
 
 ### Cosa non è supportato oggi
 
-**Relazioni molti a molti** non sono ancora disponibili. Ad esempio, attualmente non è possibile creare una relazione in cui:
-
-* Molte Persone sono collegate a molti Progetti
-
-<Note>Molti a molte relazioni sono previsti per H2 2026.</Note>
+**Molti a molte relazioni** (per esempio, molte persone collegate a molti progetti) sono costruiti con un oggetto di giunzione e non possono essere importati direttamente. Importa invece i record nell'oggetto giunzione. Vedi [Crea moltissimi rapporti](/it/user-guide/data-model/how-tos/create-many-to-many-relations).
 
 ## Collegare i record durante l'importazione
 
@@ -80,7 +75,7 @@ Prima di importare il lato "molti", i record del lato "uno" devono già esistere
 * Importa o crea prima i record del lato "uno" (ad es., Aziende)
 * Verifica il loro identificatore univoco. Può essere:
   * L'`id` (UUID di Twenty)
-  * Un campo impostato come univoco (ad es., `domain` per le Aziende o un ID esterno dal tuo sistema precedente)
+  * Un campo impostato come univoco (ad esempio, **Nome dominio** per le aziende o un ID esterno del sistema precedente)
 
 <Warning>L'importazione non riuscirà se viene fatto riferimento a un record inesistente.</Warning>
 
@@ -121,18 +116,18 @@ Se non esiste:
 
 ### Campi univoci disponibili per le relazioni
 
-| Oggetto                                     | Campi univoci disponibili                              |
-| ------------------------------------------- | ------------------------------------------------------ |
-| **Aziende**                                 | `id`, `domain`, qualsiasi campo univoco personalizzato |
-| **Persone**                                 | `id`, `email`, qualsiasi campo univoco personalizzato  |
-| **Membri del Workspace**                    | `id`, `email` (non il nome)                            |
-| **Altri oggetti standard e personalizzati** | `id`, qualsiasi campo contrassegnato come univoco      |
+| Oggetto                                     | Campi univoci disponibili                                               |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| **Aziende**                                 | `id`, **Nome dominio**, qualsiasi campo unico personalizzato            |
+| **Persone**                                 | `id`, **Emails** (email primaria), qualsiasi campo unico personalizzato |
+| **Membri del Workspace**                    | `id`, **Email utente** (non nome)                                       |
+| **Altri oggetti standard e personalizzati** | `id`, qualsiasi campo contrassegnato come univoco                       |
 
 <Note>**Collegamento ai membri dello Spazio di lavoro**: quando la relazione punta ai Membri dello Spazio di lavoro (il tuo team che accede a Twenty), fai riferimento al loro **indirizzo email**, non al nome.</Note>
 
 <Note>Consigliamo di usare `domain` per le Aziende ed `email` per le Persone, poiché sono leggibili e facili da mantenere nei fogli di calcolo.</Note>
 
-<Note>**Promemoria**: I record eliminati temporaneamente (visibili in Menu Comandi → Vedi record eliminati) contano ai fini dei criteri di unicità. Se importi un record con lo stesso valore univoco di un record eliminato, il record eliminato verrà ripristinato. Vedi [Vincoli di unicità](/it/user-guide/data-migration/capabilities/uniqueness-constraints) per maggiori dettagli.</Note>
+<Note>**Promemoria**: i record Soft-deleted (visibili sotto il menu dei comandi → Vedi cancellati [Object]) contano verso i criteri di unicità. Se importi un record con lo stesso valore univoco di un record eliminato, il record eliminato verrà ripristinato. Vedi [Vincoli di unicità](/it/user-guide/data-migration/capabilities/uniqueness-constraints) per maggiori dettagli.</Note>
 
 ## Regola dell'ordine di importazione
 
@@ -146,3 +141,5 @@ Se non esiste:
 
 Il record padre deve esistere prima di potervi fare riferimento.
 </Warning>
+
+<PageBanner illustration="card-page-relations" />

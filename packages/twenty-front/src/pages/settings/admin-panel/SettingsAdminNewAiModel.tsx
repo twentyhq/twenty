@@ -5,6 +5,7 @@ import { GET_MODELS_DEV_SUGGESTIONS } from '@/settings/admin-panel/ai/graphql/qu
 import { useCustomAiProviderAccess } from '@/settings/admin-panel/ai/hooks/useCustomAiProviderAccess';
 import { type GetAiProvidersResult } from '@/settings/admin-panel/ai/types/GetAiProvidersResult';
 import { useApolloAdminClient } from '@/settings/admin-panel/apollo/hooks/useApolloAdminClient';
+import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAdminPage';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
@@ -304,12 +305,12 @@ export const SettingsAdminNewAiModel = () => {
       });
 
       enqueueToast({
-        variant: 'success',
+        status: 'success',
         children: t`Model "${values.label.trim()}" added`,
       });
       navigate(providerDetailPath);
     } catch {
-      enqueueToast({ variant: 'error', children: t`Failed to add model` });
+      enqueueToast({ status: 'error', children: t`Failed to add model` });
     } finally {
       setIsSubmitting(false);
     }
@@ -324,7 +325,7 @@ export const SettingsAdminNewAiModel = () => {
         title={t`New Model`}
         links={[
           {
-            children: <Trans>Admin Panel</Trans>,
+            children: t(SETTINGS_ADMIN_PAGE.label),
             href: getSettingsPath(SettingsPath.AdminPanel),
           },
           {
@@ -349,6 +350,8 @@ export const SettingsAdminNewAiModel = () => {
               action={
                 <InlineBanner.Action
                   href={getSettingsPath(SettingsPath.AdminPanelOrganization)}
+                  nativeButton={false}
+                  role="link"
                   render={
                     <Link
                       to={getSettingsPath(SettingsPath.AdminPanelOrganization)}
@@ -369,7 +372,7 @@ export const SettingsAdminNewAiModel = () => {
                   ? t`Select a known model or add a custom one`
                   : t`The model identifier used by the provider API`
               }
-              adornment={
+              actions={
                 <OrganizationAdornment
                   tooltipContent={customAiProviderTooltipContent}
                 />

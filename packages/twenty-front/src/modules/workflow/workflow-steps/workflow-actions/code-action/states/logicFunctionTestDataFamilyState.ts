@@ -2,7 +2,7 @@ import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAt
 import { LogicFunctionExecutionStatus } from '~/generated-metadata/graphql';
 
 export type LogicFunctionTestData = {
-  input: { [field: string]: any };
+  input: object;
   shouldInitInput: boolean;
   output: {
     data?: string;
@@ -15,7 +15,7 @@ export type LogicFunctionTestData = {
 };
 
 export const DEFAULT_OUTPUT_VALUE = {
-  data: 'Enter an input above then press "Test"',
+  data: '',
   logs: '',
   status: LogicFunctionExecutionStatus.IDLE,
 };

@@ -84,7 +84,13 @@ export const useTriggerRecordBoardInitialQuery = () => {
       };
 
       const recordIndexGroupsRecordsGroupByLazyQueryResult =
-        await executeRecordIndexGroupsRecordsLazyGroupBy();
+        await executeRecordIndexGroupsRecordsLazyGroupBy().catch(
+          (error: unknown) => {
+            cleanStateBeforeExit();
+
+            throw error;
+          },
+        );
 
       if (!isDefined(recordIndexGroupsRecordsGroupByLazyQueryResult)) {
         cleanStateBeforeExit();
@@ -106,8 +112,8 @@ export const useTriggerRecordBoardInitialQuery = () => {
 
       for (const recordGroupDefinition of recordGroupDefinitions) {
         const foundGroupInResult = groups?.find(
-          (recordGroup: any) =>
-            (recordGroup.groupByDimensionValues[0] as string) ===
+          (recordGroup) =>
+            recordGroup.groupByDimensionValues[0] ===
             recordGroupDefinition.value,
         );
 

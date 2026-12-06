@@ -1,24 +1,30 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { chunk } from 'src/utils/chunk';
+import {
+  buildMessageInteraction,
+  MESSAGE_SELECTION,
+  type MessageNode,
+  type MessageParticipantNode,
+} from 'src/utils/collect-message-interactions';
 import { executeWithRetry } from 'src/utils/execute-with-retry';
+import { type InteractionKind } from 'src/utils/update-person-last-contact';
 
 const PAGE_SIZE = 200;
 
 type EmailInteraction = {
   personId: string;
   messageId: string;
-  receivedAt: string;
+  message: MessageNode;
 };
 type MeetingInteraction = {
   personId: string;
   calendarEventId: string;
   startsAt: string;
 };
-type MessageMemberInfo = { ownerId: string; fromIsMember: boolean };
-type ContactItem = { kind: 'email' | 'meeting'; id: string };
+type ContactItem = { kind: InteractionKind; id: string };
 
-export type LastContact = { at: string; item: ContactItem };
 export type PersonUpdateData = Record<string, string | null>;
 
 export type PersonAgg = {
@@ -53,7 +59,7 @@ const collectEmailInteractions = async (
               node: {
                 id: true,
                 personId: true,
-                message: { id: true, receivedAt: true },
+                message: { id: true, ...MESSAGE_SELECTION },
               },
             },
             pageInfo: { hasNextPage: true, endCursor: true },
@@ -62,13 +68,17 @@ const collectEmailInteractions = async (
       );
 
       for (const edge of messageParticipants?.edges ?? []) {
-        const { personId, message } = edge.node;
-        if (personId && message?.id && message?.receivedAt) {
-          interactions.push({
-            personId,
-            messageId: message.id,
-            receivedAt: message.receivedAt,
-          });
+        const { personId, message } = edge.node as {
+          personId?: string | null;
+          message?: (MessageNode & { id?: string | null }) | null;
+        };
+        if (
+          isDefined(personId) &&
+          isDefined(message?.id) &&
+          isDefined(message.receivedAt) &&
+          !message.isDraft
+        ) {
+          interactions.push({ personId, messageId: message.id, message });
         }
       }
 
@@ -138,11 +148,11 @@ const collectMeetingInteractions = async (
   return interactions;
 };
 
-const collectMessageMemberInfo = async (
+const collectTeamMemberParticipants = async (
   client: CoreApiClient,
   messageIds: string[],
-): Promise<Map<string, MessageMemberInfo>> => {
-  const infoByMessageId = new Map<string, MessageMemberInfo>();
+): Promise<Map<string, MessageParticipantNode[]>> => {
+  const participantsByMessageId = new Map<string, MessageParticipantNode[]>();
 
   for (const ids of chunk(messageIds, PAGE_SIZE)) {
     let after: string | undefined;
@@ -168,19 +178,17 @@ const collectMessageMemberInfo = async (
       );
 
       for (const edge of messageParticipants?.edges ?? []) {
-        const { messageId, role, workspaceMemberId } = edge.node;
-        if (!messageId || !workspaceMemberId) {
+        const participant = edge.node as MessageParticipantNode;
+        const messageId = participant.messageId;
+        if (!messageId) {
           continue;
         }
-        const info = infoByMessageId.get(messageId) ?? {
-          ownerId: workspaceMemberId,
-          fromIsMember: false,
-        };
-        if (role === 'FROM') {
-          info.ownerId = workspaceMemberId;
-          info.fromIsMember = true;
+        const participants = participantsByMessageId.get(messageId);
+        if (participants) {
+          participants.push(participant);
+        } else {
+          participantsByMessageId.set(messageId, [participant]);
         }
-        infoByMessageId.set(messageId, info);
       }
 
       after = messageParticipants?.pageInfo.hasNextPage
@@ -189,7 +197,7 @@ const collectMessageMemberInfo = async (
     } while (after);
   }
 
-  return infoByMessageId;
+  return participantsByMessageId;
 };
 
 const collectCalendarOwners = async (
@@ -245,16 +253,33 @@ const collectCalendarOwners = async (
   return ownerByCalendarEventId;
 };
 
-const foldEmail = (
-  agg: PersonAgg,
-  receivedAt: string,
-  messageId: string,
-  info: MessageMemberInfo | undefined,
-): void => {
-  if (!agg.lastEmail || receivedAt > agg.lastEmail.at) {
-    agg.lastEmail = { at: receivedAt, id: messageId };
+const foldMessage = ({
+  agg,
+  email,
+  participants,
+}: {
+  agg: PersonAgg;
+  email: EmailInteraction;
+  participants: MessageParticipantNode[];
+}): void => {
+  const interaction = buildMessageInteraction({
+    message: email.message,
+    participants,
+  });
+
+  if (!isDefined(interaction)) {
+    return;
   }
-  if (info?.fromIsMember) {
+
+  const { receivedAt } = interaction;
+
+  if (
+    interaction.kind === 'email' &&
+    (!agg.lastEmail || receivedAt > agg.lastEmail.at)
+  ) {
+    agg.lastEmail = { at: receivedAt, id: email.messageId };
+  }
+  if (interaction.direction === 'outbound') {
     if (!agg.lastOutboundAt || receivedAt > agg.lastOutboundAt) {
       agg.lastOutboundAt = receivedAt;
     }
@@ -263,8 +288,8 @@ const foldEmail = (
   }
   if (!agg.lastContactAt || receivedAt > agg.lastContactAt) {
     agg.lastContactAt = receivedAt;
-    agg.lastContactById = info?.ownerId ?? null;
-    agg.item = { kind: 'email', id: messageId };
+    agg.lastContactById = interaction.workspaceMemberId;
+    agg.item = { kind: interaction.kind, id: email.messageId };
   }
 };
 
@@ -290,9 +315,6 @@ const foldMeeting = (
   }
 };
 
-// Aggregates every email and meeting interaction of the given people into one
-// last-contact snapshot per person, resolving the owning team member and the
-// inbound/outbound direction from the message and calendar participants.
 export const buildPersonAggregates = async (
   client: CoreApiClient,
   personIds: string[],
@@ -313,10 +335,12 @@ export const buildPersonAggregates = async (
     ...new Set(meetings.map((meeting) => meeting.calendarEventId)),
   ];
 
-  const [messageMemberInfo, calendarOwners] = await Promise.all([
-    collectMessageMemberInfo(client, messageIds),
-    collectCalendarOwners(client, calendarEventIds),
-  ]);
+  const [teamMemberParticipantsByMessageId, calendarOwners] = await Promise.all(
+    [
+      collectTeamMemberParticipants(client, messageIds),
+      collectCalendarOwners(client, calendarEventIds),
+    ],
+  );
 
   const aggFor = (personId: string): PersonAgg => {
     const existing = aggByPersonId.get(personId);
@@ -329,12 +353,12 @@ export const buildPersonAggregates = async (
   };
 
   for (const email of emails) {
-    foldEmail(
-      aggFor(email.personId),
-      email.receivedAt,
-      email.messageId,
-      messageMemberInfo.get(email.messageId),
-    );
+    foldMessage({
+      agg: aggFor(email.personId),
+      email,
+      participants:
+        teamMemberParticipantsByMessageId.get(email.messageId) ?? [],
+    });
   }
   for (const meeting of meetings) {
     foldMeeting(
@@ -348,51 +372,21 @@ export const buildPersonAggregates = async (
   return aggByPersonId;
 };
 
-export const pickPersonLastContact = (
+export const buildPersonUpdateData = (
   agg: PersonAgg | undefined,
-): LastContact | undefined =>
-  agg?.lastContactAt && agg.item
-    ? { at: agg.lastContactAt, item: agg.item }
-    : undefined;
-
-export const pickLatestLastContact = (
-  contacts: LastContact[],
-): LastContact | undefined =>
-  contacts.reduce<LastContact | undefined>(
-    (latest, contact) =>
-      !latest || contact.at > latest.at ? contact : latest,
-    undefined,
-  );
-
-export const buildPersonUpdateData = (agg: PersonAgg): PersonUpdateData => ({
-  ...(agg.lastContactAt
-    ? {
-        lastContactAt: agg.lastContactAt,
-        lastContactById: agg.lastContactById ?? null,
-      }
-    : {}),
-  ...(agg.lastOutboundAt ? { lastOutboundAt: agg.lastOutboundAt } : {}),
-  ...(agg.lastInboundAt ? { lastInboundAt: agg.lastInboundAt } : {}),
-  ...(agg.lastEmail ? { lastEmailId: agg.lastEmail.id } : {}),
-  ...(agg.lastMeeting ? { lastMeetingId: agg.lastMeeting.id } : {}),
-  ...(agg.item?.kind === 'email'
-    ? {
-        lastContactItemMessageId: agg.item.id,
-        lastContactItemCalendarEventId: null,
-      }
-    : agg.item?.kind === 'meeting'
-      ? {
-          lastContactItemCalendarEventId: agg.item.id,
-          lastContactItemMessageId: null,
-        }
-      : {}),
+): PersonUpdateData => ({
+  lastContactAt: agg?.lastContactAt ?? null,
+  lastContactById: agg?.lastContactById ?? null,
+  lastOutboundAt: agg?.lastOutboundAt ?? null,
+  lastInboundAt: agg?.lastInboundAt ?? null,
+  lastEmailId: agg?.lastEmail?.id ?? null,
+  lastMeetingId: agg?.lastMeeting?.id ?? null,
+  lastContactItemMessageId:
+    isDefined(agg?.item) && agg.item.kind !== 'meeting' ? agg.item.id : null,
+  lastContactItemCalendarEventId:
+    agg?.item?.kind === 'meeting' ? agg.item.id : null,
 });
 
-export const buildRelatedUpdateData = ({
-  at,
-  item,
-}: LastContact): PersonUpdateData => ({
-  lastContactAt: at,
-  lastContactItemMessageId: item.kind === 'email' ? item.id : null,
-  lastContactItemCalendarEventId: item.kind === 'meeting' ? item.id : null,
-});
+export const PERSON_LAST_CONTACT_FIELD_NAMES = Object.keys(
+  buildPersonUpdateData(undefined),
+);

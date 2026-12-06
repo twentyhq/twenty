@@ -1,11 +1,11 @@
-import { t } from '@lingui/core/macro';
-import { Separator } from '@/settings/components/Separator';
-import { SettingsDataModelPreviewFormCard } from '@/settings/data-model/components/SettingsDataModelPreviewFormCard';
+import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
+import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { SettingsDataModelFieldIsUniqueForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm';
 import { SettingsDataModelFieldNumberForm } from '@/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm';
 import { SettingsDataModelFieldPreviewWidget } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewWidget';
 import { useFormContext } from 'react-hook-form';
 import { FieldMetadataType } from 'twenty-shared/types';
+import { useLingui } from '@lingui/react/macro';
 
 type SettingsDataModelFieldNumberSettingsFormCardProps = {
   disabled?: boolean;
@@ -18,10 +18,11 @@ export const SettingsDataModelFieldNumberSettingsFormCard = ({
   existingFieldMetadataId,
   objectNameSingular,
 }: SettingsDataModelFieldNumberSettingsFormCardProps) => {
+  const { t } = useLingui();
   const { watch } = useFormContext();
 
   return (
-    <SettingsDataModelPreviewFormCard
+    <SettingsPreviewCard
       preview={
         <SettingsDataModelFieldPreviewWidget
           fieldMetadataItem={{
@@ -33,13 +34,13 @@ export const SettingsDataModelFieldNumberSettingsFormCard = ({
           objectNameSingular={objectNameSingular}
         />
       }
-      form={
+      content={
         <>
           <SettingsDataModelFieldNumberForm
             disabled={disabled}
             existingFieldMetadataId={existingFieldMetadataId}
           />
-          <Separator />
+          <SettingsCardSeparator />
           <SettingsDataModelFieldIsUniqueForm
             fieldType={FieldMetadataType.NUMBER}
             existingFieldMetadataId={existingFieldMetadataId}

@@ -1,10 +1,12 @@
 ---
 title: Ghid de pornire rapidă
 description: Pune Twenty în funcțiune în mai puțin de 5 minute — în cloud sau autogăzduit.
-icon: play
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { CardTitle } from "/snippets/card-title.mdx"
 
 ## Înregistrare
 
@@ -12,11 +14,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
   <Step title="Creează-ți contul">
     Accesează [app.twenty.com](https://app.twenty.com) și înscrie-te cu Google, Microsoft sau e-mail.
   </Step>
-  <Step title="Alege o perioadă de încercare">
-    Alege **30 de zile** (cu card) sau **7 zile** (fără card). Ambele includ acces complet — contacte nelimitate, integrare e-mail, obiecte personalizate, API. Poți schimba oricând planul sau intervalul de facturare.
+  <Step title="Configurează-ți spațiul de lucru">
+    Twenty îți creează spațiul de lucru, apoi te ghidează prin conectarea contului tău Google sau Microsoft (poți omite acest pas), crearea profilului tău și invitarea echipei tale.
   </Step>
-  <Step title="Creează spațiul tău de lucru">
-    După confirmarea plății prin Stripe, vei configura numele spațiului de lucru și profilul de utilizator. Poți anula oricând.
+  <Step title="Alege o perioadă de încercare">
+    Alege **30 de zile** (cu card) sau **7 zile** (fără card). Ambele includ acces complet: contacte nelimitate, integrare e-mail, obiecte personalizate, API. Poți schimba oricând planul sau intervalul de facturare și poți anula oricând.
   </Step>
 </Steps>
 
@@ -28,7 +30,7 @@ Odată ce ai intrat, ai trei pași pentru a face Twenty al tău:
 
 ### 1. Conectează-ți căsuța de e-mail
 
-Accesează **Setări → Conturi** și conectează-ți contul Google sau Microsoft. Twenty va importa e-mailurile și evenimentele din calendar și va crea automat contacte din interacțiuni. Folosești un alt furnizor? Poți adăuga căsuțe poștale prin SMTP sau calendare prin CalDAV de pe aceeași pagină.
+Accesează **Setări → Preferințe aplicații**, deschide fila **Conturi** și conectează-ți contul Google sau Microsoft. Twenty va importa e-mailurile și evenimentele din calendar și va crea automat contacte din interacțiuni. Folosești un alt furnizor? Poți adăuga căsuțe poștale prin IMAP/SMTP sau calendare prin CalDAV de pe aceeași pagină.
 
 <Note>Începe de aici — conectarea unei căsuțe poștale oferă echipei tale valoare imediată cu date reale înainte de a personaliza orice altceva.</Note>
 
@@ -57,17 +59,23 @@ Folosește meniul Comandă (`Cmd+K` / `Ctrl+K`) pentru a importa Persoane, Compa
 
 ## Pașii următori
 
-<CardGroup cols={2}>
-  <Card title="Învață structura interfeței" icon="table-columns" href="/ro/getting-started/core-concepts/layout">
-    Navigare, vizualizări, meniul Comandă, panou lateral.
+<CardGroup cols={2} className="documentation-card-group">
+  <Card href="/ro/getting-started/core-concepts/layout" img="/images/user-guide/halftone/layout-window-v1.svg">
+    <CardTitle>Învață structura</CardTitle>
+    Bară laterală, vizualizări, meniu de comenzi, panou lateral.
   </Card>
-  <Card title="Creează fluxuri de lucru" icon="bolt" href="/ro/user-guide/workflows/overview">
+  <Card href="/ro/user-guide/workflows/overview" img="/images/user-guide/halftone/workflows-belt-v1.svg">
+    <CardTitle>Creează Workflows</CardTitle>
     Automatizează-ți procesele de afaceri.
   </Card>
-  <Card title="Creează vizualizări" icon="table" href="/ro/user-guide/layout/overview">
+  <Card href="/ro/user-guide/views-pipelines/overview" img="/images/documentation/section-overview-icons-v1/views-pipelines.svg">
+    <CardTitle>Creează vizualizări</CardTitle>
     Tabel, kanban, calendar — filtrează și sortează-ți datele.
   </Card>
-  <Card title="Explorează API-ul" icon="plug" href="/ro/developers/extend/api">
-    Schemă per tenant pentru REST și GraphQL.
+  <Card href="/ro/developers/extend/api" img="/images/documentation/topic-icons-v1/api.svg">
+    <CardTitle>Explorează API-ul</CardTitle>
+    REST și GraphQL cu schemă per tenant.
   </Card>
 </CardGroup>
+
+<PageBanner illustration="getting-started-quickstart" />

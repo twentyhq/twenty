@@ -1,15 +1,18 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { type DraftValidationRuleViolation } from '@/validation-rules/types/DraftValidationRuleViolation';
+import { type ValidationRuleViolation } from '@/validation-rules/types/ValidationRuleViolation';
 import { type ValidationRule } from '@/validation-rules/types/ValidationRule';
-import { isUndefined } from '@sniptt/guards';
+import { isNonEmptyString, isUndefined } from '@sniptt/guards';
 import {
   fieldMetadataDefaultValueFunctionName,
-  type ValidationRuleFieldDescriptor,
+  FieldMetadataType,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
   evaluateValidationRuleExpression,
   isDefined,
+  isPlainObject,
+  isExpressionPreviousValuePath,
 } from 'twenty-shared/utils';
 import { stripSimpleQuotesFromStringRecursive } from '~/utils/string/stripSimpleQuotesFromString';
 
@@ -27,6 +30,41 @@ const isServerFilledField = (
 ): boolean =>
   fieldMetadataItem.isSystem ||
   FUNCTION_DEFAULT_VALUES.includes(fieldMetadataItem.defaultValue);
+
+const IS_DRAFT_VALUE_COMPLETED_BY_SERVER_BY_FIELD_TYPE: Partial<
+  Record<FieldMetadataType, (draftValue: unknown) => boolean>
+> = {
+  [FieldMetadataType.RICH_TEXT]: (draftValue) =>
+    isPlainObject(draftValue) &&
+    isNonEmptyString(draftValue.tiptap) &&
+    !isNonEmptyString(draftValue.markdown),
+};
+
+const computeFieldNamesResolvedByServer = ({
+  draftRecord,
+  fields,
+  fieldMetadataItems,
+}: {
+  draftRecord: Record<string, unknown>;
+  fields: ExpressionFieldDescriptor[];
+  fieldMetadataItems: DraftFieldMetadataItem[];
+}): string[] => [
+  ...fieldMetadataItems
+    .filter(
+      (fieldMetadataItem) =>
+        isServerFilledField(fieldMetadataItem) &&
+        !(fieldMetadataItem.name in draftRecord),
+    )
+    .map((fieldMetadataItem) => fieldMetadataItem.name),
+  ...fields
+    .filter(
+      (field) =>
+        IS_DRAFT_VALUE_COMPLETED_BY_SERVER_BY_FIELD_TYPE[field.type]?.(
+          draftRecord[field.name],
+        ) === true,
+    )
+    .map((field) => field.name),
+];
 
 const withStaticDefaultValues = ({
   draftRecord,
@@ -58,12 +96,12 @@ const canEvaluateOnDraft = ({
   expression,
   fields,
   draftRecord,
-  serverFilledFieldNames,
+  fieldNamesResolvedByServer,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   draftRecord: Record<string, unknown>;
-  serverFilledFieldNames: string[];
+  fieldNamesResolvedByServer: string[];
 }): boolean => {
   const compilationResult = compileValidationRuleExpression({
     expression,
@@ -74,7 +112,9 @@ const canEvaluateOnDraft = ({
     return false;
   }
 
-  const bindingPaths = Object.keys(compilationResult.bindings);
+  const bindingPaths = Object.keys(compilationResult.bindings).filter(
+    (bindingPath) => !isExpressionPreviousValuePath(bindingPath),
+  );
 
   const isEveryReferencedRelationLoaded = bindingPaths
     .filter((bindingPath) => bindingPath.includes('.'))
@@ -85,12 +125,11 @@ const canEvaluateOnDraft = ({
       return typeof relatedRecord === 'object' && isDefined(relatedRecord);
     });
 
-  const isEveryServerFilledFieldInDraft = bindingPaths
+  const isNoReferencedFieldResolvedByServer = bindingPaths
     .map((bindingPath) => bindingPath.split('.')[0])
-    .filter((fieldName) => serverFilledFieldNames.includes(fieldName))
-    .every((fieldName) => fieldName in draftRecord);
+    .every((fieldName) => !fieldNamesResolvedByServer.includes(fieldName));
 
-  return isEveryReferencedRelationLoaded && isEveryServerFilledFieldInDraft;
+  return isEveryReferencedRelationLoaded && isNoReferencedFieldResolvedByServer;
 };
 
 const withRelationPresenceFromJoinColumns = ({
@@ -98,7 +137,7 @@ const withRelationPresenceFromJoinColumns = ({
   fields,
 }: {
   draftRecord: Record<string, unknown>;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): Record<string, unknown> =>
   fields
     .filter((field) => isDefined(field.relationTargetFields))
@@ -121,24 +160,28 @@ const withRelationPresenceFromJoinColumns = ({
 export const computeDraftValidationRuleViolations = ({
   validationRules,
   draftRecord,
+  previousRecord,
   fields,
   fieldMetadataItems,
   now,
 }: {
   validationRules: ValidationRule[];
   draftRecord: Record<string, unknown>;
-  fields: ValidationRuleFieldDescriptor[];
+  previousRecord?: Record<string, unknown>;
+  fields: ExpressionFieldDescriptor[];
   fieldMetadataItems: DraftFieldMetadataItem[];
   now: string;
-}): DraftValidationRuleViolation[] => {
+}): ValidationRuleViolation[] => {
   const draftRecordWithDefaultValues = withStaticDefaultValues({
     draftRecord,
     fieldMetadataItems,
   });
 
-  const serverFilledFieldNames = fieldMetadataItems
-    .filter(isServerFilledField)
-    .map((fieldMetadataItem) => fieldMetadataItem.name);
+  const fieldNamesResolvedByServer = computeFieldNamesResolvedByServer({
+    draftRecord: draftRecordWithDefaultValues,
+    fields,
+    fieldMetadataItems,
+  });
 
   return validationRules
     .filter((validationRule) => validationRule.isActive)
@@ -147,7 +190,7 @@ export const computeDraftValidationRuleViolations = ({
         expression: validationRule.expression,
         fields,
         draftRecord: draftRecordWithDefaultValues,
-        serverFilledFieldNames,
+        fieldNamesResolvedByServer,
       }),
     )
     .filter(
@@ -158,6 +201,7 @@ export const computeDraftValidationRuleViolations = ({
             draftRecord: draftRecordWithDefaultValues,
             fields,
           }),
+          previousRecord,
           fields,
           now,
         }).status === 'failed',

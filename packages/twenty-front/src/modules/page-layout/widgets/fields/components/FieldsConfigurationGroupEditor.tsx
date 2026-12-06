@@ -34,7 +34,7 @@ const StyledGroupContainer = styled.div<{ isDragging: boolean }>`
     isDragging ? themeCssVariables.background.primary : 'transparent'};
   border: 1px solid
     ${({ isDragging }) =>
-      isDragging ? themeCssVariables.color.blue : 'transparent'};
+      isDragging ? themeCssVariables.accent.accent9 : 'transparent'};
   border-radius: ${themeCssVariables.border.radius.md};
   display: flex;
   flex-direction: column;
@@ -48,7 +48,7 @@ const StyledGroupHeaderRow = styled.div`
   width: 100%;
 `;
 
-const StyledMenuItemDraggableWrapper = styled.div`
+const StyledGroupHeaderContent = styled.div`
   flex: 1;
   min-width: 0;
 `;
@@ -69,6 +69,11 @@ type FieldsConfigurationGroupEditorProps = {
   onToggleFieldVisibility: (fieldMetadataId: string) => void;
   onRenameGroup: (params: { groupId: string; newName: string }) => void;
   onDeleteGroup: (params: { groupId: string }) => void;
+  canCollapseGroupByDefault: boolean;
+  onToggleGroupCollapsedByDefault: (params: {
+    groupId: string;
+    isCollapsedByDefault: boolean;
+  }) => void;
   renamingGroupValue: string;
   onRenamingGroupValueChange: (value: string) => void;
   onStartRename: (params: { groupId: string; groupName: string }) => void;
@@ -81,6 +86,8 @@ export const FieldsConfigurationGroupEditor = ({
   onToggleFieldVisibility,
   onRenameGroup,
   onDeleteGroup,
+  canCollapseGroupByDefault,
+  onToggleGroupCollapsedByDefault,
   renamingGroupValue,
   onRenamingGroupValueChange,
   onStartRename,
@@ -119,11 +126,11 @@ export const FieldsConfigurationGroupEditor = ({
   return (
     <StyledGroupContainer isDragging={isDragging}>
       <StyledGroupHeaderRow>
-        <StyledMenuItemDraggableWrapper ref={groupHeaderRef}>
+        <StyledGroupHeaderContent ref={groupHeaderRef}>
           <DragDropItemSortableHandle fill>
             <FieldsConfigurationGroupDraggableHeader text={group.name} />
           </DragDropItemSortableHandle>
-        </StyledMenuItemDraggableWrapper>
+        </StyledGroupHeaderContent>
         <DropdownRoot
           dropdownId={renameDropdownId}
           type="panel"
@@ -148,6 +155,14 @@ export const FieldsConfigurationGroupEditor = ({
         <StyledDropdownContainer>
           <FieldsConfigurationGroupDropdown
             groupId={group.id}
+            canCollapseByDefault={canCollapseGroupByDefault}
+            isCollapsedByDefault={group.isCollapsedByDefault}
+            onToggleCollapsedByDefault={() =>
+              onToggleGroupCollapsedByDefault({
+                groupId: group.id,
+                isCollapsedByDefault: !group.isCollapsedByDefault,
+              })
+            }
             onStartRename={handleStartRename}
             onDelete={() => onDeleteGroup({ groupId: group.id })}
             onAddGroup={onAddGroup}

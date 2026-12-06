@@ -22,7 +22,7 @@ const StyledChipDropZone = styled.div`
 
   &::before,
   &::after {
-    background-color: ${themeCssVariables.color.blue};
+    background-color: ${themeCssVariables.accent.accent9};
     border-radius: ${themeCssVariables.border.radius.pill};
     bottom: 0;
     content: '';
@@ -132,7 +132,7 @@ export const EmailRecipientsFieldChipCell = ({
           recipient={recipient}
           resolution={resolution}
           isInvalid={isInvalid}
-          selected={isSelected}
+          isSelected={isSelected}
           isFlashing={isFlashing}
           onEdit={onEdit}
           onRemove={onRemove}

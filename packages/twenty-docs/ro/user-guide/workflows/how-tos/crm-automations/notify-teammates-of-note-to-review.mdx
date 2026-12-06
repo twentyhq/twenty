@@ -3,13 +3,14 @@ title: Notificați colegii despre o notă de revizuit
 description: Trimiteți notificări automate prin e-mail când atribuiți unui coleg revizuirea unei note.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+
+## Provocarea
 
 <Note>
 **Etichetarea colegilor direct în note nu este încă suportată.** Această funcție este planificată pentru a doua jumătate a anului 2026. Între timp, acest flux de lucru oferă o soluție practică de ocolire.
 </Note>
-
-## Provocarea
 
 Doriți să etichetați un coleg într-o notă, astfel încât să primească o notificare pentru a o revizui. În prezent, Twenty nu suportă mențiuni cu @ în note sau sarcini.
 
@@ -31,7 +32,7 @@ Doriți să etichetați un coleg într-o notă, astfel încât să primească o 
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
-1. Accesați **Setări → Model de date → Note**
+1. Mergeți la **Setări → model de date → Note**
 2. Faceți clic pe **Adaugă câmp**
 3. Configurați:
 
@@ -80,11 +81,11 @@ Aceasta preia înregistrarea completă a membrului spațiului de lucru, inclusiv
 1. Adăugați o acțiune **Send Email**
 2. Configurați:
 
-| Câmp        | Valoare                                             |
-| ----------- | --------------------------------------------------- |
-| **Către**   | Search Record → First Workspace Member → User Email |
-| **Subiect** | O notă are nevoie de revizuirea dvs.                |
-| **Corp**    | Consultați exemplul de mai jos                      |
+| Câmp        | Valoare                                                                        |
+| ----------- | ------------------------------------------------------------------------------ |
+| **Către**   | Căutare înregistrări → Primul Membru al Spațiului de lucru → E-mail utilizator |
+| **Subiect** | O notă are nevoie de revizuirea dvs.                                           |
+| **Corp**    | Consultați exemplul de mai jos                                                 |
 
 **Exemplu de corp al e-mailului:**
 
@@ -106,10 +107,9 @@ Twenty
 
 #### Testați și activați
 
-1. Faceți clic pe **Test** pentru a rula manual fluxul de lucru
+1. Activează fluxul de lucru (butonul **Test** nu este disponibil pentru record triggers)
 2. Creați sau editați o notă și atribuiți un recenzent
 3. Verificați căsuța de e-mail a recenzentului pentru e-mailul de notificare
-4. Activați fluxul de lucru
 
 ## Utilizare
 
@@ -125,3 +125,5 @@ După configurare, echipa dvs. poate utiliza acest flux de lucru astfel:
 * [Trimiteți e-mailuri din fluxuri de lucru](/ro/user-guide/workflows/capabilities/send-emails-from-workflows)
 * [Creați câmpuri personalizate](/ro/user-guide/data-model/how-tos/create-custom-fields)
 * [Creați câmpuri de relație](/ro/user-guide/data-model/how-tos/create-relation-fields)
+
+<PageBanner illustration="page-cover-email" />

@@ -1,7 +1,8 @@
 ---
 title: Troubleshooting
-icon: "wrench"
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 
 ## Troubleshooting
@@ -42,7 +43,7 @@ Then delete the repository and clone it again.
 #### Missing metadata schema
 
 During Twenty installation, you need to provision your postgres database with the right schemas, extensions, and users.
-If you're successful in running this provisioning, you should have `default` and `metadata` schemas in your database.
+If you're successful in running this provisioning, you should have `core` and `public` schemas in your database.
 If you don't, make sure you don't have more than one PostgreSQL instance running on your computer.
 
 #### Cannot find module 'twenty-emails' or its corresponding type declarations.
@@ -51,7 +52,7 @@ You have to build the `twenty-emails` package (`npx nx run twenty-emails:build`)
 
 #### Missing twenty-x package
 
-Make sure to run yarn in the root directory and then run `npx nx server:dev twenty-server`. If this still doesn't work try building the missing package manually.
+Make sure to run yarn in the root directory and then run `npx nx start twenty-server`. If this still doesn't work try building the missing package manually.
 
 #### Lint on Save not working
 
@@ -116,9 +117,9 @@ That's expected as the user is unauthorized when logged out, since their identit
 <div style={{textAlign: 'center'}}>
   <img src="/images/docs/developers/self-hosting/webhook-test.jpg" alt="Webhook test" />
 </div>
-- Open your Twenty app, navigate to `/settings`, and enable the **Advanced** toggle at the bottom left of the screen.
+- Open your Twenty app and navigate to **Settings → Developers**.
 - Create a new webhook.
-- Paste **Your Unique Webhook URL** in the **Endpoint Url** field in Twenty. Set the **Filters** to `Companies` and `Created`.
+- Paste **Your Unique Webhook URL** in the **Endpoint URL** field in Twenty. Set the **Filters** to `Companies` and `Created`.
 <div style={{textAlign: 'center'}}>
   <img src="/images/docs/developers/self-hosting/webhook-settings.jpg" alt="Webhook settings" />
 </div>
@@ -131,26 +132,15 @@ That's expected as the user is unauthorized when logged out, since their identit
 
 #### Front-end fails to start and returns error TS5042: Option 'project' cannot be mixed with source files on the command line
 
-Comment out the checker plugin in `packages/twenty-ui/vite-config.ts`, as shown in the example below:
+Comment out the checker plugin in `packages/twenty-ui/vite.config.ts`, as shown in the example below:
 ```
-plugins: [
-      react({ jsxImportSource: 'react' }),
-      tsconfigPaths(),
+    plugins: [
+      react(),
       svgr(),
+      sassDts({ esmExport: true, legacyFileFormat: true }),
       dts(dtsConfig),
-      // checker(checkersConfig),
-      wyw({
-        include: [
-          '**/OverflowingTextWithTooltip.tsx',
-          '**/Chip.tsx',
-          '**/Tag.tsx',
-          '**/Avatar.tsx',
-          '**/AvatarChip.tsx',
-        ],
-        babelOptions: {
-          presets: ['@babel/preset-typescript', '@babel/preset-react'],
-        },
-      }),
+      // ...(isVitest ? [] : [checker(checkersConfig)]),
+      ...
     ],
 ```
 
@@ -187,19 +177,13 @@ add_header X-Accel-Buffering no always;
 
 #### Unable to Log In
 
-If you can't log in after setup:
-1. Run the following commands:
-    ```bash
-    docker exec -it twenty-server-1 yarn
-    docker exec -it twenty-server-1 npx nx database:reset  --configuration=no-seed
-    ```
-2. Restart the Docker containers:
-    ```bash
-    docker compose down
-    docker compose up -d
-    ```
+If you can't log in after setup on a fresh installation, recreate the database. The server initializes an empty database on startup:
+```bash
+docker compose down --volumes
+docker compose up -d
+```
 
-Note that the `database:reset` command will completely erase your database and recreate it from scratch.
+Note that `--volumes` will completely erase your database and uploaded files, which are recreated from scratch.
 
 #### Connection Issues Behind a Reverse Proxy
 
@@ -240,3 +224,5 @@ If you encounter issues not covered in this guide:
 - Community Support:
 
     Reach out to the [Twenty community](https://github.com/twentyhq/twenty/issues) or [support channels](https://discord.gg/cx5n4Jzs57) for assistance.
+
+<PageBanner illustration="card-page-bug-requests" />

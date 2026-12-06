@@ -4,17 +4,21 @@ import { type QueryRunner } from 'typeorm';
 const tableName = 'featureFlag';
 
 const DEFAULT_SEEDED_FEATURE_FLAGS: Partial<Record<FeatureFlagKey, boolean>> = {
-  [FeatureFlagKey.IS_MESSAGE_CAMPAIGN_ENABLED]: true,
-  [FeatureFlagKey.IS_AI_CHAT_SHARING_DROPDOWN_ENABLED]: true,
-  [FeatureFlagKey.IS_INITIAL_OBJECT_VIEW_ENABLED]: false,
-  [FeatureFlagKey.IS_RECORD_CREATION_FORM_ENABLED]: true,
-  [FeatureFlagKey.IS_LOGS_SETTINGS_SECTION_ENABLED]: true,
-  [FeatureFlagKey.IS_CONVERSATIONS_TAB_ENABLED]: true,
-  [FeatureFlagKey.IS_VALIDATION_RULES_ENABLED]: true,
   [FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED]: false,
-  [FeatureFlagKey.IS_WORKFLOW_SEND_CHAT_MESSAGE_ENABLED]: true,
-  [FeatureFlagKey.IS_CALENDAR_SYNC_SKIP_UNCHANGED_RECORDS_ENABLED]: true,
   [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]: true,
+  [FeatureFlagKey.IS_MCP_SERVERS_ENABLED]: true,
+  [FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED]: true,
+  [FeatureFlagKey.IS_AI_DATA_POLICY_ENABLED]: true,
+  [FeatureFlagKey.IS_PRIVATE_RECORDS_ENABLED]: false,
+  [FeatureFlagKey.IS_RECORD_GROUP_TABS_ENABLED]: true,
+  [FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED]: true,
+  [FeatureFlagKey.IS_INTERNAL_IMPORT_COLUMN_ENABLED]: true,
+  [FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED]: false,
+  [FeatureFlagKey.IS_FORMULA_FIELD_ENABLED]: true,
+  [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]: true,
+  [FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED]: true,
+  [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: true,
+  [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: true,
 };
 
 type SeedFeatureFlagsArgs = {

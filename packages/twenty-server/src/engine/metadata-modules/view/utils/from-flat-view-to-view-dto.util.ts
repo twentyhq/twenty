@@ -10,8 +10,7 @@ export const fromFlatViewToViewDto = (flatView: FlatView): ViewDTO => {
   const {
     createdAt,
     updatedAt,
-    deletedAt,
-    overrides: _overrides,
+    deletedAt: _deletedAt,
     ...rest
   } = effectiveFlatView;
 
@@ -19,6 +18,5 @@ export const fromFlatViewToViewDto = (flatView: FlatView): ViewDTO => {
     ...rest,
     createdAt: new Date(createdAt),
     updatedAt: new Date(updatedAt),
-    deletedAt: deletedAt ? new Date(deletedAt) : null,
   };
 };

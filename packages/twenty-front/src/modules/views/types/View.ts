@@ -8,7 +8,7 @@ import { type ViewKey } from '@/views/types/ViewKey';
 import { type ViewType } from '@/views/types/ViewType';
 import {
   type ViewCalendarLayout,
-  type ViewVisibility,
+  type ViewPresetFilter,
 } from '~/generated-metadata/graphql';
 import { type ViewSort } from '@/views/types/ViewSort';
 
@@ -29,15 +29,20 @@ export type View = {
   kanbanAggregateOperationFieldMetadataId?: string | null;
   mainGroupByFieldMetadataId?: string | null;
   shouldHideEmptyGroups: boolean;
+  shouldDisplayGroupsAsTabs?: boolean | null;
   kanbanColumnWidth?: number | null;
   groupLoadLimit?: number | null;
   calendarFieldMetadataId?: string | null;
   calendarEndFieldMetadataId?: string | null;
+  listPinnedFieldMetadataId?: string | null;
   calendarLayout?: ViewCalendarLayout | null;
   position: number;
   icon: string;
   anyFieldFilterValue?: string | null;
-  visibility: ViewVisibility;
+  presetFilter?: ViewPresetFilter | null;
+  isPrivate: boolean;
   createdByUserWorkspaceId?: string | null;
+  applicationId?: string;
+  universalIdentifier?: string;
   isActive: boolean;
 };

@@ -24,24 +24,41 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateFieldPermissionAction>): Promise<FlatCreateFieldPermissionAction> {
-    const { roleId, objectMetadataId, fieldMetadataId } =
-      resolveUniversalRelationIdentifiersToIds({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: action.metadataName,
-        universalForeignKeyValues: action.flatEntity,
-      });
-
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        roleId,
-        objectMetadataId,
-        fieldMetadataId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const {
+            roleId,
+            objectMetadataId,
+            fieldMetadataId,
+            rowLevelPermissionPredicateGroupId,
+            rowLevelPermissionRuleId,
+            sourceFieldMetadataId,
+          } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          return {
+            ...universalFlatEntity,
+            roleId,
+            objectMetadataId,
+            fieldMetadataId,
+            rowLevelPermissionPredicateGroupId,
+            rowLevelPermissionRuleId,
+            sourceFieldMetadataId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+          };
+        },
+      }),
     };
   }
 
@@ -49,11 +66,11 @@ export class CreateFieldPermissionActionHandlerService extends WorkspaceMigratio
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldPermissionAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

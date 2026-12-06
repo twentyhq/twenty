@@ -7,12 +7,12 @@ import {
   type PageDecoratorArgs,
 } from '~/testing/decorators/PageDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
-import { sleep } from '~/utils/sleep';
 
 import { getSettingsPath } from 'twenty-shared/utils';
 
 import { SettingsBilling } from '~/pages/settings/billing/SettingsBilling';
 import { WorkspaceDecorator } from '~/testing/decorators/WorkspaceDecorator';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const meta: Meta<PageDecoratorArgs> = {
   title: 'Pages/Settings/SettingsBilling',
@@ -32,14 +32,20 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await sleep(1000);
+    await expect(
+      await canvas.findByRole('button', { name: 'View billing details' }),
+    ).toBeVisible();
+  },
+};
 
-    const buttons = await canvas.findAllByRole('button');
+export const BillingEmail: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
 
-    expect(
-      buttons.findIndex((button) =>
-        button.outerHTML.includes('View billing details'),
-      ),
-    ).toBeGreaterThan(-1);
+    await expect(
+      await canvas.findByRole('button', {
+        name: mockCurrentWorkspace.billingCustomer.stripeCustomerEmail,
+      }),
+    ).toBeVisible();
   },
 };

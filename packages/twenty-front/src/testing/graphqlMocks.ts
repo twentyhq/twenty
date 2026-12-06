@@ -1,3 +1,4 @@
+import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 import { parse, type FieldNode } from 'graphql';
 import { graphql, http, HttpResponse, type GraphQLQuery } from 'msw';
 import { getOperationName } from '~/utils/getOperationName';
@@ -15,9 +16,10 @@ import { mockedPublicWorkspaceDataBySubdomain } from '~/testing/mock-data/public
 import { mockedUserData } from '~/testing/mock-data/users';
 
 import { GET_PUBLIC_WORKSPACE_DATA_BY_DOMAIN } from '@/auth/graphql/queries/getPublicWorkspaceDataByDomain';
+import { BILLING_PARTNER_CODE } from '@/settings/billing/graphql/queries/billingPartnerCode';
 import { BILLING_PORTAL_SESSION } from '@/settings/billing/graphql/queries/billingPortalSession';
 import { GET_RESOURCE_CREDIT_USAGE } from '@/settings/billing/graphql/queries/getResourceCreditUsage';
-import { LIST_PLANS } from '@/settings/billing/graphql/queries/listPlans';
+import { BILLING_PLANS } from '@/settings/billing/graphql/queries/billingPlans';
 import { GET_ROLE } from '@/settings/roles/graphql/queries/getRoleQuery';
 import { GET_ROLES } from '@/settings/roles/graphql/queries/getRolesQuery';
 import { mockBillingPlans } from '~/testing/mock-data/billing-plans';
@@ -185,22 +187,14 @@ export const graphqlMocks = {
         data: { minimalMetadata: mockedMinimalMetadata },
       });
     }),
-    metadataGraphql.query('FindAllViews', () => {
-      return HttpResponse.json({
-        data: { getViews: mockedViews },
-      });
-    }),
-    metadataGraphql.query('FindFieldsWidgetViews', () => {
+    metadataGraphql.query('FindManyViews', ({ variables }) => {
       return HttpResponse.json({
         data: {
-          getViews: mockedViews.filter((view) => view.type === 'FIELDS_WIDGET'),
-        },
-      });
-    }),
-    metadataGraphql.query('FindTableWidgetViews', () => {
-      return HttpResponse.json({
-        data: {
-          getViews: mockedViews.filter((view) => view.type === 'TABLE_WIDGET'),
+          getViews: mockedViews.filter(
+            (view) =>
+              !isDefined(variables.objectMetadataId) ||
+              view.objectMetadataId === variables.objectMetadataId,
+          ),
         },
       });
     }),
@@ -540,7 +534,7 @@ export const graphqlMocks = {
         },
       });
     }),
-    graphql.query(getOperationName(LIST_PLANS) ?? '', () => {
+    graphql.query(getOperationName(BILLING_PLANS) ?? '', () => {
       return HttpResponse.json({
         data: mockBillingPlans,
       });
@@ -552,13 +546,26 @@ export const graphqlMocks = {
             {
               __typename: 'BillingResourceCreditUsage',
               productKey: 'RESOURCE_CREDIT',
-              usedCredits: 1000,
-              grantedCredits: 500000,
-              rolloverCredits: 0,
-              totalGrantedCredits: 500000,
+              workspaceCreditsUsed: 1000,
+              workspaceCreditsGranted: 500000,
+              workspaceCreditsGrantedForSeats: 0,
+              workspaceCreditsSeats: 0,
+              workspaceCreditsExtraGranted: 0,
+              workspaceCreditsTotalGranted: 500000,
               unitPriceCents: 1,
             },
           ],
+        },
+      });
+    }),
+    graphql.query(getOperationName(BILLING_PARTNER_CODE) ?? '', () => {
+      return HttpResponse.json({
+        data: {
+          billingPartnerCode: {
+            __typename: 'BillingPartnerCode',
+            partnerCode: null,
+            isEditable: true,
+          },
         },
       });
     }),
@@ -646,7 +653,7 @@ export const graphqlMocks = {
             id: variables.input?.id,
             name: 'Zapier Integration',
             expiresAt: '2100-11-06T23:59:59.825Z',
-            revokedAt: new Date().toISOString(),
+            revokedAt: MOCKED_DATE,
             role: {
               __typename: 'Role',
               id: '1',
@@ -687,6 +694,25 @@ export const graphqlMocks = {
               operations: ['*.created', '*.updated'],
               description: 'Slack notifications for lead updates',
               secret: 'sample-secret',
+              role: {
+                __typename: 'Role',
+                id: '20202020-1c25-4d02-bf25-6aeccf7ea419',
+              },
+            },
+          ],
+        },
+      });
+    }),
+    metadataGraphql.query('GetApiKeyRoles', () => {
+      return HttpResponse.json({
+        data: {
+          getApiKeyRoles: [
+            {
+              __typename: 'Role',
+              id: '20202020-1c25-4d02-bf25-6aeccf7ea419',
+              label: 'Admin',
+              icon: 'IconUserCog',
+              canBeAssignedToApiKeys: true,
             },
           ],
         },
@@ -704,6 +730,10 @@ export const graphqlMocks = {
             operations: ['*.created', '*.updated'],
             description: 'Slack notifications for lead updates',
             secret: 'sample-secret',
+            role: {
+              __typename: 'Role',
+              id: '20202020-1c25-4d02-bf25-6aeccf7ea419',
+            },
           },
         },
       });

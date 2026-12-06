@@ -1,17 +1,14 @@
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
-import { CommandMenuItemDropdown } from '@/command-menu/components/CommandMenuItemDropdown';
+import { CommandMenuItemDropdownTrigger } from '@/command-menu/components/CommandMenuItemDropdownTrigger';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
 import { useFieldMetadataItemById } from '@/object-metadata/hooks/useFieldMetadataItemById';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type FieldConfiguration } from '@/page-layout/types/FieldConfiguration';
-import { getWidgetConfigurationViewId } from '@/page-layout/utils/getWidgetConfigurationViewId';
 import { getFieldWidgetEffectiveDisplayMode } from '@/page-layout/widgets/field/utils/getFieldWidgetEffectiveDisplayMode';
 import { resolveFieldWidgetNestedRelation } from '@/page-layout/widgets/field/utils/resolveFieldWidgetNestedRelation';
 import { useRecordTableWidgetViewFieldItems } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetViewFieldItems';
-import { useRecordTableWidgetViewForDisplay } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetViewForDisplay';
 import {
   getRecordTableWidgetLayoutViewType,
-  isRecordTableWidgetContentEditingSupported,
   RECORD_TABLE_WIDGET_LAYOUT_OPTIONS,
 } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
@@ -19,21 +16,27 @@ import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelSubPageHistory } from '@/side-panel/hooks/useSidePanelSubPageHistory';
 import { FieldWidgetFieldDropdownContent } from '@/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetFieldDropdownContent';
 import { FieldWidgetLayoutDropdownContent } from '@/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent';
+import { RecordTableSettingsFilterAndSortRows } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFilterAndSortRows';
 import { WidgetViewLayoutSettingsRows } from '@/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows';
 import { WidgetSettingsManageSection } from '@/side-panel/pages/page-layout/components/WidgetSettingsManageSection';
 import { WidgetSettingsPlacementSection } from '@/side-panel/pages/page-layout/components/WidgetSettingsPlacementSection';
 import { WIDGET_SETTINGS_SELECTABLE_ITEM_IDS } from '@/side-panel/pages/page-layout/constants/settings/WidgetSettingsSelectableItemIds';
-import { usePageLayoutIdFromContextStore } from '@/side-panel/pages/page-layout/hooks/usePageLayoutIdFromContextStore';
+import { useRecordTableWidgetInEditModeView } from '@/side-panel/pages/page-layout/hooks/useRecordTableWidgetInEditModeView';
 import { useUpdateCurrentWidgetConfig } from '@/side-panel/pages/page-layout/hooks/useUpdateCurrentWidgetConfig';
-import { useWidgetInEditMode } from '@/side-panel/pages/page-layout/hooks/useWidgetInEditMode';
 import { useWidgetSettingsPlacementSelectableItemIds } from '@/side-panel/pages/page-layout/hooks/useWidgetSettingsPlacementSelectableItemIds';
 import { getWidgetViewLayoutSettingsItemIds } from '@/side-panel/pages/page-layout/utils/getWidgetViewLayoutSettingsItemIds';
 import { SidePanelSubPages } from '@/side-panel/types/SidePanelSubPages';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
+import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
+import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
+import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE } from 'twenty-shared/constants';
+import {
+  isRecordTableWidgetContentEditingSupported,
+  isDefined,
+} from 'twenty-shared/utils';
 import {
   IconLayoutSidebarRight,
   IconListDetails,
@@ -56,14 +59,18 @@ const StyledSidePanelContainer = styled.div`
 
 export const SidePanelRecordPageFieldSettings = () => {
   const { t } = useLingui();
-  const { pageLayoutId } = usePageLayoutIdFromContextStore();
+  const { openDropdown } = useOpenDropdown();
+  const {
+    pageLayoutId,
+    widgetInEditMode,
+    viewId: currentViewId,
+    view: embeddedWidgetView,
+  } = useRecordTableWidgetInEditModeView();
 
   const { placementSelectableItemIds, widgetSettingsPlacement } =
     useWidgetSettingsPlacementSelectableItemIds(pageLayoutId);
 
   const { navigateToSidePanelSubPage } = useSidePanelSubPageHistory();
-
-  const { widgetInEditMode } = useWidgetInEditMode(pageLayoutId);
 
   const fieldConfiguration = widgetInEditMode?.configuration as
     | FieldConfiguration
@@ -75,9 +82,6 @@ export const SidePanelRecordPageFieldSettings = () => {
   const currentDisplayMode = isDefined(fieldConfiguration)
     ? getFieldWidgetEffectiveDisplayMode(fieldConfiguration)
     : undefined;
-  const currentViewId = isDefined(widgetInEditMode)
-    ? getWidgetConfigurationViewId(widgetInEditMode.configuration)
-    : null;
 
   const { fieldMetadataItem: currentFieldMetadataItem } =
     useFieldMetadataItemById(currentFieldMetadataId ?? '');
@@ -106,7 +110,8 @@ export const SidePanelRecordPageFieldSettings = () => {
   const { updateCurrentWidgetConfig } =
     useUpdateCurrentWidgetConfig(pageLayoutId);
 
-  const isUIEditable = fieldConfiguration?.isUIEditable ?? true;
+  const isUIEditable =
+    fieldConfiguration?.isUIEditable ?? DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE;
 
   const handleIsUIEditableChange = (nextIsUIEditable: boolean) => {
     updateCurrentWidgetConfig({
@@ -115,12 +120,6 @@ export const SidePanelRecordPageFieldSettings = () => {
       },
     });
   };
-
-  const { view: embeddedWidgetView } = useRecordTableWidgetViewForDisplay({
-    viewId: currentViewId ?? '',
-    widgetId: widgetInEditMode?.id ?? '',
-    pageLayoutId,
-  });
 
   if (!isDefined(widgetInEditMode)) {
     return null;
@@ -190,6 +189,7 @@ export const SidePanelRecordPageFieldSettings = () => {
         })
       : []),
     ...(isTableDisplayMode ? ['fields'] : []),
+    ...(showViewLayoutRows ? ['record-table-filter', 'record-table-sort'] : []),
     ...(isTableDisplayMode && isWidgetContentEditingSupported
       ? ['field-allow-editing']
       : []),
@@ -205,37 +205,51 @@ export const SidePanelRecordPageFieldSettings = () => {
       <StyledSidePanelContainer>
         <SidePanelList selectableItemIds={selectableItemIds}>
           <SidePanelGroup heading={t`Data and display`}>
-            <SelectableListItem itemId="field">
-              <CommandMenuItemDropdown
-                id="field"
-                label={t`Field`}
-                Icon={IconListDetails}
-                dropdownId="field"
-                dropdownComponents={
-                  <LegacyDropdownContent>
-                    <FieldWidgetFieldDropdownContent />
-                  </LegacyDropdownContent>
-                }
-                dropdownPlacement="bottom-end"
-                description={fieldLabel}
-                contextualTextPosition="right"
-              />
+            <SelectableListItem
+              itemId="field"
+              onEnter={() =>
+                openDropdown({ dropdownComponentInstanceIdFromProps: 'field' })
+              }
+            >
+              <DropdownRoot dropdownId="field" type="picker">
+                <CommandMenuItemDropdownTrigger
+                  id="field"
+                  label={t`Field`}
+                  Icon={IconListDetails}
+                  description={fieldLabel}
+                  contextualTextPosition="right"
+                />
+                <DropdownContent
+                  side="bottom"
+                  align="end"
+                  collisionPadding={{ left: 0, right: 0 }}
+                >
+                  <FieldWidgetFieldDropdownContent />
+                </DropdownContent>
+              </DropdownRoot>
             </SelectableListItem>
-            <SelectableListItem itemId="layout">
-              <CommandMenuItemDropdown
-                id="layout"
-                label={t`Layout`}
-                Icon={layoutRowIcon}
-                dropdownId="layout"
-                dropdownComponents={
-                  <LegacyDropdownContent>
-                    <FieldWidgetLayoutDropdownContent />
-                  </LegacyDropdownContent>
-                }
-                dropdownPlacement="bottom-end"
-                description={layoutLabel}
-                contextualTextPosition="right"
-              />
+            <SelectableListItem
+              itemId="layout"
+              onEnter={() =>
+                openDropdown({ dropdownComponentInstanceIdFromProps: 'layout' })
+              }
+            >
+              <DropdownRoot dropdownId="layout" type="picker">
+                <CommandMenuItemDropdownTrigger
+                  id="layout"
+                  label={t`Layout`}
+                  Icon={layoutRowIcon}
+                  description={layoutLabel}
+                  contextualTextPosition="right"
+                />
+                <DropdownContent
+                  side="bottom"
+                  align="end"
+                  collisionPadding={{ left: 0, right: 0 }}
+                >
+                  <FieldWidgetLayoutDropdownContent />
+                </DropdownContent>
+              </DropdownRoot>
             </SelectableListItem>
             {isTableDisplayMode &&
               isDefined(targetObjectMetadataId) &&
@@ -263,6 +277,9 @@ export const SidePanelRecordPageFieldSettings = () => {
                   contextualTextPosition="right"
                 />
               </SelectableListItem>
+            )}
+            {showViewLayoutRows && (
+              <RecordTableSettingsFilterAndSortRows view={embeddedWidgetView} />
             )}
             {isTableDisplayMode && isWidgetContentEditingSupported && (
               <SelectableListItem itemId="field-allow-editing">

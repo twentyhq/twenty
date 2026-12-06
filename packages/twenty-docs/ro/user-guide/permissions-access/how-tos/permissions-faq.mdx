@@ -3,15 +3,17 @@ title: Întrebări frecvente despre permisiuni
 description: Întrebări frecvente despre roluri și permisiuni.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Roluri
 
 <AccordionGroup>
 <Accordion title="Ce roluri sunt incluse implicit în Twenty?">
-Douăzeci vin cu rolurile **Administrator** şi **Membru** în mod implicit. Puteți crea roluri personalizate suplimentare în funcție de nevoile echipei dvs. (de exemplu, Reprezentant de vânzări, Manager, Utilizator doar pentru citire).
+Douăzeci vin cu rolurile **Administrator** şi **Membru** în mod implicit. Pe Twenty Cloud, puteți crea și atribui roluri personalizate suplimentare membrilor sau cheilor API în planul **Organizație** (cu excepția Pro (Early)). În **Pro**, membrii folosesc rolurile integrate **Administrator** și **Membru**. Agenții AI pot avea roluri personalizate în orice plan, iar instanțele găzduite automat includ roluri personalizate în fiecare plan.
 </Accordion>
 
 <Accordion title="Pot să șterg rolul Admin?">
-Nu, rolul Admin nu poate fi șters. Trebuie să existe întotdeauna cel puțin un membru atribuit rolului Admin.
+Nu, rolul Admin nu poate fi șters. Nici rolul de membru și rolul implicit actual nu pot fi șterse. Trebuie să existe întotdeauna cel puțin un membru atribuit rolului Admin.
 </Accordion>
 
 <Accordion title="Ce se întâmplă când șterg un rol?">
@@ -19,11 +21,11 @@ Orice membru al spațiului de lucru atribuit acelui rol va fi reatribuit automat
 </Accordion>
 
 <Accordion title="Cum setez un rol implicit pentru noii membri?">
-Accesați **Setări → Membri → Roluri**, găsiți opțiunea **Default Role** și selectați ce rol ar trebui să primească automat noii membri când se alătură.
+Mergeți la **Setări → General → Securitate**, găsiți opțiunea **Roluri implicite** în secțiunea **Altele**\*\*, şi selectaţi ce rol ar trebui să primească automat membrii noi atunci când se alătură.
 </Accordion>
 
 <Accordion title="Pot să atribui mai multe roluri unui singur utilizator?">
-Nu, fiecare utilizator poate avea un singur rol la un moment dat. Creați un rol personalizat dacă aveți nevoie de o combinație de permisiuni.
+Nu, fiecare utilizator poate avea un singur rol la un moment dat. Dacă aveți nevoie de o combinație de permisiuni, creați un rol personalizat (disponibil pentru membri în planul Organizație pe Twenty Cloud, cu excepția Pro (Early)).
 </Accordion>
 </AccordionGroup>
 
@@ -39,24 +41,23 @@ Permisiunile pentru câmpuri permit un control mai granular asupra datelor sensi
 
 <Accordion title="Cum funcționează suprascrierile permisiunilor?">
 Permisiunile se propagă în cascadă de la general la specific:
-1. **All Objects** stabilește configurația de bază pentru toate obiectele
-2. **Object-Level Permissions** pot suprascrie setarea globală pentru anumite obiecte
-3. **Field-Level Permissions** pot suprascrie setarea la nivel de obiect pentru anumite câmpuri
+1. **Toate obiectele** setează baza pentru toate obiectele
+2. **Suprascrieri** poate suprascrie setarea globală pentru anumite obiecte
+3. **Câmpuri pentru a vedea** şi **Câmpuri de editat** pot restrânge setarea obiectului pentru anumite câmpuri
 
 Setările mai specifice au întotdeauna prioritate.
 </Accordion>
 
 <Accordion title="Ce înseamnă diferitele niveluri de permisiuni?">
 Pentru obiecte:
-* **See Records**: Vizualizați înregistrările în liste și în paginile de detaliu
-* **Edit Records**: Modificați înregistrările existente
-* **Delete Records**: Ștergeți temporar înregistrările (pot fi restaurate)
-* **Destroy Records**: Ștergeți definitiv înregistrările
+* **Vedere**: Vezi înregistrările în liste și pagini de detalii
+* **Editare**: Modificați înregistrările existente
+* **Ștergere**: Soft-delete înregistrări (pot fi restaurate)
+* **Distruge**: Ștergeți permanent înregistrările
 
-Pentru câmpuri:
-* **See Field**: Vizualizați valoarea câmpului
-* **Edit Field**: Modificați valoarea câmpului
-* **No Access**: Câmpul este complet ascuns
+Pentru câmpuri, în interiorul unui obiect, suprascriere:
+* **Câmpuri pentru a vedea**: Câmpuri rolul poate vedea; celelalte sunt ascunse
+* **Câmpuri de editat**: Rolul poate fi modificat; celelalte sunt numai citire
 </Accordion>
 
 <Accordion title="Pot restricționa accesul la anumite înregistrări (permisiuni la nivel de rând)?">
@@ -66,8 +67,8 @@ Permisiunile la nivel de rând sunt disponibile în planul **Organization**. Ace
 <Accordion title="Cum fac un câmp doar pentru citire pentru anumiți utilizatori?">
 1. Accesați **Setări → Membri → Roluri**
 2. Selectați rolul
-3. Navigați la obiectul care conține câmpul
-4. Setați permisiunea câmpului la **See Field** (fără Edit Field)
+3. În tabelul **Suprascrieri**, adăugați sau extindeți obiectul care conține câmpul
+4. Pe rândul **Edit**, deschideți **Câmpuri pentru editare** și eliminați câmpul (păstrați-l în **Câmpuri pentru a vedea**)
 </Accordion>
 </AccordionGroup>
 
@@ -76,23 +77,26 @@ Permisiunile la nivel de rând sunt disponibile în planul **Organization**. Ace
 <AccordionGroup>
 <Accordion title="Ce permisiuni pentru setări sunt disponibile?">
 Puteți controla accesul la:
-* Generarea cheilor API
+* Dezvoltatori (chei API, webhooks și aplicații)
 * Preferințe ale spațiului de lucru
-* Atribuirea rolurilor
+* Utilizatori și roluri
 * Configurarea modelului de date
 * Setări de securitate
 * Gestionarea fluxurilor de lucru
+* Episodul și impersonarea SSO
+* Aplicații spațiu de lucru, layout-uri, setări de facturare și AI
 
-Folosiți **Settings All Access** pentru a acorda acces complet, sau activați permisiuni specifice.
+Utilizaţi **Aspect Toate Accesele** pentru a acorda acces complet sau pentru a activa permisiuni specifice.
 </Accordion>
 
 <Accordion title="Ce permisiuni pentru acțiuni sunt disponibile?">
-Puteți controla:
+Poti controla, printre altele:
+* **Întrebați AI**: Posibilitatea de a discuta cu agenți AI și de a utiliza funcții AI
 * **Send Email**: Posibilitatea de a trimite e-mailuri din Twenty
 * **Import CSV**: Posibilitatea de a importa date prin CSV
 * **Export CSV**: Posibilitatea de a exporta date în CSV
 
-Folosiți **Application All Access** pentru a permite toate acțiunile, sau activați doar pe cele specifice.
+Foloseste **Logic All Access** pentru a acorda toate actiunile sau activeaza unele specifice.
 </Accordion>
 </AccordionGroup>
 
@@ -104,17 +108,20 @@ Nu, SSO este o funcționalitate Premium disponibilă doar în planul **Organizat
 </Accordion>
 
 <Accordion title="Ce furnizori de identitate sunt acceptați?">
-Twenty acceptă:
+Douăzeci de persoane sprijină orice furnizor de identitate care vorbeşte:
 * **SAML 2.0** (funcționează cu majoritatea furnizorilor de identitate pentru întreprinderi)
-* **Google Workspace**
-* **Microsoft Entra ID** (fostul Azure AD)
+* **OIDC** (OpenID Connect)
+
+Separat, membrii se pot conecta cu conturi Google sau Microsoft atunci când aceste metode sunt activate sub **Setări → General → Securitate → Authentication**.
 </Accordion>
 
 <Accordion title="Ce este provisionarea Just-in-Time (JIT)?">
-Cu provisionarea JIT, conturile de utilizator sunt create automat în Twenty atunci când cineva se autentifică prin SSO pentru prima dată. Li se atribuie automat rolul implicit.
+Un cont de douăzeci de conturi este creat prima dată când cineva se înregistrează prin SSO, atât timp cât au fost invitați sau domeniul lor de e-mail este un [domeniu de acces aprobat](/ro/user-guide/settings/capabilities/domains-settings#approved-domains). Acestora li se atribuie rolul implicit doar dacă invitația lor nu creează una.
 </Accordion>
 
 <Accordion title="Pot impune SSO pentru toți utilizatorii?">
 Da, odată ce SSO este configurat, puteți dezactiva autentificarea cu parolă pentru utilizatorii SSO, pentru a impune autentificarea prin furnizorul dvs. de identitate.
 </Accordion>
 </AccordionGroup>
+
+<PageBanner illustration="card-page-permissions-faq" />

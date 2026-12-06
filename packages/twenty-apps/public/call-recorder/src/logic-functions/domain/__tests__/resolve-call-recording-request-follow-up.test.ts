@@ -42,6 +42,10 @@ const buildCalendarEvent = (
   endsAt: minutesFromNow(120),
   iCalUid: undefined,
   conferenceLinkUrl: 'https://meet.example.com/customer-sync',
+  description: undefined,
+  calendarChannelIds: [],
+  participants: [],
+  hasUnlistedParticipants: false,
   callRecorderPreference: undefined,
   ...overrides,
 });

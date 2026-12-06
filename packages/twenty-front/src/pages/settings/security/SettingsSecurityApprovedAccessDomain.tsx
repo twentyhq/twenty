@@ -2,6 +2,7 @@ import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsF
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
+import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { useMutation } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -63,7 +64,7 @@ export const SettingsSecurityApprovedAccessDomain = () => {
         },
         onCompleted: () => {
           enqueueToast({
-            variant: 'success',
+            status: 'success',
             children: t`Please check your email for a verification link.`,
           });
           navigate(SettingsPath.WorkspaceMembersPage);
@@ -93,7 +94,7 @@ export const SettingsSecurityApprovedAccessDomain = () => {
             href: getSettingsPath(SettingsPath.General),
           },
           {
-            children: <Trans>Members</Trans>,
+            children: t(SETTINGS_MEMBERS_PAGE.label),
             href: getSettingsPath(SettingsPath.WorkspaceMembersPage),
           },
           { children: <Trans>New Approved Access Domain</Trans> },

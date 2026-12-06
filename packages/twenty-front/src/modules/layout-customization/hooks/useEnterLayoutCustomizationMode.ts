@@ -18,7 +18,9 @@ import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFla
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
+import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import { useToast } from 'twenty-ui/components/feedback';
+import { useIsMobile } from 'twenty-ui/utilities';
 
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
@@ -27,6 +29,7 @@ export const useEnterLayoutCustomizationMode = () => {
   const { navigateSidePanel } = useNavigateSidePanel();
   const { enqueueToast } = useToast();
   const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
+  const isMobile = useIsMobile();
 
   const enterLayoutCustomizationMode = useCallback((): boolean => {
     if (!hasLayoutsPermission) {
@@ -54,7 +57,7 @@ export const useEnterLayoutCustomizationMode = () => {
 
       if (isDashboardInEditMode) {
         enqueueToast({
-          variant: 'warning',
+          status: 'warning',
           children: t`Save or cancel dashboard changes before editing the layout.`,
         });
 
@@ -77,6 +80,10 @@ export const useEnterLayoutCustomizationMode = () => {
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
 
+    if (!isMobile) {
+      store.set(isNavigationDrawerExpandedState.atom, true);
+    }
+
     const isSidePanelOpened = store.get(isSidePanelOpenedState.atom);
     const currentSidePanelPage = store.get(sidePanelPageInfoSelector.atom).page;
 
@@ -93,7 +100,7 @@ export const useEnterLayoutCustomizationMode = () => {
     }
 
     return true;
-  }, [enqueueToast, hasLayoutsPermission, navigateSidePanel, store]);
+  }, [enqueueToast, hasLayoutsPermission, isMobile, navigateSidePanel, store]);
 
   return { enterLayoutCustomizationMode };
 };

@@ -1,7 +1,10 @@
 ---
 title: Settings
+sidebarTitle: Overview
 description: Set up your Twenty workspace with essential configurations.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Initial Setup
 
@@ -11,35 +14,35 @@ When you first create your workspace, there are several key settings to configur
 1. Go to **Settings → General**
 2. Update your workspace name
 3. Upload your company logo
-4. Save your changes
+4. Changes save automatically
 
 ### Time Zone and Date Format
 1. Go to **Settings → Experience**
 2. Select your time zone
 3. Choose your preferred date format
-4. Save your changes
+4. Changes save automatically
 
 
 ## Essential Configurations
 
 ### Connect Email and Calendar
 Set up email and calendar sync:
-1. Go to **Settings → Accounts**
-2. Click **Add account**
-3. Connect your Google or Microsoft account
+1. Go to **Settings → Apps preferences** and open the **Accounts** tab
+2. Click **Connect with Google** or **Connect with Microsoft**. If you already have an account connected, open the provider in the **Apps** tab instead and click its **Connect with** button, or **Add account** if that provider already has an account
+3. Authorize access
 4. Configure sync settings
 
 → [Complete email & calendar setup guide](/user-guide/calendar-emails/overview)
 
 ### Invite Your Team
 Add team members to your workspace:
-1. Go to **Settings → Members**
-2. Click **+ Invite**
-3. Enter email addresses
-4. Assign appropriate roles
+1. Go to **Settings → Members** and open the **Invite** tab
+2. Under **Invite by email**, enter email addresses (comma-separated)
+3. Optionally pick a role (otherwise the default role applies)
+4. Click **Invite**
 
 <Note>
-Before inviting your team, check the default role under **Settings → Members → Roles**. New members are automatically assigned this role when they join.
+Before inviting your team, check the **Default Role** under **Settings → General → Security** (in the **Other** section). New members are automatically assigned this role when they join.
 </Note>
 
 ## Workspace Settings Checklist
@@ -55,3 +58,5 @@ Before inviting your team, check the default role under **Settings → Members �
 - [Workspace settings](/user-guide/settings/capabilities/workspace-settings)
 - [Profile settings](/user-guide/settings/capabilities/profile-settings)
 - [Experience settings](/user-guide/settings/capabilities/experience-settings)
+
+<PageBanner illustration="settings" />

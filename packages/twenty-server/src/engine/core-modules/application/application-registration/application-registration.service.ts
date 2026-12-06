@@ -3,25 +3,44 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import crypto from 'crypto';
 
+import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import * as bcrypt from 'bcrypt';
 import isEqual from 'lodash.isequal';
-import { type Manifest } from 'twenty-shared/application';
+import {
+  type ApplicationBilling,
+  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+  type Manifest,
+} from 'twenty-shared/application';
+import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray, isValidUuid } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
-import { IsNull, type FindOptionsWhere, type Repository } from 'typeorm';
+import {
+  In,
+  IsNull,
+  type DeepPartial,
+  type FindOptionsWhere,
+  type Repository,
+} from 'typeorm';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { v4 } from 'uuid';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { shouldRefreshApplicationRegistrationOnInstall } from 'src/engine/core-modules/application/application-install/utils/should-refresh-application-registration-on-install.util';
+import { type BundledApplication } from 'src/engine/core-modules/application/application-bundled/types/bundled-application.type';
 import { MARKETPLACE_CATALOG_CACHE_ENTITY_ID } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-apps-cache.constant';
-import { MARKETPLACE_VETTED_APPLICATIONS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-vetted-applications.constant';
+import { MARKETPLACE_FEATURED_APPLICATIONS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-featured-applications.constant';
 import { ALL_OAUTH_SCOPES } from 'src/engine/core-modules/application/application-oauth/constants/oauth-scopes';
 import { ApplicationRegistrationVariableService } from 'src/engine/core-modules/application/application-registration-variable/application-registration-variable.service';
+import {
+  ApplicationRegistrationVersionService,
+  type CreateApplicationRegistrationVersionParams,
+} from 'src/engine/core-modules/application/application-registration-version/application-registration-version.service';
 import { findReservedVariableNamesInApplicationManifest } from 'src/engine/core-modules/application/utils/find-reserved-variable-names-in-application-manifest.util';
+import { areApplicationBillingPricesValid } from 'src/engine/core-modules/application/utils/are-application-billing-prices-valid.util';
 import { ApplicationRegistrationAssetUrlService } from 'src/engine/core-modules/application/application-registration/application-registration-asset-url.service';
 import { ApplicationRegistrationLookupService } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.service';
+import { isVerifiedOAuthClientUniversalIdentifier } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/is-verified-oauth-client-universal-identifier.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { APPLICATION_REGISTRATION_WITHOUT_MANIFEST_SELECT } from 'src/engine/core-modules/application/application-registration/constants/application-registration-without-manifest-select.constant';
 import {
@@ -37,15 +56,17 @@ import { type ApplicationRegistrationStatsDTO } from 'src/engine/core-modules/ap
 import { type ClaimableApplicationRegistrationDTO } from 'src/engine/core-modules/application/application-registration/dtos/claimable-application-registration.dto';
 import { type CreateApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration.input';
 import { type PaginatedApplicationRegistrationsDTO } from 'src/engine/core-modules/application/application-registration/dtos/paginated-application-registrations.dto';
-import { type PublicApplicationRegistrationDTO } from 'src/engine/core-modules/application/application-registration/dtos/public-application-registration.dto';
 import {
   type UpdateApplicationRegistrationInput,
   type UpdateApplicationRegistrationPayload,
 } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration.input';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { type ApplicationInstallation } from 'src/engine/core-modules/application/application-registration/types/application-installation.type';
 import { buildRegistrationManifestUpdateFields } from 'src/engine/core-modules/application/application-registration/utils/build-registration-manifest-update-fields.util';
 import { fromManifestApplicationToDisplayFields } from 'src/engine/core-modules/application/application-registration/utils/from-manifest-application-to-display-fields.util';
+import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
 import { serializeApplicationRegistrationForBroadcast } from 'src/engine/core-modules/application/application-registration/utils/serialize-application-registration-for-broadcast.util';
+import { sortApplicationRegistrationsForAdmin } from 'src/engine/core-modules/application/application-registration/utils/sort-application-registrations-for-admin.util';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import {
   ApplicationException,
@@ -57,15 +78,17 @@ import {
 } from 'src/engine/core-modules/application/jobs/upgrade-applications.job-constants';
 import { validateRedirectUri } from 'src/engine/core-modules/auth/utils/validate-redirect-uri.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { ServerFileStorageService } from 'src/engine/core-modules/file-storage/services/server-file-storage.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
+import { type CreditUsedItemDTO } from 'src/engine/core-modules/usage/dtos/credit-used-item.dto';
+import { UsageAnalyticsService } from 'src/engine/core-modules/usage/services/usage-analytics.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceEventBroadcaster } from 'src/engine/subscriptions/workspace-event-broadcaster/workspace-event-broadcaster.service';
-import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
 
 const BCRYPT_SALT_ROUNDS = 10;
 
@@ -81,7 +104,7 @@ export type UpsertApplicationRegistrationFromCatalogParams = {
   universalIdentifier: string;
   name: string;
   sourceType: ApplicationRegistrationSourceType;
-  sourcePackage: string;
+  sourcePackage: string | null;
   latestAvailableVersion: string | null;
   manifest: Manifest;
 };
@@ -91,11 +114,13 @@ export type ApplicationRegistrationCatalogCard = {
   universalIdentifier: string;
   name: string;
   sourcePackage: string | null;
-  isVetted: boolean;
+  isListed: boolean;
   description: string | null;
   author: string | null;
   category: string | null;
   logoUrl: string | null;
+  requiredServerVersionRange: string | null;
+  hasMcpServers: boolean;
 };
 
 @Injectable()
@@ -114,9 +139,12 @@ export class ApplicationRegistrationService {
     private readonly applicationRegistrationVariableService: ApplicationRegistrationVariableService,
     private readonly applicationRegistrationAssetUrlService: ApplicationRegistrationAssetUrlService,
     private readonly serverFileStorageService: ServerFileStorageService,
+    private readonly fileStorageService: FileStorageService,
+    private readonly applicationRegistrationVersionService: ApplicationRegistrationVersionService,
     private readonly cacheLockService: CacheLockService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly metricsService: MetricsService,
+    private readonly usageAnalyticsService: UsageAnalyticsService,
     @InjectMessageQueue(MessageQueue.applicationUpgradeQueue)
     private readonly applicationUpgradeQueueService: MessageQueueService,
     private readonly workspaceEventBroadcaster: WorkspaceEventBroadcaster,
@@ -212,6 +240,7 @@ export class ApplicationRegistrationService {
       await this.applicationUpgradeQueueService.add<UpgradeApplicationsJobData>(
         UPGRADE_APPLICATIONS_JOB_NAME,
         { applicationRegistrationId, onlyAutoUpgrade: true },
+        { isSystemJob: true },
       );
     } catch (error) {
       this.logger.error(
@@ -300,11 +329,9 @@ export class ApplicationRegistrationService {
         APPLICATION_REGISTRATION_WITHOUT_MANIFEST_SELECT.map(
           (column) => `registration.${column}`,
         ),
-      )
-      .orderBy('registration.createdAt', 'DESC')
-      .addOrderBy('registration.id', 'ASC');
+      );
 
-    if (isPreInstalledOnly === true) {
+    if (isPreInstalledOnly) {
       queryBuilder.andWhere('registration."isPreInstalled" = true');
     }
 
@@ -329,40 +356,87 @@ export class ApplicationRegistrationService {
       );
     }
 
-    // Configuration status is computed, not stored, so this filter paginates in memory
-    if (isDefined(isConfigured)) {
-      const allRegistrations = await queryBuilder.getMany();
+    const matchingRegistrations = await queryBuilder.getMany();
 
-      const configuredStatuses =
-        await this.applicationRegistrationVariableService.isConfiguredBatch(
-          allRegistrations.map((registration) => registration.id),
-        );
-
-      const filteredRegistrations = allRegistrations.filter(
-        (registration) =>
-          (configuredStatuses.get(registration.id) ?? false) === isConfigured,
-      );
-
-      return {
-        registrations: filteredRegistrations.slice(
-          safeOffset,
-          safeOffset + safeLimit,
-        ),
-        totalCount: filteredRegistrations.length,
-        hasMore: safeOffset + safeLimit < filteredRegistrations.length,
-      };
+    if (matchingRegistrations.length === 0) {
+      return { registrations: [], totalCount: 0, hasMore: false };
     }
 
-    const [registrations, totalCount] = await queryBuilder
-      .skip(safeOffset)
-      .take(safeLimit)
-      .getManyAndCount();
+    const matchingRegistrationIds = matchingRegistrations.map(
+      (registration) => registration.id,
+    );
+
+    const [isConfiguredByRegistrationId, installCountByRegistrationId] =
+      await Promise.all([
+        this.applicationRegistrationVariableService.isConfiguredBatch(
+          matchingRegistrationIds,
+        ),
+        this.countInstalledWorkspacesByApplicationRegistrationIds(
+          matchingRegistrationIds,
+        ),
+      ]);
+
+    const filteredRegistrations = isDefined(isConfigured)
+      ? matchingRegistrations.filter(
+          (registration) =>
+            (isConfiguredByRegistrationId.get(registration.id) ?? false) ===
+            isConfigured,
+        )
+      : matchingRegistrations;
+
+    const sortedRegistrations = sortApplicationRegistrationsForAdmin({
+      registrations: filteredRegistrations,
+      isConfiguredByRegistrationId,
+      installCountByRegistrationId,
+    });
 
     return {
-      registrations,
-      totalCount,
-      hasMore: safeOffset + registrations.length < totalCount,
+      registrations: sortedRegistrations
+        .slice(safeOffset, safeOffset + safeLimit)
+        .map((registration) => ({
+          ...registration,
+          isConfigured:
+            isConfiguredByRegistrationId.get(registration.id) ?? false,
+          installCount: installCountByRegistrationId.get(registration.id) ?? 0,
+        })),
+      totalCount: sortedRegistrations.length,
+      hasMore: safeOffset + safeLimit < sortedRegistrations.length,
     };
+  }
+
+  async countInstalledWorkspacesByApplicationRegistrationIds(
+    applicationRegistrationIds: string[],
+  ): Promise<Map<string, number>> {
+    if (!isNonEmptyArray(applicationRegistrationIds)) {
+      return new Map();
+    }
+
+    const installCounts: {
+      applicationRegistrationId: string;
+      installCount: number;
+    }[] = await this.applicationRepository
+      .createQueryBuilder('application')
+      .select(
+        'application."applicationRegistrationId"',
+        'applicationRegistrationId',
+      )
+      .addSelect('COUNT(*)::int', 'installCount')
+      .innerJoin('application.workspace', 'workspace')
+      .where(
+        'application."applicationRegistrationId" IN (:...applicationRegistrationIds)',
+        { applicationRegistrationIds },
+      )
+      .andWhere('application."deletedAt" IS NULL')
+      .andWhere('workspace."deletedAt" IS NULL')
+      .groupBy('application."applicationRegistrationId"')
+      .getRawMany();
+
+    return new Map(
+      installCounts.map(({ applicationRegistrationId, installCount }) => [
+        applicationRegistrationId,
+        installCount,
+      ]),
+    );
   }
 
   async findOneByIdGlobal(id: string): Promise<ApplicationRegistrationEntity> {
@@ -381,47 +455,7 @@ export class ApplicationRegistrationService {
     return registration;
   }
 
-  async findOneByClientId(
-    clientId: string,
-  ): Promise<ApplicationRegistrationEntity | null> {
-    return this.applicationRegistrationRepository.findOne({
-      where: { oAuthClientId: clientId },
-    });
-  }
-
-  async findPublicByClientId(
-    clientId: string,
-  ): Promise<PublicApplicationRegistrationDTO | null> {
-    const registration = await this.applicationRegistrationRepository.findOne({
-      where: { oAuthClientId: clientId },
-      select: [
-        'id',
-        'name',
-        'logo',
-        'logoFileId',
-        'sourceType',
-        'sourcePackage',
-        'latestAvailableVersion',
-        'websiteUrl',
-        'oAuthScopes',
-      ],
-    });
-
-    if (!registration) {
-      return null;
-    }
-
-    return {
-      id: registration.id,
-      name: registration.name,
-      logoUrl:
-        this.applicationRegistrationAssetUrlService.buildLogoUrl(registration),
-      websiteUrl: registration.websiteUrl,
-      oAuthScopes: registration.oAuthScopes,
-    };
-  }
-
-  async create({
+  async createWithClientSecret({
     input,
     ownerWorkspaceId,
     createdByUserId,
@@ -433,20 +467,6 @@ export class ApplicationRegistrationService {
     applicationRegistration: ApplicationRegistrationEntity;
     clientSecret: string;
   }> {
-    const universalIdentifier = input.universalIdentifier ?? v4();
-
-    const existingByUid =
-      await this.applicationRegistrationLookupService.findOneByUniversalIdentifierGlobal(
-        universalIdentifier,
-      );
-
-    if (existingByUid) {
-      throw new ApplicationRegistrationException(
-        `Universal identifier ${universalIdentifier} is already claimed`,
-        ApplicationRegistrationExceptionCode.UNIVERSAL_IDENTIFIER_ALREADY_CLAIMED,
-      );
-    }
-
     if (isDefined(input.oAuthRedirectUris)) {
       this.validateRedirectUris(input.oAuthRedirectUris);
     }
@@ -455,24 +475,47 @@ export class ApplicationRegistrationService {
       this.validateScopes(input.oAuthScopes);
     }
 
-    const clientId = v4();
     const { clientSecret, clientSecretHash } =
       await this.generateClientSecret();
 
-    const applicationRegistration =
-      this.applicationRegistrationRepository.create({
-        universalIdentifier,
-        name: input.name,
-        oAuthClientId: clientId,
-        oAuthClientSecretHash: clientSecretHash,
-        oAuthRedirectUris: input.oAuthRedirectUris ?? [],
-        oAuthScopes: input.oAuthScopes ?? [],
-        createdByUserId,
-        ownerWorkspaceId,
-      });
+    const applicationRegistration = await this.create({
+      universalIdentifier: input.universalIdentifier ?? v4(),
+      name: input.name,
+      oAuthClientId: v4(),
+      oAuthClientSecretHash: clientSecretHash,
+      oAuthRedirectUris: input.oAuthRedirectUris ?? [],
+      oAuthScopes: input.oAuthScopes ?? [],
+      createdByUserId,
+      ownerWorkspaceId,
+    });
+
+    return { applicationRegistration, clientSecret };
+  }
+
+  async create(
+    fields: DeepPartial<ApplicationRegistrationEntity> & {
+      universalIdentifier: string;
+    },
+  ): Promise<ApplicationRegistrationEntity> {
+    const existingByUid =
+      await this.applicationRegistrationLookupService.findOneByUniversalIdentifierGlobal(
+        fields.universalIdentifier,
+      );
+
+    if (
+      isDefined(existingByUid) ||
+      fields.universalIdentifier.toLowerCase() ===
+        TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER ||
+      isVerifiedOAuthClientUniversalIdentifier(fields.universalIdentifier)
+    ) {
+      throw new ApplicationRegistrationException(
+        `Universal identifier ${fields.universalIdentifier} is already claimed`,
+        ApplicationRegistrationExceptionCode.UNIVERSAL_IDENTIFIER_ALREADY_CLAIMED,
+      );
+    }
 
     const saved = await this.applicationRegistrationRepository.save(
-      applicationRegistration,
+      this.applicationRegistrationRepository.create(fields),
     );
 
     await this.invalidateMarketplaceAppsCache();
@@ -482,7 +525,7 @@ export class ApplicationRegistrationService {
       applicationRegistration: saved,
     });
 
-    return { applicationRegistration: saved, clientSecret };
+    return saved;
   }
 
   async update(
@@ -515,14 +558,14 @@ export class ApplicationRegistrationService {
   ): Promise<ApplicationRegistrationEntity> {
     const {
       id,
-      update: { isListed, isPreInstalled, isVetted, ...update },
+      update: { isListed, isPreInstalled, ...update },
     } = input;
 
     await this.findOneByIdGlobal(id);
     await this.applyUpdate({
       id,
       update,
-      instanceFlags: { isListed, isPreInstalled, isVetted },
+      instanceFlags: { isListed, isPreInstalled },
     });
 
     return this.findOneByIdGlobal(id);
@@ -538,7 +581,7 @@ export class ApplicationRegistrationService {
     update: UpdateApplicationRegistrationPayload;
     instanceFlags?: Pick<
       AdminUpdateApplicationRegistrationPayload,
-      'isListed' | 'isPreInstalled' | 'isVetted'
+      'isListed' | 'isPreInstalled'
     >;
   }): Promise<void> {
     if (isDefined(update.oAuthRedirectUris)) {
@@ -551,17 +594,21 @@ export class ApplicationRegistrationService {
 
     const updateData: Record<string, unknown> = {};
 
-    if (isDefined(update.name)) updateData.name = update.name;
-    if (isDefined(update.oAuthRedirectUris))
+    if (isDefined(update.name)) {
+      updateData.name = update.name;
+    }
+    if (isDefined(update.oAuthRedirectUris)) {
       updateData.oAuthRedirectUris = update.oAuthRedirectUris;
-    if (isDefined(update.oAuthScopes))
+    }
+    if (isDefined(update.oAuthScopes)) {
       updateData.oAuthScopes = update.oAuthScopes;
-    if (isDefined(instanceFlags.isListed))
+    }
+    if (isDefined(instanceFlags.isListed)) {
       updateData.isListed = instanceFlags.isListed;
-    if (isDefined(instanceFlags.isPreInstalled))
+    }
+    if (isDefined(instanceFlags.isPreInstalled)) {
       updateData.isPreInstalled = instanceFlags.isPreInstalled;
-    if (isDefined(instanceFlags.isVetted))
-      updateData.isVetted = instanceFlags.isVetted;
+    }
 
     if (Object.keys(updateData).length === 0) {
       return;
@@ -579,9 +626,14 @@ export class ApplicationRegistrationService {
     preventVersionDowngrade = false,
     registrationBeforeUpdate,
     additionalFields,
+    publishedVersion,
   }: {
     applicationRegistrationId: string;
     manifest: Manifest;
+    publishedVersion?: Omit<
+      CreateApplicationRegistrationVersionParams,
+      'applicationRegistrationId'
+    >;
     sourceType?: ApplicationRegistrationSourceType;
     // null clears the stored version; undefined leaves it untouched.
     latestAvailableVersion?: string | null;
@@ -594,7 +646,6 @@ export class ApplicationRegistrationService {
         | 'sourcePackage'
         | 'tarballFileId'
         | 'isListed'
-        | 'isVetted'
         | 'ownerWorkspaceId'
       >
     >;
@@ -671,6 +722,13 @@ export class ApplicationRegistrationService {
                 entityManager,
               );
             }
+
+            if (isDefined(publishedVersion)) {
+              await this.applicationRegistrationVersionService.createApplicationRegistrationVersion(
+                { ...publishedVersion, applicationRegistrationId },
+                entityManager,
+              );
+            }
           },
         );
 
@@ -716,6 +774,32 @@ export class ApplicationRegistrationService {
       );
     }
 
+    const versionTarballFiles =
+      await this.applicationRegistrationVersionService.findTarballFilesOfRegistration(
+        applicationRegistrationId,
+      );
+    const registrationWithTarball =
+      await this.applicationRegistrationRepository.findOneOrFail({
+        where: { id: applicationRegistrationId },
+        select: { id: true, tarballFile: { id: true, workspaceId: true } },
+        relations: { tarballFile: true },
+      });
+    const files = [
+      ...versionTarballFiles,
+      registrationWithTarball.tarballFile,
+    ].filter(isDefined);
+    const tarballFiles = new Map(
+      files.map(({ id, workspaceId }) => [id, workspaceId]),
+    );
+
+    for (const [fileId, workspaceId] of tarballFiles) {
+      if (!isDefined(workspaceId)) {
+        continue;
+      }
+
+      await this.deleteTarballFileSilently({ fileId, workspaceId });
+    }
+
     await this.applicationRegistrationRepository.delete(
       applicationRegistrationId,
     );
@@ -728,6 +812,26 @@ export class ApplicationRegistrationService {
     });
 
     return true;
+  }
+
+  async deleteTarballFileSilently({
+    fileId,
+    workspaceId,
+  }: {
+    fileId: string;
+    workspaceId: string;
+  }): Promise<void> {
+    try {
+      await this.fileStorageService.deleteByFileId({
+        fileId,
+        workspaceId,
+        fileFolder: FileFolder.AppTarball,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Failed to delete tarball file ${fileId} of workspace ${workspaceId}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   async rotateClientSecret({
@@ -789,6 +893,14 @@ export class ApplicationRegistrationService {
         params.universalIdentifier,
       );
 
+    if (isVerifiedOAuthClientUniversalIdentifier(params.universalIdentifier)) {
+      this.logger.warn(
+        `Skipping catalog entry from package ${params.sourcePackage}: universal identifier ${params.universalIdentifier} is reserved for a verified OAuth client`,
+      );
+
+      return null;
+    }
+
     if (
       isDefined(existing) &&
       existing.sourceType !== ApplicationRegistrationSourceType.NPM
@@ -800,13 +912,13 @@ export class ApplicationRegistrationService {
       return null;
     }
 
-    const officialSourcePackage = MARKETPLACE_VETTED_APPLICATIONS.find(
+    const featuredSourcePackage = MARKETPLACE_FEATURED_APPLICATIONS.find(
       ({ universalIdentifier }) =>
         universalIdentifier === params.universalIdentifier,
     )?.sourcePackage;
 
     const expectedSourcePackage =
-      officialSourcePackage ?? existing?.sourcePackage;
+      featuredSourcePackage ?? existing?.sourcePackage;
 
     if (
       isDefined(expectedSourcePackage) &&
@@ -832,13 +944,61 @@ export class ApplicationRegistrationService {
       return null;
     }
 
+    if (
+      !areApplicationBillingPricesValid(
+        params.manifest.application.billing?.prices,
+      )
+    ) {
+      this.logger.warn(
+        `Skipping catalog entry from package ${params.sourcePackage}: invalid or duplicated billing prices`,
+      );
+
+      return null;
+    }
+
     if (isDefined(existing)) {
       return this.updateFromCatalog(existing, params);
     }
 
     return this.createFromCatalog(params, {
-      isVetted: isDefined(officialSourcePackage),
+      isListed: isDefined(featuredSourcePackage),
     });
+  }
+
+  async upsertBundled({
+    version,
+    manifest,
+  }: Pick<
+    BundledApplication,
+    'version' | 'manifest'
+  >): Promise<ApplicationRegistrationEntity | null> {
+    const params: UpsertApplicationRegistrationFromCatalogParams = {
+      universalIdentifier: manifest.application.universalIdentifier,
+      name: manifest.application.displayName,
+      sourceType: ApplicationRegistrationSourceType.BUNDLED,
+      sourcePackage: null,
+      latestAvailableVersion: version,
+      manifest,
+    };
+
+    const existing =
+      await this.applicationRegistrationLookupService.findOneByUniversalIdentifierGlobal(
+        params.universalIdentifier,
+      );
+
+    if (!isDefined(existing)) {
+      return this.createFromCatalog(params, { isListed: true });
+    }
+
+    if (existing.sourceType !== ApplicationRegistrationSourceType.BUNDLED) {
+      this.logger.warn(
+        `Skipping bundled application ${params.name}: universal identifier ${params.universalIdentifier} is registered from source ${existing.sourceType}`,
+      );
+
+      return null;
+    }
+
+    return this.updateFromCatalog(existing, params);
   }
 
   private async updateFromCatalog(
@@ -890,16 +1050,15 @@ export class ApplicationRegistrationService {
 
   private async createFromCatalog(
     params: UpsertApplicationRegistrationFromCatalogParams,
-    { isVetted }: { isVetted: boolean },
+    { isListed }: { isListed: boolean },
   ): Promise<ApplicationRegistrationEntity> {
-    const registration = this.applicationRegistrationRepository.create({
+    const registration = await this.create({
       universalIdentifier: params.universalIdentifier,
       name: params.name,
       sourceType: params.sourceType,
       sourcePackage: params.sourcePackage,
       latestAvailableVersion: params.latestAvailableVersion,
-      isListed: true,
-      isVetted,
+      isListed,
       manifest: params.manifest,
       ...fromManifestApplicationToDisplayFields(params.manifest.application),
       oAuthClientId: v4(),
@@ -908,8 +1067,6 @@ export class ApplicationRegistrationService {
       ownerWorkspaceId: null,
     });
 
-    await this.applicationRegistrationRepository.save(registration);
-
     this.emitRegistrationPublishMetric({
       isNewRegistration: true,
       universalIdentifier: params.universalIdentifier,
@@ -917,8 +1074,6 @@ export class ApplicationRegistrationService {
       sourceType: params.sourceType,
       version: params.latestAvailableVersion,
     });
-
-    await this.invalidateMarketplaceAppsCache();
 
     if (isDefined(params.manifest.application.serverVariables)) {
       await this.applicationRegistrationVariableService.syncVariableSchemas(
@@ -930,10 +1085,17 @@ export class ApplicationRegistrationService {
     return registration;
   }
 
-  async findOrCreateCliRegistration(): Promise<ApplicationRegistrationEntity> {
+  async findOrCreateBuiltInRegistrationOrThrow({
+    universalIdentifier,
+    name,
+    oAuthScopes,
+  }: Pick<
+    ApplicationRegistrationEntity,
+    'universalIdentifier' | 'name' | 'oAuthScopes'
+  >): Promise<ApplicationRegistrationEntity> {
     const existing =
       await this.applicationRegistrationLookupService.findOneByUniversalIdentifierGlobal(
-        TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
+        universalIdentifier,
       );
 
     if (isDefined(existing)) {
@@ -945,13 +1107,12 @@ export class ApplicationRegistrationService {
       .insert()
       .into(ApplicationRegistrationEntity)
       .values({
-        universalIdentifier:
-          TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
-        name: TWENTY_CLI_APPLICATION_REGISTRATION.name,
+        universalIdentifier,
+        name,
         oAuthClientId: v4(),
         oAuthClientSecretHash: null,
         oAuthRedirectUris: [],
-        oAuthScopes: TWENTY_CLI_APPLICATION_REGISTRATION.oAuthScopes,
+        oAuthScopes,
         ownerWorkspaceId: null,
         sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
         createdByUserId: null,
@@ -966,12 +1127,12 @@ export class ApplicationRegistrationService {
 
     const registration =
       await this.applicationRegistrationLookupService.findOneByUniversalIdentifierGlobal(
-        TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
+        universalIdentifier,
       );
 
     if (!isDefined(registration)) {
       throw new ApplicationException(
-        'Failed to create the Twenty CLI application registration',
+        `Failed to create the built-in application registration ${universalIdentifier}`,
         ApplicationExceptionCode.APPLICATION_NOT_FOUND,
       );
     }
@@ -979,9 +1140,7 @@ export class ApplicationRegistrationService {
     return registration;
   }
 
-  async findManyListedCatalogCards(): Promise<
-    ApplicationRegistrationCatalogCard[]
-  > {
+  async findManyCatalogCards(): Promise<ApplicationRegistrationCatalogCard[]> {
     const registrations = await this.applicationRegistrationRepository.find({
       select: [
         'id',
@@ -990,16 +1149,19 @@ export class ApplicationRegistrationService {
         'sourceType',
         'sourcePackage',
         'latestAvailableVersion',
-        'isVetted',
+        'isListed',
         'logo',
         'logoFileId',
         'description',
         'author',
         'category',
+        'manifest',
       ],
       where: {
-        isListed: true,
-        sourceType: ApplicationRegistrationSourceType.NPM,
+        sourceType: In([
+          ApplicationRegistrationSourceType.NPM,
+          ApplicationRegistrationSourceType.BUNDLED,
+        ]),
       },
     });
 
@@ -1008,50 +1170,105 @@ export class ApplicationRegistrationService {
       universalIdentifier: registration.universalIdentifier,
       name: registration.name,
       sourcePackage: registration.sourcePackage,
-      isVetted: registration.isVetted,
+      isListed: registration.isListed,
       description: registration.description,
-      author: registration.author,
+      author: getApplicationAuthorDisplayName(registration.author),
       category: registration.category,
       logoUrl:
         this.applicationRegistrationAssetUrlService.buildLogoUrl(registration),
+      requiredServerVersionRange:
+        registration.manifest?.application?.requiredServerVersionRange ?? null,
+      hasMcpServers: isNonEmptyArray(registration.manifest?.mcpServers),
     }));
   }
 
   async getStats({
     applicationRegistrationId,
     ownerWorkspaceId,
+    includeCreditsUsed = false,
+    periodStart,
+    periodEnd,
   }: {
     applicationRegistrationId: string;
     ownerWorkspaceId: string;
+    includeCreditsUsed?: boolean;
+    periodStart?: Date;
+    periodEnd?: Date;
   }): Promise<ApplicationRegistrationStatsDTO> {
     await this.applicationRegistrationLookupService.findOneByIdOrThrow({
       applicationRegistrationId,
       ownerWorkspaceId,
     });
 
-    return this.computeStats(applicationRegistrationId);
+    return this.computeStats({
+      applicationRegistrationId,
+      includeCreditsUsed,
+      periodStart,
+      periodEnd,
+    });
   }
 
   // Admin panel views apps across all workspaces, so ownership is not enforced.
-  async getStatsGlobal(
-    applicationRegistrationId: string,
-  ): Promise<ApplicationRegistrationStatsDTO> {
+  async getStatsGlobal({
+    applicationRegistrationId,
+    includeCreditsUsed = false,
+    periodStart,
+    periodEnd,
+  }: {
+    applicationRegistrationId: string;
+    includeCreditsUsed?: boolean;
+    periodStart?: Date;
+    periodEnd?: Date;
+  }): Promise<ApplicationRegistrationStatsDTO> {
     await this.findOneByIdGlobal(applicationRegistrationId);
 
-    return this.computeStats(applicationRegistrationId);
+    return this.computeStats({
+      applicationRegistrationId,
+      includeCreditsUsed,
+      periodStart,
+      periodEnd,
+    });
   }
 
-  private async computeStats(
-    applicationRegistrationId: string,
-  ): Promise<ApplicationRegistrationStatsDTO> {
+  private async computeStats({
+    applicationRegistrationId,
+    includeCreditsUsed,
+    periodStart,
+    periodEnd,
+  }: {
+    applicationRegistrationId: string;
+    includeCreditsUsed: boolean;
+    periodStart?: Date;
+    periodEnd?: Date;
+  }): Promise<ApplicationRegistrationStatsDTO> {
+    if (
+      includeCreditsUsed &&
+      (!isDefined(periodStart) ||
+        !isDefined(periodEnd) ||
+        periodStart >= periodEnd)
+    ) {
+      throw new ApplicationRegistrationException(
+        'Credits used requires a valid start and end date',
+        ApplicationRegistrationExceptionCode.INVALID_INPUT,
+        {
+          userFriendlyMessage: msg`Credits used requires a valid start and end date.`,
+        },
+      );
+    }
+
     const rawVersionDistribution: {
       version: string;
       count: number;
       suspendedCount: number;
+      autoUpdateEnabled: number;
     }[] = await this.applicationRepository
       .createQueryBuilder('application')
       .select("COALESCE(application.version, 'unknown')", 'version')
       .addSelect('COUNT(*)::int', 'count')
+      .addSelect(
+        'COUNT(*) FILTER (WHERE application.autoUpgrade)::int',
+        'autoUpdateEnabled',
+      )
       .addSelect(
         `COUNT(*) FILTER (WHERE workspace."activationStatus" = :suspendedStatus)::int`,
         'suspendedCount',
@@ -1079,9 +1296,27 @@ export class ApplicationRegistrationService {
     );
 
     const mostInstalledVersion = rawVersionDistribution[0]?.version ?? null;
+    const creditsUsedBreakdown =
+      includeCreditsUsed && isDefined(periodStart) && isDefined(periodEnd)
+        ? await this.getCreditsUsedBreakdown({
+            applicationRegistrationId,
+            periodStart,
+            periodEnd,
+          })
+        : null;
 
     return {
       activeInstalls,
+      creditsUsedBreakdown,
+      totalCreditsUsed:
+        creditsUsedBreakdown?.reduce(
+          (sum, entry) => sum + entry.creditsUsed,
+          0,
+        ) ?? null,
+      autoUpdateEnabled: rawVersionDistribution.reduce(
+        (sum, entry) => sum + entry.autoUpdateEnabled,
+        0,
+      ),
       suspendedInstalls,
       mostInstalledVersion,
       versionDistribution: rawVersionDistribution.map((entry) => ({
@@ -1089,6 +1324,80 @@ export class ApplicationRegistrationService {
         count: entry.count,
       })),
     };
+  }
+
+  private async getCreditsUsedBreakdown({
+    applicationRegistrationId,
+    periodStart,
+    periodEnd,
+  }: {
+    applicationRegistrationId: string;
+    periodStart: Date;
+    periodEnd: Date;
+  }): Promise<CreditUsedItemDTO[] | null> {
+    try {
+      const [installations, billing] = await Promise.all([
+        this.findInstallations({ applicationRegistrationId }),
+        this.findBilling(applicationRegistrationId),
+      ]);
+
+      return await this.usageAnalyticsService.getCreditsUsedBreakdownForInstallations(
+        { installations, billing, periodStart, periodEnd },
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Failed to load credits used for registration ${applicationRegistrationId}`,
+        error,
+      );
+
+      return null;
+    }
+  }
+
+  async findInstallations({
+    applicationRegistrationId,
+    workspaceId,
+  }: {
+    applicationRegistrationId: string;
+    workspaceId?: string;
+  }): Promise<ApplicationInstallation[]> {
+    const queryBuilder = this.applicationRepository
+      .createQueryBuilder('application')
+      .select('application.id', 'applicationId')
+      .addSelect('application.workspaceId', 'workspaceId')
+      .innerJoin('application.workspace', 'workspace')
+      .where(
+        'application.applicationRegistrationId = :applicationRegistrationId',
+        { applicationRegistrationId },
+      )
+      .andWhere('workspace.deletedAt IS NULL');
+
+    if (isDefined(workspaceId)) {
+      queryBuilder.andWhere('application.workspaceId = :workspaceId', {
+        workspaceId,
+      });
+    }
+
+    // Ordered so identical installation lists hit the ClickHouse query cache
+    return queryBuilder
+      .orderBy('application.workspaceId')
+      .addOrderBy('application.id')
+      .getRawMany<ApplicationInstallation>();
+  }
+
+  // Reads only the jsonb path: the full manifest can be large
+  async findBilling(
+    applicationRegistrationId: string,
+  ): Promise<ApplicationBilling | null> {
+    const row = await this.applicationRegistrationRepository
+      .createQueryBuilder('registration')
+      .select("registration.manifest -> 'application' -> 'billing'", 'billing')
+      .where('registration.id = :applicationRegistrationId', {
+        applicationRegistrationId,
+      })
+      .getRawOne<{ billing: ApplicationBilling | null }>();
+
+    return row?.billing ?? null;
   }
 
   // Admin panel only, which views apps across all workspaces, so ownership is not enforced
@@ -1192,7 +1501,7 @@ export class ApplicationRegistrationService {
       logoUrl:
         this.applicationRegistrationAssetUrlService.buildLogoUrl(registration),
       description: registration.description,
-      author: registration.author,
+      author: getApplicationAuthorDisplayName(registration.author),
       isOwned: isDefined(registration.ownerWorkspaceId),
     };
   }
@@ -1205,7 +1514,10 @@ export class ApplicationRegistrationService {
       params.applicationRegistrationId,
     );
 
-    if (isDefined(registration.ownerWorkspaceId)) {
+    if (
+      isDefined(registration.ownerWorkspaceId) ||
+      isVerifiedOAuthClientUniversalIdentifier(registration.universalIdentifier)
+    ) {
       throw new ApplicationRegistrationException(
         'Application registration is already owned by a workspace',
         ApplicationRegistrationExceptionCode.APPLICATION_REGISTRATION_ALREADY_OWNED,

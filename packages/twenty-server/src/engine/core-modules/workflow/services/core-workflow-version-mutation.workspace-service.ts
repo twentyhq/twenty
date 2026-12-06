@@ -14,13 +14,9 @@ import {
   WorkflowVersionEntity,
   WorkflowVersionStatus as CoreWorkflowVersionStatus,
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
-import { CoreWorkflowIdResolutionService } from 'src/engine/core-modules/workflow/services/core-workflow-id-resolution.service';
+import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
-import {
-  CoreWorkflowVersionPostCommitError,
-  CoreWorkflowVersionWriteService,
-} from 'src/engine/core-modules/workflow/services/core-workflow-version-write.service';
-import { WorkflowCoreSyncService } from 'src/engine/core-modules/workflow/services/workflow-core-sync.service';
+import { CoreWorkflowVersionWriteService } from 'src/engine/core-modules/workflow/services/core-workflow-version-write.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import {
@@ -35,17 +31,17 @@ import {
   WorkflowVersionStepException,
   WorkflowVersionStepExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
-import { computeWorkflowStepPositions } from 'src/modules/workflow/workflow-builder/utils/compute-workflow-step-positions.util';
+import { applyWorkflowStepPositions } from 'src/modules/workflow/workflow-builder/utils/apply-workflow-step-positions.util';
 import { computeWorkflowVersionStepChanges } from 'src/modules/workflow/workflow-builder/utils/compute-workflow-version-step-updates.util';
-import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
+import { addEdgeToWorkflowVersionContent } from 'src/modules/workflow/workflow-builder/workflow-version-edge/utils/add-edge-to-workflow-version-content.util';
 import {
   assertEdgeConnectionOptionsAreSupported,
-  buildSourceStepWithAddedEdge,
   buildSourceStepWithRemovedEdge,
 } from 'src/modules/workflow/workflow-builder/workflow-version-edge/utils/build-updated-source-step-for-edge.util';
 import { type WorkflowStepConnectionOptions } from 'src/modules/workflow/workflow-builder/workflow-version-step/types/workflow-step-connection-options.type';
 import { getNextStepIdsForStepTypeChange } from 'src/modules/workflow/workflow-builder/workflow-version-step/utils/get-next-step-ids-for-step-type-change.util';
 import { insertStep } from 'src/modules/workflow/workflow-builder/workflow-version-step/utils/insert-step';
+import { isWorkflowAiAgentStepKindChanged } from 'src/modules/workflow/workflow-builder/workflow-version-step/utils/is-workflow-ai-agent-step-kind-changed.util';
 import { removeStep } from 'src/modules/workflow/workflow-builder/workflow-version-step/utils/remove-step';
 import { WorkflowVersionStepOperationsWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
@@ -57,21 +53,17 @@ export class CoreWorkflowVersionMutationWorkspaceService {
   constructor(
     @InjectWorkspaceScopedRepository(WorkflowVersionEntity)
     private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
-    private readonly coreWorkflowIdResolutionService: CoreWorkflowIdResolutionService,
+    private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
     private readonly coreWorkflowVersionWriteService: CoreWorkflowVersionWriteService,
     private readonly coreWorkflowVersionListService: CoreWorkflowVersionListService,
-    private readonly workflowCoreSyncService: WorkflowCoreSyncService,
     private readonly workflowVersionStepOperationsWorkspaceService: WorkflowVersionStepOperationsWorkspaceService,
-    private readonly workflowSchemaWorkspaceService: WorkflowSchemaWorkspaceService,
   ) {}
 
   async createStep({
     workspaceId,
-    userWorkspaceId,
     input,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     input: CreateCoreWorkflowVersionStepInput;
   }): Promise<WorkflowVersionStepChangesDTO> {
     const {
@@ -87,7 +79,7 @@ export class CoreWorkflowVersionMutationWorkspaceService {
 
     const { coreWorkflowVersion, trigger, steps } =
       await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
+        { workspaceId, coreWorkflowVersionId },
       );
 
     const { builtStep, additionalCreatedSteps } =
@@ -101,53 +93,45 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         },
       );
 
-    const enrichedNewStep =
-      await this.workflowSchemaWorkspaceService.enrichOutputSchema({
-        step: builtStep,
-        workspaceId,
-        workflowVersionContent: { trigger, steps },
-      });
-
     const { updatedSteps, updatedTrigger } = insertStep({
       existingSteps: steps ?? [],
       existingTrigger: trigger,
-      insertedStep: enrichedNewStep,
+      insertedStep: builtStep,
       additionalCreatedSteps,
       parentStepId,
       nextStepId,
       parentStepConnectionOptions,
     });
 
-    await this.coreWorkflowVersionWriteService.writeContentAndMirror({
-      workspaceId,
-      coreWorkflowVersionId,
-      expectedVersion: coreWorkflowVersion,
-      trigger: updatedTrigger ?? null,
-      steps: updatedSteps,
-    });
+    const persistedContent =
+      await this.coreWorkflowVersionWriteService.writeContent({
+        workspaceId,
+        coreWorkflowVersionId,
+        expectedVersion: coreWorkflowVersion,
+        trigger: updatedTrigger ?? null,
+        steps: updatedSteps,
+      });
 
     return computeWorkflowVersionStepChanges({
       existingTrigger: trigger,
       existingSteps: steps,
-      updatedTrigger,
-      updatedSteps,
+      updatedTrigger: persistedContent.trigger,
+      updatedSteps: persistedContent.steps,
     });
   }
 
   async duplicateStep({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
     stepId,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
     stepId: string;
   }): Promise<WorkflowVersionStepChangesDTO> {
     const { coreWorkflowVersion, trigger, steps } =
       await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
+        { workspaceId, coreWorkflowVersionId },
       );
 
     const stepToDuplicate = steps?.find((step) => step.id === stepId);
@@ -176,36 +160,35 @@ export class CoreWorkflowVersionMutationWorkspaceService {
       insertedStep: duplicatedStep,
     });
 
-    await this.coreWorkflowVersionWriteService.writeContentAndMirror({
-      workspaceId,
-      coreWorkflowVersionId,
-      expectedVersion: coreWorkflowVersion,
-      trigger: updatedTrigger ?? null,
-      steps: updatedSteps,
-    });
+    const persistedContent =
+      await this.coreWorkflowVersionWriteService.writeContent({
+        workspaceId,
+        coreWorkflowVersionId,
+        expectedVersion: coreWorkflowVersion,
+        trigger: updatedTrigger ?? null,
+        steps: updatedSteps,
+      });
 
     return computeWorkflowVersionStepChanges({
       existingTrigger: trigger,
       existingSteps: steps,
-      updatedTrigger,
-      updatedSteps,
+      updatedTrigger: persistedContent.trigger,
+      updatedSteps: persistedContent.steps,
     });
   }
 
   async updateStep({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
     step,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
     step: WorkflowAction;
   }): Promise<WorkflowActionDTO> {
     const { coreWorkflowVersion, trigger, steps } =
       await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
+        { workspaceId, coreWorkflowVersionId },
       );
 
     if (!isDefined(steps)) {
@@ -226,24 +209,17 @@ export class CoreWorkflowVersionMutationWorkspaceService {
       );
     }
 
-    const isStepTypeChanged = existingStep.type !== step.type;
+    const isStepRebuilt =
+      existingStep.type !== step.type ||
+      isWorkflowAiAgentStepKindChanged({ existingStep, updatedStep: step });
 
-    const { updatedStep, additionalCreatedSteps } = isStepTypeChanged
+    const { updatedStep, additionalCreatedSteps } = isStepRebuilt
       ? await this.rebuildStepForTypeChange({
           existingStep,
           newStep: step,
           workspaceId,
-          workflowVersionContent: { trigger, steps },
         })
-      : {
-          updatedStep:
-            await this.workflowSchemaWorkspaceService.enrichOutputSchema({
-              step,
-              workspaceId,
-              workflowVersionContent: { trigger, steps },
-            }),
-          additionalCreatedSteps: undefined,
-        };
+      : { updatedStep: step, additionalCreatedSteps: undefined };
 
     const updatedSteps = steps.map((candidateStep) =>
       candidateStep.id === step.id ? updatedStep : candidateStep,
@@ -253,65 +229,37 @@ export class CoreWorkflowVersionMutationWorkspaceService {
       updatedSteps.push(...additionalCreatedSteps);
     }
 
-    try {
-      await this.coreWorkflowVersionWriteService.writeContentAndMirror({
+    const persistedContent =
+      await this.coreWorkflowVersionWriteService.writeContent({
         workspaceId,
         coreWorkflowVersionId,
         expectedVersion: coreWorkflowVersion,
         trigger,
         steps: updatedSteps,
       });
-    } catch (error) {
-      if (isStepTypeChanged) {
-        const stepsToDelete =
-          error instanceof CoreWorkflowVersionPostCommitError
-            ? [existingStep]
-            : [updatedStep, ...(additionalCreatedSteps ?? [])];
 
-        await Promise.allSettled(
-          stepsToDelete.map((stepToDelete) =>
-            this.workflowVersionStepOperationsWorkspaceService.runWorkflowVersionStepDeletionSideEffects(
-              {
-                step: stepToDelete,
-                workspaceId,
-              },
-            ),
-          ),
-        );
-      }
-
-      throw error;
-    }
-
-    if (isStepTypeChanged) {
-      await this.workflowVersionStepOperationsWorkspaceService.runWorkflowVersionStepDeletionSideEffects(
-        {
-          step: existingStep,
-          workspaceId,
-        },
-      );
-    }
-
-    return updatedStep;
+    return (
+      persistedContent.steps?.find(
+        (persistedStep) => persistedStep.id === step.id,
+      ) ?? updatedStep
+    );
   }
 
   async updateTrigger({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
     trigger,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
     trigger: WorkflowTrigger;
   }): Promise<WorkflowVersionTriggerDTO> {
     const { coreWorkflowVersion, steps } =
       await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
+        { workspaceId, coreWorkflowVersionId },
       );
 
-    await this.coreWorkflowVersionWriteService.writeContentAndMirror({
+    await this.coreWorkflowVersionWriteService.writeContent({
       workspaceId,
       coreWorkflowVersionId,
       expectedVersion: coreWorkflowVersion,
@@ -324,18 +272,16 @@ export class CoreWorkflowVersionMutationWorkspaceService {
 
   async deleteStep({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
     stepIdToDelete,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
     stepIdToDelete: string;
   }): Promise<WorkflowVersionStepChangesDTO> {
     const { coreWorkflowVersion, trigger, steps } =
       await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
+        { workspaceId, coreWorkflowVersionId },
       );
 
     const isDeletingTrigger =
@@ -361,156 +307,88 @@ export class CoreWorkflowVersionMutationWorkspaceService {
       ? (trigger?.nextStepIds ?? [])
       : (stepToDelete?.nextStepIds ?? []);
 
-    const { updatedSteps, updatedTrigger, removedStepIds } = removeStep({
+    const { updatedSteps, updatedTrigger } = removeStep({
       existingTrigger: trigger,
       existingSteps: steps,
       stepIdToDelete,
       stepToDeleteChildrenIds,
     });
 
-    await this.coreWorkflowVersionWriteService.writeContentAndMirror({
-      workspaceId,
-      coreWorkflowVersionId,
-      expectedVersion: coreWorkflowVersion,
-      trigger: updatedTrigger ?? null,
-      steps: updatedSteps ?? null,
-    });
-
-    const removedSteps =
-      steps?.filter((step) => removedStepIds.includes(step.id)) ?? [];
-
-    await Promise.all(
-      removedSteps.map((step) =>
-        this.workflowVersionStepOperationsWorkspaceService.runWorkflowVersionStepDeletionSideEffects(
-          {
-            step,
-            workspaceId,
-          },
-        ),
-      ),
-    );
+    const persistedContent =
+      await this.coreWorkflowVersionWriteService.writeContent({
+        workspaceId,
+        coreWorkflowVersionId,
+        expectedVersion: coreWorkflowVersion,
+        trigger: updatedTrigger ?? null,
+        steps: updatedSteps ?? null,
+      });
 
     return computeWorkflowVersionStepChanges({
       existingTrigger: trigger,
       existingSteps: steps,
-      updatedTrigger,
-      updatedSteps,
+      updatedTrigger: persistedContent.trigger,
+      updatedSteps: persistedContent.steps,
     });
   }
 
   async createEdge({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
     source,
     target,
     sourceConnectionOptions,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
     source: string;
     target: string;
     sourceConnectionOptions?: WorkflowStepConnectionOptions;
   }): Promise<WorkflowVersionStepChangesDTO> {
-    assertEdgeConnectionOptionsAreSupported(sourceConnectionOptions);
-
     const { coreWorkflowVersion, trigger, steps } =
-      await this.getValidatedDraftWithTargetStep({
-        workspaceId,
-        userWorkspaceId,
-        coreWorkflowVersionId,
-        target,
-      });
+      await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
+        { workspaceId, coreWorkflowVersionId },
+      );
 
-    if (source === TRIGGER_STEP_ID) {
-      if (!isDefined(trigger)) {
-        throw new WorkflowVersionEdgeException(
-          `Trigger not found in core workflow version '${coreWorkflowVersionId}'`,
-          WorkflowVersionEdgeExceptionCode.NOT_FOUND,
-        );
-      }
-
-      if (trigger.nextStepIds?.includes(target)) {
-        return computeWorkflowVersionStepChanges({
-          existingTrigger: trigger,
-          existingSteps: steps,
-        });
-      }
-
-      const updatedTrigger = {
-        ...trigger,
-        nextStepIds: [...(trigger.nextStepIds ?? []), target],
-      };
-
-      await this.coreWorkflowVersionWriteService.writeContentAndMirror({
-        workspaceId,
-        coreWorkflowVersionId,
-        expectedVersion: coreWorkflowVersion,
-        trigger: updatedTrigger,
-        steps,
-      });
-
-      return computeWorkflowVersionStepChanges({
-        existingTrigger: trigger,
-        existingSteps: steps,
-        updatedTrigger,
-      });
-    }
-
-    const sourceStep = this.getSourceStepOrThrow({
+    const connectedContent = addEdgeToWorkflowVersionContent({
+      trigger,
       steps,
       source,
-      coreWorkflowVersionId,
-    });
-
-    if (
-      sourceStep.nextStepIds?.includes(target) &&
-      !isDefined(sourceConnectionOptions)
-    ) {
-      return computeWorkflowVersionStepChanges({
-        existingTrigger: trigger,
-        existingSteps: steps,
-      });
-    }
-
-    const { updatedSourceStep, shouldPersist } = buildSourceStepWithAddedEdge({
-      sourceStep,
       target,
       sourceConnectionOptions,
     });
 
-    const updatedSteps = (steps ?? []).map((step) =>
-      step.id === source ? updatedSourceStep : step,
-    );
+    if (!connectedContent.hasChanged) {
+      return computeWorkflowVersionStepChanges({
+        existingTrigger: trigger,
+        existingSteps: steps,
+      });
+    }
 
-    if (shouldPersist) {
-      await this.coreWorkflowVersionWriteService.writeContentAndMirror({
+    const persistedContent =
+      await this.coreWorkflowVersionWriteService.writeContent({
         workspaceId,
         coreWorkflowVersionId,
         expectedVersion: coreWorkflowVersion,
-        trigger,
-        steps: updatedSteps,
+        trigger: connectedContent.trigger,
+        steps: connectedContent.steps,
       });
-    }
 
     return computeWorkflowVersionStepChanges({
       existingTrigger: trigger,
       existingSteps: steps,
-      updatedSteps,
+      updatedTrigger: persistedContent.trigger,
+      updatedSteps: persistedContent.steps,
     });
   }
 
   async deleteEdge({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
     source,
     target,
     sourceConnectionOptions,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
     source: string;
     target: string;
@@ -521,7 +399,6 @@ export class CoreWorkflowVersionMutationWorkspaceService {
     const { coreWorkflowVersion, trigger, steps } =
       await this.getValidatedDraftWithTargetStep({
         workspaceId,
-        userWorkspaceId,
         coreWorkflowVersionId,
         target,
       });
@@ -548,18 +425,20 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         ),
       };
 
-      await this.coreWorkflowVersionWriteService.writeContentAndMirror({
-        workspaceId,
-        coreWorkflowVersionId,
-        expectedVersion: coreWorkflowVersion,
-        trigger: updatedTrigger,
-        steps,
-      });
+      const persistedContent =
+        await this.coreWorkflowVersionWriteService.writeContent({
+          workspaceId,
+          coreWorkflowVersionId,
+          expectedVersion: coreWorkflowVersion,
+          trigger: updatedTrigger,
+          steps,
+        });
 
       return computeWorkflowVersionStepChanges({
         existingTrigger: trigger,
         existingSteps: steps,
-        updatedTrigger,
+        updatedTrigger: persistedContent.trigger,
+        updatedSteps: persistedContent.steps,
       });
     }
 
@@ -598,106 +477,59 @@ export class CoreWorkflowVersionMutationWorkspaceService {
       step.id === source ? updatedSourceStep : step,
     );
 
-    await this.coreWorkflowVersionWriteService.writeContentAndMirror({
-      workspaceId,
-      coreWorkflowVersionId,
-      expectedVersion: coreWorkflowVersion,
-      trigger,
-      steps: updatedSteps,
-    });
+    const persistedContent =
+      await this.coreWorkflowVersionWriteService.writeContent({
+        workspaceId,
+        coreWorkflowVersionId,
+        expectedVersion: coreWorkflowVersion,
+        trigger,
+        steps: updatedSteps,
+      });
 
     return computeWorkflowVersionStepChanges({
       existingTrigger: trigger,
       existingSteps: steps,
-      updatedSteps,
+      updatedSteps: persistedContent.steps,
     });
   }
 
   async updatePositions({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
     positions,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
     positions: WorkflowStepPositionUpdateInput[];
   }): Promise<void> {
     const { coreWorkflowVersion, trigger, steps } =
       await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
+        { workspaceId, coreWorkflowVersionId },
       );
 
-    const triggerPosition = positions.find(
-      (position) => position.id === TRIGGER_STEP_ID,
-    );
-
-    const updatedTrigger =
-      isDefined(triggerPosition) && isDefined(trigger)
-        ? { ...trigger, position: triggerPosition.position }
-        : undefined;
-
-    const updatedSteps = steps?.map((step) => {
-      const stepPosition = positions.find(
-        (position) => position.id === step.id,
-      );
-
-      return isDefined(stepPosition)
-        ? { ...step, position: stepPosition.position }
-        : step;
-    });
-
-    await this.coreWorkflowVersionWriteService.writeContentAndMirror({
+    await this.coreWorkflowVersionWriteService.writeContent({
       workspaceId,
       coreWorkflowVersionId,
       expectedVersion: coreWorkflowVersion,
-      trigger: updatedTrigger ?? trigger,
-      steps: updatedSteps ?? steps,
-    });
-  }
-
-  async autoLayoutCoreWorkflowVersion({
-    workspaceId,
-    userWorkspaceId,
-    coreWorkflowVersionId,
-  }: {
-    workspaceId: string;
-    userWorkspaceId: string | undefined;
-    coreWorkflowVersionId: string;
-  }): Promise<void> {
-    const { trigger, steps } =
-      await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
-      );
-
-    await this.updatePositions({
-      workspaceId,
-      userWorkspaceId,
-      coreWorkflowVersionId,
-      positions: computeWorkflowStepPositions({
-        trigger,
-        steps: steps ?? [],
-      }),
+      ...applyWorkflowStepPositions({ trigger, steps, positions }),
     });
   }
 
   @WithLock('coreWorkflowId')
   async createDraftFromCoreWorkflowVersion({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowId,
     coreWorkflowVersionIdToCopy,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowId: string;
     coreWorkflowVersionIdToCopy: string;
   }): Promise<CoreWorkflowVersionDTO> {
-    const { coreWorkflow, workspaceWorkflowId } =
-      await this.coreWorkflowIdResolutionService.resolveWorkspaceWorkflowIdOrThrow(
-        { workspaceId, userWorkspaceId, coreWorkflowId },
-      );
+    const coreWorkflow =
+      await this.coreWorkflowAccessService.findEditableCoreWorkflowOrThrow({
+        workspaceId,
+        coreWorkflowId,
+      });
 
     const versionToCopy = await this.coreWorkflowVersionRepository.findOne(
       workspaceId,
@@ -723,54 +555,39 @@ export class CoreWorkflowVersionMutationWorkspaceService {
       );
     }
 
-    const copiedSteps: WorkflowAction[] = [];
-
-    for (const step of versionToCopy.steps ?? []) {
-      copiedSteps.push(
-        await this.workflowVersionStepOperationsWorkspaceService.createDraftStep(
-          {
-            step,
-            workspaceId,
-          },
-        ),
-      );
-    }
-
     const existingDraft = await this.coreWorkflowVersionRepository.findOne(
       workspaceId,
       { where: { coreWorkflowId, status: CoreWorkflowVersionStatus.DRAFT } },
     );
 
     if (isDefined(existingDraft)) {
-      await this.coreWorkflowVersionWriteService.writeContentAndMirror({
+      await this.coreWorkflowVersionWriteService.writeContent({
         workspaceId,
         coreWorkflowVersionId: existingDraft.id,
         expectedVersion: existingDraft,
         trigger: triggerToCopy,
-        steps: copiedSteps,
+        steps: versionToCopy.steps,
       });
 
       return this.findCoreVersionDTOOrThrow({
         workspaceId,
-        userWorkspaceId,
         coreWorkflowVersionId: existingDraft.id,
       });
     }
 
     const { coreWorkflowVersionId } =
-      await this.coreWorkflowVersionWriteService.createDraftCoreWorkflowVersionAndMirror(
+      await this.coreWorkflowVersionWriteService.createDraftCoreWorkflowVersion(
         {
           workspaceId,
-          coreWorkflowId: coreWorkflow.id,
-          workspaceWorkflowId,
+          coreWorkflowUniversalIdentifier: coreWorkflow.universalIdentifier,
+          workspaceWorkflowId: coreWorkflow.workspaceWorkflowId,
           trigger: triggerToCopy,
-          steps: copiedSteps,
+          steps: versionToCopy.steps,
         },
       );
 
     return this.findCoreVersionDTOOrThrow({
       workspaceId,
-      userWorkspaceId,
       coreWorkflowVersionId,
     });
   }
@@ -779,15 +596,10 @@ export class CoreWorkflowVersionMutationWorkspaceService {
     existingStep,
     newStep,
     workspaceId,
-    workflowVersionContent,
   }: {
     existingStep: WorkflowAction;
     newStep: WorkflowAction;
     workspaceId: string;
-    workflowVersionContent: {
-      trigger: WorkflowTrigger | null;
-      steps: WorkflowAction[] | null;
-    };
   }): Promise<{
     updatedStep: WorkflowAction;
     additionalCreatedSteps?: WorkflowAction[];
@@ -798,42 +610,36 @@ export class CoreWorkflowVersionMutationWorkspaceService {
           type: newStep.type,
           workspaceId,
           position: newStep.position,
+          id: existingStep.id,
           defaultSettings: newStep.settings,
         },
       );
 
-    const updatedStep =
-      await this.workflowSchemaWorkspaceService.enrichOutputSchema({
-        step: {
-          ...builtStep,
-          id: existingStep.id,
-          nextStepIds: getNextStepIdsForStepTypeChange({
-            existingStep,
-            builtStep,
-          }),
-          position: existingStep.position,
-        },
-        workspaceId,
-        workflowVersionContent,
-      });
-
-    return { updatedStep, additionalCreatedSteps };
+    return {
+      updatedStep: {
+        ...builtStep,
+        nextStepIds: getNextStepIdsForStepTypeChange({
+          existingStep,
+          builtStep,
+        }),
+        position: existingStep.position,
+      },
+      additionalCreatedSteps,
+    };
   }
 
   private async getValidatedDraftWithTargetStep({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
     target,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
     target: string;
   }) {
     const validatedDraft =
       await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
+        { workspaceId, coreWorkflowVersionId },
       );
 
     const targetStep = validatedDraft.steps?.find((step) => step.id === target);
@@ -871,17 +677,15 @@ export class CoreWorkflowVersionMutationWorkspaceService {
 
   private async findCoreVersionDTOOrThrow({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
   }): Promise<CoreWorkflowVersionDTO> {
     const coreWorkflowVersion =
       await this.coreWorkflowVersionListService.findOneByCoreWorkflowVersionId({
         workspaceId,
-        userWorkspaceId,
+        callerApplication: undefined,
         coreWorkflowVersionId,
       });
 

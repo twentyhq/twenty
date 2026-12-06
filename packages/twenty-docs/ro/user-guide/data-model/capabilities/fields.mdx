@@ -3,6 +3,8 @@ title: Câmpuri
 description: Înțelegeți rolul câmpurilor și cum să le gestionați.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 ## Despre câmpuri
@@ -33,26 +35,27 @@ De exemplu, un câmp personalizat pentru SpaceX ar putea fi `Starea de funcțion
 
 Twenty acceptă diverse tipuri de câmp:
 
-| Tip               | Descriere                                                  | Exemplu                    |
-| ----------------- | ---------------------------------------------------------- | -------------------------- |
-| Adresă            | Adresă structurată cu stradă, oraș, stat, țară, cod poștal | Adresă de birou            |
-| Array             | Listă de valori text                                       | Etichete                   |
-| Boolean           | Casetă de bifare adevărat/fals                             | Este activ                 |
-| Monedă            | Valoare monetară cu codul monedei                          | Valoarea tranzacției (USD) |
-| Dată              | Valori de tip dată                                         | Data închiderii            |
-| Dată și oră       | Dată cu oră                                                | Ora întâlnirii             |
-| Domeniu           | Domeniu de site web (utilizat pentru Companii)             | acme.com                   |
-| Email             | Adrese de e-mail (cu principală + suplimentare)            | E-mailul contactului       |
-| JSON              | Date JSON structurate                                      | Metadate personalizate     |
-| Linkuri           | URL-uri cu etichete (primară + secundară)                  | Site web, LinkedIn         |
-| Text lung         | Text pe mai multe rânduri                                  | Descriere, Note            |
-| Selecție multiplă | Alegeri multiple dintr-o listă predefinită                 | Etichete, Categorii        |
-| Număr             | Valori numerice (întregi sau zecimale)                     | Cantitate, Scor            |
-| Telefon           | Numere de telefon cu codul țării                           | Telefon de serviciu        |
-| Evaluare          | Evaluare cu stele (1-5)                                    | Prioritate, Scor           |
-| Relație           | Legături către înregistrări din alte obiecte               | Companie → Persoane        |
-| Select            | O singură alegere dintr-o listă predefinită                | Etapă, Stare               |
-| Text              | O singură linie de text                                    | Nume, Titlu                |
+| Tip                | Descriere                                                  | Exemplu                    |
+| ------------------ | ---------------------------------------------------------- | -------------------------- |
+| Adresă             | Adresă structurată cu stradă, oraș, stat, țară, cod poștal | Adresă de birou            |
+| Array              | Listă de valori text                                       | Etichete                   |
+| Adevărat/Fals      | Casetă de bifare adevărat/fals                             | Este activ                 |
+| Monedă             | Valoare monetară cu codul monedei                          | Valoarea tranzacției (USD) |
+| Dată               | Valori de tip dată                                         | Data închiderii            |
+| Dată și oră        | Dată cu oră                                                | Ora întâlnirii             |
+| Email-uri          | Adrese de e-mail (cu principală + suplimentare)            | E-mailul contactului       |
+| Fișiere            | Fișiere atașate înregistrării                              | Contracte                  |
+| Nume complet       | Prenume și nume                                            | Numele contactului         |
+| JSON               | Date JSON structurate                                      | Metadate personalizate     |
+| Linkuri            | URL-uri cu etichete (primară + secundară)                  | Site web, LinkedIn         |
+| Selectare multiplă | Alegeri multiple dintr-o listă predefinită                 | Etichete, Categorii        |
+| Număr              | Valori numerice (întregi sau zecimale)                     | Cantitate, Scor            |
+| Telefoane          | Numere de telefon cu cod de țară (principal + suplimentar) | Telefon de serviciu        |
+| Evaluare           | Evaluare cu stele (1-5)                                    | Prioritate, Scor           |
+| Relație            | Legături către înregistrări din alte obiecte               | Companie → Persoane        |
+| Text îmbogățit     | Text formatat pe mai multe linii                           | Descriere, Note            |
+| Select             | O singură alegere dintr-o listă predefinită                | Etapă, Stare               |
+| Text               | O singură linie de text                                    | Nume, Titlu                |
 
 ## Creați un câmp personalizat
 
@@ -78,8 +81,8 @@ Puteți dezactiva un câmp pentru a-l ascunde din aplicație fără a pierde dat
 Iată cum puteți face acest lucru:
 
 1. Găsiți câmpul pe care doriți să-l dezactivați în setările obiectului dumneavoastră.
-2. Faceți clic pe cele trei puncte `⋮` de lângă câmp pentru a deschide meniul.
-3. Selectați `Dezactivează` din lista derulantă.
+2. Faceți clic pe câmp pentru a-l deschide.
+3. În secțiunea **Zonă periculoasă**, faceți clic pe `Deactivate`.
 
 <img src="/images/user-guide/fields/deactivate-field.png" style={{width:'100%'}} />
 
@@ -99,14 +102,14 @@ Dacă primiți o eroare când setați unicitatea, verificați prezența valorilo
 
 ## Indexuri (Avansat)
 
-Indexurile bazei de date sunt gestionate automat — adăugarea unor indexuri proprii este rareori necesară și se greșește ușor. Cu modul Avansat activat, fiecare obiect are o secțiune **Indexuri** sub `Settings → Data Model → <object>` pentru cazurile în care știi că ai nevoie de unul.
+Indexurile bazei de date sunt gestionate automat — adăugarea unor indexuri proprii este rareori necesară și se greșește ușor. Pentru cazurile în care știți că aveți nevoie de unul, deschideți `Settings → Data Model → <object>`, accesați fila **Settings** și faceți clic pe **Manage indexes** în secțiunea **Advanced**.
 
 ## Cele mai bune practici pentru configurarea câmpurilor
 
 ### Convenții de denumire și limitări
 
 * **Numele singular și plural trebuie să fie distincte**: GraphQL API are nevoie de nume distincte pentru mutații
-* **Nume de câmpuri protejate**: unele nume sunt rezervate pentru uzul sistemului (de ex., `Tip`, `Aplicație`)
+* **Nume de câmpuri protejate**: unele nume sunt rezervate pentru utilizarea de către sistem (de exemplu, `type`, `workflow`)
 
 ### Câmpuri valută și telefon
 
@@ -119,4 +122,6 @@ Indexurile bazei de date sunt gestionate automat — adăugarea unor indexuri pr
 
 ### Câmpuri de text pentru înregistrări
 
-* **Fiecare obiect are un câmp principal de afișare**: Acest câmp apare în coloana din stânga și reprezintă înregistrarea atunci când este legată de alte obiecte. Trebuie să fie un câmp text. De exemplu, Persoane utilizează `Nume` ca câmp principal, astfel încât atunci când legați o persoană de o companie, veți vedea numele ei în vizualizarea companiei.
+* **Fiecare obiect are un câmp principal de afișare**: Acest câmp apare în coloana din stânga și reprezintă înregistrarea atunci când este legată de alte obiecte. Trebuie să fie un câmp Text sau Nume complet. De exemplu, Persoane utilizează `Nume` ca câmp principal, astfel încât atunci când legați o persoană de o companie, veți vedea numele ei în vizualizarea companiei.
+
+<PageBanner illustration="card-page-fields" />

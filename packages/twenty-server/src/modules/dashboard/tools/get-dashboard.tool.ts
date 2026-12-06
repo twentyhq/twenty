@@ -1,3 +1,4 @@
+import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -6,33 +7,47 @@ import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout
 import { WidgetType } from 'twenty-shared/types';
 import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
 import { isChartReferencingFieldInConfiguration } from 'src/engine/metadata-modules/page-layout-widget/utils/is-chart-referencing-field-in-configuration.util';
-import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
-import {
-  type DashboardToolContextWithPermissions,
-  type DashboardToolDependencies,
-} from 'src/modules/dashboard/tools/types/dashboard-tool-dependencies.type';
-import { buildResolvedGroupBy } from 'src/modules/dashboard/tools/utils/build-resolved-group-by.util';
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
+import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { buildResolvedGroupBy } from 'src/engine/metadata-modules/page-layout/tools/utils/build-resolved-group-by.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 
 const getDashboardSchema = z.object({
   dashboardId: z.string().uuid().describe('The UUID of the dashboard to fetch'),
 });
 
-export const createGetDashboardTool = (
-  deps: Pick<
-    DashboardToolDependencies,
-    'pageLayoutService' | 'workspaceOrmManager' | 'flatEntityMapsCacheService'
-  >,
-  context: DashboardToolContextWithPermissions,
-) => ({
-  name: 'get_dashboard' as const,
+@DefineTool({
+  name: 'get_dashboard',
   description: `Get a dashboard with its full layout structure including tabs and widgets.`,
-  inputSchema: getDashboardSchema,
-  execute: async (parameters: { dashboardId: string }) => {
+  category: ToolCategory.PAGE_LAYOUT,
+  accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
+  icon: 'IconAppWindow',
+  isReadOnly: true,
+})
+export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
+  readonly inputSchema = getDashboardSchema;
+
+  constructor(
+    private readonly pageLayoutService: PageLayoutService,
+    private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+  ) {
+    super();
+  }
+
+  async execute({
+    input: parameters,
+    context,
+  }: ToolExecuteArgs<typeof getDashboardSchema>): Promise<ToolOutput> {
     try {
-      const authContext = buildSystemAuthContext(context.workspaceId);
       const { flatFieldMetadataMaps } =
-        await deps.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId: context.workspaceId,
             flatMapsKeys: ['flatFieldMetadataMaps'],
@@ -76,14 +91,11 @@ export const createGetDashboardTool = (
         });
 
       const dashboard =
-        await deps.workspaceOrmManager.executeInWorkspaceContext(async () => {
-          const repo = deps.workspaceOrmManager.getRepository(
-            'dashboard',
-            context.rolePermissionConfig,
-          );
+        await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+          const repo = this.workspaceOrmManager.getRepository('dashboard');
 
           return repo.findOne({ where: { id: parameters.dashboardId } });
-        }, authContext);
+        }, context.authContext);
 
       if (!isDefined(dashboard)) {
         return {
@@ -101,7 +113,7 @@ export const createGetDashboardTool = (
         };
       }
 
-      const pageLayout = await deps.pageLayoutService.findByIdOrThrow({
+      const pageLayout = await this.pageLayoutService.findByIdOrThrow({
         id: dashboard.pageLayoutId,
         workspaceId: context.workspaceId,
       });
@@ -111,6 +123,8 @@ export const createGetDashboardTool = (
           id: tab.id,
           title: tab.title,
           position: tab.position,
+          layoutMode: tab.layoutMode,
+          isActive: tab.isActive,
           widgets:
             tab.widgets?.map((w) => {
               if (
@@ -222,5 +236,5 @@ export const createGetDashboardTool = (
         error: errorMessage,
       };
     }
-  },
-});
+  }
+}

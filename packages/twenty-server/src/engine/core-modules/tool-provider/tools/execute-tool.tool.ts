@@ -1,10 +1,13 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { jsonSchema } from 'ai';
 import { type JSONSchema7 } from 'json-schema';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
+import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
+import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
 export const EXECUTE_TOOL_TOOL_NAME = 'execute_tool';
@@ -18,7 +21,7 @@ const executeToolInputZodSchema = z.object({
 
 export type ExecuteToolInput = z.infer<typeof executeToolInputZodSchema>;
 
-export const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
+const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
   () => {
     const schema = z.toJSONSchema(executeToolInputZodSchema, {
       target: 'draft-7',
@@ -44,12 +47,10 @@ export const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
 // preloaded or native tools. Native tools are exposed to the model directly
 // via the top-level ToolSet passed to streamText, not through this meta-tool.
 export const createExecuteToolTool = (
-  toolRegistry: ToolRegistryService,
+  toolRegistry: Pick<ToolRegistryService, 'resolveAndExecute'>,
   context: ToolContext,
-  options?: {
+  options?: ToolOutputTransformOptions & {
     isToolAllowed?: (toolName: string) => boolean;
-    compactOutput?: boolean;
-    spillLargeOutput?: boolean;
   },
 ) => ({
   description:
@@ -67,12 +68,10 @@ export const createExecuteToolTool = (
 
     const { toolName, arguments: args = {} } = parameters;
 
-    if (options?.isToolAllowed?.(toolName) === false) {
-      return {
-        success: false,
-        message: `Tool "${toolName}" is not available`,
-        error: `Tool "${toolName}" is not available in this context and cannot be called here. Do not retry it.`,
-      };
+    const isToolAllowed = options?.isToolAllowed?.(toolName);
+
+    if (isDefined(isToolAllowed) && !isToolAllowed) {
+      return buildToolNotCallableOutput(toolName);
     }
 
     return toolRegistry.resolveAndExecute(toolName, args, context, {

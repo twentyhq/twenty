@@ -3,6 +3,8 @@ title: Câmpuri de relație
 description: Conectați înregistrări din obiecte diferite folosind câmpuri de relație.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Tipuri de relații
 
 ### Unu-la-mulți
@@ -30,7 +32,7 @@ Unele obiecte pot face legătura către mai multe tipuri de obiecte pe o parte a
 <img src="/images/user-guide/fields/one-to-many-morph.png" style={{width:'100%'}} />
 
 <Warning>
-**Limitare la import/export**: Relațiile care indică către mai multe tipuri de obiecte nu sunt încă acceptate pentru importul/exportul CSV. Această funcționalitate este în planul nostru de dezvoltare.
+**Limitare Import/Export**: Relații care indică mai multe tipuri de obiecte nu sunt încă acceptate pentru importul CSV. Această funcționalitate este în planul nostru de dezvoltare.
 </Warning>
 
 ### Mulți-la-mulți
@@ -41,9 +43,9 @@ Multe înregistrări din Obiectul A pot fi legate de multe înregistrări din Ob
 
 Relațiile de tip multe-la-multe folosesc un model de tip **obiect de legătură**: un obiect intermediar care conectează ambele părți. Cu funcția de relație cu obiect de legătură, Twenty afișează direct înregistrările finale asociate, ascunzând obiectul intermediar din UI.
 
-<Warning>
-**Funcția Beta**: Relațiile de Junction trebuie activate la **Setări → Comunitate → Caracteristici** înainte de utilizare.
-</Warning>
+<Note>
+Comutatorul **Aceasta este o relație către un obiect de joncțiune** apare într-un câmp de relație unu-la-mai-multe cu un singur obiect țintă, atunci când acel obiect țintă pare a fi un obiect de joncțiune (propriile sale relații, ignorându-le pe cele de sistem, sunt toate de tip mai-multe-la-unu) și are o altă relație prin care să indice.
+</Note>
 
 Consultați [Cum să creați relații de tip multe-la-multe](/ro/user-guide/data-model/how-tos/create-many-to-many-relations) pentru un ghid complet, pas cu pas.
 
@@ -53,11 +55,11 @@ Consultați [Cum să creați relații de tip multe-la-multe](/ro/user-guide/data
 2. Selectați obiectul în care doriți să adăugați relația
 3. Click **+ Câmp nou**
 4. Selectați **Relație** ca tip de câmp
-5. Alegeți obiectul/obiectele țintă cu care să stabiliți relația
+5. Alegeți obiectul(ele) țintă la care să se raporteze în **destinația obiectului**
 6. Configurați setările relației:
    * **Numele câmpului pe obiectul sursă**: Numele câmpului de relație pe obiectul pe care îl editați
-   * **Numele câmpului pe obiectul destinație**: Numele câmpului de relație care va apărea pe obiectul țintă
-   * Tipul relației (unu-la-mulți, mulți-la-unu)
+   * **Câmp pe destinație**: Numele câmpului de relație care va apărea pe obiectul țintă
+   * **Tip de relație**: **Are multe** (unu-la-multe) sau **Belongs la unul** (mult-la-unu)
 7. Faceți clic pe **Salvare**
 
 ## Relații standard
@@ -92,3 +94,5 @@ Twenty include relații predefinite între obiectele standard:
 
 * **Ștergerea relațiilor** elimină legătura, dar nu și înregistrările asociate
 * **Relațiile circulare** ar trebui evitate pentru integritatea datelor
+
+<PageBanner illustration="card-page-relations" />

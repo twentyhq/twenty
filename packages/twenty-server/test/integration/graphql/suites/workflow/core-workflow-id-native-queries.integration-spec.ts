@@ -1,3 +1,7 @@
+import {
+  deleteCoreWorkflows,
+  linkCoreWorkflowToLegacyWorkspaceIds,
+} from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow/utils/workflow-graphql-request.util';
 
 const CORE_WORKFLOW_VERSIONS_BY_CORE_WORKFLOW_ID = `
@@ -7,7 +11,6 @@ const CORE_WORKFLOW_VERSIONS_BY_CORE_WORKFLOW_ID = `
       label
       status
       workspaceWorkflowId
-      workspaceWorkflowVersionId
     }
   }
 `;
@@ -30,7 +33,6 @@ const CORE_WORKFLOW_VERSIONS_LEGACY = `
       id
       label
       status
-      workspaceWorkflowVersionId
     }
   }
 `;
@@ -46,7 +48,6 @@ describe('core workflow id native queries (e2e)', () => {
       mutation {
         createCoreWorkflow(input: { name: "Core Id Native Queries" }) {
           id
-          workspaceWorkflowId
         }
       }
     `);
@@ -54,24 +55,16 @@ describe('core workflow id native queries (e2e)', () => {
     expect(createResponse.body.errors).toBeUndefined();
 
     coreWorkflowId = createResponse.body.data.createCoreWorkflow.id;
-    workspaceWorkflowId =
-      createResponse.body.data.createCoreWorkflow.workspaceWorkflowId;
+    ({ workspaceWorkflowId } = await linkCoreWorkflowToLegacyWorkspaceIds({
+      coreWorkflowId,
+    }));
   });
 
   afterAll(async () => {
-    await workflowGraphqlRequest(
-      `
-        mutation DestroyWorkflow($id: ID!) {
-          destroyWorkflow(id: $id) {
-            id
-          }
-        }
-      `,
-      { id: workspaceWorkflowId },
-    );
+    await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
   });
 
-  it('lists the versions by core workflow id, mirror ids included', async () => {
+  it('lists the versions by core workflow id, legacy workspace workflow id included', async () => {
     const response = await workflowGraphqlRequest(
       CORE_WORKFLOW_VERSIONS_BY_CORE_WORKFLOW_ID,
       { coreWorkflowId },
@@ -85,7 +78,6 @@ describe('core workflow id native queries (e2e)', () => {
     expect(versions[0].status).toBe('DRAFT');
     expect(versions[0].label).toBe('v1');
     expect(versions[0].workspaceWorkflowId).toBe(workspaceWorkflowId);
-    expect(versions[0].workspaceWorkflowVersionId).not.toBeNull();
   });
 
   it('resolves a version by its core id, with its content', async () => {
@@ -122,19 +114,8 @@ describe('core workflow id native queries (e2e)', () => {
     expect(byWorkspaceId.body.errors).toBeUndefined();
 
     const normalise = (
-      versions: {
-        id: string;
-        label: string;
-        status: string;
-        workspaceWorkflowVersionId: string | null;
-      }[],
-    ) =>
-      versions.map(({ id, label, status, workspaceWorkflowVersionId }) => ({
-        id,
-        label,
-        status,
-        workspaceWorkflowVersionId,
-      }));
+      versions: { id: string; label: string; status: string }[],
+    ) => versions.map(({ id, label, status }) => ({ id, label, status }));
 
     expect(
       normalise(byCoreId.body.data.coreWorkflowVersionsByCoreWorkflowId),

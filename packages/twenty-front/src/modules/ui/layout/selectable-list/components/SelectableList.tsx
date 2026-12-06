@@ -1,8 +1,11 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useSelectableListHotKeys } from '@/ui/layout/selectable-list/hooks/internal/useSelectableListHotKeys';
 import { useSyncSelectableListItems } from '@/ui/layout/selectable-list/hooks/internal/useSyncSelectableListItems';
+import { SelectableListNativeItemRefsContext } from '@/ui/layout/selectable-list/states/contexts/SelectableListNativeItemRefsContext';
 import { SelectableListComponentInstanceContext } from '@/ui/layout/selectable-list/states/contexts/SelectableListComponentInstanceContext';
+import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { SelectableListContextProvider } from '@/ui/layout/selectable-list/states/contexts/SelectableListContext';
 
 type SelectableListProps = {
@@ -12,7 +15,7 @@ type SelectableListProps = {
   onSelect?: (selected: string) => void;
   selectableListInstanceId: string;
   focusId: string;
-  shouldPreselectFirstItem?: boolean;
+  preselection?: SelectableListPreselection;
 };
 
 export const SelectableList = ({
@@ -22,15 +25,43 @@ export const SelectableList = ({
   selectableListInstanceId,
   onSelect,
   focusId,
-  shouldPreselectFirstItem = true,
+  preselection = 'first-item',
 }: SelectableListProps) => {
-  useSelectableListHotKeys(selectableListInstanceId, focusId, onSelect);
+  const [nativeItemRefs] = useState(() => new Map<string, HTMLElement>());
+
+  const focusNativeItem = useCallback(
+    (itemId: string) => {
+      for (const nativeItem of nativeItemRefs.values()) {
+        if (nativeItem !== document.activeElement) {
+          continue;
+        }
+
+        const nextNativeItem = nativeItemRefs.get(itemId);
+
+        if (!isDefined(nextNativeItem)) {
+          nativeItem.blur();
+          return;
+        }
+
+        nextNativeItem.focus();
+        return;
+      }
+    },
+    [nativeItemRefs],
+  );
+
+  useSelectableListHotKeys({
+    instanceId: selectableListInstanceId,
+    focusId,
+    onSelect,
+    onNavigate: focusNativeItem,
+  });
 
   useSyncSelectableListItems({
     selectableListInstanceId,
     selectableItemIdArray,
     selectableItemIdMatrix,
-    shouldPreselectFirstItem,
+    preselection,
   });
 
   return (
@@ -39,9 +70,11 @@ export const SelectableList = ({
         instanceId: selectableListInstanceId,
       }}
     >
-      <SelectableListContextProvider value={{ focusId }}>
-        {children}
-      </SelectableListContextProvider>
+      <SelectableListNativeItemRefsContext.Provider value={nativeItemRefs}>
+        <SelectableListContextProvider value={{ focusId }}>
+          {children}
+        </SelectableListContextProvider>
+      </SelectableListNativeItemRefsContext.Provider>
     </SelectableListComponentInstanceContext.Provider>
   );
 };

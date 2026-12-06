@@ -1,7 +1,8 @@
 ---
 title: Risoluzione dei problemi
-icon: wrench
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Risoluzione dei problemi
 
@@ -42,7 +43,7 @@ Quindi elimina il repository e clonalo nuovamente.
 #### Schema dei metadati mancante
 
 Durante l'installazione di Twenty, devi fornire il tuo database postgres con gli schemi, le estensioni e gli utenti corretti.
-Se riesci a eseguire correttamente questo provisioning, dovresti avere schemi `default` e `metadata` nel tuo database.
+Se hai successo nell'esecuzione di questo provisioning, dovresti avere schemi `core` e `public` nel tuo database.
 Se non lo fai, assicurati di non avere più di un'istanza PostgreSQL in esecuzione sul tuo computer.
 
 #### Impossibile trovare il modulo 'twenty-emails' o le relative dichiarazioni di tipo corrispondente.
@@ -51,7 +52,7 @@ Devi costruire il pacchetto `twenty-emails` (`npx nx run twenty-emails:build`) p
 
 #### Pacchetto twenty-x mancante
 
-Assicurati di eseguire yarn nella directory principale e poi esegui `npx nx server:dev twenty-server`. Se ancora non funziona prova a costruire manualmente il pacchetto mancante.
+Assicurarsi di eseguire yarn nella directory radice e quindi eseguire `npx nx start twenty-server`. Se ancora non funziona prova a costruire manualmente il pacchetto mancante.
 
 #### Lint su Salva non funzionante
 
@@ -121,9 +122,9 @@ Questo è atteso come l'utente non è autorizzato quando si è disconnesso, dal 
   <img src="/images/docs/developers/self-hosting/webhook-test.jpg" alt="Test webhook" />
 </div>
 
-* Apri la tua app Twenty, naviga su `/settings` e abilita il toggle **Avanzate** in basso a sinistra dello schermo.
+* Apri la tua app Twenty e vai a **Impostazioni → Sviluppatori**.
 * Crea un nuovo webhook.
-* Incolla **Your Unique Webhook URL** nel campo **Endpoint Url** in Twenty. Imposta i **Filtri** su `Companies` e `Created`.
+* Incolla **Il tuo URL Webhook Unico** nel campo **URL Endpoint** in Venti. Imposta i **Filtri** su `Companies` e `Created`.
 
 <div style={{textAlign: 'center'}}>
   <img src="/images/docs/developers/self-hosting/webhook-settings.jpg" alt="Impostazioni webhook" />
@@ -140,27 +141,16 @@ Questo è atteso come l'utente non è autorizzato quando si è disconnesso, dal 
 
 #### Front-end non riesce ad avviare e restituisce l'errore TS5042: L'opzione 'project' non può essere miscelata con i file sorgente sulla riga di comando
 
-Commenta il plugin checker in `packages/twenty-ui/vite-config.ts`, come mostrato nell'esempio qui sotto:
+Commenta il plugin checker in `packages/twenty-ui/vite.config.ts`, come mostrato nell'esempio qui sotto:
 
 ```
-plugins: [
-      react({ jsxImportSource: 'react' }),
-      tsconfigPaths(),
+    plugins: [
+      react(),
       svgr(),
+      sassDts({ esmExport: true, legacyFileFormat: true }),
       dts(dtsConfig),
-      // checker(checkersConfig),
-      wyw({
-        include: [
-          '**/OverflowingTextWithTooltip.tsx',
-          '**/Chip.tsx',
-          '**/Tag.tsx',
-          '**/Avatar.tsx',
-          '**/AvatarChip.tsx',
-        ],
-        babelOptions: {
-          presets: ['@babel/preset-typescript', '@babel/preset-react'],
-        },
-      }),
+      // ...(isVitest ? [] : [checker(checkersConfig)]),
+      ...
     ],
 ```
 
@@ -198,20 +188,14 @@ add_header X-Accel-Buffering no always;
 
 #### Impossibile connettersi
 
-Se non riesci ad accedere dopo la configurazione:
+Se non è possibile accedere dopo la configurazione su una nuova installazione, ricreare il database. Il server inizializza un database vuoto all'avvio:
 
-1. Esegui i seguenti comandi:
-   ```bash
-   docker exec -it twenty-server-1 yarn
-   docker exec -it twenty-server-1 npx nx database:reset  --configuration=no-seed
-   ```
-2. Riavvia i container Docker:
-   ```bash
-   docker compose down
-   docker compose up -d
-   ```
+```bash
+docker compose down --volumes
+docker compose up -d
+```
 
-Si noti che il comando `database:reset` cancellerà completamente il database e ricreerà da zero.
+Nota che `--volumes` cancellerà completamente il tuo database e i file caricati, che vengono ricreati da zero.
 
 #### Problemi di connessione dietro un reverse proxy
 
@@ -253,3 +237,5 @@ Se incontri problemi non coperti in questa guida:
 * Supporto comunitario:
 
   Contatta la [comunità Twenty](https://github.com/twentyhq/twenty/issues) o [canali di supporto](https://discord.gg/cx5n4Jzs57) per assistenza.
+
+<PageBanner illustration="card-page-bug-requests" />

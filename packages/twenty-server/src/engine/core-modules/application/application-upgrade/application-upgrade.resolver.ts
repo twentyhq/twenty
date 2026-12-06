@@ -1,58 +1,84 @@
-import { UseFilters, UseGuards } from '@nestjs/common';
-import { Args, Mutation } from '@nestjs/graphql';
+import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
+import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
-import { ApplicationUpgradeService } from 'src/engine/core-modules/application/application-upgrade/application-upgrade.service';
+import { ApplicationLifecycleJobService } from 'src/engine/core-modules/application/application-install/services/application-lifecycle-job.service';
+import { ApplicationRegistrationExceptionFilter } from 'src/engine/core-modules/application/application-registration/application-registration-exception-filter';
+import { TriggerUpgradeApplicationInput } from 'src/engine/core-modules/application/application-upgrade/dtos/trigger-upgrade-application.input';
+import { TriggerUpgradeApplicationResultDTO } from 'src/engine/core-modules/application/application-upgrade/dtos/trigger-upgrade-application-result.dto';
+import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
+import { JobStatusDTO } from 'src/engine/core-modules/message-queue/dtos/job-status.dto';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
-import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-import { SettingsPermissionGuard } from 'src/engine/guards/settings-permission.guard';
-import { AuthPrincipalGuard } from 'src/engine/guards/auth-principal.guard';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
+import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
+@UsePipes(ResolverValidationPipe)
 @MetadataResolver()
-@UseFilters(ApplicationExceptionFilter, AuthGraphqlApiExceptionFilter)
+@UseFilters(
+  ApplicationExceptionFilter,
+  ApplicationRegistrationExceptionFilter,
+  AuthGraphqlApiExceptionFilter,
+)
 @UseGuards(
-  AuthPrincipalGuard({
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
+  AccessPolicyGuard({
+    authPrincipals: {
+      userSession: {
+        standard: true,
+        impersonated: true,
+        playground: true,
+        workspaceAgnostic: false,
+      },
+      apiKey: false,
+      oauthClient: { withUser: true, withoutUser: false },
+      application: false,
     },
-    apiKey: false,
-    oauthClient: { withUser: true, withoutUser: false },
-    application: false,
+    requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
   }),
-  NoPermissionGuard,
 )
 export class ApplicationUpgradeResolver {
   constructor(
-    private readonly applicationUpgradeService: ApplicationUpgradeService,
+    private readonly applicationLifecycleJobService: ApplicationLifecycleJobService,
   ) {}
 
-  @Mutation(() => Boolean)
-  @UseGuards(
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
-    ApplicationTargetGuard,
-  )
-  async upgradeApplication(
-    @ApplicationTargetArg('appRegistrationId', {
-      kind: 'applicationRegistrationId',
+  @Mutation(() => TriggerUpgradeApplicationResultDTO)
+  @UseGuards(ApplicationTargetGuard)
+  async triggerUpgradeApplication(
+    @ApplicationTargetArg<TriggerUpgradeApplicationInput>('input', {
+      kind: 'applicationUniversalIdentifier',
+      idKey: 'universalIdentifier',
       requireApplicationRegistrationOwnership: false,
     })
-    appRegistrationId: string,
-    @Args('targetVersion') targetVersion: string,
+    { universalIdentifier, targetVersion }: TriggerUpgradeApplicationInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
-  ): Promise<boolean> {
-    return this.applicationUpgradeService.upgradeApplication({
-      appRegistrationId,
+  ): Promise<TriggerUpgradeApplicationResultDTO> {
+    return this.applicationLifecycleJobService.triggerUpgradeApplication({
+      universalIdentifier,
       targetVersion,
       workspaceId: workspace.id,
+    });
+  }
+
+  @Query(() => JobStatusDTO, { nullable: true })
+  @UseGuards(ApplicationTargetGuard)
+  async findUpgradeApplicationJobStatus(
+    @ApplicationTargetArg('universalIdentifier', {
+      kind: 'applicationUniversalIdentifier',
+      requireApplicationRegistrationOwnership: false,
+    })
+    universalIdentifier: string,
+    @Args('jobId', { type: () => String, nullable: true })
+    jobId: string | undefined,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<JobStatusDTO | null> {
+    return this.applicationLifecycleJobService.findUpgradeApplicationJobStatus({
+      universalIdentifier,
+      workspaceId: workspace.id,
+      jobId,
     });
   }
 }

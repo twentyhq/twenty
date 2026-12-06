@@ -1,9 +1,30 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { PAUSING_TOOLS } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/pausing-tools.constant';
+import { type PausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/pausing-tool-call.type';
 import { readToolCallStatus } from 'src/engine/metadata-modules/ai/ai-history/utils/read-tool-call-status.util';
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+
+type OpenToolCallStatus = 'pending' | 'queued' | 'running';
+
+const buildClosedToolOutput = ({
+  pausingToolCall,
+  status,
+}: {
+  pausingToolCall: PausingToolCall;
+  status: OpenToolCallStatus;
+}): Record<string, unknown> | undefined => {
+  if (status === 'pending') {
+    return pausingToolCall.toSkippedToolResult();
+  }
+
+  if (status === 'queued') {
+    return pausingToolCall.queue?.toCancelledQueuedToolResult();
+  }
+
+  return pausingToolCall.toInterruptedToolResult?.();
+};
 
 // a pending call is skipped, and one still running had its outcome lost, so it closes as interrupted
 export const closeOpenToolParts = async ({
@@ -11,7 +32,10 @@ export const closeOpenToolParts = async ({
   messageId,
   workspaceId,
 }: {
-  messagePartRepository: AgentHistoryRepository<AgentMessagePartWorkspaceEntity>;
+  messagePartRepository: Pick<
+    AgentHistoryRepository<AgentMessagePartWorkspaceEntity>,
+    'find' | 'query'
+  >;
   messageId: string;
   workspaceId: string;
 }): Promise<void> => {
@@ -30,14 +54,18 @@ export const closeOpenToolParts = async ({
     }
 
     const status = readToolCallStatus(part.toolOutput);
-    const isAwaiting = status === 'pending';
-    const pausingToolCall =
-      isAwaiting || status === 'running'
-        ? pausingTool.parseCall(part.toolInput, part.toolOutput)
-        : null;
-    const closedToolOutput = isAwaiting
-      ? pausingToolCall?.toSkippedToolResult()
-      : pausingToolCall?.toInterruptedToolResult?.();
+
+    if (status !== 'pending' && status !== 'queued' && status !== 'running') {
+      continue;
+    }
+
+    const pausingToolCall = pausingTool.parseCall(
+      part.toolInput,
+      part.toolOutput,
+    );
+    const closedToolOutput = isDefined(pausingToolCall)
+      ? buildClosedToolOutput({ pausingToolCall, status })
+      : undefined;
 
     if (!isDefined(closedToolOutput)) {
       continue;

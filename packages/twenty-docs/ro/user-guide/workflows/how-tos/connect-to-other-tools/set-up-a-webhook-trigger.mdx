@@ -3,7 +3,7 @@ title: Configurați un declanșator webhook
 description: Primiți date de la servicii externe pentru a declanșa fluxuri de lucru.
 ---
 
-Declanșatoarele webhook permit serviciilor externe să pornească fluxurile dvs. de lucru trimițând date către un URL unic. Folosiți-le pentru a conecta formulare, aplicații terțe și integrări personalizate.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Când să folosiți webhook-uri
 
@@ -18,26 +18,27 @@ Declanșatoarele webhook permit serviciilor externe să pornească fluxurile dvs
 
 ### Pasul 1: Creați fluxul de lucru
 
-1. Accesați **Setări → Fluxuri de lucru**
-2. Faceți clic pe **+ Flux de lucru nou**
+1. Mergeți la **Fluxuri de lucru** în bara laterală
+2. Click **New Workflow**
 3. Denumiți-l (de ex., "Trimitere formular site")
 
 ### Pasul 2: Configurați declanșatorul webhook
 
 1. Faceți clic pe blocul declanșator
 2. Selectați **Webhook**
-3. Veți primi un URL de webhook unic, de exemplu:
+3. Vei primi un URL web hook unic în câmpul **URL** live:
    ```
-   https://api.twenty.com/webhooks/workflow/abc123...
+   https://your-twenty-server/webhooks/workflows/{workspace-id}/{workflow-id}
    ```
 4. Copiați acest URL — veți avea nevoie de el pentru serviciul dvs. extern
+5. Setează **metoda HTTP** la **POST** (sau **GET** dacă serviciul tău nu trimite niciun corp)
 
 ### Pasul 3: Definiți structura de date așteptată
 
 Pentru cererile **POST**, definiți structura așteptată a corpului:
 
-1. Faceți clic pe **Define expected body**
-2. Introduceți un exemplu JSON care corespunde cu ceea ce va trimite serviciul dvs.:
+1. Găsiți câmpul **Organism preconizat**
+2. Introduceți un exemplu JSON care corespunde cu ceea ce va trimite serviciul dvs:
 
 ```json
 {
@@ -49,7 +50,7 @@ Pentru cererile **POST**, definiți structura așteptată a corpului:
 }
 ```
 
-3. Faceți clic pe **Salvați** — aceasta creează variabile pe care le puteți utiliza în pașii următori
+3. Modificarile salveaza automat si creeaza variabile pe care le poti folosi in urmatorii pasi
 
 ### Pasul 4: Adăugați acțiuni
 
@@ -61,21 +62,21 @@ Acum adăugați acțiuni care folosesc datele webhook-ului:
 2. Selectați obiectul **People**
 3. Asociați câmpurile:
 
-| Câmp            | Valoare                                               |
-| --------------- | ----------------------------------------------------- |
-| Prenume         | `{{trigger.body.firstName}}`                          |
-| Nume de familie | `{{trigger.body.lastName}}`                           |
-| Email           | `{{trigger.body.email}}`                              |
-| Companie        | Căutați sau creați pe baza `{{trigger.body.company}}` |
+| Câmp            | Valoare                                          |
+| --------------- | ------------------------------------------------ |
+| Prenume         | `{{trigger.firstName}}`                          |
+| Nume de familie | `{{trigger.lastName}}`                           |
+| Email           | `{{trigger.email}}`                              |
+| Companie        | Căutați sau creați pe baza `{{trigger.company}}` |
 
 ### Pasul 5: Testați webhook-ul
 
-Înainte de activare, testați webhook-ul:
+Înainte de activare, faceţi clic pe **Test** pentru a rula fluxul de lucru cu corpul aşteptat ca date mostră. URL-ul webhook în sine începe să ruleze doar după activarea fluxului de lucru (pasul 6), așa că trimiteți cereri reale după:
 
 **Folosind cURL**:
 
 ```bash
-curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
+curl -X POST https://your-twenty-server/webhooks/workflows/{workspace-id}/{workflow-id} \
   -H "Content-Type: application/json" \
   -d '{"firstName":"Test","lastName":"User","email":"test@example.com"}'
 ```
@@ -89,7 +90,7 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 
 ### Pasul 6: Activați
 
-După testare, faceți clic pe **Activați** pentru a activa fluxul de lucru.
+După testare, faceți clic pe **Activați** pentru a activa fluxul de lucru. Apoi trimiteţi o cerere de testare aşa cum se arată în Pasul 5.
 
 ## Gestionarea diferitelor structuri de date
 
@@ -107,7 +108,7 @@ Dacă webhook-ul trimite date îmbricate:
 }
 ```
 
-Faceți referire astfel: `{{trigger.body.contact.email}}`
+Faceți referire astfel: `{{trigger.contact.email}}`
 
 ### Tablouri
 
@@ -168,3 +169,5 @@ Pentru mai multe detalii despre gestionarea tablourilor, consultați [Gestionare
 
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
+
+<PageBanner illustration="card-page-webhooks" />

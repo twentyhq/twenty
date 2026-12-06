@@ -1,14 +1,37 @@
 import { msg } from '@lingui/core/macro';
-import { type ObjectRecord } from 'twenty-shared/types';
+import { isDate } from '@sniptt/guards';
+import { FieldMetadataType, type ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type ConflictingFieldGroup } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/conflicting-field-group.type';
+import {
+  type ConflictingFieldGroup,
+  type ConflictingFieldValue,
+} from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/conflicting-field-group.type';
 import { type PartialObjectRecordWithId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/partial-object-record-with-id.type';
 import { getValueFromPath } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-value-from-path.util';
 import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
+
+const getTimestamp = (value: ConflictingFieldValue): number =>
+  isDate(value) ? value.getTime() : Date.parse(String(value));
+
+const areConflictingFieldValuesEqual = ({
+  fieldType,
+  existingValue,
+  requestValue,
+}: {
+  fieldType: FieldMetadataType;
+  existingValue: ConflictingFieldValue;
+  requestValue: ConflictingFieldValue;
+}): boolean => {
+  if (fieldType === FieldMetadataType.DATE_TIME) {
+    return getTimestamp(existingValue) === getTimestamp(requestValue);
+  }
+
+  return existingValue === requestValue;
+};
 
 export const getMatchingRecordId = (
   record: Partial<ObjectRecord>,
@@ -17,25 +40,39 @@ export const getMatchingRecordId = (
 ): string | undefined => {
   const matchingRecordIds = conflictingFieldGroups.reduce<string[]>(
     (acc, fieldGroup) => {
-      const requestFieldValues = fieldGroup.conflictingProperties.map(
-        (conflictingProperty) => ({
-          conflictingProperty,
-          value: getValueFromPath(record, conflictingProperty.fullPath),
-        }),
+      const requestFieldValues = fieldGroup.conflictingProperties.flatMap(
+        (conflictingProperty) => {
+          const value = getValueFromPath(record, conflictingProperty.fullPath);
+
+          return isDefined(value) ? [{ conflictingProperty, value }] : [];
+        },
       );
 
-      if (requestFieldValues.some(({ value }) => !isDefined(value))) {
+      if (requestFieldValues.length < fieldGroup.conflictingProperties.length) {
         return acc;
       }
 
-      const matchingRecord = existingRecords.find((existingRecord) =>
+      const candidateRecords = fieldGroup.isIgnoringDeletedRecords
+        ? existingRecords.filter(
+            (existingRecord) => !isDefined(existingRecord.deletedAt),
+          )
+        : existingRecords;
+
+      const matchingRecord = candidateRecords.find((existingRecord) =>
         requestFieldValues.every(({ conflictingProperty, value }) => {
           const existingFieldValue = getValueFromPath(
             existingRecord,
             conflictingProperty.fullPath,
           );
 
-          return isDefined(existingFieldValue) && existingFieldValue === value;
+          return (
+            isDefined(existingFieldValue) &&
+            areConflictingFieldValuesEqual({
+              fieldType: conflictingProperty.fieldType,
+              existingValue: existingFieldValue,
+              requestValue: value,
+            })
+          );
         }),
       );
 

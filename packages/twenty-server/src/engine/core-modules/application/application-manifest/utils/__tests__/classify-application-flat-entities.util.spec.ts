@@ -3,7 +3,14 @@ import {
   FieldMetadataType,
 } from 'twenty-shared/types';
 
+import {
+  buildAllFlatEntityMaps,
+  PRIVATE_AGENT,
+  PRIVATE_VIEW,
+  ROLE_TARGET,
+} from 'src/engine/core-modules/application/application-manifest/utils/__tests__/application-manifest-flat-entities.test-util';
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
+import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
@@ -17,6 +24,7 @@ import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-obje
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
+import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
 
 const APP_ID = 'application-id';
 const APP_UID = '11111111-1111-4111-8111-111111111111';
@@ -28,6 +36,7 @@ const CUSTOM_FIELD_UID = '44444444-4444-4444-8444-444444444444';
 const ROLE_TARGET_UID = '55555555-5555-4555-8555-555555555555';
 const ROLE_UID = '66666666-6666-4666-8666-666666666666';
 const FOREIGN_ROLE_TARGET_UID = '77777777-7777-4777-8777-777777777777';
+const NON_EDITABLE_ROLE_UID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const COMPANY_UID = '88888888-8888-4888-8888-888888888888';
 const COMPANY_PET_FIELD_UID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const NOW = '2026-09-03T10:00:00.000Z';
@@ -124,14 +133,13 @@ const buildMaps = ({
   objects,
   fields,
   roles,
-  roleTargets,
+  ...relatedEntities
 }: {
   objects: FlatObjectMetadata[];
   fields: FlatFieldMetadata[];
   roles: FlatRole[];
-  roleTargets: FlatRoleTarget[];
-}): AllFlatEntityMaps => {
-  const maps = createEmptyAllFlatEntityMaps();
+} & Parameters<typeof buildAllFlatEntityMaps>[0]): AllFlatEntityMaps => {
+  const maps = buildAllFlatEntityMaps(relatedEntities);
 
   for (const flatEntity of objects) {
     maps.flatObjectMetadataMaps = addFlatEntityToFlatEntityMapsOrThrow({
@@ -151,25 +159,47 @@ const buildMaps = ({
       flatEntityMaps: maps.flatRoleMaps,
     });
   }
-  for (const flatEntity of roleTargets) {
-    maps.flatRoleTargetMaps = addFlatEntityToFlatEntityMapsOrThrow({
-      flatEntity,
-      flatEntityMaps: maps.flatRoleTargetMaps,
-    });
-  }
 
   return maps;
 };
 
 describe('classifyApplicationFlatEntities', () => {
+  const foreignOwnership = {
+    applicationId: CUSTOM_APP_ID,
+    applicationUniversalIdentifier: CUSTOM_APP_UID,
+  };
+  const privateAgentRoleTarget = {
+    ...ROLE_TARGET,
+    ...foreignOwnership,
+    roleId: applicationRole.id,
+    roleUniversalIdentifier: ROLE_UID,
+    agentId: PRIVATE_AGENT.id,
+    agentUniversalIdentifier: PRIVATE_AGENT.universalIdentifier,
+  };
+  const allFlatEntityMaps = buildMaps({
+    objects: [petObject],
+    fields: [ageField, customField, companyPetField],
+    roles: [applicationRole],
+    roleTargets: [
+      ownMemberRoleTarget,
+      foreignMemberRoleTarget,
+      privateAgentRoleTarget,
+    ],
+    agents: [{ ...PRIVATE_AGENT, ...foreignOwnership }],
+    views: [
+      {
+        ...PRIVATE_VIEW,
+        ...foreignOwnership,
+        objectMetadataId: petObject.id,
+        objectMetadataUniversalIdentifier: PET_UID,
+      },
+    ],
+  });
   const coverage = classifyApplicationFlatEntities({
     flatApplication,
-    allFlatEntityMaps: buildMaps({
-      objects: [petObject],
-      fields: [ageField, customField, companyPetField],
-      roles: [applicationRole],
-      roleTargets: [ownMemberRoleTarget, foreignMemberRoleTarget],
-    }),
+    allFlatEntityMaps,
+    privateUniversalIdentifiersByMetadataName:
+      getPrivateUniversalIdentifiersByMetadataName(allFlatEntityMaps),
     applicationAllFlatEntityMaps: buildMaps({
       objects: [petObject],
       fields: [ageField],
@@ -200,10 +230,42 @@ describe('classifyApplicationFlatEntities', () => {
     );
   });
 
+  it('should exclude a non-editable role', () => {
+    const nonEditableRole = {
+      ...applicationRole,
+      id: 'non-editable-role-id',
+      universalIdentifier: NON_EDITABLE_ROLE_UID,
+      isEditable: false,
+    } as FlatRole;
+    const maps = buildMaps({
+      objects: [],
+      fields: [],
+      roles: [nonEditableRole],
+      roleTargets: [],
+    });
+
+    expect(
+      classifyApplicationFlatEntities({
+        flatApplication,
+        allFlatEntityMaps: maps,
+        privateUniversalIdentifiersByMetadataName:
+          getPrivateUniversalIdentifiersByMetadataName(maps),
+        applicationAllFlatEntityMaps: maps,
+        reconstructedCoverage: [],
+      }).find(
+        ({ universalIdentifier }) =>
+          universalIdentifier === NON_EDITABLE_ROLE_UID,
+      ),
+    ).toMatchObject({
+      status: ApplicationExportCoverageStatus.EXCLUDED,
+      reason: 'non-editable role',
+    });
+  });
+
   it('should exclude a member role assignment as runtime state', () => {
     expect(entryOf(ROLE_TARGET_UID)).toMatchObject({
       status: ApplicationExportCoverageStatus.EXCLUDED,
-      reason: 'member or API key role assignment',
+      reason: 'member, API key, webhook or application role assignment',
     });
   });
 
@@ -219,8 +281,13 @@ describe('classifyApplicationFlatEntities', () => {
     expect(entryOf(FOREIGN_ROLE_TARGET_UID)).toMatchObject({
       metadataName: 'roleTarget',
       status: ApplicationExportCoverageStatus.EXCLUDED,
-      reason: 'member or API key role assignment',
+      reason: 'member, API key, webhook or application role assignment',
     });
+  });
+
+  it('omits foreign private views and private agent assignments on exported objects and roles', () => {
+    expect(entryOf(PRIVATE_VIEW.universalIdentifier)).toBeUndefined();
+    expect(entryOf(privateAgentRoleTarget.universalIdentifier)).toBeUndefined();
   });
 
   it('should ignore a foreign field that only references an exported object as a relation target', () => {
@@ -245,24 +312,41 @@ const buildWorkflowCommandMenuItem = ({
 }: {
   workflowVersionId: string | null;
   coreWorkflowVersionId: string | null;
-}): FlatCommandMenuItem =>
-  ({
-    id: 'command-menu-item-id',
-    universalIdentifier: COMMAND_MENU_ITEM_UID,
-    applicationId: APP_ID,
-    applicationUniversalIdentifier: APP_UID,
-    workflowVersionId,
-    coreWorkflowVersionId,
-    frontComponentId: null,
-    frontComponentUniversalIdentifier: null,
-    engineComponentKey: EngineComponentKey.TRIGGER_WORKFLOW_VERSION,
-    label: 'Run workflow',
-    availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
-    isSystemSideEffect: false,
-    deletedAt: null,
-    createdAt: NOW,
-    updatedAt: NOW,
-  }) as unknown as FlatCommandMenuItem;
+}): FlatCommandMenuItem => ({
+  id: 'command-menu-item-id',
+  universalIdentifier: COMMAND_MENU_ITEM_UID,
+  applicationId: APP_ID,
+  applicationUniversalIdentifier: APP_UID,
+  workspaceId: 'workspace-id',
+  workflowVersionId,
+  coreWorkflowVersionId,
+  frontComponentId: null,
+  frontComponentUniversalIdentifier: null,
+  engineComponentKey: EngineComponentKey.TRIGGER_WORKFLOW_VERSION,
+  label: 'Run workflow',
+  icon: null,
+  shortLabel: null,
+  position: 0,
+  isPinned: false,
+  availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+  payload: null,
+  hotKeys: null,
+  conditionalAvailabilityExpression: null,
+  conditionalPinnedExpression: null,
+  availabilityObjectMetadataId: null,
+  availabilityObjectMetadataUniversalIdentifier: null,
+  availabilityCoreObjectName: null,
+  navigationTargetObjectMetadataId: null,
+  navigationTargetObjectMetadataUniversalIdentifier: null,
+  pageLayoutId: null,
+  pageLayoutUniversalIdentifier: null,
+  isActive: true,
+  overrides: null,
+  universalOverrides: null,
+  isSystemSideEffect: false,
+  createdAt: NOW,
+  updatedAt: NOW,
+});
 
 const classifyCommandMenuItem = (flatCommandMenuItem: FlatCommandMenuItem) => {
   const maps = createEmptyAllFlatEntityMaps();
@@ -275,6 +359,8 @@ const classifyCommandMenuItem = (flatCommandMenuItem: FlatCommandMenuItem) => {
   return classifyApplicationFlatEntities({
     flatApplication,
     allFlatEntityMaps: maps,
+    privateUniversalIdentifiersByMetadataName:
+      getPrivateUniversalIdentifiersByMetadataName(maps),
     applicationAllFlatEntityMaps: maps,
     reconstructedCoverage: [],
   }).find((entry) => entry.universalIdentifier === COMMAND_MENU_ITEM_UID);
@@ -320,6 +406,42 @@ describe('classifyApplicationFlatEntities workflow commands', () => {
     ).toMatchObject({
       status: ApplicationExportCoverageStatus.EXCLUDED,
       reason: 'command without front component',
+    });
+  });
+});
+
+describe('classifyApplicationFlatEntities workflow versions', () => {
+  it('should exclude a version published from the workflow builder, which its workflow exports', () => {
+    const workflowVersionUniversalIdentifier =
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const maps = createEmptyAllFlatEntityMaps();
+
+    maps.flatWorkflowVersionMaps = addFlatEntityToFlatEntityMapsOrThrow({
+      flatEntity: {
+        id: 'workflow-version-id',
+        universalIdentifier: workflowVersionUniversalIdentifier,
+        applicationId: APP_ID,
+        applicationUniversalIdentifier: APP_UID,
+        isSystemSideEffect: false,
+      } as FlatWorkflowVersion,
+      flatEntityMaps: maps.flatWorkflowVersionMaps,
+    });
+
+    expect(
+      classifyApplicationFlatEntities({
+        flatApplication,
+        allFlatEntityMaps: maps,
+        privateUniversalIdentifiersByMetadataName:
+          getPrivateUniversalIdentifiersByMetadataName(maps),
+        applicationAllFlatEntityMaps: maps,
+        reconstructedCoverage: [],
+      }).find(
+        (entry) =>
+          entry.universalIdentifier === workflowVersionUniversalIdentifier,
+      ),
+    ).toMatchObject({
+      status: ApplicationExportCoverageStatus.EXCLUDED,
+      reason: 'workflow version, exported through its workflow',
     });
   });
 });

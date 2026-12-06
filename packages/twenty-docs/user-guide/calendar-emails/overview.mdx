@@ -1,34 +1,37 @@
 ---
 title: Calendar & Emails
+sidebarTitle: Overview
 description: Connect your email and calendar accounts to Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Connection Options
 
+<Note>Accounts are managed under **Settings → Apps preferences**. This page only appears if your role has the **User Apps** permission.</Note>
+
 ### Google Account (Gmail & Google Calendar)
-1. Go to **Settings → Accounts**
-2. Click **Add account**
-3. Select **Continue with Google**
-4. Authorize Twenty to access your Gmail and Google Calendar
-5. Configure email sync settings (visibility, auto-creation) → click **Next**
-6. Configure calendar sync settings (visibility, auto-creation) → click **Add Account**
-7. Your emails and calendar events will start syncing automatically
+1. Go to **Settings → Apps preferences** and open the **Accounts** tab
+2. Click **Connect with Google**. If you already have an account connected, open **Gmail and Calendar** in the **Apps** tab instead and click **Connect with Google**, or **Add account** if a Google account is already connected
+3. Authorize Twenty to access your Gmail and Google Calendar
+4. Configure email sync settings (visibility, auto-creation) → click **Next**
+5. Configure calendar sync settings (visibility, auto-creation) → click **Finish Setup**
+6. Your emails and calendar events will start syncing automatically
 
 ### Microsoft Account (Outlook & Microsoft Calendar)
-1. Go to **Settings → Accounts**
-2. Click **Add account**
-3. Select **Continue with Microsoft**
-4. Authorize Twenty to access your Outlook and Microsoft Calendar
-5. Configure email sync settings (visibility, auto-creation) → click **Next**
-6. Configure calendar sync settings (visibility, auto-creation) → click **Add Account**
-7. Your emails and calendar events will start syncing automatically
+1. Go to **Settings → Apps preferences** and open the **Accounts** tab
+2. Click **Connect with Microsoft**. If you already have an account connected, open **Outlook** in the **Apps** tab instead and click **Connect with Microsoft**, or **Add account** if a Microsoft account is already connected
+3. Authorize Twenty to access your Outlook and Microsoft Calendar
+4. Configure email sync settings (visibility, auto-creation) → click **Next**
+5. Configure calendar sync settings (visibility, auto-creation) → click **Finish Setup**
+6. Your emails and calendar events will start syncing automatically
 
 ### IMAP/SMTP/CalDAV Setup (Other Providers)
 For other email and calendar providers:
-1. Go to **Settings → Accounts**
+1. Go to **Settings → Apps preferences**, open the **Accounts** tab and click **Connect via IMAP/SMTP** (or open **IMAP** in the **Apps** tab and click **Connect via IMAP/SMTP**, or **Add account** if an IMAP account is already connected)
 2. Configure IMAP settings to sync incoming email and SMTP settings to send email
-3. Configure CalDAV settings for calendar
-4. Test the connection
+3. Configure CalDAV settings for calendar. You can set up any combination of the three
+4. Click **Save**. Twenty tests the connection before saving it
 
 <Note>
 **Self-hosting on an internal network**: By default, Twenty refuses outbound connections to private/internal IP addresses (SSRF protection). If your mail, calendar or identity provider server runs on a local/private IP (e.g. an on-premise server on a LAN), connections to it will be blocked. To allow them, list the hostnames or IP literals in the following environment variable on the server:
@@ -42,7 +45,7 @@ Entries are matched on the hostname only (`keycloak`, not `http://keycloak:8080/
 
 ### Multiple Mailboxes
 - **Unlimited Accounts**: Connect multiple email accounts per user
-- **Account Management**: Switch between different mailboxes
+- **Sender Selection**: Choose which account sends each email you write in Twenty
 - **Sync Settings**: Configure different settings per mailbox
 
 
@@ -56,42 +59,41 @@ Only true mailboxes can be connected (e.g., support@domain.com with its own inbo
 ### Message Visibility
 Choose different levels of visibility for your emails:
 
-- **Metadata Only**: Share only basic information (sender, recipient, date, time)
-- **Subject and Metadata**: Share subject line along with metadata
-- **All Email Content**: Share entire email content including attachments
+- **Metadata**: Share only basic information (participants and timestamp)
+- **Subject and metadata**: Share subject line along with metadata
+- **Everything**: Share subject, body and attachments
 
 ### Contact Auto-Creation
-- **Deactivated**: No automatic contact creation
-- **For messages sent and received**: Create contacts for all external email interactions
-- **For messages sent only**: Create contacts only for emails you send
+- **Sent and Received**: Create contacts for people you've sent emails to and received emails from
+- **Sent**: Create contacts only for people you've sent emails to
+- **None**: No automatic contact creation
 - **Note**: By default, internal emails (where all participants share your domain) are not synced to protect privacy
 
 <Note>When enabled, contacts are automatically linked to their Company records based on their email domain. If the company doesn't exist yet, Twenty creates it for you.</Note>
 
 <Note>
-**Syncing internal emails**: The "internal emails not synced" behavior is the default, but it can be turned off. The toggle lives in advanced settings:
-1. Open **Settings** and enable the **Advanced** toggle at the bottom of the settings page
-2. Go to **General → Security**
-3. Enable the **Sync Internal Emails** toggle to include emails where all participants share the same domain
+**Syncing internal emails**: The "internal emails not synced" behavior is the default, but it can be turned off:
+1. Go to **Settings → Communication**
+2. Enable the **Sync Internal Emails** toggle to include emails where all participants share the same domain
 
 This is a workspace-wide setting (useful for universities or shared-domain organizations).
 </Note>
 
 ### Control which emails get synced with Message Folder Selection
 Control which email folders sync with Twenty:
-1. Go to **Settings → Accounts** and select your connected email account
-2. Choose which folders to sync:
-   - **Inbox**: Primary incoming emails
-   - **Sent**: Outgoing emails you've sent
-   - **Custom Folders**: Any specific folders you want to include
-   - **Exclude Folders**: Skip folders like Spam, Trash, or personal folders
+1. Go to **Settings → Apps preferences**, open the **Accounts** tab and select your connected email account
+2. In the **Emails** tab, under **Import**, choose:
+   - **Everything**: Import all emails
+   - **Some folders**: Import only the folders or labels you select, such as Inbox, Sent or custom folders
+
+Trash and Spam (Junk) folders are never imported.
 
 This gives you precise control over which emails appear in your CRM without syncing everything.
 
 **What Gets Synced:**
 - **External Emails**: All emails with external contacts from selected folders
-- **Internal Emails**: Not synced by default (same domain emails remain private). Enable the **Advanced** toggle at the bottom of **Settings**, then turn on **Sync Internal Emails** under **General → Security** to include them workspace-wide.
-- **Attachments**: Coming in H1 2026
+- **Internal Emails**: Not synced by default (same domain emails remain private). Turn on **Sync Internal Emails** under **Settings → Communication** to include them workspace-wide.
+- **Attachments**: Imported with each email and shown in the thread
 
 **Note**: We don't provide a CC email address for selective syncing. Instead, use the Message Folder feature above to achieve the same level of control over which emails sync with Twenty.
 
@@ -105,14 +107,14 @@ Choose what will be visible to other users in your workspace:
 
 
 ### Contact Auto-Creation for Meetings
-- **Yes**: Automatically create contacts for meeting participants not in your CRM
-- **No**: Only link meetings to existing contacts
+- **Auto-creation** on: Automatically create contacts for meeting participants not in your CRM
+- **Auto-creation** off: Only link meetings to existing contacts
 
 <Note>When enabled, contacts are automatically linked to their Company records based on their email domain. If the company doesn't exist yet, Twenty creates it for you.</Note>
 
 ### Control which events get synced
-- **Meeting Import**: Automatically import calendar events
-- **Contact Linking**: Link meetings to People and Company records
+- **Sync calendar**: Pause or resume importing events from this account
+- **Exclude private events**: Don't import events marked as private
 
 **What Gets Synced:**
 - **Meetings**: Calendar events with external participants
@@ -133,3 +135,5 @@ Choose what will be visible to other users in your workspace:
 
 - [Mailbox capabilities](/user-guide/calendar-emails/capabilities/mailbox)
 - [Troubleshoot missing emails](/user-guide/calendar-emails/how-tos/i-dont-see-emails-on-records)
+
+<PageBanner illustration="calendar-emails" />

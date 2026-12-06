@@ -1,8 +1,9 @@
 ---
 title: Style Guide
-icon: "paintbrush"
 description: Code conventions and best practices for contributing to Twenty.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## React
 
@@ -97,7 +98,7 @@ export const Page = () => {
 - **`type` over `interface`** — more flexible, easier to compose
 - **String literals over enums** — except for GraphQL codegen enums and internal library APIs
 - **No `any`** — strict TypeScript enforced
-- **No type imports** — use regular imports (enforced by Oxlint `typescript/consistent-type-imports`)
+- **Inline type imports** — `import { type Foo } from '...'` for type-only imports (enforced by Oxlint `typescript/consistent-type-imports`)
 - **Use [Zod](https://github.com/colinhacks/zod)** for runtime validation of untyped objects
 
 ## JavaScript
@@ -133,10 +134,13 @@ const StyledButton = styled.button`
 `;
 
 // ✅ Good
+import { styled } from '@linaria/react';
+import { themeCssVariables } from 'twenty-ui/theme';
+
 const StyledButton = styled.button`
-  color: ${({ theme }) => theme.font.color.primary};
-  font-size: ${({ theme }) => theme.font.size.md};
-  margin-left: ${({ theme }) => theme.spacing(1)};
+  color: ${themeCssVariables.font.color.primary};
+  font-size: ${themeCssVariables.font.size.md};
+  margin-left: ${themeCssVariables.spacing[1]};
 `;
 ```
 
@@ -150,7 +154,7 @@ import { Foo } from '../../../../../testing/decorators/Foo';
 
 // ✅ Good
 import { Foo } from '~/testing/decorators/Foo';
-import { Bar } from '@/modules/bar/components/Bar';
+import { Bar } from '@/bar/components/Bar';
 ```
 
 ## Folder Structure
@@ -174,3 +178,5 @@ front
 - Modules can import from other modules, but `ui/` should stay dependency-free
 - Use `internal/` subfolders for module-private code
 - Components under 300 lines, services under 500 lines
+
+<PageBanner illustration="card-page-campaign-practices" />

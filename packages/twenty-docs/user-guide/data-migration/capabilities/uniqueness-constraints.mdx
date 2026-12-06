@@ -2,6 +2,8 @@
 title: Uniqueness Constraints
 description: How Twenty enforces data uniqueness during import.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 ## Overview
@@ -12,8 +14,8 @@ Twenty enforces uniqueness on certain fields to prevent duplicate records and en
 
 | Object | Unique Fields |
 |--------|---------------|
-| **People** | `id`, `email` |
-| **Companies** | `id`, `domain` |
+| **People** | `id`, **Emails** (primary email) |
+| **Companies** | `id`, **Domain Name** |
 | **Custom objects** | `id` only (by default) |
 
 <Note>The `id` field is Twenty's internal identifier, auto-generated for each record. It uses UUID format (e.g., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
@@ -48,7 +50,7 @@ If a unique field value matches an existing record, that record is **updated** w
 <Warning>
 **Deleted records count toward uniqueness.**
 
-Soft-deleted records (visible under Command Menu → See deleted records) are included in uniqueness checks. If you import a record with the same unique value as a deleted record, the deleted record will be **restored** with the new data.
+Soft-deleted records (visible under Command Menu → See deleted [Object]) are included in uniqueness checks. If you import a record with the same unique value as a deleted record, the deleted record will be **restored** with the new data.
 </Warning>
 
 ## Duplicate Detection During Import
@@ -66,3 +68,4 @@ During the validation phase:
 3. **Use external IDs** when migrating from other systems
 4. **Include unique fields** if you want to update existing records
 
+<PageBanner illustration="card-page-testing" />

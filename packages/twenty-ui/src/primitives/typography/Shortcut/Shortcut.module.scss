@@ -1,43 +1,47 @@
 .root {
-  color: var(--t-font-color-secondary);
+  color: var(--t-font-color-light);
   display: inline-flex;
   flex: none;
   font-size: inherit;
   vertical-align: middle;
   white-space: nowrap;
 
+  &[data-variant='keys'] {
+    font-size: var(--t-font-size-sm);
+  }
+
   &[data-variant='text'] {
     color: inherit;
   }
 
   &[data-variant='button'] {
-    border-inline-start: 1px solid currentColor;
+    align-items: center;
     color: inherit;
     font-weight: var(--t-font-weight-medium);
+    gap: var(--t-spacing-1_5);
     margin-inline-start: var(--t-spacing-1);
-    padding-inline-start: var(--t-spacing-2);
+    opacity: 0.5;
+
+    &::before {
+      background-color: currentColor;
+      block-size: var(--t-spacing-2);
+      content: '';
+      inline-size: 1px;
+      opacity: 0.4;
+    }
   }
 }
 
-.content,
-.combination {
+.content {
   align-items: center;
   display: inline-flex;
   gap: var(--t-spacing-1);
 }
 
+.sequenceJoinLabel {
+  color: var(--t-font-color-light);
+}
+
 .key {
-  align-items: center;
-  background-color: var(--t-background-secondary);
-  border: 1px solid var(--t-border-color-strong);
-  border-radius: calc(var(--t-border-radius-md) - var(--t-spacing-1));
-  box-shadow: var(--t-box-shadow-underline);
-  box-sizing: content-box;
-  display: inline-flex;
   font: inherit;
-  height: 18px;
-  justify-content: center;
-  min-inline-size: var(--t-spacing-4);
-  padding-inline: var(--t-spacing-0_5);
-  text-align: center;
 }

@@ -1,48 +1,56 @@
-import { SettingsAccountsBlocklistSection } from '@/settings/accounts/components/SettingsAccountsBlocklistSection';
-import { SettingsAccountsConnectedAccountsListCard } from '@/settings/accounts/components/SettingsAccountsConnectedAccountsListCard';
-import { SettingsAccountsSettingsSection } from '@/settings/accounts/components/SettingsAccountsSettingsSection';
-import { useMyConnectedAccounts } from '@/settings/accounts/hooks/useMyConnectedAccounts';
+import { SettingsAccountsMessageChannelsSSEEffect } from '@/settings/accounts/components/SettingsAccountsMessageChannelsSSEEffect';
+import { SettingsAppPreferencesAccountsTab } from '@/settings/app-preferences/components/SettingsAppPreferencesAccountsTab';
+import { SettingsAppPreferencesAppsSection } from '@/settings/app-preferences/components/SettingsAppPreferencesAppsSection';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
+import { SETTINGS_APP_PREFERENCES_TAB_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabIds';
+import { SETTINGS_APP_PREFERENCES_TAB_LIST_COMPONENT_ID } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabListComponentId';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
-import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
+import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
+import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
-import { Section } from 'twenty-ui/components/layout';
 
 export const SettingsAccounts = () => {
   const { t } = useLingui();
 
-  const { accounts: allAccounts, loading } = useMyConnectedAccounts();
+  const pageTitle = t(SETTINGS_APP_PREFERENCES_PAGE.label);
+
+  const tabs = Object.entries(SETTINGS_APP_PREFERENCES_PAGE.tabs).map(
+    ([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon }),
+  );
+
+  const activeTabId = useSettingsActiveTabId(
+    SETTINGS_APP_PREFERENCES_TAB_LIST_COMPONENT_ID,
+    tabs.map((tab) => tab.id),
+  );
 
   return (
     <SettingsPageLayout
-      title={t`Account`}
+      title={pageTitle}
       links={[
         {
           children: t`User`,
           href: getSettingsPath(SettingsPath.ProfilePage),
         },
-        { children: t`Account` },
+        { children: pageTitle },
       ]}
+      secondaryBar={
+        <SettingsTabBar
+          aria-label={pageTitle}
+          tabs={tabs}
+          componentInstanceId={SETTINGS_APP_PREFERENCES_TAB_LIST_COMPONENT_ID}
+        />
+      }
     >
+      <SettingsAccountsMessageChannelsSSEEffect />
       <SettingsPageContainer>
-        {loading ? (
-          <SettingsSectionSkeletonLoader />
-        ) : (
-          <>
-            <Section.Root>
-              <Section.Header
-                title={t`Connected accounts`}
-                description={t`Manage your internet accounts.`}
-              />
-              <SettingsAccountsConnectedAccountsListCard
-                accounts={allAccounts}
-              />
-            </Section.Root>
-            <SettingsAccountsBlocklistSection />
-            <SettingsAccountsSettingsSection />
-          </>
+        {activeTabId === SETTINGS_APP_PREFERENCES_TAB_IDS.APPS && (
+          <SettingsAppPreferencesAppsSection />
+        )}
+        {activeTabId === SETTINGS_APP_PREFERENCES_TAB_IDS.ACCOUNTS && (
+          <SettingsAppPreferencesAccountsTab />
         )}
       </SettingsPageContainer>
     </SettingsPageLayout>

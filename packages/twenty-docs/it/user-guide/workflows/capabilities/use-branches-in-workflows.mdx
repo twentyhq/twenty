@@ -3,11 +3,13 @@ title: Usare le diramazioni nei flussi di lavoro
 description: Comprendi come funzionano le diramazioni e come controllare quale percorso viene eseguito.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Come funzionano le diramazioni
 
 Nell'editor dei flussi di lavoro, puoi creare più percorsi (diramazioni) che partono da un singolo nodo. Questo ti consente di creare automazioni complesse con risultati diversi.
 
-**Importante**: Quando viene eseguito un flusso di lavoro, **tutte le diramazioni vengono eseguite in parallelo per impostazione predefinita**. Non esiste una logica "if/else" integrata per scegliere una diramazione rispetto a un'altra — ogni percorso verrà eseguito simultaneamente.
+**Importante**: Quando un flusso di lavoro viene eseguito, **tutti i rami eseguono in parallelo per impostazione predefinita**: ogni tracciato prelevato da un nodo verrà eseguito contemporaneamente. Per eseguire esattamente un percorso, usa un'azione **If/else** (vedere [Rami del flusso di lavoro](/it/user-guide/workflows/capabilities/workflow-branches)) o il pattern Filtro qui sotto.
 
 ## Controllare quale diramazione viene eseguita
 
@@ -86,3 +88,5 @@ L'email di conferma viene inviata solo dopo che sia l'aggiornamento del cliente 
 
 * [Domande frequenti sui flussi di lavoro](/it/user-guide/workflows/how-tos/need-more-help/workflows-faq) — risposte sull'esecuzione parallela
 * [Azioni dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-actions) — azioni disponibili per le diramazioni
+
+<PageBanner illustration="page-cover-branches" />

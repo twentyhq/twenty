@@ -1,4 +1,6 @@
 import { DEFAULT_ADVANCED_FILTER_DROPDOWN_SIDE_OFFSET } from '@/object-record/advanced-filter/constants/DefaultAdvancedFilterDropdownSideOffset';
+import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
+import { convertDateTimeFilterValue } from '@/object-record/object-filter-dropdown/utils/convertDateTimeFilterValue';
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { useGetRelativeDateFilterWithUserTimezone } from '@/object-record/record-filter/hooks/useGetRelativeDateFilterWithUserTimezone';
 import { Select } from '@/ui/input/components/Select';
@@ -11,6 +13,29 @@ import { getStepFilterOperands } from '@/workflow/workflow-steps/filters/utils/g
 import { useContext } from 'react';
 import { DEFAULT_RELATIVE_DATE_FILTER_VALUE } from 'twenty-shared/constants';
 import { ViewFilterOperand, type StepFilter } from 'twenty-shared/types';
+import {
+  dateRangeFilterValueSchema,
+  stringifyDateRangeFilterValue,
+} from 'twenty-shared/utils';
+
+const getDateFilterValueFromRangeStart = ({
+  startDay,
+  operand,
+  filterType,
+  timeZone,
+}: {
+  startDay: string;
+  operand: ViewFilterOperand;
+  filterType: StepFilter['type'];
+  timeZone: string;
+}) =>
+  filterType === 'DATE' || operand === ViewFilterOperand.IS
+    ? startDay
+    : (convertDateTimeFilterValue({
+        value: startDay,
+        targetOperand: operand,
+        timeZone,
+      }) ?? '');
 
 type WorkflowStepFilterOperandSelectProps = {
   stepFilter: StepFilter;
@@ -19,7 +44,9 @@ type WorkflowStepFilterOperandSelectProps = {
 export const WorkflowStepFilterOperandSelect = ({
   stepFilter,
 }: WorkflowStepFilterOperandSelectProps) => {
-  const { readonly } = useContext(WorkflowStepFilterContext);
+  const { readonly, timeZone = WORKFLOW_TIMEZONE } = useContext(
+    WorkflowStepFilterContext,
+  );
 
   const { upsertStepFilterSettings } = useUpsertStepFilterSettings();
   const operands = getStepFilterOperands({
@@ -29,7 +56,7 @@ export const WorkflowStepFilterOperandSelect = ({
 
   const options = operands.map((operand) => ({
     value: operand,
-    label: getOperandLabel(operand, WORKFLOW_TIMEZONE),
+    label: getOperandLabel(operand, timeZone),
   }));
 
   const { getRelativeDateFilterWithUserTimezone } =
@@ -51,11 +78,38 @@ export const WorkflowStepFilterOperandSelect = ({
       return;
     }
 
+    if (operand === ViewFilterOperand.IS_BETWEEN) {
+      upsertStepFilterSettings({
+        stepFilterToUpsert: {
+          ...stepFilter,
+          operand,
+          value: stringifyDateRangeFilterValue(
+            getDateRangeFilterValueFromDateFilterValue({
+              value: stepFilter.value,
+              timeZone,
+            }),
+          ),
+        },
+      });
+      return;
+    }
+
+    const previousDateRange = dateRangeFilterValueSchema.safeParse(
+      stepFilter.value,
+    );
+
     upsertStepFilterSettings({
       stepFilterToUpsert: {
         ...stepFilter,
         operand,
-        value: '',
+        value: previousDateRange.success
+          ? getDateFilterValueFromRangeStart({
+              startDay: previousDateRange.data.start.toString(),
+              operand,
+              filterType: stepFilter.type,
+              timeZone,
+            })
+          : '',
       },
     });
   };

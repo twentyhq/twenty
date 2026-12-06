@@ -30,6 +30,8 @@ const SHARED_FILTER_NAME_BY_FIELD_TYPE: Partial<
   [FieldMetadataType.EMAILS]: 'EmailsFilter',
   [FieldMetadataType.PHONES]: 'PhonesFilter',
   [FieldMetadataType.LINKS]: 'LinksFilter',
+  [FieldMetadataType.RAW_JSON]: 'RawJsonFilter',
+  [FieldMetadataType.FILES]: 'RawJsonFilter',
 };
 
 const referenceSharedFilter = ({
@@ -60,7 +62,7 @@ const buildOptionsFilter = ({
     return {
       type: 'object',
       properties: {
-        in: {
+        containsAny: {
           description: 'Contains any of these values',
           type: 'array',
           items: option,
@@ -87,9 +89,12 @@ const buildOptionsFilter = ({
 export const generateFieldFilterJsonSchema = ({
   field,
   definitions,
+  definitionNamePrefix = '',
 }: {
   field: FlatFieldMetadata;
   definitions: JsonSchemaDefinitions;
+  // Option filters are named after their field, so fields of related objects need a namespace
+  definitionNamePrefix?: string;
 }): JSONSchema7 | null => {
   const nullCheck = referenceSharedFilter({ definitions, name: 'NullCheck' });
 
@@ -112,7 +117,7 @@ export const generateFieldFilterJsonSchema = ({
 
     return referenceJsonSchemaDefinition({
       definitions,
-      name: `${field.name}Filter`,
+      name: `${definitionNamePrefix}${field.name}Filter`,
       schema: buildOptionsFilter({ field, optionValues, nullCheck }),
     });
   }

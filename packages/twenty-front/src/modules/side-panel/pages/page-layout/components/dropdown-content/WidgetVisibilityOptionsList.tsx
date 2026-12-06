@@ -1,64 +1,74 @@
-import { VISIBILITY_OPTIONS } from '@/side-panel/pages/page-layout/constants/VisibilityOptions';
+import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayoutWidget';
+import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
+import { WIDGET_VISIBILITY_DEVICES } from '@/side-panel/pages/page-layout/constants/WidgetVisibilityDevices';
 import { useVisibilityLabels } from '@/side-panel/pages/page-layout/hooks/useVisibilityLabels';
-import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
-import { DropdownComponentInstanceContext } from '@/ui/layout/dropdown/contexts/DropdownComponentInstanceContext';
-import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
-import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
-import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
-import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { ListItem } from 'twenty-ui/primitives/navigation';
+import { type WidgetVisibilityDevice } from '@/side-panel/pages/page-layout/types/WidgetVisibilityDevice';
+import { getWidgetConditionalAvailabilityUpdate } from '@/side-panel/pages/page-layout/utils/getWidgetConditionalAvailabilityUpdate';
+import { getWidgetVisibilityDevice } from '@/side-panel/pages/page-layout/utils/getWidgetVisibilityDevice';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { useLingui } from '@lingui/react/macro';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import { isDefined } from 'twenty-shared/utils';
+import { Dropdown } from 'twenty-ui/components/navigation';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type WidgetVisibilityOptionsListProps = {
-  currentOptionId: string;
-  onSelectVisibility: (optionId: string) => void;
+  pageLayoutId: string;
+  widget:
+    | Pick<
+        PageLayoutWidget,
+        'id' | 'conditionalAvailabilityExpression' | 'conditionalAvailability'
+      >
+    | undefined;
 };
 
 export const WidgetVisibilityOptionsList = ({
-  currentOptionId,
-  onSelectVisibility,
+  pageLayoutId,
+  widget,
 }: WidgetVisibilityOptionsListProps) => {
-  const dropdownId = useAvailableComponentInstanceIdOrThrow(
-    DropdownComponentInstanceContext,
-  );
-
-  const selectedItemId = useAtomComponentStateValue(
-    selectedItemIdComponentState,
-    dropdownId,
-  );
-
+  const { t } = useLingui();
   const visibilityLabels = useVisibilityLabels();
+  const isWidgetConditionalAvailabilityEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
+  );
+
+  const { updatePageLayoutWidget } = useUpdatePageLayoutWidget(pageLayoutId);
+
+  const handleSelectDevice = (device: WidgetVisibilityDevice) => {
+    if (!isDefined(widget)) {
+      return;
+    }
+
+    updatePageLayoutWidget(
+      widget.id,
+      getWidgetConditionalAvailabilityUpdate({
+        conditionalAvailability:
+          device === 'ANY_DEVICE'
+            ? null
+            : buildDeviceConditionalEvaluationNode(device),
+      }),
+    );
+  };
 
   return (
-    <DropdownMenuItemsContainer>
-      <SelectableList
-        selectableListInstanceId={dropdownId}
-        focusId={dropdownId}
-        selectableItemIdArray={VISIBILITY_OPTIONS.map((option) => option.id)}
+    <Dropdown.Section>
+      <Dropdown.SelectionGroup
+        aria-label={t`Visibility restriction`}
+        value={getWidgetVisibilityDevice({
+          widget,
+          isWidgetConditionalAvailabilityEnabled,
+        })}
       >
-        {VISIBILITY_OPTIONS.map((option) => (
-          <SelectableListItem
-            key={option.id}
-            itemId={option.id}
-            onEnter={() => {
-              onSelectVisibility(option.id);
-            }}
+        {WIDGET_VISIBILITY_DEVICES.map((device) => (
+          <Dropdown.OptionItem
+            key={device}
+            value={device}
+            onSelect={() => handleSelectDevice(device)}
           >
-            <ListItem
-              focused={selectedItemId === option.id}
-              onClick={() => {
-                onSelectVisibility(option.id);
-              }}
-              role="option"
-              aria-selected={currentOptionId === option.id}
-              selected={currentOptionId === option.id}
-              indicator="check"
-            >
-              {visibilityLabels[option.id]}
-            </ListItem>
-          </SelectableListItem>
+            {visibilityLabels[device]}
+          </Dropdown.OptionItem>
         ))}
-      </SelectableList>
-    </DropdownMenuItemsContainer>
+      </Dropdown.SelectionGroup>
+    </Dropdown.Section>
   );
 };

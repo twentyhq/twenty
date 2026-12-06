@@ -7,6 +7,8 @@ import { CommandListItemLoader } from '@/command-menu-item/display/components/Co
 import { CommandMenuDropdownActionItem } from '@/command-menu-item/display/components/CommandMenuDropdownActionItem';
 import { useCommandMenuItemDisplay } from '@/command-menu-item/display/hooks/useCommandMenuItemDisplay';
 import { getCommandMenuItemButtonHotKey } from '@/command-menu-item/display/utils/getCommandMenuItemButtonHotKey';
+import { ENGINE_COMPONENT_KEYS_WITH_SUB_MENU } from '@/command-menu-item/engine-command/constants/EngineComponentKeysWithSubMenu';
+import { getCommandMenuItemSubtitle } from '@/command-menu-item/utils/getCommandMenuItemSubtitle';
 import { CommandMenuButton } from '@/command-menu/components/CommandMenuButton';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
@@ -30,7 +32,6 @@ type CommandMenuItemRendererProps = {
   item: CommandMenuItemDefinition;
   isPrimaryAction?: boolean;
   shouldHideLabel?: boolean;
-  shouldShowHotKey?: boolean;
 };
 
 type CommandMenuItemButtonRendererProps = CommandMenuItemRendererProps;
@@ -39,7 +40,6 @@ const CommandMenuItemButtonRenderer = ({
   item,
   isPrimaryAction = false,
   shouldHideLabel = false,
-  shouldShowHotKey = false,
 }: CommandMenuItemButtonRendererProps) => {
   const { isInPreviewMode } = useContext(CommandMenuContext);
   const {
@@ -67,7 +67,6 @@ const CommandMenuItemButtonRenderer = ({
       <StyledPreviewWrapper>
         <CommandMenuButton
           command={command}
-          hotKey={shouldShowHotKey ? buttonHotKey : undefined}
           isPrimaryAction={isPrimaryAction}
           shouldHideLabel={shouldHideLabel}
         />
@@ -86,7 +85,6 @@ const CommandMenuItemButtonRenderer = ({
       )}
       <CommandMenuButton
         command={command}
-        hotKey={shouldShowHotKey ? buttonHotKey : undefined}
         onClick={disabled ? undefined : handleClick}
         disabled={disabled}
         progress={progress}
@@ -153,8 +151,12 @@ const CommandMenuItemSelectableRenderer = ({
         id={item.id}
         Icon={Icon}
         label={label}
+        description={getCommandMenuItemSubtitle(item)}
         onClick={disabled ? undefined : handleClick}
         hotKeys={item.hotKeys}
+        hasSubMenu={ENGINE_COMPONENT_KEYS_WITH_SUB_MENU.has(
+          item.engineComponentKey,
+        )}
         disabled={disabled}
         RightComponent={loaderComponent}
       />
@@ -167,7 +169,6 @@ export const CommandMenuItemRenderer = ({
   item,
   isPrimaryAction,
   shouldHideLabel,
-  shouldShowHotKey,
 }: CommandMenuItemRendererProps) => {
   const { displayType } = useContext(CommandMenuContext);
 
@@ -177,7 +178,6 @@ export const CommandMenuItemRenderer = ({
         item={item}
         isPrimaryAction={isPrimaryAction}
         shouldHideLabel={shouldHideLabel}
-        shouldShowHotKey={shouldShowHotKey}
       />
     );
   }

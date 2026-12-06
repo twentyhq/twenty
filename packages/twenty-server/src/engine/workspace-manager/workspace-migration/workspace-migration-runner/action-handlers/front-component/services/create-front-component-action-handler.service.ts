@@ -12,6 +12,7 @@ import {
   FrontComponentExceptionCode,
 } from 'src/engine/metadata-modules/front-component/front-component.exception';
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
+import { fromUniversalWidgetAvailabilityToFrontComponentWidgetAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/front-component/services/utils/from-universal-widget-availability-to-front-component-widget-availability.util';
 import {
   FlatCreateFrontComponentAction,
   UniversalCreateFrontComponentAction,
@@ -32,9 +33,12 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
 
   override async transpileUniversalActionToFlatAction({
     action,
+    allFlatEntityMaps,
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateFrontComponentAction>): Promise<FlatCreateFrontComponentAction> {
+    const [universalFlatEntity] = action.flatEntities;
+
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'frontComponent',
@@ -42,13 +46,24 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: [
+        {
+          ...universalFlatEntity,
+          widgetAvailability:
+            fromUniversalWidgetAvailabilityToFrontComponentWidgetAvailability({
+              universalWidgetAvailability:
+                universalFlatEntity.universalWidgetAvailability,
+              flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
+            }),
+          applicationId: flatApplication.id,
+          id:
+            action.createdEntityIdByUniversalIdentifier?.[
+              universalFlatEntity.universalIdentifier
+            ] ?? v4(),
+          workspaceId,
+          ...emptyUniversalForeignKeyAggregators,
+        },
+      ],
     };
   }
 
@@ -56,7 +71,7 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFrontComponentAction>,
   ): Promise<void> {
     const { flatAction, queryRunner, workspaceId, flatApplication } = context;
-    const { flatEntity: frontComponent } = flatAction;
+    const [frontComponent] = flatAction.flatEntities;
 
     const applicationUniversalIdentifier = flatApplication.universalIdentifier;
 

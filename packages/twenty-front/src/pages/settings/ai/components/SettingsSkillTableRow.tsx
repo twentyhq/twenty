@@ -5,16 +5,18 @@ import { SettingsItemTypeTag } from '@/settings/components/SettingsItemTypeTag';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
-import { useIcons } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { type Skill } from '~/generated-metadata/graphql';
 
 export type SettingsSkillTableRowProps = {
-  skill: Skill;
+  skill: Omit<Skill, 'isCustom'>;
   action?: ReactNode;
   link?: string;
 };
+
+export const SKILL_TABLE_ROW_GRID_TEMPLATE_COLUMNS = '1fr 120px 36px';
 
 const StyledIconContainer = styled.div`
   align-items: center;
@@ -35,7 +37,7 @@ export const SettingsSkillTableRow = ({
     <TableRow
       key={skill.id}
       to={link}
-      gridTemplateColumns="1fr 120px 36px"
+      gridTemplateColumns={SKILL_TABLE_ROW_GRID_TEMPLATE_COLUMNS}
       style={{ opacity: skill.isActive ? 1 : 0.5 }}
     >
       <TableCell

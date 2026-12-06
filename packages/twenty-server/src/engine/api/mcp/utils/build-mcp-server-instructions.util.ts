@@ -10,10 +10,8 @@ export const buildMcpServerInstructions = ({
   actionToolNames: string[];
   skillNames?: string;
   isDirectMode: boolean;
-}): string => {
-  const availableActionTools = new Set(actionToolNames);
-
-  return [
+}): string =>
+  [
     `You are an AI assistant for a Twenty CRM workspace.`,
     `Your role is to manage CRM data, automate tasks, and provide insights using the available tools.`,
     ``,
@@ -45,7 +43,7 @@ export const buildMcpServerInstructions = ({
     ...(skillNames ? [`Available skills: ${skillNames}.`, ``] : []),
     `CRUD tool name grammar — construct names directly without prior discovery:`,
     `  Read:  find_many_{objects} | find_one_{object} | group_by_{objects}`,
-    `  Write: create_one_{object} | create_many_{objects} | update_one_{object} | update_many_{objects} | delete_one_{object} | delete_many_{objects} | upsert_many_{objects}. Use upsert_many_{objects} instead of update_many_{objects} when each record has its own individual data.`,
+    `  Write: create_one_{object} | create_many_{objects} | update_one_{object} | update_many_{objects} | delete_one_{object} | delete_many_{objects} | upsert_many_{objects} | merge_many_{objects}. Use upsert_many_{objects} instead of update_many_{objects} when each record has its own individual data.`,
     ...(isDirectMode
       ? []
       : [
@@ -56,12 +54,13 @@ export const buildMcpServerInstructions = ({
       ? `Non-CRUD tools:`
       : `Non-CRUD tools — use learn_tools for schemas:`,
     `  ACTION:           ${actionToolNames.join(' | ')}`,
-    `  WORKFLOW:         list_workflows | create_complete_workflow | create/update/delete_workflow_version_step | activate/deactivate_workflow_version | list_workflow_runs | get_workflow_run | get_workflow_current_version`,
+    `  WORKFLOW:         list_workflows | create_complete_workflow | create/update/delete_workflow_version_step | activate/deactivate_workflow_version | run_workflow_version | list_workflow_runs | get_workflow_run | get_workflow_current_version`,
     `  METADATA:         get/create/update/delete_object_metadata | get/create/update/delete_field_metadata`,
     `                     Both GET tools return system items as compact summaries by default — keep that default for listing/inspecting; only set includeFullSystemObjects / includeFullSystemFields=true when you specifically need a system item's full configuration`,
     `  VIEW:             get_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
-    `  WEBHOOK:          list/create/update/delete_webhook`,
-    `  NAVIGATION:       list/create/update/delete_navigation_menu_item`,
+    `  WEBHOOK:          list_webhooks | create/update/delete_webhook`,
+    `  NAVIGATION:       list_navigation_menu_items | create/update/delete_navigation_menu_item`,
+    `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel`,
     ...(isDirectMode
       ? [
           `  LOGIC_FUNCTION:   app_{function_name} — workspace-specific; listed with the other tools`,
@@ -86,13 +85,14 @@ export const buildMcpServerInstructions = ({
     `  Informational dashboard questions ("what is a dashboard?") are NOT build requests — answer directly, do not load skill.`,
     ``,
     `Route by intent:`,
-    `  Named entity ("Acme company")   → find_many_{objects} to resolve id first, then operate on id`,
+    `  Named entity ("Acme company")   → search_records to resolve id first, then operate on id`,
     `  Retrieve records                → find_many_{objects} (default limit: 10, always report total count)`,
     `  Single record by id             → find_one_{object}`,
     `  Analytics / grouped metrics     → group_by_{objects} (COUNT, SUM, AVG, MIN, MAX)`,
     `  Multiple metrics                → run parallel group_by calls, merge results`,
     `  Per-record updates (different data per record) → find_many_{objects} first, then upsert_many_{objects} with each record's id (or other unique identifier) and new values`,
     `  Bulk update (same data for all) → update_many_{objects}`,
+    `  Merge duplicate records         → find_many_{objects} to get their ids, merge_many_{objects} with dryRun: true to preview, ask the user which record to keep when values conflict, then merge_many_{objects}. Never copy fields and delete a record: that loses its linked records`,
     isDirectMode
       ? `  Non-CRUD task                   → call the matching tool directly`
       : `  Non-CRUD task                   → use tool name from the list above + learn_tools for schema`,
@@ -113,12 +113,7 @@ export const buildMcpServerInstructions = ({
     `Twenty primitives:`,
     `  Favorites are navigation menu items. To favorite something, call create_navigation_menu_item with scope: 'user'.`,
     `  A default OBJECT navigation item is auto-created with create_object_metadata — do not add another.`,
-    ...(availableActionTools.has('http_request')
-      ? [
-          `  http_request is ONLY for external third-party APIs, never for Twenty's own data.`,
-        ]
-      : []),
-    ...(availableActionTools.has('create_file_upload')
+    ...(actionToolNames.includes('create_file_upload')
       ? [
           `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*) or in code_interpreter.files. update_many does not copy FILES values; update_one replaces the whole FILES list.`,
         ]
@@ -128,4 +123,3 @@ export const buildMcpServerInstructions = ({
     `Present results as readable summaries, not raw JSON.`,
     `For large result sets, show count + first N records and offer to paginate.`,
   ].join('\n');
-};

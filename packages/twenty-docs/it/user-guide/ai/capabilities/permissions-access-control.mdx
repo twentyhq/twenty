@@ -3,6 +3,8 @@ title: Autorizzazioni e controllo degli accessi
 description: Controlla a cosa gli agenti AI possono accedere e cosa possono modificare nel tuo spazio di lavoro.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Panoramica
 
 Gli agenti AI rispettano la struttura delle autorizzazioni esistente. Ciò è particolarmente importante per i team che desiderano controllare esattamente a cosa i processi di AI automatizzati possono accedere o cosa possono modificare nel proprio spazio di lavoro.
@@ -12,9 +14,11 @@ Gli agenti AI rispettano la struttura delle autorizzazioni esistente. Ciò è pa
 1. Vai a **Impostazioni → Membri → Ruoli**
 2. Clicca sul ruolo che vuoi assegnare
 3. Apri la scheda **Assegnazione**
-4. In **Agenti AI**, fai clic su **+ Assegna a un agente AI**
+4. Nella sezione **Agenti assegnati**, fai clic su **+ Assegna ad agente**
 5. Seleziona l'agente AI dall'elenco
 6. Conferma l'assegnazione
+
+La sezione **Agenti assegnati** viene visualizzata solo quando **Assegnabile agli agenti** è attivato nella scheda **Impostazioni** del ruolo.
 
 ## Perché assegnare ruoli agli agenti AI?
 
@@ -33,3 +37,5 @@ Per gli agenti AI che operano all'interno dei flussi di lavoro, l'assegnazione d
 
 * [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions) — informazioni dettagliate sulla creazione e gestione dei ruoli
 * [Agenti AI](/it/user-guide/ai/capabilities/ai-agents) — funzionalità di AI nei flussi di lavoro
+
+<PageBanner illustration="permissions" />

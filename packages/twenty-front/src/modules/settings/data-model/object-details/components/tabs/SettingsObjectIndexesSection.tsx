@@ -1,3 +1,4 @@
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useDeleteOneIndexMetadataItem } from '@/object-metadata/hooks/useDeleteOneIndexMetadataItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -5,15 +6,18 @@ import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdow
 import { type CompositeFieldSubFieldName } from '@/settings/data-model/types/CompositeFieldSubFieldName';
 import { type CompositeFieldType } from '@/settings/data-model/types/CompositeFieldType';
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
+import { TableFooter } from '@/ui/layout/table/components/TableFooter';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useMemo, useState } from 'react';
 import { MAX_CUSTOM_INDEXES_PER_OBJECT } from 'twenty-shared/constants';
+import { isWorkspaceCustomIndex } from 'twenty-shared/metadata';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -26,6 +30,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { SettingsObjectIndexTable } from '@/settings/data-model/object-details/components/SettingsObjectIndexTable';
 import { type SettingsObjectIndexesTableItem } from '@/settings/data-model/types/SettingsObjectIndexesTableItem';
 import { normalizeSearchText } from 'twenty-ui/utilities';
+import { SettingsSearchFilterTrigger } from '@/settings/components/SettingsSearchFilterTrigger';
 
 type SettingsObjectIndexesSectionProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -38,10 +43,8 @@ const StyledContent = styled.div`
   gap: ${themeCssVariables.spacing[3]};
 `;
 
-const StyledButtonContainer = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  padding-top: ${themeCssVariables.spacing[2]};
+const StyledTableContainer = styled.div`
+  margin-top: ${themeCssVariables.spacing[3]};
 `;
 
 const DELETE_INDEX_MODAL_ID = 'delete-index-modal';
@@ -57,6 +60,8 @@ export const SettingsObjectIndexesSection = ({
   const { enqueueToast } = useToast();
   const { deleteOneIndexMetadataItem } = useDeleteOneIndexMetadataItem();
   const { objectMetadataItems } = useObjectMetadataItems();
+  const workspaceCustomApplicationId = useAtomStateValue(currentWorkspaceState)
+    ?.workspaceCustomApplication?.id;
 
   const [searchTerm, setSearchTerm] = useState('');
   const [hideSystemIndexes, setHideSystemIndexes] = useState(false);
@@ -89,7 +94,10 @@ export const SettingsObjectIndexesSection = ({
       id: indexMetadataItem.id,
       name: indexMetadataItem.name,
       isUnique: indexMetadataItem.isUnique,
-      isCustom: indexMetadataItem.isCustom ?? false,
+      isCustom: isWorkspaceCustomIndex({
+        indexMetadata: indexMetadataItem,
+        workspaceCustomApplicationId,
+      }),
       indexType: indexMetadataItem.indexType,
       indexWhereClause: indexMetadataItem.indexWhereClause,
       indexFields:
@@ -112,13 +120,14 @@ export const SettingsObjectIndexesSection = ({
 
             return fieldMetadataItem.label;
           })
-          .filter((label): label is string => Boolean(label))
+          .filter(isNonEmptyString)
           .join(', ') ?? '',
     }));
   }, [
     objectMetadataItem.indexMetadatas,
     objectMetadataItem.fields,
     objectMetadataItems,
+    workspaceCustomApplicationId,
   ]);
 
   const filteredItems = useMemo(() => {
@@ -144,7 +153,9 @@ export const SettingsObjectIndexesSection = ({
   };
 
   const handleConfirmDelete = async () => {
-    if (pendingDelete === null) return;
+    if (pendingDelete === null) {
+      return;
+    }
     setIsDeleting(true);
 
     const result = await deleteOneIndexMetadataItem({
@@ -155,7 +166,7 @@ export const SettingsObjectIndexesSection = ({
     closeDialog(DELETE_INDEX_MODAL_ID);
 
     if (result.status === 'successful') {
-      enqueueToast({ variant: 'success', children: t`Index deleted` });
+      enqueueToast({ status: 'success', children: t`Index deleted` });
       setPendingDelete(null);
     }
   };
@@ -166,16 +177,16 @@ export const SettingsObjectIndexesSection = ({
         placeholder={t`Search an index...`}
         value={searchTerm}
         onValueChange={setSearchTerm}
-        filterDropdown={(filterButton) => (
+        actions={
           <DropdownRoot
             dropdownId={HIDE_SYSTEM_INDEXES_DROPDOWN_ID}
             type="panel"
           >
-            <Dropdown.Trigger render={filterButton} />
+            <SettingsSearchFilterTrigger />
             <DropdownContent align="end" sideOffset={8}>
               <Dropdown.Section>
                 <SettingsRow
-                  startIcon={<IconEyeOff />}
+                  startElement={<IconEyeOff />}
                   onCheckedChange={() =>
                     setHideSystemIndexes(!hideSystemIndexes)
                   }
@@ -184,34 +195,35 @@ export const SettingsObjectIndexesSection = ({
               </Dropdown.Section>
             </DropdownContent>
           </DropdownRoot>
-        )}
+        }
       />
-      <SettingsObjectIndexTable
-        items={filteredItems}
-        isReadOnly={isReadOnly}
-        onDeleteIndex={handleRequestDelete}
-      />
-      {!isReadOnly && (
-        <StyledButtonContainer>
-          {canCreate ? (
-            <NavigationButton
-              to={getSettingsPath(SettingsPath.ObjectNewIndex, {
-                objectNamePlural: objectMetadataItem.namePlural,
-              })}
-              startIcon={<IconPlus />}
-              size="sm"
-              variant="outline"
-            >{t`Add Index`}</NavigationButton>
-          ) : (
-            <Button
-              startIcon={<IconPlus />}
-              size="sm"
-              disabled
-              variant="outline"
-            >{t`Add Index`}</Button>
-          )}
-        </StyledButtonContainer>
-      )}
+      <StyledTableContainer>
+        <SettingsObjectIndexTable
+          items={filteredItems}
+          isReadOnly={isReadOnly}
+          onDeleteIndex={handleRequestDelete}
+        />
+        <TableFooter>
+          {!isReadOnly &&
+            (canCreate ? (
+              <NavigationButton
+                to={getSettingsPath(SettingsPath.ObjectNewIndex, {
+                  objectNamePlural: objectMetadataItem.namePlural,
+                })}
+                startIcon={<IconPlus />}
+                size="sm"
+                variant="outline"
+              >{t`Add Index`}</NavigationButton>
+            ) : (
+              <Button
+                startIcon={<IconPlus />}
+                size="sm"
+                disabled
+                variant="outline"
+              >{t`Add Index`}</Button>
+            ))}
+        </TableFooter>
+      </StyledTableContainer>
       <ConfirmationDialog
         dialogId={DELETE_INDEX_MODAL_ID}
         title={t`Delete this index?`}

@@ -2,16 +2,12 @@ import { enqueueJobs } from 'twenty-sdk/logic-function';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 
 import {
-  MEETING_HORIZON_PERIOD_MS,
   MEETING_JOB_RETRY_LIMIT,
   MEETING_SCHEDULE_HORIZON_MS,
   MEETING_SLOT_JOB_DELAY_BUFFER_MS,
   MEETING_SLOT_MS,
 } from 'src/constants/meeting-schedule';
-import {
-  MEETING_HORIZON_REACHED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-  MEETING_SLOT_REACHED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-} from 'src/constants/universal-identifiers';
+import { MEETING_SLOT_REACHED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { collectPersonMeetingParticipants } from 'src/utils/collect-person-meeting-participants';
 import { executeWithRetry } from 'src/utils/execute-with-retry';
 
@@ -44,17 +40,11 @@ export const scheduleMeetings = async (
 ): Promise<void> => {
   const horizonEnd = now + MEETING_SCHEDULE_HORIZON_MS;
   const slotStartsMs = new Set<number>();
-  let hasMeetingBeyondHorizon = false;
 
   for (const meetingStartsAt of meetingStartsAts) {
     const startsAtMs = Date.parse(meetingStartsAt);
 
-    if (Number.isNaN(startsAtMs)) {
-      continue;
-    }
-
-    if (startsAtMs > horizonEnd) {
-      hasMeetingBeyondHorizon = true;
+    if (Number.isNaN(startsAtMs) || startsAtMs > horizonEnd) {
       continue;
     }
 
@@ -81,24 +71,10 @@ export const scheduleMeetings = async (
       delayMs: slotEndMs - now + MEETING_SLOT_JOB_DELAY_BUFFER_MS,
     });
   }
-
-  if (hasMeetingBeyondHorizon) {
-    const nextPeriodStartMs =
-      (Math.floor(now / MEETING_HORIZON_PERIOD_MS) + 1) *
-      MEETING_HORIZON_PERIOD_MS;
-
-    await enqueueDelayedJob({
-      logicFunctionUniversalIdentifier:
-        MEETING_HORIZON_REACHED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      jobId: `meeting-horizon-${nextPeriodStartMs}`,
-      payload: {},
-      delayMs: nextPeriodStartMs - now,
-    });
-  }
 };
 
 export const scheduleUpcomingPersonMeetings = async (
-  client: CoreApiClient,
+  client: Pick<CoreApiClient, 'query'>,
 ): Promise<void> => {
   const now = Date.now();
   const participants = await collectPersonMeetingParticipants(client, {

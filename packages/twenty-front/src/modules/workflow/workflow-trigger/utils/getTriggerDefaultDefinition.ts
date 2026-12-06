@@ -6,6 +6,7 @@ import {
 import { DATABASE_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/DatabaseTriggerTypes';
 import { getManualTriggerDefaultSettings } from '@/workflow/workflow-trigger/utils/getManualTriggerDefaultSettings';
 import { assertUnreachable } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 // TODO: This needs to be migrated to the server
 export const getTriggerDefaultDefinition = ({
@@ -19,13 +20,14 @@ export const getTriggerDefaultDefinition = ({
 }): WorkflowTrigger => {
   if (activeNonSystemObjectMetadataItems.length === 0) {
     throw new Error(
-      'This function need to receive at least one object metadata item to run.',
+      doNotTranslate(
+        'This function need to receive at least one object metadata item to run.',
+      ),
     );
   }
 
   const baseTriggerDefinition = {
     name: defaultLabel,
-    position: { x: 0, y: 0 },
   };
 
   switch (type) {
@@ -74,6 +76,13 @@ export const getTriggerDefaultDefinition = ({
           authentication: null,
         },
       };
+    }
+    case 'APP_EVENT': {
+      throw new Error(
+        doNotTranslate(
+          'App event triggers are built from the selected event, not from a default',
+        ),
+      );
     }
     default: {
       return assertUnreachable(type, `Unknown type: ${type}`);

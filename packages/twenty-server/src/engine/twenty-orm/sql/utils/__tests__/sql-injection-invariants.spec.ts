@@ -1,8 +1,9 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
-import { compileNamedParameters } from 'src/engine/twenty-orm/sql/utils/compile-named-parameters.util';
+import { compileNamedParameters } from 'src/engine/workspace-query-executor/utils/compile-named-parameters.util';
 import { type WorkspaceTableShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
+import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
 
 const HOSTILE_VALUES = [
   "'; DROP TABLE company; --",
@@ -43,7 +44,7 @@ const buildQueryBuilder = (columnNames = ['id', 'name', 'deletedAt']) =>
   new WorkspaceSelectQueryBuilder('person', {
     tableShape: buildTableShape(columnNames),
     executor: { execute: async () => [] },
-    objectRecordsPermissions: {},
+    recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,
     tableShapeByObjectMetadataId: () => buildTableShape(columnNames),
     onBeforeExecute: () => undefined,
     formatResult: (records) => records as never,
@@ -132,6 +133,44 @@ describe('ORM v2 SQL injection invariants', () => {
           'update',
         )
           .set({ "name\" = ''); DROP TABLE person; --": 'x' })
+          .returning(['id'])
+          .getQuery(),
+      ).toThrow('does not exist on');
+    });
+
+    it.each(HOSTILE_VALUES)(
+      'should bind %j written per record instead of inlining it',
+      (hostileValue) => {
+        const queryBuilder = buildQueryBuilder(['id', 'name', 'deletedAt']);
+
+        const [text, values] =
+          WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+            queryBuilder.where('"person"."id" = :id', { id: 'id-1' }),
+            'update',
+          )
+            .set([{ id: 'id-1', setColumns: { name: hostileValue } }])
+            .returning(['id'])
+            .getQueryAndParameters();
+
+        expect(text).not.toContain(hostileValue);
+        expect(values).toContain(hostileValue);
+      },
+    );
+
+    it('should reject a per-record column whose name did not come from the table shape', () => {
+      const queryBuilder = buildQueryBuilder(['id', 'name', 'deletedAt']);
+
+      expect(() =>
+        WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+          queryBuilder.where('"person"."id" = :id', { id: 'id-1' }),
+          'update',
+        )
+          .set([
+            {
+              id: 'id-1',
+              setColumns: { "name\" = ''); DROP TABLE person; --": 'x' },
+            },
+          ])
           .returning(['id'])
           .getQuery(),
       ).toThrow('does not exist on');

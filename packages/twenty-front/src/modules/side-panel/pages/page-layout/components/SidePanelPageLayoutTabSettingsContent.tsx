@@ -86,7 +86,9 @@ export const SidePanelPageLayoutTabSettingsContent = ({
   const currentIndex = tabsSorted.findIndex(
     (tabItem) => tabItem.id === pageLayoutTabSettingsOpenTabId,
   );
-  if (currentIndex < 0) return null;
+  if (currentIndex < 0) {
+    return null;
+  }
   const tab = tabsSorted[currentIndex];
   const isRecordPage = pageLayoutDraft.type === PageLayoutType.RECORD_PAGE;
   const hasPinnedTab =
@@ -130,6 +132,7 @@ export const SidePanelPageLayoutTabSettingsContent = ({
       <SingleWidgetTabSettingsContent
         pageLayoutId={pageLayoutId}
         singleWidget={activeWidgets.at(0)!}
+        tabConditionalAvailability={tab.conditionalAvailability}
         canSetAsPinned={canSetAsPinned}
         canUnpin={canUnpin}
         canMoveLeft={canMoveLeft}
@@ -148,6 +151,7 @@ export const SidePanelPageLayoutTabSettingsContent = ({
 
   return (
     <RegularTabSettingsContent
+      tabConditionalAvailability={tab.conditionalAvailability}
       canSetAsPinned={canSetAsPinned}
       canUnpin={canUnpin}
       canMoveLeft={canMoveLeft}

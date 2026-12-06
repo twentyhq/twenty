@@ -32,6 +32,7 @@ describe('canObjectBeManagedByAutomation', () => {
     'workflowAutomatedTrigger',
     'workspaceMember',
     'dashboard',
+    'inboxThread',
     'message',
     'messageThread',
     'messageChannelMessageAssociation',

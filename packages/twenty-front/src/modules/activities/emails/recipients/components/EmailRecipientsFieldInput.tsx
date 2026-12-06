@@ -7,9 +7,9 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { atom, useStore } from 'jotai';
 import {
   type ClipboardEvent,
-  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   useContext,
   useId,
   useMemo,
@@ -18,7 +18,10 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { isDefined } from 'twenty-shared/utils';
-import { Autocomplete } from 'twenty-ui/primitives/input';
+import {
+  type AutocompleteInputProps,
+  Autocomplete,
+} from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -26,6 +29,7 @@ import { EMAIL_RECIPIENT_DND_TYPE } from '@/activities/emails/recipients/constan
 import { EmailRecipientsFieldChipCell } from '@/activities/emails/recipients/components/EmailRecipientsFieldChipCell';
 import { type EmailRecipientChipDropEdge } from '@/activities/emails/recipients/types/EmailRecipientChipDropEdge';
 import { EmailRecipientSuggestionsDropdownContent } from '@/activities/emails/recipients/components/EmailRecipientSuggestionsDropdownContent';
+import { useEmailRecipientsContext } from '@/activities/emails/recipients/contexts/EmailRecipientsContext';
 import { useEmailRecipientsField } from '@/activities/emails/recipients/hooks/useEmailRecipientsField';
 import { useEmailRecipientsResolution } from '@/activities/emails/recipients/hooks/useEmailRecipientsResolution';
 import { useEmailRecipientSuggestions } from '@/activities/emails/recipients/hooks/useEmailRecipientSuggestions';
@@ -47,6 +51,7 @@ import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePush
 import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
+import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
 const SUGGESTIONS_SEARCH_DEBOUNCE_MS = 300;
@@ -55,9 +60,7 @@ const StyledRowContainer = styled.div<{ $isDropTarget: boolean }>`
   align-content: flex-start;
   align-items: center;
   background-color: ${({ $isDropTarget }) =>
-    $isDropTarget
-      ? themeCssVariables.background.transparent.blue
-      : 'transparent'};
+    $isDropTarget ? themeCssVariables.accent.transparent : 'transparent'};
   border-radius: ${themeCssVariables.border.radius.sm};
   box-sizing: border-box;
   cursor: text;
@@ -67,7 +70,7 @@ const StyledRowContainer = styled.div<{ $isDropTarget: boolean }>`
   max-height: 96px;
   min-height: 24px;
   outline: ${({ $isDropTarget }) =>
-    $isDropTarget ? `1px solid ${themeCssVariables.color.blue}` : 'none'};
+    $isDropTarget ? `1px solid ${themeCssVariables.accent.accent9}` : 'none'};
   outline-offset: -1px;
   overflow-y: auto;
   padding: ${themeCssVariables.spacing[1]} 0;
@@ -97,31 +100,36 @@ const StyledInput = styled.input`
 
 type EmailRecipientsFieldInputProps = {
   fieldId: EmailRecipientsFieldId;
-  // null when the drag started in another field.
-  draggedSourceIndices: number[] | null;
+  inputRef?: RefObject<HTMLInputElement | null>;
   label: string;
-  recipients: EmailRecipient[];
-  onChange: (recipients: EmailRecipient[]) => void;
   onSubmit?: () => void;
-  excludedSuggestionKeys?: string[];
   contextRecord?: EmailComposerContextRecord | null;
 };
 
 export const EmailRecipientsFieldInput = ({
   fieldId,
-  draggedSourceIndices,
+  inputRef: providedInputRef,
   label,
-  recipients,
-  onChange,
   onSubmit,
-  excludedSuggestionKeys = [],
   contextRecord,
 }: EmailRecipientsFieldInputProps) => {
+  const { recipientsByFieldId, draggedRecipients, setFieldRecipients } =
+    useEmailRecipientsContext();
+  const recipients = recipientsByFieldId[fieldId];
+  const onChange = (nextRecipients: EmailRecipient[]) =>
+    setFieldRecipients({ fieldId, recipients: nextRecipients });
+  const draggedSourceIndices =
+    draggedRecipients?.fieldId === fieldId ? draggedRecipients.indices : null;
+  const excludedSuggestionKeys = Object.values(recipientsByFieldId)
+    .flat()
+    .map((recipient) => getEmailRecipientKey(recipient.address));
+
   const instanceId = useId();
   const focusId = `email-recipients-field-${instanceId}`;
   const suggestionsDropdownId = `${focusId}-suggestions`;
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const localInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = providedInputRef ?? localInputRef;
 
   const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
   const { removeFocusItemFromFocusStackById } =
@@ -420,8 +428,12 @@ export const EmailRecipientsFieldInput = ({
     dependencies: [handleSubmitHotkey],
   });
 
-  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.ctrlKey || event.metaKey) {
+  const handleInputKeyDown: AutocompleteInputProps['onKeyDown'] = (event) => {
+    if (
+      isKeyboardEventComposing(event.nativeEvent) ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
       return;
     }
 
@@ -433,6 +445,7 @@ export const EmailRecipientsFieldInput = ({
     switch (event.key) {
       case 'Enter': {
         event.preventDefault();
+        event.preventBaseUIHandler();
 
         if (!isEditing && isDropdownOpen && suggestions.length > 0) {
           const highlightedSuggestionId = store.get(
@@ -471,6 +484,7 @@ export const EmailRecipientsFieldInput = ({
       case ',':
       case ';': {
         event.preventDefault();
+        event.preventBaseUIHandler();
 
         if (!bufferIsEmpty) {
           commitInputAndCloseSuggestions();
@@ -480,6 +494,7 @@ export const EmailRecipientsFieldInput = ({
       case ' ': {
         if (isValidEmailRecipientAddress(inputValue.trim())) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           commitInputAndCloseSuggestions();
         }
         return;
@@ -490,6 +505,7 @@ export const EmailRecipientsFieldInput = ({
         }
 
         event.preventDefault();
+        event.preventBaseUIHandler();
 
         if (selectedChipIndices.length > 0) {
           removeSelectedRecipients();
@@ -502,6 +518,7 @@ export const EmailRecipientsFieldInput = ({
       case 'Delete': {
         if (bufferIsEmpty && selectedChipIndices.length > 0) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           removeSelectedRecipients();
         }
         return;
@@ -509,6 +526,7 @@ export const EmailRecipientsFieldInput = ({
       case 'ArrowDown': {
         if (!isEditing && !isDropdownOpen && suggestions.length > 0) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           openSuggestions();
         }
         return;
@@ -519,6 +537,7 @@ export const EmailRecipientsFieldInput = ({
         }
 
         event.preventDefault();
+        event.preventBaseUIHandler();
         scrollChipIntoView(
           event.shiftKey ? extendChipSelection(-1) : moveChipSelection(-1),
         );
@@ -530,6 +549,7 @@ export const EmailRecipientsFieldInput = ({
         }
 
         event.preventDefault();
+        event.preventBaseUIHandler();
         scrollChipIntoView(
           event.shiftKey ? extendChipSelection(1) : moveChipSelection(1),
         );
@@ -538,6 +558,7 @@ export const EmailRecipientsFieldInput = ({
       case 'Escape': {
         if (isDropdownOpen) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           event.stopPropagation();
           closeSuggestions();
           return;
@@ -545,12 +566,14 @@ export const EmailRecipientsFieldInput = ({
 
         if (isEditing) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           cancelEditing();
           return;
         }
 
         if (selectedChipIndices.length > 0) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           clearChipSelection();
         }
         return;
@@ -563,10 +586,7 @@ export const EmailRecipientsFieldInput = ({
   const recipientsInput = (
     <Autocomplete.Input
       key="email-recipients-input"
-      render={(inputProps) => (
-        // oxlint-disable-next-line react/jsx-props-no-spreading
-        <StyledInput {...inputProps} className={undefined} />
-      )}
+      render={<StyledInput />}
       ref={inputRef}
       type="text"
       autoComplete="off"

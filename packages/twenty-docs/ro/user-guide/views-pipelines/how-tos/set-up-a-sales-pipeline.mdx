@@ -3,7 +3,11 @@ title: Configurați un pipeline de vânzări
 description: Configurați-vă pipeline-ul de vânzări pentru a urmări oportunitățile prin etape.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+
+## Prezentare generală
 
 Un pipeline de vânzări în Twenty este o vizualizare Kanban a obiectului Oportunități, în care fiecare coloană reprezintă o etapă în procesul dvs. de vânzări.
 
@@ -39,10 +43,8 @@ Etapele sunt definite în câmpul **Etapă** al obiectului Oportunități.
 1. Accesați **Oportunități**
 2. Faceți clic pe meniul derulant al vizualizării → **+ Adaugă vizualizare**
 3. Denumiți-o "Sales Pipeline"
-4. Faceți clic pe **Creare**
-5. Deschideți **Opțiuni** și selectați **Kanban** ca tip de afișare
-
-Vizualizarea folosește automat câmpul **Etapă** pentru coloane.
+4. Setează **View type** la **Kanban** și alege **Scena** sub **Stagi**
+5. Faceți clic pe **Creare**
 
 ## Pasul 3: Configurați vizualizarea
 
@@ -57,7 +59,7 @@ Vizualizarea folosește automat câmpul **Etapă** pentru coloane.
 Afișați totalurile în partea de sus a fiecărei coloane:
 
 1. Faceți clic pe numărul afișat lângă numele unei etape în partea de sus a unei coloane
-2. Selectați tipul de agregare (Număr, Sumă, Medie etc.)
+2. Selectaţi tipul de agregare (numărare totală, Sum, Medie etc.)
 3. Alegeți câmpul pe care să îl agregați (de ex., Sumă)
 
 **Exemplu:** Afișați valoarea totală a tranzacțiilor pe etapă prin agregarea câmpului Sumă cu operația Sumă.
@@ -66,7 +68,7 @@ Afișați totalurile în partea de sus a fiecărei coloane:
 
 Pentru o privire de ansamblu la nivel înalt, cu conținut minim pe card:
 
-1. Faceți clic pe **Opțiuni**
+1. Click \*\*Opţiuni → Aspect \*\*
 2. Activați comutatorul pentru **Vizualizare compactă**
 
 ## Pasul 4: Creați vizualizări personale și de echipă
@@ -118,3 +120,5 @@ Trageți și plasați cardurile oportunităților între coloane pentru a le act
 
 * [Vizualizări Kanban](/ro/user-guide/views-pipelines/capabilities/kanban-views) — agregări și vizualizare compactă
 * [Filtre și sortare](/ro/user-guide/views-pipelines/capabilities/filters-and-sorting) — crearea vizualizărilor filtrate
+
+<PageBanner illustration="section-views-pipelines" />

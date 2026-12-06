@@ -3,6 +3,8 @@ title: Aggiorna i record esistenti tramite importazione
 description: Guida completa passo dopo passo per aggiornare in blocco i record usando l'importazione CSV.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Panoramica
 
 Devi aggiornare molti record in una sola volta? Invece di modificarli uno per uno, usa l'importazione CSV per aggiornare in blocco i record esistenti.
@@ -88,7 +90,7 @@ Se modifichi `john@acme.com` in `john.smith@acme.com`, Twenty creerà un nuovo r
 ## Passaggio 3: Importa il file aggiornato
 
 1. Vai all'oggetto
-2. Fai clic su **⋮** → **Importa record**
+2. Fai clic su **⋮** → **Importa [oggetto]** (ad esempio, **Importa persone**)
 3. Carica il file CSV modificato
 4. **Assicurati che l'identificatore univoco sia mappato** — verifica che `email`, `domain` o `id` siano mappati correttamente
 5. Rivedi le mappature dei campi
@@ -161,7 +163,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 
   <Accordion title="Posso svuotare il valore di un campo?">
-    Sì, lascia la cella vuota nel tuo CSV. L'importazione cancellerà il valore di quel campo nel record esistente.
+    No. Una cella vuota viene ignorata, quindi il record esistente mantiene il valore corrente. Per cancellare un valore, modifica il record in Twenty.
   </Accordion>
 
   <Accordion title="Cosa succede ai campi che non includo nell'importazione?">
@@ -196,3 +198,5 @@ Hai problemi? Controlla:
 * [Come correggere gli errori di importazione](/it/user-guide/data-migration/how-tos/fix-import-errors)
 * [Vincoli di unicità](/it/user-guide/data-migration/capabilities/uniqueness-constraints)
 * [Riferimento alla mappatura dei campi](/it/user-guide/data-migration/capabilities/field-mapping)
+
+<PageBanner illustration="data-migration" />

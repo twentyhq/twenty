@@ -3,7 +3,7 @@ title: Creați câmpuri personalizate
 description: Ghid pas cu pas pentru adăugarea câmpurilor personalizate la orice obiect.
 ---
 
-Câmpurile personalizate vă permit să colectați informații specifice afacerii dumneavoastră. Adăugați-le la orice obiect — standard sau personalizat.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Pași
 
@@ -23,7 +23,7 @@ Noile câmpuri nu sunt vizibile automat. Pentru a afișa:
 
 1. Deschideți vizualizarea tabelară a obiectului
 2. Faceți clic pe **Opțiuni → Câmpuri**
-3. Faceți clic pe **pictograma în formă de ochi** de lângă câmpul dvs. pentru a-l afișa
+3. Deschideți **Câmpuri ascunse** și faceți clic pe pictograma **ochi** de lângă câmpul pentru a-l afișa
 4. Trageți pentru a reordona
 
 ## Opțiuni de configurare
@@ -35,7 +35,7 @@ Noile câmpuri nu sunt vizibile automat. Pentru a afișa:
 3. Trageți pentru a reordona opțiunile
 
 <Note>
-**Folosiți numele API pentru importuri.** Activați **modul Avansat** în Setări pentru a vedea numele API. Consultați [Maparea câmpurilor](/ro/user-guide/data-migration/capabilities/field-mapping).
+**Utilizați nume API pentru importuri.** Pentru a vedea numele API al fiecărei opțiuni, deschideți meniul **⋮** de lângă **Opțiuni** și alegeți **Afișează valorile API**. Consultați [Maparea câmpurilor](/ro/user-guide/data-migration/capabilities/field-mapping).
 </Note>
 
 ### Pentru câmpurile de monedă
@@ -56,13 +56,13 @@ Dacă există duplicate (inclusiv în înregistrările șterse), veți primi o e
 
 ### Setarea valorilor implicite
 
-Pentru câmpurile de tip Selectare, puteți alege care opțiune este preselectată pentru noile înregistrări. Pentru câmpurile de tip Casetă de bifare, setați dacă este bifată sau debifată în mod implicit.
+Pentru câmpurile de tip Selectare, puteți alege care opțiune este preselectată pentru noile înregistrări. Pentru câmpuri Adevărat/False, setați dacă este adevărat sau fals implicit.
 
 ## Dezactivarea unui câmp
 
-1. Accesați **Setări → Model de date**
-2. Găsiți câmpul
-3. Faceți clic pe **⋮ → Dezactivează**
+1. Mergeți la **Setări → Modelul de date** și selectați obiectul
+2. Faceți clic pe câmp pentru a-l deschide
+3. În **Zonă de periculozitate**, apăsați **Dezactivare**
 
 Datele sunt păstrate. Puteți reactiva sau șterge definitiv mai târziu.
 
@@ -70,3 +70,5 @@ Datele sunt păstrate. Puteți reactiva sau șterge definitiv mai târziu.
 
 * [Câmpuri](/ro/user-guide/data-model/capabilities/fields) — toate tipurile de câmpuri explicate
 * [Întrebări frecvente despre modelul de date](/ro/user-guide/data-model/how-tos/data-model-faq) — întrebări uzuale
+
+<PageBanner illustration="card-page-fields" />

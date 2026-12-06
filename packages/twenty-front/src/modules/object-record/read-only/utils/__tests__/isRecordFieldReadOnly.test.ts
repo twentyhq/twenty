@@ -1,12 +1,8 @@
-import { type ObjectPermissionsWithObjectMetadataId } from '@/object-metadata/types/ObjectPermissionsWithObjectMetadataId';
 import { isRecordFieldReadOnly } from '@/object-record/read-only/utils/isRecordFieldReadOnly';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldRelationMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
-import {
-  FieldMetadataType,
-  MetadataWritability,
-  RelationType,
-} from '~/generated-metadata/graphql';
+import { FieldMetadataType, RelationType } from '~/generated-metadata/graphql';
+import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 
 const OBJECT_METADATA_ID = 'object-metadata-id';
 const TARGET_OBJECT_METADATA_ID = 'target-object-metadata-id';
@@ -14,16 +10,15 @@ const FIELD_METADATA_ID = 'field-metadata-id';
 const INVERSE_FIELD_METADATA_ID = 'inverse-field-metadata-id';
 
 const buildObjectPermissions = (
-  overrides: Partial<ObjectPermissionsWithObjectMetadataId> = {},
-): ObjectPermissionsWithObjectMetadataId => ({
-  objectMetadataId: OBJECT_METADATA_ID,
-  canReadObjectRecords: true,
-  canUpdateObjectRecords: true,
-  canSoftDeleteObjectRecords: true,
-  canDestroyObjectRecords: true,
-  restrictedFields: {},
-  rowLevelPermissionPredicates: [],
-  rowLevelPermissionPredicateGroups: [],
+  overrides: Partial<ObjectRecordsPermissions> = {},
+): ObjectRecordsPermissions => ({
+  canCreateAllRecords: true,
+  canReadAllRecords: true,
+  canUpdateAllRecords: true,
+  canSoftDeleteAllRecords: true,
+  canDestroyAllRecords: true,
+  unreadableFields: [],
+  uneditableFields: [],
   ...overrides,
 });
 
@@ -33,7 +28,6 @@ const baseParams = {
   fieldMetadataItem: {
     id: FIELD_METADATA_ID,
     isUIEditable: true,
-    writability: MetadataWritability.OPEN,
   },
   objectPermissionsByObjectMetadataId: {
     [OBJECT_METADATA_ID]: buildObjectPermissions(),
@@ -70,7 +64,7 @@ describe('isRecordFieldReadOnly', () => {
         ...baseParams,
         objectPermissionsByObjectMetadataId: {
           [OBJECT_METADATA_ID]: buildObjectPermissions({
-            canUpdateObjectRecords: false,
+            canUpdateAllRecords: false,
           }),
         },
       }),
@@ -83,7 +77,8 @@ describe('isRecordFieldReadOnly', () => {
         ...baseParams,
         objectPermissionsByObjectMetadataId: {
           [OBJECT_METADATA_ID]: buildObjectPermissions({
-            restrictedFields: { [FIELD_METADATA_ID]: { canUpdate: false } },
+            unreadableFields: [],
+            uneditableFields: [FIELD_METADATA_ID],
           }),
         },
       }),
@@ -115,42 +110,6 @@ describe('isRecordFieldReadOnly', () => {
     expect(isRecordFieldReadOnly(baseParams)).toBe(false);
   });
 
-  it('should return true when the field writability is SYSTEM', () => {
-    expect(
-      isRecordFieldReadOnly({
-        ...baseParams,
-        fieldMetadataItem: {
-          ...baseParams.fieldMetadataItem,
-          writability: MetadataWritability.SYSTEM,
-        },
-      }),
-    ).toBe(true);
-  });
-
-  it('should return true when the field writability is APPLICATION', () => {
-    expect(
-      isRecordFieldReadOnly({
-        ...baseParams,
-        fieldMetadataItem: {
-          ...baseParams.fieldMetadataItem,
-          writability: MetadataWritability.APPLICATION,
-        },
-      }),
-    ).toBe(true);
-  });
-
-  it('should treat a missing field writability as OPEN', () => {
-    expect(
-      isRecordFieldReadOnly({
-        ...baseParams,
-        fieldMetadataItem: {
-          ...baseParams.fieldMetadataItem,
-          writability: undefined,
-        },
-      }),
-    ).toBe(false);
-  });
-
   it('should return true for a one-to-many relation whose target object cannot be updated', () => {
     expect(
       isRecordFieldReadOnly({
@@ -159,8 +118,7 @@ describe('isRecordFieldReadOnly', () => {
         objectPermissionsByObjectMetadataId: {
           ...baseParams.objectPermissionsByObjectMetadataId,
           [TARGET_OBJECT_METADATA_ID]: buildObjectPermissions({
-            objectMetadataId: TARGET_OBJECT_METADATA_ID,
-            canUpdateObjectRecords: false,
+            canUpdateAllRecords: false,
           }),
         },
       }),
@@ -174,9 +132,7 @@ describe('isRecordFieldReadOnly', () => {
         fieldDefinition: oneToManyFieldDefinition,
         objectPermissionsByObjectMetadataId: {
           ...baseParams.objectPermissionsByObjectMetadataId,
-          [TARGET_OBJECT_METADATA_ID]: buildObjectPermissions({
-            objectMetadataId: TARGET_OBJECT_METADATA_ID,
-          }),
+          [TARGET_OBJECT_METADATA_ID]: buildObjectPermissions(),
         },
       }),
     ).toBe(false);
@@ -190,13 +146,39 @@ describe('isRecordFieldReadOnly', () => {
         objectPermissionsByObjectMetadataId: {
           ...baseParams.objectPermissionsByObjectMetadataId,
           [TARGET_OBJECT_METADATA_ID]: buildObjectPermissions({
-            objectMetadataId: TARGET_OBJECT_METADATA_ID,
-            restrictedFields: {
-              [INVERSE_FIELD_METADATA_ID]: { canUpdate: false },
-            },
+            unreadableFields: [],
+            uneditableFields: [INVERSE_FIELD_METADATA_ID],
           }),
         },
       }),
     ).toBe(true);
+  });
+
+  it('should return true only when every rule allowing updates locks the field', () => {
+    const buildRule = (uneditableFields: string[]) => ({
+      ruleId: uneditableFields.join(),
+      canCreateRecords: false,
+      canReadRecords: true,
+      canUpdateRecords: true,
+      canSoftDeleteRecords: false,
+      canDestroyRecords: false,
+      predicates: [],
+      predicateGroups: [],
+      unreadableFields: [],
+      uneditableFields,
+    });
+    const isReadOnlyWithRules = (uneditableFieldsByRule: string[][]) =>
+      isRecordFieldReadOnly({
+        ...baseParams,
+        objectPermissionsByObjectMetadataId: {
+          [OBJECT_METADATA_ID]: buildObjectPermissions({
+            canUpdateAllRecords: false,
+            rowLevelRecordsPermissions: uneditableFieldsByRule.map(buildRule),
+          }),
+        },
+      });
+
+    expect(isReadOnlyWithRules([[FIELD_METADATA_ID]])).toBe(true);
+    expect(isReadOnlyWithRules([[FIELD_METADATA_ID], []])).toBe(false);
   });
 });

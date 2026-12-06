@@ -1,23 +1,25 @@
+import { isDefined } from 'twenty-shared/utils';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { type ToolSet } from 'ai';
 import { PermissionFlagType } from 'twenty-shared/constants';
 
+import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
 import { WORKFLOW_TOOL_SERVICE_TOKEN } from 'src/engine/core-modules/tool-provider/constants/workflow-tool-service.token';
 import { ToolCategory } from 'twenty-shared/ai';
-import { CoreObjectNameSingular } from 'twenty-shared/types';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
-import { resolveObjectIcon } from 'src/engine/core-modules/tool-provider/utils/resolve-object-icon.util';
 import { toolSetToDescriptors } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { PermissionsService } from 'src/engine/metadata-modules/permissions/permissions.service';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import type { WorkflowToolWorkspaceService } from 'src/modules/workflow/workflow-tools/services/workflow-tool.workspace-service';
 
 @Injectable()
@@ -28,24 +30,30 @@ export class WorkflowToolProvider implements ToolProvider {
     @Optional()
     @Inject(WORKFLOW_TOOL_SERVICE_TOKEN)
     private readonly workflowToolService: WorkflowToolWorkspaceService | null,
-    private readonly permissionsService: PermissionsService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
-  async isAvailable(context: ToolProviderContext): Promise<boolean> {
-    if (!this.workflowToolService) {
+  async isAvailable(context: ToolContext): Promise<boolean> {
+    // Workspace workflows can call any application, so only callers reaching them all get these tools
+    const reachableApplications = getReachableApplications({
+      callingApplication: context.application,
+      operation: 'trigger',
+      workspaceCustomApplicationId:
+        context.authContext?.workspace.workspaceCustomApplicationId,
+    });
+
+    if (!this.workflowToolService || reachableApplications.type !== 'all') {
       return false;
     }
 
-    return this.permissionsService.checkRolesPermissions(
-      context.rolePermissionConfig,
-      context.workspaceId,
-      PermissionFlagType.WORKFLOWS,
-    );
+    return this.settingPermissionsService.hasPermissionFlag({
+      authContext: context.authContext,
+      permissionFlag: PermissionFlagType.WORKFLOWS,
+    });
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const toolSet = await this.buildToolSet(context);
@@ -54,23 +62,17 @@ export class WorkflowToolProvider implements ToolProvider {
       return [];
     }
 
-    const icon = await resolveObjectIcon(
-      this.flatEntityMapsCacheService,
-      context.workspaceId,
-      CoreObjectNameSingular.Workflow,
-    );
-
     return toolSetToDescriptors(toolSet, ToolCategory.WORKFLOW, {
       includeSchemas: options?.includeSchemas ?? true,
-      icon,
+      icon: 'IconSettingsAutomation',
     });
   }
 
-  async executeStaticTool(
-    toolName: string,
-    args: Record<string, unknown>,
-    context: ToolProviderContext,
-  ): Promise<ToolOutput> {
+  async execute({
+    descriptor: { name: toolName },
+    args,
+    context,
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
     const toolSet = await this.buildToolSet(context);
 
     if (!toolSet) {
@@ -87,17 +89,14 @@ export class WorkflowToolProvider implements ToolProvider {
     );
   }
 
-  private async buildToolSet(
-    context: ToolProviderContext,
-  ): Promise<ToolSet | null> {
-    if (!this.workflowToolService) {
+  private async buildToolSet(context: ToolContext): Promise<ToolSet | null> {
+    if (!this.workflowToolService || !isDefined(context.authContext)) {
       return null;
     }
 
     return this.workflowToolService.generateWorkflowTools({
       workspaceId: context.workspaceId,
-      rolePermissionConfig: context.rolePermissionConfig,
-      actorContext: context.actorContext,
+      authContext: context.authContext,
       userWorkspaceId: context.userWorkspaceId,
     });
   }

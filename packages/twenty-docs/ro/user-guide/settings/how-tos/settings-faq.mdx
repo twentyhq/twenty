@@ -3,12 +3,14 @@ title: Întrebări frecvente privind setările
 description: Întrebări frecvente despre setările Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Setări Spațiu de Lucru
 
 <AccordionGroup>
 <Accordion title="Cum îmi schimb numele spațiului de lucru?">
 1. Accesați **Setări → General**
-2. Găsiți câmpul „Numele spațiului de lucru”
+2. Găsește câmpul **Nume**
 3. Introduceți noul nume
 4. Modificările sunt salvate automat
 </Accordion>
@@ -26,9 +28,9 @@ Da, puteți crea și să faceți parte din mai multe spații de lucru. Fiecare s
 
 <Accordion title="Cum îmi șterg spațiul de lucru?">
 1. Accesați **Setări → General**
-2. Derulați până la Zona de pericol
+2. Derulați la **Zonă de periculozitate**
 3. Faceți clic pe **Șterge spațiul de lucru**
-4. Confirmați ștergerea
+4. Introduceți adresa de e-mail pentru a confirma ștergerea
 
 Notă: Aceasta șterge definitiv toate datele și nu poate fi anulată.
 </Accordion>
@@ -51,28 +53,29 @@ Dacă doriți să dezactivați temporar spațiul de lucru (nu să îl ștergeți
 <AccordionGroup>
 <Accordion title="Cum îmi schimb parola?">
 1. Accesați **Setări → Profil**
-2. Găsiți secțiunea Parolă
-3. Introduceți parola curentă
-4. Introduceți noua parolă
-5. Salvați modificările
+2. În secțiunea **Schimbă Parola**, apăsați **Schimbă Parola**
+3. Deschideți e-mailul pe care îl primiți și urmați link-ul pentru a seta noua parolă
 </Accordion>
 
 <Accordion title="Cum activez autentificarea cu doi factori?">
 1. Accesați **Setări → Profil**
-2. Găsiți secțiunea 2FA
-3. Apasă pe **Activează 2FA**
-4. Scanează codul QR cu aplicația ta de autentificare
-5. Introduceți codul de verificare
+2. În secțiunea **Autentificare cu doi factori**, faceți clic pe **Aplicație autentificare**
+3. Scanează codul QR cu aplicația ta de autentificare
+4. Introduceți codul de verificare
+</Accordion>
+
+<Accordion title="Mi-am pierdut aplicația de autentificare. Cum mă conectez?">
+Solicitați unui administrator al spațiului de lucru cu permisiunea **Securitate** să genereze un cod de recuperare din pagina dvs. de membru. Pe ecranul de verificare, faceți clic pe **Ți-ai pierdut aplicația de autentificare? Utilizați un cod de recuperare** și introduceți-l. Codul poate fi utilizat o singură dată și expiră după 1 oră.
 </Accordion>
 
 <Accordion title="Pot să îmi schimb adresa de e-mail?">
-Pentru a vă schimba adresa de e-mail, vă rugăm să ne contactați la [contact@twenty.com](mailto:contact@twenty.com).
+Da, în **Setări → Profil**, apasă **Editează** de lângă email. Nu îl puteți schimba în timp ce aparțineți la două sau mai multe locuri de muncă; în acest caz, contactați [contact@twenty.com](mailto:contact@twenty.com).
 </Accordion>
 
 <Accordion title="Cum îmi șterg contul?">
 1. Accesați **Setări → Profil**
-2. Derulați până la Zona de pericol
-3. Apasă pe **Șterge contul**
+2. Derulați la **Zonă de periculozitate**
+3. Faceți clic pe **Ștergere cont**
 4. Confirmați tastând adresa de e-mail
 
 Notă: Aceasta vă retrage accesul la toate spațiile de lucru și șterge toate e-mailurile sincronizate din conturile conectate.
@@ -84,8 +87,8 @@ Notă: Aceasta vă retrage accesul la toate spațiile de lucru și șterge toate
 <AccordionGroup>
 <Accordion title="Cum comut între modul deschis și modul întunecat?">
 1. Accesați **Setări → Experiență**
-2. Găsiți secțiunea Temă
-3. Selectați Deschis, Întunecat sau Sistem
+2. Găsește secțiunea **Aspect**
+3. Selectați **Lumina**, **Întunecat** sau **Setările sistemului**
 </Accordion>
 
 <Accordion title="Cum schimb formatul datei?">
@@ -104,7 +107,7 @@ Notă: Aceasta vă retrage accesul la toate spațiile de lucru și șterge toate
 
 <Accordion title="Pot să schimb limba?">
 1. Accesați **Setări → Experiență**
-2. Găsiți secțiunea „Limbă”
+2. Găsește **Limba** în secțiunea **Interfață**
 3. Selectați dintre limbile disponibile
 4. Interfața se actualizează în funcție de selecția dvs.
 </Accordion>
@@ -114,22 +117,22 @@ Notă: Aceasta vă retrage accesul la toate spațiile de lucru și șterge toate
 
 <AccordionGroup>
 <Accordion title="Cum îmi conectez contul de e-mail?">
-1. Mergeți la **Setări → Conturi**
-2. Faceți clic pe **Adăugați cont**
-3. Alegeți Google sau Microsoft
-4. Autorizați accesul
-5. Configurați setările de sincronizare
+1. Mergeți la **Setări → Preferințe aplicații** și deschideți fila **Conturi**
+2. Apasă pe **Conectează-te cu Google**, **Conectează-te cu Microsoft** sau **Conectează-te prin IMAP/SMTP**. Dacă aveți deja un cont conectat, deschideți furnizorul în fila **Aplicații** și faceți clic pe butonul **Conectare**, sau **Adăugare cont** dacă acel furnizor are deja un cont
+3. Autorizați accesul
+4. Configurați setările de sincronizare
 </Accordion>
 
 <Accordion title="Pot să conectez mai multe conturi de e-mail?">
-Da, puteți conecta mai multe conturi de e-mail. Accesați **Setări → Conturi** și adăugați conturi suplimentare după cum este necesar.
+Da, puteți conecta mai multe conturi de e-mail. Mergeți la \*\*Setări → Aplicații Preferințe → Conturi \*\* și adăugați conturi suplimentare după cum este necesar.
 </Accordion>
 
 <Accordion title="Cum deconectez un cont de e-mail?">
-1. Mergeți la **Setări → Conturi**
-2. Găsiți contul pe care doriți să îl eliminați
-3. Faceți clic pe **Deconectează**
-4. Confirmați acțiunea
+1. Mergeți la \*\*Setări → Setări Aplicații → Conturi \*\*
+2. Găsește contul pentru a-l elimina și deschide meniul său
+3. Faceți clic pe **Deconectare cont** și confirmați. Opririle de sincronizare și acreditările sunt eliminate, dar e-mailurile sincronizate și evenimentele sunt păstrate și reveniți dacă vă reconectați
+
+Pentru a elimina, de asemenea, e-mailurile și evenimentele sincronizate, alegeți **Ștergeți contul și datele sincronizate** în schimb. Aceasta le şterge permanent şi nu poate fi anulată.
 </Accordion>
 </AccordionGroup>
 
@@ -137,16 +140,16 @@ Da, puteți conecta mai multe conturi de e-mail. Accesați **Setări → Conturi
 
 <AccordionGroup>
 <Accordion title="Pot personaliza domeniul spațiului meu de lucru?">
-Da! Accesați **Setări → General → Domeniul spațiului de lucru** și faceți clic pe **Personalizează domeniul**. Aveți două opțiuni:
+Da, pe instanțe cu mai multe spații de lucru activate, cum ar fi douăzeci de nori. Mergeți la **Setări → General**, găsiți secțiunea **Domeniu spațiu de lucru** și faceți clic pe **Subdomeniu** sau **Domeniu personalizat**:
 
 * **Subdomeniu**: Folosiți un subdomeniu Twenty, de exemplu `yourcompany.twenty.com`
-* **Domeniu personalizat**: Folosiți propriul domeniu, de exemplu `crm.yourcompany.com` (necesită configurarea DNS)
+* **Domeniu personalizat**: Folosiți propriul domeniu precum `crm.yourcompany.com` (necesită configurație DNS și, pe 20 Cloud, planul organizației)
 
 Un subdomeniu se configurează rapid, în timp ce un domeniu personalizat oferă o experiență complet personalizată pentru brandul echipei dvs.
 </Accordion>
 
 <Accordion title="Cum funcționează domeniile de acces aprobate?">
-Puteți configura domenii de acces aprobate astfel încât membrii echipei cu adrese de e-mail ale companiei să se poată alătura automat spațiului dvs. de lucru. Accesați **Setări → Membri → Invită** și adăugați domeniul companiei (de ex., `yourcompany.com`).
+Puteți configura domenii de acces aprobate astfel încât membrii echipei cu adrese de e-mail ale companiei să se poată alătura automat spațiului dvs. de lucru. Mergeți la **Setări → Membri → Invitație**, faceți clic pe **Adăugați Domeniu de acces aprobat**, adăugați domeniul companiei dumneavoastră (de exemplu, `yourcompany.com`), și verificați-l prin link-ul de e-mail.
 </Accordion>
 </AccordionGroup>
 
@@ -169,3 +172,5 @@ Funcțiile de acces precoce sunt funcționale și sigure de utilizat, dar se pot
 5. Funcția devine disponibilă imediat
 </Accordion>
 </AccordionGroup>
+
+<PageBanner illustration="card-page-billing-faq" />

@@ -3,6 +3,8 @@ title: Migrazione da Soluzioni Self-Hosted a Cloud
 description: Guida passo-passo per migrare la tua istanza Twenty self-hosted verso Twenty Cloud.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Panoramica
 
 Questa guida ti accompagna nella migrazione dei tuoi dati da un'istanza Twenty self-hosted a Twenty Cloud. Il processo prevede la configurazione dello spazio di lavoro cloud, l'esportazione dei dati e la loro reimportazione.
@@ -102,7 +104,7 @@ Consulta [Come importare le relazioni](/it/user-guide/data-migration/how-tos/imp
 Per ogni file CSV, in ordine:
 
 1. Vai all'oggetto nella tua istanza cloud
-2. Fai clic su **⋮ → Importa record**
+2. Fai clic su **⋮ → Importa [Oggetto]** (ad esempio, **Importa persone**)
 3. Carica il file CSV
 4. Mappa le colonne ai campi:
    * Mappa le colonne delle email degli utenti ai campi relazione appropriati
@@ -122,7 +124,7 @@ Dopo aver importato i dati, ricrea manualmente:
 
 ### Flussi di Lavoro
 
-* Ricrea le automazioni in **Impostazioni → Flussi di lavoro**
+* Ricreare le automazioni da **Flussi di lavoro** nella barra laterale sinistra
 * Testa ogni flusso di lavoro prima di farci affidamento
 
 ### Ruoli e permessi
@@ -171,3 +173,5 @@ Dopo aver importato i dati, ricrea manualmente:
 <Tip>
   Stai eseguendo la migrazione di uno spazio di lavoro grande o complesso? [Trova un partner Twenty certificato](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-migrate-cloud) per gestire l’intera migrazione end-to-end. *(Oppure coinvolgi il nostro team: [contact@twenty.com](mailto:contact@twenty.com).)*
 </Tip>
+
+<PageBanner illustration="data-migration" />

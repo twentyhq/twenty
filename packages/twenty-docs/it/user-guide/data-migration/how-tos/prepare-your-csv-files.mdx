@@ -3,6 +3,8 @@ title: Prepara i tuoi file CSV
 description: Guida completa passo passo per formattare i tuoi dati per l'importazione in Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Panoramica
 
 Questa guida ti accompagna nella preparazione del tuo file CSV per un'importazione riuscita. Segui questi passaggi per evitare errori.
@@ -25,8 +27,8 @@ Prima di iniziare, assicurati che il tuo file soddisfi questi requisiti:
 **Questo è il passaggio più importante.** Il file di esempio ti mostra i nomi delle colonne e il formato esatti che Twenty si aspetta.
 
 1. Vai alla vista dell'oggetto (Persone, Aziende, ecc.)
-2. Fai clic su **⋮** → **Importa record**
-3. Fai clic su **Scarica file di esempio**
+2. Fai clic su **⋮** → **Importa [Oggetto]** (ad esempio, **Importa Persone**)
+3. Fai clic su **Scarica esempio**
 4. Usa questo file come modello
 
 <Note>**Suggerimento avanzato:** Esporta invece alcuni record esistenti. Questo ti fornisce esempi reali di come i dati devono essere formattati e i nomi delle colonne verranno mappati automaticamente durante l'importazione.</Note>
@@ -47,7 +49,7 @@ Twenty impone l'unicità su alcuni campi. I duplicati causeranno errori di impor
 2. Rimuovi o unisci le righe duplicate
 3. Verifica la presenza di duplicati già esistenti in Twenty
 
-<Warning>**I record eliminati in modo non definitivo contano ai fini dell'unicità.** I record in Menu Comandi → Vedi record eliminati causeranno errori di duplicato. Eliminali definitivamente oppure ripristinali e aggiornali.</Warning>
+<Warning>**I record eliminati temporaneamente contribuiscono all'univocità.** Se una riga ha lo stesso valore univoco di un record in Menu comandi → Visualizza [Oggetto] eliminati, l'importazione ripristina quel record eliminato con i nuovi dati. Eliminalo prima definitivamente se non vuoi ripristinarlo.</Warning>
 
 ## Passaggio 4: Formattta correttamente ogni tipo di campo
 
@@ -70,11 +72,8 @@ Tipi di campo diversi richiedono formati specifici. Ecco il riferimento completo
 
 ### Campi del dominio
 
-* **Formato consigliato**: `https://domain.com`
-* Questo corrisponde al formato usato dalla sincronizzazione della casella di posta/calendario (evita duplicati)
-* Compila entrambe le colonne:
-  * **Dominio / Etichetta dominio**: `domain.com`
-  * **Dominio / URL dominio**: `https://domain.com`
+* Il campo **Nome dominio** delle Aziende memorizza solo il dominio: `https://www.domain.com/about` viene importato come `domain.com`
+* Mappa il tuo dominio su **Nome dominio / URL del link**. **Nome dominio / Etichetta del link** è facoltativo
 * Deve essere univoco all'interno del tuo file e in Twenty
 
 ### Campi telefono
@@ -122,26 +121,24 @@ Valuta è un **campo annidato** che richiede due colonne che **devono essere ent
 
 ### Campi booleani
 
-Usa il maiuscolo: `TRUE` o `FALSE`
-
-<Warning>Le minuscole `true` o `false` non funzioneranno.</Warning>
+Usa `true` o `false` (anche `yes` e `no` funzionano). Le maiuscole e le minuscole non contano. Qualsiasi altro valore viene importato come `false`.
 
 ### Campi Selezione
 
-Usa il **nome API** dell'opzione, non l'etichetta di visualizzazione.
+Usa il **nome API** dell'opzione o la relativa etichetta di visualizzazione esatta. I valori che non corrispondono a nessuna opzione possono essere associati manualmente nel passaggio di mappatura delle colonne.
 
 **Come trovare i nomi API:**
 
 1. Vai a **Impostazioni → Modello dati**
 2. Seleziona l'oggetto e il campo
-3. Abilita la **Modalità avanzata** (interruttore in basso a destra)
+3. Apri il menu **⋮** accanto a **Opzioni** e scegli **Mostra valori API**
 4. Copia il nome API (ad es., `OPTION_1`, non "Option 1")
 
-<Note>Le nuove opzioni di selezione non vengono create automaticamente. Aggiungile in **Impostazioni → Modello dati** prima di importare.</Note>
+<Note>Le nuove opzioni di selezione non vengono create automaticamente. Aggiungile in **Impostazioni → Modello dati** prima dell'importazione.</Note>
 
-### Campi a selezione multipla
+### Campi selezione multipla
 
-Usa i nomi API in formato array:
+Usa i nomi API nel formato array:
 
 ```
 ["VALUE1","VALUE2"]
@@ -155,11 +152,11 @@ Usa il formato array JSON:
 ["value1","value2"]
 ```
 
-### Campi di valutazione
+### Campi valutazione
 
 Usa il formato: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4` o `RATING_5`
 
-### Campi Link/URL
+### Campi link/URL
 
 Compila entrambe le colonne:
 
@@ -182,17 +179,17 @@ Usa un formato JSON valido:
 
 ### Campi ID
 
-* **Opzionale**: Twenty genera automaticamente gli ID se non forniti
+* **Facoltativo**: Twenty genera automaticamente gli ID se non vengono forniti
 * **Formato**: UUID (ad es., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`)
-* **Caso d'uso**: Includi l'ID per aggiornare i record esistenti invece di crearne di nuovi
+* **Caso d'uso**: includi l'ID per aggiornare i record esistenti anziché crearne di nuovi
 
-## Passaggio 5: Aggiungi colonne di relazione (se colleghi record)
+## Passaggio 5: aggiungi colonne di relazione (se colleghi record)
 
-Per collegare i record ad altri oggetti (ad es., Persone ad Aziende), aggiungi una colonna con l'identificatore univoco del record correlato.
+Per collegare record ad altri oggetti (ad es., Persone ad Aziende), aggiungi una colonna con l'identificatore univoco del record correlato.
 
 **Esempio**: collegare Persone ad Aziende
 
-Aggiungi una colonna al CSV Persone:
+Aggiungi una colonna al tuo CSV Persone:
 
 ```
 firstName,lastName,email,companyDomain
@@ -204,59 +201,55 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 * Il record padre deve già esistere in Twenty
 * Usa il formato **URL del dominio** (`https://domain.com`), non l'etichetta
-* Mappa un solo identificatore univoco (non includere sia `companyId` che `companyDomain`)
+* Mappa un solo identificatore univoco (non includere sia `companyId` SIA `companyDomain`)
 * Per i membri dello spazio di lavoro, usa la loro **email** (non il nome)
 
 <Warning>
 **L'ordine di importazione è importante!**
 
 Importa il lato "uno" prima del lato "molti":
-1. **Aziende** prima
-2. **Persone** poi (con riferimento all'azienda)
-3. **Opportunità** al terzo posto
+1. **Prima le Aziende**
+2. **Poi le Persone** (con riferimento all'azienda)
+3. **Le Opportunità al terzo posto**
 
 Il record padre deve esistere prima di potervi fare riferimento.
 </Warning>
 
 Consulta [Come importare le relazioni](/it/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) per istruzioni dettagliate.
 
-## Passaggio 6: Verifica che i campi esistano in Twenty
+## Passaggio 6: verifica che i campi esistano in Twenty
 
-L'importazione crea record, non campi. Tutti i campi che vuoi importare devono già esistere nel tuo modello dati.
+L'importazione crea **record**, non **campi**. Tutti i campi che vuoi importare devono già esistere nel tuo modello dati.
 
 **Prima di importare:**
 
 1. Vai a **Impostazioni → Modello dati**
 2. Seleziona il tuo oggetto
-3. Crea gli eventuali campi personalizzati necessari
-4. Annota i nomi esatti dei campi (devono corrispondere alle intestazioni delle colonne)
+3. Crea tutti i campi personalizzati di cui hai bisogno
+4. Prendi nota dei nomi dei campi (le colonne con intestazioni corrispondenti vengono mappate automaticamente)
 
-## Passaggio 7: Lista di controllo finale
+## Passaggio 7: checklist finale
 
 Prima di caricare il file, verifica:
 
 <Check>Il file è in formato CSV, XLSX o XLS</Check>
 <Check>Il file contiene meno di 10.000 record</Check>
 <Check>La codifica è UTF-8</Check>
-<Check>Nessuna email duplicata (per Persone) o domini (per Aziende)</Check>
-<Check>Le date usano un formato coerente ovunque</Check>
-<Check>I domini usano il formato `https://domain.com`</Check>
-<Check>I campi booleani usano `TRUE` o `FALSE` (maiuscolo)</Check>
-<Check>I campi di selezione usano i nomi API, non le etichette di visualizzazione</Check>
+<Check>Nessuna email duplicata (per le Persone) o dominio duplicato (per le Aziende)</Check>
+<Check>Le date utilizzano un formato coerente in tutto il file</Check>
+<Check>I campi booleani utilizzano `true` o `false`</Check>
+<Check>I campi di selezione utilizzano nomi API o etichette di visualizzazione esatte</Check>
 <Check>Tutti i campi personalizzati esistono in Impostazioni → Modello dati</Check>
-<Check>I record padre sono importati prima dei record figlio</Check>
+<Check>I record padre vengono importati prima dei record figlio</Check>
 <Check>Le colonne di relazione fanno riferimento a record esistenti</Check>
 
 ## Errori comuni da evitare
 
-| Errore                                                          | Soluzione                                            |
-| --------------------------------------------------------------- | ---------------------------------------------------- |
-| Uso di `true` invece di `TRUE`                                  | I valori booleani devono essere in maiuscolo         |
-| Uso delle etichette di visualizzazione per i campi di selezione | Trova e usa i nomi API in Impostazioni               |
-| Importare Persone prima delle Aziende                           | Importa sempre prima gli oggetti padre               |
-| Codice valuta mancante per i campi di valuta                    | Compila sia la colonna Importo sia la colonna Valuta |
-| Formato di dominio errato                                       | Usa `https://domain.com` in modo coerente            |
-| Mappatura di più campi univoci per le relazioni                 | Mappa solo UNO (dominio O id, non entrambi)          |
+| Errore                                          | Soluzione                                            |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| Importare Persone prima delle Aziende           | Importa sempre prima gli oggetti padre               |
+| Codice valuta mancante per i campi di valuta    | Compila sia la colonna Importo sia la colonna Valuta |
+| Mappatura di più campi univoci per le relazioni | Mappa solo UNO (dominio O id, non entrambi)          |
 
 ## Prossimi Passi
 
@@ -265,3 +258,5 @@ Il tuo file è pronto! Ora:
 * [Importa Aziende](/it/user-guide/data-migration/how-tos/import-companies-via-csv) (importale per prime)
 * [Importa Contatti](/it/user-guide/data-migration/how-tos/import-contacts-via-csv)
 * [Correggi eventuali errori di importazione](/it/user-guide/data-migration/how-tos/fix-import-errors)
+
+<PageBanner illustration="card-page-csv-files" />

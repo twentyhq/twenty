@@ -38,6 +38,7 @@ const ITEMS: NavigationMenuItem[] = ['Docs', 'Status'].map(
     name,
     link: 'https://example.com',
     position,
+    isActive: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }),
@@ -52,7 +53,7 @@ const EditableNavigation = () => {
         .map((item, index) => (
           <Fragment key={item.id}>
             <NavigationItemDropTarget
-              folderId={null}
+              parentId={null}
               index={index}
               sectionId={NavigationSections.WORKSPACE}
               compact
@@ -63,7 +64,7 @@ const EditableNavigation = () => {
           </Fragment>
         ))}
       <NavigationItemDropTarget
-        folderId={null}
+        parentId={null}
         index={items.length}
         sectionId={NavigationSections.WORKSPACE}
         compact
@@ -145,8 +146,8 @@ export const OrganizeFromBothMenus: Story = {
       ),
     ).toEqual(['Status', 'Docs']);
     await userEvent.pointer({ target: docs, keys: '[MouseRight]' });
-    await expect(await body.findByText('Add menu item before')).toBeVisible();
-    await expect(await body.findByText('Add menu item after')).toBeVisible();
+    await expect(await body.findByText('Add item before')).toBeVisible();
+    await expect(await body.findByText('Add item after')).toBeVisible();
     await expect(await body.findByText('Move to folder')).toBeVisible();
     await userEvent.click(await body.findByText('Remove from sidebar'));
     await expect(canvas.queryByText('Docs')).not.toBeInTheDocument();
@@ -162,7 +163,7 @@ export const PreviewInsertion: Story = {
       target: await canvas.findByText('Docs'),
       keys: '[MouseRight]',
     });
-    await userEvent.click(await body.findByText('Add menu item after'));
+    await userEvent.click(await body.findByText('Add item after'));
     await expect(
       await canvas.findByRole('button', { name: 'Select a menu item' }),
     ).toBeDisabled();
@@ -181,7 +182,7 @@ export const PreviewInsertion: Story = {
       target: await canvas.findByText('Docs'),
       keys: '[MouseRight]',
     });
-    await userEvent.click(await body.findByText('Add menu item before'));
+    await userEvent.click(await body.findByText('Add item before'));
     await expect(
       (await canvas.findAllByText(/^(Docs|Status|Select a menu item)$/)).map(
         (element) => element.textContent,
@@ -217,16 +218,16 @@ export const EditFolderInPlace: Story = {
     await userEvent.click(await canvas.findByText('Projects'));
     const input = await canvas.findByDisplayValue('Projects');
     await userEvent.clear(input);
-    await userEvent.type(input, 'Work{Enter}');
-    await userEvent.click(await canvas.findByText('Work'));
-    await userEvent.clear(await canvas.findByDisplayValue('Work'));
+    await userEvent.type(input, 'Work Space  {Enter}');
+    await userEvent.click(await canvas.findByText('Work Space'));
+    await userEvent.clear(await canvas.findByDisplayValue('Work Space'));
     await userEvent.type(await canvas.findByRole('textbox'), 'Discard{Escape}');
-    await expect(await canvas.findByText('Work')).toBeVisible();
+    await expect(await canvas.findByText('Work Space')).toBeVisible();
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Choose icon and color' }),
     );
     await expect(
-      await body.findByRole('button', { name: 'Icon123' }),
+      await body.findByRole('option', { name: 'Icon123' }),
     ).toBeVisible();
     await userEvent.keyboard('{Escape}');
   },
@@ -241,8 +242,10 @@ export const TooltipsStayOutOfActionMenus: Story = {
     const status = await canvas.findByText('Status');
 
     await user.hover(docs);
-    await expect(await body.findByRole('tooltip')).toHaveTextContent('Link');
+    const docsTooltip = await body.findByRole('tooltip');
+    await expect(docsTooltip).toHaveTextContent('Link');
     await user.hover(status);
+    await waitFor(() => expect(docsTooltip).not.toBeInTheDocument());
     await expect(await body.findByRole('tooltip')).toHaveTextContent('Link');
     await expect(body.getAllByRole('tooltip')).toHaveLength(1);
 
@@ -273,7 +276,7 @@ export const ReturnsToActionsFromAddPages: Story = {
     const docs = await canvas.findByText('Docs');
 
     await userEvent.pointer({ target: docs, keys: '[MouseRight]' });
-    await userEvent.click(await body.findByText('Add menu item after'));
+    await userEvent.click(await body.findByText('Add item after'));
     await userEvent.click(await body.findByRole('button', { name: 'Object' }));
     await userEvent.type(
       await body.findByPlaceholderText('Search...'),
@@ -402,7 +405,7 @@ export const ObjectColorDraftReturnsToPersistedValue: Story = {
     const changedColor = persistedColor === 'red' ? 'blue' : 'red';
     await userEvent.click(colorTrigger);
     await userEvent.click(
-      await body.findByRole('button', {
+      await body.findByRole('option', {
         name: DEFAULT_COLOR_LABELS[changedColor],
       }),
     );
@@ -416,7 +419,7 @@ export const ObjectColorDraftReturnsToPersistedValue: Story = {
     );
     await userEvent.click(colorTrigger);
     await userEvent.click(
-      await body.findByRole('button', {
+      await body.findByRole('option', {
         name: DEFAULT_COLOR_LABELS[persistedColor],
       }),
     );
@@ -435,8 +438,8 @@ export const AddPickerFocusesSearch: Story = {
       target: await canvas.findByText('Docs'),
       keys: '[MouseRight]',
     });
-    await userEvent.click(await body.findByText('Add menu item after'));
-    const picker = await body.findByRole('dialog', { name: 'Add menu item' });
+    await userEvent.click(await body.findByText('Add item after'));
+    const picker = await body.findByRole('dialog', { name: 'Add item' });
     const search = within(picker).getByPlaceholderText('Search...');
 
     await waitFor(() => expect(search).toHaveFocus());

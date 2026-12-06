@@ -1,4 +1,3 @@
-import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 
 import { type FieldCurrencyValue } from '@/object-record/record-field/ui/types/FieldMetadata';
@@ -13,10 +12,14 @@ import { hasCurrencyValueChanged } from '@/object-record/record-field/ui/meta-ty
 import { isFieldCurrencyValue } from '@/object-record/record-field/ui/types/guards/isFieldCurrencyValue';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useContext } from 'react';
-import { convertCurrencyAmountToCurrencyMicros } from '~/utils/convertCurrencyToCurrencyMicros';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  convertCurrencyAmountToCurrencyMicros,
+  isDefined,
+} from 'twenty-shared/utils';
+import { useLingui } from '@lingui/react/macro';
 
 export const CurrencyFieldInput = () => {
+  const { t } = useLingui();
   const { fieldValue, draftValue, setDraftValue, defaultValue } =
     useCurrencyField();
 

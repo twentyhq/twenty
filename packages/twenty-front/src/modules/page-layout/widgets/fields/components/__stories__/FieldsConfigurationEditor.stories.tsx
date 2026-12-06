@@ -10,7 +10,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type ReactNode, StrictMode, useRef } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { CoreObjectNameSingular } from 'twenty-shared/types';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -24,7 +24,7 @@ const WIDGET_ID = 'story-fields-widget';
 const closeSidePanel = fn();
 
 const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow(
-  CoreObjectNameSingular.Company,
+  StandardObjectNameSingular.Company,
 );
 
 const GROUPS: FieldsWidgetGroup[] = [
@@ -33,6 +33,7 @@ const GROUPS: FieldsWidgetGroup[] = [
     name: 'General',
     position: 0,
     isVisible: true,
+    isCollapsedByDefault: false,
     fields: [
       {
         fieldMetadataItem: getMockFieldMetadataItemOrThrow({
@@ -50,9 +51,29 @@ const GROUPS: FieldsWidgetGroup[] = [
     name: 'Details',
     position: 1,
     isVisible: true,
+    isCollapsedByDefault: false,
     fields: [],
   },
 ];
+
+const TWO_DISPLAYED_GROUPS: FieldsWidgetGroup[] = GROUPS.map((group) =>
+  group.id === 'details-group'
+    ? {
+        ...group,
+        fields: [
+          {
+            fieldMetadataItem: getMockFieldMetadataItemOrThrow({
+              objectMetadataItem: companyObjectMetadataItem,
+              fieldName: 'domainName',
+            }),
+            position: 0,
+            isVisible: true,
+            globalIndex: 1,
+          },
+        ],
+      }
+    : group,
+);
 
 const getGroupNames = () =>
   [
@@ -181,6 +202,43 @@ export const Default: Story = {
   },
 };
 
+export const CollapseGroupByDefault: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      fieldsWidgetGroupsDraftComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { [WIDGET_ID]: TWO_DISPLAYED_GROUPS },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const groupMenu = await openGroupMenu({ canvasElement, groupIndex: 0 });
+
+    expect(
+      within(groupMenu)
+        .getAllByRole('menuitem')
+        .map((menuItem) => menuItem.textContent),
+    ).toEqual(['Rename', 'Collapse by default', 'Add a Group', 'Delete']);
+
+    await userEvent.click(
+      within(groupMenu).getByRole('menuitem', {
+        name: 'Collapse by default',
+      }),
+    );
+
+    const reopenedGroupMenu = await openGroupMenu({
+      canvasElement,
+      groupIndex: 0,
+    });
+
+    expect(
+      within(reopenedGroupMenu).getByRole('menuitem', {
+        name: 'Expand by default',
+      }),
+    ).toBeVisible();
+  },
+};
+
 export const GroupMenu: Story = {
   play: async ({ canvasElement }) => {
     const groupMenu = await openGroupMenu({ canvasElement, groupIndex: 0 });
@@ -189,7 +247,7 @@ export const GroupMenu: Story = {
       within(groupMenu)
         .getAllByRole('menuitem')
         .map((menuItem) => menuItem.textContent),
-    ).toEqual(['Rename', 'Delete', 'Add a Group']);
+    ).toEqual(['Rename', 'Add a Group', 'Delete']);
 
     await userEvent.click(
       within(groupMenu).getByRole('menuitem', { name: 'Delete' }),
@@ -342,5 +400,26 @@ export const AddAGroupOpensItsRenamePanel: Story = {
       expect(body.queryByRole('dialog')).not.toBeInTheDocument(),
     );
     expect(getGroupNames()).toEqual(['General', 'Social', 'Details']);
+  },
+};
+
+export const AddAGroupWithKeyboard: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const addGroup = await canvas.findByRole('button', { name: 'Add a Group' });
+
+    addGroup.focus();
+    await userEvent.keyboard('{Enter}');
+
+    const renamePanel = await body.findByRole('dialog', {
+      name: 'Rename group',
+    });
+    const groupNameInput = within(renamePanel).getByRole('textbox', {
+      name: 'Group name',
+    });
+
+    await waitFor(() => expect(groupNameInput).toHaveFocus());
+    expect(getGroupNames()).toEqual(['General', 'Details', 'New Group']);
   },
 };

@@ -19,6 +19,11 @@ msgstr ""
 "X-Crowdin-File-ID: 27\n"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "{actorName} generated a recovery code that lets you sign in to {workspaceDisplayName} without your authenticator app."
+msgstr "{actorName} je generisao/la kod za oporavak koji vam omogućava da se prijavite u {workspaceDisplayName} bez aplikacije za autentifikaciju."
+
+#. js-lingui-explicit-id
 #: src/emails/server-admin-access-changed.email.tsx
 msgid "{actorName} updated server administrator access for {targetName} ({targetEmail})."
 msgstr "{actorName} je ažurirao/la pristup administratora servera za {targetName} ({targetEmail})."
@@ -34,9 +39,19 @@ msgid "{senderName} (<0>{senderEmail}</0>): Please validate this domain to allow
 msgstr "{senderName} (<0>{senderEmail}</0>): Potvrdite ovaj domen da biste dozvolili korisnicima sa <1>@{domain}</1> imejl adresama da se pridruže vašem radnom prostoru bez potrebe za pozivnicom."
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "A backup code was used to sign in to {workspaceDisplayName}. Backup codes left: {remainingBackupCodeCount}."
+msgstr "Rezervni kod je korišćen za prijavljivanje na {workspaceDisplayName}. Preostalo rezervnih kodova: {remainingBackupCodeCount}."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-trial-converting.email.tsx
 msgid "A heads up before your trial ends"
 msgstr "Najava pre isteka vašeg probnog perioda"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "A recovery code was used to sign in to {workspaceDisplayName}. Your authenticator for this workspace was removed and your other sessions there were signed out."
+msgstr "Kod za oporavak je upotrebljen za prijavljivanje u {workspaceDisplayName}. Vaš autentifikator za ovaj radni prostor je uklonjen, a vaše druge sesije tamo su odjavljene."
 
 #. js-lingui-explicit-id
 #: src/emails/send-invite-link.email.tsx
@@ -52,6 +67,11 @@ msgstr "Dodajte način plaćanja"
 #: src/emails/warn-suspended-workspace.email.tsx
 msgid "After that, the workspace and all of its data will be permanently deleted — and we won't be able to bring it back."
 msgstr "Nakon toga, radni prostor i svi njegovi podaci biće trajno obrisani — i nećemo moći da ga vratimo."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "Backup code used"
+msgstr "Korišćen je rezervni kod"
 
 #. js-lingui-explicit-id
 #: src/emails/send-email-verification-link.email.tsx
@@ -128,9 +148,30 @@ msgid "Hi {userName},"
 msgstr "Zdravo {userName},"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "If this was not you, change your password and generate new backup codes under Settings, Profile, Two-factor authentication."
+msgstr "Ako ovo niste bili vi, promenite lozinku i generišite nove rezervne kodove u okviru Podešavanja, Profil, Dvofaktorska autentifikacija."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "If this was not you, change your password and generate new backup codes."
+msgstr "Ako ovo niste bili vi, promenite lozinku i generišite nove rezervne kodove."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "If this was not you, contact your workspace administrator and change your password."
+msgstr "Ako to niste bili vi, obratite se administratoru svog radnog prostora i promenite lozinku."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-trial-converting.email.tsx
 msgid "If Twenty is working for you, you're all set — there's nothing to do. If it's not the right fit, you can cancel in one click before then and you won't be charged."
 msgstr "Ako vam Twenty odgovara, sve je spremno — ne morate ništa da radite. Ako ipak nije pravi izbor, možete otkazati jednim klikom pre tog datuma i nećete biti terećeni."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "If you did not ask for this, contact your workspace administrator and change your password."
+msgstr "Ako ovo niste zatražili, obratite se administratoru svog radnog prostora i promenite lozinku."
 
 #. js-lingui-explicit-id
 #: src/emails/server-admin-access-changed.email.tsx
@@ -184,6 +225,16 @@ msgid "Manage subscription"
 msgstr "Upravljajte pretplatom"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "New backup codes generated"
+msgstr "Generisani su novi rezervni kodovi"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "New backup codes were generated for your account in {workspaceDisplayName}. Your previous backup codes no longer work."
+msgstr "Novi rezervni kodovi su generisani za vaš nalog u {workspaceDisplayName}. Vaši prethodni rezervni kodovi više ne rade."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-subscription-renewing.email.tsx
 msgid "No action is needed if you'd like to continue. If you'd rather not renew, you can cancel anytime before then."
 msgstr "Ne morate ništa da preduzimate ako želite da nastavite. Ako ipak ne želite obnovu, možete otkazati u bilo kom trenutku pre tog datuma."
@@ -195,8 +246,8 @@ msgstr "Šifra je osvežena"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Ponovo ga aktivirajte u narednih {remainingDays} {dayOrDays} i nastavićete tačno tamo gde ste stali, sa svim zapisima, prikazima i podešavanjima na mestu gde ste ih ostavili."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Ponovo ga aktivirajte u naredna {remainingDays, plural, one {# dana} few {# dana} other {# dana}} i nastavićete tačno tamo gde ste stali, sa svim zapisima, prikazima i podešavanjima tačno tamo gde ste ih ostavili."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
@@ -234,6 +285,12 @@ msgid "Set"
 msgstr "Podesiti"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "Set up two-factor authentication again under Settings, Profile."
+msgstr "Ponovo podesite dvofaktorsku autentifikaciju u okviru Podešavanja, Profil."
+
+#. js-lingui-explicit-id
 #: src/emails/password-reset-link.email.tsx
 msgid "Set your password 🗝"
 msgstr "Podesite svoju lozinku 🗝"
@@ -247,6 +304,21 @@ msgstr "Pokrenite novi radni prostor"
 #: src/emails/test.email.tsx
 msgid "Test email"
 msgstr "Test imejl"
+
+#. js-lingui-explicit-id
+#: src/emails/send-email-verification-link.email.tsx
+msgid "Thanks for registering for an account on Twenty! Before we get started, we just need to confirm that this is you. Click below to verify your email address."
+msgstr "Hvala što ste registrovali nalog na Twenty! Pre nego što počnemo, potrebno je samo da potvrdimo da ste to vi. Kliknite ispod da biste verifikovali svoju imejl adresu."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+msgid "The authenticator for your account in {workspaceDisplayName} was removed from Settings. Your backup codes for this workspace no longer work."
+msgstr "Autentifikator za vaš nalog u {workspaceDisplayName} je uklonjen iz Podešavanja. Vaši rezervni kodovi za ovaj radni prostor više ne rade."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "The code can be used once and expires on {formattedExpiresAt}. Using it removes your current authenticator for this workspace and signs you out of your other sessions there."
+msgstr "Kôd se može upotrebiti jednom i ističe {formattedExpiresAt}. Njegovim korišćenjem uklanjate trenutni autentifikator za ovaj radni prostor i odjavljujete se iz drugih sesija tamo."
 
 #. js-lingui-explicit-id
 #: src/emails/password-update-notify.email.tsx
@@ -264,9 +336,34 @@ msgid "To keep your workspace and everything you've built, add a payment method 
 msgstr "Da biste zadržali svoj radni prostor i sve što ste napravili, dodajte način plaćanja i izaberite plan."
 
 #. js-lingui-explicit-id
+#: src/components/BaseHead.tsx
+msgid "Twenty email"
+msgstr "Twenty imejl"
+
+#. js-lingui-explicit-id
+#: src/components/Logo.tsx
+msgid "Twenty logo"
+msgstr "Twenty logotip"
+
+#. js-lingui-explicit-id
 #: src/components/Footer.tsx
 msgid "Twenty.com, Public Benefit Corporation"
 msgstr "Twenty.com, javna korporacija"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
+msgid "Two-factor authentication recovery code issued"
+msgstr "Izdat je kôd za oporavak dvofaktorske autentifikacije"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+msgid "Two-factor authentication removed"
+msgstr "Dvofaktorska autentifikacija je uklonjena"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-reset.email.tsx
+msgid "Two-factor authentication reset"
+msgstr "Resetovanje dvofaktorske autentifikacije"
 
 #. js-lingui-explicit-id
 #: src/components/Footer.tsx
@@ -305,6 +402,11 @@ msgid "We don't like surprise charges, so here's a friendly heads up."
 msgstr "Ne volimo neočekivane naplate, zato vam šaljemo prijateljsku najavu."
 
 #. js-lingui-explicit-id
+#: src/emails/send-email-verification-link.email.tsx
+msgid "We received a request to change the email address associated with your Twenty account. Click below to confirm this change."
+msgstr "Primili smo zahtev za promenu imejl adrese povezane sa vašim Twenty nalogom. Kliknite ispod da biste potvrdili ovu promenu."
+
+#. js-lingui-explicit-id
 #: src/components/Footer.tsx
 msgid "Website"
 msgstr "Vebsajt"
@@ -313,6 +415,17 @@ msgstr "Vebsajt"
 #: src/components/WhatIsTwenty.tsx
 msgid "What is Twenty?"
 msgstr "Šta je Twenty?"
+
+#. js-lingui-explicit-id
+#: src/emails/send-invite-link.email.tsx
+#: src/emails/validate-approved-access-domain.email.tsx
+msgid "Workspace logo"
+msgstr "Logotip radnog prostora"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "You can generate new backup codes under Settings, Profile, Two-factor authentication."
+msgstr "Možete generisati nove rezervne kodove u okviru Podešavanja, Profil, Dvofaktorska autentifikacija."
 
 #. js-lingui-explicit-id
 #: src/emails/billing-subscription-renewing.email.tsx

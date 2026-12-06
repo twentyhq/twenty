@@ -19,9 +19,10 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
-import { useIcons } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 
 const SKELETON_HEIGHT = SKELETON_HEIGHT_SIZES.s;
 
@@ -205,6 +206,7 @@ export const SidePanelSearchRecordPreviewCard = ({
 
   return (
     <StyledCard>
+      <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
       <StyledHeader>
         <HeaderIdentifier
           avatar={{
@@ -221,18 +223,17 @@ export const SidePanelSearchRecordPreviewCard = ({
 
       <StyledFieldList>
         {displayedFields.map(renderFieldRow)}
-        {!areAllFieldsVisible &&
-          remainingFieldCount > 0 && (
-            // Keeping focus on the search input so arrow keys still move through results
-            <StyledShowMoreContainer
-              onMouseDown={(event) => event.preventDefault()}
-            >
-              <FieldWidgetShowMoreButton
-                remainingCount={remainingFieldCount}
-                onClick={() => setAreAllFieldsVisible(true)}
-              />
-            </StyledShowMoreContainer>
-          )}
+        {!areAllFieldsVisible && remainingFieldCount > 0 && (
+          // Keeping focus on the search input so arrow keys still move through results
+          <StyledShowMoreContainer
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            <FieldWidgetShowMoreButton
+              remainingCount={remainingFieldCount}
+              onClick={() => setAreAllFieldsVisible(true)}
+            />
+          </StyledShowMoreContainer>
+        )}
       </StyledFieldList>
     </StyledCard>
   );

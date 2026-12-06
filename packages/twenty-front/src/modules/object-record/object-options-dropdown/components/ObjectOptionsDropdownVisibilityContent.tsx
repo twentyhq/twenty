@@ -1,4 +1,4 @@
-import { ListItem } from 'twenty-ui/primitives/navigation';
+import { ListItemButton } from 'twenty-ui/components/navigation';
 import { useObjectOptionsDropdown } from '@/object-record/object-options-dropdown/hooks/useObjectOptionsDropdown';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
@@ -24,11 +24,11 @@ import {
   IconCopy,
 } from 'twenty-ui/icon';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
-import {
-  ViewVisibility,
-  PermissionFlagType,
-} from '~/generated-metadata/graphql';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
+
+const WORKSPACE_ITEM_ID = 'workspace';
+const PRIVATE_ITEM_ID = 'private';
 
 export const ObjectOptionsDropdownVisibilityContent = () => {
   const { t } = useLingui();
@@ -45,15 +45,14 @@ export const ObjectOptionsDropdownVisibilityContent = () => {
     dropdownId,
   );
 
-  const selectableItemIdArray = [
-    ViewVisibility.WORKSPACE,
-    ViewVisibility.UNLISTED,
-  ];
+  const selectableItemIdArray = [WORKSPACE_ITEM_ID, PRIVATE_ITEM_ID];
 
-  const handleVisibilityChange = (visibility: ViewVisibility) => {
-    if (!canPersistChanges || !currentView) return;
+  const handleIsPrivateChange = (isPrivate: boolean) => {
+    if (!canPersistChanges || !currentView) {
+      return;
+    }
     updateCurrentView({
-      visibility,
+      isPrivate,
     });
     resetContent();
   };
@@ -66,7 +65,7 @@ export const ObjectOptionsDropdownVisibilityContent = () => {
     await copyToClipboard(canonicalViewUrl, t`Link copied to clipboard`);
   };
 
-  const currentVisibility = currentView?.visibility ?? ViewVisibility.WORKSPACE;
+  const isPrivate = currentView?.isPrivate ?? false;
 
   return (
     <LegacyDropdownContent widthInPixels={GenericDropdownContentWidth.Large}>
@@ -87,11 +86,11 @@ export const ObjectOptionsDropdownVisibilityContent = () => {
           selectableItemIdArray={selectableItemIdArray}
         >
           <SelectableListItem
-            itemId={ViewVisibility.WORKSPACE}
+            itemId={WORKSPACE_ITEM_ID}
             onEnter={() =>
               hasViewsPermission &&
               canPersistChanges &&
-              handleVisibilityChange(ViewVisibility.WORKSPACE)
+              handleIsPrivateChange(false)
             }
           >
             <Tooltip
@@ -101,53 +100,48 @@ export const ObjectOptionsDropdownVisibilityContent = () => {
               disabled={!!hasViewsPermission}
             >
               <div id="workspace-visibility-option">
-                <ListItem
-                  focused={selectedItemId === ViewVisibility.WORKSPACE}
-                  onClick={() =>
-                    handleVisibilityChange(ViewVisibility.WORKSPACE)
-                  }
+                <ListItemButton
+                  focused={selectedItemId === WORKSPACE_ITEM_ID}
+                  onClick={() => handleIsPrivateChange(false)}
                   disabled={!hasViewsPermission || !canPersistChanges}
                   role="option"
-                  aria-selected={currentVisibility === ViewVisibility.WORKSPACE}
-                  selected={currentVisibility === ViewVisibility.WORKSPACE}
+                  aria-selected={!isPrivate}
+                  selected={!isPrivate}
                   indicator="check"
                   description={t`Everyone`}
                   startIcon={<IconCircle />}
-                >{t`Workspace`}</ListItem>
+                >{t`Workspace`}</ListItemButton>
               </div>
             </Tooltip>
           </SelectableListItem>
           <SelectableListItem
-            itemId={ViewVisibility.UNLISTED}
-            onEnter={() =>
-              canPersistChanges &&
-              handleVisibilityChange(ViewVisibility.UNLISTED)
-            }
+            itemId={PRIVATE_ITEM_ID}
+            onEnter={() => canPersistChanges && handleIsPrivateChange(true)}
           >
-            <ListItem
-              focused={selectedItemId === ViewVisibility.UNLISTED}
-              onClick={() => handleVisibilityChange(ViewVisibility.UNLISTED)}
+            <ListItemButton
+              focused={selectedItemId === PRIVATE_ITEM_ID}
+              onClick={() => handleIsPrivateChange(true)}
               disabled={!canPersistChanges}
               role="option"
-              aria-selected={currentVisibility === ViewVisibility.UNLISTED}
-              selected={currentVisibility === ViewVisibility.UNLISTED}
+              aria-selected={isPrivate}
+              selected={isPrivate}
               indicator="check"
               description={t`Visible to you`}
               startIcon={<IconCircleDashed />}
-            >{t`Unlisted`}</ListItem>
+            >{t`Unlisted`}</ListItemButton>
           </SelectableListItem>
-          {currentVisibility === ViewVisibility.WORKSPACE && (
+          {!isPrivate && (
             <>
               <DropdownMenuSeparator />
               <SelectableListItem
                 itemId="Copy view link"
                 onEnter={handleCopyLink}
               >
-                <ListItem
+                <ListItemButton
                   focused={selectedItemId === 'Copy view link'}
                   onClick={handleCopyLink}
                   startIcon={<IconCopy />}
-                >{t`Copy view link`}</ListItem>
+                >{t`Copy view link`}</ListItemButton>
               </SelectableListItem>
             </>
           )}

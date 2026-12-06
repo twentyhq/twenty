@@ -25,8 +25,7 @@ export class UpdateManyRecordsService {
   ) {}
 
   async execute(params: UpdateManyRecordsParams): Promise<ToolOutput> {
-    const { objectName, filter, data, authContext, rolePermissionConfig } =
-      params;
+    const { objectName, filter, data, authContext } = params;
 
     if (!isDefined(filter) || isRecordFilterEmpty(filter)) {
       return {
@@ -46,7 +45,6 @@ export class UpdateManyRecordsService {
       } = await this.commonApiContextBuilder.build({
         authContext,
         objectName,
-        rolePermissionConfig,
       });
 
       if (
@@ -76,17 +74,15 @@ export class UpdateManyRecordsService {
         success: true,
         message: `Updated ${updatedRecords.length} records in ${objectName}`,
         result: params.slimResponse
-          ? updatedRecords.map((record) => ({ id: record.id }))
+          ? updatedRecords.map((record) => ({
+              id: record.id,
+              displayName: getRecordDisplayName(
+                record,
+                flatObjectMetadata,
+                flatFieldMetadataMaps,
+              ),
+            }))
           : updatedRecords,
-        recordReferences: updatedRecords.map((record) => ({
-          objectNameSingular: objectName,
-          recordId: record.id,
-          displayName: getRecordDisplayName(
-            record,
-            flatObjectMetadata,
-            flatFieldMetadataMaps,
-          ),
-        })),
       };
     } catch (error) {
       if (error instanceof RecordCrudException) {

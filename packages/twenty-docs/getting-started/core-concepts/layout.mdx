@@ -1,10 +1,12 @@
 ---
 title: Layout
 description: How to navigate, browse, and view records in Twenty.
-icon: "table-columns"
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { CardTitle } from "/snippets/card-title.mdx"
 
 ## The main layout
 
@@ -60,6 +62,7 @@ Every object supports multiple views — unlimited per object. Use the dropdown 
 - **Table** — spreadsheet-style rows and columns, with grouping, inline editing, and column customization
 - **Kanban** — drag-and-drop cards organized by a select field, ideal for pipelines
 - **Calendar** — records plotted by a date field for time-based planning
+- **List**: records shown as a simple list
 
 Each view saves its own filters, sorting, and field visibility. Share views with your workspace or keep them private. Favorite views for fast access from the sidebar.
 
@@ -67,10 +70,15 @@ Each view saves its own filters, sorting, and field visibility. Share views with
 
 ## Record pages
 
-When you open a record, the detail page is built from configurable **tabs** and **widgets**. Add, remove, reorder, and resize widgets on a grid — fields, related records, emails, timeline, tasks, notes, files, charts, iframes, and more. Each object type has its own layout.
+When you open a record, the detail page is built from configurable **tabs** and **widgets**. Add, remove, reorder, and resize widgets on a grid — fields, related records, emails, timeline, tasks, notes, files, static text, and more. Each object type has its own layout.
 
-<Card title="Full Layout guide" icon="arrow-right" href="/user-guide/layout/overview">
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/user-guide/layout/overview" img="/images/user-guide/halftone/layout-window-v1.svg">
+  <CardTitle>Full Layout guide</CardTitle>
   Sidebar, views, record pages — detailed reference and how-tos.
 </Card>
+</CardGroup>
 
 <VimeoEmbed videoId="1185511790" title="Layout" />
+
+<PageBanner illustration="getting-started-layout" />

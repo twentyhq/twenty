@@ -9,11 +9,12 @@ const buildWorkflowVersion = (trigger: WorkflowTrigger | null) => ({
   id: 'core-version-1',
   workflowId: 'workspace-workflow-1',
   coreWorkflowId: 'core-workflow-1',
+  applicationId: 'application-1',
   triggers: trigger ? [trigger] : [],
 });
 
 describe('computeAutomatedTriggerFromWorkflowVersion', () => {
-  it('should build a database event trigger carrying both version ids', () => {
+  it('should build a database event trigger from the core version', () => {
     const workflowVersion = buildWorkflowVersion({
       type: WorkflowTriggerType.DATABASE_EVENT,
       name: 'Record created',
@@ -21,38 +22,37 @@ describe('computeAutomatedTriggerFromWorkflowVersion', () => {
     });
 
     expect(
-      computeAutomatedTriggerFromWorkflowVersion({
-        workflowVersion,
-        workspaceWorkflowVersionId: 'workspace-version-1',
-      }),
+      computeAutomatedTriggerFromWorkflowVersion({ workflowVersion }),
     ).toEqual({
       workflowId: 'core-workflow-1',
-      legacyWorkflowId: 'workspace-workflow-1',
+      applicationId: 'application-1',
       coreWorkflowVersionId: 'core-version-1',
-      workspaceWorkflowVersionId: 'workspace-version-1',
       type: AutomatedTriggerType.DATABASE_EVENT,
       settings: { eventName: 'company.created', outputSchema: {} },
     });
   });
 
-  it('should build a core-only dispatch when the twin is missing', () => {
+  it('should register an app event trigger by its event', () => {
     const workflowVersion = buildWorkflowVersion({
-      type: WorkflowTriggerType.DATABASE_EVENT,
-      name: 'Record created',
-      settings: { eventName: 'company.created', outputSchema: {} },
+      type: WorkflowTriggerType.APP_EVENT,
+      name: 'Message added',
+      settings: {
+        eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+        outputSchema: {},
+      },
     });
 
-    const automatedTrigger = computeAutomatedTriggerFromWorkflowVersion({
-      workflowVersion,
-      workspaceWorkflowVersionId: null,
-    });
-
-    expect(automatedTrigger).toMatchObject({
+    expect(
+      computeAutomatedTriggerFromWorkflowVersion({ workflowVersion }),
+    ).toEqual({
       workflowId: 'core-workflow-1',
-      legacyWorkflowId: 'workspace-workflow-1',
+      applicationId: 'application-1',
       coreWorkflowVersionId: 'core-version-1',
+      type: AutomatedTriggerType.APP_EVENT,
+      settings: {
+        eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+      },
     });
-    expect(automatedTrigger).not.toHaveProperty('workspaceWorkflowVersionId');
   });
 
   it('should return null for manual triggers', () => {
@@ -63,10 +63,7 @@ describe('computeAutomatedTriggerFromWorkflowVersion', () => {
     });
 
     expect(
-      computeAutomatedTriggerFromWorkflowVersion({
-        workflowVersion,
-        workspaceWorkflowVersionId: 'workspace-version-1',
-      }),
+      computeAutomatedTriggerFromWorkflowVersion({ workflowVersion }),
     ).toBeNull();
   });
 });
