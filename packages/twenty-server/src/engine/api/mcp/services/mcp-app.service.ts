@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
+import { type McpUiResourceMeta } from '@modelcontextprotocol/ext-apps';
+import {
+  RESOURCE_MIME_TYPE,
+  RESOURCE_URI_META_KEY,
+} from '@modelcontextprotocol/ext-apps/server';
 import {
   type ListResourceTemplatesResult,
   type ReadResourceResult,
@@ -8,14 +13,11 @@ import {
 import { FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { MCP_APP_LEGACY_RESOURCE_URI_META_KEY } from 'src/engine/api/mcp/constants/mcp-app-legacy-resource-uri-meta-key.constant';
-import { MCP_APP_RESOURCE_MIME_TYPE } from 'src/engine/api/mcp/constants/mcp-app-resource-mime-type.constant';
 import {
   McpException,
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
 import { createGetFrontComponentSessionTool } from 'src/engine/api/mcp/tools/get-front-component-session.tool';
-import { type McpAppResourceMeta } from 'src/engine/api/mcp/types/mcp-app-resource-meta.type';
 import { type McpAppToolMeta } from 'src/engine/api/mcp/types/mcp-app-tool-meta.type';
 import { type McpCoreQueryContext } from 'src/engine/api/mcp/types/mcp-core-query-context.type';
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
@@ -59,7 +61,7 @@ export class McpAppService {
           title: 'Front component',
           description:
             'A Twenty front component, served as an MCP App for the tools that display it',
-          mimeType: MCP_APP_RESOURCE_MIME_TYPE,
+          mimeType: RESOURCE_MIME_TYPE,
         },
       ],
     };
@@ -105,7 +107,7 @@ export class McpAppService {
       contents: [
         {
           uri: document.uri,
-          mimeType: MCP_APP_RESOURCE_MIME_TYPE,
+          mimeType: RESOURCE_MIME_TYPE,
           text: document.html,
           _meta: {
             ui: {
@@ -116,8 +118,8 @@ export class McpAppService {
               // Front components can call copyToClipboard
               permissions: { clipboardWrite: {} },
               prefersBorder: true,
-            },
-          } satisfies McpAppResourceMeta,
+            } satisfies McpUiResourceMeta,
+          },
         },
       ],
     };
@@ -158,7 +160,7 @@ export class McpAppService {
 
     return {
       ui: { resourceUri },
-      [MCP_APP_LEGACY_RESOURCE_URI_META_KEY]: resourceUri,
+      [RESOURCE_URI_META_KEY]: resourceUri,
     };
   }
 
