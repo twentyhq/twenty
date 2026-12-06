@@ -21,6 +21,25 @@
     "values": {},
     "types": {}
   },
+  "components/charts": {
+    "reExports": [],
+    "values": {
+      "BarChart": "components/charts/BarChart/BarChart",
+      "LineChart": "components/charts/LineChart/LineChart",
+      "PieChart": "components/charts/PieChart/PieChart"
+    },
+    "types": {
+      "BarChartLayout": "components/charts/BarChart/types/BarChartLayout",
+      "BarChartProps": "components/charts/BarChart/types/BarChartProps",
+      "ChartDatum": "components/charts/types/ChartDatum",
+      "ChartSeries": "components/charts/types/ChartSeries",
+      "ChartValueFormatContext": "components/charts/types/ChartValueFormatContext",
+      "ChartValueFormatter": "components/charts/types/ChartValueFormatter",
+      "LineChartProps": "components/charts/LineChart/types/LineChartProps",
+      "PieChartDatum": "components/charts/PieChart/types/PieChartDatum",
+      "PieChartProps": "components/charts/PieChart/types/PieChartProps"
+    }
+  },
   "components/code-editor": {
     "reExports": [],
     "values": {
