@@ -17,7 +17,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 import { type MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
-import { type ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
+import { type WorkspaceMemberIndividualRoleSyncService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role-sync.service';
 import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -43,8 +43,8 @@ const setRuleAccess = async (value: boolean) => {
     value,
     expectToFail: false,
   });
-  await getAppProviderByClassName<ChannelVisibilityRuleSyncService>(
-    'ChannelVisibilityRuleSyncService',
+  await getAppProviderByClassName<WorkspaceMemberIndividualRoleSyncService>(
+    'WorkspaceMemberIndividualRoleSyncService',
   ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
   await waitForRuleSync();
 };

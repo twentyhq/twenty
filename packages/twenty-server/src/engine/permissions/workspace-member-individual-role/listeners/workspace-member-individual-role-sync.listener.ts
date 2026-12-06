@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
-import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
+import { WorkspaceMemberIndividualRoleSyncSchedulerService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role-sync-scheduler.service';
 import { OnDatabaseBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-database-batch-event.decorator';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 
 @Injectable()
-export class ChannelVisibilityRuleSyncListener {
+export class WorkspaceMemberIndividualRoleSyncListener {
   constructor(
-    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
+    private readonly workspaceMemberIndividualRoleSyncSchedulerService: WorkspaceMemberIndividualRoleSyncSchedulerService,
   ) {}
 
   @OnDatabaseBatchEvent('workspaceMember', DatabaseEventAction.CREATED)
@@ -18,7 +18,7 @@ export class ChannelVisibilityRuleSyncListener {
   async handleWorkspaceMemberChanged({
     workspaceId,
   }: Pick<WorkspaceEventBatch<never>, 'workspaceId'>): Promise<void> {
-    await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+    await this.workspaceMemberIndividualRoleSyncSchedulerService.scheduleSync(
       workspaceId,
     );
   }

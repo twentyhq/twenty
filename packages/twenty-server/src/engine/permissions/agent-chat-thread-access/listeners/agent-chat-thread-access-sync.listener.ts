@@ -3,7 +3,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 
 import { FeatureFlagKey } from 'twenty-shared/types';
 
-import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
+import { WorkspaceMemberIndividualRoleSyncSchedulerService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role-sync-scheduler.service';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -11,7 +11,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 export class AgentChatThreadAccessSyncListener {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
+    private readonly workspaceMemberIndividualRoleSyncSchedulerService: WorkspaceMemberIndividualRoleSyncSchedulerService,
   ) {}
 
   @OnEvent('metadata.roleTarget.created')
@@ -36,7 +36,7 @@ export class AgentChatThreadAccessSyncListener {
     );
 
     if (featureFlagsMap[FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED]) {
-      await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+      await this.workspaceMemberIndividualRoleSyncSchedulerService.scheduleSync(
         workspaceId,
       );
     }
