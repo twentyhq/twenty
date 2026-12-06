@@ -18,9 +18,9 @@ const ROLE_CHAT_ACCESS_PROPERTIES = [
 ] as const;
 
 const hasRoleChatAccess = (role: object): boolean =>
-  ('canAccessAllAgentChatChannels' in role &&
-    role.canAccessAllAgentChatChannels === true) ||
-  ('canAccessAllTools' in role && role.canAccessAllTools === true);
+  ROLE_CHAT_ACCESS_PROPERTIES.some(
+    (property) => Reflect.get(role, property) === true,
+  );
 
 const isRoleChatAccessChanged = (event: MetadataEvent): boolean => {
   switch (event.type) {
