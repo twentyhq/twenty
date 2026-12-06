@@ -8,6 +8,8 @@ import { t } from '@lingui/core/macro';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
+import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { FLAT_VIEW_FIELD_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-view-field/constants/flat-view-field-editable-properties.constant';
 import { type FlatViewFieldMaps } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field-maps.type';
@@ -30,11 +32,13 @@ export const fromUpdateViewFieldInputToFlatViewFieldToUpdateOrThrow = ({
   flatFieldMetadataMaps,
   callerApplicationUniversalIdentifier,
   workspaceCustomApplicationUniversalIdentifier,
+  flatViewMaps,
 }: {
   updateViewFieldInput: UpdateViewFieldInput;
   flatViewFieldMaps: FlatViewFieldMaps;
   callerApplicationUniversalIdentifier: string;
   workspaceCustomApplicationUniversalIdentifier: string;
+  flatViewMaps: FlatViewMaps;
 } & Pick<
   AllFlatEntityMaps,
   'flatViewFieldGroupMaps' | 'flatFieldMetadataMaps'
@@ -50,7 +54,15 @@ export const fromUpdateViewFieldInputToFlatViewFieldToUpdateOrThrow = ({
     flatEntityMaps: flatViewFieldMaps,
   });
 
-  if (!isDefined(existingFlatViewFieldToUpdate)) {
+  if (
+    !isDefined(existingFlatViewFieldToUpdate) ||
+    !isDefined(
+      findFlatViewVisibleToCaller({
+        viewId: existingFlatViewFieldToUpdate.viewId,
+        flatViewMaps,
+      }),
+    )
+  ) {
     throw new ViewFieldException(
       t`View field to update not found`,
       ViewFieldExceptionCode.VIEW_FIELD_NOT_FOUND,

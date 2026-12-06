@@ -63,6 +63,22 @@ export class ViewFilterGroupService {
         },
       );
 
+    if (
+      !isDefined(
+        findFlatViewVisibleToCaller({
+          viewId: createViewFilterGroupInput.viewId,
+          flatViewMaps: existingFlatViewMaps,
+        }),
+      )
+    ) {
+      throw new ViewFilterGroupException(
+        generateViewFilterGroupExceptionMessage(
+          ViewFilterGroupExceptionMessageKey.VIEW_NOT_FOUND,
+        ),
+        ViewFilterGroupExceptionCode.VIEW_NOT_FOUND,
+      );
+    }
+
     const flatViewFilterGroupToCreate =
       fromCreateViewFilterGroupInputToFlatViewFilterGroupToCreate({
         createViewFilterGroupInput,
@@ -129,17 +145,21 @@ export class ViewFilterGroupService {
         },
       );
 
-    const { flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps } =
+    const {
+      flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
+      flatViewMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps'],
+          flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewMaps'],
         },
       );
 
     const optimisticallyUpdatedFlatViewFilterGroup =
       fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow({
         flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
+        flatViewMaps,
         updateViewFilterGroupInput: { id, ...updateViewFilterGroupInput },
       });
 
@@ -213,11 +233,14 @@ export class ViewFilterGroupService {
         },
       );
 
-    const { flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps } =
+    const {
+      flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
+      flatViewMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps'],
+          flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewMaps'],
         },
       );
 
@@ -225,6 +248,7 @@ export class ViewFilterGroupService {
       fromDestroyViewFilterGroupInputToFlatViewFilterGroupOrThrow({
         destroyViewFilterGroupInput,
         flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
+        flatViewMaps,
       });
 
     const existingFlatViewFilterGroup =
