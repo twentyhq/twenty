@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
 import {
   type CallToolRequest,
   type CallToolResult,
@@ -46,11 +47,9 @@ import {
 } from 'src/engine/api/mcp/tools/list-skills.tool';
 import { type McpAnnotatedTool } from 'src/engine/api/mcp/types/mcp-annotated-tool.type';
 import { type McpCoreQueryContext } from 'src/engine/api/mcp/types/mcp-core-query-context.type';
-import { type McpToolResultDelivery } from 'src/engine/api/mcp/types/mcp-tool-result-delivery.type';
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 import { buildJsonRpcError } from 'src/engine/api/mcp/utils/build-json-rpc-error.util';
 import { getMcpToolAnnotations } from 'src/engine/api/mcp/utils/get-mcp-tool-annotations.util';
-import { getMcpToolResultDelivery } from 'src/engine/api/mcp/utils/get-mcp-tool-result-delivery.util';
 import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
 import { GENERIC_RECORD_TOOL_FACTORIES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-factories.constant';
 import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
@@ -427,9 +426,9 @@ export class McpProtocolService {
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
-      resultDelivery: shouldForwardToExecuteTool
-        ? await this.getRegistryToolResultDelivery({ toolName, toolContext })
-        : getMcpToolResultDelivery(toolSet[toolName]?._meta),
+      uiMeta: shouldForwardToExecuteTool
+        ? await this.getRegistryToolUiMeta({ toolName, toolContext })
+        : toolSet[toolName]?._meta?.ui,
       ...(shouldForwardToExecuteTool
         ? {
             toolName: EXECUTE_TOOL_TOOL_NAME,
@@ -489,24 +488,24 @@ export class McpProtocolService {
   }
 
   // Called by name, a registry tool is not in the tool set, so its binding is resolved as tools/list does
-  private async getRegistryToolResultDelivery({
+  private async getRegistryToolUiMeta({
     toolName,
     toolContext,
   }: {
     toolName: string;
     toolContext: ToolContext;
-  }): Promise<McpToolResultDelivery> {
+  }): Promise<McpUiToolMeta | undefined> {
     const catalogEntry = await this.toolRegistry.findCatalogEntry(
       toolName,
       toolContext,
     );
 
-    return getMcpToolResultDelivery(
-      await this.mcpAppService.buildToolMeta({
-        frontComponentId: catalogEntry?.frontComponentId,
-        toolContext,
-      }),
-    );
+    const toolMeta = await this.mcpAppService.buildToolMeta({
+      frontComponentId: catalogEntry?.frontComponentId,
+      toolContext,
+    });
+
+    return toolMeta?.ui;
   }
 
   private listRegistryTools({

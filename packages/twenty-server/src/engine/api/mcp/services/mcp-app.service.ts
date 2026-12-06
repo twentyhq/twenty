@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
 import { type McpUiResourceMeta } from '@modelcontextprotocol/ext-apps';
-import { RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
+import {
+  RESOURCE_MIME_TYPE,
+  RESOURCE_URI_META_KEY,
+} from '@modelcontextprotocol/ext-apps/server';
 import {
   type ListResourceTemplatesResult,
   type ReadResourceResult,
@@ -10,7 +13,6 @@ import {
 import { FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { MCP_APP_LEGACY_RESOURCE_URI_META_KEY } from 'src/engine/api/mcp/constants/mcp-app-legacy-resource-uri-meta-key.constant';
 import {
   McpException,
   McpExceptionCode,
@@ -158,7 +160,7 @@ export class McpAppService {
 
     return {
       ui: { resourceUri },
-      [MCP_APP_LEGACY_RESOURCE_URI_META_KEY]: resourceUri,
+      [RESOURCE_URI_META_KEY]: resourceUri,
     };
   }
 
