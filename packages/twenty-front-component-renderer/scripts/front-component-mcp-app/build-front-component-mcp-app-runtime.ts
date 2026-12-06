@@ -1,10 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
-import {
-  buildFrontComponentDocumentScript,
-  buildFrontComponentDocumentStylesheet,
-} from '../front-component-document/buildFrontComponentDocumentAssets';
+import { buildFrontComponentDocumentScript } from '../front-component-document/buildFrontComponentDocumentScript';
+import { buildFrontComponentDocumentStylesheet } from '../front-component-document/buildFrontComponentDocumentStylesheet';
 
 const OUTPUT_FILE = resolve(
   __dirname,

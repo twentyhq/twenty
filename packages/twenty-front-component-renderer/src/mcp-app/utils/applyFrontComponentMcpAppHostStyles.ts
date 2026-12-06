@@ -6,7 +6,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 export const applyFrontComponentMcpAppHostStyles = (
-  hostContext: McpUiHostContext | undefined,
+  hostContext: Pick<McpUiHostContext, 'styles'> | undefined,
 ): void => {
   const styles = hostContext?.styles;
 
