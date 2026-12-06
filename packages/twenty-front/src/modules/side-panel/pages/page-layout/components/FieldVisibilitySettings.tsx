@@ -5,7 +5,7 @@ import { fieldsWidgetUngroupedFieldsDraftComponentState } from '@/page-layout/st
 import { fieldsWidgetVisibilityOpenFieldMetadataIdComponentState } from '@/page-layout/states/fieldsWidgetVisibilityOpenFieldMetadataIdComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { useFieldsWidgetEditorMode } from '@/page-layout/widgets/fields/hooks/useFieldsWidgetEditorMode';
-import { useUpdateFieldConditionalAvailabilityInDraft } from '@/page-layout/widgets/fields/hooks/useUpdateFieldConditionalAvailabilityInDraft';
+import { useUpdateFieldVisibilityInDraft } from '@/page-layout/widgets/fields/hooks/useUpdateFieldVisibilityInDraft';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -35,8 +35,10 @@ export const FieldVisibilitySettings = ({
     pageLayoutId,
   );
   const { editorMode } = useFieldsWidgetEditorMode({ pageLayoutId, widgetId });
-  const { updateFieldConditionalAvailability } =
-    useUpdateFieldConditionalAvailabilityInDraft({ pageLayoutId, widgetId });
+  const { updateFieldVisibility } = useUpdateFieldVisibilityInDraft({
+    pageLayoutId,
+    widgetId,
+  });
   const filterFields = useConditionalAvailabilityFilterFields({
     objectMetadataId: pageLayoutDraft.objectMetadataId,
   });
@@ -63,10 +65,15 @@ export const FieldVisibilitySettings = ({
       conditionalAvailability={field.conditionalAvailability}
       filterFields={filterFields}
       onConditionalAvailabilityChange={(conditionalAvailability) =>
-        updateFieldConditionalAvailability(
-          field.fieldMetadataItem.id,
+        updateFieldVisibility(field.fieldMetadataItem.id, {
           conditionalAvailability,
-        )
+        })
+      }
+      isHidden={!field.isVisible}
+      onHiddenChange={(isHidden) =>
+        updateFieldVisibility(field.fieldMetadataItem.id, {
+          isVisible: !isHidden,
+        })
       }
     />
   );

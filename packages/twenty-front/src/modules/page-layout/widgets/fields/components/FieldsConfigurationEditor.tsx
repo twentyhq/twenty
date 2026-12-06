@@ -178,10 +178,12 @@ export const FieldsConfigurationEditor = ({
   };
 
   const handleOpenFieldVisibility = (fieldMetadataItem: FieldMetadataItem) => {
+    const fieldLabel = fieldMetadataItem.label;
+
     setFieldsWidgetVisibilityOpenFieldMetadataId(fieldMetadataItem.id);
     navigateToSidePanelSubPage(
       SidePanelSubPages.PageLayoutFieldVisibility,
-      fieldMetadataItem.label,
+      t`${fieldLabel} · Visibility`,
     );
   };
 

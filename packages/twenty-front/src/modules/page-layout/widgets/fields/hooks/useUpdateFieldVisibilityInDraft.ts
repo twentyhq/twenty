@@ -5,17 +5,20 @@ import { type FieldsWidgetGroupField } from '@/page-layout/widgets/fields/types/
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 
-type UseUpdateFieldConditionalAvailabilityInDraftParams = {
+type UseUpdateFieldVisibilityInDraftParams = {
   pageLayoutId: string;
   widgetId: string;
 };
 
-export const useUpdateFieldConditionalAvailabilityInDraft = ({
+type FieldVisibilityUpdate = Partial<
+  Pick<FieldsWidgetGroupField, 'isVisible' | 'conditionalAvailability'>
+>;
+
+export const useUpdateFieldVisibilityInDraft = ({
   pageLayoutId,
   widgetId,
-}: UseUpdateFieldConditionalAvailabilityInDraftParams) => {
+}: UseUpdateFieldVisibilityInDraftParams) => {
   const { editorMode } = useFieldsWidgetEditorMode({ pageLayoutId, widgetId });
 
   const fieldsWidgetGroupsDraftState = useAtomComponentStateCallbackState(
@@ -31,14 +34,11 @@ export const useUpdateFieldConditionalAvailabilityInDraft = ({
 
   const store = useStore();
 
-  const updateFieldConditionalAvailability = useCallback(
-    (
-      fieldMetadataId: string,
-      conditionalAvailability: ConditionalEvaluationNode | null,
-    ) => {
+  const updateFieldVisibility = useCallback(
+    (fieldMetadataId: string, update: FieldVisibilityUpdate) => {
       const updateField = (field: FieldsWidgetGroupField) =>
         field.fieldMetadataItem.id === fieldMetadataId
-          ? { ...field, conditionalAvailability }
+          ? { ...field, ...update }
           : field;
 
       if (editorMode === 'grouped') {
@@ -67,5 +67,5 @@ export const useUpdateFieldConditionalAvailabilityInDraft = ({
     ],
   );
 
-  return { updateFieldConditionalAvailability };
+  return { updateFieldVisibility };
 };

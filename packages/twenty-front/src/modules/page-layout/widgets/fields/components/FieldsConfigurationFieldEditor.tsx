@@ -4,7 +4,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { type FieldsConfigurationFieldItem } from '@/page-layout/types/FieldsConfiguration';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { LightIconButton } from 'twenty-ui/components/input';
-import { IconEye, IconEyeOff } from 'twenty-ui/icon';
+import { IconEye, IconEyeOff, IconEyeX } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useLingui } from '@lingui/react/macro';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -30,6 +30,7 @@ export const FieldsConfigurationFieldEditor = ({
     FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
   );
   const isVisible = field.isVisible ?? true;
+  const VisibilityIcon = isVisible ? IconEye : IconEyeOff;
   const FieldIcon = getIcon(fieldMetadata.icon);
 
   return (
@@ -42,23 +43,29 @@ export const FieldsConfigurationFieldEditor = ({
       }
       dragHandleVisibility="hover"
       hasIconBackground
-      description={
-        isConditionalAvailabilityEnabled && hasConditionalAvailability
-          ? t`Custom rule`
-          : undefined
-      }
-      onAction={isConditionalAvailabilityEnabled ? onOpenVisibility : undefined}
       actionsVisibility="always"
       actions={
-        <LightIconButton
-          aria-label={isVisible ? t`Hide field` : t`Show field`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleVisibility();
-          }}
-        >
-          {isVisible ? <IconEye /> : <IconEyeOff />}
-        </LightIconButton>
+        isConditionalAvailabilityEnabled ? (
+          <LightIconButton
+            aria-label={t`Visibility`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpenVisibility();
+            }}
+          >
+            {hasConditionalAvailability ? <IconEyeX /> : <VisibilityIcon />}
+          </LightIconButton>
+        ) : (
+          <LightIconButton
+            aria-label={isVisible ? t`Hide field` : t`Show field`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleVisibility();
+            }}
+          >
+            <VisibilityIcon />
+          </LightIconButton>
+        )
       }
     >
       {fieldMetadata.label}
