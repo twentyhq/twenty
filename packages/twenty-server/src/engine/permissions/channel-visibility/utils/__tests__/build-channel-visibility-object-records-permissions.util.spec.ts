@@ -1,7 +1,7 @@
 import { MessageChannelVisibility } from 'twenty-shared/types';
 
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
-import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 
 const buildChannel = ({
   id,
@@ -35,10 +35,12 @@ const channels = [
   }),
 ];
 
-const findReadableChannelIds = (holder: WorkspaceMemberIndividualRoleHolder) =>
+const findReadableChannelIds = (
+  principal: WorkspaceMemberIndividualRolePrincipal,
+) =>
   (
     buildChannelVisibilityObjectRecordsPermissions({
-      holder,
+      principal,
       channels,
       objectUniversalIdentifier: 'message',
       associationRelationFieldUniversalIdentifier: 'associations',
@@ -91,7 +93,7 @@ describe('buildChannelVisibilityObjectRecordsPermissions', () => {
   it('should let visible records be updated when asked', () => {
     expect(
       buildChannelVisibilityObjectRecordsPermissions({
-        holder: { type: 'userWorkspace', userWorkspaceId: 'alice' },
+        principal: { type: 'userWorkspace', userWorkspaceId: 'alice' },
         channels,
         objectUniversalIdentifier: 'calendarEvent',
         associationRelationFieldUniversalIdentifier: 'associations',

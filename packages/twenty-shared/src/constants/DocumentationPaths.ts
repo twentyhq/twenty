@@ -144,12 +144,20 @@ export const DOCUMENTATION_PATHS = {
   GETTING_STARTED_KEY_FEATURES: '/getting-started/key-features',
   GETTING_STARTED_QUICKSTART: '/getting-started/quickstart',
   UI_ACCESSIBILITY: '/ui/accessibility',
+  UI_COMPONENTS_CHARTS_BAR_CHART: '/ui/components/charts/bar-chart',
+  UI_COMPONENTS_CHARTS_LINE_CHART: '/ui/components/charts/line-chart',
+  UI_COMPONENTS_CHARTS_PIE_CHART: '/ui/components/charts/pie-chart',
   UI_COMPONENTS_CODE_EDITOR_CODE_EDITOR:
     '/ui/components/code-editor/code-editor',
   UI_COMPONENTS_DATA_DISPLAY_ASSISTANT_AVATAR:
     '/ui/components/data-display/assistant-avatar',
+  UI_COMPONENTS_DATA_DISPLAY_AUTO_LINK_TEXT:
+    '/ui/components/data-display/auto-link-text',
   UI_COMPONENTS_DATA_DISPLAY_AVATAR_GROUP:
     '/ui/components/data-display/avatar-group',
+  UI_COMPONENTS_DATA_DISPLAY_BOOLEAN_VALUE:
+    '/ui/components/data-display/boolean-value',
+  UI_COMPONENTS_DATA_DISPLAY_CHIP_LINK: '/ui/components/data-display/chip-link',
   UI_COMPONENTS_DATA_DISPLAY_COMMAND_BLOCK:
     '/ui/components/data-display/command-block',
   UI_COMPONENTS_DATA_DISPLAY_DETAILS_ROW:
@@ -159,6 +167,7 @@ export const DOCUMENTATION_PATHS = {
     '/ui/components/data-display/metric-row',
   UI_COMPONENTS_DATA_DISPLAY_STACK_ICON:
     '/ui/components/data-display/stack-icon',
+  UI_COMPONENTS_DATA_DISPLAY_TEXT_LINK: '/ui/components/data-display/text-link',
   UI_COMPONENTS_DATA_DISPLAY_TINTED_ICON_TILE:
     '/ui/components/data-display/tinted-icon-tile',
   UI_COMPONENTS_FEEDBACK_APPROVAL_CARD: '/ui/components/feedback/approval-card',

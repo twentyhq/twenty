@@ -6,6 +6,7 @@ import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-m
 import { FLAT_NAVIGATION_MENU_ITEM_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-navigation-menu-item/constants/flat-navigation-menu-item-editable-properties.constant';
 import { type FlatNavigationMenuItemMaps } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item-maps.type';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
+import { applyNavigationMenuItemConditionalAvailabilityUpdate } from 'src/engine/metadata-modules/flat-navigation-menu-item/utils/apply-navigation-menu-item-conditional-availability-update.util';
 import { applyNavigationMenuItemIsActiveOverrideOrThrow } from 'src/engine/metadata-modules/flat-navigation-menu-item/utils/apply-navigation-menu-item-is-active-override-or-throw.util';
 import { type UpdateNavigationMenuItemInput } from 'src/engine/metadata-modules/navigation-menu-item/dtos/update-navigation-menu-item.input';
 import {
@@ -42,13 +43,27 @@ export const fromUpdateNavigationMenuItemInputToFlatNavigationMenuItemToUpdateOr
       );
     }
 
-    const { id: _id, isActive, ...updates } = updateNavigationMenuItemInput;
+    const {
+      id: _id,
+      isActive,
+      conditionalAvailability,
+      ...updates
+    } = updateNavigationMenuItemInput;
 
-    const mergedFlatNavigationMenuItem = mergeUpdateInExistingRecord({
+    const mergedEditableFlatNavigationMenuItem = mergeUpdateInExistingRecord({
       existing: existingFlatNavigationMenuItem,
       properties: [...FLAT_NAVIGATION_MENU_ITEM_EDITABLE_PROPERTIES],
       update: updates,
     });
+
+    const mergedFlatNavigationMenuItem =
+      conditionalAvailability !== undefined
+        ? applyNavigationMenuItemConditionalAvailabilityUpdate({
+            flatNavigationMenuItem: mergedEditableFlatNavigationMenuItem,
+            conditionalAvailability,
+            workspaceCustomApplicationUniversalIdentifier,
+          })
+        : mergedEditableFlatNavigationMenuItem;
 
     const flatNavigationMenuItemToUpdate = {
       ...(isDefined(isActive)

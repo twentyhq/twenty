@@ -34,6 +34,7 @@ export const NavigationMenuItemSelectableItem = ({
       description={
         item.isAlreadyInSidebar ? alreadyAddedText : item.contextualText
       }
+      descriptionPlacement={item.contextualTextPlacement}
       hasSubmenu={item.hasSubMenu}
     >
       {item.label}

@@ -1,0 +1,15 @@
+.textLink {
+  color: inherit;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-decoration: underline;
+  text-decoration-color: var(--t-border-color-strong);
+  text-overflow: ellipsis;
+  vertical-align: top;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration-color: var(--t-font-color-primary);
+  }
+}
