@@ -102,6 +102,7 @@ const computeObjectPermissions = ({
       canSoftDeleteAllObjectRecords: false,
       canDestroyAllObjectRecords: false,
       isPermissionFlagGranted: () => true,
+      isWorkspaceMemberIndividualRole: false,
       objectPermissions: [],
       fieldPermissions: fieldPermissions.map((fieldPermission) => ({
         ...fieldPermission,
@@ -336,6 +337,7 @@ describe('computeRoleRecordsPermissions on a system object', () => {
         canSoftDeleteAllObjectRecords: hasAllObjectsPermissions,
         canDestroyAllObjectRecords: hasAllObjectsPermissions,
         isPermissionFlagGranted: () => true,
+        isWorkspaceMemberIndividualRole: false,
         areSystemObjectsReadableByDefault,
         objectPermissions,
         fieldPermissions: [],

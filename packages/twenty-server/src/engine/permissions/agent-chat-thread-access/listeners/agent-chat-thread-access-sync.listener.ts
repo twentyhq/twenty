@@ -24,9 +24,9 @@ const ROLE_CHAT_ACCESS_PROPERTIES = [
 ] as const;
 
 const hasRoleChatAccess = (role: object): boolean =>
-  ROLE_CHAT_ACCESS_PROPERTIES.some(
-    (property) => property in role && role[property] === true,
-  );
+  ('canAccessAllAgentChatChannels' in role &&
+    role.canAccessAllAgentChatChannels === true) ||
+  ('canAccessAllTools' in role && role.canAccessAllTools === true);
 
 const isRoleChatAccessChanged = (event: MetadataEvent): boolean => {
   switch (event.type) {
@@ -80,7 +80,7 @@ export class AgentChatThreadAccessSyncListener {
     );
 
     // The sync assigns individual roles itself, so skipping them keeps it from retriggering
-    const isMemberRoleAssignment = (roleTarget: object): boolean => {
+    const assignsMemberARegularRole = (roleTarget: object): boolean => {
       if (
         !('userWorkspaceId' in roleTarget) ||
         !('roleId' in roleTarget) ||
@@ -101,14 +101,14 @@ export class AgentChatThreadAccessSyncListener {
     const isMemberRoleAssignmentChanged = events.some((event) => {
       switch (event.type) {
         case 'created':
-          return isMemberRoleAssignment(event.properties.after);
+          return assignsMemberARegularRole(event.properties.after);
         case 'updated':
           return (
-            isMemberRoleAssignment(event.properties.before) ||
-            isMemberRoleAssignment(event.properties.after)
+            assignsMemberARegularRole(event.properties.before) ||
+            assignsMemberARegularRole(event.properties.after)
           );
         case 'deleted':
-          return isMemberRoleAssignment(event.properties.before);
+          return assignsMemberARegularRole(event.properties.before);
       }
     });
 

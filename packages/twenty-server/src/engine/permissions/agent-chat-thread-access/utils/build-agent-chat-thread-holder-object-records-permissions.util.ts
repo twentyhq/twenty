@@ -7,37 +7,43 @@ import { buildAgentChatThreadObjectRecordsPermissions } from 'src/engine/permiss
 import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
 
+const buildNoAccessObjects = (
+  objectUniversalIdentifiers: string[],
+): ObjectRecordsPermissionsManifest[] =>
+  objectUniversalIdentifiers.map((objectUniversalIdentifier) => ({
+    objectUniversalIdentifier,
+  }));
+
 export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
   holder,
   agentChatChannelIdsByUserWorkspaceId,
-  allAgentChatChannelIds,
 }: {
   holder: WorkspaceMemberIndividualRoleHolder;
   agentChatChannelIdsByUserWorkspaceId: Map<string, string[]>;
-  allAgentChatChannelIds: string[];
 }): ObjectRecordsPermissionsManifest[] => {
-  // A member missing from the map has no AI permission and reaches no chat
-  // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
+  // API keys keep their own role's chat access until role-wide chat access is revoked
   const accessibleChannelIds =
     holder.type === 'userWorkspace'
       ? agentChatChannelIdsByUserWorkspaceId.get(holder.userWorkspaceId)
-      : allAgentChatChannelIds;
+      : undefined;
+
+  if (!isDefined(accessibleChannelIds)) {
+    return buildNoAccessObjects([
+      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
+      ...AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
+    ]);
+  }
 
   return [
-    ...(isDefined(accessibleChannelIds)
-      ? buildAgentChatThreadObjectRecordsPermissions({
-          roleUniversalIdentifier:
-            getWorkspaceMemberIndividualRoleUniversalIdentifier({ holder }),
-          accessibleChannelIds,
-          isHeldByWorkspaceMember: holder.type === 'userWorkspace',
-        })
-      : [
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier,
-          STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
-        ].map((objectUniversalIdentifier) => ({ objectUniversalIdentifier }))),
+    ...buildAgentChatThreadObjectRecordsPermissions({
+      roleUniversalIdentifier:
+        getWorkspaceMemberIndividualRoleUniversalIdentifier({ holder }),
+      accessibleChannelIds,
+    }),
     // Children of a chat get no access of their own: they follow the chat
-    ...AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS.map(
-      (objectUniversalIdentifier) => ({ objectUniversalIdentifier }),
+    ...buildNoAccessObjects(
+      AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
     ),
   ];
 };
