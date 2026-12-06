@@ -28,7 +28,7 @@ const convertProperty = (
 ): Leaf | Node => {
   const label = property.label ?? key;
 
-  if (property.type === 'record') {
+  if (property.type === 'record' || property.type === 'connection') {
     return { isLeaf: true, type: 'string', label, value: null };
   }
 

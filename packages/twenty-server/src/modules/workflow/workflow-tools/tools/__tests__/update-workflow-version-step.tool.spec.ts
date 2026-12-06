@@ -48,6 +48,7 @@ describe('createUpdateWorkflowVersionStepTool', () => {
       workspaceId: 'workspace-id',
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
       step: mockStep,
+      requesterUserWorkspaceId: null,
     });
     expect(result).toEqual(mockStep);
   });

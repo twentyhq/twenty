@@ -151,4 +151,13 @@ describe('buildToolInputJsonSchema', () => {
       },
     });
   });
+
+  it('should collapse a connection input to an id string', () => {
+    expect(
+      buildToolInputJsonSchema({
+        type: 'connection',
+        connectionProviderName: 'linkedin',
+      }),
+    ).toEqual({ type: 'string', description: 'Id of a connected account' });
+  });
 });

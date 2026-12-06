@@ -553,6 +553,49 @@ Key points:
 
 </Accordion>
 
+<Accordion title="Connection inputs" description="Let the person building a workflow pick the account a step uses">
+
+A workflow action can take a connection as an input. Declare a property of type `connection`, optionally restricted to one provider with `connectionProviderName`:
+
+```ts
+const inputSchema: InputJsonSchema = {
+  type: 'object',
+  properties: {
+    sender: {
+      type: 'connection',
+      label: 'Send from',
+      connectionProviderName: 'linkedin',
+    },
+    message: { type: 'string', label: 'Message' },
+  },
+};
+```
+
+The workflow builder shows it as a list of this app's connections the member can use: their own and those shared with the workspace. Twenty checks the chosen id when the step is saved and rejects another member's personal connection, a connection of another app or provider, and variables. The step then keeps that account in every run, scheduled and record-triggered runs included.
+
+In the handler, read it with `getAuthorizedConnection` rather than `getConnection`. `getConnection` returns any connection of the app, while `getAuthorizedConnection` only returns one the step was saved with, one shared with the workspace, or one owned by the member running the function, and throws `AppConnectionNotAuthorizedError` otherwise:
+
+```ts
+import {
+  getAuthorizedConnection,
+  type LogicFunctionExecutionContext,
+} from 'twenty-sdk/logic-function';
+
+const handler = async (
+  input: { sender: string; message: string },
+  context: LogicFunctionExecutionContext,
+) => {
+  const connection = await getAuthorizedConnection({
+    connectionId: input.sender,
+    context,
+  });
+
+  // Use connection.accessToken to send the message.
+};
+```
+
+</Accordion>
+
 <Accordion title="reportConnectionAuthFailure" description="Tell the platform a credential is dead">
 
 The platform sets `authFailedAt` on its own only when an OAuth refresh fails. Providers whose tokens are never refreshed (a Slack bot token, for example) fail only at call time inside your handlers, so the connection row in settings would keep showing **Connected** while every call dies. When your code hits a definitive auth rejection, report it:
