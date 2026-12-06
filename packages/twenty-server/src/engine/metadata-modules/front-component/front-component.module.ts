@@ -16,6 +16,7 @@ import { FrontComponentResolver } from 'src/engine/metadata-modules/front-compon
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
 import { FrontComponentMcpAppModuleController } from 'src/engine/metadata-modules/front-component/mcp-app/controllers/front-component-mcp-app-module.controller';
 import { FrontComponentMcpAppModuleTokenService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app-module-token.service';
+import { FrontComponentApplicationVariablesService } from 'src/engine/metadata-modules/front-component/services/front-component-application-variables.service';
 import { FrontComponentMcpAppService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app.service';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -44,6 +45,7 @@ import { ApplicationRegistrationLookupModule } from 'src/engine/core-modules/app
   controllers: [FrontComponentController, FrontComponentMcpAppModuleController],
   providers: [
     FrontComponentService,
+    FrontComponentApplicationVariablesService,
     FrontComponentMcpAppService,
     FrontComponentMcpAppModuleTokenService,
     FrontComponentResolver,

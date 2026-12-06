@@ -10,6 +10,7 @@ import {
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { type JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
@@ -24,6 +25,7 @@ import { FrontComponentMcpAppModuleTokenService } from 'src/engine/metadata-modu
 import { FrontComponentMcpAppService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app.service';
 import { type FrontComponentMcpAppFrontComponent } from 'src/engine/metadata-modules/front-component/mcp-app/types/front-component-mcp-app-front-component.type';
 import { type FrontComponentMcpAppModuleFileName } from 'src/engine/metadata-modules/front-component/mcp-app/types/front-component-mcp-app-module-file-name.type';
+import { FrontComponentApplicationVariablesService } from 'src/engine/metadata-modules/front-component/services/front-component-application-variables.service';
 
 jest.mock(
   'src/engine/core-modules/sdk-client/utils/get-installed-sdk-metadata-module.util',
@@ -153,6 +155,20 @@ const setup = async ({
         provide: TwentyConfigService,
         useValue: { get: () => 'https://api.twenty.com' },
       },
+      {
+        provide: ApplicationTokenService,
+        useValue: {
+          generateApplicationAccessToken: async () => ({
+            token: 'application-access-token',
+          }),
+        },
+      },
+      {
+        provide: FrontComponentApplicationVariablesService,
+        useValue: {
+          getPublicApplicationVariables: async () => ({ REGION: 'eu' }),
+        },
+      },
     ],
   }).compile();
 
@@ -178,6 +194,27 @@ const parseModuleUrl = (moduleUrl: string) => {
 };
 
 describe('FrontComponentMcpAppService', () => {
+  it('should open a session that carries the component URL', async () => {
+    const { service } = await setup();
+
+    const session = await service.createSession({
+      workspaceId: WORKSPACE.id,
+      frontComponent: FRONT_COMPONENT,
+      userId: '20202020-0000-4000-8000-000000000005',
+      userWorkspaceId: '20202020-0000-4000-8000-000000000006',
+    });
+
+    expect(session).toEqual({
+      userId: '20202020-0000-4000-8000-000000000005',
+      applicationAccessToken: 'application-access-token',
+      applicationVariables: { REGION: 'eu' },
+      frontComponentUrl: await service.buildFrontComponentUrl({
+        workspaceId: WORKSPACE.id,
+        frontComponent: FRONT_COMPONENT,
+      }),
+    });
+  });
+
   it('should build a component URL on the module route that carries a valid token', async () => {
     const { service, tokenService } = await setup();
 

@@ -8,7 +8,8 @@ import {
 } from '@modelcontextprotocol/server';
 import { isString } from '@sniptt/guards';
 import { asSchema, type ToolExecuteFunction } from 'ai';
-import { isDefined } from 'twenty-shared/utils';
+import { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from 'twenty-shared/application';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { TOOL_EXECUTION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-execution-duration-ms-bucket-boundaries.constant';
 import { TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-output-tokens-bucket-boundaries.constant';
@@ -24,7 +25,10 @@ import {
   McpException,
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
+import { type McpToolResultDelivery } from 'src/engine/api/mcp/types/mcp-tool-result-delivery.type';
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
+
+const VIEW_ONLY_TOOL_RESULT_TEXT = 'Result delivered to the view';
 
 @Injectable()
 export class McpToolExecutorService {
@@ -34,11 +38,13 @@ export class McpToolExecutorService {
     toolSet,
     toolName,
     toolArguments,
+    resultDelivery = 'model',
     notifyToolCallStarted,
   }: {
     toolSet: McpToolSet;
     toolName: string;
     toolArguments: Record<string, unknown> | undefined;
+    resultDelivery?: McpToolResultDelivery;
     notifyToolCallStarted?: () => Promise<void>;
   }): Promise<CallToolResult> {
     const tool = toolSet[toolName];
@@ -90,8 +96,29 @@ export class McpToolExecutorService {
         bucketBoundaries: TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES,
       });
 
+      const viewContent =
+        resultDelivery !== 'model' && isPlainObject(result)
+          ? result
+          : undefined;
+
+      // A result only the view reads can carry credentials, which stay out of what the model may see
+      const isViewOnly =
+        resultDelivery === 'view' && succeeded && isDefined(viewContent);
+
       return {
-        content: [{ type: 'text', text: JSON.stringify(result) }],
+        content: [
+          {
+            type: 'text',
+            text: isViewOnly
+              ? VIEW_ONLY_TOOL_RESULT_TEXT
+              : JSON.stringify(result),
+          },
+        ],
+        ...(isViewOnly
+          ? { _meta: { [MCP_APP_VIEW_ONLY_RESULT_META_KEY]: viewContent } }
+          : isDefined(viewContent)
+            ? { structuredContent: viewContent }
+            : {}),
         isError: !succeeded,
       };
     } catch (executionError) {
@@ -137,6 +164,7 @@ export class McpToolExecutorService {
               type: 'object',
             },
             annotations: { ...tool.annotations, title },
+            _meta: tool._meta,
           };
         }),
     );
