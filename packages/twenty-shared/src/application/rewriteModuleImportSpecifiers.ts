@@ -1,9 +1,12 @@
 import { buildModuleImportContextPattern } from '@/application/buildModuleImportContextPattern';
 
-export const rewriteModuleImportSpecifiers = (
-  source: string,
-  urlBySpecifier: Record<string, string>,
-): string => {
+export const rewriteModuleImportSpecifiers = ({
+  source,
+  urlBySpecifier,
+}: {
+  source: string;
+  urlBySpecifier: Record<string, string>;
+}): string => {
   let rewrittenSource = source;
 
   for (const [specifier, url] of Object.entries(urlBySpecifier)) {

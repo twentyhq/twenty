@@ -6,6 +6,7 @@ import {
   FRONT_COMPONENT_MCP_APP_RUNTIME_PATH,
   FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER,
   rewriteModuleImportSpecifiers,
+  SDK_CLIENT_IMPORT_SPECIFIERS,
 } from 'twenty-shared/application';
 import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
@@ -203,7 +204,10 @@ export class FrontComponentMcpAppService {
     moduleFileName: FrontComponentMcpAppModuleFileName;
     moduleLocation: FrontComponentMcpAppModuleLocation;
     frontComponent: FrontComponentMcpAppFrontComponent;
-    application: FlatApplication;
+    application: Pick<
+      FlatApplication,
+      'id' | 'universalIdentifier' | 'frontComponentSharedDependenciesBuiltPath'
+    >;
   }): Promise<Buffer> {
     switch (moduleFileName) {
       case FRONT_COMPONENT_MCP_APP_MODULE_FILE_NAMES.component: {
@@ -214,10 +218,12 @@ export class FrontComponentMcpAppService {
         });
 
         return Buffer.from(
-          rewriteModuleImportSpecifiers(
-            componentSource.toString('utf8'),
-            this.buildModuleUrlByImportSpecifier(moduleLocation.token),
-          ),
+          rewriteModuleImportSpecifiers({
+            source: componentSource.toString('utf8'),
+            urlBySpecifier: this.buildModuleUrlByImportSpecifier(
+              moduleLocation.token,
+            ),
+          }),
         );
       }
       case FRONT_COMPONENT_MCP_APP_MODULE_FILE_NAMES.sharedDependencies: {
@@ -266,10 +272,10 @@ export class FrontComponentMcpAppService {
       [FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER]: buildModuleUrl(
         FRONT_COMPONENT_MCP_APP_MODULE_FILE_NAMES.sharedDependencies,
       ),
-      'twenty-client-sdk/core': buildModuleUrl(
+      [SDK_CLIENT_IMPORT_SPECIFIERS.core]: buildModuleUrl(
         FRONT_COMPONENT_MCP_APP_MODULE_FILE_NAMES.sdkClientCore,
       ),
-      'twenty-client-sdk/metadata': buildModuleUrl(
+      [SDK_CLIENT_IMPORT_SPECIFIERS.metadata]: buildModuleUrl(
         FRONT_COMPONENT_MCP_APP_MODULE_FILE_NAMES.sdkClientMetadata,
       ),
     };
@@ -292,7 +298,10 @@ export class FrontComponentMcpAppService {
     application,
   }: {
     frontComponent: FrontComponentMcpAppFrontComponent;
-    application: FlatApplication;
+    application: Pick<
+      FlatApplication,
+      'sdkClientCoreChecksum' | 'frontComponentSharedDependenciesChecksum'
+    >;
   }): Promise<string> {
     const sdkClientChecksums = frontComponent.usesSdkClient
       ? [
@@ -318,7 +327,7 @@ export class FrontComponentMcpAppService {
     resourcePath,
   }: {
     workspaceId: string;
-    application: FlatApplication;
+    application: Pick<FlatApplication, 'universalIdentifier'>;
     resourcePath: string;
   }): Promise<Buffer> {
     try {

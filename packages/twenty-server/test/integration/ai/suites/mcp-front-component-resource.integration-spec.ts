@@ -119,11 +119,13 @@ const fetchModule = (moduleUrl: URL) =>
     .get(moduleUrl.pathname + moduleUrl.search)
     .set('Origin', 'https://sandbox.mcp-host.example')
     .buffer(true)
-    .parse((res, callback) => {
+    .parse((response, callback) => {
       const chunks: Buffer[] = [];
 
-      res.on('data', (chunk) => chunks.push(chunk));
-      res.on('end', () => callback(null, Buffer.concat(chunks).toString()));
+      response.on('data', (chunk) => chunks.push(chunk));
+      response.on('end', () =>
+        callback(null, Buffer.concat(chunks).toString()),
+      );
     });
 
 const withMcpAppsDisabled = async (run: () => Promise<void>) => {

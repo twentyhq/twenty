@@ -1,5 +1,7 @@
+import { Test } from '@nestjs/testing';
+
 import { type JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
-import { type JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
+import { JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
 import { FRONT_COMPONENT_MCP_APP_MODULE_TOKEN_PERIOD_MS } from 'src/engine/metadata-modules/front-component/mcp-app/constants/front-component-mcp-app-module-token-period-ms.constant';
 import { FrontComponentMcpAppModuleTokenService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app-module-token.service';
 
@@ -7,10 +9,7 @@ const WORKSPACE_ID = '20202020-0000-4000-8000-000000000001';
 const FRONT_COMPONENT_ID = '20202020-0000-4000-8000-000000000002';
 const PERIOD_START = 1000 * FRONT_COMPONENT_MCP_APP_MODULE_TOKEN_PERIOD_MS;
 
-const tokenService = new FrontComponentMcpAppModuleTokenService({
-  generateAppSecret: (type: JwtTokenTypeEnum, appSecretBody: string) =>
-    `app-secret-${type}-${appSecretBody}`,
-} as JwtWrapperService);
+let tokenService: FrontComponentMcpAppModuleTokenService;
 
 const createTokenAt = (now: number) => {
   jest.setSystemTime(now);
@@ -38,6 +37,25 @@ const isTokenValidAt = ({
 };
 
 describe('FrontComponentMcpAppModuleTokenService', () => {
+  beforeAll(async () => {
+    const testingModule = await Test.createTestingModule({
+      providers: [
+        FrontComponentMcpAppModuleTokenService,
+        {
+          provide: JwtWrapperService,
+          useValue: {
+            generateAppSecret: (
+              type: JwtTokenTypeEnum,
+              appSecretBody: string,
+            ) => `app-secret-${type}-${appSecretBody}`,
+          },
+        },
+      ],
+    }).compile();
+
+    tokenService = testingModule.get(FrontComponentMcpAppModuleTokenService);
+  });
+
   beforeEach(() => {
     jest.useFakeTimers();
   });

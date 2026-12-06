@@ -39,13 +39,13 @@ export const loadFrontComponentModule = async ({
       ? createJavaScriptModuleBlobUrl(sharedDependenciesSource)
       : null;
 
-  const componentModuleSource = rewriteModuleImportSpecifiers(
-    componentSource,
-    buildBlobUrlBySpecifier({
+  const componentModuleSource = rewriteModuleImportSpecifiers({
+    source: componentSource,
+    urlBySpecifier: buildBlobUrlBySpecifier({
       sdkModuleBlobUrls,
       sharedDependenciesModuleBlobUrl,
     }),
-  );
+  });
 
   const componentModuleBlobUrl = createJavaScriptModuleBlobUrl(
     componentModuleSource,
