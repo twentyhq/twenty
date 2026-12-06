@@ -160,12 +160,10 @@ export const EmailRecipientsFieldInput = ({
     beginEditingChip,
     cancelEditing,
     removeRecipientAtIndex,
-    removeSelectedRecipients,
     clearChipSelection,
     extendChipSelectionToIndex,
     toggleChipSelectionAtIndex,
-    moveChipSelection,
-    extendChipSelection,
+    handleChipSelectionKeyDown,
   } = useEmailRecipientsField({ recipients, onChange });
 
   const { activeDropTargetIndex, activeDroppableId } = useContext(
@@ -499,28 +497,28 @@ export const EmailRecipientsFieldInput = ({
         }
         return;
       }
-      case 'Backspace': {
-        if (!bufferIsEmpty || isEditing) {
+      case 'Backspace':
+      case 'Delete':
+      case 'ArrowLeft':
+      case 'ArrowRight': {
+        if (isEditing) {
+          return;
+        }
+
+        const chipSelectionKeyDownResult = handleChipSelectionKeyDown({
+          key: event.key,
+          isShiftPressed: event.shiftKey,
+          isInputEmpty: bufferIsEmpty,
+          isCaretAtStart: caretAtStart,
+        });
+
+        if (!chipSelectionKeyDownResult.isHandled) {
           return;
         }
 
         event.preventDefault();
         event.preventBaseUIHandler();
-
-        if (selectedChipIndices.length > 0) {
-          removeSelectedRecipients();
-          return;
-        }
-
-        scrollChipIntoView(moveChipSelection(-1));
-        return;
-      }
-      case 'Delete': {
-        if (bufferIsEmpty && selectedChipIndices.length > 0) {
-          event.preventDefault();
-          event.preventBaseUIHandler();
-          removeSelectedRecipients();
-        }
+        scrollChipIntoView(chipSelectionKeyDownResult.focusIndex);
         return;
       }
       case 'ArrowDown': {
@@ -529,30 +527,6 @@ export const EmailRecipientsFieldInput = ({
           event.preventBaseUIHandler();
           openSuggestions();
         }
-        return;
-      }
-      case 'ArrowLeft': {
-        if (!caretAtStart || isEditing || recipients.length === 0) {
-          return;
-        }
-
-        event.preventDefault();
-        event.preventBaseUIHandler();
-        scrollChipIntoView(
-          event.shiftKey ? extendChipSelection(-1) : moveChipSelection(-1),
-        );
-        return;
-      }
-      case 'ArrowRight': {
-        if (selectionFocusIndex === null) {
-          return;
-        }
-
-        event.preventDefault();
-        event.preventBaseUIHandler();
-        scrollChipIntoView(
-          event.shiftKey ? extendChipSelection(1) : moveChipSelection(1),
-        );
         return;
       }
       case 'Escape': {
@@ -571,10 +545,16 @@ export const EmailRecipientsFieldInput = ({
           return;
         }
 
-        if (selectedChipIndices.length > 0) {
+        if (
+          handleChipSelectionKeyDown({
+            key: event.key,
+            isShiftPressed: event.shiftKey,
+            isInputEmpty: bufferIsEmpty,
+            isCaretAtStart: caretAtStart,
+          }).isHandled
+        ) {
           event.preventDefault();
           event.preventBaseUIHandler();
-          clearChipSelection();
         }
         return;
       }
