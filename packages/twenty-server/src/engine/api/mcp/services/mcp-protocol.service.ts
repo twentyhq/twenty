@@ -28,6 +28,7 @@ import {
   McpException,
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
+import { McpAppService } from 'src/engine/api/mcp/services/mcp-app.service';
 import { McpInstructionBuilderService } from 'src/engine/api/mcp/services/mcp-instruction-builder.service';
 import { McpToolExecutorService } from 'src/engine/api/mcp/services/mcp-tool-executor.service';
 import { createGenericRecordTools } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
@@ -95,6 +96,7 @@ export class McpProtocolService {
     private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
+    private readonly mcpAppService: McpAppService,
   ) {}
 
   private async buildActorMetadata(
@@ -275,35 +277,48 @@ export class McpProtocolService {
     });
 
     server.setRequestHandler('tools/list', () =>
-      this.runToolRequest({
+      this.runWorkspaceMemberRequest({
         context,
-        handleToolRequest: () => this.handleToolsList(context),
+        handleRequest: () => this.handleToolsList(context),
       }),
     );
     server.setRequestHandler('tools/call', (request, serverContext) =>
-      this.runToolRequest({
+      this.runWorkspaceMemberRequest({
         context,
-        handleToolRequest: () =>
+        handleRequest: () =>
           this.handleToolsCall({ request, serverContext, context }),
       }),
     );
     server.setRequestHandler('resources/list', async () => ({
       resources: [],
     }));
+    server.setRequestHandler('resources/templates/list', () =>
+      this.mcpAppService.listResourceTemplates(context.workspace.id),
+    );
+    server.setRequestHandler('resources/read', (request) =>
+      this.runWorkspaceMemberRequest({
+        context,
+        handleRequest: () =>
+          this.mcpAppService.readResource({
+            uri: request.params.uri,
+            context,
+          }),
+      }),
+    );
     server.setRequestHandler('prompts/list', async () => ({ prompts: [] }));
 
     return server;
   }
 
-  private async runToolRequest<TResult>({
+  private async runWorkspaceMemberRequest<TResult>({
     context,
-    handleToolRequest,
+    handleRequest,
   }: {
     context: McpCoreQueryContext;
-    handleToolRequest: () => Promise<TResult>;
+    handleRequest: () => Promise<TResult>;
   }): Promise<TResult> {
     try {
-      // No tool runs without a workspace member, so a user still onboarding is refused upfront
+      // Tools and front components act as a workspace member, so a user still onboarding is refused upfront
       if (context.authContext.type === 'pendingActivationUser') {
         throw new McpException(
           'Finish signing up before using MCP',
@@ -311,8 +326,12 @@ export class McpProtocolService {
         );
       }
 
-      return await handleToolRequest();
+      return await handleRequest();
     } catch (error) {
+      if (error instanceof ProtocolError) {
+        throw error;
+      }
+
       const exception = this.reportException({ context, error });
 
       // The SDK would send any other error's message as is, internal details included
