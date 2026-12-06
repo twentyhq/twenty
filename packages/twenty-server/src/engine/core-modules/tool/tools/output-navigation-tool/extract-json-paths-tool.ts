@@ -106,14 +106,18 @@ export class ExtractJsonPathsTool implements Tool {
       }
     });
 
-    const resolvedCount = results.filter(
-      (result): result is { path: string; value: unknown } => 'value' in result,
-    ).length;
+    const unresolvedResults = results.filter(
+      (result): result is { path: string; error: string } => 'error' in result,
+    );
+    const resolvedCount = results.length - unresolvedResults.length;
 
     if (resolvedCount === 0) {
       return {
         success: false,
         message: 'Could not resolve any path',
+        error: `Could not resolve any path. ${unresolvedResults
+          .map(({ path, error }) => `${path}: ${error}`)
+          .join(' ')}`,
         result: { results },
       };
     }
