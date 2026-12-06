@@ -1,5 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -185,7 +186,10 @@ export const AiChatNewThreadRecipientField = () => {
   const handleAddRecipientsInputKeyDown = (
     event: KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (event.key !== 'Backspace' || event.currentTarget.value.length > 0) {
+    if (
+      event.key !== 'Backspace' ||
+      isNonEmptyString(event.currentTarget.value)
+    ) {
       return;
     }
 
