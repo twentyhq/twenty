@@ -45,7 +45,7 @@ const SHARED_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS = [
 
 // Writes every member's chat rules before chats stop being private and user
 // roles lose their role wide access to chats, so no member loses a chat in between
-@RegisteredWorkspaceCommand('2.69.0', 1796493299295)
+@RegisteredWorkspaceCommand('2.69.0', 1796584606210)
 @Command({
   name: 'upgrade:2-69:reach-chat-threads-through-participant-rules',
   description:

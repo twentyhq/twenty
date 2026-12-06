@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
-import { ReachChatThreadsThroughParticipantRulesCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-workspace-command-1796493299295-reach-chat-threads-through-participant-rules.command';
+import { ReachChatThreadsThroughParticipantRulesCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-workspace-command-1796584606210-reach-chat-threads-through-participant-rules.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { AgentChatThreadAccessModule } from 'src/engine/permissions/agent-chat-thread-access/agent-chat-thread-access.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
