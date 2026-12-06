@@ -1,11 +1,10 @@
 /* @license Enterprise */
 
 import { useMemo } from 'react';
-import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
-import { RelationType } from '~/generated-metadata/graphql';
+import { isRuleConditionMorphRelationField } from '@/settings/roles/role-permissions/rule-conditions/utils/isRuleConditionMorphRelationField';
 
 export const useRuleConditionFieldMetadataItems = (
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'id' | 'fields'>,
@@ -15,15 +14,7 @@ export const useRuleConditionFieldMetadataItems = (
   );
 
   const morphRelationFieldMetadataItems = useMemo(
-    () =>
-      objectMetadataItem.fields.filter(
-        (fieldMetadataItem) =>
-          fieldMetadataItem.isActive &&
-          fieldMetadataItem.type === FieldMetadataType.MORPH_RELATION &&
-          (fieldMetadataItem.morphRelations ?? []).some(
-            (morphRelation) => morphRelation.type === RelationType.MANY_TO_ONE,
-          ),
-      ),
+    () => objectMetadataItem.fields.filter(isRuleConditionMorphRelationField),
     [objectMetadataItem.fields],
   );
 
