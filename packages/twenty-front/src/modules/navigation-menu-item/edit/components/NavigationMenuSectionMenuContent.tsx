@@ -19,9 +19,11 @@ import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { NavigationMenuItemVisibilityEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemVisibilityEditor';
 import { NavigationMenuSectionVisibleItemLimitEditor } from '@/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor';
 import { useNavigationMenuContainerReorderOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
+import { useNavigationMenuItemVisibilityOption } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
@@ -35,6 +37,7 @@ type NavigationMenuSectionMenuContentProps = {
     | 'type'
     | 'builtInSectionKey'
     | 'visibleItemLimit'
+    | 'conditionalAvailability'
   >;
   onAddItem?: () => void;
   onClose: () => void;
@@ -64,6 +67,8 @@ export const NavigationMenuSectionMenuContent = ({
     containerId: currentContainerId,
     onMoved: onClose,
   });
+
+  const visibilityOption = useNavigationMenuItemVisibilityOption(section);
 
   const isBuiltInSection = isNavigationMenuItemBuiltInSection(section);
   const isVisibleItemLimitEditable = section.builtInSectionKey !== 'favorites';
@@ -118,7 +123,9 @@ export const NavigationMenuSectionMenuContent = ({
             <Dropdown.Separator />
           </>
         )}
-        {(isDefined(onAddItem) || isVisibleItemLimitEditable) && (
+        {(isDefined(onAddItem) ||
+          isVisibleItemLimitEditable ||
+          isDefined(visibilityOption)) && (
           <>
             <Dropdown.Section>
               {isDefined(onAddItem) && (
@@ -143,6 +150,9 @@ export const NavigationMenuSectionMenuContent = ({
                     onClick: () => goToPage('visible-item-limit'),
                   }}
                 />
+              )}
+              {isDefined(visibilityOption) && (
+                <NavigationMenuItemSelectableItem item={visibilityOption} />
               )}
             </Dropdown.Section>
             <Dropdown.Separator />
@@ -184,6 +194,12 @@ export const NavigationMenuSectionMenuContent = ({
             visibleItemLimit={visibleItemLimit}
             onSubmit={onClose}
           />
+        </Dropdown.Page>
+      )}
+      {isDefined(visibilityOption) && (
+        <Dropdown.Page id="visibility">
+          <Dropdown.Back>{visibilityOption.label}</Dropdown.Back>
+          <NavigationMenuItemVisibilityEditor item={section} />
         </Dropdown.Page>
       )}
       <Dropdown.Page id="tabs">
