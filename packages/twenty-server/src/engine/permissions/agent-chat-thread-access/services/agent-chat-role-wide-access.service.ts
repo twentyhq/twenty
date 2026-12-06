@@ -1,11 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import {
-  getObjectPermissionUniversalIdentifier,
-  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-} from 'twenty-shared/application';
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v5 } from 'uuid';
 
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -33,6 +30,18 @@ const REVOKED_RECORDS_PERMISSIONS = {
   canSoftDeleteObjectRecords: false,
   canDestroyObjectRecords: false,
 };
+
+const getRevokedObjectPermissionUniversalIdentifier = ({
+  roleUniversalIdentifier,
+  objectMetadataUniversalIdentifier,
+}: {
+  roleUniversalIdentifier: string;
+  objectMetadataUniversalIdentifier: string;
+}): string =>
+  v5(
+    `agentChatRoleWideAccess:${objectMetadataUniversalIdentifier}`,
+    roleUniversalIdentifier,
+  );
 
 const isRevoked = (objectPermission: FlatObjectPermission): boolean =>
   objectPermission.canReadObjectRecords === false &&
@@ -76,10 +85,9 @@ export class AgentChatRoleWideAccessService {
           applicationUniversalIdentifier,
         }).flatEntityToCreate.push({
           id: v4(),
-          universalIdentifier: getObjectPermissionUniversalIdentifier({
-            applicationUniversalIdentifier,
+          universalIdentifier: getRevokedObjectPermissionUniversalIdentifier({
             roleUniversalIdentifier: flatRole.universalIdentifier,
-            objectUniversalIdentifier: objectMetadataUniversalIdentifier,
+            objectMetadataUniversalIdentifier,
           }),
           applicationUniversalIdentifier,
           roleUniversalIdentifier: flatRole.universalIdentifier,
@@ -98,7 +106,7 @@ export class AgentChatRoleWideAccessService {
       }
 
       this.logger.warn(
-        `Workspace ${workspaceId}: role ${flatRole.label} has its own permissions on chat object ${objectMetadataUniversalIdentifier}, switching back will not restore them`,
+        `Workspace ${workspaceId}: role ${flatRole.label} has its own permissions on chat object ${objectMetadataUniversalIdentifier}, switching back will leave them revoked`,
       );
       this.getOperations({
         operationsByApplication,
@@ -133,7 +141,12 @@ export class AgentChatRoleWideAccessService {
     for (const { objectPermission } of await this.findUserRoleChatObjects(
       workspaceId,
     )) {
-      if (isDefined(objectPermission) && isRevoked(objectPermission)) {
+      if (
+        isDefined(objectPermission) &&
+        isRevoked(objectPermission) &&
+        objectPermission.universalIdentifier ===
+          getRevokedObjectPermissionUniversalIdentifier(objectPermission)
+      ) {
         this.getOperations({
           operationsByApplication,
           applicationUniversalIdentifier:
@@ -235,15 +248,7 @@ export class AgentChatRoleWideAccessService {
         applicationUniversalIdentifier,
         allFlatEntityOperationByMetadataName: { objectPermission: operations },
       };
-      const result =
-        applicationUniversalIdentifier ===
-        TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
-          ? await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
-              migrationArgs,
-            )
-          : await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-              migrationArgs,
-            );
+      const result = await this.runMigration(migrationArgs);
 
       if (result.status === 'fail') {
         throw new WorkspaceMigrationBuilderException(
@@ -252,5 +257,24 @@ export class AgentChatRoleWideAccessService {
         );
       }
     }
+  }
+
+  private runMigration(
+    migrationArgs: Parameters<
+      WorkspaceMigrationValidateBuildAndRunService['validateBuildAndRunWorkspaceMigration']
+    >[0],
+  ) {
+    if (
+      migrationArgs.applicationUniversalIdentifier ===
+      TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
+    ) {
+      return this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
+        migrationArgs,
+      );
+    }
+
+    return this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+      migrationArgs,
+    );
   }
 }

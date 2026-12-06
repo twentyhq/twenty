@@ -19,6 +19,11 @@ import { buildIndividualRoleObjectsRecordsPermissions } from 'src/engine/permiss
 import { getWorkspaceMemberIndividualRolePrincipals } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-principals.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
+type SyncRulesArgs = {
+  workspaceId: string;
+  isSwitchingToRules: boolean;
+};
+
 @Injectable()
 export class AgentChatThreadRuleSyncService {
   constructor(
@@ -40,10 +45,7 @@ export class AgentChatThreadRuleSyncService {
   private async syncWithLock({
     workspaceId,
     isSwitchingToRules,
-  }: {
-    workspaceId: string;
-    isSwitchingToRules: boolean;
-  }): Promise<void> {
+  }: SyncRulesArgs): Promise<void> {
     await this.cacheLockService.withLock(
       () => this.syncExistingWorkspace({ workspaceId, isSwitchingToRules }),
       buildWorkspaceLockKey(workspaceId),
@@ -54,10 +56,7 @@ export class AgentChatThreadRuleSyncService {
   private async syncExistingWorkspace({
     workspaceId,
     isSwitchingToRules,
-  }: {
-    workspaceId: string;
-    isSwitchingToRules: boolean;
-  }): Promise<void> {
+  }: SyncRulesArgs): Promise<void> {
     const workspace = await this.workspaceRepository.findOneBy({
       id: workspaceId,
     });
@@ -72,10 +71,7 @@ export class AgentChatThreadRuleSyncService {
   private async writeOrRemoveRules({
     workspaceId,
     isSwitchingToRules,
-  }: {
-    workspaceId: string;
-    isSwitchingToRules: boolean;
-  }): Promise<void> {
+  }: SyncRulesArgs): Promise<void> {
     const {
       featureFlagsMap,
       flatWorkspaceMemberMaps,

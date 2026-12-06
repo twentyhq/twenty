@@ -8,14 +8,17 @@ import {
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { ADD_PARTICIPANTS } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
+import { setObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/set-object-records-permissions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 import { type SwitchAgentChatAccessCommand } from 'src/engine/metadata-modules/ai/ai-chat/commands/switch-agent-chat-access.command';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -67,6 +70,46 @@ const findPrivateAndSharedRecordIds = async (recordIds: string[]) => {
   );
 };
 
+const deleteRoleChatPermissions = async () => {
+  await global.testDataSource.query(
+    `DELETE FROM core."objectPermission" WHERE "objectMetadataId" = $1`,
+    [await findObjectMetadataIdByName('inboxThread')],
+  );
+  await getAppProviderByClassName<WorkspaceCacheService>(
+    'WorkspaceCacheService',
+  ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+    'flatObjectPermissionMaps',
+    'flatObjectMetadataMaps',
+    'flatRoleMaps',
+    'rolesPermissions',
+  ]);
+};
+
+const revokeGuestRoleChatAccess = async () =>
+  setObjectRecordsPermissions({
+    roleId: (await findOneRoleByLabel({ label: 'Guest' })).id,
+    objectPermission: {
+      objectMetadataId: await findObjectMetadataIdByName('inboxThread'),
+      canReadObjectRecords: false,
+      canUpdateObjectRecords: false,
+      canSoftDeleteObjectRecords: false,
+      canDestroyObjectRecords: false,
+    },
+  });
+
+const findRoleLabelsWithoutChatAccess = async (): Promise<string[]> => {
+  const roles = await global.testDataSource.query(
+    `SELECT role.label FROM core."objectPermission" permission
+     JOIN core."role" role ON role.id = permission."roleId"
+     WHERE permission."objectMetadataId" = $1
+       AND permission."canReadObjectRecords" = false
+       AND role."canBeAssignedToUsers"`,
+    [await findObjectMetadataIdByName('inboxThread')],
+  );
+
+  return roles.map(({ label }: { label: string }) => label);
+};
+
 describe('Switch chat access command (integration)', () => {
   const threadIds: string[] = [];
   let channelId: string;
@@ -88,6 +131,9 @@ describe('Switch chat access command (integration)', () => {
   };
 
   beforeAll(async () => {
+    await deleteRoleChatPermissions();
+    await revokeGuestRoleChatAccess();
+
     const { id: memberRoleId } = await findOneRoleByLabel({ label: 'Member' });
     const { createAgentChatChannel } = await requestMetadata({
       query: CREATE_CHANNEL,
@@ -125,6 +171,7 @@ describe('Switch chat access command (integration)', () => {
 
   afterAll(async () => {
     await switchAccess('shares');
+    await deleteRoleChatPermissions();
 
     for (const threadId of threadIds) {
       await destroyAgentChatThread({ threadId });
@@ -157,6 +204,9 @@ describe('Switch chat access command (integration)', () => {
       expect.arrayContaining([sharedThreadId, channelThreadId]),
     );
     expect(jonyThreadIds).not.toContain(unsharedThreadId);
+    expect(await findRoleLabelsWithoutChatAccess()).toEqual(
+      expect.arrayContaining(['Guest', 'Member']),
+    );
     expect(
       await findPrivateAndSharedRecordIds([
         ...threadIds,
@@ -180,6 +230,8 @@ describe('Switch chat access command (integration)', () => {
       expect.arrayContaining([sharedThreadId, channelThreadId, ruleThreadId]),
     );
     expect(jonyThreadIds).not.toContain(unsharedThreadId);
+
+    expect(await findRoleLabelsWithoutChatAccess()).toEqual(['Guest']);
 
     const recordIds = [
       ...threadIds,

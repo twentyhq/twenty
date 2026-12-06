@@ -177,8 +177,7 @@ export class AgentChatShareToParticipantService {
     return threadIds.length;
   }
 
-  // Unsharing a chat leaves the member's participant row behind, and the
-  // participant rule would give them the chat back
+  // Unsharing leaves the participant row, which would give the chat back
   private async deleteParticipantsWithoutAccess({
     workspaceId,
     threadIds,
