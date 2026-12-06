@@ -29604,7 +29604,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^11.0.0, glob@npm:^11.1.0":
+"glob@npm:^11.0.0":
   version: 11.1.0
   resolution: "glob@npm:11.1.0"
   dependencies:
@@ -29631,7 +29631,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^14.0.6":
+"glob@npm:^14.0.6, glob@npm:^14.0.7":
   version: 14.0.7
   resolution: "glob@npm:14.0.7"
   dependencies:
@@ -45732,7 +45732,7 @@ __metadata:
     date-fns: "npm:^4.4.0"
     esbuild: "npm:^0.28.1"
     expr-eval-fork: "npm:3.0.3"
-    glob: "npm:^11.1.0"
+    glob: "npm:^14.0.7"
     jest: "npm:29.7.0"
     jest-environment-jsdom: "npm:30.0.0-beta.3"
     libphonenumber-js: "npm:^1.10.26"
@@ -45787,7 +45787,7 @@ __metadata:
     clsx: "npm:^2.1.1"
     esbuild: "npm:^0.28.1"
     frimousse: "npm:^0.4.0"
-    glob: "npm:^11.1.0"
+    glob: "npm:^14.0.7"
     jsdom: "npm:^30.0.1"
     lightningcss: "npm:^1.32.0"
     monaco-editor: "npm:0.52.2"
