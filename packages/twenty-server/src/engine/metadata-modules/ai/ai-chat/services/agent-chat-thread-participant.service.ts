@@ -164,6 +164,21 @@ const INBOX_ACTION_QUERIES: Record<
      RETURNING *`,
 };
 
+const buildOwnerShareExpression = ({
+  isPrivate,
+  ...ownerShare
+}: Parameters<typeof buildAgentChatThreadParticipantOwnerShareInsert>[0] & {
+  isPrivate: boolean;
+}): string => {
+  if (!isPrivate) {
+    return '';
+  }
+
+  return `, owner_share AS (
+    ${buildAgentChatThreadParticipantOwnerShareInsert(ownerShare)}
+  )`;
+};
+
 const EMPTY_OPEN_THREADS_SUMMARY: AgentChatOpenThreadsSummaryDTO = {
   openThreadCount: 0,
   unreadOpenThreadCount: 0,
@@ -480,13 +495,12 @@ export class AgentChatThreadParticipantService {
                "isSubscribed" = true,
                "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
              RETURNING id, "workspaceMemberId"
-           )${
-             isPrivate
-               ? `, owner_share AS (
-             ${buildAgentChatThreadParticipantOwnerShareInsert({ workspaceId, participantSource: 'participant', objectMetadataIdParameter: '$4' })}
-           )`
-               : ''
-           }
+           )${buildOwnerShareExpression({
+             workspaceId,
+             participantSource: 'participant',
+             objectMetadataIdParameter: '$4',
+             isPrivate,
+           })}
            SELECT ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS} FROM thread`,
           [
             threadId,
@@ -761,17 +775,12 @@ export class AgentChatThreadParticipantService {
                threadTable: table('agentChatThread'),
                isPrivate,
              })}
-           )${
-             isPrivate
-               ? `, owner_share AS (
-             ${buildAgentChatThreadParticipantOwnerShareInsert({
-               workspaceId,
-               participantSource: 'written_participant',
-               objectMetadataIdParameter: `$${parameterCount}`,
-             })}
-           )`
-               : ''
-           }
+           )${buildOwnerShareExpression({
+             workspaceId,
+             participantSource: 'written_participant',
+             objectMetadataIdParameter: `$${parameterCount}`,
+             isPrivate,
+           })}
            SELECT ${PARTICIPANT_COLUMNS} FROM written_participant`;
         const writes: AgentChatThreadParticipantWrite[] = [];
 
