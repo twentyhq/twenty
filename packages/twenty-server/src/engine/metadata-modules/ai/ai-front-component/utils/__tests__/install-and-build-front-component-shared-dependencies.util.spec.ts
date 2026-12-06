@@ -143,6 +143,33 @@ describe('installAndBuildFrontComponentSharedDependencies', () => {
     );
   });
 
+  it('skips default entry points the installed twenty-ui does not export', async () => {
+    install.mockImplementationOnce(async (_executable, _args, options) => {
+      const packageDirectory = join(
+        String(options.cwd),
+        'node_modules/twenty-ui',
+      );
+
+      await mkdir(packageDirectory, { recursive: true });
+      await writeFile(
+        join(packageDirectory, 'package.json'),
+        JSON.stringify({ exports: { './theme': './dist/theme.js' } }),
+      );
+
+      return { stdout: '', stderr: '' };
+    });
+    await installAndBuildFrontComponentSharedDependencies({
+      packageJson,
+      yarnLock,
+      yarnEngineDirectory,
+    });
+    const { dependencies } = build.mock.calls[0][0];
+
+    expect(dependencies).toContain('twenty-ui/theme');
+    expect(dependencies).toContain('react');
+    expect(dependencies).not.toContain('twenty-ui/components/charts');
+  });
+
   it.each([
     ['not an array', 'react'],
     ['empty specifier', ['']],

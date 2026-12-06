@@ -6,6 +6,7 @@ export const FRONT_COMPONENT_UI_IMPORTS = [
   'twenty-ui/primitives/navigation',
   'twenty-ui/primitives/surfaces',
   'twenty-ui/primitives/typography',
+  'twenty-ui/components/charts',
   'twenty-ui/components/data-display',
   'twenty-ui/components/input',
   'twenty-ui/icon',
