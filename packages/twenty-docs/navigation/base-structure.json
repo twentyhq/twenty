@@ -720,6 +720,15 @@
                   "key": "uiComponentsCodeEditor",
                   "label": "Code editor",
                   "pages": ["ui/components/code-editor/code-editor"]
+                },
+                {
+                  "key": "uiComponentsCharts",
+                  "label": "Charts",
+                  "pages": [
+                    "ui/components/charts/bar-chart",
+                    "ui/components/charts/line-chart",
+                    "ui/components/charts/pie-chart"
+                  ]
                 }
               ]
             }

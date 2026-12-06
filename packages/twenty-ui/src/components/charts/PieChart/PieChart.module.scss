@@ -1,0 +1,14 @@
+.pie {
+  container-type: size;
+  height: 100%;
+  position: relative;
+  width: 100%;
+
+  svg g path {
+    transition: filter 0.15s ease-in-out;
+  }
+
+  &:not([data-empty]) svg g path:hover {
+    filter: brightness(0.85);
+  }
+}

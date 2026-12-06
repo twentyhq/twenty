@@ -62,6 +62,11 @@ import { CARD_FOOTER_PROP_DESCRIPTIONS } from './cardFooterPropDescriptions';
 import { CARD_HEADER_PROP_DESCRIPTIONS } from './cardHeaderPropDescriptions';
 import { CARD_PROP_DESCRIPTIONS } from './cardPropDescriptions';
 import { CHIP_PROP_DESCRIPTIONS } from './chipPropDescriptions';
+import {
+  BAR_CHART_PROP_DESCRIPTIONS,
+  LINE_CHART_PROP_DESCRIPTIONS,
+  PIE_CHART_PROP_DESCRIPTIONS,
+} from './chartPropDescriptions';
 import { CODE_EDITOR_HEADER_PROP_DESCRIPTIONS } from './codeEditorHeaderPropDescriptions';
 import { CODE_EDITOR_PROP_DESCRIPTIONS } from './codeEditorPropDescriptions';
 import { COLOR_SAMPLE_PROP_DESCRIPTIONS } from './colorSamplePropDescriptions';
@@ -971,6 +976,27 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/code-editor',
     slug: 'components/code-editor/code-editor-header',
     propDescriptions: CODE_EDITOR_HEADER_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'BarChart',
+    source: 'components/charts/BarChart/BarChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/bar-chart',
+    propDescriptions: BAR_CHART_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'LineChart',
+    source: 'components/charts/LineChart/LineChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/line-chart',
+    propDescriptions: LINE_CHART_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'PieChart',
+    source: 'components/charts/PieChart/PieChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/pie-chart',
+    propDescriptions: PIE_CHART_PROP_DESCRIPTIONS,
   },
   {
     name: 'ListItemButton',
