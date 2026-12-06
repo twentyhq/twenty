@@ -39,8 +39,10 @@ export const useChatAttachmentDocumentPreview = ({
   const isPreviewable =
     extension === '.pdf' ||
     CHAT_ATTACHMENT_TEXT_PREVIEW_EXTENSIONS.includes(extension);
-  const { mediaUrl, handleMediaError } = useStableMediaUrl(url);
-  const hasSource = isDefined(file) || isNonEmptyString(mediaUrl);
+  const { mediaUrl, hasMediaFailedToLoad, handleMediaError } =
+    useStableMediaUrl(url);
+  const hasSource =
+    isDefined(file) || (isNonEmptyString(mediaUrl) && !hasMediaFailedToLoad);
 
   useEffect(() => {
     if (isDefined(preview) && isDefined(cacheKey)) {
