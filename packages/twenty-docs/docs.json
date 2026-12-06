@@ -639,12 +639,16 @@
                         "group": "Data display",
                         "pages": [
                           "ui/components/data-display/assistant-avatar",
+                          "ui/components/data-display/auto-link-text",
                           "ui/components/data-display/avatar-group",
+                          "ui/components/data-display/boolean-value",
+                          "ui/components/data-display/chip-link",
                           "ui/components/data-display/command-block",
                           "ui/components/data-display/details-row",
                           "ui/components/data-display/json-tree",
                           "ui/components/data-display/metric-row",
                           "ui/components/data-display/stack-icon",
+                          "ui/components/data-display/text-link",
                           "ui/components/data-display/tinted-icon-tile"
                         ]
                       },

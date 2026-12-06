@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { getUrlHostnameOrThrow, isValidUrl } from 'twenty-shared/utils';
-import { RoundedLink } from '@/ui/navigation/link/components/RoundedLink/RoundedLink';
+import { ChipLink } from 'twenty-ui/components/data-display';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 
 import { TableCell } from '@/ui/layout/table/components/TableCell';
@@ -21,11 +21,9 @@ export const SettingsTableLinkCell = ({ url }: SettingsTableLinkCellProps) => (
     {isNonEmptyString(url) && (
       <Tooltip content={url} delay={TooltipDelay.mediumDelay}>
         <StyledLinkTrigger>
-          <RoundedLink
-            href={url}
-            label={isValidUrl(url) ? getUrlHostnameOrThrow(url) : url}
-            color="secondary"
-          />
+          <ChipLink href={url} color="secondary">
+            {isValidUrl(url) ? getUrlHostnameOrThrow(url) : url}
+          </ChipLink>
         </StyledLinkTrigger>
       </Tooltip>
     )}
