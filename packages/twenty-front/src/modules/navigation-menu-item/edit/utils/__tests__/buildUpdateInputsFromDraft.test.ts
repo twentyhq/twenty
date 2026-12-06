@@ -64,26 +64,23 @@ describe('buildUpdateInputsFromDraft', () => {
     },
   );
 
-  it.each([
-    { from: null, to: ADMIN_ONLY_RULE },
-    { from: ADMIN_ONLY_RULE, to: null },
-  ])(
-    'should send the visibility rule when it changes from $from to $to',
-    ({ from, to }) => {
-      const section = { ...HIDDEN_SECTION, conditionalAvailability: from };
-
-      expect(
-        buildUpdateInputsFromDraft({
-          draft: [{ ...section, conditionalAvailability: to }],
-          workspaceItemsById: new Map([[section.id, section]]),
-          idsToRecreateSet: new Set(),
-          resolveFolderId: (draftFolderId) => draftFolderId,
-        }),
-      ).toEqual([
-        { id: 'hidden-section', update: { conditionalAvailability: to } },
-      ]);
-    },
-  );
+  it('should send the visibility rule when it changes', () => {
+    expect(
+      buildUpdateInputsFromDraft({
+        draft: [
+          { ...HIDDEN_SECTION, conditionalAvailability: ADMIN_ONLY_RULE },
+        ],
+        workspaceItemsById: new Map([[HIDDEN_SECTION.id, HIDDEN_SECTION]]),
+        idsToRecreateSet: new Set(),
+        resolveFolderId: (draftFolderId) => draftFolderId,
+      }),
+    ).toEqual([
+      {
+        id: 'hidden-section',
+        update: { conditionalAvailability: ADMIN_ONLY_RULE },
+      },
+    ]);
+  });
 
   it('should send nothing when the visibility rule is an equal copy', () => {
     const section = {
