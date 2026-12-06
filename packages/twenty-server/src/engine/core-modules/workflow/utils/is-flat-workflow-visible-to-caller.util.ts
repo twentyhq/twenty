@@ -5,15 +5,20 @@ import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metada
 
 export const isFlatWorkflowVisibleToCaller = ({
   flatWorkflow,
+  coreWorkflowIdsSharedWithCaller,
   callerApplication,
   workspaceCustomApplicationId,
 }: CoreWorkflowReadCaller & {
   flatWorkflow: Pick<
     FlatWorkflow,
-    'isPrivate' | 'createdByUserWorkspaceId' | 'applicationId'
+    'id' | 'isPrivate' | 'createdByUserWorkspaceId' | 'applicationId'
   >;
+  coreWorkflowIdsSharedWithCaller: ReadonlySet<string>;
 }): boolean =>
-  isPrivatableEntityVisibleToCaller({ privatableEntity: flatWorkflow }) &&
+  isPrivatableEntityVisibleToCaller({
+    privatableEntity: flatWorkflow,
+    isSharedWithCaller: coreWorkflowIdsSharedWithCaller.has(flatWorkflow.id),
+  }) &&
   canCallerReachApplication({
     callingApplication: callerApplication,
     applicationId: flatWorkflow.applicationId,

@@ -9,10 +9,12 @@ import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissio
 export const isPrivatableEntityVisibleToCaller = ({
   privatableEntity,
   authContext = workspaceAuthContextStorage.getStore(),
+  isSharedWithCaller = false,
 }: {
   privatableEntity: Pick<PrivatableEntity, 'isPrivate'> &
     Partial<Pick<PrivatableEntity, 'createdByUserWorkspaceId'>>;
   authContext?: WorkspaceAuthContext;
+  isSharedWithCaller?: boolean;
 }): boolean => {
   if (privatableEntity.isPrivate === false) {
     return true;
@@ -28,6 +30,8 @@ export const isPrivatableEntityVisibleToCaller = ({
 
   return (
     isUserAuthContext(authContext) &&
-    privatableEntity.createdByUserWorkspaceId === authContext.userWorkspaceId
+    (privatableEntity.createdByUserWorkspaceId ===
+      authContext.userWorkspaceId ||
+      isSharedWithCaller)
   );
 };

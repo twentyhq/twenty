@@ -45,6 +45,10 @@ export class CoreWorkflowVersionListService {
       !isDefined(parentFlatWorkflow) ||
       !isFlatWorkflowVisibleToCaller({
         flatWorkflow: parentFlatWorkflow,
+        coreWorkflowIdsSharedWithCaller:
+          await this.coreWorkflowAccessService.findCoreWorkflowIdsSharedWithCaller(
+            workspaceId,
+          ),
         callerApplication,
         workspaceCustomApplicationId,
       })
@@ -92,9 +96,10 @@ export class CoreWorkflowVersionListService {
       return [];
     }
 
-    await this.coreWorkflowAccessService.assertCoreWorkflowsAreAccessibleOrThrow(
-      { workspaceId, coreWorkflowIds: [flatWorkflow.id] },
-    );
+    await this.coreWorkflowAccessService.assertCoreWorkflowsAreReadableOrThrow({
+      workspaceId,
+      coreWorkflowIds: [flatWorkflow.id],
+    });
 
     return buildCoreWorkflowVersionSummaries({
       flatWorkflowVersionsInCreationOrder:
@@ -150,9 +155,10 @@ export class CoreWorkflowVersionListService {
       return null;
     }
 
-    await this.coreWorkflowAccessService.assertCoreWorkflowsAreAccessibleOrThrow(
-      { workspaceId, coreWorkflowIds: [coreWorkflowId] },
-    );
+    await this.coreWorkflowAccessService.assertCoreWorkflowsAreReadableOrThrow({
+      workspaceId,
+      coreWorkflowIds: [coreWorkflowId],
+    });
 
     const flatWorkflowVersionsInCreationOrder =
       coreWorkflowVersionsByCoreWorkflowId[coreWorkflowId]

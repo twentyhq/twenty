@@ -7,6 +7,7 @@ import { type CoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/core
 import { type CoreWorkflowWithCurrentVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-with-current-version.dto';
 import { type CoreWorkflowsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflows.input';
 import { type WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
+import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
 import { buildCoreWorkflowFilterPredicate } from 'src/engine/core-modules/workflow/utils/build-core-workflow-filter-predicate.util';
 import { buildCoreWorkflowVersionSummaries } from 'src/engine/core-modules/workflow/utils/build-core-workflow-version-summaries.util';
@@ -28,7 +29,10 @@ type FlatWorkflowWithStatuses = FlatWorkflow & {
 
 @Injectable()
 export class CoreWorkflowListService {
-  constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
+  constructor(
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
+  ) {}
 
   async findManyWithCurrentVersions({
     workspaceId,
@@ -38,15 +42,22 @@ export class CoreWorkflowListService {
     workspaceId: string;
     coreWorkflowIds: string[];
   }): Promise<CoreWorkflowWithCurrentVersionDTO[]> {
-    const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
-      await this.getFlatWorkflowCaches(workspaceId);
+    const {
+      flatWorkflowMaps,
+      coreWorkflowVersionsByCoreWorkflowId,
+      coreWorkflowIdsSharedWithCaller,
+    } = await this.getFlatWorkflowCaches(workspaceId);
 
     return findManyFlatEntityByIdInFlatEntityMaps({
       flatEntityIds: coreWorkflowIds,
       flatEntityMaps: flatWorkflowMaps,
     })
       .filter((flatWorkflow) =>
-        isFlatWorkflowVisibleToCaller({ flatWorkflow, ...caller }),
+        isFlatWorkflowVisibleToCaller({
+          flatWorkflow,
+          coreWorkflowIdsSharedWithCaller,
+          ...caller,
+        }),
       )
       .flatMap((flatWorkflow) => {
         const coreWorkflowVersions =
@@ -149,8 +160,11 @@ export class CoreWorkflowListService {
     workspaceId: string;
     coreWorkflowId: string;
   }): Promise<CoreWorkflowDTO | null> {
-    const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
-      await this.getFlatWorkflowCaches(workspaceId);
+    const {
+      flatWorkflowMaps,
+      coreWorkflowVersionsByCoreWorkflowId,
+      coreWorkflowIdsSharedWithCaller,
+    } = await this.getFlatWorkflowCaches(workspaceId);
 
     return this.toCoreWorkflowDtoIfVisible({
       flatWorkflow: findFlatEntityByIdInFlatEntityMaps({
@@ -158,6 +172,7 @@ export class CoreWorkflowListService {
         flatEntityMaps: flatWorkflowMaps,
       }),
       coreWorkflowVersionsByCoreWorkflowId,
+      coreWorkflowIdsSharedWithCaller,
       caller,
     });
   }
@@ -170,8 +185,11 @@ export class CoreWorkflowListService {
     workspaceId: string;
     workspaceWorkflowId: string;
   }): Promise<CoreWorkflowDTO | null> {
-    const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
-      await this.getFlatWorkflowCaches(workspaceId);
+    const {
+      flatWorkflowMaps,
+      coreWorkflowVersionsByCoreWorkflowId,
+      coreWorkflowIdsSharedWithCaller,
+    } = await this.getFlatWorkflowCaches(workspaceId);
 
     return this.toCoreWorkflowDtoIfVisible({
       flatWorkflow: findFlatEntityByUuidPropertyInFlatEntityMaps({
@@ -180,6 +198,7 @@ export class CoreWorkflowListService {
         uuid: workspaceWorkflowId,
       }),
       coreWorkflowVersionsByCoreWorkflowId,
+      coreWorkflowIdsSharedWithCaller,
       caller,
     });
   }
@@ -191,13 +210,20 @@ export class CoreWorkflowListService {
     workspaceId: string;
     caller: CoreWorkflowReadCaller;
   }): Promise<FlatWorkflowWithStatuses[]> {
-    const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
-      await this.getFlatWorkflowCaches(workspaceId);
+    const {
+      flatWorkflowMaps,
+      coreWorkflowVersionsByCoreWorkflowId,
+      coreWorkflowIdsSharedWithCaller,
+    } = await this.getFlatWorkflowCaches(workspaceId);
 
     return Object.values(flatWorkflowMaps.byUniversalIdentifier)
       .filter(isDefined)
       .filter((flatWorkflow) =>
-        isFlatWorkflowVisibleToCaller({ flatWorkflow, ...caller }),
+        isFlatWorkflowVisibleToCaller({
+          flatWorkflow,
+          coreWorkflowIdsSharedWithCaller,
+          ...caller,
+        }),
       )
       .map((flatWorkflow) => ({
         ...flatWorkflow,
@@ -207,24 +233,40 @@ export class CoreWorkflowListService {
   }
 
   private async getFlatWorkflowCaches(workspaceId: string) {
-    return this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatWorkflowMaps',
-      'coreWorkflowVersionsByCoreWorkflowId',
-    ]);
+    const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkflowMaps',
+        'coreWorkflowVersionsByCoreWorkflowId',
+      ]);
+
+    return {
+      flatWorkflowMaps,
+      coreWorkflowVersionsByCoreWorkflowId,
+      coreWorkflowIdsSharedWithCaller:
+        await this.coreWorkflowAccessService.findCoreWorkflowIdsSharedWithCaller(
+          workspaceId,
+        ),
+    };
   }
 
   private toCoreWorkflowDtoIfVisible({
     flatWorkflow,
     coreWorkflowVersionsByCoreWorkflowId,
+    coreWorkflowIdsSharedWithCaller,
     caller,
   }: {
     flatWorkflow: FlatWorkflow | undefined;
     coreWorkflowVersionsByCoreWorkflowId: CoreWorkflowVersionsByCoreWorkflowId;
+    coreWorkflowIdsSharedWithCaller: ReadonlySet<string>;
     caller: CoreWorkflowReadCaller;
   }): CoreWorkflowDTO | null {
     if (
       !isDefined(flatWorkflow) ||
-      !isFlatWorkflowVisibleToCaller({ flatWorkflow, ...caller })
+      !isFlatWorkflowVisibleToCaller({
+        flatWorkflow,
+        coreWorkflowIdsSharedWithCaller,
+        ...caller,
+      })
     ) {
       return null;
     }

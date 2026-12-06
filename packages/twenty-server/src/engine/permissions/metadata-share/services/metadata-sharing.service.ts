@@ -99,6 +99,10 @@ export class MetadataSharingService {
       },
     );
 
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'metadataShareMaps',
+    ]);
+
     return this.findSharesOfTarget({ target, workspaceId });
   }
 
@@ -117,6 +121,10 @@ export class MetadataSharingService {
       principalType: principal.principalType,
       principalId: principal.principalId,
     });
+
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'metadataShareMaps',
+    ]);
 
     return this.findSharesOfTarget({ target, workspaceId });
   }
