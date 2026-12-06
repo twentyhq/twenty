@@ -98,4 +98,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`App permission approval`,
     description: msg`Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it.`,
   },
+  [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: {
+    label: msg`Metadata sharing`,
+    description: msg`Let creators share their private workflows with other members.`,
+  },
 };
