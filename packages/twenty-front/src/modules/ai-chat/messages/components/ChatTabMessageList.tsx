@@ -3,11 +3,11 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
 import { MarkdownLoadingSkeleton } from '@/ai-chat/message-content/components/LazyMarkdownRenderer';
 import { StyledChatContentContainer } from '@/ai-chat/components/StyledChatContentContainer';
-import { ChatErrorUnderMessageList } from '@/ai-chat/messages/components/ChatErrorUnderMessageList';
-import { ChatLastMessageWithStreamingState } from '@/ai-chat/messages/components/ChatLastMessageWithStreamingState';
+import { AgentErrorUnderMessageList } from '@/ai-chat/messages/components/AgentErrorUnderMessageList';
+import { AgentLastMessageWithStreamingState } from '@/ai-chat/messages/components/AgentLastMessageWithStreamingState';
 import { CHAT_MESSAGE_LIST_GAP } from '@/chat/constants/ChatMessageListGap';
 import { ChatNonLastMessageIdsList } from '@/ai-chat/messages/components/ChatNonLastMessageIdsList';
-import { ChatPendingResponseIndicator } from '@/ai-chat/messages/components/ChatPendingResponseIndicator';
+import { AgentPendingResponseIndicator } from '@/ai-chat/messages/components/AgentPendingResponseIndicator';
 import { ChatScrollToBottomButton } from '@/ai-chat/messages/components/ChatScrollToBottomButton';
 import { ChatThreadStatusNotice } from '@/ai-chat/threads/components/ChatThreadStatusNotice';
 import { aiChatHasMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatHasMessageFamilySelector';
@@ -118,7 +118,7 @@ export const ChatTabMessageList = () => {
     return (
       <StyledPreambleOutsideScrollContainer>
         <WorkspaceSetupChatPreamble />
-        <ChatPendingResponseIndicator />
+        <AgentPendingResponseIndicator />
       </StyledPreambleOutsideScrollContainer>
     );
   }
@@ -145,9 +145,9 @@ export const ChatTabMessageList = () => {
             >
               {isWorkspaceSetupChat && <WorkspaceSetupChatPreamble />}
               <ChatNonLastMessageIdsList />
-              <ChatLastMessageWithStreamingState />
-              <ChatPendingResponseIndicator />
-              <ChatErrorUnderMessageList />
+              <AgentLastMessageWithStreamingState />
+              <AgentPendingResponseIndicator />
+              <AgentErrorUnderMessageList />
               <ChatThreadStatusNotice />
             </StyledMessageListContent>
           </ScrollWrapper>

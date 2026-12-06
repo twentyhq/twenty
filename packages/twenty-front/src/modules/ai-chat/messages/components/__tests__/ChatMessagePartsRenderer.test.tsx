@@ -33,16 +33,16 @@ jest.mock('@/ai-chat/message-content/components/CodeExecutionDisplay', () => ({
   CodeExecutionDisplay: () => <div data-testid="code-execution-display" />,
 }));
 
-jest.mock('@/ai-chat/tool-calls/components/ChatToolWidget', () => ({
-  ChatToolWidget: ({ toolPart }: { toolPart: { type: string } }) => (
+jest.mock('@/ai-chat/tool-calls/components/AgentToolWidget', () => ({
+  AgentToolWidget: ({ toolPart }: { toolPart: { type: string } }) => (
     <div data-testid="tool-widget">{toolPart.type}</div>
   ),
 }));
 
 jest.mock(
-  '@/ai-chat/tool-calls/components/ChatFrontComponentToolPreview',
+  '@/ai-chat/tool-calls/components/AgentFrontComponentToolPreview',
   () => ({
-    ChatFrontComponentToolPreview: () => <div>Component preview</div>,
+    AgentFrontComponentToolPreview: () => <div>Component preview</div>,
   }),
 );
 

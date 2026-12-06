@@ -4,8 +4,8 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { CodeExecutionDisplay } from '@/ai-chat/message-content/components/CodeExecutionDisplay';
 import { LazyMarkdownContent } from '@/ai-chat/message-content/components/LazyMarkdownRenderer';
-import { ChatCompactionIndicator } from '@/ai-chat/messages/components/ChatCompactionIndicator';
-import { ChatToolPartRenderer } from '@/ai-chat/tool-calls/components/ChatToolPartRenderer';
+import { AiCompactionIndicator } from '@/ai-chat/messages/components/AiCompactionIndicator';
+import { AgentToolPartRenderer } from '@/ai-chat/tool-calls/components/AgentToolPartRenderer';
 
 type ChatMessagePartRendererProps = {
   part: ExtendedUIMessagePart;
@@ -31,7 +31,7 @@ export const ChatMessagePartRenderer = ({
         />
       );
     case 'data-compaction':
-      return <ChatCompactionIndicator />;
+      return <AiCompactionIndicator />;
     case 'data-code-execution':
       return (
         <CodeExecutionDisplay
@@ -47,7 +47,7 @@ export const ChatMessagePartRenderer = ({
       );
     default:
       return isToolUIPart(part) ? (
-        <ChatToolPartRenderer
+        <AgentToolPartRenderer
           toolPart={part}
           frontComponentIdByToolName={frontComponentIdByToolName}
           isStreaming={isStreaming}

@@ -16,14 +16,14 @@ import { getFieldFilesValueFromFilePart } from '@/chat/utils/getFieldFilesValueF
 
 import { ChatMessageDaySeparator } from '@/chat/components/ChatMessageDaySeparator';
 import { ChatMessageAuthorHeader } from '@/ai-chat/messages/components/ChatMessageAuthorHeader';
-import { ChatToolsOnlyTurn } from '@/ai-chat/messages/components/ChatToolsOnlyTurn';
+import { AgentToolsOnlyTurn } from '@/ai-chat/messages/components/AgentToolsOnlyTurn';
 import { useHasAiChatMessageFinishedStreamingInView } from '@/ai-chat/messages/hooks/useHasAiChatMessageFinishedStreamingInView';
 import { isToolsOnlyAiChatMessage } from '@/ai-chat/messages/utils/isToolsOnlyAiChatMessage';
 import { ChatMessageReplyQuote } from '@/ai-chat/messages/components/ChatMessageReplyQuote';
 import { ChatMessagePartsRenderer } from '@/ai-chat/messages/components/ChatMessagePartsRenderer';
 import { ChatMessageReactions } from '@/ai-chat/messages/components/ChatMessageReactions';
 import { ChatMessageActions } from '@/ai-chat/messages/components/ChatMessageActions';
-import { ChatErrorRenderer } from '@/ai-chat/messages/components/ChatErrorRenderer';
+import { AgentErrorRenderer } from '@/ai-chat/messages/components/AgentErrorRenderer';
 import { ChatMessageAttachments } from '@/chat/components/ChatMessageAttachments';
 import { ChatMessageTime } from '@/chat/components/ChatMessageTime';
 import { ChatMessageTimestamp } from '@/chat/components/ChatMessageTimestamp';
@@ -41,7 +41,7 @@ import { AI_CHAT_UNGROUPED_MESSAGE_POSITION } from '@/ai-chat/messages/constants
 import { aiChatThreadMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadMessageFamilySelector';
 import { isAiChatMessageOwn } from '@/ai-chat/messages/utils/isAiChatMessageOwn';
 import { isAiChatApplicationPromptMessage } from '@/ai-chat/messages/utils/isAiChatApplicationPromptMessage';
-import { ChatApplicationPromptNotice } from '@/ai-chat/messages/components/ChatApplicationPromptNotice';
+import { AgentApplicationPromptNotice } from '@/ai-chat/messages/components/AgentApplicationPromptNotice';
 import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
 import { parseAiChatMessageQuote } from '@/ai-chat/messages/utils/parseAiChatMessageQuote';
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
@@ -255,7 +255,7 @@ export const ChatMessage = ({
     return (
       <>
         {separators}
-        <ChatApplicationPromptNotice message={aiChatMessage} />
+        <AgentApplicationPromptNotice message={aiChatMessage} />
         {isNonEmptyArray(attachments) && (
           <ChatMessageAttachments files={attachments} isRightAligned={false} />
         )}
@@ -358,12 +358,12 @@ export const ChatMessage = ({
             />
           )}
           {isToolsOnlyTurn && (
-            <ChatToolsOnlyTurn
+            <AgentToolsOnlyTurn
               message={aiChatMessage}
               hasTrailingSpace={hasFinishedStreamingInView && hasHeader}
             >
               {messageContent}
-            </ChatToolsOnlyTurn>
+            </AgentToolsOnlyTurn>
           )}
           {!isToolsOnlyTurn && isUser && (
             <ChatUserMessageText
@@ -383,7 +383,7 @@ export const ChatMessage = ({
               isRightAligned={isRightAligned}
             />
           )}
-          {shouldShowError && <ChatErrorRenderer error={error} />}
+          {shouldShowError && <AgentErrorRenderer error={error} />}
         </StyledMessageContainer>
         {hasFooter && (
           <StyledChatMessageFooter

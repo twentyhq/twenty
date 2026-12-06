@@ -13,18 +13,18 @@ import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { ChatInlineBanner } from '@/ai-chat/components/ChatInlineBanner';
 import { ChatEmptyState } from '@/ai-chat/composer/components/ChatEmptyState';
 import { ChatParticipantMentionBar } from '@/ai-chat/composer/components/ChatParticipantMentionBar';
-import { ChatQueuedMessages } from '@/ai-chat/composer/components/ChatQueuedMessages';
-import { ChatPendingAskGate } from '@/ai-chat/tool-calls/components/ChatPendingAskGate';
-import { ChatWorkspaceCreditsExhaustedBanner } from '@/ai-chat/usage/components/ChatWorkspaceCreditsExhaustedBanner';
-import { ChatUsageLimitReachedBanner } from '@/ai-chat/usage/components/ChatUsageLimitReachedBanner';
-import { ChatUserCreditsExhaustedBanner } from '@/ai-chat/usage/components/ChatUserCreditsExhaustedBanner';
-import { ChatStandaloneError } from '@/ai-chat/composer/components/ChatStandaloneError';
+import { AgentQueuedMessages } from '@/ai-chat/composer/components/AgentQueuedMessages';
+import { AgentPendingAskGate } from '@/ai-chat/tool-calls/components/AgentPendingAskGate';
+import { AiWorkspaceCreditsExhaustedBanner } from '@/ai-chat/usage/components/AiWorkspaceCreditsExhaustedBanner';
+import { AiUsageLimitReachedBanner } from '@/ai-chat/usage/components/AiUsageLimitReachedBanner';
+import { AiUserCreditsExhaustedBanner } from '@/ai-chat/usage/components/AiUserCreditsExhaustedBanner';
+import { AgentStandaloneError } from '@/ai-chat/composer/components/AgentStandaloneError';
 import { ChatComposerAttachmentPreviews } from '@/ai-chat/composer/components/ChatComposerAttachmentPreviews';
 import { ChatComposerLeftActions } from '@/ai-chat/composer/components/ChatComposerLeftActions';
 import { ChatDictationEffect } from '@/ai-chat/dictation/components/ChatDictationEffect';
 import { ChatDictationHint } from '@/ai-chat/dictation/components/ChatDictationHint';
 import { ChatComposerActionsRow } from '@/ai-chat/components/ChatComposerActionsRow';
-import { ChatContextUsageButton } from '@/ai-chat/usage/components/ChatContextUsageButton';
+import { AiContextUsageButton } from '@/ai-chat/usage/components/AiContextUsageButton';
 import { AiChatComposerActionsRowContext } from '@/ai-chat/contexts/AiChatComposerActionsRowContext';
 import { ChatSendMessageButton } from '@/ai-chat/composer/components/ChatSendMessageButton';
 import { useSendAiChatComposerMessage } from '@/ai-chat/composer/hooks/useSendAiChatComposerMessage';
@@ -219,7 +219,7 @@ const EditableAiChatEditorSection = () => {
       {!aiChatHasMessage && (
         <StyledMessageListPlaceholder>
           {!isComposerCentered && !isDirectMessage && <ChatEmptyState />}
-          <ChatStandaloneError />
+          <AgentStandaloneError />
         </StyledMessageListPlaceholder>
       )}
 
@@ -233,16 +233,16 @@ const EditableAiChatEditorSection = () => {
           <ChatInlineBanner>{t`No AI provider is configured on this instance.`}</ChatInlineBanner>
         )}
         {hasReachedAiChatCreditsCap && !isDirectMessage && (
-          <ChatWorkspaceCreditsExhaustedBanner />
+          <AiWorkspaceCreditsExhaustedBanner />
         )}
         {shouldShowUsageLimitBanner && !isDirectMessage && (
-          <ChatUsageLimitReachedBanner />
+          <AiUsageLimitReachedBanner />
         )}
-        {!isDirectMessage && <ChatUserCreditsExhaustedBanner />}
+        {!isDirectMessage && <AiUserCreditsExhaustedBanner />}
         {!isDirectMessage && <ChatParticipantMentionBar editor={editor} />}
         <StyledComposerStack>
-          <ChatQueuedMessages />
-          <ChatPendingAskGate>{composer}</ChatPendingAskGate>
+          <AgentQueuedMessages />
+          <AgentPendingAskGate>{composer}</AgentPendingAskGate>
         </StyledComposerStack>
       </StyledInputArea>
       <StyledComposerBottomSpacer
@@ -274,7 +274,7 @@ export const ChatEditorSection = () => {
         <StyledViewOnlyRow>
           {access === 'viewer' && !isDirectMessage && (
             <AiChatComposerActionsRowContext.Provider value={viewOnlyInputArea}>
-              <ChatContextUsageButton />
+              <AiContextUsageButton />
             </AiChatComposerActionsRowContext.Provider>
           )}
           <div role="status">
@@ -285,7 +285,7 @@ export const ChatEditorSection = () => {
                 : t`View only — You can read this conversation.`}
           </div>
         </StyledViewOnlyRow>
-        <ChatStandaloneError />
+        <AgentStandaloneError />
       </StyledInputArea>
     );
   }

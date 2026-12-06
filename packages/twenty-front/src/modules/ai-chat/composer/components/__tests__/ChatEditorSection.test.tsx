@@ -28,8 +28,8 @@ jest.mock('@/ai-chat/composer/hooks/useSendAiChatComposerMessage', () => ({
     sendAiChatComposerMessage: jest.fn(),
   }),
 }));
-jest.mock('@/ai-chat/tool-calls/components/ChatPendingAskGate', () => ({
-  ChatPendingAskGate: ({ children }: { children: ReactNode }) => children,
+jest.mock('@/ai-chat/tool-calls/components/AgentPendingAskGate', () => ({
+  AgentPendingAskGate: ({ children }: { children: ReactNode }) => children,
 }));
 
 const objectMetadataItems = getTestEnrichedObjectMetadataItemsMock();

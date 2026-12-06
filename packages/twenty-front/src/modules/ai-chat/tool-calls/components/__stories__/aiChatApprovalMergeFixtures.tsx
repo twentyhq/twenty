@@ -1,8 +1,8 @@
 import { IconGoogle } from 'twenty-ui/icon';
 
-import { type ChatApprovalMergeFixture } from '@/ai-chat/tool-calls/components/__stories__/ChatApprovalMergeFixture';
+import { type AgentApprovalMergeFixture } from '@/ai-chat/tool-calls/components/__stories__/AgentApprovalMergeFixture';
 
-export const AI_CHAT_APPROVAL_MERGE_FIXTURES: readonly ChatApprovalMergeFixture[] =
+export const AI_CHAT_APPROVAL_MERGE_FIXTURES: readonly AgentApprovalMergeFixture[] =
   [
     {
       id: 'merge-google',

@@ -53,8 +53,8 @@ jest.mock('@/ai-chat/messages/components/ChatMessageReactions', () => ({
   ChatMessageReactions: () => null,
 }));
 
-jest.mock('@/ai-chat/messages/components/ChatErrorRenderer', () => ({
-  ChatErrorRenderer: ({ error }: { error: Error }) => <>{error.message}</>,
+jest.mock('@/ai-chat/messages/components/AgentErrorRenderer', () => ({
+  AgentErrorRenderer: ({ error }: { error: Error }) => <>{error.message}</>,
 }));
 
 jest.mock('~/hooks/useCopyToClipboard', () => ({

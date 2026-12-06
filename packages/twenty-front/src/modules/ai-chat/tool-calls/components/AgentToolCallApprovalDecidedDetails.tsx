@@ -1,0 +1,162 @@
+import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
+import { type ProposeToolCallToolResult } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { IconMail } from 'twenty-ui/icon';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+
+import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
+import { AgentApprovalEmailReview } from '@/ai-chat/tool-calls/components/AgentApprovalEmailReview';
+import { AgentToolCallApprovalArgumentsEditor } from '@/ai-chat/tool-calls/components/AgentToolCallApprovalArgumentsEditor';
+import { AgentToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AgentToolCallApprovalRecord';
+import { AgentToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AgentToolCallApprovalRecordChanges';
+import { getProposedToolCallLabel } from '@/ai-chat/tool-calls/utils/getProposedToolCallLabel';
+import { getProposedToolCallRecordTarget } from '@/ai-chat/tool-calls/utils/getProposedToolCallRecordTarget';
+import { readEmailDraftFromToolArguments } from '@/ai-chat/tool-calls/utils/readEmailDraftFromToolArguments';
+
+const StyledOutcome = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing['0.5']};
+`;
+
+const StyledError = styled.div`
+  color: ${themeCssVariables.font.color.danger};
+`;
+
+const StyledDecision = styled.div`
+  color: ${themeCssVariables.font.color.primary};
+  font-weight: ${themeCssVariables.font.weight.medium};
+`;
+
+const StyledTitleStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing['0.5']};
+  min-width: 0;
+`;
+
+const StyledTitle = styled.div`
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const StyledSummary = styled.div`
+  color: ${themeCssVariables.font.color.secondary};
+  font-weight: ${themeCssVariables.font.weight.regular};
+  line-height: ${themeCssVariables.text.lineHeight.md};
+`;
+
+type AgentToolCallApprovalDecidedDetailsProps = {
+  toolCallId: string;
+  result: ProposeToolCallToolResult;
+};
+
+export const AgentToolCallApprovalDecidedDetails = ({
+  toolCallId,
+  result,
+}: AgentToolCallApprovalDecidedDetailsProps) => {
+  const { t } = useLingui();
+  const theme = useTheme();
+  const { proposal, status, feedback, error } = result;
+  const outcomeError =
+    error ??
+    (status === 'conflict'
+      ? t`The record changed since it was proposed, so nothing was run.`
+      : undefined);
+  const { template } = proposal;
+  const { objectNameSingular, recordId } =
+    getProposedToolCallRecordTarget(proposal);
+
+  const isEmail = template === 'email';
+  const hasRecordFields =
+    (template === 'recordCreate' || template === 'recordUpdate') &&
+    isDefined(objectNameSingular);
+  const isDeletedRecord = template === 'recordDelete' && status === 'approved';
+
+  const getDecisionLabel = () => {
+    if (status === 'rejected') {
+      return t`Rejected`;
+    }
+
+    if (status === 'approved' || status === 'failed' || status === 'conflict') {
+      return t`Approved`;
+    }
+
+    return undefined;
+  };
+
+  const decisionLabel = getDecisionLabel();
+  const hasOutcome =
+    isDefined(decisionLabel) ||
+    isNonEmptyString(feedback) ||
+    isNonEmptyString(outcomeError);
+
+  return (
+    <ApprovalCard
+      title={
+        <StyledTitleStack>
+          <StyledTitle>{getProposedToolCallLabel(proposal)}</StyledTitle>
+          {!isEmail && isNonEmptyString(proposal.summary) && (
+            <StyledSummary>
+              <TextWithChatReferences text={proposal.summary} />
+            </StyledSummary>
+          )}
+        </StyledTitleStack>
+      }
+      icon={isEmail ? <IconMail size={theme.icon.size.md} /> : undefined}
+      contentVariant={isEmail ? 'plain' : 'boxed'}
+      hint={
+        hasOutcome ? (
+          <StyledOutcome>
+            {isDefined(decisionLabel) && (
+              <StyledDecision>{decisionLabel}</StyledDecision>
+            )}
+            {isNonEmptyString(feedback) && (
+              <div>{t`Feedback: ${feedback}`}</div>
+            )}
+            {isNonEmptyString(outcomeError) && (
+              <StyledError>{outcomeError}</StyledError>
+            )}
+          </StyledOutcome>
+        ) : undefined
+      }
+    >
+      {isEmail && (
+        <AgentApprovalEmailReview
+          draft={readEmailDraftFromToolArguments(proposal.arguments)}
+          onDraftChange={() => {}}
+          disabled
+        />
+      )}
+      {isDefined(objectNameSingular) &&
+        isDefined(recordId) &&
+        !isDeletedRecord && (
+          <AgentToolCallApprovalRecord
+            objectNameSingular={objectNameSingular}
+            recordId={recordId}
+            label={t`Record:`}
+          />
+        )}
+      {hasRecordFields && (
+        <AgentToolCallApprovalRecordChanges
+          toolCallId={toolCallId}
+          objectNameSingular={objectNameSingular}
+          values={proposal.arguments}
+          readonly
+        />
+      )}
+      {!isEmail && !hasRecordFields && template !== 'recordDelete' && (
+        <AgentToolCallApprovalArgumentsEditor
+          defaultArguments={proposal.arguments}
+          readonly
+          onChange={() => {}}
+        />
+      )}
+    </ApprovalCard>
+  );
+};

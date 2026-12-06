@@ -16,16 +16,14 @@ const useAiChatEditor = jest.fn();
 jest.mock('@/ai-chat/composer/hooks/useAiChatEditor', () => ({
   useAiChatEditor: () => useAiChatEditor(),
 }));
-jest.mock('@/ai-chat/composer/components/ChatStandaloneError', () => ({
-  ChatStandaloneError: () => null,
+jest.mock('@/ai-chat/composer/components/AgentStandaloneError', () => ({
+  AgentStandaloneError: () => null,
 }));
-jest.mock('@/ai-chat/tool-calls/components/ChatPendingAskGate', () => ({
-  ChatPendingAskGate: ({ children }: { children: ReactNode }) => children,
+jest.mock('@/ai-chat/tool-calls/components/AgentPendingAskGate', () => ({
+  AgentPendingAskGate: ({ children }: { children: ReactNode }) => children,
 }));
-jest.mock('@/ai-chat/usage/components/ChatContextUsageButton', () => ({
-  ChatContextUsageButton: () => (
-    <button type="button">Context and usage</button>
-  ),
+jest.mock('@/ai-chat/usage/components/AiContextUsageButton', () => ({
+  AiContextUsageButton: () => <button type="button">Context and usage</button>,
 }));
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <JotaiProvider store={jotaiStore}>

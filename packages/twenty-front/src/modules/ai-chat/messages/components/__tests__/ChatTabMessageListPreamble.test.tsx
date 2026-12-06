@@ -50,9 +50,9 @@ jest.mock('@/ai-chat/messages/components/ChatNonLastMessageIdsList', () => ({
   ChatNonLastMessageIdsList: jest.fn(() => null),
 }));
 jest.mock(
-  '@/ai-chat/messages/components/ChatLastMessageWithStreamingState',
+  '@/ai-chat/messages/components/AgentLastMessageWithStreamingState',
   () => ({
-    ChatLastMessageWithStreamingState: () => null,
+    AgentLastMessageWithStreamingState: () => null,
   }),
 );
 const mockPinScrollToBottom = jest.fn();

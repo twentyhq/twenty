@@ -2,7 +2,7 @@ import { MarkdownRenderer } from '@/ai-chat/message-content/components/MarkdownR
 import { StyledChatContentContainer } from '@/ai-chat/components/StyledChatContentContainer';
 import { styled } from '@linaria/react';
 
-import { ChatSuggestedPrompts } from '@/ai-chat/composer/components/ChatSuggestedPrompts';
+import { AgentSuggestedPrompts } from '@/ai-chat/composer/components/AgentSuggestedPrompts';
 import { useShouldShowAiChatEmptyState } from '@/ai-chat/hooks/useShouldShowAiChatEmptyState';
 
 const StyledEmptyState = styled(StyledChatContentContainer)`
@@ -27,7 +27,7 @@ export const ChatEmptyState = ({ isCentered = false }: ChatEmptyStateProps) => {
 
   return (
     <StyledEmptyState>
-      <ChatSuggestedPrompts isCentered={isCentered} />
+      <AgentSuggestedPrompts isCentered={isCentered} />
     </StyledEmptyState>
   );
 };
