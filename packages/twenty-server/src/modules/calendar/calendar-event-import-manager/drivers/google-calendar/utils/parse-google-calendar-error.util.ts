@@ -1,17 +1,42 @@
+import { isNonEmptyString, isObject, isString } from '@sniptt/guards';
+import { type GaxiosError } from 'gaxios';
+
 import {
   CalendarEventImportDriverException,
   CalendarEventImportDriverExceptionCode,
 } from 'src/modules/calendar/calendar-event-import-manager/drivers/exceptions/calendar-event-import-driver.exception';
 
+type GoogleCalendarErrorResponseData = {
+  error?:
+    | string
+    | {
+        message?: string;
+        errors?: { reason?: string; message?: string }[];
+      };
+  error_description?: string;
+};
+
 export const parseGoogleCalendarError = (
-  error: {
-    code?: number;
-    reason: string;
-    message: string;
-  },
-  options?: { cause?: unknown },
+  error: GaxiosError<GoogleCalendarErrorResponseData>,
 ): CalendarEventImportDriverException => {
-  const { code, reason, message } = error;
+  const code = error.response?.status;
+  const responseError = error.response?.data?.error;
+  const apiError = isObject(responseError) ? responseError : undefined;
+  const firstApiErrorDetail = apiError?.errors?.[0];
+
+  const reason =
+    firstApiErrorDetail?.reason ??
+    (isString(responseError) ? responseError : '');
+
+  const message =
+    [
+      firstApiErrorDetail?.message,
+      apiError?.message,
+      error.response?.data?.error_description,
+      error.message,
+    ].find(isNonEmptyString) ?? '';
+
+  const options = { cause: error };
 
   if (code === 400) {
     if (reason === 'invalid_grant') {
