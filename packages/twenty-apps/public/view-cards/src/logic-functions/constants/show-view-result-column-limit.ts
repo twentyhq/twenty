@@ -1,0 +1,1 @@
+export const SHOW_VIEW_RESULT_COLUMN_LIMIT = 8;
