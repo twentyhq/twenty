@@ -4,9 +4,11 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { type ColumnMetadata } from 'typeorm/metadata/ColumnMetadata';
 import { type EntityMetadata } from 'typeorm/metadata/EntityMetadata';
 
+import semver from 'semver';
 import { DataSource } from 'typeorm';
 import { isDefined } from 'twenty-shared/utils';
 
+import { TWENTY_CURRENT_VERSION } from 'src/engine/core-modules/upgrade/constants/twenty-current-version.constant';
 import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
 import {
@@ -93,7 +95,12 @@ export class UpgradeAwareEntityMetadataAdapter implements OnModuleInit {
       const index = this.stepNameToIndex.get(lastAttempted.name);
 
       if (!isDefined(index)) {
-        nextCursor = 0;
+        const lastAttemptedVersion = lastAttempted.name.split('_')[0];
+        const isRunByNewerServer =
+          isDefined(semver.valid(lastAttemptedVersion)) &&
+          semver.gt(lastAttemptedVersion, TWENTY_CURRENT_VERSION);
+
+        nextCursor = isRunByNewerServer ? this.stepNameToIndex.size : 0;
       } else {
         nextCursor = lastAttempted.status === 'completed' ? index + 1 : index;
       }
