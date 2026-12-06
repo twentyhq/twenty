@@ -51,6 +51,16 @@ export const Truncated: Story = {
   },
 };
 
+export const TruncatedInBlock: Story = {
+  args: Truncated.args,
+  render: (args) => (
+    <p>
+      <TextLink {...args} />
+    </p>
+  ),
+  play: Truncated.play,
+};
+
 export const UnsafeDestination: Story = {
   args: {
     href: 'javascript:alert(1)',
