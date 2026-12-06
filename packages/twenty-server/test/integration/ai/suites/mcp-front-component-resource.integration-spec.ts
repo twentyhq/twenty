@@ -8,6 +8,10 @@ import { uploadApplicationFile } from 'test/integration/metadata/suites/applicat
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import {
+  FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME,
+  MCP_APP_VIEW_ONLY_RESULT_META_KEY,
+} from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
@@ -279,6 +283,48 @@ describe('MCP front component resource (integration)', () => {
           data: { uri: resourceUri },
         });
       });
+    });
+  });
+
+  describe('session tool', () => {
+    it('should open a session whose component URL serves the component', async () => {
+      const response = await postMcp({
+        body: {
+          jsonrpc: '2.0',
+          method: 'tools/call',
+          params: {
+            name: FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME,
+            arguments: { frontComponentId },
+          },
+          id: 'session-open',
+        },
+        bearer: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      });
+
+      expect(response.body.result.isError).toBe(false);
+      expect(response.body.result.structuredContent).toBeUndefined();
+
+      const session =
+        response.body.result._meta[MCP_APP_VIEW_ONLY_RESULT_META_KEY];
+
+      expect(session).toEqual({
+        userId: expect.any(String),
+        applicationAccessToken: expect.any(String),
+        applicationVariables: {},
+        frontComponentUrl: expect.any(String),
+      });
+      expect(JSON.stringify(response.body.result.content)).not.toContain(
+        session.applicationAccessToken,
+      );
+
+      const sessionComponentUrl = new URL(session.frontComponentUrl);
+
+      expect(sessionComponentUrl.pathname).toBe(componentUrl.pathname);
+
+      const moduleResponse = await fetchModule(sessionComponentUrl);
+
+      expect(moduleResponse.status).toBe(200);
+      expect(moduleResponse.body).toContain(BUILT_COMPONENT_MARKER);
     });
   });
 
