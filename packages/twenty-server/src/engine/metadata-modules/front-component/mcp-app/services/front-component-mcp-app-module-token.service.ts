@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 
 import { createHmac, timingSafeEqual } from 'crypto';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
 import { JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
 import { FRONT_COMPONENT_MCP_APP_MODULE_TOKEN_PERIOD_MS } from 'src/engine/metadata-modules/front-component/mcp-app/constants/front-component-mcp-app-module-token-period-ms.constant';
@@ -36,7 +38,7 @@ export class FrontComponentMcpAppModuleTokenService {
   }): boolean {
     const match = TOKEN_PATTERN.exec(token);
 
-    if (match === null) {
+    if (!isDefined(match)) {
       return false;
     }
 

@@ -211,7 +211,7 @@ export class FrontComponentMcpAppService {
   }): Promise<Buffer> {
     switch (moduleFileName) {
       case FRONT_COMPONENT_MCP_APP_MODULE_FILE_NAMES.component: {
-        const componentSource = await this.readBuiltFile({
+        const componentSource = await this.readBuiltFileOrThrow({
           workspaceId: moduleLocation.workspaceId,
           application,
           resourcePath: frontComponent.builtComponentPath,
@@ -237,7 +237,7 @@ export class FrontComponentMcpAppService {
           );
         }
 
-        return this.readBuiltFile({
+        return this.readBuiltFileOrThrow({
           workspaceId: moduleLocation.workspaceId,
           application,
           resourcePath: sharedDependenciesBuiltPath,
@@ -321,7 +321,7 @@ export class FrontComponentMcpAppService {
       .digest('base64url');
   }
 
-  private async readBuiltFile({
+  private async readBuiltFileOrThrow({
     workspaceId,
     application,
     resourcePath,
