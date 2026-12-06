@@ -1,3 +1,4 @@
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyArray } from 'twenty-shared/utils';
@@ -32,6 +33,7 @@ export class AgentChatInboxParticipantWriterService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
     private readonly privateRecordSystemWriteService: PrivateRecordSystemWriteService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
   ) {}
 
   async writeParticipantInboxState({
@@ -156,6 +158,8 @@ export class AgentChatInboxParticipantWriterService {
           !existingParticipantWorkspaceMemberIds.has(workspaceMemberId),
       );
     const insertedParticipantIds = new Set<string>();
+    const isRuleAccessEnabled =
+      await this.threadAccessService.isRuleAccessEnabled(workspaceId);
     const shouldMarkAsMentioned =
       reason === AgentChatInboxDeliveryReason.MENTION;
 
@@ -176,13 +180,21 @@ export class AgentChatInboxParticipantWriterService {
         insertedParticipantIds.add(id);
       }
 
-      await this.privateRecordSystemWriteService.setRecordsPrivacy({
-        workspaceId,
-        objectMetadataId: participantObjectMetadata.id,
-        recordIds: identifiers.map(({ id }) => id),
-        isPrivate: true,
-        transactionScope: scope,
-      });
+      if (isRuleAccessEnabled) {
+        await this.threadAccessService.recomputeThreadsAccess({
+          workspaceId,
+          threadIds: [threadId],
+          transactionScope: scope,
+        });
+      } else {
+        await this.privateRecordSystemWriteService.setRecordsPrivacy({
+          workspaceId,
+          objectMetadataId: participantObjectMetadata.id,
+          recordIds: identifiers.map(({ id }) => id),
+          isPrivate: true,
+          transactionScope: scope,
+        });
+      }
 
       participantsBefore = await findParticipants();
     }
@@ -216,14 +228,16 @@ export class AgentChatInboxParticipantWriterService {
 
     const participantsAfter = await findParticipants();
 
-    await this.recordShareSystemWriteService.insertRecordShares({
-      workspaceId,
-      recordShares: buildAgentChatThreadParticipantOwnerShares({
-        participants: participantsAfter,
-        objectMetadataId: participantObjectMetadata.id,
-      }),
-      transactionScope: scope,
-    });
+    if (!isRuleAccessEnabled) {
+      await this.recordShareSystemWriteService.insertRecordShares({
+        workspaceId,
+        recordShares: buildAgentChatThreadParticipantOwnerShares({
+          participants: participantsAfter,
+          objectMetadataId: participantObjectMetadata.id,
+        }),
+        transactionScope: scope,
+      });
+    }
 
     return participantsAfter.map((participantAfter) => ({
       before:

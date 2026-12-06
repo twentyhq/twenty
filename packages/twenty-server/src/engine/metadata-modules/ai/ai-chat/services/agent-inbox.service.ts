@@ -1,3 +1,4 @@
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
@@ -67,6 +68,7 @@ export class AgentInboxService {
     private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
     private readonly inboxParticipantWriterService: AgentChatInboxParticipantWriterService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
     private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
@@ -334,6 +336,10 @@ export class AgentInboxService {
     threadId: string;
     flatApplication: FlatApplication;
   }): Promise<void> {
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      return;
+    }
+
     const { flatObjectMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',
@@ -560,10 +566,13 @@ export class AgentInboxService {
     threadId: string;
     title: string;
   }): Promise<AgentChatThreadWorkspaceEntity> {
+    const isPrivate =
+      !(await this.threadAccessService.isRuleAccessEnabled(workspaceId));
+
     await this.threadRepository.query(workspaceId, ({ manager, table }) =>
       manager.query(
-        `INSERT INTO ${table('agentChatThread')} (id, title, "${IS_PRIVATE_COLUMN_NAME}") VALUES ($1, $2, true)`,
-        [threadId, title],
+        `INSERT INTO ${table('agentChatThread')} (id, title, "${IS_PRIVATE_COLUMN_NAME}") VALUES ($1, $2, $3)`,
+        [threadId, title, isPrivate],
       ),
     );
 

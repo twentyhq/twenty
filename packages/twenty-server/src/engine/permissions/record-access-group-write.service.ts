@@ -90,6 +90,33 @@ export class RecordAccessGroupWriteService {
     });
   }
 
+  async recomputeRecords({
+    workspaceId,
+    objectMetadataId,
+    recordIds,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    recordIds: string[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<void> {
+    if (recordIds.length === 0) {
+      return;
+    }
+
+    const steps = await this.recomputeAfterWrite({
+      workspaceId,
+      objectMetadataId,
+      writtenRecordIds: recordIds,
+      isRecomputingWrittenRecords: true,
+      recordsBefore: [],
+      transactionScope,
+    });
+
+    await this.persistPlan({ workspaceId, steps });
+  }
+
   async recomputeAfterAccessGroupChanged({
     workspaceId,
     objectMetadataId,
