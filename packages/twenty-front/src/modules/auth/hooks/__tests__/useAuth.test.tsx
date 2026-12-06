@@ -11,6 +11,7 @@ import {
   queries,
   results,
   token,
+  variables,
 } from '@/auth/hooks/__mocks__/useAuth';
 import { affiliatePartnerNameState } from '@/auth/states/affiliatePartnerNameState';
 import { isEmailVerificationRequiredState } from '@/client-config/states/isEmailVerificationRequiredState';
@@ -22,8 +23,11 @@ import {
   type CurrentWorkspace,
   currentWorkspaceState,
 } from '@/auth/states/currentWorkspaceState';
+import { loginTokenState } from '@/auth/states/loginTokenState';
+import { qrCodeState } from '@/auth/states/qrCode';
 import { returnToPathState } from '@/auth/states/returnToPathState';
 import { renderHook } from '@testing-library/react';
+import { GraphQLError } from 'graphql';
 import { getDefaultStore } from 'jotai';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { ToastProvider } from 'twenty-ui/components/feedback';
@@ -115,6 +119,37 @@ describe('useAuth', () => {
 
     expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalled();
     expect(mocks.getCurrentUser.result).toHaveBeenCalled();
+  });
+
+  it('should drop the previous provisioning QR code when a new login requires two-factor provisioning', async () => {
+    getDefaultStore().set(qrCodeState.atom, 'otpauth://totp/previous-account');
+    mocks.getAuthTokensFromLoginToken.result.mockImplementationOnce(
+      () =>
+        ({
+          errors: [
+            new GraphQLError('Two factor authentication provision required', {
+              extensions: {
+                subCode: 'TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED',
+              },
+            }),
+          ],
+        }) as unknown as ReturnType<
+          typeof mocks.getAuthTokensFromLoginToken.result
+        >,
+    );
+
+    const { result } = renderHooks();
+
+    await act(async () => {
+      await result.current.getAuthTokensFromLoginToken(token);
+    });
+
+    expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalledTimes(1);
+    expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalledWith(
+      variables.getAuthTokensFromLoginToken,
+    );
+    expect(getDefaultStore().get(loginTokenState.atom)).toBe(token);
+    expect(getDefaultStore().get(qrCodeState.atom)).toBeNull();
   });
 
   it('should handle credential sign-in', async () => {

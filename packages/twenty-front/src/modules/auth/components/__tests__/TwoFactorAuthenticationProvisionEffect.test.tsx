@@ -1,7 +1,7 @@
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
@@ -77,6 +77,74 @@ describe('TwoFactorAuthenticationSetupEffect', () => {
     renderEffect();
 
     await waitFor(() => expect(jotaiStore.get(qrCodeState.atom)).toBe(uri));
+  });
+
+  const PREVIOUS_PROVISIONING_RESULT = {
+    data: {
+      initiateOTPProvisioning: {
+        uri: 'otpauth://totp/Twenty:previous@example.com?secret=PREVIOUS',
+      },
+    },
+  };
+
+  const mockPendingProvisioning = () => {
+    let resolveProvisioning: (
+      value: typeof PREVIOUS_PROVISIONING_RESULT,
+    ) => void = () => undefined;
+
+    mockInitiateCurrentUserWorkspaceOtpProvisioning.mockReturnValue(
+      new Promise<typeof PREVIOUS_PROVISIONING_RESULT>((resolve) => {
+        resolveProvisioning = resolve;
+      }),
+    );
+
+    return () => resolveProvisioning(PREVIOUS_PROVISIONING_RESULT);
+  };
+
+  const expectOneProvisioningRequest = async () => {
+    await waitFor(() =>
+      expect(
+        mockInitiateCurrentUserWorkspaceOtpProvisioning,
+      ).toHaveBeenCalledTimes(1),
+    );
+    expect(
+      mockInitiateCurrentUserWorkspaceOtpProvisioning,
+    ).toHaveBeenCalledWith({
+      variables: {
+        loginToken: 'login-token',
+        origin: 'https://apple.twenty.com',
+      },
+    });
+  };
+
+  it('ignores a provisioning response that arrives after another login started', async () => {
+    const resolveProvisioning = mockPendingProvisioning();
+
+    renderEffect();
+    await expectOneProvisioningRequest();
+
+    jotaiStore.set(loginTokenState.atom, 'other-login-token');
+
+    await act(async () => {
+      resolveProvisioning();
+    });
+
+    expect(jotaiStore.get(qrCodeState.atom)).toBeNull();
+  });
+
+  it('ignores a provisioning response that arrives after leaving setup', async () => {
+    const resolveProvisioning = mockPendingProvisioning();
+
+    const { unmount } = renderEffect();
+    await expectOneProvisioningRequest();
+
+    unmount();
+
+    await act(async () => {
+      resolveProvisioning();
+    });
+
+    expect(jotaiStore.get(qrCodeState.atom)).toBeNull();
   });
 
   it('sends the member to the recovery code step when setup is reserved for a recovery', async () => {
