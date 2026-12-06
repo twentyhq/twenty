@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
 import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
+import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
 import { isAgentChatRuleAccessEnabled } from 'src/engine/permissions/agent-chat-thread-access/utils/is-agent-chat-rule-access-enabled.util';
 import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
@@ -43,21 +44,16 @@ export class AgentChatThreadAccessService {
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',
       ]);
-    const threadObjectMetadata = findAgentChatFlatObjectMetadata(
-      flatObjectMetadataMaps,
-      'agentChatThread',
-    );
-    const participantObjectMetadata = findAgentChatFlatObjectMetadata(
-      flatObjectMetadataMaps,
-      'agentChatThreadParticipant',
-    );
-
-    if (
-      !isDefined(threadObjectMetadata) ||
-      !isDefined(participantObjectMetadata)
-    ) {
-      return;
-    }
+    const threadObjectMetadata =
+      findAgentChatFlatObjectMetadata(
+        flatObjectMetadataMaps,
+        'agentChatThread',
+      ) ?? throwAgentChatThreadNotFound();
+    const participantObjectMetadata =
+      findAgentChatFlatObjectMetadata(
+        flatObjectMetadataMaps,
+        'agentChatThreadParticipant',
+      ) ?? throwAgentChatThreadNotFound();
 
     const uniqueThreadIds = [...new Set(threadIds)];
     const participants = await transactionScope.executeRawQuery(

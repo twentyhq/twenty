@@ -1,6 +1,8 @@
-import { parse } from 'graphql';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
+import { OPEN_DIRECT_MESSAGE } from 'test/integration/ai/utils/open-direct-message-mutation.constant';
+import { CREATE_THREAD } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
+import { ADD_PARTICIPANTS } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
@@ -20,18 +22,6 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
-
-const CREATE_THREAD = parse(
-  'mutation CreateThread { createChatThread { id } }',
-);
-
-const ADD_PARTICIPANTS = parse(
-  'mutation AddParticipants($input: AddAgentChatThreadParticipantsInput!) { addAgentChatThreadParticipants(input: $input) }',
-);
-
-const OPEN_DIRECT_MESSAGE = parse(
-  'mutation OpenDirectMessage($workspaceMemberId: UUID!) { openDirectMessage(workspaceMemberId: $workspaceMemberId) }',
-);
 
 const setRuleAccess = async (value: boolean) => {
   await updateFeatureFlag({
