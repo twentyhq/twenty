@@ -12,6 +12,10 @@ import { CURRENCY_PICKER_PROP_DESCRIPTIONS } from './currencyPickerPropDescripti
 import { COUNT_PAGER_PROP_DESCRIPTIONS } from './countPagerPropDescriptions';
 import { OVERFLOWING_LIST_PROP_DESCRIPTIONS } from './overflowingListPropDescriptions';
 import { METRIC_ROW_PROP_DESCRIPTIONS } from './metricRowPropDescriptions';
+import { CHIP_LINK_PROP_DESCRIPTIONS } from './chipLinkPropDescriptions';
+import { TEXT_LINK_PROP_DESCRIPTIONS } from './textLinkPropDescriptions';
+import { AUTO_LINK_TEXT_PROP_DESCRIPTIONS } from './autoLinkTextPropDescriptions';
+import { BOOLEAN_VALUE_PROP_DESCRIPTIONS } from './booleanValuePropDescriptions';
 import { DETAILS_ROW_PROP_DESCRIPTIONS } from './detailsRowPropDescriptions';
 import { PROGRESS_PART_PROP_DESCRIPTIONS } from './progressPartPropDescriptions';
 import { PROGRESS_RING_PROP_DESCRIPTIONS } from './progressRingPropDescriptions';
@@ -156,6 +160,42 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/data-display',
     slug: 'components/data-display/metric-row',
     propDescriptions: METRIC_ROW_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'ChipLink',
+    source: 'components/data-display/ChipLink/ChipLink.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/chip-link',
+    propDescriptions: CHIP_LINK_PROP_DESCRIPTIONS,
+    propDefaults: {
+      color: 'primary',
+      dir: 'auto',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    },
+  },
+  {
+    name: 'TextLink',
+    source: 'components/data-display/TextLink/TextLink.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/text-link',
+    propDescriptions: TEXT_LINK_PROP_DESCRIPTIONS,
+    propDefaults: { target: '_blank', rel: 'noopener noreferrer' },
+  },
+  {
+    name: 'AutoLinkText',
+    source: 'components/data-display/AutoLinkText/AutoLinkText.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/auto-link-text',
+    propDescriptions: AUTO_LINK_TEXT_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'BooleanValue',
+    source: 'components/data-display/BooleanValue/BooleanValue.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/boolean-value',
+    propDescriptions: BOOLEAN_VALUE_PROP_DESCRIPTIONS,
+    propDefaults: { trueLabel: 'True', falseLabel: 'False' },
   },
   {
     name: 'Shortcut',

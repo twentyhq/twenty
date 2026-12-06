@@ -27,8 +27,21 @@ export const computeViewRecordGqlOperationFilter = ({
   flatObjectMetadataMaps,
   filterValueDependencies,
 }: {
-  viewFilters: ViewFilterDTO[];
-  viewFilterGroups: ViewFilterGroupDTO[];
+  viewFilters: Pick<
+    ViewFilterDTO,
+    | 'id'
+    | 'fieldMetadataId'
+    | 'operand'
+    | 'value'
+    | 'viewFilterGroupId'
+    | 'positionInViewFilterGroup'
+    | 'subFieldName'
+    | 'relationTargetFieldMetadataId'
+  >[];
+  viewFilterGroups: Pick<
+    ViewFilterGroupDTO,
+    'id' | 'parentViewFilterGroupId' | 'logicalOperator'
+  >[];
   presetFilter: ViewDTO['presetFilter'];
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;

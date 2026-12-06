@@ -21,7 +21,7 @@ import { updateOneOperationFactory } from 'test/integration/graphql/utils/update
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
-import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
+import { setObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/set-object-records-permissions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/row-level-permission-predicate/utils/upsert-row-level-permission-rules.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
@@ -107,40 +107,15 @@ describe('Records shared beyond the role that can access their object', () => {
       token,
     );
 
-  // The upsert replaces the role's whole list, so keep its other objects as they are
-  const findOtherMemberObjectPermissions = async () => {
-    const { flatObjectPermissionMaps } =
-      await getAppProviderByClassName<WorkspaceCacheService>(
-        'WorkspaceCacheService',
-      ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatObjectPermissionMaps']);
-
-    return Object.values(flatObjectPermissionMaps.byUniversalIdentifier)
-      .filter(isDefined)
-      .filter(
-        (objectPermission) =>
-          objectPermission.roleId === memberRoleId &&
-          objectPermission.objectMetadataId !== objectMetadataId,
-      )
-      .map((objectPermission) => ({
-        objectMetadataId: objectPermission.objectMetadataId,
-      }));
-  };
-
-  const setMemberObjectAccess = async (canAccessObject: boolean) =>
-    upsertObjectPermissions({
-      expectToFail: false,
-      input: {
-        roleId: memberRoleId,
-        objectPermissions: [
-          ...(await findOtherMemberObjectPermissions()),
-          {
-            objectMetadataId,
-            canReadObjectRecords: canAccessObject,
-            canUpdateObjectRecords: canAccessObject,
-            canSoftDeleteObjectRecords: canAccessObject,
-            canDestroyObjectRecords: canAccessObject,
-          },
-        ],
+  const setMemberObjectAccess = (canAccessObject: boolean) =>
+    setObjectRecordsPermissions({
+      roleId: memberRoleId,
+      objectPermission: {
+        objectMetadataId,
+        canReadObjectRecords: canAccessObject,
+        canUpdateObjectRecords: canAccessObject,
+        canSoftDeleteObjectRecords: canAccessObject,
+        canDestroyObjectRecords: canAccessObject,
       },
     });
 
