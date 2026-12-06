@@ -40,14 +40,16 @@ const LOGIC_FUNCTION = {
   },
 };
 
+const mockFindFlatLogicFunction = jest.fn(
+  ({ flatEntityId }: { flatEntityId: string }): unknown =>
+    flatEntityId === LOGIC_FUNCTION_ID ? LOGIC_FUNCTION : undefined,
+);
+
 jest.mock(
   'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util',
   () => ({
-    findFlatEntityByIdInFlatEntityMaps: ({
-      flatEntityId,
-    }: {
-      flatEntityId: string;
-    }) => (flatEntityId === LOGIC_FUNCTION_ID ? LOGIC_FUNCTION : undefined),
+    findFlatEntityByIdInFlatEntityMaps: (args: { flatEntityId: string }) =>
+      mockFindFlatLogicFunction(args),
   }),
 );
 
@@ -204,6 +206,35 @@ describe('CoreWorkflowStepConnectionInputService', () => {
         }),
       ).rejects.toBeInstanceOf(WorkflowVersionStepException);
     }
+  });
+
+  it('rejects a value for a connection input that names no provider', async () => {
+    mockFindFlatLogicFunction.mockReturnValueOnce({
+      ...LOGIC_FUNCTION,
+      workflowActionTriggerSettings: {
+        inputSchema: [
+          {
+            type: 'object',
+            properties: {
+              options: {
+                type: 'object',
+                properties: { sender: { type: 'connection' } },
+              },
+            },
+          },
+        ],
+      },
+    });
+    const { service } = buildService({ connectedAccount: USER_ACCOUNT });
+
+    await expect(
+      service.approveConnectionInputsOrThrow({
+        workspaceId: WORKSPACE_ID,
+        previousSteps: null,
+        steps: [buildStep({ sender: CONNECTION_ID })],
+        requesterUserWorkspaceId: REQUESTER_ID,
+      }),
+    ).rejects.toBeInstanceOf(WorkflowVersionStepException);
   });
 
   it('rejects a variable in a connection input', async () => {

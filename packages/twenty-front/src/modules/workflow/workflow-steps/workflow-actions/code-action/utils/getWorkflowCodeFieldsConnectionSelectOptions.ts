@@ -21,19 +21,19 @@ export const getWorkflowCodeFieldsConnectionSelectOptions = ({
   selectedConnectionId: string | undefined;
   otherMemberConnectionLabel: string;
 }): SelectOption[] => {
-  const isRestrictedToProvider = isNonEmptyString(connectionProviderName);
-  // A named provider that can't be resolved must match no account, not every one
-  const connectionProviderId = connectionProviders.find(
-    (connectionProvider) => connectionProvider.name === connectionProviderName,
-  )?.id;
+  const connectionProviderId = isNonEmptyString(connectionProviderName)
+    ? connectionProviders.find(
+        (connectionProvider) =>
+          connectionProvider.name === connectionProviderName,
+      )?.id
+    : undefined;
 
   const options = accounts
     .filter(
       (account) =>
+        isDefined(connectionProviderId) &&
         account.applicationId === applicationId &&
-        (!isRestrictedToProvider ||
-          (isDefined(connectionProviderId) &&
-            account.connectionProviderId === connectionProviderId)),
+        account.connectionProviderId === connectionProviderId,
     )
     .map((account) => ({
       value: account.id,

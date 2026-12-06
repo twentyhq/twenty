@@ -555,7 +555,7 @@ Key points:
 
 <Accordion title="Connection inputs" description="Let the person building a workflow pick the account a step uses">
 
-A workflow action can take a connection as an input. Declare a property of type `connection`, optionally restricted to one provider with `connectionProviderName`:
+A workflow action can take a connection as an input. Declare a property of type `connection` and name the provider it comes from with `connectionProviderName`, which is required:
 
 ```ts
 const inputSchema: InputJsonSchema = {

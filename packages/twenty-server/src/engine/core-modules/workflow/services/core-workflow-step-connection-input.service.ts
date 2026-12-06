@@ -227,7 +227,9 @@ export class CoreWorkflowStepConnectionInputService {
     }
 
     if (!isNonEmptyString(connectionProviderName)) {
-      return;
+      throw buildUnusableConnectionException({
+        message: 'This connection input names no connectionProviderName',
+      });
     }
 
     const connectionProvider = isDefined(connectedAccount.connectionProviderId)

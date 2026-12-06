@@ -525,4 +525,35 @@ describe('defineLogicFunction', () => {
       'Logic function retryLimit must be an integer between 0 and 10',
     );
   });
+
+  it('reports a connection input that names no provider', () => {
+    const config: LogicFunctionConfig = {
+      universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+      name: 'Send message',
+      handler: mockHandler,
+      workflowActionTriggerSettings: {
+        inputSchema: [
+          {
+            type: 'object',
+            properties: {
+              options: {
+                type: 'object',
+                properties: { sender: { type: 'connection' } },
+              },
+              backup: {
+                type: 'connection',
+                connectionProviderName: 'linkedin',
+              },
+            },
+          },
+        ],
+      },
+    };
+
+    const result = defineLogicFunction(config);
+
+    expect(result.errors).toEqual([
+      'Connection input "options.sender" must set connectionProviderName',
+    ]);
+  });
 });

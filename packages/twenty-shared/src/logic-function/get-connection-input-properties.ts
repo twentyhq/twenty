@@ -1,10 +1,16 @@
 import { isObject } from '@sniptt/guards';
 
 import { isPlainObject } from '@/utils/typeguard/isPlainObject';
-import {
-  type InputSchema,
-  type InputSchemaProperty,
-} from '@/workflow/types/InputSchema';
+import { type InputSchemaProperty } from '@/workflow/types/InputSchema';
+
+// Only the keys read here, so the SDK's manifest-typed schemas are accepted too
+type ConnectionInputSchemaProperty = Pick<
+  InputSchemaProperty,
+  'connectionProviderName'
+> & {
+  type: string;
+  properties?: Record<string, ConnectionInputSchemaProperty>;
+};
 
 export type ConnectionInputProperty = {
   propertyPath: string[];
@@ -17,7 +23,7 @@ const collectConnectionInputProperties = ({
   input,
   parentPath,
 }: {
-  properties: NonNullable<InputSchemaProperty['properties']>;
+  properties: Record<string, ConnectionInputSchemaProperty>;
   input: unknown;
   parentPath: string[];
 }): ConnectionInputProperty[] =>
@@ -48,7 +54,7 @@ export const getConnectionInputProperties = ({
   inputSchema,
   input,
 }: {
-  inputSchema: InputSchema | undefined;
+  inputSchema: ConnectionInputSchemaProperty[] | undefined;
   input: unknown;
 }): ConnectionInputProperty[] => {
   const root = inputSchema?.[0];

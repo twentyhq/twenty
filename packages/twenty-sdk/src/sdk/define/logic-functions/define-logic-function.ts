@@ -2,10 +2,12 @@ import { HTTPMethod } from 'twenty-shared/types';
 import {
   CRON_TRIGGER_MAX_SPREAD_MS,
   CRON_TRIGGER_MIN_SPREAD_MS,
+  getConnectionInputProperties,
   isValidCronTriggerSpreadMs,
   LOGIC_FUNCTION_MAX_RETRY_LIMIT,
 } from 'twenty-shared/logic-function';
 import { isAppEventTriggerManifestSettings } from 'twenty-shared/application';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-function-config';
@@ -115,6 +117,17 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
         subject: 'Database event trigger',
         replacement: "eventTriggerSettings with on: 'recordEvent'",
       }),
+    );
+  }
+
+  for (const { propertyPath } of getConnectionInputProperties({
+    inputSchema: config.workflowActionTriggerSettings?.inputSchema,
+    input: undefined,
+  }).filter(
+    ({ connectionProviderName }) => !isNonEmptyString(connectionProviderName),
+  )) {
+    errors.push(
+      `Connection input "${propertyPath.join('.')}" must set connectionProviderName`,
     );
   }
 

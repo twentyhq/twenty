@@ -32,7 +32,20 @@ const PROVIDERS = [
 ];
 
 describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
-  it('lists the accounts of the application, named or by handle', () => {
+  it('labels an unnamed account by its handle', () => {
+    expect(
+      getWorkflowCodeFieldsConnectionSelectOptions({
+        accounts: ACCOUNTS,
+        applicationId: APPLICATION_ID,
+        connectionProviderName: 'other',
+        connectionProviders: PROVIDERS,
+        selectedConnectionId: undefined,
+        otherMemberConnectionLabel: 'Another member',
+      }),
+    ).toEqual([{ value: 'unnamed-account', label: 'unnamed@handle' }]);
+  });
+
+  it('lists nothing for an input that names no provider', () => {
     expect(
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
@@ -42,13 +55,10 @@ describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
         selectedConnectionId: undefined,
         otherMemberConnectionLabel: 'Another member',
       }),
-    ).toEqual([
-      { value: 'linkedin-account', label: 'My LinkedIn' },
-      { value: 'unnamed-account', label: 'unnamed@handle' },
-    ]);
+    ).toEqual([]);
   });
 
-  it('keeps only the accounts of the requested provider', () => {
+  it('keeps only the application accounts of the requested provider', () => {
     expect(
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
