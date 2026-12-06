@@ -128,15 +128,17 @@ describe('Chats reached through access rules (integration)', () => {
 
     threadIds.push(threadId);
 
-    await makeMetadataApiRequest({
-      query: ADD_PARTICIPANTS,
-      variables: {
-        input: {
-          threadId,
-          workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+    assertGraphQLSuccessfulResponse(
+      await makeMetadataApiRequest({
+        query: ADD_PARTICIPANTS,
+        variables: {
+          input: {
+            threadId,
+            workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+          },
         },
-      },
-    });
+      }),
+    );
 
     expect(
       await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
