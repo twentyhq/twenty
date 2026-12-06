@@ -77,7 +77,7 @@ export const bootFrontComponentMcpApp = async (
 
     setFrontComponentEnvironmentVariablesFromRenderContext({
       apiUrl: bootConfig.apiUrl,
-      functionsBaseUrl: bootConfig.functionsBaseUrl ?? undefined,
+      functionsBaseUrl: bootConfig.functionsBaseUrl,
       applicationAccessToken: session.applicationAccessToken,
       applicationVariables: session.applicationVariables,
     });
