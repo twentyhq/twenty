@@ -10,7 +10,8 @@ import { MESSAGE_CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/p
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
 import { filterExistingFieldUniversalIdentifiers } from 'src/engine/permissions/channel-visibility/utils/filter-existing-field-universal-identifiers.util';
 import { WorkspaceMemberIndividualRoleService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role.service';
-import { type WorkspaceMemberIndividualRoleRules } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { buildIndividualRoleObjectsRecordsPermissions } from 'src/engine/permissions/workspace-member-individual-role/utils/build-individual-role-objects-records-permissions.util';
+import { getWorkspaceMemberIndividualRolePrincipals } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-principals.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const { message, messageThread, attachment } = STANDARD_OBJECTS;
@@ -30,21 +31,16 @@ export class MessageChannelRuleSyncService {
     private readonly workspaceMemberIndividualRoleService: WorkspaceMemberIndividualRoleService,
   ) {}
 
-  async syncWorkspace(workspaceId: string): Promise<void> {
-    await this.workspaceMemberIndividualRoleService.syncIndividualRoles({
-      workspaceId,
-      objectUniversalIdentifiers: MESSAGE_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
-      findRules: () => this.findRules(workspaceId),
-    });
-  }
-
-  private async findRules(
-    workspaceId: string,
-  ): Promise<WorkspaceMemberIndividualRoleRules> {
-    const { flatFieldMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatFieldMetadataMaps',
-      ]);
+  async syncRules(workspaceId: string): Promise<void> {
+    const {
+      flatWorkspaceMemberMaps,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatWorkspaceMemberMaps',
+      'flatObjectMetadataMaps',
+      'flatFieldMetadataMaps',
+    ]);
     const keepExistingFields = (fieldUniversalIdentifiers: string[]) =>
       filterExistingFieldUniversalIdentifiers({
         fieldUniversalIdentifiers,
@@ -55,47 +51,61 @@ export class MessageChannelRuleSyncService {
       relations: { connectedAccount: true },
     });
 
-    return {
-      buildObjectsRecordsPermissions: (principal) => [
-        buildChannelVisibilityObjectRecordsPermissions({
-          principal,
-          channels: messageChannels,
-          objectUniversalIdentifier: message.universalIdentifier,
-          associationRelationFieldUniversalIdentifier:
-            message.fields.messageChannelMessageAssociations
-              .universalIdentifier,
-          channelIdFieldUniversalIdentifier:
-            STANDARD_OBJECTS.messageChannelMessageAssociation.fields
-              .messageChannelId.universalIdentifier,
-          unreadableFieldUniversalIdentifiersByVisibility: {
-            [MessageChannelVisibility.SUBJECT]: keepExistingFields([
-              message.fields.text.universalIdentifier,
-              message.fields.attachments.universalIdentifier,
-            ]),
-            [MessageChannelVisibility.METADATA]: keepExistingFields([
-              message.fields.subject.universalIdentifier,
-              message.fields.text.universalIdentifier,
-              message.fields.attachments.universalIdentifier,
-            ]),
-          },
-          canUpdateRecords: false,
-        }),
-      ],
-      unreadableNestedFields: [
-        {
-          objectUniversalIdentifier: messageThread.universalIdentifier,
-          fieldUniversalIdentifier:
-            messageThread.fields.subject.universalIdentifier,
-          sourceFieldUniversalIdentifier:
-            message.fields.subject.universalIdentifier,
+    await this.workspaceMemberIndividualRoleService.syncIndividualRoles({
+      workspaceId,
+      objectUniversalIdentifiers: MESSAGE_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
+      individualRoles: getWorkspaceMemberIndividualRolePrincipals({
+        flatWorkspaceMemberMaps,
+      }).map((principal) => ({
+        principal,
+        recordsPermissions: {
+          objects: buildIndividualRoleObjectsRecordsPermissions({
+            objectUniversalIdentifiers:
+              MESSAGE_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
+            flatObjectMetadataMaps,
+            objectsRecordsPermissions: [
+              buildChannelVisibilityObjectRecordsPermissions({
+                principal,
+                channels: messageChannels,
+                objectUniversalIdentifier: message.universalIdentifier,
+                associationRelationFieldUniversalIdentifier:
+                  message.fields.messageChannelMessageAssociations
+                    .universalIdentifier,
+                channelIdFieldUniversalIdentifier:
+                  STANDARD_OBJECTS.messageChannelMessageAssociation.fields
+                    .messageChannelId.universalIdentifier,
+                unreadableFieldUniversalIdentifiersByVisibility: {
+                  [MessageChannelVisibility.SUBJECT]: keepExistingFields([
+                    message.fields.text.universalIdentifier,
+                    message.fields.attachments.universalIdentifier,
+                  ]),
+                  [MessageChannelVisibility.METADATA]: keepExistingFields([
+                    message.fields.subject.universalIdentifier,
+                    message.fields.text.universalIdentifier,
+                    message.fields.attachments.universalIdentifier,
+                  ]),
+                },
+                canUpdateRecords: false,
+              }),
+            ],
+          }),
         },
-      ].filter(
-        ({ fieldUniversalIdentifier, sourceFieldUniversalIdentifier }) =>
-          keepExistingFields([
-            fieldUniversalIdentifier,
-            sourceFieldUniversalIdentifier,
-          ]).length === 2,
-      ),
-    };
+        unreadableNestedFields: [
+          {
+            objectUniversalIdentifier: messageThread.universalIdentifier,
+            fieldUniversalIdentifier:
+              messageThread.fields.subject.universalIdentifier,
+            sourceFieldUniversalIdentifier:
+              message.fields.subject.universalIdentifier,
+          },
+        ].filter(
+          ({ fieldUniversalIdentifier, sourceFieldUniversalIdentifier }) =>
+            keepExistingFields([
+              fieldUniversalIdentifier,
+              sourceFieldUniversalIdentifier,
+            ]).length === 2,
+        ),
+      })),
+    });
   }
 }

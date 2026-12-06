@@ -10,7 +10,8 @@ import { CALENDAR_CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
 import { filterExistingFieldUniversalIdentifiers } from 'src/engine/permissions/channel-visibility/utils/filter-existing-field-universal-identifiers.util';
 import { WorkspaceMemberIndividualRoleService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role.service';
-import { type WorkspaceMemberIndividualRoleRules } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { buildIndividualRoleObjectsRecordsPermissions } from 'src/engine/permissions/workspace-member-individual-role/utils/build-individual-role-objects-records-permissions.util';
+import { getWorkspaceMemberIndividualRolePrincipals } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-principals.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const { calendarEvent, callRecording } = STANDARD_OBJECTS;
@@ -30,21 +31,16 @@ export class CalendarChannelRuleSyncService {
     private readonly workspaceMemberIndividualRoleService: WorkspaceMemberIndividualRoleService,
   ) {}
 
-  async syncWorkspace(workspaceId: string): Promise<void> {
-    await this.workspaceMemberIndividualRoleService.syncIndividualRoles({
-      workspaceId,
-      objectUniversalIdentifiers: CALENDAR_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
-      findRules: () => this.findRules(workspaceId),
-    });
-  }
-
-  private async findRules(
-    workspaceId: string,
-  ): Promise<WorkspaceMemberIndividualRoleRules> {
-    const { flatFieldMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatFieldMetadataMaps',
-      ]);
+  async syncRules(workspaceId: string): Promise<void> {
+    const {
+      flatWorkspaceMemberMaps,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatWorkspaceMemberMaps',
+      'flatObjectMetadataMaps',
+      'flatFieldMetadataMaps',
+    ]);
     const keepExistingFields = (fieldUniversalIdentifiers: string[]) =>
       filterExistingFieldUniversalIdentifiers({
         fieldUniversalIdentifiers,
@@ -55,28 +51,42 @@ export class CalendarChannelRuleSyncService {
       relations: { connectedAccount: true },
     });
 
-    return {
-      buildObjectsRecordsPermissions: (principal) => [
-        buildChannelVisibilityObjectRecordsPermissions({
-          principal,
-          channels: calendarChannels,
-          objectUniversalIdentifier: calendarEvent.universalIdentifier,
-          associationRelationFieldUniversalIdentifier:
-            calendarEvent.fields.calendarChannelEventAssociations
-              .universalIdentifier,
-          channelIdFieldUniversalIdentifier:
-            STANDARD_OBJECTS.calendarChannelEventAssociation.fields
-              .calendarChannelId.universalIdentifier,
-          unreadableFieldUniversalIdentifiersByVisibility: {
-            [MessageChannelVisibility.METADATA]: keepExistingFields([
-              calendarEvent.fields.title.universalIdentifier,
-              calendarEvent.fields.description.universalIdentifier,
-              calendarEvent.fields.callRecordings.universalIdentifier,
-            ]),
-          },
-          canUpdateRecords: true,
-        }),
-      ],
-    };
+    await this.workspaceMemberIndividualRoleService.syncIndividualRoles({
+      workspaceId,
+      objectUniversalIdentifiers: CALENDAR_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
+      individualRoles: getWorkspaceMemberIndividualRolePrincipals({
+        flatWorkspaceMemberMaps,
+      }).map((principal) => ({
+        principal,
+        recordsPermissions: {
+          objects: buildIndividualRoleObjectsRecordsPermissions({
+            objectUniversalIdentifiers:
+              CALENDAR_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
+            flatObjectMetadataMaps,
+            objectsRecordsPermissions: [
+              buildChannelVisibilityObjectRecordsPermissions({
+                principal,
+                channels: calendarChannels,
+                objectUniversalIdentifier: calendarEvent.universalIdentifier,
+                associationRelationFieldUniversalIdentifier:
+                  calendarEvent.fields.calendarChannelEventAssociations
+                    .universalIdentifier,
+                channelIdFieldUniversalIdentifier:
+                  STANDARD_OBJECTS.calendarChannelEventAssociation.fields
+                    .calendarChannelId.universalIdentifier,
+                unreadableFieldUniversalIdentifiersByVisibility: {
+                  [MessageChannelVisibility.METADATA]: keepExistingFields([
+                    calendarEvent.fields.title.universalIdentifier,
+                    calendarEvent.fields.description.universalIdentifier,
+                    calendarEvent.fields.callRecordings.universalIdentifier,
+                  ]),
+                },
+                canUpdateRecords: true,
+              }),
+            ],
+          }),
+        },
+      })),
+    });
   }
 }

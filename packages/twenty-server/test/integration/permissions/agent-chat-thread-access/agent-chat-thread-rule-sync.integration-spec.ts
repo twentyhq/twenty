@@ -25,8 +25,7 @@ const { agentChatThread, message, calendarEvent } = STANDARD_OBJECTS;
 const syncRules = (
   syncServiceName:
     | 'AgentChatThreadRuleSyncService'
-    | 'MessageChannelRuleSyncService'
-    | 'CalendarChannelRuleSyncService',
+    | 'ChannelVisibilityRuleSyncService',
 ) =>
   getAppProviderByClassName<
     Pick<AgentChatThreadRuleSyncService, 'syncWorkspace'>
@@ -119,12 +118,9 @@ describe('chat rule sync (integration)', () => {
   });
 
   it('should only touch the rules of its own objects', async () => {
-    await syncRules('MessageChannelRuleSyncService');
-    await syncRules('CalendarChannelRuleSyncService');
-    await syncRules('MessageChannelRuleSyncService');
+    await syncRules('ChannelVisibilityRuleSyncService');
 
     expect(await findJonyRules(agentChatThread)).not.toEqual([]);
-    expect(await findJonyRules(calendarEvent)).not.toEqual([]);
 
     await setRuleAccess(false);
 

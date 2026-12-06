@@ -1,7 +1,4 @@
-import {
-  type ObjectRecordsPermissionsManifest,
-  type RoleManifest,
-} from 'twenty-shared/application';
+import { type RoleManifest } from 'twenty-shared/application';
 
 export type WorkspaceMemberIndividualRolePrincipal =
   | { type: 'userWorkspace'; userWorkspaceId: string }
@@ -17,12 +14,5 @@ export type UnreadableNestedFieldDeclaration = {
 export type WorkspaceMemberIndividualRole = {
   principal: WorkspaceMemberIndividualRolePrincipal;
   recordsPermissions: RoleManifest['recordsPermissions'];
-  unreadableNestedFields?: UnreadableNestedFieldDeclaration[];
-};
-
-export type WorkspaceMemberIndividualRoleRules = {
-  buildObjectsRecordsPermissions: (
-    principal: WorkspaceMemberIndividualRolePrincipal,
-  ) => ObjectRecordsPermissionsManifest[];
   unreadableNestedFields?: UnreadableNestedFieldDeclaration[];
 };

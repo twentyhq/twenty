@@ -1,4 +1,1 @@
-export type SyncChannelVisibilityRulesJobData = {
-  workspaceId: string;
-  channelType?: 'message' | 'calendar';
-};
+export type SyncChannelVisibilityRulesJobData = { workspaceId: string };
