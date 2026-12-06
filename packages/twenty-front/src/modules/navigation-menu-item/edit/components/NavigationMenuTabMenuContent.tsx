@@ -12,6 +12,7 @@ import { NavigationMenuItemVisibilityEditor } from '@/navigation-menu-item/edit/
 import { useNavigationMenuContainerReorderOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
 import { useNavigationMenuItemVisibilityOption } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption';
+import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
@@ -42,6 +43,17 @@ export const NavigationMenuTabMenuContent = ({
 
   const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const tabDisplay = getNavigationMenuTabDisplay(tab);
+  const deleteOption: NavigationMenuItemOption = {
+    id: 'delete',
+    label: t`Delete tab`,
+    Icon: IconTrash,
+    accent: 'danger',
+    onClick: () => {
+      setCurrentNavigationMenuTabId(null);
+      void remove(tab.id);
+      closeDropdown();
+    },
+  };
 
   return (
     <>
@@ -57,32 +69,23 @@ export const NavigationMenuTabMenuContent = ({
           onSubmit={() => closeDropdown()}
         />
         <Dropdown.Separator />
-        {isDefined(visibilityOption) && (
-          <>
-            <Dropdown.Section>
-              <NavigationMenuItemSelectableItem item={visibilityOption} />
-            </Dropdown.Section>
-            <Dropdown.Separator />
-          </>
-        )}
         <Dropdown.Section>
           {reorderOptions.map((option) => (
             <NavigationMenuItemSelectableItem key={option.id} item={option} />
           ))}
-          <NavigationMenuItemSelectableItem
-            item={{
-              id: 'delete',
-              label: t`Delete tab`,
-              Icon: IconTrash,
-              accent: 'danger',
-              onClick: () => {
-                setCurrentNavigationMenuTabId(null);
-                void remove(tab.id);
-                closeDropdown();
-              },
-            }}
-          />
+          {!isDefined(visibilityOption) && (
+            <NavigationMenuItemSelectableItem item={deleteOption} />
+          )}
         </Dropdown.Section>
+        {isDefined(visibilityOption) && (
+          <>
+            <Dropdown.Separator />
+            <Dropdown.Section>
+              <NavigationMenuItemSelectableItem item={visibilityOption} />
+              <NavigationMenuItemSelectableItem item={deleteOption} />
+            </Dropdown.Section>
+          </>
+        )}
       </Dropdown.Page>
       {isDefined(visibilityOption) && (
         <Dropdown.Page id="visibility">
