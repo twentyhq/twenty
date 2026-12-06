@@ -12,7 +12,7 @@ export const parseCalDAVError = (
   if (isCalendarNetworkError(error)) {
     return new CalendarEventImportDriverException(
       message,
-      CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR,
+      CalendarEventImportDriverExceptionCode.SERVER_UNREACHABLE,
       { cause: error },
     );
   }

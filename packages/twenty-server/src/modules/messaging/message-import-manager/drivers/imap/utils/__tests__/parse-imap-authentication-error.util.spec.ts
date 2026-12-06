@@ -15,12 +15,14 @@ describe('parseImapAuthenticationError', () => {
     ).toBe(MessageImportDriverExceptionCode.SERVER_CERTIFICATE_INVALID);
   });
 
-  it('treats network errors as temporary', () => {
-    expect(
-      parseImapAuthenticationError(buildImapFlowError({ code: 'ECONNRESET' }))
-        .code,
-    ).toBe(MessageImportDriverExceptionCode.TEMPORARY_ERROR);
-  });
+  it.each(['ECONNRESET', 'CONNECT_TIMEOUT', 'EHOSTUNREACH'])(
+    'flags a %s on connect as an unreachable server',
+    (code) => {
+      expect(
+        parseImapAuthenticationError(buildImapFlowError({ code })).code,
+      ).toBe(MessageImportDriverExceptionCode.SERVER_UNREACHABLE);
+    },
+  );
 
   it('flags rejected credentials as insufficient permissions', () => {
     expect(

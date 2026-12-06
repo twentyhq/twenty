@@ -21,6 +21,7 @@ import {
   CalendarEventImportException,
   CalendarEventImportExceptionCode,
 } from 'src/modules/calendar/calendar-event-import-manager/exceptions/calendar-event-import.exception';
+import { CalendarServerUnreachableWakeUpService } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-server-unreachable-wake-up.service';
 import { CalendarChannelSyncStatusService } from 'src/modules/calendar/common/services/calendar-channel-sync-status.service';
 export enum CalendarEventImportSyncStep {
   CALENDAR_EVENT_LIST_FETCH = 'CALENDAR_EVENT_LIST_FETCH',
@@ -37,6 +38,7 @@ export class CalendarEventImportErrorHandlerService {
     private readonly calendarChannelRepository: WorkspaceScopedRepository<CalendarChannelEntity>,
     private readonly calendarChannelSyncStatusService: CalendarChannelSyncStatusService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
+    private readonly calendarServerUnreachableWakeUpService: CalendarServerUnreachableWakeUpService,
   ) {}
 
   public async handleDriverException(
@@ -61,6 +63,14 @@ export class CalendarEventImportErrorHandlerService {
       case CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR:
       case ConnectedAccountRefreshAccessTokenExceptionCode.TEMPORARY_NETWORK_ERROR:
         await this.handleTemporaryException(
+          syncStep,
+          calendarChannel,
+          workspaceId,
+          exception,
+        );
+        break;
+      case CalendarEventImportDriverExceptionCode.SERVER_UNREACHABLE:
+        await this.handleServerUnreachableException(
           syncStep,
           calendarChannel,
           workspaceId,
@@ -107,11 +117,32 @@ export class CalendarEventImportErrorHandlerService {
     );
   }
 
+  private async handleServerUnreachableException(
+    syncStep: CalendarEventImportSyncStep,
+    calendarChannel: Pick<CalendarChannelEntity, 'id' | 'throttleFailureCount'>,
+    workspaceId: string,
+    exception: { message: string },
+  ): Promise<void> {
+    await this.calendarServerUnreachableWakeUpService.recordUnreachableAttempt({
+      workspaceId,
+      calendarChannelId: calendarChannel.id,
+    });
+
+    await this.handleTemporaryException(
+      syncStep,
+      calendarChannel,
+      workspaceId,
+      exception,
+      false,
+    );
+  }
+
   private async handleTemporaryException(
     syncStep: CalendarEventImportSyncStep,
     calendarChannel: Pick<CalendarChannelEntity, 'id' | 'throttleFailureCount'>,
     workspaceId: string,
     exception: { message: string },
+    shouldReportWhenExhausted = true,
   ): Promise<void> {
     if (
       calendarChannel.throttleFailureCount >= CALENDAR_THROTTLE_MAX_ATTEMPTS
@@ -120,6 +151,10 @@ export class CalendarEventImportErrorHandlerService {
         [calendarChannel.id],
         workspaceId,
       );
+
+      if (!shouldReportWhenExhausted) {
+        return;
+      }
 
       const calendarEventImportException = new CalendarEventImportException(
         `Temporary error occurred ${CALENDAR_THROTTLE_MAX_ATTEMPTS} times while importing calendar events for calendar channel ${calendarChannel.id} in workspace ${workspaceId} with throttleFailureCount ${calendarChannel.throttleFailureCount}: ${exception.message}`,

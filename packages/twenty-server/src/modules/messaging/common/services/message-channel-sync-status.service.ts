@@ -223,6 +223,13 @@ export class MessageChannelSyncStatusService {
 
     await this.clearImportProgress(messageChannelIds, workspaceId);
 
+    await this.cacheStorage.mdel(
+      messageChannelIds.map(
+        (messageChannelId) =>
+          `server-unreachable-attempts:${workspaceId}:${messageChannelId}`,
+      ),
+    );
+
     await this.updateMessageChannels(messageChannelIds, workspaceId, {
       syncStatus: MessageChannelSyncStatus.ACTIVE,
       syncStage: MessageChannelSyncStage.MESSAGE_LIST_FETCH_PENDING,

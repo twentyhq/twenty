@@ -216,6 +216,13 @@ export class CalendarChannelSyncStatusService {
       return;
     }
 
+    await this.cacheStorage.mdel(
+      calendarChannelIds.map(
+        (calendarChannelId) =>
+          `server-unreachable-attempts:${workspaceId}:${calendarChannelId}`,
+      ),
+    );
+
     const authContext = buildSystemAuthContext(workspaceId);
 
     await this.workspaceOrmManager.executeInWorkspaceContext(
@@ -290,6 +297,7 @@ export class CalendarChannelSyncStatusService {
   public async markAsFailedInsufficientPermissionsAndFlushCalendarEventsToImport(
     calendarChannelIds: string[],
     workspaceId: string,
+    authFailedReason: string | null = null,
   ) {
     if (!calendarChannelIds.length) {
       return;
@@ -331,6 +339,7 @@ export class CalendarChannelSyncStatusService {
           { id: Any(connectedAccountIds), workspaceId },
           {
             authFailedAt: new Date(),
+            authFailedReason,
           },
         );
 

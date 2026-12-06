@@ -13,6 +13,7 @@ export enum CalendarEventImportDriverExceptionCode {
   UNKNOWN_NETWORK_ERROR = 'UNKNOWN_NETWORK_ERROR',
   HANDLE_ALIASES_REQUIRED = 'HANDLE_ALIASES_REQUIRED',
   CHANNEL_MISCONFIGURED = 'CHANNEL_MISCONFIGURED',
+  SERVER_UNREACHABLE = 'SERVER_UNREACHABLE',
 }
 
 const getCalendarEventImportDriverExceptionUserFriendlyMessage = (
@@ -35,6 +36,8 @@ const getCalendarEventImportDriverExceptionUserFriendlyMessage = (
       return msg`Handle aliases are required.`;
     case CalendarEventImportDriverExceptionCode.CHANNEL_MISCONFIGURED:
       return msg`Calendar channel is misconfigured.`;
+    case CalendarEventImportDriverExceptionCode.SERVER_UNREACHABLE:
+      return msg`The calendar server can't be reached.`;
     default:
       assertUnreachable(code);
   }

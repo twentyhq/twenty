@@ -28,7 +28,7 @@ export const parseImapAuthenticationError = (
   if (isImapNetworkError(error)) {
     return new MessageImportDriverException(
       `IMAP network error: ${error.message}`,
-      MessageImportDriverExceptionCode.TEMPORARY_ERROR,
+      MessageImportDriverExceptionCode.SERVER_UNREACHABLE,
       { cause: error },
     );
   }

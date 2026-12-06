@@ -23,6 +23,7 @@ import {
   MessageImportDriverExceptionCode,
 } from 'src/modules/messaging/message-import-manager/drivers/exceptions/message-import-driver.exception';
 import { MessageNetworkExceptionCode } from 'src/modules/messaging/message-import-manager/drivers/exceptions/message-network.exception';
+import { MessagingServerUnreachableWakeUpService } from 'src/modules/messaging/message-import-manager/services/messaging-server-unreachable-wake-up.service';
 import { MessagingMonitoringService } from 'src/modules/messaging/monitoring/services/messaging-monitoring.service';
 
 export enum MessageImportSyncStep {
@@ -39,6 +40,7 @@ export class MessageImportExceptionHandlerService {
     private readonly messageChannelSyncStatusService: MessageChannelSyncStatusService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly messagingMonitoringService: MessagingMonitoringService,
+    private readonly messagingServerUnreachableWakeUpService: MessagingServerUnreachableWakeUpService,
   ) {}
 
   public async handleDriverException(
@@ -118,6 +120,14 @@ export class MessageImportExceptionHandlerService {
               MAIL_SERVER_CERTIFICATE_INVALID_AUTH_FAILED_REASON,
           });
           break;
+        case MessageImportDriverExceptionCode.SERVER_UNREACHABLE:
+          await this.handleServerUnreachableException(
+            syncStep,
+            messageChannel,
+            workspaceId,
+            exception,
+          );
+          break;
         case MessageImportDriverExceptionCode.SYNC_CURSOR_ERROR:
           await this.handleSyncCursorErrorException(
             messageChannel,
@@ -160,11 +170,31 @@ export class MessageImportExceptionHandlerService {
     );
   }
 
+  private async handleServerUnreachableException(
+    syncStep: MessageImportSyncStep,
+    messageChannel: Pick<MessageChannelEntity, 'id' | 'throttleFailureCount'>,
+    workspaceId: string,
+    exception: { message: string },
+  ): Promise<void> {
+    await this.messagingServerUnreachableWakeUpService.recordUnreachableAttempt(
+      { workspaceId, messageChannelId: messageChannel.id },
+    );
+
+    await this.handleTemporaryException(
+      syncStep,
+      messageChannel,
+      workspaceId,
+      exception,
+      false,
+    );
+  }
+
   private async handleTemporaryException(
     syncStep: MessageImportSyncStep,
     messageChannel: Pick<MessageChannelEntity, 'id' | 'throttleFailureCount'>,
     workspaceId: string,
     exception: { message: string },
+    shouldReportWhenExhausted = true,
   ): Promise<void> {
     if (
       messageChannel.throttleFailureCount >= MESSAGING_THROTTLE_MAX_ATTEMPTS
@@ -174,6 +204,10 @@ export class MessageImportExceptionHandlerService {
         workspaceId,
         syncStatus: MessageChannelSyncStatus.FAILED_UNKNOWN,
       });
+
+      if (!shouldReportWhenExhausted) {
+        return;
+      }
 
       this.exceptionHandlerService.captureExceptions(
         [

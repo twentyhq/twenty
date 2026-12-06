@@ -46,7 +46,7 @@ describe('parseCalDAVError', () => {
   });
 
   describe('network failures', () => {
-    it('maps the axios error from a dual-stack connect timeout to TEMPORARY_ERROR', () => {
+    it('maps the axios error from a dual-stack connect timeout to SERVER_UNREACHABLE', () => {
       const ipv4Error = Object.assign(
         new Error('connect ETIMEDOUT 185.125.25.28:443'),
         { code: 'ETIMEDOUT' },
@@ -66,16 +66,16 @@ describe('parseCalDAVError', () => {
       );
 
       expect(exception.code).toBe(
-        CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR,
+        CalendarEventImportDriverExceptionCode.SERVER_UNREACHABLE,
       );
       expect(exception.message).toBe(
         'connect ETIMEDOUT 185.125.25.28:443; connect ENETUNREACH 2001:1600:0:aaaa::2:d:443',
       );
     });
 
-    it('maps the request timeout abort to TEMPORARY_ERROR', () => {
+    it('maps the request timeout abort to SERVER_UNREACHABLE', () => {
       expect(parseCalDAVError(new CanceledError()).code).toBe(
-        CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR,
+        CalendarEventImportDriverExceptionCode.SERVER_UNREACHABLE,
       );
     });
 
@@ -85,10 +85,10 @@ describe('parseCalDAVError', () => {
       'EHOSTUNREACH',
       'EAI_AGAIN',
       'ENOTFOUND',
-    ])('maps the %s axios error to TEMPORARY_ERROR', (code) => {
+    ])('maps the %s axios error to SERVER_UNREACHABLE', (code) => {
       expect(
         parseCalDAVError(new AxiosError(`network failure ${code}`, code)).code,
-      ).toBe(CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR);
+      ).toBe(CalendarEventImportDriverExceptionCode.SERVER_UNREACHABLE);
     });
 
     it('maps the undici "fetch failed" error by the code on its cause', () => {
@@ -99,7 +99,7 @@ describe('parseCalDAVError', () => {
       });
 
       expect(parseCalDAVError(error).code).toBe(
-        CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR,
+        CalendarEventImportDriverExceptionCode.SERVER_UNREACHABLE,
       );
     });
 

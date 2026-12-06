@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
+import { PendingWakeUpModule } from 'src/engine/core-modules/pending-wake-up/pending-wake-up.module';
+import { MessagingServerUnreachableWakeUpService } from 'src/modules/messaging/message-import-manager/services/messaging-server-unreachable-wake-up.service';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FilesFieldModule } from 'src/engine/core-modules/file/files-field/files-field.module';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
@@ -74,6 +76,7 @@ import { BlocklistRepository } from 'src/modules/blocklist/repositories/blocklis
       ConnectedAccountEntity,
       FileEntity,
     ]),
+    PendingWakeUpModule,
     EmailAliasManagerModule,
     MessageParticipantManagerModule,
     MessagingFolderSyncManagerModule,
@@ -82,6 +85,7 @@ import { BlocklistRepository } from 'src/modules/blocklist/repositories/blocklis
   ],
   providers: [
     BlocklistRepository,
+    MessagingServerUnreachableWakeUpService,
     WorkspaceInternalImportService,
     provideWorkspaceScopedRepository(MessageChannelEntity),
     MessagingMessageListFetchCronCommand,

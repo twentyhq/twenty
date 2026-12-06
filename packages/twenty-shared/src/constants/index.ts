@@ -103,6 +103,7 @@ export { RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES } from './RecordTableWidgetLayout
 export { RELATION_NESTED_QUERY_KEYWORDS } from './RelationNestedQueriesKeyword';
 export { RESERVED_SUBDOMAINS } from './ReservedSubdomains';
 export { RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON } from './RichTextBlocknoteDeprecationReason';
+export { SERVER_UNREACHABLE_AUTH_FAILED_REASON } from './ServerUnreachableAuthFailedReason';
 export { SESSION_COOKIE_OPT_IN_HEADER_NAME } from './SessionCookieOptInHeaderName';
 export { SORTABLE_FIELD_METADATA_TYPES } from './SortableFieldMetadataTypes';
 export { STANDARD_OBJECT_RECORDS_UNDER_OBJECT_RECORDS_PERMISSIONS } from './StandardObjectRecordsUnderObjectRecordsPermissions';

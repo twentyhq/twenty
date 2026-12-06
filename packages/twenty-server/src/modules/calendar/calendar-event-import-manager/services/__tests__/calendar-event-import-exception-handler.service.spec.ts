@@ -11,6 +11,7 @@ import {
   CalendarEventImportErrorHandlerService,
   CalendarEventImportSyncStep,
 } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-event-import-exception-handler.service';
+import { type CalendarServerUnreachableWakeUpService } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-server-unreachable-wake-up.service';
 import { type CalendarChannelSyncStatusService } from 'src/modules/calendar/common/services/calendar-channel-sync-status.service';
 
 describe('CalendarEventImportErrorHandlerService', () => {
@@ -22,6 +23,9 @@ describe('CalendarEventImportErrorHandlerService', () => {
     markAsCalendarEventListFetchPending: jest.Mock;
   };
   let exceptionHandlerService: { captureExceptions: jest.Mock };
+  let calendarServerUnreachableWakeUpService: {
+    recordUnreachableAttempt: jest.Mock;
+  };
   let service: CalendarEventImportErrorHandlerService;
 
   beforeEach(() => {
@@ -31,11 +35,15 @@ describe('CalendarEventImportErrorHandlerService', () => {
       markAsCalendarEventListFetchPending: jest.fn(),
     };
     exceptionHandlerService = { captureExceptions: jest.fn() };
+    calendarServerUnreachableWakeUpService = {
+      recordUnreachableAttempt: jest.fn(),
+    };
 
     service = new CalendarEventImportErrorHandlerService(
       calendarChannelRepository as unknown as WorkspaceScopedRepository<CalendarChannelEntity>,
       calendarChannelSyncStatusService as unknown as CalendarChannelSyncStatusService,
       exceptionHandlerService as unknown as ExceptionHandlerService,
+      calendarServerUnreachableWakeUpService as unknown as CalendarServerUnreachableWakeUpService,
     );
   });
 
@@ -107,6 +115,49 @@ describe('CalendarEventImportErrorHandlerService', () => {
     expect(
       calendarChannelSyncStatusService.markAsCalendarEventListFetchPending,
     ).toHaveBeenCalledWith(['calendar-channel-id'], workspaceId, true);
+    expect(exceptionHandlerService.captureExceptions).not.toHaveBeenCalled();
+  });
+
+  it('records an unreachable server attempt and retries without reporting', async () => {
+    await service.handleDriverException(
+      new CalendarEventImportDriverException(
+        'connect ETIMEDOUT 185.125.25.28:443',
+        CalendarEventImportDriverExceptionCode.SERVER_UNREACHABLE,
+      ),
+      CalendarEventImportSyncStep.CALENDAR_EVENT_LIST_FETCH,
+      { id: 'calendar-channel-id', throttleFailureCount: 1 },
+      workspaceId,
+    );
+
+    expect(
+      calendarServerUnreachableWakeUpService.recordUnreachableAttempt,
+    ).toHaveBeenCalledWith({
+      workspaceId,
+      calendarChannelId: 'calendar-channel-id',
+    });
+    expect(
+      calendarChannelSyncStatusService.markAsCalendarEventListFetchPending,
+    ).toHaveBeenCalledWith(['calendar-channel-id'], workspaceId, true);
+    expect(exceptionHandlerService.captureExceptions).not.toHaveBeenCalled();
+  });
+
+  it('leaves an unreachable server to the relaunch cron without reporting once retries are exhausted', async () => {
+    await service.handleDriverException(
+      new CalendarEventImportDriverException(
+        'connect ETIMEDOUT 185.125.25.28:443',
+        CalendarEventImportDriverExceptionCode.SERVER_UNREACHABLE,
+      ),
+      CalendarEventImportSyncStep.CALENDAR_EVENT_LIST_FETCH,
+      {
+        id: 'calendar-channel-id',
+        throttleFailureCount: CALENDAR_THROTTLE_MAX_ATTEMPTS,
+      },
+      workspaceId,
+    );
+
+    expect(
+      calendarChannelSyncStatusService.markAsFailedUnknownAndFlushCalendarEventsToImport,
+    ).toHaveBeenCalledWith(['calendar-channel-id'], workspaceId);
     expect(exceptionHandlerService.captureExceptions).not.toHaveBeenCalled();
   });
 });
