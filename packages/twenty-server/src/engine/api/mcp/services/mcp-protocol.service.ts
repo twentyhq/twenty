@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
 import {
   type CallToolRequest,
   type CallToolResult,
@@ -171,7 +172,7 @@ export class McpProtocolService {
       excludedToolNames: MCP_EXCLUDED_TOOL_NAMES,
     };
 
-    const preloadedTools = this.annotateRegistryTools({
+    const preloadedTools = await this.annotateRegistryTools({
       descriptors: await this.toolRegistry.getDescriptorsByName({
         names: COMMON_PRELOAD_TOOLS,
         context: toolContext,
@@ -232,6 +233,7 @@ export class McpProtocolService {
         ...createLearnToolsTool(this.toolRegistry, toolContext),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
+      ...(await this.mcpAppService.buildSessionToolSet(toolContext)),
     };
 
     return { toolSet, toolContext };
@@ -416,7 +418,7 @@ export class McpProtocolService {
     const { name: toolName, arguments: toolArguments } = request.params;
     const progressToken = request.params._meta?.progressToken;
 
-    const { toolSet } = await this.resolveMcpToolSet(context);
+    const { toolSet, toolContext } = await this.resolveMcpToolSet(context);
 
     // Also keeps per-object names working for clients that snapshotted an earlier tools/list
     const shouldForwardToExecuteTool =
@@ -424,6 +426,9 @@ export class McpProtocolService {
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
+      uiMeta: shouldForwardToExecuteTool
+        ? await this.getRegistryToolUiMeta({ toolName, toolContext })
+        : toolSet[toolName]?._meta?.ui,
       ...(shouldForwardToExecuteTool
         ? {
             toolName: EXECUTE_TOOL_TOOL_NAME,
@@ -482,6 +487,27 @@ export class McpProtocolService {
     };
   }
 
+  // Called by name, a registry tool is not in the tool set, so its binding is resolved as tools/list does
+  private async getRegistryToolUiMeta({
+    toolName,
+    toolContext,
+  }: {
+    toolName: string;
+    toolContext: ToolContext;
+  }): Promise<McpUiToolMeta | undefined> {
+    const catalogEntry = await this.toolRegistry.findCatalogEntry(
+      toolName,
+      toolContext,
+    );
+
+    const toolMeta = await this.mcpAppService.buildToolMeta({
+      frontComponentId: catalogEntry?.frontComponentId,
+      toolContext,
+    });
+
+    return toolMeta?.ui;
+  }
+
   private listRegistryTools({
     toolContext,
     categories,
@@ -502,27 +528,35 @@ export class McpProtocolService {
     );
   }
 
-  private annotateRegistryTools({
+  private async annotateRegistryTools({
     descriptors,
     toolContext,
   }: {
     descriptors: ToolDescriptor[];
     toolContext: ToolContext;
-  }): McpToolSet {
+  }): Promise<McpToolSet> {
     const registryTools = this.toolRegistry.hydrateToolSet(
       descriptors,
       toolContext,
     );
 
     return Object.fromEntries(
-      descriptors.map((descriptor): [string, McpAnnotatedTool] => [
-        descriptor.name,
-        {
-          ...registryTools[descriptor.name],
-          title: descriptor.label,
-          annotations: getMcpToolAnnotations(descriptor),
-        },
-      ]),
+      await Promise.all(
+        descriptors.map(
+          async (descriptor): Promise<[string, McpAnnotatedTool]> => [
+            descriptor.name,
+            {
+              ...registryTools[descriptor.name],
+              title: descriptor.label,
+              annotations: getMcpToolAnnotations(descriptor),
+              _meta: await this.mcpAppService.buildToolMeta({
+                frontComponentId: descriptor.frontComponentId,
+                toolContext,
+              }),
+            },
+          ],
+        ),
+      ),
     );
   }
 }
