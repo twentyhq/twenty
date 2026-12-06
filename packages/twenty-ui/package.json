@@ -46,13 +46,14 @@
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
+    "@types/d3-shape": "^3.1.6",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react-swc": "^4.3.1",
     "@vitest/browser-playwright": "^4.1.0",
     "esbuild": "^0.28.1",
     "frimousse": "^0.4.0",
-    "glob": "^11.1.0",
+    "glob": "^14.0.7",
     "jsdom": "^30.0.1",
     "lightningcss": "^1.32.0",
     "monaco-editor": "0.52.2",
@@ -79,9 +80,16 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@base-ui/utils": "0.5.0",
+    "@floating-ui/react-dom": "^2.1.8",
+    "@nivo/arcs": "^0.99.0",
+    "@nivo/core": "^0.99.0",
+    "@nivo/line": "^0.99.0",
+    "@nivo/pie": "^0.99.0",
+    "@react-spring/web": "10.0.1",
     "@sniptt/guards": "^0.2.0",
     "@tabler/icons-react": "^3.31.0",
     "clsx": "^2.1.1",
+    "d3-shape": "^3.2.0",
     "react-datepicker": "^9.1.0",
     "type-fest": "^4.10.1",
     "zod": "^4.6.6"
@@ -120,6 +128,11 @@
       "types": "./dist/components/index.d.ts",
       "import": "./dist/components.mjs",
       "require": "./dist/components.cjs"
+    },
+    "./components/charts": {
+      "types": "./dist/components/charts/index.d.ts",
+      "import": "./dist/components/charts.mjs",
+      "require": "./dist/components/charts.cjs"
     },
     "./components/code-editor": {
       "types": "./dist/components/code-editor/index.d.ts",
@@ -239,6 +252,9 @@
       ],
       "components": [
         "dist/components/index.d.ts"
+      ],
+      "components/charts": [
+        "dist/components/charts/index.d.ts"
       ],
       "components/code-editor": [
         "dist/components/code-editor/index.d.ts"

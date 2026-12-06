@@ -1,0 +1,2 @@
+export const ADD_CONDITIONAL_AVAILABILITY_TO_NAVIGATION_MENU_ITEM_UPGRADE_COMMAND_NAME =
+  '2.69.0_AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand_1796568288781';

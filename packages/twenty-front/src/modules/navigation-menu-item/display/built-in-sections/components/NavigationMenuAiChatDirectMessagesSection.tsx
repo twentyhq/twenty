@@ -1,16 +1,21 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
-import { InboxOpenDirectMessageButton } from '@/inbox/components/InboxOpenDirectMessageButton';
+import { InboxNewDirectMessageButton } from '@/inbox/components/InboxNewDirectMessageButton';
 import { InboxThreadListFetchMoreTrigger } from '@/inbox/components/InboxThreadListFetchMoreTrigger';
 import { NavigationDrawerInboxDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxDirectMessageItem';
+import { NavigationDrawerInboxSuggestedDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxSuggestedDirectMessageItem';
+import { inboxDirectMessageSuggestedMembersSelector } from '@/inbox/states/selectors/inboxDirectMessageSuggestedMembersSelector';
+import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 import { INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxDirectMessagesNavigationSectionId';
 import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
 import { inboxDirectMessageSidebarItemsSelector } from '@/inbox/states/selectors/inboxDirectMessageSidebarItemsSelector';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
+import { getVisibleInboxDirectMessageSuggestedMembers } from '@/inbox/utils/getVisibleInboxDirectMessageSuggestedMembers';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
@@ -40,6 +45,10 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
   const inboxDirectMessageSidebarItems = useAtomStateValue(
     inboxDirectMessageSidebarItemsSelector,
   );
+  const inboxDirectMessageSuggestedMembers = useAtomStateValue(
+    inboxDirectMessageSuggestedMembersSelector,
+  );
+  const { switchToNewAiChat } = useSwitchToNewAiChat();
   const {
     visibleItems: visibleDirectMessages,
     hiddenItems: hiddenDirectMessages,
@@ -49,6 +58,20 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
     visibleItemLimit,
     hasMoreItemsToLoad: inboxThreadList?.hasNextPage ?? false,
   });
+
+  const visibleSuggestedMembers = getVisibleInboxDirectMessageSuggestedMembers({
+    suggestedMembers: inboxDirectMessageSuggestedMembers,
+    directMessageCount: inboxDirectMessageSidebarItems.length,
+    visibleItemLimit,
+  });
+
+  if (
+    !isNonEmptyArray(inboxDirectMessageSidebarItems) &&
+    !isNonEmptyArray(inboxDirectMessageSuggestedMembers) &&
+    !isDefined(headerAction)
+  ) {
+    return null;
+  }
 
   const renderDirectMessage = (
     directMessage: InboxDirectMessageSidebarItem,
@@ -74,12 +97,23 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
       label={t`Direct messages`}
       rightIcon={
         headerAction ?? (
-          <InboxOpenDirectMessageButton shouldOpenInFullPage={false} />
+          <InboxNewDirectMessageButton shouldOpenInFullPage={false} />
         )
       }
       alwaysShowRightIcon
     >
       {visibleDirectMessages.map(renderDirectMessage)}
+      {visibleSuggestedMembers.map((member) => (
+        <NavigationDrawerInboxSuggestedDirectMessageItem
+          key={member.workspaceMemberId}
+          member={member}
+          onSelect={(workspaceMemberId) =>
+            switchToNewAiChat({
+              directMessageWorkspaceMemberIds: [workspaceMemberId],
+            })
+          }
+        />
+      ))}
       {hasHiddenItems && (
         <NavigationMenuSectionSeeMore
           sectionId={INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID}

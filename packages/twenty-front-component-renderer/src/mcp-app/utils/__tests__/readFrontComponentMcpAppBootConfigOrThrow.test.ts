@@ -1,4 +1,5 @@
 import { FRONT_COMPONENT_MCP_APP_BOOT_CONFIG_ELEMENT_ID } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { readFrontComponentMcpAppBootConfigOrThrow } from '@/mcp-app/utils/readFrontComponentMcpAppBootConfigOrThrow';
 
@@ -12,7 +13,7 @@ const BOOT_CONFIG = {
 const buildDocument = (bootConfigText?: string): Document => {
   const targetDocument = document.implementation.createHTMLDocument();
 
-  if (bootConfigText !== undefined) {
+  if (isDefined(bootConfigText)) {
     const bootConfigElement = targetDocument.createElement('script');
 
     bootConfigElement.type = 'application/json';

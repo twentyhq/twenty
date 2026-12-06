@@ -1,4 +1,5 @@
 import { type SyncableEntityOptions } from '@/application/syncableEntityOptionsType';
+import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
 import { type BuiltInSectionKey } from '@/types/BuiltInSectionKey';
 import { type NavigationMenuItemType } from '@/types/NavigationMenuItemType';
 import { type NativePageKey } from '@/types/NativePageKey';
@@ -14,6 +15,7 @@ export type NavigationMenuItemManifest = SyncableEntityOptions & {
   nativePageKey?: NativePageKey;
   builtInSectionKey?: BuiltInSectionKey;
   visibleItemLimit?: number;
+  conditionalAvailability?: ConditionalEvaluationNode;
   parentUniversalIdentifier?: string;
   // TODO(@thomtrp): remove once published apps no longer send it, along with normalizeNavigationMenuItemManifest
   /** @deprecated Use parentUniversalIdentifier instead. */

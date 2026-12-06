@@ -56,6 +56,7 @@ export const getNavigationMenuItemFlatEntitySeeds = ({
       nativePageKey: null,
       builtInSectionKey: null,
       visibleItemLimit: null,
+      conditionalAvailability: null,
       workflowId: null,
       workflowUniversalIdentifier: null,
       agentId: null,
