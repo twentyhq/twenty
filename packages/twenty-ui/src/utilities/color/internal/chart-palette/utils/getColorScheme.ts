@@ -1,7 +1,7 @@
-import { type GraphColorRegistry } from '@ui/components/charts/internal/types/GraphColorRegistry';
-import { type GraphColorScheme } from '@ui/components/charts/internal/types/GraphColorScheme';
-import { generateGroupColor } from '@ui/components/charts/internal/utils/generateGroupColor';
-import { getColorSchemeByIndex } from '@ui/components/charts/internal/utils/getColorSchemeByIndex';
+import { type GraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/types/GraphColorRegistry';
+import { type GraphColorScheme } from '@ui/utilities/color/internal/chart-palette/types/GraphColorScheme';
+import { generateGroupColor } from '@ui/utilities/color/internal/chart-palette/utils/generateGroupColor';
+import { getColorSchemeByIndex } from '@ui/utilities/color/internal/chart-palette/utils/getColorSchemeByIndex';
 import { type ThemeColor } from '@ui/theme';
 import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 import { isDefined } from '@ui/utilities/utils/isDefined';

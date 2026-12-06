@@ -1,8 +1,9 @@
-import { type GraphColorRegistry } from '@ui/components/charts/internal/types/GraphColorRegistry';
-import { type GraphColorScheme } from '@ui/components/charts/internal/types/GraphColorScheme';
-import { getColorSchemeByIndex } from '@ui/components/charts/internal/utils/getColorSchemeByIndex';
+import { type GraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/types/GraphColorRegistry';
+import { type GraphColorScheme } from '@ui/utilities/color/internal/chart-palette/types/GraphColorScheme';
+import { getColorSchemeByIndex } from '@ui/utilities/color/internal/chart-palette/utils/getColorSchemeByIndex';
+import { type ThemeColor } from '@ui/theme';
 
-const createMockColorScheme = (name: string): GraphColorScheme => ({
+const createMockColorScheme = (name: ThemeColor): GraphColorScheme => ({
   name,
   solid: `#${name}`,
   variations: [
@@ -61,17 +62,17 @@ describe('getColorSchemeByIndex', () => {
   describe('edge cases', () => {
     it('should handle single-item registry', () => {
       const singleRegistry: GraphColorRegistry = {
-        single: createMockColorScheme('single'),
+        gray: createMockColorScheme('gray'),
       };
 
       expect(getColorSchemeByIndex(singleRegistry, 0)).toEqual(
-        singleRegistry.single,
+        singleRegistry.gray,
       );
       expect(getColorSchemeByIndex(singleRegistry, 1)).toEqual(
-        singleRegistry.single,
+        singleRegistry.gray,
       );
       expect(getColorSchemeByIndex(singleRegistry, 5)).toEqual(
-        singleRegistry.single,
+        singleRegistry.gray,
       );
     });
   });

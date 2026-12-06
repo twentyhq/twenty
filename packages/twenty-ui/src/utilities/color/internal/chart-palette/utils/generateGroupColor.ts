@@ -1,7 +1,7 @@
-import { GRAPH_COLOR_SCALE_MAX } from '@ui/components/charts/internal/constants/GraphColorScaleMax';
-import { GRAPH_COLOR_SCALE_MIN } from '@ui/components/charts/internal/constants/GraphColorScaleMinIndex';
-import { GRAPH_MAXIMUM_NUMBER_OF_GROUP_COLORS } from '@ui/components/charts/internal/constants/GraphMaximumNumberOfGroupColors';
-import { type GraphColorScheme } from '@ui/components/charts/internal/types/GraphColorScheme';
+import { GRAPH_COLOR_SCALE_MAX } from '@ui/utilities/color/internal/chart-palette/constants/GraphColorScaleMax';
+import { GRAPH_COLOR_SCALE_MIN } from '@ui/utilities/color/internal/chart-palette/constants/GraphColorScaleMinIndex';
+import { GRAPH_MAXIMUM_NUMBER_OF_GROUP_COLORS } from '@ui/utilities/color/internal/chart-palette/constants/GraphMaximumNumberOfGroupColors';
+import { type GraphColorScheme } from '@ui/utilities/color/internal/chart-palette/types/GraphColorScheme';
 
 export const generateGroupColor = ({
   colorScheme,
