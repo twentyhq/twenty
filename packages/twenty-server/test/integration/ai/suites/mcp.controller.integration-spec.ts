@@ -1,6 +1,5 @@
 import request from 'supertest';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME } from 'twenty-shared/application';
 
 describe('MCP Controller (integration)', () => {
   const baseUrl = `http://localhost:${APP_PORT}`;
@@ -265,7 +264,8 @@ describe('MCP Controller (integration)', () => {
       ).expect(200);
 
       return response.body.result.tools.filter(
-        ({ name }: { name: string }) => name === 'get_front_component_session',
+        ({ name }: { name: string }) =>
+          name === FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME,
       );
     };
 
@@ -279,33 +279,13 @@ describe('MCP Controller (integration)', () => {
       expect(await listSessionTools(API_KEY_ACCESS_TOKEN)).toEqual([]);
     });
 
-    it('should not offer the front component session tool while MCP Apps are off', async () => {
-      await updateFeatureFlag({
-        featureFlag: FeatureFlagKey.IS_MCP_APPS_ENABLED,
-        value: false,
-        expectToFail: false,
-      });
-
-      try {
-        expect(await listSessionTools(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toEqual(
-          [],
-        );
-      } finally {
-        await updateFeatureFlag({
-          featureFlag: FeatureFlagKey.IS_MCP_APPS_ENABLED,
-          value: true,
-          expectToFail: false,
-        });
-      }
-    });
-
     it('should refuse a session for an unknown front component', async () => {
       const response = await postMcp(
         {
           jsonrpc: '2.0',
           method: 'tools/call',
           params: {
-            name: 'get_front_component_session',
+            name: FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME,
             arguments: {
               frontComponentId: '20202020-0000-4000-8000-000000000000',
             },
