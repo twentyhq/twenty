@@ -5,14 +5,16 @@ import { frontComponentStorageBridges } from '@/polyfills/storage/states/frontCo
 import { applyFrontComponentDocumentColorScheme } from '@/remote/document/utils/applyFrontComponentDocumentColorScheme';
 import { observeFrontComponentDocumentHeight } from '@/remote/document/utils/observeFrontComponentDocumentHeight';
 import { frontComponentHostCommunicationApi } from '@/remote/environment/states/frontComponentHostCommunicationApi';
+import { getFrontComponentColorScheme } from '@/remote/environment/utils/getFrontComponentColorScheme';
 import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
+import { subscribeToFrontComponentExecutionContextUpdates } from '@/remote/environment/utils/subscribeToFrontComponentExecutionContextUpdates';
 import { installFrontComponentIframeClipboard } from '@/remote/iframe/utils/installFrontComponentIframeClipboard';
 import { installFrontComponentIframeStorage } from '@/remote/iframe/utils/installFrontComponentIframeStorage';
-import { postFrontComponentIframeMessage } from '@/remote/iframe/utils/postFrontComponentIframeMessage';
 import { renderFrontComponentInIframe } from '@/remote/iframe/utils/renderFrontComponentInIframe';
 import { FRONT_COMPONENT_SANDBOX_MESSAGE_TYPE } from '@/remote/sandbox/constants/FrontComponentSandboxMessageType';
 import { createSandboxErrorMessageFromWorkerErrorEvent } from '@/remote/sandbox/utils/createSandboxErrorMessageFromWorkerErrorEvent';
 import { parseFrontComponentSandboxMessage } from '@/remote/sandbox/utils/parseFrontComponentSandboxMessage';
+import { postSandboxMessageToHostWindow } from '@/remote/sandbox/utils/postSandboxMessageToHostWindow';
 import { buildFrontComponentHostCommunicationApiFromThreadImports } from '@/remote/thread/utils/buildFrontComponentHostCommunicationApiFromThreadImports';
 import { handleCommandConfirmationModalResult } from '@/remote/thread/utils/handleCommandConfirmationModalResult';
 import { type FrontComponentIframeExports } from '@/types/FrontComponentIframeExports';
@@ -35,6 +37,9 @@ const getHostThreadOrThrow = (): FrontComponentIframeHostThread => {
 };
 
 installFrontComponentIframeStorage(window);
+subscribeToFrontComponentExecutionContextUpdates(() =>
+  applyFrontComponentDocumentColorScheme(getFrontComponentColorScheme()),
+);
 installFrontComponentIframeClipboard({
   targetNavigator: navigator,
   copyToClipboard: (text) =>
@@ -42,7 +47,7 @@ installFrontComponentIframeClipboard({
 });
 
 window.addEventListener('error', (errorEvent) => {
-  postFrontComponentIframeMessage(
+  postSandboxMessageToHostWindow(
     createSandboxErrorMessageFromWorkerErrorEvent(errorEvent),
   );
 });
@@ -78,7 +83,6 @@ const iframeExports: FrontComponentIframeExports = {
   },
   updateContext: async (context) => {
     setFrontComponentExecutionContext(context);
-    applyFrontComponentDocumentColorScheme(context.colorScheme);
   },
   onConfirmationModalResult: handleCommandConfirmationModalResult,
 };
@@ -107,6 +111,6 @@ window.addEventListener('message', (event) => {
   hostPort.start();
 });
 
-postFrontComponentIframeMessage({
+postSandboxMessageToHostWindow({
   type: FRONT_COMPONENT_SANDBOX_MESSAGE_TYPE.READY,
 });

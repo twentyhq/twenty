@@ -5,7 +5,7 @@ import { readFrontComponentMcpAppBootConfigOrThrow } from '@/mcp-app/utils/readF
 const BOOT_CONFIG = {
   frontComponentId: 'front-component-id',
   apiUrl: 'https://api.example.com',
-  functionsBaseUrl: null,
+  functionsBaseUrl: 'https://functions.example.com',
   workspaceUrl: 'https://acme.example.com',
 };
 

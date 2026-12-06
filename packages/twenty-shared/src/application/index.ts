@@ -231,7 +231,9 @@ export type {
   FrontComponentManifest,
 } from './frontComponentManifestType';
 export type { FrontComponentMcpAppBootConfig } from './frontComponentMcpAppBootConfigType';
+export { frontComponentMcpAppBootConfigSchema } from './frontComponentMcpAppBootConfigType';
 export type { FrontComponentMcpAppSession } from './frontComponentMcpAppSessionType';
+export { frontComponentMcpAppSessionSchema } from './frontComponentMcpAppSessionType';
 export type { FrontComponentSharedDependenciesManifest } from './frontComponentSharedDependenciesManifestType';
 export { generateJsonFieldsSchema } from './generateJsonFieldsSchema';
 export type { GenerateResult } from './generateType';

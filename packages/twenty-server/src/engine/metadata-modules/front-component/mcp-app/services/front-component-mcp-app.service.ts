@@ -45,13 +45,6 @@ import { buildFrontComponentMcpAppModuleRelativeUrl } from 'src/engine/metadata-
 import { buildFrontComponentMcpAppResourceUri } from 'src/engine/metadata-modules/front-component/mcp-app/utils/build-front-component-mcp-app-resource-uri.util';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
-type FrontComponentMcpAppModuleLocation = {
-  workspaceId: string;
-  frontComponentId: string;
-  version: string;
-  token: string;
-};
-
 @Injectable()
 export class FrontComponentMcpAppService {
   constructor(
@@ -104,7 +97,7 @@ export class FrontComponentMcpAppService {
         bootConfig: {
           frontComponentId: frontComponent.id,
           apiUrl,
-          functionsBaseUrl: functionsBaseUrl ?? null,
+          functionsBaseUrl,
           workspaceUrl: this.workspaceDomainsService
             .buildWorkspaceURL({ workspace })
             .toString(),
@@ -194,19 +187,19 @@ export class FrontComponentMcpAppService {
 
   // Checks the install on every read, so uninstalling an app stops its modules being served
   async readModule({
+    workspaceId,
+    frontComponentId,
+    version,
+    token,
     moduleFileName,
-    ...moduleLocation
-  }: FrontComponentMcpAppModuleLocation & {
+  }: {
+    workspaceId: string;
+    frontComponentId: string;
+    version: string;
+    token: string;
     moduleFileName: FrontComponentMcpAppModuleFileName;
   }): Promise<{ moduleBuffer: Buffer; isCurrentVersion: boolean }> {
-    const { workspaceId, frontComponentId, version } = moduleLocation;
-
-    const isMcpAppsEnabled = await this.featureFlagService.isFeatureEnabled(
-      FeatureFlagKey.IS_MCP_APPS_ENABLED,
-      workspaceId,
-    );
-
-    if (!isMcpAppsEnabled) {
+    if (!(await this.isEnabled(workspaceId))) {
       throw new FrontComponentException(
         'MCP Apps are not enabled for this workspace',
         FrontComponentExceptionCode.FRONT_COMPONENT_NOT_FOUND,
@@ -226,8 +219,9 @@ export class FrontComponentMcpAppService {
 
     const [moduleBuffer, currentVersion] = await Promise.all([
       this.readModuleBuffer({
+        workspaceId,
+        token,
         moduleFileName,
-        moduleLocation,
         frontComponent,
         application,
       }),
@@ -237,14 +231,23 @@ export class FrontComponentMcpAppService {
     return { moduleBuffer, isCurrentVersion: version === currentVersion };
   }
 
+  isEnabled(workspaceId: string): Promise<boolean> {
+    return this.featureFlagService.isFeatureEnabled(
+      FeatureFlagKey.IS_MCP_APPS_ENABLED,
+      workspaceId,
+    );
+  }
+
   private async readModuleBuffer({
+    workspaceId,
+    token,
     moduleFileName,
-    moduleLocation,
     frontComponent,
     application,
   }: {
+    workspaceId: string;
+    token: string;
     moduleFileName: FrontComponentMcpAppModuleFileName;
-    moduleLocation: FrontComponentMcpAppModuleLocation;
     frontComponent: FrontComponentMcpAppFrontComponent;
     application: Pick<
       FlatApplication,
@@ -254,7 +257,7 @@ export class FrontComponentMcpAppService {
     switch (moduleFileName) {
       case FRONT_COMPONENT_MCP_APP_MODULE_FILE_NAMES.component: {
         const componentSource = await this.readBuiltFileOrThrow({
-          workspaceId: moduleLocation.workspaceId,
+          workspaceId,
           application,
           resourcePath: frontComponent.builtComponentPath,
         });
@@ -262,9 +265,7 @@ export class FrontComponentMcpAppService {
         return Buffer.from(
           rewriteModuleImportSpecifiers({
             source: componentSource.toString('utf8'),
-            urlBySpecifier: this.buildModuleUrlByImportSpecifier(
-              moduleLocation.token,
-            ),
+            urlBySpecifier: this.buildModuleUrlByImportSpecifier(token),
           }),
         );
       }
@@ -280,7 +281,7 @@ export class FrontComponentMcpAppService {
         }
 
         return this.readBuiltFileOrThrow({
-          workspaceId: moduleLocation.workspaceId,
+          workspaceId,
           application,
           resourcePath: sharedDependenciesBuiltPath,
         });
@@ -289,7 +290,7 @@ export class FrontComponentMcpAppService {
         this.assertUsesSdkClient(frontComponent);
 
         return this.sdkClientArchiveService.getClientModuleFromArchive({
-          workspaceId: moduleLocation.workspaceId,
+          workspaceId,
           applicationId: application.id,
           applicationUniversalIdentifier: application.universalIdentifier,
           moduleName: 'core',
