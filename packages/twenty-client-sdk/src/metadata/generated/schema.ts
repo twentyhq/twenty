@@ -2492,6 +2492,21 @@ export interface MetadataEvent {
 /** Metadata Event Action */
 export type MetadataEventAction = 'CREATED' | 'DELETED' | 'UPDATED'
 
+export interface MetadataShareDTO {
+    createdAt: Scalars['DateTime']
+    id: Scalars['UUID']
+    principalId: Scalars['UUID']
+    principalType: MetadataSharePrincipalType
+    __typename: 'MetadataShareDTO'
+}
+
+export type MetadataSharePrincipalType = 'USER_WORKSPACE'
+
+export interface MetadataSharingDTO {
+    shares: MetadataShareDTO[]
+    __typename: 'MetadataSharingDTO'
+}
+
 export interface MetadataTranslation {
     canonicalValue: Scalars['String']
     locale: Scalars['String']
@@ -2720,6 +2735,7 @@ export interface Mutation {
     refreshEnterpriseValidityToken: Scalars['Boolean']
     releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO
     removeAgentChatMessageReaction: AgentMessageReactionSummary[]
+    removeMetadataShare: MetadataSharingDTO
     removeQueryFromEventStream: Scalars['Boolean']
     removeRecordShare: RecordSharingDTO
     removeRoleFromAgent: Scalars['Boolean']
@@ -2760,6 +2776,7 @@ export interface Mutation {
     setApplicationPrimaryPublicDomain: PublicDomain
     setBillingPartnerCode: BillingPartnerCode
     setEnterpriseKey: EnterpriseLicenseInfoDTO
+    setMetadataShare: MetadataSharingDTO
     setRecordPrivate: RecordSharingDTO
     setRecordShare: RecordSharingDTO
     setResourceCreditSubscriptionPrice: BillingUpdate
@@ -3501,6 +3518,7 @@ export interface Query {
     mcpServer?: McpServer
     mcpServers: McpServer[]
     messageSuppressions: MessageSuppressionList
+    metadataSharing: MetadataSharingDTO
     metadataTranslations: MetadataTranslation[]
     minimalMetadata: MinimalMetadata
     mostlyEmptyFieldMetadataIds: Scalars['UUID'][]
@@ -3904,6 +3922,8 @@ export interface SetupSso {
     type: IdentityProviderType
     __typename: 'SetupSso'
 }
+
+export type ShareableMetadataName = 'WORKFLOW'
 
 export interface SignUp {
     loginToken: AuthToken
@@ -7588,6 +7608,25 @@ export interface MetadataEventGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface MetadataShareDTOGenqlSelection{
+    createdAt?: boolean | number
+    id?: boolean | number
+    principalId?: boolean | number
+    principalType?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface MetadataSharePrincipalInput {principalId: Scalars['UUID'],principalType: MetadataSharePrincipalType}
+
+export interface MetadataShareTargetInput {entityId: Scalars['UUID'],metadataName: ShareableMetadataName}
+
+export interface MetadataSharingDTOGenqlSelection{
+    shares?: MetadataShareDTOGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface MetadataTranslationGenqlSelection{
     canonicalValue?: boolean | number
     locale?: boolean | number
@@ -7818,6 +7857,7 @@ export interface MutationGenqlSelection{
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
+    removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {principal: MetadataSharePrincipalInput, target: MetadataShareTargetInput} })
     removeQueryFromEventStream?: { __args: {input: RemoveQueryFromEventStreamInput} }
     removeRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     removeRoleFromAgent?: { __args: {agentId: Scalars['UUID']} }
@@ -7858,6 +7898,7 @@ export interface MutationGenqlSelection{
     setApplicationPrimaryPublicDomain?: (PublicDomainGenqlSelection & { __args: {applicationId: Scalars['String'], publicDomainId: Scalars['String']} })
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
+    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {principal: MetadataSharePrincipalInput, target: MetadataShareTargetInput} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
     setRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     setResourceCreditSubscriptionPrice?: (BillingUpdateGenqlSelection & { __args: {priceId: Scalars['String']} })
@@ -8652,6 +8693,7 @@ export interface QueryGenqlSelection{
     mcpServer?: (McpServerGenqlSelection & { __args: {id: Scalars['UUID']} })
     mcpServers?: McpServerGenqlSelection
     messageSuppressions?: (MessageSuppressionListGenqlSelection & { __args: {input: FindMessageSuppressionsInput} })
+    metadataSharing?: (MetadataSharingDTOGenqlSelection & { __args: {target: MetadataShareTargetInput} })
     metadataTranslations?: (MetadataTranslationGenqlSelection & { __args: {input: MetadataTranslationsInput} })
     minimalMetadata?: MinimalMetadataGenqlSelection
     mostlyEmptyFieldMetadataIds?: { __args: {objectMetadataId: Scalars['UUID']} }
@@ -12142,6 +12184,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const MetadataShareDTO_possibleTypes: string[] = ['MetadataShareDTO']
+    export const isMetadataShareDTO = (obj?: { __typename?: any } | null): obj is MetadataShareDTO => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isMetadataShareDTO"')
+      return MetadataShareDTO_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const MetadataSharingDTO_possibleTypes: string[] = ['MetadataSharingDTO']
+    export const isMetadataSharingDTO = (obj?: { __typename?: any } | null): obj is MetadataSharingDTO => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isMetadataSharingDTO"')
+      return MetadataSharingDTO_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const MetadataTranslation_possibleTypes: string[] = ['MetadataTranslation']
     export const isMetadataTranslation = (obj?: { __typename?: any } | null): obj is MetadataTranslation => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isMetadataTranslation"')
@@ -14128,6 +14186,10 @@ export const enumMetadataEventAction = {
    UPDATED: 'UPDATED' as const
 }
 
+export const enumMetadataSharePrincipalType = {
+   USER_WORKSPACE: 'USER_WORKSPACE' as const
+}
+
 export const enumMetadataTranslationProvenance = {
    INHERITED: 'INHERITED' as const,
    SHIPPED: 'SHIPPED' as const,
@@ -14308,6 +14370,10 @@ export const enumSsoIdentityProviderStatus = {
 export const enumSettingsMenuItemScope = {
    USER: 'USER' as const,
    WORKSPACE: 'WORKSPACE' as const
+}
+
+export const enumShareableMetadataName = {
+   WORKFLOW: 'WORKFLOW' as const
 }
 
 export const enumSubscriptionInterval = {
