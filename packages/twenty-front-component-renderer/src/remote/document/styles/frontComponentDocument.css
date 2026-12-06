@@ -1,0 +1,21 @@
+/* Front components expect the page around them to style twenty-ui, as twenty-front's index.tsx does */
+@import 'twenty-ui/style.css';
+@import 'twenty-ui/theme-light.css';
+@import 'twenty-ui/theme-dark.css';
+
+/* A component fills its frame, as it fills its widget in Twenty; the runtime measures it at max-content */
+html,
+body,
+.front-component-container {
+  height: 100%;
+}
+
+/* The component sits on the host's surface in the host's font: MCP hosts set --font-sans, Twenty does not */
+body {
+  margin: 0;
+  font-family: var(--font-sans, var(--t-font-family));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: transparent;
+  color: var(--color-text-primary, var(--t-font-color-primary));
+}
