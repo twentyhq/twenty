@@ -48,10 +48,11 @@ import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageT
 import { parseAiChatMessageQuote } from '@/ai-chat/messages/utils/parseAiChatMessageQuote';
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { isHiddenAiChatMessage } from '@/ai-chat/messages/utils/isHiddenAiChatMessage';
-import { getAiChatMessageWorkDurationMs } from '@/ai-chat/messages/utils/getAiChatMessageWorkDurationMs';
+import { getAiChatReplyWorkDurationMs } from '@/ai-chat/messages/utils/getAiChatReplyWorkDurationMs';
+import { mergeAiChatContinuationDisplayParts } from '@/ai-chat/messages/utils/mergeAiChatContinuationDisplayParts';
 import { type AiChatError } from '@/ai-chat/types/AiChatError';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
-import { parsePendingToolCall } from '@/ai-chat/tool-calls/utils/parsePendingToolCall';
+import { getPendingAiChatToolCalls } from '@/ai-chat/tool-calls/utils/getPendingAiChatToolCalls';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { isExtendedFileUIPart } from 'twenty-shared/ai';
@@ -194,7 +195,8 @@ export const AiChatMessage = ({
   } = isAiChatInboxEnabled
     ? aiChatMessageGroupPosition
     : AI_CHAT_UNGROUPED_MESSAGE_POSITION;
-  const lastContinuation = continuationGroup?.messages.at(-1);
+  const continuationMessages = continuationGroup?.messages ?? [];
+  const lastContinuation = continuationMessages.at(-1);
   const isActivityStreaming =
     isLastMessageStreaming || continuationGroup?.isStreaming === true;
   const { hasFinishedStreamingInView, streamEndedAt } =
@@ -285,20 +287,13 @@ export const AiChatMessage = ({
     !shouldShowError &&
     isToolsOnlyAiChatMessage(aiChatMessage);
   const isHeaderRenderedWithParts = hasHeader && !isUser && !isToolsOnlyTurn;
+  const replyMessages = [aiChatMessage, ...continuationMessages];
   const pendingToolCall =
     isAssistant && !isActivityStreaming && !isReadOnly
-      ? [aiChatMessage, ...(continuationGroup?.messages ?? [])]
-          .flatMap((message) => message.parts.map(parsePendingToolCall))
-          .find(isDefined)
+      ? getPendingAiChatToolCalls(replyMessages).at(0)
       : undefined;
   const waitingStatus = isDefined(pendingToolCall) ? (
-    <AiChatMessageWaitingStatus
-      label={
-        pendingToolCall.kind === 'toolCallApproval'
-          ? t`Waiting for your approval`
-          : t`Waiting for your answer`
-      }
-    />
+    <AiChatMessageWaitingStatus pendingToolCallKind={pendingToolCall.kind} />
   ) : undefined;
 
   const renderAuthorHeader: RenderAiChatAuthorHeader = ({
@@ -311,10 +306,7 @@ export const AiChatMessage = ({
       role={aiChatMessage.role}
       metadata={aiChatMessage.metadata}
       createdAt={
-        isWorking ||
-        hasTimeInBubble ||
-        isDefined(renderTimestamp) ||
-        isDefined(waitingStatus)
+        isWorking || isDefined(renderTimestamp) || isDefined(waitingStatus)
           ? undefined
           : createdAt
       }
@@ -341,53 +333,35 @@ export const AiChatMessage = ({
           ? { ...part, text: messageQuote.replyText }
           : part,
       );
-  const parts = splitMessageParts(messageParts);
+  const messageDisplayParts = splitMessageParts(messageParts);
   const isActivityInPreviousHeader = isAssistant && isGroupedWithPrevious;
   if (
     isActivityInPreviousHeader &&
-    parts.bodyParts.length === 0 &&
+    !isNonEmptyArray(messageDisplayParts.bodyParts) &&
     !hasReactions &&
     !shouldShowError
   ) {
     return null;
   }
 
-  let workDurationMs = getAiChatMessageWorkDurationMs({
-    metadata: aiChatMessage.metadata,
-    isStreaming: isLastMessageStreaming,
-    streamEndedAt: isDefined(lastContinuation) ? undefined : streamEndedAt,
+  const workDurationMs = getAiChatReplyWorkDurationMs({
+    messages: replyMessages,
+    isStreaming: isActivityStreaming,
+    streamEndedAt,
   });
-  for (const continuation of continuationGroup?.messages ?? []) {
-    const next = splitMessageParts(continuation.parts);
-    parts.latestThinkingSteps = next.thinkingSteps;
-    parts.thinkingSteps.push(...next.thinkingSteps);
-    parts.hasSucceededCompleteWorkspaceSetupToolPart =
-      parts.hasSucceededCompleteWorkspaceSetupToolPart ||
-      next.hasSucceededCompleteWorkspaceSetupToolPart;
-    parts.hasHiddenReasoning =
-      parts.hasHiddenReasoning || next.hasHiddenReasoning;
-    parts.endsWithThinkingStep =
-      next.endsWithThinkingStep ||
-      (next.bodyParts.length === 0 &&
-        next.thinkingSteps.length === 0 &&
-        !next.hasSucceededCompleteWorkspaceSetupToolPart);
-    const duration = getAiChatMessageWorkDurationMs({
-      metadata: continuation.metadata,
-      isStreaming: continuation === lastContinuation && isActivityStreaming,
-      streamEndedAt:
-        continuation === lastContinuation ? streamEndedAt : undefined,
-    });
-    if (isDefined(duration)) {
-      workDurationMs = (workDurationMs ?? 0) + duration;
-    }
-  }
+  const displayParts = mergeAiChatContinuationDisplayParts({
+    displayParts: messageDisplayParts,
+    continuationDisplayParts: continuationMessages.map((continuationMessage) =>
+      splitMessageParts(continuationMessage.parts),
+    ),
+  });
 
   const messageContent = (
     <AiChatMessagePartsRenderer
       messageId={messageId}
       isUserMessage={isUser}
       isLastMessageStreaming={isLastMessageStreaming}
-      parts={parts}
+      parts={displayParts}
       isActivityStreaming={isActivityStreaming}
       isActivityInPreviousHeader={isActivityInPreviousHeader}
       hasError={shouldShowError}
@@ -431,10 +405,13 @@ export const AiChatMessage = ({
         tabIndex={hasFloatingActions && isTouchDevice ? -1 : undefined}
         data-agent-chat-message-id={messageId}
       >
-        {hasHeader &&
-          !isToolsOnlyTurn &&
-          !isHeaderRenderedWithParts &&
-          renderAuthorHeader({ isWorking: false })}
+        {hasHeader && isUser && (
+          <AiChatMessageAuthorHeader
+            messageId={messageId}
+            role={aiChatMessage.role}
+            metadata={aiChatMessage.metadata}
+          />
+        )}
         {!isAiChatInboxEnabled && isUser && isDefined(senderId) && (
           <StyledSender>
             {getAiChatSenderLabel({

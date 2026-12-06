@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
   type AskQuestionsToolResult,
@@ -8,13 +7,14 @@ import {
   getChatReferencePlainText,
 } from 'twenty-shared/ai';
 import { IconHelpCircle } from 'twenty-ui/icon';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatQuestionAnsweredDetails } from '@/ai-chat/tool-calls/components/AiChatQuestionAnsweredDetails';
 import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/useIsAiChatToolCallAskedInComposer';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
+import { getAnsweredQuestionsRowLabel } from '@/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel';
 import { getAskedQuestionEntries } from '@/ai-chat/tool-calls/utils/getAskedQuestionEntries';
 
 const StyledAnsweredQuestion = styled.div`
@@ -34,6 +34,7 @@ export const AiChatQuestionStatusRenderer = ({
   isStreaming: boolean;
 }) => {
   const { t } = useLingui();
+  const theme = useTheme();
   const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
     toolPart.toolCallId,
   );
@@ -90,22 +91,9 @@ export const AiChatQuestionStatusRenderer = ({
     );
   }
 
-  const headers = entries.map(({ question }) => question.header);
-  const summary =
-    entries.length > 1 && headers.every(isNonEmptyString)
-      ? headers.join(', ')
-      : getChatReferencePlainText(entries[0]?.question.question ?? '');
-
-  const hasSeveralQuestions = entries.length > 1;
-  const labelWithSummary = hasSeveralQuestions
-    ? t`Questions answered:`
-    : t`Question answered:`;
-  const labelWithoutSummary = hasSeveralQuestions
-    ? t`Questions answered`
-    : t`Question answered`;
-  const labelPrefix = isNonEmptyString(summary)
-    ? labelWithSummary
-    : labelWithoutSummary;
+  const { labelPrefix, summary } = getAnsweredQuestionsRowLabel(
+    entries.map(({ question }) => question),
+  );
 
   return (
     <StyledAnsweredQuestion>
@@ -113,7 +101,7 @@ export const AiChatQuestionStatusRenderer = ({
         alignWithAvatar
         icon={
           <IconHelpCircle
-            size={14}
+            size={theme.icon.size.sm}
             color={`var(--thinking-step-prefix-color, ${themeCssVariables.font.color.secondary})`}
           />
         }

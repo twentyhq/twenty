@@ -1,27 +1,25 @@
 import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { type ReactNode } from 'react';
-import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined } from 'twenty-shared/utils';
+import { useReducedMotion } from 'framer-motion';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
-import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingReasoningStepRow } from '@/ai-chat/thinking-steps/components/ThinkingReasoningStepRow';
+import { ThinkingStepsDurationTimeSlot } from '@/ai-chat/thinking-steps/components/ThinkingStepsDurationTimeSlot';
 import { ThinkingStepsHeaderTrigger } from '@/ai-chat/thinking-steps/components/ThinkingStepsHeaderTrigger';
+import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/ThinkingStepsStatus';
 import { ThinkingStepsSummaryIndicator } from '@/ai-chat/thinking-steps/components/ThinkingStepsSummaryIndicator';
 import { ThinkingStepsSummaryTrigger } from '@/ai-chat/thinking-steps/components/ThinkingStepsSummaryTrigger';
 import { ThinkingToolStepRow } from '@/ai-chat/thinking-steps/components/ThinkingToolStepRow';
-import { useThinkingStepsWorkingLabel } from '@/ai-chat/thinking-steps/hooks/useThinkingStepsWorkingLabel';
 import { thinkingStepsIsExpandedFamilyState } from '@/ai-chat/thinking-steps/states/thinkingStepsIsExpandedFamilyState';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
+import { getThinkingStepsWorkingLabel } from '@/ai-chat/thinking-steps/utils/getThinkingStepsWorkingLabel';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
-import { CHAT_MESSAGE_HEADER_HEIGHT } from '@/chat/constants/ChatMessageHeaderHeight';
+import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
-import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 import { formatRoundedDuration } from '~/utils/format/formatRoundedDuration';
 
 const SUMMARY_LABEL_KEY = 'summary';
@@ -30,22 +28,6 @@ const StyledContainer = styled.div`
   display: flex;
   flex-direction: column;
   font-family: ${themeCssVariables.font.family};
-`;
-
-const StyledTimeSlot = styled.span`
-  align-items: center;
-  display: inline-grid;
-  flex-shrink: 0;
-  height: ${CHAT_MESSAGE_HEADER_HEIGHT};
-  justify-items: start;
-  line-height: ${CHAT_MESSAGE_HEADER_HEIGHT};
-  position: relative;
-  text-align: start;
-  white-space: nowrap;
-`;
-
-const StyledTimeLabel = styled(motion.span)`
-  grid-area: 1 / 1;
 `;
 
 const StyledStepsContentContainer = styled.div`
@@ -94,11 +76,13 @@ export const ThinkingStepsDisplay = ({
     thinkingStepsIsExpandedFamilyState,
     messageId,
   );
+  const displayContext = useToolDisplayContext();
   const { isWorking, workingLabelKey, workingLabel } =
-    useThinkingStepsWorkingLabel({
+    getThinkingStepsWorkingLabel({
       parts: latestThinkingSteps,
       isLastMessageStreaming,
       isTrailingWhileStreaming,
+      displayContext,
     });
 
   const getDurationLabel = (durationMs: number) => {
@@ -111,34 +95,8 @@ export const ThinkingStepsDisplay = ({
       ? getDurationLabel(workDurationMs)
       : undefined;
   const hasAuthorHeader = isDefined(renderAuthorHeader);
-  const renderTimestamp = (timestamp: ReactNode) => (
-    <StyledTimeSlot>
-      <AnimatePresence initial={false} mode="popLayout">
-        <StyledTimeLabel
-          key={isExpanded ? 'duration' : 'timestamp'}
-          initial={{
-            opacity: 0,
-            clipPath: doNotTranslate('inset(0 100% 0 0)'),
-          }}
-          animate={{ opacity: 1, clipPath: doNotTranslate('inset(0 0% 0 0)') }}
-          exit={{ opacity: 0 }}
-          transition={{
-            type: 'tween',
-            duration: shouldReduceMotion ? 0 : 0.1,
-            ease: EASE_OUT,
-          }}
-        >
-          {isExpanded ? (
-            <Text render={<span />} size="sm" color="tertiary">
-              {durationLabel}
-            </Text>
-          ) : (
-            timestamp
-          )}
-        </StyledTimeLabel>
-      </AnimatePresence>
-    </StyledTimeSlot>
-  );
+  const hasChevron = isNonEmptyArray(parts);
+  const latestStepsStartIndex = parts.length - latestThinkingSteps.length;
 
   return (
     <Collapsible.Root
@@ -148,20 +106,30 @@ export const ThinkingStepsDisplay = ({
     >
       {hasAuthorHeader && (
         <ThinkingStepsHeaderTrigger
-          renderAuthorHeader={(options) =>
-            renderAuthorHeader({
-              ...options,
-              renderTimestamp: isDefined(durationLabel)
-                ? renderTimestamp
-                : undefined,
-            })
-          }
-          isWorking={isWorking}
-          workingLabelKey={workingLabelKey}
-          workingLabel={workingLabel}
-          hasChevron={parts.length > 0}
+          hasChevron={hasChevron}
           isExpanded={isExpanded}
-        />
+        >
+          {renderAuthorHeader({
+            isWorking,
+            status: isWorking ? (
+              <ThinkingStepsStatus
+                labelKey={workingLabelKey}
+                label={workingLabel}
+              />
+            ) : undefined,
+            renderTimestamp: isDefined(durationLabel)
+              ? (timestamp) => (
+                  <ThinkingStepsDurationTimeSlot
+                    isExpanded={isExpanded}
+                    durationLabel={durationLabel}
+                    shouldReduceMotion={shouldReduceMotion}
+                  >
+                    {timestamp}
+                  </ThinkingStepsDurationTimeSlot>
+                )
+              : undefined,
+          })}
+        </ThinkingStepsHeaderTrigger>
       )}
       {!hasAuthorHeader && (
         <ThinkingStepsSummaryTrigger
@@ -177,7 +145,7 @@ export const ThinkingStepsDisplay = ({
               isShimmering={isWorking}
             />
           }
-          hasChevron={parts.length > 0}
+          hasChevron={hasChevron}
         />
       )}
 
@@ -188,7 +156,7 @@ export const ThinkingStepsDisplay = ({
               key={index}
               part={part}
               isActive={
-                index >= parts.length - latestThinkingSteps.length &&
+                index >= latestStepsStartIndex &&
                 isThinkingStepPartActive(part, isLastMessageStreaming)
               }
             />

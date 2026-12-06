@@ -1,11 +1,11 @@
 import { styled } from '@linaria/react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { type ReactNode } from 'react';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingStepsChevron } from '@/ai-chat/thinking-steps/components/ThinkingStepsChevron';
-import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/ThinkingStepsStatus';
-import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
+import { THINKING_STEPS_HEADER_SWAP_DURATION_IN_SECONDS } from '@/ai-chat/thinking-steps/constants/ThinkingStepsHeaderSwapDurationInSeconds';
 import { CHAT_MESSAGE_HEADER_HEIGHT } from '@/chat/constants/ChatMessageHeaderHeight';
 import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 
@@ -36,21 +36,15 @@ const StyledChevronSlot = styled(motion.span)`
 `;
 
 type ThinkingStepsHeaderTriggerProps = {
-  renderAuthorHeader: RenderAiChatAuthorHeader;
-  isWorking: boolean;
-  workingLabelKey: string;
-  workingLabel: string;
   hasChevron: boolean;
   isExpanded: boolean;
+  children: ReactNode;
 };
 
 export const ThinkingStepsHeaderTrigger = ({
-  renderAuthorHeader,
-  isWorking,
-  workingLabelKey,
-  workingLabel,
   hasChevron,
   isExpanded,
+  children,
 }: ThinkingStepsHeaderTriggerProps) => {
   const shouldReduceMotion = useReducedMotion();
 
@@ -65,21 +59,15 @@ export const ThinkingStepsHeaderTrigger = ({
         />
       }
     >
-      {renderAuthorHeader({
-        isWorking,
-        status: isWorking ? (
-          <ThinkingStepsStatus
-            labelKey={workingLabelKey}
-            label={workingLabel}
-          />
-        ) : undefined,
-      })}
+      {children}
       {hasChevron && (
         <StyledChevronSlot
           layout="position"
           layoutDependency={isExpanded}
           transition={{
-            duration: shouldReduceMotion ? 0 : 0.1,
+            duration: shouldReduceMotion
+              ? 0
+              : THINKING_STEPS_HEADER_SWAP_DURATION_IN_SECONDS,
             ease: EASE_OUT,
           }}
         >

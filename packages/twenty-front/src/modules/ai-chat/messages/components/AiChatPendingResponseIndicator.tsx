@@ -50,13 +50,14 @@ export const AiChatPendingResponseIndicator = () => {
     return null;
   }
 
+  const inboxPlaceholderVariant = isLastVisibleMessageFromAssistant
+    ? 'plain'
+    : 'authorHeader';
+
   return (
     <StyledPendingResponseWrapper>
       <AiChatThinkingPlaceholder
-        hasPendingAuthorHeader={
-          isAiChatInboxEnabled && !isLastVisibleMessageFromAssistant
-        }
-        isPlain={isAiChatInboxEnabled && isLastVisibleMessageFromAssistant}
+        variant={isAiChatInboxEnabled ? inboxPlaceholderVariant : 'loader'}
       />
     </StyledPendingResponseWrapper>
   );

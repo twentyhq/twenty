@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { type ReactNode, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { IconChevronRight } from 'twenty-ui/icon';
@@ -177,6 +178,7 @@ export const ThinkingStepRowLayout = ({
 }: ThinkingStepRowLayoutProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const isExpandable = isDefined(details);
+  const hasLabelPrefix = isNonEmptyString(labelPrefix);
 
   const rowContent = (
     <>
@@ -189,7 +191,7 @@ export const ThinkingStepRowLayout = ({
             ) : (
               <OverflowingTextWithTooltip
                 text={
-                  labelPrefix ? (
+                  hasLabelPrefix ? (
                     <>
                       <StyledLabelPrefix>{labelPrefix}</StyledLabelPrefix>{' '}
                       {label}
@@ -199,7 +201,7 @@ export const ThinkingStepRowLayout = ({
                   )
                 }
                 tooltipContent={
-                  labelPrefix ? `${labelPrefix} ${label}`.trim() : label
+                  hasLabelPrefix ? `${labelPrefix} ${label}`.trim() : label
                 }
                 tooltipDelay={TooltipDelay.shortDelay}
               />

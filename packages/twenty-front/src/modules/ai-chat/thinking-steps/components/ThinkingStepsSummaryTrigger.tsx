@@ -16,7 +16,7 @@ const StyledSummaryButton = styled.button`
   font-family: inherit;
   gap: ${themeCssVariables.spacing[1]};
   max-width: 100%;
-  min-height: 24px;
+  min-height: ${themeCssVariables.spacing[6]};
   min-width: 0;
   padding: 0;
   width: fit-content;

@@ -1,7 +1,8 @@
-import { type AiChatMessageDisplayParts } from '@/ai-chat/messages/hooks/useSplitAiChatMessageParts';
+import { type AiChatMessageDisplayParts } from '@/ai-chat/messages/types/AiChatMessageDisplayParts';
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
 import { isPausingToolPart } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { isToolUIPart } from 'ai';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -10,6 +11,8 @@ import { AiChatMessagePartRenderer } from '@/ai-chat/messages/components/AiChatM
 import { AiChatThinkingPlaceholder } from '@/ai-chat/messages/components/AiChatThinkingPlaceholder';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
+import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/ThinkingStepsStatus';
+import { THINKING_STEPS_THINKING_LABEL_KEY } from '@/ai-chat/thinking-steps/constants/ThinkingStepsThinkingLabelKey';
 
 const StyledMessagePartsContainer = styled.div`
   display: flex;
@@ -40,6 +43,7 @@ export const AiChatMessagePartsRenderer = ({
   workDurationMs?: number | null;
   renderAuthorHeader?: RenderAiChatAuthorHeader;
 }) => {
+  const { t } = useLingui();
   const {
     bodyParts,
     thinkingSteps,
@@ -49,20 +53,20 @@ export const AiChatMessagePartsRenderer = ({
     hasSucceededCompleteWorkspaceSetupToolPart,
   } = parts;
   const isAwaitingFirstStep =
-    thinkingSteps.length === 0 &&
-    (bodyParts.length === 0 || endsWithThinkingStep) &&
+    !isNonEmptyArray(thinkingSteps) &&
+    (!isNonEmptyArray(bodyParts) || endsWithThinkingStep) &&
     isActivityStreaming &&
     !hasError &&
     !shouldHideThinkingSteps &&
     !hasSucceededCompleteWorkspaceSetupToolPart;
-  const showThinkingSteps =
+  const shouldShowThinkingSteps =
     !isActivityInPreviousHeader &&
     (isAwaitingFirstStep ||
-      (thinkingSteps.length > 0 &&
+      (isNonEmptyArray(thinkingSteps) &&
         (!shouldHideThinkingSteps ||
-          (!isActivityStreaming && bodyParts.length === 0))));
+          (!isActivityStreaming && !isNonEmptyArray(bodyParts)))));
 
-  if (!showThinkingSteps && bodyParts.length === 0 && !hasError) {
+  if (!shouldShowThinkingSteps && !isNonEmptyArray(bodyParts) && !hasError) {
     const hasOnlyHiddenReasoning = !isActivityStreaming && hasHiddenReasoning;
 
     if (
@@ -73,15 +77,25 @@ export const AiChatMessagePartsRenderer = ({
       return renderAuthorHeader?.({ isWorking: false }) ?? null;
     }
 
-    return (
-      <AiChatThinkingPlaceholder renderAuthorHeader={renderAuthorHeader} />
+    return isDefined(renderAuthorHeader) ? (
+      renderAuthorHeader({
+        isWorking: true,
+        status: (
+          <ThinkingStepsStatus
+            labelKey={THINKING_STEPS_THINKING_LABEL_KEY}
+            label={t`Thinking`}
+          />
+        ),
+      })
+    ) : (
+      <AiChatThinkingPlaceholder />
     );
   }
 
   return (
     <div>
       <StyledMessagePartsContainer data-replay-ignore-mutations="true">
-        {showThinkingSteps ? (
+        {shouldShowThinkingSteps ? (
           <ThinkingStepsDisplay
             messageId={messageId}
             parts={thinkingSteps}
@@ -109,7 +123,9 @@ export const AiChatMessagePartsRenderer = ({
             key={isToolUIPart(part) ? part.toolCallId : index}
             isAnimated={
               isLastMessageStreaming &&
-              (index > 0 || showThinkingSteps || isDefined(renderAuthorHeader))
+              (index > 0 ||
+                shouldShowThinkingSteps ||
+                isDefined(renderAuthorHeader))
             }
           >
             <AiChatMessagePartRenderer

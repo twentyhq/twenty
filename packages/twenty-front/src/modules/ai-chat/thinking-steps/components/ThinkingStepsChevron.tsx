@@ -6,14 +6,14 @@ const StyledChevronContainer = styled.span`
   align-items: center;
   display: flex;
   flex-shrink: 0;
-  height: 16px;
+  height: ${themeCssVariables.spacing[4]};
   justify-content: center;
   transform: rotate(0deg);
   transition:
     opacity calc(${themeCssVariables.animation.duration.fast} * 1s) ease-in-out,
     transform calc(${themeCssVariables.animation.duration.fast} * 1s)
       ease-in-out;
-  width: 16px;
+  width: ${themeCssVariables.spacing[4]};
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

@@ -1,3 +1,5 @@
+import { isNonEmptyArray } from 'twenty-shared/utils';
+
 import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
 import { aiChatLastReplyMessageIdFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatLastReplyMessageIdFamilySelector';
 import { aiChatThreadIsStreamingFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadIsStreamingFamilySelector';
@@ -49,25 +51,27 @@ export const aiChatMessageGroupPositionsFamilySelector =
             const isGroupedWithNext =
               isGroupedWithPreviousByIndex[index + 1] ?? false;
 
-            let groupEnd = index;
-            if (
+            const isReplyHead =
               message.role === AGENT_MESSAGE_ROLE.ASSISTANT &&
-              !isGroupedWithPreviousByIndex[index]
-            ) {
-              while (isGroupedWithPreviousByIndex[groupEnd + 1]) {
-                groupEnd++;
-              }
-            }
-            const continuationGroup =
-              groupEnd > index
-                ? {
-                    messages: messages.slice(index + 1, groupEnd + 1),
-                    isStreaming:
-                      messages[groupEnd].id ===
-                        get(aiChatLastReplyMessageIdFamilySelector, threadId) &&
-                      get(aiChatThreadIsStreamingFamilySelector, { threadId }),
-                  }
-                : undefined;
+              !isGroupedWithPreviousByIndex[index];
+            const nextGroupStartIndex = isReplyHead
+              ? isGroupedWithPreviousByIndex.indexOf(false, index + 1)
+              : -1;
+            const continuationMessages = isReplyHead
+              ? messages.slice(
+                  index + 1,
+                  nextGroupStartIndex === -1 ? undefined : nextGroupStartIndex,
+                )
+              : [];
+            const continuationGroup = isNonEmptyArray(continuationMessages)
+              ? {
+                  messages: continuationMessages,
+                  isStreaming:
+                    continuationMessages.at(-1)?.id ===
+                      get(aiChatLastReplyMessageIdFamilySelector, threadId) &&
+                    get(aiChatThreadIsStreamingFamilySelector, { threadId }),
+                }
+              : undefined;
 
             return [
               message.id,

@@ -143,6 +143,39 @@ describe('aiChatMessageGroupPositionFamilySelector', () => {
     expect(renderGroupPosition(messageId)).toEqual(expected);
   });
 
+  it('gives an assistant reply the replies grouped after it, up to the next sender', () => {
+    const replies = ['head', 'first-resumed', 'second-resumed'].map(
+      (id, index) =>
+        buildMessage({
+          id,
+          role: 'assistant',
+          createdAt: `2026-11-20T10:0${index}:00.000Z`,
+        }),
+    );
+    jotaiStore.set(
+      aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+        threadId: THREAD_ID,
+      }),
+      [
+        ...replies,
+        buildMessage({
+          id: 'teammate',
+          senderWorkspaceMemberId: 'teammate',
+          createdAt: '2026-11-20T10:03:00.000Z',
+        }),
+      ],
+    );
+
+    expect(renderGroupPosition('head').continuationGroup).toEqual({
+      messages: replies.slice(1),
+      isStreaming: false,
+    });
+    expect(
+      renderGroupPosition('first-resumed').continuationGroup,
+    ).toBeUndefined();
+    expect(renderGroupPosition('teammate').continuationGroup).toBeUndefined();
+  });
+
   it('groups read messages from the same teammate', () => {
     expect(renderGroupPosition('teammate-read').isGroupedWithNext).toBe(true);
   });

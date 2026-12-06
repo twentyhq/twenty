@@ -1,6 +1,9 @@
+import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
+
+import { type AiChatPendingToolCall } from '@/ai-chat/tool-calls/types/AiChatPendingToolCall';
 
 const StyledWaitingStatus = styled.span`
   align-items: center;
@@ -14,16 +17,24 @@ const StyledSeparator = styled.span`
 `;
 
 type AiChatMessageWaitingStatusProps = {
-  label: string;
+  pendingToolCallKind: AiChatPendingToolCall['kind'];
 };
 
 export const AiChatMessageWaitingStatus = ({
-  label,
-}: AiChatMessageWaitingStatusProps) => (
-  <StyledWaitingStatus>
-    <StyledSeparator aria-hidden>·</StyledSeparator>
-    <Text render={<span />} size="md" color="tertiary" truncate>
-      {label}
-    </Text>
-  </StyledWaitingStatus>
-);
+  pendingToolCallKind,
+}: AiChatMessageWaitingStatusProps) => {
+  const { t } = useLingui();
+  const label =
+    pendingToolCallKind === 'toolCallApproval'
+      ? t`Waiting for your approval`
+      : t`Waiting for your answer`;
+
+  return (
+    <StyledWaitingStatus>
+      <StyledSeparator aria-hidden>·</StyledSeparator>
+      <Text render={<span />} size="md" color="tertiary" truncate>
+        {label}
+      </Text>
+    </StyledWaitingStatus>
+  );
+};
