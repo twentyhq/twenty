@@ -706,14 +706,6 @@
                         "pages": [
                           "ui/components/code-editor/code-editor"
                         ]
-                      },
-                      {
-                        "group": "Charts",
-                        "pages": [
-                          "ui/components/charts/bar-chart",
-                          "ui/components/charts/line-chart",
-                          "ui/components/charts/pie-chart"
-                        ]
                       }
                     ]
                   }
