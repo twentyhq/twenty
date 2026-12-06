@@ -10,7 +10,6 @@ import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { mapAiStepsToUIMessageParts } from 'src/engine/metadata-modules/ai/ai-history/utils/map-ai-steps-to-ui-message-parts.util';
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { AGENT_CHAT_TOOL_CALL_CONVERSATION_SEEDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/agent-chat-tool-call-conversation-seeds.constant';
 import { type SeededToolStep } from 'src/engine/workspace-manager/dev-seeder/data/utils/seeded-tool-step.type';
@@ -57,12 +56,6 @@ export class DevSeederAgentChatToolCallWorkspaceService {
         title: conversation.title,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
       });
-      await this.threadRepository.query(workspaceId, ({ manager, table }) =>
-        manager.query(
-          `UPDATE ${table('agentChatThread')} SET "${IS_PRIVATE_COLUMN_NAME}" = true WHERE id = $1`,
-          [threadId],
-        ),
-      );
 
       await this.conversationWriterService.insertTurn({
         workspaceId,

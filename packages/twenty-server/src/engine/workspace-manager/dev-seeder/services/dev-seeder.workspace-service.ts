@@ -1,6 +1,6 @@
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
+import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import { seedAgentChatThreadInboxState } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-agent-chat-thread-inbox-state.util';
-import { backfillWorkspaceChatThreadOwnerGrants } from 'src/engine/metadata-modules/ai/ai-chat/utils/backfill-workspace-chat-thread-owner-grants.util';
 import { AgentHistoryWorkspaceStorageService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { Injectable } from '@nestjs/common';
@@ -76,6 +76,7 @@ export class DevSeederWorkspaceService {
     private readonly twentyStandardApplicationService: TwentyStandardApplicationService,
     private readonly devSeederMetadataService: DevSeederMetadataService,
     private readonly devSeederPermissionsService: DevSeederPermissionsService,
+    private readonly channelVisibilityRuleSyncService: ChannelVisibilityRuleSyncService,
     private readonly devSeederDataService: DevSeederDataService,
     private readonly devSeederWorkflowPendingInputService: DevSeederWorkflowPendingInputWorkspaceService,
     private readonly devSeederAgentChatPendingInputService: DevSeederAgentChatPendingInputWorkspaceService,
@@ -262,6 +263,9 @@ export class DevSeederWorkspaceService {
       applicationId: workspaceCustomFlatApplication.id,
     });
 
+    // Members reach their chats through their individual roles only
+    await this.channelVisibilityRuleSyncService.syncWorkspace(workspaceId);
+
     await this.workspaceCacheStorageService.flush(workspaceId);
   }
 
@@ -281,14 +285,8 @@ export class DevSeederWorkspaceService {
           workspaceId,
           chatReferenceIds,
         });
-        await backfillWorkspaceChatThreadOwnerGrants({
-          manager,
-          workspaceId,
-          threadTableExpression: table('agentChatThread'),
-        });
         await seedAgentChatThreadInboxState({
           context: { manager, table },
-          workspaceId,
         });
       },
     );

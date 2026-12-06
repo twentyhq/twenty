@@ -1,3 +1,4 @@
+import { setAgentChatThreadParticipation } from 'test/integration/utils/set-agent-chat-thread-participation.util';
 import { randomUUID } from 'node:crypto';
 
 import gql from 'graphql-tag';
@@ -380,6 +381,12 @@ describe('agent runs that wait (integration)', () => {
       );
 
       context.registerThread(threadId);
+      // A triggered run's chat has no owner, so the member takes part in it
+      await setAgentChatThreadParticipation({
+        threadId,
+        workspaceMemberId: context.workspaceMemberId,
+        isParticipant: true,
+      });
 
       const thread = await getStoredThread(threadId);
 
@@ -555,6 +562,12 @@ describe('agent runs that wait (integration)', () => {
         );
 
         context.registerThread(threadId);
+        // A triggered run's chat has no owner, so the member takes part in it
+        await setAgentChatThreadParticipation({
+          threadId,
+          workspaceMemberId: context.workspaceMemberId,
+          isParticipant: true,
+        });
 
         const thread = await getStoredThread(threadId);
 
@@ -694,6 +707,12 @@ describe('agent runs that wait (integration)', () => {
         );
 
         context.registerThread(threadId);
+        // A triggered run's chat has no owner, so the member takes part in it
+        await setAgentChatThreadParticipation({
+          threadId,
+          workspaceMemberId: context.workspaceMemberId,
+          isParticipant: true,
+        });
 
         const thread = await getStoredThread(threadId);
 
@@ -890,6 +909,12 @@ describe('agent runs that wait (integration)', () => {
       );
 
       context.registerThread(threadId);
+      // A triggered run's chat has no owner, so the member takes part in it
+      await setAgentChatThreadParticipation({
+        threadId,
+        workspaceMemberId: context.workspaceMemberId,
+        isParticipant: true,
+      });
 
       const wakeUp = await pendingWakeUpService.find({ workspaceId, wakeUpId });
 
@@ -1391,7 +1416,11 @@ describe('agent runs that wait (integration)', () => {
       ]);
       expect(runTurn).toHaveBeenCalledTimes(1);
     } finally {
-      await destroyAgentChatThread({ threadId });
+      // No member takes part in this run's chat, so it is removed directly
+      await global.testDataSource.query(
+        `DELETE FROM "${schema}"."inboxThread" WHERE id = $1`,
+        [threadId],
+      );
     }
   });
 

@@ -57,7 +57,7 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     expect(refused.body.errors[0].extensions.code).toBe('NOT_FOUND');
     expect(
       await findMyParticipant(threadIds[0], APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toBeUndefined();
+    ).toMatchObject({ archivedAt: null });
 
     await setShareWithJony(threadIds[1], true);
 
@@ -81,11 +81,10 @@ describe('Chat thread participant inbox state through the authenticated API', ()
 
     await setShareWithJony(threadId, true);
 
-    // A thread shared with a member they never opened has no state yet,
-    // which reads as one they do not follow
+    // A member taking part in a thread they never opened does not follow it
     expect(
       await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toBeUndefined();
+    ).toMatchObject({ isSubscribed: false, archivedAt: null });
 
     const archived = await runInboxAction('ARCHIVE', threadId, {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -176,7 +175,7 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     ]);
   });
 
-  it('lets only its member read a row, through the grant it is given', async () => {
+  it('lets only its member read a row, through their own rule', async () => {
     const threadId = await createTestThread();
 
     await setShareWithJony(threadId, true);
@@ -189,30 +188,10 @@ describe('Chat thread participant inbox state through the authenticated API', ()
       threadId,
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
     );
-    const ownerShares: { recordId: string; principalId: string }[] =
-      await global.testDataSource.query(
-        `SELECT "recordId", "principalId" FROM ${SCHEMA}."recordShare"
-         WHERE "recordId" = ANY($1) AND "rowCause" = 'OWNER'
-         ORDER BY "principalId"`,
-        [[janeParticipant!.id, jonyParticipant!.id]],
-      );
     const jonyRecordIds = await listParticipantRecordIds(
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
     );
 
-    expect(ownerShares).toEqual(
-      expect.arrayContaining([
-        {
-          recordId: janeParticipant!.id,
-          principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-        },
-        {
-          recordId: jonyParticipant!.id,
-          principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-        },
-      ]),
-    );
-    expect(ownerShares).toHaveLength(2);
     expect(jonyRecordIds).toContain(jonyParticipant!.id);
     expect(jonyRecordIds).not.toContain(janeParticipant!.id);
   });

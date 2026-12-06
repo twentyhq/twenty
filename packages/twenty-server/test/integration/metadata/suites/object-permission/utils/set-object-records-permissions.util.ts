@@ -2,7 +2,8 @@ import { upsertObjectPermissions } from 'test/integration/metadata/suites/object
 
 import { type ObjectPermissionInput } from 'src/engine/metadata-modules/object-permission/dtos/upsert-object-permissions.input';
 
-// upsertObjectPermissions replaces every override of the role, so the existing ones are carried over
+// upsertObjectPermissions replaces every override of the role, so the existing ones are
+// carried over by id alone, which keeps each flag as stored (create included)
 export const setObjectRecordsPermissions = async ({
   roleId,
   objectPermission,
@@ -14,9 +15,7 @@ export const setObjectRecordsPermissions = async ({
 }): Promise<void> => {
   const existingObjectPermissions: ObjectPermissionInput[] =
     await globalThis.testDataSource.query(
-      `SELECT "objectMetadataId", "canReadObjectRecords", "canUpdateObjectRecords",
-        "canSoftDeleteObjectRecords", "canDestroyObjectRecords"
-        FROM core."objectPermission" WHERE "roleId" = $1`,
+      `SELECT "objectMetadataId" FROM core."objectPermission" WHERE "roleId" = $1`,
       [roleId],
     );
 

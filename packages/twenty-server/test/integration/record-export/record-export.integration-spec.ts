@@ -314,7 +314,10 @@ describe('record export lifecycle (integration)', () => {
     await updateWorkspaceMemberRole({
       input: { roleId, workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY },
     });
-  }, 60_000);
+    // Changing a member's role rewrites their chat rules in the background,
+    // which would change the permissions an export starts from
+    await waitForAllJobsToFinish();
+  }, 180_000);
 
   afterEach(async () => {
     for (const connection of connections.splice(0)) {

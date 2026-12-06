@@ -22,6 +22,7 @@ import {
   updateCoreWorkflowVersionTrigger,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow/utils/workflow-graphql-request.util';
+import { type ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
@@ -265,6 +266,12 @@ describe('core workflow visibility (e2e)', () => {
         roleId: workflowsRoleId,
         permissionFlagKeys: [PermissionFlagType.WORKFLOWS],
       },
+    });
+    // Like the seeded roles, it reaches chats only through its members' rules
+    await getAppProviderByClassName<ChannelVisibilityRoleWideAccessRevokeService>(
+      'ChannelVisibilityRoleWideAccessRevokeService',
+    ).revokeRoleWideAccessToAgentChatObjects({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
     });
 
     await updateWorkspaceMemberRole({

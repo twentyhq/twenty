@@ -13,7 +13,6 @@ import { createOneOperationFactory } from 'test/integration/graphql/utils/create
 import { destroyManyOperationFactory } from 'test/integration/graphql/utils/destroy-many-operation-factory.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
-import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
@@ -342,88 +341,44 @@ describe('Access to all records and ownership transfer', () => {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
 
-    const { objects } = await findManyObjectMetadata({
-      expectToFail: false,
-      input: { filter: {}, paging: { first: 1000 } },
-      gqlFields: 'id nameSingular',
-    });
-    const chatThreadObjectMetadataId = objects.find(
-      (object) => object.nameSingular === 'inboxThread',
-    )!.id;
-    const privateChatThreadId = randomUUID();
-
-    await shares.insertMany({
-      workspaceId,
-      recordShares: [
-        {
-          objectMetadataId: chatThreadObjectMetadataId,
-          recordId: privateChatThreadId,
-          principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-          principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
-          accessLevel: RecordShareAccessLevel.FULL,
-          rowCause: RecordShareRowCause.OWNER,
-          sourceId: privateChatThreadId,
-        },
-      ],
+    await getAppProviderByClassName<RecordShareSystemWriteService>(
+      'RecordShareSystemWriteService',
+    ).transferRecordSharesToSuccessor({
+      removedUserWorkspace: await getCoreRepository<UserWorkspaceEntity>(
+        UserWorkspaceEntity,
+      ).findOneByOrFail({ id: USER_WORKSPACE_DATA_SEED_IDS.PHIL }),
+      removedWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
+      actingUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
     });
 
-    try {
-      await getAppProviderByClassName<RecordShareSystemWriteService>(
-        'RecordShareSystemWriteService',
-      ).transferRecordSharesToSuccessor({
-        removedUserWorkspace: await getCoreRepository<UserWorkspaceEntity>(
-          UserWorkspaceEntity,
-        ).findOneByOrFail({ id: USER_WORKSPACE_DATA_SEED_IDS.PHIL }),
-        removedWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
-        actingUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-      });
-
-      expect(
-        await findMemberGrants(WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL),
-      ).toEqual([]);
-      expect(
-        await findMemberGrants(WORKSPACE_MEMBER_DATA_SEED_IDS.JANE),
-      ).toEqual([
+    expect(await findMemberGrants(WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL)).toEqual(
+      [],
+    );
+    expect(await findMemberGrants(WORKSPACE_MEMBER_DATA_SEED_IDS.JANE)).toEqual(
+      [
         {
           recordId: SHARED_RECORD_ID,
           accessLevel: RecordShareAccessLevel.FULL,
           rowCause: RecordShareRowCause.MANUAL,
         },
-      ]);
-      expect(
-        await findMemberGrants(WORKSPACE_MEMBER_DATA_SEED_IDS.JONY),
-      ).toEqual([]);
+      ],
+    );
+    expect(await findMemberGrants(WORKSPACE_MEMBER_DATA_SEED_IDS.JONY)).toEqual(
+      [],
+    );
 
-      const chatThreadShares =
-        await recordPermissionReadRepository.findRecordShares({
-          workspaceId,
-          objectMetadataId: chatThreadObjectMetadataId,
-          recordIds: [privateChatThreadId],
-        });
+    await getAppProviderByClassName<RecordShareSystemWriteService>(
+      'RecordShareSystemWriteService',
+    ).transferRecordSharesToSuccessor({
+      removedUserWorkspace: await getCoreRepository<UserWorkspaceEntity>(
+        UserWorkspaceEntity,
+      ).findOneByOrFail({ id: USER_WORKSPACE_DATA_SEED_IDS.JONY }),
+      removedWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      actingUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+    });
 
-      expect(chatThreadShares.map(({ principalId }) => principalId)).toEqual([
-        WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
-      ]);
-
-      await getAppProviderByClassName<RecordShareSystemWriteService>(
-        'RecordShareSystemWriteService',
-      ).transferRecordSharesToSuccessor({
-        removedUserWorkspace: await getCoreRepository<UserWorkspaceEntity>(
-          UserWorkspaceEntity,
-        ).findOneByOrFail({ id: USER_WORKSPACE_DATA_SEED_IDS.JONY }),
-        removedWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-        actingUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-      });
-
-      expect(await findRecordIds(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toEqual(
-        [RESTRICTED_RECORD_ID, SHARED_RECORD_ID].sort(),
-      );
-    } finally {
-      await shares.deleteByRecordIds({
-        workspaceId,
-        objectMetadataId: chatThreadObjectMetadataId,
-        recordIds: [privateChatThreadId],
-      });
-    }
+    expect(await findRecordIds(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toEqual(
+      [RESTRICTED_RECORD_ID, SHARED_RECORD_ID].sort(),
+    );
   });
 });

@@ -100,7 +100,10 @@ describe('Record API chat creation initializes personal inbox state', () => {
       createOneOperationFactory({
         objectMetadataSingularName: 'inboxThread',
         gqlFields: 'id',
-        data: { title: 'Created through the record API' },
+        data: {
+          title: 'Created through the record API',
+          workspaceMemberId: context.workspaceMemberId,
+        },
       }),
     );
 
@@ -123,8 +126,14 @@ describe('Record API chat creation initializes personal inbox state', () => {
         objectMetadataPluralName: 'inboxThreads',
         gqlFields: 'id',
         data: [
-          { title: 'Created in a batch' },
-          { title: 'Created in a batch' },
+          {
+            title: 'Created in a batch',
+            workspaceMemberId: context.workspaceMemberId,
+          },
+          {
+            title: 'Created in a batch',
+            workspaceMemberId: context.workspaceMemberId,
+          },
         ],
       }),
     );

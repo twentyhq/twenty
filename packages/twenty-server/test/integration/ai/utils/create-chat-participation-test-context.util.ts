@@ -2,16 +2,9 @@ import { randomUUID } from 'node:crypto';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
-import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { type AgentChatThreadConversationType } from 'twenty-shared/ai';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import {
-  FeatureFlagKey,
-  RecordShareAccessLevel,
-  RecordSharePrincipalType,
-} from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -24,10 +17,11 @@ import { type AgentChatReplyPolicyService } from 'src/engine/metadata-modules/ai
 import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
 import { type AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
 import { type AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
+import { type AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -211,42 +205,42 @@ export const createChatParticipationTestContext = async () => {
      FROM "${schema}"."inboxThreadParticipant" WHERE "threadId" = $1`,
       [threadId],
     );
-  const share = async ({
+  const threadAccessService =
+    getAppProviderByClassName<AgentChatThreadAccessService>(
+      'AgentChatThreadAccessService',
+    );
+  const setParticipation = async ({
     threadId,
-    recipientWorkspaceMemberId,
-    accessLevel,
+    participantWorkspaceMemberId,
+    isParticipant,
   }: {
     threadId: string;
-    recipientWorkspaceMemberId: string;
-    accessLevel: RecordShareAccessLevel;
+    participantWorkspaceMemberId: string;
+    isParticipant: boolean;
   }) => {
-    const cache = getAppProviderByClassName<WorkspaceCacheService>(
-      'WorkspaceCacheService',
-    );
-    const { flatObjectMetadataMaps } = await cache.getOrRecompute(workspaceId, [
-      'flatObjectMetadataMaps',
-    ]);
-    const objectMetadata =
-      flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
-      ];
+    if (isParticipant) {
+      await inboxDeliveryService.deliverThreadToMemberInboxes({
+        workspaceId,
+        workspaceMemberId,
+        threadId,
+        workspaceMemberIds: [participantWorkspaceMemberId],
+        reason: AgentChatInboxDeliveryReason.RECIPIENT,
+      });
 
-    expect(objectMetadata).toBeDefined();
-
-    if (!isDefined(objectMetadata)) {
       return;
     }
 
-    await setManualRecordShare({
+    await global.testDataSource.query(
+      `DELETE FROM "${schema}"."inboxThreadParticipant" WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+      [threadId, participantWorkspaceMemberId],
+    );
+    await threadAccessService.recomputeThreadsAccess({
       workspaceId,
-      enabled: true,
-      share: {
-        objectMetadataId: objectMetadata.id,
-        recordId: threadId,
-        sourceId: threadId,
-        principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-        principalId: recipientWorkspaceMemberId,
-        accessLevel,
+      threadIds: [threadId],
+      transactionScope: {
+        workspaceId,
+        executeRawQuery: (sql, parameters = []) =>
+          global.testDataSource.query(sql, parameters),
       },
     });
   };
@@ -291,21 +285,10 @@ export const createChatParticipationTestContext = async () => {
     createChannelThread,
     readThread,
     readParticipants,
-    share,
+    setParticipation,
     saveMessage,
     cleanup: async () => {
       await waitForAllJobsToFinish();
-      await global.testDataSource.query(
-        `DELETE FROM "${schema}"."recordShare" WHERE "recordId" IN (
-          SELECT id FROM "${schema}"."inboxThread" WHERE id = ANY($1::uuid[])
-          UNION ALL SELECT id FROM "${schema}"."agentTurn" WHERE "threadId" = ANY($1::uuid[])
-          UNION ALL SELECT id FROM "${schema}"."inboxMessage" WHERE "threadId" = ANY($1::uuid[])
-          UNION ALL SELECT part.id FROM "${schema}"."inboxMessagePart" part
-            JOIN "${schema}"."inboxMessage" message ON message.id = part."messageId"
-            WHERE message."threadId" = ANY($1::uuid[])
-        )`,
-        [[...threadIds]],
-      );
       await global.testDataSource.query(
         `DELETE FROM "${schema}"."inboxThread" WHERE id = ANY($1::uuid[])`,
         [[...threadIds]],

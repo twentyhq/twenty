@@ -1,21 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
 import { parse } from 'graphql';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import {
-  RecordShareAccessLevel,
-  RecordSharePrincipalType,
-} from 'twenty-shared/types';
+import {} from 'twenty-shared/types';
 
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
+import { setAgentChatThreadParticipation } from 'test/integration/utils/set-agent-chat-thread-participation.util';
 
 import { type AgentChatMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-message-reaction.service';
 import { type AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -112,28 +107,12 @@ const readThreadActivity = async (threadId: string) => {
   return row;
 };
 
-const setShareWithJony = async (threadId: string, enabled: boolean) => {
-  const { flatObjectMetadataMaps } =
-    await getAppProviderByClassName<WorkspaceCacheService>(
-      'WorkspaceCacheService',
-    ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatObjectMetadataMaps']);
-
-  await setManualRecordShare({
-    workspaceId: SEED_APPLE_WORKSPACE_ID,
-    share: {
-      objectMetadataId:
-        flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
-        ]!.id,
-      recordId: threadId,
-      principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-      accessLevel: RecordShareAccessLevel.READ,
-      sourceId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-    },
-    enabled,
+const setShareWithJony = (threadId: string, enabled: boolean) =>
+  setAgentChatThreadParticipation({
+    threadId,
+    workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    isParticipant: enabled,
   });
-};
 
 describe('Chat message reactions through the authenticated API', () => {
   let threadId: string;

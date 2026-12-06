@@ -8,6 +8,7 @@ import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 import { findApplicationRoleIds } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-role-ids.util';
+import { AGENT_CHAT_OBJECT_PERMISSIONS } from 'test/integration/constants/agent-chat-object-permissions.constant';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
@@ -17,7 +18,7 @@ import {
   CREATE_CHANNEL,
   DELETE_CHANNEL,
   UPDATE_CHANNEL,
-  waitForChannelGrantRewrites,
+  waitForChannelAccessSync,
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -70,6 +71,7 @@ const buildManifest = (inboxChannels: InboxChannelManifest[]) => {
         label: `Factory role ${APPLICATION_UNIVERSAL_IDENTIFIER}`,
         description: 'Posts to the Factory channel',
         permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
+        objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS,
       },
     ],
     inboxChannels,
@@ -364,7 +366,7 @@ describe('Inbox channels declared in an application manifest', () => {
 
     const generalChannelId = await findGeneralChannelId();
 
-    await waitForChannelGrantRewrites();
+    await waitForChannelAccessSync();
 
     expect(await Promise.all(threadIds.map(readThreadChannelId))).toEqual(
       threadIds.map(() => generalChannelId),

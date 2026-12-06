@@ -5,23 +5,17 @@ import {
   type ObjectRecordCreateEvent,
   type ObjectRecordUpdateEvent,
 } from 'twenty-shared/database-events';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import {
-  FeatureFlagKey,
-  RecordShareAccessLevel,
-  RecordSharePrincipalType,
-} from 'twenty-shared/types';
+import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { removeAgentChatSnoozeEndJobs } from 'test/integration/utils/remove-agent-chat-snooze-end-jobs.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
+import { setAgentChatThreadParticipation } from 'test/integration/utils/set-agent-chat-thread-participation.util';
 import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
 import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -293,8 +287,6 @@ type ManualShare = {
   accessLevel: RecordShareAccessLevel;
 };
 
-// Destroying a chat keeps its grants, so every grant a test enables is
-// disabled again after it
 const enabledManualShares: ManualShare[] = [];
 
 export const setShareWithMember = async ({
@@ -312,25 +304,10 @@ export const setShareWithMember = async ({
     enabledManualShares.push({ threadId, workspaceMemberId, accessLevel });
   }
 
-  const { flatObjectMetadataMaps } =
-    await getAppProviderByClassName<WorkspaceCacheService>(
-      'WorkspaceCacheService',
-    ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatObjectMetadataMaps']);
-
-  await setManualRecordShare({
-    workspaceId: SEED_APPLE_WORKSPACE_ID,
-    share: {
-      objectMetadataId:
-        flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
-        ]!.id,
-      recordId: threadId,
-      principalId: workspaceMemberId,
-      principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-      accessLevel,
-      sourceId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-    },
-    enabled,
+  await setAgentChatThreadParticipation({
+    threadId,
+    workspaceMemberId,
+    isParticipant: enabled && accessLevel !== RecordShareAccessLevel.NONE,
   });
 };
 

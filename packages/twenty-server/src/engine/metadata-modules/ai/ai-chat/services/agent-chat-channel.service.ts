@@ -9,7 +9,7 @@ import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/age
 import { type FlatAgentChatChannelWithRoleIds } from 'src/engine/metadata-modules/agent-chat-channel/types/flat-agent-chat-channel-with-role-ids.type';
 import { type AgentChatChannelRoleDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-channel-role.dto';
 import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
-import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
 import { buildAgentChatChannelDeletionLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-channel-deletion-lock-key.util';
@@ -50,7 +50,7 @@ export class AgentChatChannelService {
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
     private readonly channelMetadataService: AgentChatChannelMetadataService,
     private readonly channelAccessService: AgentChatChannelAccessService,
-    private readonly channelGrantService: AgentChatChannelGrantService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
     private readonly sharingService: AgentChatSharingService,
     private readonly threadRecordEventService: AgentChatThreadRecordEventService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -97,13 +97,17 @@ export class AgentChatChannelService {
       throwAgentChatChannelsUnavailable();
     }
 
-    return this.channelMetadataService.createChannel({
+    const channel = await this.channelMetadataService.createChannel({
       workspaceId,
       name,
       icon,
       color,
       roleIds,
     });
+
+    await this.threadAccessService.syncChannelAccess(workspaceId);
+
+    return channel;
   }
 
   async updateChannel({
@@ -123,16 +127,7 @@ export class AgentChatChannelService {
     });
 
     if (isDefined(roleIds)) {
-      await this.channelGrantService
-        .rewriteChannelGrants({ workspaceId, channelId })
-        .catch(async (error: unknown) => {
-          await this.channelGrantService.enqueueChannelGrantsRewrite({
-            workspaceId,
-            channelId,
-          });
-
-          throw error;
-        });
+      await this.threadAccessService.syncChannelAccess(workspaceId);
     }
 
     return channel;
@@ -371,11 +366,10 @@ export class AgentChatChannelService {
             withDeleted: true,
           });
 
-          await this.channelGrantService.rewriteThreadGrantsInTransaction({
-            transactionScope,
+          await this.threadAccessService.recomputeThreadsAccess({
             workspaceId,
             threadIds: movedThreadIds,
-            affectedChannelIds: [...sourceChannelIds, destinationChannelId],
+            transactionScope,
           });
 
           return { threadsBefore, threadsAfter };

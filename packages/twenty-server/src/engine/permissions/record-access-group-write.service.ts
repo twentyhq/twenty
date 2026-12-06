@@ -90,6 +90,49 @@ export class RecordAccessGroupWriteService {
     });
   }
 
+  async planObjectsRecompute({
+    workspaceId,
+    objectMetadataIds,
+  }: {
+    workspaceId: string;
+    objectMetadataIds: string[];
+  }): Promise<void> {
+    await this.recordAccessGroupPlanService.persistRuleChangePlan({
+      workspaceId,
+      steps: objectMetadataIds.map((objectMetadataId) => ({
+        objectMetadataId,
+      })),
+    });
+  }
+
+  // For records whose access depends on rows written outside the ORM
+  async recomputeRecords({
+    workspaceId,
+    objectMetadataId,
+    recordIds,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    recordIds: string[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<void> {
+    if (recordIds.length === 0) {
+      return;
+    }
+
+    const steps = await this.recomputeAfterWrite({
+      workspaceId,
+      objectMetadataId,
+      writtenRecordIds: recordIds,
+      isRecomputingWrittenRecords: true,
+      recordsBefore: [],
+      transactionScope,
+    });
+
+    await this.persistPlan({ workspaceId, steps });
+  }
+
   async recomputeAfterAccessGroupChanged({
     workspaceId,
     objectMetadataId,

@@ -1,15 +1,16 @@
+import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
+import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
 import { randomUUID } from 'node:crypto';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
-import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { type AgentChatDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-direct-message-identity.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_YCOMBINATOR_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -153,16 +154,25 @@ describe('Canonical direct message identity', () => {
     }
   });
 
-  it('keeps new identities private', async () => {
-    const threadId = await getOrCreate();
-    const identity = await global.testDataSource
-      .createQueryBuilder()
-      .select(`thread."${IS_PRIVATE_COLUMN_NAME}"`, 'isPrivate')
-      .from(`${context.schema}.inboxThread`, 'thread')
-      .where('thread.id = :threadId', { threadId })
-      .getRawOne<{ isPrivate: boolean }>();
+  it('lets the pair read a new identity, and no one else', async () => {
+    await syncChannelVisibilityRules();
 
-    expect(identity).toEqual({ isPrivate: true });
+    const threadId = await getOrCreate();
+    const findThreadIds = async (token: string) =>
+      (
+        await makeGraphqlApiRequest(
+          findManyOperationFactory({
+            objectMetadataSingularName: 'inboxThread',
+            objectMetadataPluralName: 'inboxThreads',
+            gqlFields: 'id',
+            filter: { id: { eq: threadId } },
+          }),
+          token,
+        )
+      ).body.data?.inboxThreads?.edges ?? [];
+
+    expect(await findThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toHaveLength(1);
+    expect(await findThreadIds(APPLE_PHIL_GUEST_ACCESS_TOKEN)).toHaveLength(0);
   });
 
   it('allocates a normalized pair-shared identity without inbox or assistant side effects', async () => {
@@ -185,7 +195,7 @@ describe('Canonical direct message identity', () => {
       deletedAt: null,
     });
 
-    const [participants, messages, shares] = await Promise.all([
+    const [participants, messages] = await Promise.all([
       global.testDataSource
         .createQueryBuilder()
         .select('id')
@@ -198,22 +208,10 @@ describe('Canonical direct message identity', () => {
         .from(`${context.schema}.inboxMessage`, 'message')
         .where('"threadId" = :threadId', { threadId })
         .getRawMany<{ id: string }>(),
-      global.testDataSource
-        .createQueryBuilder()
-        .select('"principalId"')
-        .from(`${context.schema}.recordShare`, 'share')
-        .where('"recordId" = :threadId', { threadId })
-        .getRawMany<{ principalId: string }>(),
     ]);
 
     expect(participants).toHaveLength(0);
     expect(messages).toHaveLength(0);
-    expect(shares.map(({ principalId }) => principalId).sort()).toEqual(
-      [
-        WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-        WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      ].sort(),
-    );
   });
 
   it('rejects duplicate pairs at the database boundary', async () => {

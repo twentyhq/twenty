@@ -56,12 +56,14 @@ describe('2-64 workspace command - revoke role wide access to channel objects (i
   });
 
   it('leaves the role wide access in place on a dry run', async () => {
+    const accessBefore = await readMemberRoleChannelAccess();
+
     await runCommand({ dryRun: true });
 
-    expect(await readMemberRoleChannelAccess()).toEqual({
-      unreadableObjectUniversalIdentifiers: [],
-      ruleObjectUniversalIdentifiers: [],
-    });
+    expect(await readMemberRoleChannelAccess()).toEqual(accessBefore);
+    expect(accessBefore.unreadableObjectUniversalIdentifiers).not.toContain(
+      STANDARD_OBJECTS.message.universalIdentifier,
+    );
   });
 
   it('revokes the role wide access and keeps the attachments and call recordings of other records readable', async () => {

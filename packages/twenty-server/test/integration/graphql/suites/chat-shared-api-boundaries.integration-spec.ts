@@ -20,7 +20,7 @@ import {
   grantRoleWideAccessToChannelObjects,
   revokeRoleWideAccessToChannelObjects,
 } from 'test/integration/utils/role-wide-access-to-channel-objects.util';
-import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -97,16 +97,16 @@ describe('Shared conversation API boundaries', () => {
   const createSharedThread = async () => {
     const threadId = await context.createThread();
 
-    await context.share({
+    await context.setParticipation({
       threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ,
+      participantWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      isParticipant: true,
     });
 
     return threadId;
   };
 
-  it('reads messages and catchup for a viewer without changing ownership and rejects every read after revocation', async () => {
+  it('reads messages and catchup for a participant without changing ownership and rejects every read once they leave', async () => {
     const threadId = await context.createThread(false);
     const message = await context.saveMessage({ threadId });
     const publisher = getAppProviderByClassName<AgentChatEventPublisherService>(
@@ -121,10 +121,10 @@ describe('Shared conversation API boundaries', () => {
         chunk: { type: 'text-delta', id: 'answer', delta: 'Stored answer' },
       },
     });
-    await context.share({
+    await context.setParticipation({
       threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ,
+      participantWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      isParticipant: true,
     });
     const readable = await readThread(threadId);
 
@@ -138,10 +138,10 @@ describe('Shared conversation API boundaries', () => {
       maxSeq: 1,
     });
 
-    await context.share({
+    await context.setParticipation({
       threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.NONE,
+      participantWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      isParticipant: false,
     });
     for (const revokedRead of [
       readChatThreadFieldOperationFactory({ threadId, field: 'chatThread' }),
@@ -164,7 +164,7 @@ describe('Shared conversation API boundaries', () => {
     await publisher.resetStreamState(threadId);
   });
 
-  it('denies a viewer send, restore, queued deletion and cancellation while allowing an editor to delete a queued message', async () => {
+  it('denies a non participant send, restore, queued deletion and cancellation while allowing a participant to delete a queued message', async () => {
     const threadId = await context.createThread(false);
     const queued = await writeChatMemberMessage({
       actor: {
@@ -182,11 +182,6 @@ describe('Shared conversation API boundaries', () => {
     });
     const streamId = randomUUID();
 
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
     await global.testDataSource.query(
       `UPDATE "${context.schema}"."inboxThread" SET "activeStreamId" = $2 WHERE id = $1`,
       [threadId, streamId],
@@ -237,10 +232,10 @@ describe('Shared conversation API boundaries', () => {
       `UPDATE "${context.schema}"."inboxThread" SET "deletedAt" = NULL, "activeStreamId" = NULL WHERE id = $1`,
       [threadId],
     );
-    await context.share({
+    await context.setParticipation({
       threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
+      participantWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      isParticipant: true,
     });
     const editorDeleted = await makeMetadataApiRequest(
       deleteQueuedChatMessageOperationFactory({ messageId: queued.id }),
@@ -351,52 +346,15 @@ describe('Shared conversation API boundaries', () => {
     ).toHaveLength(1);
   });
 
-  it('keeps a saved message sent when granting its mentions fails', async () => {
-    const threadId = await context.createThread(false);
-    const messageId = randomUUID();
-
-    await context.saveMessage({ threadId });
-    const response = await runWithRejectedChatWrite({
-      workspaceId: context.workspaceId,
-      threadId,
-      operation: 'share',
-      work: async () =>
-        sendChatParticipationMessage({
-          threadId,
-          messageId,
-          mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-        }),
-    });
-
-    expect(response.body.errors).toBeUndefined();
-    expect(response.body.data.sendChatMessage).toMatchObject({
-      messageId,
-      queued: false,
-      mentionedParticipantWorkspaceMemberIds: [],
-    });
-    const messages = await context.chatService.getMessagesForThread({
-      threadId,
-      workspaceId: context.workspaceId,
-      workspaceMemberId: context.workspaceMemberId,
-    });
-
-    expect(messages).toContainEqual(expect.objectContaining({ id: messageId }));
-    expect(await context.readParticipants(threadId)).not.toContainEqual(
-      expect.objectContaining({
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    );
-  });
-
   it('executes an editing participant message as its sender and preserves sender names for cached clients', async () => {
     const threadId = await context.createThread(false);
     const messageId = randomUUID();
 
     await context.saveMessage({ threadId });
-    await context.share({
+    await context.setParticipation({
       threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
+      participantWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      isParticipant: true,
     });
     const response = await sendChatParticipationMessage({
       threadId,

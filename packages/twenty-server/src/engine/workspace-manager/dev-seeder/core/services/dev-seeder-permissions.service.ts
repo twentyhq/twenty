@@ -194,6 +194,9 @@ export class DevSeederPermissionsService {
     await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
       { workspaceId },
     );
+    await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccessToAgentChatObjects(
+      { workspaceId },
+    );
 
     await this.coreDataSource
       .getRepository(WorkspaceEntity)

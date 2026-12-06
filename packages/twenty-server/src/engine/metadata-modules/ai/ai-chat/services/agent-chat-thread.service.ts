@@ -10,7 +10,7 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { AGENT_CHAT_THREAD_ACTIVITY_COLUMNS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-activity-columns.constant';
 import { AgentChatAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-participation.service';
 import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
-import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
 import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
@@ -51,7 +51,7 @@ export class AgentChatThreadService {
     private readonly threadRecordEventService: AgentChatThreadRecordEventService,
     private readonly participantService: AgentChatThreadParticipantService,
     private readonly channelAccessService: AgentChatChannelAccessService,
-    private readonly channelGrantService: AgentChatChannelGrantService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
     private readonly assistantParticipationService: AgentChatAssistantParticipationService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectWorkspaceScopedRepository(AgentChatChannelEntity)
@@ -95,13 +95,12 @@ export class AgentChatThreadService {
     const createdThread = await this.sharingService.createThread({
       ...args,
       validateThread: shouldValidateRecipients
-        ? async ({ thread, transactionScope }) => {
+        ? async ({ thread }) => {
             participation =
               await this.assistantParticipationService.resolveAssistantParticipation(
                 {
                   ...assistantParticipationInput,
                   thread,
-                  transactionScope,
                   isInitialMessage: true,
                   isUncommittedThread: true,
                 },
@@ -310,32 +309,37 @@ export class AgentChatThreadService {
     const { workspaceMemberId } = authContext;
     const unassignedThreadCriteria = { workspaceMemberId: IsNull() };
 
+    // Record API callers own a chat by creating it with themselves as owner
     const threadsBefore = await this.threadRepository.find(workspaceId, {
-      where: { id: In(threadIds), ...unassignedThreadCriteria },
+      where: [
+        { id: In(threadIds), ...unassignedThreadCriteria },
+        { id: In(threadIds), workspaceMemberId, lastActivityAt: IsNull() },
+      ],
     });
+    const unassignedThreadIds = threadsBefore
+      .filter((thread) => !isDefined(thread.workspaceMemberId))
+      .map(({ id }) => id);
 
-    if (!isNonEmptyArray(threadsBefore)) {
+    const { generatedMaps: assignedThreads } = isNonEmptyArray(
+      unassignedThreadIds,
+    )
+      ? await this.threadRepository.update(
+          workspaceId,
+          { id: In(unassignedThreadIds), ...unassignedThreadCriteria },
+          { workspaceMemberId },
+        )
+      : { generatedMaps: [] };
+
+    const assignedThreadIds = [
+      ...threadsBefore
+        .filter((thread) => thread.workspaceMemberId === workspaceMemberId)
+        .map(({ id }) => id),
+      ...assignedThreads.map(({ id }) => id),
+    ];
+
+    if (!isNonEmptyArray(assignedThreadIds)) {
       return;
     }
-
-    const participantObjectMetadata =
-      await this.sharingService.getParticipantObjectMetadata(workspaceId);
-
-    const { generatedMaps: assignedThreads } =
-      await this.threadRepository.update(
-        workspaceId,
-        {
-          id: In(threadsBefore.map(({ id }) => id)),
-          ...unassignedThreadCriteria,
-        },
-        { workspaceMemberId },
-      );
-
-    if (!isNonEmptyArray(assignedThreads)) {
-      return;
-    }
-
-    const assignedThreadIds = assignedThreads.map(({ id }) => id);
 
     const setUpThreadIds =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
@@ -345,7 +349,6 @@ export class AgentChatThreadService {
             workspaceId,
             workspaceMemberId,
             threadIds: assignedThreadIds,
-            participantObjectMetadata,
           }),
         buildSystemAuthContext(workspaceId),
         { lite: true },
@@ -645,11 +648,10 @@ export class AgentChatThreadService {
 
           const movedThreadIds: string[] = movedThreads.map(({ id }) => id);
 
-          await this.channelGrantService.rewriteThreadGrantsInTransaction({
-            transactionScope,
-            workspaceId: workspaceId,
+          await this.threadAccessService.recomputeThreadsAccess({
+            workspaceId,
             threadIds: movedThreadIds,
-            affectedChannelIds: [sourceChannelId, channelId],
+            transactionScope,
           });
 
           return movedThreadIds;

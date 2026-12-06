@@ -1,4 +1,3 @@
-import { AgentChatDirectMessageConversationPrivacyService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-chat-direct-message-conversation-privacy.service';
 import { Injectable } from '@nestjs/common';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 
@@ -31,7 +30,6 @@ export class AgentChatDirectMessageIdentityService {
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    private readonly directMessageConversationPrivacyService: AgentChatDirectMessageConversationPrivacyService,
     private readonly chatThreadService: AgentChatThreadService,
   ) {}
 
@@ -132,20 +130,6 @@ export class AgentChatDirectMessageIdentityService {
           if (!isDefined(createdThreadId)) {
             return undefined;
           }
-
-          // TODO @bosiraphael let's make sure the sharing by a participant is not possible (if private, do not share with share permission), if RLS, nothing todo
-          await this.directMessageConversationPrivacyService.makeConversationRecordsPrivateToPair(
-            {
-              workspaceId,
-              transactionScope,
-              pair: [
-                pair.directMessageFirstWorkspaceMemberId,
-                pair.directMessageSecondWorkspaceMemberId,
-              ],
-              conversationObjectName: 'agentChatThread',
-              conversationRecordIds: [createdThreadId],
-            },
-          );
 
           return createdThreadId;
         },

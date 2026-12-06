@@ -2,10 +2,12 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { removeRowLevelPermissionRulesUsingFields } from 'test/integration/utils/remove-row-level-permission-rules-using-fields.util';
 
 import { type AddAgentChatChannelsCommand } from 'src/database/commands/upgrade-version-command/2-51/2-51-workspace-command-1792686629823-add-agent-chat-channels.command';
 import { type AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
+import { type ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -96,9 +98,16 @@ describe('2-51 workspace command - add agent chat channels (integration)', () =>
 
   afterAll(async () => {
     await command.up(RUN_ON_WORKSPACE_ARGS);
+    await getAppProviderByClassName<ChannelVisibilityRuleSyncService>(
+      'ChannelVisibilityRuleSyncService',
+    ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
   });
 
   it('removes the thread channel fields and General on down', async () => {
+    await removeRowLevelPermissionRulesUsingFields({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      fieldUniversalIdentifiers: THREAD_FIELD_UNIVERSAL_IDENTIFIERS,
+    });
     await command.down(RUN_ON_WORKSPACE_ARGS);
 
     expect(await findChannelMetadata()).toEqual({

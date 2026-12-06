@@ -14,12 +14,11 @@ import { AgentChatThreadLifecycleModule } from 'src/engine/metadata-modules/ai/a
 import { EndAgentChatChannelSnoozeJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-channel-snooze.job';
 import { EndAgentChatThreadSnoozeJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-thread-snooze.job';
 import { MoveDeletedAgentChatChannelThreadsJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/move-deleted-agent-chat-channel-threads.job';
-import { RewriteAgentChatChannelGrantsJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/rewrite-agent-chat-channel-grants.job';
 import { AgentChatChannelMetadataSyncListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/agent-chat-channel-metadata-sync.listener';
 import { AgentChatChannelRoleAccessListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/agent-chat-channel-role-access.listener';
 import { AgentChatAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-policy.service';
 import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
-import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 import { AgentChatChannelThreadsService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-threads.service';
 import { AgentChatDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-direct-message-identity.service';
@@ -36,6 +35,7 @@ import { AgentChatChannelRoleEntity } from 'src/engine/metadata-modules/agent-ch
 import { AgentChatChannelEntity } from 'src/engine/metadata-modules/agent-chat-channel/entities/agent-chat-channel.entity';
 import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai-history.module';
+import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -49,6 +49,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     AgentHistoryModule,
     CoreEntityCacheModule,
     PermissionsModule,
+    ChannelVisibilityModule,
     RecordShareModule,
     PrivateRecordModule,
     TypeORMModule,
@@ -70,7 +71,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     AgentChatChannelAccessService,
     AgentChatChannelMetadataSyncListener,
     AgentChatChannelRoleAccessListener,
-    AgentChatChannelGrantService,
+    AgentChatThreadAccessService,
     AgentChatChannelService,
     AgentChatChannelThreadsService,
     AgentChatDirectMessageIdentityService,
@@ -85,7 +86,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     EndAgentChatChannelSnoozeJob,
     EndAgentChatThreadSnoozeJob,
     MoveDeletedAgentChatChannelThreadsJob,
-    RewriteAgentChatChannelGrantsJob,
     provideWorkspaceScopedRepository(AgentChatChannelEntity),
     provideWorkspaceScopedRepository(AgentChatChannelRoleEntity),
     provideWorkspaceScopedRepository(RoleEntity),
@@ -95,7 +95,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     AgentChatAssistantParticipationService,
     AgentChatInboxDeliveryService,
     AgentChatAssistantPolicyService,
-    AgentChatChannelGrantService,
+    AgentChatThreadAccessService,
     AgentChatChannelService,
     AgentChatChannelThreadsService,
     AgentChatDirectMessageIdentityService,
