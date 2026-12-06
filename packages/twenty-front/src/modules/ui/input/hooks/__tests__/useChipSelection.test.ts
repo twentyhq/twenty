@@ -63,6 +63,18 @@ describe('useChipSelection', () => {
     expect(view.result.current.selectedChipIndices).toEqual([]);
   });
 
+  it('should remove a selected chip even when the input has text', () => {
+    const { onRemoveChipIndices, pressKey } = setup(['a', 'b']);
+
+    pressKey('ArrowLeft', { isInputEmpty: false });
+
+    expect(pressKey('Backspace', { isInputEmpty: false })).toEqual({
+      isHandled: true,
+      focusIndex: null,
+    });
+    expect(onRemoveChipIndices).toHaveBeenCalledWith([1]);
+  });
+
   it('should only walk into the chips when the caret is at the start', () => {
     const { view, pressKey } = setup(['a', 'b']);
 

@@ -216,19 +216,19 @@ export const useChipSelection = ({
 
     switch (key) {
       case 'Backspace': {
-        if (!isInputEmpty) {
-          return NOT_HANDLED;
-        }
-
         if (hasSelection) {
           removeSelectedChips();
           return { isHandled: true, focusIndex: null };
         }
 
+        if (!isInputEmpty) {
+          return NOT_HANDLED;
+        }
+
         return { isHandled: true, focusIndex: moveChipSelection(-1) };
       }
       case 'Delete': {
-        if (!isInputEmpty || !hasSelection) {
+        if (!hasSelection) {
           return NOT_HANDLED;
         }
 
