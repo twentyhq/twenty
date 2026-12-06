@@ -15,7 +15,7 @@ import { Separator } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatComposerActionsRowContext } from '@/ai-chat/contexts/AiChatComposerActionsRowContext';
-import { ChatContextChatDetails } from '@/ai-chat/usage/components/ChatContextChatDetails';
+import { ChatContextDetails } from '@/ai-chat/usage/components/ChatContextDetails';
 import { AiContextUsageDetails } from '@/ai-chat/usage/components/AiContextUsageDetails';
 import { AiUsageMetricRow } from '@/ai-chat/usage/components/AiUsageMetricRow';
 import { useAiChatHoverCard } from '@/ai-chat/hooks/useAiChatHoverCard';
@@ -43,7 +43,7 @@ const StyledFooter = styled.div`
   padding-top: ${themeCssVariables.spacing[1]};
 `;
 
-export const AiContextUsageButton = () => {
+export const AgentContextButton = () => {
   const { t } = useLingui();
   const theme = useTheme();
 
@@ -80,7 +80,7 @@ export const AiContextUsageButton = () => {
   };
 
   const handleOverflowOpenChange: ComponentProps<
-    typeof ChatContextChatDetails
+    typeof ChatContextDetails
   >['onOverflowOpenChange'] = (nextOpen, eventDetails) => {
     setIsOverflowOpen(nextOpen);
 
@@ -200,7 +200,7 @@ export const AiContextUsageButton = () => {
             // oxlint-disable-next-line react/jsx-props-no-spreading
             {...getFloatingProps()}
           >
-            <ChatContextChatDetails
+            <ChatContextDetails
               onOverflowOpenChange={handleOverflowOpenChange}
               onRecordOpen={closeCard}
             />

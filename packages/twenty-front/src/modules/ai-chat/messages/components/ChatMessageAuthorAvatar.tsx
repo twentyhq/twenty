@@ -1,6 +1,6 @@
 import { Avatar } from 'twenty-ui/primitives/data-display';
 
-import { ChatAssistantAvatar } from '@/ai-chat/components/ChatAssistantAvatar';
+import { AgentAvatar } from '@/ai-chat/components/AgentAvatar';
 import { type AiChatMessageAuthor } from '@/ai-chat/messages/types/AiChatMessageAuthor';
 import { AppChip } from '@/applications/components/AppChip';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
@@ -14,7 +14,7 @@ export const ChatMessageAuthorAvatar = ({
 }: ChatMessageAuthorAvatarProps) => {
   switch (author.type) {
     case 'builtInAssistant':
-      return <ChatAssistantAvatar />;
+      return <AgentAvatar />;
     case 'application':
       return <AppChip applicationId={author.applicationId} chipOnly rounded />;
     case 'agent':

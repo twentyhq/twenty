@@ -41,17 +41,17 @@ type OverflowingListOpenChangeHandler = NonNullable<
   OverflowingListProps['onOpenChange']
 >;
 
-type ChatContextChatDetailsFieldsProps = {
+type ChatContextDetailsFieldsProps = {
   thread: AiChatThreadRecord;
   onOverflowOpenChange: OverflowingListOpenChangeHandler;
   onRecordOpen: () => void;
 };
 
-export const ChatContextChatDetailsFields = ({
+export const ChatContextDetailsFields = ({
   thread,
   onOverflowOpenChange,
   onRecordOpen,
-}: ChatContextChatDetailsFieldsProps) => {
+}: ChatContextDetailsFieldsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const [openOverflowFieldName, setOpenOverflowFieldName] =

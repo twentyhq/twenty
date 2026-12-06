@@ -7,7 +7,7 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { Autocomplete } from 'twenty-ui/primitives/input';
 
 import { ChatChannelIcon } from '@/ai-chat/threads/components/ChatChannelIcon';
-import { ChatAssistantAvatar } from '@/ai-chat/components/ChatAssistantAvatar';
+import { AgentAvatar } from '@/ai-chat/components/AgentAvatar';
 import { AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID } from '@/ai-chat/composer/constants/AiChatAssistantRecipientSuggestionId';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
@@ -78,7 +78,7 @@ export const ChatNewThreadRecipientPicker = ({
         {isAssistantSuggested && (
           <Autocomplete.Item
             value={AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID}
-            startIcon={<ChatAssistantAvatar />}
+            startIcon={<AgentAvatar />}
             onClick={() => {
               setAiChatComposerNewThreadRecipients((current) => ({
                 ...current,

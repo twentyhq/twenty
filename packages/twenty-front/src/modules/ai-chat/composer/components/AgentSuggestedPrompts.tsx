@@ -6,7 +6,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { serializePlainTextAsAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializePlainTextAsAdvancedTextEditorDocument';
-import { ChatAssistantAvatar } from '@/ai-chat/components/ChatAssistantAvatar';
+import { AgentAvatar } from '@/ai-chat/components/AgentAvatar';
 import { getAiChatSuggestedPrompts } from '@/ai-chat/suggested-prompts/utils/getAiChatSuggestedPrompts';
 import { useAiChatSuggestedPromptsContext } from '@/ai-chat/suggested-prompts/hooks/useAiChatSuggestedPromptsContext';
 import { useApplyAiChatPromptInChat } from '@/ai-chat/composer/hooks/useApplyAiChatPromptInChat';
@@ -83,7 +83,7 @@ export const AgentSuggestedPrompts = ({
 
   return (
     <StyledContainer isCentered={isCentered}>
-      {isCentered && <ChatAssistantAvatar size={40} />}
+      {isCentered && <AgentAvatar size={40} />}
       <StyledTitle isCentered={isCentered}>
         {isCentered ? t`How can I help you?` : t`What can I help you with?`}
       </StyledTitle>

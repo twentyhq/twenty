@@ -5,7 +5,7 @@ import { createStore, Provider } from 'jotai';
 import { type ReactNode, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
-import { AiContextUsageButton } from '@/ai-chat/usage/components/AiContextUsageButton';
+import { AgentContextButton } from '@/ai-chat/usage/components/AgentContextButton';
 import { AiContextUsageDetails } from '@/ai-chat/usage/components/AiContextUsageDetails';
 import {
   aiChatThreadUsageFamilyState,
@@ -104,7 +104,7 @@ const UsageStory = ({
             },
           ]}
         >
-          {children ?? <AiContextUsageButton />}
+          {children ?? <AgentContextButton />}
         </MockedProvider>
       </AiChatTestInstance>
     </Provider>
@@ -112,11 +112,11 @@ const UsageStory = ({
 };
 
 const meta = {
-  title: 'Modules/AI/AiContextUsageButton',
-  component: AiContextUsageButton,
+  title: 'Modules/AI/AgentContextButton',
+  component: AgentContextButton,
   decorators: [ComponentDecorator],
   parameters: { container: { width: 400, height: 650 } },
-} satisfies Meta<typeof AiContextUsageButton>;
+} satisfies Meta<typeof AgentContextButton>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

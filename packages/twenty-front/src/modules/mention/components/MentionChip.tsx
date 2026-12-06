@@ -2,7 +2,7 @@ import { type NodeViewProps } from '@tiptap/core';
 import { NodeViewWrapper } from '@tiptap/react';
 import { isAgentChatAssistantReference } from 'twenty-shared/ai';
 
-import { ChatAssistantMentionChip } from '@/ai-chat/components/ChatAssistantMentionChip';
+import { AgentMentionChip } from '@/ai-chat/components/AgentMentionChip';
 import { MentionRecordChip } from '@/mention/components/MentionRecordChip';
 
 type MentionChipProps = Pick<NodeViewProps, 'node'>;
@@ -25,7 +25,7 @@ export const MentionChip = ({ node }: MentionChipProps) => {
         as="span"
         style={{ display: 'inline-flex', verticalAlign: 'middle' }}
       >
-        <ChatAssistantMentionChip />
+        <AgentMentionChip />
       </NodeViewWrapper>
     );
   }

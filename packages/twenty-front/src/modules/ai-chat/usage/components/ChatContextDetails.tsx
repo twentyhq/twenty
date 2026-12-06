@@ -5,20 +5,20 @@ import { Separator } from 'twenty-ui/primitives/layout';
 
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
-import { ChatContextChatDetailsFields } from '@/ai-chat/usage/components/ChatContextChatDetailsFields';
+import { ChatContextDetailsFields } from '@/ai-chat/usage/components/ChatContextDetailsFields';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
-type ChatContextChatDetailsProps = Omit<
-  ComponentProps<typeof ChatContextChatDetailsFields>,
+type ChatContextDetailsProps = Omit<
+  ComponentProps<typeof ChatContextDetailsFields>,
   'thread'
 >;
 
-export const ChatContextChatDetails = ({
+export const ChatContextDetails = ({
   onOverflowOpenChange,
   onRecordOpen,
-}: ChatContextChatDetailsProps) => {
+}: ChatContextDetailsProps) => {
   const { threadId } = useAiChatInstanceOrThrow();
   const thread = useAtomFamilySelectorValue(
     aiChatThreadRecordFamilySelector,
@@ -38,7 +38,7 @@ export const ChatContextChatDetails = ({
 
   return (
     <>
-      <ChatContextChatDetailsFields
+      <ChatContextDetailsFields
         thread={thread}
         onOverflowOpenChange={onOverflowOpenChange}
         onRecordOpen={onRecordOpen}

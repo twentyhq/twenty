@@ -12,11 +12,13 @@ const StyledEmptyState = styled(StyledChatContentContainer)`
   justify-content: flex-end;
 `;
 
-type ChatEmptyStateProps = {
+type AgentEmptyStateProps = {
   isCentered?: boolean;
 };
 
-export const ChatEmptyState = ({ isCentered = false }: ChatEmptyStateProps) => {
+export const AgentEmptyState = ({
+  isCentered = false,
+}: AgentEmptyStateProps) => {
   const shouldShowAiChatEmptyState = useShouldShowAiChatEmptyState();
 
   MarkdownRenderer.preload();

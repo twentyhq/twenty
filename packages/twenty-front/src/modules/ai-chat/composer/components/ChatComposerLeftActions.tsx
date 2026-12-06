@@ -3,7 +3,7 @@ import { type Editor } from '@tiptap/react';
 import { AgentAddMenu } from '@/ai-chat/composer/components/AgentAddMenu';
 import { ChatAttachFileButton } from '@/ai-chat/composer/components/ChatAttachFileButton';
 import { ChatDictationButton } from '@/ai-chat/dictation/components/ChatDictationButton';
-import { AiContextUsageButton } from '@/ai-chat/usage/components/AiContextUsageButton';
+import { AgentContextButton } from '@/ai-chat/usage/components/AgentContextButton';
 
 type ChatComposerLeftActionsProps = {
   editor: Editor | null;
@@ -22,7 +22,7 @@ export const ChatComposerLeftActions = ({
     <>
       <AgentAddMenu editor={editor} />
       <ChatDictationButton />
-      <AiContextUsageButton />
+      <AgentContextButton />
     </>
   );
 };

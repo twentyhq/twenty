@@ -22,8 +22,8 @@ jest.mock('@/ai-chat/composer/components/AgentStandaloneError', () => ({
 jest.mock('@/ai-chat/tool-calls/components/AgentPendingAskGate', () => ({
   AgentPendingAskGate: ({ children }: { children: ReactNode }) => children,
 }));
-jest.mock('@/ai-chat/usage/components/AiContextUsageButton', () => ({
-  AiContextUsageButton: () => <button type="button">Context and usage</button>,
+jest.mock('@/ai-chat/usage/components/AgentContextButton', () => ({
+  AgentContextButton: () => <button type="button">Context and usage</button>,
 }));
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <JotaiProvider store={jotaiStore}>

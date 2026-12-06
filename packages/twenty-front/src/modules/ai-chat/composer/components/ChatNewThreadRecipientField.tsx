@@ -9,7 +9,7 @@ import { Autocomplete, Input } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { ChatChannelIcon } from '@/ai-chat/threads/components/ChatChannelIcon';
-import { ChatAssistantAvatar } from '@/ai-chat/components/ChatAssistantAvatar';
+import { AgentAvatar } from '@/ai-chat/components/AgentAvatar';
 import { ChatRecipientChip } from '@/chat/components/ChatRecipientChip';
 import { ChatNewThreadRecipientPicker } from '@/ai-chat/composer/components/ChatNewThreadRecipientPicker';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
@@ -170,7 +170,7 @@ export const ChatNewThreadRecipientField = () => {
           {recipients.isAssistantParticipant && (
             <ChatRecipientChip
               label={assistantName}
-              avatar={<ChatAssistantAvatar size={14} />}
+              avatar={<AgentAvatar size={14} />}
               onRemove={() => {
                 focusAddRecipientsInput();
                 setRecipients((current) => ({

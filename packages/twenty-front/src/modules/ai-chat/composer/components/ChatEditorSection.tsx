@@ -11,7 +11,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { ChatComposerQuote } from '@/ai-chat/composer/components/ChatComposerQuote';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { ChatInlineBanner } from '@/ai-chat/components/ChatInlineBanner';
-import { ChatEmptyState } from '@/ai-chat/composer/components/ChatEmptyState';
+import { AgentEmptyState } from '@/ai-chat/composer/components/AgentEmptyState';
 import { ChatParticipantMentionBar } from '@/ai-chat/composer/components/ChatParticipantMentionBar';
 import { AgentQueuedMessages } from '@/ai-chat/composer/components/AgentQueuedMessages';
 import { AgentPendingAskGate } from '@/ai-chat/tool-calls/components/AgentPendingAskGate';
@@ -24,7 +24,7 @@ import { ChatComposerLeftActions } from '@/ai-chat/composer/components/ChatCompo
 import { ChatDictationEffect } from '@/ai-chat/dictation/components/ChatDictationEffect';
 import { ChatDictationHint } from '@/ai-chat/dictation/components/ChatDictationHint';
 import { ChatComposerActionsRow } from '@/ai-chat/components/ChatComposerActionsRow';
-import { AiContextUsageButton } from '@/ai-chat/usage/components/AiContextUsageButton';
+import { AgentContextButton } from '@/ai-chat/usage/components/AgentContextButton';
 import { AiChatComposerActionsRowContext } from '@/ai-chat/contexts/AiChatComposerActionsRowContext';
 import { ChatSendMessageButton } from '@/ai-chat/composer/components/ChatSendMessageButton';
 import { useSendAiChatComposerMessage } from '@/ai-chat/composer/hooks/useSendAiChatComposerMessage';
@@ -218,7 +218,7 @@ const EditableAiChatEditorSection = () => {
       )}
       {!aiChatHasMessage && (
         <StyledMessageListPlaceholder>
-          {!isComposerCentered && !isDirectMessage && <ChatEmptyState />}
+          {!isComposerCentered && !isDirectMessage && <AgentEmptyState />}
           <AgentStandaloneError />
         </StyledMessageListPlaceholder>
       )}
@@ -228,7 +228,7 @@ const EditableAiChatEditorSection = () => {
         isCentered={isComposerCentered}
         hasPageContentInset={hasPageContentInset}
       >
-        {isComposerCentered && <ChatEmptyState isCentered />}
+        {isComposerCentered && <AgentEmptyState isCentered />}
         {hasNoEnabledModels && !isDirectMessage && (
           <ChatInlineBanner>{t`No AI provider is configured on this instance.`}</ChatInlineBanner>
         )}
@@ -274,7 +274,7 @@ export const ChatEditorSection = () => {
         <StyledViewOnlyRow>
           {access === 'viewer' && !isDirectMessage && (
             <AiChatComposerActionsRowContext.Provider value={viewOnlyInputArea}>
-              <AiContextUsageButton />
+              <AgentContextButton />
             </AiChatComposerActionsRowContext.Provider>
           )}
           <div role="status">

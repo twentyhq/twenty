@@ -1,4 +1,4 @@
-import { ChatAssistantMentionChip } from '@/ai-chat/components/ChatAssistantMentionChip';
+import { AgentMentionChip } from '@/ai-chat/components/AgentMentionChip';
 import { ChatReferenceChip } from '@/ai-chat/message-content/components/ChatReferenceChip';
 import { StyledChatReferenceChipContainer } from '@/ai-chat/message-content/components/StyledChatReferenceChipContainer';
 import { ChatReferenceNavigationEnabledContext } from '@/ai-chat/message-content/contexts/ChatReferenceNavigationEnabledContext';
@@ -28,7 +28,7 @@ export const ChatReferenceSegments = ({
         if (isAgentChatAssistantReference(segment)) {
           return isNavigationEnabled ? (
             <StyledChatReferenceChipContainer key={segment.index}>
-              <ChatAssistantMentionChip />
+              <AgentMentionChip />
             </StyledChatReferenceChipContainer>
           ) : (
             <span key={segment.index}>@{segment.displayName}</span>
