@@ -259,6 +259,7 @@ const NAVIGATION_MENU_ITEM_MANIFEST: Required<
   nativePageKey: 'workflows',
   builtInSectionKey: 'favorites',
   visibleItemLimit: 10,
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
   parentUniversalIdentifier: '88888888-8888-4888-8888-888888888888',
   viewUniversalIdentifier: VIEW_UID,
   targetObjectUniversalIdentifier: OBJECT_UID,
