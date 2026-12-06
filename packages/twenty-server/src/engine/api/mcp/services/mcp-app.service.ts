@@ -123,14 +123,6 @@ export class McpAppService {
     };
   }
 
-  // A view can only reach Twenty through a session, so callers that cannot open one get plain tools
-  async canDisplayViews(toolContext: ToolContext): Promise<boolean> {
-    return (
-      canOpenFrontComponentMcpAppSession(toolContext.authContext) &&
-      (await this.isEnabled(toolContext.workspaceId))
-    );
-  }
-
   async buildToolMeta({
     frontComponentId,
     toolContext,
@@ -237,6 +229,14 @@ export class McpAppService {
       workspaceCustomApplicationId:
         toolContext.authContext?.workspace.workspaceCustomApplicationId,
     };
+  }
+
+  // A view can only reach Twenty through a session, so callers that cannot open one get plain tools
+  private async canDisplayViews(toolContext: ToolContext): Promise<boolean> {
+    return (
+      canOpenFrontComponentMcpAppSession(toolContext.authContext) &&
+      (await this.isEnabled(toolContext.workspaceId))
+    );
   }
 
   private isEnabled(workspaceId: string): Promise<boolean> {
