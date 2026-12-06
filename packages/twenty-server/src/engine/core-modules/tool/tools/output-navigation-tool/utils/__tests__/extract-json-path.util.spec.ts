@@ -1,3 +1,4 @@
+import { EXTRACT_JSON_PATHS_MAX_LISTED_KEYS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-listed-keys.constant';
 import {
   boundValue,
   extractJsonPath,
@@ -166,6 +167,39 @@ describe('extractJsonPath', () => {
     expect(() =>
       extractJsonPath({ data, path: '$.nope', maxItems: 20, maxDepth: 5 }),
     ).toThrow(JsonPathError);
+  });
+
+  it('names the available keys when a key is not found', () => {
+    expect(() =>
+      extractJsonPath({
+        data: { success: true, result: { records: [] } },
+        path: '$.records',
+        maxItems: 20,
+        maxDepth: 5,
+      }),
+    ).toThrow('Key "records" not found. Available keys: success, result.');
+  });
+
+  it('caps the number of available keys it names', () => {
+    const keyCount = EXTRACT_JSON_PATHS_MAX_LISTED_KEYS + 5;
+    const data = Object.fromEntries(
+      Array.from({ length: keyCount }, (_, index) => [`key${index}`, index]),
+    );
+
+    expect(() =>
+      extractJsonPath({ data, path: '$.missing', maxItems: 20, maxDepth: 5 }),
+    ).toThrow(`key${EXTRACT_JSON_PATHS_MAX_LISTED_KEYS - 1}, ... (5 more).`);
+  });
+
+  it('says so when the object has no keys', () => {
+    expect(() =>
+      extractJsonPath({
+        data: { result: {} },
+        path: '$.result.records',
+        maxItems: 20,
+        maxDepth: 5,
+      }),
+    ).toThrow('Key "records" not found. The object has no keys.');
   });
 
   it('throws on out-of-range index', () => {

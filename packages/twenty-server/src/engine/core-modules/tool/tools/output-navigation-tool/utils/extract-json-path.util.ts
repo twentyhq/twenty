@@ -1,5 +1,6 @@
 import { isNull, isObject, isString } from '@sniptt/guards';
 import { EXTRACT_JSON_PATHS_MAX_LEAF_STRING_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-leaf-string-length.constant';
+import { EXTRACT_JSON_PATHS_MAX_LISTED_KEYS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-listed-keys.constant';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export class JsonPathError extends Error {}
@@ -29,6 +30,21 @@ const describeType = (value: unknown): string => {
   }
 
   return typeof value;
+};
+
+const describeAvailableKeys = (record: Record<string, unknown>): string => {
+  const keys = Object.keys(record);
+
+  if (keys.length === 0) {
+    return 'The object has no keys.';
+  }
+
+  const listedKeys = keys.slice(0, EXTRACT_JSON_PATHS_MAX_LISTED_KEYS);
+  const omittedKeyCount = keys.length - listedKeys.length;
+
+  return omittedKeyCount > 0
+    ? `Available keys: ${listedKeys.join(', ')}, ... (${omittedKeyCount} more).`
+    : `Available keys: ${listedKeys.join(', ')}.`;
 };
 
 export const parseJsonPath = (path: string): Accessor[] => {
@@ -94,7 +110,9 @@ const resolveAccessors = (value: unknown, accessors: Accessor[]): unknown => {
       const record = value as Record<string, unknown>;
 
       if (!Object.prototype.hasOwnProperty.call(record, head.key)) {
-        throw new JsonPathError(`Key "${head.key}" not found`);
+        throw new JsonPathError(
+          `Key "${head.key}" not found. ${describeAvailableKeys(record)}`,
+        );
       }
 
       return resolveAccessors(record[head.key], rest);
