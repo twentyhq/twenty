@@ -1,8 +1,20 @@
-import { measureFrontComponentDocumentHeight } from '@/remote/document/utils/measureFrontComponentDocumentHeight';
+// The document fills its frame, so its intrinsic height is read with the root at max-content, as ext-apps does
+const measureDocumentHeight = (): number => {
+  const rootElement = document.documentElement;
+  const previousHeight = rootElement.style.height;
+
+  rootElement.style.height = 'max-content';
+
+  const height = Math.ceil(rootElement.getBoundingClientRect().height);
+
+  rootElement.style.height = previousHeight;
+
+  return height;
+};
 
 export const observeFrontComponentDocumentHeight = (
   onHeightChange: (height: number) => void,
-): (() => void) => {
+): void => {
   let lastHeight: number | null = null;
   let isMeasurementScheduled = false;
 
@@ -16,7 +28,7 @@ export const observeFrontComponentDocumentHeight = (
     requestAnimationFrame(() => {
       isMeasurementScheduled = false;
 
-      const height = measureFrontComponentDocumentHeight();
+      const height = measureDocumentHeight();
 
       if (height !== lastHeight) {
         lastHeight = height;
@@ -45,11 +57,4 @@ export const observeFrontComponentDocumentHeight = (
   document.fonts.addEventListener('loadingdone', scheduleMeasurement);
 
   scheduleMeasurement();
-
-  return () => {
-    resizeObserver.disconnect();
-    mutationObserver.disconnect();
-    document.removeEventListener('load', scheduleMeasurement, true);
-    document.fonts.removeEventListener('loadingdone', scheduleMeasurement);
-  };
 };
