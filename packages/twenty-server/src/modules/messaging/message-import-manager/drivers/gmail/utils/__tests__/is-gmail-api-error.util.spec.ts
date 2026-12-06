@@ -1,6 +1,7 @@
 import { GaxiosError } from 'gaxios';
 
 import { createMockGaxiosError } from 'src/modules/messaging/message-import-manager/drivers/gmail/mocks/create-mock-gaxios-error.util';
+import { GOOGLE_502_HTML_ERROR_PAGE } from 'src/modules/messaging/message-import-manager/drivers/gmail/mocks/google-502-html-error-page.mock';
 import { isGmailApiError } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/is-gmail-api-error.util';
 
 describe('isGmailApiError', () => {
@@ -42,7 +43,7 @@ describe('isGmailApiError', () => {
     const error = {
       response: {
         status: 502,
-        data: '<!DOCTYPE html><html><title>Error 502 (Server Error)!!1</title></html>',
+        data: GOOGLE_502_HTML_ERROR_PAGE,
       },
     };
 

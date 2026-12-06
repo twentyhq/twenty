@@ -24,7 +24,7 @@ const gmailApiErrorSchema = z.object({
             .optional(),
           error_description: z.string().optional(),
         }),
-        // Google edge errors (e.g. 502) return an HTML page instead of JSON
+        // Google's edge can answer with an HTML page or plain text instead of JSON
         z.string(),
       ])
       .optional(),

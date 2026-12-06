@@ -1,5 +1,6 @@
 import { MessageImportDriverExceptionCode } from 'src/modules/messaging/message-import-manager/drivers/exceptions/message-import-driver.exception';
 import { createMockGaxiosError } from 'src/modules/messaging/message-import-manager/drivers/gmail/mocks/create-mock-gaxios-error.util';
+import { GOOGLE_502_HTML_ERROR_PAGE } from 'src/modules/messaging/message-import-manager/drivers/gmail/mocks/google-502-html-error-page.mock';
 import { getGmailApiError } from 'src/modules/messaging/message-import-manager/drivers/gmail/mocks/gmail-api-error-mocks';
 import { GmailMessagesImportErrorHandler } from 'src/modules/messaging/message-import-manager/drivers/gmail/services/gmail-messages-import-error-handler.service';
 
@@ -124,21 +125,38 @@ describe('GmailMessagesImportErrorHandler', () => {
     );
   });
 
-  it('should handle a 502 HTML error page as temporary with a readable message', () => {
-    const htmlBody =
-      '<!DOCTYPE html>\n<html lang=en><title>Error 502 (Server Error)!!1</title></html>';
+  it("should handle Google's 502 HTML error page as temporary with a readable message", () => {
     const error = createMockGaxiosError({
-      message: htmlBody,
+      message: GOOGLE_502_HTML_ERROR_PAGE,
       status: 502,
       statusText: 'Bad Gateway',
-      data: htmlBody,
+      data: GOOGLE_502_HTML_ERROR_PAGE,
     });
 
     expect(() => handler.handleError(error, messageExternalId)).toThrow(
       expect.objectContaining({
         code: MessageImportDriverExceptionCode.TEMPORARY_ERROR,
-        message: 'Gmail API returned HTTP 502 Bad Gateway',
+        message: 'Gmail API returned an HTML error page (HTTP 502 Bad Gateway)',
       }),
     );
   });
+
+  it.each([500, 503, 504])(
+    'should handle a %i plain-text response as temporary',
+    (status) => {
+      const error = createMockGaxiosError({
+        message: 'Service Unavailable',
+        status,
+        statusText: 'Service Unavailable',
+        data: 'Service Unavailable',
+      });
+
+      expect(() => handler.handleError(error, messageExternalId)).toThrow(
+        expect.objectContaining({
+          code: MessageImportDriverExceptionCode.TEMPORARY_ERROR,
+          message: `Gmail API returned a non-JSON response (HTTP ${status} Service Unavailable)`,
+        }),
+      );
+    },
+  );
 });
