@@ -24,6 +24,7 @@ import { UpdateManyRecordsService } from 'src/engine/core-modules/record-crud/se
 import { UpdateRecordService } from 'src/engine/core-modules/record-crud/services/update-record.service';
 import { UpsertManyRecordsService } from 'src/engine/core-modules/record-crud/services/upsert-many-records.service';
 import { type FindRecordsParams } from 'src/engine/core-modules/record-crud/types/find-records-params.type';
+import { splitFieldFiltersWithSeveralOperators } from 'src/engine/core-modules/record-crud/utils/split-field-filters-with-several-operators.util';
 import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provider/services/record-files-resolver.service';
 import { buildRequiredToolAuthContext } from 'src/engine/core-modules/tool-provider/utils/build-required-tool-auth-context.util';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
@@ -120,7 +121,7 @@ export class DatabaseToolProvider implements ToolProvider {
 
         return this.findRecordsService.execute({
           objectName: executionRef.objectNameSingular,
-          filter,
+          filter: splitFieldFiltersWithSeveralOperators(filter),
           orderBy: orderBy as FindRecordsParams['orderBy'],
           limit: limit as number | undefined,
           offset: offset as number | undefined,
@@ -276,7 +277,7 @@ export class DatabaseToolProvider implements ToolProvider {
           aggregateFieldName: aggregateFieldName as string | undefined,
           limit: groupByLimit as number | undefined,
           orderBy: groupByOrderBy as 'ASC' | 'DESC' | undefined,
-          filter: groupByFilter,
+          filter: splitFieldFiltersWithSeveralOperators(groupByFilter),
           authContext,
         });
       }
