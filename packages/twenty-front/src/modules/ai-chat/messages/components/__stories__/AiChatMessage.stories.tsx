@@ -1483,7 +1483,7 @@ export const UserMessageWithImage: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      await canvas.findByRole('img', { name: 'dashboard.png' }),
+      await canvas.findByRole('button', { name: 'dashboard.png' }),
     ).toBeVisible();
     await expect(canvas.getByText('brief.pdf')).toBeVisible();
   },
@@ -1547,15 +1547,13 @@ export const UserMessageWithManyImages: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(
-      await canvas.findByRole('button', { name: 'Show 3 more images' }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole('button', { name: 'photo-3.png' }),
-    ).toBeVisible();
-    await expect(
-      canvas.queryByRole('button', { name: 'photo-5.png' }),
-    ).not.toBeInTheDocument();
+    for (const photoNumber of [1, 2, 3, 4, 5, 6]) {
+      await expect(
+        await canvas.findByRole('button', {
+          name: `photo-${photoNumber}.png`,
+        }),
+      ).toBeVisible();
+    }
   },
 };
 
@@ -1652,13 +1650,15 @@ export const MessagesWithImages: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    for (const [text, lastImageName] of [
-      ['Portrait screenshot from the mobile app', 'portrait.png'],
-      ['Landscape', 'landscape.png'],
-      ['Small logo for the company record', 'small.png'],
-      ['Two', 'second.png'],
+    for (const [text, lastImageName, lastImageRole] of [
+      ['Portrait screenshot from the mobile app', 'portrait.png', 'img'],
+      ['Landscape', 'landscape.png', 'img'],
+      ['Small logo for the company record', 'small.png', 'img'],
+      ['Two', 'second.png', 'button'],
     ]) {
-      const image = await canvas.findByRole('img', { name: lastImageName });
+      const image = await canvas.findByRole(lastImageRole, {
+        name: lastImageName,
+      });
 
       await expect(image).toBeVisible();
 
