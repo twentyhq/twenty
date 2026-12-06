@@ -203,7 +203,9 @@ export class MicrosoftGetMessagesService {
         error: {
           ...errorParsed,
           statusCode: response?.status,
-          retryAfter: response?.headers?.['Retry-After'],
+          retryAfter: Object.entries(response?.headers ?? {}).find(
+            ([name]) => name.toLowerCase() === 'retry-after',
+          )?.[1],
         },
       };
     });

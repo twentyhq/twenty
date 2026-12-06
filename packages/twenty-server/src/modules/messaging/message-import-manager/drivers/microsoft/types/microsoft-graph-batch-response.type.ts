@@ -2,7 +2,7 @@ export type MicrosoftGraphBatchResponse<TBody> = {
   responses: {
     id: string;
     status: number;
-    headers?: { 'Retry-After'?: string };
+    headers?: Record<string, string>;
     body?: TBody;
   }[];
 };

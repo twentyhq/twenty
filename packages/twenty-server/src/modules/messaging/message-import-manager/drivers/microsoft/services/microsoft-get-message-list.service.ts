@@ -131,7 +131,9 @@ export class MicrosoftGetMessageListService {
           statusCode: response.status,
           message: response.body?.error?.message,
           code: response.body?.error?.code,
-          retryAfter: response.headers?.['Retry-After'],
+          retryAfter: Object.entries(response.headers ?? {}).find(
+            ([name]) => name.toLowerCase() === 'retry-after',
+          )?.[1],
         });
       }
 
