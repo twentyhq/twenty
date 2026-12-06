@@ -13,6 +13,10 @@ export { ALLOWED_FULL_NAME_SORT_SUBFIELDS } from './AllowedFullNameSortSubfields
 export { APPLICATION_MONITORING_RETENTION_IN_DAYS } from './ApplicationMonitoringRetentionInDays';
 export { BACKEND_BATCH_REQUEST_MAX_COUNT } from './BackendBatchRequestMaxCount';
 export { CalendarStartDay } from './CalendarStartDay';
+export { CAMPAIGN_MAILBOX_DAILY_RECIPIENT_LIMIT } from './CampaignMailboxDailyRecipientLimit';
+export { CAMPAIGN_MAILBOX_PROVIDERS } from './CampaignMailboxProviders';
+export { CAMPAIGN_MAILBOX_SENDS_PER_MINUTE } from './CampaignMailboxSendsPerMinute';
+export { CAMPAIGN_SEND_SPREAD_DURATIONS_IN_MINUTES } from './CampaignSendSpreadDurationsInMinutes';
 export { CLIENT_CONFIG_BOOTSTRAP_ELEMENT_ID } from './ClientConfigBootstrapElementId';
 export { COMMAND_MENU_CONFIRMATION_MODAL_RESULT_BROWSER_EVENT_NAME } from './CommandMenuConfirmationModalResultBrowserEventName';
 export { COMPOSITE_FIELD_SUB_FIELD_LABELS } from './CompositeFieldSubFieldLabels';
