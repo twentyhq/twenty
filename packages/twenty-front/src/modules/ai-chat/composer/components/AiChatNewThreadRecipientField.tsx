@@ -1,6 +1,12 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type MouseEvent, useId, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { FormFieldRow } from 'twenty-ui/components/input';
@@ -154,6 +160,39 @@ export const AiChatNewThreadRecipientField = () => {
     openSuggestions();
   };
 
+  const removeLastRecipient = () => {
+    const lastWorkspaceMember = recipientWorkspaceMembers.at(-1);
+
+    setRecipients((current) => {
+      if (isDefined(aiChatChannel)) {
+        return { ...current, channelId: null };
+      }
+
+      if (isDefined(lastWorkspaceMember)) {
+        return {
+          ...current,
+          recipientWorkspaceMemberIds:
+            current.recipientWorkspaceMemberIds.filter(
+              (recipientId) => recipientId !== lastWorkspaceMember.id,
+            ),
+        };
+      }
+
+      return { ...current, isAssistantParticipant: false };
+    });
+  };
+
+  const handleAddRecipientsInputKeyDown = (
+    event: KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (event.key !== 'Backspace' || event.currentTarget.value.length > 0) {
+      return;
+    }
+
+    event.preventDefault();
+    removeLastRecipient();
+  };
+
   return (
     <AutocompleteRoot
       dropdownId={suggestionsDropdownId}
@@ -235,6 +274,7 @@ export const AiChatNewThreadRecipientField = () => {
               render={<Input variant="plain" hasFocusRing={false} />}
               onFocus={handleAddRecipientsInputFocus}
               onBlur={handleAddRecipientsInputBlur}
+              onKeyDown={handleAddRecipientsInputKeyDown}
             />
           </StyledAddRecipientsContainer>
         </Autocomplete.InputGroup>

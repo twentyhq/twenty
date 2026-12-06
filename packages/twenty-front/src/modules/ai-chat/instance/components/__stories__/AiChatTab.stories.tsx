@@ -236,12 +236,12 @@ export const InboxNewChat: Story = {
       ),
     );
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(
-      await focusRecipientRemoval({ recipients, label: 'Jane Doe' }),
-    );
+    await expect(addRecipients).toHaveFocus();
+    await userEvent.keyboard('{Backspace}');
     await expect(
       within(recipients).queryByText('Jane Doe'),
     ).not.toBeInTheDocument();
+    await expect(within(recipients).getByText('Ada')).toBeVisible();
     await expect(addRecipients).toHaveValue('');
     const isSendingMessageAtom =
       aiChatThreadReplyIsSendingFamilyState.atomFamily({
