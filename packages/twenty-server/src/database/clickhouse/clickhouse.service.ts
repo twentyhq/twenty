@@ -34,6 +34,7 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
   private clients: Map<string, ClickHouseClient> = new Map();
   private isClientInitializing: Map<string, boolean> = new Map();
   private isDestroyed = false;
+  private readonly pendingInserts = new Set<Promise<ClickHouseInsertResult>>();
   private readonly logger = new Logger(ClickHouseService.name);
 
   constructor(private readonly twentyConfigService: TwentyConfigService) {
@@ -145,6 +146,9 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
   async onModuleDestroy() {
     this.isDestroyed = true;
 
+    // An insert still in flight when its client closes can reopen a socket that nothing closes
+    await Promise.all(this.pendingInserts);
+
     const clients = [this.mainClient, ...this.clients.values()].filter(
       isDefined,
     );
@@ -160,6 +164,30 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
     table: string,
     values: T[],
     options: ClickHouseInsertOptions = {},
+  ): Promise<ClickHouseInsertResult> {
+    if (this.isDestroyed) {
+      return {
+        success: false,
+        error: new Error('ClickHouse is shutting down'),
+      };
+    }
+
+    const pendingInsert = this.insertOrReportError(table, values, options);
+
+    this.pendingInserts.add(pendingInsert);
+
+    try {
+      return await pendingInsert;
+    } finally {
+      this.pendingInserts.delete(pendingInsert);
+    }
+  }
+
+  // oxlint-disable-next-line typescript/no-explicit-any
+  private async insertOrReportError<T extends Record<string, any>>(
+    table: string,
+    values: T[],
+    options: ClickHouseInsertOptions,
   ): Promise<ClickHouseInsertResult> {
     try {
       const client = options.clientId
