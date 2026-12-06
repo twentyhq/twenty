@@ -24,7 +24,6 @@ const gmailApiErrorSchema = z.object({
             .optional(),
           error_description: z.string().optional(),
         }),
-        // Google's edge can answer with an HTML page or plain text instead of JSON
         z.string(),
       ])
       .optional(),
